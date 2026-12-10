@@ -3,6 +3,7 @@
  *
  * Aba "Resumo" da ficha do pet: os dados para ler de relance e a próxima vacina.
  */
+import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { formatDate, type Vaccine } from '../../../../domain/index';
 import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel, todayIso, weightLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
@@ -46,7 +47,7 @@ export class PetSummaryTabPresenter
           // a falha não é "sem vacinas": diz que não deu para consultar (voltar à aba tenta de novo)
           if (token !== this.pending) return;
           this.loadedFor = undefined;
-          this.scope.nextVaccineLabel = 'não foi possível consultar as vacinas';
+          this.scope.nextVaccineLabel = t('pets.summary.vaccinesFailed');
           this.scope.vaccineOverdue = false;
         },
       );
@@ -59,22 +60,22 @@ export class PetSummaryTabPresenter
 
   showPet(pet: PetRow): void {
     const s = this.scope;
-    const birth = pet.birth ? `${formatDate(pet.birth)} (${ageLabel(pet.birth)})` : 'desconhecido';
+    const birth = pet.birth ? `${formatDate(pet.birth)} (${ageLabel(pet.birth)})` : t('pets.summary.unknown');
     const last = pet.weights.at(-1);
     s.name = pet.name;
     s.photoUrl = PetsApi.INSTANCE.fileUrl(pet.photoUrl);
     s.allergies = pet.allergies;
-    s.weightLabel = last ? `${weightLabel(last.grams)} em ${formatDate(last.date)}` : 'sem pesagem';
+    s.weightLabel = last ? t('pets.summary.weightAt', { weight: weightLabel(last.grams), date: formatDate(last.date) }) : t('pets.summary.noWeight');
     s.items = [
-      { label: 'Espécie', value: pet.speciesName || speciesLabel(pet.speciesId) },
-      { label: 'Raça', value: pet.breedName || 'Sem raça definida' },
-      { label: 'Porte', value: SIZE_LABELS[pet.size] },
-      { label: 'Sexo', value: `${SEX_LABELS[pet.sex]}${pet.neutered ? ' (castrado)' : ''}` },
-      { label: 'Nascimento', value: birth },
-      { label: 'Pelagem', value: pet.coat || '—' },
-      { label: 'Peso', value: s.weightLabel },
-      { label: 'Tutor', value: pet.customerName },
-      { label: 'Alergias', value: pet.allergies || 'nenhuma informada' },
+      { label: t('pets.summary.labels.species'), value: pet.speciesName || speciesLabel(pet.speciesId) },
+      { label: t('pets.summary.labels.breed'), value: pet.breedName || t('pets.summary.noBreed') },
+      { label: t('pets.summary.labels.size'), value: SIZE_LABELS[pet.size] },
+      { label: t('pets.summary.labels.sex'), value: `${SEX_LABELS[pet.sex]}${pet.neutered ? t('pets.summary.neutered') : ''}` },
+      { label: t('pets.summary.labels.birth'), value: birth },
+      { label: t('pets.summary.labels.coat'), value: pet.coat || '—' },
+      { label: t('pets.summary.labels.weight'), value: s.weightLabel },
+      { label: t('pets.summary.labels.owner'), value: pet.customerName },
+      { label: t('pets.summary.labels.allergies'), value: pet.allergies || t('pets.summary.noAllergies') },
     ];
   }
 
@@ -92,7 +93,11 @@ export class PetSummaryTabPresenter
   private showVaccines(token: number, list: Vaccine[]): void {
     if (token !== this.pending) return;
     const next = nextDose(list);
-    this.scope.nextVaccineLabel = next ? `${next.name} em ${formatDate(next.next)}` : list.length ? 'nenhuma dose pendente' : 'sem vacinas registradas';
+    this.scope.nextVaccineLabel = next
+      ? t('pets.summary.nextAt', { name: next.name, date: formatDate(next.next) })
+      : list.length
+        ? t('pets.summary.noPending')
+        : t('pets.summary.noVaccines');
     this.scope.vaccineOverdue = !!next && next.next! < todayIso();
   }
 }

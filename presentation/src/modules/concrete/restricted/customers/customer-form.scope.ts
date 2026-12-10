@@ -3,6 +3,7 @@
  *
  * Scope do formulário do tutor: o mesmo no cadastro novo (diálogo) e na aba "Dados" da ficha.
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { AddressFormScope } from '../../../../components/address-form/address-form.scope';
 import { CustomerPickerScope } from '../../../../components/customer-picker/customer-picker.scope';
@@ -88,15 +89,15 @@ export class CustomerFormScope extends Scope {
   private errors(strict: boolean): Record<'name' | 'cpf' | 'phone' | 'phone2' | 'email', string | undefined> {
     const name = this.name.trim();
     return {
-      name: !name ? (strict ? 'Informe o nome.' : undefined) : name.length < 3 ? 'O nome tem ao menos 3 letras.' : undefined,
+      name: !name ? (strict ? t('customers.form.nameRequired') : undefined) : name.length < 3 ? t('customers.form.nameShort') : undefined,
       cpf: !this.cpf
-        ? strict ? 'Informe o CPF.' : undefined
+        ? strict ? t('customers.form.cpfRequired') : undefined
         : this.cpf.length < 11
-          ? strict ? 'O CPF tem 11 dígitos.' : undefined
-          : isValidCpf(this.cpf) ? undefined : 'CPF inválido: confira os dígitos.',
-      phone: !this.phone ? (strict ? 'Informe um telefone.' : undefined) : isValidPhone(this.phone) || !strict ? undefined : 'Telefone com DDD: 10 ou 11 dígitos.',
-      phone2: !this.phone2 || isValidPhone(this.phone2) || !strict ? undefined : 'Telefone com DDD: 10 ou 11 dígitos.',
-      email: !this.email.trim() || isValidEmail(this.email) ? undefined : 'E-mail na forma nome@dominio.com.',
+          ? strict ? t('customers.form.cpfLength') : undefined
+          : isValidCpf(this.cpf) ? undefined : t('customers.form.cpfInvalid'),
+      phone: !this.phone ? (strict ? t('customers.form.phoneRequired') : undefined) : isValidPhone(this.phone) || !strict ? undefined : t('customers.form.phoneInvalid'),
+      phone2: !this.phone2 || isValidPhone(this.phone2) || !strict ? undefined : t('customers.form.phoneInvalid'),
+      email: !this.email.trim() || isValidEmail(this.email) ? undefined : t('customers.form.emailInvalid'),
     };
   }
 

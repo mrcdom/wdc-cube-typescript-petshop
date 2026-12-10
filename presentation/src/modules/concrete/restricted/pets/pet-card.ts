@@ -6,7 +6,7 @@
 import type { Scope } from 'wdc-cube';
 import { PetCardScope } from './pet-card.scope';
 import { PetsApi, type PetRow } from './pets.api';
-import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel } from './pet-vocabulary';
+import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel, srdLabel } from './pet-vocabulary';
 
 /**
  * Preenche o cartão (reaproveitado, se houver) com TODOS os campos (regra 16). A ação de abrir é
@@ -23,7 +23,7 @@ export function petCardOf(
   card.identity = row.id;
   card.name = row.name;
   card.speciesId = row.speciesId;
-  card.kindLabel = [row.speciesName || speciesLabel(row.speciesId), row.breedName || 'SRD'].join(' · ');
+  card.kindLabel = [row.speciesName || speciesLabel(row.speciesId), row.breedName || srdLabel()].join(' · ');
   card.detailLabel = `${SEX_LABELS[row.sex]} · ${ageLabel(row.birth, today)}`;
   card.size = row.size;
   card.sizeLabel = SIZE_LABELS[row.size];

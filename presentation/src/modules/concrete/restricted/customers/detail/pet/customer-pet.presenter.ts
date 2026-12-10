@@ -4,13 +4,16 @@
  * Montagem do pet-record sob a ficha do tutor: desenha-se no slot que a ficha oferece, cadastra pets
  * já com o tutor da ficha e avisa a ficha quando salva (ela recarrega a aba de pets).
  */
+import { t } from '../../../../../../i18n/i18n';
 import { PetRecordPresenter } from '../../../../../generic/pet-record/pet-record.presenter';
 import type { PetRecordMount } from '../../../../../generic/pet-record/pet-record.contract';
 import { CustomerDetailKeys } from '../customer-detail.key';
 import { CustomerPetKeys } from './customer-pet.key';
 
 const MOUNT: PetRecordMount = {
-  origin: 'Ficha do tutor',
+  get origin() {
+    return t('customers.detail.petOrigin');
+  },
   keys: (app, intent) => new CustomerPetKeys(app, intent),
   back: async (app) => {
     // de volta à ficha do tutor, na aba de pets (de onde se abre um pet)

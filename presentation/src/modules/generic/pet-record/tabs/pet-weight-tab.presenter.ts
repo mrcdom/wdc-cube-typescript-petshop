@@ -4,9 +4,10 @@
  * Aba "Peso" da ficha do pet: as pesagens vêm no próprio pet; a nova pesagem troca a lista inteira
  * (`PUT /pets/:id` com `weights`).
  */
+import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError, formatDate } from '../../../../domain/index';
-import { todayIso, weightLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
+import { kgNumber, todayIso, weightLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
 import { PetsApi, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
@@ -15,7 +16,6 @@ import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { isoOfDate } from './pet-dates';
 import { PetWeightTabScope, type WeightPoint } from './pet-weight-tab.scope';
 
-const kgDelta = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 
 /** As pesagens para leitura, em ordem de data, com a variação de uma para a outra. */
 export function weightPoints(weights: readonly { date: string; grams: number }[]): WeightPoint[] {
@@ -28,7 +28,7 @@ export function weightPoints(weights: readonly { date: string; grams: number }[]
       kg: w.grams / 1000,
       dateLabel: formatDate(w.date),
       weightLabel: weightLabel(w.grams),
-      deltaLabel: before ? `${kgDelta.format((w.grams - before.grams) / 1000)} kg` : '',
+      deltaLabel: before ? t('pets.kg', { value: kgNumber((w.grams - before.grams) / 1000, true) }) : '',
     };
   });
 }

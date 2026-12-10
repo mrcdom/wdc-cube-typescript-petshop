@@ -5,6 +5,7 @@
  * são do conceito (dono dos parâmetros): a lista muda o estado, devolve-o ao conceito com `moveTo` e
  * chama `updateHistory` — não tem `publishParameters` próprio (padrão do conceito).
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { reuseRows, type Page, type SortTerm } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -216,7 +217,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     if (token !== this.pending) return;
     this.loadedFor = undefined;
     this.scope.loading = false;
-    this.scope.error = `Não foi possível carregar os tutores. ${caught instanceof Error ? caught.message : ''}`.trim();
+    this.scope.error = t('customers.list.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 
   private rowOf(row: CustomerRow, reuse: CustomerRowScope | undefined): CustomerRowScope {

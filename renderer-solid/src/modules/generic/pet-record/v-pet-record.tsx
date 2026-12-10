@@ -21,6 +21,7 @@ import {
   type PedigreeItem,
   type WeightPoint,
 } from 'petshop-presentation/pet-record';
+import { I18n, t } from 'petshop-presentation/i18n';
 import { Slot } from '../../../components/slot';
 import {
   Badge,
@@ -56,14 +57,14 @@ export function PetRecordView(props: ViewProps<PetRecordScope>): Element {
         </Show>
         <div class="pet-head-text">
           <button type="button" class="link-btn pet-back" onClick={() => void s.onBack()}>
-            ‹ {s.origin || 'Voltar'}
+            ‹ {s.origin || t('pets.record.back')}
           </button>
-          <h1 class="page-title">{s.loading && !s.name ? 'Carregando…' : s.title}</h1>
+          <h1 class="page-title">{s.loading && !s.name ? t('pets.loading') : s.title}</h1>
           <p class="page-subtitle">{[s.kindLabel, s.detailLabel].filter(Boolean).join(' · ')}</p>
         </div>
         <Show when={s.customerName}>
           <div class="pet-head-owner">
-            <span class="field-label">Tutor</span>
+            <span class="field-label">{t('pets.record.owner')}</span>
             <Show when={s.canOpenCustomer} fallback={<strong>{s.customerName}</strong>}>
               <button type="button" class="link-btn" onClick={() => void s.onOpenCustomer()}>
                 <strong>{s.customerName}</strong>
@@ -76,12 +77,12 @@ export function PetRecordView(props: ViewProps<PetRecordScope>): Element {
         <p class="form-error" role="alert">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('pets.retry')}
           </Button>
         </p>
       </Show>
       <TabBar
-        ariaLabel="Seções da ficha do pet"
+        ariaLabel={t('pets.record.tabsAria')}
         tabs={s.tabs.map((tab) => ({ value: tab.code, label: tab.label }))}
         value={s.recordTab}
         onChange={(value) => void s.onSelectTab(value as PetRecordScope['recordTab'])}
@@ -97,7 +98,7 @@ export function PetSummaryTabView(props: ViewProps<PetSummaryTabScope>): Element
   return (
     <div class="pet-summary">
       <figure class="card pet-portrait">
-        <img src={s.photoUrl} alt={`Foto de ${s.name}`} />
+        <img src={s.photoUrl} alt={t('pets.summary.photoOf', { name: s.name })} />
         <figcaption>{s.name}</figcaption>
       </figure>
       <div class="stack">
@@ -113,7 +114,7 @@ export function PetSummaryTabView(props: ViewProps<PetSummaryTabScope>): Element
         </dl>
         <Show when={s.nextVaccineLabel}>
           <p class={s.vaccineOverdue ? 'tone-danger' : 'muted'}>
-            <strong>{s.vaccineOverdue ? 'Vacina vencida: ' : 'Próxima vacina: '}</strong>
+            <strong>{s.vaccineOverdue ? t('pets.summary.overdue') : t('pets.summary.next')}</strong>
             {s.nextVaccineLabel}
           </p>
         </Show>
@@ -134,20 +135,20 @@ export function PetDataTabView(props: ViewProps<PetDataTabScope>): Element {
       }}
     >
       <Show when={s.isNew}>
-        <Fieldset legend="Tutor">
+        <Fieldset legend={t('pets.data.owner')}>
           <Slot scope={s.customerPicker} />
           <Show when={s.customerError}>
             <span class="field-error">{s.customerError}</span>
           </Show>
         </Fieldset>
       </Show>
-      <Fieldset legend="Identificação">
+      <Fieldset legend={t('pets.data.identification')}>
         <div class="form-grid">
-          <TextField class="span-4" label="Nome" value={s.name} onInput={s.onSyncName} readOnly={s.readOnly} error={s.nameError} />
+          <TextField class="span-4" label={t('pets.data.name')} value={s.name} onInput={s.onSyncName} readOnly={s.readOnly} error={s.nameError} />
           <Select
             class="span-4"
-            label="Espécie"
-            placeholder="Escolha"
+            label={t('pets.data.species')}
+            placeholder={t('pets.data.choose')}
             options={indexOptions(s.speciesOptions)}
             value={s.speciesIndex >= 0 ? String(s.speciesIndex) : undefined}
             onChange={(value) => s.onSyncSpecies(Number(value))}
@@ -155,7 +156,7 @@ export function PetDataTabView(props: ViewProps<PetDataTabScope>): Element {
           />
           <Select
             class="span-4"
-            label={s.loadingBreeds ? 'Raça (carregando…)' : 'Raça'}
+            label={s.loadingBreeds ? t('pets.data.breedLoading') : t('pets.data.breed')}
             options={indexOptions(s.breedOptions)}
             value={String(s.breedIndex)}
             onChange={(value) => s.onSyncBreed(Number(value))}
@@ -163,7 +164,7 @@ export function PetDataTabView(props: ViewProps<PetDataTabScope>): Element {
           />
           <Select
             class="span-4"
-            label="Porte"
+            label={t('pets.data.size')}
             options={indexOptions(s.sizeOptions)}
             value={String(s.sizeIndex)}
             onChange={(value) => s.onSyncSize(Number(value))}
@@ -171,21 +172,21 @@ export function PetDataTabView(props: ViewProps<PetDataTabScope>): Element {
           />
           <RadioGroup
             class="span-4 pet-sex"
-            label="Sexo"
+            label={t('pets.data.sex')}
             options={[
-              { value: 'M', label: 'Macho' },
-              { value: 'F', label: 'Fêmea' },
+              { value: 'M', label: t('pets.sexes.M') },
+              { value: 'F', label: t('pets.sexes.F') },
             ]}
             value={s.sex}
             onChange={(value) => s.onSyncSex(value as 'M' | 'F')}
             disabled={s.readOnly}
           />
-          <DateField class="span-4" label="Nascimento" value={s.birth} onChange={s.onSyncBirth} error={s.birthError} readOnly={s.readOnly} />
-          <TextField class="span-4" label="Pelagem" value={s.coat} onInput={s.onSyncCoat} readOnly={s.readOnly} />
-          <Checkbox class="span-8 pet-neutered" label="Castrado(a)" checked={s.neutered} onChange={s.onSyncNeutered} disabled={s.readOnly} />
+          <DateField class="span-4" label={t('pets.data.birth')} value={s.birth} onChange={s.onSyncBirth} error={s.birthError} readOnly={s.readOnly} />
+          <TextField class="span-4" label={t('pets.data.coat')} value={s.coat} onInput={s.onSyncCoat} readOnly={s.readOnly} />
+          <Checkbox class="span-8 pet-neutered" label={t('pets.data.neutered')} checked={s.neutered} onChange={s.onSyncNeutered} disabled={s.readOnly} />
           <TextField
             class="span-12"
-            label={`Alergias e cuidados (${s.allergies.length}/${ALLERGIES_MAX})`}
+            label={t('pets.data.allergies', { count: s.allergies.length, max: ALLERGIES_MAX })}
             multiline
             value={s.allergies}
             onInput={s.onSyncAllergies}
@@ -201,10 +202,10 @@ export function PetDataTabView(props: ViewProps<PetDataTabScope>): Element {
       <Show when={!s.readOnly}>
         <div class="form-actions">
           <Button disabled={s.saving} onClick={() => void s.onCancel()}>
-            Cancelar
+            {t('common.cancel')}
           </Button>
           <Button type="submit" variant="primary" disabled={s.saving || (!s.dirty && !s.isNew)}>
-            {s.saving ? 'Salvando…' : s.isNew ? 'Cadastrar' : 'Salvar'}
+            {s.saving ? t('pets.saving') : s.isNew ? t('pets.data.register') : t('common.save')}
           </Button>
         </div>
       </Show>
@@ -238,11 +239,11 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
     setEdit(undefined);
   };
   const columns: GridColumn<VaccineRowScope>[] = [
-    { id: 'name', header: 'Vacina', width: 'minmax(180px, 2fr)', cell: (r) => <span>{r.name}</span> },
-    { id: 'date', header: 'Aplicação', width: '120px', cell: (r) => r.dateValue?.toLocaleDateString('pt-BR') ?? '' },
-    { id: 'batch', header: 'Lote', width: '120px', cell: (r) => r.batch },
-    { id: 'next', header: 'Próxima dose', width: '130px', cell: (r) => r.nextValue?.toLocaleDateString('pt-BR') ?? '—' },
-    { id: 'status', header: 'Situação', width: 'minmax(150px, 1fr)', cell: (r) => <strong class={DOSE_TONES[r.status]}>{r.statusLabel}</strong> },
+    { id: 'name', header: t('pets.vaccines.columns.name'), width: 'minmax(180px, 2fr)', cell: (r) => <span>{r.name}</span> },
+    { id: 'date', header: t('pets.vaccines.columns.date'), width: '120px', cell: (r) => I18n.INSTANCE.date(r.date) },
+    { id: 'batch', header: t('pets.vaccines.columns.batch'), width: '120px', cell: (r) => r.batch },
+    { id: 'next', header: t('pets.vaccines.columns.next'), width: '130px', cell: (r) => I18n.INSTANCE.date(r.next) || '—' },
+    { id: 'status', header: t('pets.vaccines.columns.status'), width: 'minmax(150px, 1fr)', cell: (r) => <strong class={DOSE_TONES[r.status]}>{r.statusLabel}</strong> },
     {
       id: 'actions',
       header: '',
@@ -252,7 +253,7 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
           <button
             type="button"
             class="icon-btn"
-            aria-label={`Alterar ${r.name}`}
+            aria-label={t('pets.vaccines.edit', { name: r.name })}
             onClick={() => {
               setEditError(undefined);
               setEdit({ key: String(r.identity), name: r.name, date: r.date, batch: r.batch, next: r.next });
@@ -260,7 +261,7 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
           >
             <Icon name="edit" size={16} />
           </button>
-          <button type="button" class="icon-btn" aria-label={`Excluir ${r.name}`} onClick={() => void s.onDeleteRow(String(r.identity))}>
+          <button type="button" class="icon-btn" aria-label={t('pets.vaccines.remove', { name: r.name })} onClick={() => void s.onDeleteRow(String(r.identity))}>
             <Icon name="trash" size={16} />
           </button>
         </Show>
@@ -280,13 +281,13 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
               setEdit({ ...EMPTY_EDIT });
             }}
           >
-            Incluir vacina
+            {t('pets.vaccines.add')}
           </Button>
           <Button disabled={!s.dirty || s.saving} onClick={() => void s.onDiscard()}>
-            Descartar
+            {t('pets.discard')}
           </Button>
           <Button variant="primary" disabled={!s.dirty || s.saving} onClick={() => void s.onSave()}>
-            {s.saving ? 'Salvando…' : 'Salvar carteira'}
+            {s.saving ? t('pets.saving') : t('pets.vaccines.save')}
           </Button>
         </Show>
       </div>
@@ -295,25 +296,25 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
           <div class="card vaccine-edit">
             <div class="form-grid">
               <label class="field span-4">
-                <span class="field-label">Vacina</span>
+                <span class="field-label">{t('pets.vaccines.columns.name')}</span>
                 <input class="input" list="vaccine-suggestions" value={e().name} onInput={(ev) => patch({ name: ev.currentTarget.value })} />
                 <datalist id="vaccine-suggestions">
                   <For each={s.suggestions}>{(name) => <option value={name} />}</For>
                 </datalist>
               </label>
-              <DateField class="span-3" label="Aplicação" value={e().date} onChange={(d) => patch({ date: toIso(d) })} />
-              <TextField class="span-2" label="Lote" value={e().batch} onInput={(batch) => patch({ batch })} />
-              <DateField class="span-3" label="Próxima dose" value={e().next} onChange={(d) => patch({ next: toIso(d) })} />
+              <DateField class="span-3" label={t('pets.vaccines.columns.date')} value={e().date} onChange={(d) => patch({ date: toIso(d) })} />
+              <TextField class="span-2" label={t('pets.vaccines.columns.batch')} value={e().batch} onInput={(batch) => patch({ batch })} />
+              <DateField class="span-3" label={t('pets.vaccines.columns.next')} value={e().next} onChange={(d) => patch({ next: toIso(d) })} />
             </div>
             <Show when={editError()}>
               <span class="field-error">{editError()}</span>
             </Show>
             <div class="form-actions">
               <Button size="sm" onClick={() => setEdit(undefined)}>
-                Cancelar
+                {t('common.cancel')}
               </Button>
               <Button size="sm" variant="primary" onClick={commit}>
-                {e().key ? 'Aplicar' : 'Incluir'}
+                {e().key ? t('pets.vaccines.apply') : t('pets.vaccines.include')}
               </Button>
             </div>
           </div>
@@ -325,17 +326,17 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
         </p>
       </Show>
       <DataGrid
-        ariaLabel="Vacinas"
+        ariaLabel={t('pets.vaccines.gridAria')}
         class="vaccines-grid"
         columns={columns}
         rows={s.rows}
         loading={s.loading}
         error={s.error}
         onRetry={() => void s.onRetry()}
-        empty="Nenhuma vacina registrada."
+        empty={t('pets.vaccines.empty')}
       />
       <Show when={!s.readOnly}>
-        <p class="field-description">Inclua com "Incluir vacina"; altere com o lápis. A carteira só é gravada em "Salvar carteira".</p>
+        <p class="field-description">{t('pets.vaccines.hint')}</p>
       </Show>
     </div>
   );
@@ -354,25 +355,25 @@ export function PetNotesTabView(props: ViewProps<PetNotesTabScope>): Element {
   return (
     <div class="stack">
       <Show when={s.canWrite}>
-        <Fieldset legend="Nova anotação">
+        <Fieldset legend={t('pets.notes.newNote')}>
           <div class="stack">
-            <RichEditor value={s.draft} onChange={s.onSyncDraft} placeholder="Queixa, exame clínico, conduta…" ariaLabel="Anotação" />
+            <RichEditor value={s.draft} onChange={s.onSyncDraft} placeholder={t('pets.notes.placeholder')} ariaLabel={t('pets.notes.aria')} />
             <div class="notes-attach">
               <Dropzone
-                text={uploading() ? 'Enviando…' : 'Solte aqui exames (PDF ou imagem), ou clique para escolher.'}
+                text={uploading() ? t('pets.sending') : t('pets.notes.drop')}
                 accept="application/pdf,image/*"
                 multiple
                 maxBytes={10 * 1024 * 1024}
                 onFiles={upload}
               />
               <ul class="attachments">
-                <For each={s.draftAttachments} fallback={<li class="muted">Anexos desta anotação</li>}>
+                <For each={s.draftAttachments} fallback={<li class="muted">{t('pets.notes.attachmentsEmpty')}</li>}>
                   {(item) => (
                     <li>
                       <a href={item.url} target="_blank" rel="noopener">
                         {item.name}
                       </a>
-                      <button type="button" class="icon-btn" aria-label={`Remover ${item.name}`} onClick={() => void s.onRemoveAttachment(item.id)}>
+                      <button type="button" class="icon-btn" aria-label={t('pets.notes.removeAttachment', { name: item.name })} onClick={() => void s.onRemoveAttachment(item.id)}>
                         <Icon name="close" size={14} />
                       </button>
                     </li>
@@ -387,24 +388,24 @@ export function PetNotesTabView(props: ViewProps<PetNotesTabScope>): Element {
             </Show>
             <div class="form-actions">
               <Button disabled={s.saving || (!s.hasDraft && s.draftAttachments.length === 0)} onClick={() => void s.onDiscard()}>
-                Descartar
+                {t('pets.discard')}
               </Button>
               <Button variant="primary" disabled={s.saving || !s.hasDraft} onClick={() => void s.onSave()}>
-                {s.saving ? 'Gravando…' : 'Gravar anotação'}
+                {s.saving ? t('pets.notes.saving') : t('pets.notes.save')}
               </Button>
             </div>
           </div>
         </Fieldset>
       </Show>
       <div class="row">
-        <h2 class="card-title">Anotações</h2>
-        <span class="muted">{s.loading ? 'Carregando…' : s.countLabel}</span>
+        <h2 class="card-title">{t('pets.notes.title')}</h2>
+        <span class="muted">{s.loading ? t('pets.loading') : s.countLabel}</span>
       </div>
       <Show when={s.error}>
         <p class="form-error">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('pets.retry')}
           </Button>
         </p>
       </Show>
@@ -443,17 +444,18 @@ export function MedicalNoteView(props: ViewProps<MedicalNoteScope>): Element {
 /** Peso: gráfico, nova pesagem e a lista. */
 export function PetWeightTabView(props: ViewProps<PetWeightTabScope>): Element {
   const s = props.scope;
+  const dayMonth = new Intl.DateTimeFormat(I18n.INSTANCE.locale, { day: '2-digit', month: '2-digit' });
   const option = (): ChartOption => {
     const brand = cssVar('--brand-700') || '#13706a';
     return {
       grid: { left: 48, right: 24, top: 16, bottom: 32 },
-      tooltip: { trigger: 'axis', valueFormatter: (v: unknown) => `${String(v).replace('.', ',')} kg` },
-      xAxis: { type: 'time', axisLabel: { formatter: '{dd}/{MM}' } },
-      yAxis: { type: 'value', scale: true, axisLabel: { formatter: (v: number) => v.toLocaleString('pt-BR') } },
+      tooltip: { trigger: 'axis', valueFormatter: (v: unknown) => t('pets.kg', { value: I18n.INSTANCE.number(Number(v), { maximumFractionDigits: 3 }) }) },
+      xAxis: { type: 'time', axisLabel: { formatter: (v: number) => dayMonth.format(v) } },
+      yAxis: { type: 'value', scale: true, axisLabel: { formatter: (v: number) => I18n.INSTANCE.number(v) } },
       series: [
         {
           type: 'line',
-          name: 'Peso',
+          name: t('pets.weight.series'),
           smooth: true,
           symbolSize: 8,
           color: brand,
@@ -464,16 +466,16 @@ export function PetWeightTabView(props: ViewProps<PetWeightTabScope>): Element {
     };
   };
   const columns: GridColumn<WeightPoint>[] = [
-    { id: 'date', header: 'Data', width: '120px', cell: (p) => p.dateLabel },
-    { id: 'weight', header: 'Peso', align: 'right', width: '100px', cell: (p) => p.weightLabel },
-    { id: 'delta', header: 'Variação', align: 'right', width: '100px', cell: (p) => p.deltaLabel },
+    { id: 'date', header: t('pets.weight.columns.date'), width: '120px', cell: (p) => p.dateLabel },
+    { id: 'weight', header: t('pets.weight.columns.weight'), align: 'right', width: '100px', cell: (p) => p.weightLabel },
+    { id: 'delta', header: t('pets.weight.columns.delta'), align: 'right', width: '100px', cell: (p) => p.deltaLabel },
     {
       id: 'remove',
       header: '',
       width: '48px',
       cell: (p) => (
         <Show when={!s.readOnly}>
-          <button type="button" class="icon-btn" aria-label={`Excluir pesagem de ${p.dateLabel}`} onClick={() => void s.onRemove(p.date)}>
+          <button type="button" class="icon-btn" aria-label={t('pets.weight.remove', { date: p.dateLabel })} onClick={() => void s.onRemove(p.date)}>
             <Icon name="trash" size={16} />
           </button>
         </Show>
@@ -483,10 +485,11 @@ export function PetWeightTabView(props: ViewProps<PetWeightTabScope>): Element {
   return (
     <div class="stack">
       <div>
-        Peso atual: <strong>{s.currentLabel}</strong>
+        {t('pets.weight.current')}
+        <strong>{s.currentLabel}</strong>
       </div>
-      <Show when={s.points.length > 0} fallback={<p class="muted">Sem pesagens ainda.</p>}>
-        <Chart option={option()} height={240} ariaLabel="Evolução do peso" />
+      <Show when={s.points.length > 0} fallback={<p class="muted">{t('pets.weight.none')}</p>}>
+        <Chart option={option()} height={240} ariaLabel={t('pets.weight.chartAria')} />
       </Show>
       <div class="weight-bottom">
         <Show when={!s.readOnly}>
@@ -497,18 +500,18 @@ export function PetWeightTabView(props: ViewProps<PetWeightTabScope>): Element {
               void s.onAdd();
             }}
           >
-            <h3 class="card-title">Nova pesagem</h3>
-            <DateField label="Data" value={s.newDate} onChange={s.onSyncDate} error={s.dateError} />
-            <TextField label="Peso (kg)" placeholder="ex.: 12,5" value={s.newKg} onInput={s.onSyncKg} error={s.kgError} />
+            <h3 class="card-title">{t('pets.weight.newTitle')}</h3>
+            <DateField label={t('pets.weight.date')} value={s.newDate} onChange={s.onSyncDate} error={s.dateError} />
+            <TextField label={t('pets.weight.kg')} placeholder={t('pets.weight.kgPlaceholder')} value={s.newKg} onInput={s.onSyncKg} error={s.kgError} />
             <Show when={s.error}>
               <span class="field-error">{s.error}</span>
             </Show>
             <Button type="submit" variant="primary" disabled={s.saving}>
-              {s.saving ? 'Registrando…' : 'Registrar pesagem'}
+              {s.saving ? t('pets.weight.registering') : t('pets.weight.register')}
             </Button>
           </form>
         </Show>
-        <DataGrid ariaLabel="Pesagens" class="weight-grid" columns={columns} rows={[...s.points].reverse()} empty="Nenhuma pesagem." />
+        <DataGrid ariaLabel={t('pets.weight.gridAria')} class="weight-grid" columns={columns} rows={[...s.points].reverse()} empty={t('pets.weight.empty')} />
       </div>
     </div>
   );
@@ -544,14 +547,16 @@ export function PetPedigreeTabView(props: ViewProps<PetPedigreeTabScope>): Eleme
   return (
     <div class="stack">
       <div class="row">
-        <h2 class="card-title">Ascendentes</h2>
-        <span class="muted">{s.loading ? 'Carregando…' : s.knownCount ? `${s.knownCount} conhecidos` : 'nenhum ascendente registrado'}</span>
+        <h2 class="card-title">{t('pets.pedigree.title')}</h2>
+        <span class="muted">
+          {s.loading ? t('pets.loading') : s.knownCount ? t('pets.pedigree.known', { count: s.knownCount }) : t('pets.pedigree.noneKnown')}
+        </span>
       </div>
       <Show when={s.error}>
         <p class="form-error">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('pets.retry')}
           </Button>
         </p>
       </Show>
@@ -559,9 +564,9 @@ export function PetPedigreeTabView(props: ViewProps<PetPedigreeTabScope>): Eleme
         <Show when={s.tree}>{(tree) => <PedigreeNode item={tree()} onOpen={(id) => void s.onOpenPet(id)} />}</Show>
       </div>
       <div class="row">
-        <h2 class="card-title">Filhos</h2>
+        <h2 class="card-title">{t('pets.pedigree.children')}</h2>
         <Show when={!s.offspring.length}>
-          <span class="muted">nenhum registrado</span>
+          <span class="muted">{t('pets.pedigree.noChildren')}</span>
         </Show>
       </div>
       <div class="offspring">
@@ -594,17 +599,17 @@ export function PetPhotosTabView(props: ViewProps<PetPhotosTabScope>): Element {
   return (
     <div class="pet-photos">
       <figure class="card pet-portrait">
-        <img src={s.mainUrl} alt="Foto principal" />
-        <figcaption class="muted">{s.mainPhotoId === undefined ? 'Retrato gerado (sem foto enviada)' : 'Foto principal'}</figcaption>
+        <img src={s.mainUrl} alt={t('pets.photos.main')} />
+        <figcaption class="muted">{s.mainPhotoId === undefined ? t('pets.photos.generated') : t('pets.photos.main')}</figcaption>
       </figure>
       <div class="stack">
         <div class="row">
-          <h2 class="card-title">Fotos enviadas</h2>
+          <h2 class="card-title">{t('pets.photos.sent')}</h2>
           <span class="muted">{s.countLabel}</span>
         </div>
         <Show when={s.canUpload}>
           <Dropzone
-            text={uploading() ? 'Enviando…' : 'Solte as fotos aqui, ou clique para escolher (até 5 MB cada).'}
+            text={uploading() ? t('pets.sending') : t('pets.photos.drop')}
             accept="image/*"
             multiple
             maxBytes={5 * 1024 * 1024}
@@ -622,12 +627,12 @@ export function PetPhotosTabView(props: ViewProps<PetPhotosTabScope>): Element {
                 <img src={photo.url} alt="" loading="lazy" />
                 <Show when={s.canUpload}>
                   <figcaption>
-                    <Show when={photo.id !== s.mainPhotoId} fallback={<Badge tone="brand">Principal</Badge>}>
+                    <Show when={photo.id !== s.mainPhotoId} fallback={<Badge tone="brand">{t('pets.photos.principal')}</Badge>}>
                       <Button size="sm" variant="ghost" icon="star" onClick={() => void s.onMain(photo.id)}>
-                        Principal
+                        {t('pets.photos.principal')}
                       </Button>
                     </Show>
-                    <button type="button" class="icon-btn" aria-label="Remover foto" onClick={() => void s.onRemove(photo.id)}>
+                    <button type="button" class="icon-btn" aria-label={t('pets.photos.remove')} onClick={() => void s.onRemove(photo.id)}>
                       <Icon name="trash" size={16} />
                     </button>
                   </figcaption>

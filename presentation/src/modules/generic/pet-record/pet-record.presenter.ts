@@ -5,10 +5,11 @@
  * classe e devolve o descritor no getter `mount`. As abas são filhos dedicados (padrão 9.2): a aba
  * ativa é parâmetro da montagem, e todas as abas abertas ficam vivas enquanto o pet é o mesmo.
  */
+import { I18n, t } from '../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, type Vaccine } from '../../../domain/index';
 import { PetsApi, type PetRow } from '../../concrete/restricted/pets/pets.api';
-import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel } from '../../concrete/restricted/pets/pet-vocabulary';
+import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel, srdLabel } from '../../concrete/restricted/pets/pet-vocabulary';
 import type { RootPresenter } from '../../root.presenter';
 import type { PetRecordHost, PetRecordKeys, PetRecordMount, PetRecordTab } from './pet-record.contract';
 import { PetRecordScope } from './pet-record.scope';
@@ -247,8 +248,8 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     this.scope.loading = false;
     this.scope.error =
       caught instanceof ApiError && caught.status === 404
-        ? 'Este pet não existe (talvez tenha sido excluído).'
-        : `Não foi possível carregar o pet. ${caught instanceof Error ? caught.message : ''}`.trim();
+        ? t('pets.record.notFound')
+        : t('pets.record.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 
   private showPet(row: PetRow): void {
@@ -260,9 +261,14 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
   private showHeader(row: PetRow | undefined): void {
     const s = this.scope;
     s.name = row?.name ?? '';
-    s.kindLabel = row ? [row.speciesName || speciesLabel(row.speciesId), row.breedName || 'SRD'].join(' · ') : '';
+    s.kindLabel = row ? [row.speciesName || speciesLabel(row.speciesId), row.breedName || srdLabel()].join(' · ') : '';
     s.detailLabel = row
-      ? [SEX_LABELS[row.sex], ageLabel(row.birth), `porte ${SIZE_LABELS[row.size].toLowerCase()}`, row.neutered ? 'castrado' : '']
+      ? [
+          SEX_LABELS[row.sex],
+          ageLabel(row.birth),
+          t('pets.record.size', { size: SIZE_LABELS[row.size].toLocaleLowerCase(I18n.INSTANCE.locale) }),
+          row.neutered ? t('pets.record.neutered') : '',
+        ]
           .filter(Boolean)
           .join(' · ')
       : '';

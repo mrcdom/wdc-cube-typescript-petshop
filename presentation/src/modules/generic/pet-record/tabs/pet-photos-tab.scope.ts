@@ -3,6 +3,7 @@
  *
  * Scope da aba "Fotos" da ficha do pet: as fotos enviadas, a principal e o envio de novas.
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 
 /** Uma foto enviada. */
@@ -42,6 +43,6 @@ export class PetPhotosTabScope extends Scope {
 
   /** "3 fotos". */
   get countLabel(): string {
-    return this.photos.length === 0 ? 'Nenhuma foto enviada' : this.photos.length === 1 ? '1 foto' : `${this.photos.length} fotos`;
+    return t('pets.photos.count', { count: this.photos.length });
   }
 }

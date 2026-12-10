@@ -3,6 +3,7 @@
  *
  * Scope de `/loja/tutores/lista`: os filtros (do conceito), a página da grade e as linhas.
  */
+import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { SortTerm } from '../../../../../domain/index';
 import type { CustomerSituation } from '../customers.api';
@@ -79,7 +80,7 @@ export class CustomerListScope extends Scope {
 
   /** As escolhas do filtro de situação, com "Todos" na frente. */
   get statusOptions(): { code: CustomerStatus | undefined; label: string }[] {
-    return [{ code: undefined, label: 'Todas as situações' }, ...CUSTOMER_STATUS_CODES.map((code) => ({ code, label: CUSTOMER_STATUS_LABELS[code] }))];
+    return [{ code: undefined, label: t('customers.list.allStatuses') }, ...CUSTOMER_STATUS_CODES.map((code) => ({ code, label: CUSTOMER_STATUS_LABELS[code] }))];
   }
 
   /** Posição do filtro de situação nas escolhas. */
@@ -94,8 +95,7 @@ export class CustomerListScope extends Scope {
 
   /** Resumo da contagem ("2.398 tutores"). */
   get countLabel(): string {
-    if (this.loading && this.rows.length === 0) return 'Carregando…';
-    const total = this.total.toLocaleString('pt-BR');
-    return this.total === 1 ? '1 tutor' : `${total} tutores`;
+    if (this.loading && this.rows.length === 0) return t('customers.loading');
+    return t('customers.list.count', { count: this.total, total: I18n.INSTANCE.number(this.total) });
   }
 }

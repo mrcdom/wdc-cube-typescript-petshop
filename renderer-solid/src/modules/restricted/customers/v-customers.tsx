@@ -17,29 +17,30 @@ import {
   CustomerRowScope,
 } from 'petshop-presentation/customers';
 import { formatCpf, formatPhone } from 'petshop-presentation/domain';
+import { t } from 'petshop-presentation/i18n';
 import { Slot } from '../../../components/slot';
 import { Badge, Button, Checkbox, DataGrid, Fieldset, PageHeader, Pagination, Select, TabBar, TextField, type GridColumn, type Tone } from '../../../components/ui';
 import './customers.css';
 
 const SITUATION_TONES: Record<string, Tone> = { ativo: 'ok', inativo: 'neutral', devedor: 'danger' };
 
-const COLUMNS: GridColumn<CustomerRowScope>[] = [
-  { id: 'nome', header: 'Nome', sortable: true, width: 'minmax(200px, 2fr)', cell: (r) => <span>{r.name}</span> },
-  { id: 'cpf', header: 'CPF', sortable: true, width: '140px', cell: (r) => r.cpfLabel },
-  { id: 'telefone', header: 'Telefone', width: '150px', cell: (r) => r.phoneLabel },
-  { id: 'email', header: 'E-mail', width: 'minmax(180px, 2fr)', cell: (r) => <span>{r.email}</span> },
-  { id: 'unidade', header: 'Unidade', sortable: true, width: '140px', cell: (r) => r.unitName },
-  { id: 'pets', header: 'Pets', sortable: true, align: 'right', width: '80px', cell: (r) => r.petCount },
+const columns = (): GridColumn<CustomerRowScope>[] => [
+  { id: 'nome', header: t('customers.columns.name'), sortable: true, width: 'minmax(200px, 2fr)', cell: (r) => <span>{r.name}</span> },
+  { id: 'cpf', header: t('customers.columns.cpf'), sortable: true, width: '140px', cell: (r) => r.cpfLabel },
+  { id: 'telefone', header: t('customers.columns.phone'), width: '150px', cell: (r) => r.phoneLabel },
+  { id: 'email', header: t('customers.columns.email'), width: 'minmax(180px, 2fr)', cell: (r) => <span>{r.email}</span> },
+  { id: 'unidade', header: t('customers.columns.unit'), sortable: true, width: '140px', cell: (r) => r.unitName },
+  { id: 'pets', header: t('customers.columns.pets'), sortable: true, align: 'right', width: '80px', cell: (r) => r.petCount },
   {
     id: 'situacao',
-    header: 'Situação',
+    header: t('customers.columns.situation'),
     sortable: true,
     width: '110px',
     cell: (r) => <strong class={`situation-${r.situation}`}>{r.situationLabel}</strong>,
   },
   {
     id: 'saldo',
-    header: 'Saldo',
+    header: t('customers.columns.balance'),
     sortable: true,
     align: 'right',
     width: '120px',
@@ -54,12 +55,12 @@ export function CustomerListView(props: ViewProps<CustomerListScope>): Element {
   return (
     <div class="page-fill">
       <PageHeader
-        title="Tutores"
+        title={t('customers.title')}
         subtitle={s.countLabel}
         actions={
           <Show when={s.canCreate}>
             <Button variant="primary" onClick={() => void s.onNew()}>
-              Novo tutor
+              {t('customers.list.new')}
             </Button>
           </Show>
         }
@@ -68,25 +69,25 @@ export function CustomerListView(props: ViewProps<CustomerListScope>): Element {
         <TextField
           class="toolbar-search"
           type="search"
-          placeholder="Buscar por nome, CPF, e-mail ou telefone (Enter)"
+          placeholder={t('customers.list.searchPlaceholder')}
           value={s.searchText}
           onInput={s.onSyncSearch}
           onEnter={() => void s.onSearch()}
         />
         <Select
-          ariaLabel="Situação"
+          ariaLabel={t('customers.list.statusAria')}
           options={statusOptions()}
           value={s.status ?? '*'}
           onChange={(value) => void s.onStatus((value === '*' ? undefined : value) as CustomerListScope['status'])}
         />
         <Button disabled={!s.filtered} onClick={() => void s.onClearFilters()}>
-          Limpar filtros
+          {t('customers.list.clearFilters')}
         </Button>
-        <span class="toolbar-note">Clique numa linha para abrir a ficha</span>
+        <span class="toolbar-note">{t('customers.list.rowHint')}</span>
       </div>
       <DataGrid
-        ariaLabel="Tutores"
-        columns={COLUMNS}
+        ariaLabel={t('customers.list.gridAria')}
+        columns={columns()}
         rows={s.rows}
         sort={s.sort}
         onSort={(sort) => void s.onQuery({ sort, page: 1 })}
@@ -94,7 +95,7 @@ export function CustomerListView(props: ViewProps<CustomerListScope>): Element {
         loading={s.loading}
         error={s.error}
         onRetry={() => void s.onRetry()}
-        empty={s.filtered ? 'Nenhum tutor com esses filtros.' : 'Nenhum tutor cadastrado.'}
+        empty={s.filtered ? t('customers.list.emptyFiltered') : t('customers.list.empty')}
         footer={<Pagination page={s.page} pageSize={s.pageSize} total={s.total} onPage={(page) => void s.onQuery({ sort: s.sort, page })} />}
       />
     </div>
@@ -113,29 +114,29 @@ export function CustomerFormView(props: ViewProps<CustomerFormScope>): Element {
         if (!s.readOnly) void s.onSave();
       }}
     >
-      <Fieldset legend="Identificação">
+      <Fieldset legend={t('customers.form.identification')}>
         <div class="form-grid">
-          <TextField class="span-6" label="Nome completo" value={s.name} onInput={s.onSyncName} readOnly={s.readOnly} error={s.nameError} />
-          <TextField class="span-3" label="CPF" value={formatCpf(s.cpf)} onInput={s.onSyncCpf} readOnly={s.readOnly} error={s.cpfError} />
-          <TextField class="span-3" label="E-mail" type="email" value={s.email} onInput={s.onSyncEmail} readOnly={s.readOnly} error={s.emailError} />
-          <TextField class="span-3" label="Telefone" type="tel" value={formatPhone(s.phone)} onInput={s.onSyncPhone} readOnly={s.readOnly} error={s.phoneError} />
-          <TextField class="span-3" label="Outro telefone" type="tel" value={formatPhone(s.phone2)} onInput={s.onSyncPhone2} readOnly={s.readOnly} error={s.phone2Error} />
+          <TextField class="span-6" label={t('customers.form.fullName')} value={s.name} onInput={s.onSyncName} readOnly={s.readOnly} error={s.nameError} />
+          <TextField class="span-3" label={t('customers.form.cpf')} value={formatCpf(s.cpf)} onInput={s.onSyncCpf} readOnly={s.readOnly} error={s.cpfError} />
+          <TextField class="span-3" label={t('customers.form.email')} type="email" value={s.email} onInput={s.onSyncEmail} readOnly={s.readOnly} error={s.emailError} />
+          <TextField class="span-3" label={t('customers.form.phone')} type="tel" value={formatPhone(s.phone)} onInput={s.onSyncPhone} readOnly={s.readOnly} error={s.phoneError} />
+          <TextField class="span-3" label={t('customers.form.phone2')} type="tel" value={formatPhone(s.phone2)} onInput={s.onSyncPhone2} readOnly={s.readOnly} error={s.phone2Error} />
         </div>
       </Fieldset>
       <Show when={s.address}>
         {(address) => (
-          <Fieldset legend="Endereço">
+          <Fieldset legend={t('customers.form.address')}>
             <Slot scope={address()} />
           </Fieldset>
         )}
       </Show>
-      <Fieldset legend="Relacionamento">
+      <Fieldset legend={t('customers.form.relationship')}>
         <div class="form-grid">
-          <Select class="span-4" label="Unidade" options={units()} value={String(s.unitId)} onChange={(value) => s.onSyncUnit(Number(value))} disabled={s.readOnly} />
+          <Select class="span-4" label={t('customers.form.unit')} options={units()} value={String(s.unitId)} onChange={(value) => s.onSyncUnit(Number(value))} disabled={s.readOnly} />
           <div class="span-8">
             <Slot scope={s.referrer} />
           </div>
-          <Checkbox class="span-12" label="Aceita receber ofertas" checked={s.marketing} onChange={s.onSyncMarketing} disabled={s.readOnly} />
+          <Checkbox class="span-12" label={t('customers.form.marketing')} checked={s.marketing} onChange={s.onSyncMarketing} disabled={s.readOnly} />
         </div>
       </Fieldset>
       <Show when={s.error}>
@@ -146,10 +147,10 @@ export function CustomerFormView(props: ViewProps<CustomerFormScope>): Element {
       <Show when={!s.readOnly}>
         <div class="form-actions">
           <Button disabled={s.saving} onClick={() => void s.onCancel()}>
-            Cancelar
+            {t('common.cancel')}
           </Button>
           <Button type="submit" variant="primary" disabled={s.saving || !s.dirty}>
-            {s.saving ? 'Salvando…' : 'Salvar'}
+            {s.saving ? t('customers.saving') : t('common.save')}
           </Button>
         </div>
       </Show>
@@ -184,24 +185,24 @@ export function CustomerDetailView(props: ViewProps<CustomerDetailScope>): Eleme
           </span>
           <div class="customer-head-text">
             <div class="row">
-              <h1 class="page-title">{s.loading && !s.name ? 'Carregando…' : s.name}</h1>
+              <h1 class="page-title">{s.loading && !s.name ? t('customers.loading') : s.name}</h1>
               <Show when={s.situation}>
                 <Badge tone={SITUATION_TONES[s.situation!] ?? 'neutral'}>{s.situationLabel}</Badge>
               </Show>
               <Show when={s.marketing}>
-                <Badge tone="info">Aceita ofertas</Badge>
+                <Badge tone="info">{t('customers.detail.acceptsOffers')}</Badge>
               </Show>
               <Show when={s.balance < 0}>
-                <Badge tone="danger">Saldo {s.balanceLabel}</Badge>
+                <Badge tone="danger">{t('customers.detail.balance', { amount: s.balanceLabel })}</Badge>
               </Show>
             </div>
             <p class="page-subtitle">{[s.subtitle, s.email].filter(Boolean).join(' · ')}</p>
           </div>
           <div class="page-actions">
-            <Button onClick={() => void s.onBack()}>Voltar à lista</Button>
+            <Button onClick={() => void s.onBack()}>{t('customers.detail.back')}</Button>
             <Show when={s.canDelete}>
               <Button variant="danger" onClick={() => void s.onDelete()}>
-                Excluir
+                {t('customers.detail.delete')}
               </Button>
             </Show>
           </div>
@@ -211,7 +212,7 @@ export function CustomerDetailView(props: ViewProps<CustomerDetailScope>): Eleme
         <p class="form-error" role="alert">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('customers.retry')}
           </Button>
         </p>
       </Show>
@@ -220,7 +221,7 @@ export function CustomerDetailView(props: ViewProps<CustomerDetailScope>): Eleme
         fallback={
           <>
             <TabBar
-              ariaLabel="Seções da ficha"
+              ariaLabel={t('customers.detail.tabsAria')}
               tabs={s.tabs.map((tab) => ({ value: tab.code, label: tab.label }))}
               value={s.tab}
               onChange={(value) => void s.onSelectTab(value as CustomerDetailScope['tab'])}
@@ -245,7 +246,7 @@ export function CustomerPetsTabView(props: ViewProps<CustomerPetsTabScope>): Ele
         <div class="spacer" />
         <Show when={s.canCreate}>
           <Button variant="primary" size="sm" onClick={() => void s.onNew()}>
-            Cadastrar pet
+            {t('customers.petsTab.newPet')}
           </Button>
         </Show>
       </div>
@@ -253,7 +254,7 @@ export function CustomerPetsTabView(props: ViewProps<CustomerPetsTabScope>): Ele
         <p class="form-error">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('customers.retry')}
           </Button>
         </p>
       </Show>
@@ -264,17 +265,17 @@ export function CustomerPetsTabView(props: ViewProps<CustomerPetsTabScope>): Ele
   );
 }
 
-const EVENT_COLUMNS: GridColumn<CustomerEventScope>[] = [
-  { id: 'data', header: 'Data', width: '150px', cell: (e) => e.whenLabel },
+const eventColumns = (): GridColumn<CustomerEventScope>[] => [
+  { id: 'data', header: t('customers.history.columns.date'), width: '150px', cell: (e) => e.whenLabel },
   {
     id: 'tipo',
-    header: 'Tipo',
+    header: t('customers.history.columns.kind'),
     width: '120px',
     cell: (e) => <strong class={e.kind === 'compra' ? 'tone-info' : 'tone-ok'}>{e.kindLabel}</strong>,
   },
-  { id: 'descricao', header: 'Descrição', width: 'minmax(240px, 3fr)', cell: (e) => <span>{e.description}</span> },
-  { id: 'situacao', header: 'Situação', width: '120px', cell: (e) => e.statusLabel },
-  { id: 'valor', header: 'Valor', align: 'right', width: '120px', cell: (e) => e.amountLabel },
+  { id: 'descricao', header: t('customers.history.columns.description'), width: 'minmax(240px, 3fr)', cell: (e) => <span>{e.description}</span> },
+  { id: 'situacao', header: t('customers.history.columns.situation'), width: '120px', cell: (e) => e.statusLabel },
+  { id: 'valor', header: t('customers.history.columns.amount'), align: 'right', width: '120px', cell: (e) => e.amountLabel },
 ];
 
 /** Aba Histórico do tutor. */
@@ -285,26 +286,26 @@ export function CustomerHistoryTabView(props: ViewProps<CustomerHistoryTabScope>
       <div class="kpis">
         <div class="kpi">
           <strong>{s.spentLabel || '—'}</strong>
-          <span>em compras pagas</span>
+          <span>{t('customers.history.spent')}</span>
         </div>
         <div class="kpi">
           <strong>{s.visitCount}</strong>
-          <span>atendimentos</span>
+          <span>{t('customers.history.visits')}</span>
         </div>
         <div class="kpi">
           <strong>{s.lastVisitLabel || '—'}</strong>
-          <span>último atendimento</span>
+          <span>{t('customers.history.lastVisit')}</span>
         </div>
       </div>
       <DataGrid
-        ariaLabel="Histórico"
+        ariaLabel={t('customers.history.gridAria')}
         class="history-grid"
-        columns={EVENT_COLUMNS}
+        columns={eventColumns()}
         rows={s.events}
         loading={s.loading}
         error={s.error}
         onRetry={() => void s.onRetry()}
-        empty="Sem compras nem atendimentos."
+        empty={t('customers.history.empty')}
       />
     </div>
   );
@@ -320,7 +321,7 @@ export function CustomerDeleteView(props: ViewProps<CustomerDeleteScope>): Eleme
           <p>{s.question}</p>
         </Match>
         <Match when={!s.allowed}>
-          <p class="muted">Seu perfil não pode excluir tutores.</p>
+          <p class="muted">{t('customers.delete.notAllowed')}</p>
         </Match>
       </Switch>
       <Show when={s.error}>
@@ -330,10 +331,10 @@ export function CustomerDeleteView(props: ViewProps<CustomerDeleteScope>): Eleme
       </Show>
       <div class="form-actions">
         <Button disabled={s.deleting} onClick={() => void s.onClose()}>
-          Cancelar
+          {t('common.cancel')}
         </Button>
         <Button variant="danger" disabled={!s.allowed || s.deleting} onClick={() => void s.onConfirm()}>
-          {s.deleting ? 'Excluindo…' : 'Excluir'}
+          {s.deleting ? t('customers.delete.deleting') : t('customers.delete.confirm')}
         </Button>
       </div>
     </div>

@@ -3,6 +3,7 @@
  *
  * Scope de `/loja/tutores/ficha/excluir` (Excluir tutor): a confirmação.
  */
+import { t } from '../../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { CustomerDetailScope } from '../customer-detail.scope';
 
@@ -10,7 +11,7 @@ import type { CustomerDetailScope } from '../customer-detail.scope';
 @Observable
 export class CustomerDeleteScope extends Scope {
   /** Título da janela. */
-  @observe() title = 'Excluir tutor';
+  @observe() title = t('customers.delete.title');
   /** Tutor (do endereço). */
   @observe() customer?: number;
   /**
@@ -40,8 +41,6 @@ export class CustomerDeleteScope extends Scope {
 
   /** O texto da pergunta. */
   get question(): string {
-    const who = this.name || 'este tutor';
-    const pets = this.petCount === 0 ? '' : this.petCount === 1 ? ' e o pet dele' : ` e os ${this.petCount} pets dele`;
-    return `Excluir ${who}${pets}? Vacinas e prontuário dos pets também são apagados. Não dá para desfazer.`;
+    return t('customers.delete.question', { who: this.name || t('customers.delete.thisCustomer'), pets: this.petCount });
   }
 }

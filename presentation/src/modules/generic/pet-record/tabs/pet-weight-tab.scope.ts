@@ -3,6 +3,7 @@
  *
  * Scope da aba "Peso" da ficha do pet: a curva de peso e a pesagem nova.
  */
+import { I18n, t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { dateOfIso } from './pet-dates';
 
@@ -47,22 +48,25 @@ export class PetWeightTabScope extends Scope {
 
   /** Gramas da pesagem nova, ou `undefined` se o texto não é um peso. */
   get newGrams(): number | undefined {
-    const kg = Number(this.newKg.replace(/\./g, '').replace(',', '.'));
+    // separadores do idioma: "12,5" em pt-BR/it-IT, "12.5" em en-US
+    const decimal = I18n.INSTANCE.number(1.5).charAt(1);
+    const text = decimal === ',' ? this.newKg.replace(/\./g, '').replace(',', '.') : this.newKg.replace(/,/g, '');
+    const kg = Number(text);
     return Number.isFinite(kg) && kg > 0 && kg <= 200 ? Math.round(kg * 1000) : undefined;
   }
 
   get kgError(): string | undefined {
-    if (!this.newKg.trim()) return this.submitted ? 'Informe o peso.' : undefined;
-    return this.newGrams === undefined ? 'Peso em quilos, entre 0 e 200 (ex.: 12,5).' : undefined;
+    if (!this.newKg.trim()) return this.submitted ? t('pets.weight.kgRequired') : undefined;
+    return this.newGrams === undefined ? t('pets.weight.kgInvalid') : undefined;
   }
 
   get dateError(): string | undefined {
-    return this.submitted && !this.newDate ? 'Informe a data.' : undefined;
+    return this.submitted && !this.newDate ? t('pets.weight.dateRequired') : undefined;
   }
 
   /** "12,4 kg (+0,3 kg)". */
   get currentLabel(): string {
     const last = this.points.at(-1);
-    return last ? `${last.weightLabel}${last.deltaLabel ? ` (${last.deltaLabel})` : ''}` : 'Sem pesagens';
+    return last ? `${last.weightLabel}${last.deltaLabel ? ` (${last.deltaLabel})` : ''}` : t('pets.weight.currentNone');
   }
 }

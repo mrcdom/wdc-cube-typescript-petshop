@@ -3,6 +3,7 @@
  *
  * Scope da aba "Dados" da ficha do pet: o cadastro (novo ou alteração).
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { AnimalSize } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
@@ -72,7 +73,7 @@ export class PetDataTabScope extends Scope {
 
   /** Nomes das raças, com "Sem raça definida" na frente. */
   get breedOptions(): string[] {
-    return ['Sem raça definida (SRD)', ...this.breeds.map((breed) => breed.label)];
+    return [t('pets.data.noBreed'), ...this.breeds.map((breed) => breed.label)];
   }
 
   get breedIndex(): number {
@@ -81,7 +82,7 @@ export class PetDataTabScope extends Scope {
 
   /** Nomes dos portes. */
   get sizeOptions(): string[] {
-    return SIZE_CODES.map((code) => `${SIZE_LABELS[code]} (${code})`);
+    return SIZE_CODES.map((code) => t('pets.data.sizeOption', { label: SIZE_LABELS[code], code }));
   }
 
   get sizeIndex(): number {
@@ -94,19 +95,19 @@ export class PetDataTabScope extends Scope {
   }
 
   get nameError(): string | undefined {
-    return this.submitted && !this.name.trim() ? 'Informe o nome do pet.' : undefined;
+    return this.submitted && !this.name.trim() ? t('pets.data.nameRequired') : undefined;
   }
 
   get speciesError(): string | undefined {
-    return this.submitted && !this.speciesId ? 'Escolha a espécie.' : undefined;
+    return this.submitted && !this.speciesId ? t('pets.data.speciesRequired') : undefined;
   }
 
   get customerError(): string | undefined {
-    return this.submitted && this.isNew && this.customerId === undefined ? 'Escolha o tutor.' : undefined;
+    return this.submitted && this.isNew && this.customerId === undefined ? t('pets.data.ownerRequired') : undefined;
   }
 
   get birthError(): string | undefined {
-    return this.birth && this.birth > Clock.INSTANCE.today() ? 'O nascimento não pode ser no futuro.' : undefined;
+    return this.birth && this.birth > Clock.INSTANCE.today() ? t('pets.data.birthFuture') : undefined;
   }
 
   /** Dá para salvar. */
