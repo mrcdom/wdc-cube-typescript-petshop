@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `GET /agenda/livres` no servidor: de 15 em 15 minutos, dentro do horário da unidade, sem conflito (a
+ * recepção não tem conflito) e depois de agora.
+ */
+import { FreeSlotQuery, type FreeSlot } from 'petshop-api';
+import { UserCriteria } from '../../data/criteria';
+import { fail, type ResourceDeps } from '../../rest/resource';
+import type { ServerSession } from '../../rest/server-session';
+import { CATEGORY_PROFILE, openHours, workUnitOf } from '../../seed/schedule';
+import { absMinutes, at, dateTimeOfAbs, dayNumber } from '../../util/dates';
+import { activeVisitsOf, overlapping, queryDateOf, queryIdOf, queryText, readServices, unitOfQuery } from './schedule_mapping';
+
+export class FreeSlotQueryResource extends FreeSlotQuery {
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
+
+  override async run(session: ServerSession): Promise<FreeSlotQuery.Outcome> {
+    const { data } = this.deps;
+    const q = this.queryParams;
+    const unitId = await unitOfQuery({ data, user: session.currentUser }, q['unidade']);
+    const date = queryDateOf(q['data'], 'data') ?? data.context.now().slice(0, 10);
+    const ids = (queryText(q['servicos']) ?? '').split(',').filter(Boolean).map(Number);
+    if (ids.some((id) => !Number.isInteger(id))) throw fail(FreeSlotQuery.Errors.ServicesParam, 'schedule.servicesParam');
+    const services = await readServices(data, ids);
+    const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
+    const profile = CATEGORY_PROFILE[services[0]!.category];
+    const onlyId = queryIdOf(q['profissional'], 'profissional');
+    const unit = (await data.units.fetchById(unitId))!;
+    const hours = openHours(unit, date);
+    if (!hours) return this.outcome({ slots: [] });
+    const dayStart = dayNumber(date) * 1440;
+    const now = absMinutes(data.context.now());
+    const slots: FreeSlot[] = [];
+    const users = new UserCriteria().profile().eq(profile).unitId().eq(unitId);
+    if (onlyId !== undefined) users.userId().eq(onlyId);
+    for (const user of await data.users.list(users)) {
+      if (workUnitOf(user, date) !== unitId) continue;
+      const busy = profile !== 'recepcao' ? await activeVisitsOf(data, user.id) : [];
+      for (let t = hours[0]; t + minutes <= hours[1]; t += 15) {
+        const start = dayStart + t;
+        if (start <= now) continue;
+        if (profile !== 'recepcao' && (await overlapping(data, busy, start, start + minutes))) continue;
+        slots.push({ professionalId: user.id, professionalName: user.name, start: at(date, t), end: dateTimeOfAbs(start + minutes) });
+      }
+    }
+    return this.outcome({ slots });
+  }
+}

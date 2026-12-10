@@ -13,7 +13,7 @@ import { demoRoutes } from './resources/demo';
 import { FILE_RESOURCES } from './resources/files/index';
 import { reportRoutes } from './resources/reports';
 import { salesRoutes } from './resources/sales';
-import { scheduleRoutes } from './resources/schedule';
+import { SCHEDULE_RESOURCES } from './resources/schedule/index';
 import { SESSION_RESOURCES } from './resources/session/index';
 import { UNIT_RESOURCES } from './resources/units/index';
 import { actionRoute } from './rest/resource';
@@ -30,7 +30,7 @@ export const ROUTES: readonly Route[] = [
   ...SESSION_RESOURCES.map(actionRoute),
   ...UNIT_RESOURCES.map(actionRoute),
   ...customerRoutes,
-  ...scheduleRoutes,
+  ...SCHEDULE_RESOURCES.map(actionRoute),
   ...catalogRoutes,
   ...salesRoutes,
   ...campaignRoutes,
