@@ -43,8 +43,8 @@ function hit(over: Partial<SearchHit>): SearchHit {
   return { key: 'p1', kind: 'produto', refId: 1, name: 'x', detail: '', price: 1000, priceLabel: '', stockLabel: '', available: true, ...over };
 }
 
-const BANHO: Service = { id: 7, category: 'banho', name: 'Banho', minutes: 60, prices: { P: 4000, M: 5000, G: 6000 }, color: '#00f' };
-const HOTEL: Service = { id: 8, category: 'hospedagem', name: 'Banho e hotel', minutes: 60, prices: { P: 1, M: 1, G: 1 }, color: '#f00' };
+const BANHO: Service = { id: 7, category: 'banho', name: 'Banho', minutes: 60, prices: { P: 4000, M: 5000, G: 6000, GG: 7000 }, color: '#00f' };
+const HOTEL: Service = { id: 8, category: 'hospedagem', name: 'Banho e hotel', minutes: 60, prices: { P: 1, M: 1, G: 1, GG: 1 }, color: '#f00' };
 
 function product(id: number, ean: string): PosProductHit {
   return { id, name: `P${id}`, sku: `S${id}`, ean, price: 100, stock: 1, active: true, categoryName: 'c' };
@@ -126,7 +126,12 @@ describe('Vendas: consulta (sales-query)', () => {
 
   it('a ordem aceita só colunas ordenáveis, no máximo duas; a padrão vira vazia', () => {
     expect(normalizeSalesSort([{ field: 'at', desc: true }])).toEqual([]);
-    expect(normalizeSalesSort([{ field: 'nope', desc: false }, { field: 'total', desc: false }])).toEqual([{ field: 'total', desc: false }]);
+    expect(
+      normalizeSalesSort([
+        { field: 'nope', desc: false },
+        { field: 'total', desc: false },
+      ]),
+    ).toEqual([{ field: 'total', desc: false }]);
     expect(normalizeSalesSort(['id', 'total', 'status'].map((field) => ({ field, desc: false })))).toHaveLength(2);
   });
 

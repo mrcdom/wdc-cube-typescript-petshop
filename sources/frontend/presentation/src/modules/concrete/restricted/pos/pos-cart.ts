@@ -20,9 +20,7 @@ export function cartItemsOf(lines: readonly SaleItemLine[]): SaleItemInput[] {
 /** Os itens com mais um: um produto que já está no carrinho soma 1; o serviço também, se no mesmo preço. */
 export function itemsWithHit(lines: readonly SaleItemLine[], hit: SearchHit, size: AnimalSize): SaleItemInput[] {
   const items = cartItemsOf(lines);
-  const index = lines.findIndex(
-    (line) => line.kind === hit.kind && line.refId === hit.refId && (hit.kind === 'produto' || line.price === hit.price),
-  );
+  const index = lines.findIndex((line) => line.kind === hit.kind && line.refId === hit.refId && (hit.kind === 'produto' || line.price === hit.price));
   if (index >= 0) items[index] = { ...items[index]!, quantity: items[index]!.quantity + 1 };
   else items.push({ kind: hit.kind, refId: hit.refId, quantity: 1, discount: 0, ...(hit.kind === 'servico' && { size }) });
   return items;
@@ -49,17 +47,10 @@ export function itemsWithout(lines: readonly SaleItemLine[], key: string): SaleI
 }
 
 /** O resultado da busca de `query`: produtos (código de barras exato primeiro) e serviços de balcão. */
-export function searchResultsOf(
-  query: string,
-  items: readonly PosProductHit[],
-  services: readonly Service[],
-  size: AnimalSize,
-): SearchHit[] {
+export function searchResultsOf(query: string, items: readonly PosProductHit[], services: readonly Service[], size: AnimalSize): SearchHit[] {
   if (query.length < MIN_SEARCH) return [];
   const wanted = plain(query);
-  const counter = services
-    .filter((service) => isCounterService(service) && plain(service.name).includes(wanted))
-    .map((service) => serviceHitOf(service, size));
+  const counter = services.filter((service) => isCounterService(service) && plain(service.name).includes(wanted)).map((service) => serviceHitOf(service, size));
   const products = [...items].sort((a, b) => Number(b.ean === query) - Number(a.ean === query)).map(productHitOf);
   return [...products, ...counter];
 }
