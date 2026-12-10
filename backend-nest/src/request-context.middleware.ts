@@ -3,18 +3,16 @@
  *
  * Abre o contexto do pedido (`RequestContext`) e lê o corpo. O analisador de corpo do Nest fica desligado: o corpo
  * é lido aqui, inteiro, para valer a mesma regra do roteador neutro — o JSON é lido pela rota que o pede, sem olhar
- * o `Content-Type`, e um JSON malformado só é erro (400 `request.badJson`) se a rota exigir um objeto
- * (`ObjectBodyPipe`). `req.body` fica com o valor lido, `BAD_JSON` ou `undefined` (vazio); `req.rawBody`, com os bytes
+ * o `Content-Type`, e um JSON malformado só é erro (400 `request.badJson`) se a rota exigir um objeto (o
+ * Resource decide: `objectBody` ou `lenientBody`). `req.body` fica com o valor lido, `BAD_JSON` (do núcleo) ou
+ * `undefined` (vazio); `req.rawBody`, com os bytes
  * (o adaptador genérico refaz o `Request` com eles: formulários e CSV).
  */
 import { Inject, Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import { negotiate, Translator, type PetshopBackend, type Server } from 'petshop-core';
+import { BAD_JSON, negotiate, Translator, type PetshopBackend, type Server } from 'petshop-core';
 import { RequestContext, RequestState } from './request-context';
 import { BACKEND, CORE_SERVER } from './tokens';
-
-/** Corpo que não é JSON válido. */
-export const BAD_JSON = Symbol('BAD_JSON');
 
 /** Teto do corpo (fotos e anexos da demonstração). */
 const MAX_BODY = 25 * 1024 * 1024;

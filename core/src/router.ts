@@ -14,16 +14,21 @@ import { fileRoutes } from './resources/files';
 import { reportRoutes } from './resources/reports';
 import { salesRoutes } from './resources/sales';
 import { scheduleRoutes } from './resources/schedule';
-import { sessionRoutes } from './resources/session';
-import { unitRoutes } from './resources/units';
+import { SESSION_RESOURCES } from './resources/session/index';
+import { UNIT_RESOURCES } from './resources/units/index';
+import { actionRoute } from './rest/resource';
 import { compile, type Route } from './route';
 import type { PetshopBackend } from './data/petshop-data';
 import { Server, type ServerOptions } from './server';
 
-/** Todas as rotas, na ordem de busca (as fixas antes das com parâmetro do mesmo prefixo). */
+/**
+ * Todas as rotas, na ordem de busca (as fixas antes das com parâmetro do mesmo prefixo). Os assuntos convertidos
+ * para ações entram pelos seus Resources (`actionRoute`: rota e perfis da ação, Resource novo a cada pedido); os
+ * demais, pelas rotas `{ run(ctx) }` de antes, até serem convertidos.
+ */
 export const ROUTES: readonly Route[] = [
-  ...sessionRoutes,
-  ...unitRoutes,
+  ...SESSION_RESOURCES.map(actionRoute),
+  ...UNIT_RESOURCES.map(actionRoute),
   ...customerRoutes,
   ...scheduleRoutes,
   ...catalogRoutes,

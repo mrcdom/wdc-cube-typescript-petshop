@@ -15,7 +15,7 @@ import type { PetshopBackend, PetshopData } from './data/petshop-data';
 import { failure, HttpError, json, noContent } from './http';
 import { negotiate, Translator, type Msg } from './i18n/i18n';
 import type { CompiledRoute, Ctx } from './route';
-import { userIdOfToken } from './services/session';
+import { userIdOfToken } from './resources/session/credentials';
 import { localNow } from './util/dates';
 
 /** Tarefa lenta, acompanhada por `GET /tarefas/:id`. */

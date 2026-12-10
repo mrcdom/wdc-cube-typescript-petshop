@@ -1,40 +1,47 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/sessao`: entrar, consultar a sessão do token, sair e pedir recuperação de senha. As regras são as do núcleo
- * (`sessionService`); aqui ficam só o caminho, o estado HTTP e a sessão exigida ou não.
+ * `/sessao` (assunto `session`): entrar, a sessão do token, sair e recuperar a senha. Cada método instancia o
+ * Resource do núcleo com as dependências, passa o que veio no pedido pela forma fluente da ação e devolve o Outcome
+ * como resposta (`execute`). Perfis e rota pública vêm da ação (`@Action`).
  */
-import { Body, Controller, Delete, Get, Headers, HttpCode, Module, Post } from '@nestjs/common';
-import type { Session } from 'petshop-contract';
-import { sessionService, type Caller, type PetshopData } from 'petshop-core';
-import { LenientBodyPipe } from '../pipes';
-import { CurrentCaller, CurrentData } from '../request-context';
-import { Public } from '../tokens';
+import { Body, Controller, Delete, Get, Module, Post } from '@nestjs/common';
+import { SessionCreate, SessionDelete, SessionGet, SessionRecover } from 'petshop-api';
+import {
+  SessionCreateResource,
+  SessionDeleteResource,
+  SessionGetResource,
+  SessionRecoverResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-core';
+import { Action, CurrentSession, Deps, execute } from '../actions';
 
 @Controller('sessao')
 export class SessionController {
   @Post()
-  @Public()
-  @HttpCode(200)
-  login(@CurrentData() data: PetshopData, @Body(LenientBodyPipe) body: unknown): Promise<Session> {
-    return sessionService.login(data, body);
+  @Action(SessionCreate)
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
+    // o corpo vai como veio: o Resource o lê com tolerância (malformado = vazio = 422)
+    return execute(new SessionCreateResource(deps).fields(body as SessionCreate.Fields), session);
   }
 
   @Get()
-  current(@CurrentCaller() caller: Caller, @Headers('authorization') authorization = ''): Promise<Session> {
-    return sessionService.sessionOf(caller, authorization.slice('Bearer '.length));
+  @Action(SessionGet)
+  current(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
+    return execute(new SessionGetResource(deps), session);
   }
 
   @Delete()
-  @Public()
-  @HttpCode(204)
-  logout(): void {}
+  @Action(SessionDelete)
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
+    return execute(new SessionDeleteResource(deps), session);
+  }
 
   @Post('recuperar')
-  @Public()
-  @HttpCode(204)
-  recover(@Body(LenientBodyPipe) body: unknown): void {
-    sessionService.recover(body);
+  @Action(SessionRecover)
+  recover(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
+    return execute(new SessionRecoverResource(deps).fields(body as SessionRecover.Fields), session);
   }
 }
 

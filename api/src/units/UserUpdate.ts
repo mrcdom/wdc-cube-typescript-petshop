@@ -18,9 +18,9 @@ export class UserUpdate extends RestAction<UserUpdate.Outcome> {
     return this;
   }
 
-  /** Os campos a gravar (os ausentes ficam como estão; `login` é ignorado). */
+  /** Os campos a gravar (os ausentes ficam como estão; `login` é ignorado); substitui o corpo. */
   fields(fields: UserUpdate.Fields): this {
-    this.body = { ...fields };
+    this.body = fields;
     return this;
   }
 

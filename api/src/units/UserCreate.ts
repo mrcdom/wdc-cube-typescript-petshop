@@ -14,9 +14,9 @@ export class UserCreate extends RestAction<UserCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/usuarios' };
   static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
 
-  /** Os campos do usuário (`login` obrigatório aqui). */
+  /** Os campos do usuário (`login` obrigatório aqui); substitui o corpo. */
   fields(fields: UserCreate.Fields): this {
-    this.body = { ...fields };
+    this.body = fields;
     return this;
   }
 

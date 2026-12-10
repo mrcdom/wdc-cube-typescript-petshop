@@ -18,6 +18,12 @@ export class SessionRecover extends RestAction<SessionRecover.Outcome> {
     return this.bodyField('login', login);
   }
 
+  /** O corpo inteiro (substitui o que houver). */
+  fields(fields: SessionRecover.Fields): this {
+    this.body = fields;
+    return this;
+  }
+
   protected override decode(reply: RestReply): SessionRecover.Outcome {
     return this.decoded(reply, {});
   }
@@ -28,6 +34,11 @@ export class SessionRecover extends RestAction<SessionRecover.Outcome> {
 }
 
 export namespace SessionRecover {
+  /** O corpo do pedido. */
+  export interface Fields {
+    login: string;
+  }
+
   export type Outcome = RestOutcome;
 
   export const Errors = {

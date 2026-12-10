@@ -1,0 +1,39 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `PUT /usuarios/:id` no servidor: o gerente altera qualquer um (nome, perfil, unidades, senha); os demais, só a si
+ * mesmos (nome e senha). A regra de quem altera quem depende dos dados (o alvo), então fica aqui, não nos perfis
+ * da ação.
+ */
+import { PROFILES, UserUpdate } from 'petshop-api';
+import { initialsOf } from '../../seed/users';
+import { oneOf, str } from '../../validate';
+import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import type { ServerSession } from '../../rest/server-session';
+import { passwordHash } from '../session/credentials';
+import { findUser, readPassword, readUnitIds } from './unit_mapping';
+
+export class UserUpdateResource extends UserUpdate {
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
+
+  override async run(session: ServerSession): Promise<UserUpdate.Outcome> {
+    const caller = { data: this.deps.data, user: session.currentUser };
+    const { data } = caller;
+    const id = pathId(this.pathParams['id']);
+    const body = objectBody(this.body);
+    const user = await findUser(caller, id);
+    const self = user.id === caller.user.id;
+    const manager = caller.user.profile === 'gerente';
+    if (!self && !manager) throw fail(UserUpdate.Errors.NotYourself, 'server.forbidden');
+    const name = str(body, 'name', { label: 'Nome', required: false, min: 3, max: 60 }) ?? user.name;
+    const profile = manager ? (oneOf(body, 'profile', PROFILES, { label: 'Perfil', required: false }) ?? user.profile) : user.profile;
+    if (self && profile !== user.profile) throw fail(UserUpdate.Errors.Invalid, 'units.ownProfile');
+    const unitIds = manager && body['unitIds'] !== undefined ? await readUnitIds(caller, body) : user.unitIds;
+    const password = readPassword(body);
+    if (password) await data.passwords.save({ id: user.id, hash: passwordHash(password) });
+    const saved = await data.users.save({ ...user, name, profile, unitIds, initials: initialsOf(name) });
+    return this.outcome({ user: saved });
+  }
+}

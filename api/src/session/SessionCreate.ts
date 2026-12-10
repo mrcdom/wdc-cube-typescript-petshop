@@ -14,6 +14,12 @@ export class SessionCreate extends RestAction<SessionCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/sessao' };
   static override readonly profiles: RestProfiles = 'public';
 
+  /** Os dois campos de uma vez (substitui o corpo). */
+  fields(fields: SessionCreate.Fields): this {
+    this.body = fields;
+    return this;
+  }
+
   /** Login (o servidor ignora caixa e espaços nas pontas). */
   login(login: string): this {
     return this.bodyField('login', login);

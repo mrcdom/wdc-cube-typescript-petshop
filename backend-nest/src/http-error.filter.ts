@@ -2,12 +2,13 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Filtro de exceções: o mesmo `{ code, message }` e os mesmos estados do roteador neutro. `HttpError` do núcleo
- * (validação, conflito, sessão, perfil...) vira a sua resposta, com a mensagem no idioma do pedido; rota que o Nest
+ * (validação, conflito, sessão, perfil...) vira a sua resposta, com a mensagem no idioma do pedido; `RestError`
+ * (erro estruturado de uma ação, com a mensagem já pronta), também; rota que o Nest
  * não conhece, 404 `nao_encontrado`; qualquer outro erro, 500 `interno` (e vai para o registro).
  */
 import { Catch, HttpException, Logger, NotFoundException, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import type { ApiErrorBody } from 'petshop-contract';
+import { RestError, type RestErrorBody } from 'petshop-api';
 import { HttpError, negotiate, Translator } from 'petshop-core';
 import { RequestContext } from './request-context';
 
@@ -21,10 +22,13 @@ export class HttpErrorFilter implements ExceptionFilter {
     const res = http.getResponse<Response>();
     const i18n = RequestContext.find()?.i18n ?? Translator.of(negotiate(req.headers['accept-language'] ?? null));
     let status: number;
-    let body: ApiErrorBody;
+    let body: RestErrorBody;
     if (caught instanceof HttpError) {
       status = caught.status;
       body = { code: caught.code, message: i18n.t(caught.msg) };
+    } else if (caught instanceof RestError) {
+      status = caught.status;
+      body = caught.toBody();
     } else if (caught instanceof NotFoundException) {
       status = 404;
       body = { code: 'nao_encontrado', message: i18n.t('server.notFound') };

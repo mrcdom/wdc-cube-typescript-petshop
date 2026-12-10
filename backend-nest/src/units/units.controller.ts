@@ -1,66 +1,79 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Unidades e usuários (Configurações). Os controladores declaram as rotas e os perfis; as regras são as do núcleo
- * (`unitService`), as mesmas que o roteador neutro do worker chama.
+ * Unidades e usuários (assunto `units`, Configurações). Um controlador por recurso do assunto; cada método
+ * instancia o Resource do núcleo com as dependências, passa caminho e corpo pela forma fluente da ação e devolve o
+ * Outcome como resposta (`execute`). Os perfis vêm da ação (`@Action`); as regras e a validação, do Resource.
  */
-import { Body, Controller, Delete, Get, HttpCode, Module, Param, Post, Put } from '@nestjs/common';
-import type { Unit, User } from 'petshop-contract';
-import { unitService, type Body as JsonBody, type Caller } from 'petshop-core';
-import { IdPipe, ObjectBodyPipe } from '../pipes';
-import { CurrentCaller } from '../request-context';
-import { Profiles } from '../tokens';
-
-const P = unitService.UNIT_PROFILES;
+import { Body, Controller, Delete, Get, Module, Param, Post, Put } from '@nestjs/common';
+import { UnitGet, UnitQuery, UnitUpdate, UserCreate, UserDelete, UserGet, UserQuery, UserUpdate } from 'petshop-api';
+import {
+  UnitGetResource,
+  UnitQueryResource,
+  UnitUpdateResource,
+  UserCreateResource,
+  UserDeleteResource,
+  UserGetResource,
+  UserQueryResource,
+  UserUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-core';
+import { Action, CurrentSession, Deps, execute } from '../actions';
+import { IdPipe } from '../pipes';
 
 @Controller('unidades')
 export class UnitsController {
   @Get()
-  list(@CurrentCaller() caller: Caller): Promise<Unit[]> {
-    return unitService.listUnits(caller);
+  @Action(UnitQuery)
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
+    return execute(new UnitQueryResource(deps), session);
   }
 
   @Get(':id')
-  get(@CurrentCaller() caller: Caller, @Param('id', IdPipe) id: number): Promise<Unit> {
-    return unitService.getUnit(caller, id);
+  @Action(UnitGet)
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
+    return execute(new UnitGetResource(deps).id(id), session);
   }
 
   @Put(':id')
-  @Profiles(...P.updateUnit)
-  update(@CurrentCaller() caller: Caller, @Param('id', IdPipe) id: number, @Body(ObjectBodyPipe) body: JsonBody): Promise<Unit> {
-    return unitService.updateUnit(caller, id, body);
+  @Action(UnitUpdate)
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
+    // o corpo vai como veio (o Resource confere que é um objeto e valida os campos)
+    return execute(new UnitUpdateResource(deps).id(id).changes(body as UnitUpdate.Fields), session);
   }
 }
 
 @Controller('usuarios')
 export class UsersController {
   @Get()
-  list(@CurrentCaller() caller: Caller): Promise<User[]> {
-    return unitService.listUsers(caller);
+  @Action(UserQuery)
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
+    return execute(new UserQueryResource(deps), session);
   }
 
   @Get(':id')
-  get(@CurrentCaller() caller: Caller, @Param('id', IdPipe) id: number): Promise<User> {
-    return unitService.getUser(caller, id);
+  @Action(UserGet)
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
+    return execute(new UserGetResource(deps).id(id), session);
   }
 
   @Post()
-  @Profiles(...P.createUser)
-  @HttpCode(201)
-  create(@CurrentCaller() caller: Caller, @Body(ObjectBodyPipe) body: JsonBody): Promise<User> {
-    return unitService.createUser(caller, body);
+  @Action(UserCreate)
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
+    return execute(new UserCreateResource(deps).fields(body as UserCreate.Fields), session);
   }
 
   @Put(':id')
-  update(@CurrentCaller() caller: Caller, @Param('id', IdPipe) id: number, @Body(ObjectBodyPipe) body: JsonBody): Promise<User> {
-    return unitService.updateUser(caller, id, body);
+  @Action(UserUpdate)
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
+    return execute(new UserUpdateResource(deps).id(id).fields(body as UserUpdate.Fields), session);
   }
 
   @Delete(':id')
-  @Profiles(...P.deleteUser)
-  @HttpCode(204)
-  remove(@CurrentCaller() caller: Caller, @Param('id', IdPipe) id: number): Promise<void> {
-    return unitService.deleteUser(caller, id);
+  @Action(UserDelete)
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
+    return execute(new UserDeleteResource(deps).id(id), session);
   }
 }
 

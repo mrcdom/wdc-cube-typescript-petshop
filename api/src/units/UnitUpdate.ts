@@ -22,9 +22,9 @@ export class UnitUpdate extends RestAction<UnitUpdate.Outcome> {
     return this;
   }
 
-  /** Várias alterações de uma vez. */
+  /** Várias alterações de uma vez (substitui o corpo; os campos `undefined` não vão). */
   changes(changes: UnitChanges): this {
-    for (const [name, value] of Object.entries(changes)) if (value !== undefined) this.bodyField(name, value);
+    this.body = changes;
     return this;
   }
 

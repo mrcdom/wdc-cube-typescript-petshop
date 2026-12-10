@@ -8,11 +8,26 @@ export { createApi, ROUTES, type HandleOptions, type PetshopApi } from './router
 export { Server, userOfToken, type ServerOptions, type Task } from './server';
 export { compile, type Caller, type CompiledRoute, type Ctx, type Route } from './route';
 
-// :: Serviços tipados (chamados pelo roteador neutro e pelos controladores do Nest)
-export * as sessionService from './services/session';
-export * as unitService from './services/units';
-export type { Body } from './services/units';
 export { HttpError, badRequest, failure, json, notFound } from './http';
+
+// :: API por ações: a sessão do servidor, a infraestrutura dos Resources e os assuntos convertidos
+export { ServerSession, type ServerClock, type SessionHeaders } from './rest/server-session';
+export {
+  actionRoute,
+  BAD_JSON,
+  fail,
+  fillFromRequest,
+  lenientBody,
+  objectBody,
+  pathId,
+  responseOf,
+  serverSessionOf,
+  type Resource,
+  type ResourceClass,
+  type ResourceDeps,
+} from './rest/resource';
+export * from './resources/session/index';
+export * from './resources/units/index';
 
 // :: Dados
 export type { DataContext } from './data/context';
