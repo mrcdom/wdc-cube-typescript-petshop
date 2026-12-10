@@ -5,6 +5,25 @@
  * aponta a chave que falta ou sobra. Mensagens em ICU MessageFormat: `{name}`, `{count, plural, one {...} other {...}}`
  * e `#` (o número do plural). Aspas simples são escape no ICU: use ’ (tipográfica) no texto.
  */
+import type { Shape } from './shape';
+import * as dashboard from './modules/dashboard';
+import * as reports from './modules/reports';
+import * as schedule from './modules/schedule';
+import * as customers from './modules/customers';
+import * as pets from './modules/pets';
+import * as pos from './modules/pos';
+import * as sales from './modules/sales';
+import * as cash from './modules/cash';
+import * as services from './modules/services';
+import * as products from './modules/products';
+import * as stock from './modules/stock';
+import * as suppliers from './modules/suppliers';
+import * as campaigns from './modules/campaigns';
+import * as breeds from './modules/breeds';
+import * as tour from './modules/tour';
+import * as settings from './modules/settings';
+import * as components from './modules/components';
+import * as domain from './modules/domain';
 
 export const ptBR = {
   common: {
@@ -84,8 +103,25 @@ export const ptBR = {
     themeFamily: 'A do tema',
     px: '{size} px',
   },
+  // por módulo (um arquivo cada, em modules/)
+  dashboard: dashboard.pt,
+  reports: reports.pt,
+  schedule: schedule.pt,
+  customers: customers.pt,
+  pets: pets.pt,
+  pos: pos.pt,
+  sales: sales.pt,
+  cash: cash.pt,
+  services: services.pt,
+  products: products.pt,
+  stock: stock.pt,
+  suppliers: suppliers.pt,
+  campaigns: campaigns.pt,
+  breeds: breeds.pt,
+  tour: tour.pt,
+  settings: settings.pt,
+  components: components.pt,
+  domain: domain.pt,
 };
 
-/** A forma de um catálogo: as mesmas chaves do base, com texto em cada folha. */
-type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 export type Messages = Shape<typeof ptBR>;

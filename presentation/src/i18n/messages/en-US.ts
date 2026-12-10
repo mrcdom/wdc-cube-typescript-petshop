@@ -3,6 +3,24 @@
  *
  * Catálogo em inglês dos EUA (mesmas chaves do pt-BR).
  */
+import * as dashboard from './modules/dashboard';
+import * as reports from './modules/reports';
+import * as schedule from './modules/schedule';
+import * as customers from './modules/customers';
+import * as pets from './modules/pets';
+import * as pos from './modules/pos';
+import * as sales from './modules/sales';
+import * as cash from './modules/cash';
+import * as services from './modules/services';
+import * as products from './modules/products';
+import * as stock from './modules/stock';
+import * as suppliers from './modules/suppliers';
+import * as campaigns from './modules/campaigns';
+import * as breeds from './modules/breeds';
+import * as tour from './modules/tour';
+import * as settings from './modules/settings';
+import * as components from './modules/components';
+import * as domain from './modules/domain';
 import type { Messages } from './pt-BR';
 
 export const enUS = {
@@ -83,4 +101,23 @@ export const enUS = {
     themeFamily: 'Theme default',
     px: '{size} px',
   },
+  // por módulo (um arquivo cada, em modules/)
+  dashboard: dashboard.en,
+  reports: reports.en,
+  schedule: schedule.en,
+  customers: customers.en,
+  pets: pets.en,
+  pos: pos.en,
+  sales: sales.en,
+  cash: cash.en,
+  services: services.en,
+  products: products.en,
+  stock: stock.en,
+  suppliers: suppliers.en,
+  campaigns: campaigns.en,
+  breeds: breeds.en,
+  tour: tour.en,
+  settings: settings.en,
+  components: components.en,
+  domain: domain.en,
 } satisfies Messages;

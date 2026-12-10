@@ -3,6 +3,24 @@
  *
  * Catálogo em italiano (mesmas chaves do pt-BR).
  */
+import * as dashboard from './modules/dashboard';
+import * as reports from './modules/reports';
+import * as schedule from './modules/schedule';
+import * as customers from './modules/customers';
+import * as pets from './modules/pets';
+import * as pos from './modules/pos';
+import * as sales from './modules/sales';
+import * as cash from './modules/cash';
+import * as services from './modules/services';
+import * as products from './modules/products';
+import * as stock from './modules/stock';
+import * as suppliers from './modules/suppliers';
+import * as campaigns from './modules/campaigns';
+import * as breeds from './modules/breeds';
+import * as tour from './modules/tour';
+import * as settings from './modules/settings';
+import * as components from './modules/components';
+import * as domain from './modules/domain';
 import type { Messages } from './pt-BR';
 
 export const itIT = {
@@ -83,4 +101,23 @@ export const itIT = {
     themeFamily: 'Quella del tema',
     px: '{size} px',
   },
+  // por módulo (um arquivo cada, em modules/)
+  dashboard: dashboard.it,
+  reports: reports.it,
+  schedule: schedule.it,
+  customers: customers.it,
+  pets: pets.it,
+  pos: pos.it,
+  sales: sales.it,
+  cash: cash.it,
+  services: services.it,
+  products: products.it,
+  stock: stock.it,
+  suppliers: suppliers.it,
+  campaigns: campaigns.it,
+  breeds: breeds.it,
+  tour: tour.it,
+  settings: settings.it,
+  components: components.it,
+  domain: domain.it,
 } satisfies Messages;
