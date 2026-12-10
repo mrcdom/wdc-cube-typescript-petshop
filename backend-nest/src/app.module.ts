@@ -8,6 +8,7 @@
 import { Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { CoreRoutesModule } from './core-routes/core-routes.controller';
+import { HealthModule } from './health.controller';
 import { HttpErrorFilter } from './http-error.filter';
 import { SimulationInterceptor, TransactionInterceptor, WebResponseInterceptor } from './interceptors';
 import { RequestContextMiddleware } from './request-context.middleware';
@@ -22,7 +23,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       global: true,
-      imports: [SessionModule, UnitsModule, CoreRoutesModule],
+      imports: [HealthModule, SessionModule, UnitsModule, CoreRoutesModule],
       providers: [
         { provide: BACKEND, useValue: backend },
         { provide: CORE_SERVER, useValue: server },

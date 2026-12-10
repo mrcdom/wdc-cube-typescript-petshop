@@ -1,0 +1,52 @@
+# Distribuição cliente-servidor: PostgreSQL 19, a API NestJS e o SPA no nginx (que repassa /api à API).
+#
+#   pnpm docker:prepare            # bibliotecas do framework em vendor/ (enquanto não estão no npm)
+#   docker compose up -d --build   # http://localhost:8080  (ana / petshop)
+#
+# Portas no hospedeiro: PETSHOP_WEB_PORT (8080) e PETSHOP_DB_PORT (5433, para rodar o Nest fora do Docker).
+name: petshop
+
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: petshop
+      POSTGRES_DB: petshop
+    volumes:
+      # postgres 18+: os dados ficam em /var/lib/postgresql/<versão>/docker
+      - pgdata:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:${PETSHOP_DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d petshop"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: backend-nest/Dockerfile
+    environment:
+      DATABASE_URL: postgres://postgres:petshop@db:5432/petshop
+      PG_POOL_MAX: "10"
+      # o relógio da demonstração (hoje, agora, a âncora da semente) é o local
+      TZ: ${PETSHOP_TZ:-America/Sao_Paulo}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: app-spa/Dockerfile
+    ports:
+      - "${PETSHOP_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

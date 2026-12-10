@@ -1,0 +1,12 @@
+# O contexto do Docker é a raiz do repositório (backend-nest/Dockerfile e app-spa/Dockerfile): fica de fora o que se
+# gera e se instala de novo dentro da imagem. `vendor/` entra (bibliotecas do framework, ver scripts/docker-prepare.mjs).
+**/node_modules
+**/lib
+**/build
+**/dist
+**/*.tsbuildinfo
+.git
+.claude
+.playwright-mcp
+coverage
+**/.vite

@@ -1,7 +1,7 @@
 {
   // Backend NestJS: o tsc confere os tipos e gera lib/ (lida pela suíte da API); o executável é o pacote do esbuild
-  // (dist/main.js, ver build.mjs), porque o núcleo e os dados são publicados com importações sem extensão. O Nest usa decoradores legados; as
-  // dependências são injetadas por token explícito (`@Inject`), sem depender de `emitDecoratorMetadata`.
+  // (dist/main.js, ver build.mjs). O Nest usa decoradores legados; as dependências são injetadas por token explícito
+  // (`@Inject`), sem depender de `emitDecoratorMetadata`.
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",
