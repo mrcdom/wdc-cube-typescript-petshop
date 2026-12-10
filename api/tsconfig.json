@@ -1,0 +1,19 @@
+{
+  // API por ações: compilada pelo tsc para lib/, como o contrato. Sem DOM nem Node: o que se usa da Fetch API está
+  // declarado à mão em src/platform.d.ts (só tipos; o navegador, o worker e o Node 18+ têm tudo isso).
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "lib",
+    "types": []
+  },
+  "include": ["src"]
+}

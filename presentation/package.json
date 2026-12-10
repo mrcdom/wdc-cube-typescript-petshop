@@ -114,6 +114,7 @@
   },
   "dependencies": {
     "@messageformat/core": "^3.4.1",
+    "petshop-api": "workspace:*",
     "petshop-contract": "workspace:*",
     "wdc-cube": "^1.6.1"
   },

@@ -24,8 +24,13 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2))
 
+  api: {}
+
   api-test:
     dependencies:
+      petshop-api:
+        specifier: workspace:*
+        version: link:../api
       petshop-backend-nest:
         specifier: workspace:*
         version: link:../backend-nest
@@ -128,6 +133,9 @@ importers:
       '@nestjs/platform-express':
         specifier: ^12.6.3
         version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
+      petshop-api:
+        specifier: workspace:*
+        version: link:../api
       petshop-contract:
         specifier: workspace:*
         version: link:../contract
@@ -163,13 +171,20 @@ importers:
         specifier: ^0.28.2
         version: 0.28.2
 
-  contract: {}
+  contract:
+    dependencies:
+      petshop-api:
+        specifier: workspace:*
+        version: link:../api
 
   core:
     dependencies:
       '@messageformat/core':
         specifier: ^3.4.1
         version: 3.4.1
+      petshop-api:
+        specifier: workspace:*
+        version: link:../api
       petshop-contract:
         specifier: workspace:*
         version: link:../contract
@@ -215,6 +230,9 @@ importers:
       '@messageformat/core':
         specifier: ^3.4.1
         version: 3.4.1
+      petshop-api:
+        specifier: workspace:*
+        version: link:../api
       petshop-contract:
         specifier: workspace:*
         version: link:../contract
@@ -224,6 +242,9 @@ importers:
 
   presentation-test:
     dependencies:
+      petshop-api:
+        specifier: workspace:*
+        version: link:../api
       petshop-data-memory:
         specifier: workspace:*
         version: link:../data-memory

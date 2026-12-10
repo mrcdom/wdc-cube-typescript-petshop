@@ -5,7 +5,6 @@
  * o guarda e devolve. Datas em texto ISO (`AAAA-MM-DD` ou `AAAA-MM-DDTHH:MM`),
  * dinheiro em centavos (inteiros), pesos em gramas.
  */
-import type { Profile } from './session';
 
 /** Porte do animal (também a chave da tabela de preços). */
 export const SIZES = ['P', 'M', 'G', 'GG'] as const;
@@ -21,33 +20,6 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const VISIT_STATUSES = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
 /** Situação de um atendimento. */
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
-
-/** Unidade da rede. */
-export interface Unit {
-  id: number;
-  name: string;
-  city: string;
-  state: string;
-  lat: number;
-  long: number;
-  /** Horário por dia da semana (0 = domingo): `['08:00', '18:00']` ou `null` fechado. */
-  hours: ([string, string] | null)[];
-  /** Feriados (datas ISO). */
-  holidays: string[];
-  /** Meta mensal de vendas, em centavos. */
-  monthlyGoal: number;
-}
-
-/** Usuário (cadastro). */
-export interface User {
-  id: number;
-  name: string;
-  login: string;
-  profile: Profile;
-  unitIds: number[];
-  initials: string;
-  hue: number;
-}
 
 /** Tutor (cliente). */
 export interface Customer {

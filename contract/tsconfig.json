@@ -15,5 +15,6 @@
     "outDir": "lib",
     "types": []
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [{ "path": "../api" }]
 }

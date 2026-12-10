@@ -1,13 +1,6 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Erro da API: corpo `{ code, message }` (com o estado HTTP).
+ * Erro da API: agora `RestErrorBody` em `petshop-api` (rest_types).
  */
-
-/** Corpo de erro devolvido pela API. */
-export interface ApiErrorBody {
-  /** Código estável (`credenciais`, `conflito`...). */
-  code: string;
-  /** Mensagem para o usuário, em português. */
-  message: string;
-}
+export type { RestErrorBody as ApiErrorBody } from 'petshop-api';

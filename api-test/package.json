@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "petshop-api": "workspace:*",
     "petshop-backend-nest": "workspace:*",
     "petshop-contract": "workspace:*",
     "petshop-core": "workspace:*",
