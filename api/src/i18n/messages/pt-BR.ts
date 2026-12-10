@@ -218,6 +218,7 @@ export const ptBR = {
     past: 'Não é possível agendar no passado.',
     moveStatus: 'Só atendimentos agendados ou confirmados podem ser movidos.',
     transition: 'Não é possível passar de "{from}" para "{to}".',
+    movedNote: 'Remarcado de {from} para {to}.',
   },
   sales: {
     productMissing: 'Produto inexistente ou inativo.',

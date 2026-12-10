@@ -8,7 +8,7 @@
 import { PAYMENT_METHODS, type PaymentMethod, type Sale } from 'petshop-presentation/domain';
 import { notFound } from '../http';
 import { assertUnit, queryChoice, queryId, type Ctx, type Route } from '../route';
-import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, workUnitOf } from '../seed/schedule';
+import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, serviceCategories, workUnitOf } from '../seed/schedule';
 import { SPECIES } from '../seed/taxonomy';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from '../util/dates';
 import { itemName, memo, stockStatus, userName, visitRow } from './shared';
@@ -171,7 +171,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       id: 'raiz',
       name: ctx.i18n.t('reports.services'),
       value: 0,
-      children: SERVICE_CATEGORIES.map((cat) => ({
+      children: serviceCategories(ctx.i18n.locale).map((cat) => ({
         id: cat.id,
         name: cat.name,
         value: 0,
@@ -222,7 +222,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       row[category] = (row[category] as number) + 1;
       weeks.set(monday, row);
     }
-    return { columns: [{ key: 'week', label: ctx.i18n.field('Semana') }, ...SERVICE_CATEGORIES.map((c) => ({ key: c.id, label: c.name }))], rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))) };
+    return { columns: [{ key: 'week', label: ctx.i18n.field('Semana') }, ...serviceCategories(ctx.i18n.locale).map((c) => ({ key: c.id, label: c.name }))], rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))) };
   },
   'comprados-juntos'(ctx) {
     const scope = scopeOf(ctx, '90d');

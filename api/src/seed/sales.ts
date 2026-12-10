@@ -9,6 +9,10 @@ import { addDays, at, dayNumber, minutesOf } from '../util/dates';
 import type { Rng } from '../util/random';
 import type { SeedContext } from './context';
 import { openHours } from './schedule';
+import { columns, tx } from './text';
+
+const CHANGE_FUND = tx('Change fund', 'Troco', 'Fondo cassa');
+const SAFE_DEPOSIT = tx('Deposit to safe', 'Depósito no cofre', 'Versamento in cassaforte');
 
 /** Abertura padrão do caixa (R$ 200,00). */
 export const CASH_OPENING = 20_000;
@@ -139,12 +143,12 @@ export function generateSales(
     const today = register.date === ctx.anchor;
     const cashIn = cashByRegister.get(register.id) ?? 0;
     const hours = openHours(units[register.unitId - 1]!, register.date)!;
-    if (rng.chance(0.05)) register.movements.push({ kind: 'suprimento', amount: 5000, at: at(register.date, hours[0] + 30), note: 'Troco' });
+    if (rng.chance(0.05)) register.movements.push({ kind: 'suprimento', amount: 5000, at: at(register.date, hours[0] + 30), ...columns('note', CHANGE_FUND) });
     let drawer = register.opening + cashIn;
     for (let k = 0; drawer > 60_000 && k < 2; k++) {
       const amount = Math.round(drawer * 0.6 / 1000) * 1000;
       const minute = Math.min(hours[0] + 240 + k * 120, today ? nowMinutes - 5 : hours[1] - 10);
-      register.movements.push({ kind: 'sangria', amount, at: at(register.date, minute), note: 'Depósito no cofre' });
+      register.movements.push({ kind: 'sangria', amount, at: at(register.date, minute), ...columns('note', SAFE_DEPOSIT) });
       drawer -= amount;
     }
     if (today) continue;

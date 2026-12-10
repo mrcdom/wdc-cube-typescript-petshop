@@ -217,6 +217,7 @@ export const enUS = {
     past: 'Cannot schedule in the past.',
     moveStatus: 'Only scheduled or confirmed appointments can be moved.',
     transition: 'Cannot change from "{from}" to "{to}".',
+    movedNote: 'Rescheduled from {from} to {to}.',
   },
   sales: {
     productMissing: 'Product does not exist or is inactive.',
