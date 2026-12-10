@@ -183,7 +183,7 @@ function nestApi(store: SqlStore, options: ServerOptions & { config: typeof CONF
   })();
   // o servidor do núcleo (tarefas, relógio) só existe depois da partida; quem o usa nos testes espera um pedido antes
   const api: PetshopApi = {
-    get server() {
+    get server(): never {
       throw new Error('API do Nest: use os pedidos HTTP');
     },
     async handle(request) {
