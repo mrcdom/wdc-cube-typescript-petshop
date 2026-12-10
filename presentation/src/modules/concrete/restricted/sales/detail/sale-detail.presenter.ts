@@ -5,11 +5,13 @@
  * gerente estorna uma venda paga). Quem muda a venda avisa a lista (`refresh`); fechar não avisa.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
+import { SaleGet, SaleReceiptGet, SaleUpdate } from 'petshop-api';
 import { formatDateTime, formatMoney } from '../../../../../domain/index';
+import { apiSession } from '../../../../../infra/index';
 import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { paymentLabelOf, saleItemLineOf } from '../sale-lines';
-import { apiFailureMessage, SalesApi } from '../sales.api';
+import { apiFailureMessage } from '../sale-tasks';
 import { SalesKeys } from '../sales.key';
 import type { SalesPresenter } from '../sales.presenter';
 import type { SaleDetail } from '../sales.types';
@@ -77,7 +79,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     this.scope.cancelling = true;
     this.scope.error = undefined;
     try {
-      this.show(await SalesApi.INSTANCE.cancel(id));
+      this.show((await new SaleUpdate().id(id).cancel().run(apiSession())).sale);
       this.scope.receiptHtml = undefined;
     } catch (caught) {
       const message = apiFailureMessage(caught);
@@ -96,7 +98,8 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     if (id === undefined) return;
     this.scope.loadingReceipt = true;
     try {
-      this.scope.receiptHtml = await SalesApi.INSTANCE.receipt(id);
+      const { receipt } = await new SaleReceiptGet().id(id).run(apiSession());
+      this.scope.receiptHtml = await receipt.content.text();
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
@@ -117,7 +120,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     this.scope.loading = true;
     this.scope.error = undefined;
     try {
-      const sale = await SalesApi.INSTANCE.get(id);
+      const { sale } = await new SaleGet().id(id).run(apiSession());
       if (token === this.pending) this.show(sale);
     } catch (caught) {
       if (token === this.pending) this.fail(caught);
@@ -132,7 +135,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     this.scope.error = undefined;
     this.scope.receiptHtml = undefined;
     void this.deliver(
-      SalesApi.INSTANCE.get(id),
+      new SaleGet().id(id).run(apiSession()).then(({ sale }) => sale),
       (sale) => {
         if (token === this.pending) this.show(sale);
       },

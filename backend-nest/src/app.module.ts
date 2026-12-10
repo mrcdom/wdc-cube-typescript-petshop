@@ -17,6 +17,8 @@ import { SessionGuard } from './session.guard';
 import { SessionModule } from './session/session.controller';
 import { BACKEND, CORE_SERVER, SERVER_OPTIONS, type PetshopNestOptions } from './tokens';
 import { UnitsModule } from './units/units.controller';
+import { SalesModule } from './sales/sales.controller';
+import { CashModule } from './cash/cash.controller';
 
 @Module({})
 export class AppModule implements NestModule {
@@ -24,7 +26,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       global: true,
-      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CoreRoutesModule],
+      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, SalesModule, CashModule, CoreRoutesModule],
       providers: [
         { provide: BACKEND, useValue: backend },
         { provide: CORE_SERVER, useValue: server },

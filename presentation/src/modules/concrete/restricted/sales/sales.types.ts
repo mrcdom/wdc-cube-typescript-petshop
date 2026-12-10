@@ -4,7 +4,7 @@
  * Formas das respostas do recurso `/vendas` (do contrato, reexportadas; o PDV e o caixa também as
  * usam), a consulta da lista e o vendedor.
  */
-import type { PaymentMethod, SortTerm } from 'petshop-contract';
+import type { PaymentMethod, SortTerm } from 'petshop-api';
 
 export type {
   SaleDetail,
@@ -16,7 +16,7 @@ export type {
   SalesPage,
   SaleSummary,
   TaskStatus,
-} from 'petshop-contract';
+} from 'petshop-api';
 
 /** Consulta à lista de vendas. */
 export interface SalesQuery {

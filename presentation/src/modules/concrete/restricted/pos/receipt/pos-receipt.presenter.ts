@@ -5,12 +5,20 @@
  * PDV com o carrinho vazio (a venda paga já saiu dele).
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
+import { SaleReceiptGet } from 'petshop-api';
 import { t } from '../../../../../i18n/i18n';
+import { apiSession } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
-import { apiFailureMessage, SalesApi } from '../../sales/sales.api';
+import { apiFailureMessage } from '../../sales/sale-tasks';
 import { PosKeys } from '../pos.key';
 import { PosReceiptKeys } from './pos-receipt.key';
 import { PosReceiptScope } from './pos-receipt.scope';
+
+/** O recibo da venda, em HTML. */
+async function receiptOf(sale: number): Promise<string> {
+  const { receipt } = await new SaleReceiptGet().id(sale).run(apiSession());
+  return receipt.content.text();
+}
 
 /** Diálogo do recibo. */
 export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceiptScope> {
@@ -65,7 +73,7 @@ export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceipt
     this.scope.loading = true;
     this.scope.error = '';
     try {
-      const html = await SalesApi.INSTANCE.receipt(sale);
+      const html = await receiptOf(sale);
       if (token === this.pending) this.show(sale, html);
     } catch (caught) {
       if (token === this.pending) this.fail(caught);
@@ -79,7 +87,7 @@ export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceipt
     this.scope.loading = true;
     this.scope.error = '';
     void this.deliver(
-      SalesApi.INSTANCE.receipt(sale),
+      receiptOf(sale),
       (html) => {
         if (token === this.pending) this.show(sale, html);
       },

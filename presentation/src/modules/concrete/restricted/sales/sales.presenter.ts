@@ -8,11 +8,12 @@ import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
 import { PAYMENT_METHODS, readChoice, type SortTerm } from '../../../../domain/index';
 import { I18n, t } from '../../../../i18n/i18n';
-import { Clock, FileSaver } from '../../../../infra/index';
+import { SaleExport, SaleQuery, UserQuery, type SalePeriod as ApiSalePeriod } from 'petshop-api';
+import { apiSession, Clock, FileSaver } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { SaleDetailKeys } from './detail/sale-detail.key';
-import { apiFailureMessage, SalesApi } from './sales.api';
+import { apiFailureMessage } from './sale-tasks';
 import { SalesKeys } from './sales.key';
 import { DEFAULT_SALES_SORT, saleLineOf, SALES_PAGE_SIZE, SALES_SORTABLE, salesCsv } from './sales-table';
 import { SalesScope, type SalesGridRequest } from './sales.scope';
@@ -164,7 +165,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.exportNote = '';
     try {
       const query = this.query();
-      const result = await SalesApi.INSTANCE.exportRows(query);
+      const { rows: result } = await this.filtered(new SaleExport(), query).run(apiSession());
       const csv = salesCsv(result.items);
       FileSaver.INSTANCE.save(t('sales.csvFile', { period: query.period }), new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       this.scope.exportNote =
@@ -209,6 +210,18 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     return { unitId: this.unitId(), period, sellerId: seller, method, page: page - 1, size: SALES_PAGE_SIZE, sort };
   }
 
+  /** Uma página da lista. */
+  private async fetchPage(): Promise<SalesPage> {
+    const query = this.query();
+    return (await this.filtered(new SaleQuery(), query).page(query.page, query.size).run(apiSession())).page;
+  }
+
+  /** Os filtros e a ordem da consulta numa ação de lista (a página e a exportação). */
+  private filtered<A extends SaleQuery | SaleExport>(action: A, query: SalesQuery): A {
+    action.unit(query.unitId).period(query.period as ApiSalePeriod).seller(query.sellerId).method(query.method).sort(query.sort);
+    return action;
+  }
+
   /** O que identifica a lista em mãos (unidade e consulta). */
   private signature(): string {
     const { period, seller, method, page, sort } = this.scope;
@@ -222,7 +235,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     void this.deliver(
-      SalesApi.INSTANCE.list(this.query()),
+      this.fetchPage(),
       (page) => this.show(page, token, signature),
       (caught) => this.fail(caught, token),
     );
@@ -235,7 +248,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     try {
-      this.show(await SalesApi.INSTANCE.list(this.query()), token, signature);
+      this.show(await this.fetchPage(), token, signature);
     } catch (caught) {
       this.fail(caught, token);
     }
@@ -270,7 +283,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   /** Vendedores: uma vez, depois do flip. */
   private startSellers(): void {
     void this.deliver(
-      SalesApi.INSTANCE.sellers(),
+      new UserQuery().run(apiSession()).then(({ users }): Seller[] => users),
       (users) => {
         this.users = users;
         // o vendedor do endereço não é da unidade (link antigo ou editado): a combo mostraria "Todos"

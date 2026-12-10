@@ -5,19 +5,25 @@
  * últimos 30 dias. Os diálogos de sangria e de fechamento leem o caixa daqui e avisam (`refresh`).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
+import { CashRegisterCreate, CashRegisterQuery, type CashSummary } from 'petshop-api';
 import { readIsoDate } from '../../../../domain/index';
+import { apiSession } from '../../../../infra/index';
 import { t } from '../../../../i18n/i18n';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { parseMoneyText } from '../sales/money-text';
-import { apiFailureMessage } from '../sales/sales.api';
-import { CashApi, type CashSummary } from './cash.api';
+import { apiFailureMessage } from '../sales/sale-tasks';
 import { CashKeys } from './cash.key';
 import { cashStatusOf, historyLineOf, methodLinesOf, movementLinesOf, movementTotal, todayIso } from './cash-lines';
 import { CashScope } from './cash.scope';
 import { CashClosingKeys } from './closing/cash-closing.key';
 import { CashWithdrawalKeys } from './withdrawal/cash-withdrawal.key';
 
+
+/** Os caixas da unidade: os dos últimos 30 dias, ou só o da data. */
+export async function registersOf(unitId: number, date?: string): Promise<CashSummary[]> {
+  return (await new CashRegisterQuery().unit(unitId).date(date).run(apiSession())).registers;
+}
 /** Perfis que operam o caixa (a API recusa os outros). */
 const OPERATORS = ['gerente', 'caixa'];
 
@@ -125,7 +131,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     this.scope.openError = '';
     this.scope.openingBusy = true;
     try {
-      await CashApi.INSTANCE.open(this.unitId(), opening);
+      await new CashRegisterCreate().unit(this.unitId()).opening(opening).run(apiSession());
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
@@ -163,7 +169,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   private async fetch(): Promise<{ day: CashSummary | undefined; history: CashSummary[] }> {
     const unitId = this.unitId();
     const day = this.scope.day;
-    const [history, ofDay] = await Promise.all([CashApi.INSTANCE.list(unitId), CashApi.INSTANCE.list(unitId, day)]);
+    const [history, ofDay] = await Promise.all([registersOf(unitId), registersOf(unitId, day)]);
     return { day: ofDay[0], history };
   }
 

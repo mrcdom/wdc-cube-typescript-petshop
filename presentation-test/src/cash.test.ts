@@ -2,11 +2,12 @@
  * Caixa: o caixa do dia (abrir, sangria/suprimento, fechar) e o assistente de fechamento, com o
  * passo no endereço e a contagem guardada no navegador (sobrevive ao F5).
  */
-import { CashApi, CashClosingScope, CashScope, CashWithdrawalScope, type CashSummary } from 'petshop-presentation/cash';
+import { CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterQuery } from 'petshop-api';
+import { CashClosingScope, CashScope, CashWithdrawalScope, type CashSummary } from 'petshop-presentation/cash';
 import { ApiError } from 'petshop-presentation/domain';
 import type { RestrictedScope } from 'petshop-presentation/restricted';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 /** Dublê do sessionStorage (o armazenamento não é o DOM). */
 class MemoryStorage {
@@ -53,7 +54,11 @@ function register(extra: Partial<CashSummary> = {}): CashSummary {
 }
 
 function mockList(day: CashSummary | null = register(), history: CashSummary[] = day ? [day] : []) {
-  return vi.spyOn(CashApi.INSTANCE, 'list').mockImplementation(async (_unit, date) => (date ? (day && day.date === date ? [day] : []) : history));
+  const list = vi.fn(async (_unit: number, date?: string): Promise<CashSummary[]> => (date ? (day && day.date === date ? [day] : []) : history));
+  mockAction(CashRegisterQuery, async (action) => ({
+    registers: await list(action.queryParams['unidade'] as number, action.queryParams['data'] as string | undefined),
+  }));
+  return list;
 }
 
 async function start(location: string): Promise<Harness> {
@@ -112,7 +117,7 @@ describe('caixa: o dia', () => {
 
   it('sem caixa hoje: abrir com o valor digitado', async () => {
     const list = mockList(null, []);
-    const open = vi.spyOn(CashApi.INSTANCE, 'open').mockResolvedValue(register({ movements: [] }));
+    const open = mockAction(CashRegisterCreate, () => ({ register: register({ movements: [] }) }));
     const h = await start('/loja/caixa');
     const cash = screenOf(h) as CashScope;
     expect(cash.status).toBe('sem_caixa');
@@ -121,7 +126,7 @@ describe('caixa: o dia', () => {
     list.mockImplementation(async () => [register({ opening: 15000, movements: [] })]);
     await cash.onOpenRegister();
     await h.settle();
-    expect(open).toHaveBeenCalledWith(1, 15000);
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, opening: 15000 } }));
     expect(cash.status).toBe('aberto');
     expect(cash.openingLabel).toBe('R$ 150,00');
     h.release();
@@ -131,7 +136,7 @@ describe('caixa: o dia', () => {
 describe('caixa: sangria e suprimento', () => {
   it('a sangria passa pelo teto da gaveta; salvar avisa a tela e fecha', async () => {
     const list = mockList();
-    const move = vi.spyOn(CashApi.INSTANCE, 'move').mockResolvedValue(register());
+    const move = mockAction(CashMovementCreate, () => ({ register: register() }));
     const h = await start('/loja/caixa');
     const cash = screenOf(h) as CashScope;
     await cash.onMovement();
@@ -153,7 +158,7 @@ describe('caixa: sangria e suprimento', () => {
     const before = list.mock.calls.length;
     await dialog.onSave();
     await h.settle();
-    expect(move).toHaveBeenCalledWith(40, 'sangria', 10000, 'Depósito no banco');
+    expect(move).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 40 }, body: { kind: 'sangria', amount: 10000, note: 'Depósito no banco' } }));
     expect(list.mock.calls.length).toBeGreaterThan(before); // a tela foi avisada
     expect(h.history.token).toBe('/loja/caixa');
     expect(h.scope.dialog).toBeUndefined();
@@ -210,9 +215,15 @@ describe('caixa: fechamento', () => {
   it('vendas em aberto: o servidor pede confirmação; com ela, fecha e avisa a tela', async () => {
     const list = mockList();
     const close = vi
-      .spyOn(CashApi.INSTANCE, 'close')
-      .mockRejectedValueOnce(new ApiError(409, { code: 'vendas_em_rascunho', message: 'Há 1 venda(s) em rascunho; finalize-as ou envie "force": true.' }))
+      .fn<(id: unknown, counted: unknown, force: unknown) => Promise<CashSummary>>()
+      .mockRejectedValueOnce(
+        new ApiError(409, { code: 'vendas_em_rascunho', reason: 'cash.drafts_pending', message: 'Há 1 venda(s) em rascunho; finalize-as ou envie "force": true.' }),
+      )
       .mockResolvedValueOnce(register({ closing: 45000, difference: 0 }));
+    mockAction(CashRegisterClose, async (action) => {
+      const body = action.body as CashRegisterClose.Fields;
+      return { register: await close(action.pathParams['id'], body.counted, body.force) };
+    });
     const h = await start('/loja/caixa/fechamento?cza=4');
     const closing = h.scope.dialog as CashClosingScope;
     closing.onSyncCount(0, '2');
@@ -237,7 +248,7 @@ describe('caixa: fechamento', () => {
 
   it('sem caixa aberto, o assistente avisa e não fecha nada', async () => {
     mockList(register({ closing: 45000, difference: 0 }));
-    const close = vi.spyOn(CashApi.INSTANCE, 'close');
+    const close = mockAction(CashRegisterClose, () => ({ register: register() }));
     const h = await start('/loja/caixa/fechamento');
     const closing = h.scope.dialog as CashClosingScope;
     expect(closing.error).toContain('Não há caixa aberto');

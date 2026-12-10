@@ -6,7 +6,8 @@
 export { CashKeys } from './cash.key';
 export { CashPresenter } from './cash.presenter';
 export { cashDaySteps, CashScope, type CashDayStep } from './cash.scope';
-export { CashApi, type CashSummary } from './cash.api';
+export { registersOf } from './cash.presenter';
+export type { CashMovement, CashMovementKind, CashSummary } from 'petshop-api';
 export type { CashStatus, HistoryLine, MethodLine, MovementLine } from './cash-lines';
 export { CashClosingKeys } from './closing/cash-closing.key';
 export { CashClosingPresenter } from './closing/cash-closing.presenter';

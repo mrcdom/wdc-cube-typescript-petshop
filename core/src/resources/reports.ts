@@ -13,7 +13,7 @@ import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, serviceCategories, wor
 import { SPECIES } from '../seed/taxonomy';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from '../util/dates';
 import { itemName, memo, stockStatus, userName, visitRow } from './shared-data';
-import { periodStart, SALE_PERIODS } from './sales';
+import { periodStart, SALE_PERIODS } from './sales/sale_mapping';
 
 interface Scope {
   units: number[];

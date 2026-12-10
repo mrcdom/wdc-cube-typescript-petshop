@@ -3,12 +3,13 @@
  * que mostram "hoje" passam ao dia novo quando o renderer chama `checkDay` (foco, toque, de minuto em
  * minuto) ou na próxima viagem; com um diálogo por cima (uma edição), nada se recarrega sozinho.
  */
-import { CashApi, type CashScope } from 'petshop-presentation/cash';
+import { CashRegisterQuery } from 'petshop-api';
+import type { CashScope } from 'petshop-presentation/cash';
 import { DashboardApi, type DashboardData } from 'petshop-presentation/dashboard';
 import { Clock } from 'petshop-presentation/infra';
 import { ScheduleNewScope, type ScheduleScope } from 'petshop-presentation/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 import { serve } from './schedule.fixture';
 
 /** O relógio da aplicação: 04/12/2026, 23:50 (hora local); `advance` passa da meia-noite. */
@@ -105,7 +106,7 @@ describe('agenda', () => {
 
 describe('caixa', () => {
   it('o caixa de hoje passa ao do dia novo', async () => {
-    const list = vi.spyOn(CashApi.INSTANCE, 'list').mockResolvedValue([]);
+    const list = mockAction(CashRegisterQuery, () => ({ registers: [] }));
     const h = await startPetshop('/loja/caixa', { session: sessionOf('caixa') });
     const cash = screenOf(h) as CashScope;
     expect(cash.day).toBe('2026-12-04');
@@ -115,7 +116,7 @@ describe('caixa', () => {
     expect(cash.today).toBe('2026-12-05');
     expect(cash.day).toBe('2026-12-05');
     expect(cash.isToday).toBe(true);
-    expect(list).toHaveBeenLastCalledWith(1, '2026-12-05');
+    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: { unidade: 1, data: '2026-12-05' } }));
     expect(h.history.token).toBe('/loja/caixa');
     h.release();
   });

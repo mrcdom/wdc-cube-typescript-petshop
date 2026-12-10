@@ -7,7 +7,7 @@ import { formatDate, formatDateTime, formatMoney, PAYMENT_METHODS, type PaymentM
 import { I18n, t } from '../../../../i18n/i18n';
 import { Clock } from '../../../../infra/index';
 import { PAYMENT_METHOD_LABELS } from '../sales/sales.vocab';
-import type { CashMovement, CashSummary } from './cash.api';
+import type { CashMovement, CashSummary } from 'petshop-api';
 
 /** Hoje (`AAAA-MM-DD`), pelo relógio da aplicação (o mesmo dia local da API, que roda no navegador). */
 export function todayIso(): string {
