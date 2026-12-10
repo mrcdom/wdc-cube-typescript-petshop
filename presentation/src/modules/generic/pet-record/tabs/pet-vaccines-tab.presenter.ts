@@ -4,6 +4,7 @@
  * Aba "Vacinas" da ficha do pet: a carteira em mãos é um rascunho (incluir, alterar, excluir linhas)
  * até "Salvar", que troca a lista no servidor de uma vez (`PUT /pets/:id/vacinas`).
  */
+import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError, formatDate, reuseRows, type Vaccine } from '../../../../domain/index';
 import { todayIso } from '../../../concrete/restricted/pets/pet-vocabulary';
@@ -32,12 +33,7 @@ export function doseStatus(next: string | null, today: string): DoseStatus {
   return next <= isoOfDate(soon) ? 'proxima' : 'em_dia';
 }
 
-const STATUS_LABELS: Record<DoseStatus, string> = {
-  em_dia: 'Em dia',
-  proxima: 'Dose próxima',
-  vencida: 'Dose vencida',
-  sem_reforco: 'Sem reforço',
-};
+const statusLabel = (status: DoseStatus) => t(`pets.vaccines.status.${status}`);
 
 /** Aba "Vacinas". */
 export class PetVaccinesTabPresenter
@@ -129,7 +125,7 @@ export class PetVaccinesTabPresenter
       row.batch = item.batch;
       row.next = item.next ?? '';
       row.status = doseStatus(item.next, today);
-      row.statusLabel = item.next ? `${STATUS_LABELS[row.status]} (${formatDate(item.next)})` : STATUS_LABELS[row.status];
+      row.statusLabel = item.next ? t('pets.vaccines.statusAt', { status: statusLabel(row.status), date: formatDate(item.next) }) : statusLabel(row.status);
       row.update = this.update;
       return row;
     });
@@ -189,6 +185,6 @@ export class PetVaccinesTabPresenter
     if (token !== this.pending) return;
     this.loadedFor = undefined;
     this.scope.loading = false;
-    this.scope.error = `Não foi possível carregar as vacinas. ${caught instanceof Error ? caught.message : ''}`.trim();
+    this.scope.error = t('pets.vaccines.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 }

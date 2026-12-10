@@ -4,6 +4,7 @@
  * A tabela de tutores: colunas ordenáveis (o código no endereço e o campo da API, nascidos juntos),
  * o vocabulário da situação e a montagem das linhas (formatação, fora do presenter).
  */
+import { t } from '../../../../i18n/i18n';
 import { formatCpf, formatDate, formatMoney, formatPhone, type SortTerm } from '../../../../domain/index';
 import type { CustomerRow, CustomerSituation } from './customers.api';
 
@@ -38,13 +39,29 @@ export const CUSTOMER_STATUS_CODES = Object.keys(CUSTOMER_STATUSES) as CustomerS
 
 /** Rótulo de cada filtro de situação. */
 export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
-  ativos: 'Ativos',
-  inativos: 'Inativos',
-  devedores: 'Devedores',
+  get ativos() {
+    return t('customers.statuses.ativos');
+  },
+  get inativos() {
+    return t('customers.statuses.inativos');
+  },
+  get devedores() {
+    return t('customers.statuses.devedores');
+  },
 };
 
 /** Rótulo de cada situação de um tutor. */
-export const SITUATION_LABELS: Record<CustomerSituation, string> = { ativo: 'Ativo', inativo: 'Inativo', devedor: 'Devedor' };
+export const SITUATION_LABELS: Record<CustomerSituation, string> = {
+  get ativo() {
+    return t('customers.situations.ativo');
+  },
+  get inativo() {
+    return t('customers.situations.inativo');
+  },
+  get devedor() {
+    return t('customers.situations.devedor');
+  },
+};
 
 /** Linhas por página da lista de tutores. */
 export const CUSTOMER_PAGE_SIZE = 25 as const;

@@ -4,6 +4,7 @@
  * Aba "Dados" da ficha do pet: o cadastro de um pet novo (com o tutor fixo da montagem, ou escolhido
  * no seletor) ou a alteração do pet em mãos.
  */
+import { I18n, t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { CustomerPickerPresenter, customerOptionLabel } from '../../../../components/customer-picker/customer-picker.presenter';
 import { ApiError, SIZES } from '../../../../domain/index';
@@ -39,7 +40,7 @@ export class PetDataTabPresenter
       onChange: async (id: number) => this.pickCustomer(id),
       onClear: async () => this.pickCustomer(undefined),
     });
-    this.picker.scope.caption = 'Tutor';
+    this.picker.scope.caption = t('pets.data.owner');
     this.loadBreeds = this.action(() => this.fetchBreeds());
     this.describeCustomer = this.action(() => this.fetchCustomerLabel());
     s.onSave = this.action(() => this.onSave());
@@ -149,7 +150,7 @@ export class PetDataTabPresenter
       if (token !== this.breedsPending) return;
       this.scope.breeds = list
         .map((breed) => ({ id: breed.id, label: breed.name }))
-        .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+        .sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
     } finally {
       if (token === this.breedsPending) this.scope.loadingBreeds = false;
     }

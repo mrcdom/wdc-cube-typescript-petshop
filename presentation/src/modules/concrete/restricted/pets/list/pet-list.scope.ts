@@ -3,6 +3,7 @@
  *
  * Scope de `/loja/pets/lista`: os filtros (do conceito), a página e os pets em cartões ou em grade.
  */
+import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { AnimalSize } from '../../../../../domain/index';
 import type { PetCardScope } from '../pet-card.scope';
@@ -50,7 +51,7 @@ export class PetListScope extends Scope {
 
   /** Escolhas de espécie, com "Todas" na frente. */
   get speciesOptions(): { code: SpeciesId | undefined; label: string }[] {
-    return [{ code: undefined, label: 'Todas as espécies' }, ...SPECIES_IDS.map((code) => ({ code, label: SPECIES_LABELS[code] }))];
+    return [{ code: undefined, label: t('pets.list.allSpecies') }, ...SPECIES_IDS.map((code) => ({ code, label: SPECIES_LABELS[code] }))];
   }
 
   get speciesIndex(): number {
@@ -59,7 +60,7 @@ export class PetListScope extends Scope {
 
   /** Escolhas de porte, com "Todos" na frente. */
   get sizeOptions(): { code: AnimalSize | undefined; label: string }[] {
-    return [{ code: undefined, label: 'Todos' }, ...SIZE_CODES.map((code) => ({ code, label: SIZE_LABELS[code] }))];
+    return [{ code: undefined, label: t('pets.list.allSizes') }, ...SIZE_CODES.map((code) => ({ code, label: SIZE_LABELS[code] }))];
   }
 
   get sizeIndex(): number {
@@ -72,7 +73,7 @@ export class PetListScope extends Scope {
 
   /** "3.600 pets". */
   get countLabel(): string {
-    if (this.loading && this.pets.length === 0) return 'Carregando…';
-    return this.total === 1 ? '1 pet' : `${this.total.toLocaleString('pt-BR')} pets`;
+    if (this.loading && this.pets.length === 0) return t('pets.loading');
+    return t('pets.list.count', { count: this.total, total: I18n.INSTANCE.number(this.total) });
   }
 }

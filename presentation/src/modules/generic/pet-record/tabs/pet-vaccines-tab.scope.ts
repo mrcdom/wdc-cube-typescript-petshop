@@ -4,6 +4,7 @@
  * Scope da aba "Vacinas" da ficha do pet: a carteira de vacinação, editada linha a linha e salva de
  * uma vez.
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { dateOfIso } from './pet-dates';
 
@@ -72,16 +73,16 @@ export class PetVaccinesTabScope extends Scope {
 
   /** Confere uma linha antes de a grade aceitar; devolve a falha, ou `undefined`. Não muda nada. */
   check(input: Pick<VaccineInput, 'name' | 'date' | 'next'>): string | undefined {
-    if (!input.name.trim()) return 'Informe a vacina.';
-    if (!input.date) return 'Informe a data da aplicação.';
-    if (input.next && input.next.getTime() < input.date.getTime()) return 'A próxima dose não pode ser antes da aplicação.';
+    if (!input.name.trim()) return t('pets.vaccines.nameRequired');
+    if (!input.date) return t('pets.vaccines.dateRequired');
+    if (input.next && input.next.getTime() < input.date.getTime()) return t('pets.vaccines.nextBefore');
     return undefined;
   }
 
   /** "4 vacinas · 1 vencida". */
   get countLabel(): string {
     const overdue = this.rows.filter((row) => row.status === 'vencida').length;
-    const count = this.rows.length === 1 ? '1 vacina' : `${this.rows.length} vacinas`;
-    return overdue ? `${count} · ${overdue === 1 ? '1 dose vencida' : `${overdue} doses vencidas`}` : count;
+    const count = t('pets.vaccines.count', { count: this.rows.length });
+    return overdue ? `${count} · ${t('pets.vaccines.overdue', { count: overdue })}` : count;
   }
 }

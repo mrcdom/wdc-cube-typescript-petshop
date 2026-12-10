@@ -3,6 +3,7 @@
  *
  * Scope da aba "Prontuário" da ficha do pet: as anotações clínicas e a nova anotação (com anexos).
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 
 /** Um anexo (exame em PDF ou imagem). */
@@ -62,6 +63,6 @@ export class PetNotesTabScope extends Scope {
 
   /** "12 anotações". */
   get countLabel(): string {
-    return this.notes.length === 1 ? '1 anotação' : `${this.notes.length} anotações`;
+    return t('pets.notes.count', { count: this.notes.length });
   }
 }

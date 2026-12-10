@@ -5,6 +5,7 @@
  * tutor (`ficha/pet`, montagem do genérico). Quem salva um pet avisa a ficha (`refresh`), que avisa
  * esta aba; voltar sem salvar não recarrega (regra 17).
  */
+import { I18n, t } from '../../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { petCardOf } from '../../pets/pet-card';
 import type { PetRow } from '../../pets/pets.api';
@@ -86,7 +87,7 @@ export class CustomerPetsTabPresenter
     if (token !== this.pending) return;
     this.scope.loading = false;
     this.scope.error = undefined;
-    const sorted = [...rows].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    const sorted = [...rows].sort((a, b) => I18n.INSTANCE.compare(a.name, b.name));
     this.scope.pets = reuseRows(this.scope.pets, sorted, (row) => row.id, (row, reuse) =>
       petCardOf(row, reuse, this, (pet) => this.action(() => this.open(pet.id))),
     );
@@ -96,7 +97,7 @@ export class CustomerPetsTabPresenter
     if (token !== this.pending) return;
     this.loadedFor = undefined;
     this.scope.loading = false;
-    this.scope.error = `Não foi possível carregar os pets. ${caught instanceof Error ? caught.message : ''}`.trim();
+    this.scope.error = t('customers.petsTab.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 
   private async open(petId: number): Promise<void> {

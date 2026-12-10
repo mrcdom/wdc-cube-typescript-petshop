@@ -4,12 +4,23 @@
  * Scope de `/loja/tutores/ficha` (Ficha do tutor): o cabeçalho do tutor, as abas e o place de dentro
  * (a ficha do pet).
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { CustomerSituation } from '../customers.api';
 import { CUSTOMER_TABS, type CustomerTab } from './customer-detail.key';
 
 /** Rótulo de cada aba. */
-export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = { dados: 'Dados', pets: 'Pets', historico: 'Histórico' };
+export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = {
+  get dados() {
+    return t('customers.detail.tabs.dados');
+  },
+  get pets() {
+    return t('customers.detail.tabs.pets');
+  },
+  get historico() {
+    return t('customers.detail.tabs.historico');
+  },
+};
 
 /** Tela ficha do tutor (`/loja/tutores/ficha`). */
 @Observable
@@ -64,7 +75,12 @@ export class CustomerDetailScope extends Scope {
 
   /** "Desde 03/02/2024 · São Paulo". */
   get subtitle(): string {
-    return [this.cpfLabel, this.phoneLabel, this.unitName && `Unidade ${this.unitName}`, this.sinceLabel && `cliente desde ${this.sinceLabel}`]
+    return [
+      this.cpfLabel,
+      this.phoneLabel,
+      this.unitName && t('customers.detail.unit', { name: this.unitName }),
+      this.sinceLabel && t('customers.detail.since', { date: this.sinceLabel }),
+    ]
       .filter(Boolean)
       .join(' · ');
   }

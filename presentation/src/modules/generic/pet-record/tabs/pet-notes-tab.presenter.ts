@@ -4,6 +4,7 @@
  * Aba "Prontuário" da ficha do pet: as anotações, mais recentes primeiro, e a nova anotação com
  * anexos (só veterinário ou gerente escrevem).
  */
+import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError, formatDateTime, reuseRows } from '../../../../domain/index';
 import { PetsApi, type MedicalNoteRow, type PetRow } from '../../../concrete/restricted/pets/pets.api';
@@ -126,7 +127,7 @@ export class PetNotesTabPresenter
       row.whenLabel = formatDateTime(note.date);
       row.vetName = note.vetName;
       row.html = note.html;
-      row.attachments = note.attachmentIds.map((id, index) => ({ id, name: `Anexo ${index + 1}`, url: PetsApi.INSTANCE.fileUrl(`arquivos/${id}`) }));
+      row.attachments = note.attachmentIds.map((id, index) => ({ id, name: t('pets.notes.attachment', { n: index + 1 }), url: PetsApi.INSTANCE.fileUrl(`arquivos/${id}`) }));
       row.update = this.update;
       return row;
     });
@@ -136,6 +137,6 @@ export class PetNotesTabPresenter
     if (token !== this.pending) return;
     this.loadedFor = undefined;
     this.scope.loading = false;
-    this.scope.error = `Não foi possível carregar o prontuário. ${caught instanceof Error ? caught.message : ''}`.trim();
+    this.scope.error = t('pets.notes.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 }

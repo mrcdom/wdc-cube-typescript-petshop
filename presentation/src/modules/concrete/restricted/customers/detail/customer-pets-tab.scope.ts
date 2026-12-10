@@ -3,6 +3,7 @@
  *
  * Scope da aba "Pets" da ficha do tutor: a faixa de cartões dos pets.
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { PetCardScope } from '../../pets/pet-card.scope';
 
@@ -22,7 +23,7 @@ export class CustomerPetsTabScope extends Scope {
 
   /** "3 pets". */
   get countLabel(): string {
-    if (this.loading && this.pets.length === 0) return 'Carregando…';
-    return this.pets.length === 0 ? 'Nenhum pet' : this.pets.length === 1 ? '1 pet' : `${this.pets.length} pets`;
+    if (this.loading && this.pets.length === 0) return t('customers.loading');
+    return t('customers.petsTab.count', { count: this.pets.length });
   }
 }

@@ -4,28 +4,30 @@
  * Aba "Genealogia" da ficha do pet: pedigree até os bisavós e os filhos; um clique num parente abre
  * a ficha dele no mesmo lugar.
  */
+import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
+import { SEX_LABELS, srdLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
 import { PetsApi, type Pedigree, type PedigreeNode, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { PetPedigreeTabScope, type PedigreeItem } from './pet-pedigree-tab.scope';
 
-const ROLES: Record<string, string> = {
-  pai: 'Pai',
-  mae: 'Mãe',
-  'pai.pai': 'Avô paterno',
-  'pai.mae': 'Avó paterna',
-  'mae.pai': 'Avô materno',
-  'mae.mae': 'Avó materna',
+const ROLES: Record<string, () => string> = {
+  pai: () => t('pets.pedigree.roles.pai'),
+  mae: () => t('pets.pedigree.roles.mae'),
+  'pai.pai': () => t('pets.pedigree.roles.paiPai'),
+  'pai.mae': () => t('pets.pedigree.roles.paiMae'),
+  'mae.pai': () => t('pets.pedigree.roles.maePai'),
+  'mae.mae': () => t('pets.pedigree.roles.maeMae'),
 };
 
 /** Papel de um ascendente pelo caminho (`pai.mae.pai` → "Bisavô"). */
 function roleOf(path: string[]): string {
   if (path.length === 0) return '';
   const key = path.join('.');
-  if (ROLES[key]) return ROLES[key];
-  return path.at(-1) === 'pai' ? 'Bisavô' : 'Bisavó';
+  if (ROLES[key]) return ROLES[key]();
+  return path.at(-1) === 'pai' ? t('pets.pedigree.roles.greatGrandfather') : t('pets.pedigree.roles.greatGrandmother');
 }
 
 const yearOf = (birth: string | null) => (birth ? birth.slice(0, 4) : '');
@@ -34,7 +36,7 @@ const yearOf = (birth: string | null) => (birth ? birth.slice(0, 4) : '');
 export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M' | 'F'): PedigreeItem {
   const key = ['p', ...path].join('.');
   if (!node) {
-    return { key, petId: undefined, role: roleOf(path), name: 'Desconhecido', detail: '', sex, photoUrl: '', parents: [] };
+    return { key, petId: undefined, role: roleOf(path), name: t('pets.pedigree.unknown'), detail: '', sex, photoUrl: '', parents: [] };
   }
   const parents = path.length >= 3 ? [] : [pedigreeItem(node.father, [...path, 'pai'], 'M'), pedigreeItem(node.mother, [...path, 'mae'], 'F')];
   return {
@@ -42,7 +44,7 @@ export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M'
     petId: node.id,
     role: roleOf(path),
     name: node.name,
-    detail: [node.breedName || 'SRD', yearOf(node.birth)].filter(Boolean).join(' · '),
+    detail: [node.breedName || srdLabel(), yearOf(node.birth)].filter(Boolean).join(' · '),
     sex: node.sex,
     photoUrl: PetsApi.INSTANCE.fileUrl(node.photoUrl),
     // um desconhecido além dos pais não vale um nó
@@ -131,7 +133,7 @@ export class PetPedigreeTabPresenter
     this.scope.offspring = pedigree.children.map((child) => ({
       petId: child.id,
       name: child.name,
-      detail: [child.sex === 'M' ? 'Macho' : 'Fêmea', yearOf(child.birth)].filter(Boolean).join(' · '),
+      detail: [SEX_LABELS[child.sex === 'M' ? 'M' : 'F'], yearOf(child.birth)].filter(Boolean).join(' · '),
       photoUrl: PetsApi.INSTANCE.fileUrl(child.photoUrl),
     }));
   }
@@ -140,6 +142,6 @@ export class PetPedigreeTabPresenter
     if (token !== this.pending) return;
     this.loadedFor = undefined;
     this.scope.loading = false;
-    this.scope.error = `Não foi possível carregar a genealogia. ${caught instanceof Error ? caught.message : ''}`.trim();
+    this.scope.error = t('pets.pedigree.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 }

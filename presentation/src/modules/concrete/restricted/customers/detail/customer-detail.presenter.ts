@@ -5,6 +5,7 @@
  * dedicados, padrão 9.2: a aba ativa é parâmetro, `cfb`). Oferece um slot de dentro à ficha do pet
  * (`ficha/pet`, montagem do genérico), que se desenha no lugar das abas.
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -60,7 +61,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     const customerId = keys.customer;
     this.scope.customer = customerId;
     if (customerId === undefined) {
-      this.scope.error = 'Tutor não informado no endereço.';
+      this.scope.error = t('customers.detail.missing');
     } else if (customerId !== this.loadedFor) {
       // outro tutor: o cabeçalho vem da linha clicada, se houver; o resto chega depois. As abas do
       // tutor anterior saem (liberadas quando o flip confirmar) e as do novo nascem vazias.
@@ -209,8 +210,8 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     this.scope.loading = false;
     this.scope.error =
       caught instanceof ApiError && caught.status === 404
-        ? 'Este tutor não existe (talvez tenha sido excluído).'
-        : `Não foi possível carregar o tutor. ${caught instanceof Error ? caught.message : ''}`.trim();
+        ? t('customers.detail.notFound')
+        : t('customers.detail.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 
   private showHeader(row: CustomerRow | undefined): void {

@@ -4,6 +4,7 @@
  * Aba "Fotos" da ficha do pet: enviar fotos (`POST /pets/:id/fotos`) e escolher a principal, que é a
  * do cabeçalho, dos cartões e da agenda.
  */
+import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError } from '../../../../domain/index';
 import { PetsApi, type PetRow } from '../../../concrete/restricted/pets/pets.api';
@@ -31,7 +32,7 @@ export class PetPhotosTabPresenter
     this.uploaded = this.action((row: PetRow) => this.owner.petChanged(row));
     s.uploadPhoto = async (file, name) => {
       const pet = this.pet;
-      if (!pet) throw new Error('O pet ainda não foi carregado.');
+      if (!pet) throw new Error(t('pets.photos.notLoaded'));
       const result = await PetsApi.INSTANCE.uploadPhoto(pet.id, file, name);
       void this.uploaded(result.pet);
       return result;

@@ -3,6 +3,7 @@
  *
  * Aba "Histórico" da ficha do tutor: atendimentos dos pets e compras, numa lista só.
  */
+import { t } from '../../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { formatDateTime, formatMoney, reuseRows } from '../../../../../domain/index';
 import { Clock } from '../../../../../infra/index';
@@ -12,16 +13,17 @@ import type { CustomerDetailPresenter } from './customer-detail.presenter';
 import { CustomerEventScope, CustomerHistoryTabScope } from './customer-history-tab.scope';
 import type { CustomerTabPresenter } from './customer-tab';
 
-const VISIT_STATUS: Record<string, string> = {
-  agendado: 'Agendado',
-  confirmado: 'Confirmado',
-  em_atendimento: 'Em atendimento',
-  pronto: 'Pronto',
-  entregue: 'Entregue',
-  cancelado: 'Cancelado',
-};
-const SALE_STATUS: Record<string, string> = { rascunho: 'Em aberto', paga: 'Paga', cancelada: 'Cancelada' };
-const METHOD: Record<string, string> = { dinheiro: 'dinheiro', pix: 'Pix', debito: 'débito', credito: 'crédito', fiado: 'fiado' };
+const VISIT_STATUS = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
+const SALE_STATUS = ['rascunho', 'paga', 'cancelada'] as const;
+const METHODS = ['dinheiro', 'pix', 'debito', 'credito', 'fiado'] as const;
+
+/** Rótulo de um código conhecido (ou o próprio código). */
+function labelOf<C extends string>(codes: readonly C[], code: string, label: (code: C) => string): string {
+  return (codes as readonly string[]).includes(code) ? label(code as C) : code;
+}
+const visitStatus = (code: string) => labelOf(VISIT_STATUS, code, (c) => t(`customers.history.visitStatus.${c}`));
+const saleStatus = (code: string) => labelOf(SALE_STATUS, code, (c) => t(`customers.history.saleStatus.${c}`));
+const method = (code: string) => labelOf(METHODS, code, (c) => t(`customers.history.methods.${c}`));
 
 /** Um item do histórico, antes de virar linha. */
 interface HistoryItem {
@@ -40,15 +42,15 @@ export function historyItems(history: CustomerHistory): HistoryItem[] {
     at: v.start,
     kind: 'atendimento' as const,
     description: `${v.petName}: ${v.serviceNames.join(', ')}${v.professionalName ? ` (${v.professionalName})` : ''}`,
-    status: VISIT_STATUS[v.status] ?? v.status,
+    status: visitStatus(v.status),
     amount: v.price,
   }));
   const sales = history.sales.map((s) => ({
     key: `v${s.id}`,
     at: s.at,
     kind: 'compra' as const,
-    description: `${s.itemCount} ${s.itemCount === 1 ? 'item' : 'itens'}${s.methods.length ? ` · ${s.methods.map((m) => METHOD[m] ?? m).join(', ')}` : ''}`,
-    status: SALE_STATUS[s.status] ?? s.status,
+    description: `${t('customers.history.items', { count: s.itemCount })}${s.methods.length ? ` · ${s.methods.map(method).join(', ')}` : ''}`,
+    status: saleStatus(s.status),
     amount: s.total,
   }));
   return [...visits, ...sales].sort((a, b) => b.at.localeCompare(a.at));
@@ -123,7 +125,7 @@ export class CustomerHistoryTabPresenter
       row.at = item.at;
       row.whenLabel = formatDateTime(item.at);
       row.kind = item.kind;
-      row.kindLabel = item.kind === 'atendimento' ? 'Atendimento' : 'Compra';
+      row.kindLabel = item.kind === 'atendimento' ? t('customers.history.visit') : t('customers.history.sale');
       row.description = item.description;
       row.statusLabel = item.status;
       row.amount = item.amount;
@@ -145,6 +147,6 @@ export class CustomerHistoryTabPresenter
     if (token !== this.pending) return;
     this.loadedFor = undefined;
     this.scope.loading = false;
-    this.scope.error = `Não foi possível carregar o histórico. ${caught instanceof Error ? caught.message : ''}`.trim();
+    this.scope.error = t('customers.history.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 }

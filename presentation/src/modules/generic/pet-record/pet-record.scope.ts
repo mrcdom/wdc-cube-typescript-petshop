@@ -3,18 +3,33 @@
  *
  * Scope da ficha do pet (genérico): o cabeçalho do pet e as abas.
  */
+import { t } from '../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { PET_RECORD_TABS, type PetRecordTab } from './pet-record.contract';
 
 /** Rótulo de cada aba. */
 export const PET_RECORD_TAB_LABELS: Record<PetRecordTab, string> = {
-  resumo: 'Resumo',
-  dados: 'Dados',
-  vacinas: 'Vacinas',
-  prontuario: 'Prontuário',
-  peso: 'Peso',
-  genealogia: 'Genealogia',
-  fotos: 'Fotos',
+  get resumo() {
+    return t('pets.record.tabs.resumo');
+  },
+  get dados() {
+    return t('pets.record.tabs.dados');
+  },
+  get vacinas() {
+    return t('pets.record.tabs.vacinas');
+  },
+  get prontuario() {
+    return t('pets.record.tabs.prontuario');
+  },
+  get peso() {
+    return t('pets.record.tabs.peso');
+  },
+  get genealogia() {
+    return t('pets.record.tabs.genealogia');
+  },
+  get fotos() {
+    return t('pets.record.tabs.fotos');
+  },
 };
 
 /** A ficha do pet: resumo, dados, vacinas, prontuário, peso, genealogia e fotos. */
@@ -67,6 +82,6 @@ export class PetRecordScope extends Scope {
 
   /** Título: o nome, ou "Novo pet". */
   get title(): string {
-    return this.isNew ? 'Novo pet' : this.name || 'Pet';
+    return this.isNew ? t('pets.record.newPet') : this.name || t('pets.record.pet');
   }
 }

@@ -5,6 +5,7 @@
  * página. Os filtros são do conceito: a lista muda o estado, devolve-o com `moveTo` e chama
  * `updateHistory` (padrão do conceito).
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { reuseRows, type AnimalSize, type Page } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -206,7 +207,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
     if (token !== this.pending) return;
     this.loadedFor = undefined;
     this.scope.loading = false;
-    this.scope.error = `Não foi possível carregar os pets. ${caught instanceof Error ? caught.message : ''}`.trim();
+    this.scope.error = t('pets.list.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
   }
 
   private async open(petId: number): Promise<void> {

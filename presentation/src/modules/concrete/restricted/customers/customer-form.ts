@@ -6,6 +6,7 @@
  * do que salvar. Não tem place: quem hospeda decide quando mostrar, salvar e sair. É filho de quem o
  * hospeda e dono dos dois componentes (liberados com ele).
  */
+import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { AddressFormPresenter } from '../../../../components/address-form/address-form.presenter';
 import { CustomerPickerPresenter, customerOptionLabel } from '../../../../components/customer-picker/customer-picker.presenter';
@@ -34,8 +35,8 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
       onClear: async () => this.pickReferrer(null),
       exclude: () => this.customerId,
     });
-    this.referrer.scope.caption = 'Indicado por';
-    this.referrer.scope.emptyText = 'quem indicou (opcional)';
+    this.referrer.scope.caption = t('customers.form.referredBy');
+    this.referrer.scope.emptyText = t('customers.form.referrerEmpty');
     scope.address = this.address.scope;
     scope.referrer = this.referrer.scope;
     this.describeReferrer = this.action(async () => this.loadReferrerLabel());

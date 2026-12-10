@@ -5,24 +5,25 @@
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
+import { t } from 'petshop-presentation/i18n';
 import { PetCardScope, PetListScope } from 'petshop-presentation/pets';
 import { Slot } from '../../../components/slot';
 import { Button, DataGrid, PageHeader, Pagination, RadioGroup, Segmented, Select, TextField, type GridColumn } from '../../../components/ui';
 
 const ALL = '*';
 
-const COLUMNS: GridColumn<PetCardScope>[] = [
+const columns = (): GridColumn<PetCardScope>[] => [
   {
     id: 'photo',
     header: '',
     width: '56px',
     cell: (p) => <img class="pet-thumb" src={p.photoUrl} alt="" loading="lazy" />,
   },
-  { id: 'name', header: 'Nome', width: 'minmax(140px, 1fr)', cell: (p) => <strong>{p.name}</strong> },
-  { id: 'kind', header: 'Espécie e raça', width: 'minmax(180px, 2fr)', cell: (p) => <span>{p.kindLabel}</span> },
-  { id: 'detail', header: 'Sexo e idade', width: 'minmax(140px, 1fr)', cell: (p) => <span>{p.detailLabel}</span> },
-  { id: 'size', header: 'Porte', width: '110px', cell: (p) => p.sizeLabel },
-  { id: 'owner', header: 'Tutor', width: 'minmax(180px, 2fr)', cell: (p) => <span>{p.customerName}</span> },
+  { id: 'name', header: t('pets.list.columns.name'), width: 'minmax(140px, 1fr)', cell: (p) => <strong>{p.name}</strong> },
+  { id: 'kind', header: t('pets.list.columns.kind'), width: 'minmax(180px, 2fr)', cell: (p) => <span>{p.kindLabel}</span> },
+  { id: 'detail', header: t('pets.list.columns.detail'), width: 'minmax(140px, 1fr)', cell: (p) => <span>{p.detailLabel}</span> },
+  { id: 'size', header: t('pets.list.columns.size'), width: '110px', cell: (p) => p.sizeLabel },
+  { id: 'owner', header: t('pets.list.columns.owner'), width: 'minmax(180px, 2fr)', cell: (p) => <span>{p.customerName}</span> },
 ];
 
 /** Lista de pets. */
@@ -32,22 +33,22 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
   return (
     <div class={['page-fill', s.view === 'grade' && 'pets-grid-mode']}>
       <PageHeader
-        title="Pets"
+        title={t('pets.title')}
         subtitle={s.countLabel}
         actions={
           <>
             <Segmented
-              ariaLabel="Modo de exibição"
+              ariaLabel={t('pets.list.viewAria')}
               options={[
-                { value: 'cartoes', label: 'Cartões' },
-                { value: 'grade', label: 'Grade' },
+                { value: 'cartoes', label: t('pets.list.cards') },
+                { value: 'grade', label: t('pets.list.grid') },
               ]}
               value={s.view}
               onChange={(value) => void s.onView(value as PetListScope['view'])}
             />
             <Show when={s.canCreate}>
               <Button variant="primary" onClick={() => void s.onNew()}>
-                Cadastrar pet
+                {t('pets.list.newPet')}
               </Button>
             </Show>
           </>
@@ -57,25 +58,25 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
         <TextField
           class="toolbar-search"
           type="search"
-          placeholder="Buscar por nome, tutor ou raça (Enter)"
+          placeholder={t('pets.list.searchPlaceholder')}
           value={s.searchText}
           onInput={s.onSyncSearch}
           onEnter={() => void s.onSearch()}
         />
         <Select
-          ariaLabel="Espécie"
+          ariaLabel={t('pets.list.speciesAria')}
           options={s.speciesOptions.map((o) => ({ value: o.code ?? ALL, label: o.label }))}
           value={s.species ?? ALL}
           onChange={(value) => void s.onSpecies(value === ALL ? undefined : (value as PetListScope['species']))}
         />
         <RadioGroup
-          label="Porte"
+          label={t('pets.list.size')}
           options={s.sizeOptions.map((o) => ({ value: o.code ?? ALL, label: o.label }))}
           value={s.size ?? ALL}
           onChange={(value) => void s.onSize(value === ALL ? undefined : (value as PetListScope['size']))}
         />
         <Button disabled={!s.filtered} onClick={() => void s.onClearFilters()}>
-          Limpar
+          {t('pets.list.clear')}
         </Button>
       </div>
       <Show
@@ -86,12 +87,12 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
               <p class="form-error">
                 {s.error}{' '}
                 <Button size="sm" onClick={() => void s.onRetry()}>
-                  Tentar de novo
+                  {t('pets.retry')}
                 </Button>
               </p>
             </Show>
             <Show when={!s.loading && !s.error && s.pets.length === 0}>
-              <p class="muted">Nenhum pet {s.filtered ? 'com esses filtros' : 'cadastrado'}.</p>
+              <p class="muted">{s.filtered ? t('pets.list.emptyFiltered') : t('pets.list.empty')}</p>
             </Show>
             <div class={['pet-cards', s.loading && 'grid-loading']}>
               <For each={s.pets}>{(pet) => <Slot scope={pet} />}</For>
@@ -101,14 +102,14 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
         }
       >
         <DataGrid
-          ariaLabel="Pets"
-          columns={COLUMNS}
+          ariaLabel={t('pets.list.gridAria')}
+          columns={columns()}
           rows={s.pets}
           onRowClick={(pet) => void pet.onOpen()}
           loading={s.loading}
           error={s.error}
           onRetry={() => void s.onRetry()}
-          empty="Nenhum pet."
+          empty={t('pets.list.gridEmpty')}
           footer={pagination()}
         />
       </Show>
