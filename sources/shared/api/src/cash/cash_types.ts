@@ -4,7 +4,7 @@
  * Assunto `cash` (recurso `/caixas`): o caixa do dia de cada unidade, os movimentos (sangria, suprimento), os
  * totais que a API devolve e os erros comuns às ações do assunto.
  */
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 import type { PaymentMethod } from '../sales/sale_types';
 
 /** Caixa do dia de uma unidade. */

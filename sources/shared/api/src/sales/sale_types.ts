@@ -5,7 +5,8 @@
  * de pagamento, os períodos da consulta, as linhas e os detalhes que a API devolve, o que o PDV manda e os erros comuns
  * às ações do assunto.
  */
-import { restError, RestErrors, type Page } from '../rest_types';
+import { type Page } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 
 /** Formas de pagamento (vocabulário comum ao PDV e ao filtro de vendas). */
 export const PAYMENT_METHODS = ['dinheiro', 'pix', 'debito', 'credito', 'fiado'] as const;

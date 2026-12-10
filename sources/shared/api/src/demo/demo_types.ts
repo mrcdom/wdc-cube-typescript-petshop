@@ -5,7 +5,7 @@
  * da demonstração (`/_demo`: latência, falhas simuladas, estado e restauração da base). Imagens e `/_demo` são
  * públicos e não sofrem a latência simulada.
  */
-import { restError } from '../rest_types';
+import { restError } from '../rest_error';
 
 /** Configuração da API da demonstração (`/_demo/config`). */
 export interface DemoConfig {

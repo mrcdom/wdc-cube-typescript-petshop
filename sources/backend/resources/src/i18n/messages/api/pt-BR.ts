@@ -1,0 +1,71 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Mensagens da API em pt-BR: servidor, pedido, validação e "não encontrado".
+ */
+
+export const apiPtBR = {
+  server: {
+    notFound: 'Recurso não encontrado.',
+    routeNotFound: 'Recurso não encontrado: {method} {path}.',
+    method: 'Método {method} não aceito em {path}.',
+    internal: 'Falha no servidor da demonstração: {error}',
+    simulated: 'Falha simulada pela demonstração (Configurações › API da demo).',
+    session: 'Sessão inválida ou vencida.',
+    forbidden: 'Seu perfil não tem acesso a esta operação.',
+  },
+  request: {
+    badJson: 'Corpo JSON inválido.',
+    notObject: 'O corpo deve ser um objeto JSON.',
+    notList: 'O corpo deve ser uma lista JSON.',
+    param: 'Parâmetro "{name}" inválido.',
+    paramDate: 'Parâmetro "{name}" deve ser uma data AAAA-MM-DD.',
+    paramChoice: 'Parâmetro "{name}" deve ser um de: {allowed}.',
+    unitMissing: 'Unidade inexistente.',
+    notYourUnit: 'Você não trabalha nesta unidade.',
+    sortInvalid: 'Ordenação inválida: "{part}" (use campo:asc ou campo:desc).',
+    sortField: 'Não é possível ordenar por "{field}". Campos: {allowed}.',
+    pageSize: 'Tamanho de página inválido: use {sizes}.',
+    page: 'Página inválida.',
+  },
+  validate: {
+    required: 'Informe {field}.',
+    text: '{field} deve ser texto.',
+    minLength: '{field} deve ter ao menos {min} caracteres.',
+    maxLength: '{field} deve ter até {max} caracteres.',
+    format: '{field} em formato inválido.',
+    integer: '{field} deve ser um número inteiro.',
+    min: '{field} deve ser ao menos {min}.',
+    max: '{field} deve ser no máximo {max}.',
+    boolean: '{field} deve ser verdadeiro ou falso.',
+    oneOf: '{field} deve ser um de: {allowed}.',
+    date: '{field} deve ser AAAA-MM-DD.',
+    dateTime: '{field} deve ser AAAA-MM-DDTHH:MM.',
+    numbers: '{field} deve ser uma lista de números.',
+    minItems: '{field}: escolha ao menos {min}.',
+    texts: '{field} deve ser uma lista de textos.',
+    objects: '{field} deve ser uma lista de objetos.',
+  },
+  notFound: {
+    resource: 'Recurso não encontrado.',
+    customer: 'Tutor não encontrado.',
+    pet: 'Pet não encontrado.',
+    cep: 'CEP não encontrado.',
+    image: 'Imagem não encontrado.',
+    product: 'Produto não encontrado.',
+    user: 'Usuário não encontrado.',
+    unit: 'Unidade não encontrado.',
+    task: 'Tarefa não encontrado.',
+    visit: 'Atendimento não encontrado.',
+    service: 'Serviço não encontrado.',
+    report: 'Relatório não encontrado.',
+    campaign: 'Campanha não encontrado.',
+    sale: 'Venda não encontrado.',
+    register: 'Caixa não encontrado.',
+    file: 'Arquivo não encontrado.',
+    supplier: 'Fornecedor não encontrado.',
+    stock: 'Estoque não encontrado.',
+    order: 'Pedido não encontrado.',
+  },
+  /** Nomes de campo nas mensagens de validação e nas colunas dos relatórios (a chave é o nome em pt-BR). */
+};

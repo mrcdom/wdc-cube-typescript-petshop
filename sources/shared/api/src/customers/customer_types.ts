@@ -4,7 +4,7 @@
  * Assunto `customers` (recursos `/tutores` e `/cep`): o tutor, a linha da lista, o histórico, o endereço de um CEP,
  * os campos do cadastro e os erros comuns às ações do assunto.
  */
-import { restError, RestErrors } from "../rest_types";
+import { restError, RestErrors } from "../rest_error";
 import type { SaleSummary } from "../sales/sale_types";
 import type { VisitRow } from "../schedule/schedule_types";
 

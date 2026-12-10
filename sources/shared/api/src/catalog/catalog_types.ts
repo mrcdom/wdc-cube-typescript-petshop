@@ -4,7 +4,7 @@
  * Assunto `catalog` (recursos `/produtos`, `/categorias` e `/tags`): o produto, as linhas e a ficha que a API
  * devolve, o que se grava, as categorias (a ontologia), as tags, o resultado da importação e os erros do assunto.
  */
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 import type { StockLevel, StockStatus } from '../stock/stock_types';
 
 /** Categoria de produto (árvore, com o modelo da ontologia). */

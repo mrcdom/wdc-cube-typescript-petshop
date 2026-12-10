@@ -4,7 +4,7 @@
  * Assunto `pets` (recursos `/pets` — vacinas, prontuário, fotos, genealogia — e a taxonomia `/especies`, `/racas`):
  * as entidades, as linhas da API, o que se grava e os erros comuns às ações do assunto.
  */
-import { restError, RestErrors } from "../rest_types";
+import { restError, RestErrors } from "../rest_error";
 
 /** Porte do animal (também a chave da tabela de preços). */
 export const SIZES = ["P", "M", "G", "GG"] as const;

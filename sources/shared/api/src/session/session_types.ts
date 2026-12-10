@@ -7,7 +7,7 @@
  * Não confundir `UserSession` (o que a API devolve ao entrar: token, usuário, unidades) com `Session` de
  * `rest_types` (o que uma ação precisa para executar: token e idioma).
  */
-import { restError } from '../rest_types';
+import { restError } from '../rest_error';
 
 /** Perfis de usuário. */
 export const PROFILES = ['gerente', 'recepcao', 'veterinario', 'banho_tosa', 'caixa'] as const;

@@ -5,7 +5,7 @@
  * público, o que se grava e os erros do assunto.
  */
 import type { CustomerRow } from '../customers/customer_types';
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 
 /** Situações de uma campanha. */
 export const CAMPAIGN_STATUSES = ['rascunho', 'agendada', 'enviada'] as const;

@@ -6,7 +6,8 @@
  * (JSON, texto ou arquivo). Resposta fora de 2xx vira `RestError` com o `{ code, message }` do servidor; sem
  * resposta, `RestError` de estado 0 e código `rede`.
  */
-import { RestError, RestErrors, type RestErrorBody, type RestFile, type RestReply, type RestRequest, type Session } from '../rest_types';
+import { type RestFile, type RestReply, type RestRequest, type Session } from '../rest_types';
+import { RestError, RestErrors, type RestErrorBody } from '../rest_error';
 
 const ACCEPT = { json: 'application/json', text: 'text/html, text/plain, */*', binary: '*/*' } as const;
 

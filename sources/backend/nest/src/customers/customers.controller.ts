@@ -1,16 +1,13 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Tutores e CEP (assunto `customers`). Um controlador por prefixo; cada método instancia o Resource do núcleo com
- * as dependências, passa caminho, consulta e corpo pela forma fluente da ação e devolve o Outcome como resposta
- * (`execute`). Os perfis vêm da ação (`@Action`); as regras e a validação, do Resource.
+ * `/tutores` (assunto `customers`; ver `customers.module.ts`).
  */
-import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
-import { CepGet, CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate } from 'petshop-shared-api';
-import { CepGetResource, CustomerCreateResource, CustomerDeleteResource, CustomerGetResource, CustomerHistoryGetResource, CustomerPetQueryResource, CustomerQueryResource, CustomerUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate } from 'petshop-shared-api';
+import { CustomerCreateResource, CustomerDeleteResource, CustomerGetResource, CustomerHistoryGetResource, CustomerPetQueryResource, CustomerQueryResource, CustomerUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
-
 
 @Controller('tutores')
 export class CustomersController {
@@ -56,15 +53,3 @@ export class CustomersController {
     return execute(new CustomerHistoryGetResource(deps).id(id), session);
   }
 }
-
-@Controller('cep')
-export class CepController {
-  @Get(':cep')
-  @Action(CepGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('cep') cep: string): Promise<Response> {
-    return execute(new CepGetResource(deps).cep(cep), session);
-  }
-}
-
-@Module({ controllers: [CustomersController, CepController] })
-export class CustomersModule {}

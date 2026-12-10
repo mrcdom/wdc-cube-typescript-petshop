@@ -6,16 +6,8 @@
  *   const { page } = await new PetQuery().species('gato').size(25).sort([{ field: 'name', desc: false }]).run(session);
  */
 import { RestAction } from "../rest_action";
-import {
-  RestErrors,
-  type Page,
-  type PageSize,
-  type RestOutcome,
-  type RestReply,
-  type RestResponse,
-  type RestRoute,
-  type SortTerm,
-} from "../rest_types";
+import { type Page, type PageSize, type RestOutcome, type RestReply, type RestResponse, type RestRoute, type SortTerm } from "../rest_types";
+import { RestErrors } from "../rest_error";
 import type { AnimalSize, PetRow } from "./pet_types";
 import { sortQuery } from "../customers/sort_query";
 

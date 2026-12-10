@@ -4,7 +4,7 @@
  * Assunto `units` (recursos `/unidades` e `/usuarios`, a seção Configurações): a unidade da rede, o usuário, o que
  * se grava de cada um e os erros comuns às ações do assunto.
  */
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 import type { Profile } from '../session/session_types';
 
 /** Unidade da rede. */

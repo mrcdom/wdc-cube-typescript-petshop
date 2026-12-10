@@ -7,25 +7,25 @@
  */
 import { Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import { CatalogModule } from './catalog/catalog.controller';
-import { DemoModule } from './demo/demo.controller';
+import { CatalogModule } from './catalog/catalog.module';
+import { DemoModule } from './demo/demo.module';
 import { FallbackModule } from './fallback.controller';
-import { CustomersModule } from './customers/customers.controller';
+import { CustomersModule } from './customers/customers.module';
 import { FilesModule } from './files/files.controller';
 import { HealthModule } from './health.controller';
 import { HttpErrorFilter } from './http-error.filter';
-import { PetsModule } from './pets/pets.controller';
+import { PetsModule } from './pets/pets.module';
 import { SimulationInterceptor, TransactionInterceptor, WebResponseInterceptor } from './interceptors';
 import { RequestContextMiddleware } from './request-context.middleware';
-import { ScheduleModule } from './schedule/schedule.controller';
+import { ScheduleModule } from './schedule/schedule.module';
 import { SessionGuard } from './session.guard';
 import { StockModule } from './stock/stock.controller';
 import { SuppliersModule } from './suppliers/suppliers.controller';
 import { SessionModule } from './session/session.controller';
 import { BACKEND, CORE_SERVER, SERVER_OPTIONS, type PetshopNestOptions } from './tokens';
-import { UnitsModule } from './units/units.controller';
+import { UnitsModule } from './units/units.module';
 import { CampaignsModule } from './campaigns/campaigns.controller';
-import { ReportsModule } from './reports/reports.controller';
+import { ReportsModule } from './reports/reports.module';
 import { SalesModule } from './sales/sales.controller';
 import { CashModule } from './cash/cash.controller';
 

@@ -6,7 +6,7 @@
  * serviço e os erros do assunto.
  */
 import type { AnimalSize } from '../pets/pet_types';
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 
 /** Situações de um atendimento, na ordem do fluxo. */
 export const VISIT_STATUSES = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;

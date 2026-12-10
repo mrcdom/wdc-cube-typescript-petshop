@@ -4,7 +4,7 @@
  * Assunto `stock` (recurso `/estoque`): o estoque de cada produto em cada unidade, os movimentos (entrada, saída,
  * ajuste), o inventário e os erros do assunto.
  */
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 
 /** Situação do estoque de um produto (na unidade ou somado). */
 export type StockStatus = 'ok' | 'baixo' | 'zerado';
