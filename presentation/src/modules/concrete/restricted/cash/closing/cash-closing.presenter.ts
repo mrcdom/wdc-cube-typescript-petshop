@@ -5,17 +5,16 @@
  * estado transitório guardado no navegador (sessionStorage, por caixa): um F5 no meio da conferência
  * não perde o que foi contado, e o link enviado a outra pessoa não leva a contagem de ninguém.
  */
-import { ApiError } from '../../../../../domain/index';
+import { CashRegisterClose, type CashSummary } from 'petshop-api';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
-import { readStored, writeStored } from '../../../../../infra/index';
+import { apiSession, readStored, writeStored } from '../../../../../infra/index';
 import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { RestrictedPresenter } from '../../restricted.presenter';
-import { apiFailureMessage } from '../../sales/sales.api';
-import { CashApi, type CashSummary } from '../cash.api';
+import { apiFailureMessage } from '../../sales/sale-tasks';
 import { CashKeys } from '../cash.key';
 import { methodLinesOf, movementTotal, todayIso } from '../cash-lines';
-import type { CashPresenter } from '../cash.presenter';
+import { registersOf, type CashPresenter } from '../cash.presenter';
 import { CashClosingKeys } from './cash-closing.key';
 import { CashClosingScope, CLOSING_STEP_COUNT, DENOMINATIONS } from './cash-closing.scope';
 
@@ -120,12 +119,12 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     this.scope.saving = true;
     this.scope.error = '';
     try {
-      await CashApi.INSTANCE.close(register.id, this.scope.counted, this.scope.force);
+      await new CashRegisterClose().id(register.id).counted(this.scope.counted).force(this.scope.force).run(apiSession());
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
       // vendas em aberto no dia: o servidor pede confirmação ("force"); decide pelo código, não pelo texto
-      if (caught instanceof ApiError && caught.code === 'vendas_em_rascunho') this.scope.draftsWarning = message;
+      if (CashRegisterClose.Errors.DraftSales.is(caught)) this.scope.draftsWarning = message;
       else this.scope.error = message;
       return;
     } finally {
@@ -159,7 +158,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
   private startLoad(): void {
     this.scope.loading = true;
     void this.deliver(
-      CashApi.INSTANCE.list(this.unitId, todayIso()),
+      registersOf(this.unitId, todayIso()),
       (registers) => {
         this.scope.loading = false;
         const register = registers.find((candidate) => candidate.closing === null);

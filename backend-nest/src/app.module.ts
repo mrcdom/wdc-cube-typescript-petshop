@@ -21,6 +21,8 @@ import { BACKEND, CORE_SERVER, SERVER_OPTIONS, type PetshopNestOptions } from '.
 import { UnitsModule } from './units/units.controller';
 import { CampaignsModule } from './campaigns/campaigns.controller';
 import { ReportsModule } from './reports/reports.controller';
+import { SalesModule } from './sales/sales.controller';
+import { CashModule } from './cash/cash.controller';
 
 @Module({})
 export class AppModule implements NestModule {
@@ -28,7 +30,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       global: true,
-      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CampaignsModule, ReportsModule, DemoModule, ScheduleModule, CoreRoutesModule],
+      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CampaignsModule, ReportsModule, DemoModule, ScheduleModule, SalesModule, CashModule, CoreRoutesModule],
       providers: [
         { provide: BACKEND, useValue: backend },
         { provide: CORE_SERVER, useValue: server },

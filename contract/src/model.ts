@@ -12,10 +12,8 @@ import type { AnimalSize } from 'petshop-api';
 export { SIZES, VISIT_STATUSES } from 'petshop-api';
 export type { AnimalSize, Service, Visit, VisitEvent, VisitStatus } from 'petshop-api';
 
-/** Formas de pagamento (vocabulário comum ao PDV e ao filtro de vendas). */
-export const PAYMENT_METHODS = ['dinheiro', 'pix', 'debito', 'credito', 'fiado'] as const;
-/** Forma de pagamento. */
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+/** Formas de pagamento: movidas para `petshop-api` (assunto `sales`). */
+export { PAYMENT_METHODS, type PaymentMethod } from 'petshop-api';
 
 
 /** Tutor (cliente). */
@@ -158,31 +156,8 @@ export interface PurchaseOrder {
   createdAt: string;
 }
 
-/** Venda (o rascunho é o carrinho do PDV). */
-export interface Sale {
-  id: number;
-  unitId: number;
-  cashId: number | null;
-  sellerId: number;
-  customerId: number | null;
-  status: 'rascunho' | 'paga' | 'cancelada';
-  items: { kind: 'produto' | 'servico'; refId: number; quantity: number; price: number; discount: number }[];
-  payments: { method: PaymentMethod; amount: number; installments: number }[];
-  /** Centavos. */
-  total: number;
-  at: string;
-}
-
-/** Caixa do dia de uma unidade. */
-export interface CashRegister {
-  id: number;
-  unitId: number;
-  date: string;
-  opening: number;
-  movements: { kind: 'sangria' | 'suprimento'; amount: number; at: string; note: string }[];
-  closing: number | null;
-  difference: number | null;
-}
+/** Venda e caixa: movidos para `petshop-api` (assuntos `sales` e `cash`). */
+export type { CashRegister, Sale } from 'petshop-api';
 
 /** Campanha de e-mail marketing (movida para `petshop-api`). */
 export type { Campaign } from 'petshop-api';

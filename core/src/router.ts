@@ -12,7 +12,8 @@ import { customerRoutes } from './resources/customers';
 import { DEMO_RESOURCES } from './resources/demo/index';
 import { FILE_RESOURCES } from './resources/files/index';
 import { REPORT_RESOURCES } from './resources/reports/index';
-import { salesRoutes } from './resources/sales';
+import { SALE_RESOURCES } from './resources/sales/index';
+import { CASH_RESOURCES } from './resources/cash/index';
 import { SCHEDULE_RESOURCES } from './resources/schedule/index';
 import { SESSION_RESOURCES } from './resources/session/index';
 import { UNIT_RESOURCES } from './resources/units/index';
@@ -32,7 +33,8 @@ export const ROUTES: readonly Route[] = [
   ...customerRoutes,
   ...SCHEDULE_RESOURCES.map(actionRoute),
   ...catalogRoutes,
-  ...salesRoutes,
+  ...SALE_RESOURCES.map(actionRoute),
+  ...CASH_RESOURCES.map(actionRoute),
   ...CAMPAIGN_RESOURCES.map(actionRoute),
   ...REPORT_RESOURCES.map(actionRoute),
   ...FILE_RESOURCES.map(actionRoute),

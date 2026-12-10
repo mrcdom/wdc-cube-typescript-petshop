@@ -5,13 +5,14 @@
  * de hoje e avisa a tela do caixa. Cancelar não avisa.
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
+import { CashMovementCreate, type CashSummary } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { RestrictedPresenter } from '../../restricted.presenter';
-import { apiFailureMessage } from '../../sales/sales.api';
-import { CashApi, type CashSummary } from '../cash.api';
+import { apiFailureMessage } from '../../sales/sale-tasks';
 import { CashKeys } from '../cash.key';
 import { todayIso } from '../cash-lines';
-import type { CashPresenter } from '../cash.presenter';
+import { registersOf, type CashPresenter } from '../cash.presenter';
 import { CashWithdrawalKeys } from './cash-withdrawal.key';
 import { CashWithdrawalScope, MOVEMENT_KINDS, MOVEMENT_NOTE_MAX } from './cash-withdrawal.scope';
 
@@ -73,7 +74,7 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
     this.scope.saving = true;
     this.scope.error = '';
     try {
-      await CashApi.INSTANCE.move(register.id, MOVEMENT_KINDS[this.scope.kindIndex]!, amount, this.scope.note.trim());
+      await new CashMovementCreate().id(register.id).kind(MOVEMENT_KINDS[this.scope.kindIndex]!).amount(amount).note(this.scope.note.trim()).run(apiSession());
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
@@ -95,7 +96,7 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
   /** O caixa aberto de hoje (o desta unidade), lido pelo próprio diálogo: um link colado chega antes da tela. */
   private startLoad(): void {
     void this.deliver(
-      CashApi.INSTANCE.list(this.unitId, todayIso()),
+      registersOf(this.unitId, todayIso()),
       (registers) => {
         this.register = registers.find((register) => register.closing === null);
         this.scope.drawer = this.register?.expected;

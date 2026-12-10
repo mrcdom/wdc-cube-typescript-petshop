@@ -13,7 +13,7 @@ import { badRequest } from '../../http';
 import type { Translator } from '../../i18n/i18n';
 import { fail } from '../../rest/resource';
 import { addDays } from '../../util/dates';
-import { periodStart, SALE_PERIODS } from '../sales';
+import { periodStart, SALE_PERIODS } from '../sales/sale_mapping';
 
 /** O que as leituras do assunto usam: os dados, o usuário, o idioma e a consulta do pedido (texto). */
 export interface ReportContext {

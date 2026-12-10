@@ -2,10 +2,10 @@
  * Vendas: lista do servidor com filtros, ordem e página no endereço; detalhe em diálogo (cancelar
  * avisa a lista, fechar não); exportação CSV montada pela apresentação e testada sem navegador.
  */
+import { SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate, UserQuery, type SortTerm } from 'petshop-api';
 import { FileSaver } from 'petshop-presentation/infra';
 import {
   SaleDetailScope,
-  SalesApi,
   salesCsv,
   SalesScope,
   type SaleDetail,
@@ -14,7 +14,7 @@ import {
 } from 'petshop-presentation/sales';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RestrictedScope } from 'petshop-presentation/restricted';
-import { holdCalls, screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { holdActions, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -42,13 +42,46 @@ function pageOf(items: SaleSummary[], page = 0, total = items.length): SalesPage
   return { items, total, page, size: 25, sum: items.reduce((sum, sale) => sum + sale.total, 0) };
 }
 
-function mockList(answer: (query: Parameters<SalesApi['list']>[0]) => SalesPage = () => pageOf([summary(1), summary(2)])) {
-  vi.spyOn(SalesApi.INSTANCE, 'sellers').mockResolvedValue([
-    { id: 2, name: 'Bruno Lima', profile: 'caixa', unitIds: [1] },
-    { id: 5, name: 'Dora Alves', profile: 'veterinario', unitIds: [1] },
-    { id: 6, name: 'Edu Reis', profile: 'recepcao', unitIds: [2] },
-  ]);
-  return vi.spyOn(SalesApi.INSTANCE, 'list').mockImplementation(async (query) => answer(query));
+/** A consulta que a lista mandou, lida dos parâmetros da ação (como as asserções a comparam). */
+interface ListQuery {
+  unitId: number;
+  period: string;
+  sellerId?: number | undefined;
+  method?: string | undefined;
+  page: number;
+  size: number;
+  sort: SortTerm[];
+}
+
+function queryOf(action: SaleQuery | SaleExport): ListQuery {
+  const q = action.queryParams;
+  const sort = typeof q['sort'] === 'string' ? q['sort'].split(',').map((term) => ({ field: term.split(':')[0]!, desc: term.endsWith(':desc') })) : [];
+  return {
+    unitId: q['unidade'] as number,
+    period: q['periodo'] as string,
+    sellerId: q['vendedor'] as number | undefined,
+    method: q['forma'] as string | undefined,
+    page: q['page'] as number,
+    size: q['size'] as number,
+    sort,
+  };
+}
+
+function mockList(answer: (query: ListQuery) => SalesPage = () => pageOf([summary(1), summary(2)])) {
+  mockAction(UserQuery, () => ({
+    users: [
+      { id: 2, name: 'Bruno Lima', profile: 'caixa', unitIds: [1] },
+      { id: 5, name: 'Dora Alves', profile: 'veterinario', unitIds: [1] },
+      { id: 6, name: 'Edu Reis', profile: 'recepcao', unitIds: [2] },
+    ] as never,
+  }));
+  const list = vi.fn<(query: ListQuery) => void>();
+  mockAction(SaleQuery, (action) => {
+    const query = queryOf(action);
+    list(query);
+    return { page: answer(query) };
+  });
+  return list;
 }
 
 async function start(location: string, profile: 'gerente' | 'caixa' = 'gerente'): Promise<Harness> {
@@ -163,7 +196,7 @@ describe('vendas: Voltar no meio da carga', () => {
     mockList((query) => pageOf([summary(query.period === '30d' ? 30 : 7)]));
     const h = await start('/loja/vendas');
     const sales = screenOf(h) as SalesScope;
-    const held = holdCalls(SalesApi.INSTANCE, 'list');
+    const held = holdActions(SaleQuery);
     h.history.navigate('/loja/vendas?vda=30d');
     await h.settle();
     expect(sales.loading).toBe(true);
@@ -190,8 +223,8 @@ describe('vendas: o detalhe', () => {
 
   it('abrir e fechar não refaz a lista; cancelar (gerente) avisa a lista', async () => {
     const list = mockList();
-    vi.spyOn(SalesApi.INSTANCE, 'get').mockResolvedValue(DETAIL);
-    const cancel = vi.spyOn(SalesApi.INSTANCE, 'cancel').mockResolvedValue({ ...DETAIL, status: 'cancelada' });
+    mockAction(SaleGet, () => ({ sale: DETAIL }));
+    const cancel = mockAction(SaleUpdate, () => ({ sale: { ...DETAIL, status: 'cancelada' as const } }));
     const h = await start('/loja/vendas?vda=30d');
     const sales = screenOf(h) as SalesScope;
 
@@ -211,7 +244,7 @@ describe('vendas: o detalhe', () => {
 
     await detail.onCancelSale();
     await h.settle();
-    expect(cancel).toHaveBeenCalledWith(1);
+    expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { status: 'cancelada' } }));
     expect(detail.statusLabel).toBe('Cancelada');
     expect(detail.canCancel).toBe(false);
     expect(list).toHaveBeenCalledTimes(2);
@@ -225,7 +258,7 @@ describe('vendas: o detalhe', () => {
 
   it('o caixa não cancela venda paga', async () => {
     mockList();
-    vi.spyOn(SalesApi.INSTANCE, 'get').mockResolvedValue(DETAIL);
+    mockAction(SaleGet, () => ({ sale: DETAIL }));
     const h = await start('/loja/vendas/detalhe?vta=1', 'caixa');
     expect((h.scope.dialog as SaleDetailScope).canCancel).toBe(false);
     h.release();
@@ -233,8 +266,8 @@ describe('vendas: o detalhe', () => {
 
   it('o recibo aparece no diálogo e some ao voltar aos itens', async () => {
     mockList();
-    vi.spyOn(SalesApi.INSTANCE, 'get').mockResolvedValue(DETAIL);
-    vi.spyOn(SalesApi.INSTANCE, 'receipt').mockResolvedValue('<html>recibo</html>');
+    mockAction(SaleGet, () => ({ sale: DETAIL }));
+    mockAction(SaleReceiptGet, () => ({ receipt: { content: new Blob(['<html>recibo</html>']), contentType: 'text/html' } }));
     const h = await start('/loja/vendas/detalhe?vta=1');
     const detail = h.scope.dialog as SaleDetailScope;
     await detail.onShowReceipt();
@@ -264,14 +297,14 @@ describe('vendas: exportação CSV', () => {
 
   it('a ação busca todas as linhas da consulta e entrega o arquivo ao serviço de salvar', async () => {
     mockList();
-    const rows = vi.spyOn(SalesApi.INSTANCE, 'exportRows').mockResolvedValue({ items: [summary(1), summary(2)], total: 2, sum: 24690 });
+    const rows = mockAction(SaleExport, () => ({ rows: { items: [summary(1), summary(2)], total: 2, sum: 24690 } }));
     const saved: { name: string; content: Blob }[] = [];
     FileSaver.INSTANCE.install((name, content) => saved.push({ name, content }));
     const h = await start('/loja/vendas?vda=hoje&vdc=pix&vde=total:asc&vdd=2');
     const sales = screenOf(h) as SalesScope;
     await sales.onExportCsv();
     await h.settle();
-    expect(rows).toHaveBeenCalledWith(expect.objectContaining({ period: 'hoje', method: 'pix', sort: [{ field: 'total', desc: false }] }));
+    expect(rows).toHaveBeenCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ periodo: 'hoje', forma: 'pix', sort: 'total:asc' }) }));
     expect(saved).toHaveLength(1);
     expect(saved[0]!.name).toBe('vendas-hoje.csv');
     expect(saved[0]!.content.type).toBe('text/csv;charset=utf-8');

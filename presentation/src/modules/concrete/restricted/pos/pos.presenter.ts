@@ -6,13 +6,15 @@
  * Cada mudança manda a lista inteira de itens (o preço vem do catálogo, no servidor).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
+import { SaleCreate, SaleGet, SaleUpdate } from 'petshop-api';
 import { SIZES, type Service } from '../../../../domain/index';
+import { apiSession } from '../../../../infra/index';
 import { CustomerPickerPresenter } from '../../../../components/index';
 import { t } from '../../../../i18n/i18n';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { saleItemLineOf, type SaleItemLine } from '../sales/sale-lines';
-import { apiFailureMessage, SalesApi } from '../sales/sales.api';
+import { apiFailureMessage } from '../sales/sale-tasks';
 import type { SaleDetail, SaleItemInput } from '../sales/sales.types';
 import { SALE_STATUS_LABELS } from '../sales/sales.vocab';
 import { PosPaymentKeys } from './payment/pos-payment.key';
@@ -206,7 +208,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       this.scope.customerName = this.customerPicker?.scope.selectedLabel ?? '';
       return;
     }
-    await this.change(() => SalesApi.INSTANCE.updateDraft(sale, { customerId }));
+    await this.change(() => this.sendChange(new SaleUpdate().id(sale).customer(customerId)));
   }
 
   protected async onClearCustomer(): Promise<void> {
@@ -214,7 +216,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.customerId = undefined;
     this.scope.customerName = '';
     const sale = this.scope.sale;
-    if (sale !== undefined) await this.change(() => SalesApi.INSTANCE.updateDraft(sale, { customerId: null }));
+    if (sale !== undefined) await this.change(() => this.sendChange(new SaleUpdate().id(sale).customer(null)));
   }
 
   protected async onDiscard(): Promise<void> {
@@ -222,7 +224,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     if (sale !== undefined) {
       this.scope.busy = true;
       try {
-        await SalesApi.INSTANCE.cancel(sale);
+        await new SaleUpdate().id(sale).cancel().run(apiSession());
       } catch (caught) {
         const message = apiFailureMessage(caught);
         if (message === undefined) throw caught;
@@ -249,7 +251,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     try {
-      const detail = await SalesApi.INSTANCE.get(sale);
+      const { sale: detail } = await new SaleGet().id(sale).run(apiSession());
       if (token === this.pendingSale) this.showLoaded(detail);
     } catch (caught) {
       if (token === this.pendingSale) this.failLoad(caught);
@@ -287,14 +289,19 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     await this.change(async () => {
       let sale = this.scope.sale;
       if (sale === undefined) {
-        const draft = await SalesApi.INSTANCE.createDraft(this.unitId(), this.scope.customerId);
+        const { sale: draft } = await new SaleCreate().unit(this.unitId()).customer(this.scope.customerId ?? null).run(apiSession());
         sale = draft.id;
         this.scope.sale = sale;
         this.loadedSale(sale);
         this.updateHistory(); // o carrinho agora tem identidade: F5 volta a ele
       }
-      return SalesApi.INSTANCE.updateDraft(sale, { items });
+      return this.sendChange(new SaleUpdate().id(sale).items(items));
     });
+  }
+
+  /** Envia uma mudança do rascunho e devolve a venda como ficou. */
+  private async sendChange(action: SaleUpdate): Promise<SaleDetail> {
+    return (await action.run(apiSession())).sale;
   }
 
   /** Uma mudança no rascunho: mostra o que o servidor devolveu, ou o aviso da falha. */
@@ -319,7 +326,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     void this.deliver(
-      SalesApi.INSTANCE.get(sale),
+      new SaleGet().id(sale).run(apiSession()).then(({ sale: detail }) => detail),
       (detail) => {
         if (token === this.pendingSale) this.showLoaded(detail);
       },

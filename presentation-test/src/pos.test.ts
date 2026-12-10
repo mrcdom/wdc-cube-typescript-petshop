@@ -5,9 +5,10 @@
 import { CustomersApi } from 'petshop-presentation/customers';
 import { ApiError, type Service } from 'petshop-presentation/domain';
 import { PosApi, PosPaymentScope, PosReceiptScope, PosScope, type PosProductHit } from 'petshop-presentation/pos';
-import { SalesApi, type SaleDetail } from 'petshop-presentation/sales';
+import type { SaleDetail } from 'petshop-presentation/sales';
+import { PaymentAuthorize, SaleCreate, SaleGet, SaleReceiptGet, SaleUpdate, TaskGet, type SaleItemInput, type SalePayment, type TaskStatus } from 'petshop-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { holdCalls, screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { holdCalls, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -45,15 +46,15 @@ function draft(id: number, items: SaleDetail['items'] = [], status: SaleDetail['
 const RACAO = { kind: 'produto' as const, refId: 7, quantity: 2, price: 12990, discount: 0, name: 'Ração Adultos 15 kg', subtotal: 25980 };
 
 /** Monta o servidor do PDV: catálogo de serviços e um rascunho que guarda o que recebe. */
-function fakeServer(initial?: SaleDetail) {
+function buildServer(initial?: SaleDetail) {
   let current = initial;
   vi.spyOn(PosApi.INSTANCE, 'services').mockResolvedValue(SERVICES);
-  const get = vi.spyOn(SalesApi.INSTANCE, 'get').mockImplementation(async (id) => {
+  const get = vi.fn(async (id: number): Promise<SaleDetail> => {
     if (!current || current.id !== id) throw new ApiError(404, { code: 'nao_encontrado', message: 'Venda não encontrada.' });
     return current;
   });
-  const create = vi.spyOn(SalesApi.INSTANCE, 'createDraft').mockImplementation(async () => (current = draft(99)));
-  const update = vi.spyOn(SalesApi.INSTANCE, 'updateDraft').mockImplementation(async (id, change) => {
+  const create = vi.fn(async (_unitId: number, _customerId: number | undefined): Promise<SaleDetail> => (current = draft(99)));
+  const update = vi.fn(async (id: number, change: { items?: readonly SaleItemInput[]; customerId?: number | null }): Promise<SaleDetail> => {
     const items = (change.items ?? current!.items).map((item, index) => {
       const known = item.kind === 'produto' ? { price: 12990, name: 'Ração Adultos 15 kg' } : { price: SERVICES.find((s) => s.id === item.refId)!.prices.M, name: 'Banho' };
       const before = current!.items[index];
@@ -63,7 +64,34 @@ function fakeServer(initial?: SaleDetail) {
     current = { ...draft(id, items), customerId: change.customerId === undefined ? current!.customerId : change.customerId };
     return current;
   });
-  return { get, create, update, sale: () => current, setSale: (sale: SaleDetail) => (current = sale) };
+  const cancel = vi.fn(async (id: number): Promise<SaleDetail> => ({ ...draft(id, current?.items ?? []), status: 'cancelada' }));
+  const pay = vi.fn(async (_id: number, _payments: readonly SalePayment[]) => ({ taskId: 7 }));
+  const task = vi.fn(async (id: number): Promise<TaskStatus> => ({ id, kind: 'pagamento', progress: 1, done: true, result: { saleId: 15, status: 'paga' } }));
+  const receipt = vi.fn(async (_id: number) => '<html></html>');
+  // as ações do PDV, com os parâmetros de cada uma passados às funções acima (que os testes conferem)
+  const idOf = (action: { pathParams: Record<string, unknown> }) => action.pathParams['id'] as number;
+  mockAction(SaleGet, async (action) => ({ sale: await get(idOf(action)) }));
+  mockAction(SaleCreate, async (action) => {
+    const body = action.body as SaleCreate.Fields;
+    return { sale: await create(body.unitId, body.customerId ?? undefined) };
+  });
+  mockAction(SaleUpdate, async (action) => {
+    const body = action.body as SaleUpdate.Fields;
+    if (body.status === 'cancelada') return { sale: await cancel(idOf(action)) };
+    return { sale: await update(idOf(action), body) };
+  });
+  mockAction(PaymentAuthorize, async (action) => pay(idOf(action), (action.body as PaymentAuthorize.Fields).payments));
+  mockAction(TaskGet, async (action) => ({ task: await task(idOf(action)) }));
+  mockAction(SaleReceiptGet, async (action) => ({ receipt: { content: new Blob([await receipt(idOf(action))]), contentType: 'text/html' } }));
+  return { get, create, update, cancel, pay, task, receipt, sale: () => current, setSale: (sale: SaleDetail) => (current = sale) };
+}
+
+/** O servidor do teste em curso (os testes que não guardam o de `fakeServer` o alcançam por aqui). */
+let lastServer: ReturnType<typeof buildServer>;
+
+function fakeServer(initial?: SaleDetail) {
+  lastServer = buildServer(initial);
+  return lastServer;
 }
 
 async function start(location: string): Promise<Harness> {
@@ -158,7 +186,7 @@ describe('PDV: o carrinho', () => {
 
     await pos.onAddFirst();
     await h.settle();
-    expect(SalesApi.INSTANCE.updateDraft).toHaveBeenLastCalledWith(99, { items: [{ kind: 'produto', refId: 8, quantity: 1, discount: 0 }] });
+    expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'produto', refId: 8, quantity: 1, discount: 0 }] });
     h.release();
   });
 
@@ -182,7 +210,7 @@ describe('PDV: o carrinho', () => {
     await pos.onAddFirst();
     await h.settle();
     expect(search).toHaveBeenLastCalledWith(1, '7898');
-    expect(SalesApi.INSTANCE.updateDraft).toHaveBeenLastCalledWith(99, { items: [{ kind: 'produto', refId: 8, quantity: 1, discount: 0 }] });
+    expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'produto', refId: 8, quantity: 1, discount: 0 }] });
     expect(pos.results.map((hit) => hit.name)).toEqual(['Ração Filhotes']);
     h.release();
   });
@@ -223,7 +251,7 @@ describe('PDV: o carrinho', () => {
 
   it('descartar cancela o rascunho e limpa o endereço', async () => {
     fakeServer(draft(15, [RACAO]));
-    const cancel = vi.spyOn(SalesApi.INSTANCE, 'cancel').mockResolvedValue(draft(15, [RACAO], 'cancelada'));
+    const cancel = lastServer.cancel;
     const h = await start('/loja/pdv?pva=15');
     const pos = screenOf(h) as PosScope;
     await pos.onDiscard();
@@ -248,13 +276,8 @@ describe('PDV: o carrinho', () => {
 describe('PDV: vender', () => {
   it('carrinho → pagamento (Pix) → autorização → recibo → nova venda', async () => {
     const server = fakeServer(draft(15, [RACAO]));
-    const pay = vi.spyOn(SalesApi.INSTANCE, 'pay').mockResolvedValue({ taskId: 7 });
-    const wait = vi.spyOn(SalesApi.INSTANCE, 'waitTask').mockImplementation(async (id, onProgress) => {
-      onProgress(0.5);
-      onProgress(1);
-      return { id, kind: 'pagamento', progress: 1, done: true, result: { saleId: 15, status: 'paga' } };
-    });
-    vi.spyOn(SalesApi.INSTANCE, 'receipt').mockResolvedValue('<html><body>Recibo nº 15</body></html>');
+    const { pay, task: wait } = server;
+    server.receipt.mockResolvedValue('<html><body>Recibo nº 15</body></html>');
     const h = await start('/loja/pdv?pva=15');
     const pos = screenOf(h) as PosScope;
 
@@ -275,7 +298,7 @@ describe('PDV: vender', () => {
     await payment.onConfirm();
     await h.settle();
     expect(pay).toHaveBeenCalledWith(15, [{ method: 'pix', amount: 25980, installments: 1 }]);
-    expect(wait).toHaveBeenCalledWith(7, expect.any(Function));
+    expect(wait).toHaveBeenCalledWith(7);
     expect(h.history.token).toBe('/loja/pdv/recibo?pza=15');
     const receipt = h.scope.dialog as PosReceiptScope;
     expect(receipt).toBeInstanceOf(PosReceiptScope);
@@ -294,7 +317,7 @@ describe('PDV: vender', () => {
 
   it('F5 no meio da autorização: a venda já paga leva ao recibo', async () => {
     fakeServer(draft(15, [RACAO], 'paga'));
-    vi.spyOn(SalesApi.INSTANCE, 'receipt').mockResolvedValue('<p>Recibo</p>');
+    lastServer.receipt.mockResolvedValue('<p>Recibo</p>');
     const h = await start('/loja/pdv/pagamento?pva=15&pga=credito');
     expect(h.history.token).toBe('/loja/pdv/recibo?pza=15');
     expect(h.scope.dialog).toBeInstanceOf(PosReceiptScope);
@@ -307,15 +330,15 @@ describe('PDV: vender', () => {
 
   it('cartão recusado: o aviso fica no diálogo, e o carrinho continua', async () => {
     fakeServer(draft(15, [{ ...RACAO, quantity: 1, price: 10013, subtotal: 10013 }]));
-    vi.spyOn(SalesApi.INSTANCE, 'pay').mockResolvedValue({ taskId: 8 });
-    vi.spyOn(SalesApi.INSTANCE, 'waitTask').mockResolvedValue({ id: 8, kind: 'pagamento', progress: 1, done: true, error: 'Cartão recusado pela operadora.' });
+    lastServer.pay.mockResolvedValue({ taskId: 8 });
+    lastServer.task.mockResolvedValue({ id: 8, kind: 'pagamento', progress: 1, done: true, error: 'Cartão recusado pela operadora.' });
     const h = await start('/loja/pdv/pagamento?pva=15&pga=credito');
     const payment = h.scope.dialog as PosPaymentScope;
     expect(payment.installmentOptions[0]).toBe('À vista · R$ 100,13');
     await payment.onSelectInstallments(2);
     await payment.onConfirm();
     await h.settle();
-    expect(SalesApi.INSTANCE.pay).toHaveBeenCalledWith(15, [{ method: 'credito', amount: 10013, installments: 3 }]);
+    expect(lastServer.pay).toHaveBeenCalledWith(15, [{ method: 'credito', amount: 10013, installments: 3 }]);
     expect(payment.error).toBe('Cartão recusado pela operadora.');
     expect(payment.authorizing).toBe(false);
     expect(h.history.token).toBe('/loja/pdv/pagamento?pva=15&pga=credito');
@@ -325,7 +348,7 @@ describe('PDV: vender', () => {
 
   it('dinheiro: troco calculado; sem caixa aberto, o servidor recusa e o aviso aparece', async () => {
     fakeServer(draft(15, [RACAO]));
-    vi.spyOn(SalesApi.INSTANCE, 'pay').mockRejectedValue(
+    lastServer.pay.mockRejectedValue(
       new ApiError(409, { code: 'conflito', message: 'Não há caixa aberto hoje nesta unidade.' }),
     );
     const h = await start('/loja/pdv/pagamento?pva=15&pga=dinheiro');

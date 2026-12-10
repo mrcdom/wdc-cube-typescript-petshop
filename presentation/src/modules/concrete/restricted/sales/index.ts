@@ -6,7 +6,7 @@
 export { SalesKeys } from './sales.key';
 export { SalesPresenter } from './sales.presenter';
 export { SalesScope, type SalesGridRequest, type SellerOption } from './sales.scope';
-export { SalesApi } from './sales.api';
+export { apiFailureMessage, TASK_POLL_MS, waitTask } from './sale-tasks';
 export { salesCsv, SALES_SORTABLE, type SaleLine } from './sales-table';
 export type { SaleItemLine } from './sale-lines';
 export type { SaleDetail, SaleSummary, SalesExport, SalesPage, TaskStatus } from './sales.types';

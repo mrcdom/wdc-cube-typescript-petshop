@@ -16,3 +16,5 @@ export * from './demo/index';
 export * from './campaigns/index';
 export * from './reports/index';
 export * from './schedule/index';
+export * from './sales/index';
+export * from './cash/index';

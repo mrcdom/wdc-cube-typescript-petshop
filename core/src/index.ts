@@ -35,6 +35,8 @@ export * from './resources/demo/index';
 export * from './resources/campaigns/index';
 export * from './resources/reports/index';
 export * from './resources/schedule/index';
+export * from './resources/sales/index';
+export * from './resources/cash/index';
 
 // :: Dados
 export type { DataContext } from './data/context';

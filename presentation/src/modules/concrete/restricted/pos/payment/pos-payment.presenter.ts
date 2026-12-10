@@ -6,10 +6,12 @@
  * venda já paga, também leva ao recibo; a recusa do cartão fica no diálogo, com o carrinho intacto.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
+import { PaymentAuthorize, SaleGet } from 'petshop-api';
 import { PAYMENT_METHODS } from '../../../../../domain/index';
+import { apiSession } from '../../../../../infra/index';
 import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
-import { apiFailureMessage, SalesApi } from '../../sales/sales.api';
+import { apiFailureMessage, waitTask } from '../../sales/sale-tasks';
 import type { SaleDetail } from '../../sales/sales.types';
 import { SALE_STATUS_LABELS } from '../../sales/sales.vocab';
 import { PosKeys } from '../pos.key';
@@ -91,9 +93,9 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     let failure: string | undefined;
     try {
       const installments = method === 'credito' ? this.scope.installments : 1;
-      const { taskId } = await SalesApi.INSTANCE.pay(sale, [{ method, amount: this.scope.total, installments }]);
+      const { taskId } = await new PaymentAuthorize().id(sale).payments([{ method, amount: this.scope.total, installments }]).run(apiSession());
       // a ação segura a vez enquanto autoriza; o andamento vai ao scope dela (regra 19)
-      const status = await SalesApi.INSTANCE.waitTask(taskId, (progress) => (this.scope.progress = progress));
+      const status = await waitTask(taskId, (progress) => (this.scope.progress = progress));
       failure = status.error;
     } catch (caught) {
       failure = apiFailureMessage(caught);
@@ -131,7 +133,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     this.scope.loading = true;
     this.scope.error = '';
     void this.deliver(
-      SalesApi.INSTANCE.get(sale),
+      new SaleGet().id(sale).run(apiSession()).then(({ sale: detail }) => detail),
       async (detail) => {
         if (token === this.pending) await this.show(detail);
       },
