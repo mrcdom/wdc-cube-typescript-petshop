@@ -6,10 +6,12 @@
  * carrega o que é seu (com token e `deliver`), e não recarrega se a unidade, o período e os seus parâmetros
  * não mudaram (regra 17).
  */
+import { ReportGet, type BasketReport, type ReferralsReport, type ReportName, type ReportTree, type TableReport, type TreeReport } from 'petshop-api';
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
 import type { Period } from '../../../../components/period-picker/period';
 import { formatMoney } from '../../../../domain/index';
 import { I18n, t } from '../../../../i18n/i18n';
+import { apiSession } from '../../../../infra/index';
 import {
   BasketReportScope,
   ReferralsReportScope,
@@ -20,14 +22,6 @@ import {
   type ChartNode,
   type ReportTabScope,
 } from './report-tab.scope';
-import {
-  ReportsApi,
-  type BasketReport,
-  type ReferralsReport,
-  type ReportTree,
-  type TableReport,
-  type TreeReport,
-} from './reports.api';
 import type { ReportsKeys } from './reports.key';
 import type { ReportsPresenter } from './reports.presenter';
 import { MAP_METRICS, SALES_METRICS, type ReportTab } from './tabs';
@@ -127,7 +121,15 @@ export abstract class ReportTabPresenter<S extends ReportTabScope = ReportTabSco
   }
 }
 
-const api = () => ReportsApi.INSTANCE;
+/**
+ * O relatório `name` da unidade no período (`unit` nulo: todas as unidades do usuário, a rede); `product`: o centro
+ * de `comprados-juntos`. A forma `T` vem do nome.
+ */
+async function loadReport<T>(name: ReportName, unit: number | null, period: Period, product?: number): Promise<T> {
+  const action = new ReportGet().name(name).unit(unit).period(period);
+  if (product !== undefined) action.product(product);
+  return (await action.run(apiSession())).report as T;
+}
 const percent = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : '0%');
 /** Contagem com o substantivo no plural do idioma. */
 const count = (n: number, what: 'sales' | 'pets' | 'referrals' | 'owners' | 'people') => t(`reports.count.${what}`, { count: n });
@@ -178,9 +180,9 @@ class SalesTab extends ReportTabPresenter<SalesReportScope> {
   protected async fetch({ unit, period }: TabContext) {
     return Promise.all([
       // a comparação entre unidades é da rede toda
-      api().load<TableReport>('vendas-por-unidade', null, period),
-      api().load<TableReport<{ label: string; value: number }>>('vendas-por-forma', unit, period),
-      api().load<TableReport<{ seller: string; value: number; count: number }>>('vendas-por-vendedor', unit, period),
+      loadReport<TableReport>('vendas-por-unidade', null, period),
+      loadReport<TableReport<{ label: string; value: number }>>('vendas-por-forma', unit, period),
+      loadReport<TableReport<{ seller: string; value: number; count: number }>>('vendas-por-vendedor', unit, period),
     ]);
   }
 
@@ -240,7 +242,7 @@ class UnitsTab extends ReportTabPresenter<UnitsReportScope> {
 
   protected fetch({ period }: TabContext) {
     // o mapa é da rede toda (as unidades do usuário)
-    return api().load<TableReport<{ id: string; state: string; customers: number; revenue: number }>>('estados', null, period);
+    return loadReport<TableReport<{ id: string; state: string; customers: number; revenue: number }>>('estados', null, period);
   }
 
   protected fill(data: unknown): void {
@@ -265,7 +267,7 @@ class TreeTab extends ReportTabPresenter<TreeReportScope> {
 
   protected fetch({ unit, period }: TabContext) {
     const name = this.kind === 'catalogo' ? 'catalogo' : this.kind === 'estoque' ? 'estoque-valor' : 'pets-especies';
-    return api().load<TreeReport>(name, unit, period);
+    return loadReport<TreeReport>(name, unit, period);
   }
 
   protected fill(data: unknown): void {
@@ -284,8 +286,8 @@ class ServicesTab extends ReportTabPresenter<ServicesReportScope> {
 
   protected async fetch({ unit, period }: TabContext) {
     return Promise.all([
-      api().load<TreeReport>('servicos-receita', unit, period),
-      api().load<TableReport>('atendimentos-semana', unit, period),
+      loadReport<TreeReport>('servicos-receita', unit, period),
+      loadReport<TableReport>('atendimentos-semana', unit, period),
     ]);
   }
 
@@ -309,7 +311,7 @@ class ReferralsTab extends ReportTabPresenter<ReferralsReportScope> {
   }
 
   protected fetch({ unit, period }: TabContext) {
-    return api().load<ReferralsReport>('indicacoes', unit, period);
+    return loadReport<ReferralsReport>('indicacoes', unit, period);
   }
 
   protected fill(data: unknown): void {
@@ -397,7 +399,7 @@ class BasketTab extends ReportTabPresenter<BasketReportScope> {
 
   protected fetch({ unit, period }: TabContext) {
     const product = this.product();
-    return api().load<BasketReport>('comprados-juntos', unit, period, product ? { produto: product } : {});
+    return loadReport<BasketReport>('comprados-juntos', unit, period, product || undefined);
   }
 
   protected fill(data: unknown): void {

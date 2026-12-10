@@ -26,7 +26,10 @@ import {
   type DashCardScope,
 } from './card.scope';
 import { CARD_LABELS, type CardId } from './cards';
-import type { DashboardData, DashboardVisit } from './dashboard.api';
+import type { DashboardData } from 'petshop-contract';
+
+/** Próximo atendimento (a linha da agenda). */
+type DashboardVisit = DashboardData['next'][number];
 import type { DashboardPresenter } from './dashboard.presenter';
 
 /** Dia e mês curtos do idioma (`04/12`, `12/04`). */

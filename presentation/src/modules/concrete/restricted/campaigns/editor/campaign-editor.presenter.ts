@@ -8,10 +8,11 @@
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import type { Campaign } from '../../../../../domain/index';
 import { I18n, t } from '../../../../../i18n/i18n';
-import { HttpClient } from '../../../../../infra/index';
+import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignUpdate, type CampaignDraft, type CampaignStatus } from 'petshop-api';
+import type { AudiencePreview } from 'petshop-contract';
+import { apiSession, HttpClient } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, parseAudience, writeAudience } from '../audience';
-import { CampaignsApi, type CampaignStatus } from '../campaigns.api';
 import { CampaignsKeys } from '../campaigns.key';
 import type { CampaignsPresenter } from '../campaigns.presenter';
 import { CampaignEditorKeys, EDITOR_TABS, type EditorTab } from './campaign-editor.key';
@@ -124,7 +125,10 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   private async load(id: number): Promise<void> {
     const token = ++this.pending;
     await this.deliver(
-      CampaignsApi.INSTANCE.get(id),
+      new CampaignGet()
+        .id(id)
+        .run(apiSession())
+        .then(({ campaign }) => campaign),
       (campaign) => {
         if (token !== this.pending) return;
         this.show(campaign);
@@ -190,7 +194,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.audienceLoading = true;
     try {
       // dentro de uma ação: a resposta escreve direto (a ação tem o turno)
-      const preview = await CampaignsApi.INSTANCE.audience(id, this.audienceFilter());
+      const { preview } = (await new CampaignAudience().id(id).audienceFilter(this.audienceFilter()).run(apiSession())) as { preview: AudiencePreview };
       this.scope.audienceTotal = preview.total;
       this.scope.recipients = preview.sample.map((c) => ({
         id: c.id,
@@ -217,14 +221,19 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     }
     this.scope.saving = true;
     try {
-      const saved = await CampaignsApi.INSTANCE.save(this.scope.campaignId, {
+      const draft: CampaignDraft = {
         title: subject,
         html: this.scope.html,
         audienceFilter: this.audienceFilter(),
         status,
         // o editor não troca o banner: `null` o apagaria no servidor
         bannerId: this.bannerId(),
-      });
+      };
+      const campaignId = this.scope.campaignId;
+      const { campaign: saved } =
+        campaignId === undefined
+          ? await new CampaignCreate().fields(draft).run(apiSession())
+          : await new CampaignUpdate().id(campaignId).fields(draft).run(apiSession());
       const created = this.scope.campaignId === undefined;
       this.loaded(String(saved.id));
       this.scope.campaignId = saved.id;
@@ -251,7 +260,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       return;
     }
     try {
-      await CampaignsApi.INSTANCE.remove(id);
+      await new CampaignDelete().id(id).run(apiSession());
     } catch (caught) {
       this.say(caught instanceof Error ? caught.message : String(caught), true);
       return;

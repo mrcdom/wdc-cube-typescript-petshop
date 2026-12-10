@@ -8,11 +8,12 @@
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
 import type { Period } from '../../../../components/period-picker/period';
-import { Clock, HttpClient } from '../../../../infra/index';
+import { DashboardGet } from 'petshop-api';
+import type { DashboardData } from 'petshop-contract';
+import { apiSession, Clock, HttpClient } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { createCard, type DashboardCard } from './card.presenter';
 import { CARD_IDS, CARD_LABELS, DEFAULT_CARDS, type CardId } from './cards';
-import { DashboardApi, type DashboardData } from './dashboard.api';
 import { DashboardKeys } from './dashboard.key';
 import { DashboardScope } from './dashboard.scope';
 
@@ -205,7 +206,11 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     const token = ++this.pending;
     const period = this.period();
     await this.deliver(
-      DashboardApi.INSTANCE.load(this.unit(), period),
+      new DashboardGet()
+        .unit(this.unit())
+        .period(period)
+        .run(apiSession())
+        .then(({ dashboard }) => dashboard as DashboardData),
       (data) => {
         if (token !== this.pending) return; // perdeu a corrida (regra 6)
         this.data = data;
