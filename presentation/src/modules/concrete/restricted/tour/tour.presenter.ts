@@ -6,54 +6,55 @@
  * parâmetro da casca (`RestrictedKeys.tour`).
  */
 import { ChildPresenter, NOOP_VOID, untracked, type ScopeSlot } from 'wdc-cube';
+import { t } from '../../../../i18n/i18n';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { TOUR_PAGE_COUNT, TourScope, type TourPage } from './tour.scope';
 
-/** As páginas do tour. */
-const PAGES: readonly TourPage[] = [
+/** As páginas do tour (no idioma atual). */
+const pages = (): readonly TourPage[] => [
   {
     icon: '🐾',
-    title: 'Tudo da loja num lugar só',
+    title: t('tour.p1.title'),
     color: '#0f766e',
     paragraphs: [
-      'Agenda de banho, tosa e consultas, cadastro de tutores e pets, PDV, caixa, estoque e relatórios — para as quatro unidades da rede.',
-      'Escolha a unidade no topo; o menu ao lado mostra só o que o seu perfil acessa.',
+      t('tour.p1.a'),
+      t('tour.p1.b'),
     ],
   },
   {
     icon: '📅',
-    title: 'Agenda do dia',
+    title: t('tour.p2.title'),
     color: '#3b6ea8',
-    paragraphs: ['Veja o dia ou a semana por profissional, arraste um atendimento para outro horário e acompanhe a situação de cada pet.'],
+    paragraphs: [t('tour.p2.a')],
   },
   {
     icon: '🐶',
-    title: 'Tutores e pets',
+    title: t('tour.p3.title'),
     color: '#e0a43a',
-    paragraphs: ['A ficha do pet reúne vacinas, prontuário, pesagens, fotos e genealogia. A do tutor, os pets e o histórico de compras.'],
+    paragraphs: [t('tour.p3.a')],
   },
   {
     icon: '🛒',
-    title: 'PDV e caixa',
+    title: t('tour.p4.title'),
     color: '#b8494a',
-    paragraphs: ['Venda produtos e serviços realizados, receba em dinheiro, Pix, cartão ou fiado, e feche o caixa conferindo a contagem.'],
+    paragraphs: [t('tour.p4.a')],
   },
   {
     icon: '📊',
-    title: 'Painel e relatórios',
+    title: t('tour.p5.title'),
     color: '#7a5cb0',
     paragraphs: [
-      'Monte o seu painel com os cartões que quiser e compartilhe o link: ele abre igual para quem receber.',
-      'Os relatórios mostram vendas, serviços, estoque e indicações em gráficos interativos.',
+      t('tour.p5.a'),
+      t('tour.p5.b'),
     ],
   },
   {
     icon: '⚙️',
-    title: 'Do seu jeito',
+    title: t('tour.p6.title'),
     color: '#5f9e57',
     paragraphs: [
-      'Em Configurações › Aparência, escolha o tema (claro ou escuro), a densidade, a fonte e o idioma dos componentes.',
-      'Na API da demonstração, simule lentidão e falhas do servidor, ou volte aos dados originais.',
+      t('tour.p6.a'),
+      t('tour.p6.b'),
     ],
   },
 ];
@@ -70,7 +71,7 @@ export class TourPresenter extends ChildPresenter<RestrictedPresenter, TourScope
       owner,
       untracked(() => {
         const scope = new TourScope();
-        scope.pages = PAGES;
+        scope.pages = pages();
         return scope;
       }),
     );

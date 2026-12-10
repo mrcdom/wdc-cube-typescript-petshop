@@ -7,6 +7,7 @@
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import type { Campaign } from '../../../../../domain/index';
+import { I18n, t } from '../../../../../i18n/i18n';
 import { HttpClient } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, parseAudience, writeAudience } from '../audience';
@@ -16,8 +17,8 @@ import type { CampaignsPresenter } from '../campaigns.presenter';
 import { CampaignEditorKeys, EDITOR_TABS, type EditorTab } from './campaign-editor.key';
 import { CampaignEditorScope } from './campaign-editor.scope';
 
-/** Corpo de uma campanha nova. */
-const NEW_HTML = '<h2>Título do e-mail</h2><p>Escreva aqui a mensagem para os tutores.</p>';
+/** Corpo de uma campanha nova (no idioma atual). */
+const newHtml = (): string => t('campaigns.editor.newHtml');
 
 /** Diálogo editor de campanha. */
 export class CampaignEditorPresenter extends CubePresenter<RootPresenter, CampaignEditorScope> {
@@ -81,9 +82,9 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     const scope = this.scope;
     const units = this.app.session?.units ?? [];
     this.unitIds = units.map((unit) => unit.id);
-    scope.speciesOptions = ['Todas as espécies', ...AUDIENCE_SPECIES.map((s) => s.label)];
-    scope.unitOptions = ['Todas as unidades', ...units.map((unit) => unit.name)];
-    scope.situationOptions = ['Qualquer situação', ...AUDIENCE_SITUATIONS.map((s) => s.label)];
+    scope.speciesOptions = [t('campaigns.editor.allSpecies'), ...AUDIENCE_SPECIES.map((s) => s.label)];
+    scope.unitOptions = [t('campaigns.editor.allUnits'), ...units.map((unit) => unit.name)];
+    scope.situationOptions = [t('campaigns.editor.anySituation'), ...AUDIENCE_SITUATIONS.map((s) => s.label)];
     scope.onSelectTab = this.action(this.onSelectTab);
     scope.onCalculate = this.action(this.onCalculate);
     scope.onSave = this.action(async () => this.save(this.scope.status as CampaignStatus));
@@ -110,9 +111,9 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   // :: Carga
 
   private showNew(): void {
-    this.scope.title = 'Nova campanha';
+    this.scope.title = t('campaigns.editor.newTitle');
     this.scope.subject = '';
-    this.scope.html = NEW_HTML;
+    this.scope.html = newHtml();
     this.scope.status = 'rascunho';
     this.bannerId(null);
     this.scope.bannerUrl = '';
@@ -139,7 +140,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
 
   private show(campaign: Campaign): void {
     this.scope.loading = false;
-    this.scope.title = `Campanha: ${campaign.title}`;
+    this.scope.title = t('campaigns.editor.titleOf', { title: campaign.title });
     this.scope.subject = campaign.title;
     this.scope.html = campaign.html;
     this.scope.status = campaign.status;
@@ -177,7 +178,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   // :: Ações
 
   protected async onSelectTab(tab: string): Promise<void> {
-    const known = EDITOR_TABS.find((t) => t === tab);
+    const known = EDITOR_TABS.find((value) => value === tab);
     if (!known || known === this.scope.tab) return;
     this.scope.tab = known;
     this.updateHistory(); // aba é parâmetro: mesmo place, sem flip (regra 7)
@@ -209,7 +210,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     if (this.scope.readOnly) return;
     const subject = this.scope.subject.trim();
     if (subject.length < 3) {
-      this.say('Dê um título à campanha (3 letras ou mais).', true);
+      this.say(t('campaigns.editor.titleTooShort'), true);
       this.scope.tab = 'conteudo';
       this.updateHistory();
       return;
@@ -228,7 +229,11 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       this.loaded(String(saved.id));
       this.scope.campaignId = saved.id;
       this.show(saved);
-      this.say(status === 'agendada' ? `Campanha agendada para ${saved.recipientIds.length.toLocaleString('pt-BR')} tutores.` : 'Rascunho salvo.');
+      this.say(
+        status === 'agendada'
+          ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) })
+          : t('campaigns.editor.draftSaved'),
+      );
       if (created) this.updateHistory(); // a campanha nova ganhou id: a identidade mudou
       this.listScreen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
     } catch (caught) {
@@ -258,11 +263,11 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   protected async onSendTest(): Promise<void> {
     const count = this.scope.testIds.length;
     if (!count) {
-      this.say('Marque na amostra quem recebe o teste.', true);
+      this.say(t('campaigns.editor.pickTest'), true);
       return;
     }
     // simulado: a demonstração não envia e-mails
-    this.say(count === 1 ? 'E-mail de teste enviado para 1 tutor (simulado).' : `E-mail de teste enviado para ${count} tutores (simulado).`);
+    this.say(t('campaigns.editor.testSent', { count }));
   }
 
   /** Volta à lista, como ela está (keys a partir do estado). */

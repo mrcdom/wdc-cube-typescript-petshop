@@ -7,6 +7,7 @@
 import { createMemo, createSignal, For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { BreedsScope, type TaxonNode } from 'petshop-presentation/breeds';
+import { I18n, t } from 'petshop-presentation/i18n';
 import { Button, Card, Chart, CHART_COLORS, cssVar, Icon, PageHeader, type ChartOption } from '../../../components/ui';
 import './breeds.css';
 
@@ -48,7 +49,7 @@ export function BreedsView(props: ViewProps<BreedsScope>): Element {
       children: depth < 2 ? node.children.map((child, index) => toData(child, depth + 1, depth === 0 ? index : branch)) : undefined,
     });
     return {
-      tooltip: { formatter: (p: { data: { name: string; value: number } }) => `${p.data.name}: ${p.data.value.toLocaleString('pt-BR')} pets` },
+      tooltip: { formatter: (p: { data: { name: string; value: number } }) => t('breeds.tooltip', { name: p.data.name, pets: I18n.INSTANCE.number(p.data.value) }) },
       series: [
         {
           type: 'tree',
@@ -77,18 +78,18 @@ export function BreedsView(props: ViewProps<BreedsScope>): Element {
         <p class="form-error" role="alert">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('breeds.retry')}
           </Button>
         </p>
       </Show>
-      <Show when={s.tree} fallback={<p class="muted">{s.loading ? 'Carregando as raças…' : ''}</p>}>
+      <Show when={s.tree} fallback={<p class="muted">{s.loading ? t('breeds.loading') : ''}</p>}>
         {(tree) => (
           <div class="breeds-layout">
-            <Card class="breeds-tree" title="Espécies e raças">
+            <Card class="breeds-tree" title={t('breeds.tree')}>
               <TaxonTree root={tree()} selected={s.centerId} openPath={path()} onPick={pick} />
             </Card>
             <Card class="breeds-chart">
-              <nav class="crumbs" aria-label="Caminho">
+              <nav class="crumbs" aria-label={t('breeds.path')}>
                 <For each={path()}>
                   {(node, index) => (
                     <>
@@ -105,17 +106,17 @@ export function BreedsView(props: ViewProps<BreedsScope>): Element {
               <Chart
                 option={option()}
                 height={540}
-                ariaLabel={`Árvore radial centrada em ${center()?.name ?? ''}`}
+                ariaLabel={t('breeds.chartLabel', { name: center()?.name ?? '' })}
                 onClick={(p) => {
                   const id = (p.data as { nodeId?: string } | undefined)?.nodeId;
                   const node = id ? findNode(tree(), id) : undefined;
                   if (node && node.id !== s.centerId) pick(node);
                 }}
               />
-              <p class="muted breeds-hint">Clique num nó para trazê-lo ao centro; o caminho acima volta.</p>
+              <p class="muted breeds-hint">{t('breeds.hint')}</p>
             </Card>
-            <Card class="breeds-focus" title={s.focusName || 'Raça em foco'}>
-              <Show when={s.facts.length} fallback={<p class="muted">Escolha uma raça na árvore ou no gráfico.</p>}>
+            <Card class="breeds-focus" title={s.focusName || t('breeds.focus')}>
+              <Show when={s.facts.length} fallback={<p class="muted">{t('breeds.pick')}</p>}>
                 <dl class="facts">
                   <For each={s.facts}>
                     {([label, value]) => (
@@ -164,7 +165,7 @@ function TaxonTree(props: { root: TaxonNode; selected: string; openPath: TaxonNo
           </button>
           <button type="button" class="tree-label" onClick={() => props.onPick(n())}>
             <span>{n().name}</span>
-            <span class="tree-count">{n().pets.toLocaleString('pt-BR')}</span>
+            <span class="tree-count">{I18n.INSTANCE.number(n().pets)}</span>
           </button>
         </div>
         <Show when={branch() && isOpen(n().id)}>
@@ -176,7 +177,7 @@ function TaxonTree(props: { root: TaxonNode; selected: string; openPath: TaxonNo
     );
   };
   return (
-    <ul class="tree" role="tree" aria-label="Espécies e raças">
+    <ul class="tree" role="tree" aria-label={t('breeds.tree')}>
       <Node node={props.root} depth={0} />
     </ul>
   );

@@ -5,6 +5,7 @@
  * são do conceito (o endereço); cada mudança volta ao conceito e atualiza o endereço.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
+import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { gridQueryOf, type GridQuery } from '../../products/catalog-format';
 import { supplierGridRow } from '../supplier-format';
@@ -115,8 +116,8 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
       (caught) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        this.scope.error = 'Não foi possível carregar os fornecedores.';
-        this.app.unexpected('Não foi possível carregar os fornecedores.', caught);
+        this.scope.error = t('suppliers.list.loadFailed');
+        this.app.unexpected(t('suppliers.list.loadFailed'), caught);
       },
     );
   }

@@ -5,6 +5,7 @@
  * compra do fornecedor.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../../i18n/i18n';
 import { isValidCnpj, type OrderGridRow } from '../supplier-format';
 
 /** Um contato, como a grade o edita. */
@@ -61,27 +62,27 @@ export class SupplierDetailScope extends Scope {
   }
 
   get heading(): string {
-    return this.isNew ? 'Novo fornecedor' : this.title || 'Fornecedor';
+    return this.isNew ? t('suppliers.newSupplier') : this.title || t('suppliers.supplier');
   }
 
   get nameError(): string | null {
-    return this.submitted && !this.name.trim() ? 'Informe o nome.' : null;
+    return this.submitted && !this.name.trim() ? t('suppliers.detail.nameRequired') : null;
   }
 
   get cnpjError(): string | null {
     if (!this.submitted && this.cnpj.replace(/\D/g, '').length < 14) return null;
-    return isValidCnpj(this.cnpj) ? null : 'CNPJ inválido.';
+    return isValidCnpj(this.cnpj) ? null : t('suppliers.detail.cnpjInvalid');
   }
 
   get leadError(): string | null {
     const text = this.leadDaysText.trim();
     if (!this.submitted && !text) return null;
     const days = Number(text);
-    return /^\d{1,3}$/.test(text) && days <= 120 ? null : 'De 0 a 120 dias.';
+    return /^\d{1,3}$/.test(text) && days <= 120 ? null : t('suppliers.detail.leadRange');
   }
 
   get contactsError(): string | null {
-    return this.contacts.some((c) => !c.name.trim()) ? 'Todo contato precisa de nome.' : null;
+    return this.contacts.some((c) => !c.name.trim()) ? t('suppliers.detail.contactNameRequired') : null;
   }
 
   get openOrders(): number {
@@ -90,10 +91,8 @@ export class SupplierDetailScope extends Scope {
 
   /** "38 produtos · 2 pedidos em aberto". */
   get summary(): string {
-    if (this.isNew) return 'Cadastro novo';
-    const products = this.productCount === 1 ? '1 produto' : `${this.productCount} produtos`;
-    const open = this.openOrders === 1 ? '1 pedido em aberto' : `${this.openOrders} pedidos em aberto`;
-    return `${products} · ${open}`;
+    if (this.isNew) return t('suppliers.detail.newRecord');
+    return t('suppliers.detail.summary', { products: this.productCount, open: this.openOrders });
   }
 
   get canSave(): boolean {
