@@ -62,10 +62,3 @@ export async function readCampaign(data: PetshopData, body: Record<string, unkno
   };
 }
 
-/** Escolha fechada opcional da consulta (o texto que veio); fora da lista = 400 `request.paramChoice`. */
-export function queryChoiceOf<T extends string>(value: unknown, name: string, allowed: readonly T[]): T | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (raw === undefined || raw === null || raw === '') return undefined;
-  if (!allowed.includes(String(raw) as T)) throw badRequest('request.paramChoice', { name, allowed: allowed.join(', ') });
-  return String(raw) as T;
-}

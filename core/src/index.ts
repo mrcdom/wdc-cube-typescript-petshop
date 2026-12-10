@@ -6,7 +6,8 @@
  */
 export { createApi, ROUTES, type HandleOptions, type PetshopApi } from './router';
 export { Server, userOfToken, type ServerOptions, type Task } from './server';
-export { compile, type Caller, type CompiledRoute, type Ctx, type Route } from './route';
+export { compile, type CompiledRoute, type Ctx, type Route } from './route';
+export * from './rest/params';
 
 export { HttpError, badRequest, failure, json, notFound } from './http';
 

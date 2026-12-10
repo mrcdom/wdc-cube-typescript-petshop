@@ -11,44 +11,12 @@ import { badRequest } from '../../http';
 import { VisitCriteria } from '../../data/criteria';
 import type { PetshopData } from '../../data/petshop-data';
 import type { Translator } from '../../i18n/i18n';
-import { assertUnit, type Caller } from '../../route';
+import { assertUnit, type Caller } from '../../rest/params';
 import { fail, pathId } from '../../rest/resource';
 import type { QueryValue } from 'petshop-api';
 import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, workUnitOf } from '../../seed/schedule';
 import { absMinutes, dateTimeOfAbs, dayNumber } from '../../util/dates';
 import { int, oneOf, str } from '../../validate';
-
-// :: Consulta
-
-/** O texto de um parâmetro de consulta (o primeiro, se repetido); vazio conta como ausente. */
-export function queryText(value: QueryValue): string | undefined {
-  const first = Array.isArray(value) ? value[0] : value;
-  if (first === undefined || first === '') return undefined;
-  return String(first);
-}
-
-/** Id numérico opcional da consulta; inválido = 400. */
-export function queryIdOf(value: QueryValue, name: string): number | undefined {
-  const raw = queryText(value);
-  if (raw === undefined) return undefined;
-  if (!/^\d{1,9}$/.test(raw)) throw badRequest('request.param', { name });
-  return Number(raw);
-}
-
-/** Data ISO opcional da consulta; inválida = 400. */
-export function queryDateOf(value: QueryValue, name: string): string | undefined {
-  const raw = queryText(value);
-  if (raw === undefined) return undefined;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) throw badRequest('request.paramDate', { name });
-  return raw;
-}
-
-/** A unidade da consulta (`unidade`; padrão: a primeira do usuário), conferida (400/403). */
-export async function unitOfQuery(caller: Caller, value: QueryValue): Promise<number> {
-  const unitId = queryIdOf(value, 'unidade') ?? caller.user.unitIds[0]!;
-  await assertUnit(caller, unitId);
-  return unitId;
-}
 
 // :: Atendimentos
 

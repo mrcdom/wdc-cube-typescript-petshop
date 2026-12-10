@@ -4,7 +4,7 @@
  * Assunto `reports` (recursos `/relatorios` e `/painel`): agregados prontos para gráfico, em três formas — tabela
  * (`columns`/`rows`), árvore (`tree`) e grafo (`nodes`/`links`) —, os indicadores do painel e os erros do assunto.
  */
-import { restError } from '../rest_types';
+import { restError, RestErrors } from '../rest_types';
 
 /** Códigos de período (`periodo=`). */
 export const REPORT_PERIODS = ['hoje', '7d', '30d', 'mes', '90d', '6m'] as const;
@@ -88,8 +88,8 @@ export const ReportErrors = {
   ProductNotFound: restError(404, 'nao_encontrado', 'reports.product_not_found', 'produto inexistente'),
   /** O pet (`peso`) não existe. */
   PetNotFound: restError(404, 'nao_encontrado', 'reports.pet_not_found', 'pet inexistente'),
-  /** A unidade pedida não existe. */
-  UnitMissing: restError(400, 'pedido', 'reports.unit_missing', 'unidade inexistente'),
-  /** A unidade pedida não é do usuário. */
-  NotYourUnit: restError(403, 'acesso', 'reports.not_your_unit', 'unidade de outro usuário'),
+  /** A unidade pedida não existe (o erro comum). */
+  UnitMissing: RestErrors.UnitMissing,
+  /** A unidade pedida não é do usuário (o erro comum). */
+  NotYourUnit: RestErrors.NotYourUnit,
 } as const;

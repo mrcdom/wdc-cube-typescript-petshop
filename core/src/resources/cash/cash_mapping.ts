@@ -7,7 +7,7 @@
 import { CashErrors, PAYMENT_METHODS, type CashRegister, type CashSummary, type PaymentMethod } from 'petshop-api';
 import { CashRegisterCriteria, SaleCriteria } from '../../data/criteria';
 import { fail } from '../../rest/resource';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { cashOf, expectedCash } from '../../seed/sales';
 
 /** O caixa de uma unidade do usuário; senão, 404. */

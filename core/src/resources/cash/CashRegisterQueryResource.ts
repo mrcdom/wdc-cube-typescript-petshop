@@ -8,9 +8,8 @@ import { CashRegisterQuery } from 'petshop-api';
 import { CashRegisterCriteria } from '../../data/criteria';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { assertUnit, queryDate, queryId } from '../../route';
+import { assertUnit, queryDate, queryId } from '../../rest/params';
 import { addDays } from '../../util/dates';
-import { queryContext } from '../sales/sale_mapping';
 import { cashRow } from './cash_mapping';
 
 export class CashRegisterQueryResource extends CashRegisterQuery {
@@ -21,7 +20,7 @@ export class CashRegisterQueryResource extends CashRegisterQuery {
   override async run(session: ServerSession): Promise<CashRegisterQuery.Outcome> {
     const caller = { data: this.deps.data, user: session.currentUser };
     const { data, user } = caller;
-    const ctx = queryContext(this.queryParams);
+    const ctx = this.queryParams;
     const unitId = queryId(ctx, 'unidade') ?? user.unitIds[0]!;
     await assertUnit(caller, unitId);
     const date = queryDate(ctx, 'data');

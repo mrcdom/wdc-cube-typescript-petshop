@@ -6,7 +6,7 @@
 import { PurchaseOrderCreate } from 'petshop-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { assertUnit } from '../../route';
+import { assertUnit } from '../../rest/params';
 import { int } from '../../validate';
 import { findSupplier, readOrderItems } from './supplier_mapping';
 

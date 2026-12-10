@@ -7,7 +7,7 @@ import { CashRegisterCreate } from 'petshop-api';
 import { CashRegisterCriteria } from '../../data/criteria';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { assertUnit } from '../../route';
+import { assertUnit } from '../../rest/params';
 import { int } from '../../validate';
 import { cashRow } from './cash_mapping';
 

@@ -6,7 +6,7 @@
  */
 import { SupplierErrors, type PurchaseOrder, type Supplier, type SupplierRow } from 'petshop-api';
 import { ProductCriteria, PurchaseOrderCriteria, SupplierCriteria } from '../../data/criteria';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { isValidCnpj, onlyDigits } from '../../util/text';
 import { int, objects, str } from '../../validate';
 import { fail } from '../../rest/resource';

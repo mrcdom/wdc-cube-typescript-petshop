@@ -38,6 +38,8 @@ export interface ResourceClass<R extends Resource = Resource> {
   readonly route: RestAction['definition']['route'];
   readonly profiles: RestAction['definition']['profiles'];
   readonly simulated: boolean;
+  /** O corpo que não é `multipart` chega como o texto que veio, sem olhar o `Content-Type` (a planilha CSV). */
+  readonly textBody?: boolean;
 }
 
 // :: Erros
@@ -109,10 +111,11 @@ export function responseOf(reply: RestResponse): Response {
 // :: O worker: o Resource como rota do roteador neutro
 
 /** O corpo do pedido como o Resource o recebe: JSON como veio (ou `BAD_JSON`), `FormData` (ou `BAD_FORM`), ou nada. */
-async function bodyOfRequest(request: Request): Promise<unknown> {
+async function bodyOfRequest(request: Request, textBody = false): Promise<unknown> {
   if (request.method === 'GET' || request.method === 'HEAD') return undefined;
   if ((request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) return request.formData().catch(() => BAD_FORM);
   const text = await request.text();
+  if (textBody) return text;
   if (!text) return undefined;
   // texto puro (a planilha CSV da importação): vai como veio
   if ((request.headers.get('Content-Type') ?? '').startsWith('text/')) return text;
@@ -148,7 +151,7 @@ export function actionRoute(Resource: ResourceClass): Route {
     ...(Array.isArray(profiles) && { profiles: profiles as readonly Profile[] }),
     async run(ctx: Ctx) {
       const resource = new Resource({ data: ctx.data, server: ctx.server });
-      fillFromRequest(resource, ctx.params, ctx.query, await bodyOfRequest(ctx.request));
+      fillFromRequest(resource, ctx.params, ctx.query, await bodyOfRequest(ctx.request, Resource.textBody));
       const session = serverSessionOf(ctx);
       return responseOf(resource.encode(await resource.run(session)));
     },

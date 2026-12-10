@@ -6,12 +6,12 @@
 import { CustomerQuery } from 'petshop-api';
 import type { Customer, CustomerRow } from 'petshop-api';
 import { CustomerCriteria } from '../../data/criteria';
-import { paginate, textFilter, type Sortable } from '../../query';
-import { queryChoice, queryId } from '../../route';
+import { textFilter, type Sortable } from '../../query';
+import { queryChoice, queryId, queryPage, queryText } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';
 import { CUSTOMER_SITUATIONS } from '../../seed/campaigns';
 import { customerRows } from '../shared-data';
-import { queryOf, today } from './customer_mapping';
+import { today } from './customer_mapping';
 
 const CUSTOMER_SORT: Sortable<CustomerRow> = {
   id: (r) => r.id,
@@ -32,15 +32,15 @@ export class CustomerQueryResource extends CustomerQuery {
 
   override async run(_session: ServerSession): Promise<CustomerQuery.Outcome> {
     const { data } = this.deps;
-    const query = queryOf(this.queryParams);
+    const query = this.queryParams;
     const situation = queryChoice(query, 'situacao', CUSTOMER_SITUATIONS);
     const unitId = queryId(query, 'unidade');
-    const search = textFilter<Customer>(query.query.get('q'), (c) => `${c.name} ${c.cpf} ${c.email} ${c.phones.join(' ')}`);
+    const search = textFilter<Customer>(queryText(query, 'q'), (c) => `${c.name} ${c.cpf} ${c.email} ${c.phones.join(' ')}`);
     const day = today({ data });
     const criteria = new CustomerCriteria();
     if (unitId !== undefined) criteria.unitId().eq(unitId);
     const customers = (await data.customers.list(criteria)).filter((c) => !search || search(c));
     const rows = (await customerRows(data, customers, day)).filter((r) => !situation || r.situation === situation);
-    return this.outcome({ page: paginate(query, rows, CUSTOMER_SORT, [{ field: 'name', desc: false }]) });
+    return this.outcome({ page: queryPage(query, rows, CUSTOMER_SORT, [{ field: 'name', desc: false }]) });
   }
 }

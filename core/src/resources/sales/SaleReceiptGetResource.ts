@@ -9,7 +9,7 @@ import { SaleReceiptGet, type RestBinary, type RestResponse, type Sale } from 'p
 import { money, type Translator } from '../../i18n/i18n';
 import { pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { escapeXml } from '../../util/text';
 import { itemName, saleRow } from '../shared-data';
 import { findSale } from './sale_mapping';

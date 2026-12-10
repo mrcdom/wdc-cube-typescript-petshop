@@ -11,7 +11,7 @@ import { SaleCriteria } from '../../data/criteria';
 import { fail } from '../../rest/resource';
 import type { Sortable } from '../../query';
 import { textFilter } from '../../query';
-import { assertUnit, queryChoice, queryDate, queryId, type Caller, type Ctx } from '../../route';
+import { assertUnit, queryChoice, queryDate, queryId, queryText, type Caller, type QueryParams } from '../../rest/params';
 import { addDays } from '../../util/dates';
 import { int, objects, oneOf } from '../../validate';
 import { itemName, saleRow, saleRows } from '../shared-data';
@@ -49,19 +49,6 @@ export function periodStart(period: SalePeriod, today: string): string {
     case '6m':
       return addDays(today, -182);
   }
-}
-
-/**
- * Os parâmetros da consulta da ação como o `Ctx` dos ajudantes de consulta (`queryId`, `paginate`...), que só leem
- * `query`: o texto do pedido no worker, os valores dos métodos fluentes no Nest (os dois viram texto aqui).
- */
-export function queryContext(params: Record<string, QueryValue>): Ctx {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    for (const item of Array.isArray(value) ? value : [value]) query.append(key, String(item));
-  }
-  return { query } as Ctx;
 }
 
 /** A venda de uma unidade do usuário; senão, 404. */
@@ -120,7 +107,7 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
  * Vendas da consulta (`unidade`, `periodo` ou `de`/`ate`, `vendedor`, `forma`, `situacao`, `tutor`) e a busca `q`;
  * `sum` é o total das pagas, antes da busca.
  */
-export async function filteredSales(caller: Caller, ctx: Ctx): Promise<{ rows: SaleSummary[]; sum: number }> {
+export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{ rows: SaleSummary[]; sum: number }> {
   const unitId = queryId(ctx, 'unidade');
   if (unitId !== undefined) await assertUnit(caller, unitId);
   const units = unitId === undefined ? caller.user.unitIds : [unitId];
@@ -145,7 +132,7 @@ export async function filteredSales(caller: Caller, ctx: Ctx): Promise<{ rows: S
     for (const s of await caller.data.sales.list(criteria)) if (!method || s.payments.some((p) => p.method === method)) filtered.push(s);
   }
   const rows = await saleRows(caller.data, filtered);
-  const search = textFilter<SaleSummary>(ctx.query.get('q'), (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
+  const search = textFilter<SaleSummary>(queryText(ctx, 'q') ?? null, (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
   const sum = rows.reduce((acc, r) => acc + (r.status === 'paga' ? r.total : 0), 0);
   return { rows: search ? rows.filter(search) : rows, sum };
 }

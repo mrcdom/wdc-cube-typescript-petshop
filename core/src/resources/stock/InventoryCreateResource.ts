@@ -7,7 +7,7 @@
 import { InventoryCreate } from 'petshop-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { assertUnit } from '../../route';
+import { assertUnit } from '../../rest/params';
 import { int, objects } from '../../validate';
 import { moveStock } from './stock_mapping';
 

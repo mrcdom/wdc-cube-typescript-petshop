@@ -6,7 +6,7 @@
 import { PedigreeGet } from 'petshop-api';
 import type { PedigreeNode } from 'petshop-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { petPhotoUrl } from '../shared-data';
 import { childrenOf, findPet } from './pet_mapping';
 

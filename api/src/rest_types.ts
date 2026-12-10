@@ -210,6 +210,10 @@ export const RestErrors = {
   Internal: restError(500, 'interno', undefined, 'falha inesperada do servidor'),
   /** Falha simulada da demonstração (`/_demo/config`). */
   Simulated: restError(500, 'falha_simulada', undefined, 'falha simulada da demonstração'),
+  /** A unidade pedida não existe. */
+  UnitMissing: restError(400, 'pedido', 'request.unit_missing', 'unidade inexistente'),
+  /** A unidade pedida não é do usuário. */
+  NotYourUnit: restError(403, 'acesso', 'request.not_your_unit', 'unidade de outro usuário'),
   /** Sem resposta do servidor (rede). Só o cliente produz. */
   Network: restError(0, 'rede', undefined, 'sem resposta do servidor'),
 } as const;

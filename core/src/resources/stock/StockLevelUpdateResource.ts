@@ -7,7 +7,7 @@
 import { StockLevelUpdate } from 'petshop-api';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { assertUnit } from '../../route';
+import { assertUnit } from '../../rest/params';
 import { int, str } from '../../validate';
 
 export class StockLevelUpdateResource extends StockLevelUpdate {

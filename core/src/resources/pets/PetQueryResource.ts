@@ -6,10 +6,9 @@
 import { PetQuery } from 'petshop-api';
 import { SIZES, type PetRow } from 'petshop-api';
 import { PetCriteria } from '../../data/criteria';
-import { paginate, textFilter, type Sortable } from '../../query';
-import { queryChoice, queryId } from '../../route';
+import { textFilter, type Sortable } from '../../query';
+import { queryChoice, queryId, queryPage, queryText } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';
-import { queryOf } from '../customers/customer_mapping';
 import { petRows } from '../shared-data';
 
 const PET_SORT: Sortable<PetRow> = {
@@ -30,8 +29,8 @@ export class PetQueryResource extends PetQuery {
 
   override async run(_session: ServerSession): Promise<PetQuery.Outcome> {
     const { data } = this.deps;
-    const query = queryOf(this.queryParams);
-    const speciesId = query.query.get('especie') || undefined;
+    const query = this.queryParams;
+    const speciesId = queryText(query, 'especie');
     const size = queryChoice(query, 'porte', SIZES);
     const customerId = queryId(query, 'tutor');
     const criteria = new PetCriteria();
@@ -39,7 +38,7 @@ export class PetQueryResource extends PetQuery {
     if (size) criteria.size().eq(size);
     if (customerId !== undefined) criteria.customerId().eq(customerId);
     const rows = await petRows(data, await data.pets.list(criteria));
-    const search = textFilter<PetRow>(query.query.get('q'), (r) => `${r.name} ${r.customerName} ${r.breedName} ${r.speciesName}`);
-    return this.outcome({ page: paginate(query, search ? rows.filter(search) : rows, PET_SORT, [{ field: 'name', desc: false }]) });
+    const search = textFilter<PetRow>(queryText(query, 'q'), (r) => `${r.name} ${r.customerName} ${r.breedName} ${r.speciesName}`);
+    return this.outcome({ page: queryPage(query, search ? rows.filter(search) : rows, PET_SORT, [{ field: 'name', desc: false }]) });
   }
 }

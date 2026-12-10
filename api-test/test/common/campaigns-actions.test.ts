@@ -127,6 +127,6 @@ describe('reports por ações', () => {
     expect(pet.is(ReportGet.Errors.PetNotFound)).toBe(true);
     const unit = await failureOf(new DashboardGet().unit(999).run(ana));
     expect(unit.is(DashboardGet.Errors.UnitMissing)).toBe(true);
-    expect([unit.status, unit.code, unit.reason]).toEqual([400, 'pedido', 'reports.unit_missing']);
+    expect([unit.status, unit.code, unit.reason]).toEqual([400, 'pedido', 'request.unit_missing']);
   });
 });

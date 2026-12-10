@@ -7,7 +7,7 @@ import type { ResourceClass } from '../../rest/resource';
 import { FileCreateResource } from './FileCreateResource';
 import { FileGetResource } from './FileGetResource';
 
-export { ALLOWED_TYPES, MAX_FILE_BYTES, saveUploads, storeUploads } from './uploads';
+export { ALLOWED_TYPES, MAX_FILE_BYTES, storeUploads } from './uploads';
 export { FileCreateResource, FileGetResource };
 
 /** Os Resources do assunto, na ordem de busca do roteador. */

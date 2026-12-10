@@ -36,6 +36,9 @@ function csvCells(line: string, sep: string): string[] {
 }
 
 export class ProductImportResource extends ProductImport {
+  /** O corpo que não é formulário é a planilha, qualquer que seja o `Content-Type` (como sempre foi). */
+  static readonly textBody = true;
+
   constructor(private readonly deps: ResourceDeps) {
     super();
   }

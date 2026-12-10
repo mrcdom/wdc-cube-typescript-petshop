@@ -7,7 +7,7 @@
  */
 import { UnitErrors, type Unit, type User } from 'petshop-api';
 import { invalid } from '../../http';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { ints, isoDate, str } from '../../validate';
 import { fail } from '../../rest/resource';
 

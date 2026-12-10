@@ -7,7 +7,7 @@ import { CAMPAIGN_STATUSES, CampaignQuery } from 'petshop-api';
 import { CampaignCriteria } from '../../data/criteria';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { queryChoiceOf } from './campaign_mapping';
+import { queryChoice } from '../../rest/params';
 
 export class CampaignQueryResource extends CampaignQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -15,7 +15,7 @@ export class CampaignQueryResource extends CampaignQuery {
   }
 
   override async run(_session: ServerSession): Promise<CampaignQuery.Outcome> {
-    const status = queryChoiceOf(this.queryParams['situacao'], 'situacao', CAMPAIGN_STATUSES);
+    const status = queryChoice(this.queryParams, 'situacao', CAMPAIGN_STATUSES);
     const criteria = new CampaignCriteria();
     if (status) criteria.status().eq(status);
     const campaigns = (await this.deps.data.campaigns.list(criteria)).map(({ recipientIds, ...c }) => ({

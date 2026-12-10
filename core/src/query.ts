@@ -1,13 +1,12 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Paginação, ordenação e busca no servidor (para o modo controlado do TDataGrid): `page` a partir de
- * 0 (com teto pela contagem), `size` ∈ {25, 50, 100}, `sort=campo:asc,campo2:desc` só com os campos
- * da lista do recurso, `q` sem acento e sem caixa. Resposta `{ items, total, page, size }`.
+ * Ordenação e busca no servidor (para o modo controlado do TDataGrid): `sort=campo:asc,campo2:desc` só com os
+ * campos da lista do recurso, `q` sem acento e sem caixa. A paginação pela consulta da ação é `queryPage`
+ * (rest/params.ts).
  */
-import { PAGE_SIZES, type Page, type SortTerm } from 'petshop-contract';
+import type { SortTerm } from 'petshop-api';
 import { badRequest } from './http';
-import type { Ctx } from './route';
 import { normalize } from './util/text';
 
 /** Valor ordenável. */
@@ -56,27 +55,6 @@ export function sortBy<T>(items: readonly T[], terms: readonly SortTerm[], sorta
   return keyed.map((k) => k.record);
 }
 
-/** Lê `page` e `size` da consulta. */
-export function readPaging(ctx: Pick<Ctx, 'query'>): { page: number; size: number } {
-  const rawSize = ctx.query.get('size');
-  const size = rawSize ? Number(rawSize) : PAGE_SIZES[0];
-  if (!(PAGE_SIZES as readonly number[]).includes(size)) throw badRequest('request.pageSize', { sizes: PAGE_SIZES.join(', ') });
-  const rawPage = ctx.query.get('page');
-  if (rawPage && !/^\d{1,6}$/.test(rawPage)) throw badRequest('request.page');
-  return { page: rawPage ? Number(rawPage) : 0, size };
-}
-
-/** Ordena e pagina (página acima da última vira a última). */
-export function paginate<T, R = T>(ctx: Pick<Ctx, 'query'>, items: readonly T[], sortable: Sortable<T>, defaults: readonly SortTerm[], map?: (record: T) => R): Page<R> {
-  const terms = readSortParam(ctx.query.get('sort'), Object.keys(sortable));
-  const { page: wanted, size } = readPaging(ctx);
-  const sorted = sortBy(items, terms.length ? terms : defaults, sortable);
-  const lastPage = Math.max(0, Math.ceil(sorted.length / size) - 1);
-  const page = Math.min(wanted, lastPage);
-  const slice = sorted.slice(page * size, page * size + size);
-  return { items: map ? slice.map(map) : (slice as unknown as R[]), total: sorted.length, page, size };
-}
-
 const searchCache = new WeakMap<object, string>();
 
 /** Texto de busca normalizado de um registro (em cache enquanto o registro não muda). */
@@ -87,7 +65,7 @@ export function searchTextOf<T extends object>(record: T, build: (record: T) => 
 }
 
 /** Filtro de busca: todas as palavras de `q` aparecem no texto. `undefined` = sem filtro. */
-export function textFilter<T extends object>(q: string | null, build: (record: T) => string): ((record: T) => boolean) | undefined {
+export function textFilter<T extends object>(q: string | null | undefined, build: (record: T) => string): ((record: T) => boolean) | undefined {
   const words = q ? normalize(q).split(' ').filter(Boolean) : [];
   if (!words.length) return undefined;
   return (record) => {

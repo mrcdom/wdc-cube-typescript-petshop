@@ -6,7 +6,7 @@
 import { SaleCreate } from 'petshop-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { assertUnit } from '../../route';
+import { assertUnit } from '../../rest/params';
 import { int } from '../../validate';
 import { readCustomerId, saleDetail } from './sale_mapping';
 

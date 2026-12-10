@@ -8,7 +8,7 @@
 import { PetErrors, SIZES, type Pet } from 'petshop-api';
 import { MedicalNoteCriteria, PetCriteria, VaccineCriteria } from '../../data/criteria';
 import { badRequest, invalid } from '../../http';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { BAD_JSON, fail } from '../../rest/resource';
 import { bool, int, ints, isoDate, oneOf, str } from '../../validate';
 

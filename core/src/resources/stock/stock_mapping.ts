@@ -5,7 +5,7 @@
  * numa unidade, com o registro do movimento.
  */
 import { StockErrors, type MovementKind, type StockLevel } from 'petshop-api';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { fail } from '../../rest/resource';
 
 /** Lança o movimento (entrada, saída ou ajuste) e devolve o estoque como ficou; sem estoque, 404; negativo, 409. */

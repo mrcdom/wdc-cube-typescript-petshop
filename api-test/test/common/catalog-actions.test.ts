@@ -149,6 +149,19 @@ describe('catalog por ações', () => {
     const columns = await failureOf(new ProductImport().csv('nome;preco\nx;1').run(ana));
     expect(columns.is(ProductImport.Errors.ColumnMissing)).toBe(true);
   });
+
+  it('importação: o corpo sem formulário é a planilha, qualquer que seja o Content-Type', async () => {
+    const ana = await signIn();
+    const csv = 'nome;categoria;preco\nPetisco cru;999999;10,00\n';
+    for (const type of [undefined, 'application/octet-stream', 'application/json']) {
+      const response = await fetch(`${BASE}/produtos/importar`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${ana.token}`, ...(type && { 'Content-Type': type }) },
+        body: new TextEncoder().encode(csv),
+      });
+      expect(response.status).toBe(202);
+    }
+  });
 });
 
 describe('stock por ações', () => {

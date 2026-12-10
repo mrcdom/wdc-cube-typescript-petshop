@@ -10,7 +10,8 @@ import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { CATEGORY_PROFILE, openHours, workUnitOf } from '../../seed/schedule';
 import { absMinutes, at, dateTimeOfAbs, dayNumber } from '../../util/dates';
-import { activeVisitsOf, overlapping, queryDateOf, queryIdOf, queryText, readServices, unitOfQuery } from './schedule_mapping';
+import { activeVisitsOf, overlapping, readServices } from './schedule_mapping';
+import { queryDate, queryId, queryText, queryUnit } from '../../rest/params';
 
 export class FreeSlotQueryResource extends FreeSlotQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -20,14 +21,14 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
   override async run(session: ServerSession): Promise<FreeSlotQuery.Outcome> {
     const { data } = this.deps;
     const q = this.queryParams;
-    const unitId = await unitOfQuery({ data, user: session.currentUser }, q['unidade']);
-    const date = queryDateOf(q['data'], 'data') ?? data.context.now().slice(0, 10);
-    const ids = (queryText(q['servicos']) ?? '').split(',').filter(Boolean).map(Number);
+    const unitId = await queryUnit({ data, user: session.currentUser }, q);
+    const date = queryDate(q, 'data') ?? data.context.now().slice(0, 10);
+    const ids = (queryText(q, 'servicos') ?? '').split(',').filter(Boolean).map(Number);
     if (ids.some((id) => !Number.isInteger(id))) throw fail(FreeSlotQuery.Errors.ServicesParam, 'schedule.servicesParam');
     const services = await readServices(data, ids);
     const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
     const profile = CATEGORY_PROFILE[services[0]!.category];
-    const onlyId = queryIdOf(q['profissional'], 'profissional');
+    const onlyId = queryId(q, 'profissional');
     const unit = (await data.units.fetchById(unitId))!;
     const hours = openHours(unit, date);
     if (!hours) return this.outcome({ slots: [] });

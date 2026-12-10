@@ -1,14 +1,11 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Rotas e o contexto que cada uma recebe. Cada recurso (resources/*.ts) exporta a sua lista de
- * rotas; o roteador as junta. As rotas leem e gravam pelos repositórios de `ctx.data`; as que não são GET rodam
- * dentro de uma transação (`required`) aberta pelo roteador. Uma rota devolve uma `Response`, um valor (vira JSON 200) ou nada (204),
- * e falha lançando `HttpError`.
+ * A rota do roteador neutro e o contexto do pedido. Toda rota vem de um Resource (`actionRoute`, em
+ * rest/resource.ts); as que não são GET rodam dentro de uma transação (`required`) aberta pelo servidor.
  */
 import type { Profile, User } from 'petshop-contract';
-import { badRequest, HttpError } from './http';
-import { msg, type Translator } from './i18n/i18n';
+import type { Translator } from './i18n/i18n';
 import type { PetshopData } from './data/petshop-data';
 import type { Server } from './server';
 
@@ -56,78 +53,4 @@ export function compile(route: Route): CompiledRoute {
     return '([^/]+)';
   });
   return { ...route, regex: new RegExp(`^${pattern}$`), names };
-}
-
-/** Corpo JSON do pedido como objeto; senão, 400. */
-export async function bodyOf(ctx: Ctx): Promise<Record<string, unknown>> {
-  let value: unknown;
-  try {
-    value = await ctx.request.json();
-  } catch {
-    throw badRequest('request.badJson');
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw badRequest('request.notObject');
-  return value as Record<string, unknown>;
-}
-
-/** Corpo JSON como lista; senão, 400. */
-export async function listBodyOf(ctx: Ctx): Promise<unknown[]> {
-  let value: unknown;
-  try {
-    value = await ctx.request.json();
-  } catch {
-    throw badRequest('request.badJson');
-  }
-  if (!Array.isArray(value)) throw badRequest('request.notList');
-  return value;
-}
-
-/** Id numérico do caminho; senão, 404. */
-export function idParam(ctx: Ctx, name = 'id'): number {
-  const raw = ctx.params[name] ?? '';
-  if (!/^\d{1,9}$/.test(raw)) throw new HttpError(404, 'nao_encontrado', msg('server.notFound'));
-  return Number(raw);
-}
-
-/** Id numérico opcional da consulta; inválido = 400. */
-export function queryId(ctx: Pick<Ctx, 'query'>, name: string): number | undefined {
-  const raw = ctx.query.get(name);
-  if (raw === null || raw === '') return undefined;
-  if (!/^\d{1,9}$/.test(raw)) throw badRequest('request.param', { name });
-  return Number(raw);
-}
-
-/** Data ISO opcional da consulta; inválida = 400. */
-export function queryDate(ctx: Ctx, name: string): string | undefined {
-  const raw = ctx.query.get(name);
-  if (raw === null || raw === '') return undefined;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) throw badRequest('request.paramDate', { name });
-  return raw;
-}
-
-/** Escolha fechada opcional da consulta; fora da lista = 400. */
-export function queryChoice<T extends string>(ctx: Pick<Ctx, 'query'>, name: string, allowed: readonly T[]): T | undefined {
-  const raw = ctx.query.get(name);
-  if (raw === null || raw === '') return undefined;
-  if (!allowed.includes(raw as T)) throw badRequest('request.paramChoice', { name, allowed: allowed.join(', ') });
-  return raw as T;
-}
-
-/** Quem chama um serviço: os dados no contexto do pedido e o usuário autenticado. `Ctx` também serve. */
-export interface Caller {
-  data: PetshopData;
-  user: User;
-}
-
-/** A unidade pedida (ou a primeira do usuário), conferida contra as unidades do usuário. */
-export async function unitOf(ctx: Ctx, name = 'unidade'): Promise<number> {
-  const unitId = queryId(ctx, name) ?? ctx.user.unitIds[0]!;
-  await assertUnit(ctx, unitId);
-  return unitId;
-}
-
-/** O usuário trabalha na unidade? Senão, 403. */
-export async function assertUnit(ctx: Caller, unitId: number): Promise<void> {
-  if (!(await ctx.data.units.fetchById(unitId))) throw badRequest('request.unitMissing');
-  if (!ctx.user.unitIds.includes(unitId)) throw new HttpError(403, 'acesso', msg('request.notYourUnit'));
 }

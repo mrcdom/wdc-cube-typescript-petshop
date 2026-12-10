@@ -7,7 +7,7 @@
  */
 import { CatalogErrors, type Product } from 'petshop-api';
 import { CategoryCriteria, ProductCriteria, UnitCriteria } from '../../data/criteria';
-import type { Caller } from '../../route';
+import type { Caller } from '../../rest/params';
 import { isValidEan } from '../../util/text';
 import { bool, int, str, strs } from '../../validate';
 import { fail } from '../../rest/resource';

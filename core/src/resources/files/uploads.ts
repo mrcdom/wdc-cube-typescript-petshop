@@ -7,7 +7,7 @@
 import { FileErrors } from 'petshop-api';
 import type { FileRecord } from '../../data/schema';
 import { fail } from '../../rest/resource';
-import type { Caller, Ctx } from '../../route';
+import type { Caller } from '../../rest/params';
 
 /** Tamanho máximo de um arquivo (5 MB). */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -29,15 +29,4 @@ export async function storeUploads(caller: Caller, form: FormData, field = 'file
     records.push(record);
   }
   return records;
-}
-
-/** Para as rotas `{ run(ctx) }` ainda não convertidas (fotos do pet): lê o formulário do pedido e guarda. */
-export async function saveUploads(ctx: Ctx, field = 'file', accept: RegExp = ALLOWED_TYPES): Promise<FileRecord[]> {
-  let form: FormData;
-  try {
-    form = await ctx.request.formData();
-  } catch {
-    throw fail(FileErrors.NotMultipart, 'files.multipart');
-  }
-  return storeUploads(ctx, form, field, accept);
 }

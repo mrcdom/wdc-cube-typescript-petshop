@@ -8,7 +8,7 @@
 import { CustomerErrors, type Customer, type QueryValue } from 'petshop-api';
 import { CustomerCriteria } from '../../data/criteria';
 import { invalid } from '../../http';
-import type { Caller, Ctx } from '../../route';
+import type { Caller } from '../../rest/params';
 import { fail } from '../../rest/resource';
 import { isValidCpf, onlyDigits } from '../../util/text';
 import { bool, int, str } from '../../validate';
@@ -22,19 +22,6 @@ export async function findCustomer(caller: Pick<Caller, 'data'>, id: number): Pr
 
 /** O dia de hoje (ISO) no relógio dos dados. */
 export const today = (caller: Pick<Caller, 'data'>): string => caller.data.context.now().slice(0, 10);
-
-/**
- * A consulta das ações de lista como a leem os ajudantes de paginação e filtro (`paginate`, `queryId`,
- * `queryChoice`): os valores como texto, o primeiro quando o nome se repete (como antes).
- */
-export function queryOf(params: Record<string, QueryValue>): Pick<Ctx, 'query'> {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
-    for (const item of Array.isArray(value) ? value : [value]) query.append(key, String(item));
-  }
-  return { query };
-}
 
 /** Valida os campos do tutor; com `current`, os ausentes ficam como estão. */
 export async function readCustomer(caller: Caller, body: Record<string, unknown>, current?: Customer): Promise<Omit<Customer, 'id' | 'createdAt' | 'balance'>> {

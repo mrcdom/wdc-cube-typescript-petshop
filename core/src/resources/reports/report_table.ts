@@ -11,7 +11,8 @@ import { SERVICE_CATEGORIES, serviceCategories } from '../../seed/schedule';
 import { SPECIES } from '../../seed/taxonomy';
 import { dayNumber, isoOfDay } from '../../util/dates';
 import { userName } from '../shared-data';
-import { categoryTree, paidSales, prune, queryIdOf, scopeOf, visitsIn, type ReportContext } from './report_mapping';
+import { categoryTree, paidSales, prune, scopeOf, visitsIn, type ReportContext } from './report_mapping';
+import { queryId } from '../../rest/params';
 
 export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> = {
   async 'vendas-por-unidade'(ctx) {
@@ -173,7 +174,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   async 'comprados-juntos'(ctx) {
     const scope = await scopeOf(ctx, '90d');
     const sales = await paidSales(ctx, scope);
-    let productId = queryIdOf(ctx.query['produto'], 'produto');
+    let productId = queryId(ctx.query, 'produto');
     if (productId === undefined) {
       const counts = new Map<number, number>();
       for (const s of sales) for (const i of s.items) if (i.kind === 'produto') counts.set(i.refId, (counts.get(i.refId) ?? 0) + 1);
@@ -194,7 +195,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     };
   },
   async peso(ctx) {
-    const pet = await ctx.data.pets.fetchById(queryIdOf(ctx.query['pet'], 'pet') ?? 0);
+    const pet = await ctx.data.pets.fetchById(queryId(ctx.query, 'pet') ?? 0);
     if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
     return { columns: [{ key: 'date', label: ctx.i18n.field('Data') }, { key: 'kg', label: ctx.i18n.field('Peso (kg)') }], rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })) };
   },

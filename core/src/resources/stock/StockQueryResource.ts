@@ -8,8 +8,8 @@ import { StockQuery, type StockRow } from 'petshop-api';
 import { CategoryCriteria, ProductCriteria, StockLevelCriteria, SupplierCriteria } from '../../data/criteria';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { queryIdOf, queryText, queryUnit } from '../catalog/params';
 import { categoryAndDescendants, stockStatus } from '../shared-data';
+import { queryId, queryText, queryUnit } from '../../rest/params';
 
 export class StockQueryResource extends StockQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -22,7 +22,7 @@ export class StockQueryResource extends StockQuery {
     const query = this.queryParams;
     const unitId = await queryUnit(caller, query);
     const alert = queryText(query, 'alerta') === '1' || queryText(query, 'alerta') === 'true';
-    const categoryId = queryIdOf(query, 'categoria');
+    const categoryId = queryId(query, 'categoria');
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const rows: StockRow[] = [];
     // produtos, categorias e fornecedores lidos uma vez (antes, até três leituras por nível de estoque)

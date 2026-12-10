@@ -9,9 +9,8 @@ import { ProductCriteria } from '../../data/criteria';
 import { textFilter, type Sortable } from '../../query';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { assertUnit } from '../../route';
 import { categoryAndDescendants, memo, productRowsOf } from '../shared-data';
-import { pageOf, queryChoiceOf, queryIdOf, queryText } from './params';
+import { assertUnit, queryChoice, queryId, queryPage, queryText } from '../../rest/params';
 
 const PRODUCT_SORT: Sortable<ProductRow> = {
   id: (r) => r.id,
@@ -28,7 +27,7 @@ const PRODUCT_SORT: Sortable<ProductRow> = {
 const STOCK_FILTERS = ['ok', 'baixo', 'zerado', 'alerta'] as const;
 
 /** Faixa de preço `a..b` em reais (como o endereço leva), em centavos. */
-function readPriceRange(raw: string | null): [number, number] | undefined {
+function readPriceRange(raw: string | undefined): [number, number] | undefined {
   if (!raw) return undefined;
   const match = /^(\d{1,7}(?:\.\d{1,2})?)\.\.(\d{1,7}(?:\.\d{1,2})?)$/.exec(raw);
   if (!match || Number(match[1]) > Number(match[2])) throw fail(CatalogErrors.PriceRange, 'catalog.priceRange');
@@ -44,15 +43,15 @@ export class ProductQueryResource extends ProductQuery {
     const caller = { data: this.deps.data, user: session.currentUser };
     const d = caller.data;
     const query = this.queryParams;
-    const unitId = queryIdOf(query, 'unidade');
+    const unitId = queryId(query, 'unidade');
     if (unitId !== undefined) await assertUnit(caller, unitId);
-    const categoryId = queryIdOf(query, 'categoria');
+    const categoryId = queryId(query, 'categoria');
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const tags = (queryText(query, 'tags') ?? '').split(',').filter(Boolean);
     const range = readPriceRange(queryText(query, 'preco'));
-    const stock = queryChoiceOf(query, 'estoque', STOCK_FILTERS);
+    const stock = queryChoice(query, 'estoque', STOCK_FILTERS);
     const active = queryText(query, 'ativo');
-    const supplierId = queryIdOf(query, 'fornecedor');
+    const supplierId = queryId(query, 'fornecedor');
     const search = textFilter<ProductRow>(queryText(query, 'q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
     // em cache até o catálogo ou o estoque mudar
     const all = await memo(d, `produtos:${unitId ?? 'todas'}`, [d.products, d.stock, d.categories, d.suppliers], async () =>
@@ -64,10 +63,10 @@ export class ProductQueryResource extends ProductQuery {
         tags.every((t) => r.tags.includes(t)) &&
         (!range || (r.price >= range[0] && r.price <= range[1])) &&
         (!stock || (stock === 'alerta' ? r.stockStatus !== 'ok' : r.stockStatus === stock)) &&
-        (active === null || active === '' || r.active === (active === '1' || active === 'true')) &&
+        (active === undefined || r.active === (active === '1' || active === 'true')) &&
         (supplierId === undefined || r.supplierId === supplierId) &&
         (!search || search(r)),
     );
-    return this.outcome({ page: pageOf(query, rows, PRODUCT_SORT, [{ field: 'name', desc: false }]) });
+    return this.outcome({ page: queryPage(query, rows, PRODUCT_SORT, [{ field: 'name', desc: false }]) });
   }
 }

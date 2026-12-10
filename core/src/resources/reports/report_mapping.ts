@@ -14,6 +14,7 @@ import type { Translator } from '../../i18n/i18n';
 import { fail } from '../../rest/resource';
 import { addDays } from '../../util/dates';
 import { periodStart, SALE_PERIODS } from '../sales/sale_mapping';
+import { assertUnit, queryChoice, queryId } from '../../rest/params';
 
 /** O que as leituras do assunto usam: os dados, o usuário, o idioma e a consulta do pedido (texto). */
 export interface ReportContext {
@@ -21,33 +22,6 @@ export interface ReportContext {
   user: User;
   i18n: Translator;
   query: Record<string, QueryValue>;
-}
-
-function firstOf(value: QueryValue): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw === undefined || raw === null || raw === '' ? undefined : String(raw);
-}
-
-/** Id numérico opcional da consulta; inválido = 400 `request.param`. */
-export function queryIdOf(value: QueryValue, name: string): number | undefined {
-  const raw = firstOf(value);
-  if (raw === undefined) return undefined;
-  if (!/^\d{1,9}$/.test(raw)) throw badRequest('request.param', { name });
-  return Number(raw);
-}
-
-/** Escolha fechada opcional da consulta; fora da lista = 400 `request.paramChoice`. */
-export function queryChoiceOf<T extends string>(value: QueryValue, name: string, allowed: readonly T[]): T | undefined {
-  const raw = firstOf(value);
-  if (raw === undefined) return undefined;
-  if (!allowed.includes(raw as T)) throw badRequest('request.paramChoice', { name, allowed: allowed.join(', ') });
-  return raw as T;
-}
-
-/** A unidade existe e é do usuário? Senão, 400 ou 403 (as mensagens de sempre, com a `reason` do assunto). */
-export async function assertReportUnit(ctx: ReportContext, unitId: number): Promise<void> {
-  if (!(await ctx.data.units.fetchById(unitId))) throw fail(ReportErrors.UnitMissing, 'request.unitMissing');
-  if (!ctx.user.unitIds.includes(unitId)) throw fail(ReportErrors.NotYourUnit, 'request.notYourUnit');
 }
 
 export interface Scope {
@@ -58,10 +32,10 @@ export interface Scope {
 }
 
 export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PERIODS)[number] = '30d'): Promise<Scope> {
-  const unitId = queryIdOf(ctx.query['unidade'], 'unidade');
-  if (unitId !== undefined) await assertReportUnit(ctx, unitId);
+  const unitId = queryId(ctx.query, 'unidade');
+  if (unitId !== undefined) await assertUnit(ctx, unitId);
   const today = ctx.data.context.now().slice(0, 10);
-  const period = queryChoiceOf(ctx.query['periodo'], 'periodo', SALE_PERIODS) ?? defaultPeriod;
+  const period = queryChoice(ctx.query, 'periodo', SALE_PERIODS) ?? defaultPeriod;
   return { units: unitId === undefined ? ctx.user.unitIds : [unitId], from: periodStart(period, today), to: today, today };
 }
 
