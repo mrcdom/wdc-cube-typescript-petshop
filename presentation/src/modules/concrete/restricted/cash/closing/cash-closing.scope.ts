@@ -6,31 +6,56 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../../domain/index';
+import { I18n, t } from '../../../../../i18n/i18n';
 import { differenceLabelOf, type MethodLine } from '../cash-lines';
 
 /** Cédulas e moedas da contagem, em centavos. */
 export const DENOMINATIONS: readonly { cents: number; label: string; coin: boolean }[] = [
-  { cents: 20000, label: 'R$ 200', coin: false },
-  { cents: 10000, label: 'R$ 100', coin: false },
-  { cents: 5000, label: 'R$ 50', coin: false },
-  { cents: 2000, label: 'R$ 20', coin: false },
-  { cents: 1000, label: 'R$ 10', coin: false },
-  { cents: 500, label: 'R$ 5', coin: false },
-  { cents: 200, label: 'R$ 2', coin: false },
-  { cents: 100, label: 'R$ 1', coin: true },
-  { cents: 50, label: 'R$ 0,50', coin: true },
-  { cents: 25, label: 'R$ 0,25', coin: true },
-  { cents: 10, label: 'R$ 0,10', coin: true },
-  { cents: 5, label: 'R$ 0,05', coin: true },
-];
+  [20000, false],
+  [10000, false],
+  [5000, false],
+  [2000, false],
+  [1000, false],
+  [500, false],
+  [200, false],
+  [100, true],
+  [50, true],
+  [25, true],
+  [10, true],
+  [5, true],
+].map(([cents, coin]) => ({
+  cents: cents as number,
+  coin: coin as boolean,
+  /** "R$ 200", "R$ 0,50": a escrita do idioma, sem centavos nas notas inteiras. */
+  get label() {
+    return denominationLabel(cents as number);
+  },
+}));
 
-/** Os passos do assistente. */
-export const CLOSING_STEPS = ['Contagem', 'Conferência', 'Divergência', 'Confirmação'] as const;
+function denominationLabel(cents: number): string {
+  const digits = cents % 100 ? 2 : 0;
+  // o espaço do Intl entre o símbolo e o número é rígido (U+00A0): na etiqueta, o espaço comum de antes
+  return I18n.INSTANCE.number(cents / 100, {
+    style: 'currency',
+    currency: 'BRL',
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).replace(/\u00a0/g, ' ');
+}
+
+/** Os passos do assistente, no idioma atual. */
+export function closingSteps(): string[] {
+  return [t('cash.closing.stepCount'), t('cash.closing.stepCheck'), t('cash.closing.stepDifference'), t('cash.closing.stepConfirm')];
+}
+
+/** Quantos passos o assistente tem. */
+export const CLOSING_STEP_COUNT = 4;
 
 /** Diálogo de fechamento (`/loja/caixa/fechamento`). */
 @Observable
 export class CashClosingScope extends Scope {
-  @observe() title = 'Fechamento do caixa';
+  @observe() title = t('cash.closing.title');
   /** Passo, de 1 a 4 (do endereço). */
   @observe() step = 1;
   @observe() loading = false;
@@ -64,6 +89,11 @@ export class CashClosingScope extends Scope {
   onConfirm = Scope.ASYNC_ACTION;
   /** Fecha o diálogo (volta ao caixa). */
   onClose = Scope.ASYNC_ACTION;
+
+  /** Os passos do assistente, como rótulos. */
+  get stepCaptions(): string[] {
+    return closingSteps();
+  }
 
   /** Rótulos das cédulas e moedas. */
   get denominationLabels(): string[] {
@@ -99,21 +129,21 @@ export class CashClosingScope extends Scope {
 
   /** Falta ou sobra, para leitura. */
   get differenceText(): string {
-    if (this.difference === 0) return 'O dinheiro contado confere com o esperado.';
+    if (this.difference === 0) return t('cash.closing.matches');
     return this.difference < 0
-      ? `Falta ${formatMoney(-this.difference)} na gaveta.`
-      : `Sobra ${formatMoney(this.difference)} na gaveta.`;
+      ? t('cash.closing.missing', { amount: formatMoney(-this.difference) })
+      : t('cash.closing.surplus', { amount: formatMoney(this.difference) });
   }
 
   /** Linhas da conferência (rótulo e valor). */
   get checkLines(): [string, string][] {
     return [
-      ['Abertura (troco)', formatMoney(this.opening)],
-      ['Vendas em dinheiro', formatMoney(this.cashSales)],
-      ['Suprimentos', formatMoney(this.supplies)],
-      ['Sangrias', this.withdrawals ? `− ${formatMoney(this.withdrawals)}` : formatMoney(0)],
-      ['Esperado na gaveta', formatMoney(this.expected)],
-      ['Contado', formatMoney(this.counted)],
+      [t('cash.openingChange'), formatMoney(this.opening)],
+      [t('cash.cashSales'), formatMoney(this.cashSales)],
+      [t('cash.supplies'), formatMoney(this.supplies)],
+      [t('cash.withdrawals'), this.withdrawals ? `− ${formatMoney(this.withdrawals)}` : formatMoney(0)],
+      [t('cash.closing.expectedDrawer'), formatMoney(this.expected)],
+      [t('cash.closing.counted'), formatMoney(this.counted)],
     ];
   }
 

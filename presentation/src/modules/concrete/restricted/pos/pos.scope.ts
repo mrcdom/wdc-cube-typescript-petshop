@@ -5,6 +5,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, SIZES, type AnimalSize } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import type { CustomerPickerScope } from '../../../../components/index';
 import type { SaleItemLine } from '../sales/sale-lines';
 import type { SearchHit, ShortcutLine } from './pos-lines';
@@ -12,7 +13,7 @@ import type { SearchHit, ShortcutLine } from './pos-lines';
 /** Tela do PDV (`/loja/pdv`). */
 @Observable
 export class PosScope extends Scope {
-  @observe() title = 'PDV';
+  @observe() title = t('sections.pdv');
   /** Venda em rascunho (do endereço); sem ela, o carrinho está vazio e nada existe no servidor. */
   @observe() sale?: number;
   @observe() loading = false;
@@ -101,17 +102,17 @@ export class PosScope extends Scope {
   /** Itens, para leitura ("3 itens"). */
   get itemCountLabel(): string {
     const count = this.itemCount;
-    return count === 0 ? 'Carrinho vazio' : count === 1 ? '1 item' : `${count} itens`;
+    return count === 0 ? t('pos.emptyCart') : t('pos.items', { count });
   }
 
   /** Cabeçalho da venda ("Venda nº 123" ou "Nova venda"). */
   get saleLabel(): string {
-    return this.sale ? `Venda nº ${this.sale}` : 'Nova venda';
+    return this.sale ? t('pos.saleNumber', { id: String(this.sale) }) : t('pos.newSale');
   }
 
   /** Cliente, para leitura. */
   get customerLabel(): string {
-    return this.customerName ? `Cliente: ${this.customerName}` : 'Sem cliente identificado';
+    return this.customerName ? t('pos.customer', { name: this.customerName }) : t('pos.noCustomer');
   }
 
   /** Pode ir ao pagamento. */

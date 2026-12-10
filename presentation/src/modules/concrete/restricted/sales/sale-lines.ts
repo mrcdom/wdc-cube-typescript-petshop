@@ -4,6 +4,7 @@
  * Linhas de itens e de pagamentos de uma venda, para leitura (detalhe da venda e PDV).
  */
 import { formatMoney } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import { PAYMENT_METHOD_LABELS } from './sales.vocab';
 import type { SaleItemDetail, SalePayment } from './sales.types';
 
@@ -36,7 +37,7 @@ export function saleItemLineOf(item: SaleItemDetail, index: number): SaleItemLin
     kind: item.kind,
     refId: item.refId,
     name: item.name,
-    kindLabel: item.kind === 'produto' ? 'Produto' : 'Serviço',
+    kindLabel: item.kind === 'produto' ? t('sales.kind.produto') : t('sales.kind.servico'),
     quantity: item.quantity,
     price: item.price,
     priceLabel: formatMoney(item.price),
@@ -50,6 +51,9 @@ export function saleItemLineOf(item: SaleItemDetail, index: number): SaleItemLin
 
 /** Um pagamento, para leitura ("Crédito 3x · R$ 120,00"). */
 export function paymentLabelOf(payment: SalePayment): string {
-  const installments = payment.installments > 1 ? ` ${payment.installments}x de ${formatMoney(Math.round(payment.amount / payment.installments))}` : '';
-  return `${PAYMENT_METHOD_LABELS[payment.method]}${installments} · ${formatMoney(payment.amount)}`;
+  const method = PAYMENT_METHOD_LABELS[payment.method];
+  const total = formatMoney(payment.amount);
+  if (payment.installments <= 1) return t('sales.payment', { method, total });
+  const amount = formatMoney(Math.round(payment.amount / payment.installments));
+  return t('sales.paymentInstallments', { method, count: String(payment.installments), amount, total });
 }

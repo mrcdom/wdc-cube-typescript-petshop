@@ -7,7 +7,8 @@ import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, pageCount, PAYMENT_METHODS, type PaymentMethod, type SortTerm } from '../../../../domain/index';
 import { DEFAULT_SALES_SORT, SALES_PAGE_SIZE, type SaleLine } from './sales-table';
 import type { PeriodPickerScope } from '../../../../components/period-picker/period-picker.scope';
-import { PAYMENT_METHOD_OPTIONS, SALE_PERIOD_LABELS, type SalePeriod } from './sales.vocab';
+import { t } from '../../../../i18n/i18n';
+import { paymentMethodOptions, SALE_PERIOD_LABELS, type SalePeriod } from './sales.vocab';
 
 /** Opção do filtro de vendedor. */
 export interface SellerOption {
@@ -26,7 +27,7 @@ export interface SalesGridRequest {
 /** Tela de vendas (`/loja/vendas`). */
 @Observable
 export class SalesScope extends Scope {
-  @observe() title = 'Vendas';
+  @observe() title = t('sections.vendas');
   /** Período (do endereço). */
   @observe() period: SalePeriod = '7d';
   /** O seletor de período (componente na forma mínima: o período é desta tela). */
@@ -88,7 +89,7 @@ export class SalesScope extends Scope {
 
   /** Opções do filtro de vendedor ("Todos" primeiro). */
   get sellerOptions(): string[] {
-    return ['Todos os vendedores', ...this.sellers.map((seller) => seller.label)];
+    return [t('sales.allSellers'), ...this.sellers.map((seller) => seller.label)];
   }
 
   /** Posição do vendedor em {@link sellerOptions}. */
@@ -99,7 +100,7 @@ export class SalesScope extends Scope {
 
   /** Opções do filtro de forma ("Todas" primeiro). */
   get methodOptions(): string[] {
-    return ['Todas as formas', ...PAYMENT_METHOD_OPTIONS];
+    return [t('sales.allMethods'), ...paymentMethodOptions()];
   }
 
   /** Posição da forma em {@link methodOptions}. */
@@ -109,8 +110,7 @@ export class SalesScope extends Scope {
 
   /** Resumo da consulta ("1.234 vendas · R$ 98.765,43 recebidos"). */
   get summaryLabel(): string {
-    if (this.loading && !this.rows.length) return 'Carregando…';
-    const count = this.total === 1 ? '1 venda' : `${this.total.toLocaleString('pt-BR')} vendas`;
-    return `${count} · ${formatMoney(this.sum)} recebidos`;
+    if (this.loading && !this.rows.length) return t('sales.loading');
+    return t('sales.summary', { count: this.total, sum: formatMoney(this.sum) });
   }
 }

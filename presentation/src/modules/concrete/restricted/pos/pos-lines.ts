@@ -4,6 +4,7 @@
  * Linhas do PDV: o resultado da busca e os atalhos de serviços.
  */
 import { formatMoney, type AnimalSize, type Service } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import type { PosProductHit } from './pos.api';
 
 /** Categorias de serviço vendidas no balcão (hospedagem tem fluxo próprio). */
@@ -60,7 +61,7 @@ export function productHitOf(product: PosProductHit): SearchHit {
     detail: `${product.sku} · ${product.categoryName}`,
     price: product.price,
     priceLabel: formatMoney(product.price),
-    stockLabel: product.stock > 0 ? `${product.stock} em estoque` : 'sem estoque',
+    stockLabel: product.stock > 0 ? t('pos.inStock', { count: String(product.stock) }) : t('pos.noStock'),
     available,
   };
 }
@@ -72,7 +73,7 @@ export function serviceHitOf(service: Service, size: AnimalSize): SearchHit {
     kind: 'servico',
     refId: service.id,
     name: service.name,
-    detail: `Serviço · ${service.minutes} min · porte ${size}`,
+    detail: t('pos.serviceDetail', { minutes: String(service.minutes), size }),
     price: service.prices[size],
     priceLabel: formatMoney(service.prices[size]),
     stockLabel: '',

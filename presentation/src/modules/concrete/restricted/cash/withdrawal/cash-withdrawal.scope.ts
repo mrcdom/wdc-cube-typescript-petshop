@@ -5,6 +5,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../../domain/index';
+import { t } from '../../../../../i18n/i18n';
 import { parseMoneyText } from '../../sales/money-text';
 
 /** Tipos de movimento, na ordem das opções. */
@@ -16,7 +17,7 @@ export const MOVEMENT_NOTE_MAX = 200;
 /** Diálogo de sangria ou suprimento (`/loja/caixa/sangria`). */
 @Observable
 export class CashWithdrawalScope extends Scope {
-  @observe() title = 'Sangria ou suprimento';
+  @observe() title = t('cash.withdrawal.title');
   /** 0 sangria, 1 suprimento. */
   @observe() kindIndex = 0;
   /** Valor digitado (espelho). */
@@ -37,7 +38,7 @@ export class CashWithdrawalScope extends Scope {
 
   /** Opções do tipo. */
   get kindOptions(): string[] {
-    return ['Sangria (retirada)', 'Suprimento (reforço de troco)'];
+    return [t('cash.withdrawal.kindWithdrawal'), t('cash.withdrawal.kindSupply')];
   }
 
   /** Contador da observação ("12/200"). */
@@ -52,7 +53,7 @@ export class CashWithdrawalScope extends Scope {
 
   /** Dinheiro na gaveta, para leitura. */
   get drawerLabel(): string {
-    return this.drawer === undefined ? 'Não há caixa aberto hoje nesta unidade.' : `Na gaveta agora: ${formatMoney(this.drawer)}`;
+    return this.drawer === undefined ? t('cash.withdrawal.noRegister') : t('cash.withdrawal.drawer', { amount: formatMoney(this.drawer) });
   }
 
   /** O que a gaveta terá depois do movimento, para leitura. */
@@ -60,7 +61,7 @@ export class CashWithdrawalScope extends Scope {
     const amount = this.amount;
     if (this.drawer === undefined || !amount) return '';
     const after = this.drawer + (this.kindIndex === 0 ? -amount : amount);
-    return after < 0 ? '' : `Depois: ${formatMoney(after)}`;
+    return after < 0 ? '' : t('cash.withdrawal.after', { amount: formatMoney(after) });
   }
 
   /** Pode salvar. */
@@ -74,7 +75,7 @@ export class CashWithdrawalScope extends Scope {
   get amountError(): string {
     const amount = this.amount;
     return this.kindIndex === 0 && amount && this.drawer !== undefined && amount > this.drawer
-      ? 'A sangria passa do dinheiro na gaveta.'
+      ? t('cash.withdrawal.tooBig')
       : '';
   }
 }

@@ -8,6 +8,7 @@
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { SIZES, type Service } from '../../../../domain/index';
 import { CustomerPickerPresenter } from '../../../../components/index';
+import { t } from '../../../../i18n/i18n';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { saleItemLineOf, type SaleItemLine } from '../sales/sale-lines';
@@ -182,7 +183,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     const qty = Math.min(Math.max(1, Math.trunc(quantity) || 1), 999);
     const discount = Math.max(0, Math.round((Number(discountReais) || 0) * 100));
     if (discount > line.price * qty) {
-      this.scope.notice = `O desconto de "${line.name}" passa do valor do item.`;
+      this.scope.notice = t('pos.discountTooBig', { name: line.name });
       // devolve à grade o que vale: só a linha editada é trocada (a view a redesenha com o valor aceito)
       this.scope.lines = this.scope.lines.map((candidate) => (candidate === line ? { ...line } : candidate));
       return;
@@ -225,7 +226,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       } catch (caught) {
         const message = apiFailureMessage(caught);
         if (message === undefined) throw caught;
-        this.scope.notice = `Não foi possível descartar: ${message}`;
+        this.scope.notice = t('pos.discardFailed', { message });
         return;
       } finally {
         this.scope.busy = false;
@@ -269,7 +270,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   /** Põe um item: um produto que já está no carrinho soma 1; o serviço também, se no mesmo preço. */
   private async add(hit: SearchHit): Promise<void> {
     if (!hit.available) {
-      this.scope.notice = `"${hit.name}" está sem estoque nesta unidade.`;
+      this.scope.notice = t('pos.outOfStock', { name: hit.name });
       return;
     }
     const items = this.items();
@@ -332,7 +333,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.loading = false;
     if (detail.status !== 'rascunho') {
       // link antigo ou outra aba: a venda já saiu do PDV; o endereço perde o número
-      this.scope.notice = `A venda nº ${detail.id} já está ${SALE_STATUS_LABELS[detail.status].toLowerCase()}. Comece uma nova venda.`;
+      this.scope.notice = t('pos.alreadyClosed', { id: String(detail.id), status: SALE_STATUS_LABELS[detail.status].toLowerCase() });
       this.scope.sale = undefined;
       this.showEmpty(true);
       return;
@@ -378,7 +379,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     if (message === undefined) throw caught;
     this.resultsFor = '';
     this.scope.results = [];
-    this.scope.notice = `Busca falhou: ${message}`;
+    this.scope.notice = t('pos.searchFailed', { message });
   }
 
   private failLoad(caught: unknown): void {

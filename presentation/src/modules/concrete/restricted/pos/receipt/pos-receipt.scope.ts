@@ -4,11 +4,12 @@
  * Scope de `/loja/pdv/recibo` (Recibo): o recibo da venda paga, para imprimir.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../../i18n/i18n';
 
 /** Diálogo do recibo (`/loja/pdv/recibo`). */
 @Observable
 export class PosReceiptScope extends Scope {
-  @observe() title = 'Recibo';
+  @observe() title = t('pos.receipt.title');
   /** Venda (do endereço). */
   @observe() receiptSale?: number;
   @observe() loading = false;

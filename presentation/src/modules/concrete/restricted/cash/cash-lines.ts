@@ -4,6 +4,7 @@
  * Linhas de leitura do caixa (formas, movimentos, histórico) e o dia de hoje.
  */
 import { formatDate, formatDateTime, formatMoney, PAYMENT_METHODS, type PaymentMethod } from '../../../../domain/index';
+import { I18n, t } from '../../../../i18n/i18n';
 import { Clock } from '../../../../infra/index';
 import { PAYMENT_METHOD_LABELS } from '../sales/sales.vocab';
 import type { CashMovement, CashSummary } from './cash.api';
@@ -16,7 +17,7 @@ export function todayIso(): string {
 /** Diferença com sinal ("+ R$ 5,00", "− R$ 12,30", "sem diferença"). */
 export function differenceLabelOf(cents: number | null): string {
   if (cents === null) return '';
-  if (cents === 0) return 'sem diferença';
+  if (cents === 0) return t('cash.noDifference');
   return `${cents > 0 ? '+' : '−'} ${formatMoney(Math.abs(cents))}`;
 }
 
@@ -69,7 +70,7 @@ export function movementLinesOf(movements: readonly CashMovement[]): MovementLin
         key: String(index),
         at: movement.at,
         atLabel: formatDateTime(movement.at).slice(11) || formatDateTime(movement.at),
-        kindLabel: movement.kind === 'sangria' ? 'Sangria' : 'Suprimento',
+        kindLabel: movement.kind === 'sangria' ? t('cash.movement.sangria') : t('cash.movement.suprimento'),
         amount,
         amountLabel: `${amount < 0 ? '−' : '+'} ${formatMoney(Math.abs(amount))}`,
         note: movement.note,
@@ -98,12 +99,9 @@ export interface HistoryLine {
   readonly differenceLabel: string;
 }
 
-const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
-
-/** O dia, para leitura ("sex, 04/12/2026"). */
+/** O dia, para leitura ("sex, 04/12/2026"; "Fri, 12/04/2026"): o dia da semana abreviado do idioma, sem o ponto. */
 export function dayLabelOf(iso: string): string {
-  const [year, month, day] = iso.split('-').map(Number) as [number, number, number];
-  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]!;
+  const weekday = I18n.INSTANCE.date(iso, { weekday: 'short' }).replace(/\.$/, '');
   return `${weekday}, ${formatDate(iso)}`;
 }
 
@@ -113,7 +111,7 @@ export function historyLineOf(register: CashSummary): HistoryLine {
   return {
     date: register.date,
     dateLabel: dayLabelOf(register.date),
-    statusLabel: status === 'aberto' ? 'Aberto' : 'Fechado',
+    statusLabel: status === 'aberto' ? t('cash.open') : t('cash.closed'),
     saleCount: register.saleCount,
     openingLabel: formatMoney(register.opening),
     expectedLabel: formatMoney(register.expected),

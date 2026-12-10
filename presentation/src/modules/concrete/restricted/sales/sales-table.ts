@@ -5,6 +5,7 @@
  * grade e o CSV da exportação (conteúdo montado aqui, testável sem navegador; salvar é da plataforma).
  */
 import { formatDateTime, formatMoney, type SortTerm } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import { describeMethods, SALE_STATUS_LABELS, type SaleStatus } from './sales.vocab';
 import type { SaleSummary } from './sales.types';
 
@@ -73,7 +74,9 @@ function csvField(value: string | number): string {
  * com BOM para o Excel reconhecer o UTF-8 e quebras `\r\n`.
  */
 export function salesCsv(sales: readonly SaleSummary[]): string {
-  const header = ['Número', 'Data', 'Unidade', 'Vendedor', 'Cliente', 'Itens', 'Formas', 'Situação', 'Total (R$)'];
+  const header = (['number', 'date', 'unit', 'seller', 'customer', 'items', 'methods', 'status', 'total'] as const).map((column) =>
+    t(`sales.csv.${column}`),
+  );
   const lines = sales.map((sale) => {
     const line = saleLineOf(sale);
     return [

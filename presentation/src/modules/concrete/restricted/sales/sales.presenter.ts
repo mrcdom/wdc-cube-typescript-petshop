@@ -7,6 +7,7 @@
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
 import { PAYMENT_METHODS, readChoice, type SortTerm } from '../../../../domain/index';
+import { I18n, t } from '../../../../i18n/i18n';
 import { Clock, FileSaver } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
@@ -51,7 +52,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     if (initialization) {
       // componente na forma mínima: o período é estado desta tela; o scope vai uma vez só
       this.picker = new PeriodPickerPresenter(this, (period) => this.onPeriod(period));
-      this.picker.scope.caption = 'Período';
+      this.picker.scope.caption = t('sales.period');
       this.scope.periodPicker = this.picker.scope;
       this.scope.onSelectSeller = this.action(this.onSelectSeller);
       this.scope.onSelectMethod = this.action(this.onSelectMethod);
@@ -165,15 +166,15 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
       const query = this.query();
       const result = await SalesApi.INSTANCE.exportRows(query);
       const csv = salesCsv(result.items);
-      FileSaver.INSTANCE.save(`vendas-${query.period}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      FileSaver.INSTANCE.save(t('sales.csvFile', { period: query.period }), new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       this.scope.exportNote =
         result.total > result.items.length
-          ? `Exportadas ${result.items.length.toLocaleString('pt-BR')} de ${result.total.toLocaleString('pt-BR')} vendas (limite da exportação).`
-          : `${result.items.length.toLocaleString('pt-BR')} vendas exportadas.`;
+          ? t('sales.exportPartial', { count: I18n.INSTANCE.number(result.items.length), total: I18n.INSTANCE.number(result.total) })
+          : t('sales.exportDone', { count: I18n.INSTANCE.number(result.items.length) });
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
-      this.scope.exportNote = `Não foi possível exportar: ${message}`;
+      this.scope.exportNote = t('sales.exportFailed', { message });
     } finally {
       this.scope.exporting = false;
     }
@@ -293,7 +294,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     const sellers = (this.users ?? [])
       .filter((user) => SELLER_PROFILES.includes(user.profile) && user.unitIds.includes(unitId))
       .map((user) => ({ id: user.id, label: user.name }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+      .sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
     this.scope.sellers = sellers;
     const seller = this.scope.seller;
     if (seller === undefined || sellers.some((option) => option.id === seller)) return false;

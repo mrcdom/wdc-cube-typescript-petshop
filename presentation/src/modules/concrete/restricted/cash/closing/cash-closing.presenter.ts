@@ -7,6 +7,7 @@
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { readStored, writeStored } from '../../../../../infra/index';
+import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { RestrictedPresenter } from '../../restricted.presenter';
 import { apiFailureMessage } from '../../sales/sales.api';
@@ -15,7 +16,7 @@ import { CashKeys } from '../cash.key';
 import { methodLinesOf, movementTotal, todayIso } from '../cash-lines';
 import type { CashPresenter } from '../cash.presenter';
 import { CashClosingKeys } from './cash-closing.key';
-import { CashClosingScope, CLOSING_STEPS, DENOMINATIONS } from './cash-closing.scope';
+import { CashClosingScope, CLOSING_STEP_COUNT, DENOMINATIONS } from './cash-closing.scope';
 
 /** Maior quantidade aceita de uma cédula/moeda. */
 const MAX_COUNT = 9999;
@@ -82,10 +83,10 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
 
   /** Vai ao passo pedido; avançar além da divergência exige reconhecê-la. */
   protected async onGoStep(step: number): Promise<void> {
-    const target = Math.min(Math.max(1, Math.trunc(step) || 1), CLOSING_STEPS.length);
+    const target = Math.min(Math.max(1, Math.trunc(step) || 1), CLOSING_STEP_COUNT);
     if (target === this.scope.step) return;
     if (target > 3 && this.scope.difference !== 0 && !this.scope.acknowledged) {
-      this.scope.stepError = 'Confirme a divergência antes de seguir.';
+      this.scope.stepError = t('cash.closing.ackFirst');
       if (this.scope.step === 3) return;
       this.scope.step = 3;
       this.updateHistory();
@@ -163,7 +164,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
         const register = registers.find((candidate) => candidate.closing === null);
         this.register = register;
         if (!register) {
-          this.scope.error = 'Não há caixa aberto hoje nesta unidade: ele não foi aberto ou já foi fechado.';
+          this.scope.error = t('cash.closing.noRegister');
           return;
         }
         this.scope.opening = register.opening;
