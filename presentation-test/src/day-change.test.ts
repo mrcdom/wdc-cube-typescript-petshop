@@ -4,11 +4,12 @@
  * minuto) ou na próxima viagem; com um diálogo por cima (uma edição), nada se recarrega sozinho.
  */
 import { CashApi, type CashScope } from 'petshop-presentation/cash';
-import { DashboardApi, type DashboardData } from 'petshop-presentation/dashboard';
+import { DashboardGet } from 'petshop-api';
+import { type DashboardData } from 'petshop-presentation/dashboard';
 import { Clock } from 'petshop-presentation/infra';
 import { ScheduleNewScope, type ScheduleScope } from 'petshop-presentation/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 import { serve } from './schedule.fixture';
 
 /** O relógio da aplicação: 04/12/2026, 23:50 (hora local); `advance` passa da meia-noite. */
@@ -136,7 +137,7 @@ describe('painel', () => {
       next: [],
       alerts: { lowStock: 0, expiring: 0 },
     };
-    const load = vi.spyOn(DashboardApi.INSTANCE, 'load').mockResolvedValue(data);
+    const load = mockAction(DashboardGet, () => ({ dashboard: data }));
     const h = await startPetshop('/loja/painel', { session: sessionOf('gerente') });
     expect(load).toHaveBeenCalledTimes(1);
     advance(15);

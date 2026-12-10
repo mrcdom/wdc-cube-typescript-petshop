@@ -6,11 +6,11 @@
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
-import { HttpClient } from '../../../../infra/index';
+import { CAMPAIGN_STATUSES, CampaignQuery, type CampaignStatus, type CampaignSummary } from 'petshop-api';
+import { apiSession, HttpClient } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { reuseRows } from '../../../../domain/index';
 import { describeAudience, parseAudience } from './audience';
-import { CAMPAIGN_STATUSES, CampaignsApi, type CampaignStatus, type CampaignSummary } from './campaigns.api';
 import { CampaignsKeys } from './campaigns.key';
 import { CampaignRowScope, CampaignsScope } from './campaigns.scope';
 import { CampaignEditorKeys } from './editor/campaign-editor.key';
@@ -92,7 +92,10 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     const token = ++this.pending;
     const status = this.scope.status as CampaignStatus | '';
     await this.deliver(
-      CampaignsApi.INSTANCE.list(status || undefined),
+      new CampaignQuery()
+        .status(status || undefined)
+        .run(apiSession())
+        .then(({ campaigns }) => campaigns),
       (list) => {
         if (token !== this.pending) return;
         this.scope.loading = false;

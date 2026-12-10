@@ -1,25 +1,14 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Recurso `/campanhas`: lista, ficha, gravação e a prévia do público.
+ * Campanhas: movidas para `petshop-api` (assunto `campaigns`). Reexportadas aqui enquanto houver assunto não
+ * convertido; a prévia do público é especializada com a linha de tutor (`CustomerRow`, ainda daqui).
  */
+import type { AudiencePreview as ApiAudiencePreview } from 'petshop-api';
 import type { CustomerRow } from './customers';
-import type { Campaign } from './model';
 
-/** Situações de uma campanha. */
-export const CAMPAIGN_STATUSES = ['rascunho', 'agendada', 'enviada'] as const;
-/** Situação de uma campanha. */
-export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
-
-/** Linha da lista. */
-export type CampaignSummary = Omit<Campaign, 'recipientIds'> & { recipientCount: number; bannerUrl: string | null };
+export { CAMPAIGN_STATUSES } from 'petshop-api';
+export type { CampaignDraft, CampaignStatus, CampaignSummary } from 'petshop-api';
 
 /** Prévia do público de um filtro (`POST /campanhas/:id/publico`): o total e uma amostra de tutores. */
-export interface AudiencePreview {
-  audienceFilter: string;
-  total: number;
-  sample: CustomerRow[];
-}
-
-/** O que se grava de uma campanha. */
-export type CampaignDraft = Pick<Campaign, 'title' | 'html' | 'audienceFilter' | 'status' | 'bannerId'>;
+export type AudiencePreview = ApiAudiencePreview<CustomerRow>;

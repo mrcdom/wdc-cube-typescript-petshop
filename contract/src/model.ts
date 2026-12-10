@@ -220,13 +220,5 @@ export interface CashRegister {
   difference: number | null;
 }
 
-/** Campanha de e-mail marketing. */
-export interface Campaign {
-  id: number;
-  title: string;
-  html: string;
-  bannerId: number | null;
-  audienceFilter: string;
-  recipientIds: number[];
-  status: 'rascunho' | 'agendada' | 'enviada';
-}
+/** Campanha de e-mail marketing (movida para `petshop-api`). */
+export type { Campaign } from 'petshop-api';

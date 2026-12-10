@@ -19,7 +19,7 @@ export {
   type StateRow,
   type WeekRow,
 } from './report-tab.scope';
-export { ReportsApi, type ReportName, type ReportTree } from './reports.api';
+export type { ReportName, ReportTree } from 'petshop-api';
 export { ReportsKeys } from './reports.key';
 export { ReportsPresenter } from './reports.presenter';
 export { ReportsScope, type ReportTabOption } from './reports.scope';

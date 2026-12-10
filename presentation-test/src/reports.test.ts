@@ -4,13 +4,13 @@
  */
 import {
   BasketReportScope,
-  ReportsApi,
   ReportsScope,
   SalesReportScope,
   TreeReportScope,
   UnitsReportScope,
   type ReportName,
 } from 'petshop-presentation/reports';
+import { ReportGet } from 'petshop-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screenOf, sessionOf, startPetshop } from './harness';
 
@@ -38,8 +38,20 @@ function answer(name: ReportName, extra: Record<string, string | number>): unkno
   }
 }
 
+/** Os relatórios como função (nome, unidade, período e o produto, se houver), que os testes espionam; a ação `ReportGet` a chama. */
+const reportsApi = {
+  load: async (name: ReportName, _unit: number | null, _period: string, extra: Record<string, string | number> = {}): Promise<unknown> => answer(name, extra),
+};
+
 async function start(location: string) {
-  const load = vi.spyOn(ReportsApi.INSTANCE, 'load').mockImplementation(async (name, _unit, _period, extra = {}) => answer(name, extra) as never);
+  const load = vi.spyOn(reportsApi, 'load');
+  vi.spyOn(ReportGet.prototype, 'run').mockImplementation(async function (this: ReportGet) {
+    const unit = this.queryParams['unidade'];
+    const args: [ReportName, number | null, string] = [this.pathParams['nome'] as ReportName, unit === undefined ? null : Number(unit), String(this.queryParams['periodo'])];
+    const product = this.queryParams['produto'];
+    const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { produto: Number(product) }));
+    return { status: 200, elapsedMs: 0, report: report as ReportGet.Outcome['report'] };
+  });
   const h = await startPetshop(location, { session: sessionOf('gerente') });
   return { h, load, screen: () => screenOf(h) as ReportsScope };
 }

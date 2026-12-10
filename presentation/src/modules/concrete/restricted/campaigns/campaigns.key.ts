@@ -6,7 +6,7 @@
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
-import { CAMPAIGN_STATUSES, type CampaignStatus } from './campaigns.api';
+import { CAMPAIGN_STATUSES, type CampaignStatus } from 'petshop-api';
 import type { CampaignsPresenter } from './campaigns.presenter';
 
 /** Prefixo dos nomes deste arquivo — único no aplicativo. */

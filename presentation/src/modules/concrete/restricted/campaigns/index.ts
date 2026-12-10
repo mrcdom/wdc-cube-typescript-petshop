@@ -4,7 +4,8 @@
  * Superfície pública da área `campaigns` (subcaminho do pacote).
  */
 export { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, describeAudience, parseAudience, writeAudience, type Audience } from './audience';
-export { CAMPAIGN_STATUSES, CampaignsApi, type AudiencePreview, type CampaignStatus, type CampaignSummary } from './campaigns.api';
+export { CAMPAIGN_STATUSES, type CampaignStatus, type CampaignSummary } from 'petshop-api';
+export type { AudiencePreview } from 'petshop-contract';
 export { CampaignsKeys } from './campaigns.key';
 export { CampaignsPresenter } from './campaigns.presenter';
 export { CAMPAIGN_STATUS_LABELS, CampaignRowScope, CampaignsScope, type StatusOption } from './campaigns.scope';

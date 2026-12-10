@@ -2,15 +2,11 @@
  * Campanhas: lista filtrada no endereço, editor como diálogo-place (campanha e aba no endereço), gravar avisa a
  * lista, abrir e fechar não recarrega, excluir pede confirmação.
  */
-import {
-  CampaignEditorScope,
-  CampaignsApi,
-  CampaignsScope,
-  type CampaignSummary,
-} from 'petshop-presentation/campaigns';
+import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate, type CampaignDraft } from 'petshop-api';
+import { CampaignEditorScope, CampaignsScope, type CampaignSummary } from 'petshop-presentation/campaigns';
 import type { Campaign } from 'petshop-presentation/domain';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -31,12 +27,20 @@ const full = (id: number, status: Campaign['status'] = 'rascunho'): Campaign => 
 };
 
 async function start(location: string) {
-  const api = CampaignsApi.INSTANCE;
-  const list = vi.spyOn(api, 'list').mockImplementation(async (status) => [summary(1), summary(2, 'enviada')].filter((c) => !status || c.status === status));
-  const get = vi.spyOn(api, 'get').mockImplementation(async (id) => full(id, id === 2 ? 'enviada' : 'rascunho'));
-  const save = vi.spyOn(api, 'save').mockImplementation(async (id, draft) => ({ ...full(id ?? 99), ...draft, recipientIds: draft.status === 'agendada' ? [5, 6] : [] }));
-  const remove = vi.spyOn(api, 'remove').mockResolvedValue(undefined);
-  const audience = vi.spyOn(api, 'audience').mockResolvedValue({
+  const list = mockAction(CampaignQuery, (action) => {
+    const status = action.queryParams['situacao'];
+    return { campaigns: [summary(1), summary(2, 'enviada')].filter((c) => !status || c.status === status) };
+  });
+  const get = mockAction(CampaignGet, (action) => {
+    const id = Number(action.pathParams['id']);
+    return { campaign: full(id, id === 2 ? 'enviada' : 'rascunho') };
+  });
+  const saved = (id: number, draft: CampaignDraft) => ({ campaign: { ...full(id), ...draft, recipientIds: draft.status === 'agendada' ? [5, 6] : [] } });
+  const create = mockAction(CampaignCreate, (action) => saved(99, action.body as CampaignDraft));
+  const update = mockAction(CampaignUpdate, (action) => saved(Number(action.pathParams['id']), action.body as CampaignDraft));
+  const remove = mockAction(CampaignDelete, () => ({}));
+  const audience = mockAction(CampaignAudience, () => ({
+    preview: {
     audienceFilter: 'especie=gato',
     total: 321,
     sample: [
@@ -58,16 +62,17 @@ async function start(location: string) {
         petCount: 2,
       },
     ],
-  });
+    },
+  }));
   const h = await startPetshop(location, { session: sessionOf('gerente') });
-  return { h, list, get, save, remove, audience, screen: () => screenOf(h) as CampaignsScope };
+  return { h, list, get, create, update, remove, audience, screen: () => screenOf(h) as CampaignsScope };
 }
 
 describe('campanhas', () => {
   it('lista: filtro no endereço, linhas com público em palavras', async () => {
     const { h, list, screen } = await start('/loja/campanhas?cma=enviada');
     expect(h.history.token).toBe('/loja/campanhas?cma=enviada');
-    expect(list).toHaveBeenCalledWith('enviada');
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { situacao: 'enviada' } }));
     const row = screen().rows[0]!;
     expect(row.title).toBe('Campanha 2');
     expect(row.audience).toBe('Gatos · só quem aceita e-mail');
@@ -113,19 +118,20 @@ describe('campanhas', () => {
   });
 
   it('nova campanha: gravar dá id no endereço e avisa a lista', async () => {
-    const { h, list, save } = await start('/loja/campanhas/editor');
+    const { h, list, create, update } = await start('/loja/campanhas/editor');
     const editor = h.scope.dialog as CampaignEditorScope;
     expect(editor.title).toBe('Nova campanha');
     await editor.onSave();
     await h.settle();
     expect(editor.message).toMatch(/título/);
-    expect(save).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
 
     editor.onSyncSubject('Banho de verão');
     editor.onSyncSpecies(1); // cães
     await editor.onSave();
     await h.settle();
-    expect(save).toHaveBeenCalledWith(undefined, expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'especie=cao;marketing=1', status: 'rascunho' }));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ body: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'especie=cao;marketing=1', status: 'rascunho' }) }));
     expect(h.history.token).toBe('/loja/campanhas/editor?eda=99');
     expect(editor.message).toBe('Rascunho salvo.');
     expect(list).toHaveBeenCalledTimes(2);
@@ -133,12 +139,12 @@ describe('campanhas', () => {
   });
 
   it('gravar uma campanha existente mantém o banner dela', async () => {
-    const { h, save } = await start('/loja/campanhas/editor?eda=1');
+    const { h, update } = await start('/loja/campanhas/editor?eda=1');
     const editor = h.scope.dialog as CampaignEditorScope;
     editor.onSyncSubject('Campanha 1 revista');
     await editor.onSave();
     await h.settle();
-    expect(save).toHaveBeenCalledWith(1, expect.objectContaining({ title: 'Campanha 1 revista', bannerId: 1 }));
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ title: 'Campanha 1 revista', bannerId: 1 }) }));
     expect(editor.previewHtml).toContain('img/banner/1.svg');
     h.release();
   });
@@ -148,7 +154,7 @@ describe('campanhas', () => {
     const editor = h.scope.dialog as CampaignEditorScope;
     await editor.onCalculate();
     await h.settle();
-    expect(audience).toHaveBeenCalledWith(1, 'especie=gato;marketing=1');
+    expect(audience).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { audienceFilter: 'especie=gato;marketing=1' } }));
     expect(editor.audienceLabel).toBe('321 tutores recebem esta campanha.');
     expect(editor.recipients.map((r) => r.name)).toEqual(['Ana']);
     editor.onSyncTestIds([7]);
@@ -166,7 +172,7 @@ describe('campanhas', () => {
     expect(editor.confirmingDelete).toBe(true);
     await editor.onDelete();
     await h.settle();
-    expect(remove).toHaveBeenCalledWith(1);
+    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));
     expect(h.history.token).toBe('/loja/campanhas');
     expect(h.scope.dialog).toBeUndefined();
     expect(list).toHaveBeenCalledTimes(2);

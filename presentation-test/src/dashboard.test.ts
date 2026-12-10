@@ -2,10 +2,10 @@
  * Painel: cartões empilhados pelo leitor (quais e em que ordem vão no endereço), período, carga com
  * token e sem recarga ao passar pelo caminho.
  */
+import { DashboardGet } from 'petshop-api';
 import { PeriodPickerScope } from 'petshop-presentation/components';
 import {
   AgendaCardScope,
-  DashboardApi,
   DashboardScope,
   GoalCardScope,
   SalesCardScope,
@@ -63,8 +63,15 @@ function dataOf(revenue = 123_456): DashboardData {
   };
 }
 
+/** O painel como função (unidade, período), que os testes espionam e seguram; a ação `DashboardGet` a chama. */
+const dashboardApi = { load: async (_unit: number, _period: string): Promise<DashboardData> => dataOf() };
+
 async function start(location: string) {
-  const load = vi.spyOn(DashboardApi.INSTANCE, 'load').mockResolvedValue(dataOf());
+  const load = vi.spyOn(dashboardApi, 'load').mockResolvedValue(dataOf());
+  vi.spyOn(DashboardGet.prototype, 'run').mockImplementation(async function (this: DashboardGet) {
+    const dashboard = await dashboardApi.load(Number(this.queryParams['unidade']), String(this.queryParams['periodo']));
+    return { status: 200, elapsedMs: 0, dashboard };
+  });
   const h = await startPetshop(location, { session: sessionOf('gerente') });
   return { h, load, screen: () => screenOf(h) as DashboardScope };
 }
@@ -155,7 +162,7 @@ describe('painel', () => {
     const { h, load, screen } = await start('/loja/painel?pnb=vendas');
     const sales = screen().cards[0] as SalesCardScope;
     load.mockReset();
-    const held = holdCalls(DashboardApi.INSTANCE, 'load');
+    const held = holdCalls(dashboardApi, 'load');
     load.mockImplementation(async (_unit, period) => dataOf(period === '90d' ? 222 : 111));
     await screen().periodPicker!.onPick('7d');
     await screen().periodPicker!.onPick('90d');

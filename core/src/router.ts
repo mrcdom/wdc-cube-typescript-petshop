@@ -6,12 +6,12 @@
  */
 import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';
-import { campaignRoutes } from './resources/campaigns';
+import { CAMPAIGN_RESOURCES } from './resources/campaigns/index';
 import { catalogRoutes } from './resources/catalog';
 import { customerRoutes } from './resources/customers';
 import { DEMO_RESOURCES } from './resources/demo/index';
 import { FILE_RESOURCES } from './resources/files/index';
-import { reportRoutes } from './resources/reports';
+import { REPORT_RESOURCES } from './resources/reports/index';
 import { salesRoutes } from './resources/sales';
 import { scheduleRoutes } from './resources/schedule';
 import { SESSION_RESOURCES } from './resources/session/index';
@@ -33,8 +33,8 @@ export const ROUTES: readonly Route[] = [
   ...scheduleRoutes,
   ...catalogRoutes,
   ...salesRoutes,
-  ...campaignRoutes,
-  ...reportRoutes,
+  ...CAMPAIGN_RESOURCES.map(actionRoute),
+  ...REPORT_RESOURCES.map(actionRoute),
   ...FILE_RESOURCES.map(actionRoute),
   ...DEMO_RESOURCES.map(actionRoute),
 ];

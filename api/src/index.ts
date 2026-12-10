@@ -13,3 +13,5 @@ export * from './session/index';
 export * from './files/index';
 export * from './units/index';
 export * from './demo/index';
+export * from './campaigns/index';
+export * from './reports/index';

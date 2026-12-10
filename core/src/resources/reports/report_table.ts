@@ -1,80 +1,19 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Painel e relatórios: agregados prontos para gráfico, calculados no servidor — área E (fase 6).
- * Três formas de resposta: tabela (`rows`), árvore (`tree`: nome, valor, filhos) e grafo (`nodes`,
- * `links`).
+ * Os relatórios de `GET /relatorios/:nome`, por nome: agregados prontos para gráfico, calculados no servidor.
  */
-import { PAYMENT_METHODS, type PaymentMethod, type ReportTree, type Sale, type Visit } from 'petshop-contract';
-import { notFound } from '../http';
-import { BreedCriteria, CampaignCriteria, CategoryCriteria, CustomerCriteria, PetCriteria, ProductCriteria, SaleCriteria, ServiceCriteria, StockLevelCriteria, UnitCriteria, UserCriteria, VisitCriteria } from '../data/criteria';
-import { assertUnit, queryChoice, queryId, type Ctx, type Route } from '../route';
-import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, serviceCategories, workUnitOf } from '../seed/schedule';
-import { SPECIES } from '../seed/taxonomy';
-import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from '../util/dates';
-import { itemName, memo, stockStatus, userName, visitRow } from './shared-data';
-import { periodStart, SALE_PERIODS } from './sales';
+import { ReportErrors } from 'petshop-api';
+import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-contract';
+import { BreedCriteria, CustomerCriteria, PetCriteria, ProductCriteria, ServiceCriteria, StockLevelCriteria, UnitCriteria } from '../../data/criteria';
+import { fail } from '../../rest/resource';
+import { SERVICE_CATEGORIES, serviceCategories } from '../../seed/schedule';
+import { SPECIES } from '../../seed/taxonomy';
+import { dayNumber, isoOfDay } from '../../util/dates';
+import { userName } from '../shared-data';
+import { categoryTree, paidSales, prune, queryIdOf, scopeOf, visitsIn, type ReportContext } from './report_mapping';
 
-interface Scope {
-  units: number[];
-  from: string;
-  to: string;
-  today: string;
-}
-
-async function scopeOf(ctx: Ctx, defaultPeriod: (typeof SALE_PERIODS)[number] = '30d'): Promise<Scope> {
-  const unitId = queryId(ctx, 'unidade');
-  if (unitId !== undefined) await assertUnit(ctx, unitId);
-  const today = ctx.data.context.now().slice(0, 10);
-  const period = queryChoice(ctx, 'periodo', SALE_PERIODS) ?? defaultPeriod;
-  return { units: unitId === undefined ? ctx.user.unitIds : [unitId], from: periodStart(period, today), to: today, today };
-}
-
-/** Vendas pagas do período, unidade a unidade (a ordem é a da unidade no escopo, depois a da tabela). */
-async function paidSales(ctx: Ctx, scope: Scope): Promise<Sale[]> {
-  const next = addDays(scope.to, 1);
-  const perUnit = await Promise.all(scope.units.map((u) => ctx.data.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paga').at().ge(scope.from).at().lt(next))));
-  return perUnit.flat();
-}
-
-/** Atendimentos com início entre `from` e o fim de `to`, unidade a unidade. */
-async function visitsBetween(ctx: Ctx, units: number[], from: string, to?: string): Promise<Visit[]> {
-  const perUnit = await Promise.all(
-    units.map((u) => {
-      const criteria = new VisitCriteria().unitId().eq(u).start().ge(from);
-      return ctx.data.visits.list(to === undefined ? criteria : criteria.start().lt(to));
-    }),
-  );
-  return perUnit.flat();
-}
-
-function visitsIn(ctx: Ctx, scope: Scope): Promise<Visit[]> {
-  return visitsBetween(ctx, scope.units, scope.from, addDays(scope.to, 1));
-}
-
-/** Árvore com os filhos ordenados por valor e os nós sem valor retirados. */
-function prune(node: ReportTree): ReportTree {
-  if (!node.children) return node;
-  const children = node.children.map(prune).filter((c) => c.value > 0).sort((a, b) => b.value - a.value);
-  return { ...node, children, value: node.value || children.reduce((s, c) => s + c.value, 0) };
-}
-
-/** Árvore de categorias com o valor de cada folha. */
-async function categoryTree(ctx: Ctx, leafValue: (categoryId: number) => number, leafChildren?: (categoryId: number) => ReportTree[]): Promise<ReportTree> {
-  const categories = await ctx.data.categories.list(new CategoryCriteria());
-  const build = (parentId: number | null): ReportTree[] =>
-    categories
-      .filter((c) => c.parentId === parentId)
-      .map((c) => {
-        const children = build(c.id);
-        if (children.length) return { id: `c${c.id}`, name: c.name, value: 0, children };
-        const extra = leafChildren?.(c.id);
-        return { id: `c${c.id}`, name: c.name, value: extra ? 0 : leafValue(c.id), ...(extra && { children: extra }) };
-      });
-  return prune({ id: 'raiz', name: ctx.i18n.t('reports.catalog'), value: 0, children: build(null) });
-}
-
-const REPORTS: Record<string, (ctx: Ctx) => Promise<unknown>> = {
+export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> = {
   async 'vendas-por-unidade'(ctx) {
     const scope = await scopeOf(ctx);
     const units = await Promise.all(scope.units.map(async (id) => (await ctx.data.units.fetchById(id))!));
@@ -234,14 +173,14 @@ const REPORTS: Record<string, (ctx: Ctx) => Promise<unknown>> = {
   async 'comprados-juntos'(ctx) {
     const scope = await scopeOf(ctx, '90d');
     const sales = await paidSales(ctx, scope);
-    let productId = queryId(ctx, 'produto');
+    let productId = queryIdOf(ctx.query['produto'], 'produto');
     if (productId === undefined) {
       const counts = new Map<number, number>();
       for (const s of sales) for (const i of s.items) if (i.kind === 'produto') counts.set(i.refId, (counts.get(i.refId) ?? 0) + 1);
       productId = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     }
     const center = productId === undefined ? null : await ctx.data.products.fetchById(productId);
-    if (!center) throw notFound('product');
+    if (!center) throw fail(ReportErrors.ProductNotFound, 'notFound.product');
     const together = new Map<number, number>();
     for (const s of sales) {
       if (!s.items.some((i) => i.kind === 'produto' && i.refId === center.id)) continue;
@@ -255,124 +194,9 @@ const REPORTS: Record<string, (ctx: Ctx) => Promise<unknown>> = {
     };
   },
   async peso(ctx) {
-    const pet = await ctx.data.pets.fetchById(queryId(ctx, 'pet') ?? 0);
-    if (!pet) throw notFound('pet');
+    const pet = await ctx.data.pets.fetchById(queryIdOf(ctx.query['pet'], 'pet') ?? 0);
+    if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
     return { columns: [{ key: 'date', label: ctx.i18n.field('Data') }, { key: 'kg', label: ctx.i18n.field('Peso (kg)') }], rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })) };
   },
 };
 
-export const reportRoutes: Route[] = [
-  {
-    method: 'GET',
-    path: '/painel',
-    async run(ctx) {
-      const scope = await scopeOf(ctx, '30d');
-      const now = ctx.data.context.now();
-      const today = scope.today;
-      const nowAbs = absMinutes(now);
-      const tomorrow = addDays(today, 1);
-      const todayVisits = await visitsBetween(ctx, scope.units, today, tomorrow);
-      const count = (statuses: string[]) => todayVisits.filter((v) => statuses.includes(v.status)).length;
-      const categories = new Map((await ctx.data.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
-      const units = await Promise.all(scope.units.map(async (id) => (await ctx.data.units.fetchById(id))!));
-      // ocupação: minutos agendados ÷ capacidade dos profissionais do dia
-      let capacity = 0;
-      let booked = 0;
-      for (const unit of units) {
-        const hours = openHours(unit, today);
-        if (!hours) continue;
-        for (const user of await ctx.data.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinario', 'banho_tosa']))) {
-          if (workUnitOf(user, today) === unit.id) capacity += hours[1] - hours[0];
-        }
-      }
-      for (const v of todayVisits) {
-        const category = categories.get(v.serviceIds[0]!) ?? '';
-        if (v.status !== 'cancelado' && CATEGORY_PROFILE[category] !== 'recepcao') booked += minutesOf(v.end) - minutesOf(v.start);
-      }
-      const sales = await paidSales(ctx, scope);
-      const todaySales = sales.filter((s) => s.at.startsWith(today));
-      const revenue = todaySales.reduce((s, x) => s + x.total, 0);
-      const monthStart = `${today.slice(0, 8)}01`;
-      const monthRevenue = (await paidSales(ctx, { ...scope, from: monthStart })).reduce((s, x) => s + x.total, 0);
-      const goal = units.reduce((s, u) => s + u.monthlyGoal, 0);
-      const daily = new Map<string, { date: string; revenue: number; count: number }>();
-      for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++) daily.set(isoOfDay(d), { date: isoOfDay(d), revenue: 0, count: 0 });
-      for (const s of sales) {
-        const row = daily.get(s.at.slice(0, 10))!;
-        row.revenue += s.total;
-        row.count++;
-      }
-      const top = new Map<number, { quantity: number; revenue: number }>();
-      for (const s of sales) {
-        for (const i of s.items) {
-          if (i.kind !== 'produto') continue;
-          const t = top.get(i.refId) ?? { quantity: 0, revenue: 0 };
-          t.quantity += i.quantity;
-          t.revenue += i.price * i.quantity - i.discount;
-          top.set(i.refId, t);
-        }
-      }
-      const alerts = await memo(ctx.data, `alertas:${scope.units.join(',')}:${today}`, [ctx.data.stock], async () => {
-        let lowStock = 0;
-        let expiring = 0;
-        const limit = addDays(today, 30);
-        for (const u of scope.units) {
-          for (const l of await ctx.data.stock.list(new StockLevelCriteria().unitId().eq(u))) {
-            if (stockStatus(l) !== 'ok') lowStock++;
-            if (l.expires && l.expires <= limit) expiring++;
-          }
-        }
-        return { lowStock, expiring };
-      });
-      const topProducts = await Promise.all(
-        [...top]
-          .sort((a, b) => b[1].quantity - a[1].quantity)
-          .slice(0, 20)
-          .map(async ([id, t]) => {
-            const name = await itemName(ctx.data, { kind: 'produto', refId: id, quantity: 0, price: 0, discount: 0 });
-            return { id, name, shortName: (await ctx.data.products.fetchById(id))?.line ?? name, ...t };
-          }),
-      );
-      const campaigns = (await ctx.data.campaigns.list(new CampaignCriteria().status().ne('rascunho')))
-        .filter((c) => c.bannerId)
-        .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
-      // depois de hoje = a partir do dia seguinte (os inícios têm minutos; sem sentinela de texto, que o SQL recusa)
-      const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
-      const next = await Promise.all(
-        todayVisits
-          .concat(later.filter((v) => v.start > `${today}T23:59`))
-          .filter((v) => (v.status === 'agendado' || v.status === 'confirmado') && absMinutes(v.start) >= nowAbs)
-          .sort((a, b) => a.start.localeCompare(b.start))
-          .slice(0, 8)
-          .map((v) => visitRow(ctx.data, v)),
-      );
-      return {
-        date: today,
-        units: scope.units,
-        visits: { total: todayVisits.length, done: count(['pronto', 'entregue']), inProgress: count(['em_atendimento']), upcoming: count(['agendado', 'confirmado']), cancelled: count(['cancelado']) },
-        occupancy: capacity ? Math.min(1, booked / capacity) : 0,
-        sales: { count: todaySales.length, revenue, ticket: todaySales.length ? Math.round(revenue / todaySales.length) : 0 },
-        goal: { monthly: goal, achieved: monthRevenue, ratio: goal ? monthRevenue / goal : 0 },
-        daily: [...daily.values()],
-        topProducts,
-        campaigns,
-        next,
-        alerts,
-      };
-    },
-  },
-  {
-    method: 'GET',
-    path: '/relatorios',
-    run: async () => Object.keys(REPORTS),
-  },
-  {
-    method: 'GET',
-    path: '/relatorios/:nome',
-    async run(ctx) {
-      const report = REPORTS[ctx.params['nome'] ?? ''];
-      if (!report) throw notFound('report');
-      return report(ctx);
-    },
-  },
-];
