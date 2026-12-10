@@ -7,6 +7,9 @@
  * - `pg`: o `SqlBackend` sobre um PostgreSQL real (`PETSHOP_PG_URL`). O modelo é um banco semeado uma vez por
  *   arquivo; cada base nova é um `CREATE DATABASE ... TEMPLATE` dele.
  *
+ * - `nest-pglite` / `nest-pg`: as mesmas bases SQL, mas a API é o aplicativo NestJS (`petshop-backend-nest`) em
+ *   processo, escutando numa porta livre; `handle(Request)` repassa o pedido por HTTP de verdade (`fetch`).
+ *
  * A "base" (`Store`) é o que sobrevive entre instâncias da API: o diário na memória, o banco no SQL. Duas APIs sobre
  * a mesma base simulam o F5 (ou o worker / o servidor reiniciado). As bases criadas num teste são fechadas (e, no
  * PostgreSQL, apagadas) depois dele.
@@ -20,12 +23,15 @@ import { afterAll, afterEach } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-framework-persistence';
 import { PgConnectionPool } from 'wdc-framework-persistence/pg';
 import { PglitePool } from './pglite-pool';
+import { createPetshopApp } from 'petshop-backend-nest';
+import type { AddressInfo } from 'node:net';
+import type { Server as HttpServer } from 'node:http';
 
 /** Data-âncora dos testes. */
 export const TODAY = '2026-12-04';
 
 /** O backend desta rodada. */
-export const BACKEND = (process.env['PETSHOP_BACKEND'] ?? 'memory') as 'memory' | 'pglite' | 'pg';
+export const BACKEND = (process.env['PETSHOP_BACKEND'] ?? 'memory') as 'memory' | 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg';
 
 /** Configuração da demo nos testes: sem latência. */
 const CONFIG = { latencyMin: 0, latencyMax: 0 };
@@ -135,8 +141,10 @@ export function newStore(): Store {
     case 'memory':
       return new MemoryJournal();
     case 'pglite':
+    case 'nest-pglite':
       return pgliteStore();
     case 'pg':
+    case 'nest-pg':
       if (!PG_URL) throw new Error('PETSHOP_BACKEND=pg pede PETSHOP_PG_URL');
       return pgStore();
   }
@@ -148,7 +156,8 @@ export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep'>;
 /** A API sobre uma base, com o relógio fixo e sem latência. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra };
-  return store instanceof MemoryJournal ? createMemoryApi({ journal: store, ...options }) : createSqlApi({ pool: store.pool, ...options });
+  if (store instanceof MemoryJournal) return createMemoryApi({ journal: store, ...options });
+  return BACKEND.startsWith('nest-') ? nestApi(store, options) : createSqlApi({ pool: store.pool, ...options });
 }
 
 /** O backend sobre uma base (para os testes dos repositórios). */
@@ -156,4 +165,38 @@ export function backendOn(store: Store): PetshopBackend {
   return store instanceof MemoryJournal
     ? new MemoryBackend({ journal: store, today: () => TODAY, config: CONFIG })
     : new SqlBackend({ pool: store.pool, today: () => TODAY, config: CONFIG });
+}
+
+// :: Nest
+
+/** A API sobre o aplicativo Nest em processo: o pedido vai por HTTP (`fetch`) a uma porta livre do 127.0.0.1. */
+function nestApi(store: SqlStore, options: ServerOptions & { config: typeof CONFIG }): PetshopApi {
+  const started = (async () => {
+    const nest = await createPetshopApp({ pool: store.pool, logger: ['error'], ...options });
+    const http = nest.app.getHttpServer() as HttpServer;
+    await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve));
+    cleanups.unshift(async () => {
+      http.closeAllConnections();
+      await nest.app.close();
+    });
+    return { nest, origin: `http://127.0.0.1:${(http.address() as AddressInfo).port}` };
+  })();
+  // o servidor do núcleo (tarefas, relógio) só existe depois da partida; quem o usa nos testes espera um pedido antes
+  const api: PetshopApi = {
+    get server() {
+      throw new Error('API do Nest: use os pedidos HTTP');
+    },
+    async handle(request) {
+      const { origin } = await started;
+      const url = new URL(request.url);
+      const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
+      return fetch(`${origin}${url.pathname}${url.search}`, {
+        method: request.method,
+        headers: request.headers,
+        ...(body && body.byteLength > 0 && { body }),
+        redirect: 'manual',
+      });
+    },
+  };
+  return api;
 }

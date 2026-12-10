@@ -11,10 +11,11 @@
     }
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node build.mjs",
     "typecheck": "tsc -b",
-    "start": "node lib/main.js",
-    "start:dev": "tsc -b && node --watch-path=lib --env-file-if-exists=.env lib/main.js"
+    "start": "node --enable-source-maps dist/main.js",
+    "start:dev": "pnpm run build && node --enable-source-maps dist/main.js",
+    "seed": "pnpm run build && node --enable-source-maps dist/seed.js"
   },
   "license": "MIT",
   "dependencies": {
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
-    "@types/pg": "^8.23.1"
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2"
   }
 }

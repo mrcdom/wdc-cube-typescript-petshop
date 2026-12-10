@@ -9,19 +9,20 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "petshop-backend-nest": "workspace:*",
     "petshop-contract": "workspace:*",
     "petshop-core": "workspace:*",
     "petshop-data-memory": "workspace:*",
-    "wdc-framework-domain": "link:../../wdc-cube-typescript/libs/framework-domain",
     "petshop-data-sql": "workspace:*",
+    "wdc-framework-domain": "link:../../wdc-cube-typescript/libs/framework-domain",
     "wdc-framework-persistence": "link:../../wdc-cube-typescript/libs/framework-persistence"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
-    "vitest": "^5.1.2",
     "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "pg": "^8.23.1",
-    "@types/pg": "^8.23.1"
+    "vitest": "^5.1.2"
   },
   "license": "MIT"
 }
