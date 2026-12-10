@@ -164,7 +164,7 @@ export const TABLES = Object.fromEntries(COLLECTION_NAMES.map((name) => [name, m
 /**
  * Como os critérios de cada coleção (`XxxCriteria` do núcleo) chegam às colunas: o nome do critério → o campo do
  * registro (a coluna dele). `anyItem:<campo>` = algum item da lista `jsonb` atende (`usuarios.unitId`: `unitIds`
- * contém a unidade). Texto traduzível compara no idioma do contexto (ver `repository.ts`).
+ * contém a unidade). `situation:` = a situação do tutor (`customer-situation.ts`). Texto traduzível compara no idioma do contexto (ver `repository.ts`).
  */
 export const CRITERIA: Record<CollectionName, Readonly<Record<string, string>>> = {
   unidades: { unitId: 'id' },
@@ -174,7 +174,7 @@ export const CRITERIA: Record<CollectionName, Readonly<Record<string, string>>> 
   racas: { breedId: 'id', speciesId: 'speciesId', group: 'group', name: 'name' },
   tutores: {
     customerId: 'id', unitId: 'unitId', cpf: 'cpf', name: 'name', email: 'email', referredBy: 'referredBy', createdAt: 'createdAt',
-    balance: 'balance', marketing: 'marketing',
+    balance: 'balance', marketing: 'marketing', situation: 'situation:',
   },
   pets: {
     petId: 'id', customerId: 'customerId', speciesId: 'speciesId', breedId: 'breedId', name: 'name', size: 'size', fatherId: 'fatherId',

@@ -141,6 +141,32 @@ export async function customerRows(data: PetshopData, customers: readonly Custom
 }
 
 /**
+ * Linhas de tutor com a situação já conhecida (calculada pelo repositório: critério `situation`): as contagens de
+ * pets e as unidades lidas uma vez; com poucos tutores (uma página), só os pets deles. Mesmo resultado de `customerRow`.
+ */
+export async function customerRowsWith(
+  data: PetshopData,
+  customers: readonly Customer[],
+  situation: (customer: Customer) => CustomerSituation,
+): Promise<CustomerRow[]> {
+  if (customers.length === 0) return [];
+  const ids = customers.map((c) => c.id);
+  const [pets, units] = await Promise.all([
+    data.pets.list(ids.length <= 100 ? new PetCriteria().customerId().in(ids) : new PetCriteria()),
+    data.units.list(new UnitCriteria()),
+  ]);
+  const petCount = new Map<number, number>();
+  for (const pet of pets) petCount.set(pet.customerId, (petCount.get(pet.customerId) ?? 0) + 1);
+  const unitName = new Map(units.map((u) => [u.id, u.name]));
+  return customers.map((customer) => ({
+    ...customer,
+    petCount: petCount.get(customer.id) ?? 0,
+    situation: situation(customer),
+    unitName: unitName.get(customer.unitId) ?? '',
+  }));
+}
+
+/**
  * Linhas de pet em lote (listagens): tutores, espécies e raças lidos uma vez, em vez de até três leituras por pet.
  * Mesmo resultado de `petRow`.
  */

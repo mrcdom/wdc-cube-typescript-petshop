@@ -11,8 +11,8 @@
  * Os campos aqui são os que os recursos filtram hoje; ao migrar uma área, acrescente o que faltar (e o mapeamento
  * nos repositórios dos backends).
  */
-import { ComparableCriterion, TextCriterion, type Criteria, type Criterion } from 'wdc-framework-domain';
-import type { CampaignStatus, Profile, VisitStatus } from 'petshop-api';
+import { ComparableCriterion, Criterion, TextCriterion, type Criteria } from 'wdc-framework-domain';
+import type { CampaignStatus, CustomerSituation, Profile, SortTerm, VisitStatus } from 'petshop-api';
 
 type AnyCriterion = Criterion<unknown, unknown>;
 
@@ -26,6 +26,12 @@ export abstract class PetshopCriteria implements Criteria {
   protected comparable<T>(name: string): ComparableCriterion<this, T> {
     const criterion = new ComparableCriterion<this, T>(this, name);
     this.#all.push(criterion as AnyCriterion);
+    return criterion;
+  }
+
+  /** Registra um critério de classe própria (ver `SituationCriterion`). */
+  protected own<T extends AnyCriterion>(criterion: T): T {
+    this.#all.push(criterion);
     return criterion;
   }
 
@@ -95,7 +101,59 @@ export class BreedCriteria extends PetshopCriteria {
   name() { return this.#name; }
 }
 
+/**
+ * A situação do tutor (`ativo`, `inativo`, `devedor`) no dia de referência dos critérios (`CustomerCriteria.on`):
+ * devedor se o saldo é negativo; senão ativo se a última atividade (atendimento não cancelado de um pet dele ou venda
+ * paga, até o dia) ou o cadastro tem no máximo `INACTIVE_AFTER_DAYS` dias; senão inativo (`situationFrom`). Os
+ * backends a calculam na consulta (o SQL numa expressão; a memória com a última atividade guardada por versão).
+ */
+export class SituationCriterion<C> extends Criterion<C, CustomerSituation> {
+  readonly #dayOf: () => string | undefined;
+
+  constructor(owner: C, name: string, dayOf: () => string | undefined) {
+    super(owner, name);
+    this.#dayOf = dayOf;
+  }
+
+  /** O dia de referência (`AAAA-MM-DD`). */
+  day(): string {
+    return customerSituationDay(this.#dayOf());
+  }
+}
+
+/** O dia de referência da situação, obrigatório para filtrar ou ordenar por ela. */
+export function customerSituationDay(day: string | undefined): string {
+  if (!day) throw new Error('tutores: situação sem o dia de referência (CustomerCriteria.on)');
+  return day;
+}
+
+/**
+ * Os campos que os repositórios de tutores sabem ordenar (`orderBy`, na forma de `sort`: `situation:asc,balance:desc`),
+ * sempre com o desempate pelo id crescente, como o `sortBy` do núcleo. Só valores que comparam igual no banco e no
+ * serviço (números, datas ISO, a situação); texto pela ordem do português continua no serviço.
+ */
+export const CUSTOMER_ORDER_FIELDS = ['id', 'situation', 'balance', 'createdAt'] as const;
+export type CustomerOrderField = (typeof CUSTOMER_ORDER_FIELDS)[number];
+
+/** A ordem de tutores como texto (`orderBy`). */
+export function customerOrderBy(terms: readonly SortTerm[]): string {
+  return terms.map((t) => `${t.field}:${t.desc ? 'desc' : 'asc'}`).join(',');
+}
+
+/** Os termos de um `orderBy` de tutores; campo desconhecido é erro. */
+export function customerOrderTerms(orderBy: string): { field: CustomerOrderField; desc: boolean }[] {
+  return orderBy.split(',').map((part) => {
+    const [field, direction] = part.split(':');
+    if (!(CUSTOMER_ORDER_FIELDS as readonly string[]).includes(field ?? '') || (direction !== 'asc' && direction !== 'desc')) {
+      throw new Error(`tutores: ordem desconhecida: ${orderBy}`);
+    }
+    return { field: field as CustomerOrderField, desc: direction === 'desc' };
+  });
+}
+
 export class CustomerCriteria extends PetshopCriteria {
+  /** Dia de referência (`AAAA-MM-DD`) da situação, para o critério e a ordem `situation`. */
+  situationDay?: string | undefined;
   readonly #customerId = this.comparable<number>('customerId');
   readonly #unitId = this.comparable<number>('unitId');
   readonly #cpf = this.text('cpf');
@@ -105,6 +163,7 @@ export class CustomerCriteria extends PetshopCriteria {
   readonly #createdAt = this.comparable<string>('createdAt');
   readonly #balance = this.comparable<number>('balance');
   readonly #marketing = this.comparable<boolean>('marketing');
+  readonly #situation = this.own(new SituationCriterion<this>(this, 'situation', () => this.situationDay));
   marketing() { return this.#marketing; }
   customerId() { return this.#customerId; }
   unitId() { return this.#unitId; }
@@ -114,6 +173,13 @@ export class CustomerCriteria extends PetshopCriteria {
   referredBy() { return this.#referredBy; }
   createdAt() { return this.#createdAt; }
   balance() { return this.#balance; }
+  /** A situação no dia de `on(dia)`. */
+  situation() { return this.#situation; }
+  /** O dia de referência da situação. */
+  on(day: string): this {
+    this.situationDay = day;
+    return this;
+  }
 }
 
 export class PetCriteria extends PetshopCriteria {

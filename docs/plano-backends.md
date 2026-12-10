@@ -257,12 +257,28 @@ Leituras uma a uma (apontadas na fase 2), medidas no Nest + PostgreSQL 19 e reso
 | `GET /estoque` (5000) | 5,1 s | 0,03 s |
 | `GET /produtos` | 0,04 s | (já em lote na fase 2) |
 
-As demais rotas GET ficaram abaixo de 0,1 s. Pendências:
+As demais rotas GET ficaram abaixo de 0,1 s. Resolvido depois:
 
-- `/tutores` (0,2 s) ainda calcula a situação de todos os tutores para filtrar e ordenar no serviço; com mais
-  volume, a situação e a contagem de pets iriam para o SQL.
-- Na suíte sobre o PostgreSQL, o pg avisa (`DeprecationWarning`: "client.query() when the client is already
-  executing a query", removido no pg 9): consultas simultâneas na mesma conexão — o caso de um `Promise.all` de
-  leituras dentro de uma transação. Funciona (o pg enfileira), mas o executor da transação do
-  `wdc-framework-persistence` deveria serializar as consultas da conexão (ou o núcleo evitar `Promise.all` em
-  transação). Não investigado a fundo.
+- **Consultas concorrentes na mesma conexão.** O pg avisava (`DeprecationWarning`: "client.query() when the client is
+  already executing a query", recusado no pg 9) por `Promise.all` de leituras do núcleo dentro de transações (login,
+  linhas de tutor, relatórios...): todas usam a conexão da transação, que só executa uma consulta por vez. O executor
+  do `SqlBackend` passou a enfileirar as consultas de cada conexão (`data-sql/src/serial-executor.ts`): o núcleo
+  continua neutro (fora de transação o paralelismo pelo pool é real), e o tempo não muda (a conexão já era
+  sequencial; o pg enfileirava sozinho). O lugar natural seria a `PgConnection` do `wdc-framework-persistence`. A
+  suíte sobre o PostgreSQL falha se o pg receber uma consulta com outra na fila (`api-test/test/support/backends.ts`).
+- **Situação do tutor na consulta.** `CustomerCriteria.situation()` (no dia de `on(dia)`) e a ordem `orderBy`
+  (`situation`, `balance`, `createdAt`, `id`, com desempate pelo id): o SQL traduz numa expressão (saldo, cadastro e as
+  últimas atividades em subconsultas por índice, `customer-situation.ts`); a memória calcula com a última atividade
+  guardada pela versão das tabelas. `GET /tutores` pede ao repositório só a página quando não há busca e a ordem é
+  dessas; senão filtra no repositório e ordena no serviço (texto pela ordem do português). A carga da semente roda
+  `ANALYZE` (sem estatísticas, as subconsultas por linha não usavam os índices).
+
+| Rota (Nest + PostgreSQL 19) | Antes | Depois |
+| --- | --- | --- |
+| `GET /tutores` (nome) | 246 ms | 10 ms |
+| `GET /tutores?situacao=devedor` | 266 ms | 23 ms |
+| `GET /tutores?situacao=inativo&sort=name:asc` | 240 ms | 21 ms |
+| `GET /tutores?sort=situation:asc` | 226 ms | 24 ms |
+| `GET /tutores?q=silva` | 226 ms | 9 ms |
+
+As demais (`/vendas`, `/pets`, `/estoque`, `/produtos`, `/painel`, relatórios) ficaram iguais com a fila.

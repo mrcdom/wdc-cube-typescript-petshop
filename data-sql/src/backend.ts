@@ -54,7 +54,7 @@ const BATCH = 4000;
 /**
  * Carrega a semente nas tabelas (que esvazia antes), na transação corrente do executor: um `INSERT ... SELECT` por
  * lote, com as linhas num único parâmetro JSON (`jsonb_to_recordset`), os gatilhos de alteração calados, e as
- * sequências acertadas para depois do maior id.
+ * sequências acertadas para depois do maior id, e as estatísticas das tabelas atualizadas (`ANALYZE`).
  */
 export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<void> {
   await executor.query(`SELECT set_config('petshop.seeding', 'on', true)`, []);
@@ -80,6 +80,9 @@ export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<v
     }
   }
   await executor.query(`SELECT set_config('petshop.seeding', 'off', true)`, []);
+  // estatísticas já na carga: sem elas (até o autovacuum passar), o planejador não usa os índices nas subconsultas
+  // por linha (a situação do tutor levava segundos em vez de dezenas de milissegundos)
+  await executor.query(`ANALYZE ${LOAD_ORDER.join(', ')}`, []);
 }
 
 /** O backend SQL. */

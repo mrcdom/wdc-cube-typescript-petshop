@@ -15,13 +15,17 @@
  *   memória guardaria qualquer campo; aqui ele se perderia em silêncio).
  */
 import {
+  customerOrderTerms,
+  customerSituationDay,
   delocalize,
   localize,
   TRANSLATABLE,
   type CollectionName,
   type Collections,
   type Locale,
+  type CustomerCriteria,
   type PetshopCriteria,
+  type SituationCriterion,
   type PetshopRepository,
 } from 'petshop-core';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';
@@ -46,6 +50,7 @@ import {
   type SqlExecutor,
   type SqlRow,
 } from 'wdc-framework-sql';
+import { situationExpr } from './customer-situation';
 import { CRITERIA, TABLES, type ColumnSpec, type PetshopTable, type TableMapping } from './tables';
 
 /** Uma linha guardada: o registro com as colunas de tradução (as nulas, e os opcionais nulos, ausentes). */
@@ -142,7 +147,10 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
       if (!criterion.isSet()) continue;
       const target = mapped[criterion.name()];
       if (target === undefined) throw new Error(`${this.name}: critério '${criterion.name()}' sem mapeamento`);
-      if (target.startsWith('anyItem:')) {
+      if (target === 'situation:') {
+        // a situação do tutor no dia do critério (ver customer-situation.ts)
+        parts.push(CriterionTranslator.translate(situationExpr(t, (criterion as SituationCriterion<unknown>).day()), criterion as never));
+      } else if (target.startsWith('anyItem:')) {
         // algum item da lista jsonb atende (os itens são números: ids)
         const list = t.cols[TABLES[this.name].specs.find((s) => s.field === target.slice(8))!.column]!;
         const item = fieldOf<number>({ render: () => '(item.value)::bigint' });
@@ -156,9 +164,21 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     return CriterionTranslator.and(parts);
   }
 
-  /** A ordem da tabela (o núcleo não pede outra; uma ordem pedida e desconhecida é recusada, como na memória). */
+  /**
+   * A ordem: a da tabela, salvo a pedida aos tutores (`customerOrderTerms`, com o desempate pelo id). Uma ordem
+   * pedida e desconhecida é recusada, como na memória.
+   */
   #ordering(t: PetshopTable, criteria: Criteria): SortField[] {
     const orderBy = (criteria as Partial<PetshopCriteria>).orderBy;
+    if (orderBy && this.name === 'tutores') {
+      const day = (criteria as CustomerCriteria).situationDay;
+      const fields = customerOrderTerms(orderBy).map(({ field, desc }) => {
+        const expr: Field<unknown> =
+          field === 'situation' ? situationExpr(t, customerSituationDay(day)) : t.cols[field === 'createdAt' ? 'created_at' : field]!;
+        return desc ? expr.desc() : expr.asc();
+      });
+      return [...fields, t.cols['id']!.asc()];
+    }
     if (orderBy) throw new InvalidRequestException(`${this.name}: ordem desconhecida: ${orderBy}`);
     if (this.name === 'especies') return [fieldOf({ render: () => `${quoteName(t.qualifier)}."pos"` }).asc()];
     return this.#map.keys.map((k) => t.cols[k.column]!.asc());

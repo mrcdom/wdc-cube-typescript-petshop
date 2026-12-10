@@ -72,7 +72,7 @@ export {
 export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './data/localized';
 
 // :: Semente
-export { generate, SEED, SEED_VERSION, situationFrom } from './seed/index';
+export { generate, INACTIVE_AFTER_DAYS, SEED, SEED_VERSION, situationFrom } from './seed/index';
 export { UNITS } from './seed/units';
 export { USERS } from './seed/users';
 export { cashOf, expectedCash, totalOf } from './seed/sales';

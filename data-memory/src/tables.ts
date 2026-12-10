@@ -8,7 +8,13 @@
  */
 import {
   COLLECTION_NAMES,
+  customerOrderTerms,
+  customerSituationDay,
+  dates,
   keyOf,
+  situationFrom,
+  type CustomerCriteria,
+  type SituationCriterion,
   localizedValue,
   type CollectionName,
   type Collections,
@@ -16,7 +22,8 @@ import {
   type Locale,
 } from 'petshop-core';
 import type { Criterion } from 'wdc-framework-domain';
-import { MemoryCriterionTranslator, MemoryQueryBuilder, type MemoryQuery, type MemoryTable, type MemoryTransactionService } from 'wdc-framework-memory';
+import type { CustomerSituation } from 'petshop-api';
+import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryTable, type MemoryTransactionService, type SortKey } from 'wdc-framework-memory';
 
 /** As tabelas, por coleção. */
 export type Tables = { [N in CollectionName]: MemoryTable<Collections[N], Key> };
@@ -42,8 +49,71 @@ function anyItem<R, V>(list: (row: Readonly<R>) => readonly V[] | null | undefin
   };
 }
 
+/** A última atividade guardada por conjunto de tabelas: refeita quando o dia ou a versão de alguma tabela muda. */
+const activityCache = new WeakMap<Tables, { key: string; last: Map<number, number> }>();
+
+/**
+ * Dia (desde 1970) da última atividade de cada tutor até `day`: atendimento não cancelado de um pet dele ou venda
+ * paga. A mesma conta de `lastActivity` do núcleo, sobre as linhas guardadas (os campos lidos não são traduzíveis).
+ */
+function lastActivityOf(tables: Tables, day: string): Map<number, number> {
+  const key = `${day}|${tables.atendimentos.version}|${tables.vendas.version}|${tables.pets.version}`;
+  const hit = activityCache.get(tables);
+  if (hit?.key === key) return hit.last;
+  const todayDay = dates.dayNumber(day);
+  const owner = new Map<number, number>();
+  for (const pet of tables.pets.rows()) owner.set(pet.id, pet.customerId);
+  const last = new Map<number, number>();
+  const touch = (customerId: number | undefined, at: string) => {
+    const d = dates.dayNumber(at);
+    if (customerId !== undefined && d <= todayDay && d > (last.get(customerId) ?? -Infinity)) last.set(customerId, d);
+  };
+  for (const v of tables.atendimentos.rows()) if (v.status !== 'cancelado') touch(owner.get(v.petId), v.start);
+  for (const s of tables.vendas.rows()) if (s.status === 'paga' && s.customerId) touch(s.customerId, s.at);
+  activityCache.set(tables, { key, last });
+  return last;
+}
+
+/** A situação de cada tutor no dia (a de `situationFrom`). */
+function situationIn(tables: Tables, day: string): (row: Row<'tutores'>) => CustomerSituation {
+  const last = lastActivityOf(tables, day);
+  const todayDay = dates.dayNumber(day);
+  return (r) => situationFrom(r.balance, last.get(r.id), todayDay, dates.dayNumber(r.createdAt));
+}
+
+/** A ordem pedida aos tutores (`orderBy`), com o desempate pelo id; sem pedido, a da tabela. */
+function customerOrdering(tables: Tables) {
+  return (criteria: unknown): SortKey<Row<'tutores'>>[] | null => {
+    const { orderBy, situationDay } = criteria as CustomerCriteria;
+    if (!orderBy) return null;
+    const keys = customerOrderTerms(orderBy).map(({ field, desc }) => {
+      const get =
+        field === 'situation'
+          ? situationIn(tables, customerSituationDay(situationDay))
+          : field === 'id'
+            ? (r: Row<'tutores'>) => r.id
+            : field === 'balance'
+              ? (r: Row<'tutores'>) => r.balance
+              : (r: Row<'tutores'>) => r.createdAt;
+      return desc ? MemoryOrder.desc(get, 'last') : MemoryOrder.asc(get, 'last');
+    });
+    return [...keys, MemoryOrder.asc((r: Row<'tutores'>) => r.id)];
+  };
+}
+
+/** O critério `situation` dos tutores: a situação no dia do critério. */
+function situationCondition(tables: Tables) {
+  return (criterion: Criterion<unknown, unknown>) => {
+    const day = (criterion as SituationCriterion<unknown>).day();
+    const onValue = MemoryCriterionTranslator.translate((item: { value: CustomerSituation }) => item.value, criterion as Criterion<unknown, CustomerSituation>);
+    if (!onValue) return null;
+    const situation = situationIn(tables, day);
+    return (row: Row<'tutores'>) => onValue({ value: situation(row) });
+  };
+}
+
 /** O mapeamento dos critérios de cada coleção; `t(campo)` lê o texto traduzível no idioma da consulta. */
-function mappings(t: (field: string) => (row: object) => string): { [N in CollectionName]: (b: Builder<N>) => Builder<N> } {
+function mappings(t: (field: string) => (row: object) => string, tables: Tables): { [N in CollectionName]: (b: Builder<N>) => Builder<N> } {
   return {
     unidades: (b) => b.addCriterion('unitId', (r: Row<'unidades'>) => r.id),
     usuarios: (b) =>
@@ -70,7 +140,9 @@ function mappings(t: (field: string) => (row: object) => string): { [N in Collec
         .addCriterion('referredBy', (r: Row<'tutores'>) => r.referredBy)
         .addCriterion('createdAt', (r: Row<'tutores'>) => r.createdAt)
         .addCriterion('balance', (r: Row<'tutores'>) => r.balance)
-        .addCriterion('marketing', (r: Row<'tutores'>) => r.marketing),
+        .addCriterion('marketing', (r: Row<'tutores'>) => r.marketing)
+        .addCriterionCondition('situation', situationCondition(tables))
+        .setOrdering(customerOrdering(tables)),
     pets: (b) =>
       b
         .addCriterion('petId', (r: Row<'pets'>) => r.id)
@@ -162,7 +234,7 @@ function mappings(t: (field: string) => (row: object) => string): { [N in Collec
 /** Monta as consultas das tabelas num idioma. Sem ordenação declarada: a ordem é a da tabela (a de inclusão). */
 export function buildQueries(tables: Tables, locale: Locale): Queries {
   const t = (field: string) => (row: object) => localizedValue(row, field, locale) as string;
-  const all = mappings(t);
+  const all = mappings(t, tables);
   const queries = {} as Record<CollectionName, unknown>;
   for (const name of COLLECTION_NAMES) {
     const map = all[name] as (b: Builder<typeof name>) => Builder<typeof name>;

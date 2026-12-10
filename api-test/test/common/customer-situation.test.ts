@@ -1,0 +1,123 @@
+/*
+ * A situação do tutor como critério do repositório (`CustomerCriteria.situation` e a ordem por ela) e o `GET /tutores`
+ * que a usa, conferidos contra a referência: a situação calculada no serviço (`customerRows`, com `lastActivity`)
+ * para todos os tutores, filtrada, ordenada (`sortBy`: português, nulos por último, desempate pelo id) e paginada.
+ */
+import { describe, expect, it } from 'vitest';
+import type { CustomerRow, Page } from 'petshop-api';
+import { CustomerCriteria, PetCriteria, sharedData, text, type PetshopData } from 'petshop-core';
+import { backendOn, newStore, TODAY } from '../support/backends';
+import { signedIn, testApi } from '../support/helpers';
+
+const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+
+/** A comparação do `sortBy` do núcleo. */
+function compare(a: unknown, b: unknown): number {
+  const an = a === null || a === undefined || a === '';
+  const bn = b === null || b === undefined || b === '';
+  if (an || bn) return an === bn ? 0 : an ? 1 : -1;
+  if (typeof a === 'string' && typeof b === 'string') return collator.compare(a, b);
+  return Number(a) - Number(b);
+}
+
+function sorted(rows: readonly CustomerRow[], sort: string): CustomerRow[] {
+  const terms = sort.split(',').map((part) => part.split(':') as [keyof CustomerRow, string]);
+  return [...rows].sort((x, y) => {
+    for (const [field, direction] of terms) {
+      const c = compare(x[field], y[field]);
+      if (c) return direction === 'desc' ? -c : c;
+    }
+    return x.id - y.id;
+  });
+}
+
+async function open() {
+  const store = newStore();
+  const backend = backendOn(store);
+  await backend.ready();
+  const data = backend.open({ locale: 'pt-BR', today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
+  return { store, data };
+}
+
+/** As linhas de referência: a situação de todos calculada no serviço. */
+async function reference(data: PetshopData): Promise<CustomerRow[]> {
+  return sharedData.customerRows(data, await data.customers.list(new CustomerCriteria()), TODAY);
+}
+
+describe('situação do tutor no repositório', () => {
+  it('critério: os mesmos tutores da situação calculada no serviço', async () => {
+    const { data } = await open();
+    const rows = await reference(data);
+    for (const situation of ['ativo', 'inativo', 'devedor'] as const) {
+      const expected = rows.filter((r) => r.situation === situation).map((r) => r.id);
+      expect(expected.length, situation).toBeGreaterThan(5);
+      const criteria = new CustomerCriteria().on(TODAY).situation().eq(situation);
+      expect((await data.customers.list(criteria)).map((c) => c.id), situation).toEqual(expected);
+      expect(await data.customers.count(criteria)).toBe(expected.length);
+    }
+    const some = rows.slice(0, 300).map((r) => r.id);
+    const notActive = await data.customers.list(new CustomerCriteria().on(TODAY).customerId().in(some).situation().ne('ativo').unitId().eq(2));
+    expect(notActive.map((c) => c.id)).toEqual(rows.filter((r) => some.includes(r.id) && r.situation !== 'ativo' && r.unitId === 2).map((r) => r.id));
+  });
+
+  it('ordem: situação, saldo e cadastro, com o desempate pelo id', async () => {
+    const { data } = await open();
+    const rows = await reference(data);
+    for (const sort of ['situation:asc', 'situation:desc,balance:asc', 'balance:desc,situation:asc', 'createdAt:desc', 'id:desc']) {
+      const criteria = new CustomerCriteria().on(TODAY).withOrderBy(sort);
+      expect((await data.customers.list(criteria)).map((c) => c.id), sort).toEqual(sorted(rows, sort).map((r) => r.id));
+      expect((await data.customers.fetch(criteria, 100, 25)).map((c) => c.id), sort).toEqual(sorted(rows, sort).slice(100, 125).map((r) => r.id));
+    }
+    await expect(data.customers.list(new CustomerCriteria().withOrderBy('situation:asc'))).rejects.toThrow(/dia de refer/);
+    await expect(data.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/ordem desconhecida/);
+  });
+
+  it('a situação acompanha as gravações (atendimento de hoje torna ativo)', async () => {
+    const { data } = await open();
+    const inactive = (await data.customers.list(new CustomerCriteria().on(TODAY).situation().eq('inativo').unitId().eq(1)))[0]!;
+    const [pet] = await data.pets.list(new PetCriteria().customerId().eq(inactive.id));
+    if (!pet) throw new Error('tutor inativo sem pet na semente');
+    const active = () => data.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id).situation().eq('ativo'));
+    expect(await active()).toBe(0);
+    await data.transactions.required(async () => {
+      await data.visits.create({
+        unitId: 1, petId: pet.id, serviceIds: [1], professionalId: 1, start: `${TODAY}T09:00`, end: `${TODAY}T09:30`, status: 'concluido', notes: '', events: [],
+      } as never);
+      expect(await active()).toBe(1);
+    });
+    expect(await active()).toBe(1);
+  });
+});
+
+describe('GET /tutores com a situação na consulta', () => {
+  it('as mesmas páginas da situação calculada no serviço', async () => {
+    const { store, data } = await open();
+    const rows = await reference(data);
+    const client = await signedIn(testApi(store));
+    const cases: { query: string; filter?: (r: CustomerRow) => boolean; sort?: string }[] = [
+      { query: '' },
+      { query: 'situacao=devedor', filter: (r) => r.situation === 'devedor' },
+      { query: 'situacao=inativo&sort=name:asc&page=2', filter: (r) => r.situation === 'inativo' },
+      { query: 'situacao=ativo&unidade=2&sort=balance:asc', filter: (r) => r.situation === 'ativo' && r.unitId === 2, sort: 'balance:asc' },
+      { query: 'sort=situation:asc', sort: 'situation:asc' },
+      { query: 'sort=situation:desc&page=3&size=50', sort: 'situation:desc' },
+      { query: 'sort=situation:asc,name:desc&page=5', sort: 'situation:asc,name:desc' },
+      { query: 'sort=createdAt:desc,situation:asc&size=100&page=7', sort: 'createdAt:desc,situation:asc' },
+      { query: 'sort=petCount:desc,situation:asc&page=1', sort: 'petCount:desc,situation:asc' },
+      { query: 'situacao=ativo&sort=unitName:asc,cpf:desc', filter: (r) => r.situation === 'ativo', sort: 'unitName:asc,cpf:desc' },
+      { query: 'q=silva&sort=situation:desc', filter: (r) => text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'), sort: 'situation:desc' },
+      { query: 'q=silva&situacao=inativo', filter: (r) => r.situation === 'inativo' && text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva') },
+      { query: 'situacao=devedor&sort=balance:asc&page=999', filter: (r) => r.situation === 'devedor', sort: 'balance:asc' },
+      { query: 'situacao=devedor&unidade=4&sort=id:asc', filter: (r) => r.situation === 'devedor' && r.unitId === 4, sort: 'id:asc' },
+    ];
+    for (const { query, filter, sort } of cases) {
+      const params = new URLSearchParams(query);
+      const size = Number(params.get('size') ?? 25);
+      const all = sorted(filter ? rows.filter(filter) : rows, sort ?? 'name:asc');
+      const page = Math.min(Number(params.get('page') ?? 0), Math.max(0, Math.ceil(all.length / size) - 1));
+      const got = await client.json<Page<CustomerRow>>('GET', `/tutores?${query}`);
+      expect({ total: got.total, page: got.page, size: got.size }, query).toEqual({ total: all.length, page, size });
+      expect(got.items, query).toEqual(all.slice(page * size, page * size + size));
+    }
+  });
+});

@@ -53,17 +53,27 @@ export function queryChoice<T extends string>(query: QueryParams, name: string, 
   return raw as T;
 }
 
-/** Ordena e pagina pela consulta (`page` a partir de 0, `size` ∈ `PAGE_SIZES`, `sort`); página acima da última vira a última. */
-export function queryPage<T, R = T>(query: QueryParams, items: readonly T[], sortable: Sortable<T>, defaults: readonly SortTerm[], map?: (record: T) => R): Page<R> {
-  const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(sortable));
+/** O tamanho e a página pedidos (`size` ∈ `PAGE_SIZES`, `page` a partir de 0); fora do formato = 400. */
+export function queryPaging(query: QueryParams): { size: number; requested: number } {
   const rawSize = queryText(query, 'size');
   const size = rawSize ? Number(rawSize) : PAGE_SIZES[0];
   if (!(PAGE_SIZES as readonly number[]).includes(size)) throw badRequest('request.pageSize', { sizes: PAGE_SIZES.join(', ') });
   const rawPage = queryText(query, 'page');
   if (rawPage && !/^\d{1,6}$/.test(rawPage)) throw badRequest('request.page');
+  return { size, requested: rawPage ? Number(rawPage) : 0 };
+}
+
+/** A página efetiva: a pedida, ou a última se passar dela. */
+export function pageWithin(requested: number, total: number, size: number): number {
+  return Math.min(requested, Math.max(0, Math.ceil(total / size) - 1));
+}
+
+/** Ordena e pagina pela consulta (`page` a partir de 0, `size` ∈ `PAGE_SIZES`, `sort`); página acima da última vira a última. */
+export function queryPage<T, R = T>(query: QueryParams, items: readonly T[], sortable: Sortable<T>, defaults: readonly SortTerm[], map?: (record: T) => R): Page<R> {
+  const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(sortable));
+  const { size, requested } = queryPaging(query);
   const sorted = sortBy(items, terms.length ? terms : defaults, sortable);
-  const lastPage = Math.max(0, Math.ceil(sorted.length / size) - 1);
-  const page = Math.min(rawPage ? Number(rawPage) : 0, lastPage);
+  const page = pageWithin(requested, sorted.length, size);
   const slice = sorted.slice(page * size, page * size + size);
   return { items: map ? slice.map(map) : (slice as unknown as R[]), total: sorted.length, page, size };
 }
