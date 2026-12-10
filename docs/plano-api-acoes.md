@@ -74,12 +74,53 @@ sobre os repositórios e devolve o `Outcome`. Mapeamentos de tipos comuns ficam 
 2. Os demais assuntos em paralelo, cada um de ponta a ponta.
 3. Remoção de `contract/`, dos `*.api.ts`, da tabela `{ run(ctx) }` e do adaptador genérico do Nest.
 
-## Estado (passo 1 concluído; base completada com multipart no Nest, `RestUrlAction` e `reason`)
+## Estado: concluído
 
-- `api/` (petshop-api) existe com a base (`rest_types.ts`, `rest_action.ts`, `http/HttpClient.ts`,
-  `http/fetch-client.ts`) e os assuntos `session` e `units` convertidos. `contract/` continua, reexportando do
-  `api/` o que já foi para lá (`Session` do contrato = `UserSession` do api; `ApiErrorBody` = `RestErrorBody`;
-  paginação e tarefas = `rest_types`).
+Os três passos estão feitos. Toda rota da API é uma ação de `petshop-api` com o seu Resource no núcleo e o seu
+método num controlador do Nest; a apresentação só chama ações. Sumiram `contract/` (os pacotes dependem de
+`petshop-api`), os `*.api.ts` da apresentação (e o envio próprio do `HttpClient` dela, que ficou com a base, o token
+e o 401), as rotas `{ run(ctx) }` escritas à mão (o `Route` do roteador neutro agora só vem de `actionRoute`) e o
+adaptador genérico do Nest (no lugar dele, um `FallbackController` que só responde 404/405 com as mensagens do
+roteador neutro).
+
+### Assuntos e ações (100)
+
+| Assunto | Ações |
+| --- | --- |
+| `session` | SessionCreate, SessionDelete, SessionGet, SessionRecover |
+| `units` | UnitGet, UnitQuery, UnitUpdate, UserCreate, UserDelete, UserGet, UserQuery, UserUpdate |
+| `files` | FileCreate, FileGet |
+| `demo` | PetImageGet, ProductImageGet, AvatarImageGet, CustomerImageGet, BannerImageGet, UnitLogoGet, TaskGet, DemoConfigGet, DemoConfigUpdate, DemoStateGet, DemoRestore |
+| `customers` | CepGet, CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate |
+| `pets` | BreedQuery, MedicalNoteCreate, MedicalNoteQuery, PedigreeGet, PetCreate, PetDelete, PetGet, PetPhotoCreate, PetQuery, PetUpdate, SpeciesQuery, VaccineQuery, VaccineReplace |
+| `schedule` | FreeSlotQuery, ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate |
+| `catalog` | CategoryQuery, CategoryUpdate, ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate, TagQuery |
+| `stock` | InventoryCreate, StockLevelUpdate, StockMovementCreate, StockMovementQuery, StockQuery |
+| `suppliers` | PurchaseOrderCreate, PurchaseOrderQuery, PurchaseOrderUpdate, SupplierCreate, SupplierDelete, SupplierGet, SupplierQuery, SupplierUpdate |
+| `sales` | PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate |
+| `cash` | CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterGet, CashRegisterQuery |
+| `campaigns` | CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate |
+| `reports` | DashboardGet, ReportGet, ReportQuery |
+
+### Ajudantes comuns (depois da junção dos assuntos)
+
+- **Consulta e unidade no servidor:** `core/src/rest/params.ts` — `queryText`, `queryId`, `queryDate`,
+  `queryChoice`, `queryPage` (página, tamanho e ordenação) e `queryUnit`/`assertUnit`, todos sobre `queryParams` da
+  ação. A unidade inexistente ou de outro usuário responde com os erros comuns `RestErrors.UnitMissing`
+  (`request.unit_missing`) e `RestErrors.NotYourUnit` (`request.not_your_unit`).
+- **Corpo cru:** um Resource com `static textBody = true` recebe o corpo que não é `multipart` como o texto que veio,
+  sem olhar o `Content-Type` (a importação de produtos; o Nest lê `req.rawBody`).
+- **Nest:** `withQuery(resource, @Query())` em `backend-nest/src/actions.ts`, para as listas com muitos filtros.
+- **Testes da apresentação:** `mockAction` e `holdAction` (`presentation-test/src/harness.ts`).
+- **Imagens:** a ação de endereço (`PetImageGet().id(id).url(apiSession())`) quando o cliente monta o caminho;
+  `apiUrl(caminho)` só para os caminhos que a própria API devolve (`photoUrl` de pet).
+
+## Base (passo 1)
+
+- `api/` (petshop-api) com a base (`rest_types.ts`, `rest_action.ts`, `http/HttpClient.ts`,
+  `http/fetch-client.ts`) e os assuntos `session` e `units` convertidos primeiro, como referência. (`contract/`
+  reexportou do `api/` o que ia para lá até o fim; a sessão do usuário é `UserSession`, que a apresentação chama de
+  `Session` em `domain/`.)
 - Núcleo: `core/src/rest/server-session.ts` (`ServerSession`), `core/src/rest/resource.ts` (`ResourceDeps`,
   `ResourceClass`, `fail`, `objectBody`/`lenientBody`/`pathId`, `responseOf`, `actionRoute`) e os Resources em
   `core/src/resources/session/` e `core/src/resources/units/`. Sumiram `core/src/services/*` e as rotas
@@ -126,6 +167,9 @@ sobre os repositórios e devolve o `Outcome`. Mapeamentos de tipos comuns ficam 
 
 ## Como converter um assunto
 
+O roteiro que a conversão seguiu (as menções a `contract/` e às rotas antigas são históricas: não existem mais). Para
+uma ação nova, valem os passos 1 a 3, 5, 7 e 8.
+
 Exemplo: `units` (já convertido; copie dele). Para cada rota do assunto em `core/src/resources/<arquivo>.ts`:
 
 1. **Tipos do assunto** — crie `api/src/<assunto>/<assunto>_types.ts` com as entidades e os tipos de gravação do
@@ -155,7 +199,7 @@ Exemplo: `units` (já convertido; copie dele). Para cada rota do assunto em `cor
 5. **Nest** — `backend-nest/src/<assunto>/<assunto>.controller.ts`: um `@Controller` por prefixo de caminho; cada
    método com `@Get/@Post...`, `@Action(Ação)`, `@CurrentSession()`, `@Deps()`, `@Param('id', IdPipe)`,
    `@Query('x')`, `@Body()` (cru) e `return execute(new AçãoResource(deps).id(id).fields(body as Ação.Fields),
-   session)`. Multipart: `@Body()` já é o `FormData` (`.form(body as FormData)`). Registre o módulo em `app.module.ts` **antes** de `CoreRoutesModule`. Rota pública: a ação diz
+   session)`. Multipart: `@Body()` já é o `FormData` (`.form(body as FormData)`). Registre o módulo em `app.module.ts` **antes** de `FallbackModule`. Rota pública: a ação diz
    (`profiles = 'public'`); rota sem simulação: `@NoSimulation()`.
 6. **Apresentação** — troque cada `XxxApi.INSTANCE.metodo(...)` por `(await new Ação()...run(apiSession())).campo`
    e apague o `*.api.ts` (ou a parte dele) e a sua exportação no `index.ts` do módulo. `caught instanceof ApiError`

@@ -14,14 +14,15 @@ repositórios com uma biblioteca do framework portado do Java (`wdc-framework-*`
 
 | Pacote | Conteúdo | Depende de |
 | --- | --- | --- |
-| `contract` | tipos da API REST (feito) | — |
-| `presentation`, `views-solid`, `app-standalone`, `app-spa` | como hoje | contract |
-| `core` (`petshop-core`) | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; a **tabela de rotas** neutra (método, caminho, perfis, função) e o roteador `Request → Response` | contract, wdc-framework-domain |
+| `api` (`petshop-api`) | a API REST por ações (substituiu `contract`; ver `docs/plano-api-acoes.md`) | — |
+| `presentation`, `views-solid`, `app-standalone`, `app-spa` | como hoje | api |
+| `core` (`petshop-core`) | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; os Resources (um por ação de `petshop-api`) e o roteador `Request → Response` | api, wdc-framework-domain |
 | `data-memory` | repositórios sobre `wdc-framework-memory`, diário (IndexedDB e memória), o service worker | core, wdc-framework-memory |
 | `data-sql` | esquema SQL (migrações), tabelas tipadas, repositórios sobre `wdc-framework-sql`, carga da semente | core, wdc-framework-sql |
 | `backend-nest` | aplicativo NestJS: controladores por área que chamam os serviços do `core`, guarda de sessão e perfil, idioma (`Accept-Language`), filtro de exceções → `{ code, message }`; transações por `wdc-framework-persistence` (`pg`); `Dockerfile` e `compose.yaml` (postgres:19 + backend + nginx servindo o `app-spa`) | core, data-sql, wdc-framework-persistence |
 
-`api/` deixa de existir: o que é regra vai para `core`, o que é armazenamento em memória para `data-memory`.
+O `api/` de então (o servidor em memória) deixou de existir: o que era regra foi para `core`, o armazenamento em
+memória para `data-memory`. Hoje `api/` é outro pacote, o `petshop-api` (as ações).
 
 ## Decisões
 
@@ -46,8 +47,8 @@ repositórios com uma biblioteca do framework portado do Java (`wdc-framework-*`
    framework (a suíte HTTP de hoje passa sem mudar resultados).
 2. ✅ `data-sql` (esquema, repositórios) + suíte HTTP no PGlite.
 3. ✅ `backend-nest` + Docker compose + `app-spa`; suíte HTTP contra o Nest em PostgreSQL 19; teste no navegador.
-   Falta: serviços tipados e controladores próprios para as áreas ainda atendidas pelo adaptador genérico (ver
-   "Estado da fase 3").
+   Os serviços tipados e os controladores por área vieram com a API por ações (`docs/plano-api-acoes.md`): um
+   controlador por assunto, e o adaptador genérico saiu.
 4. Documentação (README, `docs/levantamento.md`).
 
 ## Estado da fase 1 (base pronta)
@@ -190,13 +191,14 @@ backend-nest/  petshop-backend-nest
   src/app.module.ts                 provedores globais, middleware, guarda, interceptadores e filtro; áreas em ordem
   src/request-context.ts            AsyncLocalStorage: idioma, relógio, usuário → DataContext → PetshopData
   src/request-context.middleware.ts abre o contexto e lê o corpo (o analisador do Nest fica desligado)
-  src/session.guard.ts              token `Bearer demo.<id>.<x>`, perfis (`@Public`, `@Profiles`, ou os da rota do núcleo)
-  src/interceptors.ts               Response do núcleo → Express; latência/falha simuladas; transação `required`
+  src/session.guard.ts              token `Bearer demo.<id>.<x>`, perfis (os da ação em `@Action`, ou `@Public`/`@Profiles`)
+  src/interceptors.ts               Response do Outcome → Express; latência/falha simuladas; transação `required`
   src/http-error.filter.ts          `{ code, message }` com os estados do roteador neutro
   src/pipes.ts                      IdPipe (404), ObjectBodyPipe (400 badJson/notObject), LenientBodyPipe
   src/session/, src/units/          controladores tipados (@Get/@Post/@Put/@Delete, @Param, @Body, @Headers)
   src/health.controller.ts          GET /api/saude (healthcheck do compose)
-  src/core-routes/                  o adaptador genérico: @All('*path') sobre a tabela de rotas do núcleo
+  src/<assunto>/                    um controlador por assunto (@Action, @CurrentSession, @Deps → Resource do núcleo)
+  src/fallback.controller.ts        404/405 com as mensagens do roteador neutro
   build.mjs                         esbuild: dist/main.js com tudo dentro (a imagem não tem node_modules)
   Dockerfile
 app-spa/Dockerfile, nginx.conf      imagem `web`
@@ -206,7 +208,8 @@ scripts/docker-*.mjs                bibliotecas do framework por vendor/ no buil
 
 Decisões:
 
-- **Fronteira núcleo × Nest: serviços tipados onde já foram extraídos, adaptador genérico no resto.** Extrair os
+- **Fronteira núcleo × Nest (histórico; resolvida pela API por ações, `docs/plano-api-acoes.md`: cada rota é uma
+  ação com Resource no núcleo e método num controlador do Nest; o adaptador genérico saiu).** Na fase 3, extrair os
   serviços de todas as áreas de uma vez seria reescrever as ~100 rotas (≈3 mil linhas) do núcleo numa fase que é de
   infraestrutura. Ficou assim:
   - `core/src/services/` — funções `(caller: Caller, id: number, body: Body) → Promise<TipoDoContrato>` com a

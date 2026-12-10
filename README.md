@@ -90,14 +90,17 @@ docker stop petshop-pg
 ## Estrutura
 
 ```
-contract/            petshop-contract — tipos da API REST comuns aos backends e à apresentação
-core/                petshop-core — regras da API: roteador neutro (Request → Response), contexto de dados, critérios
+api/                 petshop-api — a API REST por ações: uma classe por rota (cliente e base do servidor), tipos e
+                     erros de cada assunto, HttpClient
+core/                petshop-core — regras da API: os Resources (um por ação), roteador neutro (Request → Response),
+                     contexto de dados, critérios
                      e repositórios (interfaces), semente determinística, mensagens (en/pt/it)
 data-memory/         petshop-data-memory — repositórios em memória (wdc-framework-memory), diário (IndexedDB) e o
                      service worker
 data-sql/            petshop-data-sql — esquema PostgreSQL (migrações), tabelas tipadas e repositórios sobre
                      wdc-framework-sql, carga da semente, backend sobre wdc-framework-persistence
-backend-nest/        petshop-backend-nest — aplicativo NestJS sobre data-sql: controladores, guarda de sessão e perfil,
+backend-nest/        petshop-backend-nest — aplicativo NestJS sobre data-sql: um controlador por assunto (as mesmas
+                     ações e Resources), guarda de sessão e perfil,
                      contexto por pedido, filtro de exceções, transações; Dockerfile
 api-test/            petshop-api-test — suíte HTTP comum (roteador do core sobre data-memory e data-sql; o Nest)
 presentation/        petshop-presentation — places, keys, presenters, scopes, domínio (só .ts, sem view)
