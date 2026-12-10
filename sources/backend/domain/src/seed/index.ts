@@ -9,7 +9,7 @@ import { dayNumber } from '../util/dates';
 import type { SeedData } from '../data/schema';
 import type { CustomerSituation } from 'petshop-shared-api';
 import { generateCampaigns } from './campaigns';
-import { generateCategories, generateOrders, generateProducts, generateStock, generateSuppliers, popularity, stripLeaf, type CategorySeed } from './catalog';
+import { generateCategories, generateOrders, generateProducts, generateStock, generateSuppliers, popularity, stripLeaf, type CategorySeed } from './catalog/index';
 import { seedContext, SEED } from './context';
 import { generateCustomers, generatePets, generateVaccines } from './customers';
 import { generateSales } from './sales';
