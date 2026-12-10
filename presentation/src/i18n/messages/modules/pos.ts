@@ -6,7 +6,7 @@
 import type { Shape } from '../shape';
 
 export const pt = {
-  items: '{count, plural, one {# item} other {# itens}}',
+  items: '{count, plural, =1 {# item} other {# itens}}',
   emptyCart: 'Carrinho vazio',
   saleNumber: 'Venda nº {id}',
   newSale: 'Nova venda',

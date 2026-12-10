@@ -5,7 +5,7 @@
  * caixas — área D (fase 5).
  */
 import { PAYMENT_METHODS, SIZES, type CashRegister, type PaymentMethod, type Sale } from 'petshop-presentation/domain';
-import { badRequest, conflict, created, forbidden, invalid, notFound, text } from '../http';
+import { badRequest, conflict, created, forbidden, HttpError, invalid, notFound, text } from '../http';
 import { money, msg } from '../i18n/i18n';
 import { paginate, readSortParam, sortBy, textFilter, type Sortable } from '../query';
 import { assertUnit, bodyOf, idParam, queryChoice, queryDate, queryId, type Ctx, type Route } from '../route';
@@ -348,7 +348,8 @@ export const salesRoutes: Route[] = [
       const body = await bodyOf(ctx);
       const counted = int(body, 'counted', { label: 'Valor contado', min: 0, max: 100_000_000 });
       const drafts = ctx.db.c('vendas').by('unitId', register.unitId).filter((s) => s.status === 'rascunho' && s.at.startsWith(register.date));
-      if (drafts.length && body['force'] !== true) throw conflict('sales.draftsPending', { count: drafts.length });
+      // código próprio: o cliente pede a confirmação ("force") por ele, sem ler o texto, que vem no idioma de quem pede
+      if (drafts.length && body['force'] !== true) throw new HttpError(409, 'vendas_em_rascunho', msg('sales.draftsPending', { count: drafts.length }));
       const expected = cashRow(ctx, register).expected;
       return cashRow(ctx, ctx.db.put('caixas', { ...register, closing: counted, difference: counted - expected }));
     },

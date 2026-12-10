@@ -27,7 +27,7 @@ export const pt = {
   allSellers: 'Todos os vendedores',
   allMethods: 'Todas as formas',
   loading: 'Carregando…',
-  summary: '{count, plural, one {# venda} other {# vendas}} · {sum} recebidos',
+  summary: '{count, plural, =1 {# venda} other {# vendas}} · {sum} recebidos',
   period: 'Período',
   exportPartial: 'Exportadas {count} de {total} vendas (limite da exportação).',
   exportDone: '{count} vendas exportadas.',

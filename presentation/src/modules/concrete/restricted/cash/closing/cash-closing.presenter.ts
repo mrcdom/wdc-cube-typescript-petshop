@@ -5,6 +5,7 @@
  * estado transitório guardado no navegador (sessionStorage, por caixa): um F5 no meio da conferência
  * não perde o que foi contado, e o link enviado a outra pessoa não leva a contagem de ninguém.
  */
+import { ApiError } from '../../../../../domain/index';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { readStored, writeStored } from '../../../../../infra/index';
 import { t } from '../../../../../i18n/i18n';
@@ -123,8 +124,8 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
-      // vendas em aberto no dia: o servidor pede confirmação ("force")
-      if (/rascunho/i.test(message)) this.scope.draftsWarning = message;
+      // vendas em aberto no dia: o servidor pede confirmação ("force"); decide pelo código, não pelo texto
+      if (caught instanceof ApiError && caught.code === 'vendas_em_rascunho') this.scope.draftsWarning = message;
       else this.scope.error = message;
       return;
     } finally {

@@ -44,7 +44,7 @@ export const pt = {
     saved: 'Horários e feriados gravados.',
   },
   users: {
-    count: '{count, plural, one {# usuário} other {# usuários}}',
+    count: '{count, plural, =1 {# usuário} other {# usuários}}',
     add: 'Novo usuário',
     aria: 'Usuários',
     name: 'Nome',
@@ -73,7 +73,7 @@ export const pt = {
     data: 'Dados da demonstração',
     anchor: 'Data-âncora',
     journal: 'Diário',
-    journalLabel: '{count, plural, one {# alteração guardada} other {{text} alterações guardadas}}',
+    journalLabel: '{count, plural, =1 {# alteração guardada} other {{text} alterações guardadas}}',
     restoring: 'Restaurando os dados…',
     restoreAsk: 'Restaurar os dados',
     confirmAria: 'Confirmar restauração',

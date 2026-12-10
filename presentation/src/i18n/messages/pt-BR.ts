@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Catálogo base (português do Brasil). Os outros idiomas são declarados com `satisfies Messages`: o compilador
- * aponta a chave que falta ou sobra. Mensagens em ICU MessageFormat: `{name}`, `{count, plural, one {...} other {...}}`
+ * aponta a chave que falta ou sobra. Mensagens em ICU MessageFormat: `{name}`, `{count, plural, =1 {...} other {...}}`
  * e `#` (o número do plural). Aspas simples são escape no ICU: use ’ (tipográfica) no texto.
  */
 import type { Shape } from './shape';
@@ -23,7 +23,6 @@ import * as breeds from './modules/breeds';
 import * as tour from './modules/tour';
 import * as settings from './modules/settings';
 import * as components from './modules/components';
-import * as domain from './modules/domain';
 
 export const ptBR = {
   common: {
@@ -36,9 +35,9 @@ export const ptBR = {
     save: 'Salvar',
   },
   format: {
-    years: '{count, plural, one {# ano} other {# anos}}',
-    months: '{count, plural, one {# mês} other {# meses}}',
-    days: '{count, plural, one {# dia} other {# dias}}',
+    years: '{count, plural, =1 {# ano} other {# anos}}',
+    months: '{count, plural, =1 {# mês} other {# meses}}',
+    days: '{count, plural, =1 {# dia} other {# dias}}',
     range: '{min} a {max}',
   },
   profiles: {
@@ -121,7 +120,6 @@ export const ptBR = {
   tour: tour.pt,
   settings: settings.pt,
   components: components.pt,
-  domain: domain.pt,
 };
 
 export type Messages = Shape<typeof ptBR>;

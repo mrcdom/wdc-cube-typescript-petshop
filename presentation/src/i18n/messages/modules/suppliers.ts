@@ -9,8 +9,8 @@ export const pt = {
   title: 'Fornecedores',
   supplier: 'Fornecedor',
   newSupplier: 'Novo fornecedor',
-  total: '{count, plural, one {1 fornecedor} other {# fornecedores}}',
-  leadDays: '{count, plural, one {1 dia} other {# dias}}',
+  total: '{count, plural, =1 {1 fornecedor} other {# fornecedores}}',
+  leadDays: '{count, plural, =1 {1 dia} other {# dias}}',
   orderStatus: { rascunho: 'Rascunho', enviado: 'Enviado', recebido: 'Recebido' },
   list: {
     searchPlaceholder: 'Buscar por nome, CNPJ ou contato (Enter)',
@@ -57,7 +57,7 @@ export const pt = {
     colTotal: 'Total',
     newRecord: 'Cadastro novo',
     summary:
-      '{products, plural, one {1 produto} other {# produtos}} · {open, plural, one {1 pedido em aberto} other {# pedidos em aberto}}',
+      '{products, plural, =1 {1 produto} other {# produtos}} · {open, plural, =1 {1 pedido em aberto} other {# pedidos em aberto}}',
     nameRequired: 'Informe o nome.',
     cnpjInvalid: 'CNPJ inválido.',
     leadRange: 'De 0 a 120 dias.',
@@ -74,7 +74,7 @@ export const pt = {
     titleOf: 'Pedido de compra · {name}',
     newOrder: 'Novo pedido',
     unsavedDraft: 'Rascunho (não gravado)',
-    units: '{count, plural, one {1 unidade} other {# unidades}}',
+    units: '{count, plural, =1 {1 unidade} other {# unidades}}',
     pickerCaption: 'Produto do fornecedor',
     sent: 'Pedido enviado ao fornecedor.',
     received: 'Pedido recebido: os itens entraram no estoque da unidade.',

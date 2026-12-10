@@ -20,7 +20,6 @@ import * as breeds from './modules/breeds';
 import * as tour from './modules/tour';
 import * as settings from './modules/settings';
 import * as components from './modules/components';
-import * as domain from './modules/domain';
 import type { Messages } from './pt-BR';
 
 export const enUS = {
@@ -119,5 +118,4 @@ export const enUS = {
   tour: tour.en,
   settings: settings.en,
   components: components.en,
-  domain: domain.en,
 } satisfies Messages;

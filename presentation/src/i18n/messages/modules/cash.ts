@@ -47,7 +47,7 @@ export const pt = {
   countedAtClosing: 'Contado no fechamento',
   difference: 'Diferença',
   byMethod: 'Recebido por forma',
-  sales: '{count, plural, one {# venda} other {# vendas}}',
+  sales: '{count, plural, =1 {# venda} other {# vendas}}',
   total: 'Total',
   movements: 'Sangrias e suprimentos',
   noMovements: 'Nenhum movimento neste dia.',

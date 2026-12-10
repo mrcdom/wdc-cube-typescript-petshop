@@ -22,11 +22,11 @@ export const pt = {
   thousands: '{value} mil',
   moneyThousands: 'R$ {value} mil',
   count: {
-    sales: '{count, plural, one {# venda} other {# vendas}}',
-    pets: '{count, plural, one {# pet} other {# pets}}',
-    referrals: '{count, plural, one {# indicação} other {# indicações}}',
-    owners: '{count, plural, one {# tutor} other {# tutores}}',
-    people: '{count, plural, one {# pessoa} other {# pessoas}}',
+    sales: '{count, plural, =1 {# venda} other {# vendas}}',
+    pets: '{count, plural, =1 {# pet} other {# pets}}',
+    referrals: '{count, plural, =1 {# indicação} other {# indicações}}',
+    owners: '{count, plural, =1 {# tutor} other {# tutores}}',
+    people: '{count, plural, =1 {# pessoa} other {# pessoas}}',
   },
   captions: {
     catalogo: 'Vendas por categoria e produto no período (os 8 mais vendidos de cada categoria).',

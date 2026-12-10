@@ -103,8 +103,13 @@ com um espaço reservado enquanto o arquivo chega). O pacote principal caiu de 7
   Os textos de módulo (`PROFILE_LABELS`, rótulos das seções, `APPEARANCE_LABELS`) viraram funções/getters, para não
   congelarem no idioma da importação.
 - **Fica em português:** os endereços (`/loja/estoque`) e os dados da demonstração (nomes de produtos, raças).
-- **Estado:** etapa 1 feita (infraestrutura, formatação do domínio, login, casca, menu, avisos da raiz, Aparência).
-  Etapa 2: os demais módulos e as mensagens de erro da API (hoje vêm em português com códigos genéricos).
+- **API:** o `HttpClient` manda `Accept-Language`; a API (catálogo próprio em `api/src/i18n`) responde as mensagens
+  de erro, o recibo e os relatórios no idioma pedido; sem cabeçalho, pt-BR. Os `code` não mudaram, exceto o novo
+  `vendas_em_rascunho` (fechamento de caixa com vendas abertas), para o cliente decidir pelo código e não pelo texto.
+- **Plural em pt:** no CLDR o português põe o 0 em `one`; os catálogos pt usam `=1 {…}` para manter "0 pets".
+- **Estado:** concluído. Todas as telas, componentes e a API nos três idiomas. Ficam em português, por serem dados:
+  os tipos de serviço e categorias, nomes de produtos/raças/campanhas, as sugestões de vacina (gravadas na carteira)
+  e as notas gravadas no histórico. O CSV de vendas traduz cabeçalhos, mas mantém `;` e vírgula decimal.
 
 ## Ajustes na apresentação (feitos)
 

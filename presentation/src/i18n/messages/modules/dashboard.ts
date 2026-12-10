@@ -35,7 +35,7 @@ export const pt = {
   },
   sales: {
     open: 'Ver vendas',
-    hint: '{label}: {money} em {count, plural, one {# venda} other {# vendas}}',
+    hint: '{label}: {money} em {count, plural, =1 {# venda} other {# vendas}}',
     today: 'hoje, em {count} vendas',
     ticket: 'ticket médio',
     thousands: '{value} mil',
@@ -60,8 +60,8 @@ export const pt = {
   alerts: {
     open: 'Abrir o estoque',
     ok: 'Estoque em ordem.',
-    lowStock: '{count, plural, one {# produto abaixo do mínimo} other {# produtos abaixo do mínimo}}',
-    expiring: '{count, plural, one {# lote vence em 30 dias} other {# lotes vencem em 30 dias}}',
+    lowStock: '{count, plural, =1 {# produto abaixo do mínimo} other {# produtos abaixo do mínimo}}',
+    expiring: '{count, plural, =1 {# lote vence em 30 dias} other {# lotes vencem em 30 dias}}',
   },
 };
 

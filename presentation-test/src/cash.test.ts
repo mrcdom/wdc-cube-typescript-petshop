@@ -211,7 +211,7 @@ describe('caixa: fechamento', () => {
     const list = mockList();
     const close = vi
       .spyOn(CashApi.INSTANCE, 'close')
-      .mockRejectedValueOnce(new ApiError(409, { code: 'conflito', message: 'Há 1 venda(s) em rascunho; finalize-as ou envie "force": true.' }))
+      .mockRejectedValueOnce(new ApiError(409, { code: 'vendas_em_rascunho', message: 'Há 1 venda(s) em rascunho; finalize-as ou envie "force": true.' }))
       .mockResolvedValueOnce(register({ closing: 45000, difference: 0 }));
     const h = await start('/loja/caixa/fechamento?cza=4');
     const closing = h.scope.dialog as CashClosingScope;
