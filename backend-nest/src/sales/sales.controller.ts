@@ -5,7 +5,7 @@
  * instancia o Resource do núcleo, passa caminho, consulta e corpo pela ação e devolve o Outcome (`execute`).
  */
 import { Body, Controller, Get, Module, Param, Patch, Post, Query } from '@nestjs/common';
-import { PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate, type QueryValue, type RestAction } from 'petshop-api';
+import { PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate } from 'petshop-api';
 import {
   PaymentAuthorizeResource,
   SaleCreateResource,
@@ -17,18 +17,9 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-core';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-/**
- * A consulta como veio (texto; repetida, lista), nos parâmetros da ação — o mesmo que o worker faz. Os filtros da
- * lista são muitos e o Resource os valida (400 com o nome do parâmetro), então não passam um a um pelos métodos
- * fluentes, que são tipados para o cliente.
- */
-export function withQuery<A extends RestAction>(action: A, query: Record<string, unknown>): A {
-  for (const [key, value] of Object.entries(query)) action.queryParams[key] = value as QueryValue;
-  return action;
-}
 
 @Controller('vendas')
 export class SalesController {

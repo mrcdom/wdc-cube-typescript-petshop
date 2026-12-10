@@ -6,7 +6,7 @@
  * (`execute`). Os perfis vêm da ação (`@Action`); as regras e a validação, do Resource.
  */
 import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
-import { CepGet, CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate, type QueryValue } from 'petshop-api';
+import { CepGet, CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate } from 'petshop-api';
 import {
   CepGetResource,
   CustomerCreateResource,
@@ -16,20 +16,12 @@ import {
   CustomerPetQueryResource,
   CustomerQueryResource,
   CustomerUpdateResource,
-  type Resource,
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-core';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-/** A consulta como veio (texto; o Resource valida), nos parâmetros da ação. */
-export function withQuery<R extends Resource>(resource: R, query: Record<string, unknown>): R {
-  for (const [key, value] of Object.entries(query)) {
-    if (typeof value === 'string' || Array.isArray(value)) resource.queryParams[key] = value as QueryValue;
-  }
-  return resource;
-}
 
 @Controller('tutores')
 export class CustomersController {

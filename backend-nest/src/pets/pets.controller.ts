@@ -37,8 +37,7 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-core';
-import { Action, CurrentSession, Deps, execute } from '../actions';
-import { withQuery } from '../customers/customers.controller';
+import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
 @Controller('pets')

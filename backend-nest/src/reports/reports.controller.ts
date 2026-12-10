@@ -7,7 +7,7 @@
 import { Controller, Get, Module, Param, Query } from '@nestjs/common';
 import { DashboardGet, ReportGet, ReportQuery, type QueryValue, type ReportName } from 'petshop-api';
 import { DashboardGetResource, ReportGetResource, ReportQueryResource, type ResourceDeps, type ServerSession } from 'petshop-core';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 
 type RawQuery = Record<string, QueryValue>;
 
@@ -16,9 +16,7 @@ export class DashboardController {
   @Get()
   @Action(DashboardGet)
   get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: RawQuery): Promise<Response> {
-    const resource = new DashboardGetResource(deps);
-    Object.assign(resource.queryParams, query);
-    return execute(resource, session);
+    return execute(withQuery(new DashboardGetResource(deps), query), session);
   }
 }
 
@@ -33,9 +31,7 @@ export class ReportsController {
   @Get(':nome')
   @Action(ReportGet)
   get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('nome') name: string, @Query() query: RawQuery): Promise<Response> {
-    const resource = new ReportGetResource(deps).name(name as ReportName);
-    Object.assign(resource.queryParams, query);
-    return execute(resource, session);
+    return execute(withQuery(new ReportGetResource(deps).name(name as ReportName), query), session);
   }
 }
 

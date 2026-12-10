@@ -53,3 +53,16 @@ export const Deps = createParamDecorator((): ResourceDeps => {
 export async function execute<R extends Resource>(resource: R, session: ServerSession): Promise<Response> {
   return responseOf(resource.encode(await resource.run(session)));
 }
+
+/**
+ * A consulta do pedido nos parâmetros da ação, como veio (texto; nome repetido = lista): o mesmo que o worker faz.
+ * O Resource lê e valida (400 com o nome do parâmetro); por isso as listas com muitos filtros não passam um a um
+ * pelos métodos fluentes, que são tipados para o cliente. Ausentes (`undefined`) ficam de fora.
+ */
+export function withQuery<R extends Resource>(resource: R, query: Record<string, unknown>): R {
+  for (const [name, value] of Object.entries(query)) {
+    if (typeof value === 'string') resource.queryParams[name] = value;
+    else if (Array.isArray(value)) resource.queryParams[name] = value.map(String);
+  }
+  return resource;
+}

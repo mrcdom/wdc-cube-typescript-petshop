@@ -36,14 +36,9 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-core';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-/** Os parâmetros da consulta como vieram (texto; o Resource os valida, igual no worker). */
-function withQuery<R extends { queryParams: Record<string, QueryValue> }>(resource: R, query: Record<string, QueryValue>): R {
-  Object.assign(resource.queryParams, query);
-  return resource;
-}
 
 @Controller('agenda')
 export class VisitsController {

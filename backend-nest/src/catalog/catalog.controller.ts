@@ -19,10 +19,9 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-core';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 import type { PetshopRequest } from '../request-context.middleware';
-import { withQuery } from './query';
 
 @Controller('produtos')
 export class ProductsController {
