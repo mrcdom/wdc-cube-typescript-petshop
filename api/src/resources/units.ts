@@ -15,30 +15,30 @@ import { passwordHash } from './session';
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function readHours(value: unknown): Unit['hours'] {
-  if (!Array.isArray(value) || value.length !== 7) throw invalid('Horários: informe os 7 dias da semana (domingo primeiro).');
+  if (!Array.isArray(value) || value.length !== 7) throw invalid('units.hoursWeek');
   return value.map((day, i) => {
     if (day === null) return null;
     if (!Array.isArray(day) || day.length !== 2 || !day.every((t) => typeof t === 'string' && TIME.test(t)) || day[0] >= day[1]) {
-      throw invalid(`Horário do dia ${i} inválido: use ["HH:MM", "HH:MM"] ou null (fechado).`);
+      throw invalid('units.hoursDay', { day: i });
     }
     return [day[0], day[1]] as [string, string];
   });
 }
 
 function readHolidays(value: unknown): string[] {
-  if (!Array.isArray(value)) throw invalid('Feriados deve ser uma lista de datas.');
+  if (!Array.isArray(value)) throw invalid('units.holidaysList');
   return [...new Set(value.map((h: unknown) => isoDate({ h }, 'h', { label: 'Feriado' })))].sort();
 }
 
 function getUser(ctx: Ctx): User {
   const user = ctx.db.c('usuarios').get(idParam(ctx));
-  if (!user) throw notFound('Usuário');
+  if (!user) throw notFound('user');
   return user;
 }
 
 function readUnitIds(ctx: Ctx, body: Record<string, unknown>): number[] {
   const unitIds = [...new Set(ints(body, 'unitIds', { label: 'Unidades', min: 1 }))];
-  for (const id of unitIds) if (!ctx.db.c('unidades').get(id)) throw invalid(`Unidade ${id} não existe.`);
+  for (const id of unitIds) if (!ctx.db.c('unidades').get(id)) throw invalid('units.unitMissing', { id });
   return unitIds;
 }
 
@@ -53,7 +53,7 @@ export const unitRoutes: Route[] = [
     path: '/unidades/:id',
     run(ctx) {
       const unit = ctx.db.c('unidades').get(idParam(ctx));
-      if (!unit) throw notFound('Unidade');
+      if (!unit) throw notFound('unit');
       return unit;
     },
   },
@@ -63,7 +63,7 @@ export const unitRoutes: Route[] = [
     profiles: ['gerente'],
     async run(ctx) {
       const unit = ctx.db.c('unidades').get(idParam(ctx));
-      if (!unit) throw notFound('Unidade');
+      if (!unit) throw notFound('unit');
       assertUnit(ctx, unit.id);
       const body = await bodyOf(ctx);
       const holidays = body['holidays'] === undefined ? unit.holidays : readHolidays(body['holidays']);
@@ -86,7 +86,7 @@ export const unitRoutes: Route[] = [
       const body = await bodyOf(ctx);
       const name = str(body, 'name', { label: 'Nome', min: 3, max: 60 });
       const login = str(body, 'login', { label: 'Login', min: 3, max: 20, pattern: /^[a-z0-9._-]+$/ }).toLowerCase();
-      if (ctx.db.c('usuarios').all().some((u) => u.login === login)) throw conflict(`O login "${login}" já existe.`);
+      if (ctx.db.c('usuarios').all().some((u) => u.login === login)) throw conflict('units.loginTaken', { login });
       const profile = oneOf(body, 'profile', PROFILES, { label: 'Perfil' });
       const unitIds = readUnitIds(ctx, body);
       const password = readPassword(body);
@@ -107,7 +107,7 @@ export const unitRoutes: Route[] = [
       const manager = ctx.user.profile === 'gerente';
       const name = str(body, 'name', { label: 'Nome', required: false, min: 3, max: 60 }) ?? user.name;
       const profile = manager ? (oneOf(body, 'profile', PROFILES, { label: 'Perfil', required: false }) ?? user.profile) : user.profile;
-      if (self && profile !== user.profile) throw invalid('Você não pode trocar o próprio perfil.');
+      if (self && profile !== user.profile) throw invalid('units.ownProfile');
       const unitIds = manager && body['unitIds'] !== undefined ? readUnitIds(ctx, body) : user.unitIds;
       const password = readPassword(body);
       if (password) ctx.db.put('senhas', { id: user.id, hash: passwordHash(password) });
@@ -120,10 +120,10 @@ export const unitRoutes: Route[] = [
     profiles: ['gerente'],
     run(ctx) {
       const user = getUser(ctx);
-      if (user.id === ctx.user.id) throw conflict('Você não pode excluir o próprio usuário.');
+      if (user.id === ctx.user.id) throw conflict('units.deleteSelf');
       const now = absMinutes(ctx.server.now());
       const future = ctx.db.c('atendimentos').by('professionalId', user.id).some((v) => v.status !== 'cancelado' && absMinutes(v.start) > now);
-      if (future) throw conflict('O usuário tem atendimentos agendados; transfira-os antes de excluir.');
+      if (future) throw conflict('units.userHasVisits');
       ctx.db.remove('usuarios', user.id);
       ctx.db.remove('senhas', user.id);
       return undefined;

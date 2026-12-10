@@ -16,7 +16,7 @@ const WRITERS = ['gerente'] as const;
 
 function getCampaign(ctx: Ctx): Campaign {
   const campaign = ctx.db.c('campanhas').get(idParam(ctx));
-  if (!campaign) throw notFound('Campanha');
+  if (!campaign) throw notFound('campaign');
   return campaign;
 }
 
@@ -33,7 +33,7 @@ function audienceOf(ctx: Ctx, filter: string): Customer[] {
 function readCampaign(ctx: Ctx, body: Record<string, unknown>, current?: Campaign): Omit<Campaign, 'id'> {
   const partial = current !== undefined;
   const status = oneOf(body, 'status', STATUSES, { label: 'Situação', required: false }) ?? current?.status ?? 'rascunho';
-  if (current?.status === 'enviada') throw conflict('Campanha enviada não pode ser alterada.');
+  if (current?.status === 'enviada') throw conflict('campaigns.sentReadOnly');
   const audienceFilter = str(body, 'audienceFilter', { label: 'Público', required: false, max: 200 }) ?? current?.audienceFilter ?? '';
   const bannerId = body['bannerId'] === null ? null : (int(body, 'bannerId', { label: 'Banner', required: false }) ?? current?.bannerId ?? null);
   return {
@@ -84,7 +84,7 @@ export const campaignRoutes: Route[] = [
     profiles: WRITERS,
     run(ctx) {
       const campaign = getCampaign(ctx);
-      if (campaign.status === 'enviada') throw conflict('Campanha enviada não pode ser excluída.');
+      if (campaign.status === 'enviada') throw conflict('campaigns.sentDelete');
       ctx.db.remove('campanhas', campaign.id);
       return undefined;
     },

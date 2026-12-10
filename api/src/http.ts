@@ -4,6 +4,8 @@
  * Respostas e erros no formato do contrato (`{ code, message }`).
  */
 import type { ApiErrorBody } from 'petshop-presentation/domain';
+import { msg, Translator, type MessageKey, type MessageValue, type Msg } from './i18n/i18n';
+import type { Messages } from './i18n/messages/pt-BR';
 
 /** Resposta JSON. */
 export function json(body: unknown, status = 200): Response {
@@ -33,31 +35,35 @@ export function text(body: string, type: string, cache = false): Response {
   });
 }
 
-/** Erro que vira resposta `{ code, message }` com o estado. */
+/** Erro que vira resposta `{ code, message }` com o estado; a mensagem é traduzida no idioma do pedido. */
 export class HttpError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
-    message: string,
+    readonly msg: Msg,
   ) {
-    super(message);
+    // o texto do Error (registros, depuração) fica em pt-BR
+    super(Translator.of('pt-BR').t(msg));
   }
 }
 
+/** Entidades com mensagem de "não encontrado". */
+export type Entity = keyof Messages['notFound'];
+
 /** 404 do recurso. */
-export const notFound = (what = 'Recurso'): HttpError => new HttpError(404, 'nao_encontrado', `${what} não encontrado.`);
+export const notFound = (what: Entity = 'resource'): HttpError => new HttpError(404, 'nao_encontrado', msg(`notFound.${what}`));
 
 /** 422 de validação. */
-export const invalid = (message: string): HttpError => new HttpError(422, 'validacao', message);
+export const invalid = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(422, 'validacao', msg(key, values));
 
 /** 400 de pedido malformado. */
-export const badRequest = (message: string): HttpError => new HttpError(400, 'pedido', message);
+export const badRequest = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(400, 'pedido', msg(key, values));
 
 /** 409 de conflito. */
-export const conflict = (message: string): HttpError => new HttpError(409, 'conflito', message);
+export const conflict = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(409, 'conflito', msg(key, values));
 
 /** 403 de perfil sem acesso. */
-export const forbidden = (message = 'Seu perfil não tem acesso a esta operação.'): HttpError => new HttpError(403, 'acesso', message);
+export const forbidden = (key: MessageKey = 'server.forbidden'): HttpError => new HttpError(403, 'acesso', msg(key));
 
 /** Lê o corpo JSON do pedido, ou `undefined` se não for JSON. */
 export async function readJson(request: Request): Promise<unknown> {

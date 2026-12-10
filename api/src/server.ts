@@ -7,6 +7,7 @@
  */
 import type { User } from 'petshop-presentation/domain';
 import { failure, HttpError, json, noContent } from './http';
+import { negotiate, Translator, type Msg } from './i18n/i18n';
 import type { CompiledRoute, Ctx } from './route';
 import { generate, SEED_VERSION } from './seed/index';
 import type { DemoConfig, Journal, JournalMeta } from './store/journal';
@@ -26,8 +27,8 @@ export interface Task {
   duration: number;
   /** Resultado entregue ao fim. */
   result: unknown;
-  /** Mensagem de falha (a tarefa termina com erro). */
-  error?: string;
+  /** Mensagem de falha (a tarefa termina com erro), traduzida no idioma de quem consulta. */
+  error?: Msg;
 }
 
 /** Opções do servidor. */
@@ -134,7 +135,7 @@ export class Server {
   }
 
   /** Cria uma tarefa lenta. */
-  startTask(kind: string, duration: number, result: unknown, error?: string): Task {
+  startTask(kind: string, duration: number, result: unknown, error?: Msg): Task {
     const task: Task = { id: ++this.#taskSeq, kind, startedAt: this.clock(), duration, result, ...(error !== undefined && { error }) };
     this.tasks.set(task.id, task);
     return task;
@@ -142,9 +143,11 @@ export class Server {
 
   /** Atende um pedido cujo caminho já é relativo à base da API (`/tutores?...`). */
   async dispatch(request: Request, path: string): Promise<Response> {
+    // o idioma das mensagens e documentos: o pedido escolhe pelo `Accept-Language`
+    const i18n = Translator.of(negotiate(request.headers.get('Accept-Language')));
     const route = this.#find(request.method, path);
-    if (route === 'method') return failure(405, 'metodo', `Método ${request.method} não aceito em ${path}.`);
-    if (!route) return failure(404, 'nao_encontrado', `Recurso não encontrado: ${request.method} ${path}.`);
+    if (route === 'method') return failure(405, 'metodo', i18n.t('server.method', { method: request.method, path }));
+    if (!route) return failure(404, 'nao_encontrado', i18n.t('server.routeNotFound', { method: request.method, path }));
     const [compiled, match] = route;
     const state = await this.state();
     const { config } = state.meta;
@@ -153,7 +156,7 @@ export class Server {
       const delay = latencyMin + Math.random() * Math.max(0, latencyMax - latencyMin);
       if (delay > 0) await (this.#options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))))(delay);
       if (config.failRate > 0 && Math.random() < config.failRate) {
-        return failure(500, 'falha_simulada', 'Falha simulada pela demonstração (Configurações › API da demo).');
+        return failure(500, 'falha_simulada', i18n.t('server.simulated'));
       }
     }
     // a base pode ter sido restaurada durante a espera
@@ -164,10 +167,10 @@ export class Server {
     let user: User | undefined;
     if (compiled.auth !== false) {
       user = userOfToken(db, request);
-      if (!user) return failure(401, 'sessao', 'Sessão inválida ou vencida.');
-      if (compiled.profiles && !compiled.profiles.includes(user.profile)) return failure(403, 'acesso', 'Seu perfil não tem acesso a esta operação.');
+      if (!user) return failure(401, 'sessao', i18n.t('server.session'));
+      if (compiled.profiles && !compiled.profiles.includes(user.profile)) return failure(403, 'acesso', i18n.t('server.forbidden'));
     }
-    const ctx: Ctx = { request, url, params, query: url.searchParams, db, server: this, user: user! };
+    const ctx: Ctx = { request, url, params, query: url.searchParams, db, server: this, user: user!, i18n };
     try {
       const result = await compiled.run(ctx);
       await this.journal.write(db.takePending());
@@ -176,7 +179,7 @@ export class Server {
     } catch (caught) {
       // uma rota que falhou no meio pode ter alterado a memória: o que foi alterado fica, mas é gravado
       await this.journal.write(db.takePending());
-      if (caught instanceof HttpError) return failure(caught.status, caught.code, caught.message);
+      if (caught instanceof HttpError) return failure(caught.status, caught.code, i18n.t(caught.msg));
       throw caught;
     }
   }

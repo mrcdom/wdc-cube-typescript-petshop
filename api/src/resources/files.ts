@@ -20,15 +20,15 @@ export async function saveUploads(ctx: Ctx, field = 'file', accept: RegExp = ALL
   try {
     form = await ctx.request.formData();
   } catch {
-    throw badRequest('Envie um formulário multipart/form-data.');
+    throw badRequest('files.multipart');
   }
   const files = form.getAll(field).filter((v): v is File => typeof v !== 'string');
-  if (!files.length) throw badRequest(`Nenhum arquivo no campo "${field}".`);
+  if (!files.length) throw badRequest('files.noFile', { field });
   const records: FileRecord[] = [];
   for (const file of files) {
     const type = file.type || 'application/octet-stream';
-    if (!accept.test(type)) throw badRequest(`Tipo de arquivo não aceito: ${type}.`);
-    if (file.size > MAX_FILE_BYTES) throw badRequest(`"${file.name}" passa de 5 MB.`);
+    if (!accept.test(type)) throw badRequest('files.type', { type });
+    if (file.size > MAX_FILE_BYTES) throw badRequest('files.size', { name: file.name });
     const record = ctx.db.insert('arquivos', { name: file.name || 'arquivo', type, size: file.size, createdAt: ctx.server.now(), userId: ctx.user.id });
     await ctx.server.journal.putBlob({ id: record.id, type, data: await file.arrayBuffer() });
     records.push(record);
@@ -47,7 +47,7 @@ export const fileRoutes: Route[] = [
       const id = idParam(ctx);
       const record = ctx.db.c('arquivos').get(id);
       const blob = record && (await ctx.server.journal.getBlob(id));
-      if (!record || !blob) throw notFound('Arquivo');
+      if (!record || !blob) throw notFound('file');
       const disposition = record.type.startsWith('image/') ? 'inline' : `attachment; filename*=UTF-8''${encodeURIComponent(record.name)}`;
       return new Response(blob.data, {
         headers: {

@@ -1,21 +1,22 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Leitura validada de campos do corpo. Cada leitor lança 422 (`validacao`) com uma mensagem em
- * português que nomeia o campo; `undefined` só quando o campo é opcional e não veio.
+ * Leitura validada de campos do corpo. Cada leitor lança 422 (`validacao`) com uma mensagem que
+ * nomeia o campo (traduzida no idioma do pedido); `undefined` só quando o campo é opcional e não veio.
  */
 import { invalid } from './http';
+import { msg, type FieldLabel, type MessageValue } from './i18n/i18n';
 
 type Body = Record<string, unknown>;
 
 interface Opts {
   /** Obrigatório (padrão: sim). */
   required?: boolean;
-  /** Nome do campo para a mensagem. */
-  label?: string;
+  /** Nome do campo para a mensagem (sem ele, o nome técnico). */
+  label?: FieldLabel;
 }
 
-const labelOf = (field: string, opts?: Opts) => opts?.label ?? field;
+const labelOf = (field: string, opts?: Opts): MessageValue => (opts?.label ? msg(`fields.${opts.label}`) : field);
 
 function missing(body: Body, field: string): boolean {
   return body[field] === undefined || body[field] === null;
@@ -27,15 +28,15 @@ export function str(body: Body, field: string, opts?: Opts & { min?: number; max
 export function str(body: Body, field: string, opts: Opts & { min?: number; max?: number; pattern?: RegExp } = {}): string | undefined {
   if (missing(body, field)) {
     if (opts.required === false) return undefined;
-    throw invalid(`Informe ${labelOf(field, opts)}.`);
+    throw invalid('validate.required', { field: labelOf(field, opts) });
   }
   const value = body[field];
-  if (typeof value !== 'string') throw invalid(`${labelOf(field, opts)} deve ser texto.`);
+  if (typeof value !== 'string') throw invalid('validate.text', { field: labelOf(field, opts) });
   const text = value.trim();
-  if (opts.required !== false && !text && (opts.min ?? 1) > 0) throw invalid(`Informe ${labelOf(field, opts)}.`);
-  if (opts.min !== undefined && text.length < opts.min) throw invalid(`${labelOf(field, opts)} deve ter ao menos ${opts.min} caracteres.`);
-  if (opts.max !== undefined && text.length > opts.max) throw invalid(`${labelOf(field, opts)} deve ter até ${opts.max} caracteres.`);
-  if (opts.pattern && text && !opts.pattern.test(text)) throw invalid(`${labelOf(field, opts)} em formato inválido.`);
+  if (opts.required !== false && !text && (opts.min ?? 1) > 0) throw invalid('validate.required', { field: labelOf(field, opts) });
+  if (opts.min !== undefined && text.length < opts.min) throw invalid('validate.minLength', { field: labelOf(field, opts), min: opts.min });
+  if (opts.max !== undefined && text.length > opts.max) throw invalid('validate.maxLength', { field: labelOf(field, opts), max: opts.max });
+  if (opts.pattern && text && !opts.pattern.test(text)) throw invalid('validate.format', { field: labelOf(field, opts) });
   return text;
 }
 
@@ -45,12 +46,12 @@ export function int(body: Body, field: string, opts?: Opts & { min?: number; max
 export function int(body: Body, field: string, opts: Opts & { min?: number; max?: number } = {}): number | undefined {
   if (missing(body, field)) {
     if (opts.required === false) return undefined;
-    throw invalid(`Informe ${labelOf(field, opts)}.`);
+    throw invalid('validate.required', { field: labelOf(field, opts) });
   }
   const value = body[field];
-  if (typeof value !== 'number' || !Number.isInteger(value)) throw invalid(`${labelOf(field, opts)} deve ser um número inteiro.`);
-  if (opts.min !== undefined && value < opts.min) throw invalid(`${labelOf(field, opts)} deve ser ao menos ${opts.min}.`);
-  if (opts.max !== undefined && value > opts.max) throw invalid(`${labelOf(field, opts)} deve ser no máximo ${opts.max}.`);
+  if (typeof value !== 'number' || !Number.isInteger(value)) throw invalid('validate.integer', { field: labelOf(field, opts) });
+  if (opts.min !== undefined && value < opts.min) throw invalid('validate.min', { field: labelOf(field, opts), min: opts.min });
+  if (opts.max !== undefined && value > opts.max) throw invalid('validate.max', { field: labelOf(field, opts), max: opts.max });
   return value;
 }
 
@@ -60,9 +61,9 @@ export function bool(body: Body, field: string, opts?: Opts): boolean;
 export function bool(body: Body, field: string, opts: Opts = {}): boolean | undefined {
   if (missing(body, field)) {
     if (opts.required === false) return undefined;
-    throw invalid(`Informe ${labelOf(field, opts)}.`);
+    throw invalid('validate.required', { field: labelOf(field, opts) });
   }
-  if (typeof body[field] !== 'boolean') throw invalid(`${labelOf(field, opts)} deve ser verdadeiro ou falso.`);
+  if (typeof body[field] !== 'boolean') throw invalid('validate.boolean', { field: labelOf(field, opts) });
   return body[field];
 }
 
@@ -72,9 +73,9 @@ export function oneOf<T extends string>(body: Body, field: string, allowed: read
 export function oneOf<T extends string>(body: Body, field: string, allowed: readonly T[], opts: Opts = {}): T | undefined {
   if (missing(body, field)) {
     if (opts.required === false) return undefined;
-    throw invalid(`Informe ${labelOf(field, opts)}.`);
+    throw invalid('validate.required', { field: labelOf(field, opts) });
   }
-  if (!allowed.includes(body[field] as T)) throw invalid(`${labelOf(field, opts)} deve ser um de: ${allowed.join(', ')}.`);
+  if (!allowed.includes(body[field] as T)) throw invalid('validate.oneOf', { field: labelOf(field, opts), allowed: allowed.join(', ') });
   return body[field] as T;
 }
 
@@ -86,10 +87,10 @@ export function isoDate(body: Body, field: string, opts: Opts & { time?: boolean
   const value = opts.required === false ? str(body, field, { ...opts, required: false }) : str(body, field, opts);
   if (value === undefined || value === '') {
     if (opts.required === false) return undefined;
-    throw invalid(`Informe ${labelOf(field, opts)}.`);
+    throw invalid('validate.required', { field: labelOf(field, opts) });
   }
   if (!pattern.test(value) || Number.isNaN(Date.parse(opts.time ? `${value}:00Z` : `${value}T00:00:00Z`))) {
-    throw invalid(`${labelOf(field, opts)} deve ser ${opts.time ? 'AAAA-MM-DDTHH:MM' : 'AAAA-MM-DD'}.`);
+    throw invalid(opts.time ? 'validate.dateTime' : 'validate.date', { field: labelOf(field, opts) });
   }
   return value;
 }
@@ -100,11 +101,11 @@ export function ints(body: Body, field: string, opts?: Opts & { min?: number }):
 export function ints(body: Body, field: string, opts: Opts & { min?: number } = {}): number[] | undefined {
   if (missing(body, field)) {
     if (opts.required === false) return undefined;
-    throw invalid(`Informe ${labelOf(field, opts)}.`);
+    throw invalid('validate.required', { field: labelOf(field, opts) });
   }
   const value = body[field];
-  if (!Array.isArray(value) || !value.every((v) => typeof v === 'number' && Number.isInteger(v))) throw invalid(`${labelOf(field, opts)} deve ser uma lista de números.`);
-  if (opts.min !== undefined && value.length < opts.min) throw invalid(`${labelOf(field, opts)}: escolha ao menos ${opts.min}.`);
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'number' && Number.isInteger(v))) throw invalid('validate.numbers', { field: labelOf(field, opts) });
+  if (opts.min !== undefined && value.length < opts.min) throw invalid('validate.minItems', { field: labelOf(field, opts), min: opts.min });
   return value as number[];
 }
 
@@ -114,10 +115,10 @@ export function strs(body: Body, field: string, opts?: Opts): string[];
 export function strs(body: Body, field: string, opts: Opts = {}): string[] | undefined {
   if (missing(body, field)) {
     if (opts.required === false) return undefined;
-    throw invalid(`Informe ${labelOf(field, opts)}.`);
+    throw invalid('validate.required', { field: labelOf(field, opts) });
   }
   const value = body[field];
-  if (!Array.isArray(value) || !value.every((v) => typeof v === 'string')) throw invalid(`${labelOf(field, opts)} deve ser uma lista de textos.`);
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'string')) throw invalid('validate.texts', { field: labelOf(field, opts) });
   return (value as string[]).map((v) => v.trim()).filter(Boolean);
 }
 
@@ -125,6 +126,6 @@ export function strs(body: Body, field: string, opts: Opts = {}): string[] | und
 export function objects(body: Body, field: string, opts: Opts = {}): Body[] {
   const value = body[field];
   if (value === undefined && opts.required === false) return [];
-  if (!Array.isArray(value) || !value.every((v) => typeof v === 'object' && v !== null && !Array.isArray(v))) throw invalid(`${labelOf(field, opts)} deve ser uma lista de objetos.`);
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'object' && v !== null && !Array.isArray(v))) throw invalid('validate.objects', { field: labelOf(field, opts) });
   return value as Body[];
 }

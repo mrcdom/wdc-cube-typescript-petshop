@@ -7,6 +7,7 @@
  */
 import type { Profile, User } from 'petshop-presentation/domain';
 import { badRequest, HttpError } from './http';
+import { msg, type Translator } from './i18n/i18n';
 import type { Store } from './store/store';
 import type { Server } from './server';
 
@@ -21,6 +22,8 @@ export interface Ctx {
   server: Server;
   /** Usuário do token (sempre presente nas rotas autenticadas). */
   user: User;
+  /** Idioma do pedido (`Accept-Language`): mensagens e documentos gerados para a pessoa. */
+  i18n: Translator;
 }
 
 /** Uma rota. */
@@ -59,9 +62,9 @@ export async function bodyOf(ctx: Ctx): Promise<Record<string, unknown>> {
   try {
     value = await ctx.request.json();
   } catch {
-    throw badRequest('Corpo JSON inválido.');
+    throw badRequest('request.badJson');
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw badRequest('O corpo deve ser um objeto JSON.');
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw badRequest('request.notObject');
   return value as Record<string, unknown>;
 }
 
@@ -71,16 +74,16 @@ export async function listBodyOf(ctx: Ctx): Promise<unknown[]> {
   try {
     value = await ctx.request.json();
   } catch {
-    throw badRequest('Corpo JSON inválido.');
+    throw badRequest('request.badJson');
   }
-  if (!Array.isArray(value)) throw badRequest('O corpo deve ser uma lista JSON.');
+  if (!Array.isArray(value)) throw badRequest('request.notList');
   return value;
 }
 
 /** Id numérico do caminho; senão, 404. */
 export function idParam(ctx: Ctx, name = 'id'): number {
   const raw = ctx.params[name] ?? '';
-  if (!/^\d{1,9}$/.test(raw)) throw new HttpError(404, 'nao_encontrado', 'Recurso não encontrado.');
+  if (!/^\d{1,9}$/.test(raw)) throw new HttpError(404, 'nao_encontrado', msg('server.notFound'));
   return Number(raw);
 }
 
@@ -88,7 +91,7 @@ export function idParam(ctx: Ctx, name = 'id'): number {
 export function queryId(ctx: Ctx, name: string): number | undefined {
   const raw = ctx.query.get(name);
   if (raw === null || raw === '') return undefined;
-  if (!/^\d{1,9}$/.test(raw)) throw badRequest(`Parâmetro "${name}" inválido.`);
+  if (!/^\d{1,9}$/.test(raw)) throw badRequest('request.param', { name });
   return Number(raw);
 }
 
@@ -96,7 +99,7 @@ export function queryId(ctx: Ctx, name: string): number | undefined {
 export function queryDate(ctx: Ctx, name: string): string | undefined {
   const raw = ctx.query.get(name);
   if (raw === null || raw === '') return undefined;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) throw badRequest(`Parâmetro "${name}" deve ser uma data AAAA-MM-DD.`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || Number.isNaN(Date.parse(raw))) throw badRequest('request.paramDate', { name });
   return raw;
 }
 
@@ -104,7 +107,7 @@ export function queryDate(ctx: Ctx, name: string): string | undefined {
 export function queryChoice<T extends string>(ctx: Ctx, name: string, allowed: readonly T[]): T | undefined {
   const raw = ctx.query.get(name);
   if (raw === null || raw === '') return undefined;
-  if (!allowed.includes(raw as T)) throw badRequest(`Parâmetro "${name}" deve ser um de: ${allowed.join(', ')}.`);
+  if (!allowed.includes(raw as T)) throw badRequest('request.paramChoice', { name, allowed: allowed.join(', ') });
   return raw as T;
 }
 
@@ -117,6 +120,6 @@ export function unitOf(ctx: Ctx, name = 'unidade'): number {
 
 /** O usuário trabalha na unidade? Senão, 403. */
 export function assertUnit(ctx: Ctx, unitId: number): void {
-  if (!ctx.db.c('unidades').get(unitId)) throw badRequest('Unidade inexistente.');
-  if (!ctx.user.unitIds.includes(unitId)) throw new HttpError(403, 'acesso', 'Você não trabalha nesta unidade.');
+  if (!ctx.db.c('unidades').get(unitId)) throw badRequest('request.unitMissing');
+  if (!ctx.user.unitIds.includes(unitId)) throw new HttpError(403, 'acesso', msg('request.notYourUnit'));
 }

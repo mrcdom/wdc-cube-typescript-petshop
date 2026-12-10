@@ -4,7 +4,7 @@
  * Produtos, categorias (ontologia), tags, estoque, fornecedores e pedidos de compra — área C (fase 4).
  */
 import type { Category, Product, PurchaseOrder, StockLevel, Supplier } from 'petshop-presentation/domain';
-import { badRequest, conflict, created, invalid, notFound } from '../http';
+import { badRequest, conflict, created, HttpError, invalid, notFound } from '../http';
 import { paginate, textFilter, type Sortable } from '../query';
 import { assertUnit, bodyOf, idParam, listBodyOf, queryChoice, queryId, unitOf, type Ctx, type Route } from '../route';
 import { TAG_LABELS } from '../seed/catalog';
@@ -40,13 +40,13 @@ function productRows(ctx: Ctx, unitId: number | undefined): ProductRow[] {
 function readPriceRange(raw: string | null): [number, number] | undefined {
   if (!raw) return undefined;
   const match = /^(\d{1,7}(?:\.\d{1,2})?)\.\.(\d{1,7}(?:\.\d{1,2})?)$/.exec(raw);
-  if (!match || Number(match[1]) > Number(match[2])) throw badRequest('Faixa de preço inválida: use "a..b" em reais.');
+  if (!match || Number(match[1]) > Number(match[2])) throw badRequest('catalog.priceRange');
   return [Math.round(Number(match[1]) * 100), Math.round(Number(match[2]) * 100)];
 }
 
 function getProduct(ctx: Ctx, id = idParam(ctx)): Product {
   const product = ctx.db.c('produtos').get(id);
-  if (!product) throw notFound('Produto');
+  if (!product) throw notFound('product');
   return product;
 }
 
@@ -54,15 +54,15 @@ function readProduct(ctx: Ctx, body: Record<string, unknown>, current?: Product)
   const partial = current !== undefined;
   const categoryId = int(body, 'categoryId', { label: 'Categoria', required: !partial }) ?? current!.categoryId;
   const category = ctx.db.c('categorias').get(categoryId);
-  if (!category) throw invalid('Categoria inexistente.');
-  if (ctx.db.c('categorias').by('parentId', categoryId).length) throw invalid('Escolha uma categoria final (sem subcategorias).');
+  if (!category) throw invalid('catalog.categoryMissing');
+  if (ctx.db.c('categorias').by('parentId', categoryId).length) throw invalid('catalog.categoryLeaf');
   const ean = str(body, 'ean', { label: 'EAN', required: false }) ?? current?.ean ?? '';
-  if (ean && !isValidEan(ean)) throw invalid('EAN-13 inválido.');
-  if (ean && ctx.db.c('produtos').all().some((p) => p.ean === ean && p.id !== current?.id)) throw conflict('Já existe um produto com este EAN.');
+  if (ean && !isValidEan(ean)) throw invalid('catalog.eanInvalid');
+  if (ean && ctx.db.c('produtos').all().some((p) => p.ean === ean && p.id !== current?.id)) throw conflict('catalog.eanTaken');
   const supplierId = int(body, 'supplierId', { label: 'Fornecedor', required: !partial }) ?? current!.supplierId;
-  if (!ctx.db.c('fornecedores').get(supplierId)) throw invalid('Fornecedor inexistente.');
+  if (!ctx.db.c('fornecedores').get(supplierId)) throw invalid('catalog.supplierMissing');
   const tags = strs(body, 'tags', { label: 'Tags', required: false }) ?? current?.tags ?? [];
-  for (const tag of tags) if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(tag)) throw invalid(`Tag inválida: "${tag}" (use letras minúsculas, números e hífen).`);
+  for (const tag of tags) if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(tag)) throw invalid('catalog.tagInvalid', { tag });
   const price = int(body, 'price', { label: 'Preço', min: 0, required: !partial }) ?? current!.price;
   const cost = int(body, 'cost', { label: 'Custo', min: 0, required: !partial }) ?? current!.cost;
   return {
@@ -120,11 +120,11 @@ export interface ImportResult {
  */
 function importCsv(ctx: Ctx, csv: string): ImportResult {
   const lines = csv.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (!lines.length) throw invalid('Arquivo vazio.');
+  if (!lines.length) throw invalid('catalog.fileEmpty');
   const sep = (lines[0]!.match(/;/g)?.length ?? 0) >= (lines[0]!.match(/,/g)?.length ?? 0) ? ';' : ',';
   const header = csvCells(lines[0]!, sep).map((h) => h.toLowerCase());
   const col = (name: string) => header.indexOf(name);
-  for (const required of ['nome', 'categoria', 'preco']) if (col(required) < 0) throw invalid(`Coluna obrigatória ausente: ${required}.`);
+  for (const required of ['nome', 'categoria', 'preco']) if (col(required) < 0) throw invalid('catalog.columnMissing', { column: required });
   const money = (text: string) => Math.round(Number(text.replace(/\./g, '').replace(',', '.')) * 100);
   const result: ImportResult = { created: 0, updated: 0, errors: [] };
   const bySku = new Map(ctx.db.c('produtos').all().map((p) => [p.sku, p]));
@@ -133,9 +133,9 @@ function importCsv(ctx: Ctx, csv: string): ImportResult {
     const get = (name: string) => (col(name) >= 0 ? (cells[col(name)] ?? '') : '');
     try {
       const current = get('sku') ? bySku.get(get('sku')) : undefined;
-      if (get('sku') && !current) throw invalid(`SKU ${get('sku')} não existe.`);
-      if (!current && !get('preco')) throw invalid('Preço vazio.');
-      if (!current && !get('nome')) throw invalid('Nome vazio.');
+      if (get('sku') && !current) throw invalid('catalog.skuMissing', { sku: get('sku') });
+      if (!current && !get('preco')) throw invalid('catalog.priceEmpty');
+      if (!current && !get('nome')) throw invalid('catalog.nameEmpty');
       // na alteração, coluna vazia mantém o valor atual
       const body: Record<string, unknown> = {};
       if (get('nome')) body['name'] = get('nome');
@@ -143,12 +143,12 @@ function importCsv(ctx: Ctx, csv: string): ImportResult {
       if (get('preco')) body['price'] = money(get('preco'));
       if (get('custo')) body['cost'] = money(get('custo'));
       else if (!current) body['cost'] = Math.round(Number(body['price']) * 0.6);
-      if (!current && !get('categoria')) throw invalid('Categoria vazia.');
+      if (!current && !get('categoria')) throw invalid('catalog.categoryEmpty');
       if (get('fornecedor')) body['supplierId'] = Number(get('fornecedor'));
       else if (!current) body['supplierId'] = 1;
       if (get('ean')) body['ean'] = get('ean');
       if (get('tags')) body['tags'] = get('tags').split('|');
-      if (body['price'] !== undefined && !Number.isFinite(body['price'] as number)) throw invalid('Preço inválido.');
+      if (body['price'] !== undefined && !Number.isFinite(body['price'] as number)) throw invalid('catalog.priceInvalid');
       if (current) {
         ctx.db.put('produtos', { ...current, ...readProduct(ctx, body, current) });
         result.updated++;
@@ -157,7 +157,7 @@ function importCsv(ctx: Ctx, csv: string): ImportResult {
         result.created++;
       }
     } catch (caught) {
-      result.errors.push({ line: index + 2, message: caught instanceof Error ? caught.message : String(caught) });
+      result.errors.push({ line: index + 2, message: caught instanceof HttpError ? ctx.i18n.t(caught.msg) : caught instanceof Error ? caught.message : String(caught) });
     }
   });
   return result;
@@ -177,19 +177,19 @@ function readCategories(ctx: Ctx, list: unknown[]): Category[] {
     })),
   }));
   const ids = new Set(categories.map((c) => c.id));
-  if (ids.size !== categories.length) throw invalid('Ids de categoria repetidos.');
+  if (ids.size !== categories.length) throw invalid('catalog.categoryIdsRepeated');
   for (const c of categories) {
-    if (c.parentId !== null && !ids.has(c.parentId)) throw invalid(`Categoria pai ${c.parentId} não existe.`);
-    for (const r of c.relations) if (!ids.has(r.targetId)) throw invalid(`Relação para categoria inexistente (${r.targetId}).`);
+    if (c.parentId !== null && !ids.has(c.parentId)) throw invalid('catalog.parentMissing', { id: c.parentId });
+    for (const r of c.relations) if (!ids.has(r.targetId)) throw invalid('catalog.relationMissing', { id: r.targetId });
     // sem ciclos
     const seen = new Set<number>();
     for (let p: number | null = c.id; p !== null; p = categories.find((x) => x.id === p)!.parentId) {
-      if (seen.has(p)) throw invalid(`Ciclo na árvore de categorias (${c.name}).`);
+      if (seen.has(p)) throw invalid('catalog.cycle', { name: c.name });
       seen.add(p);
     }
   }
   for (const product of ctx.db.c('produtos').all()) {
-    if (!ids.has(product.categoryId)) throw conflict(`A categoria ${product.categoryId} tem produtos e não pode sair.`);
+    if (!ids.has(product.categoryId)) throw conflict('catalog.categoryInUse', { id: product.categoryId });
   }
   return categories;
 }
@@ -222,7 +222,7 @@ function supplierRow(ctx: Ctx, supplier: Supplier): SupplierRow {
 
 function getSupplier(ctx: Ctx, id = idParam(ctx)): Supplier {
   const supplier = ctx.db.c('fornecedores').get(id);
-  if (!supplier) throw notFound('Fornecedor');
+  if (!supplier) throw notFound('supplier');
   return supplier;
 }
 
@@ -231,8 +231,8 @@ function readSupplier(ctx: Ctx, body: Record<string, unknown>, current?: Supplie
   let cnpj = current?.cnpj ?? '';
   if (body['cnpj'] !== undefined || !partial) {
     cnpj = onlyDigits(str(body, 'cnpj', { label: 'CNPJ' }));
-    if (!isValidCnpj(cnpj)) throw invalid('CNPJ inválido.');
-    if (ctx.db.c('fornecedores').all().some((s) => s.cnpj === cnpj && s.id !== current?.id)) throw conflict('Já existe um fornecedor com este CNPJ.');
+    if (!isValidCnpj(cnpj)) throw invalid('catalog.cnpjInvalid');
+    if (ctx.db.c('fornecedores').all().some((s) => s.cnpj === cnpj && s.id !== current?.id)) throw conflict('catalog.cnpjTaken');
   }
   const contacts =
     body['contacts'] === undefined && partial
@@ -253,8 +253,8 @@ function readSupplier(ctx: Ctx, body: Record<string, unknown>, current?: Supplie
 function readOrderItems(ctx: Ctx, body: Record<string, unknown>, supplierId: number): PurchaseOrder['items'] {
   return objects(body, 'items', { label: 'Itens' }).map((o) => {
     const product = ctx.db.c('produtos').get(int(o, 'productId', { label: 'Produto' }));
-    if (!product) throw invalid('Produto inexistente.');
-    if (product.supplierId !== supplierId) throw invalid(`"${product.name}" não é deste fornecedor.`);
+    if (!product) throw invalid('catalog.productMissing');
+    if (product.supplierId !== supplierId) throw invalid('catalog.productNotOfSupplier', { name: product.name });
     return { productId: product.id, quantity: int(o, 'quantity', { label: 'Quantidade', min: 1, max: 100_000 }), cost: int(o, 'cost', { label: 'Custo', min: 0, required: false }) ?? product.cost };
   });
 }
@@ -262,9 +262,9 @@ function readOrderItems(ctx: Ctx, body: Record<string, unknown>, supplierId: num
 /** Entrada no estoque (e movimento) de um produto numa unidade. */
 function moveStock(ctx: Ctx, productId: number, unitId: number, kind: 'entrada' | 'saida' | 'ajuste', quantity: number): StockLevel {
   const level = ctx.db.c('estoque').get(stockKey(productId, unitId));
-  if (!level) throw notFound('Estoque');
+  if (!level) throw notFound('stock');
   const delta = kind === 'saida' ? -quantity : quantity;
-  if (level.quantity + delta < 0) throw conflict(`Estoque insuficiente (há ${level.quantity}).`);
+  if (level.quantity + delta < 0) throw conflict('catalog.stockShort', { quantity: level.quantity });
   ctx.db.insert('movimentos', { productId, unitId, kind, quantity: delta, at: ctx.server.now(), userId: ctx.user.id });
   return ctx.db.put('estoque', { ...level, quantity: level.quantity + delta });
 }
@@ -352,7 +352,7 @@ export const catalogRoutes: Route[] = [
       let csv: string;
       if (type.startsWith('multipart/form-data')) {
         const file = (await ctx.request.formData()).get('file');
-        if (!file || typeof file === 'string') throw badRequest('Envie o arquivo no campo "file".');
+        if (!file || typeof file === 'string') throw badRequest('catalog.fileField');
         csv = await file.text();
       } else {
         csv = await ctx.request.text();
@@ -452,7 +452,7 @@ export const catalogRoutes: Route[] = [
       const productId = getProduct(ctx, int(body, 'productId', { label: 'Produto' })).id;
       const kind = oneOf(body, 'kind', ['entrada', 'saida', 'ajuste'] as const, { label: 'Tipo' });
       const quantity = int(body, 'quantity', { label: 'Quantidade', min: kind === 'ajuste' ? -100_000 : 1, max: 100_000 });
-      if (quantity === 0) throw invalid('Quantidade não pode ser zero.');
+      if (quantity === 0) throw invalid('catalog.quantityZero');
       return created(moveStock(ctx, productId, unitId, kind, quantity));
     },
   },
@@ -469,7 +469,7 @@ export const catalogRoutes: Route[] = [
         const productId = int(count, 'productId', { label: 'Produto' });
         const quantity = int(count, 'quantity', { label: 'Quantidade contada', min: 0 });
         const level = ctx.db.c('estoque').get(stockKey(productId, unitId));
-        if (!level) throw invalid(`Produto ${productId} sem estoque nesta unidade.`);
+        if (!level) throw invalid('catalog.noStock', { id: productId });
         if (level.quantity === quantity) continue;
         moveStock(ctx, productId, unitId, 'ajuste', quantity - level.quantity);
         adjusted++;
@@ -485,7 +485,7 @@ export const catalogRoutes: Route[] = [
       const unitId = idParam(ctx, 'unidade');
       assertUnit(ctx, unitId);
       const level = ctx.db.c('estoque').get(stockKey(idParam(ctx, 'produto'), unitId));
-      if (!level) throw notFound('Estoque');
+      if (!level) throw notFound('stock');
       const body = await bodyOf(ctx);
       return ctx.db.put('estoque', {
         ...level,
@@ -530,7 +530,7 @@ export const catalogRoutes: Route[] = [
     run(ctx) {
       const supplier = getSupplier(ctx);
       if (ctx.db.c('produtos').by('supplierId', supplier.id).length || ctx.db.c('pedidos').by('supplierId', supplier.id).length) {
-        throw conflict('O fornecedor tem produtos ou pedidos e não pode ser excluído.');
+        throw conflict('catalog.supplierInUse');
       }
       ctx.db.remove('fornecedores', supplier.id);
       return undefined;
@@ -565,12 +565,12 @@ export const catalogRoutes: Route[] = [
     async run(ctx) {
       const supplier = getSupplier(ctx);
       const order = ctx.db.c('pedidos').get(idParam(ctx, 'pedido'));
-      if (!order || order.supplierId !== supplier.id) throw notFound('Pedido');
+      if (!order || order.supplierId !== supplier.id) throw notFound('order');
       const body = await bodyOf(ctx);
       const status = oneOf(body, 'status', ['rascunho', 'enviado', 'recebido'] as const, { label: 'Situação', required: false }) ?? order.status;
       const order2 = ['rascunho', 'enviado', 'recebido'];
-      if (order2.indexOf(status) < order2.indexOf(order.status)) throw conflict('O pedido não pode voltar de situação.');
-      if (order.status !== 'rascunho' && body['items'] !== undefined) throw conflict('Só o rascunho pode ter os itens alterados.');
+      if (order2.indexOf(status) < order2.indexOf(order.status)) throw conflict('catalog.orderBack');
+      if (order.status !== 'rascunho' && body['items'] !== undefined) throw conflict('catalog.orderItems');
       const items = body['items'] !== undefined ? readOrderItems(ctx, body, supplier.id) : order.items;
       if (status === 'recebido' && order.status !== 'recebido') for (const item of items) moveStock(ctx, item.productId, order.unitId, 'entrada', item.quantity);
       return ctx.db.put('pedidos', { ...order, status, items });
