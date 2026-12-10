@@ -76,7 +76,10 @@ function mappings(t: (field: string) => (row: object) => string): { [N in Collec
         .addCriterion('customerId', (r: Row<'pets'>) => r.customerId)
         .addCriterion('speciesId', (r: Row<'pets'>) => r.speciesId)
         .addCriterion('breedId', (r: Row<'pets'>) => r.breedId)
-        .addCriterion('name', (r: Row<'pets'>) => r.name),
+        .addCriterion('name', (r: Row<'pets'>) => r.name)
+        .addCriterion('size', (r: Row<'pets'>) => r.size)
+        .addCriterion('fatherId', (r: Row<'pets'>) => r.fatherId)
+        .addCriterion('motherId', (r: Row<'pets'>) => r.motherId),
     vacinas: (b) =>
       b
         .addCriterion('vaccineId', (r: Row<'vacinas'>) => r.id)
