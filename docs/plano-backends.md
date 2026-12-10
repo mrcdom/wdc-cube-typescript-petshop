@@ -1,0 +1,156 @@
+# Plano: dois backends (service worker e NestJS + PostgreSQL 19)
+
+O pet shop passa a ter duas distribuições com a mesma API REST e as mesmas regras:
+
+- **autocontida** (`app-standalone`): views + API num service worker, dados em memória com diário no IndexedDB;
+- **cliente-servidor** (`app-spa` + `backend-nest`): SPA comum que fala com um backend NestJS sobre PostgreSQL 19
+  (Docker, via Colima nesta máquina).
+
+As regras de negócio existem uma vez só (`core`), sobre interfaces de repositório. Cada backend implementa os
+repositórios com uma biblioteca do framework portado do Java (`wdc-framework-*`, em
+`wdc-cube-typescript/libs`, ramo `persistence-port`).
+
+## Pacotes
+
+| Pacote | Conteúdo | Depende de |
+| --- | --- | --- |
+| `contract` | tipos da API REST (feito) | — |
+| `presentation`, `views-solid`, `app-standalone`, `app-spa` | como hoje | contract |
+| `core` (`petshop-core`) | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; a **tabela de rotas** neutra (método, caminho, perfis, função) e o roteador `Request → Response` | contract, wdc-framework-domain |
+| `data-memory` | repositórios sobre `wdc-framework-memory`, diário (IndexedDB e memória), o service worker | core, wdc-framework-memory |
+| `data-sql` | esquema SQL (migrações), tabelas tipadas, repositórios sobre `wdc-framework-sql`, carga da semente | core, wdc-framework-sql |
+| `backend-nest` | aplicativo NestJS: controladores por área que chamam os serviços do `core`, guarda de sessão e perfil, idioma (`Accept-Language`), filtro de exceções → `{ code, message }`; transações por `wdc-framework-persistence` (`pg`); `Dockerfile` e `compose.yaml` (postgres:19 + backend + nginx servindo o `app-spa`) | core, data-sql, wdc-framework-persistence |
+
+`api/` deixa de existir: o que é regra vai para `core`, o que é armazenamento em memória para `data-memory`.
+
+## Decisões
+
+- **Mesma API nos dois lados, provada por teste:** os testes HTTP de hoje (`api/test`) viram uma suíte comum que roda
+  contra o roteador do `core` com `data-memory` e contra o `backend-nest` (PGlite no CI; PostgreSQL 19 com
+  `PETSHOP_PG_URL`).
+- **Textos traduzíveis:** colunas por idioma (`name`, `name_pt`, `name_it`). O idioma do pedido é contexto da execução
+  (no Nest, `AsyncLocalStorage`; no worker, um pedido de cada vez). Na leitura, o campo do mapeamento é a expressão
+  `COALESCE(name_pt, name)` (SQL) ou a função equivalente (memória); na gravação, o repositório grava a coluna do
+  idioma, com as mesmas regras de hoje (`store/localized.ts`).
+- **Ordenação de texto:** colunas de texto com `COLLATE "C"`, como a memória; ordenações "por nome" que a tela mostra
+  usam a comparação do idioma no serviço quando o volume é pequeno (como hoje).
+- **Semente:** a mesma geração determinística para os dois; o PostgreSQL a carrega na primeira partida (ou por
+  `pnpm --filter backend-nest seed`), a memória ao abrir.
+- **Transações:** cada pedido que escreve roda em `required`; no worker, dentro de `exclusive()` da memória.
+- **Arquivos (fotos, anexos):** worker no IndexedDB (como hoje); Nest numa tabela `bytea` (simples, cabe na
+  demonstração).
+
+## Fases
+
+1. `core` + `data-memory` com o worker: a distribuição autocontida volta a funcionar igual, agora sobre o framework
+   (a suíte HTTP de hoje passa sem mudar resultados).
+2. `data-sql` (esquema, repositórios) + suíte HTTP no PGlite.
+3. `backend-nest` + Docker compose + `app-spa`; suíte HTTP contra o Nest em PostgreSQL 19; teste no navegador.
+4. Documentação (README, `docs/levantamento.md`).
+
+## Estado da fase 1 (base pronta)
+
+```
+core/          petshop-core — roteador neutro (route.ts, router.ts, server.ts), http/query/validate, i18n da API,
+               util, images, seed (semente determinística), resources (as rotas)
+  src/data/    context.ts (DataContext: idioma, hoje/agora, usuário), criteria.ts (21 XxxCriteria),
+               repositories.ts (21 XxxRepository + regras comuns), petshop-data.ts (PetshopData, FileStore,
+               PetshopBackend, DemoControl), schema.ts (linhas guardadas, com colunas de tradução), localized.ts
+  src/legacy/  TEMPORÁRIO: a interface do acesso antigo (`ctx.db`)
+data-memory/   petshop-data-memory — tables.ts (MemoryTables + mapeamento dos critérios por idioma),
+               repository.ts (MemoryRepository genérico), backend.ts (MemoryBackend: semente + diário, onCommit,
+               exclusive; createMemoryApi), journal.ts / idb-journal.ts, legacy-store.ts (TEMPORÁRIO), worker.ts
+api-test/      petshop-api-test — a suíte HTTP comum (roteador do core + data-memory) e os testes da base
+```
+
+Decisões tomadas na base:
+
+- **Chaves:** `number` (sequência da tabela; `create` dá o próximo id), `string` nas espécies, e no estoque a chave
+  `StockLevelKey { productId, unitId }` — na memória a tabela guarda pela chave numérica `stockKey(...)` (a do
+  diário, compatível); no SQL será chave primária composta.
+- **`list(criteria)` sem teto:** leitura interna dos serviços (estoque, vendas, relatórios). `fetch` segue o `RowCap`
+  (sem `limit`, mais de 1000 linhas é `InvalidRequestException`). Listagens ao cliente continuam paginadas.
+- **Projeção:** a entidade inteira (a demo não recorta campos); `update` grava a entidade inteira, `save`
+  inclui-ou-substitui e devolve a entidade como o contexto a vê.
+- **Ordem:** sem `orderBy`, a da tabela (a de inclusão), igual ao `all()` de antes — os resultados não mudam.
+- **Transação por pedido:** no `Server.dispatch` do core, toda rota que não é GET roda em
+  `data.transactions.required(...)`. Um erro no meio (inclusive `HttpError` de validação) desfaz o que o pedido
+  gravou (antes ficava gravado); o commit grava no diário (`onCommit`) antes de a resposta sair. A latência simulada
+  acontece fora da vez de atender; no worker, o atendimento roda em `exclusive()`.
+- **Idioma:** o `DataContext.locale` vem do `Accept-Language`; os repositórios entregam e gravam no idioma
+  (`localize`/`delocalize` do core). Critérios de texto traduzível comparam no idioma (as consultas da memória são
+  montadas por idioma). `data.withLocale('pt-BR')` dá os mesmos dados noutro idioma (conteúdo gerado num idioma fixo).
+
+## Como migrar uma área
+
+Áreas migradas: `session`, `units`, `demo`, `files`. Faltam `customers`, `schedule`, `catalog`, `sales`, `reports`,
+`campaigns` (cada uma em `core/src/resources/<área>.ts`). Enquanto não migram, usam `ctx.db` (o adaptador
+`// TEMPORÁRIO` sobre as mesmas MemoryTables: o que uma área grava, a outra lê) e os ajudantes `legacyUnitOf` /
+`legacyAssertUnit` de `route.ts`. Passo a passo para uma área:
+
+1. **Troque `ctx.db` por `ctx.data` no arquivo da área.** Cada coleção tem o seu repositório
+   (`especies` → `species`, `racas` → `breeds`, `tutores` → `customers`, `vacinas` → `vaccines`,
+   `prontuario` → `medicalNotes`, `servicos` → `services`, `atendimentos` → `visits`, `categorias` → `categories`,
+   `fornecedores` → `suppliers`, `produtos` → `products`, `estoque` → `stock`, `movimentos` → `stockMovements`,
+   `pedidos` → `purchaseOrders`, `vendas` → `sales`, `caixas` → `cashRegisters`, `campanhas` → `campaigns`,
+   `arquivos` → `fileRecords`, `unidades` → `units`, `usuarios` → `users`, `senhas` → `passwords`). Tudo é
+   assíncrono: `run` vira `async run` e as funções auxiliares devolvem `Promise`.
+
+   | Antes (`ctx.db`) | Depois (`ctx.data`) |
+   | --- | --- |
+   | `c('x').get(id)` (`undefined`) | `await x.fetchById(id)` (`null`) |
+   | `c('x').all()` | `await x.list(new XCriteria())` |
+   | `c('x').by('campo', v)` / `all().filter(...)` | `await x.list(new XCriteria().campo().eq(v))` (filtre o que o critério não cobre em memória) |
+   | `c('x').all().find(...)` por chave natural | `(await x.fetch(criteria, 0, 1))[0]` |
+   | `c('x').all().some(...)` | `(await x.count(criteria)) > 0` |
+   | `insert('x', campos)` | `await x.create(campos)` |
+   | `put('x', registro)` / `patch(...)` | `await x.save({ ...registro, ...campos })` |
+   | `remove('x', id)` | `await x.delete(new XCriteria().xId().eq(id))` |
+   | `ctx.server.now()` / `today()` | `ctx.data.context.now()` / `today()` |
+   | `unitOf` / `assertUnit` legados | `await unitOf(ctx)` / `await assertUnit(ctx, id)` |
+   | `ctx.server.journal.putBlob/getBlob` | `ctx.data.files.put/get` |
+
+2. **Critério que falta:** acrescente o método em `core/src/data/criteria.ts` (na classe da entidade) e o mapeamento
+   em `data-memory/src/tables.ts` (`addCriterion(nome, coluna)`; texto traduzível com `t('campo')`; lista com
+   `anyItem`). Critério ligado sem mapeamento é recusado (erro), nunca ignorado.
+3. **Ajudantes de `resources/shared.ts`** (`customerRow`, `productRow`, `memo`...) recebem `Store` (legado). Ao migrar
+   a área que é dona de um ajudante, crie a versão assíncrona sobre `PetshopData` ao lado e mantenha a antiga
+   enquanto outra área não migrada a usar. Caches por versão (`memo`) não valem para repositórios: calcule, ou
+   guarde no serviço por `(chave, hoje)` se a medida pedir.
+4. **Nada de `throw` depois de gravar esperando que a gravação fique:** o pedido roda numa transação e o erro a
+   desfaz. Validar antes de gravar continua sendo o padrão.
+5. **Rode** `pnpm typecheck && pnpm test`. A suíte HTTP (`api-test`) é a prova: as respostas não mudam. Quando a
+   última área migrar, apague `core/src/legacy`, `data-memory/src/legacy-store.ts`, `ctx.db`, `PetshopData.legacy`,
+   `legacyUnitOf`/`legacyAssertUnit` e os ajudantes legados de `shared.ts`.
+
+Exemplo (de `units.ts`, `DELETE /usuarios/:id`):
+
+```ts
+// antes
+run(ctx) {
+  const user = getUser(ctx);
+  if (user.id === ctx.user.id) throw conflict('units.deleteSelf');
+  const now = absMinutes(ctx.server.now());
+  const future = ctx.db.c('atendimentos').by('professionalId', user.id).some((v) => v.status !== 'cancelado' && absMinutes(v.start) > now);
+  if (future) throw conflict('units.userHasVisits');
+  ctx.db.remove('usuarios', user.id);
+  ctx.db.remove('senhas', user.id);
+  return undefined;
+},
+
+// depois
+async run(ctx) {
+  const user = await getUser(ctx);
+  if (user.id === ctx.user.id) throw conflict('units.deleteSelf');
+  const now = absMinutes(ctx.data.context.now());
+  const visits = await ctx.data.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelado'));
+  if (visits.some((v) => absMinutes(v.start) > now)) throw conflict('units.userHasVisits');
+  await ctx.data.users.delete(new UserCriteria().userId().eq(user.id));
+  await ctx.data.passwords.delete(new PasswordCriteria().userId().eq(user.id));
+  return undefined;
+},
+```
+
+E `POST /usuarios`: `ctx.db.c('usuarios').all().some((u) => u.login === login)` virou
+`(await ctx.data.users.count(new UserCriteria().login().eq(login))) > 0`, e `ctx.db.insert('usuarios', {...})` virou
+`await ctx.data.users.create({...})`.
