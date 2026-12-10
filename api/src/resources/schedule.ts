@@ -7,7 +7,8 @@
 import { SIZES, VISIT_STATUSES, type AnimalSize, type Service, type User, type Visit, type VisitStatus } from 'petshop-presentation/domain';
 import { badRequest, conflict, created, invalid, notFound } from '../http';
 import { bodyOf, idParam, listBodyOf, queryDate, queryId, unitOf, type Ctx, type Route } from '../route';
-import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, workUnitOf } from '../seed/schedule';
+import { Translator } from '../i18n/i18n';
+import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, serviceCategories, workUnitOf } from '../seed/schedule';
 import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber } from '../util/dates';
 import { int, ints, isoDate, objects, oneOf, str } from '../validate';
 import { visitRow } from './shared';
@@ -201,7 +202,7 @@ export const scheduleRoutes: Route[] = [
         end = checkSlot(ctx, visit.unitId, readServices(ctx, serviceIds), professional, start, visit.id);
       }
       const notes = str(body, 'notes', { label: 'Observações', required: false, max: 500 }) ?? visit.notes;
-      const events = moving && start !== visit.start ? [...visit.events, { at: ctx.server.now(), status: visit.status, userId: ctx.user.id, note: `Remarcado de ${visit.start.replace('T', ' ')} para ${start.replace('T', ' ')}.` }] : visit.events;
+      const events = moving && start !== visit.start ? [...visit.events, { at: ctx.server.now(), status: visit.status, userId: ctx.user.id, ...movedNote(visit.start, start) }] : visit.events;
       return visitRow(ctx.db, ctx.db.put('atendimentos', { ...visit, start, end, professionalId, serviceIds, notes, events }));
     },
   },
@@ -218,7 +219,7 @@ export const scheduleRoutes: Route[] = [
     },
   },
 
-  { method: 'GET', path: '/servicos/categorias', run: () => SERVICE_CATEGORIES },
+  { method: 'GET', path: '/servicos/categorias', run: (ctx) => serviceCategories(ctx.i18n.locale) },
   {
     method: 'GET',
     path: '/servicos',
@@ -260,3 +261,9 @@ export const scheduleRoutes: Route[] = [
     },
   },
 ];
+
+/** A nota de remarcação, gravada nas três colunas (texto gerado pela API: ver `store/localized.ts`). */
+function movedNote(before: string, after: string): { note: string; note_pt: string; note_it: string } {
+  const text = (locale: 'en-US' | 'pt-BR' | 'it-IT') => Translator.of(locale).t('schedule.movedNote', { from: before.replace('T', ' '), to: after.replace('T', ' ') });
+  return { note: text('en-US'), note_pt: text('pt-BR'), note_it: text('it-IT') };
+}

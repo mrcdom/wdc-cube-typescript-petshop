@@ -217,6 +217,7 @@ export const itIT = {
     past: 'Non è possibile prenotare nel passato.',
     moveStatus: 'Solo gli appuntamenti prenotati o confermati possono essere spostati.',
     transition: 'Impossibile passare da "{from}" a "{to}".',
+    movedNote: 'Spostato da {from} a {to}.',
   },
   sales: {
     productMissing: 'Prodotto inesistente o inattivo.',

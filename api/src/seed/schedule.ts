@@ -4,21 +4,31 @@
  * Serviços (40) e a agenda (~25 mil atendimentos: 6 meses atrás e 1 à frente), com a linha do tempo de
  * cada atendimento e as anotações de prontuário das consultas já feitas.
  */
-import type { AnimalSize, Customer, MedicalNote, Pet, Service, Unit, User, Visit, VisitEvent, VisitStatus } from 'petshop-presentation/domain';
+import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus } from 'petshop-presentation/domain';
 import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber, minutesOf, weekday } from '../util/dates';
 import type { Rng } from '../util/random';
+import type { Locale } from '../i18n/i18n';
+import type { Collections } from '../store/schema';
 import type { SeedContext } from './context';
+import { columns, compose, type Text, tx } from './text';
 
 /** Categorias de serviço (o "tipo" da agenda), com a cor na agenda. */
-export const SERVICE_CATEGORIES: readonly { id: string; name: string; color: string }[] = [
-  { id: 'banho', name: 'Banho', color: '#4f9bd9' },
-  { id: 'tosa', name: 'Tosa', color: '#8c6bc8' },
-  { id: 'banho_tosa', name: 'Banho e tosa', color: '#3bb3a0' },
-  { id: 'estetica', name: 'Estética', color: '#e07bb0' },
-  { id: 'consulta', name: 'Consulta', color: '#e0803a' },
-  { id: 'vacina', name: 'Vacina', color: '#d9534f' },
-  { id: 'hospedagem', name: 'Hospedagem', color: '#8aa83b' },
+export const SERVICE_CATEGORIES: readonly { id: string; name: Text; color: string }[] = [
+  { id: 'banho', name: tx('Bath', 'Banho', 'Bagno'), color: '#4f9bd9' },
+  { id: 'tosa', name: tx('Grooming', 'Tosa', 'Toelettatura'), color: '#8c6bc8' },
+  { id: 'banho_tosa', name: tx('Bath and grooming', 'Banho e tosa', 'Bagno e toelettatura'), color: '#3bb3a0' },
+  { id: 'estetica', name: tx('Beauty care', 'Estética', 'Estetica'), color: '#e07bb0' },
+  { id: 'consulta', name: tx('Consultation', 'Consulta', 'Visita'), color: '#e0803a' },
+  { id: 'vacina', name: tx('Vaccine', 'Vacina', 'Vaccino'), color: '#d9534f' },
+  { id: 'hospedagem', name: tx('Boarding', 'Hospedagem', 'Pensione'), color: '#8aa83b' },
 ];
+
+const LANG: Record<Locale, keyof Text> = { 'en-US': 'en', 'pt-BR': 'pt', 'it-IT': 'it' };
+
+/** As categorias de serviço com o nome no idioma do pedido. */
+export function serviceCategories(locale: Locale): { id: string; name: string; color: string }[] {
+  return SERVICE_CATEGORIES.map((c) => ({ id: c.id, name: c.name[LANG[locale]], color: c.color }));
+}
 
 /** Perfil que atende cada categoria. */
 export const CATEGORY_PROFILE: Record<string, User['profile']> = {
@@ -26,31 +36,31 @@ export const CATEGORY_PROFILE: Record<string, User['profile']> = {
   consulta: 'veterinario', vacina: 'veterinario', hospedagem: 'recepcao',
 };
 
-type ServiceDef = readonly [category: string, name: string, minutes: number, priceP: number, factor: number];
+type ServiceDef = readonly [category: string, name: Text, minutes: number, priceP: number, factor: number];
 const SERVICE_DEFS: readonly ServiceDef[] = [
-  ['banho', 'Banho tradicional', 60, 4500, 1.35], ['banho', 'Banho pelo curto', 45, 4000, 1.3], ['banho', 'Banho pelo longo', 75, 5500, 1.4],
-  ['banho', 'Banho medicamentoso', 60, 6500, 1.35], ['banho', 'Banho antipulgas', 60, 6000, 1.35], ['banho', 'Banho de ofurô', 75, 8000, 1.3],
-  ['banho', 'Banho a seco (gatos)', 45, 5500, 1.2], ['banho', 'Banho hipoalergênico', 60, 6000, 1.35],
-  ['tosa', 'Tosa higiênica', 30, 3500, 1.3], ['tosa', 'Tosa na máquina', 60, 6000, 1.4], ['tosa', 'Tosa na tesoura', 90, 8500, 1.4],
-  ['tosa', 'Tosa da raça', 90, 9500, 1.45], ['tosa', 'Tosa bebê', 60, 6500, 1.35], ['tosa', 'Tosa de verão', 60, 6000, 1.4],
-  ['tosa', 'Desembolo', 45, 5000, 1.4], ['tosa', 'Tosa de gatos (leão)', 60, 9000, 1.2],
-  ['banho_tosa', 'Banho e tosa higiênica', 90, 7000, 1.35], ['banho_tosa', 'Banho e tosa na máquina', 105, 9500, 1.4],
-  ['banho_tosa', 'Banho e tosa na tesoura', 120, 12000, 1.4], ['banho_tosa', 'Banho e tosa da raça', 120, 13500, 1.45],
-  ['banho_tosa', 'Pacote mensal (4 banhos)', 60, 16000, 1.35], ['banho_tosa', 'Spa completo', 150, 18000, 1.35],
-  ['estetica', 'Corte de unhas', 15, 2000, 1.2], ['estetica', 'Escovação dental', 20, 2500, 1.2], ['estetica', 'Hidratação de pelos', 30, 4000, 1.3],
-  ['consulta', 'Consulta clínica', 30, 15000, 1], ['consulta', 'Retorno', 20, 0, 1], ['consulta', 'Consulta de emergência', 40, 25000, 1],
-  ['consulta', 'Consulta dermatológica', 40, 22000, 1], ['consulta', 'Check-up anual', 40, 28000, 1.1], ['consulta', 'Consulta de animais silvestres', 40, 24000, 1],
-  ['vacina', 'Vacina V10', 15, 12000, 1], ['vacina', 'Vacina antirrábica', 15, 8000, 1], ['vacina', 'Vacina V5 felina', 15, 14000, 1],
-  ['vacina', 'Vacina gripe canina', 15, 11000, 1], ['vacina', 'Vacina giárdia', 15, 10000, 1], ['vacina', 'Vacina FeLV', 15, 15000, 1],
-  ['hospedagem', 'Creche (diária)', 600, 7000, 1.25], ['hospedagem', 'Hotel (pernoite)', 600, 11000, 1.25], ['hospedagem', 'Day use com recreação', 360, 5500, 1.25],
+  ['banho', tx('Standard bath', 'Banho tradicional', 'Bagno tradizionale'), 60, 4500, 1.35], ['banho', tx('Short-coat bath', 'Banho pelo curto', 'Bagno pelo corto'), 45, 4000, 1.3], ['banho', tx('Long-coat bath', 'Banho pelo longo', 'Bagno pelo lungo'), 75, 5500, 1.4],
+  ['banho', tx('Medicated bath', 'Banho medicamentoso', 'Bagno medicato'), 60, 6500, 1.35], ['banho', tx('Flea bath', 'Banho antipulgas', 'Bagno antipulci'), 60, 6000, 1.35], ['banho', tx('Soaking tub bath', 'Banho de ofurô', 'Bagno in vasca ofurô'), 75, 8000, 1.3],
+  ['banho', tx('Dry bath (cats)', 'Banho a seco (gatos)', 'Bagno a secco (gatti)'), 45, 5500, 1.2], ['banho', tx('Hypoallergenic bath', 'Banho hipoalergênico', 'Bagno ipoallergenico'), 60, 6000, 1.35],
+  ['tosa', tx('Sanitary trim', 'Tosa higiênica', 'Tosatura igienica'), 30, 3500, 1.3], ['tosa', tx('Clipper cut', 'Tosa na máquina', 'Tosatura a macchinetta'), 60, 6000, 1.4], ['tosa', tx('Scissor cut', 'Tosa na tesoura', 'Tosatura a forbice'), 90, 8500, 1.4],
+  ['tosa', tx('Breed-standard cut', 'Tosa da raça', 'Toelettatura di razza'), 90, 9500, 1.45], ['tosa', tx('Puppy cut', 'Tosa bebê', 'Taglio cucciolo'), 60, 6500, 1.35], ['tosa', tx('Summer cut', 'Tosa de verão', 'Tosatura estiva'), 60, 6000, 1.4],
+  ['tosa', tx('Dematting', 'Desembolo', 'Rimozione nodi'), 45, 5000, 1.4], ['tosa', tx('Lion cut (cats)', 'Tosa de gatos (leão)', 'Taglio leone (gatti)'), 60, 9000, 1.2],
+  ['banho_tosa', tx('Bath and sanitary trim', 'Banho e tosa higiênica', 'Bagno e tosatura igienica'), 90, 7000, 1.35], ['banho_tosa', tx('Bath and clipper cut', 'Banho e tosa na máquina', 'Bagno e tosatura a macchinetta'), 105, 9500, 1.4],
+  ['banho_tosa', tx('Bath and scissor cut', 'Banho e tosa na tesoura', 'Bagno e tosatura a forbice'), 120, 12000, 1.4], ['banho_tosa', tx('Bath and breed-standard cut', 'Banho e tosa da raça', 'Bagno e toelettatura di razza'), 120, 13500, 1.45],
+  ['banho_tosa', tx('Monthly package (4 baths)', 'Pacote mensal (4 banhos)', 'Pacchetto mensile (4 bagni)'), 60, 16000, 1.35], ['banho_tosa', tx('Full spa', 'Spa completo', 'Spa completa'), 150, 18000, 1.35],
+  ['estetica', tx('Nail trim', 'Corte de unhas', 'Taglio unghie'), 15, 2000, 1.2], ['estetica', tx('Teeth brushing', 'Escovação dental', 'Pulizia dei denti'), 20, 2500, 1.2], ['estetica', tx('Coat conditioning', 'Hidratação de pelos', 'Trattamento idratante del pelo'), 30, 4000, 1.3],
+  ['consulta', tx('Wellness exam', 'Consulta clínica', 'Visita clinica'), 30, 15000, 1], ['consulta', tx('Follow-up visit', 'Retorno', 'Controllo'), 20, 0, 1], ['consulta', tx('Emergency visit', 'Consulta de emergência', 'Visita d\'urgenza'), 40, 25000, 1],
+  ['consulta', tx('Dermatology consultation', 'Consulta dermatológica', 'Visita dermatologica'), 40, 22000, 1], ['consulta', tx('Annual checkup', 'Check-up anual', 'Check-up annuale'), 40, 28000, 1.1], ['consulta', tx('Exotic animal consultation', 'Consulta de animais silvestres', 'Visita animali esotici'), 40, 24000, 1],
+  ['vacina', tx('DHPP+L vaccine (V10)', 'Vacina V10', 'Vaccino V10'), 15, 12000, 1], ['vacina', tx('Rabies vaccine', 'Vacina antirrábica', 'Vaccino antirabbico'), 15, 8000, 1], ['vacina', tx('Feline FVRCP vaccine (V5)', 'Vacina V5 felina', 'Vaccino felino V5'), 15, 14000, 1],
+  ['vacina', tx('Canine flu vaccine', 'Vacina gripe canina', 'Vaccino influenza canina'), 15, 11000, 1], ['vacina', tx('Giardia vaccine', 'Vacina giárdia', 'Vaccino giardia'), 15, 10000, 1], ['vacina', tx('FeLV vaccine', 'Vacina FeLV', 'Vaccino FeLV'), 15, 15000, 1],
+  ['hospedagem', tx('Daycare (day)', 'Creche (diária)', 'Asilo diurno (giornata)'), 600, 7000, 1.25], ['hospedagem', tx('Hotel (overnight)', 'Hotel (pernoite)', 'Hotel (pernottamento)'), 600, 11000, 1.25], ['hospedagem', tx('Day pass with playtime', 'Day use com recreação', 'Day use con attività ricreative'), 360, 5500, 1.25],
 ];
 
 /** Gera os serviços (ids 1 a 40). */
-export function generateServices(): Service[] {
+export function generateServices(): Collections['servicos'][] {
   return SERVICE_DEFS.map(([category, name, minutes, priceP, factor], index) => {
     const prices = {} as Record<AnimalSize, number>;
     (['P', 'M', 'G', 'GG'] as const).forEach((size, i) => (prices[size] = Math.round((priceP * factor ** i) / 100) * 100));
-    return { id: index + 1, category, name, minutes, prices, color: SERVICE_CATEGORIES.find((c) => c.id === category)!.color };
+    return { id: index + 1, category, ...columns('name', name), minutes, prices, color: SERVICE_CATEGORIES.find((c) => c.id === category)!.color };
   });
 }
 
@@ -66,10 +76,18 @@ export function openHours(unit: Unit, date: string): [number, number] | undefine
   return hours ? [minutesOf(hours[0]), minutesOf(hours[1])] : undefined;
 }
 
-const NOTES = [
-  'Tutor pediu cuidado com as orelhas.', 'Pet agitado com secador.', 'Usar shampoo hipoalergênico.', 'Primeira visita.',
-  'Trazer carteira de vacinação.', 'Levar e buscar (táxi dog).', '', '', '', '', '', '',
+const EMPTY = tx('', '', '');
+const NOTES: readonly Text[] = [
+  tx('Owner asked us to be careful with the ears.', 'Tutor pediu cuidado com as orelhas.', 'Il proprietario chiede attenzione alle orecchie.'),
+  tx('Pet gets nervous with the dryer.', 'Pet agitado com secador.', 'Animale agitato con il phon.'),
+  tx('Use hypoallergenic shampoo.', 'Usar shampoo hipoalergênico.', 'Usare shampoo ipoallergenico.'),
+  tx('First visit.', 'Primeira visita.', 'Prima visita.'),
+  tx('Bring vaccination record.', 'Trazer carteira de vacinação.', 'Portare il libretto delle vaccinazioni.'),
+  tx('Pick-up and drop-off (pet taxi).', 'Levar e buscar (táxi dog).', 'Ritiro e consegna (taxi per animali).'),
+  EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
 ];
+
+const CANCELLED_BY_OWNER = tx('Cancelled by the owner.', 'Cancelado pelo tutor.', 'Annullato dal proprietario.');
 
 /** Gera os atendimentos e as anotações de prontuário das consultas feitas. */
 export function generateVisits(
@@ -79,7 +97,7 @@ export function generateVisits(
   services: readonly Service[],
   customers: readonly Customer[],
   pets: readonly Pet[],
-): { visits: Visit[]; notes: MedicalNote[] } {
+): { visits: Collections['atendimentos'][]; notes: Collections['prontuario'][] } {
   const rng = ctx.rng('agenda');
   const byCategory = new Map<string, Service[]>();
   for (const s of services) byCategory.set(s.category, [...(byCategory.get(s.category) ?? []), s]);
@@ -95,29 +113,29 @@ export function generateVisits(
   const reception = (unitId: number) => users.find((u) => u.profile === 'recepcao' && u.unitIds.includes(unitId)) ?? users[0]!;
   const nowAbs = absMinutes(ctx.now);
   const anchorDay = dayNumber(ctx.anchor);
-  const visits: Visit[] = [];
-  const notes: MedicalNote[] = [];
+  const visits: Collections['atendimentos'][] = [];
+  const notes: Collections['prontuario'][] = [];
 
   const push = (unit: Unit, pet: Pet, chosen: Service[], professional: User, start: number, end: number) => {
     const startIso = dateTimeOfAbs(start);
     const endIso = dateTimeOfAbs(end);
     const desk = reception(unit.id);
     const status = statusOf(rng, start, end, nowAbs);
-    const events: VisitEvent[] = [];
+    const events: Collections['atendimentos']['events'] = [];
     const booked = start - rng.int(1, 20) * 1440 - rng.int(0, 600);
-    events.push({ at: dateTimeOfAbs(Math.min(booked, nowAbs - 60)), status: 'agendado', userId: desk.id, note: '' });
+    events.push({ at: dateTimeOfAbs(Math.min(booked, nowAbs - 60)), status: 'agendado', userId: desk.id, ...columns('note', EMPTY) });
     if (status === 'cancelado') {
-      events.push({ at: dateTimeOfAbs(Math.min(start - rng.int(60, 2000), nowAbs - 30)), status: 'cancelado', userId: desk.id, note: 'Cancelado pelo tutor.' });
+      events.push({ at: dateTimeOfAbs(Math.min(start - rng.int(60, 2000), nowAbs - 30)), status: 'cancelado', userId: desk.id, ...columns('note', CANCELLED_BY_OWNER) });
     } else {
       const flow: VisitStatus[] = ['confirmado', 'em_atendimento', 'pronto', 'entregue'];
       const times = [start - 1440 + rng.int(0, 240), start, end, end + rng.int(10, 40)];
       const last = flow.indexOf(status);
       for (let i = 0; i <= last; i++) {
         const who = flow[i] === 'em_atendimento' || flow[i] === 'pronto' ? professional.id : desk.id;
-        events.push({ at: dateTimeOfAbs(Math.min(times[i]!, nowAbs)), status: flow[i]!, userId: who, note: '' });
+        events.push({ at: dateTimeOfAbs(Math.min(times[i]!, nowAbs)), status: flow[i]!, userId: who, ...columns('note', EMPTY) });
       }
     }
-    const visit: Visit = {
+    const visit: Collections['atendimentos'] = {
       id: visits.length + 1,
       unitId: unit.id,
       petId: pet.id,
@@ -126,7 +144,7 @@ export function generateVisits(
       start: startIso,
       end: endIso,
       status,
-      notes: rng.pick(NOTES),
+      ...columns('notes', rng.pick(NOTES)),
       events,
     };
     visits.push(visit);
@@ -188,18 +206,44 @@ function statusOf(rng: Rng, start: number, end: number, now: number): VisitStatu
   return start - now < 2 * 1440 && rng.chance(0.65) ? 'confirmado' : 'agendado';
 }
 
-const COMPLAINTS = ['coceira', 'falta de apetite', 'vômito', 'diarreia', 'tosse', 'otite', 'claudicação', 'check-up de rotina', 'queda de pelos', 'feridas na pele'];
-const CONDUCTS = ['Prescrito antialérgico por 7 dias.', 'Solicitado hemograma completo.', 'Limpeza auricular e gotas otológicas.', 'Dieta leve por 3 dias.', 'Sem alterações; manter rotina.', 'Agendado retorno em 15 dias.', 'Indicado banho medicamentoso semanal.'];
+const COMPLAINTS: readonly Text[] = [
+  tx('itching', 'coceira', 'prurito'), tx('loss of appetite', 'falta de apetite', 'inappetenza'), tx('vomiting', 'vômito', 'vomito'),
+  tx('diarrhea', 'diarreia', 'diarrea'), tx('cough', 'tosse', 'tosse'), tx('ear infection', 'otite', 'otite'), tx('limping', 'claudicação', 'zoppia'),
+  tx('routine checkup', 'check-up de rotina', 'check-up di routine'), tx('hair loss', 'queda de pelos', 'perdita di pelo'), tx('skin sores', 'feridas na pele', 'ferite sulla pelle'),
+];
+const CONDUCTS: readonly Text[] = [
+  tx('Antihistamine prescribed for 7 days.', 'Prescrito antialérgico por 7 dias.', 'Prescritto antistaminico per 7 giorni.'),
+  tx('Complete blood count ordered.', 'Solicitado hemograma completo.', 'Richiesto emocromo completo.'),
+  tx('Ear cleaning and ear drops.', 'Limpeza auricular e gotas otológicas.', 'Pulizia auricolare e gocce otologiche.'),
+  tx('Bland diet for 3 days.', 'Dieta leve por 3 dias.', 'Dieta leggera per 3 giorni.'),
+  tx('No abnormalities; keep routine.', 'Sem alterações; manter rotina.', 'Nessuna alterazione; mantenere la routine.'),
+  tx('Follow-up scheduled in 15 days.', 'Agendado retorno em 15 dias.', 'Controllo fissato tra 15 giorni.'),
+  tx('Weekly medicated bath recommended.', 'Indicado banho medicamentoso semanal.', 'Consigliato bagno medicato settimanale.'),
+];
+const NOTE_LABELS = {
+  complaint: tx('Complaint', 'Queixa', 'Motivo della visita'),
+  exam: tx('Physical exam', 'Exame físico', 'Esame obiettivo'),
+  temperature: tx('temperature', 'temperatura', 'temperatura'),
+  weight: tx('weight', 'peso', 'peso'),
+  mucosa: tx('mucous membranes pink', 'mucosas normocoradas', 'mucose rosee'),
+  conduct: tx('Plan', 'Conduta', 'Terapia'),
+};
 
-function noteOf(rng: Rng, id: number, visit: Visit, pet: Pet): MedicalNote {
+function noteOf(rng: Rng, id: number, visit: Visit, pet: Pet): Collections['prontuario'] {
   const complaint = rng.pick(COMPLAINTS);
   const weight = pet.weights.at(-1);
-  const temperature = (37.8 + rng.next() * 1.6).toFixed(1).replace('.', ',');
-  const html =
-    `<p><strong>Queixa:</strong> ${complaint}.</p>` +
-    `<p><strong>Exame físico:</strong> temperatura ${temperature} °C${weight ? `, peso ${(weight.grams / 1000).toFixed(1).replace('.', ',')} kg` : ''}; mucosas normocoradas.</p>` +
-    `<p><strong>Conduta:</strong> ${rng.pick(CONDUCTS)}</p>`;
-  return { id, petId: pet.id, date: visit.start, vetId: visit.professionalId, html, attachmentIds: [] };
+  const celsius = 37.8 + rng.next() * 1.6;
+  const conduct = rng.pick(CONDUCTS);
+  // decimal com vírgula em pt e it; com ponto em inglês
+  const num = (l: keyof Text, n: number) => (l === 'en' ? n.toFixed(1) : n.toFixed(1).replace('.', ','));
+  const L = NOTE_LABELS;
+  const html = compose(
+    (l) =>
+      `<p><strong>${L.complaint[l]}:</strong> ${complaint[l]}.</p>` +
+      `<p><strong>${L.exam[l]}:</strong> ${L.temperature[l]} ${num(l, celsius)} °C${weight ? `, ${L.weight[l]} ${num(l, weight.grams / 1000)} kg` : ''}; ${L.mucosa[l]}.</p>` +
+      `<p><strong>${L.conduct[l]}:</strong> ${conduct[l]}</p>`,
+  );
+  return { id, petId: pet.id, date: visit.start, vetId: visit.professionalId, ...columns('html', html), attachmentIds: [] };
 }
 
 /** Atendimento acaba depois do horário? (Usado pela agenda ao mover.) */
