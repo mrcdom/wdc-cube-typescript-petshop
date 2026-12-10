@@ -9,14 +9,15 @@
  *
  * Os pedidos não precisam de vez (`serve` atende direto): cada um tem a sua transação, no seu fluxo assíncrono.
  */
-import { DEFAULT_CONFIG, generate, SEED_VERSION, type CollectionName, type DataContext, type DemoConfig, type DemoState, type FileStore, type PetshopBackend, type PetshopData, type SeedData, type StoredBlob } from 'petshop-backend-domain';
+import { DEFAULT_CONFIG, generate, SEED_VERSION, type CollectionName, type DataContext, type DemoConfig, type DemoState, type FileStore, type PetshopBackend, type PetshopData, type StoredBlob } from 'petshop-backend-domain';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-framework-persistence';
-import { DataGuard, quoteName, type SqlExecutor } from 'wdc-framework-sql';
+import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
 import { migrate } from './migrations';
 import { SqlRepository } from './repository';
 import { serialExecutor } from './serial-executor';
-import { LOAD_ORDER, SQL_TYPE, TABLES } from './tables';
+import { loadSeed } from './load-seed';
+import { LOAD_ORDER } from './tables';
 
 /** Opções do backend SQL. */
 export interface SqlBackendOptions {
@@ -32,43 +33,6 @@ const localToday = () => {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
-
-/** Linhas por comando na carga em lote. */
-const BATCH = 4000;
-
-/**
- * Carrega a semente nas tabelas (que esvazia antes), na transação corrente do executor: um `INSERT ... SELECT` por
- * lote, com as linhas num único parâmetro JSON (`jsonb_to_recordset`), os gatilhos de alteração calados, e as
- * sequências acertadas para depois do maior id, e as estatísticas das tabelas atualizadas (`ANALYZE`).
- */
-export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<void> {
-  await executor.query(`SELECT set_config('petshop.seeding', 'on', true)`, []);
-  await executor.query(`TRUNCATE ${[...LOAD_ORDER, 'arquivos_conteudo', 'demo_change'].join(', ')} RESTART IDENTITY CASCADE`, []);
-  for (const name of LOAD_ORDER) {
-    const { specs, sequence } = TABLES[name];
-    const fields = new Set(specs.map((s) => s.field));
-    const columns = specs.map((s) => quoteName(s.column)).join(', ');
-    const definition = specs.map((s) => `${quoteName(s.column)} ${SQL_TYPE[s.type]}`).join(', ');
-    const text = `INSERT INTO ${name} (${columns}) SELECT ${columns} FROM jsonb_to_recordset($1::jsonb) AS x(${definition})`;
-    const records = seed[name] as unknown as Record<string, unknown>[];
-    for (let start = 0; start < records.length; start += BATCH) {
-      const rows = records.slice(start, start + BATCH).map((record) => {
-        const row: Record<string, unknown> = {};
-        for (const field of Object.keys(record)) if (!fields.has(field)) throw new Error(`${name}: campo da semente sem coluna: ${field}`);
-        for (const spec of specs) row[spec.column] = record[spec.field] ?? null;
-        return row;
-      });
-      await executor.query(text, [JSON.stringify(rows)]);
-    }
-    if (sequence) {
-      await executor.query(`SELECT setval('${name}_id_seq', coalesce((SELECT max(id) FROM ${name}), 0) + 1, false)`, []);
-    }
-  }
-  await executor.query(`SELECT set_config('petshop.seeding', 'off', true)`, []);
-  // estatísticas já na carga: sem elas (até o autovacuum passar), o planejador não usa os índices nas subconsultas
-  // por linha (a situação do tutor levava segundos em vez de dezenas de milissegundos)
-  await executor.query(`ANALYZE ${LOAD_ORDER.join(', ')}`, []);
-}
 
 /** O backend SQL. */
 export class SqlBackend implements PetshopBackend {

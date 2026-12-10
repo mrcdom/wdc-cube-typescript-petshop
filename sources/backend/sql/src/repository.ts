@@ -37,43 +37,14 @@ import {
   type SqlExecutor,
   type SqlRow,
 } from 'wdc-framework-sql';
+import { fromColumn, readExpr, toColumn } from './column-values';
 import { situationExpr } from './customer-situation';
-import { CRITERIA, TABLES, type ColumnSpec, type PetshopTable, type TableMapping } from './tables';
+import { CRITERIA, TABLES, type PetshopTable, type TableMapping } from './tables';
 
 /** Uma linha guardada: o registro com as colunas de tradução (as nulas, e os opcionais nulos, ausentes). */
 type Stored = Record<string, unknown>;
 
 const ALIAS = 't';
-
-/** O valor de uma coluna lida → o do campo. */
-function fromColumn(spec: ColumnSpec, value: unknown): unknown {
-  if (value === null || value === undefined) return null;
-  switch (spec.type) {
-    case 'id':
-    case 'ref':
-    case 'int':
-    case 'float':
-      return Number(value);
-    case 'json':
-      return typeof value === 'string' ? JSON.parse(value) : value;
-    default:
-      return value;
-  }
-}
-
-/** O valor de um campo → o parâmetro da coluna. */
-function toColumn(spec: ColumnSpec, value: unknown): unknown {
-  if (value === undefined || value === null) return null;
-  return spec.type === 'json' ? JSON.stringify(value) : value;
-}
-
-/** A expressão lida de uma coluna: datas e instantes voltam no texto do contrato. */
-function readExpr(t: PetshopTable, spec: ColumnSpec): Field<unknown> {
-  const column = t.cols[spec.column]!;
-  if (spec.type === 'date') return sql`to_char(${column}, 'YYYY-MM-DD')`;
-  if (spec.type === 'ts') return sql`to_char(${column}, 'YYYY-MM-DD"T"HH24:MI')`;
-  return column;
-}
 
 /** Os campos traduzíveis próprios de uma coleção (não os dos itens de listas). */
 const OWN_TRANSLATABLE = Object.fromEntries(
