@@ -24,8 +24,8 @@ export function readSortParam(raw: string | null, allowed: readonly string[]): S
   const terms: SortTerm[] = [];
   for (const part of raw.split(',')) {
     const match = /^([a-zA-Z][a-zA-Z0-9]{0,31}):(asc|desc)$/.exec(part);
-    if (!match) throw badRequest(`Ordenação inválida: "${part}" (use campo:asc ou campo:desc).`);
-    if (!allowed.includes(match[1]!)) throw badRequest(`Não é possível ordenar por "${match[1]}". Campos: ${allowed.join(', ')}.`);
+    if (!match) throw badRequest('request.sortInvalid', { part });
+    if (!allowed.includes(match[1]!)) throw badRequest('request.sortField', { field: match[1]!, allowed: allowed.join(', ') });
     if (!terms.some((t) => t.field === match[1])) terms.push({ field: match[1]!, desc: match[2] === 'desc' });
   }
   return terms;
@@ -60,9 +60,9 @@ export function sortBy<T>(items: readonly T[], terms: readonly SortTerm[], sorta
 export function readPaging(ctx: Ctx): { page: number; size: number } {
   const rawSize = ctx.query.get('size');
   const size = rawSize ? Number(rawSize) : PAGE_SIZES[0];
-  if (!(PAGE_SIZES as readonly number[]).includes(size)) throw badRequest(`Tamanho de página inválido: use ${PAGE_SIZES.join(', ')}.`);
+  if (!(PAGE_SIZES as readonly number[]).includes(size)) throw badRequest('request.pageSize', { sizes: PAGE_SIZES.join(', ') });
   const rawPage = ctx.query.get('page');
-  if (rawPage && !/^\d{1,6}$/.test(rawPage)) throw badRequest('Página inválida.');
+  if (rawPage && !/^\d{1,6}$/.test(rawPage)) throw badRequest('request.page');
   return { page: rawPage ? Number(rawPage) : 0, size };
 }
 

@@ -16,6 +16,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@messageformat/core": "^3.4.1",
     "petshop-presentation": "workspace:*"
   },
   "license": "MIT",

@@ -37,17 +37,17 @@ function overlapping(ctx: Ctx, professionalId: number, start: number, end: numbe
 
 function getVisit(ctx: Ctx): Visit {
   const visit = ctx.db.c('atendimentos').get(idParam(ctx));
-  if (!visit) throw notFound('Atendimento');
+  if (!visit) throw notFound('visit');
   return visit;
 }
 
 function readServices(ctx: Ctx, ids: number[]): Service[] {
-  if (!ids.length) throw invalid('Escolha ao menos um serviço.');
+  if (!ids.length) throw invalid('schedule.serviceRequired');
   const services = ids.map((id) => ctx.db.c('servicos').get(id));
-  if (services.some((s) => !s)) throw invalid('Serviço inexistente.');
+  if (services.some((s) => !s)) throw invalid('schedule.serviceMissing');
   const list = services as Service[];
   const profile = CATEGORY_PROFILE[list[0]!.category];
-  if (list.some((s) => CATEGORY_PROFILE[s.category] !== profile)) throw invalid('Os serviços escolhidos são de profissionais diferentes; agende-os separadamente.');
+  if (list.some((s) => CATEGORY_PROFILE[s.category] !== profile)) throw invalid('schedule.mixedProfessionals');
   return list;
 }
 
@@ -56,22 +56,22 @@ function checkSlot(ctx: Ctx, unitId: number, services: Service[], professional: 
   const unit = ctx.db.c('unidades').get(unitId)!;
   const profile = CATEGORY_PROFILE[services[0]!.category];
   if (professional.profile !== profile && !(profile === 'recepcao' && professional.profile === 'gerente')) {
-    throw invalid(`${professional.name} não atende ${services[0]!.name.toLowerCase()}.`);
+    throw invalid('schedule.notProvided', { professional: professional.name, service: services[0]!.name.toLowerCase() });
   }
   const date = start.slice(0, 10);
   if (!professional.unitIds.includes(unitId) || (professional.unitIds.length > 1 && workUnitOf(professional, date) !== unitId)) {
-    throw conflict(`${professional.name} não trabalha nesta unidade em ${date.split('-').reverse().join('/')}.`);
+    throw conflict('schedule.notWorking', { professional: professional.name, date: ctx.i18n.date(date) });
   }
   const hours = openHours(unit, date);
-  if (!hours) throw invalid('A unidade está fechada neste dia.');
+  if (!hours) throw invalid('schedule.closed');
   const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
   const begin = absMinutes(start);
   const dayStart = dayNumber(date) * 1440;
   const end = Math.min(begin + minutes, profile === 'recepcao' ? dayStart + hours[1] : Infinity);
-  if (begin < dayStart + hours[0] || end > dayStart + hours[1]) throw invalid('Fora do horário de funcionamento da unidade.');
+  if (begin < dayStart + hours[0] || end > dayStart + hours[1]) throw invalid('schedule.outsideHours');
   if (profile !== 'recepcao') {
     const other = overlapping(ctx, professional.id, begin, end, ignoreId);
-    if (other) throw conflict(`Conflito: ${professional.name} já tem atendimento das ${other.start.slice(11)} às ${other.end.slice(11)}.`);
+    if (other) throw conflict('schedule.overlap', { professional: professional.name, start: other.start.slice(11), end: other.end.slice(11) });
   }
   return dateTimeOfAbs(end);
 }
@@ -81,7 +81,7 @@ const SERVICE_PROFILES = ['gerente'] as const;
 function readPrices(value: unknown): Record<AnimalSize, number> {
   const o = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
   const prices = {} as Record<AnimalSize, number>;
-  for (const size of SIZES) prices[size] = int(o, size, { label: `Preço ${size}`, min: 0, max: 10_000_000 });
+  for (const size of SIZES) prices[size] = int(o, size, { label: `Preço ${size}` as const, min: 0, max: 10_000_000 });
   return prices;
 }
 
@@ -105,8 +105,8 @@ export const scheduleRoutes: Route[] = [
       const unitId = unitOf(ctx);
       const from = queryDate(ctx, 'de') ?? ctx.server.now().slice(0, 10);
       const to = queryDate(ctx, 'ate') ?? from;
-      if (to < from) throw badRequest('"ate" antes de "de".');
-      if (dayNumber(to) - dayNumber(from) > MAX_RANGE_DAYS) throw badRequest(`Intervalo máximo de ${MAX_RANGE_DAYS} dias.`);
+      if (to < from) throw badRequest('schedule.rangeOrder');
+      if (dayNumber(to) - dayNumber(from) > MAX_RANGE_DAYS) throw badRequest('schedule.rangeMax', { days: MAX_RANGE_DAYS });
       // banho e tosa vê a própria agenda
       const professionalId = ctx.user.profile === 'banho_tosa' ? ctx.user.id : queryId(ctx, 'profissional');
       const category = ctx.query.get('tipo') || undefined;
@@ -128,7 +128,7 @@ export const scheduleRoutes: Route[] = [
       const unitId = unitOf(ctx);
       const date = queryDate(ctx, 'data') ?? ctx.server.now().slice(0, 10);
       const ids = (ctx.query.get('servicos') ?? '').split(',').filter(Boolean).map(Number);
-      if (ids.some((id) => !Number.isInteger(id))) throw badRequest('Parâmetro "servicos" inválido.');
+      if (ids.some((id) => !Number.isInteger(id))) throw badRequest('schedule.servicesParam');
       const services = readServices(ctx, ids);
       const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
       const profile = CATEGORY_PROFILE[services[0]!.category];
@@ -160,14 +160,14 @@ export const scheduleRoutes: Route[] = [
     async run(ctx) {
       const body = await bodyOf(ctx);
       const unitId = int(body, 'unitId', { label: 'Unidade' });
-      if (!ctx.user.unitIds.includes(unitId)) throw invalid('Você não trabalha nesta unidade.');
+      if (!ctx.user.unitIds.includes(unitId)) throw invalid('schedule.notYourUnit');
       const pet = ctx.db.c('pets').get(int(body, 'petId', { label: 'Pet' }));
-      if (!pet) throw invalid('Pet inexistente.');
+      if (!pet) throw invalid('schedule.petMissing');
       const services = readServices(ctx, ints(body, 'serviceIds', { label: 'Serviços', min: 1 }));
       const professional = ctx.db.c('usuarios').get(int(body, 'professionalId', { label: 'Profissional' }));
-      if (!professional) throw invalid('Profissional inexistente.');
+      if (!professional) throw invalid('schedule.professionalMissing');
       const start = isoDate(body, 'start', { label: 'Início', time: true });
-      if (absMinutes(start) < absMinutes(ctx.server.now()) - 15) throw invalid('Não é possível agendar no passado.');
+      if (absMinutes(start) < absMinutes(ctx.server.now()) - 15) throw invalid('schedule.past');
       const end = checkSlot(ctx, unitId, services, professional, start);
       const visit = ctx.db.insert('atendimentos', {
         unitId,
@@ -192,12 +192,12 @@ export const scheduleRoutes: Route[] = [
       const moving = body['start'] !== undefined || body['professionalId'] !== undefined || body['serviceIds'] !== undefined;
       let { start, end, professionalId, serviceIds } = visit;
       if (moving) {
-        if (visit.status !== 'agendado' && visit.status !== 'confirmado') throw conflict('Só atendimentos agendados ou confirmados podem ser movidos.');
+        if (visit.status !== 'agendado' && visit.status !== 'confirmado') throw conflict('schedule.moveStatus');
         start = isoDate(body, 'start', { label: 'Início', time: true, required: false }) ?? start;
         professionalId = int(body, 'professionalId', { label: 'Profissional', required: false }) ?? professionalId;
         serviceIds = ints(body, 'serviceIds', { label: 'Serviços', required: false, min: 1 }) ?? serviceIds;
         const professional = ctx.db.c('usuarios').get(professionalId);
-        if (!professional) throw invalid('Profissional inexistente.');
+        if (!professional) throw invalid('schedule.professionalMissing');
         end = checkSlot(ctx, visit.unitId, readServices(ctx, serviceIds), professional, start, visit.id);
       }
       const notes = str(body, 'notes', { label: 'Observações', required: false, max: 500 }) ?? visit.notes;
@@ -212,7 +212,7 @@ export const scheduleRoutes: Route[] = [
       const visit = getVisit(ctx);
       const body = await bodyOf(ctx);
       const status = oneOf(body, 'status', VISIT_STATUSES, { label: 'Situação' });
-      if (!NEXT_STATUS[visit.status].includes(status)) throw conflict(`Não é possível passar de "${visit.status}" para "${status}".`);
+      if (!NEXT_STATUS[visit.status].includes(status)) throw conflict('schedule.transition', { from: visit.status, to: status });
       const note = str(body, 'note', { label: 'Observação', required: false, max: 300 }) ?? '';
       return created(visitRow(ctx.db, ctx.db.put('atendimentos', { ...visit, status, events: [...visit.events, { at: ctx.server.now(), status, userId: ctx.user.id, note }] })));
     },
@@ -241,7 +241,7 @@ export const scheduleRoutes: Route[] = [
     profiles: SERVICE_PROFILES,
     async run(ctx) {
       const current = ctx.db.c('servicos').get(idParam(ctx));
-      if (!current) throw notFound('Serviço');
+      if (!current) throw notFound('service');
       return ctx.db.put('servicos', { ...current, ...readService(await bodyOf(ctx), current) });
     },
   },
@@ -253,7 +253,7 @@ export const scheduleRoutes: Route[] = [
       const list = objects({ list: await listBodyOf(ctx) }, 'list', { label: 'Preços' });
       const updates = list.map((o) => {
         const service = ctx.db.c('servicos').get(int(o, 'id', { label: 'Serviço' }));
-        if (!service) throw invalid('Serviço inexistente.');
+        if (!service) throw invalid('schedule.serviceMissing');
         return { ...service, prices: readPrices(o['prices']) };
       });
       return updates.map((s) => ctx.db.put('servicos', s));

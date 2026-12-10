@@ -5,7 +5,7 @@
  * Três formas de resposta: tabela (`rows`), árvore (`tree`: nome, valor, filhos) e grafo (`nodes`,
  * `links`).
  */
-import { PAYMENT_METHODS, type Sale } from 'petshop-presentation/domain';
+import { PAYMENT_METHODS, type PaymentMethod, type Sale } from 'petshop-presentation/domain';
 import { notFound } from '../http';
 import { assertUnit, queryChoice, queryId, type Ctx, type Route } from '../route';
 import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, workUnitOf } from '../seed/schedule';
@@ -21,8 +21,6 @@ export interface ReportTree {
   value: number;
   children?: ReportTree[];
 }
-
-const METHOD_LABELS: Record<string, string> = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', fiado: 'Fiado' };
 
 interface Scope {
   units: number[];
@@ -68,7 +66,7 @@ function categoryTree(ctx: Ctx, leafValue: (categoryId: number) => number, leafC
         const extra = leafChildren?.(c.id);
         return { id: `c${c.id}`, name: c.name, value: extra ? 0 : leafValue(c.id), ...(extra && { children: extra }) };
       });
-  return prune({ id: 'raiz', name: 'Catálogo', value: 0, children: build(null) });
+  return prune({ id: 'raiz', name: ctx.i18n.t('reports.catalog'), value: 0, children: build(null) });
 }
 
 const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
@@ -81,12 +79,12 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       const row = byDay.get(s.at.slice(0, 10))!;
       row[`u${s.unitId}`] = (row[`u${s.unitId}`] as number) + s.total;
     }
-    return { columns: [{ key: 'date', label: 'Dia' }, ...units.map((u) => ({ key: `u${u.id}`, label: u.name }))], rows: [...byDay.values()] };
+    return { columns: [{ key: 'date', label: ctx.i18n.field('Dia') }, ...units.map((u) => ({ key: `u${u.id}`, label: u.name }))], rows: [...byDay.values()] };
   },
   'vendas-por-forma'(ctx) {
-    const totals = new Map<string, number>(PAYMENT_METHODS.map((m) => [m, 0]));
+    const totals = new Map<PaymentMethod, number>(PAYMENT_METHODS.map((m) => [m, 0]));
     for (const s of paidSales(ctx, scopeOf(ctx))) for (const p of s.payments) totals.set(p.method, totals.get(p.method)! + p.amount);
-    return { columns: [{ key: 'label', label: 'Forma' }, { key: 'value', label: 'Valor' }], rows: [...totals].map(([method, value]) => ({ method, label: METHOD_LABELS[method]!, value })) };
+    return { columns: [{ key: 'label', label: ctx.i18n.field('Forma') }, { key: 'value', label: ctx.i18n.field('Valor') }], rows: [...totals].map(([method, value]) => ({ method, label: ctx.i18n.t(`reports.methods.${method}`), value })) };
   },
   'vendas-por-vendedor'(ctx) {
     const totals = new Map<number, { value: number; count: number }>();
@@ -97,7 +95,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       totals.set(s.sellerId, t);
     }
     return {
-      columns: [{ key: 'seller', label: 'Vendedor' }, { key: 'value', label: 'Valor' }, { key: 'count', label: 'Vendas' }],
+      columns: [{ key: 'seller', label: ctx.i18n.field('Vendedor') }, { key: 'value', label: ctx.i18n.field('Valor') }, { key: 'count', label: ctx.i18n.field('Vendas') }],
       rows: [...totals].map(([id, t]) => ({ sellerId: id, seller: userName(ctx.db, id), ...t })).sort((a, b) => b.value - a.value),
     };
   },
@@ -112,7 +110,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       byState.set(stateOf(c.unitId), row);
     }
     for (const s of paidSales(ctx, scope)) byState.get(stateOf(s.unitId))!.revenue += s.total;
-    return { columns: [{ key: 'state', label: 'UF' }, { key: 'customers', label: 'Tutores' }, { key: 'revenue', label: 'Faturamento' }], rows: [...byState].map(([state, r]) => ({ id: `BR-${state}`, state, ...r })) };
+    return { columns: [{ key: 'state', label: ctx.i18n.field('UF') }, { key: 'customers', label: ctx.i18n.field('Tutores') }, { key: 'revenue', label: ctx.i18n.field('Faturamento') }], rows: [...byState].map(([state, r]) => ({ id: `BR-${state}`, state, ...r })) };
   },
   catalogo(ctx) {
     const scope = scopeOf(ctx);
@@ -171,7 +169,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
     }
     const tree: ReportTree = {
       id: 'raiz',
-      name: 'Serviços',
+      name: ctx.i18n.t('reports.services'),
       value: 0,
       children: SERVICE_CATEGORIES.map((cat) => ({
         id: cat.id,
@@ -181,7 +179,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
           .c('servicos')
           .all()
           .filter((s) => s.category === cat.id)
-          .map((s) => ({ id: `s${s.id}`, name: s.name, value: 0, children: [...(byService.get(s.id) ?? [])].map(([size, value]) => ({ id: `s${s.id}-${size}`, name: `Porte ${size}`, value })) })),
+          .map((s) => ({ id: `s${s.id}`, name: s.name, value: 0, children: [...(byService.get(s.id) ?? [])].map(([size, value]) => ({ id: `s${s.id}-${size}`, name: ctx.i18n.t('reports.size', { size }), value })) })),
       })),
     };
     return { tree: prune(tree) };
@@ -198,7 +196,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
     }
     const tree: ReportTree = {
       id: 'raiz',
-      name: 'Pets atendidos',
+      name: ctx.i18n.t('reports.pets'),
       value: 0,
       children: SPECIES.map((sp) => ({
         id: sp.id,
@@ -224,7 +222,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       row[category] = (row[category] as number) + 1;
       weeks.set(monday, row);
     }
-    return { columns: [{ key: 'week', label: 'Semana' }, ...SERVICE_CATEGORIES.map((c) => ({ key: c.id, label: c.name }))], rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))) };
+    return { columns: [{ key: 'week', label: ctx.i18n.field('Semana') }, ...SERVICE_CATEGORIES.map((c) => ({ key: c.id, label: c.name }))], rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))) };
   },
   'comprados-juntos'(ctx) {
     const scope = scopeOf(ctx, '90d');
@@ -236,7 +234,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       productId = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     }
     const center = productId === undefined ? undefined : ctx.db.c('produtos').get(productId);
-    if (!center) throw notFound('Produto');
+    if (!center) throw notFound('product');
     const together = new Map<number, number>();
     for (const s of sales) {
       if (!s.items.some((i) => i.kind === 'produto' && i.refId === center.id)) continue;
@@ -250,8 +248,8 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
   },
   peso(ctx) {
     const pet = ctx.db.c('pets').get(queryId(ctx, 'pet') ?? 0);
-    if (!pet) throw notFound('Pet');
-    return { columns: [{ key: 'date', label: 'Data' }, { key: 'kg', label: 'Peso (kg)' }], rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })) };
+    if (!pet) throw notFound('pet');
+    return { columns: [{ key: 'date', label: ctx.i18n.field('Data') }, { key: 'kg', label: ctx.i18n.field('Peso (kg)') }], rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })) };
   },
 };
 
@@ -356,7 +354,7 @@ export const reportRoutes: Route[] = [
     path: '/relatorios/:nome',
     run(ctx) {
       const report = REPORTS[ctx.params['nome'] ?? ''];
-      if (!report) throw notFound('Relatório');
+      if (!report) throw notFound('report');
       return report(ctx);
     },
   },

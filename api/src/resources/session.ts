@@ -7,6 +7,7 @@
  */
 import { DEMO_PASSWORD, type Session, type User } from 'petshop-presentation/domain';
 import { HttpError } from '../http';
+import { msg } from '../i18n/i18n';
 import { bodyOf, type Route } from '../route';
 import type { Store } from '../store/store';
 import { hashText } from '../util/random';
@@ -41,10 +42,10 @@ export const sessionRoutes: Route[] = [
     auth: false,
     async run(ctx) {
       const body = await bodyOf(ctx).catch(() => ({}) as Record<string, unknown>);
-      if (typeof body['login'] !== 'string' || typeof body['password'] !== 'string') throw new HttpError(422, 'pedido', 'Informe o usuário e a senha.');
+      if (typeof body['login'] !== 'string' || typeof body['password'] !== 'string') throw new HttpError(422, 'pedido', msg('session.credentialsRequired'));
       const login = body['login'].trim().toLowerCase();
       const user = ctx.db.c('usuarios').all().find((candidate) => candidate.login === login);
-      if (!user || !checkPassword(ctx.db, user, body['password'])) throw new HttpError(401, 'credenciais', 'Usuário ou senha inválidos.');
+      if (!user || !checkPassword(ctx.db, user, body['password'])) throw new HttpError(401, 'credenciais', msg('session.credentialsInvalid'));
       return sessionOf(ctx.db, user, `demo.${user.id}.${Math.random().toString(36).slice(2, 10)}`);
     },
   },
@@ -63,7 +64,7 @@ export const sessionRoutes: Route[] = [
     auth: false,
     async run(ctx) {
       const body = await bodyOf(ctx).catch(() => ({}) as Record<string, unknown>);
-      if (typeof body['login'] !== 'string' || !body['login'].trim()) throw new HttpError(422, 'pedido', 'Informe o usuário.');
+      if (typeof body['login'] !== 'string' || !body['login'].trim()) throw new HttpError(422, 'pedido', msg('session.loginRequired'));
       return undefined;
     },
   },

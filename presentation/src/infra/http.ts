@@ -4,6 +4,7 @@
  * Cliente HTTP da API: base do endereço, token da sessão e política de 401. Nada de negócio aqui.
  */
 import { ApiError, type ApiErrorBody } from '../domain/errors';
+import { I18n } from '../i18n/i18n';
 import { readStored, writeStored } from './storage';
 
 const TOKEN_KEY = 'petshop:token';
@@ -62,7 +63,8 @@ export class HttpClient {
     contentType: string | undefined,
     accept = 'application/json',
   ): Promise<Response> {
-    const headers: Record<string, string> = { Accept: accept };
+    // a API responde as mensagens no idioma da interface (negociação padrão por `Accept-Language`)
+    const headers: Record<string, string> = { Accept: accept, 'Accept-Language': I18n.INSTANCE.locale };
     const token = this.token;
     if (token) headers['Authorization'] = `Bearer ${token}`;
     if (body !== undefined && contentType) headers['Content-Type'] = contentType;

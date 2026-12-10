@@ -14,7 +14,7 @@ import { categoryPath } from './shared';
 /** Id do arquivo `/img/x/<id>.svg`. */
 function svgId(ctx: Ctx): number {
   const match = /^(\d{1,9})\.svg$/.exec(ctx.params['file'] ?? '');
-  if (!match) throw notFound('Imagem');
+  if (!match) throw notFound('image');
   return Number(match[1]);
 }
 
@@ -28,7 +28,7 @@ export const demoRoutes: Route[] = [
     simulate: false,
     run(ctx) {
       const pet = ctx.db.c('pets').get(svgId(ctx));
-      if (!pet) throw notFound('Pet');
+      if (!pet) throw notFound('pet');
       const breed = pet.breedId ? ctx.db.c('racas').get(pet.breedId) : undefined;
       const variant = Number(ctx.query.get('v') ?? 0) || 0;
       return svgResponse(petSvg({ id: pet.id, name: pet.name, speciesId: pet.speciesId, color: COAT_COLORS[pet.coat] ?? '#b08a64', group: breed?.group ?? '', variant }));
@@ -41,7 +41,7 @@ export const demoRoutes: Route[] = [
     simulate: false,
     run(ctx) {
       const product = ctx.db.c('produtos').get(svgId(ctx));
-      if (!product) throw notFound('Produto');
+      if (!product) throw notFound('product');
       const brand = BRANDS.find((b) => product.name.includes(b)) ?? product.name.split(' ')[0]!;
       return svgResponse(productSvg({ id: product.id, name: product.name, root: categoryPath(ctx.db, product.categoryId)[0] ?? '', brand }));
     },
@@ -53,7 +53,7 @@ export const demoRoutes: Route[] = [
     simulate: false,
     run(ctx) {
       const user = ctx.db.c('usuarios').get(svgId(ctx));
-      if (!user) throw notFound('Usuário');
+      if (!user) throw notFound('user');
       return svgResponse(avatarSvg(user.initials, user.hue, user.name));
     },
   },
@@ -64,7 +64,7 @@ export const demoRoutes: Route[] = [
     simulate: false,
     run(ctx) {
       const customer = ctx.db.c('tutores').get(svgId(ctx));
-      if (!customer) throw notFound('Tutor');
+      if (!customer) throw notFound('customer');
       const parts = customer.name.split(' ');
       return svgResponse(avatarSvg(`${parts[0]![0]}${parts.at(-1)![0]}`, (customer.id * 37) % 360, customer.name));
     },
@@ -91,7 +91,7 @@ export const demoRoutes: Route[] = [
     simulate: false,
     run(ctx) {
       const unit = ctx.db.c('unidades').get(svgId(ctx));
-      if (!unit) throw notFound('Unidade');
+      if (!unit) throw notFound('unit');
       return svgResponse(unitLogoSvg(unit.id, unit.name));
     },
   },
@@ -102,10 +102,10 @@ export const demoRoutes: Route[] = [
     simulate: false,
     run(ctx) {
       const task = ctx.server.tasks.get(Number(ctx.params['id']));
-      if (!task) throw notFound('Tarefa');
+      if (!task) throw notFound('task');
       const progress = Math.min(1, (ctx.server.clock() - task.startedAt) / Math.max(1, task.duration));
       const done = progress >= 1;
-      return { id: task.id, kind: task.kind, progress, done, ...(done && (task.error !== undefined ? { error: task.error } : { result: task.result })) };
+      return { id: task.id, kind: task.kind, progress, done, ...(done && (task.error !== undefined ? { error: ctx.i18n.t(task.error) } : { result: task.result })) };
     },
   },
 
@@ -130,12 +130,12 @@ export const demoRoutes: Route[] = [
       const num = (field: string, min: number, max: number, fallback: number) => {
         const value = body[field];
         if (value === undefined) return fallback;
-        if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw badRequest(`"${field}" deve estar entre ${min} e ${max}.`);
+        if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw badRequest('demo.range', { field, min, max });
         return value;
       };
       const latencyMin = Math.round(num('latencyMin', 0, 10_000, meta.config.latencyMin));
       const latencyMax = Math.round(num('latencyMax', 0, 10_000, meta.config.latencyMax));
-      if (latencyMax < latencyMin) throw badRequest('"latencyMax" menor que "latencyMin".');
+      if (latencyMax < latencyMin) throw badRequest('demo.latency');
       const failRate = num('failRate', 0, 1, meta.config.failRate);
       await ctx.server.setConfig({ latencyMin, latencyMax, failRate });
       return { latencyMin, latencyMax, failRate, anchor: meta.anchor, seedVersion: meta.seedVersion };

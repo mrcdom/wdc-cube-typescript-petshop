@@ -29,7 +29,7 @@ const CUSTOMER_SORT: Sortable<CustomerRow> = {
 
 function getCustomer(ctx: Ctx, id = idParam(ctx)): Customer {
   const customer = ctx.db.c('tutores').get(id);
-  if (!customer) throw notFound('Tutor');
+  if (!customer) throw notFound('customer');
   return customer;
 }
 
@@ -40,15 +40,15 @@ function readCustomer(ctx: Ctx, body: Record<string, unknown>, current?: Custome
   let cpf = current?.cpf ?? '';
   if (body['cpf'] !== undefined || !partial) {
     cpf = onlyDigits(str(body, 'cpf', { label: 'CPF' }));
-    if (!isValidCpf(cpf)) throw invalid('CPF inválido.');
-    if (ctx.db.c('tutores').all().some((c) => c.cpf === cpf && c.id !== current?.id)) throw conflict('Já existe um tutor com este CPF.');
+    if (!isValidCpf(cpf)) throw invalid('customers.cpfInvalid');
+    if (ctx.db.c('tutores').all().some((c) => c.cpf === cpf && c.id !== current?.id)) throw conflict('customers.cpfTaken');
   }
   let phones = current?.phones ?? [];
   if (body['phones'] !== undefined || !partial) {
-    if (!Array.isArray(body['phones']) || !body['phones'].length) throw invalid('Informe ao menos um telefone.');
+    if (!Array.isArray(body['phones']) || !body['phones'].length) throw invalid('customers.phoneRequired');
     phones = body['phones'].map((p) => {
       const digits = onlyDigits(String(p));
-      if (digits.length < 10 || digits.length > 11) throw invalid(`Telefone inválido: ${String(p)}.`);
+      if (digits.length < 10 || digits.length > 11) throw invalid('customers.phoneInvalid', { phone: String(p) });
       return digits;
     });
   }
@@ -56,17 +56,17 @@ function readCustomer(ctx: Ctx, body: Record<string, unknown>, current?: Custome
   let cep = current?.cep ?? '';
   if (body['cep'] !== undefined) {
     cep = onlyDigits(str(body, 'cep', { label: 'CEP', required: false }) ?? '');
-    if (cep && cep.length !== 8) throw invalid('CEP deve ter 8 dígitos.');
+    if (cep && cep.length !== 8) throw invalid('customers.cepLength');
   }
   const address = str(body, 'address', { label: 'Endereço', required: false, max: 200 }) ?? current?.address ?? '';
   let referredBy = current?.referredBy ?? null;
   if (body['referredBy'] !== undefined) {
     referredBy = body['referredBy'] === null ? null : int(body, 'referredBy', { label: 'Indicado por' });
-    if (referredBy !== null && (!ctx.db.c('tutores').get(referredBy) || referredBy === current?.id)) throw invalid('Quem indicou não existe.');
+    if (referredBy !== null && (!ctx.db.c('tutores').get(referredBy) || referredBy === current?.id)) throw invalid('customers.referrerMissing');
   }
   const marketing = bool(body, 'marketing', { label: 'Aceita marketing', required: false }) ?? current?.marketing ?? false;
   const unitId = int(body, 'unitId', { label: 'Unidade', required: false }) ?? current?.unitId ?? ctx.user.unitIds[0]!;
-  if (!ctx.db.c('unidades').get(unitId)) throw invalid('Unidade inexistente.');
+  if (!ctx.db.c('unidades').get(unitId)) throw invalid('customers.unitMissing');
   return { name, cpf, phones, email, cep, address, referredBy, marketing, unitId };
 }
 
@@ -84,7 +84,7 @@ const PET_SORT: Sortable<PetRow> = {
 
 function getPet(ctx: Ctx, id = idParam(ctx)): Pet {
   const pet = ctx.db.c('pets').get(id);
-  if (!pet) throw notFound('Pet');
+  if (!pet) throw notFound('pet');
   return pet;
 }
 
@@ -95,7 +95,7 @@ function readParent(ctx: Ctx, body: Record<string, unknown>, field: 'fatherId' |
   const parent = ctx.db.c('pets').get(id);
   const sex = field === 'fatherId' ? 'M' : 'F';
   if (!parent || parent.id === current?.id || parent.speciesId !== speciesId || parent.sex !== sex) {
-    throw invalid(`${field === 'fatherId' ? 'Pai' : 'Mãe'} inválido: precisa ser um pet da mesma espécie e do sexo ${sex}.`);
+    throw invalid('customers.parentInvalid', { parent: field === 'fatherId' ? 'father' : 'mother', sex });
   }
   return id;
 }
@@ -104,24 +104,24 @@ function readParent(ctx: Ctx, body: Record<string, unknown>, field: 'fatherId' |
 function readPet(ctx: Ctx, body: Record<string, unknown>, current?: Pet): Omit<Pet, 'id'> {
   const partial = current !== undefined;
   const customerId = int(body, 'customerId', { label: 'Tutor', required: !partial }) ?? current!.customerId;
-  if (!ctx.db.c('tutores').get(customerId)) throw invalid('Tutor inexistente.');
+  if (!ctx.db.c('tutores').get(customerId)) throw invalid('customers.customerMissing');
   const name = str(body, 'name', { label: 'Nome', max: 40, required: !partial }) ?? current!.name;
   const speciesId = str(body, 'speciesId', { label: 'Espécie', required: !partial }) ?? current!.speciesId;
-  if (!ctx.db.c('especies').get(speciesId)) throw invalid('Espécie inexistente.');
+  if (!ctx.db.c('especies').get(speciesId)) throw invalid('customers.speciesMissing');
   let breedId = current?.breedId ?? null;
   if (body['breedId'] !== undefined) breedId = body['breedId'] === null ? null : int(body, 'breedId', { label: 'Raça' });
-  if (breedId !== null && ctx.db.c('racas').get(breedId)?.speciesId !== speciesId) throw invalid('A raça não é da espécie escolhida.');
+  if (breedId !== null && ctx.db.c('racas').get(breedId)?.speciesId !== speciesId) throw invalid('customers.breedSpecies');
   const size = oneOf(body, 'size', SIZES, { label: 'Porte', required: !partial }) ?? current!.size;
   const sex = oneOf(body, 'sex', ['M', 'F'] as const, { label: 'Sexo', required: !partial }) ?? current!.sex;
   const coat = str(body, 'coat', { label: 'Pelagem', required: false, max: 40 }) ?? current?.coat ?? '';
   let birth = current?.birth ?? null;
   if (body['birth'] !== undefined) birth = body['birth'] === null ? null : isoDate(body, 'birth', { label: 'Nascimento' });
-  if (birth && birth > ctx.server.now().slice(0, 10)) throw invalid('Nascimento no futuro.');
+  if (birth && birth > ctx.server.now().slice(0, 10)) throw invalid('customers.birthFuture');
   const neutered = bool(body, 'neutered', { label: 'Castrado', required: false }) ?? current?.neutered ?? false;
   const allergies = str(body, 'allergies', { label: 'Alergias', required: false, max: 200 }) ?? current?.allergies ?? '';
   let weights = current?.weights ?? [];
   if (body['weights'] !== undefined) {
-    if (!Array.isArray(body['weights'])) throw invalid('Pesagens deve ser uma lista.');
+    if (!Array.isArray(body['weights'])) throw invalid('customers.weightsList');
     weights = body['weights']
       .map((w: unknown) => {
         const o = (typeof w === 'object' && w !== null ? w : {}) as Record<string, unknown>;
@@ -132,7 +132,7 @@ function readPet(ctx: Ctx, body: Record<string, unknown>, current?: Pet): Omit<P
   let photoIds = current?.photoIds ?? [];
   if (body['photoIds'] !== undefined) {
     photoIds = ints(body, 'photoIds', { label: 'Fotos' });
-    if (photoIds.some((id) => !current?.photoIds.includes(id))) throw invalid('Fotos: só é possível reordenar ou retirar fotos já enviadas.');
+    if (photoIds.some((id) => !current?.photoIds.includes(id))) throw invalid('customers.photos');
   }
   let mainPhotoId = current?.mainPhotoId ?? null;
   if (body['mainPhotoId'] !== undefined) mainPhotoId = body['mainPhotoId'] === null ? null : int(body, 'mainPhotoId', { label: 'Foto principal' });
@@ -219,7 +219,7 @@ export const customerRoutes: Route[] = [
       const pets = ctx.db.c('pets').by('customerId', customer.id);
       const visits = pets.some((p) => ctx.db.c('atendimentos').by('petId', p.id).length > 0);
       const sales = ctx.db.c('vendas').by('customerId', customer.id).length > 0;
-      if (visits || sales) throw conflict('O tutor tem atendimentos ou compras registrados e não pode ser excluído.');
+      if (visits || sales) throw conflict('customers.customerInUse');
       for (const pet of [...pets]) removePet(ctx, pet);
       ctx.db.remove('tutores', customer.id);
       return undefined;
@@ -287,7 +287,7 @@ export const customerRoutes: Route[] = [
     profiles: ['gerente', 'recepcao'],
     run(ctx) {
       const pet = getPet(ctx);
-      if (ctx.db.c('atendimentos').by('petId', pet.id).length) throw conflict('O pet tem atendimentos registrados e não pode ser excluído.');
+      if (ctx.db.c('atendimentos').by('petId', pet.id).length) throw conflict('customers.petInUse');
       removePet(ctx, pet);
       return undefined;
     },
@@ -308,10 +308,10 @@ export const customerRoutes: Route[] = [
       const items = list.map((raw) => {
         const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
         const id = int(o, 'id', { label: 'Id da vacina', required: false });
-        if (id !== undefined && !current.some((v) => v.id === id)) throw invalid(`Vacina ${id} não é deste pet.`);
+        if (id !== undefined && !current.some((v) => v.id === id)) throw invalid('customers.vaccineNotOfPet', { id });
         const date = isoDate(o, 'date', { label: 'Data da vacina' });
         const next = o['next'] === null || o['next'] === undefined || o['next'] === '' ? null : isoDate(o, 'next', { label: 'Próxima dose' });
-        if (next && next < date) throw invalid('A próxima dose não pode ser antes da aplicação.');
+        if (next && next < date) throw invalid('customers.vaccineNextDose');
         return { id, petId: pet.id, name: str(o, 'name', { label: 'Vacina', max: 60 }), date, batch: str(o, 'batch', { label: 'Lote', required: false, max: 30 }) ?? '', next };
       });
       const keep = new Set(items.map((i) => i.id).filter((id) => id !== undefined));
@@ -333,12 +333,12 @@ export const customerRoutes: Route[] = [
     method: 'POST',
     path: '/pets/:id/prontuario',
     async run(ctx) {
-      if (ctx.user.profile !== 'veterinario' && ctx.user.profile !== 'gerente') throw forbidden('Só veterinários escrevem no prontuário.');
+      if (ctx.user.profile !== 'veterinario' && ctx.user.profile !== 'gerente') throw forbidden('customers.recordVetOnly');
       const pet = getPet(ctx);
       const body = await bodyOf(ctx);
       const html = sanitizeHtml(str(body, 'html', { label: 'Anotação', max: 50_000 }));
       const attachmentIds = ints(body, 'attachmentIds', { label: 'Anexos', required: false }) ?? [];
-      for (const id of attachmentIds) if (!ctx.db.c('arquivos').get(id)) throw invalid(`Anexo ${id} não existe.`);
+      for (const id of attachmentIds) if (!ctx.db.c('arquivos').get(id)) throw invalid('customers.attachmentMissing', { id });
       const note = ctx.db.insert('prontuario', { petId: pet.id, date: ctx.server.now(), vetId: ctx.user.id, html, attachmentIds });
       return created({ ...note, vetName: ctx.user.name });
     },
@@ -396,7 +396,7 @@ export const customerRoutes: Route[] = [
     path: '/cep/:cep',
     run(ctx) {
       const info = cepInfo(ctx.params['cep'] ?? '');
-      if (!info) throw notFound('CEP');
+      if (!info) throw notFound('cep');
       return info;
     },
   },
