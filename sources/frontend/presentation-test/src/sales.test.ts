@@ -1,93 +1,16 @@
 /*
- * Vendas: lista do servidor com filtros, ordem e página no endereço; detalhe em diálogo (cancelar
- * avisa a lista, fechar não); exportação CSV montada pela apresentação e testada sem navegador.
+ * Vendas: lista do servidor com filtros, ordem e página no endereço; exportação CSV montada pela
+ * apresentação e testada sem navegador.
  */
-import { SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate, UserQuery, type SortTerm } from 'petshop-shared-api';
+import { SaleExport, SaleQuery } from 'petshop-shared-api';
 import { FileSaver } from 'petshop-frontend-presentation/infra';
-import {
-  SaleDetailScope,
-  salesCsv,
-  SalesScope,
-  type SaleDetail,
-  type SaleSummary,
-  type SalesPage,
-} from 'petshop-frontend-presentation/sales';
+import { salesCsv, SalesScope } from 'petshop-frontend-presentation/sales';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RestrictedScope } from 'petshop-frontend-presentation/restricted';
-import { holdAction, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { holdAction, mockAction, screenOf } from './harness';
+import { summary, pageOf, mockList, start } from './sales.fixture';
 
 afterEach(() => vi.restoreAllMocks());
-
-function summary(id: number, extra: Partial<SaleSummary> = {}): SaleSummary {
-  return {
-    id,
-    unitId: 1,
-    cashId: 3,
-    sellerId: 2,
-    customerId: 10,
-    status: 'paga',
-    payments: [{ method: 'pix', amount: 12345, installments: 1 }],
-    total: 12345,
-    at: '2026-12-03T14:05',
-    sellerName: 'Bruno Lima',
-    customerName: 'Carla Souza',
-    unitName: 'São Paulo',
-    itemCount: 2,
-    methods: ['pix'],
-    ...extra,
-  };
-}
-
-function pageOf(items: SaleSummary[], page = 0, total = items.length): SalesPage {
-  return { items, total, page, size: 25, sum: items.reduce((sum, sale) => sum + sale.total, 0) };
-}
-
-/** A consulta que a lista mandou, lida dos parâmetros da ação (como as asserções a comparam). */
-interface ListQuery {
-  unitId: number;
-  period: string;
-  sellerId?: number | undefined;
-  method?: string | undefined;
-  page: number;
-  size: number;
-  sort: SortTerm[];
-}
-
-function queryOf(action: SaleQuery | SaleExport): ListQuery {
-  const q = action.queryParams;
-  const sort = typeof q['sort'] === 'string' ? q['sort'].split(',').map((term) => ({ field: term.split(':')[0]!, desc: term.endsWith(':desc') })) : [];
-  return {
-    unitId: q['unidade'] as number,
-    period: q['periodo'] as string,
-    sellerId: q['vendedor'] as number | undefined,
-    method: q['forma'] as string | undefined,
-    page: q['page'] as number,
-    size: q['size'] as number,
-    sort,
-  };
-}
-
-function mockList(answer: (query: ListQuery) => SalesPage = () => pageOf([summary(1), summary(2)])) {
-  mockAction(UserQuery, () => ({
-    users: [
-      { id: 2, name: 'Bruno Lima', profile: 'caixa', unitIds: [1] },
-      { id: 5, name: 'Dora Alves', profile: 'veterinario', unitIds: [1] },
-      { id: 6, name: 'Edu Reis', profile: 'recepcao', unitIds: [2] },
-    ] as never,
-  }));
-  const list = vi.fn<(query: ListQuery) => void>();
-  mockAction(SaleQuery, (action) => {
-    const query = queryOf(action);
-    list(query);
-    return { page: answer(query) };
-  });
-  return list;
-}
-
-async function start(location: string, profile: 'gerente' | 'caixa' = 'gerente'): Promise<Harness> {
-  return startPetshop(location, { session: sessionOf(profile) });
-}
-
 describe('vendas: a lista', () => {
   it('a frio: filtros, página e ordem do endereço vão à API; o endereço volta igual', async () => {
     const list = mockList(() => pageOf([summary(1)], 1, 40));
@@ -211,75 +134,6 @@ describe('vendas: Voltar no meio da carga', () => {
     h.release();
   });
 });
-
-describe('vendas: o detalhe', () => {
-  const DETAIL: SaleDetail = {
-    ...summary(1),
-    items: [
-      { kind: 'produto', refId: 7, quantity: 1, price: 10000, discount: 0, name: 'Ração', subtotal: 10000 },
-      { kind: 'servico', refId: 1, quantity: 1, price: 2845, discount: 500, name: 'Banho', subtotal: 2345 },
-    ],
-  };
-
-  it('abrir e fechar não refaz a lista; cancelar (gerente) avisa a lista', async () => {
-    const list = mockList();
-    mockAction(SaleGet, () => ({ sale: DETAIL }));
-    const cancel = mockAction(SaleUpdate, () => ({ sale: { ...DETAIL, status: 'cancelada' as const } }));
-    const h = await start('/loja/vendas?vda=30d');
-    const sales = screenOf(h) as SalesScope;
-
-    await sales.onOpenSale(1);
-    await h.settle();
-    expect(h.history.token).toBe('/loja/vendas/detalhe?vda=30d&vta=1');
-    const detail = h.scope.dialog as SaleDetailScope;
-    expect(detail.title).toBe('Venda nº 1');
-    expect(detail.items.map((item) => [item.name, item.discountLabel, item.subtotalLabel])).toEqual([
-      ['Ração', '', 'R$ 100,00'],
-      ['Banho', '− R$ 5,00', 'R$ 23,45'],
-    ]);
-    expect(detail.payments).toEqual(['Pix · R$ 123,45']);
-    expect(detail.canCancel).toBe(true);
-    expect(screenOf(h)).toBe(sales);
-    expect(list).toHaveBeenCalledTimes(1);
-
-    await detail.onCancelSale();
-    await h.settle();
-    expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { status: 'cancelada' } }));
-    expect(detail.statusLabel).toBe('Cancelada');
-    expect(detail.canCancel).toBe(false);
-    expect(list).toHaveBeenCalledTimes(2);
-
-    await detail.onClose();
-    await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vda=30d');
-    expect(list).toHaveBeenCalledTimes(2);
-    h.release();
-  });
-
-  it('o caixa não cancela venda paga', async () => {
-    mockList();
-    mockAction(SaleGet, () => ({ sale: DETAIL }));
-    const h = await start('/loja/vendas/detalhe?vta=1', 'caixa');
-    expect((h.scope.dialog as SaleDetailScope).canCancel).toBe(false);
-    h.release();
-  });
-
-  it('o recibo aparece no diálogo e some ao voltar aos itens', async () => {
-    mockList();
-    mockAction(SaleGet, () => ({ sale: DETAIL }));
-    mockAction(SaleReceiptGet, () => ({ receipt: { content: new Blob(['<html>recibo</html>']), contentType: 'text/html' } }));
-    const h = await start('/loja/vendas/detalhe?vta=1');
-    const detail = h.scope.dialog as SaleDetailScope;
-    await detail.onShowReceipt();
-    await h.settle();
-    expect(detail.receiptHtml).toBe('<html>recibo</html>');
-    await detail.onHideReceipt();
-    await h.settle();
-    expect(detail.receiptHtml).toBeUndefined();
-    h.release();
-  });
-});
-
 describe('vendas: exportação CSV', () => {
   it('o conteúdo: cabeçalho, valores crus em reais, campos com ponto e vírgula entre aspas, BOM', () => {
     const csv = salesCsv([
