@@ -44,8 +44,9 @@ export namespace UserUpdate {
   export const Errors = {
     NotFound: UnitErrors.UserNotFound,
     /** Quem não é gerente quis alterar outro usuário. */
-    NotYourself: UnitErrors.Forbidden,
-    /** Campo inválido, inclusive mudar o próprio perfil. */
+    NotYourself: UnitErrors.NotYourself,
+    /** Mudar o próprio perfil. */
+    OwnProfile: UnitErrors.OwnProfile,
     Invalid: UnitErrors.Invalid,
   } as const;
 }

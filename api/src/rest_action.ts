@@ -37,6 +37,7 @@ export interface RestActionClass<A extends RestAction = RestAction> {
   readonly route: RestRoute;
   readonly profiles: RestProfiles | undefined;
   readonly accept: RestAccept;
+  readonly simulated: boolean;
   readonly prototype: A;
 }
 
@@ -50,6 +51,11 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
   static readonly profiles: RestProfiles | undefined = undefined;
   /** Como a resposta é lida no cliente. */
   static readonly accept: RestAccept = 'json';
+  /**
+   * Sofre a latência e as falhas simuladas da demonstração (`/_demo/config`) no servidor. As imagens e os controles
+   * da demonstração não sofrem.
+   */
+  static readonly simulated: boolean = true;
 
   /** Parâmetros do caminho (`:id`). */
   readonly pathParams: Record<string, string | number | undefined> = {};
@@ -88,6 +94,14 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
   }
 
   /**
+   * O endereço absoluto do pedido (base da sessão ou do `HttpClient` + caminho + consulta). Serve às ações que o
+   * navegador busca sozinho (`<img src>`, link de download): ver `RestUrlAction`.
+   */
+  url(session: Session): string {
+    return `${session.baseUrl ?? HttpClient.INSTANCE.baseUrl}${this.request().path}`;
+  }
+
+  /**
    * Executa: no cliente, envia pelo `HttpClient.INSTANCE` e devolve o Outcome; falha é lançada como `RestError`.
    * No servidor, o Resource sobrescreve (recebe a `ServerSession`).
    */
@@ -111,6 +125,23 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
     return this;
   }
 
+  /**
+   * Anexa um arquivo ao corpo `multipart/form-data` (o corpo vira `FormData`; o `HttpClient` o envia como está). No
+   * servidor, o Resource recebe o mesmo `FormData` em `body`, no worker e no Nest (`formBody`).
+   */
+  protected fileField(name: string, content: Blob, fileName?: string): this {
+    if (!(this.body instanceof FormData)) this.body = new FormData();
+    (this.body as FormData).append(name, content, fileName);
+    return this;
+  }
+
+  /** Um campo de texto no corpo `multipart/form-data`. */
+  protected formField(name: string, value: string): this {
+    if (!(this.body instanceof FormData)) this.body = new FormData();
+    (this.body as FormData).append(name, value);
+    return this;
+  }
+
   /** Cliente: o Outcome com os campos dados e o estado e o tempo da resposta. */
   protected decoded(reply: RestReply, fields: OutcomeFields<O>): O {
     return { ...fields, status: reply.status, elapsedMs: reply.elapsedMs } as O;
@@ -119,5 +150,28 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
   /** Servidor: o Outcome com os campos dados, o estado e o tempo desde a criação da ação. */
   protected outcome(fields: OutcomeFields<O>, status = 200): O {
     return { ...fields, status, elapsedMs: Math.round(clock() - this.#started) } as O;
+  }
+}
+
+/**
+ * Ação que o cliente não executa: só monta o endereço (`url(session)`) para o navegador buscar — imagem num
+ * `<img src>`, arquivo num link. No servidor é uma ação como as outras: o Resource devolve um `RestBinary`.
+ *
+ * O `<img>` não manda cabeçalhos: o endereço não leva o token. Por isso estas ações são públicas
+ * (`profiles = 'public'`), como as imagens e os arquivos de hoje; o idioma também não vai (o que a imagem mostra
+ * não depende dele).
+ */
+export abstract class RestUrlAction<O extends RestOutcome = RestOutcome> extends RestAction<O> {
+  static override readonly profiles: RestProfiles | undefined = 'public';
+  static override readonly accept: RestAccept = 'binary';
+  static override readonly simulated: boolean = false;
+
+  /** Não se executa no cliente: use `url(session)`. */
+  override async run(_session: Session): Promise<O> {
+    throw new Error(`${this.definition.name}: ação de endereço; use url(session)`);
+  }
+
+  protected override decode(_reply: RestReply): O {
+    throw new Error(`${this.definition.name}: ação de endereço; use url(session)`);
   }
 }

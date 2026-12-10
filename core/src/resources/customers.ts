@@ -12,7 +12,7 @@ import { CUSTOMER_SITUATIONS } from '../seed/campaigns';
 import { cepInfo } from '../seed/cep';
 import { isValidCpf, onlyDigits, sanitizeHtml } from '../util/text';
 import { bool, int, ints, isoDate, oneOf, str } from '../validate';
-import { saveUploads } from './files';
+import { saveUploads } from './files/uploads';
 import { customerRow, customerRows, petPhotoUrl, petRow, petRows, saleRows, userName, visitRow } from './shared-data';
 
 // ---------------------------------------------------------------- tutores

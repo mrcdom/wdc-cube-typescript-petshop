@@ -22,11 +22,11 @@ import type { RestActionClass } from 'petshop-api';
 import { responseOf, ServerSession, type Resource, type ResourceDeps } from 'petshop-core';
 import { RequestContext } from './request-context';
 
-/** Metadado: a ação que o método atende (a guarda lê `profiles`). */
+/** Metadado: a ação que o método atende (a guarda lê `profiles`; a simulação, `simulated`). */
 export const ACTION = 'petshop:action';
 
 /** O método atende a ação dada: perfis pela ação; a resposta é escrita pelo interceptador, depois do commit. */
-export function Action(action: Pick<RestActionClass, 'name' | 'route' | 'profiles'>): MethodDecorator {
+export function Action(action: Pick<RestActionClass, 'name' | 'route' | 'profiles' | 'simulated'>): MethodDecorator {
   return (target, key, descriptor) => {
     SetMetadata(ACTION, action)(target, key, descriptor);
     // um `@Res()` depois do último parâmetro declarado: o Nest passa a resposta como argumento extra (ignorado)

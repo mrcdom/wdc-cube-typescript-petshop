@@ -48,16 +48,27 @@ export interface UserDraft {
   password?: string;
 }
 
-/** Erros comuns às ações do assunto. */
+/**
+ * Erros do assunto. Os específicos têm `reason` (distinguíveis no cliente); os de validação de campo são o genérico
+ * `RestErrors.Validation` (a mensagem diz qual campo).
+ */
 export const UnitErrors = {
   /** A unidade não existe. */
-  UnitNotFound: RestErrors.NotFound,
+  UnitNotFound: restError(404, 'nao_encontrado', 'units.unit_not_found', 'unidade inexistente'),
+  /** A unidade não é do usuário. */
+  NotYourUnit: restError(403, 'acesso', 'units.not_your_unit', 'unidade de outro usuário'),
   /** O usuário não existe. */
-  UserNotFound: RestErrors.NotFound,
-  /** Campo inválido (nome, horário, feriado, meta, perfil, unidades, senha). */
+  UserNotFound: restError(404, 'nao_encontrado', 'users.user_not_found', 'usuário inexistente'),
+  /** Quem não é gerente quis alterar outro usuário. */
+  NotYourself: restError(403, 'acesso', 'users.not_yourself', 'alterar outro usuário sem ser gerente'),
+  /** Ninguém muda o próprio perfil. */
+  OwnProfile: restError(422, 'validacao', 'users.own_profile', 'mudar o próprio perfil'),
+  /** O login já é de outro usuário. */
+  LoginTaken: restError(409, 'conflito', 'users.login_taken', 'login já usado'),
+  /** Excluir a si mesmo. */
+  DeleteSelf: restError(409, 'conflito', 'users.delete_self', 'excluir a si mesmo'),
+  /** O usuário tem atendimentos futuros. */
+  HasVisits: restError(409, 'conflito', 'users.has_visits', 'usuário com atendimentos futuros'),
+  /** Campo inválido (nome, horário, feriado, meta, perfil, unidades, senha): genérico. */
   Invalid: RestErrors.Validation,
-  /** A unidade não é do usuário, ou quem não é gerente quis alterar outro usuário. */
-  Forbidden: RestErrors.Forbidden,
-  /** Conflito: login já usado, excluir a si mesmo, usuário com atendimentos futuros. */
-  Conflict: restError(409, 'conflito', 'login já usado, excluir a si mesmo ou usuário com atendimentos futuros'),
 } as const;

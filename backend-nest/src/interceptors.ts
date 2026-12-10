@@ -16,6 +16,7 @@ import type { Request, Response as ExpressResponse } from 'express';
 import { HttpError, msg, type PetshopBackend, type ServerOptions } from 'petshop-core';
 import { from, lastValueFrom, mergeMap, of, type Observable } from 'rxjs';
 import { CORE_ADAPTER, coreMatchOf } from './core-routes/core-routes';
+import { ACTION } from './actions';
 import { RequestContext } from './request-context';
 import { BACKEND, NO_SIMULATION, SERVER_OPTIONS } from './tokens';
 
@@ -55,6 +56,8 @@ export class SimulationInterceptor implements NestInterceptor {
 
   #simulated(context: ExecutionContext): boolean {
     const targets = [context.getHandler(), context.getClass()];
+    const action = this.reflector.getAllAndOverride<{ simulated: boolean } | undefined>(ACTION, targets);
+    if (action) return action.simulated;
     if (this.reflector.getAllAndOverride<boolean>(CORE_ADAPTER, targets)) {
       const match = coreMatchOf(context.switchToHttp().getRequest<Request>());
       return typeof match === 'object' && match.route.simulate !== false;

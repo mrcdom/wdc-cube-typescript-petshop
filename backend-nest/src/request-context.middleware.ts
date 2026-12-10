@@ -4,13 +4,13 @@
  * Abre o contexto do pedido (`RequestContext`) e lê o corpo. O analisador de corpo do Nest fica desligado: o corpo
  * é lido aqui, inteiro, para valer a mesma regra do roteador neutro — o JSON é lido pela rota que o pede, sem olhar
  * o `Content-Type`, e um JSON malformado só é erro (400 `request.badJson`) se a rota exigir um objeto (o
- * Resource decide: `objectBody` ou `lenientBody`). `req.body` fica com o valor lido, `BAD_JSON` (do núcleo) ou
+ * Resource decide: `objectBody` ou `lenientBody`). `req.body` fica com o valor lido (`FormData` no multipart, ou `BAD_FORM`), `BAD_JSON` (do núcleo) ou
  * `undefined` (vazio); `req.rawBody`, com os bytes
  * (o adaptador genérico refaz o `Request` com eles: formulários e CSV).
  */
 import { Inject, Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import { BAD_JSON, negotiate, Translator, type PetshopBackend, type Server } from 'petshop-core';
+import { BAD_FORM, BAD_JSON, negotiate, Translator, type PetshopBackend, type Server } from 'petshop-core';
 import { RequestContext, RequestState } from './request-context';
 import { BACKEND, CORE_SERVER } from './tokens';
 
@@ -22,9 +22,15 @@ export interface PetshopRequest extends Request {
   rawBody?: Buffer;
 }
 
-/** O corpo como JSON, se couber. */
-function parseBody(raw: Buffer, type: string): unknown {
-  if (!raw.length || type.startsWith('multipart/form-data')) return undefined;
+/**
+ * O corpo como o Resource o recebe (a mesma forma do worker): `multipart/form-data` vira `FormData` da Fetch API
+ * (lido dos bytes por um `Request`; ilegível = `BAD_FORM`), o resto é JSON se couber (`BAD_JSON` se não).
+ */
+async function parseBody(raw: Buffer, type: string): Promise<unknown> {
+  if (type.startsWith('multipart/form-data')) {
+    return new Request('http://localhost/', { method: 'POST', headers: { 'Content-Type': type }, body: new Uint8Array(raw) }).formData().catch(() => BAD_FORM);
+  }
+  if (!raw.length) return undefined;
   try {
     return JSON.parse(raw.toString('utf8'));
   } catch {
@@ -56,8 +62,10 @@ export class RequestContextMiddleware implements NestMiddleware {
     req.on('end', () => {
       if (size > MAX_BODY) return;
       req.rawBody = Buffer.concat(chunks);
-      req.body = parseBody(req.rawBody, req.headers['content-type'] ?? '');
-      RequestContext.run(state, () => next());
+      parseBody(req.rawBody, req.headers['content-type'] ?? '').then((body) => {
+        req.body = body;
+        RequestContext.run(state, () => next());
+      }, next);
     });
   }
 }

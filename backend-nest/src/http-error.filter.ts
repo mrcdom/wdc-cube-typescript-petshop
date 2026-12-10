@@ -25,7 +25,7 @@ export class HttpErrorFilter implements ExceptionFilter {
     let body: RestErrorBody;
     if (caught instanceof HttpError) {
       status = caught.status;
-      body = { code: caught.code, message: i18n.t(caught.msg) };
+      body = { code: caught.code, message: i18n.t(caught.msg), ...(caught.reason !== undefined && { reason: caught.reason }) };
     } else if (caught instanceof RestError) {
       status = caught.status;
       body = caught.toBody();

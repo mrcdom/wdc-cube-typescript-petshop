@@ -21,6 +21,8 @@ declare var Blob: {
 
 interface FormData {
   append(name: string, value: string | Blob, fileName?: string): void;
+  get(name: string): string | Blob | null;
+  getAll(name: string): (string | Blob)[];
 }
 
 declare var FormData: {

@@ -50,8 +50,8 @@ export namespace SessionCreate {
 
   export const Errors = {
     /** Faltou o login ou a senha. */
-    CredentialsRequired: SessionErrors.LoginRequired,
+    CredentialsRequired: SessionErrors.CredentialsRequired,
     /** Login ou senha não conferem. */
-    CredentialsInvalid: restError(401, 'credenciais', 'login ou senha não conferem'),
+    CredentialsInvalid: restError(401, 'credenciais', 'session.credentials_invalid', 'login ou senha não conferem'),
   } as const;
 }

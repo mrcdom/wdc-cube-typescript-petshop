@@ -6,7 +6,8 @@
  * do tutor e a agenda importam daqui.
  */
 import type { AnimalSize, BreedRow, MedicalNoteRow, Page, Pedigree, PetFields, PetRow, SpeciesRow, UploadedFile, Vaccine, VaccineFields } from 'petshop-contract';
-import { HttpClient } from '../../../../infra/index';
+import { FileCreate } from 'petshop-api';
+import { apiSession, HttpClient } from '../../../../infra/index';
 
 export type {
   BreedRow,
@@ -94,9 +95,9 @@ export class PetsApi {
 
   /** Envia um anexo (exame em PDF ou imagem). */
   async uploadFile(file: Blob, name: string): Promise<UploadedFile> {
-    const form = new FormData();
-    form.append('file', file, name);
-    const [first] = await this.#http.upload<UploadedFile[]>('/arquivos', form);
+    const {
+      files: [first],
+    } = await new FileCreate().file(file, name).run(apiSession());
     if (!first) throw new Error('O servidor não devolveu o arquivo.');
     return first;
   }

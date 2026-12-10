@@ -29,7 +29,7 @@ export class UserUpdateResource extends UserUpdate {
     if (!self && !manager) throw fail(UserUpdate.Errors.NotYourself, 'server.forbidden');
     const name = str(body, 'name', { label: 'Nome', required: false, min: 3, max: 60 }) ?? user.name;
     const profile = manager ? (oneOf(body, 'profile', PROFILES, { label: 'Perfil', required: false }) ?? user.profile) : user.profile;
-    if (self && profile !== user.profile) throw fail(UserUpdate.Errors.Invalid, 'units.ownProfile');
+    if (self && profile !== user.profile) throw fail(UserUpdate.Errors.OwnProfile, 'units.ownProfile');
     const unitIds = manager && body['unitIds'] !== undefined ? await readUnitIds(caller, body) : user.unitIds;
     const password = readPassword(body);
     if (password) await data.passwords.save({ id: user.id, hash: passwordHash(password) });

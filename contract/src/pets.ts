@@ -42,13 +42,8 @@ export interface PedigreeChild {
 /** A genealogia do pet: ele, os ascendentes e os filhos. */
 export type Pedigree = PedigreeNode & { children: PedigreeChild[] };
 
-/** Arquivo enviado. */
-export interface UploadedFile {
-  id: number;
-  name: string;
-  type: string;
-  size: number;
-}
+/** Arquivo enviado: movido para `petshop-api` (assunto `files`). */
+export type { UploadedFile } from 'petshop-api';
 
 /** Campos do cadastro do pet. */
 export interface PetFields {

@@ -11,7 +11,7 @@
  * - `responseOf` — a `RestResponse` de `encode` como `Response` (JSON, sem corpo ou arquivo `RestBinary`);
  * - `actionRoute` — o Resource como rota do roteador neutro (o worker), no lugar das rotas `{ run(ctx) }`.
  */
-import { isRestBinary, type RestAction, type RestErrorDef, type RestOutcome, type RestResponse } from 'petshop-api';
+import { FileErrors, isRestBinary, type RestAction, type RestErrorDef, type RestOutcome, type RestResponse } from 'petshop-api';
 import type { Profile } from 'petshop-contract';
 import type { PetshopData } from '../data/petshop-data';
 import { badRequest, HttpError, json } from '../http';
@@ -37,19 +37,32 @@ export interface ResourceClass<R extends Resource = Resource> {
   readonly name: string;
   readonly route: RestAction['definition']['route'];
   readonly profiles: RestAction['definition']['profiles'];
+  readonly simulated: boolean;
 }
 
 // :: Erros
 
-/** Um erro estruturado da ação, com a mensagem (chave do catálogo) traduzida no idioma do pedido. */
+/** Um erro estruturado da ação, com a mensagem (chave do catálogo) traduzida no idioma do pedido e a `reason` dela. */
 export function fail(definition: RestErrorDef, key: MessageKey, values?: Record<string, MessageValue>): HttpError {
-  return new HttpError(definition.status, definition.code, msg(key, values));
+  return new HttpError(definition.status, definition.code, msg(key, values), definition.reason);
 }
 
 // :: Entrada
 
 /** Marca de corpo que não é JSON válido (o worker e o middleware do Nest a põem no lugar do corpo). */
 export const BAD_JSON: unique symbol = Symbol('BAD_JSON');
+
+/** Marca de corpo `multipart/form-data` que não se conseguiu ler. */
+export const BAD_FORM: unique symbol = Symbol('BAD_FORM');
+
+/**
+ * O corpo como `FormData` (envio de arquivos); senão, 400 `request`/`files.multipart`. O worker e o Nest entregam o
+ * `multipart/form-data` já lido como `FormData` (o mesmo objeto da Fetch API nos dois).
+ */
+export function formBody(body: unknown): FormData {
+  if (!(body instanceof FormData)) throw fail(FileErrors.NotMultipart, 'files.multipart');
+  return body;
+}
 
 /** O corpo como objeto JSON; senão, 400 (`request.badJson` se malformado ou vazio, `request.notObject` se outro valor). */
 export function objectBody(body: unknown): Record<string, unknown> {
@@ -95,10 +108,10 @@ export function responseOf(reply: RestResponse): Response {
 
 // :: O worker: o Resource como rota do roteador neutro
 
-/** O corpo do pedido como o Resource o recebe: JSON como veio (ou `BAD_JSON`), `FormData`, ou nada. */
+/** O corpo do pedido como o Resource o recebe: JSON como veio (ou `BAD_JSON`), `FormData` (ou `BAD_FORM`), ou nada. */
 async function bodyOfRequest(request: Request): Promise<unknown> {
   if (request.method === 'GET' || request.method === 'HEAD') return undefined;
-  if ((request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) return request.formData();
+  if ((request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) return request.formData().catch(() => BAD_FORM);
   const text = await request.text();
   if (!text) return undefined;
   try {
@@ -129,6 +142,7 @@ export function actionRoute(Resource: ResourceClass): Route {
     method: route.method,
     path: route.path,
     auth: profiles !== 'public',
+    simulate: Resource.simulated,
     ...(Array.isArray(profiles) && { profiles: profiles as readonly Profile[] }),
     async run(ctx: Ctx) {
       const resource = new Resource({ data: ctx.data, server: ctx.server });

@@ -107,44 +107,53 @@ export interface RestFile {
 
 // :: Erros
 
-/** Corpo de erro devolvido pela API (a forma não muda: `{ code, message }` com o estado HTTP). */
+/** Corpo de erro devolvido pela API: `{ code, message, reason? }` com o estado HTTP. */
 export interface RestErrorBody {
-  /** Código estável (`credenciais`, `conflito`...). */
+  /** Código estável e genérico (`credenciais`, `conflito`...). */
   code: string;
   /** Mensagem para a pessoa, no idioma do pedido. */
   message: string;
+  /**
+   * Identificador específico do erro declarado (`users.login_taken`), quando o servidor lançou um erro com
+   * `reason`. Opcional: quem só lê `code` não muda.
+   */
+  reason?: string | undefined;
 }
 
 /**
- * Definição estruturada de um erro: o estado HTTP e o código que o identificam na resposta. Declarada como
- * constante no assunto (`UnitErrors.LoginTaken`) ou na ação (`SessionCreate.Errors.CredentialsInvalid`), e usada
- * dos dois lados: o servidor lança com ela (com a mensagem traduzida), o cliente pergunta `error.is(def)`.
+ * Definição estruturada de um erro: o estado HTTP, o código genérico e, nos erros declarados por um assunto ou
+ * ação, a `reason` (identificador específico, `users.login_taken`). Declarada como constante no assunto
+ * (`UnitErrors.UserNotFound`) ou na ação (`UserCreate.Errors.LoginTaken`), e usada dos dois lados: o servidor
+ * lança com ela (`fail(def, chave)`: a resposta leva a `reason`), o cliente pergunta `error.is(def)`.
  *
- * Duas definições com o mesmo estado e código são indistinguíveis no cliente (o corpo só leva `code` e `message`);
- * quando a tela precisa separar dois casos, o servidor precisa de códigos diferentes.
+ * `is` compara pela `reason` quando a definição tem uma; senão, por estado e código (os erros genéricos de
+ * `RestErrors`, que valem para qualquer erro daquele tipo).
  */
 export class RestErrorDef {
   constructor(
     readonly status: number,
     readonly code: string,
+    /** Identificador específico (`assunto.caso`, em minúsculas com `_`); ausente nos erros genéricos. */
+    readonly reason?: string | undefined,
     /** Para quem lê o código: quando acontece. */
     readonly description = '',
   ) {}
 
   /** O erro é desta definição? (aceita qualquer valor: serve direto no `catch`) */
   is(error: unknown): error is RestError {
-    return error instanceof RestError && error.status === this.status && error.code === this.code;
+    if (!(error instanceof RestError) || error.status !== this.status || error.code !== this.code) return false;
+    return this.reason === undefined || error.reason === this.reason;
   }
 
   /** Um `RestError` desta definição, com a mensagem já pronta (no idioma da sessão). */
   error(message: string): RestError {
-    return new RestError(this.status, { code: this.code, message }, this);
+    return new RestError(this.status, { code: this.code, message, reason: this.reason }, this);
   }
 }
 
-/** Declara um erro estruturado. */
-export function restError(status: number, code: string, description?: string): RestErrorDef {
-  return new RestErrorDef(status, code, description);
+/** Declara um erro estruturado (`reason` nos erros de assunto e de ação). */
+export function restError(status: number, code: string, reason?: string, description?: string): RestErrorDef {
+  return new RestErrorDef(status, code, reason, description);
 }
 
 /**
@@ -156,6 +165,8 @@ export class RestError extends Error {
   readonly status: number;
   /** Código do corpo de erro. */
   readonly code: string;
+  /** Identificador específico, se o servidor mandou. */
+  readonly reason: string | undefined;
   /** A definição com que foi criado, quando se sabe (no servidor; no cliente, ver `is`). */
   readonly definition: RestErrorDef | undefined;
 
@@ -164,6 +175,7 @@ export class RestError extends Error {
     this.name = 'RestError';
     this.status = status;
     this.code = body.code;
+    this.reason = body.reason;
     this.definition = definition;
   }
 
@@ -174,32 +186,32 @@ export class RestError extends Error {
 
   /** O corpo da resposta de erro. */
   toBody(): RestErrorBody {
-    return { code: this.code, message: this.message };
+    return { code: this.code, message: this.message, ...(this.reason !== undefined && { reason: this.reason }) };
   }
 }
 
 /** Os erros comuns a toda a API (os que qualquer ação pode receber). */
 export const RestErrors = {
   /** Pedido malformado: JSON inválido, parâmetro fora do formato. */
-  BadRequest: restError(400, 'pedido', 'pedido malformado (JSON, parâmetro)'),
+  BadRequest: restError(400, 'pedido', undefined, 'pedido malformado (JSON, parâmetro)'),
   /** Sem sessão, ou sessão vencida. */
-  Session: restError(401, 'sessao', 'sem sessão ou sessão vencida'),
+  Session: restError(401, 'sessao', undefined, 'sem sessão ou sessão vencida'),
   /** O perfil não tem acesso, ou a unidade não é do usuário. */
-  Forbidden: restError(403, 'acesso', 'perfil sem acesso ou unidade de outro usuário'),
+  Forbidden: restError(403, 'acesso', undefined, 'perfil sem acesso ou unidade de outro usuário'),
   /** O recurso (ou a rota) não existe. */
-  NotFound: restError(404, 'nao_encontrado', 'recurso ou rota inexistente'),
+  NotFound: restError(404, 'nao_encontrado', undefined, 'recurso ou rota inexistente'),
   /** A rota existe com outro método. */
-  Method: restError(405, 'metodo', 'rota existe com outro método'),
+  Method: restError(405, 'metodo', undefined, 'rota existe com outro método'),
   /** Conflito com o estado dos dados (duplicado, situação que não permite). */
-  Conflict: restError(409, 'conflito', 'conflito com o estado dos dados'),
+  Conflict: restError(409, 'conflito', undefined, 'conflito com o estado dos dados'),
   /** Campo inválido. */
-  Validation: restError(422, 'validacao', 'campo inválido'),
+  Validation: restError(422, 'validacao', undefined, 'campo inválido'),
   /** Falha inesperada do servidor. */
-  Internal: restError(500, 'interno', 'falha inesperada do servidor'),
+  Internal: restError(500, 'interno', undefined, 'falha inesperada do servidor'),
   /** Falha simulada da demonstração (`/_demo/config`). */
-  Simulated: restError(500, 'falha_simulada', 'falha simulada da demonstração'),
+  Simulated: restError(500, 'falha_simulada', undefined, 'falha simulada da demonstração'),
   /** Sem resposta do servidor (rede). Só o cliente produz. */
-  Network: restError(0, 'rede', 'sem resposta do servidor'),
+  Network: restError(0, 'rede', undefined, 'sem resposta do servidor'),
 } as const;
 
 // :: Listas

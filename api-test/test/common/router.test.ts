@@ -22,7 +22,7 @@ describe('sessão', () => {
     const client = new Client(testApi());
     const wrong = await client.call('POST', '/sessao', { login: 'ana', password: 'x' });
     expect(wrong.status).toBe(401);
-    expect(await wrong.json()).toEqual({ code: 'credenciais', message: 'Usuário ou senha inválidos.' });
+    expect(await wrong.json()).toEqual({ code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' });
     expect((await client.call('POST', '/sessao', { login: 'ana' })).status).toBe(422);
     client.token = 'demo.99.abc';
     expect((await client.call('GET', '/sessao')).status).toBe(401);

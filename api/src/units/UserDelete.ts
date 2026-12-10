@@ -33,7 +33,7 @@ export namespace UserDelete {
 
   export const Errors = {
     NotFound: UnitErrors.UserNotFound,
-    /** Excluir a si mesmo, ou usuário com atendimentos futuros. */
-    InUse: UnitErrors.Conflict,
+    DeleteSelf: UnitErrors.DeleteSelf,
+    HasVisits: UnitErrors.HasVisits,
   } as const;
 }

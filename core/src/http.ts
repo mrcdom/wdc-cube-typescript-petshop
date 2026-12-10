@@ -3,7 +3,7 @@
  *
  * Respostas e erros no formato do contrato (`{ code, message }`).
  */
-import type { ApiErrorBody } from 'petshop-contract';
+import type { RestErrorBody } from 'petshop-api';
 import { msg, Translator, type MessageKey, type MessageValue, type Msg } from './i18n/i18n';
 import type { Messages } from './i18n/messages/pt-BR';
 
@@ -23,8 +23,8 @@ export function noContent(): Response {
 }
 
 /** Resposta de erro. */
-export function failure(status: number, code: string, message: string): Response {
-  const body: ApiErrorBody = { code, message };
+export function failure(status: number, code: string, message: string, reason?: string): Response {
+  const body: RestErrorBody = { code, message, ...(reason !== undefined && { reason }) };
   return json(body, status);
 }
 
@@ -35,12 +35,16 @@ export function text(body: string, type: string, cache = false): Response {
   });
 }
 
-/** Erro que vira resposta `{ code, message }` com o estado; a mensagem é traduzida no idioma do pedido. */
+/**
+ * Erro que vira resposta `{ code, message, reason? }` com o estado; a mensagem é traduzida no idioma do pedido. A
+ * `reason` vem da definição do erro declarado (`fail(def, chave)`); os erros genéricos não têm.
+ */
 export class HttpError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     readonly msg: Msg,
+    readonly reason?: string,
   ) {
     // o texto do Error (registros, depuração) fica em pt-BR
     super(Translator.of('pt-BR').t(msg));

@@ -69,7 +69,7 @@ export namespace UnitUpdate {
   export const Errors = {
     NotFound: UnitErrors.UnitNotFound,
     /** A unidade não é do usuário. */
-    NotYourUnit: UnitErrors.Forbidden,
+    NotYourUnit: UnitErrors.NotYourUnit,
     Invalid: UnitErrors.Invalid,
   } as const;
 }

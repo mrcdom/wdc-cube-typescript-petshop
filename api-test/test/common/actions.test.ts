@@ -6,6 +6,8 @@
  */
 import {
   DEMO_PASSWORD,
+  FileCreate,
+  FileGet,
   RestError,
   RestErrors,
   SessionCreate,
@@ -110,7 +112,40 @@ describe('units por ações', () => {
     expect((await new UserDelete().id(user.id).run(ana)).status).toBe(204);
     expect((await new UserQuery().run(ana)).users.some((u) => u.id === user.id)).toBe(false);
     const self = await failureOf(new UserDelete().id(1).run(ana));
-    expect(self.is(UserDelete.Errors.InUse)).toBe(true);
+    expect(self.is(UserDelete.Errors.DeleteSelf)).toBe(true);
+    expect(self.is(UserDelete.Errors.HasVisits)).toBe(false);
+    expect(taken.reason).toBe('users.login_taken');
+    expect(self.reason).toBe('users.delete_self');
+  });
+});
+
+describe('files por ações (multipart e url)', () => {
+  it('envia por multipart, lê pelo endereço; erros com reason', async () => {
+    const ana = await signIn('ana');
+    const { status, files } = await new FileCreate().file(new Blob(['exame'], { type: 'text/plain' }), 'exame.txt').run(ana);
+    expect(status).toBe(201);
+    expect(files).toHaveLength(1);
+    expect(files[0]).toMatchObject({ name: 'exame.txt', type: 'text/plain', size: 5 });
+    // o navegador buscaria o endereço sozinho, sem token
+    const response = await fetch(new FileGet().id(files[0]!.id).url({ baseUrl: BASE }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Content-Disposition')).toBe("attachment; filename*=UTF-8''exame.txt");
+    expect(response.headers.get('Content-Security-Policy')).toContain('sandbox');
+    expect(await response.text()).toBe('exame');
+    const missing = await fetch(new FileGet().id(999999).url({ baseUrl: BASE }));
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ code: 'nao_encontrado', reason: 'files.not_found' });
+    const badType = await failureOf(new FileCreate().file(new Blob(['x'], { type: 'application/x-msdownload' }), 'a.exe').run(ana));
+    expect(badType.is(FileCreate.Errors.BadType)).toBe(true);
+    const noFile = await failureOf(new FileCreate().form(new FormData()).run(ana));
+    expect(noFile.is(FileCreate.Errors.NoFile)).toBe(true);
+  });
+
+  it('corpo que não é multipart: 400 com reason files.not_multipart', async () => {
+    const ana = await signIn('ana');
+    const response = await fetch(`${BASE}/arquivos`, { method: 'POST', headers: { Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' }, body: '{}' });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: 'pedido', reason: 'files.not_multipart' });
   });
 });
 

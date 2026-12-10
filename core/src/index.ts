@@ -14,9 +14,11 @@ export { HttpError, badRequest, failure, json, notFound } from './http';
 export { ServerSession, type ServerClock, type SessionHeaders } from './rest/server-session';
 export {
   actionRoute,
+  BAD_FORM,
   BAD_JSON,
   fail,
   fillFromRequest,
+  formBody,
   lenientBody,
   objectBody,
   pathId,
@@ -28,6 +30,7 @@ export {
 } from './rest/resource';
 export * from './resources/session/index';
 export * from './resources/units/index';
+export * from './resources/files/index';
 
 // :: Dados
 export type { DataContext } from './data/context';

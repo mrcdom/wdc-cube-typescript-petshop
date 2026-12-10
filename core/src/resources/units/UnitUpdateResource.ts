@@ -8,9 +8,8 @@
  * (403), e só então os campos (422).
  */
 import { UnitUpdate } from 'petshop-api';
-import { assertUnit } from '../../route';
 import { int, str } from '../../validate';
-import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findUnit, readHolidays, readHours } from './unit_mapping';
 
@@ -24,7 +23,7 @@ export class UnitUpdateResource extends UnitUpdate {
     const id = pathId(this.pathParams['id']);
     const body = objectBody(this.body);
     const unit = await findUnit(caller, id);
-    await assertUnit(caller, unit.id);
+    if (!caller.user.unitIds.includes(unit.id)) throw fail(UnitUpdate.Errors.NotYourUnit, 'request.notYourUnit');
     // campos ausentes ficam como estão
     const holidays = body['holidays'] === undefined ? unit.holidays : readHolidays(body['holidays']);
     const saved = await caller.data.units.save({

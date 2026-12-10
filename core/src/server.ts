@@ -127,7 +127,7 @@ export class Server {
         if (result instanceof Response) return result;
         return result === undefined ? noContent() : json(result);
       } catch (caught) {
-        if (caught instanceof HttpError) return failure(caught.status, caught.code, i18n.t(caught.msg));
+        if (caught instanceof HttpError) return failure(caught.status, caught.code, i18n.t(caught.msg), caught.reason);
         throw caught;
       }
     });

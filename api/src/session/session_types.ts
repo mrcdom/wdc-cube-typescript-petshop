@@ -89,6 +89,8 @@ export const DEMO_USERS: readonly DemoUser[] = [
 
 /** Erros comuns às ações do assunto. */
 export const SessionErrors = {
-  /** Faltou o login (ou o login e a senha). Estado e código históricos da API: 422 `pedido`. */
-  LoginRequired: restError(422, 'pedido', 'faltou o login ou a senha'),
+  /** Faltou o login e a senha ao entrar. Estado e código históricos da API: 422 `pedido`. */
+  CredentialsRequired: restError(422, 'pedido', 'session.credentials_required', 'faltou o login ou a senha'),
+  /** Faltou o login ao pedir a recuperação da senha. */
+  LoginRequired: restError(422, 'pedido', 'session.login_required', 'faltou o login'),
 } as const;

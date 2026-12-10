@@ -41,6 +41,6 @@ export namespace UserCreate {
   export const Errors = {
     Invalid: UnitErrors.Invalid,
     /** O login já é de outro usuário. */
-    LoginTaken: UnitErrors.Conflict,
+    LoginTaken: UnitErrors.LoginTaken,
   } as const;
 }

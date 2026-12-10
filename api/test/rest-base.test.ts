@@ -10,7 +10,11 @@ import {
   RestError,
   RestErrors,
   restError,
+  FileCreate,
+  FileGet,
+  RestUrlAction,
   SessionCreate,
+  UnitErrors,
   UnitUpdate,
   UserGet,
   type RestFile,
@@ -156,7 +160,7 @@ describe('envio e Outcome', () => {
 
 describe('RestError', () => {
   it('resposta de erro vira RestError com código, estado, mensagem e is() pela definição', async () => {
-    stubFetch(() => new Response(JSON.stringify({ code: 'credenciais', message: 'Usuário ou senha inválidos.' }), { status: 401 }));
+    stubFetch(() => new Response(JSON.stringify({ code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' }), { status: 401 }));
     const failure = await new SessionCreate().login('ana').password('x').run({}).catch((caught: unknown) => caught);
     expect(failure).toBeInstanceOf(RestError);
     const error = failure as RestError;
@@ -166,7 +170,7 @@ describe('RestError', () => {
     expect(error.is(SessionCreate.Errors.CredentialsInvalid)).toBe(true);
     expect(SessionCreate.Errors.CredentialsInvalid.is(error)).toBe(true);
     expect(error.is(RestErrors.Session)).toBe(false);
-    expect(error.toBody()).toEqual({ code: 'credenciais', message: 'Usuário ou senha inválidos.' });
+    expect(error.toBody()).toEqual({ code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' });
   });
 
   it('corpo de erro fora do formato: código http e mensagem no idioma da sessão', async () => {
@@ -212,5 +216,43 @@ describe('RestBinary', () => {
     expect(isRestBinary({ bytes: '<svg/>', contentType: 'image/svg+xml', cache: true })).toBe(true);
     expect(isRestBinary({ items: [] })).toBe(false);
     expect(isRestBinary(null)).toBe(false);
+  });
+});
+
+describe('ação de endereço (RestUrlAction)', () => {
+  it('url() monta o endereço com a base da sessão ou do HttpClient, sem token; run não existe no cliente', async () => {
+    expect(new FileGet().id(9).url({ baseUrl: 'https://x/api', token: 'segredo' })).toBe('https://x/api/arquivos/9');
+    expect(new FileGet().id(9).url({})).toBe('/api/arquivos/9');
+    expect(FileGet.prototype).toBeInstanceOf(RestUrlAction);
+    expect(FileGet.profiles).toBe('public');
+    expect(FileGet.simulated).toBe(false);
+    await expect(new FileGet().id(9).run({})).rejects.toThrow(/url\(session\)/);
+  });
+});
+
+describe('multipart', () => {
+  it('file() monta FormData e o fetch o recebe sem Content-Type à mão', async () => {
+    const calls = stubFetch(() => new Response(JSON.stringify([{ id: 1, name: 'a.txt', type: 'text/plain', size: 2 }]), { status: 201 }));
+    const { files, status } = await new FileCreate().file(new Blob(['oi'], { type: 'text/plain' }), 'a.txt').run({ token: 't' });
+    expect(status).toBe(201);
+    expect(files[0]!.id).toBe(1);
+    const body = calls[0]!.init.body as FormData;
+    expect(body).toBeInstanceOf(FormData);
+    expect((body.get('file') as File).name).toBe('a.txt');
+    expect(calls[0]!.init.headers).not.toHaveProperty('Content-Type');
+  });
+});
+
+describe('reason', () => {
+  it('is() compara pela reason quando a definição tem; os genéricos, por estado e código', () => {
+    const taken = new RestError(409, { code: 'conflito', message: 'x', reason: 'users.login_taken' });
+    expect(taken.is(UnitErrors.LoginTaken)).toBe(true);
+    expect(taken.is(UnitErrors.DeleteSelf)).toBe(false);
+    expect(taken.is(RestErrors.Conflict)).toBe(true);
+    const old = new RestError(409, { code: 'conflito', message: 'x' });
+    expect(old.is(UnitErrors.LoginTaken)).toBe(false);
+    expect(old.is(RestErrors.Conflict)).toBe(true);
+    expect(taken.toBody()).toEqual({ code: 'conflito', message: 'x', reason: 'users.login_taken' });
+    expect(UnitErrors.LoginTaken.error('y').reason).toBe('users.login_taken');
   });
 });

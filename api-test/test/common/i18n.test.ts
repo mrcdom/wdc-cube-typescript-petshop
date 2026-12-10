@@ -39,13 +39,13 @@ describe('Accept-Language', () => {
   });
 
   it('sem cabeçalho, responde em en-US', async () => {
-    expect(await login(undefined)).toEqual({ status: 401, body: { code: 'credenciais', message: 'Invalid username or password.' } });
-    expect(await login('pt-BR')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Usuário ou senha inválidos.' } });
+    expect(await login(undefined)).toEqual({ status: 401, body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' } });
+    expect(await login('pt-BR')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' } });
   });
 
   it('responde em en-US e it-IT com o mesmo código', async () => {
-    expect(await login('en-US')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Invalid username or password.' } });
-    expect(await login('it-IT,it;q=0.9')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Utente o password non validi.' } });
+    expect(await login('en-US')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' } });
+    expect(await login('it-IT,it;q=0.9')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Utente o password non validi.', reason: 'session.credentials_invalid' } });
     expect((await login('en', DEMO_PASSWORD)).status).toBe(200);
   });
 
