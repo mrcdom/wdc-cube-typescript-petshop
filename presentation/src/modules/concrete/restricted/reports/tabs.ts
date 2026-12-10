@@ -3,6 +3,7 @@
  *
  * As abas de Relatórios (o vocabulário do endereço) e as escolhas fechadas de cada uma.
  */
+import { t } from '../../../../i18n/i18n';
 import type { Period } from '../../../../components/period-picker/period';
 
 /** Ids das abas, na ordem da barra. */
@@ -13,14 +14,30 @@ export type ReportTab = (typeof REPORT_TABS)[number];
 
 /** Nome de cada aba. */
 export const REPORT_TAB_LABELS: Record<ReportTab, string> = {
-  vendas: 'Vendas',
-  unidades: 'Unidades',
-  servicos: 'Serviços',
-  pets: 'Pets atendidos',
-  catalogo: 'Catálogo',
-  estoque: 'Estoque',
-  indicacoes: 'Indicações',
-  cesta: 'Comprados juntos',
+  get vendas() {
+    return t('reports.tabs.vendas');
+  },
+  get unidades() {
+    return t('reports.tabs.unidades');
+  },
+  get servicos() {
+    return t('reports.tabs.servicos');
+  },
+  get pets() {
+    return t('reports.tabs.pets');
+  },
+  get catalogo() {
+    return t('reports.tabs.catalogo');
+  },
+  get estoque() {
+    return t('reports.tabs.estoque');
+  },
+  get indicacoes() {
+    return t('reports.tabs.indicacoes');
+  },
+  get cesta() {
+    return t('reports.tabs.cesta');
+  },
 };
 
 /** Aba de quem não escolheu. */

@@ -6,6 +6,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 
 /**
  * Moldura comum: título, posição na pilha e as ações de arrumar.
@@ -61,7 +62,7 @@ export class AgendaCardScope extends DashCardScope {
 
   /** Resumo das situações, para leitura. */
   get statusLine(): string {
-    return `${this.done} prontos · ${this.inProgress} em atendimento · ${this.upcoming} a seguir · ${this.cancelled} cancelados`;
+    return t('dashboard.agenda.status', { done: this.done, inProgress: this.inProgress, upcoming: this.upcoming, cancelled: this.cancelled });
   }
 }
 
@@ -134,13 +135,13 @@ export class GoalCardScope extends DashCardScope {
   /** "68% da meta" ou "Meta batida: 112%". */
   get ratioLabel(): string {
     const percent = Math.round(this.ratio * 100);
-    return percent >= 100 ? `Meta batida: ${percent}%` : `${percent}% da meta`;
+    return percent >= 100 ? t('dashboard.goal.reached', { percent }) : t('dashboard.goal.ofGoal', { percent });
   }
 
   /** O que falta, para leitura. */
   get remainingLabel(): string {
     const remaining = this.monthly - this.achieved;
-    return remaining > 0 ? `Faltam ${formatMoney(remaining)}` : 'Parabéns à equipe!';
+    return remaining > 0 ? t('dashboard.goal.remaining', { money: formatMoney(remaining) }) : t('dashboard.goal.congrats');
   }
 }
 
@@ -193,11 +194,11 @@ export class AlertsCardScope extends DashCardScope {
   onOpenStock = Scope.ASYNC_ACTION;
 
   get lowStockLabel(): string {
-    return this.lowStock === 1 ? '1 produto abaixo do mínimo' : `${this.lowStock} produtos abaixo do mínimo`;
+    return t('dashboard.alerts.lowStock', { count: this.lowStock });
   }
 
   get expiringLabel(): string {
-    return this.expiring === 1 ? '1 lote vence em 30 dias' : `${this.expiring} lotes vencem em 30 dias`;
+    return t('dashboard.alerts.expiring', { count: this.expiring });
   }
 
   /** Tudo em ordem? */

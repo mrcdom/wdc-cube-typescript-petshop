@@ -5,6 +5,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatDate } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import type { PeriodPickerScope } from '../../../../components/period-picker/period-picker.scope';
 import type { DashCardScope } from './card.scope';
 
@@ -19,7 +20,7 @@ export interface CardOption {
 /** Tela painel (`/loja/painel`). */
 @Observable
 export class DashboardScope extends Scope {
-  @observe() title = 'Painel';
+  @observe() title = t('dashboard.title');
   /** Data dos indicadores (ISO), quando chegam. */
   @observe() date = '';
   /** O seletor de período (componente; entregue uma vez). */
@@ -44,6 +45,6 @@ export class DashboardScope extends Scope {
 
   /** Subtítulo: o dia dos indicadores. */
   get subtitle(): string {
-    return this.date ? `Indicadores de ${formatDate(this.date)}` : 'Carregando os indicadores...';
+    return this.date ? t('dashboard.subtitle', { date: formatDate(this.date) }) : t('dashboard.loading');
   }
 }

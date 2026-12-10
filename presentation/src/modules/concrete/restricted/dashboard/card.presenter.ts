@@ -6,7 +6,8 @@
  * cartões não têm parâmetros próprios: a identidade da pilha (quais e em que ordem) é do dono.
  */
 import { ChildPresenter, untracked } from 'wdc-cube';
-import { formatDate, formatMoney, reuseRows } from '../../../../domain/index';
+import { formatMoney, reuseRows } from '../../../../domain/index';
+import { I18n, t } from '../../../../i18n/i18n';
 import { PERIOD_LABELS, type Period } from '../../../../components/period-picker/period';
 import { CampaignEditorKeys } from '../campaigns/editor/campaign-editor.key';
 import { ProductDetailKeys } from '../products/detail/product-detail.key';
@@ -27,6 +28,9 @@ import {
 import { CARD_LABELS, type CardId } from './cards';
 import type { DashboardData, DashboardVisit } from './dashboard.api';
 import type { DashboardPresenter } from './dashboard.presenter';
+
+/** Dia e mês curtos do idioma (`04/12`, `12/04`). */
+const dayMonth = (iso: string) => I18n.INSTANCE.date(iso, { day: '2-digit', month: '2-digit' });
 
 /** O que o dono sabe de cada cartão. */
 export abstract class DashboardCard<S extends DashCardScope = DashCardScope> extends ChildPresenter<DashboardPresenter, S> {
@@ -82,7 +86,7 @@ class AgendaCard extends DashboardCard<AgendaCardScope> {
     const row = reuse ?? new NextVisitScope();
     const time = visit.start.slice(11, 16);
     row.identity = visit.id;
-    row.when = visit.start.startsWith(today) ? time : `${formatDate(visit.start).slice(0, 5)} ${time}`;
+    row.when = visit.start.startsWith(today) ? time : `${dayMonth(visit.start)} ${time}`;
     row.pet = visit.petName;
     row.customer = visit.customerName;
     row.services = visit.serviceNames.join(' + ');
@@ -118,9 +122,8 @@ class SalesCard extends DashboardCard<SalesCardScope> {
     this.scope.count = data.sales.count;
     this.scope.periodLabel = PERIOD_LABELS[period];
     this.scope.daily = data.daily.map((day) => {
-      const label = formatDate(day.date).slice(0, 5);
-      const sales = day.count === 1 ? '1 venda' : `${day.count} vendas`;
-      return { ...day, label, reais: day.revenue / 100, hint: `${label}: ${formatMoney(day.revenue)} em ${sales}` };
+      const label = dayMonth(day.date);
+      return { ...day, label, reais: day.revenue / 100, hint: t('dashboard.sales.hint', { label, money: formatMoney(day.revenue), count: day.count }) };
     });
   }
 }
@@ -186,7 +189,7 @@ class ProductsCard extends DashboardCard<ProductsCardScope> {
       quantity: p.quantity,
       revenue: p.revenue,
       weight: max === min ? 3 : 1 + Math.round(((p.quantity - min) / (max - min)) * 4),
-      hint: `${p.name}: ${p.quantity} un. · ${formatMoney(p.revenue)}`,
+      hint: t('dashboard.products.hint', { name: p.name, quantity: p.quantity, money: formatMoney(p.revenue) }),
     }));
   }
 }

@@ -15,7 +15,8 @@ import { ReportsKeys } from './reports.key';
 import { ReportsScope } from './reports.scope';
 import { DEFAULT_REPORT_PERIOD, DEFAULT_TAB, REPORT_TAB_LABELS, REPORT_TABS, type ReportTab } from './tabs';
 
-const TAB_OPTIONS = REPORT_TABS.map((id) => ({ id, label: REPORT_TAB_LABELS[id] }));
+/** As abas da barra (no idioma atual: calculadas na criação da tela). */
+const tabOptions = () => REPORT_TABS.map((id) => ({ id, label: REPORT_TAB_LABELS[id] }));
 
 /** Tela relatórios. */
 export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope> {
@@ -44,7 +45,7 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
     if (initialization) {
       this.picker = new PeriodPickerPresenter(this, (period) => this.onPeriod(period));
       this.scope.periodPicker = this.picker.scope;
-      this.scope.tabs = TAB_OPTIONS;
+      this.scope.tabs = tabOptions();
       this.scope.onSelectTab = this.action(this.onSelectTab);
       // a assinatura não volta num flip que falha: espera o commit (regra 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
