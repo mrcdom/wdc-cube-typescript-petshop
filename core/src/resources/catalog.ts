@@ -6,13 +6,22 @@
 import type { Category, ImportResult, Product, ProductRow, PurchaseOrder, StockLevel, StockRow, Supplier, SupplierRow } from 'petshop-contract';
 import { badRequest, conflict, created, HttpError, invalid, notFound } from '../http';
 import { paginate, textFilter, type Sortable } from '../query';
-import { legacyAssertUnit, bodyOf, idParam, listBodyOf, queryChoice, queryId, legacyUnitOf, type Ctx, type Route } from '../route';
+import { assertUnit, bodyOf, idParam, listBodyOf, queryChoice, queryId, unitOf, type Ctx, type Route } from '../route';
+import {
+  CategoryCriteria,
+  ProductCriteria,
+  PurchaseOrderCriteria,
+  SaleCriteria,
+  StockLevelCriteria,
+  StockMovementCriteria,
+  SupplierCriteria,
+  UnitCriteria,
+} from '../data/criteria';
 import { TAG_LABELS } from '../seed/catalog';
 import { textKey } from '../seed/text';
-import { stockKey } from '../data/schema';
 import { isValidCnpj, isValidEan, onlyDigits } from '../util/text';
 import { bool, int, objects, oneOf, str, strs } from '../validate';
-import { categoryAndDescendants, memo, productRow, stockStatus } from './shared';
+import { categoryAndDescendants, memo, productRow, stockStatus } from './shared-data';
 
 // ---------------------------------------------------------------- produtos
 
@@ -31,10 +40,13 @@ const PRODUCT_SORT: Sortable<ProductRow> = {
 const STOCK_FILTERS = ['ok', 'baixo', 'zerado', 'alerta'] as const;
 
 /** Linhas de todos os produtos para a unidade (ou todas), em cache até o catálogo ou o estoque mudar. */
-function productRows(ctx: Ctx, unitId: number | undefined): ProductRow[] {
-  return memo(ctx.db, `produtos:${unitId ?? 'todas'}`, ['produtos', 'estoque', 'categorias', 'fornecedores'], () =>
-    ctx.db.c('produtos').all().map((p) => productRow(ctx.db, p, unitId)),
-  );
+function productRows(ctx: Ctx, unitId: number | undefined): Promise<ProductRow[]> {
+  const d = ctx.data;
+  return memo(d, `produtos:${unitId ?? 'todas'}`, [d.products, d.stock, d.categories, d.suppliers], async () => {
+    const rows: ProductRow[] = [];
+    for (const p of await d.products.list(new ProductCriteria())) rows.push(await productRow(d, p, unitId));
+    return rows;
+  });
 }
 
 /** Faixa de preço `a..b` em reais (como o endereço leva). */
@@ -45,23 +57,23 @@ function readPriceRange(raw: string | null): [number, number] | undefined {
   return [Math.round(Number(match[1]) * 100), Math.round(Number(match[2]) * 100)];
 }
 
-function getProduct(ctx: Ctx, id = idParam(ctx)): Product {
-  const product = ctx.db.c('produtos').get(id);
+async function getProduct(ctx: Ctx, id = idParam(ctx)): Promise<Product> {
+  const product = await ctx.data.products.fetchById(id);
   if (!product) throw notFound('product');
   return product;
 }
 
-function readProduct(ctx: Ctx, body: Record<string, unknown>, current?: Product): Omit<Product, 'id' | 'sku'> {
+async function readProduct(ctx: Ctx, body: Record<string, unknown>, current?: Product): Promise<Omit<Product, 'id' | 'sku'>> {
   const partial = current !== undefined;
   const categoryId = int(body, 'categoryId', { label: 'Categoria', required: !partial }) ?? current!.categoryId;
-  const category = ctx.db.c('categorias').get(categoryId);
+  const category = await ctx.data.categories.fetchById(categoryId);
   if (!category) throw invalid('catalog.categoryMissing');
-  if (ctx.db.c('categorias').by('parentId', categoryId).length) throw invalid('catalog.categoryLeaf');
+  if ((await ctx.data.categories.count(new CategoryCriteria().parentId().eq(categoryId))) > 0) throw invalid('catalog.categoryLeaf');
   const ean = str(body, 'ean', { label: 'EAN', required: false }) ?? current?.ean ?? '';
   if (ean && !isValidEan(ean)) throw invalid('catalog.eanInvalid');
-  if (ean && ctx.db.c('produtos').all().some((p) => p.ean === ean && p.id !== current?.id)) throw conflict('catalog.eanTaken');
+  if (ean && (await ctx.data.products.list(new ProductCriteria().ean().eq(ean))).some((p) => p.id !== current?.id)) throw conflict('catalog.eanTaken');
   const supplierId = int(body, 'supplierId', { label: 'Fornecedor', required: !partial }) ?? current!.supplierId;
-  if (!ctx.db.c('fornecedores').get(supplierId)) throw invalid('catalog.supplierMissing');
+  if (!(await ctx.data.suppliers.fetchById(supplierId))) throw invalid('catalog.supplierMissing');
   const tags = strs(body, 'tags', { label: 'Tags', required: false }) ?? current?.tags ?? [];
   for (const tag of tags) if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(tag)) throw invalid('catalog.tagInvalid', { tag });
   const price = int(body, 'price', { label: 'Preço', min: 0, required: !partial }) ?? current!.price;
@@ -79,10 +91,12 @@ function readProduct(ctx: Ctx, body: Record<string, unknown>, current?: Product)
 }
 
 /** Inclui o produto com SKU novo e estoque zerado em todas as unidades. */
-function insertProduct(ctx: Ctx, fields: Omit<Product, 'id' | 'sku'>): Product {
-  const draft = ctx.db.insert('produtos', { ...fields, sku: '' });
-  const product = ctx.db.put('produtos', { ...draft, sku: `PC-${String(draft.id).padStart(5, '0')}` });
-  for (const unit of ctx.db.c('unidades').all()) ctx.db.put('estoque', { productId: product.id, unitId: unit.id, quantity: 0, minimum: 2, batch: '', expires: null });
+async function insertProduct(ctx: Ctx, fields: Omit<Product, 'id' | 'sku'>): Promise<Product> {
+  const draft = await ctx.data.products.create({ ...fields, sku: '' });
+  const product = await ctx.data.products.save({ ...draft, sku: `PC-${String(draft.id).padStart(5, '0')}` });
+  for (const unit of await ctx.data.units.list(new UnitCriteria())) {
+    await ctx.data.stock.save({ productId: product.id, unitId: unit.id, quantity: 0, minimum: 2, batch: '', expires: null });
+  }
   return product;
 }
 
@@ -112,7 +126,7 @@ function csvCells(line: string, sep: string): string[] {
  * custo em reais, com vírgula ou ponto; categoria e fornecedor por id; tags separadas por `|`). Com
  * `sku` existente, atualiza; sem `sku`, inclui.
  */
-function importCsv(ctx: Ctx, csv: string): ImportResult {
+async function importCsv(ctx: Ctx, csv: string): Promise<ImportResult> {
   const lines = csv.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
   if (!lines.length) throw invalid('catalog.fileEmpty');
   const sep = (lines[0]!.match(/;/g)?.length ?? 0) >= (lines[0]!.match(/,/g)?.length ?? 0) ? ';' : ',';
@@ -121,8 +135,8 @@ function importCsv(ctx: Ctx, csv: string): ImportResult {
   for (const required of ['nome', 'categoria', 'preco']) if (col(required) < 0) throw invalid('catalog.columnMissing', { column: required });
   const money = (text: string) => Math.round(Number(text.replace(/\./g, '').replace(',', '.')) * 100);
   const result: ImportResult = { created: 0, updated: 0, errors: [] };
-  const bySku = new Map(ctx.db.c('produtos').all().map((p) => [p.sku, p]));
-  lines.slice(1).forEach((line, index) => {
+  const bySku = new Map((await ctx.data.products.list(new ProductCriteria())).map((p) => [p.sku, p]));
+  for (const [index, line] of lines.slice(1).entries()) {
     const cells = csvCells(line, sep);
     const get = (name: string) => (col(name) >= 0 ? (cells[col(name)] ?? '') : '');
     try {
@@ -144,22 +158,22 @@ function importCsv(ctx: Ctx, csv: string): ImportResult {
       if (get('tags')) body['tags'] = get('tags').split('|');
       if (body['price'] !== undefined && !Number.isFinite(body['price'] as number)) throw invalid('catalog.priceInvalid');
       if (current) {
-        ctx.db.put('produtos', { ...current, ...readProduct(ctx, body, current) });
+        await ctx.data.products.save({ ...current, ...(await readProduct(ctx, body, current)) });
         result.updated++;
       } else {
-        insertProduct(ctx, readProduct(ctx, body));
+        await insertProduct(ctx, await readProduct(ctx, body));
         result.created++;
       }
     } catch (caught) {
       result.errors.push({ line: index + 2, message: caught instanceof HttpError ? ctx.i18n.t(caught.msg) : caught instanceof Error ? caught.message : String(caught) });
     }
-  });
+  }
   return result;
 }
 
 // ---------------------------------------------------------------- categorias
 
-function readCategories(ctx: Ctx, list: unknown[]): Category[] {
+async function readCategories(ctx: Ctx, list: unknown[]): Promise<Category[]> {
   const categories = objects({ list }, 'list', { label: 'Categorias' }).map((o) => ({
     id: int(o, 'id', { label: 'Id', min: 1 }),
     parentId: o['parentId'] === null ? null : int(o, 'parentId', { label: 'Categoria pai' }),
@@ -182,7 +196,7 @@ function readCategories(ctx: Ctx, list: unknown[]): Category[] {
       seen.add(p);
     }
   }
-  for (const product of ctx.db.c('produtos').all()) {
+  for (const product of await ctx.data.products.list(new ProductCriteria())) {
     if (!ids.has(product.categoryId)) throw conflict('catalog.categoryInUse', { id: product.categoryId });
   }
   return categories;
@@ -201,27 +215,27 @@ const SUPPLIER_SORT: Sortable<SupplierRow> = {
   openOrders: (r) => r.openOrders,
 };
 
-function supplierRow(ctx: Ctx, supplier: Supplier): SupplierRow {
+async function supplierRow(ctx: Ctx, supplier: Supplier): Promise<SupplierRow> {
   return {
     ...supplier,
-    productCount: ctx.db.c('produtos').by('supplierId', supplier.id).length,
-    openOrders: ctx.db.c('pedidos').by('supplierId', supplier.id).filter((o) => o.status !== 'recebido').length,
+    productCount: await ctx.data.products.count(new ProductCriteria().supplierId().eq(supplier.id)),
+    openOrders: await ctx.data.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id).status().ne('recebido')),
   };
 }
 
-function getSupplier(ctx: Ctx, id = idParam(ctx)): Supplier {
-  const supplier = ctx.db.c('fornecedores').get(id);
+async function getSupplier(ctx: Ctx, id = idParam(ctx)): Promise<Supplier> {
+  const supplier = await ctx.data.suppliers.fetchById(id);
   if (!supplier) throw notFound('supplier');
   return supplier;
 }
 
-function readSupplier(ctx: Ctx, body: Record<string, unknown>, current?: Supplier): Omit<Supplier, 'id'> {
+async function readSupplier(ctx: Ctx, body: Record<string, unknown>, current?: Supplier): Promise<Omit<Supplier, 'id'>> {
   const partial = current !== undefined;
   let cnpj = current?.cnpj ?? '';
   if (body['cnpj'] !== undefined || !partial) {
     cnpj = onlyDigits(str(body, 'cnpj', { label: 'CNPJ' }));
     if (!isValidCnpj(cnpj)) throw invalid('catalog.cnpjInvalid');
-    if (ctx.db.c('fornecedores').all().some((s) => s.cnpj === cnpj && s.id !== current?.id)) throw conflict('catalog.cnpjTaken');
+    if ((await ctx.data.suppliers.list(new SupplierCriteria().cnpj().eq(cnpj))).some((s) => s.id !== current?.id)) throw conflict('catalog.cnpjTaken');
   }
   const contacts =
     body['contacts'] === undefined && partial
@@ -239,23 +253,25 @@ function readSupplier(ctx: Ctx, body: Record<string, unknown>, current?: Supplie
   };
 }
 
-function readOrderItems(ctx: Ctx, body: Record<string, unknown>, supplierId: number): PurchaseOrder['items'] {
-  return objects(body, 'items', { label: 'Itens' }).map((o) => {
-    const product = ctx.db.c('produtos').get(int(o, 'productId', { label: 'Produto' }));
+async function readOrderItems(ctx: Ctx, body: Record<string, unknown>, supplierId: number): Promise<PurchaseOrder['items']> {
+  const items: PurchaseOrder['items'] = [];
+  for (const o of objects(body, 'items', { label: 'Itens' })) {
+    const product = await ctx.data.products.fetchById(int(o, 'productId', { label: 'Produto' }));
     if (!product) throw invalid('catalog.productMissing');
     if (product.supplierId !== supplierId) throw invalid('catalog.productNotOfSupplier', { name: product.name });
-    return { productId: product.id, quantity: int(o, 'quantity', { label: 'Quantidade', min: 1, max: 100_000 }), cost: int(o, 'cost', { label: 'Custo', min: 0, required: false }) ?? product.cost };
-  });
+    items.push({ productId: product.id, quantity: int(o, 'quantity', { label: 'Quantidade', min: 1, max: 100_000 }), cost: int(o, 'cost', { label: 'Custo', min: 0, required: false }) ?? product.cost });
+  }
+  return items;
 }
 
 /** Entrada no estoque (e movimento) de um produto numa unidade. */
-function moveStock(ctx: Ctx, productId: number, unitId: number, kind: 'entrada' | 'saida' | 'ajuste', quantity: number): StockLevel {
-  const level = ctx.db.c('estoque').get(stockKey(productId, unitId));
+async function moveStock(ctx: Ctx, productId: number, unitId: number, kind: 'entrada' | 'saida' | 'ajuste', quantity: number): Promise<StockLevel> {
+  const level = await ctx.data.stock.fetchById({ productId, unitId });
   if (!level) throw notFound('stock');
   const delta = kind === 'saida' ? -quantity : quantity;
   if (level.quantity + delta < 0) throw conflict('catalog.stockShort', { quantity: level.quantity });
-  ctx.db.insert('movimentos', { productId, unitId, kind, quantity: delta, at: ctx.server.now(), userId: ctx.user.id });
-  return ctx.db.put('estoque', { ...level, quantity: level.quantity + delta });
+  await ctx.data.stockMovements.create({ productId, unitId, kind, quantity: delta, at: ctx.data.context.now(), userId: ctx.user.id });
+  return ctx.data.stock.save({ ...level, quantity: level.quantity + delta });
 }
 
 const CATALOG_WRITERS = ['gerente'] as const;
@@ -265,18 +281,18 @@ export const catalogRoutes: Route[] = [
   {
     method: 'GET',
     path: '/produtos',
-    run(ctx) {
+    async run(ctx) {
       const unitId = queryId(ctx, 'unidade');
-      if (unitId !== undefined) legacyAssertUnit(ctx, unitId);
+      if (unitId !== undefined) await assertUnit(ctx, unitId);
       const categoryId = queryId(ctx, 'categoria');
-      const inCategory = categoryId === undefined ? undefined : categoryAndDescendants(ctx.db, categoryId);
+      const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(ctx.data, categoryId);
       const tags = (ctx.query.get('tags') ?? '').split(',').filter(Boolean);
       const range = readPriceRange(ctx.query.get('preco'));
       const stock = queryChoice(ctx, 'estoque', STOCK_FILTERS);
       const active = ctx.query.get('ativo');
       const supplierId = queryId(ctx, 'fornecedor');
       const search = textFilter<ProductRow>(ctx.query.get('q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
-      const rows = productRows(ctx, unitId).filter(
+      const rows = (await productRows(ctx, unitId)).filter(
         (r) =>
           (!inCategory || inCategory.has(r.categoryId)) &&
           tags.every((t) => r.tags.includes(t)) &&
@@ -292,10 +308,13 @@ export const catalogRoutes: Route[] = [
   {
     method: 'GET',
     path: '/produtos/:id',
-    run(ctx) {
-      const product = getProduct(ctx);
-      const levels = ctx.db.c('estoque').by('productId', product.id).map((l) => ({ ...l, unitName: ctx.db.c('unidades').get(l.unitId)?.name ?? '', status: stockStatus(l) }));
-      return { ...productRow(ctx.db, product), levels };
+    async run(ctx) {
+      const product = await getProduct(ctx);
+      const levels = [];
+      for (const l of await ctx.data.stock.list(new StockLevelCriteria().productId().eq(product.id))) {
+        levels.push({ ...l, unitName: (await ctx.data.units.fetchById(l.unitId))?.name ?? '', status: stockStatus(l) });
+      }
+      return { ...(await productRow(ctx.data, product)), levels };
     },
   },
   {
@@ -303,7 +322,8 @@ export const catalogRoutes: Route[] = [
     path: '/produtos',
     profiles: CATALOG_WRITERS,
     async run(ctx) {
-      return created(productRow(ctx.db, insertProduct(ctx, readProduct(ctx, await bodyOf(ctx)))));
+      const fields = await readProduct(ctx, await bodyOf(ctx));
+      return created(await productRow(ctx.data, await insertProduct(ctx, fields)));
     },
   },
   {
@@ -311,24 +331,25 @@ export const catalogRoutes: Route[] = [
     path: '/produtos/:id',
     profiles: CATALOG_WRITERS,
     async run(ctx) {
-      const current = getProduct(ctx);
-      return productRow(ctx.db, ctx.db.put('produtos', { ...current, ...readProduct(ctx, await bodyOf(ctx), current) }));
+      const current = await getProduct(ctx);
+      const fields = await readProduct(ctx, await bodyOf(ctx), current);
+      return productRow(ctx.data, await ctx.data.products.save({ ...current, ...fields }));
     },
   },
   {
     method: 'DELETE',
     path: '/produtos/:id',
     profiles: CATALOG_WRITERS,
-    run(ctx) {
-      const product = getProduct(ctx);
-      const sold = ctx.db.c('vendas').all().some((s) => s.items.some((i) => i.kind === 'produto' && i.refId === product.id));
+    async run(ctx) {
+      const product = await getProduct(ctx);
+      const sold = (await ctx.data.sales.list(new SaleCriteria())).some((s) => s.items.some((i) => i.kind === 'produto' && i.refId === product.id));
       if (sold) {
         // com histórico de vendas, o produto só é desativado
-        ctx.db.put('produtos', { ...product, active: false });
+        await ctx.data.products.save({ ...product, active: false });
         return { deactivated: true };
       }
-      for (const level of [...ctx.db.c('estoque').by('productId', product.id)]) ctx.db.remove('estoque', stockKey(level.productId, level.unitId));
-      ctx.db.remove('produtos', product.id);
+      await ctx.data.stock.delete(new StockLevelCriteria().productId().eq(product.id));
+      await ctx.data.products.delete(new ProductCriteria().productId().eq(product.id));
       return undefined;
     },
   },
@@ -346,7 +367,7 @@ export const catalogRoutes: Route[] = [
       } else {
         csv = await ctx.request.text();
       }
-      const result = importCsv(ctx, csv);
+      const result = await importCsv(ctx, csv);
       const rows = result.created + result.updated + result.errors.length;
       // a importação é aplicada já; a tarefa só simula o tempo (o progresso que a tela mostra)
       const task = ctx.server.startTask('importar-produtos', Math.min(8000, 800 + rows * 40), result);
@@ -356,13 +377,15 @@ export const catalogRoutes: Route[] = [
   {
     method: 'GET',
     path: '/categorias',
-    run(ctx) {
-      const counts = memo(ctx.db, 'categorias:contagem', ['produtos', 'categorias'], () => {
+    async run(ctx) {
+      const d = ctx.data;
+      const counts = await memo(d, 'categorias:contagem', [d.products, d.categories], async () => {
+        const parents = new Map((await d.categories.list(new CategoryCriteria())).map((c) => [c.id, c.parentId]));
         const map = new Map<number, number>();
-        for (const p of ctx.db.c('produtos').all()) for (const id of ancestors(ctx, p.categoryId)) map.set(id, (map.get(id) ?? 0) + 1);
+        for (const p of await d.products.list(new ProductCriteria())) for (const id of ancestors(parents, p.categoryId)) map.set(id, (map.get(id) ?? 0) + 1);
         return map;
       });
-      return ctx.db.c('categorias').all().map((c) => ({ ...c, productCount: counts.get(c.id) ?? 0 }));
+      return (await d.categories.list(new CategoryCriteria())).map((c) => ({ ...c, productCount: counts.get(c.id) ?? 0 }));
     },
   },
   {
@@ -370,47 +393,53 @@ export const catalogRoutes: Route[] = [
     path: '/categorias',
     profiles: CATALOG_WRITERS,
     async run(ctx) {
-      const categories = readCategories(ctx, await listBodyOf(ctx));
+      const categories = await readCategories(ctx, await listBodyOf(ctx));
       const ids = new Set(categories.map((c) => c.id));
-      for (const c of [...ctx.db.c('categorias').all()]) if (!ids.has(c.id)) ctx.db.remove('categorias', c.id);
-      return categories.map((c) => ctx.db.put('categorias', c));
+      for (const c of await ctx.data.categories.list(new CategoryCriteria())) {
+        if (!ids.has(c.id)) await ctx.data.categories.delete(new CategoryCriteria().categoryId().eq(c.id));
+      }
+      const saved: Category[] = [];
+      for (const c of categories) saved.push(await ctx.data.categories.save(c));
+      return saved;
     },
   },
   {
     method: 'GET',
     path: '/tags',
-    run(ctx) {
-      const counts = memo(ctx.db, 'tags', ['produtos'], () => {
+    async run(ctx) {
+      const d = ctx.data;
+      const counts = await memo(d, 'tags', [d.products], async () => {
         const map = new Map<string, number>();
-        for (const p of ctx.db.c('produtos').all()) for (const t of p.tags) map.set(t, (map.get(t) ?? 0) + 1);
+        for (const p of await d.products.list(new ProductCriteria())) for (const t of p.tags) map.set(t, (map.get(t) ?? 0) + 1);
         return map;
       });
-      return [...counts].map(([tag, count]) => ({ tag, label: TAG_LABELS[tag]?.[textKey(ctx.db.locale)] ?? tag, count })).sort((a, b) => b.count - a.count);
+      return [...counts].map(([tag, count]) => ({ tag, label: TAG_LABELS[tag]?.[textKey(d.context.locale)] ?? tag, count })).sort((a, b) => b.count - a.count);
     },
   },
 
   {
     method: 'GET',
     path: '/estoque',
-    run(ctx) {
-      const unitId = legacyUnitOf(ctx);
+    async run(ctx) {
+      const d = ctx.data;
+      const unitId = await unitOf(ctx);
       const alert = ctx.query.get('alerta') === '1' || ctx.query.get('alerta') === 'true';
       const categoryId = queryId(ctx, 'categoria');
-      const inCategory = categoryId === undefined ? undefined : categoryAndDescendants(ctx.db, categoryId);
+      const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
       const rows: StockRow[] = [];
-      for (const level of ctx.db.c('estoque').by('unitId', unitId)) {
+      for (const level of await d.stock.list(new StockLevelCriteria().unitId().eq(unitId))) {
         const status = stockStatus(level);
         if (alert && status === 'ok') continue;
-        const product = ctx.db.c('produtos').get(level.productId);
+        const product = await d.products.fetchById(level.productId);
         if (!product || (inCategory && !inCategory.has(product.categoryId))) continue;
         rows.push({
           ...level,
           sku: product.sku,
           productName: product.name,
           categoryId: product.categoryId,
-          categoryName: ctx.db.c('categorias').get(product.categoryId)?.name ?? '',
+          categoryName: (await d.categories.fetchById(product.categoryId))?.name ?? '',
           supplierId: product.supplierId,
-          supplierName: ctx.db.c('fornecedores').get(product.supplierId)?.name ?? '',
+          supplierName: (await d.suppliers.fetchById(product.supplierId))?.name ?? '',
           cost: product.cost,
           price: product.price,
           value: Math.max(0, level.quantity) * product.cost,
@@ -423,11 +452,13 @@ export const catalogRoutes: Route[] = [
   {
     method: 'GET',
     path: '/estoque/movimentos',
-    run(ctx) {
-      const unitId = legacyUnitOf(ctx);
+    async run(ctx) {
+      const unitId = await unitOf(ctx);
       const productId = queryId(ctx, 'produto');
-      const list = productId === undefined ? ctx.db.c('movimentos').by('unitId', unitId) : ctx.db.c('movimentos').by('productId', productId).filter((m) => m.unitId === unitId);
-      return [...list].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200);
+      const criteria = new StockMovementCriteria().unitId().eq(unitId);
+      if (productId !== undefined) criteria.productId().eq(productId);
+      const list = await ctx.data.stockMovements.list(criteria);
+      return list.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200);
     },
   },
   {
@@ -437,12 +468,12 @@ export const catalogRoutes: Route[] = [
     async run(ctx) {
       const body = await bodyOf(ctx);
       const unitId = int(body, 'unitId', { label: 'Unidade' });
-      legacyAssertUnit(ctx, unitId);
-      const productId = getProduct(ctx, int(body, 'productId', { label: 'Produto' })).id;
+      await assertUnit(ctx, unitId);
+      const productId = (await getProduct(ctx, int(body, 'productId', { label: 'Produto' }))).id;
       const kind = oneOf(body, 'kind', ['entrada', 'saida', 'ajuste'] as const, { label: 'Tipo' });
       const quantity = int(body, 'quantity', { label: 'Quantidade', min: kind === 'ajuste' ? -100_000 : 1, max: 100_000 });
       if (quantity === 0) throw invalid('catalog.quantityZero');
-      return created(moveStock(ctx, productId, unitId, kind, quantity));
+      return created(await moveStock(ctx, productId, unitId, kind, quantity));
     },
   },
   {
@@ -452,15 +483,15 @@ export const catalogRoutes: Route[] = [
     async run(ctx) {
       const body = await bodyOf(ctx);
       const unitId = int(body, 'unitId', { label: 'Unidade' });
-      legacyAssertUnit(ctx, unitId);
+      await assertUnit(ctx, unitId);
       let adjusted = 0;
       for (const count of objects(body, 'counts', { label: 'Contagens' })) {
         const productId = int(count, 'productId', { label: 'Produto' });
         const quantity = int(count, 'quantity', { label: 'Quantidade contada', min: 0 });
-        const level = ctx.db.c('estoque').get(stockKey(productId, unitId));
+        const level = await ctx.data.stock.fetchById({ productId, unitId });
         if (!level) throw invalid('catalog.noStock', { id: productId });
         if (level.quantity === quantity) continue;
-        moveStock(ctx, productId, unitId, 'ajuste', quantity - level.quantity);
+        await moveStock(ctx, productId, unitId, 'ajuste', quantity - level.quantity);
         adjusted++;
       }
       return { adjusted };
@@ -472,11 +503,11 @@ export const catalogRoutes: Route[] = [
     profiles: ['gerente'],
     async run(ctx) {
       const unitId = idParam(ctx, 'unidade');
-      legacyAssertUnit(ctx, unitId);
-      const level = ctx.db.c('estoque').get(stockKey(idParam(ctx, 'produto'), unitId));
+      await assertUnit(ctx, unitId);
+      const level = await ctx.data.stock.fetchById({ productId: idParam(ctx, 'produto'), unitId });
       if (!level) throw notFound('stock');
       const body = await bodyOf(ctx);
-      return ctx.db.put('estoque', {
+      return ctx.data.stock.save({
         ...level,
         minimum: int(body, 'minimum', { label: 'Mínimo', min: 0, required: false }) ?? level.minimum,
         batch: str(body, 'batch', { label: 'Lote', required: false, max: 20 }) ?? level.batch,
@@ -488,19 +519,21 @@ export const catalogRoutes: Route[] = [
   {
     method: 'GET',
     path: '/fornecedores',
-    run(ctx) {
+    async run(ctx) {
       const search = textFilter<Supplier>(ctx.query.get('q'), (s) => `${s.name} ${s.cnpj} ${s.contacts.map((c) => c.name).join(' ')}`);
-      const rows = ctx.db.c('fornecedores').all().filter((s) => !search || search(s)).map((s) => supplierRow(ctx, s));
+      const rows: SupplierRow[] = [];
+      for (const s of await ctx.data.suppliers.list(new SupplierCriteria())) if (!search || search(s)) rows.push(await supplierRow(ctx, s));
       return paginate(ctx, rows, SUPPLIER_SORT, [{ field: 'name', desc: false }]);
     },
   },
-  { method: 'GET', path: '/fornecedores/:id', run: (ctx) => supplierRow(ctx, getSupplier(ctx)) },
+  { method: 'GET', path: '/fornecedores/:id', run: async (ctx) => supplierRow(ctx, await getSupplier(ctx)) },
   {
     method: 'POST',
     path: '/fornecedores',
     profiles: CATALOG_WRITERS,
     async run(ctx) {
-      return created(supplierRow(ctx, ctx.db.insert('fornecedores', readSupplier(ctx, await bodyOf(ctx)))));
+      const fields = await readSupplier(ctx, await bodyOf(ctx));
+      return created(await supplierRow(ctx, await ctx.data.suppliers.create(fields)));
     },
   },
   {
@@ -508,31 +541,43 @@ export const catalogRoutes: Route[] = [
     path: '/fornecedores/:id',
     profiles: CATALOG_WRITERS,
     async run(ctx) {
-      const current = getSupplier(ctx);
-      return supplierRow(ctx, ctx.db.put('fornecedores', { ...current, ...readSupplier(ctx, await bodyOf(ctx), current) }));
+      const current = await getSupplier(ctx);
+      const fields = await readSupplier(ctx, await bodyOf(ctx), current);
+      return supplierRow(ctx, await ctx.data.suppliers.save({ ...current, ...fields }));
     },
   },
   {
     method: 'DELETE',
     path: '/fornecedores/:id',
     profiles: CATALOG_WRITERS,
-    run(ctx) {
-      const supplier = getSupplier(ctx);
-      if (ctx.db.c('produtos').by('supplierId', supplier.id).length || ctx.db.c('pedidos').by('supplierId', supplier.id).length) {
+    async run(ctx) {
+      const supplier = await getSupplier(ctx);
+      if (
+        (await ctx.data.products.count(new ProductCriteria().supplierId().eq(supplier.id))) > 0 ||
+        (await ctx.data.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id))) > 0
+      ) {
         throw conflict('catalog.supplierInUse');
       }
-      ctx.db.remove('fornecedores', supplier.id);
+      await ctx.data.suppliers.delete(new SupplierCriteria().supplierId().eq(supplier.id));
       return undefined;
     },
   },
   {
     method: 'GET',
     path: '/fornecedores/:id/pedidos',
-    run(ctx) {
-      const supplier = getSupplier(ctx);
-      return [...ctx.db.c('pedidos').by('supplierId', supplier.id)]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map((o) => ({ ...o, total: o.items.reduce((s, i) => s + i.cost * i.quantity, 0), items: o.items.map((i) => ({ ...i, productName: ctx.db.c('produtos').get(i.productId)?.name ?? '', sku: ctx.db.c('produtos').get(i.productId)?.sku ?? '' })) }));
+    async run(ctx) {
+      const supplier = await getSupplier(ctx);
+      const orders = (await ctx.data.purchaseOrders.list(new PurchaseOrderCriteria().supplierId().eq(supplier.id))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const result = [];
+      for (const o of orders) {
+        const items = [];
+        for (const i of o.items) {
+          const product = await ctx.data.products.fetchById(i.productId);
+          items.push({ ...i, productName: product?.name ?? '', sku: product?.sku ?? '' });
+        }
+        result.push({ ...o, total: o.items.reduce((s, i) => s + i.cost * i.quantity, 0), items });
+      }
+      return result;
     },
   },
   {
@@ -540,11 +585,12 @@ export const catalogRoutes: Route[] = [
     path: '/fornecedores/:id/pedidos',
     profiles: CATALOG_WRITERS,
     async run(ctx) {
-      const supplier = getSupplier(ctx);
+      const supplier = await getSupplier(ctx);
       const body = await bodyOf(ctx);
       const unitId = int(body, 'unitId', { label: 'Unidade' });
-      legacyAssertUnit(ctx, unitId);
-      return created(ctx.db.insert('pedidos', { supplierId: supplier.id, unitId, status: 'rascunho', items: readOrderItems(ctx, body, supplier.id), createdAt: ctx.server.now() }));
+      await assertUnit(ctx, unitId);
+      const items = await readOrderItems(ctx, body, supplier.id);
+      return created(await ctx.data.purchaseOrders.create({ supplierId: supplier.id, unitId, status: 'rascunho', items, createdAt: ctx.data.context.now() }));
     },
   },
   {
@@ -552,23 +598,24 @@ export const catalogRoutes: Route[] = [
     path: '/fornecedores/:id/pedidos/:pedido',
     profiles: CATALOG_WRITERS,
     async run(ctx) {
-      const supplier = getSupplier(ctx);
-      const order = ctx.db.c('pedidos').get(idParam(ctx, 'pedido'));
+      const supplier = await getSupplier(ctx);
+      const order = await ctx.data.purchaseOrders.fetchById(idParam(ctx, 'pedido'));
       if (!order || order.supplierId !== supplier.id) throw notFound('order');
       const body = await bodyOf(ctx);
       const status = oneOf(body, 'status', ['rascunho', 'enviado', 'recebido'] as const, { label: 'Situação', required: false }) ?? order.status;
       const order2 = ['rascunho', 'enviado', 'recebido'];
       if (order2.indexOf(status) < order2.indexOf(order.status)) throw conflict('catalog.orderBack');
       if (order.status !== 'rascunho' && body['items'] !== undefined) throw conflict('catalog.orderItems');
-      const items = body['items'] !== undefined ? readOrderItems(ctx, body, supplier.id) : order.items;
-      if (status === 'recebido' && order.status !== 'recebido') for (const item of items) moveStock(ctx, item.productId, order.unitId, 'entrada', item.quantity);
-      return ctx.db.put('pedidos', { ...order, status, items });
+      const items = body['items'] !== undefined ? await readOrderItems(ctx, body, supplier.id) : order.items;
+      if (status === 'recebido' && order.status !== 'recebido') for (const item of items) await moveStock(ctx, item.productId, order.unitId, 'entrada', item.quantity);
+      return ctx.data.purchaseOrders.save({ ...order, status, items });
     },
   },
 ];
 
-function ancestors(ctx: Ctx, categoryId: number): number[] {
+/** Ids da categoria e dos ancestrais (até 10 níveis), pelo mapa id → pai. */
+function ancestors(parents: Map<number, number | null>, categoryId: number): number[] {
   const ids: number[] = [];
-  for (let c = ctx.db.c('categorias').get(categoryId); c && ids.length < 10; c = c.parentId === null ? undefined : ctx.db.c('categorias').get(c.parentId)) ids.push(c.id);
+  for (let c: number | null | undefined = categoryId; c != null && parents.has(c) && ids.length < 10; c = parents.get(c)) ids.push(c);
   return ids;
 }
