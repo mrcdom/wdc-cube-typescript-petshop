@@ -210,7 +210,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
         .unit(this.unit())
         .period(period)
         .run(apiSession())
-        .then(({ dashboard }) => dashboard as DashboardData),
+        .then(({ dashboard }) => dashboard),
       (data) => {
         if (token !== this.pending) return; // perdeu a corrida (regra 6)
         this.data = data;

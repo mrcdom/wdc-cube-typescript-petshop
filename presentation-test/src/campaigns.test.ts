@@ -58,7 +58,7 @@ async function start(location: string) {
         unitId: 1,
         createdAt: '2026-01-01T10:00',
         unitName: 'São Paulo',
-        situation: 'ativo',
+        situation: 'ativo' as const,
         petCount: 2,
       },
     ],

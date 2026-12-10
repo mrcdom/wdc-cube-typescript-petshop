@@ -5,6 +5,7 @@
  * (`columns`/`rows`), árvore (`tree`) e grafo (`nodes`/`links`) —, os indicadores do painel e os erros do assunto.
  */
 import { restError, RestErrors } from '../rest_types';
+import type { VisitRow } from '../schedule/schedule_types';
 
 /** Códigos de período (`periodo=`). */
 export const REPORT_PERIODS = ['hoje', '7d', '30d', 'mes', '90d', '6m'] as const;
@@ -60,11 +61,8 @@ export type BasketReport = GraphReport<{ id: number; name: string; center: boole
 /** Um relatório, em qualquer das três formas (a forma vem do nome). */
 export type ReportData = TableReport | TreeReport | ReferralsReport | BasketReport;
 
-/**
- * Resposta de `/painel`. Dinheiro em centavos; razões de 0 a 1. O próximo atendimento é a linha da agenda
- * (`VisitRow`, ainda em `petshop-contract`, que especializa este tipo).
- */
-export interface DashboardData<Visit = object> {
+/** Resposta de `/painel`. Dinheiro em centavos; razões de 0 a 1. Os próximos atendimentos são linhas da agenda. */
+export interface DashboardData {
   date: string;
   units: number[];
   visits: { total: number; done: number; inProgress: number; upcoming: number; cancelled: number };
@@ -76,7 +74,7 @@ export interface DashboardData<Visit = object> {
   topProducts: { id: number; name: string; shortName: string; quantity: number; revenue: number }[];
   campaigns: { id: number; title: string; bannerUrl: string }[];
   /** Próximos atendimentos (até 8). */
-  next: Visit[];
+  next: VisitRow[];
   alerts: { lowStock: number; expiring: number };
 }
 

@@ -5,6 +5,8 @@
  * os campos do cadastro e os erros comuns às ações do assunto.
  */
 import { restError, RestErrors } from "../rest_types";
+import type { SaleSummary } from "../sales/sale_types";
+import type { VisitRow } from "../schedule/schedule_types";
 
 /** Tutor (cliente). */
 export interface Customer {
@@ -34,13 +36,12 @@ export type CustomerRow = Customer & {
 };
 
 /**
- * Histórico do tutor (`/tutores/:id/historico`): atendimentos e compras, mais recentes primeiro. As linhas são dos
- * assuntos `schedule` (`VisitRow`) e `sales` (`SaleSummary`); enquanto não estão aqui, entram como parâmetros (o
- * contrato fecha o tipo).
+ * Histórico do tutor (`/tutores/:id/historico`): atendimentos e compras, mais recentes primeiro (as linhas dos
+ * assuntos `schedule` e `sales`).
  */
-export interface CustomerHistory<Visit = unknown, Sale = unknown> {
-  visits: Visit[];
-  sales: Sale[];
+export interface CustomerHistory {
+  visits: VisitRow[];
+  sales: SaleSummary[];
 }
 
 /** Endereço de um CEP. */

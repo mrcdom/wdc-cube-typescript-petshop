@@ -9,7 +9,6 @@ import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type Scope
 import type { Campaign } from '../../../../../domain/index';
 import { I18n, t } from '../../../../../i18n/i18n';
 import { BannerImageGet, CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignUpdate, type CampaignDraft, type CampaignStatus } from 'petshop-api';
-import type { AudiencePreview } from 'petshop-contract';
 import { apiSession } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, parseAudience, writeAudience } from '../audience';
@@ -194,7 +193,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.audienceLoading = true;
     try {
       // dentro de uma ação: a resposta escreve direto (a ação tem o turno)
-      const { preview } = (await new CampaignAudience().id(id).audienceFilter(this.audienceFilter()).run(apiSession())) as { preview: AudiencePreview };
+      const { preview } = await new CampaignAudience().id(id).audienceFilter(this.audienceFilter()).run(apiSession());
       this.scope.audienceTotal = preview.total;
       this.scope.recipients = preview.sample.map((c) => ({
         id: c.id,

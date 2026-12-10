@@ -4,6 +4,7 @@
  * Assunto `campaigns` (recurso `/campanhas`): a campanha de e-mail marketing, a linha da lista, a prévia do
  * público, o que se grava e os erros do assunto.
  */
+import type { CustomerRow } from '../customers/customer_types';
 import { restError, RestErrors } from '../rest_types';
 
 /** Situações de uma campanha. */
@@ -25,14 +26,11 @@ export interface Campaign {
 /** Linha da lista. */
 export type CampaignSummary = Omit<Campaign, 'recipientIds'> & { recipientCount: number; bannerUrl: string | null };
 
-/**
- * Prévia do público de um filtro (`POST /campanhas/:id/publico`): o total e uma amostra de tutores. A linha da
- * amostra é a da lista de tutores (`CustomerRow`, ainda em `petshop-contract`, que especializa este tipo).
- */
-export interface AudiencePreview<Row = object> {
+/** Prévia do público de um filtro (`POST /campanhas/:id/publico`): o total e uma amostra de tutores (a linha da lista). */
+export interface AudiencePreview {
   audienceFilter: string;
   total: number;
-  sample: Row[];
+  sample: CustomerRow[];
 }
 
 /** O que se grava de uma campanha. */
