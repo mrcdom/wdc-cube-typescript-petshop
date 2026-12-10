@@ -8,9 +8,10 @@ import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';
 import { campaignRoutes } from './resources/campaigns';
 import { catalogRoutes } from './resources/catalog';
-import { customerRoutes } from './resources/customers';
+import { CEP_RESOURCES, CUSTOMER_RESOURCES } from './resources/customers/index';
 import { demoRoutes } from './resources/demo';
 import { FILE_RESOURCES } from './resources/files/index';
+import { PET_RESOURCES } from './resources/pets/index';
 import { reportRoutes } from './resources/reports';
 import { salesRoutes } from './resources/sales';
 import { scheduleRoutes } from './resources/schedule';
@@ -29,7 +30,9 @@ import { Server, type ServerOptions } from './server';
 export const ROUTES: readonly Route[] = [
   ...SESSION_RESOURCES.map(actionRoute),
   ...UNIT_RESOURCES.map(actionRoute),
-  ...customerRoutes,
+  ...CUSTOMER_RESOURCES.map(actionRoute),
+  ...PET_RESOURCES.map(actionRoute),
+  ...CEP_RESOURCES.map(actionRoute),
   ...scheduleRoutes,
   ...catalogRoutes,
   ...salesRoutes,
