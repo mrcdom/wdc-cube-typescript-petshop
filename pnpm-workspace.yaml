@@ -3,6 +3,7 @@ packages:
   - core
   - data-memory
   - data-sql
+  - backend-nest
   - api-test
   - presentation
   - presentation-test

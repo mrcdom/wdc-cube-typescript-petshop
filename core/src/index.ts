@@ -6,8 +6,13 @@
  */
 export { createApi, ROUTES, type HandleOptions, type PetshopApi } from './router';
 export { Server, userOfToken, type ServerOptions, type Task } from './server';
-export { compile, type CompiledRoute, type Ctx, type Route } from './route';
-export { HttpError, failure, json } from './http';
+export { compile, type Caller, type CompiledRoute, type Ctx, type Route } from './route';
+
+// :: Serviços tipados (chamados pelo roteador neutro e pelos controladores do Nest)
+export * as sessionService from './services/session';
+export * as unitService from './services/units';
+export type { Body } from './services/units';
+export { HttpError, badRequest, failure, json, notFound } from './http';
 
 // :: Dados
 export type { DataContext } from './data/context';

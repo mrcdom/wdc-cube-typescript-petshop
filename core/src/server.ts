@@ -15,6 +15,7 @@ import type { PetshopBackend, PetshopData } from './data/petshop-data';
 import { failure, HttpError, json, noContent } from './http';
 import { negotiate, Translator, type Msg } from './i18n/i18n';
 import type { CompiledRoute, Ctx } from './route';
+import { userIdOfToken } from './services/session';
 import { localNow } from './util/dates';
 
 /** Tarefa lenta, acompanhada por `GET /tarefas/:id`. */
@@ -146,6 +147,6 @@ export class Server {
 
 /** O usuário do token (`demo.<id>.<aleatório>`), se existir na base. */
 export async function userOfToken(data: PetshopData, request: Request): Promise<User | null> {
-  const match = /^Bearer demo\.(\d+)\.[a-z0-9]+$/.exec(request.headers.get('Authorization') ?? '');
-  return match ? data.users.fetchById(Number(match[1])) : null;
+  const id = userIdOfToken(request.headers.get('Authorization'));
+  return id === null ? null : data.users.fetchById(id);
 }

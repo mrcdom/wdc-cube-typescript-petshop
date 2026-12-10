@@ -113,6 +113,12 @@ export function queryChoice<T extends string>(ctx: Ctx, name: string, allowed: r
   return raw as T;
 }
 
+/** Quem chama um serviço: os dados no contexto do pedido e o usuário autenticado. `Ctx` também serve. */
+export interface Caller {
+  data: PetshopData;
+  user: User;
+}
+
 /** A unidade pedida (ou a primeira do usuário), conferida contra as unidades do usuário. */
 export async function unitOf(ctx: Ctx, name = 'unidade'): Promise<number> {
   const unitId = queryId(ctx, name) ?? ctx.user.unitIds[0]!;
@@ -121,7 +127,7 @@ export async function unitOf(ctx: Ctx, name = 'unidade'): Promise<number> {
 }
 
 /** O usuário trabalha na unidade? Senão, 403. */
-export async function assertUnit(ctx: Ctx, unitId: number): Promise<void> {
+export async function assertUnit(ctx: Caller, unitId: number): Promise<void> {
   if (!(await ctx.data.units.fetchById(unitId))) throw badRequest('request.unitMissing');
   if (!ctx.user.unitIds.includes(unitId)) throw new HttpError(403, 'acesso', msg('request.notYourUnit'));
 }
