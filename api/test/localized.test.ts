@@ -51,6 +51,13 @@ describe('dados traduzíveis', () => {
     expect(stored.name_pt).toBeUndefined();
   });
 
+  it('texto gerado pela API com as colunas é gravado como veio', () => {
+    const db = seed();
+    db.view('pt-BR').put('especies', { id: 'ave', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' } as never);
+    expect(db.c('especies').get('ave')).toEqual({ id: 'ave', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' });
+    expect(db.view('pt-BR').c('especies').get('ave')?.name).toBe('Ave');
+  });
+
   it('a semente tem os três idiomas em todo campo traduzível', () => {
     const data = generate('2026-12-04') as unknown as Record<CollectionName, Record<string, unknown>[]>;
     const missing: string[] = [];

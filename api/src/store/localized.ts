@@ -83,6 +83,8 @@ function delocalizeFields(
       }
     }
     if (!(field in written)) continue;
+    // quem grava já mandou as colunas (texto gerado pela própria API nos três idiomas): vale como está
+    if (SUFFIXES.some((suffix) => `${field}_${suffix}` in written)) continue;
     const column = columnOf(field, locale);
     if (!before) {
       if (column !== field) out[column] = written[field];
