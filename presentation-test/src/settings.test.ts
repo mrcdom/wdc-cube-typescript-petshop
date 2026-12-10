@@ -2,8 +2,8 @@
  * Configurações: seções como filhos (a ativa no endereço, todas vivas depois da visita), aparência como
  * preferência local (fora do endereço, mantida no recarregar), usuário como diálogo-place, API da demo; e o tour.
  */
+import { SessionGet, UnitGet, UnitUpdate, UserCreate, UserGet, UserQuery, UserUpdate } from 'petshop-api';
 import type { Session, Unit, User } from 'petshop-presentation/domain';
-import { SessionApi } from 'petshop-presentation/infra';
 import type { RestrictedScope } from 'petshop-presentation/restricted';
 import {
   ApiSectionScope,
@@ -20,7 +20,7 @@ import {
 } from 'petshop-presentation/settings';
 import { TourScope } from 'petshop-presentation/tour';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 /** Dublê do localStorage (o teste roda sem DOM). */
 function memoryStorage(): Storage {
@@ -63,11 +63,12 @@ const USERS: User[] = [
 async function start(location: string) {
   const api = SettingsApi.INSTANCE;
   const spies = {
-    unit: vi.spyOn(api, 'unit').mockResolvedValue(UNIT),
-    saveUnit: vi.spyOn(api, 'saveUnit').mockImplementation(async (_id, changes) => ({ ...UNIT, ...changes })),
-    users: vi.spyOn(api, 'users').mockResolvedValue(USERS),
-    user: vi.spyOn(api, 'user').mockImplementation(async (id) => USERS.find((u) => u.id === id)!),
-    saveUser: vi.spyOn(api, 'saveUser').mockImplementation(async (id, draft) => ({ ...USERS[1]!, ...draft, id: id ?? 30 })),
+    unit: mockAction(UnitGet, () => ({ unit: UNIT })),
+    saveUnit: mockAction(UnitUpdate, (action) => ({ unit: { ...UNIT, ...(action.body as object) } })),
+    users: mockAction(UserQuery, () => ({ users: USERS })),
+    user: mockAction(UserGet, (action) => ({ user: USERS.find((u) => u.id === action.pathParams['id'])! })),
+    createUser: mockAction(UserCreate, (action) => ({ user: { ...USERS[1]!, ...(action.body as object), id: 30 } })),
+    updateUser: mockAction(UserUpdate, (action) => ({ user: { ...USERS[1]!, ...(action.body as object), id: Number(action.pathParams['id']) } })),
     demoConfig: vi.spyOn(api, 'demoConfig').mockResolvedValue({ latencyMin: 150, latencyMax: 600, failRate: 0.05, anchor: '2026-12-04', seedVersion: 1 }),
     demoState: vi.spyOn(api, 'demoState').mockResolvedValue({ anchor: '2026-12-04', seedVersion: 1, seedMs: 300, config: { latencyMin: 150, latencyMax: 600, failRate: 0.05 }, counts: { tutores: 2400, pets: 3600 }, journal: { changes: 7, blobBytes: 0 } }),
     saveDemoConfig: vi.spyOn(api, 'saveDemoConfig').mockImplementation(async (c) => ({ ...c, anchor: '2026-12-04', seedVersion: 1 })),
@@ -81,7 +82,7 @@ describe('configurações', () => {
   it('seção padrão (unidade) fora do endereço; dados carregados da unidade da casca', async () => {
     const { h, unit, screen } = await start('/loja/configuracoes');
     expect(h.history.token).toBe('/loja/configuracoes');
-    expect(unit).toHaveBeenCalledWith(1);
+    expect(unit).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));
     const section = screen().unidade as UnitSectionScope;
     expect(section).toBeInstanceOf(UnitSectionScope);
     expect(section.goal).toBe('180000.00');
@@ -123,7 +124,9 @@ describe('configurações', () => {
     hours.days[1]!.onSyncEnd('19:00');
     await hours.onSave();
     await h.settle();
-    expect(saveUnit).toHaveBeenCalledWith(1, expect.objectContaining({ holidays: ['2026-11-15', '2026-12-25'] }));
+    expect(saveUnit).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ holidays: ['2026-11-15', '2026-12-25'] }) }),
+    );
     h.release();
   });
 
@@ -179,7 +182,7 @@ describe('configurações', () => {
 
 describe('usuário (diálogo)', () => {
   it('link colado: o usuário no endereço; gravar avisa a lista; fechar volta', async () => {
-    const { h, users, saveUser, screen } = await start('/loja/configuracoes/usuario?cga=usuarios&usa=2');
+    const { h, users, updateUser, screen } = await start('/loja/configuracoes/usuario?cga=usuarios&usa=2');
     expect(h.history.token).toBe('/loja/configuracoes/usuario?cga=usuarios&usa=2');
     const dialog = h.scope.dialog as SettingsUserScope;
     expect(dialog.name).toBe('Bruno Carvalho');
@@ -192,7 +195,9 @@ describe('usuário (diálogo)', () => {
     dialog.onSyncUnit(2, true);
     await dialog.onSave();
     await h.settle();
-    expect(saveUser).toHaveBeenCalledWith(2, { name: 'Bruno Carvalho', profile: 'recepcao', unitIds: [1, 2], password: 'segura123' });
+    expect(updateUser).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 2 }, body: { name: 'Bruno Carvalho', profile: 'recepcao', unitIds: [1, 2], password: 'segura123' } }),
+    );
     expect(users).toHaveBeenCalledTimes(2);
     await dialog.onClose();
     await h.settle();
@@ -202,7 +207,7 @@ describe('usuário (diálogo)', () => {
   });
 
   it('novo usuário: login válido e senha; ganha id no endereço', async () => {
-    const { h, saveUser } = await start('/loja/configuracoes/usuario?cga=usuarios');
+    const { h, createUser } = await start('/loja/configuracoes/usuario?cga=usuarios');
     const dialog = h.scope.dialog as SettingsUserScope;
     expect(dialog.isNew).toBe(true);
     dialog.onSyncName('Zeca Lima');
@@ -210,7 +215,7 @@ describe('usuário (diálogo)', () => {
     dialog.onSyncPassword('abcdef');
     await dialog.onSave();
     await h.settle();
-    expect(saveUser).toHaveBeenCalledWith(undefined, expect.objectContaining({ login: 'zeca', unitIds: [1] }));
+    expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ body: expect.objectContaining({ login: 'zeca', unitIds: [1] }) }));
     expect(h.history.token).toBe('/loja/configuracoes/usuario?cga=usuarios&usa=30');
     h.release();
   });
@@ -229,7 +234,8 @@ describe('sessão depois de gravar', () => {
     const { h, screen } = await start('/loja/configuracoes');
     const shell = shellOf(h);
     expect(shell.units[0]!.label).toBe('São Paulo (SP)');
-    const current = vi.spyOn(SessionApi.INSTANCE, 'current').mockResolvedValue(sessionAfter((s) => (s.units[0]!.name = 'São Paulo Centro')));
+    const changed = sessionAfter((s) => (s.units[0]!.name = 'São Paulo Centro'));
+    const current = mockAction(SessionGet, () => ({ session: changed }));
     const section = screen().unidade as UnitSectionScope;
     section.onSyncName('São Paulo Centro');
     await section.onSave();
@@ -244,8 +250,7 @@ describe('sessão depois de gravar', () => {
 
   it('gravar outro usuário não relê a sessão', async () => {
     const { h } = await start('/loja/configuracoes/usuario?cga=usuarios&usa=2');
-    const current = vi.spyOn(SessionApi.INSTANCE, 'current');
-    current.mockClear();
+    const current = mockAction(SessionGet, () => ({ session: sessionOf('gerente') }));
     const dialog = h.scope.dialog as SettingsUserScope;
     await dialog.onSave();
     await h.settle();
@@ -254,24 +259,23 @@ describe('sessão depois de gravar', () => {
   });
 
   it('o próprio usuário: nome novo no cabeçalho; sem a unidade atual, a casca passa à padrão e avisa', async () => {
-    const { h, saveUser } = await start('/loja/configuracoes/usuario?lja=2&cga=usuarios&usa=1');
+    const { h } = await start('/loja/configuracoes/usuario?lja=2&cga=usuarios&usa=1');
     const shell = shellOf(h);
     expect(shell.unitId).toBe(2);
-    saveUser.mockImplementation(async (id, draft) => ({ ...USERS[0]!, ...draft, id: id! }));
-    vi.spyOn(SessionApi.INSTANCE, 'current').mockResolvedValue(
-      sessionAfter((s) => {
-        s.user.name = 'Ana R. Lima';
-        s.user.unitIds = [1];
-        s.units = s.units.slice(0, 1);
-      }),
-    );
+    const updateUser = mockAction(UserUpdate, (action) => ({ user: { ...USERS[0]!, ...(action.body as object), id: 1 } }));
+    const changed = sessionAfter((s) => {
+      s.user.name = 'Ana R. Lima';
+      s.user.unitIds = [1];
+      s.units = s.units.slice(0, 1);
+    });
+    mockAction(SessionGet, () => ({ session: changed }));
     const dialog = h.scope.dialog as SettingsUserScope;
     expect(dialog.isSelf).toBe(true);
     dialog.onSyncName('Ana R. Lima');
     dialog.onSyncUnit(2, false);
     await dialog.onSave();
     await h.settle();
-    expect(saveUser).toHaveBeenCalledWith(1, expect.objectContaining({ name: 'Ana R. Lima', unitIds: [1] }));
+    expect(updateUser).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ name: 'Ana R. Lima', unitIds: [1] }) }));
     expect(shell.userLabel).toBe('Ana R. Lima · Gerente');
     expect(shell.units.map((unit) => unit.id)).toEqual([1]);
     expect(shell.unitId).toBe(1);
@@ -283,11 +287,12 @@ describe('sessão depois de gravar', () => {
   });
 
   it('o próprio perfil mudou: o menu segue o perfil novo e a guarda tira das Configurações', async () => {
-    const { h, saveUser } = await start('/loja/configuracoes/usuario?cga=usuarios&usa=1');
+    const { h } = await start('/loja/configuracoes/usuario?cga=usuarios&usa=1');
     const shell = shellOf(h);
     const menuBefore = shell.menu;
-    saveUser.mockImplementation(async (id, draft) => ({ ...USERS[0]!, ...draft, id: id! }));
-    vi.spyOn(SessionApi.INSTANCE, 'current').mockResolvedValue(sessionAfter((s) => (s.user.profile = 'recepcao')));
+    mockAction(UserUpdate, (action) => ({ user: { ...USERS[0]!, ...(action.body as object), id: 1 } }));
+    const changed = sessionAfter((s) => (s.user.profile = 'recepcao'));
+    mockAction(SessionGet, () => ({ session: changed }));
     const dialog = h.scope.dialog as SettingsUserScope;
     dialog.onSyncProfile(1); // recepção
     await dialog.onSave();

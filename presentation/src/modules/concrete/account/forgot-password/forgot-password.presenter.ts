@@ -5,7 +5,8 @@
  */
 import { t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
-import { SessionApi } from '../../../../infra/index';
+import { SessionRecover } from 'petshop-api';
+import { apiSession } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { SignInKeys } from '../sign-in/sign-in.key';
 import { ForgotPasswordKeys } from './forgot-password.key';
@@ -39,7 +40,7 @@ export class ForgotPasswordPresenter extends CubePresenter<RootPresenter, Forgot
     if (!this.scope.canSend) return;
     this.scope.busy = true;
     try {
-      await SessionApi.INSTANCE.recover(this.scope.login.trim());
+      await new SessionRecover().login(this.scope.login.trim()).run(apiSession());
       this.scope.message = t('account.sent', { login: this.scope.login.trim() });
     } finally {
       this.scope.busy = false;

@@ -12,9 +12,10 @@ import {
   type HistoryManager,
   type ScopeSlot,
 } from 'wdc-cube';
+import { RestErrors, SessionDelete, SessionGet } from 'petshop-api';
 import type { Session } from '../domain/index';
 import { t } from '../i18n/i18n';
-import { Clock, HttpClient, SessionApi } from '../infra/index';
+import { apiSession, Clock, HttpClient } from '../infra/index';
 import { AccountKeys } from './concrete/account/account.key';
 import { ForgotPasswordKeys } from './concrete/account/forgot-password/forgot-password.key';
 import { SignInKeys } from './concrete/account/sign-in/sign-in.key';
@@ -196,7 +197,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
    * sessão (401), devolve `undefined`: o aviso de sessão vencida já entra na sua vez (`onUnauthorized`).
    */
   async reloadSession(): Promise<Session | undefined> {
-    const session = await SessionApi.INSTANCE.current();
+    const session = await this.fetchSession();
     if (session) this.applySession(session);
     return session;
   }
@@ -231,23 +232,38 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
 
   /**
    * Sai: fecha a sessão e volta ao login. O token local é descartado mesmo se o servidor falhar
-   * (`SessionApi.signOut`); por isso a ida ao login também não depende da resposta — sem ela, a pessoa
+   * (`SessionDelete`); por isso a ida ao login também não depende da resposta — sem ela, a pessoa
    * ficaria na casca já sem sessão, e cada tela falharia em vez de levar ao login.
    */
   async signOut(): Promise<void> {
     try {
-      await SessionApi.INSTANCE.signOut();
+      const session = apiSession();
+      if (session.token) await new SessionDelete().run(session);
     } catch (caught) {
       LOG.warn('Saída: o servidor não confirmou o fim da sessão', caught);
     } finally {
+      HttpClient.INSTANCE.token = undefined;
       this.applySession(undefined);
     }
     await new SignInKeys(this).flip();
   }
 
+  /** A sessão do token guardado, ou `undefined` (sem token, ou vencido: então o token é esquecido). */
+  private async fetchSession(): Promise<Session | undefined> {
+    const session = apiSession();
+    if (!session.token) return undefined;
+    try {
+      return (await new SessionGet().run(session)).session;
+    } catch (caught) {
+      if (!RestErrors.Session.is(caught)) throw caught;
+      HttpClient.INSTANCE.token = undefined;
+      return undefined;
+    }
+  }
+
   private async restoreSession(): Promise<void> {
     try {
-      this.applySession(await SessionApi.INSTANCE.current());
+      this.applySession(await this.fetchSession());
     } catch (caught) {
       // sem a sessão, a guarda manda ao login; a falha fica avisada
       this.unexpected(t('root.sessionLost'), caught);

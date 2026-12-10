@@ -4,8 +4,8 @@
  * Login: abre a sessão e leva ao destino que a guarda recusou (ou à entrada da loja).
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
-import { ApiError } from '../../../../domain/index';
-import { SessionApi } from '../../../../infra/index';
+import { RestError, SessionCreate } from 'petshop-api';
+import { apiSession, HttpClient } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { ForgotPasswordKeys } from '../forgot-password/forgot-password.key';
 import { SignInKeys } from './sign-in.key';
@@ -42,11 +42,12 @@ export class SignInPresenter extends CubePresenter<RootPresenter, SignInScope> {
     this.scope.error = undefined;
     this.scope.busy = true;
     try {
-      const session = await SessionApi.INSTANCE.signIn({ login: this.scope.login.trim(), password: this.scope.password });
+      const { session } = await new SessionCreate().login(this.scope.login.trim()).password(this.scope.password).run(apiSession());
+      HttpClient.INSTANCE.token = session.token;
       this.scope.password = '';
       this.app.applySession(session);
     } catch (caught) {
-      if (caught instanceof ApiError && caught.status > 0 && caught.status < 500) {
+      if (caught instanceof RestError && caught.status > 0 && caught.status < 500) {
         this.scope.error = caught.message;
         return;
       }

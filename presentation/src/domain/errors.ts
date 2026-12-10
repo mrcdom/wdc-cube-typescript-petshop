@@ -1,21 +1,8 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Erro da API: corpo `{ code, message }` com o estado HTTP.
+ * Erro da API: corpo `{ code, message }` com o estado HTTP. É o `RestError` de `petshop-api` (o que as ações lançam);
+ * `ApiError` é o nome antigo, mantido enquanto houver assunto não convertido. Código novo: `RestError` e
+ * `error.is(Acao.Errors.Xxx)`.
  */
-import type { ApiErrorBody } from 'petshop-contract';
-
-/** Falha de uma chamada à API. */
-export class ApiError extends Error {
-  /** Estado HTTP (0 sem resposta). */
-  readonly status: number;
-  /** Código do corpo de erro. */
-  readonly code: string;
-
-  constructor(status: number, body: ApiErrorBody) {
-    super(body.message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.code = body.code;
-  }
-}
+export { RestError as ApiError, RestError, RestErrors, type RestErrorBody } from 'petshop-api';

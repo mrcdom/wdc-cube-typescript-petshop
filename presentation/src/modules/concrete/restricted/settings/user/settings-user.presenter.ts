@@ -4,11 +4,12 @@
  * Presenter de `/loja/configuracoes/usuario` (Usuário, diálogo-place): o usuário vai no endereço (sem ele, um
  * novo); a senha digitada não (é descartada). Gravar ou excluir avisa a lista das Configurações.
  */
+import { UserCreate, UserDelete, UserGet, UserUpdate } from 'petshop-api';
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { profileLabel, PROFILES, type User } from '../../../../../domain/index';
 import { t } from '../../../../../i18n/i18n';
+import { apiSession } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
-import { SettingsApi } from '../settings.api';
 import { SettingsKeys } from '../settings.key';
 import type { SettingsPresenter } from '../settings.presenter';
 import { SettingsUserKeys } from './settings-user.key';
@@ -91,7 +92,10 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
   private async load(id: number): Promise<void> {
     const token = ++this.pending;
     await this.deliver(
-      SettingsApi.INSTANCE.user(id),
+      new UserGet()
+        .id(id)
+        .run(apiSession())
+        .then(({ user }) => user),
       (user) => {
         if (token !== this.pending) return;
         this.show(user);
@@ -142,13 +146,11 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     scope.saving = true;
     let savedSelf: User | undefined;
     try {
-      const saved = await SettingsApi.INSTANCE.saveUser(scope.user, {
-        name,
-        ...(scope.isNew && { login: scope.login }),
-        profile,
-        unitIds,
-        ...(scope.password && { password: scope.password }),
-      });
+      const fields = { name, profile, unitIds, ...(scope.password && { password: scope.password }) };
+      const { user: saved } =
+        scope.user === undefined
+          ? await new UserCreate().fields({ ...fields, login: scope.login }).run(apiSession())
+          : await new UserUpdate().id(scope.user).fields(fields).run(apiSession());
       this.screen?.refreshUsers(); // quem muda os dados avisa o dono da lista (regra 17)
       scope.message = '';
       if (scope.isNew) {
@@ -178,7 +180,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     this.scope.confirmingDelete = false;
     if (id === undefined) return;
     try {
-      await SettingsApi.INSTANCE.removeUser(id);
+      await new UserDelete().id(id).run(apiSession());
     } catch (caught) {
       this.scope.message = message(caught);
       return;

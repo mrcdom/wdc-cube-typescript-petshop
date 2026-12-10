@@ -28,7 +28,7 @@ export {
   UsersSectionScope,
   type UserRow,
 } from './section.scope';
-export { SettingsApi, type DemoConfig, type DemoState, type UserDraft } from './settings.api';
+export { SettingsApi, type DemoConfig, type DemoState } from './settings.api';
 export { SETTINGS_SECTIONS, SettingsKeys, type SettingsSection } from './settings.key';
 export { SettingsPresenter } from './settings.presenter';
 export { SettingsScope, type SectionOption } from './settings.scope';

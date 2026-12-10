@@ -1,11 +1,13 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Partida do pet shop num teste sem DOM: o endereço colado, o servidor substituído no método do
- * `*.api.ts` e a falha de qualquer ação (relatada por `unexpected`) virando falha do teste.
+ * Partida do pet shop num teste sem DOM: o endereço colado, o servidor substituído (no `run` da ação de
+ * `petshop-api`, com `mockAction`, ou no método do `*.api.ts` dos assuntos ainda não convertidos) e a falha de
+ * qualquer ação (relatada por `unexpected`) virando falha do teste.
  */
+import { SessionGet, type OutcomeFields, type RestAction, type RestOutcome } from 'petshop-api';
 import type { Profile, Session } from 'petshop-presentation/domain';
-import { SessionApi } from 'petshop-presentation/infra';
+import { HttpClient } from 'petshop-presentation/infra';
 import { RootKeys, RootPresenter, type RootScope } from 'petshop-presentation/root';
 import { vi } from 'vitest';
 import type { Scope } from 'wdc-cube';
@@ -21,6 +23,38 @@ export function sessionOf(profile: Profile = 'gerente'): Session {
       { id: 2, name: 'Campinas', city: 'Campinas', state: 'SP' },
     ],
   };
+}
+
+/** Os campos do Outcome de uma ação. */
+type FieldsOf<A> = A extends RestAction<infer O> ? (O extends RestOutcome ? OutcomeFields<O> : never) : never;
+
+/**
+ * Substitui o servidor de uma ação: cada `run` (de qualquer instância da classe) chama `result` com a ação, já com
+ * os parâmetros preenchidos (`pathParams`, `queryParams`, `body`), e devolve o Outcome com os campos dados (estado
+ * 200, tempo 0). Para falhar, `result` lança (`new ApiError(409, {...})`). Devolve um `vi.fn` chamado com a ação a
+ * cada execução: `expect(get).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }))`.
+ */
+export function mockAction<A extends RestAction<any>>(Action: { prototype: A }, result: (action: A) => FieldsOf<A> | Promise<FieldsOf<A>>) {
+  const received = vi.fn<(action: A) => void>();
+  vi.spyOn(Action.prototype as RestAction<RestOutcome>, 'run').mockImplementation(async function (this: RestAction<RestOutcome>) {
+    received(this as A);
+    return { status: 200, elapsedMs: 0, ...(await result(this as A)) };
+  });
+  return received;
+}
+
+/** `sessionStorage` em memória (o token da sessão, num teste sem DOM). */
+class MemoryStorage {
+  readonly #data = new Map<string, string>();
+  getItem(key: string): string | null {
+    return this.#data.get(key) ?? null;
+  }
+  setItem(key: string, value: string): void {
+    this.#data.set(key, String(value));
+  }
+  removeItem(key: string): void {
+    this.#data.delete(key);
+  }
 }
 
 /** Erro relatado pela apresentação. */
@@ -50,7 +84,17 @@ export type StartOptions = {
  * teste onde o flip foi pedido.
  */
 export async function startPetshop(location = '', options: StartOptions = {}): Promise<Harness> {
-  vi.spyOn(SessionApi.INSTANCE, 'current').mockResolvedValue(options.session);
+  // a sessão na volta ao aplicativo: o token guardado e a resposta de `GET /sessao`
+  const { session } = options;
+  if (session) {
+    if (!HttpClient.INSTANCE.token) {
+      if (!(globalThis as { sessionStorage?: unknown }).sessionStorage) vi.stubGlobal('sessionStorage', new MemoryStorage());
+      HttpClient.INSTANCE.token = session.token;
+    }
+    mockAction(SessionGet, () => ({ session }));
+  } else {
+    HttpClient.INSTANCE.token = undefined;
+  }
 
   const history = new TestHistoryManager(location);
   const app = new RootPresenter(history);

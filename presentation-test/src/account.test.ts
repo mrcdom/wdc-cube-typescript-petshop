@@ -3,10 +3,10 @@
  */
 import { ApiError } from 'petshop-presentation/domain';
 import { ForgotPasswordScope, SignInScope } from 'petshop-presentation/account';
-import { SessionApi } from 'petshop-presentation/infra';
+import { SessionCreate, SessionRecover } from 'petshop-api';
 import { ScheduleScope } from 'petshop-presentation/schedule';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -25,13 +25,13 @@ describe('login', () => {
     expect(signIn.next).toBe('/loja/agenda?aga=2026-12-04&agb=semana');
     expect(h.history.token.startsWith('/conta/entrar?ena=')).toBe(true);
 
-    const request = vi.spyOn(SessionApi.INSTANCE, 'signIn').mockResolvedValue(sessionOf('recepcao'));
+    const request = mockAction(SessionCreate, () => ({ session: sessionOf('recepcao') }));
     signIn.onSyncLogin(' ana ');
     signIn.onSyncPassword('petshop');
     await signIn.onSignIn();
     await h.settle();
 
-    expect(request).toHaveBeenCalledWith({ login: 'ana', password: 'petshop' });
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ body: { login: 'ana', password: 'petshop' } }));
     expect(h.history.token).toBe('/loja/agenda?aga=2026-12-04&agb=semana');
     const schedule = screenOf(h) as ScheduleScope;
     expect(schedule).toBeInstanceOf(ScheduleScope);
@@ -43,9 +43,9 @@ describe('login', () => {
   it('credenciais erradas: a mensagem aparece e ninguém sai do lugar', async () => {
     const h = await startPetshop('/conta/entrar');
     const signIn = h.scope.body as SignInScope;
-    vi.spyOn(SessionApi.INSTANCE, 'signIn').mockRejectedValue(
-      new ApiError(401, { code: 'credenciais', message: 'Usuário ou senha inválidos.' }),
-    );
+    mockAction(SessionCreate, () => {
+      throw new ApiError(401, { code: 'credenciais', message: 'Usuário ou senha inválidos.' });
+    });
     signIn.onSyncLogin('ana');
     signIn.onSyncPassword('errada');
     await signIn.onSignIn();
@@ -83,10 +83,10 @@ describe('recuperar a senha', () => {
     const forgot = h.scope.body as ForgotPasswordScope;
     expect(forgot).toBeInstanceOf(ForgotPasswordScope);
     expect(forgot.login).toBe('bruno');
-    const recover = vi.spyOn(SessionApi.INSTANCE, 'recover').mockResolvedValue();
+    const recover = mockAction(SessionRecover, () => ({}));
     await forgot.onSend();
     await h.settle();
-    expect(recover).toHaveBeenCalledWith('bruno');
+    expect(recover).toHaveBeenCalledWith(expect.objectContaining({ body: { login: 'bruno' } }));
     expect(forgot.message).toContain('bruno');
 
     await forgot.onBack();

@@ -2,14 +2,15 @@
  * A guarda e a casca: entrada por perfil, recusa por seção, unidade e saída.
  */
 import { SignInScope } from 'petshop-presentation/account';
-import { HttpClient, SessionApi } from 'petshop-presentation/infra';
+import { SessionDelete } from 'petshop-api';
+import { HttpClient } from 'petshop-presentation/infra';
 import { RestrictedScope } from 'petshop-presentation/restricted';
 import { CustomerListScope } from 'petshop-presentation/customers';
 import { DashboardScope } from 'petshop-presentation/dashboard';
 import { PosScope } from 'petshop-presentation/pos';
 import { ScheduleScope } from 'petshop-presentation/schedule';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -86,7 +87,7 @@ describe('unidade', () => {
 describe('saída', () => {
   it('sair fecha a sessão e volta ao login', async () => {
     const h = await startPetshop('/loja/painel', { session: sessionOf() });
-    const signOut = vi.spyOn(SessionApi.INSTANCE, 'signOut').mockResolvedValue();
+    const signOut = mockAction(SessionDelete, () => ({}));
     await (h.scope.body as RestrictedScope).onSignOut();
     await h.settle();
     expect(signOut).toHaveBeenCalled();
@@ -98,7 +99,9 @@ describe('saída', () => {
 
   it('sair com o servidor fora do ar: a sessão local já se foi, então vai ao login mesmo assim', async () => {
     const h = await startPetshop('/loja/painel', { session: sessionOf() });
-    vi.spyOn(SessionApi.INSTANCE, 'signOut').mockRejectedValue(new Error('fora do ar'));
+    mockAction(SessionDelete, () => {
+      throw new Error('fora do ar');
+    });
     await (h.scope.body as RestrictedScope).onSignOut();
     await h.settle();
     expect(h.history.token).toBe('/conta/entrar');

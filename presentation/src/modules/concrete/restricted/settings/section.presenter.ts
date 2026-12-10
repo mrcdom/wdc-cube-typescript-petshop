@@ -6,7 +6,8 @@
  */
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
 import { profileLabel, type Unit, type User } from '../../../../domain/index';
-import { HttpClient } from '../../../../infra/index';
+import { UnitGet, UnitUpdate, UserQuery } from 'petshop-api';
+import { apiSession, HttpClient } from '../../../../infra/index';
 import { I18n, t } from '../../../../i18n/i18n';
 import {
   appearanceLabels,
@@ -126,8 +127,8 @@ class UnitSection extends SectionPresenter<UnitSectionScope> {
     scope.onSyncGoal = (value) => untracked(() => (scope.goal = value));
   }
 
-  protected fetch() {
-    return SettingsApi.INSTANCE.unit(this.owner.unitId);
+  protected async fetch() {
+    return (await new UnitGet().id(this.owner.unitId).run(apiSession())).unit;
   }
 
   protected fill(data: unknown): void {
@@ -147,7 +148,7 @@ class UnitSection extends SectionPresenter<UnitSectionScope> {
     this.scope.saving = true;
     let saved = false;
     try {
-      const unit = await SettingsApi.INSTANCE.saveUnit(this.owner.unitId, { name, monthlyGoal: goal });
+      const { unit } = await new UnitUpdate().id(this.owner.unitId).name(name).monthlyGoal(goal).run(apiSession());
       this.fill(unit);
       this.say(t('settings.unit.saved'));
       saved = true;
@@ -192,8 +193,8 @@ class HoursSection extends SectionPresenter<HoursSectionScope> {
     scope.onSave = this.action(async () => this.save());
   }
 
-  protected fetch() {
-    return SettingsApi.INSTANCE.unit(this.owner.unitId);
+  protected async fetch() {
+    return (await new UnitGet().id(this.owner.unitId).run(apiSession())).unit;
   }
 
   protected fill(data: unknown): void {
@@ -222,7 +223,7 @@ class HoursSection extends SectionPresenter<HoursSectionScope> {
     }
     this.scope.saving = true;
     try {
-      const unit = await SettingsApi.INSTANCE.saveUnit(this.owner.unitId, { hours, holidays: this.scope.holidays });
+      const { unit } = await new UnitUpdate().id(this.owner.unitId).hours(hours).holidays(this.scope.holidays).run(apiSession());
       this.fill(unit);
       this.say(t('settings.hours.saved'));
     } catch (caught) {
@@ -255,8 +256,8 @@ class UsersSection extends SectionPresenter<UsersSectionScope> {
     return 'todos';
   }
 
-  protected fetch() {
-    return SettingsApi.INSTANCE.users();
+  protected async fetch() {
+    return (await new UserQuery().run(apiSession())).users;
   }
 
   protected fill(data: unknown): void {
