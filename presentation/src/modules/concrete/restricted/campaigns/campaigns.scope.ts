@@ -4,9 +4,20 @@
  * Scope de `/loja/campanhas` (Campanhas): o filtro por situação e a lista.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { I18n, t } from '../../../../i18n/i18n';
 
 /** Nome de cada situação, para leitura. */
-export const CAMPAIGN_STATUS_LABELS: Record<string, string> = { rascunho: 'Rascunho', agendada: 'Agendada', enviada: 'Enviada' };
+export const CAMPAIGN_STATUS_LABELS: Record<string, string> = {
+  get rascunho() {
+    return t('campaigns.status.rascunho');
+  },
+  get agendada() {
+    return t('campaigns.status.agendada');
+  },
+  get enviada() {
+    return t('campaigns.status.enviada');
+  },
+};
 
 /** Uma campanha da lista. */
 @Observable
@@ -29,8 +40,8 @@ export class CampaignRowScope extends Scope {
 
   /** "1.234 destinatários" ou "público calculado ao agendar". */
   get recipientsLabel(): string {
-    if (this.status === 'rascunho') return 'público calculado ao agendar';
-    return this.recipientCount === 1 ? '1 destinatário' : `${this.recipientCount.toLocaleString('pt-BR')} destinatários`;
+    if (this.status === 'rascunho') return t('campaigns.list.pendingAudience');
+    return t('campaigns.list.recipients', { count: this.recipientCount, total: I18n.INSTANCE.number(this.recipientCount) });
   }
 }
 
@@ -44,7 +55,7 @@ export interface StatusOption {
 /** Tela campanhas (`/loja/campanhas`). */
 @Observable
 export class CampaignsScope extends Scope {
-  @observe() title = 'Campanhas';
+  @observe() title = t('campaigns.title');
   /** Opções do filtro. */
   @observe() statusOptions: readonly StatusOption[] = [];
   /** Situação filtrada (do endereço; vazio: todas). */
@@ -65,6 +76,6 @@ export class CampaignsScope extends Scope {
 
   /** "12 campanhas". */
   get countLabel(): string {
-    return this.rows.length === 1 ? '1 campanha' : `${this.rows.length} campanhas`;
+    return t('campaigns.list.count', { count: this.rows.length });
   }
 }

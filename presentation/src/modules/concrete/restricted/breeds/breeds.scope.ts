@@ -4,6 +4,7 @@
  * Scope de `/loja/racas` (Raças): a árvore espécie → grupo → raça e a raça em foco.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../i18n/i18n';
 
 /** Nó da taxonomia (a mesma árvore desenha a lista e o hiperbólico). */
 export interface TaxonNode {
@@ -25,7 +26,7 @@ export type FactRow = readonly [label: string, value: string];
 /** Tela raças (`/loja/racas`). */
 @Observable
 export class BreedsScope extends Scope {
-  @observe() title = 'Raças';
+  @observe() title = t('breeds.title');
   /** A raiz da taxonomia (ausente até carregar). */
   @observe() tree?: TaxonNode;
   /** Raça em foco (do endereço). */

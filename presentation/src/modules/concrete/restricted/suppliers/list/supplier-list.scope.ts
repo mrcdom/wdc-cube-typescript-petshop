@@ -5,6 +5,7 @@
  * endereço, modo controlado).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../../i18n/i18n';
 import { gridQueryOf, type GridQuery } from '../../products/catalog-format';
 import type { SupplierGridRow } from '../supplier-format';
 
@@ -30,6 +31,6 @@ export class SupplierListScope extends Scope {
   onNew = Scope.ASYNC_ACTION;
 
   get totalLabel(): string {
-    return this.total === 1 ? '1 fornecedor' : `${this.total} fornecedores`;
+    return t('suppliers.total', { count: this.total });
   }
 }

@@ -6,6 +6,7 @@
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError } from '../../../../../domain/index';
+import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { orderGridRow } from '../supplier-format';
 import { SuppliersApi, type SupplierDraft, type SupplierRow } from '../suppliers.api';
@@ -94,7 +95,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     const scope = this.scope;
     scope.submitted = true;
     if (!scope.name.trim() || scope.cnpjError || scope.leadError || scope.contactsError) {
-      scope.notice = 'Confira os campos destacados.';
+      scope.notice = t('suppliers.detail.checkFields');
       return;
     }
     const draft: SupplierDraft = {
@@ -111,7 +112,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
       scope.supplier = saved.id;
       this.loadedId = saved.id;
       this.showSupplier(saved);
-      scope.notice = wasNew ? 'Fornecedor incluído.' : 'Alterações gravadas.';
+      scope.notice = wasNew ? t('suppliers.detail.created') : t('suppliers.detail.saved');
       if (wasNew) {
         this.updateHistory(); // a ficha agora tem id: o endereço acompanha
         this.loadOrders(saved.id);
@@ -192,11 +193,11 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
         this.scope.loading = false;
         this.loadedId = undefined;
         if (caught instanceof ApiError && caught.status === 404) {
-          this.scope.error = `O fornecedor ${id} não existe (ou foi excluído).`;
+          this.scope.error = t('suppliers.detail.notFound', { id });
           return;
         }
-        this.scope.error = 'Não foi possível abrir o fornecedor.';
-        this.app.unexpected('Não foi possível abrir o fornecedor.', caught);
+        this.scope.error = t('suppliers.detail.openFailed');
+        this.app.unexpected(t('suppliers.detail.openFailed'), caught);
       },
     );
     this.loadOrders(id);
@@ -215,7 +216,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
       (caught) => {
         if (token !== this.ordersPending) return;
         this.scope.ordersLoading = false;
-        this.app.unexpected('Não foi possível carregar os pedidos.', caught);
+        this.app.unexpected(t('suppliers.detail.ordersFailed'), caught);
       },
     );
   }

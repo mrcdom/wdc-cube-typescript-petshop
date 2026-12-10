@@ -5,16 +5,21 @@
  * editor (diálogo filho). Quem grava no editor avisa a lista (`refresh`); abrir e fechar o editor não recarrega.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
+import { t } from '../../../../i18n/i18n';
 import { HttpClient } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { reuseRows } from '../../../../domain/index';
 import { describeAudience, parseAudience } from './audience';
 import { CAMPAIGN_STATUSES, CampaignsApi, type CampaignStatus, type CampaignSummary } from './campaigns.api';
 import { CampaignsKeys } from './campaigns.key';
-import { CAMPAIGN_STATUS_LABELS, CampaignRowScope, CampaignsScope } from './campaigns.scope';
+import { CampaignRowScope, CampaignsScope } from './campaigns.scope';
 import { CampaignEditorKeys } from './editor/campaign-editor.key';
 
-const STATUS_OPTIONS = [{ id: '', label: 'Todas' }, ...CAMPAIGN_STATUSES.map((id) => ({ id, label: `${CAMPAIGN_STATUS_LABELS[id]}s` }))];
+/** Opções do filtro por situação (no idioma atual). */
+const statusOptions = () => [
+  { id: '', label: t('campaigns.statusFilter.all') },
+  ...CAMPAIGN_STATUSES.map((id) => ({ id, label: t(`campaigns.statusFilter.${id}`) })),
+];
 
 /** Tela campanhas. */
 export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsScope> {
@@ -34,7 +39,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     keys.screen = this; // o editor (abaixo) avisa a lista depois de gravar
 
     if (initialization) {
-      this.scope.statusOptions = STATUS_OPTIONS;
+      this.scope.statusOptions = statusOptions();
       this.scope.onFilter = this.action(this.onFilter);
       this.scope.onNew = this.action(this.onNew);
       this.scope.onRetry = this.action(async () => this.reload());

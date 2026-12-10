@@ -4,10 +4,21 @@
  * Vocabulário dos fornecedores: CNPJ, situação dos pedidos e montagem das linhas.
  */
 import { formatCnpj, formatDate, formatMoney, formatPhone } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import type { OrderRow, OrderStatus, SupplierRow } from './suppliers.api';
 
 /** Nome de cada situação de pedido. */
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = { rascunho: 'Rascunho', enviado: 'Enviado', recebido: 'Recebido' };
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  get rascunho() {
+    return t('suppliers.orderStatus.rascunho');
+  },
+  get enviado() {
+    return t('suppliers.orderStatus.enviado');
+  },
+  get recebido() {
+    return t('suppliers.orderStatus.recebido');
+  },
+};
 
 /** CNPJ com os dígitos verificadores certos. */
 export function isValidCnpj(cnpj: string): boolean {
@@ -44,7 +55,7 @@ export function supplierGridRow(row: SupplierRow): SupplierGridRow {
     contact: contact?.name ?? '',
     phone: contact ? formatPhone(contact.phone) : '',
     leadDays: row.leadDays,
-    leadLabel: row.leadDays === 1 ? '1 dia' : `${row.leadDays} dias`,
+    leadLabel: t('suppliers.leadDays', { count: row.leadDays }),
     productCount: row.productCount,
     openOrders: row.openOrders,
   };

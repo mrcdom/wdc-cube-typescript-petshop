@@ -7,6 +7,7 @@
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatDate } from '../../../../../../domain/index';
+import { t } from '../../../../../../i18n/i18n';
 import { ProductPickerPresenter } from '../../../../../../components/product-picker/product-picker.presenter';
 import type { RootPresenter } from '../../../../../root.presenter';
 import type { RestrictedPresenter } from '../../../restricted.presenter';
@@ -60,7 +61,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     if (initialization) {
       const scope = this.scope;
       scope.picker = this.picker.scope; // o scope do componente, uma vez só
-      this.picker.scope.caption = 'Produto do fornecedor';
+      this.picker.scope.caption = t('suppliers.order.pickerCaption');
       scope.onSyncQuantity = (text) => untracked(() => (scope.quantityText = text));
       scope.onAddItem = this.action(this.onAddItem);
       scope.onSetQuantity = this.action(this.onSetQuantity);
@@ -126,11 +127,11 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
 
   protected async onSend(): Promise<void> {
     if (!(await this.save())) return;
-    await this.advance('enviado', 'Pedido enviado ao fornecedor.');
+    await this.advance('enviado', t('suppliers.order.sent'));
   }
 
   protected async onReceive(): Promise<void> {
-    await this.advance('recebido', 'Pedido recebido: os itens entraram no estoque da unidade.');
+    await this.advance('recebido', t('suppliers.order.received'));
   }
 
   /** Volta à ficha, como ela está. */
@@ -159,7 +160,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
         await SuppliersApi.INSTANCE.updateOrder(supplierId, scope.order!, { items });
       }
       scope.dirty = false;
-      scope.notice = 'Rascunho gravado.';
+      scope.notice = t('suppliers.order.draftSaved');
       this.screen?.refreshOrders(); // quem muda os dados avisa o dono da lista (regra 17)
       return true;
     } catch (caught) {
@@ -201,10 +202,10 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
       ([supplier, orders]) => {
         if (token !== this.pending) return;
         scope.supplierName = supplier.name;
-        scope.title = `Pedido de compra · ${supplier.name}`;
+        scope.title = t('suppliers.order.titleOf', { name: supplier.name });
         const order = orderId === undefined ? undefined : orders.find((o: OrderRow) => o.id === orderId);
         if (orderId !== undefined && !order) {
-          scope.notice = `O pedido ${orderId} não é deste fornecedor (ou não existe).`;
+          scope.notice = t('suppliers.order.notOfSupplier', { id: orderId });
           scope.order = undefined;
           this.updateHistory();
         }
@@ -220,7 +221,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
       (caught) => {
         if (token !== this.pending) return;
         scope.loading = false;
-        this.app.unexpected('Não foi possível abrir o pedido.', caught);
+        this.app.unexpected(t('suppliers.order.openFailed'), caught);
       },
     );
   }

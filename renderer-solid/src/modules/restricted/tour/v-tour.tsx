@@ -6,6 +6,7 @@
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
+import { t } from 'petshop-presentation/i18n';
 import { TourScope } from 'petshop-presentation/tour';
 import { Button } from '../../../components/ui';
 import './tour.css';
@@ -29,9 +30,9 @@ export function TourView(props: ViewProps<TourScope>): Element {
       </Show>
       <footer class="tour-nav">
         <Button disabled={s.page <= 1} onClick={() => void s.onPage(s.page - 1)}>
-          ‹ Anterior
+          {t('tour.previous')}
         </Button>
-        <div class="tour-dots" role="tablist" aria-label="Páginas">
+        <div class="tour-dots" role="tablist" aria-label={t('tour.pages')}>
           <For each={s.pages}>
             {(_, index) => (
               <button
@@ -39,7 +40,7 @@ export function TourView(props: ViewProps<TourScope>): Element {
                 role="tab"
                 class={['tour-dot', index() + 1 === s.page && 'tour-dot-current']}
                 aria-selected={index() + 1 === s.page ? "true" : "false"}
-                aria-label={`Página ${index() + 1}`}
+                aria-label={t('tour.page', { page: index() + 1 })}
                 onClick={() => void s.onPage(index() + 1)}
               />
             )}
@@ -49,12 +50,12 @@ export function TourView(props: ViewProps<TourScope>): Element {
           when={!s.isLast}
           fallback={
             <Button variant="primary" onClick={() => void s.onClose()}>
-              Começar
+              {t('tour.start')}
             </Button>
           }
         >
           <Button variant="primary" onClick={() => void s.onPage(s.page + 1)}>
-            Próximo ›
+            {t('tour.next')}
           </Button>
         </Show>
       </footer>

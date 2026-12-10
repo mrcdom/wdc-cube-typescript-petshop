@@ -5,6 +5,7 @@
  * avanço da situação (rascunho → enviado → recebido, que dá entrada no estoque).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../../../i18n/i18n';
 import { formatMoney } from '../../../../../../domain/index';
 import { ProductPickerScope } from '../../../../../../components/product-picker/product-picker.scope';
 import { fieldToInt } from '../../../products/catalog-format';
@@ -24,7 +25,7 @@ export interface OrderItem {
 /** Diálogo do pedido de compra. */
 @Observable
 export class SupplierOrderScope extends Scope {
-  @observe() title = 'Pedido de compra';
+  @observe() title = t('suppliers.order.title');
   /** Pedido (do endereço); `undefined` = novo. */
   @observe() order?: number;
   @observe() supplierName = '';
@@ -64,11 +65,11 @@ export class SupplierOrderScope extends Scope {
   }
 
   get number(): string {
-    return this.isNew ? 'Novo pedido' : `PC-${String(this.order).padStart(5, '0')}`;
+    return this.isNew ? t('suppliers.order.newOrder') : `PC-${String(this.order).padStart(5, '0')}`;
   }
 
   get statusLabel(): string {
-    return this.isNew ? 'Rascunho (não gravado)' : ORDER_STATUS_LABELS[this.status];
+    return this.isNew ? t('suppliers.order.unsavedDraft') : ORDER_STATUS_LABELS[this.status];
   }
 
   get total(): number {
@@ -77,7 +78,7 @@ export class SupplierOrderScope extends Scope {
 
   get totalLabel(): string {
     const units = this.items.reduce((sum, item) => sum + item.quantity, 0);
-    return `${units === 1 ? '1 unidade' : `${units} unidades`} · ${formatMoney(this.total)}`;
+    return `${t('suppliers.order.units', { count: units })} · ${formatMoney(this.total)}`;
   }
 
   get quantity(): number | undefined {

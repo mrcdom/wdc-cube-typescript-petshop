@@ -6,6 +6,7 @@
 import { For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { formatCnpj, formatPhone } from 'petshop-presentation/domain';
+import { I18n, t } from 'petshop-presentation/i18n';
 import { SupplierDetailScope, SupplierListScope, SupplierOrderScope, type ContactField, type ContactRow, type OrderItem } from 'petshop-presentation/suppliers';
 import { Slot } from '../../../components/slot';
 import { Badge, Button, Card, DataGrid, Fieldset, PageHeader, Pagination, TextField, type GridColumn } from '../../../components/ui';
@@ -14,16 +15,16 @@ import './suppliers.css';
 type SupplierRow = SupplierListScope['rows'][number];
 type OrderRow = SupplierDetailScope['orders'][number];
 
-const COLUMNS: GridColumn<SupplierRow>[] = [
-  { id: 'name', header: 'Fornecedor', width: 'minmax(220px, 2fr)', cell: (r) => <span>{r.name}</span> },
-  { id: 'cnpj', header: 'CNPJ', width: '170px', cell: (r) => r.cnpj },
-  { id: 'contact', header: 'Contato', width: 'minmax(140px, 1fr)', cell: (r) => <span>{r.contact}</span> },
-  { id: 'phone', header: 'Telefone', width: '150px', cell: (r) => r.phone },
-  { id: 'lead', header: 'Prazo', align: 'right', width: '90px', cell: (r) => r.leadLabel },
-  { id: 'products', header: 'Produtos', align: 'right', width: '100px', cell: (r) => r.productCount },
+const columns = (): GridColumn<SupplierRow>[] => [
+  { id: 'name', header: t('suppliers.list.colSupplier'), width: 'minmax(220px, 2fr)', cell: (r) => <span>{r.name}</span> },
+  { id: 'cnpj', header: t('suppliers.list.colCnpj'), width: '170px', cell: (r) => r.cnpj },
+  { id: 'contact', header: t('suppliers.list.colContact'), width: 'minmax(140px, 1fr)', cell: (r) => <span>{r.contact}</span> },
+  { id: 'phone', header: t('suppliers.list.colPhone'), width: '150px', cell: (r) => r.phone },
+  { id: 'lead', header: t('suppliers.list.colLead'), align: 'right', width: '90px', cell: (r) => r.leadLabel },
+  { id: 'products', header: t('suppliers.list.colProducts'), align: 'right', width: '100px', cell: (r) => r.productCount },
   {
     id: 'open',
-    header: 'Em aberto',
+    header: t('suppliers.list.colOpen'),
     align: 'right',
     width: '110px',
     cell: (r) => <span class={r.openOrders > 0 ? 'tone-warn' : undefined}>{r.openOrders}</span>,
@@ -37,11 +38,11 @@ export function SupplierListView(props: ViewProps<SupplierListScope>): Element {
   return (
     <div class="page-fill">
       <PageHeader
-        title="Fornecedores"
+        title={t('suppliers.title')}
         subtitle={s.totalLabel}
         actions={
           <Button variant="primary" onClick={() => void s.onNew()}>
-            Novo fornecedor
+            {t('suppliers.newSupplier')}
           </Button>
         }
       />
@@ -49,26 +50,26 @@ export function SupplierListView(props: ViewProps<SupplierListScope>): Element {
         <TextField
           class="toolbar-search"
           type="search"
-          placeholder="Buscar por nome, CNPJ ou contato (Enter)"
+          placeholder={t('suppliers.list.searchPlaceholder')}
           value={s.searchText}
           onInput={s.onSyncSearch}
           onEnter={() => void s.onSearch()}
         />
-        <Button onClick={() => void s.onSearch()}>Buscar</Button>
+        <Button onClick={() => void s.onSearch()}>{t('suppliers.list.search')}</Button>
         <Show when={s.search}>
           <Button variant="ghost" onClick={() => void s.onClearSearch()}>
-            Limpar busca
+            {t('suppliers.list.clearSearch')}
           </Button>
         </Show>
       </div>
       <DataGrid
-        ariaLabel="Fornecedores"
-        columns={COLUMNS}
+        ariaLabel={t('suppliers.title')}
+        columns={columns()}
         rows={s.rows}
         onRowClick={(row) => void s.onOpen(row.id)}
         loading={s.loading}
         error={s.error}
-        empty={s.search ? 'Nenhum fornecedor com essa busca.' : 'Nenhum fornecedor.'}
+        empty={s.search ? t('suppliers.list.emptySearch') : t('suppliers.list.empty')}
         footer={
           <Pagination page={page()} pageSize={s.query.pageSize} total={s.total} onPage={(p) => void s.onQuery({ ...s.query, pageIndex: p - 1 })} />
         }
@@ -85,23 +86,23 @@ export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Eleme
   const editContact = (row: ContactRow, field: ContactField) => (event: Event) =>
     void s.onEditContact(row.key, field, (event.currentTarget as HTMLInputElement).value);
   const orderColumns: GridColumn<OrderRow>[] = [
-    { id: 'number', header: 'Pedido', width: '120px', cell: (o) => o.number },
-    { id: 'date', header: 'Data', width: '120px', cell: (o) => o.date },
-    { id: 'status', header: 'Situação', width: '120px', cell: (o) => <Badge tone={ORDER_TONES[o.status] ?? 'neutral'}>{o.statusLabel}</Badge> },
-    { id: 'items', header: 'Itens', align: 'right', width: '80px', cell: (o) => o.itemCount },
-    { id: 'total', header: 'Total', align: 'right', width: 'minmax(120px, 1fr)', cell: (o) => o.totalText },
+    { id: 'number', header: t('suppliers.detail.colOrder'), width: '120px', cell: (o) => o.number },
+    { id: 'date', header: t('suppliers.detail.colDate'), width: '120px', cell: (o) => o.date },
+    { id: 'status', header: t('suppliers.detail.colStatus'), width: '120px', cell: (o) => <Badge tone={ORDER_TONES[o.status] ?? 'neutral'}>{o.statusLabel}</Badge> },
+    { id: 'items', header: t('suppliers.detail.colItems'), align: 'right', width: '80px', cell: (o) => o.itemCount },
+    { id: 'total', header: t('suppliers.detail.colTotal'), align: 'right', width: 'minmax(120px, 1fr)', cell: (o) => o.totalText },
   ];
   return (
     <div class="stack supplier-detail">
       <PageHeader
         title={s.heading}
-        subtitle={s.loading ? 'Carregando…' : s.summary}
+        subtitle={s.loading ? t('suppliers.detail.loading') : s.summary}
         actions={
           <>
-            <Button onClick={() => void s.onBack()}>Voltar à lista</Button>
+            <Button onClick={() => void s.onBack()}>{t('suppliers.detail.back')}</Button>
             <Show when={s.canDelete}>
               <Button variant="danger" onClick={() => void s.onDelete()}>
-                Excluir
+                {t('suppliers.detail.delete')}
               </Button>
             </Show>
           </>
@@ -118,30 +119,30 @@ export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Eleme
         </p>
       </Show>
       <div class="supplier-columns">
-        <Card title="Dados">
+        <Card title={t('suppliers.detail.data')}>
           <div class="stack">
-            <Fieldset legend="Empresa">
+            <Fieldset legend={t('suppliers.detail.company')}>
               <div class="form-grid">
-                <TextField class="span-12" label="Nome" value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
-                <TextField class="span-8" label="CNPJ" value={formatCnpj(s.cnpj)} onInput={s.onSyncCnpj} error={s.cnpjError ?? undefined} />
-                <TextField class="span-4" label="Prazo (dias)" value={s.leadDaysText} onInput={s.onSyncLead} error={s.leadError ?? undefined} />
+                <TextField class="span-12" label={t('suppliers.detail.name')} value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
+                <TextField class="span-8" label={t('suppliers.detail.cnpj')} value={formatCnpj(s.cnpj)} onInput={s.onSyncCnpj} error={s.cnpjError ?? undefined} />
+                <TextField class="span-4" label={t('suppliers.detail.leadDays')} value={s.leadDaysText} onInput={s.onSyncLead} error={s.leadError ?? undefined} />
               </div>
             </Fieldset>
-            <Fieldset legend="Contatos">
+            <Fieldset legend={t('suppliers.detail.contacts')}>
               <div class="contacts">
                 <div class="contacts-head">
-                  <span>Nome</span>
-                  <span>Telefone</span>
-                  <span>E-mail</span>
+                  <span>{t('suppliers.detail.name')}</span>
+                  <span>{t('suppliers.detail.phone')}</span>
+                  <span>{t('suppliers.detail.email')}</span>
                   <span />
                 </div>
-                <For each={s.contacts} fallback={<p class="muted">Nenhum contato.</p>}>
+                <For each={s.contacts} fallback={<p class="muted">{t('suppliers.detail.noContacts')}</p>}>
                   {(row) => (
                     <div class="contacts-row">
-                      <input class="input" aria-label="Nome do contato" value={row.name} onChange={editContact(row, 'name')} />
-                      <input class="input" aria-label="Telefone" value={formatPhone(row.phone)} onChange={editContact(row, 'phone')} />
-                      <input class="input" aria-label="E-mail" value={row.email} onChange={editContact(row, 'email')} />
-                      <button type="button" class="icon-btn" aria-label="Remover contato" onClick={() => void s.onRemoveContact(row.key)}>
+                      <input class="input" aria-label={t('suppliers.detail.contactName')} value={row.name} onChange={editContact(row, 'name')} />
+                      <input class="input" aria-label={t('suppliers.detail.phone')} value={formatPhone(row.phone)} onChange={editContact(row, 'phone')} />
+                      <input class="input" aria-label={t('suppliers.detail.email')} value={row.email} onChange={editContact(row, 'email')} />
+                      <button type="button" class="icon-btn" aria-label={t('suppliers.detail.removeContact')} onClick={() => void s.onRemoveContact(row.key)}>
                         ✕
                       </button>
                     </div>
@@ -152,38 +153,38 @@ export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Eleme
                 </Show>
                 <div>
                   <Button size="sm" variant="ghost" onClick={() => void s.onAddContact()}>
-                    + Contato
+                    {t('suppliers.detail.addContact')}
                   </Button>
                 </div>
               </div>
             </Fieldset>
             <div class="form-actions">
               <Button disabled={!s.dirty || s.saving} onClick={() => void s.onDiscard()}>
-                Descartar
+                {t('suppliers.detail.discard')}
               </Button>
               <Button variant="primary" disabled={!s.canSave} onClick={() => void s.onSave()}>
-                {s.saving ? 'Salvando…' : 'Salvar'}
+                {s.saving ? t('suppliers.detail.saving') : t('suppliers.detail.save')}
               </Button>
             </div>
           </div>
         </Card>
         <Show when={!s.isNew}>
           <Card
-            title="Pedidos de compra"
+            title={t('suppliers.detail.orders')}
             actions={
               <Button size="sm" variant="primary" onClick={() => void s.onNewOrder()}>
-                Novo pedido
+                {t('suppliers.detail.newOrder')}
               </Button>
             }
           >
             <DataGrid
               class="orders-grid"
-              ariaLabel="Pedidos"
+              ariaLabel={t('suppliers.detail.ordersGrid')}
               columns={orderColumns}
               rows={s.orders}
               loading={s.ordersLoading}
               onRowClick={(order) => void s.onOpenOrder(order.id)}
-              empty="Nenhum pedido."
+              empty={t('suppliers.detail.noOrders')}
             />
           </Card>
         </Show>
@@ -196,11 +197,11 @@ export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Eleme
 export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element {
   const s = props.scope;
   const columns: GridColumn<OrderItem>[] = [
-    { id: 'sku', header: 'SKU', width: '110px', cell: (i) => i.sku },
-    { id: 'name', header: 'Produto', width: 'minmax(200px, 3fr)', cell: (i) => <span>{i.productName}</span> },
+    { id: 'sku', header: t('suppliers.order.colSku'), width: '110px', cell: (i) => i.sku },
+    { id: 'name', header: t('suppliers.order.colProduct'), width: 'minmax(200px, 3fr)', cell: (i) => <span>{i.productName}</span> },
     {
       id: 'qty',
-      header: 'Qtd.',
+      header: t('suppliers.order.colQty'),
       align: 'right',
       width: '110px',
       cell: (i) => (
@@ -209,7 +210,7 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
             class="input qty-input"
             type="number"
             min="0"
-            aria-label={`Quantidade de ${i.productName}`}
+            aria-label={t('suppliers.order.quantityOf', { name: i.productName })}
             value={i.quantity}
             onChange={(event) => void s.onSetQuantity(i.productId, Number(event.currentTarget.value))}
           />
@@ -218,10 +219,10 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
     },
     {
       id: 'cost',
-      header: 'Custo',
+      header: t('suppliers.order.colCost'),
       align: 'right',
       width: '110px',
-      cell: (i) => (i.cost / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+      cell: (i) => I18n.INSTANCE.money(i.cost),
     },
     {
       id: 'remove',
@@ -229,7 +230,7 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
       width: '48px',
       cell: (i) => (
         <Show when={s.editable}>
-          <button type="button" class="icon-btn" aria-label={`Remover ${i.productName}`} onClick={() => void s.onRemoveItem(i.productId)}>
+          <button type="button" class="icon-btn" aria-label={t('suppliers.order.remove', { name: i.productName })} onClick={() => void s.onRemoveItem(i.productId)}>
             ✕
           </button>
         </Show>
@@ -248,13 +249,13 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
           <div class="order-add-picker">
             <Slot scope={s.picker} />
           </div>
-          <TextField class="order-add-qty" label="Quantidade" value={s.quantityText} onInput={s.onSyncQuantity} onEnter={() => s.canAdd && void s.onAddItem()} />
+          <TextField class="order-add-qty" label={t('suppliers.order.quantity')} value={s.quantityText} onInput={s.onSyncQuantity} onEnter={() => s.canAdd && void s.onAddItem()} />
           <Button variant="secondary" disabled={!s.canAdd} onClick={() => void s.onAddItem()}>
-            Adicionar
+            {t('suppliers.order.add')}
           </Button>
         </div>
       </Show>
-      <DataGrid class="order-grid" ariaLabel="Itens do pedido" columns={columns} rows={s.items} loading={s.loading} empty="Nenhum item." />
+      <DataGrid class="order-grid" ariaLabel={t('suppliers.order.itemsGrid')} columns={columns} rows={s.items} loading={s.loading} empty={t('suppliers.order.noItems')} />
       <Show when={s.notice}>
         <p class="notice" role="status">
           {s.notice}
@@ -263,18 +264,18 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
       <div class="form-actions">
         <span class="order-total">{s.totalLabel}</span>
         <div class="spacer" />
-        <Button onClick={() => void s.onClose()}>Fechar</Button>
+        <Button onClick={() => void s.onClose()}>{t('suppliers.order.close')}</Button>
         <Show when={s.status === 'rascunho'}>
           <Button disabled={!s.canSave} onClick={() => void s.onSave()}>
-            Gravar rascunho
+            {t('suppliers.order.saveDraft')}
           </Button>
           <Button variant="primary" disabled={!s.canSend} onClick={() => void s.onSend()}>
-            Enviar ao fornecedor
+            {t('suppliers.order.send')}
           </Button>
         </Show>
         <Show when={s.canReceive}>
           <Button variant="primary" onClick={() => void s.onReceive()}>
-            Receber mercadoria
+            {t('suppliers.order.receive')}
           </Button>
         </Show>
       </div>

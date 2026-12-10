@@ -5,6 +5,7 @@
  * e amostra) e prévia.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { I18n, t } from '../../../../../i18n/i18n';
 import { CAMPAIGN_STATUS_LABELS } from '../campaigns.scope';
 
 /** Tutor da amostra do público (linha da grade). */
@@ -21,7 +22,7 @@ export interface RecipientRow {
 @Observable
 export class CampaignEditorScope extends Scope {
   /** Título da janela. */
-  @observe() title = 'Nova campanha';
+  @observe() title = t('campaigns.editor.newTitle');
   /** Campanha em edição (vazio: nova). */
   @observe() campaignId?: number;
   /** Aba (do endereço): `conteudo`, `publico` ou `previa`. */
@@ -100,10 +101,9 @@ export class CampaignEditorScope extends Scope {
 
   /** "1.234 tutores recebem esta campanha". */
   get audienceLabel(): string {
-    if (this.campaignId === undefined) return 'Salve o rascunho para calcular o público.';
-    if (this.audienceTotal === undefined) return 'Escolha o público e clique em Calcular.';
-    const total = this.audienceTotal.toLocaleString('pt-BR');
-    return this.audienceTotal === 1 ? '1 tutor recebe esta campanha.' : `${total} tutores recebem esta campanha.`;
+    if (this.campaignId === undefined) return t('campaigns.editor.saveFirst');
+    if (this.audienceTotal === undefined) return t('campaigns.editor.chooseAudience');
+    return t('campaigns.editor.audienceTotal', { count: this.audienceTotal, total: I18n.INSTANCE.number(this.audienceTotal) });
   }
 
   /** Prévia do e-mail: o banner e o corpo (HTML sanitizado pelo visualizador). */

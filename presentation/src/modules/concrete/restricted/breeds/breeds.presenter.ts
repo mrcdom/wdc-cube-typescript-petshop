@@ -5,6 +5,7 @@
  * uma raça na árvore ou no gráfico muda o foco (estado + `updateHistory`, sem flip).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
+import { I18n, t } from '../../../../i18n/i18n';
 import type { RootPresenter } from '../../../root.presenter';
 import { BreedsApi, type Taxonomy } from './breeds.api';
 import { BreedsKeys } from './breeds.key';
@@ -85,7 +86,8 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
         this.scope.error = '';
         this.scope.tree = treeOf(taxonomy);
         const pets = taxonomy.species.reduce((sum, s) => sum + s.petCount, 0);
-        this.scope.summary = `${taxonomy.species.length} espécies, ${taxonomy.breeds.length} raças e ${pets.toLocaleString('pt-BR')} pets cadastrados`;
+        const n = (value: number) => I18n.INSTANCE.number(value);
+        this.scope.summary = t('breeds.summary', { species: n(taxonomy.species.length), breeds: n(taxonomy.breeds.length), pets: n(pets) });
         this.showFocus();
       },
       (caught) => {
@@ -113,11 +115,11 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
     this.scope.focusName = breed.name;
     this.scope.centerId = `b:${breed.id}`;
     this.scope.facts = [
-      ['Espécie', species?.name ?? breed.speciesId],
-      ['Grupo', breed.group],
-      ['Pets cadastrados', breed.petCount.toLocaleString('pt-BR')],
-      ['Na espécie', `${share.toLocaleString('pt-BR')}% dos pets`],
-      ['No grupo', `${groupPets.toLocaleString('pt-BR')} pets`],
+      [t('breeds.species'), species?.name ?? breed.speciesId],
+      [t('breeds.group'), breed.group],
+      [t('breeds.pets'), I18n.INSTANCE.number(breed.petCount)],
+      [t('breeds.inSpecies'), t('breeds.inSpeciesValue', { share: I18n.INSTANCE.number(share) })],
+      [t('breeds.inGroup'), t('breeds.inGroupValue', { pets: I18n.INSTANCE.number(groupPets) })],
     ];
   }
 
@@ -145,5 +147,5 @@ function treeOf(taxonomy: Taxonomy): TaxonNode {
     });
     return { id: `s:${s.id}`, code: 10000 + index, name: s.name, pets: s.petCount, kind: 'especie', children: groups };
   });
-  return { id: 'raiz', code: 0, name: 'Espécies', pets: species.reduce((sum, s) => sum + s.pets, 0), kind: 'especie', children: species };
+  return { id: 'raiz', code: 0, name: t('breeds.root'), pets: species.reduce((sum, s) => sum + s.pets, 0), kind: 'especie', children: species };
 }
