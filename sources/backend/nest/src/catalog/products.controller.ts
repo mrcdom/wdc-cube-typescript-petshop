@@ -1,12 +1,11 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Produtos, categorias e tags (assunto `catalog`). Um controlador por prefixo; cada método instancia o Resource do
- * núcleo, passa caminho, consulta e corpo pela ação e devolve o Outcome como resposta (`execute`).
+ * `/produtos` (assunto `catalog`; ver `catalog.module.ts`).
  */
-import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query, Req } from '@nestjs/common';
-import { CategoryQuery, CategoryUpdate, ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate, TagQuery } from 'petshop-shared-api';
-import { CategoryQueryResource, CategoryUpdateResource, ProductCreateResource, ProductDeleteResource, ProductGetResource, ProductImportResource, ProductQueryResource, ProductUpdateResource, TagQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
+import { ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate } from 'petshop-shared-api';
+import { ProductCreateResource, ProductDeleteResource, ProductGetResource, ProductImportResource, ProductQueryResource, ProductUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 import type { PetshopRequest } from '../request-context.middleware';
@@ -53,33 +52,3 @@ export class ProductsController {
     return execute(new ProductDeleteResource(deps).id(id), session);
   }
 }
-
-@Controller('categorias')
-export class CategoriesController {
-  @Get()
-  @Action(CategoryQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new CategoryQueryResource(deps), session);
-  }
-
-  @Put()
-  @Action(CategoryUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    // o corpo vai como veio (o Resource confere que é uma lista)
-    const resource = new CategoryUpdateResource(deps);
-    resource.body = body;
-    return execute(resource, session);
-  }
-}
-
-@Controller('tags')
-export class TagsController {
-  @Get()
-  @Action(TagQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new TagQueryResource(deps), session);
-  }
-}
-
-@Module({ controllers: [ProductsController, CategoriesController, TagsController] })
-export class CatalogModule {}

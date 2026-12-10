@@ -6,7 +6,8 @@
  *   const { session } = await new SessionCreate().login('ana').password('petshop').run({ locale: 'pt-BR' });
  */
 import { RestAction } from '../rest_action';
-import { restError, type RestOutcome, type RestProfiles, type RestReply, type RestResponse, type RestRoute } from '../rest_types';
+import { type RestOutcome, type RestProfiles, type RestReply, type RestResponse, type RestRoute } from '../rest_types';
+import { restError } from '../rest_error';
 import { SessionErrors, type SignInRequest, type UserSession } from './session_types';
 
 /** Entrar. */

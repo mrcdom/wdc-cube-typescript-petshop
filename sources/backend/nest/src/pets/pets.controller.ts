@@ -1,26 +1,11 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Pets (vacinas, prontuário, fotos, genealogia), espécies e raças (assunto `pets`). Um controlador por prefixo. As
- * fotos chegam em `@Body()` já como `FormData` (o middleware o lê dos bytes), como no worker.
+ * `/pets` (assunto `pets`; ver `pets.module.ts`).
  */
-import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
-import {
-  BreedQuery,
-  MedicalNoteCreate,
-  MedicalNoteQuery,
-  PedigreeGet,
-  PetCreate,
-  PetDelete,
-  PetGet,
-  PetPhotoCreate,
-  PetQuery,
-  PetUpdate,
-  SpeciesQuery,
-  VaccineQuery,
-  VaccineReplace,
-} from 'petshop-shared-api';
-import { BreedQueryResource, MedicalNoteCreateResource, MedicalNoteQueryResource, PedigreeGetResource, PetCreateResource, PetDeleteResource, PetGetResource, PetPhotoCreateResource, PetQueryResource, PetUpdateResource, SpeciesQueryResource, VaccineQueryResource, VaccineReplaceResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { MedicalNoteCreate, MedicalNoteQuery, PedigreeGet, PetCreate, PetDelete, PetGet, PetPhotoCreate, PetQuery, PetUpdate, VaccineQuery, VaccineReplace } from 'petshop-shared-api';
+import { MedicalNoteCreateResource, MedicalNoteQueryResource, PedigreeGetResource, PetCreateResource, PetDeleteResource, PetGetResource, PetPhotoCreateResource, PetQueryResource, PetUpdateResource, VaccineQueryResource, VaccineReplaceResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
@@ -95,24 +80,3 @@ export class PetsController {
     return execute(new PedigreeGetResource(deps).id(id), session);
   }
 }
-
-@Controller('especies')
-export class SpeciesController {
-  @Get()
-  @Action(SpeciesQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new SpeciesQueryResource(deps), session);
-  }
-}
-
-@Controller('racas')
-export class BreedsController {
-  @Get()
-  @Action(BreedQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
-    return execute(withQuery(new BreedQueryResource(deps), query), session);
-  }
-}
-
-@Module({ controllers: [PetsController, SpeciesController, BreedsController] })
-export class PetsModule {}

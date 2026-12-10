@@ -4,6 +4,7 @@
  * A API REST do pet shop por ações. Ver docs/plano-api-acoes.md.
  */
 export * from './rest_types';
+export * from './rest_error';
 export { RestAction, RestUrlAction, type OutcomeFields, type QueryValue, type RestActionClass } from './rest_action';
 export { HttpClient, type HttpTransport } from './http/HttpClient';
 export { fetchTransport } from './http/fetch-client';

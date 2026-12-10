@@ -4,7 +4,7 @@
  * Assunto `files` (recurso `/arquivos`): fotos, anexos e logos enviados. O conteúdo é público pelo id (o `<img>`
  * não leva o token); enviar pede sessão.
  */
-import { restError } from '../rest_types';
+import { restError } from '../rest_error';
 
 /** Arquivo enviado (o registro). */
 export interface UploadedFile {

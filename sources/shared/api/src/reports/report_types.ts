@@ -4,7 +4,7 @@
  * Assunto `reports` (recursos `/relatorios` e `/painel`): agregados prontos para gráfico, em três formas — tabela
  * (`columns`/`rows`), árvore (`tree`) e grafo (`nodes`/`links`) —, os indicadores do painel e os erros do assunto.
  */
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 import type { VisitRow } from '../schedule/schedule_types';
 
 /** Códigos de período (`periodo=`). */

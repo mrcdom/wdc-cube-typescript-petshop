@@ -4,7 +4,7 @@
  * Assunto `suppliers` (recurso `/fornecedores`): o fornecedor, os pedidos de compra, as linhas que a API devolve,
  * o que se grava e os erros do assunto.
  */
-import { restError, RestErrors } from '../rest_types';
+import { restError, RestErrors } from '../rest_error';
 
 /** Fornecedor. */
 export interface Supplier {

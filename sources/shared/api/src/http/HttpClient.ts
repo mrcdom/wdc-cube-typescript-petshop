@@ -7,7 +7,8 @@
  *
  * Para trocar a plataforma (testes, outro transporte): `HttpClient.INSTANCE = new HttpClient(meuTransporte)`.
  */
-import { RestError, type RestReply, type RestRequest, type Session } from '../rest_types';
+import { type RestReply, type RestRequest, type Session } from '../rest_types';
+import { RestError } from '../rest_error';
 import { fetchTransport } from './fetch-client';
 
 /** Transporte: envia o pedido e devolve a resposta de sucesso, ou lança `RestError`. */
