@@ -5,6 +5,7 @@
  * hora, ou buscado pelo id de um link colado), avança a situação pela máquina de situações da API e
  * grava as observações. Quem muda os dados avisa a agenda (`refresh`).
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatDateTime, type Profile, type User, type VisitStatus } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -64,7 +65,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     }
     const shown = this.scope.visit;
     this.scope.visit = id;
-    this.scope.title = `Atendimento nº ${id}`;
+    this.scope.title = t('schedule.visit.titleId', { id });
     // a linha em mãos (o cartão clicado) aparece já; a carga traz a linha do tempo atualizada. Só quando
     // o atendimento muda: passar de novo pelo mesmo não troca o que já veio do servidor pela linha da agenda
     const row = keys.row?.id === id ? keys.row : this.screen?.visitInHand(id);
@@ -97,7 +98,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
       this.screen?.refresh();
     } catch (caught) {
       if (!(caught instanceof ApiError) || caught.status !== 409) throw caught;
-      this.app.alert('warning', 'Situação não mudou', caught.message);
+      this.app.alert('warning', t('schedule.statusFailed'), caught.message);
       this.requested = 0;
       this.ensureLoaded(id);
     } finally {
@@ -151,8 +152,8 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
         this.scope.loading = false;
         this.scope.failure =
           caught instanceof ApiError && caught.status === 404
-            ? `O atendimento nº ${id} não existe.`
-            : `Não foi possível abrir o atendimento (${caught instanceof Error ? caught.message : String(caught)}).`;
+            ? t('schedule.visit.notFound', { id })
+            : t('schedule.visit.openFailed', { message: caught instanceof Error ? caught.message : String(caught) });
       },
     );
   }

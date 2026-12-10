@@ -6,6 +6,7 @@
  * texto das observações, não). Gravar avisa a agenda (`refresh`) e volta a ela no dia agendado; um
  * horário tomado nesse meio-tempo (409) volta ao passo dos horários, recarregados.
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatMoney, formatPhone, type Profile, type Service } from '../../../../../domain/index';
 import { Clock } from '../../../../../infra/index';
@@ -191,7 +192,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   protected async onPickDate(iso: string): Promise<void> {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso === this.scope.date) return;
     if (iso < this.scope.today) {
-      this.scope.slotsNote = 'Escolha hoje ou uma data futura.';
+      this.scope.slotsNote = t('schedule.new.pickFuture');
       return;
     }
     this.scope.date = iso;
@@ -288,7 +289,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       page = await ScheduleApi.INSTANCE.searchCustomers(search, 25);
     } catch (caught) {
       // a busca é só uma consulta da combo: falhou, a lista fica vazia e o motivo vai ao aviso
-      if (token === this.searches) this.app.unexpected('Não foi possível buscar tutores.', caught);
+      if (token === this.searches) this.app.unexpected(t('schedule.new.searchFailed'), caught);
       return [];
     }
     if (token !== this.searches) return [];
@@ -340,7 +341,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
         if (token !== this.pending) return;
         s.loading = false;
         s.slotsLoading = false;
-        s.slotsNote = caught instanceof ApiError ? caught.message : 'Não foi possível consultar os horários.';
+        s.slotsNote = caught instanceof ApiError ? caught.message : t('schedule.new.slotsFailed');
       },
     );
   }
@@ -406,7 +407,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const teams = new Set(services.map((id) => SERVICE_TEAMS[known.get(id)!.category]));
     s.servicesError =
       teams.size > 1
-        ? `Escolha serviços de uma equipe só (${[...teams].map((team) => TEAM_LABELS[team ?? ''] ?? team).join(' e ')}): agende os outros separadamente.`
+        ? t('schedule.new.oneTeam', { teams: [...teams].map((team) => TEAM_LABELS[team ?? ''] ?? team).join(t('schedule.team.and')) })
         : '';
   }
 
@@ -414,7 +415,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const s = this.scope;
     const people = new Map<number, string>();
     for (const slot of this.slots) people.set(slot.professionalId, slot.professionalName);
-    const choices = [{ id: undefined as number | undefined, label: 'Todos os profissionais' }, ...[...people].map(([id, label]) => ({ id, label }))];
+    const choices = [{ id: undefined as number | undefined, label: t('schedule.allProfessionals') }, ...[...people].map(([id, label]) => ({ id, label }))];
     const current = s.professionalChoices[s.professionalFilter]?.id;
     if (choices.map((c) => c.label).join() !== s.professionalChoices.map((c) => c.label).join()) s.professionalChoices = choices;
     s.professionalFilter = Math.max(0, choices.findIndex((c) => c.id === current));
@@ -435,11 +436,11 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     }
     for (const group of groups.values()) {
       const count = group.slots.length;
-      group.label = `${group.professionalName} · ${count === 1 ? '1 horário' : `${count} horários`}`;
+      group.label = `${group.professionalName} · ${t('schedule.new.slots', { count })}`;
     }
     s.slotGroups = [...groups.values()];
     if (s.slotsNote === '' || !s.slotsLoading) {
-      s.slotsNote = this.slots.length === 0 ? 'Nenhum horário livre nesta data para estes serviços.' : groups.size === 0 ? 'Nenhum horário com estes filtros.' : '';
+      s.slotsNote = this.slots.length === 0 ? t('schedule.new.noSlots') : groups.size === 0 ? t('schedule.new.noSlotsFiltered') : '';
     }
   }
 }

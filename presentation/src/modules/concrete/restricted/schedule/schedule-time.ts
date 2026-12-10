@@ -5,6 +5,7 @@
  * situações e as transições permitidas, e a distribuição dos cartões em faixas. Tudo puro, testado
  * sem navegador; as telas da agenda e os diálogos leem daqui (regra 13).
  */
+import { I18n, t } from '../../../../i18n/i18n';
 import { localIsoDate, type VisitStatus } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
 
@@ -83,18 +84,14 @@ export function localOfIso(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
-const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'] as const;
-const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] as const;
-const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] as const;
+/** Nome do mês da data, no idioma atual ("dezembro"). */
+const monthName = (iso: string) => I18n.INSTANCE.date(iso, { month: 'long' });
 
 const parts = (iso: string) => iso.slice(0, 10).split('-').map(Number) as [number, number, number];
 
 /** "sexta-feira, 4 de dezembro de 2026". */
 export function longDateLabel(iso: string): string {
-  const [y, m, d] = parts(iso);
-  const day = weekday(iso);
-  const name = day === 0 || day === 6 ? WEEKDAYS[day] : `${WEEKDAYS[day]}-feira`;
-  return `${name}, ${d} de ${MONTHS[m - 1]} de ${y}`;
+  return I18n.INSTANCE.date(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /** "30 de novembro a 6 de dezembro de 2026" (a semana da data). */
@@ -103,15 +100,17 @@ export function weekLabel(iso: string): string {
   const last = addDays(first, 6);
   const [y1, m1, d1] = parts(first);
   const [y2, m2, d2] = parts(last);
-  if (y1 !== y2) return `${d1} de ${MONTHS[m1 - 1]} de ${y1} a ${d2} de ${MONTHS[m2 - 1]} de ${y2}`;
-  if (m1 !== m2) return `${d1} de ${MONTHS[m1 - 1]} a ${d2} de ${MONTHS[m2 - 1]} de ${y2}`;
-  return `${d1} a ${d2} de ${MONTHS[m2 - 1]} de ${y2}`;
+  const month1 = monthName(first);
+  const month2 = monthName(last);
+  if (y1 !== y2) return t('schedule.week.other', { d1, month1, year1: String(y1), d2, month2, year2: String(y2) });
+  if (m1 !== m2) return t('schedule.week.sameYear', { d1, month1, d2, month2, year: String(y2) });
+  return t('schedule.week.sameMonth', { d1, d2, month: month2, year: String(y2) });
 }
 
 /** "Sex 04/12" (cabeçalho de coluna da semana). */
 export function shortDayLabel(iso: string): string {
-  const [, m, d] = parts(iso);
-  return `${WEEKDAYS_SHORT[weekday(iso)]} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+  const name = I18n.INSTANCE.date(iso, { weekday: 'short' }).replace('.', '');
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${I18n.INSTANCE.date(iso, { day: '2-digit', month: '2-digit' })}`;
 }
 
 /** "09:00 – 10:30" de um intervalo ISO. */
@@ -129,12 +128,12 @@ export function durationLabel(minutes: number): string {
 
 /** Nome de cada situação, para leitura. */
 export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
-  agendado: 'Agendado',
-  confirmado: 'Confirmado',
-  em_atendimento: 'Em atendimento',
-  pronto: 'Pronto',
-  entregue: 'Entregue',
-  cancelado: 'Cancelado',
+  get agendado() { return t('schedule.status.agendado'); },
+  get confirmado() { return t('schedule.status.confirmado'); },
+  get em_atendimento() { return t('schedule.status.em_atendimento'); },
+  get pronto() { return t('schedule.status.pronto'); },
+  get entregue() { return t('schedule.status.entregue'); },
+  get cancelado() { return t('schedule.status.cancelado'); },
 };
 
 /** Próximas situações aceitas a partir de cada uma (a mesma máquina da API). */
@@ -149,12 +148,12 @@ export const NEXT_STATUS: Record<VisitStatus, readonly VisitStatus[]> = {
 
 /** O verbo que leva a cada situação (menu e botões). */
 export const STATUS_ACTION_LABELS: Record<VisitStatus, string> = {
-  agendado: 'Reagendar',
-  confirmado: 'Confirmar presença',
-  em_atendimento: 'Iniciar atendimento',
-  pronto: 'Marcar como pronto',
-  entregue: 'Entregar ao tutor',
-  cancelado: 'Cancelar atendimento',
+  get agendado() { return t('schedule.action.agendado'); },
+  get confirmado() { return t('schedule.action.confirmado'); },
+  get em_atendimento() { return t('schedule.action.em_atendimento'); },
+  get pronto() { return t('schedule.action.pronto'); },
+  get entregue() { return t('schedule.action.entregue'); },
+  get cancelado() { return t('schedule.action.cancelado'); },
 };
 
 /** Só agendados e confirmados podem ser movidos na agenda. */
@@ -224,7 +223,7 @@ export const SERVICE_TEAMS: Record<string, 'banho_tosa' | 'veterinario' | 'recep
 
 /** Nome de cada equipe, para leitura. */
 export const TEAM_LABELS: Record<string, string> = {
-  banho_tosa: 'banho e tosa',
-  veterinario: 'veterinária',
-  recepcao: 'hospedagem',
+  get banho_tosa() { return t('schedule.team.banho_tosa'); },
+  get veterinario() { return t('schedule.team.veterinario'); },
+  get recepcao() { return t('schedule.team.recepcao'); },
 };

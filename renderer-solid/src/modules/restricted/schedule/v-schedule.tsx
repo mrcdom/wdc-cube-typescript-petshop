@@ -18,6 +18,7 @@ import {
   VisitCardScope,
   weekDays,
 } from 'petshop-presentation/schedule';
+import { t } from 'petshop-presentation/i18n';
 import { DIALOG_SIZES } from '../../v-root';
 import { Autocomplete, Button, Checkbox, DateField, Icon, MenuButton, MiniCalendar, Segmented, Select, TextField } from '../../../components/ui';
 import { useAutoScroll, useDraggableVisit, useDropColumn } from './dnd';
@@ -27,7 +28,7 @@ import './schedule.css';
 const PX_PER_MIN = 1.2;
 
 const STATUS_ORDER = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
-const VIEW_LABELS: Record<string, string> = { dia: 'Dia', semana: 'Semana' };
+const viewLabel = (view: string) => (view === 'semana' ? t('schedule.bar.weekView') : t('schedule.bar.day'));
 
 /** Data local de um `Date` (`aaaa-mm-dd`). */
 function isoOf(date: Date): string {
@@ -52,11 +53,11 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
     <div class="schedule">
       <header class="schedule-bar">
         <div class="row">
-          <Button size="sm" icon="chevron-left" title={s.view === 'semana' ? 'Semana anterior' : 'Dia anterior'} onClick={() => void s.onShift(-1)} />
+          <Button size="sm" icon="chevron-left" title={s.view === 'semana' ? t('schedule.bar.prevWeek') : t('schedule.bar.prevDay')} onClick={() => void s.onShift(-1)} />
           <Button size="sm" onClick={() => void s.onToday()}>
-            Hoje
+            {t('schedule.bar.today')}
           </Button>
-          <Button size="sm" icon="chevron-right" title={s.view === 'semana' ? 'Próxima semana' : 'Próximo dia'} onClick={() => void s.onShift(1)} />
+          <Button size="sm" icon="chevron-right" title={s.view === 'semana' ? t('schedule.bar.nextWeek') : t('schedule.bar.nextDay')} onClick={() => void s.onShift(1)} />
           <div class="schedule-title">
             <h1 class="page-title">{s.dateLabel}</h1>
             <span class="page-subtitle">{s.summary}</span>
@@ -64,18 +65,18 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
         </div>
         <div class="spacer" />
         <Segmented
-          ariaLabel="Visão"
-          options={SCHEDULE_VIEWS.map((view) => ({ value: view, label: VIEW_LABELS[view]! }))}
+          ariaLabel={t('schedule.bar.viewLabel')}
+          options={SCHEDULE_VIEWS.map((view) => ({ value: view, label: viewLabel(view) }))}
           value={s.view}
           onChange={(value) => void s.onPickView(value as typeof s.view)}
         />
         <Button onClick={() => void s.onToggleReminders()}>{s.remindersLabel}</Button>
-        <Button icon="search" title="Atualizar" onClick={() => void s.onRefresh()}>
-          Atualizar
+        <Button icon="search" title={t('schedule.bar.refresh')} onClick={() => void s.onRefresh()}>
+          {t('schedule.bar.refresh')}
         </Button>
         <Show when={s.canCreate}>
           <Button variant="primary" onClick={() => void s.onNew()}>
-            Novo agendamento
+            {t('schedule.bar.newVisit')}
           </Button>
         </Show>
       </header>
@@ -85,20 +86,20 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
           <MiniCalendar value={s.shownDate} today={s.today} highlight={(iso) => week().includes(iso)} onPick={(iso) => void s.onPickDate(iso)} />
           <Show when={s.canFilterProfessional}>
             <Select
-              label="Profissional"
+              label={t('schedule.side.professional')}
               options={s.professionals.map((option, index) => ({ value: String(index), label: option.label }))}
               value={String(s.professionalIndex)}
               onChange={(value) => void s.onPickProfessional(Number(value))}
             />
           </Show>
           <Select
-            label="Tipo"
+            label={t('schedule.side.kind')}
             options={s.kinds.map((option, index) => ({ value: String(index), label: option.label }))}
             value={String(s.kindIndex)}
             onChange={(value) => void s.onPickKind(Number(value))}
           />
           <div>
-            <div class="field-label">Tipos</div>
+            <div class="field-label">{t('schedule.side.kinds')}</div>
             <ul class="legend">
               <For each={s.kinds.filter((kind) => kind.color)}>
                 {(kind) => (
@@ -111,7 +112,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
             </ul>
           </div>
           <div>
-            <div class="field-label">Situações</div>
+            <div class="field-label">{t('schedule.side.statuses')}</div>
             <div class="legend-pills">
               <For each={STATUS_ORDER}>{(status) => <span class={['pill', `pill-${status}`]}>{VISIT_STATUS_LABELS[status]}</span>}</For>
             </div>
@@ -120,8 +121,8 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
 
         <div class="schedule-main">
           <Show when={s.view === 'dia' && s.lodging.length}>
-            <div class="lodging" aria-label="Hospedagem e creche">
-              <span class="lodging-title">Hospedagem</span>
+            <div class="lodging" aria-label={t('schedule.lodging.aria')}>
+              <span class="lodging-title">{t('schedule.lodging.title')}</span>
               <For each={s.lodging}>
                 {(card) => (
                   <button type="button" class={['lodging-card', `status-${card.status}`]} style={{ '--card': card.color }} onClick={() => void card.onOpen()}>
@@ -138,7 +139,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
               <p class="form-error" role="alert">
                 {s.failure}{' '}
                 <Button size="sm" onClick={() => void s.onRefresh()}>
-                  Tentar de novo
+                  {t('schedule.retry')}
                 </Button>
               </p>
             }
@@ -152,7 +153,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
                   {(column) => (
                     <div class={['agenda-col-head', column.today && 'agenda-today', column.closed && 'agenda-closed']}>
                       <strong>{column.title}</strong>
-                      <span>{column.closed ? 'Fechado' : column.caption}</span>
+                      <span>{column.closed ? t('schedule.closedTitle') : column.caption}</span>
                     </div>
                   )}
                 </For>
@@ -169,7 +170,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
                 </div>
                 <For each={s.columns}>{(column) => <Column column={column} dayStart={s.dayStart} dayEnd={s.dayEnd} height={height()} hours={hours()} />}</For>
                 <Show when={!s.columns.length && !s.loading}>
-                  <div class="grid-empty">Nenhum profissional nesta agenda.</div>
+                  <div class="grid-empty">{t('schedule.noProfessionals')}</div>
                 </Show>
               </div>
             </div>
@@ -177,16 +178,16 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
         </div>
 
         <Show when={s.remindersOpen}>
-          <aside class="reminders card" aria-label="Lembretes">
+          <aside class="reminders card" aria-label={t('schedule.reminders')}>
             <header class="card-header">
-              <h2 class="card-title">Lembretes</h2>
+              <h2 class="card-title">{t('schedule.reminders')}</h2>
               <div class="spacer" />
-              <button type="button" class="icon-btn" aria-label="Fechar os lembretes" onClick={() => void s.onToggleReminders()}>
+              <button type="button" class="icon-btn" aria-label={t('schedule.remindersPanel.close')} onClick={() => void s.onToggleReminders()}>
                 <Icon name="close" size={16} />
               </button>
             </header>
-            <p class="muted reminders-note">Hoje e amanhã, ainda não confirmados.</p>
-            <Show when={s.reminders.length} fallback={<p class="muted">Nada a confirmar.</p>}>
+            <p class="muted reminders-note">{t('schedule.remindersPanel.note')}</p>
+            <Show when={s.reminders.length} fallback={<p class="muted">{t('schedule.remindersPanel.empty')}</p>}>
               <ul class="reminders-list">
                 <For each={s.reminders}>
                   {(card) => (
@@ -200,7 +201,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
                       </button>
                       <Show when={card.steps.some((step) => step.status === 'confirmado')}>
                         <Button size="sm" onClick={() => void card.onAdvance('confirmado')}>
-                          Confirmar
+                          {t('schedule.remindersPanel.confirm')}
                         </Button>
                       </Show>
                     </li>
@@ -269,7 +270,7 @@ function Card(props: { card: VisitCardScope; dayStart: number }): Element {
       }}
       title={`${v.timeLabel} · ${v.petName} (${v.customerName})\n${v.servicesLabel} · ${v.professionalName}\n${v.statusLabel} · ${v.priceLabel}${v.notes ? `\n${v.notes}` : ''}`}
     >
-      <button type="button" class="visit-open" onClick={() => void v.onOpen()} aria-label={`Abrir o atendimento de ${v.petName}, ${v.timeLabel}`}>
+      <button type="button" class="visit-open" onClick={() => void v.onOpen()} aria-label={t('schedule.card.open', { pet: v.petName, time: v.timeLabel })}>
         <span class="visit-time">{v.startLabel}</span>
         <strong class="visit-pet">{v.petName}</strong>
         <span class="visit-services">{v.servicesLabel}</span>
@@ -279,7 +280,7 @@ function Card(props: { card: VisitCardScope; dayStart: number }): Element {
         <MenuButton
           class="visit-menu"
           label="⋯"
-          ariaLabel={`Situação de ${v.petName}`}
+          ariaLabel={t('schedule.card.status', { pet: v.petName })}
           actions={v.steps.map((step) => ({ label: step.label, danger: step.status === 'cancelado', onSelect: () => void v.onAdvance(step.status) }))}
         />
       </Show>
@@ -289,7 +290,7 @@ function Card(props: { card: VisitCardScope; dayStart: number }): Element {
 
 // :: Novo agendamento
 
-const STEP_CAPTIONS = ['Tutor', 'Pet', 'Serviços', 'Horário', 'Confirmação'];
+const STEP_KEYS = ['customer', 'pet', 'services', 'time', 'confirm'] as const;
 
 /** Assistente do novo agendamento (diálogo). */
 export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
@@ -302,11 +303,11 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
   };
   return (
     <div class="wizard">
-      <nav class="wizard-steps" aria-label="Passos">
-        <span class="field-label">Você está em</span>
+      <nav class="wizard-steps" aria-label={t('schedule.new.stepsAria')}>
+        <span class="field-label">{t('schedule.new.youAreAt')}</span>
         <ol>
-          <For each={STEP_CAPTIONS}>
-            {(caption, index) => {
+          <For each={STEP_KEYS}>
+            {(key, index) => {
               const n = () => index() + 1;
               return (
                 <li>
@@ -318,7 +319,7 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
                     onClick={() => void s.onStep(n())}
                   >
                     <span class="wizard-mark">{n() < s.step ? '✓' : n()}</span>
-                    {caption}
+                    {t(`schedule.new.steps.${key}`)}
                   </button>
                 </li>
               );
@@ -335,10 +336,10 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
         </Show>
 
         <Show when={s.step === 1}>
-          <h3 class="wizard-title">Quem é o tutor?</h3>
+          <h3 class="wizard-title">{t('schedule.new.whoCustomer')}</h3>
           <Autocomplete
-            label="Tutor"
-            placeholder="Nome, CPF ou telefone"
+            label={t('schedule.new.customer')}
+            placeholder={t('schedule.new.customerPlaceholder')}
             text={tutorText()}
             onText={setTutorText}
             selectedId={s.customer}
@@ -350,10 +351,10 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
         </Show>
 
         <Show when={s.step === 2}>
-          <h3 class="wizard-title">Qual pet?</h3>
-          <Show when={!s.loading} fallback={<p class="muted">Carregando os pets…</p>}>
-            <Show when={s.pets.length} fallback={<p class="muted">Este tutor não tem pets cadastrados.</p>}>
-              <div class="pet-choices" role="radiogroup" aria-label="Pet">
+          <h3 class="wizard-title">{t('schedule.new.whichPet')}</h3>
+          <Show when={!s.loading} fallback={<p class="muted">{t('schedule.new.loadingPets')}</p>}>
+            <Show when={s.pets.length} fallback={<p class="muted">{t('schedule.new.noPets')}</p>}>
+              <div class="pet-choices" role="radiogroup" aria-label={t('schedule.new.pet')}>
                 <For each={s.pets}>
                   {(pet) => (
                     <button type="button" role="radio" aria-checked={pet.id === s.pet ? 'true' : 'false'} class={['pet-choice', pet.id === s.pet && 'pet-choice-on']} onClick={() => void s.onPickPet(pet.id)}>
@@ -369,7 +370,7 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
         </Show>
 
         <Show when={s.step === 3}>
-          <h3 class="wizard-title">Quais serviços?</h3>
+          <h3 class="wizard-title">{t('schedule.new.whichServices')}</h3>
           <div class="service-choices">
             <For each={s.serviceChoices}>
               {(choice) => <Checkbox label={choice.label} checked={s.services.includes(choice.id)} onChange={(on) => toggleService(choice.id, on)} />}
@@ -384,22 +385,22 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
         </Show>
 
         <Show when={s.step === 4}>
-          <h3 class="wizard-title">Quando?</h3>
+          <h3 class="wizard-title">{t('schedule.new.when')}</h3>
           <div class="row slot-filters">
-            <DateField label="Data" value={s.date} min={s.today} onChange={(date) => date && void s.onPickDate(isoOf(date))} />
+            <DateField label={t('schedule.new.date')} value={s.date} min={s.today} onChange={(date) => date && void s.onPickDate(isoOf(date))} />
             <Select
-              label="Profissional"
+              label={t('schedule.new.professional')}
               options={s.professionalChoices.map((choice, index) => ({ value: String(index), label: choice.label }))}
               value={String(s.professionalFilter)}
               onChange={(value) => void s.onPickProfessional(Number(value))}
             />
-            <TextField class="slot-from" label="A partir de" placeholder="hh:mm" value={s.fromTime} onInput={s.onSyncFromTime} />
+            <TextField class="slot-from" label={t('schedule.new.from')} placeholder={t('schedule.new.fromPlaceholder')} value={s.fromTime} onInput={s.onSyncFromTime} />
           </div>
           <span class="muted">{s.dateLabel}</span>
           <Show when={s.slotsNote}>
             <p class="notice">{s.slotsNote}</p>
           </Show>
-          <Show when={!s.slotsLoading} fallback={<p class="muted">Procurando horários livres…</p>}>
+          <Show when={!s.slotsLoading} fallback={<p class="muted">{t('schedule.new.searchingSlots')}</p>}>
             <div class="slot-groups">
               <For each={s.slotGroups}>
                 {(group) => (
@@ -426,7 +427,7 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
         </Show>
 
         <Show when={s.step === 5}>
-          <h3 class="wizard-title">Confira e confirme</h3>
+          <h3 class="wizard-title">{t('schedule.new.review')}</h3>
           <dl class="summary-rows">
             <For each={s.summaryRows}>
               {([label, value]) => (
@@ -437,27 +438,27 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
               )}
             </For>
           </dl>
-          <TextField label="Observações" multiline value={s.notes} onInput={s.onSyncNotes} description={s.notesCounter} error={s.notesTooLong ? 'Texto longo demais.' : undefined} />
+          <TextField label={t('schedule.new.notes')} multiline value={s.notes} onInput={s.onSyncNotes} description={s.notesCounter} error={s.notesTooLong ? t('schedule.new.tooLong') : undefined} />
         </Show>
 
         <div class="form-actions wizard-actions">
-          <Button onClick={() => void s.onClose()}>Cancelar</Button>
+          <Button onClick={() => void s.onClose()}>{t('schedule.new.cancel')}</Button>
           <div class="spacer" />
           <Show when={s.step > 1}>
             <Button icon="chevron-left" onClick={() => void s.onStep(s.step - 1)}>
-              Voltar
+              {t('schedule.new.back')}
             </Button>
           </Show>
           <Show
-            when={s.step < STEP_CAPTIONS.length}
+            when={s.step < STEP_KEYS.length}
             fallback={
               <Button variant="primary" disabled={!s.canConfirm} onClick={() => void s.onConfirm()}>
-                {s.saving ? 'Agendando…' : 'Agendar'}
+                {s.saving ? t('schedule.new.booking') : t('schedule.new.book')}
               </Button>
             }
           >
             <Button variant="primary" disabled={s.reachable <= s.step} onClick={() => void s.onStep(s.step + 1)}>
-              Avançar
+              {t('schedule.new.next')}
             </Button>
           </Show>
         </div>
@@ -477,11 +478,11 @@ export function ScheduleVisitView(props: ViewProps<ScheduleVisitScope>): Element
         <p class="form-error" role="alert">
           {s.failure}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('schedule.retry')}
           </Button>
         </p>
       </Show>
-      <Show when={s.ready} fallback={<p class="muted">{s.loading ? 'Carregando…' : ''}</p>}>
+      <Show when={s.ready} fallback={<p class="muted">{s.loading ? t('schedule.loading') : ''}</p>}>
         <div class="visit-head" style={{ '--card': s.color }}>
           <Show when={s.photoUrl}>
             <img class="visit-photo" src={s.photoUrl} alt="" />
@@ -493,12 +494,12 @@ export function ScheduleVisitView(props: ViewProps<ScheduleVisitScope>): Element
             </div>
             <span>{s.whenLabel}</span>
             <span class="muted">
-              {s.servicesLabel} · {s.professionalName} · tutor {s.customerName} · {s.priceLabel}
+              {s.servicesLabel} · {s.professionalName} · {t('schedule.visit.customer', { name: s.customerName })} · {s.priceLabel}
             </span>
           </div>
           <div class="spacer" />
           <Button size="sm" onClick={() => void s.onOpenPet()}>
-            Ficha do pet
+            {t('schedule.visit.petRecord')}
           </Button>
         </div>
 
@@ -515,7 +516,7 @@ export function ScheduleVisitView(props: ViewProps<ScheduleVisitScope>): Element
         </Show>
 
         <div>
-          <div class="field-label">Linha do tempo</div>
+          <div class="field-label">{t('schedule.visit.timeline')}</div>
           <ol class="timeline">
             <For each={s.timeline}>
               {(item) => (
@@ -533,22 +534,22 @@ export function ScheduleVisitView(props: ViewProps<ScheduleVisitScope>): Element
         </div>
 
         <TextField
-          label="Observações"
+          label={t('schedule.visit.notes')}
           multiline
           readOnly={!s.canEdit}
           value={s.notesDraft}
           onInput={s.onSyncNotes}
           description={s.notesCounter}
-          error={s.notesTooLong ? 'Texto longo demais.' : undefined}
+          error={s.notesTooLong ? t('schedule.new.tooLong') : undefined}
         />
         <div class="form-actions">
           <Show when={s.canEdit}>
             <Button disabled={!s.notesChanged || s.notesTooLong || s.saving} onClick={() => void s.onSaveNotes()}>
-              Gravar observações
+              {t('schedule.visit.saveNotes')}
             </Button>
           </Show>
           <Button variant="primary" onClick={() => void s.onClose()}>
-            Fechar
+            {t('schedule.visit.close')}
           </Button>
         </div>
       </Show>

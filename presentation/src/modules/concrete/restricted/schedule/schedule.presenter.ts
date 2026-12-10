@@ -5,6 +5,7 @@
  * remarcação otimista (volta se o servidor recusar), menu de situações e lembretes. Os diálogos
  * filhos (novo agendamento, atendimento) avisam `refresh()` depois de mudar os dados.
  */
+import { I18n, t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, profileLabel, type Profile, type Unit, type User, type VisitStatus } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
@@ -231,7 +232,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
         if (token !== this.pending) return;
         this.requested = this.loadedFor;
         this.scope.loading = false;
-        this.scope.failure = caught instanceof ApiError ? caught.message : 'Não foi possível carregar a agenda.';
+        this.scope.failure = caught instanceof ApiError ? caught.message : t('schedule.loadFailed');
       },
     );
   }
@@ -296,7 +297,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
         const column = this.columnOf(before.get(`d${day}`), `d${day}`);
         column.title = shortDayLabel(day);
         const guests = lodging.filter((v) => v.start.startsWith(day)).length;
-        column.subtitle = !hoursOf(unit, day) ? 'fechado' : guests ? `${guests} na hospedagem` : '';
+        column.subtitle = !hoursOf(unit, day) ? t('schedule.closed') : guests ? t('schedule.guests', { count: guests }) : '';
         column.today = day === this.scope.today;
         column.closed = !hoursOf(unit, day);
         column.droppable = !column.closed;
@@ -334,7 +335,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   /** Opções dos filtros: refeitas só quando mudam (a combo não perde a escolha à toa). */
   private setOptions(refs: References, unitId: number): void {
     const professionals: ScheduleOption<number>[] = [
-      { value: undefined, label: 'Todos os profissionais' },
+      { value: undefined, label: t('schedule.allProfessionals') },
       ...refs.users
         .filter((u) => STAFF.includes(u.profile) && u.unitIds.includes(unitId))
         .sort(byProfileAndName)
@@ -342,7 +343,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     ];
     if (signatureOfOptions(professionals) !== signatureOfOptions(this.scope.professionals)) this.scope.professionals = professionals;
     const kinds: ScheduleOption<ScheduleKind>[] = [
-      { value: undefined, label: 'Todos os tipos' },
+      { value: undefined, label: t('schedule.allKinds') },
       ...refs.categories
         .filter((c): c is ServiceCategory & { id: ScheduleKind } => (SCHEDULE_KINDS as readonly string[]).includes(c.id))
         .map((c) => ({ value: c.id, label: c.name, color: c.color })),
@@ -442,7 +443,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     } catch (caught) {
       this.replace(visit);
       if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) {
-        this.app.alert('warning', 'Não foi possível remarcar', caught.message);
+        this.app.alert('warning', t('schedule.moveFailed'), caught.message);
       } else {
         throw caught;
       }
@@ -456,7 +457,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
       this.replace(await ScheduleApi.INSTANCE.advance(id, status, ''));
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
-        this.app.alert('warning', 'Situação não mudou', caught.message);
+        this.app.alert('warning', t('schedule.statusFailed'), caught.message);
         this.refresh();
         return;
       }
@@ -528,5 +529,5 @@ function hoursOf(unit: Unit | undefined, day: string): [number, number] | undefi
 const PROFILE_ORDER: Record<Profile, number> = { veterinario: 0, banho_tosa: 1, recepcao: 2, gerente: 3, caixa: 4 };
 
 function byProfileAndName(a: User, b: User): number {
-  return PROFILE_ORDER[a.profile] - PROFILE_ORDER[b.profile] || a.name.localeCompare(b.name, 'pt-BR');
+  return PROFILE_ORDER[a.profile] - PROFILE_ORDER[b.profile] || I18n.INSTANCE.compare(a.name, b.name);
 }
