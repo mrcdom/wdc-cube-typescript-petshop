@@ -3,25 +3,27 @@
  *
  * Presenter de `/loja/vendas` (Vendas): lista do servidor com filtros, ordem e página no endereço,
  * detalhe em diálogo e exportação CSV (conteúdo montado aqui; salvar é da plataforma, regra 14).
+ *
+ * Divisão: os pedidos à API ficam em `sales-api.ts` e os cálculos (consulta, assinatura, ordem,
+ * página, vendedores) em `sales-query.ts`; os dois só devolvem valores. Quem muda o scope é este
+ * presenter.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
-import { PAYMENT_METHODS, readChoice, type SortTerm } from '../../../../domain/index';
+import { PAYMENT_METHODS, readChoice } from '../../../../domain/index';
 import { I18n, t } from '../../../../i18n/i18n';
-import { SaleExport, SaleQuery, UserQuery, type SalePeriod as ApiSalePeriod } from 'petshop-shared-api';
-import { apiSession, Clock, FileSaver } from '../../../../infra/index';
+import { Clock, FileSaver } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { SaleDetailKeys } from './detail/sale-detail.key';
 import { apiFailureMessage } from './sale-tasks';
 import { SalesKeys } from './sales.key';
-import { DEFAULT_SALES_SORT, saleLineOf, SALES_PAGE_SIZE, SALES_SORTABLE, salesCsv } from './sales-table';
+import { exportSales, fetchSalesPage, fetchSellers } from './sales-api';
+import { clampSalesPage, normalizeSalesSort, salesQueryOf, salesSignature, sellerOptionsOf } from './sales-query';
+import { saleLineOf, salesCsv } from './sales-table';
 import { SalesScope, type SalesGridRequest } from './sales.scope';
 import type { SalesPage, SalesQuery, Seller } from './sales.types';
 import type { SalePeriod } from './sales.vocab';
-
-/** Perfis que aparecem como vendedor. */
-const SELLER_PROFILES = ['gerente', 'recepcao', 'caixa'];
 
 /** Tela de vendas. */
 export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
@@ -138,9 +140,9 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   }
 
   protected async onGridRequest(request: SalesGridRequest): Promise<void> {
-    const sort = this.normalizeSort(request.sort);
+    const sort = normalizeSalesSort(request.sort);
     const sortChanged = JSON.stringify(sort) !== JSON.stringify(this.scope.sort);
-    const page = sortChanged ? 1 : Math.min(Math.max(1, Math.trunc(request.page) || 1), this.scope.pageCount);
+    const page = sortChanged ? 1 : clampSalesPage(request.page, this.scope.pageCount);
     if (!sortChanged && page === this.scope.page) return;
     this.scope.sort = sort;
     this.scope.page = page;
@@ -149,7 +151,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   }
 
   protected async onSelectPage(page: number): Promise<void> {
-    const wanted = Math.min(Math.max(1, Math.trunc(page) || 1), this.scope.pageCount);
+    const wanted = clampSalesPage(page, this.scope.pageCount);
     if (wanted === this.scope.page) return;
     this.scope.page = wanted;
     await this.reload();
@@ -168,7 +170,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.exportNote = '';
     try {
       const query = this.query();
-      const { rows: result } = await this.filtered(new SaleExport(), query).run(apiSession());
+      const result = await exportSales(query);
       const csv = salesCsv(result.items);
       FileSaver.INSTANCE.save(t('sales.csvFile', { period: query.period }), new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       this.scope.exportNote =
@@ -197,43 +199,22 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.updateHistory();
   }
 
-  /** A ordem pedida pela grade, só com colunas ordenáveis; a padrão vira vazia (fora do endereço). */
-  private normalizeSort(sort: readonly SortTerm[]): SortTerm[] {
-    const allowed: readonly string[] = SALES_SORTABLE;
-    const terms = sort.filter((term) => allowed.includes(term.field)).slice(0, 2);
-    return JSON.stringify(terms) === JSON.stringify(DEFAULT_SALES_SORT) ? [] : terms;
-  }
-
   private unitId(): number {
     return this.shell?.unitId ?? 0;
   }
 
   private query(): SalesQuery {
-    const { period, seller, method, page, sort } = this.scope;
-    return { unitId: this.unitId(), period, sellerId: seller, method, page: page - 1, size: SALES_PAGE_SIZE, sort };
+    return salesQueryOf(this.unitId(), this.scope);
   }
 
   /** Uma página da lista. */
-  private async fetchPage(): Promise<SalesPage> {
-    const query = this.query();
-    return (await this.filtered(new SaleQuery(), query).page(query.page, query.size).run(apiSession())).page;
-  }
-
-  /** Os filtros e a ordem da consulta numa ação de lista (a página e a exportação). */
-  private filtered<A extends SaleQuery | SaleExport>(action: A, query: SalesQuery): A {
-    action
-      .unit(query.unitId)
-      .period(query.period as ApiSalePeriod)
-      .seller(query.sellerId)
-      .method(query.method)
-      .sort(query.sort);
-    return action;
+  private fetchPage(): Promise<SalesPage> {
+    return fetchSalesPage(this.query());
   }
 
   /** O que identifica a lista em mãos (unidade e consulta). */
   private signature(): string {
-    const { period, seller, method, page, sort } = this.scope;
-    return JSON.stringify([this.unitId(), period, seller, method, page, sort, this.day()]);
+    return salesSignature(this.unitId(), this.scope, this.day());
   }
 
   /** Carga depois do flip: a resposta entra na vez dela (regra 19). */
@@ -291,7 +272,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   /** Vendedores: uma vez, depois do flip. */
   private startSellers(): void {
     void this.deliver(
-      new UserQuery().run(apiSession()).then(({ users }): Seller[] => users),
+      fetchSellers(),
       (users) => {
         this.users = users;
         // o vendedor do endereço não é da unidade (link antigo ou editado): a combo mostraria "Todos"
@@ -312,10 +293,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   private showSellers(): boolean {
     const unitId = this.unitId();
     this.sellersUnit(unitId);
-    const sellers = (this.users ?? [])
-      .filter((user) => SELLER_PROFILES.includes(user.profile) && user.unitIds.includes(unitId))
-      .map((user) => ({ id: user.id, label: user.name }))
-      .sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
+    const sellers = sellerOptionsOf(this.users ?? [], unitId, (a, b) => I18n.INSTANCE.compare(a, b));
     this.scope.sellers = sellers;
     const seller = this.scope.seller;
     if (seller === undefined || sellers.some((option) => option.id === seller)) return false;

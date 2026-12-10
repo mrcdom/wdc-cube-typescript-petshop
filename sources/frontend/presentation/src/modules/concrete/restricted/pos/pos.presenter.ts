@@ -4,11 +4,14 @@
  * Presenter de `/loja/pdv` (PDV). O carrinho é uma venda em rascunho no servidor, criada com o
  * primeiro item; o endereço leva só o número dela (`pva`), e um F5 reabre o carrinho como estava.
  * Cada mudança manda a lista inteira de itens (o preço vem do catálogo, no servidor).
+ *
+ * Divisão: os pedidos à API ficam em `pos-api.ts` e os cálculos (itens, busca, linhas) em
+ * `pos-cart.ts`, que só devolvem valores; a busca e os atalhos são do colaborador `PosSearch`, que
+ * recebe o scope explicitamente (ver lá). As ações e o carrinho continuam aqui.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
-import { ProductQuery, SaleCreate, SaleGet, SaleUpdate, ServiceQuery, type Page } from 'petshop-shared-api';
-import { SIZES, type Service } from '../../../../domain/index';
-import { apiSession } from '../../../../infra/index';
+import { SaleUpdate } from 'petshop-shared-api';
+import { SIZES } from '../../../../domain/index';
 import { CustomerPickerPresenter } from '../../../../components/index';
 import { t } from '../../../../i18n/i18n';
 import type { RootPresenter } from '../../../root.presenter';
@@ -19,25 +22,11 @@ import type { SaleDetail, SaleItemInput } from '../sales/sales.types';
 import { SALE_STATUS_LABELS } from '../sales/sales.vocab';
 import { PosPaymentKeys } from './payment/pos-payment.key';
 import { PosKeys } from './pos.key';
-import { isCounterService, plain, productHitOf, type PosProductHit, serviceHitOf, shortcutsOf, type SearchHit } from './pos-lines';
+import { cancelSale, createDraft, fetchSale, sendChange } from './pos-api';
+import { cartDiscount, cartQuantity, itemsEdited, itemsWithHit, itemsWithout, reuseLines } from './pos-cart';
+import type { SearchHit } from './pos-lines';
+import { PosSearch } from './pos-search';
 import { PosScope } from './pos.scope';
-
-/** Itens da busca por página. */
-export const POS_SEARCH_SIZE = 25;
-
-/** Produtos ativos que casam com o texto (nome, SKU, EAN, categoria), com o estoque da unidade (`ProductQuery`). */
-function searchProducts(unitId: number, text: string): Promise<Page<PosProductHit>> {
-  return new ProductQuery()
-    .unit(unitId)
-    .search(text)
-    .active(true)
-    .size(POS_SEARCH_SIZE)
-    .run(apiSession())
-    .then((o) => o.page);
-}
-
-/** Texto mínimo para buscar. */
-const MIN_SEARCH = 2;
 
 /** Tela do PDV. */
 export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
@@ -45,13 +34,10 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   private customerPicker?: CustomerPickerPresenter;
   /** Fichas de pedido (só contam para cima, regra 18). */
   private pendingSale = 0;
-  private pendingSearch = 0;
-  /** O texto (aparado) a que {@link PosScope.results} responde: o Enter confere antes de pôr o primeiro. */
-  private resultsFor = '';
   /** A venda cujo carrinho está em mãos (no diário: um flip que falha a devolve). */
   private readonly loadedSale = Scope.property(this.scope, 0);
-  /** O catálogo de serviços (carregado uma vez). */
-  private services: Service[] = [];
+  /** A busca e os atalhos (colaborador que escreve na parte da busca do scope). */
+  private readonly finder = new PosSearch(this, this.scope);
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
@@ -85,7 +71,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
         onClear: () => this.onClearCustomer(),
       });
       this.scope.customerPicker = this.customerPicker.scope;
-      this.afterCommit(() => this.startServices());
+      this.afterCommit(() => this.finder.loadServices());
     }
     keys.posScreen = this;
     keys.parentSlot(this.scope);
@@ -121,28 +107,8 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   // :: Busca
 
-  /**
-   * Busca sem segurar a vez: a resposta chega por `deliver` (regra 19), e o caixa pode continuar
-   * mexendo no carrinho enquanto ela não vem. A ficha descarta a resposta de uma digitação velha.
-   */
   protected async onSearch(text: string): Promise<void> {
-    const token = ++this.pendingSearch;
-    const query = text.trim();
-    if (query.length < MIN_SEARCH) {
-      this.showResults(query, []);
-      return;
-    }
-    this.scope.searching = true;
-    void this.deliver(
-      searchProducts(this.unitId(), query),
-      (page) => {
-        if (token !== this.pendingSearch) return; // digitação mais nova venceu (regra 6)
-        this.showResults(query, page.items);
-      },
-      (caught) => {
-        if (token === this.pendingSearch) this.failSearch(caught);
-      },
-    );
+    this.finder.search(text);
   }
 
   protected async onAddHit(key: string): Promise<void> {
@@ -156,41 +122,21 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
    * do texto digitado, busca agora (dentro da ação, que já tem a vez) e então põe o primeiro.
    */
   protected async onAddFirst(): Promise<void> {
-    const query = this.scope.search.trim();
-    if (query !== this.resultsFor) {
-      const token = ++this.pendingSearch; // a busca da pausa, se ainda vier, fica quieta
-      if (query.length < MIN_SEARCH) {
-        this.showResults(query, []);
-        return;
-      }
-      this.scope.searching = true;
-      try {
-        const page = await searchProducts(this.unitId(), query);
-        if (token !== this.pendingSearch) return;
-        this.showResults(query, page.items);
-      } catch (caught) {
-        if (token === this.pendingSearch) this.failSearch(caught);
-        return;
-      }
-    }
+    if (!(await this.finder.ensureFor(this.scope.search.trim()))) return;
     const hit = this.scope.results.find((candidate) => candidate.available);
     if (hit) await this.add(hit);
   }
 
   protected async onAddShortcut(serviceId: number): Promise<void> {
-    const service = this.services.find((candidate) => candidate.id === serviceId);
-    if (service) await this.add(serviceHitOf(service, this.scope.size));
+    const hit = this.finder.serviceHit(serviceId);
+    if (hit) await this.add(hit);
   }
 
   protected async onSelectSize(index: number): Promise<void> {
     const size = SIZES[index];
     if (!size || size === this.scope.size) return;
     this.scope.size = size;
-    this.scope.shortcuts = shortcutsOf(this.services, size);
-    this.scope.results = this.scope.results.map((hit) => {
-      const service = hit.kind === 'servico' ? this.services.find((candidate) => candidate.id === hit.refId) : undefined;
-      return service ? serviceHitOf(service, size) : hit;
-    });
+    this.finder.resize(size);
   }
 
   // :: Carrinho
@@ -198,19 +144,19 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   protected async onEditLine(key: string, quantity: number, discountReais: number): Promise<void> {
     const line = this.scope.lines.find((candidate) => candidate.key === key);
     if (!line) return;
-    const qty = Math.min(Math.max(1, Math.trunc(quantity) || 1), 999);
-    const discount = Math.max(0, Math.round((Number(discountReais) || 0) * 100));
+    const qty = cartQuantity(quantity);
+    const discount = cartDiscount(discountReais);
     if (discount > line.price * qty) {
       this.scope.notice = t('pos.discountTooBig', { name: line.name });
       // devolve à grade o que vale: só a linha editada é trocada (a view a redesenha com o valor aceito)
       this.scope.lines = this.scope.lines.map((candidate) => (candidate === line ? { ...line } : candidate));
       return;
     }
-    await this.save(this.items().map((item, index) => (String(index) === key ? { ...item, quantity: qty, discount } : item)));
+    await this.save(itemsEdited(this.scope.lines, key, qty, discount));
   }
 
   protected async onRemoveLine(key: string): Promise<void> {
-    await this.save(this.items().filter((_, index) => String(index) !== key));
+    await this.save(itemsWithout(this.scope.lines, key));
   }
 
   protected async onPickCustomer(customerId: number): Promise<void> {
@@ -224,7 +170,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       this.scope.customerName = this.customerPicker?.scope.selectedLabel ?? '';
       return;
     }
-    await this.change(() => this.sendChange(new SaleUpdate().id(sale).customer(customerId)));
+    await this.change(() => sendChange(new SaleUpdate().id(sale).customer(customerId)));
   }
 
   protected async onClearCustomer(): Promise<void> {
@@ -232,7 +178,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.customerId = undefined;
     this.scope.customerName = '';
     const sale = this.scope.sale;
-    if (sale !== undefined) await this.change(() => this.sendChange(new SaleUpdate().id(sale).customer(null)));
+    if (sale !== undefined) await this.change(() => sendChange(new SaleUpdate().id(sale).customer(null)));
   }
 
   protected async onDiscard(): Promise<void> {
@@ -240,7 +186,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     if (sale !== undefined) {
       this.scope.busy = true;
       try {
-        await new SaleUpdate().id(sale).cancel().run(apiSession());
+        await cancelSale(sale);
       } catch (caught) {
         const message = apiFailureMessage(caught);
         if (message === undefined) throw caught;
@@ -267,7 +213,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     try {
-      const { sale: detail } = await new SaleGet().id(sale).run(apiSession());
+      const detail = await fetchSale(sale);
       if (token === this.pendingSale) this.showLoaded(detail);
     } catch (caught) {
       if (token === this.pendingSale) this.failLoad(caught);
@@ -276,13 +222,9 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   // :: Partes
 
-  private unitId(): number {
+  /** A unidade da casca. */
+  unitId(): number {
     return this.shell?.unitId ?? 0;
-  }
-
-  /** Os itens do carrinho, como a API os recebe. */
-  private items(): SaleItemInput[] {
-    return this.scope.lines.map((line) => ({ kind: line.kind, refId: line.refId, quantity: line.quantity, discount: line.discount }));
   }
 
   /** Põe um item: um produto que já está no carrinho soma 1; o serviço também, se no mesmo preço. */
@@ -291,13 +233,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       this.scope.notice = t('pos.outOfStock', { name: hit.name });
       return;
     }
-    const items = this.items();
-    const index = this.scope.lines.findIndex(
-      (line) => line.kind === hit.kind && line.refId === hit.refId && (hit.kind === 'produto' || line.price === hit.price),
-    );
-    if (index >= 0) items[index] = { ...items[index]!, quantity: items[index]!.quantity + 1 };
-    else items.push({ kind: hit.kind, refId: hit.refId, quantity: 1, discount: 0, ...(hit.kind === 'servico' && { size: this.scope.size }) });
-    await this.save(items);
+    await this.save(itemsWithHit(this.scope.lines, hit, this.scope.size));
   }
 
   /** Grava a lista de itens; sem rascunho ainda, cria (e o número entra no endereço). */
@@ -305,22 +241,13 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     await this.change(async () => {
       let sale = this.scope.sale;
       if (sale === undefined) {
-        const { sale: draft } = await new SaleCreate()
-          .unit(this.unitId())
-          .customer(this.scope.customerId ?? null)
-          .run(apiSession());
-        sale = draft.id;
+        sale = await createDraft(this.unitId(), this.scope.customerId);
         this.scope.sale = sale;
         this.loadedSale(sale);
         this.updateHistory(); // o carrinho agora tem identidade: F5 volta a ele
       }
-      return this.sendChange(new SaleUpdate().id(sale).items(items));
+      return sendChange(new SaleUpdate().id(sale).items(items));
     });
-  }
-
-  /** Envia uma mudança do rascunho e devolve a venda como ficou. */
-  private async sendChange(action: SaleUpdate): Promise<SaleDetail> {
-    return (await action.run(apiSession())).sale;
   }
 
   /** Uma mudança no rascunho: mostra o que o servidor devolveu, ou o aviso da falha. */
@@ -345,10 +272,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     void this.deliver(
-      new SaleGet()
-        .id(sale)
-        .run(apiSession())
-        .then(({ sale: detail }) => detail),
+      fetchSale(sale),
       (detail) => {
         if (token === this.pendingSale) this.showLoaded(detail);
       },
@@ -386,31 +310,6 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.loading = false;
   }
 
-  /** O resultado da busca de `query`: produtos (código de barras exato primeiro) e serviços de balcão. */
-  private showResults(query: string, items: readonly PosProductHit[]): void {
-    this.resultsFor = query;
-    this.scope.searching = false;
-    if (query.length < MIN_SEARCH) {
-      this.scope.results = [];
-      return;
-    }
-    const wanted = plain(query);
-    const services = this.services
-      .filter((service) => isCounterService(service) && plain(service.name).includes(wanted))
-      .map((service) => serviceHitOf(service, this.scope.size));
-    const products = [...items].sort((a, b) => Number(b.ean === query) - Number(a.ean === query)).map(productHitOf);
-    this.scope.results = [...products, ...services];
-  }
-
-  private failSearch(caught: unknown): void {
-    this.scope.searching = false;
-    const message = apiFailureMessage(caught);
-    if (message === undefined) throw caught;
-    this.resultsFor = '';
-    this.scope.results = [];
-    this.scope.notice = t('pos.searchFailed', { message });
-  }
-
   private failLoad(caught: unknown): void {
     this.scope.loading = false;
     const message = apiFailureMessage(caught);
@@ -429,30 +328,4 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.customerPicker?.show(undefined);
     this.loadedSale(0);
   }
-
-  /** Serviços (atalhos e busca): uma vez, depois do flip. */
-  private startServices(): void {
-    void this.deliver(
-      new ServiceQuery().run(apiSession()).then((o) => o.services),
-      (services) => {
-        this.services = services;
-        this.scope.shortcuts = shortcutsOf(services, this.scope.size);
-      },
-      (caught) => {
-        // sem o catálogo de serviços, o PDV segue só com produtos
-        if (apiFailureMessage(caught) === undefined) throw caught;
-      },
-    );
-  }
-}
-
-/** As linhas novas, reaproveitando as antigas iguais (mesma identidade na tela: a view não as redesenha). */
-function reuseLines(before: readonly SaleItemLine[], after: SaleItemLine[]): SaleItemLine[] {
-  const old = new Map(before.map((line) => [line.key, line]));
-  return after.map((line) => {
-    const previous = old.get(line.key);
-    if (!previous) return line;
-    const same = (Object.keys(line) as (keyof SaleItemLine)[]).every((field) => previous[field] === line[field]);
-    return same ? previous : line;
-  });
 }
