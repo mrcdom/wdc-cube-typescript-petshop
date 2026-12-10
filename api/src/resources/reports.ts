@@ -200,7 +200,7 @@ const REPORTS: Record<string, (ctx: Ctx) => unknown> = {
       value: 0,
       children: SPECIES.map((sp) => ({
         id: sp.id,
-        name: sp.name,
+        name: ctx.db.c('especies').get(sp.id)?.name ?? sp.name.en,
         value: 0,
         children: ctx.db
           .c('racas')

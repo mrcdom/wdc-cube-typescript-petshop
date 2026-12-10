@@ -8,7 +8,7 @@ import { badRequest, notFound, text } from '../http';
 import { avatarSvg, bannerSvg, petSvg, productSvg, unitLogoSvg } from '../images/svg';
 import { bodyOf, type Ctx, type Route } from '../route';
 import { BRANDS } from '../seed/names';
-import { COAT_COLORS } from '../seed/taxonomy';
+import { COAT_COLORS, groupInPortuguese } from '../seed/taxonomy';
 import { categoryPath } from './shared';
 
 /** Id do arquivo `/img/x/<id>.svg`. */
@@ -31,7 +31,7 @@ export const demoRoutes: Route[] = [
       if (!pet) throw notFound('pet');
       const breed = pet.breedId ? ctx.db.c('racas').get(pet.breedId) : undefined;
       const variant = Number(ctx.query.get('v') ?? 0) || 0;
-      return svgResponse(petSvg({ id: pet.id, name: pet.name, speciesId: pet.speciesId, color: COAT_COLORS[pet.coat] ?? '#b08a64', group: breed?.group ?? '', variant }));
+      return svgResponse(petSvg({ id: pet.id, name: pet.name, speciesId: pet.speciesId, color: COAT_COLORS[pet.coat] ?? '#b08a64', group: groupInPortuguese(breed?.group ?? ''), variant }));
     },
   },
   {

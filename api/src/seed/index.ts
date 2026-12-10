@@ -13,7 +13,7 @@ import { seedContext, SEED } from './context';
 import { generateCustomers, generatePets, generateVaccines } from './customers';
 import { generateSales } from './sales';
 import { generateServices, generateVisits } from './schedule';
-import { BREEDS, SPECIES } from './taxonomy';
+import { BREED_RECORDS, SPECIES_RECORDS } from './taxonomy';
 import { unitsFor } from './units';
 import { USERS } from './users';
 
@@ -70,8 +70,8 @@ export function generate(anchor: string, seed = SEED): SeedData {
     unidades: units,
     usuarios: users,
     senhas: [],
-    especies: SPECIES.map(({ id, name }) => ({ id, name })),
-    racas: BREEDS.map((b) => ({ ...b })),
+    especies: SPECIES_RECORDS(),
+    racas: BREED_RECORDS(),
     tutores: customers,
     pets,
     vacinas: vaccines,

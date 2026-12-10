@@ -10,7 +10,8 @@ import { normalize, randomCpf } from '../util/text';
 import { cepInfo } from './cep';
 import type { SeedContext } from './context';
 import { CEP_RANGES, FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES, PET_NAMES_F, PET_NAMES_M } from './names';
-import { BREEDS, SPECIES, type BreedSeed } from './taxonomy';
+import { BREEDS, SPECIES, SRD_GROUP, type BreedSeed } from './taxonomy';
+import { columns, compose, tx, type Text } from './text';
 
 /** Contagens da escala média. */
 export const CUSTOMER_COUNT = 2400;
@@ -65,14 +66,21 @@ export function generateCustomers(ctx: SeedContext): Customer[] {
   return customers;
 }
 
-const ALLERGIES = ['Frango', 'Picada de pulga', 'Shampoo com perfume', 'Dipirona', 'Corantes', 'Gramíneas', 'Ácaros', 'Penicilina'];
+const ALLERGIES: readonly Text[] = [
+  tx('Chicken', 'Frango', 'Pollo'), tx('Flea bites', 'Picada de pulga', 'Morso di pulce'), tx('Scented shampoo', 'Shampoo com perfume', 'Shampoo profumato'),
+  tx('Metamizole', 'Dipirona', 'Metamizolo'), tx('Food colouring', 'Corantes', 'Coloranti'), tx('Grasses', 'Gramíneas', 'Graminacee'),
+  tx('Dust mites', 'Ácaros', 'Acari'), tx('Penicillin', 'Penicilina', 'Penicillina'),
+];
+
+/** As alergias sorteadas, em texto por idioma. */
+const allergies = (list: readonly Text[]): Text => compose((l) => list.map((a) => a[l]).join(', '));
 
 /** Peso típico em gramas por espécie e porte. */
 function typicalWeight(speciesId: string, size: AnimalSize, breed: BreedSeed | undefined): number {
   if (speciesId === 'cao') return { P: 5500, M: 14000, G: 30000, GG: 52000 }[size];
   if (speciesId === 'gato') return size === 'M' ? 6500 : 4300;
-  if (speciesId === 'ave') return breed?.name === 'Cacatua' ? 600 : breed?.group === 'Outras' ? 400 : 90;
-  if (speciesId === 'roedor') return breed?.group === 'Lagomorfos' ? 2000 : breed?.name === 'Chinchila' ? 600 : breed?.name === 'Furão' ? 1200 : 150;
+  if (speciesId === 'ave') return breed?.name.pt === 'Cacatua' ? 600 : breed?.group.pt === 'Outras' ? 400 : 90;
+  if (speciesId === 'roedor') return breed?.group.pt === 'Lagomorfos' ? 2000 : breed?.name.pt === 'Chinchila' ? 600 : breed?.name.pt === 'Furão' ? 1200 : 150;
   if (speciesId === 'reptil') return size === 'M' ? 4000 : 700;
   return 15;
 }
@@ -96,7 +104,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
     const breeds = breedsOf.get(speciesId)!;
     // SRD é comum entre cães e gatos
     const srd = (speciesId === 'cao' || speciesId === 'gato') && rng.chance(speciesId === 'cao' ? 0.28 : 0.55);
-    const breed = srd ? rng.pick(breeds.filter((b) => b.group === 'Sem raça definida')) : rng.pick(breeds.filter((b) => b.group !== 'Sem raça definida'));
+    const breed = srd ? rng.pick(breeds.filter((b) => b.group === SRD_GROUP)) : rng.pick(breeds.filter((b) => b.group !== SRD_GROUP));
     const sex = rng.chance(0.5) ? 'M' : 'F';
     const [minAge, maxAge] = AGE_DAYS[speciesId]!;
     const ageDays = Math.round(minAge + (maxAge - minAge) * rng.next() ** 1.6);
@@ -120,7 +128,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
       breedId: breed.id,
       size,
       sex,
-      coat: rng.pick(species.coats),
+      ...columns('coat', rng.pick(species.coats)),
       birth,
       neutered: rng.chance(speciesId === 'cao' ? 0.55 : speciesId === 'gato' ? 0.75 : 0.05),
       weights,
@@ -128,7 +136,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
       mainPhotoId: null,
       fatherId: null,
       motherId: null,
-      allergies: rng.chance(0.08) ? rng.sample(ALLERGIES, rng.int(1, 2)).join(', ') : '',
+      ...columns('allergies', allergies(rng.chance(0.08) ? rng.sample(ALLERGIES, rng.int(1, 2)) : [])),
     };
   });
   drafts.sort((a, b) => dayNumber(a.birth!) - dayNumber(b.birth!) || a.order - b.order);
@@ -139,7 +147,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
     const pet: Pet = { ...draft, id: index + 1 };
     const pool = byBreed.get(pet.breedId!) ?? [];
     const breed = BREEDS[pet.breedId! - 1]!;
-    if ((pet.speciesId === 'cao' || pet.speciesId === 'gato') && breed.group !== 'Sem raça definida' && rng.chance(0.35)) {
+    if ((pet.speciesId === 'cao' || pet.speciesId === 'gato') && breed.group !== SRD_GROUP && rng.chance(0.35)) {
       const limit = dayNumber(pet.birth!) - 365;
       const older = pool.filter((p) => dayNumber(p.birth!) <= limit && dayNumber(p.birth!) >= limit - 3000);
       const fathers = older.filter((p) => p.sex === 'M');
@@ -154,9 +162,10 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
   return pets;
 }
 
-const VACCINES: Record<string, readonly (readonly [string, number])[]> = {
-  cao: [['V10 (polivalente)', 0.85], ['Antirrábica', 0.8], ['Gripe canina', 0.4], ['Giárdia', 0.25]],
-  gato: [['V5 (polivalente felina)', 0.8], ['Antirrábica', 0.7], ['FeLV', 0.35]],
+const RABIES = tx('Rabies', 'Antirrábica', 'Antirabbica');
+const VACCINES: Record<string, readonly (readonly [Text, number])[]> = {
+  cao: [[tx('Canine distemper (V10)', 'V10 (polivalente)', 'Cimurro e polivalente (V10)'), 0.85], [RABIES, 0.8], [tx('Kennel cough', 'Gripe canina', 'Tosse dei canili'), 0.4], [tx('Giardia', 'Giárdia', 'Giardia'), 0.25]],
+  gato: [[tx('Feline panleukopenia (FVRCP)', 'V5 (polivalente felina)', 'Trivalente felina (V5)'), 0.8], [RABIES, 0.7], [tx('FeLV', 'FeLV', 'FeLV'), 0.35]],
 };
 
 /** Gera as vacinas de cães e gatos (último ano). */
@@ -172,7 +181,7 @@ export function generateVaccines(ctx: SeedContext, pets: readonly Pet[]): Vaccin
     for (const [name, p] of list) {
       if (!rng.chance(p)) continue;
       const date = addDays(ctx.anchor, -(anchorDay - earliest) + rng.int(0, anchorDay - earliest));
-      vaccines.push({ id: vaccines.length + 1, petId: pet.id, name, date, batch: `L${rng.digits(6)}`, next: addDays(date, 365) });
+      vaccines.push({ id: vaccines.length + 1, petId: pet.id, ...columns('name', name), date, batch: `L${rng.digits(6)}`, next: addDays(date, 365) });
     }
   }
   return vaccines;
