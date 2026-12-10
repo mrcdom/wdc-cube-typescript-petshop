@@ -5,6 +5,7 @@
  * a ordem e a página são do conceito (o endereço); cada mudança volta ao conceito, atualiza o
  * endereço e pede a página, com ficha de pedido (regra 6).
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { PAGE_SIZES, type NumberRange, type Page, type PageSize } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -233,8 +234,8 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
       (caught) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        this.scope.error = 'Não foi possível carregar os produtos.';
-        this.app.unexpected('Não foi possível carregar os produtos.', caught);
+        this.scope.error = t('products.list.loadFailed');
+        this.app.unexpected(t('products.list.loadFailed'), caught);
       },
     );
   }
@@ -246,7 +247,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     void this.deliver(
       Promise.all([concept.categories(), concept.tags()]),
       ([categories, tags]) => this.showLookups(categories, tags),
-      (caught) => this.app.unexpected('Não foi possível carregar as categorias e as tags.', caught),
+      (caught) => this.app.unexpected(t('products.list.lookupsFailed'), caught),
     );
   }
 

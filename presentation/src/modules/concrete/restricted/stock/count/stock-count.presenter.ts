@@ -5,6 +5,7 @@
  * parâmetro do endereço; o que foi contado é rascunho, descartado no F5), aplica os ajustes das
  * divergências e avisa a tela de estoque (`refresh`).
  */
+import { I18n, t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -115,7 +116,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
       this.counts = new Map();
       this.loadedFor = undefined;
       this.load(this.scope.category);
-      this.scope.notice = adjusted === 1 ? '1 produto ajustado.' : `${adjusted} produtos ajustados.`;
+      this.scope.notice = t('stock.counting.adjusted', { count: adjusted });
     } catch (caught) {
       if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) this.scope.notice = caught.message;
       else throw caught;
@@ -133,7 +134,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     void this.deliver(
       ProductsApi.INSTANCE.categories(),
       (categories) => (this.scope.categories = categoryChoices(categories)),
-      (caught) => this.app.unexpected('Não foi possível carregar as categorias.', caught),
+      (caught) => this.app.unexpected(t('stock.counting.categoriesFailed'), caught),
     );
   }
 
@@ -152,7 +153,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
       StockApi.INSTANCE.levels(unitId, { category }),
       (levels) => {
         if (token !== this.pending) return;
-        this.levels = levels.sort((a, b) => a.productName.localeCompare(b.productName, 'pt-BR'));
+        this.levels = levels.sort((a, b) => I18n.INSTANCE.compare(a.productName, b.productName));
         this.loadedFor = category;
         this.loadedUnit = unitId;
         this.showRows();
@@ -161,7 +162,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
       (caught) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        this.app.unexpected('Não foi possível carregar o estoque da categoria.', caught);
+        this.app.unexpected(t('stock.counting.levelsFailed'), caught);
       },
     );
   }
@@ -189,7 +190,7 @@ export function categoryChoices(categories: readonly CategoryRow[]): { id: numbe
   for (const c of categories) children.set(c.parentId, [...(children.get(c.parentId) ?? []), c]);
   const list: { id: number; label: string; count: number }[] = [];
   const walk = (parentId: number | null, path: string[]) => {
-    const kids = [...(children.get(parentId) ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    const kids = [...(children.get(parentId) ?? [])].sort((a, b) => I18n.INSTANCE.compare(a.name, b.name));
     for (const c of kids) {
       const label = [...path, c.name].join(' › ');
       if (c.productCount > 0) list.push({ id: c.id, label: `${label} (${c.productCount})`, count: c.productCount });

@@ -6,6 +6,7 @@
  * pelo editor de ontologia, e grava o modelo inteiro. A categoria em foco é parâmetro do endereço;
  * as posições dos conceitos no desenho são preferência do leitor (armazenamento local).
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, type Category } from '../../../../../domain/index';
 import { readStored, writeStored } from '../../../../../infra/index';
@@ -155,11 +156,11 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     const to = this.find(categoryIdOf(toId));
     if (!from || !to || from.id === to.id) return;
     if (from.relations.some((r) => r.targetId === to.id)) {
-      this.scope.notice = `“${from.name}” já tem relação com “${to.name}”.`;
+      this.scope.notice = t('products.categories.alreadyRelated', { from: from.name, to: to.name });
       return;
     }
     this.replace({ ...from, relations: [...from.relations, { kind: 'compativel_com', targetId: to.id }] });
-    this.scope.notice = `Relação criada: ${from.name} ${RELATION_LABELS.compativel_com} ${to.name}.`;
+    this.scope.notice = t('products.categories.relationCreated', { from: from.name, relation: RELATION_LABELS.compativel_com, to: to.name });
     this.changed();
   }
 
@@ -176,7 +177,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     else if (code === 'excluir') {
       this.focusOn(id);
       if (this.scope.canDelete) await this.onDelete();
-      else this.scope.notice = `Não é possível excluir “${this.find(id)!.name}”. ${this.scope.deleteHint}`;
+      else this.scope.notice = t('products.categories.cannotDelete', { name: this.find(id)!.name, hint: this.scope.deleteHint });
     }
   }
 
@@ -190,7 +191,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onSave(): Promise<void> {
     const invalid = this.model.find((c) => !c.name.trim());
     if (invalid) {
-      this.scope.notice = 'Há categoria sem nome.';
+      this.scope.notice = t('products.categories.unnamed');
       this.focusOn(invalid.id);
       return;
     }
@@ -199,7 +200,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
       await ProductsApi.INSTANCE.saveCategories(this.model);
       this.concept?.forget();
       this.show(await ProductsApi.INSTANCE.categories());
-      this.scope.notice = 'Modelo de categorias gravado.';
+      this.scope.notice = t('products.categories.saved');
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422 || caught.status === 400)) {
         this.scope.notice = caught.message;
@@ -237,8 +238,8 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
       (caught) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        this.scope.error = 'Não foi possível carregar as categorias.';
-        this.app.unexpected('Não foi possível carregar as categorias.', caught);
+        this.scope.error = t('products.categories.loadFailed');
+        this.app.unexpected(t('products.categories.loadFailed'), caught);
       },
     );
   }
@@ -325,7 +326,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     const relations = [];
     for (const c of this.model) {
       if (!placed.has(c.id)) continue;
-      if (c.parentId !== null && placed.has(c.parentId)) relations.push({ from: conceptId(c.parentId), to: conceptId(c.id), label: 'contém' });
+      if (c.parentId !== null && placed.has(c.parentId)) relations.push({ from: conceptId(c.parentId), to: conceptId(c.id), label: t('products.categories.contains') });
       for (const r of c.relations) if (placed.has(r.targetId)) relations.push({ from: conceptId(c.id), to: conceptId(r.targetId), label: RELATION_LABELS[r.kind] });
     }
     const positioned = !whole || this.model.every((c) => this.positions.has(conceptId(c.id)));
@@ -342,7 +343,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   private addCategory(parentId: number | null): void {
     const id = this.model.reduce((max, c) => Math.max(max, c.id), 0) + 1;
-    this.model = [...this.model, { id, parentId, name: 'Nova categoria', attributes: [], relations: [] }];
+    this.model = [...this.model, { id, parentId, name: t('products.categories.newCategory'), attributes: [], relations: [] }];
     this.counts.set(id, 0);
     this.changed();
     this.focusOn(id);

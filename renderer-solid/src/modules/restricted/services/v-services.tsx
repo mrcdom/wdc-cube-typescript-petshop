@@ -5,6 +5,7 @@
  * célula (duplo clique), com as alterações pendentes destacadas até gravar; e o diálogo de serviço novo.
  */
 import { For, Show, type Element } from 'solid-js';
+import { t } from 'petshop-presentation/i18n';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { formatMoney } from 'petshop-presentation/domain';
 import { formatMinutes, ServiceNewScope, ServicesScope, type ServiceField, type ServiceGridRow } from 'petshop-presentation/services';
@@ -20,7 +21,7 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
     <EditCell
       value={row[field]}
       display={display}
-      label={`${label} de ${row.name}`}
+      label={t('services.cellOf', { label, name: row.name })}
       changed={row.changed.includes(field)}
       formatOptions={field === 'minutes' ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }}
       onCommit={(value) => void s.onEditCell(row.id, field, value)}
@@ -29,7 +30,7 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
   const columns = (): GridColumn<ServiceGridRow>[] => [
     {
       id: 'name',
-      header: 'Serviço',
+      header: t('services.colService'),
       width: 'minmax(220px, 3fr)',
       cell: (r) => (
         <span class="svc-name">
@@ -38,50 +39,50 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
         </span>
       ),
     },
-    ...(s.category ? [] : [{ id: 'category', header: 'Categoria', width: 'minmax(120px, 1fr)', cell: (r: ServiceGridRow) => <span>{r.categoryName}</span> }]),
-    { id: 'minutes', header: 'Duração', align: 'right', width: '110px', cell: (r) => edit(r, 'minutes', 'Duração', formatMinutes(r.minutes)) },
-    { id: 'P', header: 'Pequeno', align: 'right', width: '120px', cell: (r) => edit(r, 'P', 'Preço pequeno', reais(r.P)) },
-    { id: 'M', header: 'Médio', align: 'right', width: '120px', cell: (r) => edit(r, 'M', 'Preço médio', reais(r.M)) },
-    { id: 'G', header: 'Grande', align: 'right', width: '120px', cell: (r) => edit(r, 'G', 'Preço grande', reais(r.G)) },
-    { id: 'GG', header: 'Gigante', align: 'right', width: '120px', cell: (r) => edit(r, 'GG', 'Preço gigante', reais(r.GG)) },
+    ...(s.category ? [] : [{ id: 'category', header: t('services.colCategory'), width: 'minmax(120px, 1fr)', cell: (r: ServiceGridRow) => <span>{r.categoryName}</span> }]),
+    { id: 'minutes', header: t('services.colMinutes'), align: 'right', width: '110px', cell: (r) => edit(r, 'minutes', t('services.colMinutes'), formatMinutes(r.minutes)) },
+    { id: 'P', header: t('services.sizes.P'), align: 'right', width: '120px', cell: (r) => edit(r, 'P', t('services.sizePrices.P'), reais(r.P)) },
+    { id: 'M', header: t('services.sizes.M'), align: 'right', width: '120px', cell: (r) => edit(r, 'M', t('services.sizePrices.M'), reais(r.M)) },
+    { id: 'G', header: t('services.sizes.G'), align: 'right', width: '120px', cell: (r) => edit(r, 'G', t('services.sizePrices.G'), reais(r.G)) },
+    { id: 'GG', header: t('services.sizes.GG'), align: 'right', width: '120px', cell: (r) => edit(r, 'GG', t('services.sizePrices.GG'), reais(r.GG)) },
   ];
   const tabValue = (id: string | undefined) => id ?? '*';
   return (
     <div class="page-fill">
       <PageHeader
-        title="Serviços"
+        title={t('services.title')}
         subtitle={s.summary}
         actions={
           <>
             <Button disabled={!s.hasPending || s.saving} onClick={() => void s.onDiscard()}>
-              Descartar
+              {t('services.discard')}
             </Button>
             <Button variant="primary" disabled={!s.hasPending || s.saving} onClick={() => void s.onSave()}>
-              {s.saving ? 'Gravando…' : 'Gravar'}
+              {s.saving ? t('services.saving') : t('services.save')}
             </Button>
-            <Button onClick={() => void s.onNew()}>Novo serviço</Button>
+            <Button onClick={() => void s.onNew()}>{t('services.newService')}</Button>
           </>
         }
       />
       <TabBar
-        ariaLabel="Categorias"
+        ariaLabel={t('services.categories')}
         tabs={s.tabs.map((tab) => ({ value: tabValue(tab.id), label: tab.label }))}
         value={tabValue(s.category)}
         onChange={(value) => void s.onSelectCategory(s.tabs.find((tab) => tabValue(tab.id) === value)?.id)}
       />
       <div class="toolbar svc-toolbar">
-        <TextField class="svc-adjust" label="Reajuste (%)" value={s.adjustText} onInput={s.onSyncAdjust} onEnter={() => s.adjustPercent !== undefined && void s.onAdjust()} />
+        <TextField class="svc-adjust" label={t('services.adjust')} value={s.adjustText} onInput={s.onSyncAdjust} onEnter={() => s.adjustPercent !== undefined && void s.onAdjust()} />
         <Button disabled={s.adjustPercent === undefined || s.loading} onClick={() => void s.onAdjust()}>
-          Aplicar aos da aba
+          {t('services.adjustApply')}
         </Button>
-        <span class="toolbar-note">Duplo clique numa célula para editar. As alterações ficam pendentes até gravar.</span>
+        <span class="toolbar-note">{t('services.hint')}</span>
       </div>
       <Show when={s.notice}>
         <p class="notice" role="status">
           {s.notice}
         </p>
       </Show>
-      <DataGrid ariaLabel="Serviços" rowKey={(row) => row.id} columns={columns()} rows={s.rows} loading={s.loading} error={s.error} empty="Nenhum serviço nesta categoria." />
+      <DataGrid ariaLabel={t('services.title')} rowKey={(row) => row.id} columns={columns()} rows={s.rows} loading={s.loading} error={s.error} empty={t('services.empty')} />
     </div>
   );
 }
@@ -97,27 +98,27 @@ export function ServiceNewView(props: ViewProps<ServiceNewScope>): Element {
         </p>
       </Show>
       <div class="form-grid">
-        <TextField class="span-12" label="Nome" value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} autofocus />
+        <TextField class="span-12" label={t('services.form.name')} value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} autofocus />
         <Select
           class="span-8"
-          label="Categoria"
-          placeholder="Escolha"
+          label={t('services.form.category')}
+          placeholder={t('services.form.choose')}
           options={s.categories.map((category, index) => ({ value: String(index), label: category.label }))}
           value={s.categoryIndex < 0 ? '' : String(s.categoryIndex)}
           onChange={(value) => s.onPickCategory(Number(value))}
           error={s.categoryError ?? undefined}
         />
-        <TextField class="span-4" label="Duração (min)" value={s.minutesText} onInput={s.onSyncMinutes} error={s.minutesError ?? undefined} />
+        <TextField class="span-4" label={t('services.form.minutes')} value={s.minutesText} onInput={s.onSyncMinutes} error={s.minutesError ?? undefined} />
         <For each={s.sizes}>
           {(size) => (
-            <TextField class="span-3" label={`${s.sizeLabels[size]} (R$)`} value={s.prices[size]} onInput={(text) => s.onSyncPrice(size, text)} error={s.priceError(size) ?? undefined} placeholder="0,00" />
+            <TextField class="span-3" label={t('services.form.price', { size: s.sizeLabels[size] })} value={s.prices[size]} onInput={(text) => s.onSyncPrice(size, text)} error={s.priceError(size) ?? undefined} placeholder={t('services.form.pricePlaceholder')} />
           )}
         </For>
       </div>
       <div class="form-actions">
-        <Button onClick={() => void s.onClose()}>Cancelar</Button>
+        <Button onClick={() => void s.onClose()}>{t('common.cancel')}</Button>
         <Button variant="primary" disabled={s.saving} onClick={() => void s.onSave()}>
-          {s.saving ? 'Gravando…' : 'Gravar'}
+          {s.saving ? t('services.saving') : t('services.save')}
         </Button>
       </div>
     </div>

@@ -5,6 +5,7 @@
  * As alterações ficam pendentes (destacadas) até "Gravar", que manda a tabela de preços num lote só.
  * A categoria à mostra é parâmetro do endereço; trocar de aba não perde as pendências.
  */
+import { I18n, t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, SIZES, type AnimalSize, type Service } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -75,7 +76,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
     if (field === 'minutes') {
       const minutes = Math.round(value);
       if (minutes < 5 || minutes > 720) {
-        this.scope.notice = 'A duração vai de 5 a 720 minutos.';
+        this.scope.notice = t('services.minutesRange');
         return;
       }
       if (minutes === service.minutes) delete edit.minutes;
@@ -97,7 +98,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
   protected async onAdjust(): Promise<void> {
     const percent = this.scope.adjustPercent;
     if (percent === undefined) {
-      this.scope.notice = 'Informe um reajuste entre -50% e 100%.';
+      this.scope.notice = t('services.adjustInvalid');
       return;
     }
     for (const service of this.visible()) {
@@ -111,7 +112,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
       edit.prices = prices;
       this.setEdit(service.id, edit);
     }
-    this.scope.notice = `Reajuste de ${percent.toLocaleString('pt-BR')}% aplicado aos ${this.visible().length} serviços à mostra (não gravado).`;
+    this.scope.notice = t('services.adjusted', { percent: I18n.INSTANCE.number(percent), count: this.visible().length });
     this.showRows();
   }
 
@@ -130,7 +131,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
       this.edits = new Map();
       this.services = await ServicesApi.INSTANCE.list();
       this.showRows();
-      this.scope.notice = count === 1 ? 'Alteração de 1 serviço gravada.' : `Alterações de ${count} serviços gravadas.`;
+      this.scope.notice = t('services.saved', { count });
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 400 || caught.status === 422)) this.scope.notice = caught.message;
       else throw caught;
@@ -160,10 +161,10 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
         this.categories = categories;
         this.loaded = true;
         this.scope.tabs = [
-          { id: undefined, label: `Todos (${services.length})`, color: '#0f766e' },
+          { id: undefined, label: t('services.tab', { name: t('services.all'), count: services.length }), color: '#0f766e' },
           ...categories.map((c) => ({
             id: c.id as ServiceCategoryId,
-            label: `${c.name} (${services.filter((s) => s.category === c.id).length})`,
+            label: t('services.tab', { name: c.name, count: services.filter((s) => s.category === c.id).length }),
             color: c.color,
           })),
         ];
@@ -174,8 +175,8 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
       (caught) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        this.scope.error = 'Não foi possível carregar os serviços.';
-        this.app.unexpected('Não foi possível carregar os serviços.', caught);
+        this.scope.error = t('services.loadFailed');
+        this.app.unexpected(t('services.loadFailed'), caught);
       },
     );
   }

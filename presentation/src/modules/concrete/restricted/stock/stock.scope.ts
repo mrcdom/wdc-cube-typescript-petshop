@@ -4,6 +4,7 @@
  * Scope de `/loja/estoque`: o estoque da unidade, agrupado por categoria ou fornecedor (com a soma do
  * valor imobilizado), os alertas e os totais.
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../domain/index';
 import { formatQuantity } from '../products/catalog-format';
@@ -12,7 +13,14 @@ import { STOCK_GROUPINGS, type StockGrouping } from './stock.key';
 import type { StockGridRow } from './stock-table';
 
 /** Nome de cada agrupamento. */
-export const GROUPING_LABELS: Record<StockGrouping, string> = { categoria: 'Categoria', fornecedor: 'Fornecedor' };
+export const GROUPING_LABELS: Record<StockGrouping, string> = {
+  get categoria() {
+    return t('stock.groupings.categoria');
+  },
+  get fornecedor() {
+    return t('stock.groupings.fornecedor');
+  },
+};
 
 /** Tela do estoque. */
 @Observable
@@ -35,7 +43,7 @@ export class StockScope extends Scope {
   @observe() productCount = 0;
 
   /** Rótulos da escolha de agrupamento (o primeiro é "sem agrupar"). */
-  readonly groupingLabels = ['Sem agrupar', ...STOCK_GROUPINGS.map((g) => GROUPING_LABELS[g])];
+  readonly groupingLabels = [t('stock.noGrouping'), ...STOCK_GROUPINGS.map((g) => GROUPING_LABELS[g])];
 
   onGroupBy = Scope.ASYNC_ACTION_ONE<StockGrouping | undefined>();
   onAlertsOnly = Scope.ASYNC_ACTION_BOOLEAN;
@@ -65,15 +73,16 @@ export class StockScope extends Scope {
   }
 
   get alertLabel(): string {
-    return this.alertCount === 1 ? '1 produto' : `${formatQuantity(this.alertCount)} produtos`;
+    return t('stock.products', { count: this.alertCount, qty: formatQuantity(this.alertCount) });
   }
 
   get zeroLabel(): string {
-    return this.zeroCount === 1 ? '1 produto' : `${formatQuantity(this.zeroCount)} produtos`;
+    return t('stock.products', { count: this.zeroCount, qty: formatQuantity(this.zeroCount) });
   }
 
   /** "Mostrando 312 de 5.000". */
   get shownLabel(): string {
-    return this.alertsOnly ? `Mostrando ${formatQuantity(this.rows.length)} produtos com alerta` : `Mostrando ${formatQuantity(this.rows.length)} produtos`;
+    const values = { count: this.rows.length, qty: formatQuantity(this.rows.length) };
+    return this.alertsOnly ? t('stock.shownAlerts', values) : t('stock.shown', values);
   }
 }

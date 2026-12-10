@@ -5,6 +5,7 @@
  * (`/tarefas/:id`) e mostra o resultado; ao terminar, avisa a lista (`refresh`). A planilha de modelo
  * é montada aqui (testável sem navegador) e entregue ao serviço de salvar arquivo (regra 14).
  */
+import { t } from '../../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
 import { FileSaver } from '../../../../../../infra/index';
@@ -80,7 +81,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
       if (token === this.pending) this.watch(taskId, token);
     } catch (caught) {
       scope.phase = 'falhou';
-      scope.failure = caught instanceof ApiError ? caught.message : 'Não foi possível enviar a planilha.';
+      scope.failure = caught instanceof ApiError ? caught.message : t('products.import.sendFailed');
       if (!(caught instanceof ApiError) || caught.status >= 500 || caught.status === 0) throw caught;
     }
   }
@@ -94,7 +95,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     clearTimeout(this.timer);
     ++this.pending; // a consulta em voo não escreve mais
     this.scope.phase = 'falhou';
-    this.scope.failure = 'Acompanhamento interrompido: a importação continua no servidor. A lista será atualizada.';
+    this.scope.failure = t('products.import.stopped');
     this.list?.refresh();
   }
 
@@ -124,7 +125,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
         }
         if (task.error !== undefined || !task.result) {
           this.scope.phase = 'falhou';
-          this.scope.failure = task.error ?? 'A importação não terminou.';
+          this.scope.failure = task.error ?? t('products.import.notFinished');
           return;
         }
         this.scope.created = task.result.created;
@@ -137,8 +138,8 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
       (caught) => {
         if (token !== this.pending) return;
         this.scope.phase = 'falhou';
-        this.scope.failure = 'Não foi possível acompanhar a importação.';
-        this.app.unexpected('Não foi possível acompanhar a importação.', caught);
+        this.scope.failure = t('products.import.watchFailed');
+        this.app.unexpected(t('products.import.watchFailed'), caught);
       },
     );
   }

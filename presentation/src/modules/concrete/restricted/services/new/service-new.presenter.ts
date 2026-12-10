@@ -4,6 +4,7 @@
  * Presenter de `/loja/servicos/novo`: inclui um serviço e avisa a tela de serviços (`refresh`);
  * cancelar só fecha.
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, SIZES, type AnimalSize } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -91,7 +92,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
       (categories) => {
         this.scope.categories = categories.map((c) => ({ id: c.id, label: c.name, color: c.color }));
       },
-      (caught) => this.app.unexpected('Não foi possível carregar as categorias de serviço.', caught),
+      (caught) => this.app.unexpected(t('services.form.categoriesFailed'), caught),
     );
   }
 }

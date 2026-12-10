@@ -4,6 +4,7 @@
  * Scope de `/loja/servicos/novo`: o formulário do serviço novo (nome, categoria, duração e preço por
  * porte), com a validação como getters.
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { SIZES, type AnimalSize } from '../../../../../domain/index';
 import { fieldToCents, fieldToInt } from '../../products/catalog-format';
@@ -19,7 +20,7 @@ export interface CategoryChoice {
 /** Diálogo de serviço novo. */
 @Observable
 export class ServiceNewScope extends Scope {
-  @observe() title = 'Novo serviço';
+  @observe() title = t('services.newService');
   @observe() name = '';
   @observe() categoryId?: string;
   @observe() minutesText = '60';
@@ -47,20 +48,20 @@ export class ServiceNewScope extends Scope {
   }
 
   get nameError(): string | null {
-    return this.submitted && !this.name.trim() ? 'Informe o nome.' : null;
+    return this.submitted && !this.name.trim() ? t('services.form.nameRequired') : null;
   }
 
   get categoryError(): string | null {
-    return this.submitted && !this.categoryId ? 'Escolha a categoria.' : null;
+    return this.submitted && !this.categoryId ? t('services.form.categoryRequired') : null;
   }
 
   get minutesError(): string | null {
     const minutes = fieldToInt(this.minutesText);
-    return minutes === undefined || minutes < 5 || minutes > 720 ? 'De 5 a 720 minutos.' : null;
+    return minutes === undefined || minutes < 5 || minutes > 720 ? t('services.form.minutesError') : null;
   }
 
   priceError(size: AnimalSize): string | null {
-    return this.submitted && fieldToCents(this.prices[size]) === undefined ? 'Informe o preço.' : null;
+    return this.submitted && fieldToCents(this.prices[size]) === undefined ? t('services.form.priceRequired') : null;
   }
 
   get valid(): boolean {

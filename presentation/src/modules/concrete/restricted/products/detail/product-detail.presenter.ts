@@ -5,6 +5,7 @@
  * id do endereço), edita, grava, exclui (ou desativa, se já foi vendido) e mostra o estoque de cada
  * unidade. A aba é parâmetro do dono (não é place).
  */
+import { I18n, t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, formatDate } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -97,7 +98,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     scope.submitted = true;
     const draft = this.draft();
     if (!draft) {
-      scope.notice = 'Confira os campos destacados.';
+      scope.notice = t('products.detail.checkFields');
       return;
     }
     scope.saving = true;
@@ -112,7 +113,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
       scope.product = saved.id;
       this.loadedId = saved.id;
       this.showDetail(detail);
-      scope.notice = wasNew ? `Produto incluído com o código ${saved.sku}.` : 'Alterações gravadas.';
+      scope.notice = wasNew ? t('products.detail.created', { sku: saved.sku }) : t('products.detail.saved');
       if (wasNew) this.updateHistory(); // a ficha agora tem id: o endereço acompanha
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 422 || caught.status === 409 || caught.status === 400)) {
@@ -139,7 +140,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
       this.scope.active = false;
       if (this.loaded) this.loaded = { ...this.loaded, active: false };
       this.scope.dirty = this.changed();
-      this.scope.notice = 'O produto já foi vendido: foi desativado em vez de excluído.';
+      this.scope.notice = t('products.detail.deactivated');
       return;
     }
     await new ProductListKeys(this.app).flip();
@@ -184,11 +185,11 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
         this.scope.loading = false;
         this.loadedId = undefined;
         if (caught instanceof ApiError && caught.status === 404) {
-          this.scope.error = `O produto ${id} não existe (ou foi excluído).`;
+          this.scope.error = t('products.detail.notFound', { id: String(id) });
           return;
         }
-        this.scope.error = 'Não foi possível abrir o produto.';
-        this.app.unexpected('Não foi possível abrir o produto.', caught);
+        this.scope.error = t('products.detail.openFailed');
+        this.app.unexpected(t('products.detail.openFailed'), caught);
       },
     );
   }
@@ -208,7 +209,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     this.scope.categoryOptions = categories
       .filter((c) => !hasChildren.has(c.id))
       .map((c) => ({ id: c.id, label: pathOf(c) }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+      .sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
     this.scope.supplierOptions = suppliers.map((s) => ({ id: s.id, label: s.name }));
   }
 
@@ -218,7 +219,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     scope.title = row.name;
     scope.categoryPath = row.categoryPath.join(' › ');
     scope.imageUrl = ProductsApi.INSTANCE.imageUrl(row.imageUrl);
-    scope.stockSummary = `${formatQuantity(row.stock)} em estoque · ${STOCK_STATUS_LABELS[row.stockStatus]}`;
+    scope.stockSummary = t('products.detail.stockSummary', { qty: formatQuantity(row.stock), status: STOCK_STATUS_LABELS[row.stockStatus] });
   }
 
   private showDetail(detail: ProductDetail): void {
