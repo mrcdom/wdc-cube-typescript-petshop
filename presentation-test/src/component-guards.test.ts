@@ -6,13 +6,14 @@
  * `unexpected` da aplicação (o tratamento visual de qualquer ação), sem escapar para a view.
  */
 import { CustomersApi } from 'petshop-presentation/customers';
-import { DashboardApi, DashboardPresenter, type DashboardScope } from 'petshop-presentation/dashboard';
+import { DashboardGet } from 'petshop-api';
+import { DashboardPresenter, type DashboardScope } from 'petshop-presentation/dashboard';
 import { PosApi, PosPresenter, type PosScope } from 'petshop-presentation/pos';
 import { StockMovementPresenter, type StockMovementScope } from 'petshop-presentation/stock';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settle } from 'wdc-cube-test';
 import { mockProducts, mockStock } from './catalog.fixture';
-import { screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -31,7 +32,7 @@ async function expectReported(h: Harness, run: () => Promise<unknown>, boom: Err
 
 describe('guarda das funções do dono nos componentes', () => {
   it('seletor de período (painel): a falha de onPeriod é relatada', async () => {
-    vi.spyOn(DashboardApi.INSTANCE, 'load').mockReturnValue(new Promise(() => {})); // os dados não importam aqui
+    mockAction(DashboardGet, () => new Promise(() => {})); // os dados não importam aqui
     const h = await startPetshop('/loja/painel', { session: sessionOf('gerente') });
     const boom = new Error('falha no dono (período)');
     const owner = failOwner(DashboardPresenter.prototype, 'onPeriod', boom);
