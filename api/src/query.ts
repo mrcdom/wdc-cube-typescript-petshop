@@ -5,7 +5,7 @@
  * 0 (com teto pela contagem), `size` ∈ {25, 50, 100}, `sort=campo:asc,campo2:desc` só com os campos
  * da lista do recurso, `q` sem acento e sem caixa. Resposta `{ items, total, page, size }`.
  */
-import { PAGE_SIZES, type Page, type SortTerm } from 'petshop-presentation/domain';
+import { PAGE_SIZES, type Page, type SortTerm } from 'petshop-contract';
 import { badRequest } from './http';
 import type { Ctx } from './route';
 import { normalize } from './util/text';

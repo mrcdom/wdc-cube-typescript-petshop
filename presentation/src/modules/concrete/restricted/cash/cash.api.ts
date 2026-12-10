@@ -3,28 +3,10 @@
  *
  * Recurso `/caixas`: o caixa do dia de cada unidade (abertura, sangria/suprimento, fechamento).
  */
-import type { CashRegister, PaymentMethod } from '../../../../domain/index';
+import type { CashMovementKind, CashSummary } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Movimento de caixa. */
-export type CashMovement = CashRegister['movements'][number];
-
-/** Tipo de movimento. */
-export type CashMovementKind = CashMovement['kind'];
-
-/** Caixa com os totais do dia (o que a API devolve). */
-export interface CashSummary extends CashRegister {
-  /** Nome da unidade. */
-  unitName: string;
-  /** Vendas pagas no caixa. */
-  saleCount: number;
-  /** Recebido por forma, em centavos. */
-  byMethod: Record<PaymentMethod, number>;
-  /** Vendas em dinheiro, em centavos. */
-  cashSales: number;
-  /** Dinheiro esperado na gaveta: abertura + vendas em dinheiro + suprimentos − sangrias. */
-  expected: number;
-}
+export type { CashMovement, CashMovementKind, CashSummary } from 'petshop-contract';
 
 /** Acesso ao recurso de caixas. */
 export class CashApi {

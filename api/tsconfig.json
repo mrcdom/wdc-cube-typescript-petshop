@@ -1,5 +1,5 @@
 {
-  // Roteador e worker: os tipos do contrato vêm de petshop-presentation/domain.
+  // Roteador e worker: os tipos do contrato vêm de petshop-contract.
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,

@@ -5,6 +5,7 @@
  * tarefas lentas (`/tarefas/:id`). Vive com o dono do vocabulário (vendas); o PDV e o caixa importam
  * daqui ("o PDV usa venda").
  */
+import type { TaskStarted } from 'petshop-contract';
 import { ApiError, writeSort, type PaymentMethod } from '../../../../domain/index';
 import { HttpClient } from '../../../../infra/index';
 import type {
@@ -69,8 +70,8 @@ export class SalesApi {
   }
 
   /** Pede o pagamento; a autorização é lenta e devolve a tarefa que a acompanha. */
-  async pay(id: number, payments: readonly SalePayment[]): Promise<{ taskId: number }> {
-    return this.#http.request<{ taskId: number }>('POST', `/vendas/${id}/pagamentos`, { payments });
+  async pay(id: number, payments: readonly SalePayment[]): Promise<TaskStarted> {
+    return this.#http.request<TaskStarted>('POST', `/vendas/${id}/pagamentos`, { payments });
   }
 
   /** Andamento de uma tarefa lenta. */

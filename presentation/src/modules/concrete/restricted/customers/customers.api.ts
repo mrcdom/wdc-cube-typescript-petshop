@@ -4,66 +4,16 @@
  * Recurso `/tutores` (e o CEP, que o cadastro do tutor lê): a área de tutores é a dona do
  * vocabulário; a agenda, o PDV e a ficha do pet importam daqui ("o atendimento usa o tutor").
  */
-import type { Customer, Page, PageSize, SortTerm } from '../../../../domain/index';
+import type { CepAddress, CustomerFields, CustomerHistory, CustomerRow, CustomerSituation, Page, PageSize, PetRow, SortTerm } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
-import type { PetRow } from '../pets/pets.api';
 
-/** Situação do tutor, como a API a calcula (ativo nos últimos meses, inativo, devedor). */
-export type CustomerSituation = 'ativo' | 'inativo' | 'devedor';
-
-/** Linha de tutor da API: o cadastro com a contagem de pets, a situação e a unidade. */
-export type CustomerRow = Customer & { petCount: number; situation: CustomerSituation; unitName: string };
+export type { CepAddress, CustomerFields, CustomerHistory, CustomerRow, CustomerSituation };
 
 /** Atendimento no histórico do tutor. */
-export interface CustomerVisitRow {
-  id: number;
-  start: string;
-  petName: string;
-  serviceNames: string[];
-  professionalName: string;
-  status: string;
-  /** Centavos. */
-  price: number;
-}
+export type CustomerVisitRow = CustomerHistory['visits'][number];
 
 /** Compra no histórico do tutor. */
-export interface CustomerSaleRow {
-  id: number;
-  at: string;
-  itemCount: number;
-  status: string;
-  methods: string[];
-  /** Centavos. */
-  total: number;
-}
-
-/** Histórico do tutor: atendimentos e compras, mais recentes primeiro. */
-export interface CustomerHistory {
-  visits: CustomerVisitRow[];
-  sales: CustomerSaleRow[];
-}
-
-/** Endereço de um CEP. */
-export interface CepAddress {
-  cep: string;
-  street: string;
-  district: string;
-  city: string;
-  state: string;
-}
-
-/** Campos do cadastro (inclusão e alteração). */
-export interface CustomerFields {
-  name: string;
-  cpf: string;
-  phones: string[];
-  email: string;
-  cep: string;
-  address: string;
-  referredBy: number | null;
-  marketing: boolean;
-  unitId?: number;
-}
+export type CustomerSaleRow = CustomerHistory['sales'][number];
 
 /** Consulta da lista de tutores. */
 export interface CustomerQuery {

@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Contrato dos dados entre a apresentação e a API (plano, seção 4.3). O cliente define o contrato; a
- * API (petshop-api) importa estes tipos. Datas em texto ISO (`AAAA-MM-DD` ou `AAAA-MM-DDTHH:MM`),
+ * Entidades do contrato entre a apresentação e os backends (plano, seção 4.3): o registro como a API
+ * o guarda e devolve. Datas em texto ISO (`AAAA-MM-DD` ou `AAAA-MM-DDTHH:MM`),
  * dinheiro em centavos (inteiros), pesos em gramas.
  */
 import type { Profile } from './session';

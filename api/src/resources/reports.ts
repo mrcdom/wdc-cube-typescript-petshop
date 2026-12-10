@@ -5,7 +5,7 @@
  * Três formas de resposta: tabela (`rows`), árvore (`tree`: nome, valor, filhos) e grafo (`nodes`,
  * `links`).
  */
-import { PAYMENT_METHODS, type PaymentMethod, type Sale } from 'petshop-presentation/domain';
+import { PAYMENT_METHODS, type PaymentMethod, type ReportTree, type Sale } from 'petshop-contract';
 import { notFound } from '../http';
 import { assertUnit, queryChoice, queryId, type Ctx, type Route } from '../route';
 import { CATEGORY_PROFILE, openHours, SERVICE_CATEGORIES, serviceCategories, workUnitOf } from '../seed/schedule';
@@ -13,14 +13,6 @@ import { SPECIES } from '../seed/taxonomy';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from '../util/dates';
 import { itemName, memo, stockStatus, userName, visitRow } from './shared';
 import { periodStart, SALE_PERIODS } from './sales';
-
-/** Nó de árvore de relatório. */
-export interface ReportTree {
-  id: string;
-  name: string;
-  value: number;
-  children?: ReportTree[];
-}
 
 interface Scope {
   units: number[];

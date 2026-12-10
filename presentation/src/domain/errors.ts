@@ -3,14 +3,7 @@
  *
  * Erro da API: corpo `{ code, message }` com o estado HTTP.
  */
-
-/** Corpo de erro devolvido pela API. */
-export interface ApiErrorBody {
-  /** Código estável (`credenciais`, `conflito`...). */
-  code: string;
-  /** Mensagem para o usuário, em português. */
-  message: string;
-}
+import type { ApiErrorBody } from 'petshop-contract';
 
 /** Falha de uma chamada à API. */
 export class ApiError extends Error {

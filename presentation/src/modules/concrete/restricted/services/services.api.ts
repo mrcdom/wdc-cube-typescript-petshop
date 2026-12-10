@@ -4,18 +4,10 @@
  * Recurso `/servicos`: o catálogo de serviços e a tabela de preços por porte. A agenda e o PDV também
  * leem serviços; o vocabulário é desta área.
  */
-import type { AnimalSize, Service } from '../../../../domain/index';
+import type { AnimalSize, Service, ServiceCategory, ServiceDraft } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Categoria de serviço (cor na agenda). */
-export interface ServiceCategory {
-  id: string;
-  name: string;
-  color: string;
-}
-
-/** Campos de um serviço novo (ou alterado). */
-export type ServiceDraft = Omit<Service, 'id'>;
+export type { ServiceCategory, ServiceDraft };
 
 /** Acesso aos serviços. */
 export class ServicesApi {

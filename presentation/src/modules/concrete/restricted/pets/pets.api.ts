@@ -5,91 +5,21 @@
  * (`/especies`, `/racas`). A área de pets é a dona do vocabulário; a ficha do pet (genérico), a ficha
  * do tutor e a agenda importam daqui.
  */
-import type { AnimalSize, MedicalNote, Page, Pet, Vaccine } from '../../../../domain/index';
+import type { AnimalSize, BreedRow, MedicalNoteRow, Page, Pedigree, PetFields, PetRow, SpeciesRow, UploadedFile, Vaccine, VaccineFields } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Linha de pet da API: o cadastro com os nomes do tutor, da espécie e da raça, e a foto. */
-export type PetRow = Pet & { customerName: string; speciesName: string; breedName: string; photoUrl: string };
-
-/** Anotação do prontuário com o nome de quem escreveu. */
-export type MedicalNoteRow = MedicalNote & { vetName: string };
-
-/** Espécie com contagens. */
-export interface SpeciesRow {
-  id: string;
-  name: string;
-  breedCount: number;
-  petCount: number;
-}
-
-/** Raça com contagem. */
-export interface BreedRow {
-  id: number;
-  speciesId: string;
-  group: string;
-  name: string;
-  petCount: number;
-}
-
-/** Nó da genealogia (até 3 gerações acima). */
-export interface PedigreeNode {
-  id: number;
-  name: string;
-  sex: 'M' | 'F';
-  breedName: string;
-  birth: string | null;
-  photoUrl: string;
-  father: PedigreeNode | null;
-  mother: PedigreeNode | null;
-}
-
-/** Filho na genealogia. */
-export interface PedigreeChild {
-  id: number;
-  name: string;
-  sex: 'M' | 'F';
-  birth: string | null;
-  photoUrl: string;
-}
-
-/** A genealogia do pet: ele, os ascendentes e os filhos. */
-export type Pedigree = PedigreeNode & { children: PedigreeChild[] };
-
-/** Arquivo enviado. */
-export interface UploadedFile {
-  id: number;
-  name: string;
-  type: string;
-  size: number;
-}
-
-/** Campos do cadastro do pet. */
-export interface PetFields {
-  customerId: number;
-  name: string;
-  speciesId: string;
-  breedId: number | null;
-  size: AnimalSize;
-  sex: 'M' | 'F';
-  coat: string;
-  birth: string | null;
-  neutered: boolean;
-  allergies: string;
-  weights?: { date: string; grams: number }[];
-  photoIds?: number[];
-  mainPhotoId?: number | null;
-  fatherId?: number | null;
-  motherId?: number | null;
-}
-
-/** Vacina a salvar (sem id: nova). */
-export interface VaccineFields {
-  id?: number;
-  name: string;
-  date: string;
-  batch: string;
-  next: string | null;
-}
+export type {
+  BreedRow,
+  MedicalNoteRow,
+  Pedigree,
+  PedigreeChild,
+  PedigreeNode,
+  PetFields,
+  PetRow,
+  SpeciesRow,
+  UploadedFile,
+  VaccineFields,
+} from 'petshop-contract';
 
 /** Consulta da lista de pets. */
 export interface PetQuery {

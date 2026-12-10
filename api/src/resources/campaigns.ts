@@ -3,7 +3,7 @@
  *
  * Campanhas de e-mail marketing e a prévia do público — área E (fase 7).
  */
-import type { Campaign, Customer } from 'petshop-presentation/domain';
+import type { Campaign, Customer } from 'petshop-contract';
 import { conflict, created, notFound } from '../http';
 import { bodyOf, idParam, queryChoice, type Ctx, type Route } from '../route';
 import { inAudience, parseAudience } from '../seed/campaigns';

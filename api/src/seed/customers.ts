@@ -3,7 +3,7 @@
  *
  * Tutores (2.400), pets (3.600, com genealogia) e vacinas.
  */
-import type { AnimalSize, Customer, Pet, Vaccine } from 'petshop-presentation/domain';
+import type { AnimalSize, Customer, Pet, Vaccine } from 'petshop-contract';
 import { addDays, dayNumber } from '../util/dates';
 import type { Rng } from '../util/random';
 import { normalize, randomCpf } from '../util/text';

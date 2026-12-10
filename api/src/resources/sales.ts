@@ -4,7 +4,7 @@
  * PDV (venda em rascunho = carrinho no servidor), pagamentos com autorização lenta, vendas, recibo e
  * caixas — área D (fase 5).
  */
-import { PAYMENT_METHODS, SIZES, type CashRegister, type PaymentMethod, type Sale } from 'petshop-presentation/domain';
+import { PAYMENT_METHODS, SIZES, type CashRegister, type PaymentMethod, type Sale, type SaleSummary } from 'petshop-contract';
 import { badRequest, conflict, created, forbidden, HttpError, invalid, notFound, text } from '../http';
 import { money, msg } from '../i18n/i18n';
 import { paginate, readSortParam, sortBy, textFilter, type Sortable } from '../query';
@@ -14,14 +14,14 @@ import { stockKey } from '../store/schema';
 import { addDays } from '../util/dates';
 import { escapeXml } from '../util/text';
 import { int, objects, oneOf, str } from '../validate';
-import { itemName, saleRow, type SaleRow } from './shared';
+import { itemName, saleRow } from './shared';
 
 const SELLERS = ['gerente', 'recepcao', 'caixa'] as const;
 
 /** Períodos aceitos em `periodo`. */
 export const SALE_PERIODS = ['hoje', '7d', '30d', 'mes', '90d', '6m'] as const;
 
-const SALE_SORT: Sortable<SaleRow> = {
+const SALE_SORT: Sortable<SaleSummary> = {
   id: (r) => r.id,
   at: (r) => r.at,
   total: (r) => r.total,
@@ -142,7 +142,7 @@ export const SALE_EXPORT_LIMIT = 20_000;
  * Vendas da consulta (`unidade`, `periodo` ou `de`/`ate`, `vendedor`, `forma`, `situacao`, `tutor`) e
  * a busca `q`; `sum` é o total das pagas, antes da busca.
  */
-function filteredSales(ctx: Ctx): { rows: SaleRow[]; sum: number } {
+function filteredSales(ctx: Ctx): { rows: SaleSummary[]; sum: number } {
   const unitId = queryId(ctx, 'unidade');
   if (unitId !== undefined) assertUnit(ctx, unitId);
   const units = unitId === undefined ? ctx.user.unitIds : [unitId];
@@ -167,7 +167,7 @@ function filteredSales(ctx: Ctx): { rows: SaleRow[]; sum: number } {
         (status ? s.status === status : s.status !== 'rascunho'),
     );
   const rows = filtered.map((s) => saleRow(ctx.db, s));
-  const search = textFilter<SaleRow>(ctx.query.get('q'), (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
+  const search = textFilter<SaleSummary>(ctx.query.get('q'), (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
   const sum = rows.reduce((acc, r) => acc + (r.status === 'paga' ? r.total : 0), 0);
   return { rows: search ? rows.filter(search) : rows, sum };
 }

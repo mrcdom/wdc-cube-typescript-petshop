@@ -4,22 +4,11 @@
  * O que o PDV consulta do catálogo: produtos ativos (com o estoque da unidade) e os serviços. Só a
  * leitura de que o caixa precisa; o cadastro é de produtos e de serviços.
  */
-import type { Page, Service } from '../../../../domain/index';
+import type { Page, ProductRow, Service } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Produto encontrado na busca do PDV. */
-export interface PosProductHit {
-  id: number;
-  name: string;
-  sku: string;
-  ean: string;
-  /** Centavos. */
-  price: number;
-  /** Estoque na unidade. */
-  stock: number;
-  active: boolean;
-  categoryName: string;
-}
+/** Produto encontrado na busca do PDV (o que o PDV lê da linha de produto). */
+export type PosProductHit = Pick<ProductRow, 'id' | 'name' | 'sku' | 'ean' | 'price' | 'stock' | 'active' | 'categoryName'>;
 
 /** Itens da busca por página. */
 export const POS_SEARCH_SIZE = 25;

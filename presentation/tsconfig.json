@@ -19,5 +19,7 @@
     "outDir": "lib",
     "types": []
   },
-  "include": ["src"]
+  "include": ["src"],
+  // O contrato é construído antes (tsc -b segue a referência).
+  "references": [{ "path": "../contract" }]
 }

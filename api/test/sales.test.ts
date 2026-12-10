@@ -2,7 +2,7 @@
  * Vendas na API: exportação (todas as linhas da consulta) e o preço dos serviços mantido quando o
  * PDV reenvia a lista de itens sem o porte.
  */
-import type { Page } from 'petshop-presentation/domain';
+import type { Page } from 'petshop-contract';
 import { describe, expect, it } from 'vitest';
 import { signedIn } from './helpers';
 

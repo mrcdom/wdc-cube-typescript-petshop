@@ -3,38 +3,14 @@
  *
  * Recursos de fornecedores e pedidos de compra.
  */
-import type { Page, PurchaseOrder, Supplier } from '../../../../domain/index';
+import type { OrderRow, Page, PurchaseOrder, SupplierDraft, SupplierRow } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 import { queryString } from '../products/products.api';
 
-/** Fornecedor na lista: com a contagem de produtos e de pedidos em aberto. */
-export interface SupplierRow extends Supplier {
-  productCount: number;
-  openOrders: number;
-}
-
-/** Item de pedido como a API devolve (com o nome do produto). */
-export interface OrderItemRow {
-  productId: number;
-  quantity: number;
-  /** Custo unitário, em centavos. */
-  cost: number;
-  productName: string;
-  sku: string;
-}
-
-/** Pedido de compra como a API devolve (com o total). */
-export interface OrderRow extends Omit<PurchaseOrder, 'items'> {
-  items: OrderItemRow[];
-  /** Centavos. */
-  total: number;
-}
+export type { OrderItemRow, OrderRow, SupplierDraft, SupplierRow } from 'petshop-contract';
 
 /** Situação de um pedido. */
 export type OrderStatus = PurchaseOrder['status'];
-
-/** Campos de um fornecedor novo (ou alterado). */
-export type SupplierDraft = Omit<Supplier, 'id'>;
 
 /** Acesso aos fornecedores. */
 export class SuppliersApi {

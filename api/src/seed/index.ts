@@ -4,10 +4,11 @@
  * A base inteira, gerada de forma determinística a partir da semente e da data-âncora: mesma âncora,
  * mesmos dados.
  */
-import type { Customer, Pet } from 'petshop-presentation/domain';
+import type { Customer, Pet } from 'petshop-contract';
 import { dayNumber } from '../util/dates';
 import type { SeedData } from '../store/schema';
-import { generateCampaigns, type CustomerSituation } from './campaigns';
+import type { CustomerSituation } from 'petshop-contract';
+import { generateCampaigns } from './campaigns';
 import { generateCategories, generateOrders, generateProducts, generateStock, generateSuppliers, popularity, stripLeaf, type CategorySeed } from './catalog';
 import { seedContext, SEED } from './context';
 import { generateCustomers, generatePets, generateVaccines } from './customers';

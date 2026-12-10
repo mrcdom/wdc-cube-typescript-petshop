@@ -5,6 +5,7 @@
  * O vocabulário é desta área; quem mais usa produto (PDV, pedido de compra, estoque) importa daqui.
  */
 import { writeSort, type Category, type NumberRange, type Page, type SortTerm } from '../../../../domain/index';
+import type { TaskStarted } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 import type {
   CategoryRow,
@@ -118,7 +119,7 @@ export class ProductsApi {
   async importCsv(name: string, content: Blob): Promise<number> {
     const form = new FormData();
     form.append('file', content, name);
-    const answer = await this.#http.upload<{ taskId: number }>('/produtos/importar', form);
+    const answer = await this.#http.upload<TaskStarted>('/produtos/importar', form);
     return answer.taskId;
   }
 

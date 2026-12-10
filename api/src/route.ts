@@ -5,7 +5,7 @@
  * rotas; o roteador as junta. Uma rota devolve uma `Response`, um valor (vira JSON 200) ou nada (204),
  * e falha lançando `HttpError`.
  */
-import type { Profile, User } from 'petshop-presentation/domain';
+import type { Profile, User } from 'petshop-contract';
 import { badRequest, HttpError } from './http';
 import { msg, type Translator } from './i18n/i18n';
 import type { Store } from './store/store';

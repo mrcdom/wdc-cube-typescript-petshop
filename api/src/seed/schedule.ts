@@ -4,7 +4,7 @@
  * Serviços (40) e a agenda (~25 mil atendimentos: 6 meses atrás e 1 à frente), com a linha do tempo de
  * cada atendimento e as anotações de prontuário das consultas já feitas.
  */
-import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus } from 'petshop-presentation/domain';
+import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus } from 'petshop-contract';
 import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber, minutesOf, weekday } from '../util/dates';
 import type { Rng } from '../util/random';
 import type { Locale } from '../i18n/i18n';

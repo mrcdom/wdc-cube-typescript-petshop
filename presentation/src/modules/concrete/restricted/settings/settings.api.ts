@@ -3,39 +3,10 @@
  *
  * Recursos das Configurações: unidades, usuários e os controles da demonstração (`/_demo`).
  */
-import type { Profile, Unit, User } from '../../../../domain/index';
+import type { DemoConfig, DemoRestored, DemoState, Unit, UnitChanges, User, UserDraft } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Configuração da API da demonstração. */
-export interface DemoConfig {
-  /** Latência mínima, em ms. */
-  latencyMin: number;
-  /** Latência máxima, em ms. */
-  latencyMax: number;
-  /** Taxa de falha simulada (0 a 1). */
-  failRate: number;
-  /** Data-âncora da base gerada. */
-  anchor: string;
-}
-
-/** Estado da base da demonstração. */
-export interface DemoState {
-  anchor: string;
-  seedMs: number;
-  /** Registros por coleção. */
-  counts: Record<string, number>;
-  /** Alterações guardadas no diário (IndexedDB) e o tamanho dos arquivos enviados. */
-  journal: { changes: number; blobBytes: number };
-}
-
-/** O que se grava de um usuário. */
-export interface UserDraft {
-  name: string;
-  login?: string;
-  profile: Profile;
-  unitIds: number[];
-  password?: string;
-}
+export type { DemoConfig, DemoState, UserDraft };
 
 /** Acesso aos recursos das Configurações. */
 export class SettingsApi {
@@ -48,7 +19,7 @@ export class SettingsApi {
     return this.#http.request<Unit>('GET', `/unidades/${id}`);
   }
 
-  async saveUnit(id: number, changes: Partial<Pick<Unit, 'name' | 'monthlyGoal' | 'hours' | 'holidays'>>): Promise<Unit> {
+  async saveUnit(id: number, changes: UnitChanges): Promise<Unit> {
     return this.#http.request<Unit>('PUT', `/unidades/${id}`, changes);
   }
 
@@ -81,7 +52,7 @@ export class SettingsApi {
   }
 
   /** Apaga o diário: a base volta à gerada pela semente. */
-  async restore(): Promise<{ anchor: string; seedMs: number; counts: Record<string, number> }> {
+  async restore(): Promise<DemoRestored> {
     return this.#http.request('POST', '/_demo/restaurar');
   }
 }

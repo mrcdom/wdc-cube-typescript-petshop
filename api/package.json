@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@messageformat/core": "^3.4.1",
-    "petshop-presentation": "workspace:*"
+    "petshop-contract": "workspace:*"
   },
   "license": "MIT",
   "devDependencies": {

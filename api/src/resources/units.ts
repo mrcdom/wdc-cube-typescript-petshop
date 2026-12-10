@@ -4,7 +4,7 @@
  * Unidades e usuários (Configurações). Escrita só para gerentes; o próprio usuário pode trocar o nome
  * e a senha.
  */
-import { PROFILES, type Unit, type User } from 'petshop-presentation/domain';
+import { PROFILES, type Unit, type User } from 'petshop-contract';
 import { conflict, created, forbidden, invalid, notFound } from '../http';
 import { assertUnit, bodyOf, idParam, type Ctx, type Route } from '../route';
 import { hueOf, initialsOf } from '../seed/users';

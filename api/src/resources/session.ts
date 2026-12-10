@@ -5,7 +5,7 @@
  * encerrado pelo navegador depois de ocioso, e a sessão precisa sobreviver a isso. É uma
  * demonstração: o token não protege nada. A senha é a da demonstração, salvo se o usuário a trocou.
  */
-import { DEMO_PASSWORD, type Session, type User } from 'petshop-presentation/domain';
+import { DEMO_PASSWORD, type Session, type User } from 'petshop-contract';
 import { HttpError } from '../http';
 import { msg } from '../i18n/i18n';
 import { bodyOf, type Route } from '../route';

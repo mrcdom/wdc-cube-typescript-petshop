@@ -1,7 +1,7 @@
 /*
  * O roteador no Node, com Request/Response nativos e o diário em memória.
  */
-import { DEMO_PASSWORD, type Page, type Session } from 'petshop-presentation/domain';
+import { DEMO_PASSWORD, type Page, type Session } from 'petshop-contract';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryJournal } from '../src/index';
 import { Client, signedIn, testApi } from './helpers';

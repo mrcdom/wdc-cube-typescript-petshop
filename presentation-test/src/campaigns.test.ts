@@ -39,7 +39,25 @@ async function start(location: string) {
   const audience = vi.spyOn(api, 'audience').mockResolvedValue({
     audienceFilter: 'especie=gato',
     total: 321,
-    sample: [{ id: 7, name: 'Ana', email: 'a@x', unitName: 'São Paulo', situation: 'ativo', petCount: 2 }],
+    sample: [
+      {
+        id: 7,
+        name: 'Ana',
+        cpf: '',
+        phones: [],
+        email: 'a@x',
+        cep: '',
+        address: '',
+        referredBy: null,
+        marketing: true,
+        balance: 0,
+        unitId: 1,
+        createdAt: '2026-01-01T10:00',
+        unitName: 'São Paulo',
+        situation: 'ativo',
+        petCount: 2,
+      },
+    ],
   });
   const h = await startPetshop(location, { session: sessionOf('gerente') });
   return { h, list, get, save, remove, audience, screen: () => screenOf(h) as CampaignsScope };

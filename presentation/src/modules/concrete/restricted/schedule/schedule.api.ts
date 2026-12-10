@@ -3,64 +3,18 @@
  *
  * Acesso aos recursos da agenda: atendimentos, horários livres, linha do tempo e o que as telas da
  * agenda leem de outras áreas (serviços, unidades, profissionais, busca de tutor e os pets dele). As
- * formas de linha são da API (`api/src/resources/shared.ts`); declaradas aqui porque é esta área que
- * as lê.
+ * formas de linha são do contrato (`petshop-contract`).
  */
-import type { AnimalSize, Page, Service, Unit, User, Visit, VisitStatus } from '../../../../domain/index';
+import type { CustomerRow, FreeSlot, NewVisit, Page, PetRow, Service, ServiceCategory, Unit, User, VisitRow, VisitStatus } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Atendimento com os nomes para a agenda (o `VisitRow` da API). */
-export type VisitRow = Visit & {
-  petName: string;
-  speciesId: string;
-  customerId: number;
-  customerName: string;
-  serviceNames: string[];
-  /** Categoria do primeiro serviço (o "tipo" da agenda). */
-  category: string;
-  /** Cor do primeiro serviço. */
-  color: string;
-  professionalName: string;
-  /** Valor pelo porte do pet, em centavos. */
-  price: number;
-};
+export type { FreeSlot, NewVisit, ServiceCategory, VisitRow };
 
-/** Horário livre de um profissional. */
-export interface FreeSlot {
-  professionalId: number;
-  professionalName: string;
-  start: string;
-  end: string;
-}
+/** Tutor encontrado na busca (o que a agenda lê da linha de tutor). */
+export type CustomerHit = Pick<CustomerRow, 'id' | 'name' | 'cpf' | 'phones' | 'petCount'>;
 
-/** Categoria de serviço (o "tipo" da agenda), com a cor. */
-export interface ServiceCategory {
-  id: string;
-  name: string;
-  color: string;
-}
-
-/** Tutor encontrado na busca. */
-export interface CustomerHit {
-  id: number;
-  name: string;
-  cpf: string;
-  phones: string[];
-  petCount: number;
-}
-
-/** Pet de um tutor. */
-export interface PetHit {
-  id: number;
-  name: string;
-  customerId: number;
-  speciesName: string;
-  breedName: string;
-  size: AnimalSize;
-  sex: 'M' | 'F';
-  birth: string | null;
-  photoUrl: string;
-}
+/** Pet de um tutor (o que a agenda lê da linha de pet). */
+export type PetHit = Pick<PetRow, 'id' | 'name' | 'customerId' | 'speciesName' | 'breedName' | 'size' | 'sex' | 'birth' | 'photoUrl'>;
 
 /** Filtros da consulta à agenda. */
 export interface ScheduleQuery {
@@ -71,16 +25,6 @@ export interface ScheduleQuery {
   kind?: string | undefined;
   /** Situações, separadas por vírgula. */
   statuses?: string | undefined;
-}
-
-/** Pedido de agendamento. */
-export interface NewVisit {
-  unitId: number;
-  petId: number;
-  serviceIds: number[];
-  professionalId: number;
-  start: string;
-  notes: string;
 }
 
 const query = (entries: Record<string, string | number | undefined>) => {

@@ -3,7 +3,7 @@
  *
  * Respostas e erros no formato do contrato (`{ code, message }`).
  */
-import type { ApiErrorBody } from 'petshop-presentation/domain';
+import type { ApiErrorBody } from 'petshop-contract';
 import { msg, Translator, type MessageKey, type MessageValue, type Msg } from './i18n/i18n';
 import type { Messages } from './i18n/messages/pt-BR';
 

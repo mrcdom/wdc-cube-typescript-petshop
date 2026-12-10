@@ -4,7 +4,7 @@
  * Agenda (atendimentos, horários livres, linha do tempo) e serviços — área B (fase 3) e o catálogo de
  * serviços (fase 4).
  */
-import { SIZES, VISIT_STATUSES, type AnimalSize, type Service, type User, type Visit, type VisitStatus } from 'petshop-presentation/domain';
+import { SIZES, VISIT_STATUSES, type AnimalSize, type Service, type User, type Visit, type VisitStatus } from 'petshop-contract';
 import { badRequest, conflict, created, invalid, notFound } from '../http';
 import { bodyOf, idParam, listBodyOf, queryDate, queryId, unitOf, type Ctx, type Route } from '../route';
 import { Translator } from '../i18n/i18n';

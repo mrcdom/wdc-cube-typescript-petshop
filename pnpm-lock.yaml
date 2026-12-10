@@ -29,9 +29,9 @@ importers:
       '@messageformat/core':
         specifier: ^3.4.1
         version: 3.4.1
-      petshop-presentation:
+      petshop-contract:
         specifier: workspace:*
-        version: link:../presentation
+        version: link:../contract
     devDependencies:
       vitest:
         specifier: ^5.1.2
@@ -90,11 +90,16 @@ importers:
         specifier: ^8.4.1
         version: 8.4.2(@types/node@24.19.4)
 
+  contract: {}
+
   presentation:
     dependencies:
       '@messageformat/core':
         specifier: ^3.4.1
         version: 3.4.1
+      petshop-contract:
+        specifier: workspace:*
+        version: link:../contract
       wdc-cube:
         specifier: ^1.6.1
         version: 1.6.1

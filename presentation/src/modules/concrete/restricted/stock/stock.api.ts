@@ -3,27 +3,11 @@
  *
  * Recursos do estoque: o estoque da unidade, os movimentos (entrada, saída, ajuste) e o inventário.
  */
-import type { StockLevel, StockMovement } from '../../../../domain/index';
+import type { StockLevel, StockMovement, StockRow } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 import { queryString } from '../products/products.api';
-import type { StockStatus } from '../products/products.types';
 
-/** Linha de estoque da unidade, com os dados do produto. */
-export interface StockRow extends StockLevel {
-  sku: string;
-  productName: string;
-  categoryId: number;
-  categoryName: string;
-  supplierId: number;
-  supplierName: string;
-  /** Centavos. */
-  cost: number;
-  /** Centavos. */
-  price: number;
-  /** Valor imobilizado (quantidade × custo), em centavos. */
-  value: number;
-  status: StockStatus;
-}
+export type { StockRow };
 
 /** Tipo de movimento. */
 export type MovementKind = StockMovement['kind'];

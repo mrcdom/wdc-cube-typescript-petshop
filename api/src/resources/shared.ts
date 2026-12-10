@@ -2,11 +2,24 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * O que vários recursos leem: cache por versão das coleções, linhas com nomes juntados (tutor, raça,
- * profissional...) e a situação do tutor. As formas de linha (`XxxRow`) são da API: as telas que as
- * leem as declaram no próprio `*.api.ts` (o contrato comum, em `domain/`, fica com as entidades).
+ * profissional...) e a situação do tutor. As formas de linha (`XxxRow`) estão no contrato
+ * (`petshop-contract`), comuns aos backends e à apresentação.
  */
-import type { Customer, Pet, Product, Sale, StockLevel, Visit } from 'petshop-presentation/domain';
-import type { CustomerSituation } from '../seed/campaigns';
+import type {
+  Customer,
+  CustomerRow,
+  CustomerSituation,
+  Pet,
+  PetRow,
+  Product,
+  ProductRow,
+  Sale,
+  SaleSummary,
+  StockLevel,
+  StockStatus,
+  Visit,
+  VisitRow,
+} from 'petshop-contract';
 import { situationFrom } from '../seed/index';
 import type { CollectionName } from '../store/schema';
 import type { Store } from '../store/store';
@@ -51,9 +64,6 @@ export function situationOf(db: Store, customer: Customer, today: string): Custo
   return situationFrom(customer.balance, lastActivity(db, today).get(customer.id), dayNumber(today), dayNumber(customer.createdAt));
 }
 
-/** Tutor com contagem de pets e situação. */
-export type CustomerRow = Customer & { petCount: number; situation: CustomerSituation; unitName: string };
-
 /** Linha de tutor. */
 export function customerRow(db: Store, customer: Customer, today: string): CustomerRow {
   return {
@@ -63,9 +73,6 @@ export function customerRow(db: Store, customer: Customer, today: string): Custo
     unitName: db.c('unidades').get(customer.unitId)?.name ?? '',
   };
 }
-
-/** Pet com nomes do tutor, da espécie e da raça, e o endereço da foto. */
-export type PetRow = Pet & { customerName: string; speciesName: string; breedName: string; photoUrl: string };
 
 /** Endereço da foto principal (enviada) ou do retrato gerado. */
 export function petPhotoUrl(pet: Pet): string {
@@ -82,20 +89,6 @@ export function petRow(db: Store, pet: Pet): PetRow {
     photoUrl: petPhotoUrl(pet),
   };
 }
-
-/** Atendimento com os nomes para a agenda. */
-export type VisitRow = Visit & {
-  petName: string;
-  speciesId: string;
-  customerId: number;
-  customerName: string;
-  serviceNames: string[];
-  category: string;
-  color: string;
-  professionalName: string;
-  /** Valor pelo porte do pet, em centavos. */
-  price: number;
-};
 
 /** Linha de atendimento. */
 export function visitRow(db: Store, visit: Visit): VisitRow {
@@ -138,9 +131,6 @@ export function categoryAndDescendants(db: Store, categoryId: number): Set<numbe
   return ids;
 }
 
-/** Situação do estoque. */
-export type StockStatus = 'ok' | 'baixo' | 'zerado';
-
 /** Situação de um nível de estoque. */
 export function stockStatus(level: Pick<StockLevel, 'quantity' | 'minimum'>): StockStatus {
   return level.quantity <= 0 ? 'zerado' : level.quantity < level.minimum ? 'baixo' : 'ok';
@@ -151,9 +141,6 @@ export function stockOf(db: Store, product: Product, unitId?: number): { quantit
   const levels = db.c('estoque').by('productId', product.id).filter((l) => unitId === undefined || l.unitId === unitId);
   return { quantity: levels.reduce((s, l) => s + l.quantity, 0), minimum: levels.reduce((s, l) => s + l.minimum, 0) };
 }
-
-/** Produto com categoria e estoque. */
-export type ProductRow = Product & { categoryName: string; categoryPath: string[]; supplierName: string; stock: number; minimum: number; stockStatus: StockStatus; imageUrl: string };
 
 /** Linha de produto (estoque da unidade, ou de todas). */
 export function productRow(db: Store, product: Product, unitId?: number): ProductRow {
@@ -171,11 +158,8 @@ export function productRow(db: Store, product: Product, unitId?: number): Produc
   };
 }
 
-/** Venda com nomes e contagem de itens. */
-export type SaleRow = Omit<Sale, 'items'> & { sellerName: string; customerName: string; unitName: string; itemCount: number; methods: string[] };
-
 /** Linha de venda (sem os itens). */
-export function saleRow(db: Store, sale: Sale): SaleRow {
+export function saleRow(db: Store, sale: Sale): SaleSummary {
   const { items, ...rest } = sale;
   return {
     ...rest,

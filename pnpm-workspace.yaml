@@ -1,4 +1,5 @@
 packages:
+  - contract
   - api
   - presentation
   - presentation-test

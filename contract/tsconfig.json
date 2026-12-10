@@ -1,0 +1,19 @@
+{
+  // Contrato: compilado pelo tsc para lib/; a apresentação o referencia (tsc -b constrói os dois).
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    // Sem DOM: o contrato serve também ao backend em Node.
+    "lib": ["ES2022"],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "lib",
+    "types": []
+  },
+  "include": ["src"]
+}

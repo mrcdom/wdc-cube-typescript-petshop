@@ -1,7 +1,7 @@
 /*
  * Ajudantes dos testes: a API em processo, com relógio fixo e sem latência.
  */
-import { DEMO_PASSWORD, type Session } from 'petshop-presentation/domain';
+import { DEMO_PASSWORD, type Session } from 'petshop-contract';
 import { createApi, MemoryJournal, type Journal, type PetshopApi } from '../src/index';
 
 /** Data-âncora dos testes. */

@@ -3,7 +3,7 @@
  *
  * Tutores, pets (vacinas, prontuário, fotos, genealogia), espécies e raças — área A (fase 2).
  */
-import { SIZES, type Customer, type Pet, type Vaccine } from 'petshop-presentation/domain';
+import { SIZES, type Customer, type CustomerRow, type Pet, type PedigreeNode, type PetRow, type Vaccine } from 'petshop-contract';
 import { conflict, created, forbidden, invalid, notFound } from '../http';
 import { paginate, textFilter, type Sortable } from '../query';
 import { bodyOf, idParam, listBodyOf, queryChoice, queryId, type Ctx, type Route } from '../route';
@@ -12,7 +12,7 @@ import { cepInfo } from '../seed/cep';
 import { isValidCpf, onlyDigits, sanitizeHtml } from '../util/text';
 import { bool, int, ints, isoDate, oneOf, str } from '../validate';
 import { saveUploads } from './files';
-import { customerRow, petPhotoUrl, petRow, saleRow, userName, visitRow, type CustomerRow, type PetRow } from './shared';
+import { customerRow, petPhotoUrl, petRow, saleRow, userName, visitRow } from './shared';
 
 // ---------------------------------------------------------------- tutores
 
@@ -140,18 +140,6 @@ function readPet(ctx: Ctx, body: Record<string, unknown>, current?: Pet): Omit<P
   const fatherId = readParent(ctx, body, 'fatherId', speciesId, current);
   const motherId = readParent(ctx, body, 'motherId', speciesId, current);
   return { customerId, name, speciesId, breedId, size, sex, coat, birth, neutered, weights, photoIds, mainPhotoId, fatherId, motherId, allergies };
-}
-
-/** Nó da genealogia. */
-export interface PedigreeNode {
-  id: number;
-  name: string;
-  sex: 'M' | 'F';
-  breedName: string;
-  birth: string | null;
-  photoUrl: string;
-  father: PedigreeNode | null;
-  mother: PedigreeNode | null;
 }
 
 function pedigree(ctx: Ctx, id: number | null, depth: number): PedigreeNode | null {

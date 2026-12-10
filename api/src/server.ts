@@ -5,7 +5,7 @@
  * rotas, simula latência e falhas, grava as alterações no diário antes de responder e guarda as
  * tarefas lentas (importação, autorização de pagamento).
  */
-import type { User } from 'petshop-presentation/domain';
+import type { User } from 'petshop-contract';
 import { failure, HttpError, json, noContent } from './http';
 import { negotiate, Translator, type Msg } from './i18n/i18n';
 import type { CompiledRoute, Ctx } from './route';

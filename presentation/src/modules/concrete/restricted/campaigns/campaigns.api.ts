@@ -3,36 +3,14 @@
  *
  * Recurso `/campanhas`: lista, ficha, gravação e a prévia do público.
  */
-import type { Campaign } from '../../../../domain/index';
+import type { AudiencePreview, Campaign, CampaignDraft, CampaignStatus, CampaignSummary } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Situações de uma campanha. */
-export const CAMPAIGN_STATUSES = ['rascunho', 'agendada', 'enviada'] as const;
-/** Situação de uma campanha. */
-export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
-
-/** Linha da lista. */
-export type CampaignSummary = Omit<Campaign, 'recipientIds'> & { recipientCount: number; bannerUrl: string | null };
+export { CAMPAIGN_STATUSES } from 'petshop-contract';
+export type { AudiencePreview, CampaignDraft, CampaignStatus, CampaignSummary };
 
 /** Tutor da amostra do público. */
-export interface AudienceSample {
-  id: number;
-  name: string;
-  email: string;
-  unitName: string;
-  situation: string;
-  petCount: number;
-}
-
-/** Prévia do público de um filtro. */
-export interface AudiencePreview {
-  audienceFilter: string;
-  total: number;
-  sample: AudienceSample[];
-}
-
-/** O que se grava de uma campanha. */
-export type CampaignDraft = Pick<Campaign, 'title' | 'html' | 'audienceFilter' | 'status' | 'bannerId'>;
+export type AudienceSample = AudiencePreview['sample'][number];
 
 /** Acesso às campanhas. */
 export class CampaignsApi {

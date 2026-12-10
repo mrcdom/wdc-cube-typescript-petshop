@@ -5,87 +5,10 @@
  * aplicativo (F5), pelo presenter da aplicação (regra 15).
  */
 import { t } from '../i18n/i18n';
-
-/** Perfis de usuário. */
-export const PROFILES = ['gerente', 'recepcao', 'veterinario', 'banho_tosa', 'caixa'] as const;
-
-/** Perfil de usuário. */
-export type Profile = (typeof PROFILES)[number];
+import type { Profile } from 'petshop-contract';
 
 /** Nome de cada perfil, para leitura. */
 /** Nome do perfil no idioma atual. */
 export function profileLabel(profile: Profile): string {
   return t(`profiles.${profile}`);
 }
-
-/** Unidade da rede, como a sessão a conhece. */
-export interface UnitSummary {
-  /** Id. */
-  id: number;
-  /** Nome curto ("São Paulo"). */
-  name: string;
-  /** Cidade. */
-  city: string;
-  /** Sigla do estado. */
-  state: string;
-}
-
-/** Usuário da sessão. */
-export interface SessionUser {
-  /** Id. */
-  id: number;
-  /** Nome completo. */
-  name: string;
-  /** Login. */
-  login: string;
-  /** Perfil. */
-  profile: Profile;
-  /** Iniciais (avatar). */
-  initials: string;
-  /** Matiz da cor do avatar (0–359). */
-  hue: number;
-  /** Ids das unidades em que trabalha (a primeira é a padrão). */
-  unitIds: number[];
-}
-
-/** Sessão aberta. */
-export interface Session {
-  /** Token de acesso (`Authorization: Bearer`). */
-  token: string;
-  /** Usuário. */
-  user: SessionUser;
-  /** Unidades do usuário, na ordem de `user.unitIds`. */
-  units: UnitSummary[];
-}
-
-/** Pedido de login. */
-export interface SignInRequest {
-  /** Login. */
-  login: string;
-  /** Senha. */
-  password: string;
-}
-
-/** Senha de todos os usuários da demonstração (mostrada na tela de login). */
-export const DEMO_PASSWORD = 'petshop';
-
-/** Usuário de demonstração (a API gera o cadastro a partir desta lista). */
-export interface DemoUser {
-  /** Login. */
-  login: string;
-  /** Nome completo. */
-  name: string;
-  /** Perfil. */
-  profile: Profile;
-  /** Ids das unidades (a primeira é a padrão). */
-  unitIds: number[];
-}
-
-/** Um usuário de cada perfil, mostrados na tela de login. */
-export const DEMO_USERS: readonly DemoUser[] = [
-  { login: 'ana', name: 'Ana Ribeiro', profile: 'gerente', unitIds: [1, 2, 3, 4] },
-  { login: 'bruno', name: 'Bruno Carvalho', profile: 'recepcao', unitIds: [1] },
-  { login: 'carla', name: 'Carla Menezes', profile: 'veterinario', unitIds: [1, 2] },
-  { login: 'davi', name: 'Davi Nogueira', profile: 'banho_tosa', unitIds: [2] },
-  { login: 'elisa', name: 'Elisa Prado', profile: 'caixa', unitIds: [3] },
-];

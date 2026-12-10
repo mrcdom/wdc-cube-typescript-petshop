@@ -3,7 +3,7 @@
  *
  * Produtos, categorias (ontologia), tags, estoque, fornecedores e pedidos de compra — área C (fase 4).
  */
-import type { Category, Product, PurchaseOrder, StockLevel, Supplier } from 'petshop-presentation/domain';
+import type { Category, ImportResult, Product, ProductRow, PurchaseOrder, StockLevel, StockRow, Supplier, SupplierRow } from 'petshop-contract';
 import { badRequest, conflict, created, HttpError, invalid, notFound } from '../http';
 import { paginate, textFilter, type Sortable } from '../query';
 import { assertUnit, bodyOf, idParam, listBodyOf, queryChoice, queryId, unitOf, type Ctx, type Route } from '../route';
@@ -12,7 +12,7 @@ import { textKey } from '../seed/text';
 import { stockKey } from '../store/schema';
 import { isValidCnpj, isValidEan, onlyDigits } from '../util/text';
 import { bool, int, objects, oneOf, str, strs } from '../validate';
-import { categoryAndDescendants, memo, productRow, stockStatus, type ProductRow, type StockStatus } from './shared';
+import { categoryAndDescendants, memo, productRow, stockStatus } from './shared';
 
 // ---------------------------------------------------------------- produtos
 
@@ -107,13 +107,6 @@ function csvCells(line: string, sep: string): string[] {
   return cells.map((s) => s.trim());
 }
 
-/** Resultado da importação. */
-export interface ImportResult {
-  created: number;
-  updated: number;
-  errors: { line: number; message: string }[];
-}
-
 /**
  * Importa produtos de CSV com cabeçalho: `sku;nome;categoria;preco;custo;fornecedor;ean;tags` (preço e
  * custo em reais, com vírgula ou ponto; categoria e fornecedor por id; tags separadas por `|`). Com
@@ -197,12 +190,7 @@ function readCategories(ctx: Ctx, list: unknown[]): Category[] {
 
 // ---------------------------------------------------------------- estoque
 
-/** Linha de estoque. */
-type StockRow = StockLevel & { sku: string; productName: string; categoryId: number; categoryName: string; supplierId: number; supplierName: string; cost: number; price: number; value: number; status: StockStatus };
-
 // ---------------------------------------------------------------- fornecedores
-
-type SupplierRow = Supplier & { productCount: number; openOrders: number };
 
 const SUPPLIER_SORT: Sortable<SupplierRow> = {
   id: (r) => r.id,

@@ -4,7 +4,7 @@
  * Recurso da sessão: entrar, saber quem está (na volta ao aplicativo) e sair.
  */
 import { ApiError } from '../domain/errors';
-import type { Session, SignInRequest } from '../domain/session';
+import type { Session, SignInRequest } from 'petshop-contract';
 import { HttpClient } from './http';
 
 /** Acesso ao recurso `/sessao`. */

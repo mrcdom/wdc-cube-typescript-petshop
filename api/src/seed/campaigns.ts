@@ -5,12 +5,9 @@
  * `especie` (cao, gato...), `unidade` (id), `marketing` (1 = só quem aceita) e `situacao`
  * (ativo, inativo, devedor).
  */
-import type { Campaign, Customer, Pet } from 'petshop-presentation/domain';
+import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-contract';
 import type { Collections } from '../store/schema';
 import { columns, compose, type Text, tx } from './text';
-
-/** Situação de um tutor (calculada; não é campo do cadastro). */
-export type CustomerSituation = 'ativo' | 'inativo' | 'devedor';
 
 /** Situações, na ordem de leitura. */
 export const CUSTOMER_SITUATIONS: readonly CustomerSituation[] = ['ativo', 'inativo', 'devedor'];

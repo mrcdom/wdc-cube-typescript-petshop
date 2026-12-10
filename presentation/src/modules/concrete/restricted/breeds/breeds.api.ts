@@ -3,16 +3,12 @@
  *
  * Recursos `/especies` e `/racas`: a taxonomia espécie → grupo → raça, com as contagens de pets.
  */
-import type { Breed, Species } from '../../../../domain/index';
+import type { BreedRow, SpeciesRow } from 'petshop-contract';
 import { HttpClient } from '../../../../infra/index';
 
-/** Espécie com as contagens. */
-export type SpeciesRow = Species & { breedCount: number; petCount: number };
+export type { BreedRow, SpeciesRow };
 
-/** Raça com a contagem de pets. */
-export type BreedRow = Breed & { petCount: number };
-
-/** A taxonomia inteira. */
+/** A taxonomia inteira (os dois recursos juntos). */
 export interface Taxonomy {
   species: SpeciesRow[];
   breeds: BreedRow[];

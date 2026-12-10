@@ -3,7 +3,7 @@
  *
  * As quatro unidades da rede "Patas & Cia" (fictícia), com feriados nacionais e municipais.
  */
-import type { Unit } from 'petshop-presentation/domain';
+import type { Unit } from 'petshop-contract';
 import { nationalHolidays } from '../util/dates';
 
 const WEEK: Unit['hours'] = [null, ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '14:00']];

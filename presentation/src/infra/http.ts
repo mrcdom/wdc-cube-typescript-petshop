@@ -3,7 +3,8 @@
  *
  * Cliente HTTP da API: base do endereço, token da sessão e política de 401. Nada de negócio aqui.
  */
-import { ApiError, type ApiErrorBody } from '../domain/errors';
+import type { ApiErrorBody } from 'petshop-contract';
+import { ApiError } from '../domain/errors';
 import { I18n } from '../i18n/i18n';
 import { readStored, writeStored } from './storage';
 

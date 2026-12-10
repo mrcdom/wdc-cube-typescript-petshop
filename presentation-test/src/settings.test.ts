@@ -68,9 +68,9 @@ async function start(location: string) {
     users: vi.spyOn(api, 'users').mockResolvedValue(USERS),
     user: vi.spyOn(api, 'user').mockImplementation(async (id) => USERS.find((u) => u.id === id)!),
     saveUser: vi.spyOn(api, 'saveUser').mockImplementation(async (id, draft) => ({ ...USERS[1]!, ...draft, id: id ?? 30 })),
-    demoConfig: vi.spyOn(api, 'demoConfig').mockResolvedValue({ latencyMin: 150, latencyMax: 600, failRate: 0.05, anchor: '2026-12-04' }),
-    demoState: vi.spyOn(api, 'demoState').mockResolvedValue({ anchor: '2026-12-04', seedMs: 300, counts: { tutores: 2400, pets: 3600 }, journal: { changes: 7, blobBytes: 0 } }),
-    saveDemoConfig: vi.spyOn(api, 'saveDemoConfig').mockImplementation(async (c) => ({ ...c, anchor: '2026-12-04' })),
+    demoConfig: vi.spyOn(api, 'demoConfig').mockResolvedValue({ latencyMin: 150, latencyMax: 600, failRate: 0.05, anchor: '2026-12-04', seedVersion: 1 }),
+    demoState: vi.spyOn(api, 'demoState').mockResolvedValue({ anchor: '2026-12-04', seedVersion: 1, seedMs: 300, config: { latencyMin: 150, latencyMax: 600, failRate: 0.05 }, counts: { tutores: 2400, pets: 3600 }, journal: { changes: 7, blobBytes: 0 } }),
+    saveDemoConfig: vi.spyOn(api, 'saveDemoConfig').mockImplementation(async (c) => ({ ...c, anchor: '2026-12-04', seedVersion: 1 })),
     restore: vi.spyOn(api, 'restore').mockResolvedValue({ anchor: '2026-12-04', seedMs: 250, counts: { tutores: 2400 } }),
   };
   const h = await startPetshop(location, { session: sessionOf('gerente') });
