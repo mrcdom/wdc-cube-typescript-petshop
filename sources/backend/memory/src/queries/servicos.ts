@@ -5,4 +5,5 @@
  */
 import type { QueryMapping, Row } from './query-mapping';
 
-export const servicos: QueryMapping<'servicos'> = () => (b) => b.addCriterion('serviceId', (r: Row<'servicos'>) => r.id).addCriterion('category', (r: Row<'servicos'>) => r.category);
+export const servicos: QueryMapping<'servicos'> = () => (b) =>
+  b.addCriterion('serviceId', (r: Row<'servicos'>) => r.id).addCriterion('category', (r: Row<'servicos'>) => r.category);

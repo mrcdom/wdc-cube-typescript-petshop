@@ -25,12 +25,14 @@ export class ReferralsTab extends ReportTabPresenter<ReferralsReportScope> {
     // o grafo mostra as redes de indicação (3 tutores ou mais), as maiores primeiro, até 70 nós: os pares
     // soltos se espalham pelas bordas e não dizem nada que a lista ao lado não diga
     const shown = new Set(largestGroups(report, 3, 70));
-    this.scope.nodes = report.nodes.filter((node) => shown.has(node.id)).map((node) => ({
-      id: node.id,
-      name: node.name,
-      referrals: node.referrals,
-      targets: report.links.filter((link) => link.source === node.id).map((link) => link.target),
-    }));
+    this.scope.nodes = report.nodes
+      .filter((node) => shown.has(node.id))
+      .map((node) => ({
+        id: node.id,
+        name: node.name,
+        referrals: node.referrals,
+        targets: report.links.filter((link) => link.source === node.id).map((link) => link.target),
+      }));
     this.scope.top = [...report.nodes]
       .sort((a, b) => b.referrals - a.referrals)
       .slice(0, 5)

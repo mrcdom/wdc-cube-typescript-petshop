@@ -66,9 +66,7 @@ export class PosPaymentScope extends Scope {
   get summary(): string {
     const items = t('pos.items', { count: this.itemCount });
     const sale = this.sale ? t('pos.saleNumber', { id: String(this.sale) }) : '';
-    return [sale, items, this.customerName && t('pos.customer', { name: this.customerName })]
-      .filter(Boolean)
-      .join(' · ');
+    return [sale, items, this.customerName && t('pos.customer', { name: this.customerName })].filter(Boolean).join(' · ');
   }
 
   /** Parcelas possíveis (1 até a menor parcela aceita). */

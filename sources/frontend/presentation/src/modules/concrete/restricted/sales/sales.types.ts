@@ -6,17 +6,7 @@
  */
 import type { PaymentMethod, SortTerm } from 'petshop-shared-api';
 
-export type {
-  SaleDetail,
-  SaleItem,
-  SaleItemDetail,
-  SaleItemInput,
-  SalePayment,
-  SalesExport,
-  SalesPage,
-  SaleSummary,
-  TaskStatus,
-} from 'petshop-shared-api';
+export type { SaleDetail, SaleItem, SaleItemDetail, SaleItemInput, SalePayment, SalesExport, SalesPage, SaleSummary, TaskStatus } from 'petshop-shared-api';
 
 /** Consulta à lista de vendas. */
 export interface SalesQuery {

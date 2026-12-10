@@ -62,7 +62,13 @@ describe('vendas: a lista', () => {
     expect(h.history.token).toBe('/loja/vendas?vdc=credito&vdd=2&vde=customerName:asc');
 
     // coluna que não ordena é descartada; a ordem padrão volta a ficar fora do endereço
-    await sales.onGridRequest({ sort: [{ field: 'methodsLabel', desc: false }, { field: 'at', desc: true }], page: 2 });
+    await sales.onGridRequest({
+      sort: [
+        { field: 'methodsLabel', desc: false },
+        { field: 'at', desc: true },
+      ],
+      page: 2,
+    });
     await h.settle();
     expect(h.history.token).toBe('/loja/vendas?vdc=credito');
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [], page: 0, method: 'credito' }));
@@ -137,7 +143,12 @@ describe('vendas: Voltar no meio da carga', () => {
 describe('vendas: exportação CSV', () => {
   it('o conteúdo: cabeçalho, valores crus em reais, campos com ponto e vírgula entre aspas, BOM', () => {
     const csv = salesCsv([
-      summary(7, { total: 123450, customerName: 'Silva; Filhos "Ltda"', payments: [{ method: 'credito', amount: 123450, installments: 3 }], methods: ['credito'] }),
+      summary(7, {
+        total: 123450,
+        customerName: 'Silva; Filhos "Ltda"',
+        payments: [{ method: 'credito', amount: 123450, installments: 3 }],
+        methods: ['credito'],
+      }),
       summary(8, { total: 5, customerName: '', status: 'cancelada' }),
     ]);
     expect(csv.startsWith('﻿')).toBe(true);

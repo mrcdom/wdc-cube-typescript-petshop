@@ -53,7 +53,10 @@ describe('situação do tutor no repositório', () => {
       const expected = rows.filter((r) => r.situation === situation).map((r) => r.id);
       expect(expected.length, situation).toBeGreaterThan(5);
       const criteria = new CustomerCriteria().on(TODAY).situation().eq(situation);
-      expect((await data.customers.list(criteria)).map((c) => c.id), situation).toEqual(expected);
+      expect(
+        (await data.customers.list(criteria)).map((c) => c.id),
+        situation,
+      ).toEqual(expected);
       expect(await data.customers.count(criteria)).toBe(expected.length);
     }
     const some = rows.slice(0, 300).map((r) => r.id);
@@ -66,8 +69,18 @@ describe('situação do tutor no repositório', () => {
     const rows = await reference(data);
     for (const sort of ['situation:asc', 'situation:desc,balance:asc', 'balance:desc,situation:asc', 'createdAt:desc', 'id:desc']) {
       const criteria = new CustomerCriteria().on(TODAY).withOrderBy(sort);
-      expect((await data.customers.list(criteria)).map((c) => c.id), sort).toEqual(sorted(rows, sort).map((r) => r.id));
-      expect((await data.customers.fetch(criteria, 100, 25)).map((c) => c.id), sort).toEqual(sorted(rows, sort).slice(100, 125).map((r) => r.id));
+      expect(
+        (await data.customers.list(criteria)).map((c) => c.id),
+        sort,
+      ).toEqual(sorted(rows, sort).map((r) => r.id));
+      expect(
+        (await data.customers.fetch(criteria, 100, 25)).map((c) => c.id),
+        sort,
+      ).toEqual(
+        sorted(rows, sort)
+          .slice(100, 125)
+          .map((r) => r.id),
+      );
     }
     await expect(data.customers.list(new CustomerCriteria().withOrderBy('situation:asc'))).rejects.toThrow(/dia de refer/);
     await expect(data.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/ordem desconhecida/);
@@ -82,7 +95,15 @@ describe('situação do tutor no repositório', () => {
     expect(await active()).toBe(0);
     await data.transactions.required(async () => {
       await data.visits.create({
-        unitId: 1, petId: pet.id, serviceIds: [1], professionalId: 1, start: `${TODAY}T09:00`, end: `${TODAY}T09:30`, status: 'concluido', notes: '', events: [],
+        unitId: 1,
+        petId: pet.id,
+        serviceIds: [1],
+        professionalId: 1,
+        start: `${TODAY}T09:00`,
+        end: `${TODAY}T09:30`,
+        status: 'concluido',
+        notes: '',
+        events: [],
       } as never);
       expect(await active()).toBe(1);
     });
@@ -106,8 +127,15 @@ describe('GET /tutores com a situação na consulta', () => {
       { query: 'sort=createdAt:desc,situation:asc&size=100&page=7', sort: 'createdAt:desc,situation:asc' },
       { query: 'sort=petCount:desc,situation:asc&page=1', sort: 'petCount:desc,situation:asc' },
       { query: 'situacao=ativo&sort=unitName:asc,cpf:desc', filter: (r) => r.situation === 'ativo', sort: 'unitName:asc,cpf:desc' },
-      { query: 'q=silva&sort=situation:desc', filter: (r) => text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'), sort: 'situation:desc' },
-      { query: 'q=silva&situacao=inativo', filter: (r) => r.situation === 'inativo' && text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva') },
+      {
+        query: 'q=silva&sort=situation:desc',
+        filter: (r) => text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'),
+        sort: 'situation:desc',
+      },
+      {
+        query: 'q=silva&situacao=inativo',
+        filter: (r) => r.situation === 'inativo' && text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'),
+      },
       { query: 'situacao=devedor&sort=balance:asc&page=999', filter: (r) => r.situation === 'devedor', sort: 'balance:asc' },
       { query: 'situacao=devedor&unidade=4&sort=id:asc', filter: (r) => r.situation === 'devedor' && r.unitId === 4, sort: 'id:asc' },
     ];

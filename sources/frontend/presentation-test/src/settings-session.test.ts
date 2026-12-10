@@ -68,7 +68,9 @@ describe('sessão depois de gravar', () => {
     dialog.onSyncUnit(2, false);
     await dialog.onSave();
     await h.settle();
-    expect(updateUser).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ name: 'Ana R. Lima', unitIds: [1] }) }));
+    expect(updateUser).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ name: 'Ana R. Lima', unitIds: [1] }) }),
+    );
     expect(shell.userLabel).toBe('Ana R. Lima · Gerente');
     expect(shell.units.map((unit) => unit.id)).toEqual([1]);
     expect(shell.unitId).toBe(1);

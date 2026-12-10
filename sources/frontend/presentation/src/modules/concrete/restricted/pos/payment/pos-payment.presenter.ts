@@ -31,7 +31,10 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new PosPaymentScope()));
+    super(
+      app,
+      untracked(() => new PosPaymentScope()),
+    );
   }
 
   override release(): void {
@@ -93,7 +96,10 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     let failure: string | undefined;
     try {
       const installments = method === 'credito' ? this.scope.installments : 1;
-      const { taskId } = await new PaymentAuthorize().id(sale).payments([{ method, amount: this.scope.total, installments }]).run(apiSession());
+      const { taskId } = await new PaymentAuthorize()
+        .id(sale)
+        .payments([{ method, amount: this.scope.total, installments }])
+        .run(apiSession());
       // a ação segura a vez enquanto autoriza; o andamento vai ao scope dela (regra 19)
       const status = await waitTask(taskId, (progress) => (this.scope.progress = progress));
       failure = status.error;
@@ -133,7 +139,10 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     this.scope.loading = true;
     this.scope.error = '';
     void this.deliver(
-      new SaleGet().id(sale).run(apiSession()).then(({ sale: detail }) => detail),
+      new SaleGet()
+        .id(sale)
+        .run(apiSession())
+        .then(({ sale: detail }) => detail),
       async (detail) => {
         if (token === this.pending) await this.show(detail);
       },

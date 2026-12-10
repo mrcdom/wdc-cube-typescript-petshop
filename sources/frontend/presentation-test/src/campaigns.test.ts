@@ -41,27 +41,27 @@ async function start(location: string) {
   const remove = mockAction(CampaignDelete, () => ({}));
   const audience = mockAction(CampaignAudience, () => ({
     preview: {
-    audienceFilter: 'especie=gato',
-    total: 321,
-    sample: [
-      {
-        id: 7,
-        name: 'Ana',
-        cpf: '',
-        phones: [],
-        email: 'a@x',
-        cep: '',
-        address: '',
-        referredBy: null,
-        marketing: true,
-        balance: 0,
-        unitId: 1,
-        createdAt: '2026-01-01T10:00',
-        unitName: 'São Paulo',
-        situation: 'ativo' as const,
-        petCount: 2,
-      },
-    ],
+      audienceFilter: 'especie=gato',
+      total: 321,
+      sample: [
+        {
+          id: 7,
+          name: 'Ana',
+          cpf: '',
+          phones: [],
+          email: 'a@x',
+          cep: '',
+          address: '',
+          referredBy: null,
+          marketing: true,
+          balance: 0,
+          unitId: 1,
+          createdAt: '2026-01-01T10:00',
+          unitName: 'São Paulo',
+          situation: 'ativo' as const,
+          petCount: 2,
+        },
+      ],
     },
   }));
   const h = await startPetshop(location, { session: sessionOf('gerente') });
@@ -131,7 +131,9 @@ describe('campanhas', () => {
     editor.onSyncSpecies(1); // cães
     await editor.onSave();
     await h.settle();
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ body: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'especie=cao;marketing=1', status: 'rascunho' }) }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ body: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'especie=cao;marketing=1', status: 'rascunho' }) }),
+    );
     expect(h.history.token).toBe('/loja/campanhas/editor?eda=99');
     expect(editor.message).toBe('Rascunho salvo.');
     expect(list).toHaveBeenCalledTimes(2);
@@ -144,7 +146,9 @@ describe('campanhas', () => {
     editor.onSyncSubject('Campanha 1 revista');
     await editor.onSave();
     await h.settle();
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ title: 'Campanha 1 revista', bannerId: 1 }) }));
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ title: 'Campanha 1 revista', bannerId: 1 }) }),
+    );
     expect(editor.previewHtml).toContain('img/banner/1.svg');
     h.release();
   });

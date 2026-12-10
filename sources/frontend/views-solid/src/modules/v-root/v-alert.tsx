@@ -9,7 +9,8 @@ import { Button, DialogFrame } from '../../components/ui';
 
 /** Aviso ao usuário. */
 export function AlertView(props: ViewProps<AlertScope>): Element {
-  const tone = () => (props.scope.severity === 'error' ? 'danger' : props.scope.severity === 'warning' ? 'warn' : props.scope.severity === 'success' ? 'ok' : 'info');
+  const tone = () =>
+    props.scope.severity === 'error' ? 'danger' : props.scope.severity === 'warning' ? 'warn' : props.scope.severity === 'success' ? 'ok' : 'info';
   return (
     <DialogFrame
       title={props.scope.title || t('common.notice')}

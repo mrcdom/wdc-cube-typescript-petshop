@@ -46,7 +46,10 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
    */
   constructor(owner: IChildOwner, onChange: OwnerHandler<[number]>, filter: () => ProductPickerFilter = () => ({})) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new ProductPickerScope()));
+    super(
+      owner,
+      untracked(() => new ProductPickerScope()),
+    );
     this.#filter = filter;
     this.scope.onSyncText = (text) => untracked(() => (this.scope.text = text));
     this.scope.onSearch = (text) => this.search(text);
@@ -56,7 +59,8 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
   /** Mostra o escolhido; o mesmo valor não muda nada. */
   show(selectedId: number | undefined, label?: string): void {
     if (this.scope.selectedId !== selectedId) this.scope.selectedId = selectedId;
-    const text = selectedId === undefined ? '' : (label ?? (this.#rows.has(selectedId) ? productOptionLabel(this.#rows.get(selectedId)!) : this.scope.selectedLabel));
+    const text =
+      selectedId === undefined ? '' : (label ?? (this.#rows.has(selectedId) ? productOptionLabel(this.#rows.get(selectedId)!) : this.scope.selectedLabel));
     if (this.scope.selectedLabel !== text) this.scope.selectedLabel = text;
   }
 

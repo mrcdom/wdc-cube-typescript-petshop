@@ -38,7 +38,10 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SupplierOrderScope()));
+    super(
+      app,
+      untracked(() => new SupplierOrderScope()),
+    );
   }
 
   override release(): void {
@@ -201,8 +204,16 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     scope.notice = undefined;
     void this.deliver(
       Promise.all([
-        new SupplierGet().id(supplierId).run(apiSession()).then((o) => o.supplier),
-        orderId === undefined ? Promise.resolve([]) : new PurchaseOrderQuery().supplier(supplierId).run(apiSession()).then((o) => o.orders),
+        new SupplierGet()
+          .id(supplierId)
+          .run(apiSession())
+          .then((o) => o.supplier),
+        orderId === undefined
+          ? Promise.resolve([])
+          : new PurchaseOrderQuery()
+              .supplier(supplierId)
+              .run(apiSession())
+              .then((o) => o.orders),
       ]),
       ([supplier, orders]) => {
         if (token !== this.pending) return;
@@ -216,9 +227,13 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
         }
         scope.status = order?.status ?? 'rascunho';
         scope.createdAt = order ? formatDate(order.createdAt) : '';
-        scope.items = (order?.items ?? []).map(
-          (item): OrderItem => ({ productId: item.productId, sku: item.sku, productName: item.productName, quantity: item.quantity, cost: item.cost }),
-        );
+        scope.items = (order?.items ?? []).map((item): OrderItem => ({
+          productId: item.productId,
+          sku: item.sku,
+          productName: item.productName,
+          quantity: item.quantity,
+          cost: item.cost,
+        }));
         scope.dirty = false;
         scope.loading = false;
         this.loadedFor = `${supplierId}:${scope.order ?? 'novo'}`;

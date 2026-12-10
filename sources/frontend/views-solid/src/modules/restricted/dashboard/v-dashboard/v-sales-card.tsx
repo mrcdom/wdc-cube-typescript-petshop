@@ -19,7 +19,11 @@ export function SalesCardView(props: ViewProps<SalesCardScope>): Element {
     yAxis: {
       type: 'value',
       splitLine: { lineStyle: { color: cssVar('--line-soft') } },
-      axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => (value >= 1000 ? t('dashboard.sales.thousands', { value: I18n.INSTANCE.number(Math.round(value / 1000)) }) : I18n.INSTANCE.number(value)) },
+      axisLabel: {
+        color: cssVar('--ink-mute'),
+        formatter: (value: number) =>
+          value >= 1000 ? t('dashboard.sales.thousands', { value: I18n.INSTANCE.number(Math.round(value / 1000)) }) : I18n.INSTANCE.number(value),
+      },
     },
     series: [{ type: 'bar', data: s.daily.map((day) => day.reais), itemStyle: { color: cssVar('--brand-600'), borderRadius: [3, 3, 0, 0] }, barMaxWidth: 18 }],
   });

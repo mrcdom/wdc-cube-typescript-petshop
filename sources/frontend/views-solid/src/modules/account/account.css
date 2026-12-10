@@ -8,8 +8,7 @@
   background:
     radial-gradient(circle at 15% 20%, rgb(255 255 255 / 0.1) 0 90px, transparent 91px),
     radial-gradient(circle at 85% 75%, rgb(255 255 255 / 0.08) 0 140px, transparent 141px),
-    radial-gradient(circle at 70% 12%, rgb(255 255 255 / 0.06) 0 60px, transparent 61px),
-    linear-gradient(150deg, var(--brand-700), var(--brand-900));
+    radial-gradient(circle at 70% 12%, rgb(255 255 255 / 0.06) 0 60px, transparent 61px), linear-gradient(150deg, var(--brand-700), var(--brand-900));
 }
 :root[data-theme='dark'] .door {
   background: linear-gradient(150deg, #0f2725, #08110f);

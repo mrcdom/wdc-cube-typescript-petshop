@@ -5,7 +5,16 @@
  */
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { AvatarImageGet, BannerImageGet, CustomerImageGet, PetImageGet, ProductImageGet, UnitLogoGet } from 'petshop-shared-api';
-import { AvatarImageGetResource, BannerImageGetResource, CustomerImageGetResource, PetImageGetResource, ProductImageGetResource, UnitLogoGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  AvatarImageGetResource,
+  BannerImageGetResource,
+  CustomerImageGetResource,
+  PetImageGetResource,
+  ProductImageGetResource,
+  UnitLogoGetResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute } from '../actions';
 
 @Controller('img')

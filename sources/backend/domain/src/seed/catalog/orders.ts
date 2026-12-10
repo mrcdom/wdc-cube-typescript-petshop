@@ -6,7 +6,13 @@ import { addDays, at, dayNumber } from '../../util/dates';
 import type { SeedContext } from '../context';
 
 /** Gera os pedidos de compra e os movimentos de estoque (entradas dos pedidos recebidos e ajustes). */
-export function generateOrders(ctx: SeedContext, units: readonly Unit[], users: readonly User[], suppliers: readonly Supplier[], products: readonly Product[]): { orders: PurchaseOrder[]; movements: StockMovement[] } {
+export function generateOrders(
+  ctx: SeedContext,
+  units: readonly Unit[],
+  users: readonly User[],
+  suppliers: readonly Supplier[],
+  products: readonly Product[],
+): { orders: PurchaseOrder[]; movements: StockMovement[] } {
   const rng = ctx.rng('pedidos');
   const bySupplier = new Map<number, Product[]>();
   for (const p of products) if (p.active) bySupplier.set(p.supplierId, [...(bySupplier.get(p.supplierId) ?? []), p]);
@@ -41,14 +47,30 @@ export function generateOrders(ctx: SeedContext, units: readonly Unit[], users: 
     if (dayNumber(received) > anchorDay) continue;
     const who = managers(order.unitId)[0] ?? users[0]!;
     for (const item of order.items) {
-      movements.push({ id: movements.length + 1, productId: item.productId, unitId: order.unitId, kind: 'entrada', quantity: item.quantity, at: at(received, rng.int(9 * 60, 16 * 60)), userId: who.id });
+      movements.push({
+        id: movements.length + 1,
+        productId: item.productId,
+        unitId: order.unitId,
+        kind: 'entrada',
+        quantity: item.quantity,
+        at: at(received, rng.int(9 * 60, 16 * 60)),
+        userId: who.id,
+      });
     }
   }
   // ajustes de inventário esparsos
   for (let i = 0; i < 300; i++) {
     const product = rng.pick(products);
     const unit = rng.pick(units);
-    movements.push({ id: 0, productId: product.id, unitId: unit.id, kind: 'ajuste', quantity: rng.pick([-3, -2, -1, -1, 1, 2]), at: at(addDays(ctx.anchor, -rng.int(0, 180)), rng.int(8 * 60, 18 * 60)), userId: (managers(unit.id)[0] ?? users[0]!).id });
+    movements.push({
+      id: 0,
+      productId: product.id,
+      unitId: unit.id,
+      kind: 'ajuste',
+      quantity: rng.pick([-3, -2, -1, -1, 1, 2]),
+      at: at(addDays(ctx.anchor, -rng.int(0, 180)), rng.int(8 * 60, 18 * 60)),
+      userId: (managers(unit.id)[0] ?? users[0]!).id,
+    });
   }
   movements.sort((a, b) => a.at.localeCompare(b.at));
   movements.forEach((m, i) => (m.id = i + 1));

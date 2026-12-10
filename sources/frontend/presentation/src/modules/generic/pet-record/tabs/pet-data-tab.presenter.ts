@@ -17,14 +17,10 @@ import { ALLERGIES_MAX, PetDataTabScope } from './pet-data-tab.scope';
 import { apiSession } from '../../../../infra/index';
 import { BreedQuery, CustomerGet, PetCreate, type PetFields, type PetRow, PetUpdate } from 'petshop-shared-api';
 
-const isoOf = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const isoOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 /** Aba "Dados". */
-export class PetDataTabPresenter
-  extends ChildPresenter<PetRecordPresenter, PetDataTabScope>
-  implements PetRecordTabPresenter<PetDataTabScope>
-{
+export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetDataTabScope> implements PetRecordTabPresenter<PetDataTabScope> {
   private readonly picker: CustomerPickerPresenter;
   private pet: PetRow | undefined;
   /** Ficha do pedido das raças (regra 6). */
@@ -34,7 +30,10 @@ export class PetDataTabPresenter
 
   constructor(owner: PetRecordPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PetDataTabScope()));
+    super(
+      owner,
+      untracked(() => new PetDataTabScope()),
+    );
     const s = this.scope;
     this.picker = new CustomerPickerPresenter(this, {
       onChange: async (id: number) => this.pickCustomer(id),
@@ -148,9 +147,7 @@ export class PetDataTabPresenter
     try {
       const list = (await new BreedQuery().species(species).run(apiSession())).breeds;
       if (token !== this.breedsPending) return;
-      this.scope.breeds = list
-        .map((breed) => ({ id: breed.id, label: breed.name }))
-        .sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
+      this.scope.breeds = list.map((breed) => ({ id: breed.id, label: breed.name })).sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
     } finally {
       if (token === this.breedsPending) this.scope.loadingBreeds = false;
     }

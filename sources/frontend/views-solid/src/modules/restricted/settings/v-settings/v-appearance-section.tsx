@@ -16,11 +16,41 @@ export function AppearanceSectionView(props: ViewProps<AppearanceSectionScope>):
     <Section section={s}>
       <Card>
         <div class="form-grid">
-          <Select class="span-6" label={t('settings.appearance.theme')} options={indexed(s.themeOptions)} value={String(s.themeIndex)} onChange={(v) => s.onSyncTheme(Number(v))} />
-          <Select class="span-6" label={t('settings.appearance.density')} options={indexed(s.densityOptions)} value={String(s.densityIndex)} onChange={(v) => s.onSyncDensity(Number(v))} />
-          <Select class="span-6" label={t('settings.appearance.fontSize')} options={indexed(s.fontSizeOptions)} value={String(s.fontSizeIndex)} onChange={(v) => s.onSyncFontSize(Number(v))} />
-          <Select class="span-6" label={t('settings.appearance.font')} options={indexed(s.fontFamilyOptions)} value={String(s.fontFamilyIndex)} onChange={(v) => s.onSyncFontFamily(Number(v))} />
-          <Select class="span-6" label={t('settings.appearance.locale')} options={indexed(s.localeOptions)} value={String(s.localeIndex)} onChange={(v) => s.onSyncLocale(Number(v))} />
+          <Select
+            class="span-6"
+            label={t('settings.appearance.theme')}
+            options={indexed(s.themeOptions)}
+            value={String(s.themeIndex)}
+            onChange={(v) => s.onSyncTheme(Number(v))}
+          />
+          <Select
+            class="span-6"
+            label={t('settings.appearance.density')}
+            options={indexed(s.densityOptions)}
+            value={String(s.densityIndex)}
+            onChange={(v) => s.onSyncDensity(Number(v))}
+          />
+          <Select
+            class="span-6"
+            label={t('settings.appearance.fontSize')}
+            options={indexed(s.fontSizeOptions)}
+            value={String(s.fontSizeIndex)}
+            onChange={(v) => s.onSyncFontSize(Number(v))}
+          />
+          <Select
+            class="span-6"
+            label={t('settings.appearance.font')}
+            options={indexed(s.fontFamilyOptions)}
+            value={String(s.fontFamilyIndex)}
+            onChange={(v) => s.onSyncFontFamily(Number(v))}
+          />
+          <Select
+            class="span-6"
+            label={t('settings.appearance.locale')}
+            options={indexed(s.localeOptions)}
+            value={String(s.localeIndex)}
+            onChange={(v) => s.onSyncLocale(Number(v))}
+          />
         </div>
         <p class="muted">{t('settings.appearance.hint')}</p>
         <div class="form-actions">

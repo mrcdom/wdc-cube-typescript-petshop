@@ -11,7 +11,14 @@ export function Ring(props: { ratio: number; label: string }): Element {
   return (
     <svg class="ring" viewBox="0 0 128 128" role="img" aria-label={props.label}>
       <circle cx="64" cy="64" r={r} class="ring-track" />
-      <circle cx="64" cy="64" r={r} class={['ring-fill', props.ratio >= 1 && 'ring-done']} stroke-dasharray={`${length * shown()} ${length}`} transform="rotate(-90 64 64)" />
+      <circle
+        cx="64"
+        cy="64"
+        r={r}
+        class={['ring-fill', props.ratio >= 1 && 'ring-done']}
+        stroke-dasharray={`${length * shown()} ${length}`}
+        transform="rotate(-90 64 64)"
+      />
       <text x="64" y="70" text-anchor="middle" class="ring-text">
         {Math.round(props.ratio * 100)}%
       </text>

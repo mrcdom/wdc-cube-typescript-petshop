@@ -28,7 +28,8 @@ export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
     if (STATUSES.indexOf(status) < STATUSES.indexOf(order.status)) throw fail(PurchaseOrderUpdate.Errors.OrderBack, 'catalog.orderBack');
     if (order.status !== 'rascunho' && body['items'] !== undefined) throw fail(PurchaseOrderUpdate.Errors.OrderItems, 'catalog.orderItems');
     const items = body['items'] !== undefined ? await readOrderItems(caller, body, supplier.id) : order.items;
-    if (status === 'recebido' && order.status !== 'recebido') for (const item of items) await moveStock(caller, item.productId, order.unitId, 'entrada', item.quantity);
+    if (status === 'recebido' && order.status !== 'recebido')
+      for (const item of items) await moveStock(caller, item.productId, order.unitId, 'entrada', item.quantity);
     return this.outcome({ order: await caller.data.purchaseOrders.save({ ...order, status, items }) });
   }
 }

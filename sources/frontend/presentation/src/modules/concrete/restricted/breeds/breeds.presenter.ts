@@ -34,7 +34,10 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new BreedsScope()));
+    super(
+      app,
+      untracked(() => new BreedsScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {

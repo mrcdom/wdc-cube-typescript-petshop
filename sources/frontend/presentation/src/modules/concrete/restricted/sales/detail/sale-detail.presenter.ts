@@ -30,7 +30,10 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SaleDetailScope()));
+    super(
+      app,
+      untracked(() => new SaleDetailScope()),
+    );
   }
 
   override release(): void {
@@ -135,7 +138,10 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     this.scope.error = undefined;
     this.scope.receiptHtml = undefined;
     void this.deliver(
-      new SaleGet().id(id).run(apiSession()).then(({ sale }) => sale),
+      new SaleGet()
+        .id(id)
+        .run(apiSession())
+        .then(({ sale }) => sale),
       (sale) => {
         if (token === this.pending) this.show(sale);
       },

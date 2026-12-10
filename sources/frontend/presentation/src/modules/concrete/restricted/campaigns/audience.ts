@@ -8,19 +8,64 @@ import { I18n, t } from '../../../../i18n/i18n';
 
 /** Espécies que o filtro aceita (as da API), com o nome. */
 export const AUDIENCE_SPECIES: readonly { id: string; label: string }[] = [
-  { id: 'cao', get label() { return t('campaigns.species.cao'); } },
-  { id: 'gato', get label() { return t('campaigns.species.gato'); } },
-  { id: 'ave', get label() { return t('campaigns.species.ave'); } },
-  { id: 'roedor', get label() { return t('campaigns.species.roedor'); } },
-  { id: 'reptil', get label() { return t('campaigns.species.reptil'); } },
-  { id: 'peixe', get label() { return t('campaigns.species.peixe'); } },
+  {
+    id: 'cao',
+    get label() {
+      return t('campaigns.species.cao');
+    },
+  },
+  {
+    id: 'gato',
+    get label() {
+      return t('campaigns.species.gato');
+    },
+  },
+  {
+    id: 'ave',
+    get label() {
+      return t('campaigns.species.ave');
+    },
+  },
+  {
+    id: 'roedor',
+    get label() {
+      return t('campaigns.species.roedor');
+    },
+  },
+  {
+    id: 'reptil',
+    get label() {
+      return t('campaigns.species.reptil');
+    },
+  },
+  {
+    id: 'peixe',
+    get label() {
+      return t('campaigns.species.peixe');
+    },
+  },
 ];
 
 /** Situações de tutor que o filtro aceita. */
 export const AUDIENCE_SITUATIONS: readonly { id: string; label: string }[] = [
-  { id: 'ativo', get label() { return t('campaigns.situation.ativo'); } },
-  { id: 'inativo', get label() { return t('campaigns.situation.inativo'); } },
-  { id: 'devedor', get label() { return t('campaigns.situation.devedor'); } },
+  {
+    id: 'ativo',
+    get label() {
+      return t('campaigns.situation.ativo');
+    },
+  },
+  {
+    id: 'inativo',
+    get label() {
+      return t('campaigns.situation.inativo');
+    },
+  },
+  {
+    id: 'devedor',
+    get label() {
+      return t('campaigns.situation.devedor');
+    },
+  },
 ];
 
 /** Filtro de público lido. */

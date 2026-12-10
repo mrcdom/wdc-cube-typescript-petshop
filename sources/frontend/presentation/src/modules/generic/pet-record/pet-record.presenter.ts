@@ -45,7 +45,10 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new PetRecordScope()));
+    super(
+      app,
+      untracked(() => new PetRecordScope()),
+    );
   }
 
   /** A montagem: um GETTER, nunca campo (um campo da subclasse não existe no construtor da base). */
@@ -80,7 +83,10 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
         this.afterCommit(() => {
           const token = this.begin();
           return this.deliver(
-            new PetGet().id(petId).run(apiSession()).then((o) => o.pet),
+            new PetGet()
+              .id(petId)
+              .run(apiSession())
+              .then((o) => o.pet),
             (loaded) => this.apply(token, loaded),
             (caught) => this.fail(token, caught),
           );

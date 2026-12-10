@@ -65,11 +65,6 @@ export class ServiceNewScope extends Scope {
   }
 
   get valid(): boolean {
-    return (
-      !!this.name.trim() &&
-      !!this.categoryId &&
-      this.minutesError === null &&
-      SIZES.every((size) => fieldToCents(this.prices[size]) !== undefined)
-    );
+    return !!this.name.trim() && !!this.categoryId && this.minutesError === null && SIZES.every((size) => fieldToCents(this.prices[size]) !== undefined);
   }
 }

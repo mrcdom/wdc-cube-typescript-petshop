@@ -30,7 +30,14 @@ export class VaccineReplaceResource extends VaccineReplace {
       const date = isoDate(o, 'date', { label: 'Data da vacina' });
       const next = o['next'] === null || o['next'] === undefined || o['next'] === '' ? null : isoDate(o, 'next', { label: 'Próxima dose' });
       if (next && next < date) throw invalid('customers.vaccineNextDose');
-      return { id, petId: pet.id, name: str(o, 'name', { label: 'Vacina', max: 60 }), date, batch: str(o, 'batch', { label: 'Lote', required: false, max: 30 }) ?? '', next };
+      return {
+        id,
+        petId: pet.id,
+        name: str(o, 'name', { label: 'Vacina', max: 60 }),
+        date,
+        batch: str(o, 'batch', { label: 'Lote', required: false, max: 30 }) ?? '',
+        next,
+      };
     });
     const keep = new Set(items.map((i) => i.id).filter((id) => id !== undefined));
     const drop = current.filter((v) => !keep.has(v.id)).map((v) => v.id);

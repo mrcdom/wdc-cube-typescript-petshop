@@ -40,7 +40,12 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
     { id: 'date', header: t('pets.vaccines.columns.date'), width: '120px', cell: (r) => I18n.INSTANCE.date(r.date) },
     { id: 'batch', header: t('pets.vaccines.columns.batch'), width: '120px', cell: (r) => r.batch },
     { id: 'next', header: t('pets.vaccines.columns.next'), width: '130px', cell: (r) => I18n.INSTANCE.date(r.next) || '—' },
-    { id: 'status', header: t('pets.vaccines.columns.status'), width: 'minmax(150px, 1fr)', cell: (r) => <strong class={DOSE_TONES[r.status]}>{r.statusLabel}</strong> },
+    {
+      id: 'status',
+      header: t('pets.vaccines.columns.status'),
+      width: 'minmax(150px, 1fr)',
+      cell: (r) => <strong class={DOSE_TONES[r.status]}>{r.statusLabel}</strong>,
+    },
     {
       id: 'actions',
       header: '',
@@ -58,7 +63,12 @@ export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Eleme
           >
             <Icon name="edit" size={16} />
           </button>
-          <button type="button" class="icon-btn" aria-label={t('pets.vaccines.remove', { name: r.name })} onClick={() => void s.onDeleteRow(String(r.identity))}>
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label={t('pets.vaccines.remove', { name: r.name })}
+            onClick={() => void s.onDeleteRow(String(r.identity))}
+          >
             <Icon name="trash" size={16} />
           </button>
         </Show>

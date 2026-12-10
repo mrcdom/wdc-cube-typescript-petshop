@@ -20,7 +20,7 @@ export function RestrictedView(props: ViewProps<RestrictedScope>): Element {
           type="button"
           class="topbar-menu"
           aria-label={s.menuExpanded ? t('shell.collapseMenu') : t('shell.expandMenu')}
-          aria-pressed={s.menuExpanded ? "true" : "false"}
+          aria-pressed={s.menuExpanded ? 'true' : 'false'}
           onClick={() => void s.onToggleMenu()}
         >
           <Icon name="menu" size={20} />

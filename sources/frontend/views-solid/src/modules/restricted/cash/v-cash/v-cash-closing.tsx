@@ -19,7 +19,12 @@ export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
             const n = () => index() + 1;
             return (
               <li class={['hstep', n() < s.step && 'hstep-done', n() === s.step && 'hstep-current']}>
-                <button type="button" disabled={s.loading || s.saving || n() > s.step} aria-current={n() === s.step ? 'step' : undefined} onClick={() => void s.onGoStep(n())}>
+                <button
+                  type="button"
+                  disabled={s.loading || s.saving || n() > s.step}
+                  aria-current={n() === s.step ? 'step' : undefined}
+                  onClick={() => void s.onGoStep(n())}
+                >
                   <span class="hstep-mark">{n() < s.step ? '✓' : n()}</span>
                   {caption}
                 </button>

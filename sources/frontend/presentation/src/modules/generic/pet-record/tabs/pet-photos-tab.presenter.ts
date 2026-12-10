@@ -16,16 +16,16 @@ import { apiSession } from '../../../../infra/index';
 import { FileGet, PetImageGet, PetPhotoCreate, type PetRow, PetUpdate } from 'petshop-shared-api';
 
 /** Aba "Fotos". */
-export class PetPhotosTabPresenter
-  extends ChildPresenter<PetRecordPresenter, PetPhotosTabScope>
-  implements PetRecordTabPresenter<PetPhotosTabScope>
-{
+export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, PetPhotosTabScope> implements PetRecordTabPresenter<PetPhotosTabScope> {
   private pet: PetRow | undefined;
   private readonly uploaded: (row: PetRow) => Promise<void>;
 
   constructor(owner: PetRecordPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PetPhotosTabScope()));
+    super(
+      owner,
+      untracked(() => new PetPhotosTabScope()),
+    );
     const s = this.scope;
     s.onMain = this.action((id: number) => this.save({ mainPhotoId: id }));
     s.onRemove = this.action((id: number) => this.remove(id));
@@ -54,7 +54,6 @@ export class PetPhotosTabPresenter
     this.scope.mainPhotoId = pet.mainPhotoId ?? undefined;
     this.scope.portraitUrl = new PetImageGet().id(pet.id).url(apiSession());
   }
-
 
   private async remove(id: number): Promise<void> {
     const pet = this.pet;

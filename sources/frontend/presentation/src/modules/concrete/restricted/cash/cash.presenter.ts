@@ -19,7 +19,6 @@ import { CashScope } from './cash.scope';
 import { CashClosingKeys } from './closing/cash-closing.key';
 import { CashWithdrawalKeys } from './withdrawal/cash-withdrawal.key';
 
-
 /** Os caixas da unidade: os dos últimos 30 dias, ou só o da data. */
 export async function registersOf(unitId: number, date?: string): Promise<CashSummary[]> {
   return (await new CashRegisterQuery().unit(unitId).date(date).run(apiSession())).registers;
@@ -40,7 +39,10 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CashScope()));
+    super(
+      app,
+      untracked(() => new CashScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {

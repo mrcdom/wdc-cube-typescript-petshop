@@ -23,7 +23,13 @@ export function SignInView(props: ViewProps<SignInScope>): Element {
         }}
       >
         <TextField label={t('account.user')} value={props.scope.login} onInput={props.scope.onSyncLogin} autocomplete="username" autofocus />
-        <TextField label={t('account.password')} type="password" value={props.scope.password} onInput={props.scope.onSyncPassword} autocomplete="current-password" />
+        <TextField
+          label={t('account.password')}
+          type="password"
+          value={props.scope.password}
+          onInput={props.scope.onSyncPassword}
+          autocomplete="current-password"
+        />
         <Show when={props.scope.error}>
           <p class="door-error" role="alert">
             {props.scope.error}

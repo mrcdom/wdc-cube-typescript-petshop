@@ -1,0 +1,8 @@
+node_modules
+**/lib
+**/build
+**/dist
+vendor
+pnpm-lock.yaml
+.playwright-mcp
+sources/frontend/views-solid/public/maps

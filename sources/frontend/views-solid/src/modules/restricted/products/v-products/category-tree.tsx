@@ -24,7 +24,11 @@ function buildTree(categories: readonly CategoryOption[]): TreeNode[] {
 }
 
 /** A árvore. O que está aberto é estado da view; a escolha (categoria) é do endereço. */
-export function CategoryTree(props: { categories: readonly CategoryOption[]; selected: number | undefined; onSelect: (id: number | undefined) => void }): Element {
+export function CategoryTree(props: {
+  categories: readonly CategoryOption[];
+  selected: number | undefined;
+  onSelect: (id: number | undefined) => void;
+}): Element {
   const tree = createMemo(() => buildTree(props.categories));
   const [open, setOpen] = createSignal<ReadonlySet<number>>(new Set());
   /** Abertos: os escolhidos à mão e o caminho até a categoria escolhida. */
@@ -47,9 +51,20 @@ export function CategoryTree(props: { categories: readonly CategoryOption[]; sel
     const c = () => nodeProps.node.category;
     const branch = () => nodeProps.node.children.length > 0;
     return (
-      <li role="treeitem" aria-expanded={branch() ? (isOpen(c().id) ? 'true' : 'false') : undefined} aria-selected={props.selected === c().id ? 'true' : 'false'}>
+      <li
+        role="treeitem"
+        aria-expanded={branch() ? (isOpen(c().id) ? 'true' : 'false') : undefined}
+        aria-selected={props.selected === c().id ? 'true' : 'false'}
+      >
         <div class={['tree-row', props.selected === c().id && 'tree-row-on']} style={{ 'padding-left': `${nodeProps.depth * 14 + 4}px` }}>
-          <button type="button" class="tree-twist" tabindex={-1} aria-hidden="true" style={{ visibility: branch() ? 'visible' : 'hidden' }} onClick={() => toggle(c().id)}>
+          <button
+            type="button"
+            class="tree-twist"
+            tabindex={-1}
+            aria-hidden="true"
+            style={{ visibility: branch() ? 'visible' : 'hidden' }}
+            onClick={() => toggle(c().id)}
+          >
             <Icon name={isOpen(c().id) ? 'chevron-down' : 'chevron-right'} size={14} />
           </button>
           <button type="button" class="tree-label" onClick={() => props.onSelect(props.selected === c().id ? undefined : c().id)}>

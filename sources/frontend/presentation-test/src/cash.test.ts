@@ -217,7 +217,11 @@ describe('caixa: fechamento', () => {
     const close = vi
       .fn<(id: unknown, counted: unknown, force: unknown) => Promise<CashSummary>>()
       .mockRejectedValueOnce(
-        new ApiError(409, { code: 'vendas_em_rascunho', reason: 'cash.drafts_pending', message: 'Há 1 venda(s) em rascunho; finalize-as ou envie "force": true.' }),
+        new ApiError(409, {
+          code: 'vendas_em_rascunho',
+          reason: 'cash.drafts_pending',
+          message: 'Há 1 venda(s) em rascunho; finalize-as ou envie "force": true.',
+        }),
       )
       .mockResolvedValueOnce(register({ closing: 45000, difference: 0 }));
     mockAction(CashRegisterClose, async (action) => {

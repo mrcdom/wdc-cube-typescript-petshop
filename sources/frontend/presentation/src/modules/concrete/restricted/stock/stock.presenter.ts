@@ -31,7 +31,10 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new StockScope()));
+    super(
+      app,
+      untracked(() => new StockScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -120,7 +123,10 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      new StockQuery().unit(unitId).run(apiSession()).then((o) => o.rows),
+      new StockQuery()
+        .unit(unitId)
+        .run(apiSession())
+        .then((o) => o.rows),
       (rows) => {
         if (token !== this.pending) return;
         this.all = rows;

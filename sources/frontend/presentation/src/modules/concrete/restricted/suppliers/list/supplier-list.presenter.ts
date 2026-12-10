@@ -24,7 +24,10 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SupplierListScope()));
+    super(
+      app,
+      untracked(() => new SupplierListScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {

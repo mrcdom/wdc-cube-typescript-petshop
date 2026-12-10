@@ -33,7 +33,10 @@ describe('guardas do endereço', () => {
   });
 
   it('ordenação: forma e lista permitida', () => {
-    expect(readSort('nome:asc,preco:desc,nome:desc,x')).toEqual([{ field: 'nome', desc: false }, { field: 'preco', desc: true }]);
+    expect(readSort('nome:asc,preco:desc,nome:desc,x')).toEqual([
+      { field: 'nome', desc: false },
+      { field: 'preco', desc: true },
+    ]);
     expect(readSort('nome:asc,custo:desc', ['nome'])).toEqual([{ field: 'nome', desc: false }]);
     expect(writeSort([])).toBeUndefined();
     expect(writeSort([{ field: 'nome', desc: true }])).toBe('nome:desc');
@@ -59,8 +62,13 @@ describe('formatação', () => {
   });
 
   it('resumo de parâmetros', () => {
-    expect(describeParams([['Data', '2026-12-04'], ['Vazio', undefined], ['Lista', [1, 2]], ['Só', true]])).toBe(
-      'Data: 04/12/2026 · Lista: 1, 2 · Só: sim',
-    );
+    expect(
+      describeParams([
+        ['Data', '2026-12-04'],
+        ['Vazio', undefined],
+        ['Lista', [1, 2]],
+        ['Só', true],
+      ]),
+    ).toBe('Data: 04/12/2026 · Lista: 1, 2 · Só: sim');
   });
 });

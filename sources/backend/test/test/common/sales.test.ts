@@ -37,7 +37,10 @@ describe('vendas: carrinho', () => {
     expect(again.items[0]).toMatchObject({ price: service.prices['G'], quantity: 2 });
     // um serviço novo, sem porte, vale o M
     const added = await client.json<{ items: { price: number }[] }>('PATCH', `/vendas/${sale.id}`, {
-      items: [{ kind: 'servico', refId: service.id, quantity: 2 }, { kind: 'servico', refId: service.id, quantity: 1 }],
+      items: [
+        { kind: 'servico', refId: service.id, quantity: 2 },
+        { kind: 'servico', refId: service.id, quantity: 1 },
+      ],
     });
     expect(added.items.map((i) => i.price)).toEqual([service.prices['G'], service.prices['M']]);
   });

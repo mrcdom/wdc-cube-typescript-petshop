@@ -78,9 +78,27 @@ export function stockKey(productId: number, unitId: number): number {
 
 /** Todas as coleções, na ordem de geração. */
 export const COLLECTION_NAMES: readonly CollectionName[] = [
-  'unidades', 'usuarios', 'senhas', 'especies', 'racas', 'tutores', 'pets', 'vacinas', 'prontuario', 'servicos',
-  'atendimentos', 'categorias', 'fornecedores', 'produtos', 'estoque', 'movimentos', 'pedidos', 'vendas', 'caixas',
-  'campanhas', 'arquivos',
+  'unidades',
+  'usuarios',
+  'senhas',
+  'especies',
+  'racas',
+  'tutores',
+  'pets',
+  'vacinas',
+  'prontuario',
+  'servicos',
+  'atendimentos',
+  'categorias',
+  'fornecedores',
+  'produtos',
+  'estoque',
+  'movimentos',
+  'pedidos',
+  'vendas',
+  'caixas',
+  'campanhas',
+  'arquivos',
 ];
 
 /** Base gerada: os registros de cada coleção. */

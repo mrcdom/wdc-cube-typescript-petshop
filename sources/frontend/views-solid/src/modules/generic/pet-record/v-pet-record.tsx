@@ -5,7 +5,17 @@
  * próprio, desenhado abaixo.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
-import { MedicalNoteScope, PetDataTabScope, PetNotesTabScope, PetPedigreeTabScope, PetPhotosTabScope, PetRecordScope, PetSummaryTabScope, PetVaccinesTabScope, PetWeightTabScope } from 'petshop-frontend-presentation/pet-record';
+import {
+  MedicalNoteScope,
+  PetDataTabScope,
+  PetNotesTabScope,
+  PetPedigreeTabScope,
+  PetPhotosTabScope,
+  PetRecordScope,
+  PetSummaryTabScope,
+  PetVaccinesTabScope,
+  PetWeightTabScope,
+} from 'petshop-frontend-presentation/pet-record';
 import { PetRecordView } from './v-pet-record/v-pet-record';
 import { PetSummaryTabView } from './v-pet-record/v-pet-summary-tab';
 import { PetDataTabView } from './v-pet-record/v-pet-data-tab';

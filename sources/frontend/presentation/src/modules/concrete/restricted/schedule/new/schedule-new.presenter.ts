@@ -56,7 +56,10 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ScheduleNewScope()));
+    super(
+      app,
+      untracked(() => new ScheduleNewScope()),
+    );
   }
 
   override release(): void {
@@ -225,7 +228,9 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.saving = true;
     this.scope.error = '';
     try {
-      await new VisitCreate().fields({ unitId, petId: pet, serviceIds: services, professionalId: professional, start, notes: this.scope.notes.trim() }).run(apiSession());
+      await new VisitCreate()
+        .fields({ unitId, petId: pet, serviceIds: services, professionalId: professional, start, notes: this.scope.notes.trim() })
+        .run(apiSession());
     } catch (caught) {
       if (!(caught instanceof ApiError) || caught.status < 400 || caught.status >= 500) throw caught;
       this.scope.error = caught.message;
@@ -287,7 +292,13 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const token = ++this.searches;
     let page;
     try {
-      page = (await new CustomerQuery().search(search).size(25).sort([{ field: 'name', desc: false }]).run(apiSession())).page;
+      page = (
+        await new CustomerQuery()
+          .search(search)
+          .size(25)
+          .sort([{ field: 'name', desc: false }])
+          .run(apiSession())
+      ).page;
     } catch (caught) {
       // a busca é só uma consulta da combo: falhou, a lista fica vazia e o motivo vai ao aviso
       if (token === this.searches) this.app.unexpected(t('schedule.new.searchFailed'), caught);
@@ -318,10 +329,31 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     }
     const fetched = async (): Promise<Fetched> => {
       const [catalog, info, pets, slots] = await Promise.all([
-        needCatalog ? Promise.all([new ServiceQuery().run(apiSession()).then((o) => o.services), new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories)]) : undefined,
-        needCustomer ? new CustomerGet().id(customer).run(apiSession()).then((o): CustomerHit => o.customer).catch((caught: unknown) => (caught instanceof ApiError && caught.status === 404 ? undefined : Promise.reject(caught))) : undefined,
-        needCustomer ? new CustomerPetQuery().id(customer).run(apiSession()).then((o): PetHit[] => o.pets).catch(() => [] as PetHit[]) : undefined,
-        needSlots ? new FreeSlotQuery().unit(unitId!).date(s.date).services(s.services).run(apiSession()).then((o) => o.slots) : undefined,
+        needCatalog
+          ? Promise.all([new ServiceQuery().run(apiSession()).then((o) => o.services), new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories)])
+          : undefined,
+        needCustomer
+          ? new CustomerGet()
+              .id(customer)
+              .run(apiSession())
+              .then((o): CustomerHit => o.customer)
+              .catch((caught: unknown) => (caught instanceof ApiError && caught.status === 404 ? undefined : Promise.reject(caught)))
+          : undefined,
+        needCustomer
+          ? new CustomerPetQuery()
+              .id(customer)
+              .run(apiSession())
+              .then((o): PetHit[] => o.pets)
+              .catch(() => [] as PetHit[])
+          : undefined,
+        needSlots
+          ? new FreeSlotQuery()
+              .unit(unitId!)
+              .date(s.date)
+              .services(s.services)
+              .run(apiSession())
+              .then((o) => o.slots)
+          : undefined,
       ]);
       return {
         ...(catalog && { catalog: { services: catalog[0], categories: catalog[1] } }),
@@ -406,9 +438,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     if (services.length !== s.services.length) s.services = services;
     const teams = new Set(services.map((id) => SERVICE_TEAMS[known.get(id)!.category]));
     s.servicesError =
-      teams.size > 1
-        ? t('schedule.new.oneTeam', { teams: [...teams].map((team) => TEAM_LABELS[team ?? ''] ?? team).join(t('schedule.team.and')) })
-        : '';
+      teams.size > 1 ? t('schedule.new.oneTeam', { teams: [...teams].map((team) => TEAM_LABELS[team ?? ''] ?? team).join(t('schedule.team.and')) }) : '';
   }
 
   private showProfessionals(): void {
@@ -418,7 +448,10 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const choices = [{ id: undefined as number | undefined, label: t('schedule.allProfessionals') }, ...[...people].map(([id, label]) => ({ id, label }))];
     const current = s.professionalChoices[s.professionalFilter]?.id;
     if (choices.map((c) => c.label).join() !== s.professionalChoices.map((c) => c.label).join()) s.professionalChoices = choices;
-    s.professionalFilter = Math.max(0, choices.findIndex((c) => c.id === current));
+    s.professionalFilter = Math.max(
+      0,
+      choices.findIndex((c) => c.id === current),
+    );
   }
 
   /** Os horários por profissional, com os filtros de profissional e de "a partir de". */
@@ -431,7 +464,8 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       if (who !== undefined && slot.professionalId !== who) continue;
       if (from !== undefined && minutesOf(slot.start) < from) continue;
       let group = groups.get(slot.professionalId);
-      if (!group) groups.set(slot.professionalId, (group = { professionalId: slot.professionalId, professionalName: slot.professionalName, slots: [], label: '' }));
+      if (!group)
+        groups.set(slot.professionalId, (group = { professionalId: slot.professionalId, professionalName: slot.professionalName, slots: [], label: '' }));
       group.slots.push({ start: slot.start, label: slot.start.slice(11, 16) });
     }
     for (const group of groups.values()) {

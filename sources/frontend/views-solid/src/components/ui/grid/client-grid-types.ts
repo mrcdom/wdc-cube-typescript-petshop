@@ -39,4 +39,5 @@ export type ClientGridProps<T> = {
   rowHeight?: number;
 };
 
-export type Item<T> = { kind: 'group'; key: string; id: string; label: string; count: number; sums: Record<string, number>; open: boolean } | { kind: 'row'; key: string; row: T };
+export type Item<T> =
+  { kind: 'group'; key: string; id: string; label: string; count: number; sums: Record<string, number>; open: boolean } | { kind: 'row'; key: string; row: T };

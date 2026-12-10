@@ -154,7 +154,8 @@ export const it = {
     addRoot: '+ Categoria di primo livello',
     graphViews: 'Cosa mostra il grafo',
     arrange: 'Disponi ad albero',
-    graphHint: 'Con "Collega" attivo, trascina da una categoria all’altra per metterle in relazione; senza, trascinare sposta. Doppio clic rinomina; il tasto destro apre il menu.',
+    graphHint:
+      'Con "Collega" attivo, trascina da una categoria all’altra per metterle in relazione; senza, trascinare sposta. Doppio clic rinomina; il tasto destro apre il menu.',
     graph: 'Grafo delle categorie',
     focus: 'Categoria in primo piano',
     name: 'Nome',

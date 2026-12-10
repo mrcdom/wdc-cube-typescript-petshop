@@ -3,25 +3,20 @@
  *
  * `POST /pets/:id/prontuario` — escreve no prontuário (só veterinário ou gerente; o HTML é sanitizado). 201 com a anotação.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import { PetErrors, type MedicalNoteRow } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { PetErrors, type MedicalNoteRow } from './pet_types';
 
 /** Escreve no prontuário. */
 export class MedicalNoteCreate extends RestAction<MedicalNoteCreate.Outcome> {
   static override readonly route: RestRoute = {
-    method: "POST",
-    path: "/pets/:id/prontuario",
+    method: 'POST',
+    path: '/pets/:id/prontuario',
   };
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 
@@ -33,12 +28,12 @@ export class MedicalNoteCreate extends RestAction<MedicalNoteCreate.Outcome> {
 
   /** A anotação (HTML). */
   html(html: string): this {
-    return this.bodyField("html", html);
+    return this.bodyField('html', html);
   }
 
   /** Os anexos (ids de `/arquivos`). */
   attachmentIds(ids: readonly number[]): this {
-    return this.bodyField("attachmentIds", [...ids]);
+    return this.bodyField('attachmentIds', [...ids]);
   }
 
   protected override decode(reply: RestReply): MedicalNoteCreate.Outcome {

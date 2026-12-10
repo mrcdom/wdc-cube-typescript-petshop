@@ -17,7 +17,6 @@ import { PetWeightTabScope, type WeightPoint } from './pet-weight-tab.scope';
 import { apiSession } from '../../../../infra/index';
 import { type PetRow, PetUpdate } from 'petshop-shared-api';
 
-
 /** As pesagens para leitura, em ordem de data, com a variação de uma para a outra. */
 export function weightPoints(weights: readonly { date: string; grams: number }[]): WeightPoint[] {
   const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
@@ -35,15 +34,15 @@ export function weightPoints(weights: readonly { date: string; grams: number }[]
 }
 
 /** Aba "Peso". */
-export class PetWeightTabPresenter
-  extends ChildPresenter<PetRecordPresenter, PetWeightTabScope>
-  implements PetRecordTabPresenter<PetWeightTabScope>
-{
+export class PetWeightTabPresenter extends ChildPresenter<PetRecordPresenter, PetWeightTabScope> implements PetRecordTabPresenter<PetWeightTabScope> {
   private pet: PetRow | undefined;
 
   constructor(owner: PetRecordPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PetWeightTabScope()));
+    super(
+      owner,
+      untracked(() => new PetWeightTabScope()),
+    );
     const s = this.scope;
     s.newDate = todayIso();
     s.onSyncDate = (date) => untracked(() => (s.newDate = date ? isoOfDate(date) : ''));
@@ -64,7 +63,6 @@ export class PetWeightTabPresenter
     this.pet = pet;
     this.scope.points = weightPoints(pet.weights);
   }
-
 
   private async add(): Promise<void> {
     const s = this.scope;

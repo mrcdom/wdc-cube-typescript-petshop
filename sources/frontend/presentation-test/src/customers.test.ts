@@ -2,13 +2,7 @@
  * Tutores (lote A): lista no servidor (filtros, ordem e página no endereço, do conceito) e cadastro
  * num diálogo; as regras 6, 16 e 17.
  */
-import {
-  CustomerDetailScope,
-  CustomerFormScope,
-  CustomerListScope,
-  CustomerNewScope,
-  CustomerPetsTabScope,
-} from 'petshop-frontend-presentation/customers';
+import { CustomerDetailScope, CustomerFormScope, CustomerListScope, CustomerNewScope, CustomerPetsTabScope } from 'petshop-frontend-presentation/customers';
 import { CustomerGet, CustomerQuery } from 'petshop-shared-api';
 import { apiSession } from 'petshop-frontend-presentation/infra';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';

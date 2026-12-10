@@ -74,8 +74,6 @@ export class CashWithdrawalScope extends Scope {
   /** Aviso de valor acima da gaveta (sangria). */
   get amountError(): string {
     const amount = this.amount;
-    return this.kindIndex === 0 && amount && this.drawer !== undefined && amount > this.drawer
-      ? t('cash.withdrawal.tooBig')
-      : '';
+    return this.kindIndex === 0 && amount && this.drawer !== undefined && amount > this.drawer ? t('cash.withdrawal.tooBig') : '';
   }
 }

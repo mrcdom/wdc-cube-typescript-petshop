@@ -45,7 +45,8 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     for (const item of sale.items) {
       if (item.kind !== 'produto') continue;
       const level = await data.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
-      if (!level || level.quantity < item.quantity) throw fail(Errors.StockShort, 'sales.stockShort', { item: await itemName(data, item), quantity: level?.quantity ?? 0 });
+      if (!level || level.quantity < item.quantity)
+        throw fail(Errors.StockShort, 'sales.stockShort', { item: await itemName(data, item), quantity: level?.quantity ?? 0 });
     }
     const card = payments.some((p) => p.method === 'credito' || p.method === 'debito');
     // simulação: cartão com valor terminado em 13 centavos é recusado

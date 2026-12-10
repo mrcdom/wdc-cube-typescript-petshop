@@ -24,11 +24,11 @@ function csvCells(line: string, sep: string): string[] {
   for (let i = 0; i < line.length; i++) {
     const c = line[i]!;
     if (quoted) {
-      if (c === '"' && line[i + 1] === '"') (cell += '"'), i++;
+      if (c === '"' && line[i + 1] === '"') ((cell += '"'), i++);
       else if (c === '"') quoted = false;
       else cell += c;
     } else if (c === '"') quoted = true;
-    else if (c === sep) cells.push(cell), (cell = '');
+    else if (c === sep) (cells.push(cell), (cell = ''));
     else cell += c;
   }
   cells.push(cell);
@@ -64,12 +64,16 @@ export class ProductImportResource extends ProductImport {
 
   async #import(csv: string, i18n: Translator): Promise<ImportResult> {
     const caller = this.deps;
-    const lines = csv.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
+    const lines = csv
+      .replace(/^﻿/, '')
+      .split(/\r?\n/)
+      .filter((l) => l.trim());
     if (!lines.length) throw fail(ProductImport.Errors.FileEmpty, 'catalog.fileEmpty');
     const sep = (lines[0]!.match(/;/g)?.length ?? 0) >= (lines[0]!.match(/,/g)?.length ?? 0) ? ';' : ',';
     const header = csvCells(lines[0]!, sep).map((h) => h.toLowerCase());
     const col = (name: string) => header.indexOf(name);
-    for (const required of ['nome', 'categoria', 'preco']) if (col(required) < 0) throw fail(ProductImport.Errors.ColumnMissing, 'catalog.columnMissing', { column: required });
+    for (const required of ['nome', 'categoria', 'preco'])
+      if (col(required) < 0) throw fail(ProductImport.Errors.ColumnMissing, 'catalog.columnMissing', { column: required });
     const money = (text: string) => Math.round(Number(text.replace(/\./g, '').replace(',', '.')) * 100);
     const result: ImportResult = { created: 0, updated: 0, errors: [] };
     const bySku = new Map((await caller.data.products.list(new ProductCriteria())).map((p) => [p.sku, p]));
@@ -102,7 +106,10 @@ export class ProductImportResource extends ProductImport {
           result.created++;
         }
       } catch (caught) {
-        result.errors.push({ line: index + 2, message: caught instanceof HttpError ? i18n.t(caught.msg) : caught instanceof Error ? caught.message : String(caught) });
+        result.errors.push({
+          line: index + 2,
+          message: caught instanceof HttpError ? i18n.t(caught.msg) : caught instanceof Error ? caught.message : String(caught),
+        });
       }
     }
     return result;

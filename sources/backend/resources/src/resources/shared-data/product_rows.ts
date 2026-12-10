@@ -22,9 +22,9 @@ export async function categoryPath(data: PetshopData, categoryId: number): Promi
 export async function categoryAndDescendants(data: PetshopData, categoryId: number): Promise<Set<number>> {
   const ids = new Set([categoryId]);
   const all = await data.categories.list(new CategoryCriteria());
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
-    for (const c of all) if (c.parentId !== null && ids.has(c.parentId) && !ids.has(c.id)) ids.add(c.id), (grew = true);
+    for (const c of all) if (c.parentId !== null && ids.has(c.parentId) && !ids.has(c.id)) (ids.add(c.id), (grew = true));
   }
   return ids;
 }

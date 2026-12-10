@@ -11,7 +11,25 @@ import * as echarts from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import { createEffect, onCleanup, onSettled, type Element } from 'solid-js';
 
-echarts.use([LineChart, BarChart, PieChart, GaugeChart, TreemapChart, SunburstChart, GraphChart, TreeChart, MapChart, GeoComponent, VisualMapComponent, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, SVGRenderer]);
+echarts.use([
+  LineChart,
+  BarChart,
+  PieChart,
+  GaugeChart,
+  TreemapChart,
+  SunburstChart,
+  GraphChart,
+  TreeChart,
+  MapChart,
+  GeoComponent,
+  VisualMapComponent,
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  DataZoomComponent,
+  MarkLineComponent,
+  SVGRenderer,
+]);
 
 import { CHART_COLORS, type ChartProps } from './chart';
 

@@ -9,7 +9,12 @@ export function PedigreeNode(props: { item: PedigreeItem; onOpen: (id: number) =
   const item = () => props.item;
   return (
     <div class="ped-branch">
-      <button type="button" class={['ped-node', `ped-${item().sex}`]} disabled={item().petId === undefined} onClick={() => item().petId !== undefined && props.onOpen(item().petId!)}>
+      <button
+        type="button"
+        class={['ped-node', `ped-${item().sex}`]}
+        disabled={item().petId === undefined}
+        onClick={() => item().petId !== undefined && props.onOpen(item().petId!)}
+      >
         <Show when={item().photoUrl}>
           <img src={item().photoUrl} alt="" />
         </Show>

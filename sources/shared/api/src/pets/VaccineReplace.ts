@@ -3,32 +3,22 @@
  *
  * `PUT /pets/:id/vacinas` — troca a lista de vacinas do pet (as sem id são novas; as que faltam, excluídas). Devolve a lista gravada.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestProfiles,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import type { Profile } from "../session/session_types";
-import { PetErrors, type Vaccine, type VaccineFields } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import type { Profile } from '../session/session_types';
+import { PetErrors, type Vaccine, type VaccineFields } from './pet_types';
 
 /** Troca as vacinas do pet. */
 export class VaccineReplace extends RestAction<VaccineReplace.Outcome> {
   static override readonly route: RestRoute = {
-    method: "PUT",
-    path: "/pets/:id/vacinas",
+    method: 'PUT',
+    path: '/pets/:id/vacinas',
   };
-  static override readonly profiles: RestProfiles = [
-    "gerente",
-    "recepcao",
-    "veterinario",
-  ] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario'] satisfies Profile[];
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

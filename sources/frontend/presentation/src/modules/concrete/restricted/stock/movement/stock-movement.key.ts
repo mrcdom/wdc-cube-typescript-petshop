@@ -24,7 +24,6 @@ export const MOVEMENT_KINDS = ['entrada', 'saida', 'ajuste'] as const;
 /** Tipo. */
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 
-
 /** Keys de `/loja/estoque/movimento`. */
 export class StockMovementKeys extends StockKeys {
   static override readonly place = StockKeys.place.child('movimento', async (app: RootPresenter) => {
@@ -49,5 +48,4 @@ export class StockMovementKeys extends StockKeys {
   set kind(value: MovementKind | undefined) {
     this._intent.setParameter(P.kind, value === MOVEMENT_KINDS[0] ? undefined : value);
   }
-
 }

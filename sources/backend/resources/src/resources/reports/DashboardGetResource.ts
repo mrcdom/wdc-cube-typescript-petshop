@@ -22,91 +22,97 @@ export class DashboardGetResource extends DashboardGet {
   override async run(session: ServerSession): Promise<DashboardGet.Outcome> {
     const { data } = this.deps;
     const ctx: ReportContext = { data, user: session.currentUser, i18n: session.i18n, query: this.queryParams };
-      const scope = await scopeOf(ctx, '30d');
-      const now = data.context.now();
-      const today = scope.today;
-      const nowAbs = absMinutes(now);
-      const tomorrow = addDays(today, 1);
-      const todayVisits = await visitsBetween(ctx, scope.units, today, tomorrow);
-      const count = (statuses: string[]) => todayVisits.filter((v) => statuses.includes(v.status)).length;
-      const categories = new Map((await data.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
-      const units = await Promise.all(scope.units.map(async (id) => (await data.units.fetchById(id))!));
-      // ocupação: minutos agendados ÷ capacidade dos profissionais do dia
-      let capacity = 0;
-      let booked = 0;
-      for (const unit of units) {
-        const hours = openHours(unit, today);
-        if (!hours) continue;
-        for (const user of await data.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinario', 'banho_tosa']))) {
-          if (workUnitOf(user, today) === unit.id) capacity += hours[1] - hours[0];
+    const scope = await scopeOf(ctx, '30d');
+    const now = data.context.now();
+    const today = scope.today;
+    const nowAbs = absMinutes(now);
+    const tomorrow = addDays(today, 1);
+    const todayVisits = await visitsBetween(ctx, scope.units, today, tomorrow);
+    const count = (statuses: string[]) => todayVisits.filter((v) => statuses.includes(v.status)).length;
+    const categories = new Map((await data.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
+    const units = await Promise.all(scope.units.map(async (id) => (await data.units.fetchById(id))!));
+    // ocupação: minutos agendados ÷ capacidade dos profissionais do dia
+    let capacity = 0;
+    let booked = 0;
+    for (const unit of units) {
+      const hours = openHours(unit, today);
+      if (!hours) continue;
+      for (const user of await data.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinario', 'banho_tosa']))) {
+        if (workUnitOf(user, today) === unit.id) capacity += hours[1] - hours[0];
+      }
+    }
+    for (const v of todayVisits) {
+      const category = categories.get(v.serviceIds[0]!) ?? '';
+      if (v.status !== 'cancelado' && CATEGORY_PROFILE[category] !== 'recepcao') booked += minutesOf(v.end) - minutesOf(v.start);
+    }
+    const sales = await paidSales(ctx, scope);
+    const todaySales = sales.filter((s) => s.at.startsWith(today));
+    const revenue = todaySales.reduce((s, x) => s + x.total, 0);
+    const monthStart = `${today.slice(0, 8)}01`;
+    const monthRevenue = (await paidSales(ctx, { ...scope, from: monthStart })).reduce((s, x) => s + x.total, 0);
+    const goal = units.reduce((s, u) => s + u.monthlyGoal, 0);
+    const daily = new Map<string, { date: string; revenue: number; count: number }>();
+    for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++) daily.set(isoOfDay(d), { date: isoOfDay(d), revenue: 0, count: 0 });
+    for (const s of sales) {
+      const row = daily.get(s.at.slice(0, 10))!;
+      row.revenue += s.total;
+      row.count++;
+    }
+    const top = new Map<number, { quantity: number; revenue: number }>();
+    for (const s of sales) {
+      for (const i of s.items) {
+        if (i.kind !== 'produto') continue;
+        const t = top.get(i.refId) ?? { quantity: 0, revenue: 0 };
+        t.quantity += i.quantity;
+        t.revenue += i.price * i.quantity - i.discount;
+        top.set(i.refId, t);
+      }
+    }
+    const alerts = await memo(data, `alertas:${scope.units.join(',')}:${today}`, [data.stock], async () => {
+      let lowStock = 0;
+      let expiring = 0;
+      const limit = addDays(today, 30);
+      for (const u of scope.units) {
+        for (const l of await data.stock.list(new StockLevelCriteria().unitId().eq(u))) {
+          if (stockStatus(l) !== 'ok') lowStock++;
+          if (l.expires && l.expires <= limit) expiring++;
         }
       }
-      for (const v of todayVisits) {
-        const category = categories.get(v.serviceIds[0]!) ?? '';
-        if (v.status !== 'cancelado' && CATEGORY_PROFILE[category] !== 'recepcao') booked += minutesOf(v.end) - minutesOf(v.start);
-      }
-      const sales = await paidSales(ctx, scope);
-      const todaySales = sales.filter((s) => s.at.startsWith(today));
-      const revenue = todaySales.reduce((s, x) => s + x.total, 0);
-      const monthStart = `${today.slice(0, 8)}01`;
-      const monthRevenue = (await paidSales(ctx, { ...scope, from: monthStart })).reduce((s, x) => s + x.total, 0);
-      const goal = units.reduce((s, u) => s + u.monthlyGoal, 0);
-      const daily = new Map<string, { date: string; revenue: number; count: number }>();
-      for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++) daily.set(isoOfDay(d), { date: isoOfDay(d), revenue: 0, count: 0 });
-      for (const s of sales) {
-        const row = daily.get(s.at.slice(0, 10))!;
-        row.revenue += s.total;
-        row.count++;
-      }
-      const top = new Map<number, { quantity: number; revenue: number }>();
-      for (const s of sales) {
-        for (const i of s.items) {
-          if (i.kind !== 'produto') continue;
-          const t = top.get(i.refId) ?? { quantity: 0, revenue: 0 };
-          t.quantity += i.quantity;
-          t.revenue += i.price * i.quantity - i.discount;
-          top.set(i.refId, t);
-        }
-      }
-      const alerts = await memo(data, `alertas:${scope.units.join(',')}:${today}`, [data.stock], async () => {
-        let lowStock = 0;
-        let expiring = 0;
-        const limit = addDays(today, 30);
-        for (const u of scope.units) {
-          for (const l of await data.stock.list(new StockLevelCriteria().unitId().eq(u))) {
-            if (stockStatus(l) !== 'ok') lowStock++;
-            if (l.expires && l.expires <= limit) expiring++;
-          }
-        }
-        return { lowStock, expiring };
-      });
-      const topProducts = await Promise.all(
-        [...top]
-          .sort((a, b) => b[1].quantity - a[1].quantity)
-          .slice(0, 20)
-          .map(async ([id, t]) => {
-            const name = await itemName(data, { kind: 'produto', refId: id, quantity: 0, price: 0, discount: 0 });
-            return { id, name, shortName: (await data.products.fetchById(id))?.line ?? name, ...t };
-          }),
-      );
-      const campaigns = (await data.campaigns.list(new CampaignCriteria().status().ne('rascunho')))
-        .filter((c) => c.bannerId)
-        .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
-      // depois de hoje = a partir do dia seguinte (os inícios têm minutos; sem sentinela de texto, que o SQL recusa)
-      const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
-      const next = await Promise.all(
-        todayVisits
-          .concat(later.filter((v) => v.start > `${today}T23:59`))
-          .filter((v) => (v.status === 'agendado' || v.status === 'confirmado') && absMinutes(v.start) >= nowAbs)
-          .sort((a, b) => a.start.localeCompare(b.start))
-          .slice(0, 8)
-          .map((v) => visitRow(data, v)),
-      );
-      return this.outcome({
-        dashboard: {
+      return { lowStock, expiring };
+    });
+    const topProducts = await Promise.all(
+      [...top]
+        .sort((a, b) => b[1].quantity - a[1].quantity)
+        .slice(0, 20)
+        .map(async ([id, t]) => {
+          const name = await itemName(data, { kind: 'produto', refId: id, quantity: 0, price: 0, discount: 0 });
+          return { id, name, shortName: (await data.products.fetchById(id))?.line ?? name, ...t };
+        }),
+    );
+    const campaigns = (await data.campaigns.list(new CampaignCriteria().status().ne('rascunho')))
+      .filter((c) => c.bannerId)
+      .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
+    // depois de hoje = a partir do dia seguinte (os inícios têm minutos; sem sentinela de texto, que o SQL recusa)
+    const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
+    const next = await Promise.all(
+      todayVisits
+        .concat(later.filter((v) => v.start > `${today}T23:59`))
+        .filter((v) => (v.status === 'agendado' || v.status === 'confirmado') && absMinutes(v.start) >= nowAbs)
+        .sort((a, b) => a.start.localeCompare(b.start))
+        .slice(0, 8)
+        .map((v) => visitRow(data, v)),
+    );
+    return this.outcome({
+      dashboard: {
         date: today,
         units: scope.units,
-        visits: { total: todayVisits.length, done: count(['pronto', 'entregue']), inProgress: count(['em_atendimento']), upcoming: count(['agendado', 'confirmado']), cancelled: count(['cancelado']) },
+        visits: {
+          total: todayVisits.length,
+          done: count(['pronto', 'entregue']),
+          inProgress: count(['em_atendimento']),
+          upcoming: count(['agendado', 'confirmado']),
+          cancelled: count(['cancelado']),
+        },
         occupancy: capacity ? Math.min(1, booked / capacity) : 0,
         sales: { count: todaySales.length, revenue, ticket: todaySales.length ? Math.round(revenue / todaySales.length) : 0 },
         goal: { monthly: goal, achieved: monthRevenue, ratio: goal ? monthRevenue / goal : 0 },
@@ -116,6 +122,6 @@ export class DashboardGetResource extends DashboardGet {
         next,
         alerts,
       },
-      });
+    });
   }
 }

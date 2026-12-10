@@ -13,10 +13,12 @@ import { SignInScope } from './sign-in.scope';
 
 /** Tela de login. */
 export class SignInPresenter extends CubePresenter<RootPresenter, SignInScope> {
-
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SignInScope()));
+    super(
+      app,
+      untracked(() => new SignInScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {

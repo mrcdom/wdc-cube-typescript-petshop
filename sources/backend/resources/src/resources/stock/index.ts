@@ -10,13 +10,7 @@ import { StockMovementCreateResource } from './StockMovementCreateResource';
 import { StockMovementQueryResource } from './StockMovementQueryResource';
 import { StockQueryResource } from './StockQueryResource';
 
-export {
-  InventoryCreateResource,
-  StockLevelUpdateResource,
-  StockMovementCreateResource,
-  StockMovementQueryResource,
-  StockQueryResource,
-};
+export { InventoryCreateResource, StockLevelUpdateResource, StockMovementCreateResource, StockMovementQueryResource, StockQueryResource };
 
 /** Os Resources do assunto, na ordem de busca do roteador. */
 export const STOCK_RESOURCES: readonly ResourceClass[] = [

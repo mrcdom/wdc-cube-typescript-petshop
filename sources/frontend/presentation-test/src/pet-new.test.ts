@@ -63,7 +63,16 @@ describe('cadastrar pet', () => {
     expect(detail.petCount).toBe(petCount + 1);
     for (const card of cards) expect(petsTab.pets).toContain(card);
     const stored = (await new PetGet().id(id).run(apiSession())).pet;
-    expect(stored).toMatchObject({ customerId: 7, name: 'Paçoca', speciesId: 'cao', size: 'G', sex: 'F', birth: '2024-03-10', neutered: true, allergies: 'frango' });
+    expect(stored).toMatchObject({
+      customerId: 7,
+      name: 'Paçoca',
+      speciesId: 'cao',
+      size: 'G',
+      sex: 'F',
+      birth: '2024-03-10',
+      neutered: true,
+      allergies: 'frango',
+    });
 
     // fotos: envio pela zona de arquivos; a primeira vira a principal
     const photos = record.tabBody as PetPhotosTabScope;

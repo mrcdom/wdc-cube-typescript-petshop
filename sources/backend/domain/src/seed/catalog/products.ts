@@ -52,7 +52,18 @@ export function generateProducts(ctx: SeedContext, categories: readonly Category
     const price = Math.round((min + (max - min) * rng.next() ** 1.7) / 100) * 100 - 10;
     const tags = [...leaf.tags.filter((t) => leaf.tags.length === 1 || rng.chance(0.7))];
     if (!tags.length) tags.push(leaf.tags[0]!);
-    for (const [tag, p] of [['premium', 0.18], ['super-premium', 0.06], ['natural', 0.1], ['hipoalergenico', 0.05], ['grain-free', 0.04], ['sem-corantes', 0.08], ['promocao', 0.1], ['lancamento', 0.06], ['importado', 0.07], ['eco', 0.05]] as const) {
+    for (const [tag, p] of [
+      ['premium', 0.18],
+      ['super-premium', 0.06],
+      ['natural', 0.1],
+      ['hipoalergenico', 0.05],
+      ['grain-free', 0.04],
+      ['sem-corantes', 0.08],
+      ['promocao', 0.1],
+      ['lancamento', 0.06],
+      ['importado', 0.07],
+      ['eco', 0.05],
+    ] as const) {
       if (rng.chance(p)) tags.push(tag);
     }
     const suppliers = suppliersByRoot.get(rootOf(category)) ?? allSuppliers;

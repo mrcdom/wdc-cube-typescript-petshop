@@ -48,7 +48,10 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new DashboardScope()));
+    super(
+      app,
+      untracked(() => new DashboardScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -168,7 +171,13 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     const cards = next.map((entry) => entry.card.scope);
     if (!sameList(cards, this.scope.cards)) this.scope.cards = cards;
     const hidden = CARD_IDS.filter((id) => !wanted.includes(id)).map((id) => ({ id, label: CARD_LABELS[id] }));
-    if (!sameList(hidden.map((h) => h.id), this.scope.hidden.map((h) => h.id))) this.scope.hidden = hidden;
+    if (
+      !sameList(
+        hidden.map((h) => h.id),
+        this.scope.hidden.map((h) => h.id),
+      )
+    )
+      this.scope.hidden = hidden;
     this.scope.isDefault = sameList(wanted, DEFAULT_CARDS);
   }
 

@@ -19,10 +19,13 @@
     "clean": "rimraf -g \"sources/*/*/lib\" \"sources/*/*/build\" \"sources/*/*/dist\" \"sources/*/*/*.tsbuildinfo\"",
     "docker:prepare": "node scripts/docker-prepare.mjs",
     "docker:up": "node scripts/docker-prepare.mjs && docker compose up -d --build",
-    "dev:nest": "pnpm --filter petshop-backend-nest run start:dev"
+    "dev:nest": "pnpm --filter petshop-backend-nest run start:dev",
+    "format": "prettier --write \"sources/*/*/src/**/*.{ts,tsx,css}\" \"sources/*/*/test/**/*.ts\" \"sources/*/*/*.config.ts\" \"*.{json,yaml,md}\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"sources/*/*/src/**/*.{ts,tsx,css}\" \"sources/*/*/test/**/*.ts\" \"sources/*/*/*.config.ts\" \"*.{json,yaml,md}\" \"docs/**/*.md\""
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "prettier": "3.10.2",
     "rimraf": "^6.1.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

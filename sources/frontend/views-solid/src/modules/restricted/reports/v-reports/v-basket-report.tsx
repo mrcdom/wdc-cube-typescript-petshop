@@ -16,7 +16,10 @@ export function BasketReportView(props: ViewProps<BasketReportScope>): Element {
     const max = Math.max(1, ...others.map((node) => node.weight));
     const R = 180;
     return {
-      tooltip: { formatter: (p: { dataType: string; data: { name?: string; weight?: number; center?: boolean } }) => (p.dataType === 'node' ? (p.data.center ? p.data.name : t('reports.basket.together', { name: p.data.name, count: p.data.weight })) : '') },
+      tooltip: {
+        formatter: (p: { dataType: string; data: { name?: string; weight?: number; center?: boolean } }) =>
+          p.dataType === 'node' ? (p.data.center ? p.data.name : t('reports.basket.together', { name: p.data.name, count: p.data.weight })) : '',
+      },
       series: [
         {
           type: 'graph',
@@ -25,7 +28,21 @@ export function BasketReportView(props: ViewProps<BasketReportScope>): Element {
           label: { show: true, position: 'right', fontSize: 11, formatter: (p: { data: { shortName?: string } }) => p.data.shortName ?? '' },
           lineStyle: { color: cssVar('--brand-600'), opacity: 0.5, curveness: 0 },
           data: [
-            ...(center ? [{ id: String(center.id), name: center.name, shortName: center.shortName, center: true, x: 0, y: 0, symbolSize: 34, itemStyle: { color: cssVar('--brand-800') }, label: { position: 'bottom', fontWeight: 700 } }] : []),
+            ...(center
+              ? [
+                  {
+                    id: String(center.id),
+                    name: center.name,
+                    shortName: center.shortName,
+                    center: true,
+                    x: 0,
+                    y: 0,
+                    symbolSize: 34,
+                    itemStyle: { color: cssVar('--brand-800') },
+                    label: { position: 'bottom', fontWeight: 700 },
+                  },
+                ]
+              : []),
             ...others.map((node, index) => {
               const angle = (2 * Math.PI * index) / Math.max(1, others.length);
               return {
@@ -41,14 +58,19 @@ export function BasketReportView(props: ViewProps<BasketReportScope>): Element {
               };
             }),
           ],
-          links: center ? others.map((node) => ({ source: String(center.id), target: String(node.id), lineStyle: { width: 1 + (node.weight / max) * 6 } })) : [],
+          links: center
+            ? others.map((node) => ({ source: String(center.id), target: String(node.id), lineStyle: { width: 1 + (node.weight / max) * 6 } }))
+            : [],
         },
       ],
     };
   };
   return (
     <TabFrame tab={s}>
-      <Card title={s.centerName ? t('reports.basket.withCenter', { name: s.centerName }) : t('reports.tabs.cesta')} actions={<span class="muted">{t('reports.basket.hint')}</span>}>
+      <Card
+        title={s.centerName ? t('reports.basket.withCenter', { name: s.centerName }) : t('reports.tabs.cesta')}
+        actions={<span class="muted">{t('reports.basket.hint')}</span>}
+      >
         <Chart
           option={option()}
           height={520}

@@ -85,22 +85,22 @@ roteador neutro).
 
 ### Assuntos e ações (100)
 
-| Assunto | Ações |
-| --- | --- |
-| `session` | SessionCreate, SessionDelete, SessionGet, SessionRecover |
-| `units` | UnitGet, UnitQuery, UnitUpdate, UserCreate, UserDelete, UserGet, UserQuery, UserUpdate |
-| `files` | FileCreate, FileGet |
-| `demo` | PetImageGet, ProductImageGet, AvatarImageGet, CustomerImageGet, BannerImageGet, UnitLogoGet, TaskGet, DemoConfigGet, DemoConfigUpdate, DemoStateGet, DemoRestore |
-| `customers` | CepGet, CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate |
-| `pets` | BreedQuery, MedicalNoteCreate, MedicalNoteQuery, PedigreeGet, PetCreate, PetDelete, PetGet, PetPhotoCreate, PetQuery, PetUpdate, SpeciesQuery, VaccineQuery, VaccineReplace |
-| `schedule` | FreeSlotQuery, ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate |
-| `catalog` | CategoryQuery, CategoryUpdate, ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate, TagQuery |
-| `stock` | InventoryCreate, StockLevelUpdate, StockMovementCreate, StockMovementQuery, StockQuery |
-| `suppliers` | PurchaseOrderCreate, PurchaseOrderQuery, PurchaseOrderUpdate, SupplierCreate, SupplierDelete, SupplierGet, SupplierQuery, SupplierUpdate |
-| `sales` | PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate |
-| `cash` | CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterGet, CashRegisterQuery |
-| `campaigns` | CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate |
-| `reports` | DashboardGet, ReportGet, ReportQuery |
+| Assunto     | Ações                                                                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `session`   | SessionCreate, SessionDelete, SessionGet, SessionRecover                                                                                                                    |
+| `units`     | UnitGet, UnitQuery, UnitUpdate, UserCreate, UserDelete, UserGet, UserQuery, UserUpdate                                                                                      |
+| `files`     | FileCreate, FileGet                                                                                                                                                         |
+| `demo`      | PetImageGet, ProductImageGet, AvatarImageGet, CustomerImageGet, BannerImageGet, UnitLogoGet, TaskGet, DemoConfigGet, DemoConfigUpdate, DemoStateGet, DemoRestore            |
+| `customers` | CepGet, CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate                                                    |
+| `pets`      | BreedQuery, MedicalNoteCreate, MedicalNoteQuery, PedigreeGet, PetCreate, PetDelete, PetGet, PetPhotoCreate, PetQuery, PetUpdate, SpeciesQuery, VaccineQuery, VaccineReplace |
+| `schedule`  | FreeSlotQuery, ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate       |
+| `catalog`   | CategoryQuery, CategoryUpdate, ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate, TagQuery                                               |
+| `stock`     | InventoryCreate, StockLevelUpdate, StockMovementCreate, StockMovementQuery, StockQuery                                                                                      |
+| `suppliers` | PurchaseOrderCreate, PurchaseOrderQuery, PurchaseOrderUpdate, SupplierCreate, SupplierDelete, SupplierGet, SupplierQuery, SupplierUpdate                                    |
+| `sales`     | PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate                                                                                    |
+| `cash`      | CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterGet, CashRegisterQuery                                                                               |
+| `campaigns` | CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate                                                                                |
+| `reports`   | DashboardGet, ReportGet, ReportQuery                                                                                                                                        |
 
 ### Ajudantes comuns (depois da junção dos assuntos)
 
@@ -183,7 +183,7 @@ Exemplo: `units` (já convertido; copie dele). Para cada rota do assunto em `sou
    setters por campo com `bodyField`), `decode`/`encode` e o `namespace` com `Fields`, `Outcome` e `Errors`.
    Exporte no `index.ts` do assunto e em `sources/shared/api/src/index.ts`.
 3. **Resources** — `sources/backend/resources/src/resources/<assunto>/<Ação>Resource.ts`: `extends` a ação, `constructor(private readonly
-   deps: ResourceDeps)`, `override async run(session: ServerSession)`. Traga o corpo da função `run(ctx)` antiga:
+deps: ResourceDeps)`, `override async run(session: ServerSession)`. Traga o corpo da função `run(ctx)` antiga:
    `ctx.data` → `this.deps.data`, `ctx.user` → `session.currentUser`, `ctx.server` → `this.deps.server`,
    `ctx.i18n` → `session.i18n`, `idParam(ctx)` → `pathId(this.pathParams['id'])`, `bodyOf(ctx)` →
    `objectBody(this.body)`, `ctx.request.formData()` → `formBody(this.body)`, `ctx.query.get('x')` →
@@ -199,7 +199,7 @@ Exemplo: `units` (já convertido; copie dele). Para cada rota do assunto em `sou
 5. **Nest** — `sources/backend/nest/src/<assunto>/<assunto>.controller.ts`: um `@Controller` por prefixo de caminho; cada
    método com `@Get/@Post...`, `@Action(Ação)`, `@CurrentSession()`, `@Deps()`, `@Param('id', IdPipe)`,
    `@Query('x')`, `@Body()` (cru) e `return execute(new AçãoResource(deps).id(id).fields(body as Ação.Fields),
-   session)`. Multipart: `@Body()` já é o `FormData` (`.form(body as FormData)`). Registre o módulo em `app.module.ts` **antes** de `FallbackModule`. Rota pública: a ação diz
+session)`. Multipart: `@Body()` já é o `FormData` (`.form(body as FormData)`). Registre o módulo em `app.module.ts` **antes** de `FallbackModule`. Rota pública: a ação diz
    (`profiles = 'public'`); rota sem simulação: `@NoSimulation()`.
 6. **Apresentação** — troque cada `XxxApi.INSTANCE.metodo(...)` por `(await new Ação()...run(apiSession())).campo`
    e apague o `*.api.ts` (ou a parte dele) e a sua exportação no `index.ts` do módulo. `caught instanceof ApiError`
@@ -221,15 +221,29 @@ Ação (`sources/shared/api/src/units/UnitUpdate.ts`), nova:
 export class UnitUpdate extends RestAction<UnitUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/unidades/:id' };
   static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
-  id(id: number): this { this.pathParams['id'] = id; return this; }
-  name(name: string): this { return this.bodyField('name', name); }
-  changes(changes: UnitChanges): this { this.body = changes; return this; }
-  protected override decode(reply: RestReply) { return this.decoded(reply, { unit: reply.body as Unit }); }
-  override encode(outcome: UnitUpdate.Outcome): RestResponse { return { status: outcome.status, body: outcome.unit }; }
+  id(id: number): this {
+    this.pathParams['id'] = id;
+    return this;
+  }
+  name(name: string): this {
+    return this.bodyField('name', name);
+  }
+  changes(changes: UnitChanges): this {
+    this.body = changes;
+    return this;
+  }
+  protected override decode(reply: RestReply) {
+    return this.decoded(reply, { unit: reply.body as Unit });
+  }
+  override encode(outcome: UnitUpdate.Outcome): RestResponse {
+    return { status: outcome.status, body: outcome.unit };
+  }
 }
 export namespace UnitUpdate {
   export type Fields = UnitChanges;
-  export interface Outcome extends RestOutcome { unit: Unit }
+  export interface Outcome extends RestOutcome {
+    unit: Unit;
+  }
   export const Errors = { NotFound: UnitErrors.UnitNotFound, NotYourUnit: UnitErrors.Forbidden, Invalid: UnitErrors.Invalid } as const;
 }
 ```
@@ -244,7 +258,9 @@ depois (`sources/backend/resources/src/resources/units/UnitUpdateResource.ts`):
 
 ```ts
 export class UnitUpdateResource extends UnitUpdate {
-  constructor(private readonly deps: ResourceDeps) { super(); }
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
   override async run(session: ServerSession): Promise<UnitUpdate.Outcome> {
     const caller = { data: this.deps.data, user: session.currentUser };
     const id = pathId(this.pathParams['id']);
@@ -286,19 +302,19 @@ Teste da apresentação, antes:
 
 ### Assuntos restantes (86 rotas)
 
-| Assunto (`sources/shared/api/src/…`) | Arquivo de rotas de hoje | Rotas | Quais |
-| --- | --- | --- | --- |
-| `customers` | `customers.ts` | 8 | `GET/POST /tutores`, `GET/PUT/DELETE /tutores/:id`, `GET /tutores/:id/pets`, `GET /tutores/:id/historico`, `GET /cep/:cep` |
-| `pets` | `customers.ts` | 13 | `GET/POST /pets`, `GET/PUT/DELETE /pets/:id`, `GET/PUT /pets/:id/vacinas`, `GET/POST /pets/:id/prontuario`, `POST /pets/:id/fotos` (envio), `GET /pets/:id/genealogia`, `GET /especies`, `GET /racas` |
-| `schedule` | `schedule.ts` | 11 | `GET/POST /agenda`, `GET /agenda/livres`, `GET/PATCH /agenda/:id`, `POST /agenda/:id/eventos`, `GET /servicos/categorias`, `GET/POST /servicos`, `PUT /servicos/:id`, `PATCH /servicos/precos` |
-| `catalog` | `catalog.ts` | 9 | `GET/POST /produtos`, `GET/PUT/DELETE /produtos/:id`, `POST /produtos/importar` (envio + tarefa), `GET/PUT /categorias`, `GET /tags` |
-| `stock` | `catalog.ts` | 5 | `GET /estoque`, `GET/POST /estoque/movimentos`, `POST /estoque/inventario`, `PUT /estoque/:produto/:unidade` |
-| `suppliers` | `catalog.ts` | 8 | `GET/POST /fornecedores`, `GET/PUT/DELETE /fornecedores/:id`, `GET/POST /fornecedores/:id/pedidos`, `PUT /fornecedores/:id/pedidos/:pedido` |
-| `sales` | `sales.ts` | 7 | `GET/POST /vendas`, `GET /vendas/exportacao` (arquivo), `GET/PATCH /vendas/:id`, `POST /vendas/:id/pagamentos` (tarefa), `GET /vendas/:id/recibo` (texto) |
-| `cash` | `sales.ts` | 5 | `GET/POST /caixas`, `GET /caixas/:id`, `POST /caixas/:id/movimentos`, `POST /caixas/:id/fechamento` |
-| `campaigns` | `campaigns.ts` | 6 | `GET/POST /campanhas`, `GET/PUT/DELETE /campanhas/:id`, `POST /campanhas/:id/publico` |
-| `reports` | `reports.ts` | 3 | `GET /painel`, `GET /relatorios`, `GET /relatorios/:nome` |
-| `demo` | `demo.ts` | 11 | `GET /img/{pet,produto,avatar,tutor,banner,unidade}/:file` (imagens: `url(session)`), `GET /tarefas/:id` (`TaskGet`), `GET/PUT /_demo/config`, `POST /_demo/restaurar`, `GET /_demo/estado` |
+| Assunto (`sources/shared/api/src/…`) | Arquivo de rotas de hoje | Rotas | Quais                                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `customers`                          | `customers.ts`           | 8     | `GET/POST /tutores`, `GET/PUT/DELETE /tutores/:id`, `GET /tutores/:id/pets`, `GET /tutores/:id/historico`, `GET /cep/:cep`                                                                            |
+| `pets`                               | `customers.ts`           | 13    | `GET/POST /pets`, `GET/PUT/DELETE /pets/:id`, `GET/PUT /pets/:id/vacinas`, `GET/POST /pets/:id/prontuario`, `POST /pets/:id/fotos` (envio), `GET /pets/:id/genealogia`, `GET /especies`, `GET /racas` |
+| `schedule`                           | `schedule.ts`            | 11    | `GET/POST /agenda`, `GET /agenda/livres`, `GET/PATCH /agenda/:id`, `POST /agenda/:id/eventos`, `GET /servicos/categorias`, `GET/POST /servicos`, `PUT /servicos/:id`, `PATCH /servicos/precos`        |
+| `catalog`                            | `catalog.ts`             | 9     | `GET/POST /produtos`, `GET/PUT/DELETE /produtos/:id`, `POST /produtos/importar` (envio + tarefa), `GET/PUT /categorias`, `GET /tags`                                                                  |
+| `stock`                              | `catalog.ts`             | 5     | `GET /estoque`, `GET/POST /estoque/movimentos`, `POST /estoque/inventario`, `PUT /estoque/:produto/:unidade`                                                                                          |
+| `suppliers`                          | `catalog.ts`             | 8     | `GET/POST /fornecedores`, `GET/PUT/DELETE /fornecedores/:id`, `GET/POST /fornecedores/:id/pedidos`, `PUT /fornecedores/:id/pedidos/:pedido`                                                           |
+| `sales`                              | `sales.ts`               | 7     | `GET/POST /vendas`, `GET /vendas/exportacao` (arquivo), `GET/PATCH /vendas/:id`, `POST /vendas/:id/pagamentos` (tarefa), `GET /vendas/:id/recibo` (texto)                                             |
+| `cash`                               | `sales.ts`               | 5     | `GET/POST /caixas`, `GET /caixas/:id`, `POST /caixas/:id/movimentos`, `POST /caixas/:id/fechamento`                                                                                                   |
+| `campaigns`                          | `campaigns.ts`           | 6     | `GET/POST /campanhas`, `GET/PUT/DELETE /campanhas/:id`, `POST /campanhas/:id/publico`                                                                                                                 |
+| `reports`                            | `reports.ts`             | 3     | `GET /painel`, `GET /relatorios`, `GET /relatorios/:nome`                                                                                                                                             |
+| `demo`                               | `demo.ts`                | 11    | `GET /img/{pet,produto,avatar,tutor,banner,unidade}/:file` (imagens: `url(session)`), `GET /tarefas/:id` (`TaskGet`), `GET/PUT /_demo/config`, `POST /_demo/restaurar`, `GET /_demo/estado`           |
 
 `files` já está convertido (referência de multipart e de `RestUrlAction`). As rotas `{ run(ctx) }` que guardam
 envios (`POST /pets/:id/fotos`) usam `saveUploads(ctx)`; ao converter, passe a `storeUploads(caller,

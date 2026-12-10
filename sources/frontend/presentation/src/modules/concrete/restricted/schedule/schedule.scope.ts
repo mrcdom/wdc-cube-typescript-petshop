@@ -193,11 +193,17 @@ export class ScheduleScope extends Scope {
   }
 
   get professionalIndex(): number {
-    return Math.max(0, this.professionals.findIndex((option) => option.value === this.professional));
+    return Math.max(
+      0,
+      this.professionals.findIndex((option) => option.value === this.professional),
+    );
   }
 
   get kindIndex(): number {
-    return Math.max(0, this.kinds.findIndex((option) => option.value === this.kind));
+    return Math.max(
+      0,
+      this.kinds.findIndex((option) => option.value === this.kind),
+    );
   }
 
   /** "18 atendimentos · 2 cancelados". */

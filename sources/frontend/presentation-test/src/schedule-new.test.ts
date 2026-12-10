@@ -71,7 +71,14 @@ describe('novo agendamento (assistente)', () => {
     wizard.onSyncNotes('Primeira visita.');
     await wizard.onConfirm();
     await h.settle();
-    expect(server.create).toHaveBeenCalledWith({ unitId: 1, petId: 22, serviceIds: [1, 2], professionalId: 11, start: `${DAY}T14:00`, notes: 'Primeira visita.' });
+    expect(server.create).toHaveBeenCalledWith({
+      unitId: 1,
+      petId: 22,
+      serviceIds: [1, 2],
+      professionalId: 11,
+      start: `${DAY}T14:00`,
+      notes: 'Primeira visita.',
+    });
     expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     expect(server.list.mock.calls.length).toBeGreaterThan(loads);

@@ -3,31 +3,22 @@
  *
  * `DELETE /pets/:id` — exclui um pet sem atendimentos (vacinas e prontuário vão junto; os filhos perdem o pai ou a mãe). 204.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestProfiles,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import type { Profile } from "../session/session_types";
-import { PetErrors } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import type { Profile } from '../session/session_types';
+import { PetErrors } from './pet_types';
 
 /** Exclui um pet. */
 export class PetDelete extends RestAction<PetDelete.Outcome> {
   static override readonly route: RestRoute = {
-    method: "DELETE",
-    path: "/pets/:id",
+    method: 'DELETE',
+    path: '/pets/:id',
   };
-  static override readonly profiles: RestProfiles = [
-    "gerente",
-    "recepcao",
-  ] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['gerente', 'recepcao'] satisfies Profile[];
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

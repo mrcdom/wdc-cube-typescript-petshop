@@ -49,7 +49,10 @@ export class ServicesScope extends Scope {
   onNew = Scope.ASYNC_ACTION;
 
   get tabIndex(): number {
-    return Math.max(0, this.tabs.findIndex((tab) => tab.id === this.category));
+    return Math.max(
+      0,
+      this.tabs.findIndex((tab) => tab.id === this.category),
+    );
   }
 
   get hasPending(): boolean {

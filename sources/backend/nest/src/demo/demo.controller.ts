@@ -5,7 +5,14 @@
  */
 import { Body, Controller, Get, Post, Put } from '@nestjs/common';
 import { DemoConfigGet, DemoConfigUpdate, DemoRestore, DemoStateGet } from 'petshop-shared-api';
-import { DemoConfigGetResource, DemoConfigUpdateResource, DemoRestoreResource, DemoStateGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  DemoConfigGetResource,
+  DemoConfigUpdateResource,
+  DemoRestoreResource,
+  DemoStateGetResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute } from '../actions';
 
 @Controller('_demo')

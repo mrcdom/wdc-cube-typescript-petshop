@@ -8,8 +8,16 @@ export class MedicalNoteCriteria extends PetshopCriteria {
   readonly #petId = this.comparable<number>('petId');
   readonly #vetId = this.comparable<number>('vetId');
   readonly #date = this.comparable<string>('date');
-  noteId() { return this.#noteId; }
-  petId() { return this.#petId; }
-  vetId() { return this.#vetId; }
-  date() { return this.#date; }
+  noteId() {
+    return this.#noteId;
+  }
+  petId() {
+    return this.#petId;
+  }
+  vetId() {
+    return this.#vetId;
+  }
+  date() {
+    return this.#date;
+  }
 }

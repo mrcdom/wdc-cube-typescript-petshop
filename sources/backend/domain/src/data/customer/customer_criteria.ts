@@ -17,17 +17,37 @@ export class CustomerCriteria extends PetshopCriteria {
   readonly #balance = this.comparable<number>('balance');
   readonly #marketing = this.comparable<boolean>('marketing');
   readonly #situation = this.own(new SituationCriterion<this>(this, 'situation', () => this.situationDay));
-  marketing() { return this.#marketing; }
-  customerId() { return this.#customerId; }
-  unitId() { return this.#unitId; }
-  cpf() { return this.#cpf; }
-  name() { return this.#name; }
-  email() { return this.#email; }
-  referredBy() { return this.#referredBy; }
-  createdAt() { return this.#createdAt; }
-  balance() { return this.#balance; }
+  marketing() {
+    return this.#marketing;
+  }
+  customerId() {
+    return this.#customerId;
+  }
+  unitId() {
+    return this.#unitId;
+  }
+  cpf() {
+    return this.#cpf;
+  }
+  name() {
+    return this.#name;
+  }
+  email() {
+    return this.#email;
+  }
+  referredBy() {
+    return this.#referredBy;
+  }
+  createdAt() {
+    return this.#createdAt;
+  }
+  balance() {
+    return this.#balance;
+  }
   /** A situação no dia de `on(dia)`. */
-  situation() { return this.#situation; }
+  situation() {
+    return this.#situation;
+  }
   /** O dia de referência da situação. */
   on(day: string): this {
     this.situationDay = day;

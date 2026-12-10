@@ -88,7 +88,10 @@ describe('paginação, ordenação e filtros no servidor', () => {
 
   it('busca sem acento e sem caixa; categoria com as descendentes; tags; faixa de preço; estoque', async () => {
     const client = await signedIn();
-    const racao = await client.json<Page<{ name: string; categoryPath: string[]; tags: string[]; price: number; stockStatus: string }>>('GET', '/produtos?q=RACAO%20filhotes&size=100');
+    const racao = await client.json<Page<{ name: string; categoryPath: string[]; tags: string[]; price: number; stockStatus: string }>>(
+      'GET',
+      '/produtos?q=RACAO%20filhotes&size=100',
+    );
     expect(racao.total).toBeGreaterThan(0);
     expect(racao.items.every((p) => /ração/i.test(p.name) && /filhote/i.test(`${p.name} ${p.categoryPath.join(' ')}`))).toBe(true);
     const categories = await client.json<{ id: number; name: string; parentId: number | null }[]>('GET', '/categorias');
@@ -130,7 +133,12 @@ describe('persistência (diário)', () => {
   it('alteração sobrevive a outra instância (F5 / worker reiniciado); restaurar limpa', async () => {
     const store = newStore();
     const client = await signedIn(testApi(store));
-    const created = await client.json<{ id: number }>('POST', '/tutores', { name: 'Tutora Nova', cpf: '529.982.247-25', phones: ['(11) 98888-7777'], unitId: 1 }, 201);
+    const created = await client.json<{ id: number }>(
+      'POST',
+      '/tutores',
+      { name: 'Tutora Nova', cpf: '529.982.247-25', phones: ['(11) 98888-7777'], unitId: 1 },
+      201,
+    );
     expect(created.id).toBe(2401);
     await client.json('PUT', '/pets/1', { name: 'Renomeado' });
 
@@ -159,7 +167,12 @@ describe('persistência (diário)', () => {
     const form = new FormData();
     const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
     form.append('file', new File([png], 'foto.png', { type: 'image/png' }));
-    const result = await client.json<{ files: { id: number }[]; pet: { photoIds: number[]; mainPhotoId: number; photoUrl: string } }>('POST', '/pets/5/fotos', form, 201);
+    const result = await client.json<{ files: { id: number }[]; pet: { photoIds: number[]; mainPhotoId: number; photoUrl: string } }>(
+      'POST',
+      '/pets/5/fotos',
+      form,
+      201,
+    );
     const id = result.files[0]!.id;
     expect(result.pet).toMatchObject({ photoIds: [id], mainPhotoId: id, photoUrl: `arquivos/${id}` });
     const again = new Client(testApi(store));
@@ -200,12 +213,20 @@ describe('agenda', () => {
     const slots = await client.json<{ professionalId: number; start: string; end: string }[]>('GET', `/agenda/livres?unidade=1&data=${day}&servicos=26`);
     expect(slots.length).toBeGreaterThan(0);
     const slot = slots[0]!;
-    const visit = await client.json<{ id: number; status: string; end: string }>('POST', '/agenda', { unitId: 1, petId: 1, serviceIds: [26], professionalId: slot.professionalId, start: slot.start }, 201);
+    const visit = await client.json<{ id: number; status: string; end: string }>(
+      'POST',
+      '/agenda',
+      { unitId: 1, petId: 1, serviceIds: [26], professionalId: slot.professionalId, start: slot.start },
+      201,
+    );
     expect(visit).toMatchObject({ status: 'agendado', end: slot.end });
     const again = await client.call('POST', '/agenda', { unitId: 1, petId: 2, serviceIds: [26], professionalId: slot.professionalId, start: slot.start });
     expect(again.status).toBe(409);
 
-    const dayList = await client.json<{ id: number; professionalId: number; start: string; status: string; category: string }[]>('GET', `/agenda?unidade=1&de=${day}&profissional=${slot.professionalId}`);
+    const dayList = await client.json<{ id: number; professionalId: number; start: string; status: string; category: string }[]>(
+      'GET',
+      `/agenda?unidade=1&de=${day}&profissional=${slot.professionalId}`,
+    );
     const other = dayList.find((v) => v.id !== visit.id && v.status !== 'cancelado' && v.category !== 'hospedagem')!;
     const move = await client.call('PATCH', `/agenda/${visit.id}`, { start: other.start });
     expect(move.status).toBe(409);
@@ -229,11 +250,21 @@ describe('PDV', () => {
     const client = await signedIn(testApi(newStore(), { clock: () => clock }));
     const sale = await client.json<{ id: number; status: string }>('POST', '/vendas', { unitId: 1, customerId: 1 }, 201);
     const product = (await client.json<Page<{ id: number; price: number; stock: number }>>('GET', '/produtos?unidade=1&estoque=ok&ativo=1&size=25')).items[0]!;
-    const cart = await client.json<{ total: number; items: unknown[] }>('PATCH', `/vendas/${sale.id}`, { items: [{ kind: 'produto', refId: product.id, quantity: 2 }, { kind: 'servico', refId: 1, quantity: 1, size: 'G' }] });
+    const cart = await client.json<{ total: number; items: unknown[] }>('PATCH', `/vendas/${sale.id}`, {
+      items: [
+        { kind: 'produto', refId: product.id, quantity: 2 },
+        { kind: 'servico', refId: 1, quantity: 1, size: 'G' },
+      ],
+    });
     expect(cart.items).toHaveLength(2);
     const total = cart.total;
     expect((await client.call('POST', `/vendas/${sale.id}/pagamentos`, { payments: [{ method: 'pix', amount: total - 1 }] })).status).toBe(422);
-    const { taskId } = await client.json<{ taskId: number }>('POST', `/vendas/${sale.id}/pagamentos`, { payments: [{ method: total % 100 === 13 ? 'pix' : 'debito', amount: total }] }, 202);
+    const { taskId } = await client.json<{ taskId: number }>(
+      'POST',
+      `/vendas/${sale.id}/pagamentos`,
+      { payments: [{ method: total % 100 === 13 ? 'pix' : 'debito', amount: total }] },
+      202,
+    );
     const pending = await client.json<{ done: boolean; progress: number }>('GET', `/tarefas/${taskId}`);
     expect(pending.done).toBe(false);
     clock = 10_000;
@@ -251,7 +282,15 @@ describe('PDV', () => {
 describe('imagens, relatórios e saneamento', () => {
   it('SVG gerados (pet, produto, avatar, banner, unidade) e 404', async () => {
     const client = new Client(testApi());
-    for (const path of ['/img/pet/1.svg', '/img/pet/3600.svg?v=2', '/img/produto/42.svg', '/img/avatar/1.svg', '/img/tutor/7.svg', '/img/banner/1.svg', '/img/unidade/2.svg']) {
+    for (const path of [
+      '/img/pet/1.svg',
+      '/img/pet/3600.svg?v=2',
+      '/img/produto/42.svg',
+      '/img/avatar/1.svg',
+      '/img/tutor/7.svg',
+      '/img/banner/1.svg',
+      '/img/unidade/2.svg',
+    ]) {
       const response = await client.call('GET', path);
       expect(response.status, path).toBe(200);
       expect(response.headers.get('Content-Type')).toContain('image/svg+xml');
@@ -277,7 +316,12 @@ describe('imagens, relatórios e saneamento', () => {
 
   it('prontuário: HTML saneado na entrada; só veterinário/gerente escreve', async () => {
     const client = await signedIn(testApi(), 'carla');
-    const note = await client.json<{ html: string }>('POST', '/pets/1/prontuario', { html: '<p onclick="x()">Ok<script>alert(1)</script><a href="javascript:x">l</a><img src=x onerror=y></p>' }, 201);
+    const note = await client.json<{ html: string }>(
+      'POST',
+      '/pets/1/prontuario',
+      { html: '<p onclick="x()">Ok<script>alert(1)</script><a href="javascript:x">l</a><img src=x onerror=y></p>' },
+      201,
+    );
     expect(note.html).toBe('<p>Ok<a>l</a><img src="x"></p>');
     const davi = await signedIn(client.api, 'davi');
     expect((await davi.call('POST', '/pets/1/prontuario', { html: 'x' })).status).toBe(403);

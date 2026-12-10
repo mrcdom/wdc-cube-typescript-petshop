@@ -37,10 +37,7 @@ export function doseStatus(next: string | null, today: string): DoseStatus {
 const statusLabel = (status: DoseStatus) => t(`pets.vaccines.status.${status}`);
 
 /** Aba "Vacinas". */
-export class PetVaccinesTabPresenter
-  extends ChildPresenter<PetRecordPresenter, PetVaccinesTabScope>
-  implements PetRecordTabPresenter<PetVaccinesTabScope>
-{
+export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, PetVaccinesTabScope> implements PetRecordTabPresenter<PetVaccinesTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
   /** O que está gravado (para desfazer). */
@@ -50,7 +47,10 @@ export class PetVaccinesTabPresenter
 
   constructor(owner: PetRecordPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PetVaccinesTabScope()));
+    super(
+      owner,
+      untracked(() => new PetVaccinesTabScope()),
+    );
     const s = this.scope;
     s.onCommitRow = this.action(async (input: VaccineInput) => this.commitRow(input));
     s.onDeleteRow = this.action(async (key: string) => this.deleteRow(key));
@@ -66,7 +66,10 @@ export class PetVaccinesTabPresenter
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        new VaccineQuery().id(petId).run(apiSession()).then((o) => o.vaccines),
+        new VaccineQuery()
+          .id(petId)
+          .run(apiSession())
+          .then((o) => o.vaccines),
         (list) => this.apply(token, list),
         (caught) => this.fail(token, caught),
       );
@@ -111,25 +114,33 @@ export class PetVaccinesTabPresenter
 
   private deleteRow(key: string): void {
     if (this.scope.readOnly) return;
-    this.show(this.drafts().filter((item) => item.key !== key), true);
+    this.show(
+      this.drafts().filter((item) => item.key !== key),
+      true,
+    );
   }
 
   private show(list: readonly Draft[], dirty: boolean): void {
     const today = todayIso();
     const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date));
-    this.scope.rows = reuseRows(this.scope.rows, sorted, (item) => item.key, (item, reuse) => {
-      const row = reuse ?? new VaccineRowScope();
-      row.identity = item.key;
-      row.id = item.id;
-      row.name = item.name;
-      row.date = item.date;
-      row.batch = item.batch;
-      row.next = item.next ?? '';
-      row.status = doseStatus(item.next, today);
-      row.statusLabel = item.next ? t('pets.vaccines.statusAt', { status: statusLabel(row.status), date: formatDate(item.next) }) : statusLabel(row.status);
-      row.update = this.update;
-      return row;
-    });
+    this.scope.rows = reuseRows(
+      this.scope.rows,
+      sorted,
+      (item) => item.key,
+      (item, reuse) => {
+        const row = reuse ?? new VaccineRowScope();
+        row.identity = item.key;
+        row.id = item.id;
+        row.name = item.name;
+        row.date = item.date;
+        row.batch = item.batch;
+        row.next = item.next ?? '';
+        row.status = doseStatus(item.next, today);
+        row.statusLabel = item.next ? t('pets.vaccines.statusAt', { status: statusLabel(row.status), date: formatDate(item.next) }) : statusLabel(row.status);
+        row.update = this.update;
+        return row;
+      },
+    );
     this.scope.dirty = dirty;
     if (!dirty) this.scope.saveError = undefined;
   }
@@ -141,7 +152,12 @@ export class PetVaccinesTabPresenter
     s.saving = true;
     s.saveError = undefined;
     try {
-      const list = (await new VaccineReplace().id(petId).vaccines(this.drafts().map(({ key: _key, ...fields }) => fields)).run(apiSession())).vaccines;
+      const list = (
+        await new VaccineReplace()
+          .id(petId)
+          .vaccines(this.drafts().map(({ key: _key, ...fields }) => fields))
+          .run(apiSession())
+      ).vaccines;
       this.apply(++this.pending, list);
       this.owner.vaccinesSaved(petId, list); // o resumo mostra a próxima dose
     } catch (caught) {

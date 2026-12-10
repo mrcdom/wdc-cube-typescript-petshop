@@ -24,7 +24,13 @@ export async function storeUploads(caller: Caller, form: FormData, field = 'file
     const type = file.type || 'application/octet-stream';
     if (!accept.test(type)) throw fail(FileErrors.BadType, 'files.type', { type });
     if (file.size > MAX_FILE_BYTES) throw fail(FileErrors.TooLarge, 'files.size', { name: file.name });
-    const record = await caller.data.fileRecords.create({ name: file.name || 'arquivo', type, size: file.size, createdAt: caller.data.context.now(), userId: caller.user.id });
+    const record = await caller.data.fileRecords.create({
+      name: file.name || 'arquivo',
+      type,
+      size: file.size,
+      createdAt: caller.data.context.now(),
+      userId: caller.user.id,
+    });
     await caller.data.files.put({ id: record.id, type, data: await file.arrayBuffer() });
     records.push(record);
   }

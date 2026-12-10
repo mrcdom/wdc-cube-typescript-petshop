@@ -6,12 +6,7 @@
 import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { SortTerm } from '../../../../../domain/index';
-import {
-  CUSTOMER_PAGE_SIZE,
-  CUSTOMER_STATUS_CODES,
-  CUSTOMER_STATUS_LABELS,
-  type CustomerStatus,
-} from '../customers-table';
+import { CUSTOMER_PAGE_SIZE, CUSTOMER_STATUS_CODES, CUSTOMER_STATUS_LABELS, type CustomerStatus } from '../customers-table';
 import type { CustomerSituation } from 'petshop-shared-api';
 
 /** Pedido de consulta vindo da grade: ordem (códigos das colunas) e página (a partir de 1). */
@@ -80,7 +75,10 @@ export class CustomerListScope extends Scope {
 
   /** As escolhas do filtro de situação, com "Todos" na frente. */
   get statusOptions(): { code: CustomerStatus | undefined; label: string }[] {
-    return [{ code: undefined, label: t('customers.list.allStatuses') }, ...CUSTOMER_STATUS_CODES.map((code) => ({ code, label: CUSTOMER_STATUS_LABELS[code] }))];
+    return [
+      { code: undefined, label: t('customers.list.allStatuses') },
+      ...CUSTOMER_STATUS_CODES.map((code) => ({ code, label: CUSTOMER_STATUS_LABELS[code] })),
+    ];
   }
 
   /** Posição do filtro de situação nas escolhas. */

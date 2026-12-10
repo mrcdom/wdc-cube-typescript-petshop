@@ -3,26 +3,21 @@
  *
  * `GET /tutores/:id/pets` — os pets do tutor.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import { CustomerErrors } from "./customer_types";
-import type { PetRow } from "../pets/pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { CustomerErrors } from './customer_types';
+import type { PetRow } from '../pets/pet_types';
 
 /** Os pets do tutor. */
 export class CustomerPetQuery extends RestAction<CustomerPetQuery.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/tutores/:id/pets",
+    method: 'GET',
+    path: '/tutores/:id/pets',
   };
 
   /** O tutor. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

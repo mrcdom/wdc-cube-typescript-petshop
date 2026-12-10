@@ -47,9 +47,7 @@ export function SupplierListView(props: ViewProps<SupplierListScope>): Element {
         loading={s.loading}
         error={s.error}
         empty={s.search ? t('suppliers.list.emptySearch') : t('suppliers.list.empty')}
-        footer={
-          <Pagination page={page()} pageSize={s.query.pageSize} total={s.total} onPage={(p) => void s.onQuery({ ...s.query, pageIndex: p - 1 })} />
-        }
+        footer={<Pagination page={page()} pageSize={s.query.pageSize} total={s.total} onPage={(p) => void s.onQuery({ ...s.query, pageIndex: p - 1 })} />}
       />
     </div>
   );

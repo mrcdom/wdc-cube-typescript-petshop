@@ -16,7 +16,6 @@ const P = {
   category: `${PREFIX}a`,
 } as const;
 
-
 /** Keys de `/loja/estoque/inventario`. */
 export class StockCountKeys extends StockKeys {
   static override readonly place = StockKeys.place.child('inventario', async (app: RootPresenter) => {
@@ -32,5 +31,4 @@ export class StockCountKeys extends StockKeys {
   set category(value: number | undefined) {
     this._intent.setParameter(P.category, value);
   }
-
 }

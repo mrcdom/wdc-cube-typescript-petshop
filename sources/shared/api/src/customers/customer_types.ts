@@ -4,9 +4,9 @@
  * Assunto `customers` (recursos `/tutores` e `/cep`): o tutor, a linha da lista, o histórico, o endereço de um CEP,
  * os campos do cadastro e os erros comuns às ações do assunto.
  */
-import { restError, RestErrors } from "../rest_error";
-import type { SaleSummary } from "../sales/sale_types";
-import type { VisitRow } from "../schedule/schedule_types";
+import { restError, RestErrors } from '../rest_error';
+import type { SaleSummary } from '../sales/sale_types';
+import type { VisitRow } from '../schedule/schedule_types';
 
 /** Tutor (cliente). */
 export interface Customer {
@@ -26,7 +26,7 @@ export interface Customer {
 }
 
 /** Situação do tutor, como a API a calcula (ativo nos últimos meses, inativo, devedor). */
-export type CustomerSituation = "ativo" | "inativo" | "devedor";
+export type CustomerSituation = 'ativo' | 'inativo' | 'devedor';
 
 /** Linha de tutor da API: o cadastro com a contagem de pets, a situação e a unidade. */
 export type CustomerRow = Customer & {
@@ -74,33 +74,13 @@ export interface CustomerFields {
  */
 export const CustomerErrors = {
   /** O tutor não existe. */
-  NotFound: restError(
-    404,
-    "nao_encontrado",
-    "customers.customer_not_found",
-    "tutor inexistente",
-  ),
+  NotFound: restError(404, 'nao_encontrado', 'customers.customer_not_found', 'tutor inexistente'),
   /** O CPF já é de outro tutor. */
-  CpfTaken: restError(
-    409,
-    "conflito",
-    "customers.cpf_taken",
-    "CPF já cadastrado",
-  ),
+  CpfTaken: restError(409, 'conflito', 'customers.cpf_taken', 'CPF já cadastrado'),
   /** O tutor tem atendimentos ou compras e não pode ser excluído. */
-  InUse: restError(
-    409,
-    "conflito",
-    "customers.customer_in_use",
-    "tutor com atendimentos ou compras",
-  ),
+  InUse: restError(409, 'conflito', 'customers.customer_in_use', 'tutor com atendimentos ou compras'),
   /** CEP fora das faixas conhecidas. */
-  CepNotFound: restError(
-    404,
-    "nao_encontrado",
-    "customers.cep_not_found",
-    "CEP desconhecido",
-  ),
+  CepNotFound: restError(404, 'nao_encontrado', 'customers.cep_not_found', 'CEP desconhecido'),
   /** Campo inválido (nome, CPF, telefones, e-mail, CEP, indicação, unidade): genérico. */
   Invalid: RestErrors.Validation,
 } as const;

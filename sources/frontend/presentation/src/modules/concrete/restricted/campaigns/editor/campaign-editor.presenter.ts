@@ -8,7 +8,16 @@
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import type { Campaign } from '../../../../../domain/index';
 import { I18n, t } from '../../../../../i18n/i18n';
-import { BannerImageGet, CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignUpdate, type CampaignDraft, type CampaignStatus } from 'petshop-shared-api';
+import {
+  BannerImageGet,
+  CampaignAudience,
+  CampaignCreate,
+  CampaignDelete,
+  CampaignGet,
+  CampaignUpdate,
+  type CampaignDraft,
+  type CampaignStatus,
+} from 'petshop-shared-api';
 import { apiSession } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, parseAudience, writeAudience } from '../audience';
@@ -35,7 +44,10 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CampaignEditorScope()));
+    super(
+      app,
+      untracked(() => new CampaignEditorScope()),
+    );
   }
 
   override release(): void {
@@ -238,9 +250,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       this.scope.campaignId = saved.id;
       this.show(saved);
       this.say(
-        status === 'agendada'
-          ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) })
-          : t('campaigns.editor.draftSaved'),
+        status === 'agendada' ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) }) : t('campaigns.editor.draftSaved'),
       );
       if (created) this.updateHistory(); // a campanha nova ganhou id: a identidade mudou
       this.listScreen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)

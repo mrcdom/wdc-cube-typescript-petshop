@@ -63,7 +63,8 @@ export function generateSales(
   const sellable = services.filter((s) => s.category !== 'hospedagem' && s.prices.M > 0);
   const customersByUnit = new Map<number, Customer[]>();
   for (const c of customers) customersByUnit.set(c.unitId, [...(customersByUnit.get(c.unitId) ?? []), c]);
-  const sellers = (unitId: number) => users.filter((u) => (u.profile === 'caixa' || u.profile === 'recepcao' || u.profile === 'gerente') && u.unitIds.includes(unitId));
+  const sellers = (unitId: number) =>
+    users.filter((u) => (u.profile === 'caixa' || u.profile === 'recepcao' || u.profile === 'gerente') && u.unitIds.includes(unitId));
   const nowMinutes = minutesOf(ctx.now);
   const anchorDay = dayNumber(ctx.anchor);
   const sales: Sale[] = [];
@@ -81,14 +82,21 @@ export function generateSales(
       const register: CashRegister = { id: cash.length + 1, unitId: unit.id, date, opening: CASH_OPENING, movements: [], closing: null, difference: null };
       cash.push(register);
       const span = (closeTime - open) / 600;
-      const expected = SALES_PER_DAY * UNIT_FACTOR[unit.id]! * span * (close - open) / Math.max(1, closeTime - open);
+      const expected = (SALES_PER_DAY * UNIT_FACTOR[unit.id]! * span * (close - open)) / Math.max(1, closeTime - open);
       const count = Math.max(0, Math.round(expected * (0.75 + rng.next() * 0.5)));
       const team = sellers(unit.id);
       const pool = customersByUnit.get(unit.id)!;
       for (let i = 0; i < count; i++) {
         const minute = rng.int(open, Math.max(open, close - 1));
         const items: Sale['items'] = [];
-        const lines = rng.weighted([[1, 18], [2, 24], [3, 22], [4, 16], [5, 11], [6, 9]] as const);
+        const lines = rng.weighted([
+          [1, 18],
+          [2, 24],
+          [3, 22],
+          [4, 16],
+          [5, 11],
+          [6, 9],
+        ] as const);
         const discount = rng.chance(0.1) ? rng.pick([0.05, 0.1]) : 0;
         for (let j = 0; j < lines; j++) {
           if (rng.chance(0.2)) {
@@ -99,14 +107,25 @@ export function generateSales(
           } else {
             const product = productById(Math.max(1, pickProduct()));
             if (items.some((item) => item.kind === 'produto' && item.refId === product.id)) continue;
-            const quantity = rng.weighted([[1, 70], [2, 20], [3, 7], [4, 3]] as const);
+            const quantity = rng.weighted([
+              [1, 70],
+              [2, 20],
+              [3, 7],
+              [4, 3],
+            ] as const);
             items.push({ kind: 'produto', refId: product.id, quantity, price: product.price, discount: Math.round(product.price * quantity * discount) });
           }
         }
         if (!items.length) continue;
         const total = totalOf(items);
         const customer = rng.chance(0.7) ? rng.pick(pool) : null;
-        const method: PaymentMethod = rng.weighted([['dinheiro', 18], ['pix', 32], ['debito', 20], ['credito', 25], ['fiado', customer ? 5 : 0]] as const);
+        const method: PaymentMethod = rng.weighted([
+          ['dinheiro', 18],
+          ['pix', 32],
+          ['debito', 20],
+          ['credito', 25],
+          ['fiado', customer ? 5 : 0],
+        ] as const);
         const payments: Sale['payments'] = [];
         if (method !== 'fiado' && method !== 'dinheiro' && total > 6000 && rng.chance(0.08)) {
           const part = Math.round((total * rng.int(20, 60)) / 100);
@@ -146,7 +165,7 @@ export function generateSales(
     if (rng.chance(0.05)) register.movements.push({ kind: 'suprimento', amount: 5000, at: at(register.date, hours[0] + 30), ...columns('note', CHANGE_FUND) });
     let drawer = register.opening + cashIn;
     for (let k = 0; drawer > 60_000 && k < 2; k++) {
-      const amount = Math.round(drawer * 0.6 / 1000) * 1000;
+      const amount = Math.round((drawer * 0.6) / 1000) * 1000;
       const minute = Math.min(hours[0] + 240 + k * 120, today ? nowMinutes - 5 : hours[1] - 10);
       register.movements.push({ kind: 'sangria', amount, at: at(register.date, minute), ...columns('note', SAFE_DEPOSIT) });
       drawer -= amount;

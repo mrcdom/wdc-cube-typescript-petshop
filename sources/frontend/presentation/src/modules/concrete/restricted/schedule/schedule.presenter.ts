@@ -67,7 +67,10 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ScheduleScope()));
+    super(
+      app,
+      untracked(() => new ScheduleScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -256,11 +259,13 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   private references(): Promise<References> {
     if (!this.refs) {
       const session = apiSession();
-      this.refs = Promise.all([new UnitQuery().run(session), new UserQuery().run(session), new ServiceCategoryQuery().run(session)]).then(([{ units }, { users }, { categories }]) => ({
-        units,
-        users,
-        categories,
-      }));
+      this.refs = Promise.all([new UnitQuery().run(session), new UserQuery().run(session), new ServiceCategoryQuery().run(session)]).then(
+        ([{ units }, { users }, { categories }]) => ({
+          units,
+          users,
+          categories,
+        }),
+      );
       this.refs.catch(() => (this.refs = undefined));
     }
     return this.refs;
@@ -307,7 +312,10 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
         column.droppable = !column.closed;
         column.day = day;
         column.professionalId = undefined;
-        column.cards = this.cardsOf(timed.filter((v) => v.start.startsWith(day)), cards);
+        column.cards = this.cardsOf(
+          timed.filter((v) => v.start.startsWith(day)),
+          cards,
+        );
         columns.push(column);
       }
     } else {
@@ -322,7 +330,10 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
         column.droppable = !closed;
         column.day = day;
         column.professionalId = person.id;
-        column.cards = this.cardsOf(timed.filter((v) => v.professionalId === person.id), cards);
+        column.cards = this.cardsOf(
+          timed.filter((v) => v.professionalId === person.id),
+          cards,
+        );
         columns.push(column);
       }
     }

@@ -58,7 +58,12 @@ export class PetNotesTabScope extends Scope {
 
   /** A anotação tem texto (o editor vazio deixa só marcas). */
   get hasDraft(): boolean {
-    return this.draft.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length > 0;
+    return (
+      this.draft
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .trim().length > 0
+    );
   }
 
   /** "12 anotações". */

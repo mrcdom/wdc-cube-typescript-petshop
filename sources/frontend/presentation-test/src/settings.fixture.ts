@@ -61,7 +61,14 @@ export async function start(location: string) {
     updateUser: mockAction(UserUpdate, (action) => ({ user: { ...USERS[1]!, ...(action.body as object), id: Number(action.pathParams['id']) } })),
     demoConfig: mockAction(DemoConfigGet, () => ({ config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, anchor: '2026-12-04', seedVersion: 1 } })),
     demoState: mockAction(DemoStateGet, () => ({
-      state: { anchor: '2026-12-04', seedVersion: 1, seedMs: 300, config: { latencyMin: 150, latencyMax: 600, failRate: 0.05 }, counts: { tutores: 2400, pets: 3600 }, journal: { changes: 7, blobBytes: 0 } },
+      state: {
+        anchor: '2026-12-04',
+        seedVersion: 1,
+        seedMs: 300,
+        config: { latencyMin: 150, latencyMax: 600, failRate: 0.05 },
+        counts: { tutores: 2400, pets: 3600 },
+        journal: { changes: 7, blobBytes: 0 },
+      },
     })),
     saveDemoConfig: mockAction(DemoConfigUpdate, (action) => ({
       config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, ...(action.body as object), anchor: '2026-12-04', seedVersion: 1 },

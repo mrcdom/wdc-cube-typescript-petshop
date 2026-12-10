@@ -33,7 +33,11 @@ describe('modelo de categorias', () => {
 
     await scope.onSave();
     await h.settle();
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ body: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compativel_com', targetId: 4 }] })]) }));
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compativel_com', targetId: 4 }] })]),
+      }),
+    );
     h.release();
   });
 

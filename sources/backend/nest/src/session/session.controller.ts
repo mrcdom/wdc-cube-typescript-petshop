@@ -7,7 +7,14 @@
  */
 import { Body, Controller, Delete, Get, Module, Post } from '@nestjs/common';
 import { SessionCreate, SessionDelete, SessionGet, SessionRecover } from 'petshop-shared-api';
-import { SessionCreateResource, SessionDeleteResource, SessionGetResource, SessionRecoverResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  SessionCreateResource,
+  SessionDeleteResource,
+  SessionGetResource,
+  SessionRecoverResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute } from '../actions';
 
 @Controller('sessao')

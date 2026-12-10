@@ -9,16 +9,7 @@ import { readPeriod, type Period } from '../../../../components/period-picker/pe
 import { readChoice, readId } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
-import {
-  DEFAULT_REPORT_PERIOD,
-  DEFAULT_TAB,
-  MAP_METRICS,
-  REPORT_TABS,
-  SALES_METRICS,
-  type MapMetric,
-  type ReportTab,
-  type SalesMetric,
-} from './tabs';
+import { DEFAULT_REPORT_PERIOD, DEFAULT_TAB, MAP_METRICS, REPORT_TABS, SALES_METRICS, type MapMetric, type ReportTab, type SalesMetric } from './tabs';
 
 /** Prefixo dos nomes deste arquivo — único no aplicativo. */
 const PREFIX = 're';

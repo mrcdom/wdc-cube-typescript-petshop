@@ -3,16 +3,7 @@
  *
  * Keys de `/loja/vendas` (Vendas): o place e os nomes que ele lê e escreve.
  */
-import {
-  PAYMENT_METHODS,
-  readChoice,
-  readId,
-  readPage,
-  readSort,
-  writeSort,
-  type PaymentMethod,
-  type SortTerm,
-} from '../../../../domain/index';
+import { PAYMENT_METHODS, readChoice, readId, readPage, readSort, writeSort, type PaymentMethod, type SortTerm } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import { SALES_SORTABLE } from './sales-table';

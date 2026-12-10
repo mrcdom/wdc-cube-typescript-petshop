@@ -23,7 +23,12 @@ export function CampaignsView(props: ViewProps<CampaignsScope>): Element {
         }
       />
       <div class="toolbar">
-        <RadioGroup label={t('campaigns.list.statusLabel')} options={s.statusOptions.map((option) => ({ value: option.id || '*', label: option.label }))} value={s.status || '*'} onChange={(value) => void s.onFilter(value === '*' ? '' : value)} />
+        <RadioGroup
+          label={t('campaigns.list.statusLabel')}
+          options={s.statusOptions.map((option) => ({ value: option.id || '*', label: option.label }))}
+          value={s.status || '*'}
+          onChange={(value) => void s.onFilter(value === '*' ? '' : value)}
+        />
       </div>
       <Show when={s.error}>
         <p class="form-error" role="alert">

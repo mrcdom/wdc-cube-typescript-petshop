@@ -32,7 +32,13 @@ export function SaleDetailView(props: ViewProps<SaleDetailScope>): Element {
       fallback={
         <div class="stack">
           {/* sandbox sem scripts: o recibo é HTML montado pela apresentação, só para ler e imprimir */}
-          <iframe ref={(el) => (frame = el)} class="receipt-frame" title={t('sales.detail.receipt')} sandbox="allow-modals allow-same-origin" srcdoc={s.receiptHtml} />
+          <iframe
+            ref={(el) => (frame = el)}
+            class="receipt-frame"
+            title={t('sales.detail.receipt')}
+            sandbox="allow-modals allow-same-origin"
+            srcdoc={s.receiptHtml}
+          />
           <div class="form-actions">
             <Button onClick={() => void s.onHideReceipt()}>{t('sales.detail.backToSale')}</Button>
             <Button variant="primary" onClick={() => frame?.contentWindow?.print()}>

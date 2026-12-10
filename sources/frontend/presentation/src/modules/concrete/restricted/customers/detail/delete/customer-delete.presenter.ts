@@ -24,7 +24,10 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CustomerDeleteScope()));
+    super(
+      app,
+      untracked(() => new CustomerDeleteScope()),
+    );
   }
 
   override release(): void {

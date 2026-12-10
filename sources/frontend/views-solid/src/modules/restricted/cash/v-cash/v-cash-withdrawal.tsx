@@ -24,7 +24,15 @@ export function CashWithdrawalView(props: ViewProps<CashWithdrawalScope>): Eleme
         onChange={(value) => void s.onSelectKind(Number(value))}
       />
       <p class="muted">{s.drawerLabel}</p>
-      <TextField label={t('cash.withdrawal.amount')} value={s.amountText} onInput={s.onSyncAmount} placeholder={t('cash.withdrawal.amountPlaceholder')} error={s.amountError || undefined} description={s.afterLabel} autofocus />
+      <TextField
+        label={t('cash.withdrawal.amount')}
+        value={s.amountText}
+        onInput={s.onSyncAmount}
+        placeholder={t('cash.withdrawal.amountPlaceholder')}
+        error={s.amountError || undefined}
+        description={s.afterLabel}
+        autofocus
+      />
       <TextField label={t('cash.withdrawal.note')} multiline value={s.note} onInput={s.onSyncNote} description={s.noteCountLabel} />
       <div class="form-actions">
         <Button onClick={() => void s.onClose()}>{t('common.cancel')}</Button>

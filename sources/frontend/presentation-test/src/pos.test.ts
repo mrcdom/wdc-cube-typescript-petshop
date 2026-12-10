@@ -71,7 +71,9 @@ describe('PDV: o carrinho', () => {
     fakeServer();
     const search = mockAction(ProductQuery, (action) => ({
       page: {
-        items: (action.queryParams['q'] === 'ra' ? [product(1, 'Ração velha', 1000)] : [product(7, 'Ração Adultos 15 kg', 12990, 0), product(8, 'Ração Filhotes', 8990)]) as ProductRow[],
+        items: (action.queryParams['q'] === 'ra'
+          ? [product(1, 'Ração velha', 1000)]
+          : [product(7, 'Ração Adultos 15 kg', 12990, 0), product(8, 'Ração Filhotes', 8990)]) as ProductRow[],
         total: 2,
         page: 0,
         size: 25,

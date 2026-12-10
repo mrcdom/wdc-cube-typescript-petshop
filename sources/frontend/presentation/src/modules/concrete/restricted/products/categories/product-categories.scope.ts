@@ -153,7 +153,7 @@ export class ProductCategoriesScope extends Scope {
     const blocked = new Set<number>();
     if (this.focus !== undefined) {
       blocked.add(this.focus);
-      for (let grew = true; grew; ) {
+      for (let grew = true; grew;) {
         grew = false;
         for (const item of this.items) {
           if (item.parentId !== null && blocked.has(item.parentId) && !blocked.has(item.id)) {
@@ -163,7 +163,10 @@ export class ProductCategoriesScope extends Scope {
         }
       }
     }
-    return [{ id: null, label: t('products.categories.topLevel') }, ...this.items.filter((item) => !blocked.has(item.id)).map((item) => ({ id: item.id, label: this.pathOf(item.id) }))];
+    return [
+      { id: null, label: t('products.categories.topLevel') },
+      ...this.items.filter((item) => !blocked.has(item.id)).map((item) => ({ id: item.id, label: this.pathOf(item.id) })),
+    ];
   }
 
   get parentIndex(): number {

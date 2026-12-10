@@ -27,7 +27,14 @@ export function UsersSectionView(props: ViewProps<UsersSectionScope>): Element {
           {t('settings.users.add')}
         </Button>
       </div>
-      <DataGrid ariaLabel={t('settings.users.aria')} rowKey={(u) => u.id} columns={userColumns()} rows={s.rows} onRowClick={(u) => void s.onOpenUser(u.id)} loading={s.loading} />
+      <DataGrid
+        ariaLabel={t('settings.users.aria')}
+        rowKey={(u) => u.id}
+        columns={userColumns()}
+        rows={s.rows}
+        onRowClick={(u) => void s.onOpenUser(u.id)}
+        loading={s.loading}
+      />
     </Section>
   );
 }

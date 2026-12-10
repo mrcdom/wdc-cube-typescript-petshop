@@ -3,25 +3,20 @@
  *
  * `GET /pets/:id/genealogia` — o pet, os ascendentes (3 gerações) e os filhos.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import { PetErrors, type Pedigree } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { PetErrors, type Pedigree } from './pet_types';
 
 /** A genealogia do pet. */
 export class PedigreeGet extends RestAction<PedigreeGet.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/pets/:id/genealogia",
+    method: 'GET',
+    path: '/pets/:id/genealogia',
   };
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

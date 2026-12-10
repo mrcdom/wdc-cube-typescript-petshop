@@ -37,7 +37,10 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CashClosingScope()));
+    super(
+      app,
+      untracked(() => new CashClosingScope()),
+    );
   }
 
   override release(): void {

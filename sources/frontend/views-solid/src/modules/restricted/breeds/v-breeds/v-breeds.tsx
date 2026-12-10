@@ -46,7 +46,9 @@ export function BreedsView(props: ViewProps<BreedsScope>): Element {
       children: depth < 2 ? node.children.map((child, index) => toData(child, depth + 1, depth === 0 ? index : branch)) : undefined,
     });
     return {
-      tooltip: { formatter: (p: { data: { name: string; value: number } }) => t('breeds.tooltip', { name: p.data.name, pets: I18n.INSTANCE.number(p.data.value) }) },
+      tooltip: {
+        formatter: (p: { data: { name: string; value: number } }) => t('breeds.tooltip', { name: p.data.name, pets: I18n.INSTANCE.number(p.data.value) }),
+      },
       series: [
         {
           type: 'tree',

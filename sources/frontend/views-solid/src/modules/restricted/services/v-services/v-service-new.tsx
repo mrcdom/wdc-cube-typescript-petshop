@@ -31,7 +31,14 @@ export function ServiceNewView(props: ViewProps<ServiceNewScope>): Element {
         <TextField class="span-4" label={t('services.form.minutes')} value={s.minutesText} onInput={s.onSyncMinutes} error={s.minutesError ?? undefined} />
         <For each={s.sizes}>
           {(size) => (
-            <TextField class="span-3" label={t('services.form.price', { size: s.sizeLabels[size] })} value={s.prices[size]} onInput={(text) => s.onSyncPrice(size, text)} error={s.priceError(size) ?? undefined} placeholder={t('services.form.pricePlaceholder')} />
+            <TextField
+              class="span-3"
+              label={t('services.form.price', { size: s.sizeLabels[size] })}
+              value={s.prices[size]}
+              onInput={(text) => s.onSyncPrice(size, text)}
+              error={s.priceError(size) ?? undefined}
+              placeholder={t('services.form.pricePlaceholder')}
+            />
           )}
         </For>
       </div>

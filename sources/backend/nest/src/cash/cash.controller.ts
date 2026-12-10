@@ -5,7 +5,15 @@
  */
 import { Body, Controller, Get, Module, Param, Post, Query } from '@nestjs/common';
 import { CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterGet, CashRegisterQuery } from 'petshop-shared-api';
-import { CashMovementCreateResource, CashRegisterCloseResource, CashRegisterCreateResource, CashRegisterGetResource, CashRegisterQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  CashMovementCreateResource,
+  CashRegisterCloseResource,
+  CashRegisterCreateResource,
+  CashRegisterGetResource,
+  CashRegisterQueryResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 

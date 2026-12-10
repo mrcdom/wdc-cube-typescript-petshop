@@ -113,7 +113,9 @@ describe('pedido de compra', () => {
     const ordersBefore = api.orders.mock.calls.length;
     await order.onSend();
     await h.settle();
-    expect(api.createOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7 }, body: { unitId: 1, items: [{ productId: 2, quantity: 5, cost: 1200 }] } }));
+    expect(api.createOrder).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 7 }, body: { unitId: 1, items: [{ productId: 2, quantity: 5, cost: 1200 }] } }),
+    );
     expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, pedido: 9 }, body: { status: 'enviado' } }));
     expect(h.history.token).toBe('/loja/fornecedores/ficha/pedido?ffa=7&fpa=9');
     expect(order.status).toBe('enviado');
@@ -133,7 +135,9 @@ describe('pedido de compra', () => {
     expect(order.dirty).toBe(true);
     await order.onSave();
     await h.settle();
-    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, pedido: 5 }, body: { items: [{ productId: 1, quantity: 10, cost: 600 }] } }));
+    expect(api.updateOrder).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 7, pedido: 5 }, body: { items: [{ productId: 1, quantity: 10, cost: 600 }] } }),
+    );
     await order.onClose();
     await h.settle();
     expect(h.history.token).toBe('/loja/fornecedores/ficha?ffa=7');

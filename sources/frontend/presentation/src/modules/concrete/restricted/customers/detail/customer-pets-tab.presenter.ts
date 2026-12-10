@@ -32,7 +32,10 @@ export class CustomerPetsTabPresenter
 
   constructor(owner: CustomerDetailPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new CustomerPetsTabScope()));
+    super(
+      owner,
+      untracked(() => new CustomerPetsTabScope()),
+    );
     this.scope.onNew = this.action(() => this.onNew());
     this.scope.onRetry = this.action(() => this.refresh());
   }
@@ -44,7 +47,10 @@ export class CustomerPetsTabPresenter
     this.afterCommit(() => {
       const token = this.begin(customerId);
       return this.deliver(
-        new CustomerPetQuery().id(customerId).run(apiSession()).then((o) => o.pets),
+        new CustomerPetQuery()
+          .id(customerId)
+          .run(apiSession())
+          .then((o) => o.pets),
         (rows) => this.apply(token, rows),
         (caught) => this.fail(token, caught),
       );
@@ -88,8 +94,11 @@ export class CustomerPetsTabPresenter
     this.scope.loading = false;
     this.scope.error = undefined;
     const sorted = [...rows].sort((a, b) => I18n.INSTANCE.compare(a.name, b.name));
-    this.scope.pets = reuseRows(this.scope.pets, sorted, (row) => row.id, (row, reuse) =>
-      petCardOf(row, reuse, this, (pet) => this.action(() => this.open(pet.id))),
+    this.scope.pets = reuseRows(
+      this.scope.pets,
+      sorted,
+      (row) => row.id,
+      (row, reuse) => petCardOf(row, reuse, this, (pet) => this.action(() => this.open(pet.id))),
     );
   }
 

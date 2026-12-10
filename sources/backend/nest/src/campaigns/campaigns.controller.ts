@@ -7,7 +7,16 @@
  */
 import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
 import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate, type CampaignStatus } from 'petshop-shared-api';
-import { CampaignAudienceResource, CampaignCreateResource, CampaignDeleteResource, CampaignGetResource, CampaignQueryResource, CampaignUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  CampaignAudienceResource,
+  CampaignCreateResource,
+  CampaignDeleteResource,
+  CampaignGetResource,
+  CampaignQueryResource,
+  CampaignUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute } from '../actions';
 import { IdPipe } from '../pipes';
 

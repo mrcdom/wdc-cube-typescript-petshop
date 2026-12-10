@@ -71,7 +71,9 @@ export default function RichEditor(props: RichEditorProps): Element {
       extensions: [StarterKit.configure({ link: { openOnClick: false } }), Image, Table.configure({ resizable: false }), TableRow, TableHeader, TableCell],
       content: props.value,
       editable: !props.readOnly,
-      editorProps: { attributes: { class: 'rich-content', 'aria-label': props.ariaLabel ?? t('components.rich.text'), 'data-placeholder': props.placeholder ?? '' } },
+      editorProps: {
+        attributes: { class: 'rich-content', 'aria-label': props.ariaLabel ?? t('components.rich.text'), 'data-placeholder': props.placeholder ?? '' },
+      },
       onUpdate: ({ editor: e }) => props.onChange(e.isEmpty ? '' : e.getHTML()),
       onTransaction: () => setTick((n) => n + 1),
     });

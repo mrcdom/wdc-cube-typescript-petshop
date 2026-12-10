@@ -31,7 +31,10 @@ export class PetsPresenter extends CubePresenter<RootPresenter, PetsScope> {
   private readonly at = Scope.property<PetsWhere>(this.scope, { search: undefined, species: undefined, size: undefined, page: 1, view: 'cartoes' });
 
   constructor(app: RootPresenter) {
-    super(app, untracked(() => new PetsScope()));
+    super(
+      app,
+      untracked(() => new PetsScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, _initialization: boolean, last: boolean): Promise<boolean> {

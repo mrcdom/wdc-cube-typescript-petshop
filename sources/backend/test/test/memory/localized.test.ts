@@ -12,7 +12,10 @@ const seed = () => {
   const data = generate('2026-12-04');
   loadSeed(backend.tables, {
     ...data,
-    especies: [{ id: 'cao', name: 'Dog', name_pt: 'Cão', name_it: 'Cane' }, { id: 'gato', name: 'Cat', name_pt: 'Gato' }],
+    especies: [
+      { id: 'cao', name: 'Dog', name_pt: 'Cão', name_it: 'Cane' },
+      { id: 'gato', name: 'Cat', name_pt: 'Gato' },
+    ],
   });
   const as = (locale: Locale): PetshopData => backend.open({ locale, today: () => '2026-12-04', now: () => '2026-12-04T11:30', user: null });
   const stored = <N extends CollectionName>(name: N, key: number | string) => backend.tables[name].get(key);
@@ -47,7 +50,13 @@ describe('dados traduzíveis', () => {
 
   it('registro novo vale para o idioma de quem criou e para o padrão', async () => {
     const { as, stored } = seed();
-    const created = await as('it-IT').services.create({ category: 'banho', name: 'Bagno al cioccolato', minutes: 30, prices: { P: 1, M: 1, G: 1, GG: 1 }, color: '#000000' });
+    const created = await as('it-IT').services.create({
+      category: 'banho',
+      name: 'Bagno al cioccolato',
+      minutes: 30,
+      prices: { P: 1, M: 1, G: 1, GG: 1 },
+      color: '#000000',
+    });
     expect(created.name).toBe('Bagno al cioccolato');
     const row = stored('servicos', created.id)!;
     expect(row.name).toBe('Bagno al cioccolato');

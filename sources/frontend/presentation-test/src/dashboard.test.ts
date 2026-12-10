@@ -4,13 +4,7 @@
  */
 import { DashboardGet } from 'petshop-shared-api';
 import { PeriodPickerScope } from 'petshop-frontend-presentation/components';
-import {
-  AgendaCardScope,
-  DashboardScope,
-  GoalCardScope,
-  SalesCardScope,
-  type DashboardData,
-} from 'petshop-frontend-presentation/dashboard';
+import { AgendaCardScope, DashboardScope, GoalCardScope, SalesCardScope, type DashboardData } from 'petshop-frontend-presentation/dashboard';
 import { RestrictedScope } from 'petshop-frontend-presentation/restricted';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settle } from 'wdc-cube-test';

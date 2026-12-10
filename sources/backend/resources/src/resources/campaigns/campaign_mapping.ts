@@ -61,4 +61,3 @@ export async function readCampaign(data: PetshopData, body: Record<string, unkno
     status,
   };
 }
-

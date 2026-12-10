@@ -16,14 +16,7 @@ import type { ProductsPresenter } from '../products.presenter';
 import type { CategoryRow } from '../products.types';
 import { ProductListKeys } from '../list/product-list.key';
 import { ProductCategoriesKeys } from './product-categories.key';
-import {
-  GRAPH_VIEWS,
-  ProductCategoriesScope,
-  RELATION_LABELS,
-  type CategoryGraph,
-  type GraphView,
-  type RelationKind,
-} from './product-categories.scope';
+import { GRAPH_VIEWS, ProductCategoriesScope, RELATION_LABELS, type CategoryGraph, type GraphView, type RelationKind } from './product-categories.scope';
 
 const POSITIONS_KEY = 'petshop:categorias:posicoes';
 
@@ -50,7 +43,10 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ProductCategoriesScope()));
+    super(
+      app,
+      untracked(() => new ProductCategoriesScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -84,7 +80,14 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
       untracked(() => {
         const category = this.find(scope.focus);
         if (!category) return;
-        const attributes = [...new Set(text.split('\n').map((line) => line.trim()).filter(Boolean))].slice(0, 20);
+        const attributes = [
+          ...new Set(
+            text
+              .split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean),
+          ),
+        ].slice(0, 20);
         if (attributes.join('\n') === category.attributes.join('\n')) return;
         this.replace({ ...category, attributes });
         scope.attributesText = attributes.join('\n');
@@ -137,9 +140,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onDelete(): Promise<void> {
     const category = this.find(this.scope.focus);
     if (!category || !this.scope.canDelete) return;
-    this.model = this.model
-      .filter((c) => c.id !== category.id)
-      .map((c) => ({ ...c, relations: c.relations.filter((r) => r.targetId !== category.id) }));
+    this.model = this.model.filter((c) => c.id !== category.id).map((c) => ({ ...c, relations: c.relations.filter((r) => r.targetId !== category.id) }));
     this.changed();
     this.focusOn(category.parentId ?? undefined);
   }
@@ -326,8 +327,10 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     const relations = [];
     for (const c of this.model) {
       if (!placed.has(c.id)) continue;
-      if (c.parentId !== null && placed.has(c.parentId)) relations.push({ from: conceptId(c.parentId), to: conceptId(c.id), label: t('products.categories.contains') });
-      for (const r of c.relations) if (placed.has(r.targetId)) relations.push({ from: conceptId(c.id), to: conceptId(r.targetId), label: RELATION_LABELS[r.kind] });
+      if (c.parentId !== null && placed.has(c.parentId))
+        relations.push({ from: conceptId(c.parentId), to: conceptId(c.id), label: t('products.categories.contains') });
+      for (const r of c.relations)
+        if (placed.has(r.targetId)) relations.push({ from: conceptId(c.id), to: conceptId(r.targetId), label: RELATION_LABELS[r.kind] });
     }
     const positioned = !whole || this.model.every((c) => this.positions.has(conceptId(c.id)));
     return { concepts, relations, positioned };
@@ -368,7 +371,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   private descendants(id: number): Set<number> {
     const ids = new Set<number>();
-    for (let grew = true; grew; ) {
+    for (let grew = true; grew;) {
       grew = false;
       for (const c of this.model) {
         if (c.parentId !== null && (c.parentId === id || ids.has(c.parentId)) && !ids.has(c.id)) {

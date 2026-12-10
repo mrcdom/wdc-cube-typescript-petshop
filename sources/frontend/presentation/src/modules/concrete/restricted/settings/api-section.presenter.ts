@@ -21,7 +21,9 @@ export class ApiSection extends SectionPresenter<ApiSectionScope> {
   }
 
   protected override bind(scope: ApiSectionScope): void {
-    scope.failOptions = FAIL_RATES.map((rate) => (rate ? t('settings.api.failures', { percent: String(Math.round(rate * 100)) }) : t('settings.api.noFailures')));
+    scope.failOptions = FAIL_RATES.map((rate) =>
+      rate ? t('settings.api.failures', { percent: String(Math.round(rate * 100)) }) : t('settings.api.noFailures'),
+    );
     scope.onSyncLatency = (min, max) =>
       untracked(() => {
         scope.latencyMin = Math.round(min);

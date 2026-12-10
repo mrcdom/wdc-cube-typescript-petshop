@@ -9,7 +9,19 @@
  *
  * Os pedidos não precisam de vez (`serve` atende direto): cada um tem a sua transação, no seu fluxo assíncrono.
  */
-import { DEFAULT_CONFIG, generate, SEED_VERSION, type CollectionName, type DataContext, type DemoConfig, type DemoState, type FileStore, type PetshopBackend, type PetshopData, type StoredBlob } from 'petshop-backend-domain';
+import {
+  DEFAULT_CONFIG,
+  generate,
+  SEED_VERSION,
+  type CollectionName,
+  type DataContext,
+  type DemoConfig,
+  type DemoState,
+  type FileStore,
+  type PetshopBackend,
+  type PetshopData,
+  type StoredBlob,
+} from 'petshop-backend-domain';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-framework-persistence';
 import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
@@ -161,7 +173,10 @@ export class SqlBackend implements PetshopBackend {
   #boot(): Promise<DemoState> {
     return this.transactions.required(async () => {
       await migrate(this.executor);
-      const { rows } = await this.executor.query(`SELECT to_char(anchor, 'YYYY-MM-DD') AS anchor, seed_version, seed_ms, config FROM demo_meta WHERE id = 1`, []);
+      const { rows } = await this.executor.query(
+        `SELECT to_char(anchor, 'YYYY-MM-DD') AS anchor, seed_version, seed_ms, config FROM demo_meta WHERE id = 1`,
+        [],
+      );
       const meta = rows[0];
       if (meta && Number(meta['seed_version']) === SEED_VERSION) {
         const config = typeof meta['config'] === 'string' ? JSON.parse(meta['config']) : meta['config'];

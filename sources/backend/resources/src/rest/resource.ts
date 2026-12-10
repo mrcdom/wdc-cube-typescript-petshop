@@ -161,9 +161,5 @@ export function actionRoute(Resource: ResourceClass): Route {
 /** A `ServerSession` de um pedido do roteador neutro. */
 export function serverSessionOf(ctx: Ctx): ServerSession {
   const headers = ctx.request.headers;
-  return new ServerSession(
-    { authorization: headers.get('Authorization'), acceptLanguage: headers.get('Accept-Language') },
-    ctx.user ?? null,
-    ctx.server,
-  );
+  return new ServerSession({ authorization: headers.get('Authorization'), acceptLanguage: headers.get('Accept-Language') }, ctx.user ?? null, ctx.server);
 }

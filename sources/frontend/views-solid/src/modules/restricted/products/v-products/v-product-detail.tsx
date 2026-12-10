@@ -65,14 +65,26 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
       </Show>
 
       <Show when={!s.isNew}>
-        <TabBar ariaLabel={t('products.detail.sections')} tabs={PRODUCT_TABS.map((tab, index) => ({ value: tab, label: s.tabLabels[index]! }))} value={s.tab} onChange={(value) => void s.onSelectTab(value as typeof s.tab)} />
+        <TabBar
+          ariaLabel={t('products.detail.sections')}
+          tabs={PRODUCT_TABS.map((tab, index) => ({ value: tab, label: s.tabLabels[index]! }))}
+          value={s.tab}
+          onChange={(value) => void s.onSelectTab(value as typeof s.tab)}
+        />
       </Show>
 
       <Show when={s.tab === 'dados' || s.isNew}>
         <section class={['card', s.loading && 'is-loading']}>
           <div class="form-grid">
             <TextField class="span-8" label={t('products.detail.name')} value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
-            <TextField class="span-4" label={t('products.detail.ean')} value={s.ean} onInput={s.onSyncEan} error={s.eanError ?? undefined} placeholder={t('products.detail.eanPlaceholder')} />
+            <TextField
+              class="span-4"
+              label={t('products.detail.ean')}
+              value={s.ean}
+              onInput={s.onSyncEan}
+              error={s.eanError ?? undefined}
+              placeholder={t('products.detail.eanPlaceholder')}
+            />
             <Select
               class="span-8"
               label={t('products.detail.category')}
@@ -91,8 +103,22 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
               onChange={(value) => s.onPickSupplier(Number(value))}
               error={s.supplierError ?? undefined}
             />
-            <TextField class="span-3" label={t('products.detail.price')} value={s.priceText} onInput={s.onSyncPrice} error={s.priceError ?? undefined} placeholder={t('products.detail.moneyPlaceholder')} />
-            <TextField class="span-3" label={t('products.detail.cost')} value={s.costText} onInput={s.onSyncCost} error={s.costError ?? undefined} placeholder={t('products.detail.moneyPlaceholder')} />
+            <TextField
+              class="span-3"
+              label={t('products.detail.price')}
+              value={s.priceText}
+              onInput={s.onSyncPrice}
+              error={s.priceError ?? undefined}
+              placeholder={t('products.detail.moneyPlaceholder')}
+            />
+            <TextField
+              class="span-3"
+              label={t('products.detail.cost')}
+              value={s.costText}
+              onInput={s.onSyncCost}
+              error={s.costError ?? undefined}
+              placeholder={t('products.detail.moneyPlaceholder')}
+            />
             <div class="field span-2">
               <span class="field-label">{t('products.detail.margin')}</span>
               <span class="product-margin">{s.marginLabel}</span>
@@ -100,7 +126,13 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
             <div class="field span-4 product-active">
               <Checkbox label={t('products.detail.activeCheck')} checked={s.active} onChange={s.onSyncActive} />
             </div>
-            <TextField class="span-12" label={t('products.detail.tags')} value={s.tagsText} onInput={s.onSyncTags} description={t('products.detail.tagsHint')} />
+            <TextField
+              class="span-12"
+              label={t('products.detail.tags')}
+              value={s.tagsText}
+              onInput={s.onSyncTags}
+              description={t('products.detail.tagsHint')}
+            />
           </div>
           <div class="form-actions product-form-actions">
             <Button disabled={!s.dirty || s.saving} onClick={() => void s.onDiscard()}>

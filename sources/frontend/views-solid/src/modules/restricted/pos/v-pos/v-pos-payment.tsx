@@ -33,7 +33,14 @@ export function PosPaymentView(props: ViewProps<PosPaymentScope>): Element {
           <div class="spacer" />
           <strong class="pos-pay-total">{s.totalLabel}</strong>
         </div>
-        <RadioGroup class="pos-methods" label={t('pos.payment.method')} options={methodOptions()} value={String(s.methodIndex)} onChange={(value) => void s.onSelectMethod(Number(value))} disabled={s.loading} />
+        <RadioGroup
+          class="pos-methods"
+          label={t('pos.payment.method')}
+          options={methodOptions()}
+          value={String(s.methodIndex)}
+          onChange={(value) => void s.onSelectMethod(Number(value))}
+          disabled={s.loading}
+        />
         <Show when={s.method === 'credito'}>
           <Select
             label={t('pos.payment.installments')}
@@ -43,7 +50,15 @@ export function PosPaymentView(props: ViewProps<PosPaymentScope>): Element {
           />
         </Show>
         <Show when={s.method === 'dinheiro'}>
-          <TextField label={t('pos.payment.received')} value={s.receivedText} onInput={s.onSyncReceived} placeholder={t('pos.payment.receivedPlaceholder')} description={s.changeLabel} autofocus onEnter={() => s.canConfirm && void s.onConfirm()} />
+          <TextField
+            label={t('pos.payment.received')}
+            value={s.receivedText}
+            onInput={s.onSyncReceived}
+            placeholder={t('pos.payment.receivedPlaceholder')}
+            description={s.changeLabel}
+            autofocus
+            onEnter={() => s.canConfirm && void s.onConfirm()}
+          />
         </Show>
         <Show when={s.blocker}>
           <p class="muted">{s.blocker}</p>

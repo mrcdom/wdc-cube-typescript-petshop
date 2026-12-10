@@ -23,7 +23,11 @@ export function generateSuppliers(ctx: SeedContext, roots: readonly number[]): {
     const slug = normalize(name.split(' ')[1]!).replace(/[^a-z]/g, '');
     const contacts = Array.from({ length: rng.int(1, 3) }, () => {
       const first = rng.pick(rng.chance(0.5) ? FIRST_NAMES_F : FIRST_NAMES_M);
-      return { name: `${first} ${rng.pick(LAST_NAMES)}`, phone: `${rng.pick(['11', '19', '41', '31', '21', '51'])}3${rng.digits(7)}`, email: `${normalize(first).replace(/[^a-z]/g, '')}@${slug}${id}.example` };
+      return {
+        name: `${first} ${rng.pick(LAST_NAMES)}`,
+        phone: `${rng.pick(['11', '19', '41', '31', '21', '51'])}3${rng.digits(7)}`,
+        email: `${normalize(first).replace(/[^a-z]/g, '')}@${slug}${id}.example`,
+      };
     });
     suppliers.push({ id, name, cnpj: randomCnpj(rng), contacts, leadDays: rng.pick([2, 3, 5, 7, 10, 15]) });
     specialties.set(id, rng.sample(roots, rng.int(1, 2)));

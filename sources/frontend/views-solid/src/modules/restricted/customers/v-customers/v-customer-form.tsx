@@ -25,9 +25,33 @@ export function CustomerFormView(props: ViewProps<CustomerFormScope>): Element {
         <div class="form-grid">
           <TextField class="span-6" label={t('customers.form.fullName')} value={s.name} onInput={s.onSyncName} readOnly={s.readOnly} error={s.nameError} />
           <TextField class="span-3" label={t('customers.form.cpf')} value={formatCpf(s.cpf)} onInput={s.onSyncCpf} readOnly={s.readOnly} error={s.cpfError} />
-          <TextField class="span-3" label={t('customers.form.email')} type="email" value={s.email} onInput={s.onSyncEmail} readOnly={s.readOnly} error={s.emailError} />
-          <TextField class="span-3" label={t('customers.form.phone')} type="tel" value={formatPhone(s.phone)} onInput={s.onSyncPhone} readOnly={s.readOnly} error={s.phoneError} />
-          <TextField class="span-3" label={t('customers.form.phone2')} type="tel" value={formatPhone(s.phone2)} onInput={s.onSyncPhone2} readOnly={s.readOnly} error={s.phone2Error} />
+          <TextField
+            class="span-3"
+            label={t('customers.form.email')}
+            type="email"
+            value={s.email}
+            onInput={s.onSyncEmail}
+            readOnly={s.readOnly}
+            error={s.emailError}
+          />
+          <TextField
+            class="span-3"
+            label={t('customers.form.phone')}
+            type="tel"
+            value={formatPhone(s.phone)}
+            onInput={s.onSyncPhone}
+            readOnly={s.readOnly}
+            error={s.phoneError}
+          />
+          <TextField
+            class="span-3"
+            label={t('customers.form.phone2')}
+            type="tel"
+            value={formatPhone(s.phone2)}
+            onInput={s.onSyncPhone2}
+            readOnly={s.readOnly}
+            error={s.phone2Error}
+          />
         </div>
       </Fieldset>
       <Show when={s.address}>
@@ -39,7 +63,14 @@ export function CustomerFormView(props: ViewProps<CustomerFormScope>): Element {
       </Show>
       <Fieldset legend={t('customers.form.relationship')}>
         <div class="form-grid">
-          <Select class="span-4" label={t('customers.form.unit')} options={units()} value={String(s.unitId)} onChange={(value) => s.onSyncUnit(Number(value))} disabled={s.readOnly} />
+          <Select
+            class="span-4"
+            label={t('customers.form.unit')}
+            options={units()}
+            value={String(s.unitId)}
+            onChange={(value) => s.onSyncUnit(Number(value))}
+            disabled={s.readOnly}
+          />
           <div class="span-8">
             <Slot scope={s.referrer} />
           </div>

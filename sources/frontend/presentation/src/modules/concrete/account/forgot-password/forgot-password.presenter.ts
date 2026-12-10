@@ -14,10 +14,12 @@ import { ForgotPasswordScope } from './forgot-password.scope';
 
 /** Tela de recuperação de senha. */
 export class ForgotPasswordPresenter extends CubePresenter<RootPresenter, ForgotPasswordScope> {
-
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ForgotPasswordScope()));
+    super(
+      app,
+      untracked(() => new ForgotPasswordScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {

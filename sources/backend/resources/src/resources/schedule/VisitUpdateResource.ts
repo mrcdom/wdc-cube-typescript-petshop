@@ -14,7 +14,8 @@ import { checkSlot, findVisit, readServices } from './schedule_mapping';
 
 /** A nota de remarcação, gravada nas três colunas (texto gerado pela API: ver `data/localized.ts`). */
 function movedNote(before: string, after: string): { note: string; note_pt: string; note_it: string } {
-  const text = (locale: 'en-US' | 'pt-BR' | 'it-IT') => Translator.of(locale).t('schedule.movedNote', { from: before.replace('T', ' '), to: after.replace('T', ' ') });
+  const text = (locale: 'en-US' | 'pt-BR' | 'it-IT') =>
+    Translator.of(locale).t('schedule.movedNote', { from: before.replace('T', ' '), to: after.replace('T', ' ') });
   return { note: text('en-US'), note_pt: text('pt-BR'), note_it: text('it-IT') };
 }
 
@@ -40,7 +41,10 @@ export class VisitUpdateResource extends VisitUpdate {
       end = await checkSlot(data, session.i18n, visit.unitId, await readServices(data, serviceIds), professional, start, visit.id);
     }
     const notes = str(body, 'notes', { label: 'Observações', required: false, max: 500 }) ?? visit.notes;
-    const events = moving && start !== visit.start ? [...visit.events, { at: data.context.now(), status: visit.status, userId: user.id, ...movedNote(visit.start, start) }] : visit.events;
+    const events =
+      moving && start !== visit.start
+        ? [...visit.events, { at: data.context.now(), status: visit.status, userId: user.id, ...movedNote(visit.start, start) }]
+        : visit.events;
     return this.outcome({ visit: await visitRow(data, await data.visits.save({ ...visit, start, end, professionalId, serviceIds, notes, events })) });
   }
 }

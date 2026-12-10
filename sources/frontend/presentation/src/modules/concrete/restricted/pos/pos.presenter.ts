@@ -27,7 +27,13 @@ export const POS_SEARCH_SIZE = 25;
 
 /** Produtos ativos que casam com o texto (nome, SKU, EAN, categoria), com o estoque da unidade (`ProductQuery`). */
 function searchProducts(unitId: number, text: string): Promise<Page<PosProductHit>> {
-  return new ProductQuery().unit(unitId).search(text).active(true).size(POS_SEARCH_SIZE).run(apiSession()).then((o) => o.page);
+  return new ProductQuery()
+    .unit(unitId)
+    .search(text)
+    .active(true)
+    .size(POS_SEARCH_SIZE)
+    .run(apiSession())
+    .then((o) => o.page);
 }
 
 /** Texto mínimo para buscar. */
@@ -49,7 +55,10 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new PosScope()));
+    super(
+      app,
+      untracked(() => new PosScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -296,7 +305,10 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     await this.change(async () => {
       let sale = this.scope.sale;
       if (sale === undefined) {
-        const { sale: draft } = await new SaleCreate().unit(this.unitId()).customer(this.scope.customerId ?? null).run(apiSession());
+        const { sale: draft } = await new SaleCreate()
+          .unit(this.unitId())
+          .customer(this.scope.customerId ?? null)
+          .run(apiSession());
         sale = draft.id;
         this.scope.sale = sale;
         this.loadedSale(sale);
@@ -333,7 +345,10 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     void this.deliver(
-      new SaleGet().id(sale).run(apiSession()).then(({ sale: detail }) => detail),
+      new SaleGet()
+        .id(sale)
+        .run(apiSession())
+        .then(({ sale: detail }) => detail),
       (detail) => {
         if (token === this.pendingSale) this.showLoaded(detail);
       },

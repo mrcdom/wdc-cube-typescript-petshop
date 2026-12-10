@@ -19,7 +19,8 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const scope = await scopeOf(ctx);
     const units = await Promise.all(scope.units.map(async (id) => (await ctx.data.units.fetchById(id))!));
     const byDay = new Map<string, Record<string, number | string>>();
-    for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++) byDay.set(isoOfDay(d), { date: isoOfDay(d), ...Object.fromEntries(units.map((u) => [`u${u.id}`, 0])) });
+    for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++)
+      byDay.set(isoOfDay(d), { date: isoOfDay(d), ...Object.fromEntries(units.map((u) => [`u${u.id}`, 0])) });
     for (const s of await paidSales(ctx, scope)) {
       const row = byDay.get(s.at.slice(0, 10))!;
       row[`u${s.unitId}`] = (row[`u${s.unitId}`] as number) + s.total;
@@ -29,7 +30,13 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   async 'vendas-por-forma'(ctx) {
     const totals = new Map<PaymentMethod, number>(PAYMENT_METHODS.map((m) => [m, 0]));
     for (const s of await paidSales(ctx, await scopeOf(ctx))) for (const p of s.payments) totals.set(p.method, totals.get(p.method)! + p.amount);
-    return { columns: [{ key: 'label', label: ctx.i18n.field('Forma') }, { key: 'value', label: ctx.i18n.field('Valor') }], rows: [...totals].map(([method, value]) => ({ method, label: ctx.i18n.t(`reports.methods.${method}`), value })) };
+    return {
+      columns: [
+        { key: 'label', label: ctx.i18n.field('Forma') },
+        { key: 'value', label: ctx.i18n.field('Valor') },
+      ],
+      rows: [...totals].map(([method, value]) => ({ method, label: ctx.i18n.t(`reports.methods.${method}`), value })),
+    };
   },
   async 'vendas-por-vendedor'(ctx) {
     const totals = new Map<number, { value: number; count: number }>();
@@ -41,7 +48,11 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     }
     const rows = await Promise.all([...totals].map(async ([id, t]) => ({ sellerId: id, seller: await userName(ctx.data, id), ...t })));
     return {
-      columns: [{ key: 'seller', label: ctx.i18n.field('Vendedor') }, { key: 'value', label: ctx.i18n.field('Valor') }, { key: 'count', label: ctx.i18n.field('Vendas') }],
+      columns: [
+        { key: 'seller', label: ctx.i18n.field('Vendedor') },
+        { key: 'value', label: ctx.i18n.field('Valor') },
+        { key: 'count', label: ctx.i18n.field('Vendas') },
+      ],
       rows: rows.sort((a, b) => b.value - a.value),
     };
   },
@@ -57,12 +68,20 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       byState.set(stateOf(c.unitId), row);
     }
     for (const s of await paidSales(ctx, scope)) byState.get(stateOf(s.unitId))!.revenue += s.total;
-    return { columns: [{ key: 'state', label: ctx.i18n.field('UF') }, { key: 'customers', label: ctx.i18n.field('Tutores') }, { key: 'revenue', label: ctx.i18n.field('Faturamento') }], rows: [...byState].map(([state, r]) => ({ id: `BR-${state}`, state, ...r })) };
+    return {
+      columns: [
+        { key: 'state', label: ctx.i18n.field('UF') },
+        { key: 'customers', label: ctx.i18n.field('Tutores') },
+        { key: 'revenue', label: ctx.i18n.field('Faturamento') },
+      ],
+      rows: [...byState].map(([state, r]) => ({ id: `BR-${state}`, state, ...r })),
+    };
   },
   async catalogo(ctx) {
     const scope = await scopeOf(ctx);
     const byProduct = new Map<number, number>();
-    for (const s of await paidSales(ctx, scope)) for (const i of s.items) if (i.kind === 'produto') byProduct.set(i.refId, (byProduct.get(i.refId) ?? 0) + i.price * i.quantity - i.discount);
+    for (const s of await paidSales(ctx, scope))
+      for (const i of s.items) if (i.kind === 'produto') byProduct.set(i.refId, (byProduct.get(i.refId) ?? 0) + i.price * i.quantity - i.discount);
     const products = new Map((await ctx.data.products.list(new ProductCriteria().productId().in([...byProduct.keys()]))).map((p) => [p.id, p]));
     const byCategory = new Map<number, { id: number; value: number }[]>();
     for (const [id, value] of byProduct) {
@@ -70,11 +89,14 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       if (p) byCategory.set(p.categoryId, [...(byCategory.get(p.categoryId) ?? []), { id, value }]);
     }
     return {
-      tree: await categoryTree(ctx, () => 0, (categoryId) =>
-        (byCategory.get(categoryId) ?? [])
-          .sort((a, b) => b.value - a.value)
-          .slice(0, 8)
-          .map((p) => ({ id: `p${p.id}`, name: products.get(p.id)!.name, value: p.value })),
+      tree: await categoryTree(
+        ctx,
+        () => 0,
+        (categoryId) =>
+          (byCategory.get(categoryId) ?? [])
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 8)
+            .map((p) => ({ id: `p${p.id}`, name: products.get(p.id)!.name, value: p.value })),
       ),
     };
   },
@@ -130,7 +152,12 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
         value: 0,
         children: services
           .filter((s) => s.category === cat.id)
-          .map((s) => ({ id: `s${s.id}`, name: s.name, value: 0, children: [...(byService.get(s.id) ?? [])].map(([size, value]) => ({ id: `s${s.id}-${size}`, name: ctx.i18n.t('reports.size', { size }), value })) })),
+          .map((s) => ({
+            id: `s${s.id}`,
+            name: s.name,
+            value: 0,
+            children: [...(byService.get(s.id) ?? [])].map(([size, value]) => ({ id: `s${s.id}-${size}`, name: ctx.i18n.t('reports.size', { size }), value })),
+          })),
       })),
     };
     return { tree: prune(tree) };
@@ -145,13 +172,18 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       petIds.push(v.petId);
     }
     const counts = new Map<number | string, number>();
-    for (const pet of await ctx.data.pets.list(new PetCriteria().petId().in(petIds))) counts.set(pet.breedId ?? `sem-${pet.speciesId}`, (counts.get(pet.breedId ?? `sem-${pet.speciesId}`) ?? 0) + 1);
+    for (const pet of await ctx.data.pets.list(new PetCriteria().petId().in(petIds)))
+      counts.set(pet.breedId ?? `sem-${pet.speciesId}`, (counts.get(pet.breedId ?? `sem-${pet.speciesId}`) ?? 0) + 1);
     const children = await Promise.all(
       SPECIES.map(async (sp) => ({
         id: sp.id,
         name: (await ctx.data.species.fetchById(sp.id))?.name ?? sp.name.en,
         value: 0,
-        children: (await ctx.data.breeds.list(new BreedCriteria().speciesId().eq(sp.id))).map((b) => ({ id: `r${b.id}`, name: b.name, value: counts.get(b.id) ?? 0 })),
+        children: (await ctx.data.breeds.list(new BreedCriteria().speciesId().eq(sp.id))).map((b) => ({
+          id: `r${b.id}`,
+          name: b.name,
+          value: counts.get(b.id) ?? 0,
+        })),
       })),
     );
     return { tree: prune({ id: 'raiz', name: ctx.i18n.t('reports.pets'), value: 0, children }) };
@@ -169,7 +201,10 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       row[category] = (row[category] as number) + 1;
       weeks.set(monday, row);
     }
-    return { columns: [{ key: 'week', label: ctx.i18n.field('Semana') }, ...serviceCategories(ctx.i18n.locale).map((c) => ({ key: c.id, label: c.name }))], rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))) };
+    return {
+      columns: [{ key: 'week', label: ctx.i18n.field('Semana') }, ...serviceCategories(ctx.i18n.locale).map((c) => ({ key: c.id, label: c.name }))],
+      rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))),
+    };
   },
   async 'comprados-juntos'(ctx) {
     const scope = await scopeOf(ctx, '90d');
@@ -197,7 +232,12 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   async peso(ctx) {
     const pet = await ctx.data.pets.fetchById(queryId(ctx.query, 'pet') ?? 0);
     if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
-    return { columns: [{ key: 'date', label: ctx.i18n.field('Data') }, { key: 'kg', label: ctx.i18n.field('Peso (kg)') }], rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })) };
+    return {
+      columns: [
+        { key: 'date', label: ctx.i18n.field('Data') },
+        { key: 'kg', label: ctx.i18n.field('Peso (kg)') },
+      ],
+      rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })),
+    };
   },
 };
-

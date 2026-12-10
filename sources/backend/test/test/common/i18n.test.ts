@@ -36,17 +36,31 @@ describe('Accept-Language', () => {
     const values = { field: 'X', min: 1, max: 2, id: 3, count: 2, parent: 'father', sex: 'M', size: 'P', paid: money(100), total: money(200) };
     for (const locale of LOCALES) for (const key of keys(ptBR)) expect(() => Translator.of(locale).t(key as MessageKey, values)).not.toThrow();
     expect(Translator.of('en-US').t('sales.draftsPending', { count: 1 })).toBe('There is 1 draft sale; finish them or send "force": true.');
-    expect(Translator.of('pt-BR').t('sales.paymentSum', { paid: money(1050), total: money(123450) })).toBe('A soma dos pagamentos (R$\u00a010,50) difere do total (R$\u00a01.234,50).');
+    expect(Translator.of('pt-BR').t('sales.paymentSum', { paid: money(1050), total: money(123450) })).toBe(
+      'A soma dos pagamentos (R$\u00a010,50) difere do total (R$\u00a01.234,50).',
+    );
   });
 
   it('sem cabeçalho, responde em en-US', async () => {
-    expect(await login(undefined)).toEqual({ status: 401, body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' } });
-    expect(await login('pt-BR')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' } });
+    expect(await login(undefined)).toEqual({
+      status: 401,
+      body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
+    });
+    expect(await login('pt-BR')).toEqual({
+      status: 401,
+      body: { code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' },
+    });
   });
 
   it('responde em en-US e it-IT com o mesmo código', async () => {
-    expect(await login('en-US')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' } });
-    expect(await login('it-IT,it;q=0.9')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Utente o password non validi.', reason: 'session.credentials_invalid' } });
+    expect(await login('en-US')).toEqual({
+      status: 401,
+      body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
+    });
+    expect(await login('it-IT,it;q=0.9')).toEqual({
+      status: 401,
+      body: { code: 'credenciais', message: 'Utente o password non validi.', reason: 'session.credentials_invalid' },
+    });
     expect((await login('en', DEMO_PASSWORD)).status).toBe(200);
   });
 
@@ -61,7 +75,8 @@ describe('Accept-Language', () => {
 
   it('traduz o "não encontrado" e as falhas fora das rotas', async () => {
     const client = await signedIn();
-    const get = async (path: string, language: string) => (await (await client.call('GET', path, undefined, { headers: { 'Accept-Language': language } })).json()) as { message: string };
+    const get = async (path: string, language: string) =>
+      (await (await client.call('GET', path, undefined, { headers: { 'Accept-Language': language } })).json()) as { message: string };
     expect((await get('/tutores/999999', 'pt-BR')).message).toBe('Tutor não encontrado.');
     expect((await get('/tutores/999999', 'en')).message).toBe('Owner not found.');
     expect((await get('/tutores/999999', 'it')).message).toBe('Proprietario non trovato.');

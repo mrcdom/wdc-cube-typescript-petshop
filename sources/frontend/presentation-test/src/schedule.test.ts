@@ -32,7 +32,14 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('vocabulário', () => {
   it('faixas: sobrepostos lado a lado, grupos independentes', () => {
-    expect(assignLanes([{ start: 0, end: 60 }, { start: 30, end: 90 }, { start: 60, end: 120 }, { start: 200, end: 230 }])).toEqual([
+    expect(
+      assignLanes([
+        { start: 0, end: 60 },
+        { start: 30, end: 90 },
+        { start: 60, end: 120 },
+        { start: 200, end: 230 },
+      ]),
+    ).toEqual([
       { lane: 0, lanes: 2 },
       { lane: 1, lanes: 2 },
       { lane: 0, lanes: 2 },
@@ -152,7 +159,12 @@ describe('reagendar arrastando', () => {
     const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     let finish = (_row: VisitRow) => {};
-    server.move.mockImplementation((id, start, professionalId) => new Promise((resolve) => (finish = () => resolve({ ...visits.find((v) => v.id === id)!, start, end: `${DAY}T15:00`, professionalId, professionalName: 'Carla' }))));
+    server.move.mockImplementation(
+      (id, start, professionalId) =>
+        new Promise(
+          (resolve) => (finish = () => resolve({ ...visits.find((v) => v.id === id)!, start, end: `${DAY}T15:00`, professionalId, professionalName: 'Carla' })),
+        ),
+    );
     const carla = scope.columns[0]!;
     const moving = carla.onDropVisit(1, 14 * 60 + 7); // 14:07 encaixa em 14:00
     await h.settle();
@@ -189,7 +201,12 @@ describe('reagendar arrastando', () => {
   it('na semana, soltar noutro dia muda a data e mantém o profissional', async () => {
     const h = await startPetshop(`/loja/agenda?aga=${DAY}&agb=semana`, { session: sessionOf() });
     const scope = scheduleOf(h);
-    server.move.mockImplementation(async (id, start, professionalId) => ({ ...visits.find((v) => v.id === id)!, start, end: start.replace('10:00', '11:00'), professionalId }));
+    server.move.mockImplementation(async (id, start, professionalId) => ({
+      ...visits.find((v) => v.id === id)!,
+      start,
+      end: start.replace('10:00', '11:00'),
+      professionalId,
+    }));
     const next = scope.columns.find((c) => c.day === addDays(DAY, 1)) ?? scope.columns[0]!;
     await next.onDropVisit(1, 10 * 60);
     await h.settle();

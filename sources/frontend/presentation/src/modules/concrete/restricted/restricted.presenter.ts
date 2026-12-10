@@ -32,7 +32,10 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new RestrictedScope()));
+    super(
+      app,
+      untracked(() => new RestrictedScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, last: boolean): Promise<boolean> {

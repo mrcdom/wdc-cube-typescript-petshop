@@ -67,7 +67,10 @@ export class CustomerHistoryTabPresenter
 
   constructor(owner: CustomerDetailPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new CustomerHistoryTabScope()));
+    super(
+      owner,
+      untracked(() => new CustomerHistoryTabScope()),
+    );
     this.scope.onRetry = this.action(() => this.reload());
   }
 
@@ -77,7 +80,10 @@ export class CustomerHistoryTabPresenter
     this.afterCommit(() => {
       const token = this.begin(customerId);
       return this.deliver(
-        new CustomerHistoryGet().id(customerId).run(apiSession()).then((o) => o.history),
+        new CustomerHistoryGet()
+          .id(customerId)
+          .run(apiSession())
+          .then((o) => o.history),
         (history) => this.apply(token, history),
         (caught) => this.fail(token, caught),
       );
@@ -120,20 +126,25 @@ export class CustomerHistoryTabPresenter
     this.scope.loading = false;
     this.scope.error = undefined;
     const items = historyItems(history);
-    this.scope.events = reuseRows(this.scope.events, items, (item) => item.key, (item, reuse) => {
-      const row = reuse ?? new CustomerEventScope();
-      row.identity = item.key;
-      row.at = item.at;
-      row.whenLabel = formatDateTime(item.at);
-      row.kind = item.kind;
-      row.kindLabel = item.kind === 'atendimento' ? t('customers.history.visit') : t('customers.history.sale');
-      row.description = item.description;
-      row.statusLabel = item.status;
-      row.amount = item.amount;
-      row.amountLabel = formatMoney(item.amount);
-      row.update = this.update;
-      return row;
-    });
+    this.scope.events = reuseRows(
+      this.scope.events,
+      items,
+      (item) => item.key,
+      (item, reuse) => {
+        const row = reuse ?? new CustomerEventScope();
+        row.identity = item.key;
+        row.at = item.at;
+        row.whenLabel = formatDateTime(item.at);
+        row.kind = item.kind;
+        row.kindLabel = item.kind === 'atendimento' ? t('customers.history.visit') : t('customers.history.sale');
+        row.description = item.description;
+        row.statusLabel = item.status;
+        row.amount = item.amount;
+        row.amountLabel = formatMoney(item.amount);
+        row.update = this.update;
+        return row;
+      },
+    );
     const paid = history.sales.filter((s) => s.status === 'paga');
     this.scope.spent = paid.reduce((sum, s) => sum + s.total, 0);
     this.scope.spentLabel = formatMoney(this.scope.spent);

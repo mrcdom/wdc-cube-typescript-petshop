@@ -36,7 +36,8 @@ export async function readSupplier(caller: Data, body: Record<string, unknown>, 
   if (body['cnpj'] !== undefined || !partial) {
     cnpj = onlyDigits(str(body, 'cnpj', { label: 'CNPJ' }));
     if (!isValidCnpj(cnpj)) throw fail(SupplierErrors.CnpjInvalid, 'catalog.cnpjInvalid');
-    if ((await caller.data.suppliers.list(new SupplierCriteria().cnpj().eq(cnpj))).some((s) => s.id !== current?.id)) throw fail(SupplierErrors.CnpjTaken, 'catalog.cnpjTaken');
+    if ((await caller.data.suppliers.list(new SupplierCriteria().cnpj().eq(cnpj))).some((s) => s.id !== current?.id))
+      throw fail(SupplierErrors.CnpjTaken, 'catalog.cnpjTaken');
   }
   const contacts =
     body['contacts'] === undefined && partial
@@ -61,7 +62,11 @@ export async function readOrderItems(caller: Data, body: Record<string, unknown>
     const product = await caller.data.products.fetchById(int(o, 'productId', { label: 'Produto' }));
     if (!product) throw fail(SupplierErrors.ProductMissing, 'catalog.productMissing');
     if (product.supplierId !== supplierId) throw fail(SupplierErrors.ProductNotOfSupplier, 'catalog.productNotOfSupplier', { name: product.name });
-    items.push({ productId: product.id, quantity: int(o, 'quantity', { label: 'Quantidade', min: 1, max: 100_000 }), cost: int(o, 'cost', { label: 'Custo', min: 0, required: false }) ?? product.cost });
+    items.push({
+      productId: product.id,
+      quantity: int(o, 'quantity', { label: 'Quantidade', min: 1, max: 100_000 }),
+      cost: int(o, 'cost', { label: 'Custo', min: 0, required: false }) ?? product.cost,
+    });
   }
   return items;
 }

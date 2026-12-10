@@ -33,7 +33,14 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
   /** Pedidos de "Organizar em árvore" (o editor organiza com o dagre e devolve as posições). */
   const [arrangeRequest, setArrangeRequest] = createSignal(0);
   const nodes = () =>
-    s.graph.concepts.map((c) => ({ id: c.id, name: c.name, x: c.x, y: c.y, root: c.root, detail: c.attributes.length ? t('products.categories.attributesOf', { list: c.attributes.join(', ') }) : '' }));
+    s.graph.concepts.map((c) => ({
+      id: c.id,
+      name: c.name,
+      x: c.x,
+      y: c.y,
+      root: c.root,
+      detail: c.attributes.length ? t('products.categories.attributesOf', { list: c.attributes.join(', ') }) : '',
+    }));
   const depthOf = (id: number) => {
     let depth = 0;
     let current = s.items.find((item) => item.id === id);
@@ -79,7 +86,12 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
             <For each={s.items} keyed={(item: (typeof s.items)[number]) => item.id}>
               {(item) => (
                 <li role="treeitem" aria-selected={item().id === s.focus ? 'true' : 'false'}>
-                  <button type="button" class={['tree-row', 'tree-all', item().id === s.focus && 'tree-row-on']} style={{ 'padding-left': `${8 + depthOf(item().id) * 14}px` }} onClick={() => void s.onSelect(item().id)}>
+                  <button
+                    type="button"
+                    class={['tree-row', 'tree-all', item().id === s.focus && 'tree-row-on']}
+                    style={{ 'padding-left': `${8 + depthOf(item().id) * 14}px` }}
+                    onClick={() => void s.onSelect(item().id)}
+                  >
                     <span>{item().name}</span>
                     <span class="tree-count">{I18n.INSTANCE.number(item().count)}</span>
                   </button>
@@ -94,7 +106,12 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
 
         <div class="categories-graph">
           <div class="row">
-            <Segmented ariaLabel={t('products.categories.graphViews')} options={GRAPH_VIEWS.map((v) => ({ value: v, label: t(`products.categories.views.${v}`) }))} value={s.graphView} onChange={(v) => void s.onGraphView(v as typeof s.graphView)} />
+            <Segmented
+              ariaLabel={t('products.categories.graphViews')}
+              options={GRAPH_VIEWS.map((v) => ({ value: v, label: t(`products.categories.views.${v}`) }))}
+              value={s.graphView}
+              onChange={(v) => void s.onGraphView(v as typeof s.graphView)}
+            />
             <Show when={s.graphView === 'tudo'}>
               <Button size="sm" onClick={() => setArrangeRequest(arrangeRequest() + 1)}>
                 {t('products.categories.arrange')}
@@ -132,7 +149,13 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
                 value={String(s.parentIndex)}
                 onChange={(value) => void s.onPickParent(s.parentOptions[Number(value)]?.id ?? null)}
               />
-              <TextField label={t('products.categories.attributes')} multiline value={s.attributesText} onInput={s.onSyncAttributes} description={t('products.categories.attributesHint')} />
+              <TextField
+                label={t('products.categories.attributes')}
+                multiline
+                value={s.attributesText}
+                onInput={s.onSyncAttributes}
+                description={t('products.categories.attributesHint')}
+              />
               <div>
                 <div class="field-label">{t('products.categories.relationsTitle')}</div>
                 <Show when={s.relations.length} fallback={<p class="muted">{t('products.categories.noRelations')}</p>}>
@@ -141,7 +164,12 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
                       {(relation) => (
                         <li>
                           <span>{relation.label}</span>
-                          <button type="button" class="chip-x" aria-label={t('products.categories.removeRelation', { label: relation.label })} onClick={() => void s.onRemoveRelation(relation.kind, relation.targetId)}>
+                          <button
+                            type="button"
+                            class="chip-x"
+                            aria-label={t('products.categories.removeRelation', { label: relation.label })}
+                            onClick={() => void s.onRemoveRelation(relation.kind, relation.targetId)}
+                          >
                             ×
                           </button>
                         </li>

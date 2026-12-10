@@ -20,6 +20,8 @@ export class BreedQueryResource extends BreedQuery {
     const speciesId = queryText(this.queryParams, 'especie');
     const criteria = new BreedCriteria();
     if (speciesId) criteria.speciesId().eq(speciesId);
-    return this.outcome({ breeds: await all(await data.breeds.list(criteria), async (b) => ({ ...b, petCount: await data.pets.count(new PetCriteria().breedId().eq(b.id)) })) });
+    return this.outcome({
+      breeds: await all(await data.breeds.list(criteria), async (b) => ({ ...b, petCount: await data.pets.count(new PetCriteria().breedId().eq(b.id)) })),
+    });
   }
 }

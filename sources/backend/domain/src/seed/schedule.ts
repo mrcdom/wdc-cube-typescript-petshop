@@ -32,27 +32,57 @@ export function serviceCategories(locale: Locale): { id: string; name: string; c
 
 /** Perfil que atende cada categoria. */
 export const CATEGORY_PROFILE: Record<string, User['profile']> = {
-  banho: 'banho_tosa', tosa: 'banho_tosa', banho_tosa: 'banho_tosa', estetica: 'banho_tosa',
-  consulta: 'veterinario', vacina: 'veterinario', hospedagem: 'recepcao',
+  banho: 'banho_tosa',
+  tosa: 'banho_tosa',
+  banho_tosa: 'banho_tosa',
+  estetica: 'banho_tosa',
+  consulta: 'veterinario',
+  vacina: 'veterinario',
+  hospedagem: 'recepcao',
 };
 
 type ServiceDef = readonly [category: string, name: Text, minutes: number, priceP: number, factor: number];
 const SERVICE_DEFS: readonly ServiceDef[] = [
-  ['banho', tx('Standard bath', 'Banho tradicional', 'Bagno tradizionale'), 60, 4500, 1.35], ['banho', tx('Short-coat bath', 'Banho pelo curto', 'Bagno pelo corto'), 45, 4000, 1.3], ['banho', tx('Long-coat bath', 'Banho pelo longo', 'Bagno pelo lungo'), 75, 5500, 1.4],
-  ['banho', tx('Medicated bath', 'Banho medicamentoso', 'Bagno medicato'), 60, 6500, 1.35], ['banho', tx('Flea bath', 'Banho antipulgas', 'Bagno antipulci'), 60, 6000, 1.35], ['banho', tx('Soaking tub bath', 'Banho de ofurô', 'Bagno in vasca ofurô'), 75, 8000, 1.3],
-  ['banho', tx('Dry bath (cats)', 'Banho a seco (gatos)', 'Bagno a secco (gatti)'), 45, 5500, 1.2], ['banho', tx('Hypoallergenic bath', 'Banho hipoalergênico', 'Bagno ipoallergenico'), 60, 6000, 1.35],
-  ['tosa', tx('Sanitary trim', 'Tosa higiênica', 'Tosatura igienica'), 30, 3500, 1.3], ['tosa', tx('Clipper cut', 'Tosa na máquina', 'Tosatura a macchinetta'), 60, 6000, 1.4], ['tosa', tx('Scissor cut', 'Tosa na tesoura', 'Tosatura a forbice'), 90, 8500, 1.4],
-  ['tosa', tx('Breed-standard cut', 'Tosa da raça', 'Toelettatura di razza'), 90, 9500, 1.45], ['tosa', tx('Puppy cut', 'Tosa bebê', 'Taglio cucciolo'), 60, 6500, 1.35], ['tosa', tx('Summer cut', 'Tosa de verão', 'Tosatura estiva'), 60, 6000, 1.4],
-  ['tosa', tx('Dematting', 'Desembolo', 'Rimozione nodi'), 45, 5000, 1.4], ['tosa', tx('Lion cut (cats)', 'Tosa de gatos (leão)', 'Taglio leone (gatti)'), 60, 9000, 1.2],
-  ['banho_tosa', tx('Bath and sanitary trim', 'Banho e tosa higiênica', 'Bagno e tosatura igienica'), 90, 7000, 1.35], ['banho_tosa', tx('Bath and clipper cut', 'Banho e tosa na máquina', 'Bagno e tosatura a macchinetta'), 105, 9500, 1.4],
-  ['banho_tosa', tx('Bath and scissor cut', 'Banho e tosa na tesoura', 'Bagno e tosatura a forbice'), 120, 12000, 1.4], ['banho_tosa', tx('Bath and breed-standard cut', 'Banho e tosa da raça', 'Bagno e toelettatura di razza'), 120, 13500, 1.45],
-  ['banho_tosa', tx('Monthly package (4 baths)', 'Pacote mensal (4 banhos)', 'Pacchetto mensile (4 bagni)'), 60, 16000, 1.35], ['banho_tosa', tx('Full spa', 'Spa completo', 'Spa completa'), 150, 18000, 1.35],
-  ['estetica', tx('Nail trim', 'Corte de unhas', 'Taglio unghie'), 15, 2000, 1.2], ['estetica', tx('Teeth brushing', 'Escovação dental', 'Pulizia dei denti'), 20, 2500, 1.2], ['estetica', tx('Coat conditioning', 'Hidratação de pelos', 'Trattamento idratante del pelo'), 30, 4000, 1.3],
-  ['consulta', tx('Wellness exam', 'Consulta clínica', 'Visita clinica'), 30, 15000, 1], ['consulta', tx('Follow-up visit', 'Retorno', 'Controllo'), 20, 0, 1], ['consulta', tx('Emergency visit', 'Consulta de emergência', 'Visita d\'urgenza'), 40, 25000, 1],
-  ['consulta', tx('Dermatology consultation', 'Consulta dermatológica', 'Visita dermatologica'), 40, 22000, 1], ['consulta', tx('Annual checkup', 'Check-up anual', 'Check-up annuale'), 40, 28000, 1.1], ['consulta', tx('Exotic animal consultation', 'Consulta de animais silvestres', 'Visita animali esotici'), 40, 24000, 1],
-  ['vacina', tx('DHPP+L vaccine (V10)', 'Vacina V10', 'Vaccino V10'), 15, 12000, 1], ['vacina', tx('Rabies vaccine', 'Vacina antirrábica', 'Vaccino antirabbico'), 15, 8000, 1], ['vacina', tx('Feline FVRCP vaccine (V5)', 'Vacina V5 felina', 'Vaccino felino V5'), 15, 14000, 1],
-  ['vacina', tx('Canine flu vaccine', 'Vacina gripe canina', 'Vaccino influenza canina'), 15, 11000, 1], ['vacina', tx('Giardia vaccine', 'Vacina giárdia', 'Vaccino giardia'), 15, 10000, 1], ['vacina', tx('FeLV vaccine', 'Vacina FeLV', 'Vaccino FeLV'), 15, 15000, 1],
-  ['hospedagem', tx('Daycare (day)', 'Creche (diária)', 'Asilo diurno (giornata)'), 600, 7000, 1.25], ['hospedagem', tx('Hotel (overnight)', 'Hotel (pernoite)', 'Hotel (pernottamento)'), 600, 11000, 1.25], ['hospedagem', tx('Day pass with playtime', 'Day use com recreação', 'Day use con attività ricreative'), 360, 5500, 1.25],
+  ['banho', tx('Standard bath', 'Banho tradicional', 'Bagno tradizionale'), 60, 4500, 1.35],
+  ['banho', tx('Short-coat bath', 'Banho pelo curto', 'Bagno pelo corto'), 45, 4000, 1.3],
+  ['banho', tx('Long-coat bath', 'Banho pelo longo', 'Bagno pelo lungo'), 75, 5500, 1.4],
+  ['banho', tx('Medicated bath', 'Banho medicamentoso', 'Bagno medicato'), 60, 6500, 1.35],
+  ['banho', tx('Flea bath', 'Banho antipulgas', 'Bagno antipulci'), 60, 6000, 1.35],
+  ['banho', tx('Soaking tub bath', 'Banho de ofurô', 'Bagno in vasca ofurô'), 75, 8000, 1.3],
+  ['banho', tx('Dry bath (cats)', 'Banho a seco (gatos)', 'Bagno a secco (gatti)'), 45, 5500, 1.2],
+  ['banho', tx('Hypoallergenic bath', 'Banho hipoalergênico', 'Bagno ipoallergenico'), 60, 6000, 1.35],
+  ['tosa', tx('Sanitary trim', 'Tosa higiênica', 'Tosatura igienica'), 30, 3500, 1.3],
+  ['tosa', tx('Clipper cut', 'Tosa na máquina', 'Tosatura a macchinetta'), 60, 6000, 1.4],
+  ['tosa', tx('Scissor cut', 'Tosa na tesoura', 'Tosatura a forbice'), 90, 8500, 1.4],
+  ['tosa', tx('Breed-standard cut', 'Tosa da raça', 'Toelettatura di razza'), 90, 9500, 1.45],
+  ['tosa', tx('Puppy cut', 'Tosa bebê', 'Taglio cucciolo'), 60, 6500, 1.35],
+  ['tosa', tx('Summer cut', 'Tosa de verão', 'Tosatura estiva'), 60, 6000, 1.4],
+  ['tosa', tx('Dematting', 'Desembolo', 'Rimozione nodi'), 45, 5000, 1.4],
+  ['tosa', tx('Lion cut (cats)', 'Tosa de gatos (leão)', 'Taglio leone (gatti)'), 60, 9000, 1.2],
+  ['banho_tosa', tx('Bath and sanitary trim', 'Banho e tosa higiênica', 'Bagno e tosatura igienica'), 90, 7000, 1.35],
+  ['banho_tosa', tx('Bath and clipper cut', 'Banho e tosa na máquina', 'Bagno e tosatura a macchinetta'), 105, 9500, 1.4],
+  ['banho_tosa', tx('Bath and scissor cut', 'Banho e tosa na tesoura', 'Bagno e tosatura a forbice'), 120, 12000, 1.4],
+  ['banho_tosa', tx('Bath and breed-standard cut', 'Banho e tosa da raça', 'Bagno e toelettatura di razza'), 120, 13500, 1.45],
+  ['banho_tosa', tx('Monthly package (4 baths)', 'Pacote mensal (4 banhos)', 'Pacchetto mensile (4 bagni)'), 60, 16000, 1.35],
+  ['banho_tosa', tx('Full spa', 'Spa completo', 'Spa completa'), 150, 18000, 1.35],
+  ['estetica', tx('Nail trim', 'Corte de unhas', 'Taglio unghie'), 15, 2000, 1.2],
+  ['estetica', tx('Teeth brushing', 'Escovação dental', 'Pulizia dei denti'), 20, 2500, 1.2],
+  ['estetica', tx('Coat conditioning', 'Hidratação de pelos', 'Trattamento idratante del pelo'), 30, 4000, 1.3],
+  ['consulta', tx('Wellness exam', 'Consulta clínica', 'Visita clinica'), 30, 15000, 1],
+  ['consulta', tx('Follow-up visit', 'Retorno', 'Controllo'), 20, 0, 1],
+  ['consulta', tx('Emergency visit', 'Consulta de emergência', "Visita d'urgenza"), 40, 25000, 1],
+  ['consulta', tx('Dermatology consultation', 'Consulta dermatológica', 'Visita dermatologica'), 40, 22000, 1],
+  ['consulta', tx('Annual checkup', 'Check-up anual', 'Check-up annuale'), 40, 28000, 1.1],
+  ['consulta', tx('Exotic animal consultation', 'Consulta de animais silvestres', 'Visita animali esotici'), 40, 24000, 1],
+  ['vacina', tx('DHPP+L vaccine (V10)', 'Vacina V10', 'Vaccino V10'), 15, 12000, 1],
+  ['vacina', tx('Rabies vaccine', 'Vacina antirrábica', 'Vaccino antirabbico'), 15, 8000, 1],
+  ['vacina', tx('Feline FVRCP vaccine (V5)', 'Vacina V5 felina', 'Vaccino felino V5'), 15, 14000, 1],
+  ['vacina', tx('Canine flu vaccine', 'Vacina gripe canina', 'Vaccino influenza canina'), 15, 11000, 1],
+  ['vacina', tx('Giardia vaccine', 'Vacina giárdia', 'Vaccino giardia'), 15, 10000, 1],
+  ['vacina', tx('FeLV vaccine', 'Vacina FeLV', 'Vaccino FeLV'), 15, 15000, 1],
+  ['hospedagem', tx('Daycare (day)', 'Creche (diária)', 'Asilo diurno (giornata)'), 600, 7000, 1.25],
+  ['hospedagem', tx('Hotel (overnight)', 'Hotel (pernoite)', 'Hotel (pernottamento)'), 600, 11000, 1.25],
+  ['hospedagem', tx('Day pass with playtime', 'Day use com recreação', 'Day use con attività ricreative'), 360, 5500, 1.25],
 ];
 
 /** Gera os serviços (ids 1 a 40). */
@@ -84,7 +114,12 @@ const NOTES: readonly Text[] = [
   tx('First visit.', 'Primeira visita.', 'Prima visita.'),
   tx('Bring vaccination record.', 'Trazer carteira de vacinação.', 'Portare il libretto delle vaccinazioni.'),
   tx('Pick-up and drop-off (pet taxi).', 'Levar e buscar (táxi dog).', 'Ritiro e consegna (taxi per animali).'),
-  EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY,
+  EMPTY,
+  EMPTY,
+  EMPTY,
+  EMPTY,
+  EMPTY,
+  EMPTY,
 ];
 
 const CANCELLED_BY_OWNER = tx('Cancelled by the owner.', 'Cancelado pelo tutor.', 'Annullato dal proprietario.');
@@ -125,7 +160,12 @@ export function generateVisits(
     const booked = start - rng.int(1, 20) * 1440 - rng.int(0, 600);
     events.push({ at: dateTimeOfAbs(Math.min(booked, nowAbs - 60)), status: 'agendado', userId: desk.id, ...columns('note', EMPTY) });
     if (status === 'cancelado') {
-      events.push({ at: dateTimeOfAbs(Math.min(start - rng.int(60, 2000), nowAbs - 30)), status: 'cancelado', userId: desk.id, ...columns('note', CANCELLED_BY_OWNER) });
+      events.push({
+        at: dateTimeOfAbs(Math.min(start - rng.int(60, 2000), nowAbs - 30)),
+        status: 'cancelado',
+        userId: desk.id,
+        ...columns('note', CANCELLED_BY_OWNER),
+      });
     } else {
       const flow: VisitStatus[] = ['confirmado', 'em_atendimento', 'pronto', 'entregue'];
       const times = [start - 1440 + rng.int(0, 240), start, end, end + rng.int(10, 40)];
@@ -168,7 +208,17 @@ export function generateVisits(
         let t = open + rng.pick([0, 0, 15, 30]);
         while (t < close) {
           const vet = user.profile === 'veterinario';
-          const category = vet ? rng.weighted([['consulta', 70], ['vacina', 30]] as const) : rng.weighted([['banho', 40], ['banho_tosa', 30], ['tosa', 15], ['estetica', 15]] as const);
+          const category = vet
+            ? rng.weighted([
+                ['consulta', 70],
+                ['vacina', 30],
+              ] as const)
+            : rng.weighted([
+                ['banho', 40],
+                ['banho_tosa', 30],
+                ['tosa', 15],
+                ['estetica', 15],
+              ] as const);
           const main = rng.pick(byCategory.get(category)!);
           const chosen = [main];
           if (!vet && category !== 'estetica' && rng.chance(0.25)) chosen.push(rng.pick(byCategory.get('estetica')!));
@@ -207,9 +257,16 @@ function statusOf(rng: Rng, start: number, end: number, now: number): VisitStatu
 }
 
 const COMPLAINTS: readonly Text[] = [
-  tx('itching', 'coceira', 'prurito'), tx('loss of appetite', 'falta de apetite', 'inappetenza'), tx('vomiting', 'vômito', 'vomito'),
-  tx('diarrhea', 'diarreia', 'diarrea'), tx('cough', 'tosse', 'tosse'), tx('ear infection', 'otite', 'otite'), tx('limping', 'claudicação', 'zoppia'),
-  tx('routine checkup', 'check-up de rotina', 'check-up di routine'), tx('hair loss', 'queda de pelos', 'perdita di pelo'), tx('skin sores', 'feridas na pele', 'ferite sulla pelle'),
+  tx('itching', 'coceira', 'prurito'),
+  tx('loss of appetite', 'falta de apetite', 'inappetenza'),
+  tx('vomiting', 'vômito', 'vomito'),
+  tx('diarrhea', 'diarreia', 'diarrea'),
+  tx('cough', 'tosse', 'tosse'),
+  tx('ear infection', 'otite', 'otite'),
+  tx('limping', 'claudicação', 'zoppia'),
+  tx('routine checkup', 'check-up de rotina', 'check-up di routine'),
+  tx('hair loss', 'queda de pelos', 'perdita di pelo'),
+  tx('skin sores', 'feridas na pele', 'ferite sulla pelle'),
 ];
 const CONDUCTS: readonly Text[] = [
   tx('Antihistamine prescribed for 7 days.', 'Prescrito antialérgico por 7 dias.', 'Prescritto antistaminico per 7 giorni.'),
@@ -250,4 +307,3 @@ function noteOf(rng: Rng, id: number, visit: Visit, pet: Pet): Collections['pron
 export function endOf(start: string, minutes: number): string {
   return dateTimeOfAbs(absMinutes(start) + minutes);
 }
-

@@ -46,7 +46,12 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
       width: '48px',
       cell: (i) => (
         <Show when={s.editable}>
-          <button type="button" class="icon-btn" aria-label={t('suppliers.order.remove', { name: i.productName })} onClick={() => void s.onRemoveItem(i.productId)}>
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label={t('suppliers.order.remove', { name: i.productName })}
+            onClick={() => void s.onRemoveItem(i.productId)}
+          >
             ✕
           </button>
         </Show>
@@ -65,13 +70,26 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
           <div class="order-add-picker">
             <Slot scope={s.picker} />
           </div>
-          <TextField class="order-add-qty" label={t('suppliers.order.quantity')} value={s.quantityText} onInput={s.onSyncQuantity} onEnter={() => s.canAdd && void s.onAddItem()} />
+          <TextField
+            class="order-add-qty"
+            label={t('suppliers.order.quantity')}
+            value={s.quantityText}
+            onInput={s.onSyncQuantity}
+            onEnter={() => s.canAdd && void s.onAddItem()}
+          />
           <Button variant="secondary" disabled={!s.canAdd} onClick={() => void s.onAddItem()}>
             {t('suppliers.order.add')}
           </Button>
         </div>
       </Show>
-      <DataGrid class="order-grid" ariaLabel={t('suppliers.order.itemsGrid')} columns={columns} rows={s.items} loading={s.loading} empty={t('suppliers.order.noItems')} />
+      <DataGrid
+        class="order-grid"
+        ariaLabel={t('suppliers.order.itemsGrid')}
+        columns={columns}
+        rows={s.items}
+        loading={s.loading}
+        empty={t('suppliers.order.noItems')}
+      />
       <Show when={s.notice}>
         <p class="notice" role="status">
           {s.notice}

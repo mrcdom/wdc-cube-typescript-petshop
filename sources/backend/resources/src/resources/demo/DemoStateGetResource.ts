@@ -16,7 +16,14 @@ export class DemoStateGetResource extends DemoStateGet {
     const { demo } = this.deps.server.backend;
     const state = await demo.state();
     return this.outcome({
-      state: { anchor: state.anchor, seedVersion: state.seedVersion, seedMs: state.seedMs, config: state.config, counts: await demo.counts(), journal: await demo.storage() },
+      state: {
+        anchor: state.anchor,
+        seedVersion: state.seedVersion,
+        seedMs: state.seedMs,
+        config: state.config,
+        counts: await demo.counts(),
+        journal: await demo.storage(),
+      },
     });
   }
 }

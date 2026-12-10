@@ -24,7 +24,10 @@ export class PeriodPickerPresenter extends ChildPresenter<IChildOwner, PeriodPic
     private readonly allowed: readonly Period[] = PERIODS,
   ) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PeriodPickerScope()));
+    super(
+      owner,
+      untracked(() => new PeriodPickerScope()),
+    );
     untracked(() => {
       if (allowed !== PERIODS) this.scope.options = allowed.map((code) => ({ code, label: PERIOD_LABELS[code] }));
       this.scope.onPick = this.action(this.onPick);

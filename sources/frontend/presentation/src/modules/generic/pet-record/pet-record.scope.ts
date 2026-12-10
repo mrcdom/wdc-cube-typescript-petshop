@@ -77,7 +77,10 @@ export class PetRecordScope extends Scope {
 
   /** Posição da aba ativa na barra. */
   get tabIndex(): number {
-    return Math.max(0, this.tabs.findIndex((tab) => tab.code === this.recordTab));
+    return Math.max(
+      0,
+      this.tabs.findIndex((tab) => tab.code === this.recordTab),
+    );
   }
 
   /** Título: o nome, ou "Novo pet". */

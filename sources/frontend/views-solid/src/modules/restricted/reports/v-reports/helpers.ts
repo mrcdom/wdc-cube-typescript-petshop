@@ -4,7 +4,11 @@
 import { type ChartNode } from 'petshop-frontend-presentation/reports';
 import { cssVar } from '../../../../components/ui';
 
-export const axisStyle = () => ({ axisLabel: { color: cssVar('--ink-mute') }, axisLine: { lineStyle: { color: cssVar('--line') } }, splitLine: { lineStyle: { color: cssVar('--line-soft') } } });
+export const axisStyle = () => ({
+  axisLabel: { color: cssVar('--ink-mute') },
+  axisLine: { lineStyle: { color: cssVar('--line') } },
+  splitLine: { lineStyle: { color: cssVar('--line-soft') } },
+});
 
 // :: Vendas
 

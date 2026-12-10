@@ -3,25 +3,20 @@
  *
  * `GET /pets/:id/vacinas` — as vacinas do pet, mais recentes primeiro.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import { PetErrors, type Vaccine } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { PetErrors, type Vaccine } from './pet_types';
 
 /** As vacinas do pet. */
 export class VaccineQuery extends RestAction<VaccineQuery.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/pets/:id/vacinas",
+    method: 'GET',
+    path: '/pets/:id/vacinas',
   };
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

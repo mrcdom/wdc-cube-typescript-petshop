@@ -71,7 +71,9 @@ export class ProductImportScope extends Scope {
   /** "Enviando produtos.csv…" / "Importando: 40%". */
   get status(): string {
     if (this.phase !== 'enviando') return '';
-    return this.progress === 0 ? t('products.import.sending', { file: this.fileName }) : t('products.import.importing', { file: this.fileName, progress: this.progress });
+    return this.progress === 0
+      ? t('products.import.sending', { file: this.fileName })
+      : t('products.import.importing', { file: this.fileName, progress: this.progress });
   }
 
   /** "12 incluídos, 3 alterados, 2 linhas recusadas". */

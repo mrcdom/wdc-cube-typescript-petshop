@@ -23,7 +23,13 @@ const movementColumns = (): GridColumn<MovementLine>[] => [
   { id: 'at', header: t('cash.col.time'), width: '80px', cell: (m) => m.atLabel },
   { id: 'kind', header: t('cash.col.kind'), width: '110px', cell: (m) => m.kindLabel },
   { id: 'note', header: t('cash.col.note'), width: 'minmax(160px, 2fr)', cell: (m) => <span>{m.note || '—'}</span> },
-  { id: 'amount', header: t('cash.col.amount'), align: 'right', width: '120px', cell: (m) => <strong class={m.amount < 0 ? 'cash-minus' : 'cash-plus'}>{m.amountLabel}</strong> },
+  {
+    id: 'amount',
+    header: t('cash.col.amount'),
+    align: 'right',
+    width: '120px',
+    cell: (m) => <strong class={m.amount < 0 ? 'cash-minus' : 'cash-plus'}>{m.amountLabel}</strong>,
+  },
 ];
 
 /** Colunas do histórico. */
@@ -34,7 +40,13 @@ const historyColumns = (): GridColumn<HistoryLine>[] => [
   { id: 'opening', header: t('cash.col.opening'), align: 'right', width: '110px', cell: (h) => h.openingLabel },
   { id: 'expected', header: t('cash.col.expected'), align: 'right', width: '110px', cell: (h) => h.expectedLabel },
   { id: 'closing', header: t('cash.col.counted'), align: 'right', width: '110px', cell: (h) => h.closingLabel },
-  { id: 'difference', header: t('cash.col.difference'), align: 'right', width: '130px', cell: (h) => <strong class={differenceClass(h.difference)}>{h.differenceLabel}</strong> },
+  {
+    id: 'difference',
+    header: t('cash.col.difference'),
+    align: 'right',
+    width: '130px',
+    cell: (h) => <strong class={differenceClass(h.difference)}>{h.differenceLabel}</strong>,
+  },
 ];
 
 /** Tela do caixa. */
@@ -80,7 +92,10 @@ export function CashView(props: ViewProps<CashScope>): Element {
           <ol class="vsteps">
             <For each={s.daySteps}>
               {(step, index) => (
-                <li class={['vstep', index() < s.stepIndex && 'vstep-done', index() === s.stepIndex && 'vstep-current']} aria-current={index() === s.stepIndex ? 'step' : undefined}>
+                <li
+                  class={['vstep', index() < s.stepIndex && 'vstep-done', index() === s.stepIndex && 'vstep-current']}
+                  aria-current={index() === s.stepIndex ? 'step' : undefined}
+                >
                   <span class="vstep-mark">{index() < s.stepIndex ? '✓' : index() + 1}</span>
                   <div class="vstep-text">
                     <strong>{step.caption}</strong>
@@ -94,7 +109,13 @@ export function CashView(props: ViewProps<CashScope>): Element {
           </ol>
           <Show when={s.canOpen}>
             <div class="stack cash-open">
-              <TextField label={t('cash.openingValue')} value={s.openingText} onInput={s.onSyncOpening} error={s.openError || undefined} onEnter={() => void s.onOpenRegister()} />
+              <TextField
+                label={t('cash.openingValue')}
+                value={s.openingText}
+                onInput={s.onSyncOpening}
+                error={s.openError || undefined}
+                onEnter={() => void s.onOpenRegister()}
+              />
               <Button variant="primary" disabled={s.openingBusy} onClick={() => void s.onOpenRegister()}>
                 {s.openingBusy ? t('cash.opening') : t('cash.openRegister')}
               </Button>
@@ -138,7 +159,14 @@ export function CashView(props: ViewProps<CashScope>): Element {
             </Card>
           </div>
           <Card title={t('cash.movements')}>
-            <DataGrid class="cash-grid" ariaLabel={t('cash.movements')} rowKey={(m) => m.key} columns={movementColumns()} rows={s.movements} empty={t('cash.noMovements')} />
+            <DataGrid
+              class="cash-grid"
+              ariaLabel={t('cash.movements')}
+              rowKey={(m) => m.key}
+              columns={movementColumns()}
+              rows={s.movements}
+              empty={t('cash.noMovements')}
+            />
           </Card>
         </div>
       </div>

@@ -52,11 +52,20 @@ export default function GraphEditor(props: GraphEditorProps): Element {
         'border-color': cssVar('--brand-600'),
       },
     },
-    { selector: 'node.root', style: { 'background-color': cssVar('--brand-700'), 'border-color': cssVar('--brand-800'), color: '#ffffff', 'font-weight': 'bold' } },
+    {
+      selector: 'node.root',
+      style: { 'background-color': cssVar('--brand-700'), 'border-color': cssVar('--brand-800'), color: '#ffffff', 'font-weight': 'bold' },
+    },
     { selector: 'node.focus', style: { 'border-color': cssVar('--warn'), 'border-width': 3 } },
     {
       selector: 'edge',
-      style: { width: 1.4, 'curve-style': 'bezier', 'target-arrow-shape': 'triangle', 'line-color': cssVar('--ink-mute'), 'target-arrow-color': cssVar('--ink-mute') },
+      style: {
+        width: 1.4,
+        'curve-style': 'bezier',
+        'target-arrow-shape': 'triangle',
+        'line-color': cssVar('--ink-mute'),
+        'target-arrow-color': cssVar('--ink-mute'),
+      },
     },
     {
       selector: 'edge.rel',
@@ -73,7 +82,10 @@ export default function GraphEditor(props: GraphEditorProps): Element {
       },
     },
     // edgehandles: a linha provisória enquanto liga
-    { selector: '.eh-ghost-edge, .eh-preview', style: { 'line-color': cssVar('--brand-600'), 'target-arrow-color': cssVar('--brand-600'), 'line-style': 'dashed' } },
+    {
+      selector: '.eh-ghost-edge, .eh-preview',
+      style: { 'line-color': cssVar('--brand-600'), 'target-arrow-color': cssVar('--brand-600'), 'line-style': 'dashed' },
+    },
     { selector: '.eh-hover, .eh-target', style: { 'border-color': cssVar('--brand-700'), 'border-width': 3 } },
   ];
 
@@ -95,7 +107,9 @@ export default function GraphEditor(props: GraphEditorProps): Element {
   const arrange = (report: boolean) => {
     const c = cy;
     if (!c) return;
-    const layout = c.elements('node, edge.tree').layout({ name: 'dagre', rankDir: 'LR', nodeSep: 12, rankSep: 60, animate: false, fit: false } as cytoscape.LayoutOptions);
+    const layout = c
+      .elements('node, edge.tree')
+      .layout({ name: 'dagre', rankDir: 'LR', nodeSep: 12, rankSep: 60, animate: false, fit: false } as cytoscape.LayoutOptions);
     layout.run();
     if (report) c.nodes().forEach((node) => emitMove(node));
   };
@@ -158,7 +172,7 @@ export default function GraphEditor(props: GraphEditorProps): Element {
       const p = event.renderedPosition;
       // perto da borda, o menu abre para dentro (altura estimada pelos itens)
       const width = 180;
-      const height = (props.menu.length * 36) + 10;
+      const height = props.menu.length * 36 + 10;
       const x = p.x + width > host.clientWidth ? Math.max(0, p.x - width) : p.x;
       const y = p.y + height > host.clientHeight ? Math.max(0, p.y - height) : p.y;
       setMenuAt({ id: (event.target as NodeSingular).id(), x, y });
@@ -206,17 +220,32 @@ export default function GraphEditor(props: GraphEditorProps): Element {
     <div class={['graph-editor', props.class]}>
       <div class="graph-tools">
         <Show when={!props.readOnly && props.onConnect}>
-          <button type="button" class={['btn', 'btn-sm', linking() ? 'btn-primary' : 'btn-ghost']} aria-pressed={linking() ? 'true' : 'false'} onClick={() => setLinking(!linking())}>
+          <button
+            type="button"
+            class={['btn', 'btn-sm', linking() ? 'btn-primary' : 'btn-ghost']}
+            aria-pressed={linking() ? 'true' : 'false'}
+            onClick={() => setLinking(!linking())}
+          >
             {linking() ? t('components.graph.linking') : t('components.graph.link')}
           </button>
         </Show>
         <button type="button" class="btn btn-sm btn-ghost" onClick={fit}>
           {t('components.graph.fit')}
         </button>
-        <button type="button" class="btn btn-sm btn-ghost" onClick={() => cy?.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })} aria-label={t('components.graph.zoomIn')}>
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost"
+          onClick={() => cy?.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })}
+          aria-label={t('components.graph.zoomIn')}
+        >
           +
         </button>
-        <button type="button" class="btn btn-sm btn-ghost" onClick={() => cy?.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })} aria-label={t('components.graph.zoomOut')}>
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost"
+          onClick={() => cy?.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })}
+          aria-label={t('components.graph.zoomOut')}
+        >
           −
         </button>
       </div>

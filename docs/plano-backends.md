@@ -10,23 +10,23 @@ As regras de negócio existem uma vez só (`core`), sobre interfaces de reposit�
 repositórios com uma biblioteca do framework portado do Java (`wdc-framework-*`, em
 `wdc-cube-typescript/libs`, ramo `persistence-port`).
 
-
 > **Pastas e pacotes (reorganização):** os projetos estão em `sources/{shared,backend,frontend}`. O antigo `core`
 > (`petshop-core`) se dividiu em `sources/backend/domain` (`petshop-backend-domain`: dados, critérios, repositórios,
 > semente) e `sources/backend/resources` (`petshop-backend-resources`: Resources, roteador, sessão, i18n); `data-memory`
 > é `sources/backend/memory`, sem o service worker, que foi para `sources/backend/worker`; `data-sql` é
 > `sources/backend/sql`; `backend-nest` é `sources/backend/nest`; `api-test` é `sources/backend/test`. O texto abaixo
 > guarda os nomes da época onde narra a história.
+
 ## Pacotes
 
-| Pacote | Conteúdo | Depende de |
-| --- | --- | --- |
-| `api` (`petshop-shared-api`) | a API REST por ações (substituiu `contract`; ver `docs/plano-api-acoes.md`) | — |
-| `presentation`, `views-solid`, `app-standalone`, `app-spa` | como hoje | api |
-| `core` (`petshop-core`) | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; os Resources (um por ação de `petshop-shared-api`) e o roteador `Request → Response` | api, wdc-framework-domain |
-| `sources/backend/memory` | repositórios sobre `wdc-framework-memory`, diário (IndexedDB e memória), o service worker | core, wdc-framework-memory |
-| `sources/backend/sql` | esquema SQL (migrações), tabelas tipadas, repositórios sobre `wdc-framework-sql`, carga da semente | core, wdc-framework-sql |
-| `sources/backend/nest` | aplicativo NestJS: controladores por área que chamam os serviços do `core`, guarda de sessão e perfil, idioma (`Accept-Language`), filtro de exceções → `{ code, message }`; transações por `wdc-framework-persistence` (`pg`); `Dockerfile` e `compose.yaml` (postgres:19 + backend + nginx servindo o `app-spa`) | core, data-sql, wdc-framework-persistence |
+| Pacote                                                     | Conteúdo                                                                                                                                                                                                                                                                                                           | Depende de                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `api` (`petshop-shared-api`)                               | a API REST por ações (substituiu `contract`; ver `docs/plano-api-acoes.md`)                                                                                                                                                                                                                                        | —                                         |
+| `presentation`, `views-solid`, `app-standalone`, `app-spa` | como hoje                                                                                                                                                                                                                                                                                                          | api                                       |
+| `core` (`petshop-core`)                                    | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; os Resources (um por ação de `petshop-shared-api`) e o roteador `Request → Response`            | api, wdc-framework-domain                 |
+| `sources/backend/memory`                                   | repositórios sobre `wdc-framework-memory`, diário (IndexedDB e memória), o service worker                                                                                                                                                                                                                          | core, wdc-framework-memory                |
+| `sources/backend/sql`                                      | esquema SQL (migrações), tabelas tipadas, repositórios sobre `wdc-framework-sql`, carga da semente                                                                                                                                                                                                                 | core, wdc-framework-sql                   |
+| `sources/backend/nest`                                     | aplicativo NestJS: controladores por área que chamam os serviços do `core`, guarda de sessão e perfil, idioma (`Accept-Language`), filtro de exceções → `{ code, message }`; transações por `wdc-framework-persistence` (`pg`); `Dockerfile` e `compose.yaml` (postgres:19 + backend + nginx servindo o `app-spa`) | core, data-sql, wdc-framework-persistence |
 
 O `sources/shared/api/` de então (o servidor em memória) deixou de existir: o que era regra foi para `core`, o armazenamento em
 memória para `sources/backend/memory`. Hoje `sources/shared/api/` é outro pacote, o `petshop-shared-api` (as ações).
@@ -103,19 +103,19 @@ Decisões tomadas na base:
    `arquivos` → `fileRecords`, `unidades` → `units`, `usuarios` → `users`, `senhas` → `passwords`). Tudo é
    assíncrono: `run` vira `async run` e as funções auxiliares devolvem `Promise`.
 
-   | Antes (`ctx.db`) | Depois (`ctx.data`) |
-   | --- | --- |
-   | `c('x').get(id)` (`undefined`) | `await x.fetchById(id)` (`null`) |
-   | `c('x').all()` | `await x.list(new XCriteria())` |
+   | Antes (`ctx.db`)                              | Depois (`ctx.data`)                                                                          |
+   | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+   | `c('x').get(id)` (`undefined`)                | `await x.fetchById(id)` (`null`)                                                             |
+   | `c('x').all()`                                | `await x.list(new XCriteria())`                                                              |
    | `c('x').by('campo', v)` / `all().filter(...)` | `await x.list(new XCriteria().campo().eq(v))` (filtre o que o critério não cobre em memória) |
-   | `c('x').all().find(...)` por chave natural | `(await x.fetch(criteria, 0, 1))[0]` |
-   | `c('x').all().some(...)` | `(await x.count(criteria)) > 0` |
-   | `insert('x', campos)` | `await x.create(campos)` |
-   | `put('x', registro)` / `patch(...)` | `await x.save({ ...registro, ...campos })` |
-   | `remove('x', id)` | `await x.delete(new XCriteria().xId().eq(id))` |
-   | `ctx.server.now()` / `today()` | `ctx.data.context.now()` / `today()` |
-   | `unitOf` / `assertUnit` legados | `await unitOf(ctx)` / `await assertUnit(ctx, id)` |
-   | `ctx.server.journal.putBlob/getBlob` | `ctx.data.files.put/get` |
+   | `c('x').all().find(...)` por chave natural    | `(await x.fetch(criteria, 0, 1))[0]`                                                         |
+   | `c('x').all().some(...)`                      | `(await x.count(criteria)) > 0`                                                              |
+   | `insert('x', campos)`                         | `await x.create(campos)`                                                                     |
+   | `put('x', registro)` / `patch(...)`           | `await x.save({ ...registro, ...campos })`                                                   |
+   | `remove('x', id)`                             | `await x.delete(new XCriteria().xId().eq(id))`                                               |
+   | `ctx.server.now()` / `today()`                | `ctx.data.context.now()` / `today()`                                                         |
+   | `unitOf` / `assertUnit` legados               | `await unitOf(ctx)` / `await assertUnit(ctx, id)`                                            |
+   | `ctx.server.journal.putBlob/getBlob`          | `ctx.data.files.put/get`                                                                     |
 
 2. **Critério que falta:** acrescente o método em `sources/backend/domain/src/data/criteria.ts` (na classe da entidade) e o mapeamento
    em `sources/backend/memory/src/tables.ts` (`addCriterion(nome, coluna)`; texto traduzível com `t('campo')`; lista com
@@ -256,13 +256,13 @@ Decisões:
 Leituras uma a uma (apontadas na fase 2), medidas no Nest + PostgreSQL 19 e resolvidas com versões em lote das linhas
 (`customerRows`, `petRows`, `saleRows`, e o `/estoque` lendo produtos, categorias e fornecedores uma vez):
 
-| Rota | Antes | Depois |
-| --- | --- | --- |
-| `GET /tutores` (2400) | 1,3 s | 0,2 s |
-| `GET /pets` (3600) | 5,1 s | 0,03 s |
-| `GET /vendas`, `/vendas/exportacao` | 16 s | 0,1 s |
-| `GET /estoque` (5000) | 5,1 s | 0,03 s |
-| `GET /produtos` | 0,04 s | (já em lote na fase 2) |
+| Rota                                | Antes  | Depois                 |
+| ----------------------------------- | ------ | ---------------------- |
+| `GET /tutores` (2400)               | 1,3 s  | 0,2 s                  |
+| `GET /pets` (3600)                  | 5,1 s  | 0,03 s                 |
+| `GET /vendas`, `/vendas/exportacao` | 16 s   | 0,1 s                  |
+| `GET /estoque` (5000)               | 5,1 s  | 0,03 s                 |
+| `GET /produtos`                     | 0,04 s | (já em lote na fase 2) |
 
 As demais rotas GET ficaram abaixo de 0,1 s. Resolvido depois:
 
@@ -280,12 +280,12 @@ As demais rotas GET ficaram abaixo de 0,1 s. Resolvido depois:
   dessas; senão filtra no repositório e ordena no serviço (texto pela ordem do português). A carga da semente roda
   `ANALYZE` (sem estatísticas, as subconsultas por linha não usavam os índices).
 
-| Rota (Nest + PostgreSQL 19) | Antes | Depois |
-| --- | --- | --- |
-| `GET /tutores` (nome) | 246 ms | 10 ms |
-| `GET /tutores?situacao=devedor` | 266 ms | 23 ms |
-| `GET /tutores?situacao=inativo&sort=name:asc` | 240 ms | 21 ms |
-| `GET /tutores?sort=situation:asc` | 226 ms | 24 ms |
-| `GET /tutores?q=silva` | 226 ms | 9 ms |
+| Rota (Nest + PostgreSQL 19)                   | Antes  | Depois |
+| --------------------------------------------- | ------ | ------ |
+| `GET /tutores` (nome)                         | 246 ms | 10 ms  |
+| `GET /tutores?situacao=devedor`               | 266 ms | 23 ms  |
+| `GET /tutores?situacao=inativo&sort=name:asc` | 240 ms | 21 ms  |
+| `GET /tutores?sort=situation:asc`             | 226 ms | 24 ms  |
+| `GET /tutores?q=silva`                        | 226 ms | 9 ms   |
 
 As demais (`/vendas`, `/pets`, `/estoque`, `/produtos`, `/painel`, relatórios) ficaram iguais com a fila.

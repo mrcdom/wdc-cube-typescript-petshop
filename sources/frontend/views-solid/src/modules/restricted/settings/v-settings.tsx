@@ -6,7 +6,15 @@
  * unidade, horários e feriados, usuários (com o diálogo de usuário), aparência e API da demonstração.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
-import { ApiSectionScope, AppearanceSectionScope, HoursSectionScope, SettingsScope, SettingsUserScope, UnitSectionScope, UsersSectionScope } from 'petshop-frontend-presentation/settings';
+import {
+  ApiSectionScope,
+  AppearanceSectionScope,
+  HoursSectionScope,
+  SettingsScope,
+  SettingsUserScope,
+  UnitSectionScope,
+  UsersSectionScope,
+} from 'petshop-frontend-presentation/settings';
 import { SettingsView } from './v-settings/v-settings';
 import { UnitSectionView } from './v-settings/v-unit-section';
 import { HoursSectionView } from './v-settings/v-hours-section';

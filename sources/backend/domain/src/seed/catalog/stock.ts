@@ -7,7 +7,13 @@ import type { SeedContext } from '../context';
 import type { CategorySeed } from './categories';
 
 /** Gera o estoque de cada produto em cada unidade. */
-export function generateStock(ctx: SeedContext, units: readonly Unit[], products: readonly Product[], categories: readonly CategorySeed[], pop: Float64Array): StockLevel[] {
+export function generateStock(
+  ctx: SeedContext,
+  units: readonly Unit[],
+  products: readonly Product[],
+  categories: readonly CategorySeed[],
+  pop: Float64Array,
+): StockLevel[] {
   const rng = ctx.rng('estoque');
   const levels: StockLevel[] = [];
   for (const product of products) {

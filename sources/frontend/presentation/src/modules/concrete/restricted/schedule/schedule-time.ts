@@ -128,12 +128,24 @@ export function durationLabel(minutes: number): string {
 
 /** Nome de cada situação, para leitura. */
 export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
-  get agendado() { return t('schedule.status.agendado'); },
-  get confirmado() { return t('schedule.status.confirmado'); },
-  get em_atendimento() { return t('schedule.status.em_atendimento'); },
-  get pronto() { return t('schedule.status.pronto'); },
-  get entregue() { return t('schedule.status.entregue'); },
-  get cancelado() { return t('schedule.status.cancelado'); },
+  get agendado() {
+    return t('schedule.status.agendado');
+  },
+  get confirmado() {
+    return t('schedule.status.confirmado');
+  },
+  get em_atendimento() {
+    return t('schedule.status.em_atendimento');
+  },
+  get pronto() {
+    return t('schedule.status.pronto');
+  },
+  get entregue() {
+    return t('schedule.status.entregue');
+  },
+  get cancelado() {
+    return t('schedule.status.cancelado');
+  },
 };
 
 /** Próximas situações aceitas a partir de cada uma (a mesma máquina da API). */
@@ -148,12 +160,24 @@ export const NEXT_STATUS: Record<VisitStatus, readonly VisitStatus[]> = {
 
 /** O verbo que leva a cada situação (menu e botões). */
 export const STATUS_ACTION_LABELS: Record<VisitStatus, string> = {
-  get agendado() { return t('schedule.action.agendado'); },
-  get confirmado() { return t('schedule.action.confirmado'); },
-  get em_atendimento() { return t('schedule.action.em_atendimento'); },
-  get pronto() { return t('schedule.action.pronto'); },
-  get entregue() { return t('schedule.action.entregue'); },
-  get cancelado() { return t('schedule.action.cancelado'); },
+  get agendado() {
+    return t('schedule.action.agendado');
+  },
+  get confirmado() {
+    return t('schedule.action.confirmado');
+  },
+  get em_atendimento() {
+    return t('schedule.action.em_atendimento');
+  },
+  get pronto() {
+    return t('schedule.action.pronto');
+  },
+  get entregue() {
+    return t('schedule.action.entregue');
+  },
+  get cancelado() {
+    return t('schedule.action.cancelado');
+  },
 };
 
 /** Só agendados e confirmados podem ser movidos na agenda. */
@@ -223,7 +247,13 @@ export const SERVICE_TEAMS: Record<string, 'banho_tosa' | 'veterinario' | 'recep
 
 /** Nome de cada equipe, para leitura. */
 export const TEAM_LABELS: Record<string, string> = {
-  get banho_tosa() { return t('schedule.team.banho_tosa'); },
-  get veterinario() { return t('schedule.team.veterinario'); },
-  get recepcao() { return t('schedule.team.recepcao'); },
+  get banho_tosa() {
+    return t('schedule.team.banho_tosa');
+  },
+  get veterinario() {
+    return t('schedule.team.veterinario');
+  },
+  get recepcao() {
+    return t('schedule.team.recepcao');
+  },
 };

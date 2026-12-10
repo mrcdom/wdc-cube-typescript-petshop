@@ -17,7 +17,12 @@ import { columns, compose, tx, type Text } from './text';
 export const CUSTOMER_COUNT = 2400;
 export const PET_COUNT = 3600;
 
-const UNIT_SHARE: readonly (readonly [number, number])[] = [[1, 40], [2, 18], [3, 22], [4, 20]];
+const UNIT_SHARE: readonly (readonly [number, number])[] = [
+  [1, 40],
+  [2, 18],
+  [3, 22],
+  [4, 20],
+];
 
 function phone(rng: Rng, ddd: string, mobile: boolean): string {
   return mobile ? `${ddd}9${rng.int(6, 9)}${rng.digits(7)}` : `${ddd}3${rng.digits(7)}`;
@@ -57,7 +62,9 @@ export function generateCustomers(ctx: SeedContext): Customer[] {
       marketing: rng.chance(0.62),
       balance: 0,
       // criados em ordem: o id mais alto é o mais recente
-      createdAt: addDays(ctx.anchor, -Math.round(1100 * (1 - id / CUSTOMER_COUNT) ** 1.3) - rng.int(0, 3)) + `T${String(rng.int(8, 17)).padStart(2, '0')}:${String(rng.int(0, 59)).padStart(2, '0')}`,
+      createdAt:
+        addDays(ctx.anchor, -Math.round(1100 * (1 - id / CUSTOMER_COUNT) ** 1.3) - rng.int(0, 3)) +
+        `T${String(rng.int(8, 17)).padStart(2, '0')}:${String(rng.int(0, 59)).padStart(2, '0')}`,
       unitId,
     });
     peers.push(id);
@@ -67,9 +74,14 @@ export function generateCustomers(ctx: SeedContext): Customer[] {
 }
 
 const ALLERGIES: readonly Text[] = [
-  tx('Chicken', 'Frango', 'Pollo'), tx('Flea bites', 'Picada de pulga', 'Morso di pulce'), tx('Scented shampoo', 'Shampoo com perfume', 'Shampoo profumato'),
-  tx('Metamizole', 'Dipirona', 'Metamizolo'), tx('Food colouring', 'Corantes', 'Coloranti'), tx('Grasses', 'Gramíneas', 'Graminacee'),
-  tx('Dust mites', 'Ácaros', 'Acari'), tx('Penicillin', 'Penicilina', 'Penicillina'),
+  tx('Chicken', 'Frango', 'Pollo'),
+  tx('Flea bites', 'Picada de pulga', 'Morso di pulce'),
+  tx('Scented shampoo', 'Shampoo com perfume', 'Shampoo profumato'),
+  tx('Metamizole', 'Dipirona', 'Metamizolo'),
+  tx('Food colouring', 'Corantes', 'Coloranti'),
+  tx('Grasses', 'Gramíneas', 'Graminacee'),
+  tx('Dust mites', 'Ácaros', 'Acari'),
+  tx('Penicillin', 'Penicilina', 'Penicillina'),
 ];
 
 /** As alergias sorteadas, em texto por idioma. */
@@ -86,7 +98,12 @@ function typicalWeight(speciesId: string, size: AnimalSize, breed: BreedSeed | u
 }
 
 const AGE_DAYS: Record<string, [number, number]> = {
-  cao: [70, 5000], gato: [70, 5500], ave: [120, 3000], roedor: [60, 1300], reptil: [200, 6000], peixe: [60, 900],
+  cao: [70, 5000],
+  gato: [70, 5500],
+  ave: [120, 3000],
+  roedor: [60, 1300],
+  reptil: [200, 6000],
+  peixe: [60, 900],
 };
 
 /** Gera os pets (ids em ordem de nascimento: os pais vêm antes dos filhos). */
@@ -164,8 +181,17 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
 
 const RABIES = tx('Rabies', 'Antirrábica', 'Antirabbica');
 const VACCINES: Record<string, readonly (readonly [Text, number])[]> = {
-  cao: [[tx('Canine distemper (V10)', 'V10 (polivalente)', 'Cimurro e polivalente (V10)'), 0.85], [RABIES, 0.8], [tx('Kennel cough', 'Gripe canina', 'Tosse dei canili'), 0.4], [tx('Giardia', 'Giárdia', 'Giardia'), 0.25]],
-  gato: [[tx('Feline panleukopenia (FVRCP)', 'V5 (polivalente felina)', 'Trivalente felina (V5)'), 0.8], [RABIES, 0.7], [tx('FeLV', 'FeLV', 'FeLV'), 0.35]],
+  cao: [
+    [tx('Canine distemper (V10)', 'V10 (polivalente)', 'Cimurro e polivalente (V10)'), 0.85],
+    [RABIES, 0.8],
+    [tx('Kennel cough', 'Gripe canina', 'Tosse dei canili'), 0.4],
+    [tx('Giardia', 'Giárdia', 'Giardia'), 0.25],
+  ],
+  gato: [
+    [tx('Feline panleukopenia (FVRCP)', 'V5 (polivalente felina)', 'Trivalente felina (V5)'), 0.8],
+    [RABIES, 0.7],
+    [tx('FeLV', 'FeLV', 'FeLV'), 0.35],
+  ],
 };
 
 /** Gera as vacinas de cães e gatos (último ano). */

@@ -39,7 +39,12 @@ export function PetNotesTabView(props: ViewProps<PetNotesTabScope>): Element {
                       <a href={item.url} target="_blank" rel="noopener">
                         {item.name}
                       </a>
-                      <button type="button" class="icon-btn" aria-label={t('pets.notes.removeAttachment', { name: item.name })} onClick={() => void s.onRemoveAttachment(item.id)}>
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        aria-label={t('pets.notes.removeAttachment', { name: item.name })}
+                        onClick={() => void s.onRemoveAttachment(item.id)}
+                      >
                         <Icon name="close" size={14} />
                       </button>
                     </li>

@@ -41,7 +41,10 @@ export class MemoryRepository<N extends CollectionName, E extends object, C exte
   async fetch(criteria: C, offset = 0, limit = 0): Promise<E[]> {
     const queryLimit = RowCap.queryLimit(offset, limit);
     const rows = this.spec.query.rows(criteria).slice(offset, offset + queryLimit);
-    return RowCap.fetched(limit, rows.map((row) => this.entity(row)));
+    return RowCap.fetched(
+      limit,
+      rows.map((row) => this.entity(row)),
+    );
   }
 
   fetchPage(criteria: C, page: number, pageSize: number): Promise<Page<E>> {

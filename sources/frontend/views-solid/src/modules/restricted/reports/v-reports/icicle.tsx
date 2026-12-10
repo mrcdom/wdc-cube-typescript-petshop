@@ -19,7 +19,11 @@ export function Icicle(props: { root: ChartNode; height?: number }): Element {
     const root = hierarchy(shown(), (node) => node.children)
       .sum((node) => (node.children.length ? 0 : node.value))
       .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
-    return partition<ChartNode>().size([W, H()]).padding(1)(root).descendants().filter((box) => box.x1 - box.x0 > 1);
+    return partition<ChartNode>()
+      .size([W, H()])
+      .padding(1)(root)
+      .descendants()
+      .filter((box) => box.x1 - box.x0 > 1);
   });
   type Box = ReturnType<typeof boxes>[number];
   /** A cor vem do ramo de primeiro nível; os níveis de baixo clareiam. */
@@ -43,7 +47,14 @@ export function Icicle(props: { root: ChartNode; height?: number }): Element {
               style={{ cursor: box.depth === 0 && focus() ? 'zoom-out' : box.data.children.length ? 'zoom-in' : 'default' }}
             >
               <title>{box.data.hint}</title>
-              <rect x={box.x0} y={box.y0} width={width()} height={box.y1 - box.y0} fill={colorOf(box)} opacity={box.depth === 0 ? 1 : 1 - Math.min(0.5, (box.depth - 1) * 0.18)} />
+              <rect
+                x={box.x0}
+                y={box.y0}
+                width={width()}
+                height={box.y1 - box.y0}
+                fill={colorOf(box)}
+                opacity={box.depth === 0 ? 1 : 1 - Math.min(0.5, (box.depth - 1) * 0.18)}
+              />
               <Show when={width() > 60}>
                 <text x={box.x0 + 6} y={box.y0 + 18} class="icicle-text">
                   {box.data.name.length > width() / 8 ? `${box.data.name.slice(0, Math.floor(width() / 8) - 1)}…` : box.data.name}

@@ -29,7 +29,10 @@ export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersSc
   private readonly at = Scope.property<CustomersWhere>(this.scope, { search: undefined, page: 1, sort: [], status: undefined });
 
   constructor(app: RootPresenter) {
-    super(app, untracked(() => new CustomersScope()));
+    super(
+      app,
+      untracked(() => new CustomersScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, _initialization: boolean, last: boolean): Promise<boolean> {

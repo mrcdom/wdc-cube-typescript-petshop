@@ -12,10 +12,22 @@ export class VisitCriteria extends PetshopCriteria {
   readonly #status = this.comparable<VisitStatus>('status');
   /** Início, `AAAA-MM-DDTHH:MM` (texto: compara como data). */
   readonly #start = this.comparable<string>('start');
-  visitId() { return this.#visitId; }
-  unitId() { return this.#unitId; }
-  petId() { return this.#petId; }
-  professionalId() { return this.#professionalId; }
-  status() { return this.#status; }
-  start() { return this.#start; }
+  visitId() {
+    return this.#visitId;
+  }
+  unitId() {
+    return this.#unitId;
+  }
+  petId() {
+    return this.#petId;
+  }
+  professionalId() {
+    return this.#professionalId;
+  }
+  status() {
+    return this.#status;
+  }
+  start() {
+    return this.#start;
+  }
 }

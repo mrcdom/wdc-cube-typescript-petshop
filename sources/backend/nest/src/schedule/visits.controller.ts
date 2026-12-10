@@ -5,7 +5,16 @@
  */
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { FreeSlotQuery, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate, type QueryValue } from 'petshop-shared-api';
-import { FreeSlotQueryResource, VisitCreateResource, VisitEventCreateResource, VisitGetResource, VisitQueryResource, VisitUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  FreeSlotQueryResource,
+  VisitCreateResource,
+  VisitEventCreateResource,
+  VisitGetResource,
+  VisitQueryResource,
+  VisitUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 

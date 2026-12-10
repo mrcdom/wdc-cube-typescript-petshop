@@ -8,8 +8,16 @@ export class VaccineCriteria extends PetshopCriteria {
   readonly #petId = this.comparable<number>('petId');
   readonly #date = this.comparable<string>('date');
   readonly #next = this.comparable<string>('next');
-  vaccineId() { return this.#vaccineId; }
-  petId() { return this.#petId; }
-  date() { return this.#date; }
-  next() { return this.#next; }
+  vaccineId() {
+    return this.#vaccineId;
+  }
+  petId() {
+    return this.#petId;
+  }
+  date() {
+    return this.#date;
+  }
+  next() {
+    return this.#next;
+  }
 }

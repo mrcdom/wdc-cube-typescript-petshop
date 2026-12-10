@@ -26,10 +26,7 @@ export type CustomerSortCode = keyof typeof CUSTOMER_SORTS;
 export const CUSTOMER_SORT_CODES = Object.keys(CUSTOMER_SORTS) as CustomerSortCode[];
 
 /** Situação no endereço (plural, como se lê o filtro) → situação da API. */
-export const CUSTOMER_STATUSES = { ativos: 'ativo', inativos: 'inativo', devedores: 'devedor' } as const satisfies Record<
-  string,
-  CustomerSituation
->;
+export const CUSTOMER_STATUSES = { ativos: 'ativo', inativos: 'inativo', devedores: 'devedor' } as const satisfies Record<string, CustomerSituation>;
 
 /** Filtro de situação (o código do endereço). */
 export type CustomerStatus = keyof typeof CUSTOMER_STATUSES;

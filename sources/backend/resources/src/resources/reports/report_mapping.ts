@@ -42,7 +42,9 @@ export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PE
 /** Vendas pagas do período, unidade a unidade (a ordem é a da unidade no escopo, depois a da tabela). */
 export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[]> {
   const next = addDays(scope.to, 1);
-  const perUnit = await Promise.all(scope.units.map((u) => ctx.data.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paga').at().ge(scope.from).at().lt(next))));
+  const perUnit = await Promise.all(
+    scope.units.map((u) => ctx.data.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paga').at().ge(scope.from).at().lt(next))),
+  );
   return perUnit.flat();
 }
 
@@ -64,12 +66,19 @@ export function visitsIn(ctx: ReportContext, scope: Scope): Promise<Visit[]> {
 /** Árvore com os filhos ordenados por valor e os nós sem valor retirados. */
 export function prune(node: ReportTree): ReportTree {
   if (!node.children) return node;
-  const children = node.children.map(prune).filter((c) => c.value > 0).sort((a, b) => b.value - a.value);
+  const children = node.children
+    .map(prune)
+    .filter((c) => c.value > 0)
+    .sort((a, b) => b.value - a.value);
   return { ...node, children, value: node.value || children.reduce((s, c) => s + c.value, 0) };
 }
 
 /** Árvore de categorias com o valor de cada folha. */
-export async function categoryTree(ctx: ReportContext, leafValue: (categoryId: number) => number, leafChildren?: (categoryId: number) => ReportTree[]): Promise<ReportTree> {
+export async function categoryTree(
+  ctx: ReportContext,
+  leafValue: (categoryId: number) => number,
+  leafChildren?: (categoryId: number) => ReportTree[],
+): Promise<ReportTree> {
   const categories = await ctx.data.categories.list(new CategoryCriteria());
   const build = (parentId: number | null): ReportTree[] =>
     categories
@@ -82,4 +91,3 @@ export async function categoryTree(ctx: ReportContext, leafValue: (categoryId: n
       });
   return prune({ id: 'raiz', name: ctx.i18n.t('reports.catalog'), value: 0, children: build(null) });
 }
-

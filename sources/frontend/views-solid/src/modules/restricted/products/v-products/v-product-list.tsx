@@ -6,7 +6,19 @@ import { For, Show, type Element } from 'solid-js';
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import type { ViewProps } from 'wdc-cube-solid';
 import { ProductListScope, type ProductGridRow } from 'petshop-frontend-presentation/products';
-import { Badge, Button, DataGrid, Icon, PageHeader, Pagination, RangeSlider, Select, TextField, type GridColumn, type GridSort } from '../../../../components/ui';
+import {
+  Badge,
+  Button,
+  DataGrid,
+  Icon,
+  PageHeader,
+  Pagination,
+  RangeSlider,
+  Select,
+  TextField,
+  type GridColumn,
+  type GridSort,
+} from '../../../../components/ui';
 import { CategoryTree } from './category-tree';
 
 /** Lista de produtos. */
@@ -26,7 +38,13 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
     { id: 'image', header: '', width: '52px', cell: (r) => <img class="product-thumb" src={r.imageUrl} alt="" loading="lazy" /> },
     { id: 'sku', header: t('products.col.sku'), sortable: true, width: '100px', cell: (r) => r.sku },
     { id: 'name', header: t('products.col.product'), sortable: true, width: 'minmax(220px, 3fr)', cell: (r) => <span title={r.tags}>{r.name}</span> },
-    { id: 'categoryName', header: t('products.col.category'), sortable: true, width: 'minmax(140px, 1.5fr)', cell: (r) => <span title={r.categoryPath}>{r.categoryName}</span> },
+    {
+      id: 'categoryName',
+      header: t('products.col.category'),
+      sortable: true,
+      width: 'minmax(140px, 1.5fr)',
+      cell: (r) => <span title={r.categoryPath}>{r.categoryName}</span>,
+    },
     { id: 'supplierName', header: t('products.col.supplier'), sortable: true, width: 'minmax(140px, 1.3fr)', cell: (r) => <span>{r.supplierName}</span> },
     { id: 'price', header: t('products.col.price'), sortable: true, align: 'right', width: '110px', cell: (r) => r.priceText },
     {
@@ -41,7 +59,13 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
         </strong>
       ),
     },
-    { id: 'active', header: t('products.col.status'), sortable: true, width: '100px', cell: (r) => (r.active ? <Badge tone="ok">{t('products.active')}</Badge> : <Badge>{t('products.inactive')}</Badge>) },
+    {
+      id: 'active',
+      header: t('products.col.status'),
+      sortable: true,
+      width: '100px',
+      cell: (r) => (r.active ? <Badge tone="ok">{t('products.active')}</Badge> : <Badge>{t('products.inactive')}</Badge>),
+    },
   ];
   return (
     <div class="products">
@@ -88,7 +112,15 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
           }
         />
         <div class="toolbar">
-          <TextField class="toolbar-search" type="search" label={t('products.list.search')} placeholder={t('products.list.searchPlaceholder')} value={s.searchText} onInput={s.onSyncSearch} onEnter={() => void s.onSearch()} />
+          <TextField
+            class="toolbar-search"
+            type="search"
+            label={t('products.list.search')}
+            placeholder={t('products.list.searchPlaceholder')}
+            value={s.searchText}
+            onInput={s.onSyncSearch}
+            onEnter={() => void s.onSearch()}
+          />
           <Button onClick={() => void s.onSearch()}>{t('products.list.search')}</Button>
         </div>
         <Collapsible class="advanced" defaultOpen={s.hasAdvancedFilters}>
@@ -121,7 +153,12 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
               {(filter) => (
                 <span class="chip">
                   {filter().label}
-                  <button type="button" class="chip-x" aria-label={t('products.list.removeFilter', { label: filter().label })} onClick={() => void s.onRemoveFilter(filter().id)}>
+                  <button
+                    type="button"
+                    class="chip-x"
+                    aria-label={t('products.list.removeFilter', { label: filter().label })}
+                    onClick={() => void s.onRemoveFilter(filter().id)}
+                  >
                     <Icon name="close" size={12} />
                   </button>
                 </span>

@@ -19,7 +19,8 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
     (caught: unknown) => setMapError(t('reports.units.mapError', { error: String(caught) })),
   );
   const valueOf = (row: { customers: number; revenue: number }) => (s.metric === 'tutores' ? row.customers : row.revenue);
-  const labelOf = (row: { customers: number; revenueLabel: string }) => (s.metric === 'tutores' ? t('reports.units.owners', { count: I18n.INSTANCE.number(row.customers) }) : row.revenueLabel);
+  const labelOf = (row: { customers: number; revenueLabel: string }) =>
+    s.metric === 'tutores' ? t('reports.units.owners', { count: I18n.INSTANCE.number(row.customers) }) : row.revenueLabel;
   const option = (): ChartOption => {
     const byUf = new Map(s.states.map((row) => [row.id.replace(/^BR-/, ''), row]));
     return {
@@ -38,7 +39,10 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
         calculable: false,
         text: [t('reports.units.higher'), t('reports.units.lower')],
         inRange: { color: [cssVar('--brand-100'), cssVar('--brand-700')] },
-        formatter: (value: number) => s.metric === 'tutores' ? I18n.INSTANCE.number(Math.round(value)) : t('reports.moneyThousands', { value: I18n.INSTANCE.number(Math.round(value / 100000)) }),
+        formatter: (value: number) =>
+          s.metric === 'tutores'
+            ? I18n.INSTANCE.number(Math.round(value))
+            : t('reports.moneyThousands', { value: I18n.INSTANCE.number(Math.round(value / 100000)) }),
       },
       series: [
         {

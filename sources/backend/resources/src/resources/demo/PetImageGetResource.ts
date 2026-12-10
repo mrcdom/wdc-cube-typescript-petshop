@@ -21,7 +21,14 @@ export class PetImageGetResource extends PetImageGet {
     if (!pet) throw fail(PetImageGet.Errors.NotFound, 'notFound.pet');
     const breed = pet.breedId ? await data.breeds.fetchById(pet.breedId) : null;
     const variant = Number(this.queryParams['v'] ?? 0) || 0;
-    const svg = petSvg({ id: pet.id, name: pet.name, speciesId: pet.speciesId, color: COAT_COLORS[pet.coat] ?? '#b08a64', group: groupInPortuguese(breed?.group ?? ''), variant });
+    const svg = petSvg({
+      id: pet.id,
+      name: pet.name,
+      speciesId: pet.speciesId,
+      color: COAT_COLORS[pet.coat] ?? '#b08a64',
+      group: groupInPortuguese(breed?.group ?? ''),
+      variant,
+    });
     return this.outcome({ image: svgBinary(svg) });
   }
 }

@@ -49,7 +49,15 @@ export function PosView(props: ViewProps<PosScope>): Element {
       header: t('pos.col.qty'),
       align: 'right',
       width: '86px',
-      cell: (l) => <CellNumber value={l.quantity} min={1} step={1} label={t('pos.quantityOf', { name: l.name })} onCommit={(q) => void s.onEditLine(l.key, q, l.discountReais)} />,
+      cell: (l) => (
+        <CellNumber
+          value={l.quantity}
+          min={1}
+          step={1}
+          label={t('pos.quantityOf', { name: l.name })}
+          onCommit={(q) => void s.onEditLine(l.key, q, l.discountReais)}
+        />
+      ),
     },
     { id: 'price', header: t('pos.col.price'), align: 'right', width: '100px', cell: (l) => l.priceLabel },
     {
@@ -57,7 +65,15 @@ export function PosView(props: ViewProps<PosScope>): Element {
       header: t('pos.col.discount'),
       align: 'right',
       width: '110px',
-      cell: (l) => <CellNumber value={l.discountReais} min={0} step={0.01} label={t('pos.discountOf', { name: l.name })} onCommit={(d) => void s.onEditLine(l.key, l.quantity, d)} />,
+      cell: (l) => (
+        <CellNumber
+          value={l.discountReais}
+          min={0}
+          step={0.01}
+          label={t('pos.discountOf', { name: l.name })}
+          onCommit={(d) => void s.onEditLine(l.key, l.quantity, d)}
+        />
+      ),
     },
     { id: 'subtotal', header: t('pos.col.subtotal'), align: 'right', width: '110px', cell: (l) => <strong>{l.subtotalLabel}</strong> },
     {
@@ -150,7 +166,15 @@ export function PosView(props: ViewProps<PosScope>): Element {
             <div class="pos-customer">
               <Slot scope={s.customerPicker} />
             </div>
-            <DataGrid class="pos-cart-grid" ariaLabel={t('pos.cart')} rowKey={(line) => line.key} columns={cartColumns} rows={s.lines} loading={s.loading || s.busy} empty={t('pos.cartEmpty')} />
+            <DataGrid
+              class="pos-cart-grid"
+              ariaLabel={t('pos.cart')}
+              rowKey={(line) => line.key}
+              columns={cartColumns}
+              rows={s.lines}
+              loading={s.loading || s.busy}
+              empty={t('pos.cartEmpty')}
+            />
             <dl class="pos-totals">
               <dt>{t('pos.gross')}</dt>
               <dd>{s.grossLabel}</dd>

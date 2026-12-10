@@ -74,8 +74,12 @@ describe('colunas de tradução', () => {
 
   it('texto gerado pela API com as colunas é gravado como veio', async () => {
     const { as, query } = await open();
-    await as('pt-BR').transactions.required(() => as('pt-BR').species.save({ id: 'anfibio', name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' } as never));
-    expect(await query(`SELECT name, name_pt, name_it FROM especies WHERE id = 'anfibio'`)).toEqual([{ name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' }]);
+    await as('pt-BR').transactions.required(() =>
+      as('pt-BR').species.save({ id: 'anfibio', name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' } as never),
+    );
+    expect(await query(`SELECT name, name_pt, name_it FROM especies WHERE id = 'anfibio'`)).toEqual([
+      { name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' },
+    ]);
     expect((await as('pt-BR').species.fetchById('anfibio'))?.name).toBe('Anfíbio');
     // a espécie nova vai para o fim (ordem de inclusão), não para a ordem alfabética da chave
     expect((await as('pt-BR').species.list(new SpeciesCriteria())).at(-1)?.id).toBe('anfibio');
@@ -103,14 +107,18 @@ describe('demonstração', () => {
     expect(await backend.demo.storage()).toEqual({ changes: 1, blobBytes: 3 });
     expect(await query(`SELECT collection, key FROM demo_change`)).toEqual([{ collection: 'pets', key: '1' }]);
     const counts = await backend.demo.counts();
-    await data.transactions.required(async () => data.customers.create({ ...(await data.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never));
+    await data.transactions.required(async () =>
+      data.customers.create({ ...(await data.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
+    );
     expect((await backend.demo.counts()).tutores).toBe(counts.tutores + 1);
     await data.transactions.required(() => backend.demo.restore());
     expect(await backend.demo.storage()).toEqual({ changes: 0, blobBytes: 0 });
     expect(await backend.demo.counts()).toEqual(counts);
     expect((await data.pets.fetchById(1))?.name).toBe(pet.name);
     // a sequência recomeça depois da semente
-    const created = await data.transactions.required(async () => data.customers.create({ ...(await data.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never));
+    const created = await data.transactions.required(async () =>
+      data.customers.create({ ...(await data.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
+    );
     expect(created.id).toBe(counts.tutores + 1);
   });
 });

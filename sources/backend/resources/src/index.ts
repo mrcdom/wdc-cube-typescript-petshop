@@ -48,6 +48,5 @@ export * from './resources/suppliers/index';
 export { money, msg, negotiate, Translator, type MessageKey, type Msg } from './i18n/i18n';
 export { ptBR, type Messages } from './i18n/messages/pt-BR';
 
-
 // :: Ajudantes comuns sobre os repositórios
 export * as sharedData from './resources/shared-data';

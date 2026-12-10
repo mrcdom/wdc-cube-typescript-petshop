@@ -21,7 +21,12 @@ export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Eleme
   const orderColumns: GridColumn<OrderRow>[] = [
     { id: 'number', header: t('suppliers.detail.colOrder'), width: '120px', cell: (o) => o.number },
     { id: 'date', header: t('suppliers.detail.colDate'), width: '120px', cell: (o) => o.date },
-    { id: 'status', header: t('suppliers.detail.colStatus'), width: '120px', cell: (o) => <Badge tone={ORDER_TONES[o.status] ?? 'neutral'}>{o.statusLabel}</Badge> },
+    {
+      id: 'status',
+      header: t('suppliers.detail.colStatus'),
+      width: '120px',
+      cell: (o) => <Badge tone={ORDER_TONES[o.status] ?? 'neutral'}>{o.statusLabel}</Badge>,
+    },
     { id: 'items', header: t('suppliers.detail.colItems'), align: 'right', width: '80px', cell: (o) => o.itemCount },
     { id: 'total', header: t('suppliers.detail.colTotal'), align: 'right', width: 'minmax(120px, 1fr)', cell: (o) => o.totalText },
   ];
@@ -57,8 +62,20 @@ export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Eleme
             <Fieldset legend={t('suppliers.detail.company')}>
               <div class="form-grid">
                 <TextField class="span-12" label={t('suppliers.detail.name')} value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
-                <TextField class="span-8" label={t('suppliers.detail.cnpj')} value={formatCnpj(s.cnpj)} onInput={s.onSyncCnpj} error={s.cnpjError ?? undefined} />
-                <TextField class="span-4" label={t('suppliers.detail.leadDays')} value={s.leadDaysText} onInput={s.onSyncLead} error={s.leadError ?? undefined} />
+                <TextField
+                  class="span-8"
+                  label={t('suppliers.detail.cnpj')}
+                  value={formatCnpj(s.cnpj)}
+                  onInput={s.onSyncCnpj}
+                  error={s.cnpjError ?? undefined}
+                />
+                <TextField
+                  class="span-4"
+                  label={t('suppliers.detail.leadDays')}
+                  value={s.leadDaysText}
+                  onInput={s.onSyncLead}
+                  error={s.leadError ?? undefined}
+                />
               </div>
             </Fieldset>
             <Fieldset legend={t('suppliers.detail.contacts')}>

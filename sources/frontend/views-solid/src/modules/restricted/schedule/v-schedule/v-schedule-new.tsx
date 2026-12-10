@@ -82,7 +82,13 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
               <div class="pet-choices" role="radiogroup" aria-label={t('schedule.new.pet')}>
                 <For each={s.pets}>
                   {(pet) => (
-                    <button type="button" role="radio" aria-checked={pet.id === s.pet ? 'true' : 'false'} class={['pet-choice', pet.id === s.pet && 'pet-choice-on']} onClick={() => void s.onPickPet(pet.id)}>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={pet.id === s.pet ? 'true' : 'false'}
+                      class={['pet-choice', pet.id === s.pet && 'pet-choice-on']}
+                      onClick={() => void s.onPickPet(pet.id)}
+                    >
                       <img src={pet.photoUrl} alt="" />
                       <strong>{pet.title}</strong>
                       <span class="muted">{pet.detail}</span>
@@ -119,7 +125,13 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
               value={String(s.professionalFilter)}
               onChange={(value) => void s.onPickProfessional(Number(value))}
             />
-            <TextField class="slot-from" label={t('schedule.new.from')} placeholder={t('schedule.new.fromPlaceholder')} value={s.fromTime} onInput={s.onSyncFromTime} />
+            <TextField
+              class="slot-from"
+              label={t('schedule.new.from')}
+              placeholder={t('schedule.new.fromPlaceholder')}
+              value={s.fromTime}
+              onInput={s.onSyncFromTime}
+            />
           </div>
           <span class="muted">{s.dateLabel}</span>
           <Show when={s.slotsNote}>
@@ -163,7 +175,14 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
               )}
             </For>
           </dl>
-          <TextField label={t('schedule.new.notes')} multiline value={s.notes} onInput={s.onSyncNotes} description={s.notesCounter} error={s.notesTooLong ? t('schedule.new.tooLong') : undefined} />
+          <TextField
+            label={t('schedule.new.notes')}
+            multiline
+            value={s.notes}
+            onInput={s.onSyncNotes}
+            description={s.notesCounter}
+            error={s.notesTooLong ? t('schedule.new.tooLong') : undefined}
+          />
         </Show>
 
         <div class="form-actions wizard-actions">

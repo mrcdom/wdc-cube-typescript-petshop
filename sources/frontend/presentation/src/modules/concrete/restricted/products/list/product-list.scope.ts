@@ -123,7 +123,8 @@ export class ProductListScope extends Scope {
   get activeFilters(): ActiveFilter[] {
     const list: ActiveFilter[] = [];
     if (this.search) list.push({ id: 'busca', label: `“${this.search}”` });
-    if (this.category !== undefined) list.push({ id: 'categoria', label: this.categoryLabel || t('products.list.categoryFilter', { id: String(this.category) }) });
+    if (this.category !== undefined)
+      list.push({ id: 'categoria', label: this.categoryLabel || t('products.list.categoryFilter', { id: String(this.category) }) });
     for (const tag of this.selectedTags) {
       list.push({ id: `tag:${tag}`, label: `#${this.tags.find((t) => t.tag === tag)?.label ?? tag}` });
     }

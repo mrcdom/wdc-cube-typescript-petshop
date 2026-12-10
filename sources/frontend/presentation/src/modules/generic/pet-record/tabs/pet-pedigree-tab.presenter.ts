@@ -59,16 +59,16 @@ function countKnown(item: PedigreeItem): number {
 }
 
 /** Aba "Genealogia". */
-export class PetPedigreeTabPresenter
-  extends ChildPresenter<PetRecordPresenter, PetPedigreeTabScope>
-  implements PetRecordTabPresenter<PetPedigreeTabScope>
-{
+export class PetPedigreeTabPresenter extends ChildPresenter<PetRecordPresenter, PetPedigreeTabScope> implements PetRecordTabPresenter<PetPedigreeTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
 
   constructor(owner: PetRecordPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PetPedigreeTabScope()));
+    super(
+      owner,
+      untracked(() => new PetPedigreeTabScope()),
+    );
     const s = this.scope;
     s.onOpenPet = this.action((petId: number) => this.owner.openPet(petId));
     s.onRetry = this.action(() => this.reload());
@@ -80,7 +80,10 @@ export class PetPedigreeTabPresenter
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        new PedigreeGet().id(petId).run(apiSession()).then((o) => o.pedigree),
+        new PedigreeGet()
+          .id(petId)
+          .run(apiSession())
+          .then((o) => o.pedigree),
         (pedigree) => this.apply(token, pedigree),
         (caught) => this.fail(token, caught),
       );

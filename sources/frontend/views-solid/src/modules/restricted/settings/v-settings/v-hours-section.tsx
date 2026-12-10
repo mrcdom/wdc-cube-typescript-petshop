@@ -27,11 +27,25 @@ export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
                       <Checkbox label={t('settings.hours.open')} checked={day.open} onChange={day.onSyncOpen} />
                     </td>
                     <td>
-                      <input class="input" type="time" aria-label={t('settings.hours.opens', { day: day.label })} value={day.start} disabled={!day.open} onInput={(e) => day.onSyncStart(e.currentTarget.value)} />
+                      <input
+                        class="input"
+                        type="time"
+                        aria-label={t('settings.hours.opens', { day: day.label })}
+                        value={day.start}
+                        disabled={!day.open}
+                        onInput={(e) => day.onSyncStart(e.currentTarget.value)}
+                      />
                     </td>
                     <td class="muted">{t('settings.hours.to')}</td>
                     <td>
-                      <input class="input" type="time" aria-label={t('settings.hours.closes', { day: day.label })} value={day.end} disabled={!day.open} onInput={(e) => day.onSyncEnd(e.currentTarget.value)} />
+                      <input
+                        class="input"
+                        type="time"
+                        aria-label={t('settings.hours.closes', { day: day.label })}
+                        value={day.end}
+                        disabled={!day.open}
+                        onInput={(e) => day.onSyncEnd(e.currentTarget.value)}
+                      />
                     </td>
                   </tr>
                 )}
@@ -47,7 +61,12 @@ export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
               {(holiday) => (
                 <span class="chip">
                   {holiday.label}
-                  <button type="button" class="chip-x" aria-label={t('settings.hours.removeHoliday', { date: holiday.label })} onClick={() => void s.onToggleHoliday(holiday.iso)}>
+                  <button
+                    type="button"
+                    class="chip-x"
+                    aria-label={t('settings.hours.removeHoliday', { date: holiday.label })}
+                    onClick={() => void s.onToggleHoliday(holiday.iso)}
+                  >
                     ×
                   </button>
                 </span>

@@ -160,8 +160,15 @@ describe('envio e Outcome', () => {
 
 describe('RestError', () => {
   it('resposta de erro vira RestError com código, estado, mensagem e is() pela definição', async () => {
-    stubFetch(() => new Response(JSON.stringify({ code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' }), { status: 401 }));
-    const failure = await new SessionCreate().login('ana').password('x').run({}).catch((caught: unknown) => caught);
+    stubFetch(
+      () =>
+        new Response(JSON.stringify({ code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' }), { status: 401 }),
+    );
+    const failure = await new SessionCreate()
+      .login('ana')
+      .password('x')
+      .run({})
+      .catch((caught: unknown) => caught);
     expect(failure).toBeInstanceOf(RestError);
     const error = failure as RestError;
     expect(error.status).toBe(401);
@@ -175,7 +182,10 @@ describe('RestError', () => {
 
   it('corpo de erro fora do formato: código http e mensagem no idioma da sessão', async () => {
     stubFetch(() => new Response('<html>', { status: 502 }));
-    const error = (await new ThingQuery().kind('k').run({ locale: 'en-US' }).catch((caught: unknown) => caught)) as RestError;
+    const error = (await new ThingQuery()
+      .kind('k')
+      .run({ locale: 'en-US' })
+      .catch((caught: unknown) => caught)) as RestError;
     expect(error.status).toBe(502);
     expect(error.code).toBe('http');
     expect(error.message).toBe('Failure 502.');
@@ -185,7 +195,10 @@ describe('RestError', () => {
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('failed to fetch');
     });
-    const error = (await new ThingQuery().kind('k').run({ locale: 'pt-BR' }).catch((caught: unknown) => caught)) as RestError;
+    const error = (await new ThingQuery()
+      .kind('k')
+      .run({ locale: 'pt-BR' })
+      .catch((caught: unknown) => caught)) as RestError;
     expect(error.is(RestErrors.Network)).toBe(true);
     expect(error.message).toContain('Sem resposta do servidor');
   });

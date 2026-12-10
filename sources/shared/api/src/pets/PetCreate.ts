@@ -3,25 +3,15 @@
  *
  * `POST /pets` — cadastra um pet. 201 com a linha do pet.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestProfiles,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import type { Profile } from "../session/session_types";
-import { PetErrors, type PetFields, type PetRow } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import type { Profile } from '../session/session_types';
+import { PetErrors, type PetFields, type PetRow } from './pet_types';
 
 /** Cadastra um pet. */
 export class PetCreate extends RestAction<PetCreate.Outcome> {
-  static override readonly route: RestRoute = { method: "POST", path: "/pets" };
-  static override readonly profiles: RestProfiles = [
-    "gerente",
-    "recepcao",
-    "veterinario",
-  ] satisfies Profile[];
+  static override readonly route: RestRoute = { method: 'POST', path: '/pets' };
+  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario'] satisfies Profile[];
 
   /** Os campos (substitui o corpo). */
   fields(fields: PetCreate.Fields): this {

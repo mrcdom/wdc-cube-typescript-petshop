@@ -19,7 +19,8 @@ export class DemoConfigUpdateResource extends DemoConfigUpdate {
     const num = (field: string, min: number, max: number, fallback: number) => {
       const value = body[field];
       if (value === undefined) return fallback;
-      if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw fail(DemoConfigUpdate.Errors.OutOfRange, 'demo.range', { field, min, max });
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max)
+        throw fail(DemoConfigUpdate.Errors.OutOfRange, 'demo.range', { field, min, max });
       return value;
     };
     const latencyMin = Math.round(num('latencyMin', 0, 10_000, meta.config.latencyMin));

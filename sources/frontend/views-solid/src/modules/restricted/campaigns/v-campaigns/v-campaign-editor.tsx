@@ -26,7 +26,13 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
       width: '64px',
       align: 'center',
       cell: (r) => (
-        <input type="checkbox" class="test-check" aria-label={t('campaigns.editor.testFor', { name: r.name })} checked={s.testIds.includes(r.id)} onChange={(e) => toggleTest(r.id, e.currentTarget.checked)} />
+        <input
+          type="checkbox"
+          class="test-check"
+          aria-label={t('campaigns.editor.testFor', { name: r.name })}
+          checked={s.testIds.includes(r.id)}
+          onChange={(e) => toggleTest(r.id, e.currentTarget.checked)}
+        />
       ),
     },
     { id: 'name', header: t('campaigns.editor.colOwner'), width: 'minmax(160px, 2fr)', cell: (r) => <span>{r.name}</span> },
@@ -55,15 +61,42 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
           <TextField label={t('campaigns.editor.subject')} value={s.subject} onInput={s.onSyncSubject} readOnly={s.readOnly} />
           <div class="field">
             <span class="field-label">{t('campaigns.editor.email')}</span>
-            <RichEditor value={s.html} onChange={s.onSyncHtml} readOnly={s.readOnly} ariaLabel={t('campaigns.editor.body')} placeholder={t('campaigns.editor.bodyPlaceholder')} />
+            <RichEditor
+              value={s.html}
+              onChange={s.onSyncHtml}
+              readOnly={s.readOnly}
+              ariaLabel={t('campaigns.editor.body')}
+              placeholder={t('campaigns.editor.bodyPlaceholder')}
+            />
           </div>
         </Show>
 
         <Show when={s.tab === 'publico'}>
           <div class="form-grid">
-            <Select class="span-4" label={t('campaigns.editor.species')} options={indexed(s.speciesOptions)} value={String(s.speciesIndex)} onChange={(v) => s.onSyncSpecies(Number(v))} disabled={s.readOnly} />
-            <Select class="span-4" label={t('campaigns.editor.unit')} options={indexed(s.unitOptions)} value={String(s.unitIndex)} onChange={(v) => s.onSyncUnit(Number(v))} disabled={s.readOnly} />
-            <Select class="span-4" label={t('campaigns.editor.ownerSituation')} options={indexed(s.situationOptions)} value={String(s.situationIndex)} onChange={(v) => s.onSyncSituation(Number(v))} disabled={s.readOnly} />
+            <Select
+              class="span-4"
+              label={t('campaigns.editor.species')}
+              options={indexed(s.speciesOptions)}
+              value={String(s.speciesIndex)}
+              onChange={(v) => s.onSyncSpecies(Number(v))}
+              disabled={s.readOnly}
+            />
+            <Select
+              class="span-4"
+              label={t('campaigns.editor.unit')}
+              options={indexed(s.unitOptions)}
+              value={String(s.unitIndex)}
+              onChange={(v) => s.onSyncUnit(Number(v))}
+              disabled={s.readOnly}
+            />
+            <Select
+              class="span-4"
+              label={t('campaigns.editor.ownerSituation')}
+              options={indexed(s.situationOptions)}
+              value={String(s.situationIndex)}
+              onChange={(v) => s.onSyncSituation(Number(v))}
+              disabled={s.readOnly}
+            />
           </div>
           <div class="row">
             <Checkbox label={t('campaigns.editor.marketing')} checked={s.marketing} onChange={s.onSyncMarketing} disabled={s.readOnly} />
@@ -75,7 +108,14 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
           <strong>{s.audienceLabel}</strong>
           <Show when={s.recipients.length}>
             <span class="muted">{t('campaigns.editor.sampleHint')}</span>
-            <DataGrid class="recipients" ariaLabel={t('campaigns.editor.sample')} rowKey={(r) => r.id} columns={columns()} rows={s.recipients} loading={s.audienceLoading} />
+            <DataGrid
+              class="recipients"
+              ariaLabel={t('campaigns.editor.sample')}
+              rowKey={(r) => r.id}
+              columns={columns()}
+              rows={s.recipients}
+              loading={s.audienceLoading}
+            />
           </Show>
         </Show>
 
@@ -104,8 +144,13 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
         </Show>
         <div class="spacer" />
         <Show when={s.campaignId !== undefined}>
-          <Button disabled={s.saving || !s.testIds.length} title={s.testIds.length ? '' : t('campaigns.editor.sendTestHint')} onClick={() => void s.onSendTest()}>
-            {t('campaigns.editor.sendTest')}{s.testIds.length ? ` (${s.testIds.length})` : ''}
+          <Button
+            disabled={s.saving || !s.testIds.length}
+            title={s.testIds.length ? '' : t('campaigns.editor.sendTestHint')}
+            onClick={() => void s.onSendTest()}
+          >
+            {t('campaigns.editor.sendTest')}
+            {s.testIds.length ? ` (${s.testIds.length})` : ''}
           </Button>
         </Show>
         <Button onClick={() => void s.onClose()}>{t('campaigns.editor.close')}</Button>

@@ -154,7 +154,8 @@ export const en = {
     addRoot: '+ Top-level category',
     graphViews: 'What the graph shows',
     arrange: 'Arrange as a tree',
-    graphHint: 'With "Link" on, drag from one category to another to relate them; without it, dragging moves. Double-click renames; right-click opens the menu.',
+    graphHint:
+      'With "Link" on, drag from one category to another to relate them; without it, dragging moves. Double-click renames; right-click opens the menu.',
     graph: 'Category graph',
     focus: 'Category in focus',
     name: 'Name',

@@ -13,7 +13,10 @@ import { SignInKeys } from './sign-in/sign-in.key';
 export class AccountPresenter extends CubePresenter<RootPresenter, AccountScope> {
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new AccountScope()));
+    super(
+      app,
+      untracked(() => new AccountScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, _initialization: boolean, last: boolean): Promise<boolean> {

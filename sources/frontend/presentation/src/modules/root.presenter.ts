@@ -4,14 +4,7 @@
  * O presenter da aplicação: lista os places, guarda a sessão, oferece os slots do corpo e do
  * diálogo e mostra os avisos.
  */
-import {
-  ApplicationPresenter,
-  Logger,
-  type AlertSeverity,
-  type FlipIntent,
-  type HistoryManager,
-  type ScopeSlot,
-} from 'wdc-cube';
+import { ApplicationPresenter, Logger, type AlertSeverity, type FlipIntent, type HistoryManager, type ScopeSlot } from 'wdc-cube';
 import { RestErrors, SessionDelete, SessionGet } from 'petshop-shared-api';
 import type { Session } from '../domain/index';
 import { t } from '../i18n/i18n';

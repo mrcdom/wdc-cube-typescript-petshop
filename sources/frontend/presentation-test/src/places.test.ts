@@ -7,22 +7,12 @@
 import { CampaignEditorScope, CampaignsScope } from 'petshop-frontend-presentation/campaigns';
 import { CashClosingScope, CashScope, CashWithdrawalScope } from 'petshop-frontend-presentation/cash';
 import { BreedsScope } from 'petshop-frontend-presentation/breeds';
-import {
-  CustomerDeleteScope,
-  CustomerDetailScope,
-  CustomerListScope,
-  CustomerNewScope,
-} from 'petshop-frontend-presentation/customers';
+import { CustomerDeleteScope, CustomerDetailScope, CustomerListScope, CustomerNewScope } from 'petshop-frontend-presentation/customers';
 import { DashboardScope } from 'petshop-frontend-presentation/dashboard';
 import { PetRecordScope } from 'petshop-frontend-presentation/pet-record';
 import { PetListScope } from 'petshop-frontend-presentation/pets';
 import { PosPaymentScope, PosReceiptScope, PosScope } from 'petshop-frontend-presentation/pos';
-import {
-  ProductCategoriesScope,
-  ProductDetailScope,
-  ProductImportScope,
-  ProductListScope,
-} from 'petshop-frontend-presentation/products';
+import { ProductCategoriesScope, ProductDetailScope, ProductImportScope, ProductListScope } from 'petshop-frontend-presentation/products';
 import { ReportsScope } from 'petshop-frontend-presentation/reports';
 import { RestrictedScope } from 'petshop-frontend-presentation/restricted';
 import { SaleDetailScope, SalesScope } from 'petshop-frontend-presentation/sales';

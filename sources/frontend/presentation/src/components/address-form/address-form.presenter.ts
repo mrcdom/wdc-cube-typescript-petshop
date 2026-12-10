@@ -41,7 +41,10 @@ export function parseAddress(line: string): AddressParts {
 
 /** Escreve as partes na linha do cadastro (as vazias ficam de fora). */
 export function composeAddress(parts: AddressParts): string {
-  const left = [parts.street, parts.number, parts.complement].map((part) => part.trim()).filter(Boolean).join(', ');
+  const left = [parts.street, parts.number, parts.complement]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(', ');
   const district = parts.district.trim();
   return district ? `${left}${SEPARATOR}${district}` : left;
 }
@@ -56,7 +59,10 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
   /** @param owner - Quem hospeda: o formulário redesenha no ciclo dele e é liberado com ele. */
   constructor(owner: IChildOwner) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new AddressFormScope()));
+    super(
+      owner,
+      untracked(() => new AddressFormScope()),
+    );
     this.scope.onLookup = this.lookup;
     this.scope.onSyncCep = (cep) => this.syncCep(cep);
     this.scope.onSyncStreet = (text) => untracked(() => (this.scope.street = text.slice(0, 80)));

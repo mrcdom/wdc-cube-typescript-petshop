@@ -8,11 +8,11 @@ framework de persistência WDC (`wdc-framework-*`, por link local de `../wdc-cub
 
 ## Duas distribuições
 
-| | Autocontida (`app-standalone`) | Cliente-servidor (`app-spa` + `backend-nest`) |
-| --- | --- | --- |
-| API | service worker do próprio navegador | NestJS 12 (Node) |
-| Dados | memória (`wdc-framework-memory`), alterações num diário no IndexedDB | PostgreSQL 19 (`wdc-framework-sql` + `wdc-framework-persistence`, `pg`) |
-| Como sobe | `pnpm dev` | `docker compose up` (ou o Nest local + `pnpm dev:spa`) |
+|           | Autocontida (`app-standalone`)                                       | Cliente-servidor (`app-spa` + `backend-nest`)                           |
+| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| API       | service worker do próprio navegador                                  | NestJS 12 (Node)                                                        |
+| Dados     | memória (`wdc-framework-memory`), alterações num diário no IndexedDB | PostgreSQL 19 (`wdc-framework-sql` + `wdc-framework-persistence`, `pg`) |
+| Como sobe | `pnpm dev`                                                           | `docker compose up` (ou o Nest local + `pnpm dev:spa`)                  |
 
 Usuários (senha **`petshop`**): `ana` (gerente), `bruno` (recepção), `carla` (veterinário), `davi` (banho e tosa),
 `elisa` (caixa).
@@ -38,11 +38,11 @@ Abra <http://localhost:8080/>. Na primeira partida a API cria o esquema e carreg
 ficam no volume `petshop_pgdata` (sobrevivem a `docker compose down`; `down -v` apaga). `pnpm docker:up` faz os dois
 passos.
 
-| Serviço | Imagem | Porta no hospedeiro |
-| --- | --- | --- |
-| `db` | `postgres:19`, volume `pgdata`, healthcheck `pg_isready` | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
-| `api` | `sources/backend/nest/Dockerfile`: Node 24 alpine + `dist/` (servidor num arquivo só), healthcheck `GET /api/saude` | — (só na rede do compose) |
-| `web` | `sources/frontend/app-spa/Dockerfile`: nginx com o build do SPA; `/api/` → `api:3000` | `8080` (`PETSHOP_WEB_PORT`) |
+| Serviço | Imagem                                                                                                              | Porta no hospedeiro                  |
+| ------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `db`    | `postgres:19`, volume `pgdata`, healthcheck `pg_isready`                                                            | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
+| `api`   | `sources/backend/nest/Dockerfile`: Node 24 alpine + `dist/` (servidor num arquivo só), healthcheck `GET /api/saude` | — (só na rede do compose)            |
+| `web`   | `sources/frontend/app-spa/Dockerfile`: nginx com o build do SPA; `/api/` → `api:3000`                               | `8080` (`PETSHOP_WEB_PORT`)          |
 
 Variáveis da API (`sources/backend/nest/src/main.ts`): `DATABASE_URL` (padrão
 `postgres://postgres:petshop@127.0.0.1:5432/petshop`), `PG_POOL_MAX` (10), `PORT` (3000), `HOST` (0.0.0.0), `TZ` (o

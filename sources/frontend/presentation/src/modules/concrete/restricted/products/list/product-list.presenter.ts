@@ -36,7 +36,10 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ProductListScope()));
+    super(
+      app,
+      untracked(() => new ProductListScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {

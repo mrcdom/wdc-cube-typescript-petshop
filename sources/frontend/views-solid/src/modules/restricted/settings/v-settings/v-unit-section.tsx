@@ -23,7 +23,12 @@ export function UnitSectionView(props: ViewProps<UnitSectionScope>): Element {
         <div class="unit-logo">
           <img src={s.logoUrl} alt={t('settings.unit.logoAlt')} />
           <div class="stack">
-            <Dropzone text={t('settings.unit.logoDrop')} accept="image/png,image/svg+xml" maxBytes={1_000_000} onFiles={(files) => void s.onLogoChosen(files[0]!.name)} />
+            <Dropzone
+              text={t('settings.unit.logoDrop')}
+              accept="image/png,image/svg+xml"
+              maxBytes={1_000_000}
+              onFiles={(files) => void s.onLogoChosen(files[0]!.name)}
+            />
             <Show when={s.logoFile}>
               <span class="muted">{t('settings.unit.logoFile', { name: s.logoFile })}</span>
             </Show>

@@ -6,10 +6,19 @@
  */
 import { Body, Controller, Get, Module, Param, Patch, Post, Query } from '@nestjs/common';
 import { PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate } from 'petshop-shared-api';
-import { PaymentAuthorizeResource, SaleCreateResource, SaleExportResource, SaleGetResource, SaleQueryResource, SaleReceiptGetResource, SaleUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  PaymentAuthorizeResource,
+  SaleCreateResource,
+  SaleExportResource,
+  SaleGetResource,
+  SaleQueryResource,
+  SaleReceiptGetResource,
+  SaleUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
-
 
 @Controller('vendas')
 export class SalesController {

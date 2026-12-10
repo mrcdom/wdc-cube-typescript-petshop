@@ -39,7 +39,7 @@ export function TourView(props: ViewProps<TourScope>): Element {
                 type="button"
                 role="tab"
                 class={['tour-dot', index() + 1 === s.page && 'tour-dot-current']}
-                aria-selected={index() + 1 === s.page ? "true" : "false"}
+                aria-selected={index() + 1 === s.page ? 'true' : 'false'}
                 aria-label={t('tour.page', { page: index() + 1 })}
                 onClick={() => void s.onPage(index() + 1)}
               />

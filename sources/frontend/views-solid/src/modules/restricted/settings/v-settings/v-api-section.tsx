@@ -26,7 +26,13 @@ export function ApiSectionView(props: ViewProps<ApiSectionScope>): Element {
             valueLabel={s.latencyLabel}
             onCommit={(range) => s.onSyncLatency(range.min, range.max)}
           />
-          <Select class="span-6" label={t('settings.api.failRate')} options={indexed(s.failOptions)} value={String(s.failIndex)} onChange={(v) => s.onSyncFail(Number(v))} />
+          <Select
+            class="span-6"
+            label={t('settings.api.failRate')}
+            options={indexed(s.failOptions)}
+            value={String(s.failIndex)}
+            onChange={(v) => s.onSyncFail(Number(v))}
+          />
         </div>
         <div class="form-actions">
           <Button variant="primary" disabled={s.saving} onClick={() => void s.onSaveConfig()}>

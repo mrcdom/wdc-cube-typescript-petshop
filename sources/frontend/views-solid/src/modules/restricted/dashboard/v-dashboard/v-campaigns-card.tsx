@@ -21,7 +21,12 @@ export function CampaignsCardView(props: ViewProps<CampaignsCardScope>): Element
   return (
     <Frame card={s}>
       <Show when={s.banners.length} fallback={<p class="muted">{t('dashboard.campaigns.empty')}</p>}>
-        <div class="carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription={t('dashboard.campaigns.carousel')}>
+        <div
+          class="carousel"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          aria-roledescription={t('dashboard.campaigns.carousel')}
+        >
           <For each={s.banners}>
             {(banner, i) => (
               <button
@@ -39,7 +44,12 @@ export function CampaignsCardView(props: ViewProps<CampaignsCardScope>): Element
           <div class="carousel-dots">
             <For each={s.banners}>
               {(banner, i) => (
-                <button type="button" class={['carousel-dot', i() === current() && 'carousel-dot-on']} aria-label={t('dashboard.campaigns.show', { title: banner.title })} onClick={() => setIndex(i())} />
+                <button
+                  type="button"
+                  class={['carousel-dot', i() === current() && 'carousel-dot-on']}
+                  aria-label={t('dashboard.campaigns.show', { title: banner.title })}
+                  onClick={() => setIndex(i())}
+                />
               )}
             </For>
           </div>

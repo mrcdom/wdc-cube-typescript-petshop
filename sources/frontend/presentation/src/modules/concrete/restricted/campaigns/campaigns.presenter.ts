@@ -29,7 +29,10 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CampaignsScope()));
+    super(
+      app,
+      untracked(() => new CampaignsScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -99,7 +102,12 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
       (list) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        this.scope.rows = reuseRows(this.scope.rows, list, (c) => c.id, (c, reuse) => this.rowOf(c, reuse));
+        this.scope.rows = reuseRows(
+          this.scope.rows,
+          list,
+          (c) => c.id,
+          (c, reuse) => this.rowOf(c, reuse),
+        );
       },
       (caught) => {
         if (token !== this.pending) return;

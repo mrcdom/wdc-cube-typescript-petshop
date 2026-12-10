@@ -65,10 +65,19 @@ export function buildServer(initial?: SaleDetail) {
   const create = vi.fn(async (_unitId: number, _customerId: number | undefined): Promise<SaleDetail> => (current = draft(99)));
   const update = vi.fn(async (id: number, change: { items?: readonly SaleItemInput[]; customerId?: number | null }): Promise<SaleDetail> => {
     const items = (change.items ?? current!.items).map((item, index) => {
-      const known = item.kind === 'produto' ? { price: 12990, name: 'Ração Adultos 15 kg' } : { price: SERVICES.find((s) => s.id === item.refId)!.prices.M, name: 'Banho' };
+      const known =
+        item.kind === 'produto' ? { price: 12990, name: 'Ração Adultos 15 kg' } : { price: SERVICES.find((s) => s.id === item.refId)!.prices.M, name: 'Banho' };
       const before = current!.items[index];
       const price = before && before.refId === item.refId ? before.price : known.price;
-      return { kind: item.kind, refId: item.refId, quantity: item.quantity, discount: item.discount, price, name: known.name, subtotal: price * item.quantity - item.discount };
+      return {
+        kind: item.kind,
+        refId: item.refId,
+        quantity: item.quantity,
+        discount: item.discount,
+        price,
+        name: known.name,
+        subtotal: price * item.quantity - item.discount,
+      };
     });
     current = { ...draft(id, items), customerId: change.customerId === undefined ? current!.customerId : change.customerId };
     return current;

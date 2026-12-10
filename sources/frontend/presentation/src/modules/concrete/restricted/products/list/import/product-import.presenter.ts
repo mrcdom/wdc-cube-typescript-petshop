@@ -22,11 +22,9 @@ export const IMPORT_POLL_MS = 400;
 
 /** A planilha de modelo: cabeçalho e duas linhas de exemplo (uma inclusão e uma alteração). */
 export function importTemplateCsv(): string {
-  return [
-    'sku;nome;categoria;preco;custo;fornecedor;ean;tags',
-    ';Ração Exemplo Adultos Frango 3 kg;5;89,90;54,00;1;;caes|adulto',
-    'PC-00001;;;45,90;;;;',
-  ].join('\r\n');
+  return ['sku;nome;categoria;preco;custo;fornecedor;ean;tags', ';Ração Exemplo Adultos Frango 3 kg;5;89,90;54,00;1;;caes|adulto', 'PC-00001;;;45,90;;;;'].join(
+    '\r\n',
+  );
 }
 
 /** Diálogo de importação de produtos. */
@@ -39,7 +37,10 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ProductImportScope()));
+    super(
+      app,
+      untracked(() => new ProductImportScope()),
+    );
   }
 
   override release(): void {
@@ -115,7 +116,10 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
   /** Consulta o andamento até terminar; cada resposta chega pela fila (`deliver`, regra 19). */
   private watch(taskId: number, token: number): void {
     void this.deliver(
-      new TaskGet<ImportResult>().id(taskId).run(apiSession()).then((o) => o.task),
+      new TaskGet<ImportResult>()
+        .id(taskId)
+        .run(apiSession())
+        .then((o) => o.task),
       (task) => {
         if (token !== this.pending) return;
         this.scope.progress = Math.round(task.progress * 100);

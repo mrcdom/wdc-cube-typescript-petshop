@@ -2,14 +2,7 @@
  * Relatórios: abas como filhos dedicados (a ativa e os parâmetros dela no endereço), período, troca de aba
  * sem flip, carga com token e sem recarga ao passar pelo caminho.
  */
-import {
-  BasketReportScope,
-  ReportsScope,
-  SalesReportScope,
-  TreeReportScope,
-  UnitsReportScope,
-  type ReportName,
-} from 'petshop-frontend-presentation/reports';
+import { BasketReportScope, ReportsScope, SalesReportScope, TreeReportScope, UnitsReportScope, type ReportName } from 'petshop-frontend-presentation/reports';
 import { ReportGet } from 'petshop-shared-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screenOf, sessionOf, startPetshop } from './harness';
@@ -22,16 +15,40 @@ const tree = { id: 'raiz', name: 'Catálogo', value: 1000, children: [{ id: 'c1'
 function answer(name: ReportName, extra: Record<string, string | number>): unknown {
   switch (name) {
     case 'vendas-por-unidade':
-      return { columns: [{ key: 'date', label: 'Dia' }, { key: 'u1', label: 'São Paulo' }], rows: [{ date: '2026-12-04', u1: 250_000 }] };
+      return {
+        columns: [
+          { key: 'date', label: 'Dia' },
+          { key: 'u1', label: 'São Paulo' },
+        ],
+        rows: [{ date: '2026-12-04', u1: 250_000 }],
+      };
     case 'vendas-por-forma':
-      return { columns: [], rows: [{ method: 'pix', label: 'Pix', value: 30_000 }, { method: 'fiado', label: 'Fiado', value: 0 }] };
+      return {
+        columns: [],
+        rows: [
+          { method: 'pix', label: 'Pix', value: 30_000 },
+          { method: 'fiado', label: 'Fiado', value: 0 },
+        ],
+      };
     case 'vendas-por-vendedor':
-      return { columns: [], rows: [{ seller: 'Ana', value: 50_000, count: 2 }, { seller: 'Bruno', value: 10_000, count: 9 }] };
+      return {
+        columns: [],
+        rows: [
+          { seller: 'Ana', value: 50_000, count: 2 },
+          { seller: 'Bruno', value: 10_000, count: 9 },
+        ],
+      };
     case 'estados':
       return { columns: [], rows: [{ id: 'BR-SP', state: 'SP', customers: 10, revenue: 99_900 }] };
     case 'comprados-juntos': {
       const center = Number(extra['produto'] ?? 7);
-      return { nodes: [{ id: center, name: `P${center}`, center: true }, { id: 8, name: 'Areia', center: false }], links: [{ source: center, target: 8, weight: 3 }] };
+      return {
+        nodes: [
+          { id: center, name: `P${center}`, center: true },
+          { id: 8, name: 'Areia', center: false },
+        ],
+        links: [{ source: center, target: 8, weight: 3 }],
+      };
     }
     default:
       return { tree };
@@ -47,7 +64,11 @@ async function start(location: string) {
   const load = vi.spyOn(reportsApi, 'load');
   vi.spyOn(ReportGet.prototype, 'run').mockImplementation(async function (this: ReportGet) {
     const unit = this.queryParams['unidade'];
-    const args: [ReportName, number | null, string] = [this.pathParams['nome'] as ReportName, unit === undefined ? null : Number(unit), String(this.queryParams['periodo'])];
+    const args: [ReportName, number | null, string] = [
+      this.pathParams['nome'] as ReportName,
+      unit === undefined ? null : Number(unit),
+      String(this.queryParams['periodo']),
+    ];
     const product = this.queryParams['produto'];
     const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { produto: Number(product) }));
     return { status: 200, elapsedMs: 0, report: report as ReportGet.Outcome['report'] };

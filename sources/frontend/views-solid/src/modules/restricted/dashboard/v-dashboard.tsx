@@ -6,7 +6,15 @@
  * barras, campanhas em banner rotativo, mais vendidos em nuvem, alertas de estoque e próximos atendimentos.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
-import { AgendaCardScope, AlertsCardScope, CampaignsCardScope, DashboardScope, GoalCardScope, ProductsCardScope, SalesCardScope } from 'petshop-frontend-presentation/dashboard';
+import {
+  AgendaCardScope,
+  AlertsCardScope,
+  CampaignsCardScope,
+  DashboardScope,
+  GoalCardScope,
+  ProductsCardScope,
+  SalesCardScope,
+} from 'petshop-frontend-presentation/dashboard';
 import { DashboardView } from './v-dashboard/v-dashboard';
 import { AgendaCardView } from './v-dashboard/v-agenda-card';
 import { SalesCardView } from './v-dashboard/v-sales-card';

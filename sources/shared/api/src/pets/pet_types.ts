@@ -4,10 +4,10 @@
  * Assunto `pets` (recursos `/pets` — vacinas, prontuário, fotos, genealogia — e a taxonomia `/especies`, `/racas`):
  * as entidades, as linhas da API, o que se grava e os erros comuns às ações do assunto.
  */
-import { restError, RestErrors } from "../rest_error";
+import { restError, RestErrors } from '../rest_error';
 
 /** Porte do animal (também a chave da tabela de preços). */
-export const SIZES = ["P", "M", "G", "GG"] as const;
+export const SIZES = ['P', 'M', 'G', 'GG'] as const;
 /** Porte do animal. */
 export type AnimalSize = (typeof SIZES)[number];
 
@@ -33,7 +33,7 @@ export interface Pet {
   speciesId: string;
   breedId: number | null;
   size: AnimalSize;
-  sex: "M" | "F";
+  sex: 'M' | 'F';
   coat: string;
   birth: string | null;
   neutered: boolean;
@@ -88,7 +88,7 @@ export type BreedRow = Breed & { petCount: number };
 export interface PedigreeNode {
   id: number;
   name: string;
-  sex: "M" | "F";
+  sex: 'M' | 'F';
   breedName: string;
   birth: string | null;
   photoUrl: string;
@@ -100,7 +100,7 @@ export interface PedigreeNode {
 export interface PedigreeChild {
   id: number;
   name: string;
-  sex: "M" | "F";
+  sex: 'M' | 'F';
   birth: string | null;
   photoUrl: string;
 }
@@ -115,7 +115,7 @@ export interface PetFields {
   speciesId: string;
   breedId: number | null;
   size: AnimalSize;
-  sex: "M" | "F";
+  sex: 'M' | 'F';
   coat: string;
   birth: string | null;
   neutered: boolean;
@@ -142,21 +142,11 @@ export interface VaccineFields {
  */
 export const PetErrors = {
   /** O pet não existe. */
-  NotFound: restError(
-    404,
-    "nao_encontrado",
-    "pets.pet_not_found",
-    "pet inexistente",
-  ),
+  NotFound: restError(404, 'nao_encontrado', 'pets.pet_not_found', 'pet inexistente'),
   /** O pet tem atendimentos e não pode ser excluído. */
-  InUse: restError(409, "conflito", "pets.pet_in_use", "pet com atendimentos"),
+  InUse: restError(409, 'conflito', 'pets.pet_in_use', 'pet com atendimentos'),
   /** Só veterinário ou gerente escreve no prontuário. */
-  RecordVetOnly: restError(
-    403,
-    "acesso",
-    "pets.record_vet_only",
-    "prontuário só para veterinário ou gerente",
-  ),
+  RecordVetOnly: restError(403, 'acesso', 'pets.record_vet_only', 'prontuário só para veterinário ou gerente'),
   /** Campo inválido (tutor, espécie, raça, pais, datas, pesos, fotos, vacinas, anexos): genérico. */
   Invalid: RestErrors.Validation,
 } as const;

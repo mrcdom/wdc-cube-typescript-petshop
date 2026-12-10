@@ -35,8 +35,16 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
         </span>
       ),
     },
-    ...(s.category ? [] : [{ id: 'category', header: t('services.colCategory'), width: 'minmax(120px, 1fr)', cell: (r: ServiceGridRow) => <span>{r.categoryName}</span> }]),
-    { id: 'minutes', header: t('services.colMinutes'), align: 'right', width: '110px', cell: (r) => edit(r, 'minutes', t('services.colMinutes'), formatMinutes(r.minutes)) },
+    ...(s.category
+      ? []
+      : [{ id: 'category', header: t('services.colCategory'), width: 'minmax(120px, 1fr)', cell: (r: ServiceGridRow) => <span>{r.categoryName}</span> }]),
+    {
+      id: 'minutes',
+      header: t('services.colMinutes'),
+      align: 'right',
+      width: '110px',
+      cell: (r) => edit(r, 'minutes', t('services.colMinutes'), formatMinutes(r.minutes)),
+    },
     { id: 'P', header: t('services.sizes.P'), align: 'right', width: '120px', cell: (r) => edit(r, 'P', t('services.sizePrices.P'), reais(r.P)) },
     { id: 'M', header: t('services.sizes.M'), align: 'right', width: '120px', cell: (r) => edit(r, 'M', t('services.sizePrices.M'), reais(r.M)) },
     { id: 'G', header: t('services.sizes.G'), align: 'right', width: '120px', cell: (r) => edit(r, 'G', t('services.sizePrices.G'), reais(r.G)) },
@@ -67,7 +75,13 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
         onChange={(value) => void s.onSelectCategory(s.tabs.find((tab) => tabValue(tab.id) === value)?.id)}
       />
       <div class="toolbar svc-toolbar">
-        <TextField class="svc-adjust" label={t('services.adjust')} value={s.adjustText} onInput={s.onSyncAdjust} onEnter={() => s.adjustPercent !== undefined && void s.onAdjust()} />
+        <TextField
+          class="svc-adjust"
+          label={t('services.adjust')}
+          value={s.adjustText}
+          onInput={s.onSyncAdjust}
+          onEnter={() => s.adjustPercent !== undefined && void s.onAdjust()}
+        />
         <Button disabled={s.adjustPercent === undefined || s.loading} onClick={() => void s.onAdjust()}>
           {t('services.adjustApply')}
         </Button>
@@ -78,7 +92,15 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
           {s.notice}
         </p>
       </Show>
-      <DataGrid ariaLabel={t('services.title')} rowKey={(row) => row.id} columns={columns()} rows={s.rows} loading={s.loading} error={s.error} empty={t('services.empty')} />
+      <DataGrid
+        ariaLabel={t('services.title')}
+        rowKey={(row) => row.id}
+        columns={columns()}
+        rows={s.rows}
+        loading={s.loading}
+        error={s.error}
+        empty={t('services.empty')}
+      />
     </div>
   );
 }

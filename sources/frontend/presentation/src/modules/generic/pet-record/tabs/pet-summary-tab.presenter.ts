@@ -23,16 +23,16 @@ export function nextDose(vaccines: readonly Vaccine[]): Vaccine | undefined {
 }
 
 /** Aba "Resumo". */
-export class PetSummaryTabPresenter
-  extends ChildPresenter<PetRecordPresenter, PetSummaryTabScope>
-  implements PetRecordTabPresenter<PetSummaryTabScope>
-{
+export class PetSummaryTabPresenter extends ChildPresenter<PetRecordPresenter, PetSummaryTabScope> implements PetRecordTabPresenter<PetSummaryTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
 
   constructor(owner: PetRecordPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PetSummaryTabScope()));
+    super(
+      owner,
+      untracked(() => new PetSummaryTabScope()),
+    );
   }
 
   async applyParameters(keys: PetRecordKeys, _initialization: boolean): Promise<void> {
@@ -42,7 +42,10 @@ export class PetSummaryTabPresenter
       this.loadedFor = petId;
       const token = ++this.pending;
       return this.deliver(
-        new VaccineQuery().id(petId).run(apiSession()).then((o) => o.vaccines),
+        new VaccineQuery()
+          .id(petId)
+          .run(apiSession())
+          .then((o) => o.vaccines),
         (list) => this.showVaccines(token, list),
         () => {
           // a falha não é "sem vacinas": diz que não deu para consultar (voltar à aba tenta de novo)

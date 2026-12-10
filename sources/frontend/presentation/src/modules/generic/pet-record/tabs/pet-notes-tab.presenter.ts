@@ -19,17 +19,17 @@ import { FileCreate, FileGet, MedicalNoteCreate, MedicalNoteQuery, type MedicalN
 const DRAFT_MAX = 50_000;
 
 /** Aba "Prontuário". */
-export class PetNotesTabPresenter
-  extends ChildPresenter<PetRecordPresenter, PetNotesTabScope>
-  implements PetRecordTabPresenter<PetNotesTabScope>
-{
+export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, PetNotesTabScope> implements PetRecordTabPresenter<PetNotesTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
   private readonly attached: (file: AttachmentItem) => Promise<void>;
 
   constructor(owner: PetRecordPresenter) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new PetNotesTabScope()));
+    super(
+      owner,
+      untracked(() => new PetNotesTabScope()),
+    );
     const s = this.scope;
     s.onSyncDraft = (html) => untracked(() => (s.draft = html.slice(0, DRAFT_MAX)));
     s.onSave = this.action(() => this.save());
@@ -59,7 +59,10 @@ export class PetNotesTabPresenter
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        new MedicalNoteQuery().id(petId).run(apiSession()).then((o) => o.notes),
+        new MedicalNoteQuery()
+          .id(petId)
+          .run(apiSession())
+          .then((o) => o.notes),
         (list) => this.apply(token, list),
         (caught) => this.fail(token, caught),
       );
@@ -92,7 +95,13 @@ export class PetNotesTabPresenter
     s.saving = true;
     s.saveError = undefined;
     try {
-      (await new MedicalNoteCreate().id(petId).html(s.draft).attachmentIds(s.draftAttachments.map((item) => item.id)).run(apiSession())).note;
+      (
+        await new MedicalNoteCreate()
+          .id(petId)
+          .html(s.draft)
+          .attachmentIds(s.draftAttachments.map((item) => item.id))
+          .run(apiSession())
+      ).note;
       this.discard();
       const token = this.begin(petId);
       this.apply(token, (await new MedicalNoteQuery().id(petId).run(apiSession())).notes);
@@ -125,16 +134,25 @@ export class PetNotesTabPresenter
     if (token !== this.pending) return;
     this.scope.loading = false;
     this.scope.error = undefined;
-    this.scope.notes = reuseRows(this.scope.notes, list, (note) => note.id, (note, reuse) => {
-      const row = reuse ?? new MedicalNoteScope();
-      row.identity = note.id;
-      row.whenLabel = formatDateTime(note.date);
-      row.vetName = note.vetName;
-      row.html = note.html;
-      row.attachments = note.attachmentIds.map((id, index) => ({ id, name: t('pets.notes.attachment', { n: index + 1 }), url: new FileGet().id(id).url(apiSession()) }));
-      row.update = this.update;
-      return row;
-    });
+    this.scope.notes = reuseRows(
+      this.scope.notes,
+      list,
+      (note) => note.id,
+      (note, reuse) => {
+        const row = reuse ?? new MedicalNoteScope();
+        row.identity = note.id;
+        row.whenLabel = formatDateTime(note.date);
+        row.vetName = note.vetName;
+        row.html = note.html;
+        row.attachments = note.attachmentIds.map((id, index) => ({
+          id,
+          name: t('pets.notes.attachment', { n: index + 1 }),
+          url: new FileGet().id(id).url(apiSession()),
+        }));
+        row.update = this.update;
+        return row;
+      },
+    );
   }
 
   private fail(token: number, caught: unknown): void {

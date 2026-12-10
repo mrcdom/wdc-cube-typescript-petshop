@@ -26,7 +26,8 @@ export class StockLevelUpdateResource extends StockLevelUpdate {
       ...level,
       minimum: int(body, 'minimum', { label: 'Mínimo', min: 0, required: false }) ?? level.minimum,
       batch: str(body, 'batch', { label: 'Lote', required: false, max: 20 }) ?? level.batch,
-      expires: body['expires'] === null ? null : (str(body, 'expires', { label: 'Validade', required: false, pattern: /^\d{4}-\d{2}-\d{2}$/ }) ?? level.expires),
+      expires:
+        body['expires'] === null ? null : (str(body, 'expires', { label: 'Validade', required: false, pattern: /^\d{4}-\d{2}-\d{2}$/ }) ?? level.expires),
     });
     return this.outcome({ level: saved });
   }

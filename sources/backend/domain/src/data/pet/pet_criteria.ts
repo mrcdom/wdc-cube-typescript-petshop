@@ -12,12 +12,28 @@ export class PetCriteria extends PetshopCriteria {
   readonly #size = this.comparable<string>('size');
   readonly #fatherId = this.comparable<number>('fatherId');
   readonly #motherId = this.comparable<number>('motherId');
-  petId() { return this.#petId; }
-  customerId() { return this.#customerId; }
-  speciesId() { return this.#speciesId; }
-  breedId() { return this.#breedId; }
-  name() { return this.#name; }
-  size() { return this.#size; }
-  fatherId() { return this.#fatherId; }
-  motherId() { return this.#motherId; }
+  petId() {
+    return this.#petId;
+  }
+  customerId() {
+    return this.#customerId;
+  }
+  speciesId() {
+    return this.#speciesId;
+  }
+  breedId() {
+    return this.#breedId;
+  }
+  name() {
+    return this.#name;
+  }
+  size() {
+    return this.#size;
+  }
+  fatherId() {
+    return this.#fatherId;
+  }
+  motherId() {
+    return this.#motherId;
+  }
 }

@@ -5,7 +5,15 @@
  */
 import { Body, Controller, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
 import { InventoryCreate, StockLevelUpdate, StockMovementCreate, StockMovementQuery, StockQuery } from 'petshop-shared-api';
-import { InventoryCreateResource, StockLevelUpdateResource, StockMovementCreateResource, StockMovementQueryResource, StockQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  InventoryCreateResource,
+  StockLevelUpdateResource,
+  StockMovementCreateResource,
+  StockMovementQueryResource,
+  StockQueryResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 
 @Controller('estoque')

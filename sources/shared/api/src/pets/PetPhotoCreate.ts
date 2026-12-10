@@ -5,40 +5,29 @@
  *
  *   const { files, pet } = await new PetPhotoCreate().id(12).file(blob, 'rex.jpg').run(session);
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestProfiles,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import type { Profile } from "../session/session_types";
-import { PetErrors, type PetRow } from "./pet_types";
-import { FileErrors, type UploadedFile } from "../files/file_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import type { Profile } from '../session/session_types';
+import { PetErrors, type PetRow } from './pet_types';
+import { FileErrors, type UploadedFile } from '../files/file_types';
 
 /** Envia fotos do pet. */
 export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome> {
   static override readonly route: RestRoute = {
-    method: "POST",
-    path: "/pets/:id/fotos",
+    method: 'POST',
+    path: '/pets/:id/fotos',
   };
-  static override readonly profiles: RestProfiles = [
-    "gerente",
-    "recepcao",
-    "veterinario",
-    "banho_tosa",
-  ] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario', 'banho_tosa'] satisfies Profile[];
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 
   /** Uma foto (pode chamar mais de uma vez). */
   file(content: Blob, fileName: string): this {
-    return this.fileField("file", content, fileName);
+    return this.fileField('file', content, fileName);
   }
 
   /** O formulário inteiro (substitui o corpo; o servidor passa o que recebeu por aqui). */

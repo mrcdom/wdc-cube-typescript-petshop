@@ -3,20 +3,15 @@
  *
  * `GET /especies` — as espécies, com as contagens de raças e de pets.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import type { SpeciesRow } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import type { SpeciesRow } from './pet_types';
 
 /** As espécies. */
 export class SpeciesQuery extends RestAction<SpeciesQuery.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/especies",
+    method: 'GET',
+    path: '/especies',
   };
 
   protected override decode(reply: RestReply): SpeciesQuery.Outcome {

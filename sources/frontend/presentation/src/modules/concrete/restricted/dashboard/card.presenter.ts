@@ -82,7 +82,12 @@ class AgendaCard extends DashboardCard<AgendaCardScope> {
     scope.upcoming = data.visits.upcoming;
     scope.cancelled = data.visits.cancelled;
     scope.occupancy = data.occupancy;
-    scope.next = reuseRows(scope.next, data.next, (visit) => visit.id, (visit, reuse) => this.rowOf(visit, data.date, reuse));
+    scope.next = reuseRows(
+      scope.next,
+      data.next,
+      (visit) => visit.id,
+      (visit, reuse) => this.rowOf(visit, data.date, reuse),
+    );
   }
 
   private rowOf(visit: DashboardVisit, today: string, reuse?: NextVisitScope): NextVisitScope {

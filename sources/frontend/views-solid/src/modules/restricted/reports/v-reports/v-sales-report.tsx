@@ -16,13 +16,26 @@ export function SalesReportView(props: ViewProps<SalesReportScope>): Element {
     legend: { top: 0 },
     tooltip: { trigger: 'axis', valueFormatter: (value: number) => I18n.INSTANCE.money(Math.round(value * 100)) },
     xAxis: { type: 'category', data: s.rows.map((row) => row.label), ...axisStyle() },
-    yAxis: { type: 'value', ...axisStyle(), axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => (value >= 1000 ? t('reports.thousands', { value: I18n.INSTANCE.number(value / 1000) }) : I18n.INSTANCE.number(value)) } },
+    yAxis: {
+      type: 'value',
+      ...axisStyle(),
+      axisLabel: {
+        color: cssVar('--ink-mute'),
+        formatter: (value: number) => (value >= 1000 ? t('reports.thousands', { value: I18n.INSTANCE.number(value / 1000) }) : I18n.INSTANCE.number(value)),
+      },
+    },
     series: s.series.map((serie) => ({ type: 'line', name: serie.name, smooth: true, showSymbol: false, data: s.rows.map((row) => row[serie.key]) })),
   });
   const pie = (): ChartOption => ({
-    tooltip: { trigger: 'item', formatter: (p: { dataIndex: number; percent: number }) => `${s.methods[p.dataIndex]?.label}: ${s.methods[p.dataIndex]?.valueLabel} (${Math.round(p.percent)}%)` },
+    tooltip: {
+      trigger: 'item',
+      formatter: (p: { dataIndex: number; percent: number }) =>
+        `${s.methods[p.dataIndex]?.label}: ${s.methods[p.dataIndex]?.valueLabel} (${Math.round(p.percent)}%)`,
+    },
     legend: { orient: 'vertical', right: 16, top: 'middle' },
-    series: [{ type: 'pie', radius: ['45%', '72%'], center: ['36%', '50%'], label: { show: false }, data: s.methods.map((m) => ({ name: m.label, value: m.value })) }],
+    series: [
+      { type: 'pie', radius: ['45%', '72%'], center: ['36%', '50%'], label: { show: false }, data: s.methods.map((m) => ({ name: m.label, value: m.value })) },
+    ],
   });
   const sellers = (): ChartOption => ({
     grid: { left: 140, right: 70, top: 8, bottom: 8 },

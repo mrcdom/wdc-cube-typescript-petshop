@@ -31,6 +31,25 @@ export const CRITERIA: Record<CollectionName, Readonly<Record<string, string>>> 
 
 /** A ordem de carga e de esvaziamento (as referenciadas antes das que as referenciam). */
 export const LOAD_ORDER: readonly CollectionName[] = [
-  'unidades', 'usuarios', 'senhas', 'especies', 'racas', 'tutores', 'pets', 'vacinas', 'prontuario', 'servicos', 'atendimentos',
-  'categorias', 'fornecedores', 'produtos', 'estoque', 'movimentos', 'pedidos', 'caixas', 'vendas', 'campanhas', 'arquivos',
+  'unidades',
+  'usuarios',
+  'senhas',
+  'especies',
+  'racas',
+  'tutores',
+  'pets',
+  'vacinas',
+  'prontuario',
+  'servicos',
+  'atendimentos',
+  'categorias',
+  'fornecedores',
+  'produtos',
+  'estoque',
+  'movimentos',
+  'pedidos',
+  'caixas',
+  'vendas',
+  'campanhas',
+  'arquivos',
 ];

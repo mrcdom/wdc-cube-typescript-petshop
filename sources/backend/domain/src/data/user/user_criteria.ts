@@ -10,8 +10,16 @@ export class UserCriteria extends PetshopCriteria {
   readonly #profile = this.comparable<Profile>('profile');
   /** Trabalha na unidade (`unitIds` contém o valor). */
   readonly #unitId = this.comparable<number>('unitId');
-  userId() { return this.#userId; }
-  login() { return this.#login; }
-  profile() { return this.#profile; }
-  unitId() { return this.#unitId; }
+  userId() {
+    return this.#userId;
+  }
+  login() {
+    return this.#login;
+  }
+  profile() {
+    return this.#profile;
+  }
+  unitId() {
+    return this.#unitId;
+  }
 }

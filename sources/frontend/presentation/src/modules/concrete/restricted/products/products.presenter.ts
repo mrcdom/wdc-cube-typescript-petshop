@@ -59,7 +59,10 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
   #suppliers: Promise<SupplierOption[]> | undefined;
 
   constructor(app: RootPresenter) {
-    super(app, untracked(() => new ProductsScope()));
+    super(
+      app,
+      untracked(() => new ProductsScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, _initialization: boolean, last: boolean): Promise<boolean> {
@@ -109,12 +112,18 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
 
   /** As categorias (lidas uma vez; uma falha não fica guardada). */
   categories(): Promise<CategoryRow[]> {
-    return (this.#categories ??= this.#remember(new CategoryQuery().run(apiSession()).then((o) => o.categories), () => (this.#categories = undefined)));
+    return (this.#categories ??= this.#remember(
+      new CategoryQuery().run(apiSession()).then((o) => o.categories),
+      () => (this.#categories = undefined),
+    ));
   }
 
   /** As tags em uso. */
   tags(): Promise<TagRow[]> {
-    return (this.#tags ??= this.#remember(new TagQuery().run(apiSession()).then((o) => o.tags), () => (this.#tags = undefined)));
+    return (this.#tags ??= this.#remember(
+      new TagQuery().run(apiSession()).then((o) => o.tags),
+      () => (this.#tags = undefined),
+    ));
   }
 
   /** Os fornecedores, para escolha. */
@@ -136,6 +145,9 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
 
 /** Os fornecedores, para escolha (até 100, por nome). */
 async function supplierOptions(): Promise<SupplierOption[]> {
-  const { page } = await new SupplierQuery().size(100).sort([{ field: 'name', desc: false }]).run(apiSession());
+  const { page } = await new SupplierQuery()
+    .size(100)
+    .sort([{ field: 'name', desc: false }])
+    .run(apiSession());
   return page.items.map((item) => ({ id: item.id, name: item.name }));
 }

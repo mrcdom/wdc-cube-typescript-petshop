@@ -5,52 +5,52 @@
  *
  *   const { page } = await new CustomerQuery().search('silva').size(25).sort([{ field: 'name', desc: false }]).run(session);
  */
-import { RestAction } from "../rest_action";
-import { type Page, type PageSize, type RestOutcome, type RestReply, type RestResponse, type RestRoute, type SortTerm } from "../rest_types";
-import { RestErrors } from "../rest_error";
-import type { CustomerRow, CustomerSituation } from "./customer_types";
-import { sortQuery } from "./sort_query";
+import { RestAction } from '../rest_action';
+import { type Page, type PageSize, type RestOutcome, type RestReply, type RestResponse, type RestRoute, type SortTerm } from '../rest_types';
+import { RestErrors } from '../rest_error';
+import type { CustomerRow, CustomerSituation } from './customer_types';
+import { sortQuery } from './sort_query';
 
 /** Página de tutores. */
 export class CustomerQuery extends RestAction<CustomerQuery.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/tutores",
+    method: 'GET',
+    path: '/tutores',
   };
 
   /** Busca: todas as palavras no nome, CPF, e-mail ou telefones. */
   search(search: string | undefined): this {
-    this.queryParams["q"] = search;
+    this.queryParams['q'] = search;
     return this;
   }
 
   /** Só os da situação. */
   situation(situation: CustomerSituation | undefined): this {
-    this.queryParams["situacao"] = situation;
+    this.queryParams['situacao'] = situation;
     return this;
   }
 
   /** Só os da unidade. */
   unit(unit: number | undefined): this {
-    this.queryParams["unidade"] = unit;
+    this.queryParams['unidade'] = unit;
     return this;
   }
 
   /** Página a partir de 0 (acima da última, a última). */
   page(page: number): this {
-    this.queryParams["page"] = page;
+    this.queryParams['page'] = page;
     return this;
   }
 
   /** Linhas por página (25, 50 ou 100). */
   size(size: PageSize): this {
-    this.queryParams["size"] = size;
+    this.queryParams['size'] = size;
     return this;
   }
 
   /** Ordenação (campos da lista); vazia, a padrão. */
   sort(terms: readonly SortTerm[]): this {
-    this.queryParams["sort"] = sortQuery(terms);
+    this.queryParams['sort'] = sortQuery(terms);
     return this;
   }
 

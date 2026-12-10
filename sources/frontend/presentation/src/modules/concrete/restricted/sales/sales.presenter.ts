@@ -42,7 +42,10 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SalesScope()));
+    super(
+      app,
+      untracked(() => new SalesScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -218,7 +221,12 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
 
   /** Os filtros e a ordem da consulta numa ação de lista (a página e a exportação). */
   private filtered<A extends SaleQuery | SaleExport>(action: A, query: SalesQuery): A {
-    action.unit(query.unitId).period(query.period as ApiSalePeriod).seller(query.sellerId).method(query.method).sort(query.sort);
+    action
+      .unit(query.unitId)
+      .period(query.period as ApiSalePeriod)
+      .seller(query.sellerId)
+      .method(query.method)
+      .sort(query.sort);
     return action;
   }
 

@@ -133,7 +133,6 @@ export async function drain(h: Harness, rounds = 400): Promise<void> {
   await settle();
 }
 
-
 /** Um CPF válido a partir de 9 dígitos. */
 export function cpfFrom(base: string): string {
   const digits = base.split('').map(Number);
@@ -146,4 +145,3 @@ export function cpfFrom(base: string): string {
   const d2 = dv([...digits, d1]);
   return `${base}${d1}${d2}`;
 }
-

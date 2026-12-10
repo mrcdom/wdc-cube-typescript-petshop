@@ -57,7 +57,10 @@ export function readCodes(raw: string | undefined, max = 12): string[] {
 /** Lista de ids separados por vírgula, sem repetidos, com teto. */
 export function readIds(raw: string | undefined, max = 20): number[] {
   if (!raw) return [];
-  const ids = raw.split(',').map((part) => readId(part)).filter((id): id is number => id !== undefined);
+  const ids = raw
+    .split(',')
+    .map((part) => readId(part))
+    .filter((id): id is number => id !== undefined);
   return [...new Set(ids)].slice(0, max);
 }
 

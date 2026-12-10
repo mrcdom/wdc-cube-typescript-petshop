@@ -39,7 +39,10 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new PetListScope()));
+    super(
+      app,
+      untracked(() => new PetListScope()),
+    );
   }
 
   override release(): void {
@@ -207,8 +210,11 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
     }
     this.rawRows = new Map(page.items.map((row) => [row.id, row]));
     const today = todayIso();
-    this.scope.pets = reuseRows(this.scope.pets, page.items, (row) => row.id, (row, reuse) =>
-      petCardOf(row, reuse, this, (pet) => this.action(() => this.open(pet.id)), today),
+    this.scope.pets = reuseRows(
+      this.scope.pets,
+      page.items,
+      (row) => row.id,
+      (row, reuse) => petCardOf(row, reuse, this, (pet) => this.action(() => this.open(pet.id)), today),
     );
   }
 

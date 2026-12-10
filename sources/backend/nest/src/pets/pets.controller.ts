@@ -4,8 +4,34 @@
  * `/pets` (assunto `pets`; ver `pets.module.ts`).
  */
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
-import { MedicalNoteCreate, MedicalNoteQuery, PedigreeGet, PetCreate, PetDelete, PetGet, PetPhotoCreate, PetQuery, PetUpdate, VaccineQuery, VaccineReplace } from 'petshop-shared-api';
-import { MedicalNoteCreateResource, MedicalNoteQueryResource, PedigreeGetResource, PetCreateResource, PetDeleteResource, PetGetResource, PetPhotoCreateResource, PetQueryResource, PetUpdateResource, VaccineQueryResource, VaccineReplaceResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  MedicalNoteCreate,
+  MedicalNoteQuery,
+  PedigreeGet,
+  PetCreate,
+  PetDelete,
+  PetGet,
+  PetPhotoCreate,
+  PetQuery,
+  PetUpdate,
+  VaccineQuery,
+  VaccineReplace,
+} from 'petshop-shared-api';
+import {
+  MedicalNoteCreateResource,
+  MedicalNoteQueryResource,
+  PedigreeGetResource,
+  PetCreateResource,
+  PetDeleteResource,
+  PetGetResource,
+  PetPhotoCreateResource,
+  PetQueryResource,
+  PetUpdateResource,
+  VaccineQueryResource,
+  VaccineReplaceResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
@@ -49,7 +75,12 @@ export class PetsController {
 
   @Put(':id/vacinas')
   @Action(VaccineReplace)
-  saveVaccines(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
+  saveVaccines(
+    @CurrentSession() session: ServerSession,
+    @Deps() deps: ResourceDeps,
+    @Param('id', IdPipe) id: number,
+    @Body() body: unknown,
+  ): Promise<Response> {
     return execute(new VaccineReplaceResource(deps).id(id).vaccines(body as VaccineReplace.Fields), session);
   }
 

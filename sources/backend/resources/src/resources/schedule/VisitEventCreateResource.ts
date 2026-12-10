@@ -32,7 +32,11 @@ export class VisitEventCreateResource extends VisitEventCreate {
     const status = oneOf(body, 'status', VISIT_STATUSES, { label: 'Situação' });
     if (!NEXT_STATUS[visit.status].includes(status)) throw fail(VisitEventCreate.Errors.Transition, 'schedule.transition', { from: visit.status, to: status });
     const note = str(body, 'note', { label: 'Observação', required: false, max: 300 }) ?? '';
-    const saved = await data.visits.save({ ...visit, status, events: [...visit.events, { at: data.context.now(), status, userId: session.currentUser.id, note }] });
+    const saved = await data.visits.save({
+      ...visit,
+      status,
+      events: [...visit.events, { at: data.context.now(), status, userId: session.currentUser.id, note }],
+    });
     return this.outcome({ visit: await visitRow(data, saved) }, 201);
   }
 }

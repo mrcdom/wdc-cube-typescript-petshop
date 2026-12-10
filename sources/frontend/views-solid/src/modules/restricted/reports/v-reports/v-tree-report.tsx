@@ -18,7 +18,16 @@ export function TreeReportView(props: ViewProps<TreeReportScope>): Element {
     if (s.kind === 'pets') {
       return {
         tooltip: hintTooltip,
-        series: [{ type: 'sunburst', data, radius: ['12%', '95%'], sort: undefined, label: { rotate: 'radial', minAngle: 8, fontSize: 11 }, itemStyle: { borderColor: '#fff', borderWidth: 1 } }],
+        series: [
+          {
+            type: 'sunburst',
+            data,
+            radius: ['12%', '95%'],
+            sort: undefined,
+            label: { rotate: 'radial', minAngle: 8, fontSize: 11 },
+            itemStyle: { borderColor: '#fff', borderWidth: 1 },
+          },
+        ],
       };
     }
     return {
@@ -32,7 +41,11 @@ export function TreeReportView(props: ViewProps<TreeReportScope>): Element {
           breadcrumb: { show: true, bottom: 0 },
           label: { show: true, formatter: '{b}' },
           upperLabel: { show: true, height: 22, color: '#fff' },
-          levels: [{ itemStyle: { borderColor: '#fff', borderWidth: 2, gapWidth: 2 } }, { itemStyle: { borderColor: '#fff', borderWidth: 1, gapWidth: 1 } }, { colorSaturation: [0.35, 0.6] }],
+          levels: [
+            { itemStyle: { borderColor: '#fff', borderWidth: 2, gapWidth: 2 } },
+            { itemStyle: { borderColor: '#fff', borderWidth: 1, gapWidth: 1 } },
+            { colorSaturation: [0.35, 0.6] },
+          ],
         },
       ],
     };

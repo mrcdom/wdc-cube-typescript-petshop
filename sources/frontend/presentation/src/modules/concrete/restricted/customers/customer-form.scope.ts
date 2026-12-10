@@ -91,11 +91,23 @@ export class CustomerFormScope extends Scope {
     return {
       name: !name ? (strict ? t('customers.form.nameRequired') : undefined) : name.length < 3 ? t('customers.form.nameShort') : undefined,
       cpf: !this.cpf
-        ? strict ? t('customers.form.cpfRequired') : undefined
+        ? strict
+          ? t('customers.form.cpfRequired')
+          : undefined
         : this.cpf.length < 11
-          ? strict ? t('customers.form.cpfLength') : undefined
-          : isValidCpf(this.cpf) ? undefined : t('customers.form.cpfInvalid'),
-      phone: !this.phone ? (strict ? t('customers.form.phoneRequired') : undefined) : isValidPhone(this.phone) || !strict ? undefined : t('customers.form.phoneInvalid'),
+          ? strict
+            ? t('customers.form.cpfLength')
+            : undefined
+          : isValidCpf(this.cpf)
+            ? undefined
+            : t('customers.form.cpfInvalid'),
+      phone: !this.phone
+        ? strict
+          ? t('customers.form.phoneRequired')
+          : undefined
+        : isValidPhone(this.phone) || !strict
+          ? undefined
+          : t('customers.form.phoneInvalid'),
       phone2: !this.phone2 || isValidPhone(this.phone2) || !strict ? undefined : t('customers.form.phoneInvalid'),
       email: !this.email.trim() || isValidEmail(this.email) ? undefined : t('customers.form.emailInvalid'),
     };

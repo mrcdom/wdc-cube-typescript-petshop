@@ -7,7 +7,15 @@
  * com a grade em árvore), Indicações (grafo de força) e Comprados juntos (grafo radial em torno de um produto).
  */
 import type { ViewFactory } from 'wdc-cube-solid';
-import { BasketReportScope, ReferralsReportScope, ReportsScope, SalesReportScope, ServicesReportScope, TreeReportScope, UnitsReportScope } from 'petshop-frontend-presentation/reports';
+import {
+  BasketReportScope,
+  ReferralsReportScope,
+  ReportsScope,
+  SalesReportScope,
+  ServicesReportScope,
+  TreeReportScope,
+  UnitsReportScope,
+} from 'petshop-frontend-presentation/reports';
 import { ReportsView } from './v-reports/v-reports';
 import { SalesReportView } from './v-reports/v-sales-report';
 import { UnitsReportView } from './v-reports/v-units-report';

@@ -29,11 +29,21 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
     <div class="schedule">
       <header class="schedule-bar">
         <div class="row">
-          <Button size="sm" icon="chevron-left" title={s.view === 'semana' ? t('schedule.bar.prevWeek') : t('schedule.bar.prevDay')} onClick={() => void s.onShift(-1)} />
+          <Button
+            size="sm"
+            icon="chevron-left"
+            title={s.view === 'semana' ? t('schedule.bar.prevWeek') : t('schedule.bar.prevDay')}
+            onClick={() => void s.onShift(-1)}
+          />
           <Button size="sm" onClick={() => void s.onToday()}>
             {t('schedule.bar.today')}
           </Button>
-          <Button size="sm" icon="chevron-right" title={s.view === 'semana' ? t('schedule.bar.nextWeek') : t('schedule.bar.nextDay')} onClick={() => void s.onShift(1)} />
+          <Button
+            size="sm"
+            icon="chevron-right"
+            title={s.view === 'semana' ? t('schedule.bar.nextWeek') : t('schedule.bar.nextDay')}
+            onClick={() => void s.onShift(1)}
+          />
           <div class="schedule-title">
             <h1 class="page-title">{s.dateLabel}</h1>
             <span class="page-subtitle">{s.summary}</span>
@@ -122,7 +132,9 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
           >
             <div
               ref={autoScroll}
-              class={['agenda', s.view === 'semana' && 'agenda-week', s.loading && 'agenda-loading']} style={{ '--cols': String(Math.max(1, s.columns.length)) }}>
+              class={['agenda', s.view === 'semana' && 'agenda-week', s.loading && 'agenda-loading']}
+              style={{ '--cols': String(Math.max(1, s.columns.length)) }}
+            >
               <div class="agenda-head">
                 <div class="agenda-gutter" />
                 <For each={s.columns}>

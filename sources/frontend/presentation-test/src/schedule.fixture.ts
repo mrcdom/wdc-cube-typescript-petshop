@@ -62,7 +62,12 @@ export const user = (id: number, name: string, profile: User['profile'], unitIds
   initials: name.slice(0, 2),
   hue: 0,
 });
-export const USERS: User[] = [user(1, 'Ana', 'gerente', [1, 2]), user(10, 'Carla', 'veterinario'), user(11, 'Davi', 'banho_tosa'), user(12, 'Edu', 'banho_tosa', [2])];
+export const USERS: User[] = [
+  user(1, 'Ana', 'gerente', [1, 2]),
+  user(10, 'Carla', 'veterinario'),
+  user(11, 'Davi', 'banho_tosa'),
+  user(12, 'Edu', 'banho_tosa', [2]),
+];
 
 export const CATEGORIES: ServiceCategory[] = [
   { id: 'banho', name: 'Banho', color: '#4f9bd9' },
@@ -122,14 +127,21 @@ const text = (value: unknown): string | undefined => (value === undefined ? unde
 export function serve(visits: VisitRow[]) {
   const api = {
     list: vi.fn(async (q: ScheduleQuery): Promise<VisitRow[]> =>
-      visits.filter((v) => v.unitId === q.unitId && v.start.slice(0, 10) >= q.from && v.start.slice(0, 10) <= q.to && (!q.statuses || q.statuses.split(',').includes(v.status))),
+      visits.filter(
+        (v) =>
+          v.unitId === q.unitId && v.start.slice(0, 10) >= q.from && v.start.slice(0, 10) <= q.to && (!q.statuses || q.statuses.split(',').includes(v.status)),
+      ),
     ),
     get: vi.fn(async (id: number): Promise<VisitRow> => {
       const found = visits.find((v) => v.id === id);
       if (!found) throw new ApiError(404, { code: 'nao_encontrado', message: 'Atendimento não encontrado.' });
       return found;
     }),
-    move: vi.fn(async (id: number, start: string, professionalId: number): Promise<VisitRow> => ({ ...visits.find((v) => v.id === id)!, start, professionalId })),
+    move: vi.fn(async (id: number, start: string, professionalId: number): Promise<VisitRow> => ({
+      ...visits.find((v) => v.id === id)!,
+      start,
+      professionalId,
+    })),
     advance: vi.fn(async (id: number, status: VisitStatus, _note: string): Promise<VisitRow> => ({ ...visits.find((v) => v.id === id)!, status })),
     saveNotes: vi.fn(async (id: number, notes: string): Promise<VisitRow> => ({ ...visits.find((v) => v.id === id)!, notes })),
     create: vi.fn(async (visit: NewVisit): Promise<VisitRow> => visitOf(visit)),
@@ -160,7 +172,10 @@ export function serve(visits: VisitRow[]) {
   mockAction(VisitCreate, async (action) => ({ visit: await api.create(action.body as VisitCreate.Fields) }));
   mockAction(FreeSlotQuery, async (action) => {
     const q = action.queryParams;
-    const ids = String(q['servicos'] ?? '').split(',').filter(Boolean).map(Number);
+    const ids = String(q['servicos'] ?? '')
+      .split(',')
+      .filter(Boolean)
+      .map(Number);
     const args: [number, string, number[]] = [Number(q['unidade']), text(q['data'])!, ids];
     return { slots: await (q['profissional'] === undefined ? api.free(...args) : api.free(...args, Number(q['profissional']))) };
   });
@@ -182,5 +197,10 @@ export function serve(visits: VisitRow[]) {
 
 /** A linha de um atendimento novo (o que o servidor devolveria). */
 function visitOf(draft: NewVisit): VisitRow {
-  return visit(900, draft.start, draft.start, draft.professionalId, { unitId: draft.unitId, petId: draft.petId, serviceIds: draft.serviceIds, notes: draft.notes });
+  return visit(900, draft.start, draft.start, draft.professionalId, {
+    unitId: draft.unitId,
+    petId: draft.petId,
+    serviceIds: draft.serviceIds,
+    notes: draft.notes,
+  });
 }

@@ -32,7 +32,8 @@ export async function readProduct(caller: Pick<Caller, 'data'>, body: Record<str
   if ((await data.categories.count(new CategoryCriteria().parentId().eq(categoryId))) > 0) throw fail(CatalogErrors.CategoryNotLeaf, 'catalog.categoryLeaf');
   const ean = str(body, 'ean', { label: 'EAN', required: false }) ?? current?.ean ?? '';
   if (ean && !isValidEan(ean)) throw fail(CatalogErrors.EanInvalid, 'catalog.eanInvalid');
-  if (ean && (await data.products.list(new ProductCriteria().ean().eq(ean))).some((p) => p.id !== current?.id)) throw fail(CatalogErrors.EanTaken, 'catalog.eanTaken');
+  if (ean && (await data.products.list(new ProductCriteria().ean().eq(ean))).some((p) => p.id !== current?.id))
+    throw fail(CatalogErrors.EanTaken, 'catalog.eanTaken');
   const supplierId = int(body, 'supplierId', { label: 'Fornecedor', required: !partial }) ?? current!.supplierId;
   if (!(await data.suppliers.fetchById(supplierId))) throw fail(CatalogErrors.SupplierMissing, 'catalog.supplierMissing');
   const tags = strs(body, 'tags', { label: 'Tags', required: false }) ?? current?.tags ?? [];

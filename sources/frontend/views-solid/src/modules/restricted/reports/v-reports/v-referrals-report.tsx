@@ -13,7 +13,10 @@ export function ReferralsReportView(props: ViewProps<ReferralsReportScope>): Ele
   const option = (): ChartOption => {
     const ids = new Set(s.nodes.map((node) => node.id));
     return {
-      tooltip: { formatter: (p: { dataType: string; data: { name?: string; referrals?: number } }) => (p.dataType === 'node' ? t('reports.referrals.node', { name: p.data.name, count: p.data.referrals }) : '') },
+      tooltip: {
+        formatter: (p: { dataType: string; data: { name?: string; referrals?: number } }) =>
+          p.dataType === 'node' ? t('reports.referrals.node', { name: p.data.name, count: p.data.referrals }) : '',
+      },
       series: [
         {
           type: 'graph',
@@ -34,7 +37,9 @@ export function ReferralsReportView(props: ViewProps<ReferralsReportScope>): Ele
             itemStyle: { color: node.referrals ? cssVar('--brand-600') : cssVar('--ink-mute') },
             label: { show: node.referrals >= 3 },
           })),
-          links: s.nodes.flatMap((node) => node.targets.filter((target) => ids.has(target)).map((target) => ({ source: String(node.id), target: String(target) }))),
+          links: s.nodes.flatMap((node) =>
+            node.targets.filter((target) => ids.has(target)).map((target) => ({ source: String(node.id), target: String(target) })),
+          ),
         },
       ],
     };

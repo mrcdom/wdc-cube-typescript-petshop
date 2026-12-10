@@ -151,7 +151,8 @@ export const pt = {
     addRoot: '+ Categoria de primeiro nível',
     graphViews: 'O que o grafo mostra',
     arrange: 'Organizar em árvore',
-    graphHint: 'Com "Ligar" ativo, arraste de uma categoria até outra para relacioná-las; sem ele, arrastar move. Duplo clique renomeia; botão direito abre o menu.',
+    graphHint:
+      'Com "Ligar" ativo, arraste de uma categoria até outra para relacioná-las; sem ele, arrastar move. Duplo clique renomeia; botão direito abre o menu.',
     graph: 'Grafo das categorias',
     focus: 'Categoria em foco',
     name: 'Nome',

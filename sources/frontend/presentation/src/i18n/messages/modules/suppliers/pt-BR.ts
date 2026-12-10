@@ -54,8 +54,7 @@ export const pt = {
     colItems: 'Itens',
     colTotal: 'Total',
     newRecord: 'Cadastro novo',
-    summary:
-      '{products, plural, =1 {1 produto} other {# produtos}} · {open, plural, =1 {1 pedido em aberto} other {# pedidos em aberto}}',
+    summary: '{products, plural, =1 {1 produto} other {# produtos}} · {open, plural, =1 {1 pedido em aberto} other {# pedidos em aberto}}',
     nameRequired: 'Informe o nome.',
     cnpjInvalid: 'CNPJ inválido.',
     leadRange: 'De 0 a 120 dias.',

@@ -63,11 +63,25 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 describe('customers por ações', () => {
   it('lista, inclui (201), altera, lê, pets, histórico e exclui (204); erros com reason', async () => {
     const ana = await signIn('ana');
-    const { page } = await new CustomerQuery().search('silva').size(25).sort([{ field: 'name', desc: true }]).run(ana);
+    const { page } = await new CustomerQuery()
+      .search('silva')
+      .size(25)
+      .sort([{ field: 'name', desc: true }])
+      .run(ana);
     expect(page).toMatchObject({ page: 0, size: 25 });
     expect(page.items.length).toBeGreaterThan(0);
     expect([...page.items].map((r) => r.name)).toEqual([...page.items].map((r) => r.name).sort((a, b) => b.localeCompare(a, 'pt-BR')));
-    const fields = { name: 'Tutora das Ações', cpf: '529.982.247-25', phones: ['(11) 98888-7777'], email: '', cep: '', address: '', referredBy: null, marketing: false, unitId: 1 };
+    const fields = {
+      name: 'Tutora das Ações',
+      cpf: '529.982.247-25',
+      phones: ['(11) 98888-7777'],
+      email: '',
+      cep: '',
+      address: '',
+      referredBy: null,
+      marketing: false,
+      unitId: 1,
+    };
     const created = await new CustomerCreate().fields(fields).run(ana);
     expect(created.status).toBe(201);
     expect(created.customer).toMatchObject({ name: 'Tutora das Ações', cpf: '52998224725', petCount: 0 });
@@ -108,7 +122,12 @@ describe('customers por ações', () => {
 describe('pets por ações', () => {
   it('lista, inclui (201), altera, vacinas, prontuário, fotos, genealogia e exclui (204)', async () => {
     const ana = await signIn('ana');
-    const { page } = await new PetQuery().species('gato').page(0).size(50).sort([{ field: 'name', desc: false }]).run(ana);
+    const { page } = await new PetQuery()
+      .species('gato')
+      .page(0)
+      .size(50)
+      .sort([{ field: 'name', desc: false }])
+      .run(ana);
     expect(page.items.every((p) => p.speciesId === 'gato')).toBe(true);
     const { species } = await new SpeciesQuery().run(ana);
     expect(species.some((s) => s.id === 'gato' && s.petCount > 0)).toBe(true);
@@ -116,16 +135,35 @@ describe('pets por ações', () => {
     expect(breeds.every((b) => b.speciesId === 'gato')).toBe(true);
     const owner = page.items[0]!.customerId;
     const created = await new PetCreate()
-      .fields({ customerId: owner, name: 'Bolinha', speciesId: 'gato', breedId: null, size: 'P', sex: 'F', coat: '', birth: null, neutered: false, allergies: '' })
+      .fields({
+        customerId: owner,
+        name: 'Bolinha',
+        speciesId: 'gato',
+        breedId: null,
+        size: 'P',
+        sex: 'F',
+        coat: '',
+        birth: null,
+        neutered: false,
+        allergies: '',
+      })
       .run(ana);
     expect(created.status).toBe(201);
     const id = created.pet.id;
     expect((await new PetUpdate().id(id).fields({ allergies: 'pólen' }).run(ana)).pet.allergies).toBe('pólen');
     expect((await new PetGet().id(id).run(ana)).pet.name).toBe('Bolinha');
-    const { vaccines } = await new VaccineReplace().id(id).vaccines([{ name: 'V4', date: '2026-01-10', batch: 'L1', next: '2027-01-10' }]).run(ana);
+    const { vaccines } = await new VaccineReplace()
+      .id(id)
+      .vaccines([{ name: 'V4', date: '2026-01-10', batch: 'L1', next: '2027-01-10' }])
+      .run(ana);
     expect(vaccines).toMatchObject([{ name: 'V4', petId: id }]);
     expect((await new VaccineQuery().id(id).run(ana)).vaccines).toEqual(vaccines);
-    const badDose = await failureOf(new VaccineReplace().id(id).vaccines([{ name: 'V4', date: '2026-01-10', batch: '', next: '2025-01-01' }]).run(ana));
+    const badDose = await failureOf(
+      new VaccineReplace()
+        .id(id)
+        .vaccines([{ name: 'V4', date: '2026-01-10', batch: '', next: '2025-01-01' }])
+        .run(ana),
+    );
     expect(badDose.is(VaccineReplace.Errors.Invalid)).toBe(true);
     const note = await new MedicalNoteCreate().id(id).html('<p>ok</p><script>x</script>').attachmentIds([]).run(ana);
     expect(note.status).toBe(201);
@@ -135,10 +173,18 @@ describe('pets por ações', () => {
     const vetOnly = await failureOf(new MedicalNoteCreate().id(id).html('<p>x</p>').run(kleber));
     expect(vetOnly.is(MedicalNoteCreate.Errors.VetOnly)).toBe(true);
     expect(vetOnly.reason).toBe('pets.record_vet_only');
-    const photo = await new PetPhotoCreate().id(id).file(new Blob(['<svg/>'], { type: 'image/png' }), 'bolinha.png').run(ana);
+    const photo = await new PetPhotoCreate()
+      .id(id)
+      .file(new Blob(['<svg/>'], { type: 'image/png' }), 'bolinha.png')
+      .run(ana);
     expect(photo.status).toBe(201);
     expect(photo.pet.mainPhotoId).toBe(photo.files[0]!.id);
-    const badType = await failureOf(new PetPhotoCreate().id(id).file(new Blob(['x'], { type: 'text/plain' }), 'a.txt').run(ana));
+    const badType = await failureOf(
+      new PetPhotoCreate()
+        .id(id)
+        .file(new Blob(['x'], { type: 'text/plain' }), 'a.txt')
+        .run(ana),
+    );
     expect(badType.is(PetPhotoCreate.Errors.BadType)).toBe(true);
     const { pedigree } = await new PedigreeGet().id(id).run(ana);
     expect(pedigree).toMatchObject({ id, father: null, mother: null, children: [] });

@@ -55,7 +55,15 @@ export async function readServices(data: PetshopData, ids: number[]): Promise<Se
 }
 
 /** Confere profissional, horário de funcionamento e conflito; devolve o fim. */
-export async function checkSlot(data: PetshopData, i18n: Translator, unitId: number, services: Service[], professional: User, start: string, ignoreId?: number): Promise<string> {
+export async function checkSlot(
+  data: PetshopData,
+  i18n: Translator,
+  unitId: number,
+  services: Service[],
+  professional: User,
+  start: string,
+  ignoreId?: number,
+): Promise<string> {
   const unit = (await data.units.fetchById(unitId))!;
   const profile = CATEGORY_PROFILE[services[0]!.category];
   if (professional.profile !== profile && !(profile === 'recepcao' && professional.profile === 'gerente')) {
@@ -74,7 +82,8 @@ export async function checkSlot(data: PetshopData, i18n: Translator, unitId: num
   if (begin < dayStart + hours[0] || end > dayStart + hours[1]) throw fail(ScheduleErrors.OutsideHours, 'schedule.outsideHours');
   if (profile !== 'recepcao') {
     const other = await overlapping(data, await activeVisitsOf(data, professional.id), begin, end, ignoreId);
-    if (other) throw fail(ScheduleErrors.Overlap, 'schedule.overlap', { professional: professional.name, start: other.start.slice(11), end: other.end.slice(11) });
+    if (other)
+      throw fail(ScheduleErrors.Overlap, 'schedule.overlap', { professional: professional.name, start: other.start.slice(11), end: other.end.slice(11) });
   }
   return dateTimeOfAbs(end);
 }
@@ -92,12 +101,21 @@ export function readPrices(value: unknown): Record<AnimalSize, number> {
 /** Os campos do serviço (na alteração, `current`: os ausentes ficam como estão). */
 export function readService(body: Record<string, unknown>, current?: Service): Omit<Service, 'id'> {
   const partial = current !== undefined;
-  const category = oneOf(body, 'category', SERVICE_CATEGORIES.map((c) => c.id), { label: 'Categoria', required: !partial }) ?? current!.category;
+  const category =
+    oneOf(
+      body,
+      'category',
+      SERVICE_CATEGORIES.map((c) => c.id),
+      { label: 'Categoria', required: !partial },
+    ) ?? current!.category;
   return {
     category,
     name: str(body, 'name', { label: 'Nome', max: 60, required: !partial }) ?? current!.name,
     minutes: int(body, 'minutes', { label: 'Duração', min: 5, max: 720, required: !partial }) ?? current!.minutes,
     prices: body['prices'] !== undefined || !partial ? readPrices(body['prices']) : current!.prices,
-    color: str(body, 'color', { label: 'Cor', required: false, pattern: /^#[0-9a-fA-F]{6}$/ }) ?? current?.color ?? SERVICE_CATEGORIES.find((c) => c.id === category)!.color,
+    color:
+      str(body, 'color', { label: 'Cor', required: false, pattern: /^#[0-9a-fA-F]{6}$/ }) ??
+      current?.color ??
+      SERVICE_CATEGORIES.find((c) => c.id === category)!.color,
   };
 }

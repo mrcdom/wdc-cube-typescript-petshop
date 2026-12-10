@@ -3,31 +3,22 @@
  *
  * `DELETE /tutores/:id` — exclui um tutor sem atendimentos nem compras (os pets, as vacinas e o prontuário vão junto). 204.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestProfiles,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import type { Profile } from "../session/session_types";
-import { CustomerErrors } from "./customer_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import type { Profile } from '../session/session_types';
+import { CustomerErrors } from './customer_types';
 
 /** Exclui um tutor. */
 export class CustomerDelete extends RestAction<CustomerDelete.Outcome> {
   static override readonly route: RestRoute = {
-    method: "DELETE",
-    path: "/tutores/:id",
+    method: 'DELETE',
+    path: '/tutores/:id',
   };
-  static override readonly profiles: RestProfiles = [
-    "gerente",
-    "recepcao",
-  ] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['gerente', 'recepcao'] satisfies Profile[];
 
   /** O tutor. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

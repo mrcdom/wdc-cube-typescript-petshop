@@ -9,9 +9,19 @@ export class StockMovementCriteria extends PetshopCriteria {
   readonly #unitId = this.comparable<number>('unitId');
   readonly #kind = this.comparable<string>('kind');
   readonly #at = this.comparable<string>('at');
-  movementId() { return this.#movementId; }
-  productId() { return this.#productId; }
-  unitId() { return this.#unitId; }
-  kind() { return this.#kind; }
-  at() { return this.#at; }
+  movementId() {
+    return this.#movementId;
+  }
+  productId() {
+    return this.#productId;
+  }
+  unitId() {
+    return this.#unitId;
+  }
+  kind() {
+    return this.#kind;
+  }
+  at() {
+    return this.#at;
+  }
 }

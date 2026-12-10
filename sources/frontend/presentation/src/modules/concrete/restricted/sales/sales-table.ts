@@ -74,9 +74,7 @@ function csvField(value: string | number): string {
  * com BOM para o Excel reconhecer o UTF-8 e quebras `\r\n`.
  */
 export function salesCsv(sales: readonly SaleSummary[]): string {
-  const header = (['number', 'date', 'unit', 'seller', 'customer', 'items', 'methods', 'status', 'total'] as const).map((column) =>
-    t(`sales.csv.${column}`),
-  );
+  const header = (['number', 'date', 'unit', 'seller', 'customer', 'items', 'methods', 'status', 'total'] as const).map((column) => t(`sales.csv.${column}`));
   const lines = sales.map((sale) => {
     const line = saleLineOf(sale);
     return [

@@ -6,7 +6,22 @@
  * (um F5 logo depois já a vê). Os pedidos são atendidos um de cada vez (`exclusive`): o serviço de transações tem um
  * único fluxo.
  */
-import { COLLECTION_NAMES, DEFAULT_CONFIG, generate, SEED_VERSION, type CollectionName, type DataContext, type DemoConfig, type DemoState, type Locale, type PetshopBackend, type PetshopData, type SeedData, type StockLevelKey, stockKey } from 'petshop-backend-domain';
+import {
+  COLLECTION_NAMES,
+  DEFAULT_CONFIG,
+  generate,
+  SEED_VERSION,
+  type CollectionName,
+  type DataContext,
+  type DemoConfig,
+  type DemoState,
+  type Locale,
+  type PetshopBackend,
+  type PetshopData,
+  type SeedData,
+  type StockLevelKey,
+  stockKey,
+} from 'petshop-backend-domain';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';

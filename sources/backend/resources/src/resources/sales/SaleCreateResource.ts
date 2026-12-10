@@ -22,7 +22,17 @@ export class SaleCreateResource extends SaleCreate {
     const unitId = int(body, 'unitId', { label: 'Unidade' });
     await assertUnit(caller, unitId);
     const customerId = await readCustomerId(caller, body);
-    const sale = await data.sales.create({ unitId, cashId: null, sellerId: user.id, customerId, status: 'rascunho', items: [], payments: [], total: 0, at: data.context.now() });
+    const sale = await data.sales.create({
+      unitId,
+      cashId: null,
+      sellerId: user.id,
+      customerId,
+      status: 'rascunho',
+      items: [],
+      payments: [],
+      total: 0,
+      at: data.context.now(),
+    });
     return this.outcome({ sale: await saleDetail(caller, sale) }, 201);
   }
 }

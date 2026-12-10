@@ -30,7 +30,10 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SupplierDetailScope()));
+    super(
+      app,
+      untracked(() => new SupplierDetailScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -167,7 +170,6 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     await keys.flip();
   }
 
-
   private load(id: number | undefined): void {
     const token = ++this.pending;
     this.scope.error = undefined;
@@ -185,7 +187,10 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     }
     this.scope.loading = true;
     void this.deliver(
-      new SupplierGet().id(id).run(apiSession()).then((o) => o.supplier),
+      new SupplierGet()
+        .id(id)
+        .run(apiSession())
+        .then((o) => o.supplier),
       (supplier) => {
         if (token !== this.pending) return;
         this.loadedId = id;
@@ -211,7 +216,10 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     const token = ++this.ordersPending;
     this.scope.ordersLoading = true;
     void this.deliver(
-      new PurchaseOrderQuery().supplier(id).run(apiSession()).then((o) => o.orders),
+      new PurchaseOrderQuery()
+        .supplier(id)
+        .run(apiSession())
+        .then((o) => o.orders),
       (orders) => {
         if (token !== this.ordersPending) return;
         this.scope.orders = orders.map(orderGridRow);

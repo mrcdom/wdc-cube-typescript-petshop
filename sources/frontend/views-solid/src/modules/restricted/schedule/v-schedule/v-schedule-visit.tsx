@@ -45,7 +45,12 @@ export function ScheduleVisitView(props: ViewProps<ScheduleVisitScope>): Element
           <div class="row visit-steps">
             <For each={s.steps}>
               {(step) => (
-                <Button variant={step.status === 'cancelado' ? 'danger' : 'primary'} size="sm" disabled={s.saving} onClick={() => void s.onAdvance(step.status)}>
+                <Button
+                  variant={step.status === 'cancelado' ? 'danger' : 'primary'}
+                  size="sm"
+                  disabled={s.saving}
+                  onClick={() => void s.onAdvance(step.status)}
+                >
                   {step.label}
                 </Button>
               )}

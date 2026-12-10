@@ -49,7 +49,10 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CustomerListScope()));
+    super(
+      app,
+      untracked(() => new CustomerListScope()),
+    );
   }
 
   override release(): void {
@@ -212,7 +215,12 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
       this.updateHistory();
     }
     this.rawRows = new Map(page.items.map((row) => [row.id, row]));
-    this.scope.rows = reuseRows(this.scope.rows, page.items, (row) => row.id, (row, reuse) => this.rowOf(row, reuse));
+    this.scope.rows = reuseRows(
+      this.scope.rows,
+      page.items,
+      (row) => row.id,
+      (row, reuse) => this.rowOf(row, reuse),
+    );
   }
 
   private fail(token: number, caught: unknown): void {

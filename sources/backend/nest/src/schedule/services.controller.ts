@@ -5,7 +5,15 @@
  */
 import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate, type QueryValue } from 'petshop-shared-api';
-import { ServiceCategoryQueryResource, ServiceCreateResource, ServicePriceUpdateResource, ServiceQueryResource, ServiceUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  ServiceCategoryQueryResource,
+  ServiceCreateResource,
+  ServicePriceUpdateResource,
+  ServiceQueryResource,
+  ServiceUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 

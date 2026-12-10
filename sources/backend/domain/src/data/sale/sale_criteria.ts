@@ -11,11 +11,25 @@ export class SaleCriteria extends PetshopCriteria {
   readonly #customerId = this.comparable<number>('customerId');
   readonly #status = this.comparable<string>('status');
   readonly #at = this.comparable<string>('at');
-  saleId() { return this.#saleId; }
-  unitId() { return this.#unitId; }
-  cashId() { return this.#cashId; }
-  sellerId() { return this.#sellerId; }
-  customerId() { return this.#customerId; }
-  status() { return this.#status; }
-  at() { return this.#at; }
+  saleId() {
+    return this.#saleId;
+  }
+  unitId() {
+    return this.#unitId;
+  }
+  cashId() {
+    return this.#cashId;
+  }
+  sellerId() {
+    return this.#sellerId;
+  }
+  customerId() {
+    return this.#customerId;
+  }
+  status() {
+    return this.#status;
+  }
+  at() {
+    return this.#at;
+  }
 }

@@ -3,25 +3,20 @@
  *
  * `GET /pets/:id` — um pet (a linha, com tutor, espécie, raça e foto).
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import { PetErrors, type PetRow } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { PetErrors, type PetRow } from './pet_types';
 
 /** Um pet. */
 export class PetGet extends RestAction<PetGet.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/pets/:id",
+    method: 'GET',
+    path: '/pets/:id',
   };
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

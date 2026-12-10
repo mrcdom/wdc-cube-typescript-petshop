@@ -104,7 +104,8 @@ export function ints(body: Body, field: string, opts: Opts & { min?: number } = 
     throw invalid('validate.required', { field: labelOf(field, opts) });
   }
   const value = body[field];
-  if (!Array.isArray(value) || !value.every((v) => typeof v === 'number' && Number.isInteger(v))) throw invalid('validate.numbers', { field: labelOf(field, opts) });
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'number' && Number.isInteger(v)))
+    throw invalid('validate.numbers', { field: labelOf(field, opts) });
   if (opts.min !== undefined && value.length < opts.min) throw invalid('validate.minItems', { field: labelOf(field, opts), min: opts.min });
   return value as number[];
 }
@@ -126,6 +127,7 @@ export function strs(body: Body, field: string, opts: Opts = {}): string[] | und
 export function objects(body: Body, field: string, opts: Opts = {}): Body[] {
   const value = body[field];
   if (value === undefined && opts.required === false) return [];
-  if (!Array.isArray(value) || !value.every((v) => typeof v === 'object' && v !== null && !Array.isArray(v))) throw invalid('validate.objects', { field: labelOf(field, opts) });
+  if (!Array.isArray(value) || !value.every((v) => typeof v === 'object' && v !== null && !Array.isArray(v)))
+    throw invalid('validate.objects', { field: labelOf(field, opts) });
   return value as Body[];
 }

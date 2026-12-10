@@ -14,16 +14,7 @@
  * sacos com o que veio no pedido (texto do caminho e da consulta, o corpo JSON como veio), e o Resource valida.
  */
 import { HttpClient } from './http/HttpClient';
-import type {
-  RestAccept,
-  RestOutcome,
-  RestProfiles,
-  RestReply,
-  RestRequest,
-  RestResponse,
-  RestRoute,
-  Session,
-} from './rest_types';
+import type { RestAccept, RestOutcome, RestProfiles, RestReply, RestRequest, RestResponse, RestRoute, Session } from './rest_types';
 
 /** Valor de um parâmetro da consulta (`undefined` não vai; lista repete o nome). */
 export type QueryValue = string | number | boolean | undefined | readonly (string | number)[];

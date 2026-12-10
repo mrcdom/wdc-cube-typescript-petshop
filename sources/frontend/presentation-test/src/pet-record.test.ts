@@ -154,7 +154,14 @@ describe('ficha do pet (genérico)', () => {
 
   it('genealogia: abrir um parente troca o pet no mesmo place (sem flip), e o endereço segue', async () => {
     // um pet com pai conhecido
-    const page = (await new PetQuery().species('cao').page(0).size(100).sort([{ field: 'name', desc: false }]).run(apiSession())).page;
+    const page = (
+      await new PetQuery()
+        .species('cao')
+        .page(0)
+        .size(100)
+        .sort([{ field: 'name', desc: false }])
+        .run(apiSession())
+    ).page;
     const child = page.items.find((pet) => pet.fatherId !== null)!;
     expect(child).toBeDefined();
     const h = await startWithApi(`/loja/pets/ficha?pfa=${child.id}&pfb=genealogia`, server);

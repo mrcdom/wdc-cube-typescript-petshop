@@ -21,15 +21,7 @@ export {
   type PetshopData,
   type StoredBlob,
 } from './data/petshop-data';
-export {
-  COLLECTION_NAMES,
-  keyOf,
-  stockKey,
-  type CollectionName,
-  type Collections,
-  type Key,
-  type SeedData,
-} from './data/schema';
+export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './data/schema';
 export type { FileRecord } from './data/file_record/file_record';
 export type { PasswordRecord } from './data/password/password_record';
 export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './data/localized';

@@ -28,7 +28,10 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SettingsUserScope()));
+    super(
+      app,
+      untracked(() => new SettingsUserScope()),
+    );
   }
 
   override release(): void {
@@ -85,8 +88,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     scope.onSyncLogin = (value) => untracked(() => (scope.login = value.toLowerCase()));
     scope.onSyncProfile = (index) => untracked(() => (scope.profileIndex = index));
     scope.onSyncPassword = (value) => untracked(() => (scope.password = value));
-    scope.onSyncUnit = (id, checked) =>
-      untracked(() => (scope.units = scope.units.map((unit) => (unit.id === id ? { ...unit, checked } : unit))));
+    scope.onSyncUnit = (id, checked) => untracked(() => (scope.units = scope.units.map((unit) => (unit.id === id ? { ...unit, checked } : unit))));
   }
 
   private async load(id: number): Promise<void> {

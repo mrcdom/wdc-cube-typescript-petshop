@@ -24,7 +24,10 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ServiceNewScope()));
+    super(
+      app,
+      untracked(() => new ServiceNewScope()),
+    );
   }
 
   override release(): void {
@@ -63,13 +66,15 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
       const category = scope.categories.find((c) => c.id === scope.categoryId)!;
       const prices = {} as Record<AnimalSize, number>;
       for (const size of SIZES) prices[size] = fieldToCents(scope.prices[size])!;
-      await new ServiceCreate().fields({
-        name: scope.name.trim(),
-        category: category.id,
-        minutes: fieldToInt(scope.minutesText)!,
-        prices,
-        color: category.color,
-      }).run(apiSession());
+      await new ServiceCreate()
+        .fields({
+          name: scope.name.trim(),
+          category: category.id,
+          minutes: fieldToInt(scope.minutesText)!,
+          prices,
+          color: category.color,
+        })
+        .run(apiSession());
       this.services?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
       await new ServicesKeys(this.app).flip();
     } catch (caught) {

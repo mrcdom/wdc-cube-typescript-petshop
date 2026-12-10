@@ -74,7 +74,10 @@ describe('semente', () => {
     const withParents = data.pets.filter((p) => p.fatherId || p.motherId);
     expect(withParents.length).toBeGreaterThan(300);
     for (const pet of withParents) {
-      for (const [id, sex] of [[pet.fatherId, 'M'], [pet.motherId, 'F']] as const) {
+      for (const [id, sex] of [
+        [pet.fatherId, 'M'],
+        [pet.motherId, 'F'],
+      ] as const) {
         if (!id) continue;
         const parent = byId.get(id)!;
         expect(parent.sex).toBe(sex);

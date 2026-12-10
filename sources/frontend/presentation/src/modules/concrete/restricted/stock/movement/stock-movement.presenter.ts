@@ -35,7 +35,10 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new StockMovementScope()));
+    super(
+      app,
+      untracked(() => new StockMovementScope()),
+    );
   }
 
   override release(): void {
@@ -141,8 +144,15 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     this.scope.loading = true;
     void this.deliver(
       Promise.all([
-        new ProductGet().id(productId).run(apiSession()).then((o) => o.product),
-        new StockMovementQuery().unit(unitId).product(productId).run(apiSession()).then((o) => o.movements),
+        new ProductGet()
+          .id(productId)
+          .run(apiSession())
+          .then((o) => o.product),
+        new StockMovementQuery()
+          .unit(unitId)
+          .product(productId)
+          .run(apiSession())
+          .then((o) => o.movements),
       ]),
       ([detail, movements]) => {
         if (token !== this.pending) return;

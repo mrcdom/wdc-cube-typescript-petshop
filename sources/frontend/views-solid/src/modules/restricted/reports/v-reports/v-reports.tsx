@@ -17,7 +17,12 @@ export function ReportsView(props: ViewProps<ReportsScope>): Element {
           <Slot scope={s.periodPicker} />
         </div>
       </PageHeader>
-      <TabBar ariaLabel={s.title} tabs={s.tabs.map((tab) => ({ value: tab.id, label: tab.label }))} value={s.activeTab} onChange={(id) => void s.onSelectTab(id)} />
+      <TabBar
+        ariaLabel={s.title}
+        tabs={s.tabs.map((tab) => ({ value: tab.id, label: tab.label }))}
+        value={s.activeTab}
+        onChange={(id) => void s.onSelectTab(id)}
+      />
       <div class="reports-body">
         <Slot scope={s.body} />
       </div>

@@ -35,7 +35,10 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ScheduleVisitScope()));
+    super(
+      app,
+      untracked(() => new ScheduleVisitScope()),
+    );
   }
 
   override release(): void {
@@ -142,7 +145,13 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      Promise.all([new VisitGet().id(id).run(apiSession()).then(({ visit }) => visit), this.usersOnce()]),
+      Promise.all([
+        new VisitGet()
+          .id(id)
+          .run(apiSession())
+          .then(({ visit }) => visit),
+        this.usersOnce(),
+      ]),
       ([row]) => {
         if (token !== this.pending) return;
         this.scope.loading = false;

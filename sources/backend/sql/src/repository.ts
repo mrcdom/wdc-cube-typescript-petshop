@@ -14,7 +14,20 @@
  *   relê a linha; `create` pega o próximo valor da sequência da tabela. Campo do registro sem coluna é erro (a
  *   memória guardaria qualquer campo; aqui ele se perderia em silêncio).
  */
-import { customerOrderTerms, customerSituationDay, delocalize, localize, TRANSLATABLE, type CollectionName, type Collections, type Locale, type CustomerCriteria, type PetshopCriteria, type SituationCriterion, type PetshopRepository } from 'petshop-backend-domain';
+import {
+  customerOrderTerms,
+  customerSituationDay,
+  delocalize,
+  localize,
+  TRANSLATABLE,
+  type CollectionName,
+  type Collections,
+  type Locale,
+  type CustomerCriteria,
+  type PetshopCriteria,
+  type SituationCriterion,
+  type PetshopRepository,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
@@ -113,7 +126,14 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
         const list = t.cols[TABLES[this.name].specs.find((s) => s.field === target.slice(8))!.column]!;
         const item = fieldOf<number>({ render: () => '(item.value)::bigint' });
         const onItem = CriterionTranslator.translate(item, criterion as never);
-        parts.push(onItem && exists(select(sql`1`).from(sql`jsonb_array_elements_text(${list}) AS item`).where(onItem)));
+        parts.push(
+          onItem &&
+            exists(
+              select(sql`1`)
+                .from(sql`jsonb_array_elements_text(${list}) AS item`)
+                .where(onItem),
+            ),
+        );
       } else {
         parts.push(CriterionTranslator.translate(this.#fieldExpr(t, target), criterion as never));
       }
@@ -186,7 +206,10 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
   async fetch(criteria: C, offset = 0, limit = 0): Promise<E[]> {
     const queryLimit = RowCap.queryLimit(offset, limit);
     const rows = await this.#rows(criteria, offset, queryLimit);
-    return RowCap.fetched(limit, rows.map((row) => this.#entity(row)));
+    return RowCap.fetched(
+      limit,
+      rows.map((row) => this.#entity(row)),
+    );
   }
 
   fetchPage(criteria: C, page: number, pageSize: number): Promise<Page<E>> {
@@ -264,7 +287,9 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
   async delete(criteria: C): Promise<number> {
     const t = this.#map.table;
     const where = this.#conditions(t, criteria);
-    return deleteFrom(t).where(where ?? noCondition()).execute(this.executor);
+    return deleteFrom(t)
+      .where(where ?? noCondition())
+      .execute(this.executor);
   }
 
   async save(bean: E): Promise<E> {

@@ -3,25 +3,20 @@
  *
  * `GET /pets/:id/prontuario` — o prontuário do pet, mais recentes primeiro.
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import { PetErrors, type MedicalNoteRow } from "./pet_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { PetErrors, type MedicalNoteRow } from './pet_types';
 
 /** O prontuário do pet. */
 export class MedicalNoteQuery extends RestAction<MedicalNoteQuery.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/pets/:id/prontuario",
+    method: 'GET',
+    path: '/pets/:id/prontuario',
   };
 
   /** O pet. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

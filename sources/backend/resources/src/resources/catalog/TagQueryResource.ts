@@ -24,7 +24,9 @@ export class TagQueryResource extends TagQuery {
       for (const p of await d.products.list(new ProductCriteria())) for (const t of p.tags) map.set(t, (map.get(t) ?? 0) + 1);
       return map;
     });
-    const tags = [...counts].map(([tag, count]) => ({ tag, label: TAG_LABELS[tag]?.[textKey(d.context.locale)] ?? tag, count })).sort((a, b) => b.count - a.count);
+    const tags = [...counts]
+      .map(([tag, count]) => ({ tag, label: TAG_LABELS[tag]?.[textKey(d.context.locale)] ?? tag, count }))
+      .sort((a, b) => b.count - a.count);
     return this.outcome({ tags });
   }
 }

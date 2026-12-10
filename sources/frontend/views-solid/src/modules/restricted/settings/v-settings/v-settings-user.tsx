@@ -30,7 +30,15 @@ export function SettingsUserView(props: ViewProps<SettingsUserScope>): Element {
             onChange={(v) => s.onSyncProfile(Number(v))}
             disabled={s.isSelf}
           />
-          <TextField class="span-6" type="password" label={t('settings.user.password')} value={s.password} onInput={s.onSyncPassword} description={s.passwordHint} autocomplete="new-password" />
+          <TextField
+            class="span-6"
+            type="password"
+            label={t('settings.user.password')}
+            value={s.password}
+            onInput={s.onSyncPassword}
+            description={s.passwordHint}
+            autocomplete="new-password"
+          />
         </div>
         <fieldset class="fieldset">
           <legend class="fieldset-legend">{t('settings.user.units')}</legend>

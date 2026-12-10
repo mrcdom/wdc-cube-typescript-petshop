@@ -39,7 +39,13 @@ export function TreeTable(props: { root: ChartNode }): Element {
             <tr>
               <td style={{ 'padding-left': `${8 + row.depth * 18}px` }}>
                 <Show when={row.node.children.length} fallback={<span class="tree-pad" />}>
-                  <button type="button" class="tree-twist" aria-expanded={open().has(row.node.id) ? 'true' : 'false'} aria-label={t('reports.tree.open', { name: row.node.name })} onClick={() => toggle(row.node.id)}>
+                  <button
+                    type="button"
+                    class="tree-twist"
+                    aria-expanded={open().has(row.node.id) ? 'true' : 'false'}
+                    aria-label={t('reports.tree.open', { name: row.node.name })}
+                    onClick={() => toggle(row.node.id)}
+                  >
                     <Icon name={open().has(row.node.id) ? 'chevron-down' : 'chevron-right'} size={14} />
                   </button>
                 </Show>

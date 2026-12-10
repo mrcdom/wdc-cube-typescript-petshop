@@ -73,16 +73,27 @@ describe('sales por ações', () => {
     const { sale: cart } = await new SaleGet().id(id).run(session);
     expect(cart.id).toBe(id);
     const services = (await (await fetch(`${BASE}/servicos`, { headers: { Authorization: `Bearer ${session.token}` } })).json()) as { id: number }[];
-    const { sale: filled } = await new SaleUpdate().id(id).items([{ kind: 'servico', refId: services[0]!.id, quantity: 1, discount: 0 }]).run(session);
+    const { sale: filled } = await new SaleUpdate()
+      .id(id)
+      .items([{ kind: 'servico', refId: services[0]!.id, quantity: 1, discount: 0 }])
+      .run(session);
     expect(filled.items).toHaveLength(1);
 
-    const paid = await new PaymentAuthorize().id(id).payments([{ method: 'pix', amount: filled.total, installments: 1 }]).run(session);
+    const paid = await new PaymentAuthorize()
+      .id(id)
+      .payments([{ method: 'pix', amount: filled.total, installments: 1 }])
+      .run(session);
     expect(paid.status).toBe(202);
     const task = await finished(session, paid.taskId);
     expect(task).toMatchObject({ kind: 'pagamento', done: true, result: { saleId: id, status: 'paga' } });
     expect(task.error).toBeUndefined();
 
-    const again = await failureOf(new PaymentAuthorize().id(id).payments([{ method: 'pix', amount: filled.total, installments: 1 }]).run(session));
+    const again = await failureOf(
+      new PaymentAuthorize()
+        .id(id)
+        .payments([{ method: 'pix', amount: filled.total, installments: 1 }])
+        .run(session),
+    );
     expect(again.is(PaymentAuthorize.Errors.AlreadyClosed)).toBe(true);
     expect(again.reason).toBe('sales.already_closed');
 
@@ -92,7 +103,11 @@ describe('sales por ações', () => {
 
     const { page } = await new SaleQuery().unit(1).period('30d').page(0, 25).run(session);
     expect(page.size).toBe(25);
-    const { rows } = await new SaleExport().unit(1).period('30d').sort([{ field: 'total', desc: true }]).run(session);
+    const { rows } = await new SaleExport()
+      .unit(1)
+      .period('30d')
+      .sort([{ field: 'total', desc: true }])
+      .run(session);
     expect(rows.total).toBe(page.total);
     expect(rows.sum).toBe(page.sum);
     for (let i = 1; i < rows.items.length; i++) expect(rows.items[i - 1]!.total).toBeGreaterThanOrEqual(rows.items[i]!.total);
@@ -107,7 +122,12 @@ describe('sales por ações', () => {
     const { sale } = await new SaleCreate().unit(1).run(session);
     const customer = await failureOf(new SaleUpdate().id(sale.id).customer(999_999).run(session));
     expect(customer.is(SaleUpdate.Errors.CustomerMissing)).toBe(true);
-    const english = await failureOf(new SaleUpdate().id(sale.id).customer(999_999).run({ ...session, locale: 'en-US' }));
+    const english = await failureOf(
+      new SaleUpdate()
+        .id(sale.id)
+        .customer(999_999)
+        .run({ ...session, locale: 'en-US' }),
+    );
     expect(english.is(SaleUpdate.Errors.CustomerMissing)).toBe(true);
     expect(english.message).not.toBe(customer.message);
 
@@ -137,7 +157,13 @@ describe('cash por ações', () => {
     expect(repeated.is(CashRegisterCreate.Errors.AlreadyOpen)).toBe(true);
     expect(repeated.reason).toBe('cash.already_open');
 
-    const high = await failureOf(new CashMovementCreate().id(open.id).kind('sangria').amount(register.expected + 1).run(session));
+    const high = await failureOf(
+      new CashMovementCreate()
+        .id(open.id)
+        .kind('sangria')
+        .amount(register.expected + 1)
+        .run(session),
+    );
     expect(high.is(CashMovementCreate.Errors.WithdrawalTooHigh)).toBe(true);
     const supply = await new CashMovementCreate().id(open.id).kind('suprimento').amount(1000).note('troco').run(session);
     expect(supply.status).toBe(201);

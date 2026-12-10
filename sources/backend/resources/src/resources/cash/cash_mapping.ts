@@ -35,5 +35,12 @@ export async function cashRow(caller: Caller, register: CashRegister): Promise<C
     cashIn += cashOf(sale);
     for (const p of sale.payments) byMethod[p.method] += p.amount;
   }
-  return { ...register, unitName: (await data.units.fetchById(register.unitId))?.name ?? '', saleCount, byMethod, cashSales: cashIn, expected: expectedCash(register, cashIn) };
+  return {
+    ...register,
+    unitName: (await data.units.fetchById(register.unitId))?.name ?? '',
+    saleCount,
+    byMethod,
+    cashSales: cashIn,
+    expected: expectedCash(register, cashIn),
+  };
 }

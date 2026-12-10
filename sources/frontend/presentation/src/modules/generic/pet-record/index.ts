@@ -3,13 +3,7 @@
  *
  * Superfície pública do genérico pet-record.
  */
-export {
-  PET_RECORD_TABS,
-  type PetRecordHost,
-  type PetRecordKeys,
-  type PetRecordMount,
-  type PetRecordTab,
-} from './pet-record.contract';
+export { PET_RECORD_TABS, type PetRecordHost, type PetRecordKeys, type PetRecordMount, type PetRecordTab } from './pet-record.contract';
 export { PetRecordPresenter } from './pet-record.presenter';
 export { PET_RECORD_TAB_LABELS, PetRecordScope } from './pet-record.scope';
 export type { PetRecordTabPresenter } from './pet-record-tab';

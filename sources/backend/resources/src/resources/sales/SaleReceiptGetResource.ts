@@ -45,9 +45,14 @@ async function receiptHtml(caller: Caller, i18n: Translator, sale: Sale): Promis
   const names: string[] = [];
   for (const i of sale.items) names.push(await itemName(data, i));
   const lines = sale.items
-    .map((i, k) => `<tr><td>${escapeXml(names[k]!)}</td><td class="n">${i.quantity}</td><td class="n">${formatMoney(i.price)}</td><td class="n">${i.discount ? `−${formatMoney(i.discount)}` : ''}</td><td class="n">${formatMoney(i.price * i.quantity - i.discount)}</td></tr>`)
+    .map(
+      (i, k) =>
+        `<tr><td>${escapeXml(names[k]!)}</td><td class="n">${i.quantity}</td><td class="n">${formatMoney(i.price)}</td><td class="n">${i.discount ? `−${formatMoney(i.discount)}` : ''}</td><td class="n">${formatMoney(i.price * i.quantity - i.discount)}</td></tr>`,
+    )
     .join('');
-  const payments = sale.payments.map((p) => `<li>${i18n.t(`receipt.methods.${p.method}`)}${p.installments > 1 ? ` (${p.installments}x)` : ''}: ${formatMoney(p.amount)}</li>`).join('');
+  const payments = sale.payments
+    .map((p) => `<li>${i18n.t(`receipt.methods.${p.method}`)}${p.installments > 1 ? ` (${p.installments}x)` : ''}: ${formatMoney(p.amount)}</li>`)
+    .join('');
   return `<!doctype html><html lang="${i18n.locale}"><head><meta charset="utf-8"><title>${i18n.t('receipt.title', { id: sale.id })}</title><style>
 body{font-family:Arial,sans-serif;font-size:13px;margin:16px auto;max-width:460px;padding:0 12px;color:#222}h1{font-size:16px;margin:0}table{width:100%;border-collapse:collapse;margin:12px 0}
 td,th{padding:4px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:right}.total{font-size:15px;font-weight:bold;text-align:right}.muted{color:#666}

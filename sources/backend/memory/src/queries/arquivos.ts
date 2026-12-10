@@ -5,4 +5,5 @@
  */
 import type { QueryMapping, Row } from './query-mapping';
 
-export const arquivos: QueryMapping<'arquivos'> = () => (b) => b.addCriterion('fileId', (r: Row<'arquivos'>) => r.id).addCriterion('userId', (r: Row<'arquivos'>) => r.userId);
+export const arquivos: QueryMapping<'arquivos'> = () => (b) =>
+  b.addCriterion('fileId', (r: Row<'arquivos'>) => r.id).addCriterion('userId', (r: Row<'arquivos'>) => r.userId);

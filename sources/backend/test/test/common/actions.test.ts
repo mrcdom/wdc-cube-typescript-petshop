@@ -154,7 +154,11 @@ describe('files por ações (multipart e url)', () => {
 
   it('corpo que não é multipart: 400 com reason files.not_multipart', async () => {
     const ana = await signIn('ana');
-    const response = await fetch(`${BASE}/arquivos`, { method: 'POST', headers: { Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' }, body: '{}' });
+    const response = await fetch(`${BASE}/arquivos`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ code: 'pedido', reason: 'files.not_multipart' });
   });

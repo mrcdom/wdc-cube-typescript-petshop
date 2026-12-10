@@ -44,7 +44,10 @@ export class CustomerPickerPresenter extends ChildPresenter<IChildOwner, Custome
    */
   constructor(owner: IChildOwner, handlers: CustomerPickerHandlers) {
     // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
-    super(owner, untracked(() => new CustomerPickerScope()));
+    super(
+      owner,
+      untracked(() => new CustomerPickerScope()),
+    );
     this.scope.onSyncText = (text) => untracked(() => (this.scope.text = text));
     const change = this.action((id: number) => handlers.onChange(id));
     const clear = this.action(() => handlers.onClear());
@@ -83,7 +86,13 @@ export class CustomerPickerPresenter extends ChildPresenter<IChildOwner, Custome
   private async find(text: string, exclude: number | undefined): Promise<CustomerOption[]> {
     const query = text.trim();
     if (query.length < 2) return [];
-    const rows = (await new CustomerQuery().search(query).size(25).sort([{ field: 'name', desc: false }]).run(apiSession())).page.items;
+    const rows = (
+      await new CustomerQuery()
+        .search(query)
+        .size(25)
+        .sort([{ field: 'name', desc: false }])
+        .run(apiSession())
+    ).page.items;
     const found = rows.filter((row) => row.id !== exclude).map((row) => ({ id: row.id, label: customerOptionLabel(row) }));
     for (const option of found) this.labels.set(option.id, option.label);
     return found;

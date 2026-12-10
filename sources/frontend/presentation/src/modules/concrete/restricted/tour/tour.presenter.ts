@@ -16,10 +16,7 @@ const pages = (): readonly TourPage[] => [
     icon: '🐾',
     title: t('tour.p1.title'),
     color: '#0f766e',
-    paragraphs: [
-      t('tour.p1.a'),
-      t('tour.p1.b'),
-    ],
+    paragraphs: [t('tour.p1.a'), t('tour.p1.b')],
   },
   {
     icon: '📅',
@@ -43,19 +40,13 @@ const pages = (): readonly TourPage[] => [
     icon: '📊',
     title: t('tour.p5.title'),
     color: '#7a5cb0',
-    paragraphs: [
-      t('tour.p5.a'),
-      t('tour.p5.b'),
-    ],
+    paragraphs: [t('tour.p5.a'), t('tour.p5.b')],
   },
   {
     icon: '⚙️',
     title: t('tour.p6.title'),
     color: '#5f9e57',
-    paragraphs: [
-      t('tour.p6.a'),
-      t('tour.p6.b'),
-    ],
+    paragraphs: [t('tour.p6.a'), t('tour.p6.b')],
   },
 ];
 

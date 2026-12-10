@@ -11,11 +11,25 @@ export class ProductCriteria extends PetshopCriteria {
   readonly #ean = this.text('ean');
   readonly #name = this.text('name');
   readonly #active = this.comparable<boolean>('active');
-  productId() { return this.#productId; }
-  categoryId() { return this.#categoryId; }
-  supplierId() { return this.#supplierId; }
-  sku() { return this.#sku; }
-  ean() { return this.#ean; }
-  name() { return this.#name; }
-  active() { return this.#active; }
+  productId() {
+    return this.#productId;
+  }
+  categoryId() {
+    return this.#categoryId;
+  }
+  supplierId() {
+    return this.#supplierId;
+  }
+  sku() {
+    return this.#sku;
+  }
+  ean() {
+    return this.#ean;
+  }
+  name() {
+    return this.#name;
+  }
+  active() {
+    return this.#active;
+  }
 }

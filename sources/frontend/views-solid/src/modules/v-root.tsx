@@ -8,7 +8,6 @@ import { AlertScope, RootScope } from 'petshop-frontend-presentation/root';
 import { RootView } from './v-root/v-root';
 import { AlertView } from './v-root/v-alert';
 
-
 export { DIALOG_SIZES, RootView } from './v-root/v-root';
 export { AlertView } from './v-root/v-alert';
 

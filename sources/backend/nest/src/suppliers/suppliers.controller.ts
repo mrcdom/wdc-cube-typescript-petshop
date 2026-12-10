@@ -14,7 +14,18 @@ import {
   SupplierQuery,
   SupplierUpdate,
 } from 'petshop-shared-api';
-import { PurchaseOrderCreateResource, PurchaseOrderQueryResource, PurchaseOrderUpdateResource, SupplierCreateResource, SupplierDeleteResource, SupplierGetResource, SupplierQueryResource, SupplierUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  PurchaseOrderCreateResource,
+  PurchaseOrderQueryResource,
+  PurchaseOrderUpdateResource,
+  SupplierCreateResource,
+  SupplierDeleteResource,
+  SupplierGetResource,
+  SupplierQueryResource,
+  SupplierUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 

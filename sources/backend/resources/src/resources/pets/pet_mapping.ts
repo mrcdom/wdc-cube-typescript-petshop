@@ -51,12 +51,22 @@ export async function removePet(caller: Data, pet: Pet): Promise<void> {
   await caller.data.vaccines.delete(new VaccineCriteria().petId().eq(pet.id));
   await caller.data.medicalNotes.delete(new MedicalNoteCriteria().petId().eq(pet.id));
   for (const child of await childrenOf(caller, pet.id)) {
-    await caller.data.pets.save({ ...child, fatherId: child.fatherId === pet.id ? null : child.fatherId, motherId: child.motherId === pet.id ? null : child.motherId });
+    await caller.data.pets.save({
+      ...child,
+      fatherId: child.fatherId === pet.id ? null : child.fatherId,
+      motherId: child.motherId === pet.id ? null : child.motherId,
+    });
   }
   await caller.data.pets.delete(new PetCriteria().petId().eq(pet.id));
 }
 
-async function readParent(caller: Data, body: Record<string, unknown>, field: 'fatherId' | 'motherId', speciesId: string, current?: Pet): Promise<number | null> {
+async function readParent(
+  caller: Data,
+  body: Record<string, unknown>,
+  field: 'fatherId' | 'motherId',
+  speciesId: string,
+  current?: Pet,
+): Promise<number | null> {
   if (body[field] === undefined) return current?.[field] ?? null;
   if (body[field] === null) return null;
   const id = int(body, field, { label: field === 'fatherId' ? 'Pai' : 'Mãe' });

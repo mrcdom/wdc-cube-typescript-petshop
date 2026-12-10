@@ -16,7 +16,13 @@ export function generateCategories(): Category[] {
   const list: CategorySeed[] = [];
   const walk = (nodes: Node[], parentId: number | null) => {
     for (const node of nodes) {
-      const category: CategorySeed = { id: list.length + 1, parentId, ...columns('name', node.name), ...listColumns('attributes', node.attributes ?? []), relations: [] };
+      const category: CategorySeed = {
+        id: list.length + 1,
+        parentId,
+        ...columns('name', node.name),
+        ...listColumns('attributes', node.attributes ?? []),
+        relations: [],
+      };
       if (node.leaf) category.leaf = node.leaf;
       list.push(category);
       if (node.children) walk(node.children, category.id);

@@ -14,7 +14,15 @@ export function ServicesReportView(props: ViewProps<ServicesReportScope>): Eleme
   const s = props.scope;
   const revenue = (): ChartOption => ({
     tooltip: hintTooltip,
-    series: [{ type: 'sunburst', data: s.revenue ? s.revenue.children.map(echartsTree) : [], radius: ['14%', '95%'], label: { rotate: 'radial', minAngle: 10, fontSize: 11 }, itemStyle: { borderColor: '#fff', borderWidth: 1 } }],
+    series: [
+      {
+        type: 'sunburst',
+        data: s.revenue ? s.revenue.children.map(echartsTree) : [],
+        radius: ['14%', '95%'],
+        label: { rotate: 'radial', minAngle: 10, fontSize: 11 },
+        itemStyle: { borderColor: '#fff', borderWidth: 1 },
+      },
+    ],
   });
   const weeks = (): ChartOption => ({
     grid: { left: 40, right: 12, top: 36, bottom: 28 },

@@ -5,7 +5,15 @@
  */
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { UserCreate, UserDelete, UserGet, UserQuery, UserUpdate } from 'petshop-shared-api';
-import { UserCreateResource, UserDeleteResource, UserGetResource, UserQueryResource, UserUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  UserCreateResource,
+  UserDeleteResource,
+  UserGetResource,
+  UserQueryResource,
+  UserUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute } from '../actions';
 import { IdPipe } from '../pipes';
 

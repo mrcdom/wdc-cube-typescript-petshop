@@ -25,7 +25,13 @@ export const measures = (list: string[]): Text[] => list.map(measure);
 
 /** Tamanhos P/M/G (e os de roupa). */
 const SIZE: Record<string, Text> = {
-  PP: tx('XS', 'PP', 'XS'), P: tx('S', 'P', 'S'), M: same('M'), G: tx('L', 'G', 'L'), GG: tx('XL', 'GG', 'XL'),
-  'Kit 3': tx('3-Pack', 'Kit 3', 'Confezione da 3'), Kit: same('Kit'), Unidade: tx('Single', 'Unidade', 'Singolo'),
+  PP: tx('XS', 'PP', 'XS'),
+  P: tx('S', 'P', 'S'),
+  M: same('M'),
+  G: tx('L', 'G', 'L'),
+  GG: tx('XL', 'GG', 'XL'),
+  'Kit 3': tx('3-Pack', 'Kit 3', 'Confezione da 3'),
+  Kit: same('Kit'),
+  Unidade: tx('Single', 'Unidade', 'Singolo'),
 };
 export const sizes = (list: string[]): Text[] => list.map((s) => SIZE[s] ?? measure(s));

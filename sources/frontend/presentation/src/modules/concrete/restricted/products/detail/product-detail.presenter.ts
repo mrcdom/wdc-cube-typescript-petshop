@@ -33,7 +33,10 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ProductDetailScope()));
+    super(
+      app,
+      untracked(() => new ProductDetailScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
@@ -67,11 +70,13 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
 
   private bindActions(): void {
     const scope = this.scope;
-    const sync = <K extends keyof FormValues>(field: K) => (value: FormValues[K]) =>
-      untracked(() => {
-        (scope as FormValues)[field] = value;
-        scope.dirty = this.changed();
-      });
+    const sync =
+      <K extends keyof FormValues>(field: K) =>
+      (value: FormValues[K]) =>
+        untracked(() => {
+          (scope as FormValues)[field] = value;
+          scope.dirty = this.changed();
+        });
     scope.onSyncName = sync('name');
     scope.onSyncEan = sync('ean');
     scope.onSyncPrice = sync('priceText');
@@ -167,7 +172,12 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     this.scope.notice = undefined;
     this.scope.submitted = false;
     const answer = Promise.all([
-      id === undefined ? Promise.resolve(undefined) : new ProductGet().id(id).run(apiSession()).then((o) => o.product),
+      id === undefined
+        ? Promise.resolve(undefined)
+        : new ProductGet()
+            .id(id)
+            .run(apiSession())
+            .then((o) => o.product),
       concept.categories(),
       concept.suppliers(),
     ]);

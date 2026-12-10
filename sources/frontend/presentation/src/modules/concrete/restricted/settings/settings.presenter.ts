@@ -28,7 +28,10 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new SettingsScope()));
+    super(
+      app,
+      untracked(() => new SettingsScope()),
+    );
   }
 
   /** A unidade em que se trabalha. */

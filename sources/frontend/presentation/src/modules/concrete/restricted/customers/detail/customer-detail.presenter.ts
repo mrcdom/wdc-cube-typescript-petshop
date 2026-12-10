@@ -44,7 +44,10 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CustomerDetailScope()));
+    super(
+      app,
+      untracked(() => new CustomerDetailScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, last: boolean): Promise<boolean> {
@@ -79,7 +82,10 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
       this.afterCommit(() => {
         const token = this.begin(customerId);
         return this.deliver(
-          new CustomerGet().id(customerId).run(apiSession()).then((o) => o.customer),
+          new CustomerGet()
+            .id(customerId)
+            .run(apiSession())
+            .then((o) => o.customer),
           (loaded) => this.apply(token, loaded),
           (caught) => this.fail(token, caught),
         );

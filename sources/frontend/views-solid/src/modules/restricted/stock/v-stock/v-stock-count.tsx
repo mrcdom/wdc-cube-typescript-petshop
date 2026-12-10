@@ -17,7 +17,14 @@ export function StockCountView(props: ViewProps<StockCountScope>): Element {
     { id: 'productName', header: t('stock.col.product'), width: 'minmax(200px, 3fr)', value: (r) => r.productName },
     { id: 'categoryName', header: t('stock.col.category'), width: 'minmax(120px, 1fr)', value: (r) => r.categoryName },
     { id: 'expected', header: t('stock.col.system'), align: 'right', width: '90px', value: (r) => r.expected, format: quantity },
-    { id: 'counted', header: t('stock.col.counted'), align: 'right', width: '100px', value: (r) => r.counted ?? '', cell: (r) => <CountInput row={r} onCount={(value) => void s.onCount(r.productId, value)} /> },
+    {
+      id: 'counted',
+      header: t('stock.col.counted'),
+      align: 'right',
+      width: '100px',
+      value: (r) => r.counted ?? '',
+      cell: (r) => <CountInput row={r} onCount={(value) => void s.onCount(r.productId, value)} />,
+    },
     {
       id: 'diff',
       header: t('stock.col.diff'),
@@ -45,7 +52,15 @@ export function StockCountView(props: ViewProps<StockCountScope>): Element {
         <span class="muted">{s.summary}</span>
       </div>
       <Show when={s.category !== undefined}>
-        <ClientGrid class="stock-count-grid" ariaLabel={t('stock.counting.grid')} columns={columns} rows={s.rows} rowKey={(r) => r.productId} loading={s.loading} rowHeight={40} />
+        <ClientGrid
+          class="stock-count-grid"
+          ariaLabel={t('stock.counting.grid')}
+          columns={columns}
+          rows={s.rows}
+          rowKey={(r) => r.productId}
+          loading={s.loading}
+          rowHeight={40}
+        />
       </Show>
       <div class="form-actions">
         <Button variant="ghost" disabled={!s.rows.length || s.saving} onClick={() => void s.onFillExpected()}>

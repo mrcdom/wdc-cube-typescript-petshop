@@ -134,7 +134,9 @@ export function mockServices() {
     update: vi.fn(async (id: number, _changes: ServiceUpdate.Fields): Promise<Service> => SERVICES.find((s) => s.id === id)!),
     create: vi.fn(async (draft: ServiceCreate.Fields): Promise<Service> => ({ id: 99, color: '', ...draft })),
   };
-  mockAction(ServiceQuery, async (action) => ({ services: await (action.queryParams['categoria'] === undefined ? api.list() : api.list(String(action.queryParams['categoria']))) }));
+  mockAction(ServiceQuery, async (action) => ({
+    services: await (action.queryParams['categoria'] === undefined ? api.list() : api.list(String(action.queryParams['categoria']))),
+  }));
   mockAction(ServiceCategoryQuery, async () => ({ categories: await api.categories() }));
   mockAction(ServicePriceUpdate, async (action) => ({ services: await api.savePrices(action.body as ServicePriceUpdate.Fields) }));
   mockAction(ServiceUpdate, async (action) => ({ service: await api.update(Number(action.pathParams['id']), action.body as ServiceUpdate.Fields) }));
@@ -209,15 +211,32 @@ export function mockSuppliers(total = 80) {
     }),
     get: mockAction(SupplierGet, (action) => ({ supplier: supplierRow(Number(action.pathParams['id'])) })),
     orders: mockAction(PurchaseOrderQuery, () => ({ orders: ORDERS })),
-    update: mockAction(SupplierUpdate, (action) => ({ supplier: { ...supplierRow(Number(action.pathParams['id'])), ...(action.body as Partial<SupplierDraft>) } })),
+    update: mockAction(SupplierUpdate, (action) => ({
+      supplier: { ...supplierRow(Number(action.pathParams['id'])), ...(action.body as Partial<SupplierDraft>) },
+    })),
     create: mockAction(SupplierCreate, (action) => ({ supplier: { ...supplierRow(81), ...(action.body as Partial<SupplierDraft>) } })),
     createOrder: mockAction(PurchaseOrderCreate, (action) => {
       const body = action.body as { unitId: number; items: OrderItemDraft[] };
-      return { order: { id: 9, supplierId: Number(action.pathParams['id']), unitId: body.unitId, status: 'rascunho' as const, items: [...body.items], createdAt: '2026-12-04T09:00' } };
+      return {
+        order: {
+          id: 9,
+          supplierId: Number(action.pathParams['id']),
+          unitId: body.unitId,
+          status: 'rascunho' as const,
+          items: [...body.items],
+          createdAt: '2026-12-04T09:00',
+        },
+      };
     }),
     updateOrder: mockAction(PurchaseOrderUpdate, (action) => {
       const body = action.body as { status?: OrderStatus };
-      const order = { id: Number(action.pathParams['pedido']), supplierId: Number(action.pathParams['id']), unitId: 1, items: [], createdAt: '2026-12-01T10:00' };
+      const order = {
+        id: Number(action.pathParams['pedido']),
+        supplierId: Number(action.pathParams['id']),
+        unitId: 1,
+        items: [],
+        createdAt: '2026-12-01T10:00',
+      };
       return { order: { ...order, status: body.status ?? ('rascunho' as const) } };
     }),
   };

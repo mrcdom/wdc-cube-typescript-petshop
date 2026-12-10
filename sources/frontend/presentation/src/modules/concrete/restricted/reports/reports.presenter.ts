@@ -34,7 +34,10 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new ReportsScope()));
+    super(
+      app,
+      untracked(() => new ReportsScope()),
+    );
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {

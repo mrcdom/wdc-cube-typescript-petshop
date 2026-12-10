@@ -65,7 +65,8 @@ const concurrent: string[] = [];
 const clientProto = pg.Client.prototype as unknown as { query: (...args: unknown[]) => unknown };
 const originalQuery = clientProto.query;
 clientProto.query = function (this: { _queryQueue?: unknown[]; pipeline?: boolean }, ...args: unknown[]) {
-  if ((this._queryQueue?.length ?? 0) > 0 && !this.pipeline) concurrent.push(String(typeof args[0] === 'string' ? args[0] : (args[0] as { text?: string })?.text).slice(0, 120));
+  if ((this._queryQueue?.length ?? 0) > 0 && !this.pipeline)
+    concurrent.push(String(typeof args[0] === 'string' ? args[0] : (args[0] as { text?: string })?.text).slice(0, 120));
   return originalQuery.apply(this, args);
 };
 process.on('warning', (warning) => {

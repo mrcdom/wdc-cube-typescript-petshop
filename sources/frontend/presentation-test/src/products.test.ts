@@ -90,7 +90,13 @@ describe('lista de produtos', () => {
     const api = mockProducts();
     const h = await start('/loja/produtos/lista?prf=2');
     const list = listOf(h);
-    await list.onQuery({ ...list.query, sorting: [{ id: 'stock', desc: false }, { id: 'imagem', desc: true }] });
+    await list.onQuery({
+      ...list.query,
+      sorting: [
+        { id: 'stock', desc: false },
+        { id: 'imagem', desc: true },
+      ],
+    });
     await h.settle();
     expect(h.history.token).toBe('/loja/produtos/lista?prh=stock:asc');
     expect(listOf(h)).toBe(list);
@@ -196,7 +202,9 @@ describe('ficha do produto', () => {
     expect(detail.marginLabel).toBe('47,7%');
     await detail.onSave();
     await h.settle();
-    expect(update).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 4 }, body: expect.objectContaining({ price: 4590, tags: ['caes', 'grain-free'] }) }));
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 4 }, body: expect.objectContaining({ price: 4590, tags: ['caes', 'grain-free'] }) }),
+    );
     expect(detail.notice).toBe('Alterações gravadas.');
     h.release();
   });

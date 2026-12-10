@@ -69,7 +69,13 @@ export function pageWithin(requested: number, total: number, size: number): numb
 }
 
 /** Ordena e pagina pela consulta (`page` a partir de 0, `size` ∈ `PAGE_SIZES`, `sort`); página acima da última vira a última. */
-export function queryPage<T, R = T>(query: QueryParams, items: readonly T[], sortable: Sortable<T>, defaults: readonly SortTerm[], map?: (record: T) => R): Page<R> {
+export function queryPage<T, R = T>(
+  query: QueryParams,
+  items: readonly T[],
+  sortable: Sortable<T>,
+  defaults: readonly SortTerm[],
+  map?: (record: T) => R,
+): Page<R> {
   const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(sortable));
   const { size, requested } = queryPaging(query);
   const sorted = sortBy(items, terms.length ? terms : defaults, sortable);

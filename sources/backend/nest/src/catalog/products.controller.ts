@@ -5,7 +5,16 @@
  */
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate } from 'petshop-shared-api';
-import { ProductCreateResource, ProductDeleteResource, ProductGetResource, ProductImportResource, ProductQueryResource, ProductUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import {
+  ProductCreateResource,
+  ProductDeleteResource,
+  ProductGetResource,
+  ProductImportResource,
+  ProductQueryResource,
+  ProductUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 import type { PetshopRequest } from '../request-context.middleware';

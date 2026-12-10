@@ -24,7 +24,10 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new CustomerNewScope()));
+    super(
+      app,
+      untracked(() => new CustomerNewScope()),
+    );
     this.form = new CustomerForm(this);
   }
 

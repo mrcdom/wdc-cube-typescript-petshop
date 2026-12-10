@@ -11,9 +11,7 @@ import { ptBR } from '../../presentation/src/i18n/messages/pt-BR';
 
 /** As chaves (folhas) de um catálogo. */
 function keysOf(node: object, prefix = ''): string[] {
-  return Object.entries(node).flatMap(([key, value]) =>
-    typeof value === 'string' ? [`${prefix}${key}`] : keysOf(value as object, `${prefix}${key}.`),
-  );
+  return Object.entries(node).flatMap(([key, value]) => (typeof value === 'string' ? [`${prefix}${key}`] : keysOf(value as object, `${prefix}${key}.`)));
 }
 
 afterEach(() => I18n.INSTANCE.use('pt-BR'));

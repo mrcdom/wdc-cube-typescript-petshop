@@ -67,7 +67,11 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 describe('catalog por ações', () => {
   it('lista com filtros e página; ficha; categorias e tags', async () => {
     const ana = await signIn();
-    const { page } = await new ProductQuery().size(50).sort([{ field: 'price', desc: true }]).unit(1).run(ana);
+    const { page } = await new ProductQuery()
+      .size(50)
+      .sort([{ field: 'price', desc: true }])
+      .unit(1)
+      .run(ana);
     expect(page).toMatchObject({ page: 0, size: 50 });
     expect(page.items).toHaveLength(50);
     expect(page.items[0]!.price).toBeGreaterThanOrEqual(page.items[1]!.price);
@@ -108,7 +112,12 @@ describe('catalog por ações', () => {
     expect(english.message).not.toBe(notLeaf.message);
     const badEan = await failureOf(new ProductUpdate().id(product.id).fields({ ean: '7891234567890' }).run(ana));
     expect(badEan.is(ProductUpdate.Errors.EanInvalid)).toBe(true);
-    const badTag = await failureOf(new ProductUpdate().id(product.id).fields({ tags: ['Com Espaço'] }).run(ana));
+    const badTag = await failureOf(
+      new ProductUpdate()
+        .id(product.id)
+        .fields({ tags: ['Com Espaço'] })
+        .run(ana),
+    );
     expect(badTag.reason).toBe('catalog.tag_invalid');
     const invalid = await failureOf(new ProductCreate().fields({ ...fields, name: '' }).run(ana));
     expect(invalid.is(ProductCreate.Errors.Invalid)).toBe(true);
@@ -174,19 +183,34 @@ describe('stock por ações', () => {
     expect(moved.level.quantity).toBe(row.quantity + 3);
     const { movements } = await new StockMovementQuery().unit(1).product(row.productId).run(ana);
     expect(movements[0]).toMatchObject({ productId: row.productId, kind: 'entrada', quantity: 3 });
-    const { adjusted } = await new InventoryCreate().unitId(1).counts([{ productId: row.productId, quantity: row.quantity }]).run(ana);
+    const { adjusted } = await new InventoryCreate()
+      .unitId(1)
+      .counts([{ productId: row.productId, quantity: row.quantity }])
+      .run(ana);
     expect(adjusted).toBe(1);
     const { level } = await new StockLevelUpdate().product(row.productId).unit(1).fields({ minimum: 7, expires: null }).run(ana);
     expect(level).toMatchObject({ minimum: 7, expires: null, quantity: row.quantity });
 
-    const short = await failureOf(new StockMovementCreate().unitId(1).productId(row.productId).kind('saida').quantity(row.quantity + 1).run(ana));
+    const short = await failureOf(
+      new StockMovementCreate()
+        .unitId(1)
+        .productId(row.productId)
+        .kind('saida')
+        .quantity(row.quantity + 1)
+        .run(ana),
+    );
     expect(short.is(StockMovementCreate.Errors.Short)).toBe(true);
     expect(short.reason).toBe('stock.short');
     const zero = await failureOf(new StockMovementCreate().unitId(1).productId(row.productId).kind('ajuste').quantity(0).run(ana));
     expect(zero.is(StockMovementCreate.Errors.QuantityZero)).toBe(true);
     const noProduct = await failureOf(new StockMovementCreate().unitId(1).productId(999999).kind('entrada').quantity(1).run(ana));
     expect(noProduct.reason).toBe('catalog.product_not_found');
-    const noStock = await failureOf(new InventoryCreate().unitId(1).counts([{ productId: 999999, quantity: 1 }]).run(ana));
+    const noStock = await failureOf(
+      new InventoryCreate()
+        .unitId(1)
+        .counts([{ productId: 999999, quantity: 1 }])
+        .run(ana),
+    );
     expect(noStock.is(InventoryCreate.Errors.NoStock)).toBe(true);
     const noLevel = await failureOf(new StockLevelUpdate().product(999999).unit(1).fields({ minimum: 1 }).run(ana));
     expect(noLevel.is(StockLevelUpdate.Errors.NotFound)).toBe(true);
@@ -196,7 +220,10 @@ describe('stock por ações', () => {
 describe('suppliers por ações', () => {
   it('fornecedores: lista, incluir, alterar, excluir; CNPJ e uso com reason', async () => {
     const ana = await signIn();
-    const { page } = await new SupplierQuery().size(100).sort([{ field: 'name', desc: false }]).run(ana);
+    const { page } = await new SupplierQuery()
+      .size(100)
+      .sort([{ field: 'name', desc: false }])
+      .run(ana);
     expect(page.items.length).toBeGreaterThan(0);
     const busy = page.items.find((s) => s.productCount > 0)!;
     expect((await new SupplierGet().id(busy.id).run(ana)).supplier.id).toBe(busy.id);
@@ -221,7 +248,11 @@ describe('suppliers por ações', () => {
     const supplier = page.items.find((s) => s.productCount > 0)!;
     const { page: products } = await new ProductQuery().supplier(supplier.id).unit(1).size(25).run(ana);
     const product = products.items[0]!;
-    const created = await new PurchaseOrderCreate().supplier(supplier.id).unitId(1).items([{ productId: product.id, quantity: 4, cost: 100 }]).run(ana);
+    const created = await new PurchaseOrderCreate()
+      .supplier(supplier.id)
+      .unitId(1)
+      .items([{ productId: product.id, quantity: 4, cost: 100 }])
+      .run(ana);
     expect(created.status).toBe(201);
     expect(created.order.status).toBe('rascunho');
     const sent = await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('enviado').run(ana);
@@ -237,7 +268,13 @@ describe('suppliers por ações', () => {
     expect(orders.find((o) => o.id === created.order.id)).toMatchObject({ status: 'recebido', total: 400 });
 
     const other = page.items.find((s) => s.id !== supplier.id)!;
-    const wrong = await failureOf(new PurchaseOrderCreate().supplier(other.id).unitId(1).items([{ productId: product.id, quantity: 1, cost: 1 }]).run(ana));
+    const wrong = await failureOf(
+      new PurchaseOrderCreate()
+        .supplier(other.id)
+        .unitId(1)
+        .items([{ productId: product.id, quantity: 1, cost: 1 }])
+        .run(ana),
+    );
     expect(wrong.is(PurchaseOrderCreate.Errors.ProductNotOfSupplier)).toBe(true);
     const missing = await failureOf(new PurchaseOrderUpdate().supplier(other.id).order(created.order.id).status('recebido').run(ana));
     expect(missing.reason).toBe('suppliers.order_not_found');

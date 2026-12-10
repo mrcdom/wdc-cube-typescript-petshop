@@ -36,7 +36,10 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
-    super(app, untracked(() => new StockCountScope()));
+    super(
+      app,
+      untracked(() => new StockCountScope()),
+    );
   }
 
   override release(): void {
@@ -151,7 +154,11 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     }
     this.scope.loading = true;
     void this.deliver(
-      new StockQuery().unit(unitId).category(category).run(apiSession()).then((o) => o.rows),
+      new StockQuery()
+        .unit(unitId)
+        .category(category)
+        .run(apiSession())
+        .then((o) => o.rows),
       (levels) => {
         if (token !== this.pending) return;
         this.levels = levels.sort((a, b) => I18n.INSTANCE.compare(a.productName, b.productName));

@@ -9,7 +9,22 @@
  * O que a grade guarda (filtros, ordem, grupos recolhidos) é estado de leitura desta tela, não do endereço:
  * os dados e o agrupamento vêm do scope.
  */
-import { aggregationFn_sum, columnFilteringFeature, columnGroupingFeature, constructTable, createExpandedRowModel, createFilteredRowModel, createGroupedRowModel, createSortedRowModel, rowAggregationFeature, rowExpandingFeature, rowSortingFeature, tableFeatures, type ColumnDef, type RowData } from '@tanstack/table-core';
+import {
+  aggregationFn_sum,
+  columnFilteringFeature,
+  columnGroupingFeature,
+  constructTable,
+  createExpandedRowModel,
+  createFilteredRowModel,
+  createGroupedRowModel,
+  createSortedRowModel,
+  rowAggregationFeature,
+  rowExpandingFeature,
+  rowSortingFeature,
+  tableFeatures,
+  type ColumnDef,
+  type RowData,
+} from '@tanstack/table-core';
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings';
 import { elementScroll, observeElementOffset, observeElementRect, Virtualizer } from '@tanstack/virtual-core';
 import { createMemo, createSignal, For, onSettled, Show, untrack, type Element } from 'solid-js';
@@ -111,7 +126,11 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
           .map(([id, value]) => ({ id, value })),
         sorting: sort() ? [sort()!] : [],
         grouping: props.groupBy ? [props.groupBy] : [],
-        expanded: Object.fromEntries(groupIds().filter((id) => !closed().has(id)).map((id) => [id, true])),
+        expanded: Object.fromEntries(
+          groupIds()
+            .filter((id) => !closed().has(id))
+            .map((id) => [id, true]),
+        ),
       },
       onColumnFiltersChange: () => undefined,
       onSortingChange: () => undefined,
@@ -121,7 +140,11 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
   );
 
   /** As linhas que passam nos filtros (sem grupos), para o rodapé. */
-  const filtered = createMemo(() => table().getFilteredRowModel().rows.map((row) => row.original as T));
+  const filtered = createMemo(() =>
+    table()
+      .getFilteredRowModel()
+      .rows.map((row) => row.original as T),
+  );
   const summed = () => props.columns.filter((c) => c.sum);
   const totals = createMemo(() => Object.fromEntries(summed().map((c) => [c.id, filtered().reduce((total, row) => total + Number(c.value(row)), 0)])));
 
@@ -182,7 +205,6 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
     setSort(!current || current.id !== id ? { id, desc: false } : !current.desc ? { id, desc: true } : undefined);
   };
 
-
   const groupLabel = () => (props.groupBy ? columnOf(props.groupBy)?.header : '');
 
   return (
@@ -236,7 +258,13 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
                 <Show
                   when={item().kind === 'row' ? (item() as Extract<Item<T>, { kind: 'row' }>) : undefined}
                   fallback={
-                    <GroupRow item={item() as Extract<Item<T>, { kind: 'group' }>} columns={props.columns} caption={groupLabel() ?? ''} onToggle={toggle} show={show} />
+                    <GroupRow
+                      item={item() as Extract<Item<T>, { kind: 'group' }>}
+                      columns={props.columns}
+                      caption={groupLabel() ?? ''}
+                      onToggle={toggle}
+                      show={show}
+                    />
                   }
                 >
                   {(row) => (
@@ -275,7 +303,11 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
             <For each={props.columns}>
               {(column, index) => (
                 <div class={['grid-cell', `align-${column.align ?? 'left'}`]} role="cell">
-                  {index() === 0 ? t('components.ui.total', { count: I18n.INSTANCE.number(filtered().length) }) : column.sum ? show(column, totals()[column.id] ?? 0) : ''}
+                  {index() === 0
+                    ? t('components.ui.total', { count: I18n.INSTANCE.number(filtered().length) })
+                    : column.sum
+                      ? show(column, totals()[column.id] ?? 0)
+                      : ''}
                 </div>
               )}
             </For>

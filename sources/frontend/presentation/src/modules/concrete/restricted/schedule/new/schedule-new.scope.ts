@@ -183,7 +183,10 @@ export class ScheduleNewScope extends Scope {
     const pet = this.petInfo;
     return [
       [t('schedule.new.summary.customer'), this.customerLabel],
-      [t('schedule.new.summary.pet'), pet ? t('schedule.new.petSummary', { name: pet.name, species: pet.speciesName, breed: pet.breedName ? `, ${pet.breedName}` : '', size: pet.size }) : ''],
+      [
+        t('schedule.new.summary.pet'),
+        pet ? t('schedule.new.petSummary', { name: pet.name, species: pet.speciesName, breed: pet.breedName ? `, ${pet.breedName}` : '', size: pet.size }) : '',
+      ],
       [t('schedule.new.summary.services'), this.chosenServices.map((s) => s.name).join(' + ')],
       [t('schedule.new.summary.when'), this.startLabel],
       [t('schedule.new.summary.professional'), this.professionalName],

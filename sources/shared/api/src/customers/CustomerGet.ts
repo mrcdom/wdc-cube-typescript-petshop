@@ -3,25 +3,20 @@
  *
  * `GET /tutores/:id` — um tutor (a linha, com a contagem de pets e a situação).
  */
-import { RestAction } from "../rest_action";
-import type {
-  RestOutcome,
-  RestReply,
-  RestResponse,
-  RestRoute,
-} from "../rest_types";
-import { CustomerErrors, type CustomerRow } from "./customer_types";
+import { RestAction } from '../rest_action';
+import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { CustomerErrors, type CustomerRow } from './customer_types';
 
 /** Um tutor. */
 export class CustomerGet extends RestAction<CustomerGet.Outcome> {
   static override readonly route: RestRoute = {
-    method: "GET",
-    path: "/tutores/:id",
+    method: 'GET',
+    path: '/tutores/:id',
   };
 
   /** O tutor. */
   id(id: number): this {
-    this.pathParams["id"] = id;
+    this.pathParams['id'] = id;
     return this;
   }
 

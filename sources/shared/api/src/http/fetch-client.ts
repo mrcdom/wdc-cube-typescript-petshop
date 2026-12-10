@@ -24,7 +24,9 @@ function messagesOf(locale: string | undefined) {
 }
 
 function isErrorBody(value: unknown): value is RestErrorBody {
-  return typeof value === 'object' && value !== null && typeof (value as RestErrorBody).code === 'string' && typeof (value as RestErrorBody).message === 'string';
+  return (
+    typeof value === 'object' && value !== null && typeof (value as RestErrorBody).code === 'string' && typeof (value as RestErrorBody).message === 'string'
+  );
 }
 
 /** O nome do arquivo de um `Content-Disposition`. */

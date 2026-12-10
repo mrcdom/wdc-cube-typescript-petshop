@@ -19,9 +19,20 @@ export function TaxonTree(props: { root: TaxonNode; selected: string; openPath: 
     const n = () => nodeProps.node;
     const branch = () => n().children.length > 0;
     return (
-      <li role="treeitem" aria-expanded={branch() ? (isOpen(n().id) ? 'true' : 'false') : undefined} aria-selected={props.selected === n().id ? 'true' : 'false'}>
+      <li
+        role="treeitem"
+        aria-expanded={branch() ? (isOpen(n().id) ? 'true' : 'false') : undefined}
+        aria-selected={props.selected === n().id ? 'true' : 'false'}
+      >
         <div class={['tree-row', props.selected === n().id && 'tree-row-on']} style={{ 'padding-left': `${nodeProps.depth * 14 + 4}px` }}>
-          <button type="button" class="tree-twist" tabindex={-1} aria-hidden="true" style={{ visibility: branch() ? 'visible' : 'hidden' }} onClick={() => toggle(n().id)}>
+          <button
+            type="button"
+            class="tree-twist"
+            tabindex={-1}
+            aria-hidden="true"
+            style={{ visibility: branch() ? 'visible' : 'hidden' }}
+            onClick={() => toggle(n().id)}
+          >
             <Icon name={isOpen(n().id) ? 'chevron-down' : 'chevron-right'} size={14} />
           </button>
           <button type="button" class="tree-label" onClick={() => props.onPick(n())}>
