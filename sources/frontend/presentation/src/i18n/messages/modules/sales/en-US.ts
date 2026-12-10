@@ -1,0 +1,86 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Textos de `sales`: en-US. As chaves ficam sob `sales.` (ex.: `t('sales.title')`).
+ */
+import type { Shape } from '../../shape';
+import type { pt } from './pt-BR';
+
+export const en = {
+  method: {
+    dinheiro: 'Cash',
+    pix: 'Pix',
+    debito: 'Debit',
+    credito: 'Credit',
+    fiado: 'On credit',
+  },
+  status: {
+    rascunho: 'Open',
+    paga: 'Paid',
+    cancelada: 'Canceled',
+  },
+  kind: {
+    produto: 'Product',
+    servico: 'Service',
+  },
+  payment: '{method} · {total}',
+  paymentInstallments: '{method} {count}x of {amount} · {total}',
+  allSellers: 'All sellers',
+  allMethods: 'All methods',
+  loading: 'Loading…',
+  summary: '{count, plural, one {# sale} other {# sales}} · {sum} received',
+  period: 'Period',
+  exportPartial: 'Exported {count} of {total} sales (export limit).',
+  exportDone: '{count} sales exported.',
+  exportFailed: 'Could not export: {message}',
+  csvFile: 'sales-{period}.csv',
+  csv: {
+    number: 'Number',
+    date: 'Date',
+    unit: 'Store',
+    seller: 'Seller',
+    customer: 'Customer',
+    items: 'Items',
+    methods: 'Methods',
+    status: 'Status',
+    total: 'Total (R$)',
+  },
+  exporting: 'Exporting…',
+  exportCsv: 'Export CSV',
+  seller: 'Seller',
+  paymentLabel: 'Payment',
+  empty: 'No sales in this period.',
+  col: {
+    number: '#',
+    date: 'Date',
+    customer: 'Customer',
+    seller: 'Seller',
+    items: 'Items',
+    payment: 'Payment',
+    status: 'Status',
+    total: 'Total',
+    item: 'Item',
+    kind: 'Type',
+    qty: 'Qty',
+    price: 'Price',
+    discount: 'Discount',
+    subtotal: 'Subtotal',
+  },
+  detail: {
+    title: 'Sale',
+    titleOf: 'Sale #{id}',
+    noSale: 'No sale given in the address.',
+    seller: 'seller {name}',
+    customer: 'Customer: {name}',
+    noCustomer: 'Sale with no customer identified',
+    receipt: 'Receipt',
+    backToSale: 'Back to the sale',
+    print: 'Print',
+    retry: 'Try again',
+    items: 'Items',
+    cancelling: 'Canceling…',
+    cancelSale: 'Cancel sale',
+    opening: 'Opening…',
+    viewReceipt: 'View receipt',
+  },
+} satisfies Shape<typeof pt>;

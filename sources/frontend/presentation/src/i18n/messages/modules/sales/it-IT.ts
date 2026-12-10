@@ -1,0 +1,86 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Textos de `sales`: it-IT. As chaves ficam sob `sales.` (ex.: `t('sales.title')`).
+ */
+import type { Shape } from '../../shape';
+import type { pt } from './pt-BR';
+
+export const it = {
+  method: {
+    dinheiro: 'Contanti',
+    pix: 'Pix',
+    debito: 'Bancomat',
+    credito: 'Carta di credito',
+    fiado: 'A credito',
+  },
+  status: {
+    rascunho: 'Aperta',
+    paga: 'Pagata',
+    cancelada: 'Annullata',
+  },
+  kind: {
+    produto: 'Prodotto',
+    servico: 'Servizio',
+  },
+  payment: '{method} · {total}',
+  paymentInstallments: '{method} {count} rate da {amount} · {total}',
+  allSellers: 'Tutti i venditori',
+  allMethods: 'Tutti i metodi',
+  loading: 'Caricamento…',
+  summary: '{count, plural, one {# vendita} other {# vendite}} · {sum} incassati',
+  period: 'Periodo',
+  exportPartial: 'Esportate {count} di {total} vendite (limite dell’esportazione).',
+  exportDone: '{count} vendite esportate.',
+  exportFailed: 'Impossibile esportare: {message}',
+  csvFile: 'vendite-{period}.csv',
+  csv: {
+    number: 'Numero',
+    date: 'Data',
+    unit: 'Negozio',
+    seller: 'Venditore',
+    customer: 'Cliente',
+    items: 'Articoli',
+    methods: 'Metodi',
+    status: 'Stato',
+    total: 'Totale (R$)',
+  },
+  exporting: 'Esportazione…',
+  exportCsv: 'Esporta CSV',
+  seller: 'Venditore',
+  paymentLabel: 'Pagamento',
+  empty: 'Nessuna vendita in questo periodo.',
+  col: {
+    number: 'N.',
+    date: 'Data',
+    customer: 'Cliente',
+    seller: 'Venditore',
+    items: 'Articoli',
+    payment: 'Pagamento',
+    status: 'Stato',
+    total: 'Totale',
+    item: 'Articolo',
+    kind: 'Tipo',
+    qty: 'Q.tà',
+    price: 'Prezzo',
+    discount: 'Sconto',
+    subtotal: 'Subtotale',
+  },
+  detail: {
+    title: 'Vendita',
+    titleOf: 'Vendita n. {id}',
+    noSale: 'Nessuna vendita indicata nell’indirizzo.',
+    seller: 'venditore {name}',
+    customer: 'Cliente: {name}',
+    noCustomer: 'Vendita senza cliente identificato',
+    receipt: 'Ricevuta',
+    backToSale: 'Torna alla vendita',
+    print: 'Stampa',
+    retry: 'Riprova',
+    items: 'Articoli',
+    cancelling: 'Annullamento…',
+    cancelSale: 'Annulla vendita',
+    opening: 'Apertura…',
+    viewReceipt: 'Vedi ricevuta',
+  },
+} satisfies Shape<typeof pt>;
