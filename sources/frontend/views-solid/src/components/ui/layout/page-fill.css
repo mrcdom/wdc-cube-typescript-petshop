@@ -1,0 +1,15 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- página em coluna (grade que ocupa o resto) ---------- */
+.page-fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.page-fill > .grid {
+  flex: 1;
+}
+.toolbar .select-trigger {
+  min-width: 200px;
+}

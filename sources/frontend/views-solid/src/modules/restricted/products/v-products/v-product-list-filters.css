@@ -1,0 +1,108 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* nuvem de tags */
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.tag {
+  padding: 1px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--brand-700);
+  font-family: inherit;
+  cursor: pointer;
+}
+.tag:hover {
+  background: var(--brand-50);
+}
+.tag-on {
+  background: var(--brand-700);
+  color: #fff;
+}
+.tag-on:hover {
+  background: var(--brand-800);
+}
+
+/* filtros avançados e chips */
+.advanced {
+  margin-bottom: 10px;
+}
+.advanced-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--info);
+  font: inherit;
+  cursor: pointer;
+}
+.advanced-trigger[data-expanded] .icon {
+  transform: rotate(90deg);
+}
+.advanced-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 12px 0 4px;
+}
+.advanced-price {
+  width: 320px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: var(--brand-100);
+  color: var(--brand-900);
+  font-size: 0.9em;
+}
+.chip-x {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.chip-x:hover {
+  background: rgb(0 0 0 / 0.08);
+}
+
+.product-thumb {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.page-size .select-trigger {
+  min-width: 140px;
+}
+.stock-ok {
+  color: var(--ok);
+}
+.stock-baixo {
+  color: var(--warn);
+}
+.stock-zerado {
+  color: var(--danger);
+}

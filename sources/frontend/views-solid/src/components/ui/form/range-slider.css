@@ -1,0 +1,46 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- faixa (duas alças) ---------- */
+.range {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 240px;
+}
+.range-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.range-value {
+  font-size: 0.9em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.range-track {
+  position: relative;
+  height: 6px;
+  margin: 0 9px;
+  border-radius: 3px;
+  background: var(--surface-3);
+}
+.range-fill {
+  position: absolute;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--brand-600);
+}
+.range-thumb {
+  display: block;
+  top: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--brand-700);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  cursor: grab;
+}
+.range-thumb:focus-within {
+  box-shadow: var(--focus);
+}

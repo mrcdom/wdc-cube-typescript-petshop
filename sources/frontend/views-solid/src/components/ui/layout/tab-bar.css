@@ -1,0 +1,31 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- abas ---------- */
+.tabs-list {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs-trigger {
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabs-trigger:hover {
+  color: var(--ink);
+}
+.tabs-trigger[data-selected] {
+  color: var(--brand-800);
+}
+.tabs-indicator {
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--brand-700);
+  transition: all 200ms;
+}

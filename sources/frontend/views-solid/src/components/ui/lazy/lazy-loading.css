@@ -1,0 +1,15 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- componente carregado sob demanda (a primeira vez) ---------- */
+.lazy-loading {
+  position: relative;
+  min-height: 120px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2)) 0 0 / 200% 100%;
+  animation: lazy-shimmer 1.2s linear infinite;
+}
+@keyframes lazy-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

@@ -1,0 +1,21 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- barra de filtros ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.toolbar .field {
+  width: auto;
+}
+.toolbar-search {
+  flex: 0 1 380px;
+}
+.toolbar-note {
+  margin-left: auto;
+  font-size: 0.88em;
+  color: var(--ink-mute);
+}

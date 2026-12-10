@@ -1,0 +1,27 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- página ---------- */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.page-header-text {
+  flex: 1;
+  min-width: 0;
+}
+.page-title {
+  font-size: 1.6em;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--brand-900);
+}
+.page-subtitle {
+  margin: 2px 0 0;
+  color: var(--ink-mute);
+}
+.page-actions {
+  display: flex;
+  gap: 8px;
+}

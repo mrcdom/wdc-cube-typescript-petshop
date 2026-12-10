@@ -1,0 +1,40 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- rádio ---------- */
+.radio-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.radio-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.radio-control {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink-mute);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.radio-control[data-checked] {
+  border-color: var(--brand-700);
+}
+.radio-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand-700);
+}
+.radio-input:focus-visible + .radio-control {
+  box-shadow: var(--focus);
+}

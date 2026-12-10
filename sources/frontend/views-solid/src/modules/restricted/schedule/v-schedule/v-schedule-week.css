@@ -1,0 +1,26 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* semana: colunas largas (rolagem lateral) e cartões estreitos só com o essencial */
+.agenda-week .agenda-head,
+.agenda-week .agenda-body {
+  grid-template-columns: var(--gutter) repeat(var(--cols), minmax(260px, 1fr));
+}
+.visit-narrow .visit-menu,
+.visit-narrow .visit-services,
+.visit-narrow .pill {
+  display: none;
+}
+.visit-narrow .visit-open {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 4px;
+}
+.visit-short.visit-narrow .visit-open {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+}
+.visit-short.visit-narrow .visit-pet {
+  display: none;
+}

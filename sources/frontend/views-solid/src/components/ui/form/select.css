@@ -1,0 +1,58 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- seletor ---------- */
+.select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.select-value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-value[data-placeholder-shown] {
+  color: var(--ink-mute);
+}
+.select-icon {
+  display: grid;
+  color: var(--ink-mute);
+}
+.popover {
+  z-index: 60;
+  min-width: var(--kb-popper-anchor-width);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+.select-listbox {
+  max-height: 320px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+.select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.select-item[data-highlighted] {
+  background: var(--brand-50);
+  outline: none;
+}
+.select-item[data-selected] {
+  font-weight: 600;
+  color: var(--brand-800);
+}
+.select-item[data-disabled] {
+  opacity: 0.45;
+}

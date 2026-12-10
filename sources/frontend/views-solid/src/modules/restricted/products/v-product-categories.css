@@ -1,0 +1,67 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* modelo de categorias */
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+.categories-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 280px;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.categories-tree,
+.categories-focus {
+  overflow: auto;
+}
+.cat-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.cat-list .tree-row {
+  width: 100%;
+  text-align: left;
+  gap: 8px;
+  justify-content: space-between;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+.categories-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.categories-graph .graph-editor {
+  flex: 1;
+}
+.categories-hint {
+  font-size: 0.82em;
+  max-width: 420px;
+  text-align: right;
+}
+.relations {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.relations li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  color: var(--info);
+}
+.categories-actions {
+  flex-wrap: wrap;
+}
