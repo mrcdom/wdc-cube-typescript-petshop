@@ -4,6 +4,7 @@
  * Scope de `/loja/agenda/novo` (Novo agendamento): o assistente em cinco passos — tutor, pet,
  * serviços, horário e confirmação.
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, formatPhone } from '../../../../../domain/index';
 import type { CustomerHit, PetHit } from '../schedule.api';
@@ -57,7 +58,7 @@ export interface CustomerChoice {
 /** Diálogo novo agendamento (`/loja/agenda/novo`). */
 @Observable
 export class ScheduleNewScope extends Scope {
-  @observe() title = 'Novo agendamento';
+  @observe() title = t('schedule.new.title');
   /** Passo (do endereço), de 1 a 5. */
   @observe() step = 1;
   /** O passo mais adiantado que o que já foi escolhido permite. */
@@ -149,8 +150,8 @@ export class ScheduleNewScope extends Scope {
   /** "2 serviços · 1h 30min · R$ 120,00". */
   get servicesSummary(): string {
     const chosen = this.chosenServices;
-    if (!chosen.length) return 'Nenhum serviço escolhido.';
-    const count = chosen.length === 1 ? '1 serviço' : `${chosen.length} serviços`;
+    if (!chosen.length) return t('schedule.new.noServices');
+    const count = t('schedule.new.services', { count: chosen.length });
     return `${count} · ${durationLabel(this.totalMinutes)} · ${formatMoney(this.totalPrice)}`;
   }
 
@@ -181,12 +182,12 @@ export class ScheduleNewScope extends Scope {
   get summaryRows(): string[][] {
     const pet = this.petInfo;
     return [
-      ['Tutor', this.customerLabel],
-      ['Pet', pet ? `${pet.name} (${pet.speciesName}${pet.breedName ? `, ${pet.breedName}` : ''}, porte ${pet.size})` : ''],
-      ['Serviços', this.chosenServices.map((s) => s.name).join(' + ')],
-      ['Quando', this.startLabel],
-      ['Profissional', this.professionalName],
-      ['Valor estimado', formatMoney(this.totalPrice)],
+      [t('schedule.new.summary.customer'), this.customerLabel],
+      [t('schedule.new.summary.pet'), pet ? t('schedule.new.petSummary', { name: pet.name, species: pet.speciesName, breed: pet.breedName ? `, ${pet.breedName}` : '', size: pet.size }) : ''],
+      [t('schedule.new.summary.services'), this.chosenServices.map((s) => s.name).join(' + ')],
+      [t('schedule.new.summary.when'), this.startLabel],
+      [t('schedule.new.summary.professional'), this.professionalName],
+      [t('schedule.new.summary.price'), formatMoney(this.totalPrice)],
     ];
   }
 

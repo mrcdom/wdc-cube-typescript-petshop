@@ -4,6 +4,7 @@
  * Scope de `/loja/agenda/atendimento` (Atendimento): o atendimento, a linha do tempo, as próximas
  * situações e as observações.
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, type VisitStatus } from '../../../../../domain/index';
 import type { StatusStep } from '../schedule.scope';
@@ -27,7 +28,7 @@ export interface TimelineItem {
 /** Diálogo atendimento (`/loja/agenda/atendimento`). */
 @Observable
 export class ScheduleVisitScope extends Scope {
-  @observe() title = 'Atendimento';
+  @observe() title = t('schedule.visit.title');
   @observe() loading = false;
   /** Falha da carga (o atendimento não existe, sem rede). */
   @observe({ kept: true }) failure = '';

@@ -4,6 +4,7 @@
  * Scopes de `/loja/agenda`: a tela, as colunas (profissionais no dia, dias na semana) e os cartões
  * dos atendimentos.
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, type VisitStatus } from '../../../../domain/index';
 import type { ScheduleKind, ScheduleViewMode } from './schedule.key';
@@ -121,7 +122,7 @@ export class ScheduleColumnScope extends Scope {
   /** O subtítulo, ou a contagem de atendimentos. */
   get caption(): string {
     if (this.subtitle) return this.subtitle;
-    return this.cards.length === 1 ? '1 atendimento' : `${this.cards.length} atendimentos`;
+    return t('schedule.visits', { count: this.cards.length });
   }
 
   /** Um cartão (pelo id) solto na coluna, no minuto do dia dado (a view converte a posição). */
@@ -131,7 +132,7 @@ export class ScheduleColumnScope extends Scope {
 /** Tela agenda (`/loja/agenda`). */
 @Observable
 export class ScheduleScope extends Scope {
-  @observe() title = 'Agenda';
+  @observe() title = t('schedule.title');
   /** Data (do endereço; `undefined` = hoje). */
   @observe() date?: string;
   /** Visão (do endereço). */
@@ -201,13 +202,13 @@ export class ScheduleScope extends Scope {
 
   /** "18 atendimentos · 2 cancelados". */
   get summary(): string {
-    if (this.loading && this.total === 0) return 'Carregando…';
-    const main = this.total === 1 ? '1 atendimento' : `${this.total} atendimentos`;
+    if (this.loading && this.total === 0) return t('schedule.loading');
+    const main = t('schedule.visits', { count: this.total });
     if (!this.cancelled) return main;
-    return `${main} · ${this.cancelled === 1 ? '1 cancelado' : `${this.cancelled} cancelados`}`;
+    return `${main} · ${t('schedule.cancelled', { count: this.cancelled })}`;
   }
 
   get remindersLabel(): string {
-    return this.reminders.length ? `Lembretes (${this.reminders.length})` : 'Lembretes';
+    return this.reminders.length ? t('schedule.remindersCount', { count: this.reminders.length }) : t('schedule.reminders');
   }
 }
