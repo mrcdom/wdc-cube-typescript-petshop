@@ -10,7 +10,8 @@ import { PeriodPickerPresenter } from '../../../../components/period-picker/peri
 import type { Period } from '../../../../components/period-picker/period';
 import { Clock } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
-import { createTab, type ReportTabPresenter } from './report-tab.presenter';
+import { createTab } from './create-tab';
+import type { ReportTabPresenter } from './report-tab.presenter';
 import { ReportsKeys } from './reports.key';
 import { ReportsScope } from './reports.scope';
 import { DEFAULT_REPORT_PERIOD, DEFAULT_TAB, REPORT_TAB_LABELS, REPORT_TABS, type ReportTab } from './tabs';
