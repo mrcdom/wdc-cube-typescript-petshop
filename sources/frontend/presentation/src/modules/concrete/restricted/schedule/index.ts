@@ -17,6 +17,12 @@ export {
   type VisitRow,
 } from './schedule-query';
 export * from './schedule-time';
+export * from './schedule-board';
+export { laidOut } from './schedule-card';
+export { boardOf, type BoardLayout, type ColumnLayout } from './schedule-layout';
+export type { ScheduleLoaded, ScheduleReferences } from './schedule-data';
+export * from './new/schedule-new-choices';
+export { NewVisitCache, type NewVisitWants } from './new/schedule-new-cache';
 export { NEW_VISIT_STEPS, ScheduleNewKeys } from './new/schedule-new.key';
 export { ScheduleNewPresenter } from './new/schedule-new.presenter';
 export { ScheduleNewScope, type CustomerChoice, type PetChoice, type ServiceChoice, type SlotChoice, type SlotGroup } from './new/schedule-new.scope';

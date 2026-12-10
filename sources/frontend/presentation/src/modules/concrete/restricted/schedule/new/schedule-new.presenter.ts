@@ -8,36 +8,18 @@
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
-import { ApiError, formatMoney, formatPhone, type Profile, type Service } from '../../../../../domain/index';
-import { apiSession, apiUrl, Clock } from '../../../../../infra/index';
-import { CustomerGet, CustomerPetQuery, CustomerQuery, FreeSlotQuery, ServiceCategoryQuery, ServiceQuery, VisitCreate } from 'petshop-shared-api';
+import { ApiError } from '../../../../../domain/index';
+import { Clock } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
-import { type CustomerHit, type FreeSlot, type PetHit, type ServiceCategory } from '../schedule-query';
 import { ScheduleKeys } from '../schedule.key';
 import type { SchedulePresenter } from '../schedule.presenter';
-import { durationLabel, minutesOf, SERVICE_TEAMS, TEAM_LABELS } from '../schedule-time';
-import { NEW_VISIT_STEPS, ScheduleNewKeys } from './schedule-new.key';
-import { ScheduleNewScope, type ServiceChoice, type SlotGroup } from './schedule-new.scope';
-
-/** Perfis que agendam (a API recusa os demais). */
-const BOOKERS: readonly Profile[] = ['gerente', 'recepcao', 'veterinario'];
-
-/** O que uma carga traz (só o que faltava). */
-interface Fetched {
-  catalog?: { services: Service[]; categories: ServiceCategory[] };
-  customer?: { id: number; info: CustomerHit | undefined; pets: PetHit[] };
-  slots?: { signature: string; list: FreeSlot[] };
-}
-
-/** "09:30", "0930" ou "930" em minutos; `undefined` se não for hora. */
-function parseTime(text: string): number | undefined {
-  const digits = text.replace(/\D/g, '');
-  if (digits.length < 3) return undefined;
-  const value = digits.padStart(4, '0').slice(0, 4);
-  const hours = Number(value.slice(0, 2));
-  const minutes = Number(value.slice(2));
-  return hours < 24 && minutes < 60 ? hours * 60 + minutes : undefined;
-}
+import { BOOKERS } from '../schedule-board';
+import { ScheduleNewKeys } from './schedule-new.key';
+import { ScheduleNewScope } from './schedule-new.scope';
+import { customerOptionOf, reachOf } from './schedule-new-choices';
+import { writeCustomer, writeProfessionals, writeServices, writeSlots } from './schedule-new-writer';
+import { ScheduleNewData, type NewVisitFetched } from './schedule-new-data';
+import { NewVisitCache } from './schedule-new-cache';
 
 /** Diálogo novo agendamento. */
 export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleNewScope> {
@@ -46,11 +28,13 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   private screen: SchedulePresenter | undefined;
   private pending = 0;
   private searches = 0;
+  /**
+   * Acesso à API. Quem muda o scope é este presenter: `ScheduleNewData`, `NewVisitCache` e `schedule-new-choices`
+   * devolvem valores; `schedule-new-writer` recebe dele o scope, explicitamente e na vez dele.
+   */
+  private readonly api = new ScheduleNewData();
   /** O que já está em mãos (marcado só na entrega). */
-  private catalog: { services: Service[]; categories: ServiceCategory[] } | undefined;
-  private customerFor = 0;
-  private slotsFor = '';
-  private slots: FreeSlot[] = [];
+  private readonly cache = new NewVisitCache();
   /** Cancela a assinatura da virada do dia. */
   private stopWatchingDay = () => {};
 
@@ -94,7 +78,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       this.scope.onSyncFromTime = (text) =>
         untracked(() => {
           this.scope.fromTime = text;
-          this.showSlots();
+          writeSlots(this.scope, this.cache.slots);
         });
       this.scope.onSyncNotes = (text) => untracked(() => (this.scope.notes = text));
       this.scope.findCustomers = (text) => this.findCustomers(text);
@@ -110,11 +94,11 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.start = keys.start && keys.start.slice(0, 10) >= today ? keys.start : undefined;
     this.scope.professional = this.scope.start ? keys.slotProfessional : undefined;
     // o nome segue o horário do endereço (Voltar do navegador volta a outro horário já escolhido)
-    this.scope.professionalName = this.slotOf(this.scope.start, this.scope.professional)?.professionalName ?? '';
+    this.scope.professionalName = this.cache.slotOf(this.scope.start, this.scope.professional)?.professionalName ?? '';
     const date = this.scope.start?.slice(0, 10) ?? keys.slotDate ?? this.defaultDate();
     this.scope.date = date < today ? today : date;
     // os serviços (e o pet) do endereço podem ter mudado: preços e equipes de novo, antes do passo
-    this.showServices();
+    writeServices(this.scope, this.cache.catalog);
     this.reach(keys.step);
     this.dialogSlot(this.scope);
     this.afterCommit(() => this.ensureLoaded());
@@ -176,7 +160,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   protected async onPickPet(id: number): Promise<void> {
     if (!this.scope.pets.some((pet) => pet.id === id)) return;
     this.scope.pet = id;
-    this.showServices();
+    writeServices(this.scope, this.cache.catalog);
     this.reach(3);
     this.follow();
   }
@@ -188,7 +172,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.services = services;
     this.clearSlot();
     // a regra "uma equipe só" vale já: sem isso, o aviso de antes trava (ou libera) o passo seguinte
-    this.showServices();
+    writeServices(this.scope, this.cache.catalog);
     this.reach(this.scope.step);
     this.follow();
   }
@@ -207,11 +191,11 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   protected async onPickProfessional(index: number): Promise<void> {
     this.scope.professionalFilter = index >= 0 && index < this.scope.professionalChoices.length ? index : 0;
-    this.showSlots();
+    writeSlots(this.scope, this.cache.slots);
   }
 
   protected async onPickSlot(professionalId: number, start: string): Promise<void> {
-    const slot = this.slotOf(start, professionalId);
+    const slot = this.cache.slotOf(start, professionalId);
     if (!slot) return;
     this.scope.start = slot.start;
     this.scope.professional = slot.professionalId;
@@ -228,16 +212,14 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.saving = true;
     this.scope.error = '';
     try {
-      await new VisitCreate()
-        .fields({ unitId, petId: pet, serviceIds: services, professionalId: professional, start, notes: this.scope.notes.trim() })
-        .run(apiSession());
+      await this.api.create({ unitId, petId: pet, serviceIds: services, professionalId: professional, start, notes: this.scope.notes.trim() });
     } catch (caught) {
       if (!(caught instanceof ApiError) || caught.status < 400 || caught.status >= 500) throw caught;
       this.scope.error = caught.message;
       if (caught.status === 409) {
         // o horário foi tomado nesse meio-tempo: de volta aos horários, recarregados
         this.clearSlot();
-        this.slotsFor = '';
+        this.cache.forgetSlots();
         this.reach(4);
         this.follow();
       }
@@ -266,19 +248,9 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   /** Recalcula até onde se pode ir e põe o passo no pedido, sem passar dele. */
   private reach(step: number): void {
-    const s = this.scope;
-    let reachable = 1;
-    if (s.customer) reachable = 2;
-    if (reachable === 2 && s.pet) reachable = 3;
-    if (reachable === 3 && s.services.length && !s.servicesError) reachable = 4;
-    if (reachable === 4 && s.start && s.professional) reachable = 5;
-    s.reachable = reachable;
-    s.step = Math.max(1, Math.min(step, reachable, NEW_VISIT_STEPS));
-  }
-
-  /** O horário livre em mãos com este início e profissional. */
-  private slotOf(start: string | undefined, professionalId: number | undefined): FreeSlot | undefined {
-    return this.slots.find((slot) => slot.start === start && slot.professionalId === professionalId);
+    const { reachable, step: reached } = reachOf(this.scope, step);
+    this.scope.reachable = reachable;
+    this.scope.step = reached;
   }
 
   private unitId(): number | undefined {
@@ -290,22 +262,16 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   private async findCustomers(text: string): Promise<{ id: number; label: string }[]> {
     const search = text.trim();
     const token = ++this.searches;
-    let page;
+    let items;
     try {
-      page = (
-        await new CustomerQuery()
-          .search(search)
-          .size(25)
-          .sort([{ field: 'name', desc: false }])
-          .run(apiSession())
-      ).page;
+      items = await this.api.searchCustomers(search);
     } catch (caught) {
       // a busca é só uma consulta da combo: falhou, a lista fica vazia e o motivo vai ao aviso
       if (token === this.searches) this.app.unexpected(t('schedule.new.searchFailed'), caught);
       return [];
     }
     if (token !== this.searches) return [];
-    return page.items.map((c) => ({ id: c.id, label: `${c.name} · ${c.phones[0] ? formatPhone(c.phones[0]) : c.cpf}` }));
+    return items.map(customerOptionOf);
   }
 
   // :: Carga
@@ -313,56 +279,17 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   /** Busca o que falta para o que está escolhido; a resposta toma a sua vez (regra 19). */
   private ensureLoaded(): void {
     const s = this.scope;
-    const needCatalog = !this.catalog;
-    const customer = s.customer;
-    const needCustomer = customer !== undefined && customer !== this.customerFor;
-    const unitId = this.unitId();
-    const slotsSignature = s.reachable >= 4 && unitId ? `${unitId}|${s.date}|${s.services.join(',')}` : '';
-    const needSlots = slotsSignature !== '' && slotsSignature !== this.slotsFor;
-    if (!needCatalog && !needCustomer && !needSlots) return;
+    const needs = this.cache.needs({ customer: s.customer, reachable: s.reachable, date: s.date, services: s.services, unitId: this.unitId() });
+    if (!needs) return;
 
     const token = ++this.pending;
-    s.loading = needCatalog || needCustomer;
-    if (needSlots) {
+    s.loading = needs.catalog || needs.customer !== undefined;
+    if (needs.slots) {
       s.slotsLoading = true;
       s.slotsNote = '';
     }
-    const fetched = async (): Promise<Fetched> => {
-      const [catalog, info, pets, slots] = await Promise.all([
-        needCatalog
-          ? Promise.all([new ServiceQuery().run(apiSession()).then((o) => o.services), new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories)])
-          : undefined,
-        needCustomer
-          ? new CustomerGet()
-              .id(customer)
-              .run(apiSession())
-              .then((o): CustomerHit => o.customer)
-              .catch((caught: unknown) => (caught instanceof ApiError && caught.status === 404 ? undefined : Promise.reject(caught)))
-          : undefined,
-        needCustomer
-          ? new CustomerPetQuery()
-              .id(customer)
-              .run(apiSession())
-              .then((o): PetHit[] => o.pets)
-              .catch(() => [] as PetHit[])
-          : undefined,
-        needSlots
-          ? new FreeSlotQuery()
-              .unit(unitId!)
-              .date(s.date)
-              .services(s.services)
-              .run(apiSession())
-              .then((o) => o.slots)
-          : undefined,
-      ]);
-      return {
-        ...(catalog && { catalog: { services: catalog[0], categories: catalog[1] } }),
-        ...(needCustomer && { customer: { id: customer, info, pets: pets ?? [] } }),
-        ...(slots && { slots: { signature: slotsSignature, list: slots } }),
-      };
-    };
     void this.deliver(
-      fetched(),
+      this.api.fetch(needs),
       (data) => {
         if (token !== this.pending) return;
         s.loading = false;
@@ -378,35 +305,18 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     );
   }
 
-  private receive(data: Fetched): void {
+  private receive(data: NewVisitFetched): void {
     const s = this.scope;
     const before = [s.step, s.customer, s.pet, s.services.join(), s.start].join('|');
-    if (data.catalog) this.catalog = data.catalog;
+    this.cache.accept(data);
     if (data.customer) {
-      this.customerFor = data.customer.id;
-      s.customerInfo = data.customer.info;
-      // a foto vem como caminho da API; a view recebe o endereço pronto
-      s.pets = data.customer.pets.map((pet) => ({
-        ...pet,
-        photoUrl: apiUrl(pet.photoUrl),
-        title: `${pet.name} ${pet.sex === 'F' ? '♀' : '♂'}`,
-        detail: [pet.speciesName, pet.breedName, pet.size].filter(Boolean).join(' · '),
-      }));
-      if (!data.customer.info) {
-        // tutor do endereço que não existe mais: recomeça pelo tutor
-        s.customer = undefined;
-        s.pet = undefined;
-      } else if (s.pet !== undefined && !s.pets.some((pet) => pet.id === s.pet)) {
-        s.pet = undefined;
-      }
+      writeCustomer(s, data.customer);
     }
-    this.showServices();
+    writeServices(this.scope, this.cache.catalog);
     if (data.slots) {
-      this.slotsFor = data.slots.signature;
-      this.slots = data.slots.list;
-      this.showProfessionals();
-      this.showSlots();
-      const chosen = this.slotOf(s.start, s.professional);
+      writeProfessionals(this.scope, this.cache.slots);
+      writeSlots(this.scope, this.cache.slots);
+      const chosen = this.cache.slotOf(s.start, s.professional);
       if (s.start && !chosen) this.clearSlot();
       s.professionalName = chosen?.professionalName ?? '';
     }
@@ -415,66 +325,5 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     if ([s.step, s.customer, s.pet, s.services.join(), s.start].join('|') !== before) this.updateHistory();
     // a escolha recém-validada pode pedir os horários
     this.ensureLoaded();
-  }
-
-  /** Serviços oferecidos com o preço pelo porte do pet; confere se cabem num agendamento. */
-  private showServices(): void {
-    const s = this.scope;
-    const catalog = this.catalog;
-    if (!catalog) return;
-    const size = s.petInfo?.size ?? 'M';
-    const categories = new Map(catalog.categories.map((c) => [c.id, c.name]));
-    const choices: ServiceChoice[] = catalog.services.map((service) => ({
-      id: service.id,
-      name: service.name,
-      categoryName: categories.get(service.category) ?? service.category,
-      minutes: service.minutes,
-      price: service.prices[size],
-      label: `${service.name} · ${durationLabel(service.minutes)} · ${formatMoney(service.prices[size])}`,
-    }));
-    if (choices.map((c) => c.label).join() !== s.serviceChoices.map((c) => c.label).join()) s.serviceChoices = choices;
-    const known = new Map(catalog.services.map((service) => [service.id, service]));
-    const services = s.services.filter((id) => known.has(id));
-    if (services.length !== s.services.length) s.services = services;
-    const teams = new Set(services.map((id) => SERVICE_TEAMS[known.get(id)!.category]));
-    s.servicesError =
-      teams.size > 1 ? t('schedule.new.oneTeam', { teams: [...teams].map((team) => TEAM_LABELS[team ?? ''] ?? team).join(t('schedule.team.and')) }) : '';
-  }
-
-  private showProfessionals(): void {
-    const s = this.scope;
-    const people = new Map<number, string>();
-    for (const slot of this.slots) people.set(slot.professionalId, slot.professionalName);
-    const choices = [{ id: undefined as number | undefined, label: t('schedule.allProfessionals') }, ...[...people].map(([id, label]) => ({ id, label }))];
-    const current = s.professionalChoices[s.professionalFilter]?.id;
-    if (choices.map((c) => c.label).join() !== s.professionalChoices.map((c) => c.label).join()) s.professionalChoices = choices;
-    s.professionalFilter = Math.max(
-      0,
-      choices.findIndex((c) => c.id === current),
-    );
-  }
-
-  /** Os horários por profissional, com os filtros de profissional e de "a partir de". */
-  private showSlots(): void {
-    const s = this.scope;
-    const who = s.professionalChoices[s.professionalFilter]?.id;
-    const from = parseTime(s.fromTime);
-    const groups = new Map<number, SlotGroup>();
-    for (const slot of this.slots) {
-      if (who !== undefined && slot.professionalId !== who) continue;
-      if (from !== undefined && minutesOf(slot.start) < from) continue;
-      let group = groups.get(slot.professionalId);
-      if (!group)
-        groups.set(slot.professionalId, (group = { professionalId: slot.professionalId, professionalName: slot.professionalName, slots: [], label: '' }));
-      group.slots.push({ start: slot.start, label: slot.start.slice(11, 16) });
-    }
-    for (const group of groups.values()) {
-      const count = group.slots.length;
-      group.label = `${group.professionalName} · ${t('schedule.new.slots', { count })}`;
-    }
-    s.slotGroups = [...groups.values()];
-    if (s.slotsNote === '' || !s.slotsLoading) {
-      s.slotsNote = this.slots.length === 0 ? t('schedule.new.noSlots') : groups.size === 0 ? t('schedule.new.noSlotsFiltered') : '';
-    }
   }
 }
