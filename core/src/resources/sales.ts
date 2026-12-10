@@ -8,13 +8,13 @@ import { PAYMENT_METHODS, SIZES, type CashRegister, type PaymentMethod, type Sal
 import { badRequest, conflict, created, forbidden, HttpError, invalid, notFound, text } from '../http';
 import { money, msg } from '../i18n/i18n';
 import { paginate, readSortParam, sortBy, textFilter, type Sortable } from '../query';
-import { legacyAssertUnit, bodyOf, idParam, queryChoice, queryDate, queryId, type Ctx, type Route } from '../route';
+import { assertUnit, bodyOf, idParam, queryChoice, queryDate, queryId, type Ctx, type Route } from '../route';
 import { cashOf, expectedCash, totalOf } from '../seed/sales';
-import { stockKey } from '../data/schema';
 import { addDays } from '../util/dates';
 import { escapeXml } from '../util/text';
 import { int, objects, oneOf, str } from '../validate';
-import { itemName, saleRow } from './shared';
+import { itemName, saleRow } from './shared-data';
+import { CashRegisterCriteria, SaleCriteria } from '../data/criteria';
 
 const SELLERS = ['gerente', 'recepcao', 'caixa'] as const;
 
@@ -50,14 +50,16 @@ export function periodStart(period: (typeof SALE_PERIODS)[number], today: string
   }
 }
 
-function getSale(ctx: Ctx): Sale {
-  const sale = ctx.db.c('vendas').get(idParam(ctx));
+async function getSale(ctx: Ctx): Promise<Sale> {
+  const sale = await ctx.data.sales.fetchById(idParam(ctx));
   if (!sale || !ctx.user.unitIds.includes(sale.unitId)) throw notFound('sale');
   return sale;
 }
 
-function saleDetail(ctx: Ctx, sale: Sale) {
-  return { ...saleRow(ctx.db, sale), items: sale.items.map((i) => ({ ...i, name: itemName(ctx.db, i), subtotal: i.price * i.quantity - i.discount })) };
+async function saleDetail(ctx: Ctx, sale: Sale) {
+  const items = [];
+  for (const i of sale.items) items.push({ ...i, name: await itemName(ctx.data, i), subtotal: i.price * i.quantity - i.discount });
+  return { ...(await saleRow(ctx.data, sale)), items };
 }
 
 /**
@@ -65,18 +67,19 @@ function saleDetail(ctx: Ctx, sale: Sale) {
  * serviço que já estava na mesma posição da venda mantém o preço que tinha — o porte não é guardado
  * no item, e o PDV reenvia a lista inteira a cada mudança.
  */
-function readItems(ctx: Ctx, body: Record<string, unknown>, current: Sale['items'] = []): Sale['items'] {
-  return objects(body, 'items', { label: 'Itens' }).map((o, index) => {
+async function readItems(ctx: Ctx, body: Record<string, unknown>, current: Sale['items'] = []): Promise<Sale['items']> {
+  const result: Sale['items'] = [];
+  for (const [index, o] of objects(body, 'items', { label: 'Itens' }).entries()) {
     const kind = oneOf(o, 'kind', ['produto', 'servico'] as const, { label: 'Tipo do item' });
     const refId = int(o, 'refId', { label: 'Item' });
     const quantity = int(o, 'quantity', { label: 'Quantidade', min: 1, max: 999 });
     let price: number;
     if (kind === 'produto') {
-      const product = ctx.db.c('produtos').get(refId);
+      const product = await ctx.data.products.fetchById(refId);
       if (!product || !product.active) throw invalid('sales.productMissing');
       price = product.price;
     } else {
-      const service = ctx.db.c('servicos').get(refId);
+      const service = await ctx.data.services.fetchById(refId);
       if (!service) throw invalid('sales.serviceMissing');
       const size = oneOf(o, 'size', SIZES, { label: 'Porte', required: false });
       const before = current[index];
@@ -85,44 +88,47 @@ function readItems(ctx: Ctx, body: Record<string, unknown>, current: Sale['items
     }
     const discount = int(o, 'discount', { label: 'Desconto', min: 0, required: false }) ?? 0;
     if (discount > price * quantity) throw invalid('sales.discountTooHigh');
-    return { kind, refId, quantity, price, discount };
-  });
+    result.push({ kind, refId, quantity, price, discount });
+  }
+  return result;
 }
 
 /** Caixa aberto da unidade no dia. */
-function openRegister(ctx: Ctx, unitId: number, date: string): CashRegister | undefined {
-  return ctx.db.c('caixas').by('unitId', unitId).find((r) => r.date === date && r.closing === null);
+async function openRegister(ctx: Ctx, unitId: number, date: string): Promise<CashRegister | undefined> {
+  const registers = await ctx.data.cashRegisters.list(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date));
+  return registers.find((r) => r.closing === null);
 }
 
 /** Caixa com os totais do dia. */
-function cashRow(ctx: Ctx, register: CashRegister) {
-  const sales = ctx.db.c('vendas').by('cashId', register.id);
+async function cashRow(ctx: Ctx, register: CashRegister) {
+  const sales = await ctx.data.sales.list(new SaleCriteria().cashId().eq(register.id).status().eq('paga'));
   const byMethod = Object.fromEntries(PAYMENT_METHODS.map((m) => [m, 0])) as Record<PaymentMethod, number>;
   let saleCount = 0;
   let cashIn = 0;
   for (const sale of sales) {
-    if (sale.status !== 'paga') continue;
     saleCount++;
     cashIn += cashOf(sale);
     for (const p of sale.payments) byMethod[p.method] += p.amount;
   }
-  return { ...register, unitName: ctx.db.c('unidades').get(register.unitId)?.name ?? '', saleCount, byMethod, cashSales: cashIn, expected: expectedCash(register, cashIn) };
+  return { ...register, unitName: (await ctx.data.units.fetchById(register.unitId))?.name ?? '', saleCount, byMethod, cashSales: cashIn, expected: expectedCash(register, cashIn) };
 }
 
-function getRegister(ctx: Ctx): CashRegister {
-  const register = ctx.db.c('caixas').get(idParam(ctx));
+async function getRegister(ctx: Ctx): Promise<CashRegister> {
+  const register = await ctx.data.cashRegisters.fetchById(idParam(ctx));
   if (!register || !ctx.user.unitIds.includes(register.unitId)) throw notFound('register');
   return register;
 }
 
 /** O recibo em HTML, no idioma do pedido (os dados — unidade, itens, pessoas — ficam como estão). */
-function receiptHtml(ctx: Ctx, sale: Sale): string {
+async function receiptHtml(ctx: Ctx, sale: Sale): Promise<string> {
   const { i18n } = ctx;
   const formatMoney = (cents: number) => i18n.money(cents);
-  const unit = ctx.db.c('unidades').get(sale.unitId)!;
-  const row = saleRow(ctx.db, sale);
+  const unit = (await ctx.data.units.fetchById(sale.unitId))!;
+  const row = await saleRow(ctx.data, sale);
+  const names: string[] = [];
+  for (const i of sale.items) names.push(await itemName(ctx.data, i));
   const lines = sale.items
-    .map((i) => `<tr><td>${escapeXml(itemName(ctx.db, i))}</td><td class="n">${i.quantity}</td><td class="n">${formatMoney(i.price)}</td><td class="n">${i.discount ? `−${formatMoney(i.discount)}` : ''}</td><td class="n">${formatMoney(i.price * i.quantity - i.discount)}</td></tr>`)
+    .map((i, k) => `<tr><td>${escapeXml(names[k]!)}</td><td class="n">${i.quantity}</td><td class="n">${formatMoney(i.price)}</td><td class="n">${i.discount ? `−${formatMoney(i.discount)}` : ''}</td><td class="n">${formatMoney(i.price * i.quantity - i.discount)}</td></tr>`)
     .join('');
   const payments = sale.payments.map((p) => `<li>${i18n.t(`receipt.methods.${p.method}`)}${p.installments > 1 ? ` (${p.installments}x)` : ''}: ${formatMoney(p.amount)}</li>`).join('');
   return `<!doctype html><html lang="${i18n.locale}"><head><meta charset="utf-8"><title>${i18n.t('receipt.title', { id: sale.id })}</title><style>
@@ -142,11 +148,11 @@ export const SALE_EXPORT_LIMIT = 20_000;
  * Vendas da consulta (`unidade`, `periodo` ou `de`/`ate`, `vendedor`, `forma`, `situacao`, `tutor`) e
  * a busca `q`; `sum` é o total das pagas, antes da busca.
  */
-function filteredSales(ctx: Ctx): { rows: SaleSummary[]; sum: number } {
+async function filteredSales(ctx: Ctx): Promise<{ rows: SaleSummary[]; sum: number }> {
   const unitId = queryId(ctx, 'unidade');
-  if (unitId !== undefined) legacyAssertUnit(ctx, unitId);
+  if (unitId !== undefined) await assertUnit(ctx, unitId);
   const units = unitId === undefined ? ctx.user.unitIds : [unitId];
-  const today = ctx.server.now().slice(0, 10);
+  const today = ctx.data.context.now().slice(0, 10);
   const period = queryChoice(ctx, 'periodo', SALE_PERIODS);
   const from = queryDate(ctx, 'de') ?? (period ? periodStart(period, today) : undefined);
   const to = queryDate(ctx, 'ate');
@@ -155,18 +161,19 @@ function filteredSales(ctx: Ctx): { rows: SaleSummary[]; sum: number } {
   const method = queryChoice(ctx, 'forma', PAYMENT_METHODS);
   const status = queryChoice(ctx, 'situacao', ['rascunho', 'paga', 'cancelada'] as const);
   const customerId = queryId(ctx, 'tutor');
-  const filtered = units
-    .flatMap((u) => ctx.db.c('vendas').by('unitId', u))
-    .filter(
-      (s) =>
-        (!from || s.at >= from) &&
-        (!toNext || s.at < toNext) &&
-        (sellerId === undefined || s.sellerId === sellerId) &&
-        (customerId === undefined || s.customerId === customerId) &&
-        (!method || s.payments.some((p) => p.method === method)) &&
-        (status ? s.status === status : s.status !== 'rascunho'),
-    );
-  const rows = filtered.map((s) => saleRow(ctx.db, s));
+  // uma consulta por unidade, na ordem das unidades (a mesma de antes, que desempata a ordenação)
+  const filtered: Sale[] = [];
+  for (const u of units) {
+    const criteria = new SaleCriteria().unitId().eq(u).at().ge(from).at().lt(toNext);
+    if (sellerId !== undefined) criteria.sellerId().eq(sellerId);
+    if (customerId !== undefined) criteria.customerId().eq(customerId);
+    if (status) criteria.status().eq(status);
+    else criteria.status().ne('rascunho');
+    // a forma de pagamento está na lista `payments`: filtrada aqui
+    for (const s of await ctx.data.sales.list(criteria)) if (!method || s.payments.some((p) => p.method === method)) filtered.push(s);
+  }
+  const rows: SaleSummary[] = [];
+  for (const s of filtered) rows.push(await saleRow(ctx.data, s));
   const search = textFilter<SaleSummary>(ctx.query.get('q'), (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
   const sum = rows.reduce((acc, r) => acc + (r.status === 'paga' ? r.total : 0), 0);
   return { rows: search ? rows.filter(search) : rows, sum };
@@ -176,8 +183,8 @@ export const salesRoutes: Route[] = [
   {
     method: 'GET',
     path: '/vendas',
-    run(ctx) {
-      const { rows, sum } = filteredSales(ctx);
+    async run(ctx) {
+      const { rows, sum } = await filteredSales(ctx);
       return { ...paginate(ctx, rows, SALE_SORT, [{ field: 'at', desc: true }]), sum };
     },
   },
@@ -185,8 +192,8 @@ export const salesRoutes: Route[] = [
     // todas as linhas da consulta, ordenadas, para a apresentação montar o CSV (com teto)
     method: 'GET',
     path: '/vendas/exportacao',
-    run(ctx) {
-      const { rows, sum } = filteredSales(ctx);
+    async run(ctx) {
+      const { rows, sum } = await filteredSales(ctx);
       const terms = readSortParam(ctx.query.get('sort'), Object.keys(SALE_SORT));
       const sorted = sortBy(rows, terms.length ? terms : [{ field: 'at', desc: true }], SALE_SORT);
       return { items: sorted.slice(0, SALE_EXPORT_LIMIT), total: sorted.length, sum };
@@ -199,20 +206,20 @@ export const salesRoutes: Route[] = [
     async run(ctx) {
       const body = await bodyOf(ctx);
       const unitId = int(body, 'unitId', { label: 'Unidade' });
-      legacyAssertUnit(ctx, unitId);
+      await assertUnit(ctx, unitId);
       const customerId = body['customerId'] === undefined || body['customerId'] === null ? null : int(body, 'customerId', { label: 'Cliente' });
-      if (customerId !== null && !ctx.db.c('tutores').get(customerId)) throw invalid('sales.customerMissing');
-      const sale = ctx.db.insert('vendas', { unitId, cashId: null, sellerId: ctx.user.id, customerId, status: 'rascunho', items: [], payments: [], total: 0, at: ctx.server.now() });
-      return created(saleDetail(ctx, sale));
+      if (customerId !== null && !(await ctx.data.customers.fetchById(customerId))) throw invalid('sales.customerMissing');
+      const sale = await ctx.data.sales.create({ unitId, cashId: null, sellerId: ctx.user.id, customerId, status: 'rascunho', items: [], payments: [], total: 0, at: ctx.data.context.now() });
+      return created(await saleDetail(ctx, sale));
     },
   },
-  { method: 'GET', path: '/vendas/:id', run: (ctx) => saleDetail(ctx, getSale(ctx)) },
+  { method: 'GET', path: '/vendas/:id', run: async (ctx) => saleDetail(ctx, await getSale(ctx)) },
   {
     method: 'PATCH',
     path: '/vendas/:id',
     profiles: SELLERS,
     async run(ctx) {
-      const sale = getSale(ctx);
+      const sale = await getSale(ctx);
       const body = await bodyOf(ctx);
       const status = oneOf(body, 'status', ['cancelada'] as const, { label: 'Situação', required: false });
       if (status === 'cancelada') {
@@ -221,23 +228,23 @@ export const salesRoutes: Route[] = [
           if (ctx.user.profile !== 'gerente') throw forbidden('sales.cancelManagerOnly');
           for (const item of sale.items) {
             if (item.kind !== 'produto') continue;
-            const level = ctx.db.c('estoque').get(stockKey(item.refId, sale.unitId));
-            if (level) ctx.db.put('estoque', { ...level, quantity: level.quantity + item.quantity });
+            const level = await ctx.data.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
+            if (level) await ctx.data.stock.save({ ...level, quantity: level.quantity + item.quantity });
           }
           const fiado = sale.payments.filter((p) => p.method === 'fiado').reduce((s, p) => s + p.amount, 0);
-          const customer = sale.customerId ? ctx.db.c('tutores').get(sale.customerId) : undefined;
-          if (fiado && customer) ctx.db.put('tutores', { ...customer, balance: customer.balance + fiado });
+          const customer = sale.customerId ? await ctx.data.customers.fetchById(sale.customerId) : null;
+          if (fiado && customer) await ctx.data.customers.save({ ...customer, balance: customer.balance + fiado });
         }
-        return saleDetail(ctx, ctx.db.put('vendas', { ...sale, status: 'cancelada' }));
+        return saleDetail(ctx, await ctx.data.sales.save({ ...sale, status: 'cancelada' }));
       }
       if (sale.status !== 'rascunho') throw conflict('sales.draftOnly');
       let { items, customerId } = sale;
-      if (body['items'] !== undefined) items = readItems(ctx, body, sale.items);
+      if (body['items'] !== undefined) items = await readItems(ctx, body, sale.items);
       if (body['customerId'] !== undefined) {
         customerId = body['customerId'] === null ? null : int(body, 'customerId', { label: 'Cliente' });
-        if (customerId !== null && !ctx.db.c('tutores').get(customerId)) throw invalid('sales.customerMissing');
+        if (customerId !== null && !(await ctx.data.customers.fetchById(customerId))) throw invalid('sales.customerMissing');
       }
-      return saleDetail(ctx, ctx.db.put('vendas', { ...sale, items, customerId, total: totalOf(items) }));
+      return saleDetail(ctx, await ctx.data.sales.save({ ...sale, items, customerId, total: totalOf(items) }));
     },
   },
   {
@@ -245,7 +252,7 @@ export const salesRoutes: Route[] = [
     path: '/vendas/:id/pagamentos',
     profiles: SELLERS,
     async run(ctx) {
-      const sale = getSale(ctx);
+      const sale = await getSale(ctx);
       if (sale.status !== 'rascunho') throw conflict('sales.alreadyClosed');
       if (!sale.items.length) throw invalid('sales.noItems');
       const body = await bodyOf(ctx);
@@ -259,15 +266,15 @@ export const salesRoutes: Route[] = [
       if (!payments.length) throw invalid('sales.paymentRequired');
       const paid = payments.reduce((s, p) => s + p.amount, 0);
       if (paid !== sale.total) throw invalid('sales.paymentSum', { paid: money(paid), total: money(sale.total) });
-      const customer = sale.customerId ? ctx.db.c('tutores').get(sale.customerId) : undefined;
+      const customer = sale.customerId ? await ctx.data.customers.fetchById(sale.customerId) : null;
       if (payments.some((p) => p.method === 'fiado') && !customer) throw invalid('sales.creditNeedsCustomer');
-      const today = ctx.server.now().slice(0, 10);
-      const register = openRegister(ctx, sale.unitId, today);
+      const today = ctx.data.context.now().slice(0, 10);
+      const register = await openRegister(ctx, sale.unitId, today);
       if (!register) throw conflict('sales.registerClosed');
       for (const item of sale.items) {
         if (item.kind !== 'produto') continue;
-        const level = ctx.db.c('estoque').get(stockKey(item.refId, sale.unitId));
-        if (!level || level.quantity < item.quantity) throw conflict('sales.stockShort', { item: itemName(ctx.db, item), quantity: level?.quantity ?? 0 });
+        const level = await ctx.data.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
+        if (!level || level.quantity < item.quantity) throw conflict('sales.stockShort', { item: await itemName(ctx.data, item), quantity: level?.quantity ?? 0 });
       }
       const card = payments.some((p) => p.method === 'credito' || p.method === 'debito');
       // simulação: cartão com valor terminado em 13 centavos é recusado
@@ -280,35 +287,37 @@ export const salesRoutes: Route[] = [
       // aplica já (F5 no meio não perde a venda); a tarefa só simula a espera da autorização
       for (const item of sale.items) {
         if (item.kind !== 'produto') continue;
-        const level = ctx.db.c('estoque').get(stockKey(item.refId, sale.unitId))!;
-        ctx.db.put('estoque', { ...level, quantity: level.quantity - item.quantity });
+        const level = (await ctx.data.stock.fetchById({ productId: item.refId, unitId: sale.unitId }))!;
+        await ctx.data.stock.save({ ...level, quantity: level.quantity - item.quantity });
       }
       const fiado = payments.filter((p) => p.method === 'fiado').reduce((s, p) => s + p.amount, 0);
-      if (fiado && customer) ctx.db.put('tutores', { ...customer, balance: customer.balance - fiado });
-      ctx.db.put('vendas', { ...sale, status: 'paga', payments, cashId: register.id, at: ctx.server.now() });
+      if (fiado && customer) await ctx.data.customers.save({ ...customer, balance: customer.balance - fiado });
+      await ctx.data.sales.save({ ...sale, status: 'paga', payments, cashId: register.id, at: ctx.data.context.now() });
+      // a tarefa não grava nada ao concluir (só guarda o resultado): a venda já está paga nesta transação
       const task = ctx.server.startTask('pagamento', duration, { saleId: sale.id, status: 'paga' });
       return new Response(JSON.stringify({ taskId: task.id }), { status: 202, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     },
   },
-  { method: 'GET', path: '/vendas/:id/recibo', run: (ctx) => text(receiptHtml(ctx, getSale(ctx)), 'text/html') },
+  { method: 'GET', path: '/vendas/:id/recibo', run: async (ctx) => text(await receiptHtml(ctx, await getSale(ctx)), 'text/html') },
 
   {
     method: 'GET',
     path: '/caixas',
-    run(ctx) {
+    async run(ctx) {
       const unitId = queryId(ctx, 'unidade') ?? ctx.user.unitIds[0]!;
-      legacyAssertUnit(ctx, unitId);
+      await assertUnit(ctx, unitId);
       const date = queryDate(ctx, 'data');
-      const since = addDays(ctx.server.now().slice(0, 10), -30);
-      return ctx.db
-        .c('caixas')
-        .by('unitId', unitId)
-        .filter((r) => (date ? r.date === date : r.date >= since))
-        .sort((a, b) => b.date.localeCompare(a.date))
-        .map((r) => cashRow(ctx, r));
+      const since = addDays(ctx.data.context.now().slice(0, 10), -30);
+      const criteria = new CashRegisterCriteria().unitId().eq(unitId);
+      if (date) criteria.date().eq(date);
+      else criteria.date().ge(since);
+      const registers = (await ctx.data.cashRegisters.list(criteria)).sort((a, b) => b.date.localeCompare(a.date));
+      const rows = [];
+      for (const r of registers) rows.push(await cashRow(ctx, r));
+      return rows;
     },
   },
-  { method: 'GET', path: '/caixas/:id', run: (ctx) => cashRow(ctx, getRegister(ctx)) },
+  { method: 'GET', path: '/caixas/:id', run: async (ctx) => cashRow(ctx, await getRegister(ctx)) },
   {
     method: 'POST',
     path: '/caixas',
@@ -316,11 +325,11 @@ export const salesRoutes: Route[] = [
     async run(ctx) {
       const body = await bodyOf(ctx);
       const unitId = int(body, 'unitId', { label: 'Unidade' });
-      legacyAssertUnit(ctx, unitId);
-      const date = ctx.server.now().slice(0, 10);
-      if (ctx.db.c('caixas').by('unitId', unitId).some((r) => r.date === date)) throw conflict('sales.registerAlreadyOpen');
+      await assertUnit(ctx, unitId);
+      const date = ctx.data.context.now().slice(0, 10);
+      if ((await ctx.data.cashRegisters.count(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date))) > 0) throw conflict('sales.registerAlreadyOpen');
       const opening = int(body, 'opening', { label: 'Abertura', min: 0, max: 10_000_000 });
-      return created(cashRow(ctx, ctx.db.insert('caixas', { unitId, date, opening, movements: [], closing: null, difference: null })));
+      return created(await cashRow(ctx, await ctx.data.cashRegisters.create({ unitId, date, opening, movements: [], closing: null, difference: null })));
     },
   },
   {
@@ -328,14 +337,14 @@ export const salesRoutes: Route[] = [
     path: '/caixas/:id/movimentos',
     profiles: ['gerente', 'caixa'],
     async run(ctx) {
-      const register = getRegister(ctx);
+      const register = await getRegister(ctx);
       if (register.closing !== null) throw conflict('sales.registerAlreadyClosed');
       const body = await bodyOf(ctx);
       const kind = oneOf(body, 'kind', ['sangria', 'suprimento'] as const, { label: 'Tipo' });
       const amount = int(body, 'amount', { label: 'Valor', min: 1, max: 10_000_000 });
-      if (kind === 'sangria' && amount > cashRow(ctx, register).expected) throw conflict('sales.withdrawalTooHigh');
+      if (kind === 'sangria' && amount > (await cashRow(ctx, register)).expected) throw conflict('sales.withdrawalTooHigh');
       const note = str(body, 'note', { label: 'Observação', required: false, max: 200 }) ?? '';
-      return created(cashRow(ctx, ctx.db.put('caixas', { ...register, movements: [...register.movements, { kind, amount, at: ctx.server.now(), note }] })));
+      return created(await cashRow(ctx, await ctx.data.cashRegisters.save({ ...register, movements: [...register.movements, { kind, amount, at: ctx.data.context.now(), note }] })));
     },
   },
   {
@@ -343,15 +352,17 @@ export const salesRoutes: Route[] = [
     path: '/caixas/:id/fechamento',
     profiles: ['gerente', 'caixa'],
     async run(ctx) {
-      const register = getRegister(ctx);
+      const register = await getRegister(ctx);
       if (register.closing !== null) throw conflict('sales.registerAlreadyClosed');
       const body = await bodyOf(ctx);
       const counted = int(body, 'counted', { label: 'Valor contado', min: 0, max: 100_000_000 });
-      const drafts = ctx.db.c('vendas').by('unitId', register.unitId).filter((s) => s.status === 'rascunho' && s.at.startsWith(register.date));
+      const drafts = await ctx.data.sales.count(
+        new SaleCriteria().unitId().eq(register.unitId).status().eq('rascunho').at().ge(register.date).at().lt(addDays(register.date, 1)),
+      );
       // código próprio: o cliente pede a confirmação ("force") por ele, sem ler o texto, que vem no idioma de quem pede
-      if (drafts.length && body['force'] !== true) throw new HttpError(409, 'vendas_em_rascunho', msg('sales.draftsPending', { count: drafts.length }));
-      const expected = cashRow(ctx, register).expected;
-      return cashRow(ctx, ctx.db.put('caixas', { ...register, closing: counted, difference: counted - expected }));
+      if (drafts && body['force'] !== true) throw new HttpError(409, 'vendas_em_rascunho', msg('sales.draftsPending', { count: drafts }));
+      const expected = (await cashRow(ctx, register)).expected;
+      return cashRow(ctx, await ctx.data.cashRegisters.save( { ...register, closing: counted, difference: counted - expected }));
     },
   },
 ];
