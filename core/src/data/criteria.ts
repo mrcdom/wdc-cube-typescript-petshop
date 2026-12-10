@@ -104,6 +104,8 @@ export class CustomerCriteria extends PetshopCriteria {
   readonly #referredBy = this.comparable<number>('referredBy');
   readonly #createdAt = this.comparable<string>('createdAt');
   readonly #balance = this.comparable<number>('balance');
+  readonly #marketing = this.comparable<boolean>('marketing');
+  marketing() { return this.#marketing; }
   customerId() { return this.#customerId; }
   unitId() { return this.#unitId; }
   cpf() { return this.#cpf; }
