@@ -1,0 +1,145 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Aba "Genealogia" da ficha do pet: pedigree até os bisavós e os filhos; um clique num parente abre
+ * a ficha dele no mesmo lugar.
+ */
+import { ChildPresenter, untracked } from 'wdc-cube';
+import { PetsApi, type Pedigree, type PedigreeNode, type PetRow } from '../../../concrete/restricted/pets/pets.api';
+import type { PetRecordKeys } from '../pet-record.contract';
+import type { PetRecordPresenter } from '../pet-record.presenter';
+import type { PetRecordTabPresenter } from '../pet-record-tab';
+import { PetPedigreeTabScope, type PedigreeItem } from './pet-pedigree-tab.scope';
+
+const ROLES: Record<string, string> = {
+  pai: 'Pai',
+  mae: 'Mãe',
+  'pai.pai': 'Avô paterno',
+  'pai.mae': 'Avó paterna',
+  'mae.pai': 'Avô materno',
+  'mae.mae': 'Avó materna',
+};
+
+/** Papel de um ascendente pelo caminho (`pai.mae.pai` → "Bisavô"). */
+function roleOf(path: string[]): string {
+  if (path.length === 0) return '';
+  const key = path.join('.');
+  if (ROLES[key]) return ROLES[key];
+  return path.at(-1) === 'pai' ? 'Bisavô' : 'Bisavó';
+}
+
+const yearOf = (birth: string | null) => (birth ? birth.slice(0, 4) : '');
+
+/** A árvore para leitura: até 3 gerações acima; desconhecidos só até os pais. */
+export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M' | 'F'): PedigreeItem {
+  const key = ['p', ...path].join('.');
+  if (!node) {
+    return { key, petId: undefined, role: roleOf(path), name: 'Desconhecido', detail: '', sex, photoUrl: '', parents: [] };
+  }
+  const parents = path.length >= 3 ? [] : [pedigreeItem(node.father, [...path, 'pai'], 'M'), pedigreeItem(node.mother, [...path, 'mae'], 'F')];
+  return {
+    key,
+    petId: node.id,
+    role: roleOf(path),
+    name: node.name,
+    detail: [node.breedName || 'SRD', yearOf(node.birth)].filter(Boolean).join(' · '),
+    sex: node.sex,
+    photoUrl: PetsApi.INSTANCE.fileUrl(node.photoUrl),
+    // um desconhecido além dos pais não vale um nó
+    parents: path.length >= 1 ? parents.filter((parent) => parent.petId !== undefined) : parents,
+  };
+}
+
+/** Quantos ascendentes conhecidos. */
+function countKnown(item: PedigreeItem): number {
+  return item.parents.reduce((sum, parent) => sum + (parent.petId !== undefined ? 1 : 0) + countKnown(parent), 0);
+}
+
+/** Aba "Genealogia". */
+export class PetPedigreeTabPresenter
+  extends ChildPresenter<PetRecordPresenter, PetPedigreeTabScope>
+  implements PetRecordTabPresenter<PetPedigreeTabScope>
+{
+  private pending = 0;
+  private loadedFor: number | undefined;
+
+  constructor(owner: PetRecordPresenter) {
+    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    super(owner, untracked(() => new PetPedigreeTabScope()));
+    const s = this.scope;
+    s.onOpenPet = this.action((petId: number) => this.owner.openPet(petId));
+    s.onRetry = this.action(() => this.reload());
+  }
+
+  async applyParameters(keys: PetRecordKeys, _initialization: boolean): Promise<void> {
+    const petId = keys.petId;
+    if (petId === undefined || petId === this.loadedFor) return;
+    this.afterCommit(() => {
+      const token = this.begin(petId);
+      return this.deliver(
+        PetsApi.INSTANCE.pedigree(petId),
+        (pedigree) => this.apply(token, pedigree),
+        (caught) => this.fail(token, caught),
+      );
+    });
+  }
+
+  publishParameters(_keys: PetRecordKeys): void {
+    // sem parâmetro próprio
+  }
+
+  showPet(pet: PetRow): void {
+    // a genealogia vem do próprio pedido; mas a raiz é o próprio pet, que pode ter sido alterado
+    // (nome, raça, nascimento, foto principal) depois da carga: ela segue o pet
+    const tree = this.scope.tree;
+    if (!tree || tree.petId !== pet.id) return;
+    const root = pedigreeItem({ ...pet, father: null, mother: null }, [], pet.sex);
+    const same = root.name === tree.name && root.detail === tree.detail && root.sex === tree.sex && root.photoUrl === tree.photoUrl;
+    // árvore nova só quando muda: a view refaz o desenho a cada árvore
+    if (!same) this.scope.tree = { ...tree, name: root.name, detail: root.detail, sex: root.sex, photoUrl: root.photoUrl };
+  }
+
+  override release(): void {
+    this.pending++;
+    super.release();
+  }
+
+  private begin(petId: number): number {
+    this.loadedFor = petId;
+    this.scope.loading = true;
+    return ++this.pending;
+  }
+
+  private async reload(): Promise<void> {
+    const petId = this.loadedFor ?? this.owner.scope.petId;
+    if (petId === undefined) return;
+    const token = this.begin(petId);
+    try {
+      this.apply(token, await PetsApi.INSTANCE.pedigree(petId));
+    } catch (caught) {
+      this.fail(token, caught);
+    }
+  }
+
+  private apply(token: number, pedigree: Pedigree): void {
+    if (token !== this.pending) return;
+    this.scope.loading = false;
+    this.scope.error = undefined;
+    const tree = pedigreeItem(pedigree, [], pedigree.sex);
+    this.scope.tree = tree;
+    this.scope.knownCount = countKnown(tree);
+    this.scope.offspring = pedigree.children.map((child) => ({
+      petId: child.id,
+      name: child.name,
+      detail: [child.sex === 'M' ? 'Macho' : 'Fêmea', yearOf(child.birth)].filter(Boolean).join(' · '),
+      photoUrl: PetsApi.INSTANCE.fileUrl(child.photoUrl),
+    }));
+  }
+
+  private fail(token: number, caught: unknown): void {
+    if (token !== this.pending) return;
+    this.loadedFor = undefined;
+    this.scope.loading = false;
+    this.scope.error = `Não foi possível carregar a genealogia. ${caught instanceof Error ? caught.message : ''}`.trim();
+  }
+}

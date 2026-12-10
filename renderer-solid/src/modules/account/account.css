@@ -1,0 +1,82 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.door {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(circle at 15% 20%, rgb(255 255 255 / 0.1) 0 90px, transparent 91px),
+    radial-gradient(circle at 85% 75%, rgb(255 255 255 / 0.08) 0 140px, transparent 141px),
+    radial-gradient(circle at 70% 12%, rgb(255 255 255 / 0.06) 0 60px, transparent 61px),
+    linear-gradient(150deg, var(--brand-700), var(--brand-900));
+}
+:root[data-theme='dark'] .door {
+  background: linear-gradient(150deg, #0f2725, #08110f);
+}
+
+.door-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 28px 22px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.door-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.door-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+.door-name {
+  font-size: 1.45em;
+  font-weight: 800;
+  color: var(--brand-900);
+}
+.door-subtitle {
+  color: var(--ink-mute);
+}
+
+.door-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.door-message {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.door-hint {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.85em;
+  color: var(--ink-mute);
+}
+
+.link-btn {
+  align-self: center;
+  border: 0;
+  background: none;
+  color: var(--brand-700);
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}

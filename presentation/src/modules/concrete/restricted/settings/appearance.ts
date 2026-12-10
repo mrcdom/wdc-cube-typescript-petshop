@@ -1,0 +1,102 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Aparência: preferência do LEITOR (tema claro/escuro, densidade, fonte, idioma dos componentes). Não vai ao endereço — um link
+ * mandado a um colega abre com a preferência dele —, fica no `localStorage` e vale também depois do F5.
+ *
+ * A apresentação decide e guarda; aplicar é da plataforma: o renderer instala `AppearanceService.apply` (que
+ * troca as variáveis do tema) e lê a preferência guardada na partida (`readAppearance`).
+ */
+import { readStored, writeStored } from '../../../../infra/index';
+
+/** Temas: claro, escuro ou o do sistema operacional (o renderer acompanha `prefers-color-scheme`). */
+export const THEMES = ['claro', 'escuro', 'sistema'] as const;
+/** Densidade dos controles e das grades. */
+export const DENSITIES = ['confortavel', 'compacta'] as const;
+/** Tamanhos de fonte da interface, em px; 0 (o padrão) não muda o tamanho do tema. */
+export const FONT_SIZES = [0, 12, 13, 14, 15, 16] as const;
+/** Famílias de fonte da interface (a primeira é o padrão: não muda a fonte do tema). */
+export const FONT_FAMILIES = [
+  "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  'Arial, Helvetica, sans-serif',
+  'Verdana, Geneva, sans-serif',
+  'Georgia, serif',
+  '"Trebuchet MS", sans-serif',
+] as const;
+/** Idiomas dos componentes (datas e textos dos controles; o domínio fica em português). */
+export const LOCALES = ['pt-BR', 'en-US'] as const;
+
+/** Nomes, para os seletores (na ordem das listas acima). */
+export const APPEARANCE_LABELS = {
+  theme: ['Claro (padrão)', 'Escuro', 'O do sistema'],
+  density: ['Confortável (padrão)', 'Compacta'],
+  fontSize: FONT_SIZES.map((size) => (size === 0 ? 'O do tema' : `${size} px`)),
+  fontFamily: ['A do tema', 'Arial', 'Verdana', 'Georgia', 'Trebuchet'],
+  locale: ['Português (Brasil)', 'English (US)'],
+} as const;
+
+/** A preferência de aparência. */
+export interface Appearance {
+  theme: (typeof THEMES)[number];
+  density: (typeof DENSITIES)[number];
+  fontSize: (typeof FONT_SIZES)[number];
+  fontFamily: (typeof FONT_FAMILIES)[number];
+  locale: (typeof LOCALES)[number];
+}
+
+/** A de quem não escolheu. */
+export const DEFAULT_APPEARANCE: Appearance = {
+  theme: 'claro',
+  density: 'confortavel',
+  // o padrão não muda a fonte do tema (família e tamanho)
+  fontSize: 0,
+  fontFamily: FONT_FAMILIES[0],
+  locale: 'pt-BR',
+};
+
+/** Chave no `localStorage`. */
+export const APPEARANCE_KEY = 'petshop:aparencia';
+
+const pick = <T>(list: readonly T[], value: unknown, fallback: T): T => (list.includes(value as T) ? (value as T) : fallback);
+
+/** A preferência guardada (valores desconhecidos voltam ao padrão: o armazenamento também é entrada de fora). */
+export function readAppearance(): Appearance {
+  let raw: Record<string, unknown> = {};
+  try {
+    raw = JSON.parse(readStored('local', APPEARANCE_KEY) ?? '{}') as Record<string, unknown>;
+  } catch {
+    // guardado quebrado: o padrão
+  }
+  const d = DEFAULT_APPEARANCE;
+  return {
+    theme: pick(THEMES, raw['theme'], d.theme),
+    density: pick(DENSITIES, raw['density'], d.density),
+    fontSize: pick(FONT_SIZES, raw['fontSize'], d.fontSize),
+    fontFamily: pick(FONT_FAMILIES, raw['fontFamily'], d.fontFamily),
+    locale: pick(LOCALES, raw['locale'], d.locale),
+  };
+}
+
+/** Guarda a preferência (a padrão apaga a chave). */
+export function writeAppearance(appearance: Appearance): void {
+  const same = (Object.keys(DEFAULT_APPEARANCE) as (keyof Appearance)[]).every((key) => appearance[key] === DEFAULT_APPEARANCE[key]);
+  writeStored('local', APPEARANCE_KEY, same ? undefined : JSON.stringify(appearance));
+}
+
+/** Aplica a aparência: serviço da plataforma, instalado pelo renderer. */
+export class AppearanceService {
+  /** A instância usada pelo presenter. */
+  static readonly INSTANCE = new AppearanceService();
+
+  #apply: ((appearance: Appearance) => void) | undefined;
+
+  /** Instala a função da plataforma (o renderer, na partida; o teste, um dublê). */
+  install(apply: (appearance: Appearance) => void): void {
+    this.#apply = apply;
+  }
+
+  /** Aplica; sem função instalada, não faz nada (a preferência fica guardada para a próxima partida). */
+  apply(appearance: Appearance): void {
+    this.#apply?.(appearance);
+  }
+}

@@ -1,0 +1,16 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Superfície pública da área `sales` (subcaminho do pacote).
+ */
+export { SalesKeys } from './sales.key';
+export { SalesPresenter } from './sales.presenter';
+export { SalesScope, type SalesGridRequest, type SellerOption } from './sales.scope';
+export { SalesApi } from './sales.api';
+export { salesCsv, SALES_SORTABLE, type SaleLine } from './sales-table';
+export type { SaleItemLine } from './sale-lines';
+export type { SaleDetail, SaleSummary, SalesExport, SalesPage, TaskStatus } from './sales.types';
+export { PAYMENT_METHOD_LABELS, SALE_PERIODS, SALE_STATUS_LABELS, type SalePeriod, type SaleStatus } from './sales.vocab';
+export { SaleDetailKeys } from './detail/sale-detail.key';
+export { SaleDetailPresenter } from './detail/sale-detail.presenter';
+export { SaleDetailScope } from './detail/sale-detail.scope';

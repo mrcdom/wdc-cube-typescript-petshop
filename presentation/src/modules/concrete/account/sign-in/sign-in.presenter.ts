@@ -1,0 +1,65 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Login: abre a sessão e leva ao destino que a guarda recusou (ou à entrada da loja).
+ */
+import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
+import { ApiError } from '../../../../domain/index';
+import { SessionApi } from '../../../../infra/index';
+import type { RootPresenter } from '../../../root.presenter';
+import { ForgotPasswordKeys } from '../forgot-password/forgot-password.key';
+import { SignInKeys } from './sign-in.key';
+import { SignInScope } from './sign-in.scope';
+
+/** Tela de login. */
+export class SignInPresenter extends CubePresenter<RootPresenter, SignInScope> {
+
+  constructor(app: RootPresenter) {
+    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    super(app, untracked(() => new SignInScope()));
+  }
+
+  override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
+    const keys = new SignInKeys(this.app, intent);
+    if (initialization) {
+      this.scope.onSignIn = this.action(this.onSignIn);
+      this.scope.onForgot = this.action(this.onForgot);
+      // espelhos da digitação: sem guarda (não criam histórico) e fora do diário (regra 18)
+      this.scope.onSyncLogin = (value) => untracked(() => (this.scope.login = value));
+      this.scope.onSyncPassword = (value) => untracked(() => (this.scope.password = value));
+    }
+    this.scope.next = keys.next;
+    keys.parentSlot(this.scope);
+    return true;
+  }
+
+  override publishParameters(intent: FlipIntent): void {
+    new SignInKeys(this.app, intent).next = this.scope.next;
+  }
+
+  protected async onSignIn(): Promise<void> {
+    if (!this.scope.canSubmit) return;
+    this.scope.error = undefined;
+    this.scope.busy = true;
+    try {
+      const session = await SessionApi.INSTANCE.signIn({ login: this.scope.login.trim(), password: this.scope.password });
+      this.scope.password = '';
+      this.app.applySession(session);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status > 0 && caught.status < 500) {
+        this.scope.error = caught.message;
+        return;
+      }
+      throw caught;
+    } finally {
+      this.scope.busy = false;
+    }
+    await this.app.enter(this.scope.next);
+  }
+
+  protected async onForgot(): Promise<void> {
+    const keys = new ForgotPasswordKeys(this.app);
+    keys.login = this.scope.login.trim() || undefined;
+    await keys.flip();
+  }
+}

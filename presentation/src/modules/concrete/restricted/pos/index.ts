@@ -1,0 +1,16 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Superfície pública da área `pos` (subcaminho do pacote).
+ */
+export { PosKeys } from './pos.key';
+export { PosPresenter } from './pos.presenter';
+export { PosScope } from './pos.scope';
+export { PosApi, type PosProductHit } from './pos.api';
+export type { SearchHit, ShortcutLine } from './pos-lines';
+export { PosPaymentKeys } from './payment/pos-payment.key';
+export { PosPaymentPresenter } from './payment/pos-payment.presenter';
+export { PosPaymentScope } from './payment/pos-payment.scope';
+export { PosReceiptKeys } from './receipt/pos-receipt.key';
+export { PosReceiptPresenter } from './receipt/pos-receipt.presenter';
+export { PosReceiptScope } from './receipt/pos-receipt.scope';

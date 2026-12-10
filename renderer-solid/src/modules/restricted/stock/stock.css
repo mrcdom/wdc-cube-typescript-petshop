@@ -1,0 +1,60 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.stock-kpis {
+  margin-bottom: 14px;
+}
+.stock-kpi-warn strong {
+  color: var(--warn);
+}
+.stock-kpi-danger strong {
+  color: var(--danger);
+}
+.stock-ok {
+  color: var(--ok);
+}
+.stock-baixo {
+  color: var(--warn);
+}
+.stock-zerado {
+  color: var(--danger);
+}
+
+.stock-product-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+.stock-product-text {
+  gap: 2px;
+}
+.stock-recent {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  max-height: 160px;
+  overflow: auto;
+}
+.stock-recent li {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.stock-count-head {
+  align-items: flex-end;
+  gap: 16px;
+}
+.stock-count-head .select-trigger {
+  min-width: 280px;
+}
+.stock-count-grid {
+  height: 50vh;
+}
+.stock-count-input {
+  height: 30px;
+  text-align: right;
+}

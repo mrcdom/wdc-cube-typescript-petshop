@@ -1,0 +1,109 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.reports {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.reports-period {
+  margin-left: 16px;
+}
+.reports-body {
+  margin-top: 4px;
+}
+.report-reloading {
+  opacity: 0.65;
+  transition: opacity 200ms 150ms;
+}
+.report-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.report-graph {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.report-top {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+.report-table th,
+.report-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+.report-table th {
+  color: var(--ink-soft);
+  font-weight: 650;
+  background: var(--surface-2);
+  position: sticky;
+  top: 0;
+}
+.report-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tree-table td:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tree-table .tree-twist {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.tree-pad {
+  display: inline-block;
+  width: 20px;
+}
+
+.tile-legend {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 0.86em;
+}
+
+/* icicle */
+.icicle {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.icicle-text {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.icicle-box rect {
+  stroke: #fff;
+  stroke-width: 1;
+}
+.icicle-box:hover rect {
+  filter: brightness(1.08);
+}
+
+.report-hint {
+  margin: 0 0 6px;
+  font-size: 0.86em;
+}

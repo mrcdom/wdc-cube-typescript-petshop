@@ -1,0 +1,71 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.address-city {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 8px;
+}
+
+.pet-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+.pet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 120ms,
+    box-shadow 120ms;
+}
+.pet-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+.pet-card-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.pet-card-name {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--brand-900);
+}
+.pet-card-kind {
+  color: var(--ink);
+}
+.pet-card-detail,
+.pet-card-owner {
+  font-size: 0.86em;
+  color: var(--ink-mute);
+}
+
+.pets-cards-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow: auto;
+}
+.pets-pagination {
+  position: sticky;
+  bottom: 0;
+  padding: 6px 12px;
+}
+.pet-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+}

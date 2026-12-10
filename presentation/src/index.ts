@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Apresentação do pet shop: o que o renderer usa na partida. As telas vêm dos subcaminhos
+ * (`petshop-presentation/root`, `/schedule`, `/customers`...).
+ */
+export { FileSaver, HttpClient, SessionApi, type SaveFile } from './infra/index';
+export { RootKeys, RootPresenter } from './modules/index';

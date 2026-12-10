@@ -1,0 +1,40 @@
+# Patas & Cia — pet shop com wdc-cube
+
+Sistema interno fictício de uma rede de pet shops com 4 unidades, usado como aplicação de referência da
+arquitetura [wdc-cube](https://www.npmjs.com/package/wdc-cube) (places, presenters, scopes, endereço derivado do
+estado). As views são em **Solid 2** com **Kobalte**. O backend é uma API HTTP que roda num **service worker** do
+próprio navegador, com dados gerados.
+
+## Como rodar
+
+```bash
+pnpm install
+pnpm dev        # compila a apresentação, mantém um tsc -w e sobe o Vite
+```
+
+Abra <http://127.0.0.1:5181/>. Usuários (senha **`petshop`**): `ana` (gerente), `bruno` (recepção), `carla`
+(veterinário), `davi` (banho e tosa), `elisa` (caixa).
+
+```bash
+pnpm typecheck  # todos os pacotes
+pnpm test       # apresentação (sem DOM) e API (Node)
+pnpm build
+```
+
+## Estrutura
+
+```
+api/                 petshop-api — roteador puro (Request → Response), dados gerados, service worker
+presentation/        petshop-presentation — places, keys, presenters, scopes, domínio (só .ts, sem view)
+presentation-test/   petshop-presentation-test — testes da apresentação, sem DOM (Vitest + wdc-cube-test)
+renderer-solid/      petshop-renderer-solid — views Solid 2 + Kobalte (Vite, porta 5181)
+```
+
+- A **apresentação** compila com `tsc -b` para `lib/` (decoradores legados do wdc-cube); o renderer e os testes
+  leem `lib/`.
+- O **renderer** espelha a árvore da apresentação em `src/modules` (`v-xxx.tsx`, cada área com seu
+  `registerViews`, reunidos em `view-catalog.ts`). Scope sem view registrada aparece na tela como "Não abriu".
+
+## Licença
+
+MIT — ver [LICENSE](LICENSE).

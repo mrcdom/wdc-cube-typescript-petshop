@@ -1,0 +1,14 @@
+packages:
+  - api
+  - presentation
+  - presentation-test
+  - renderer-solid
+
+allowBuilds:
+  # Bundler nativo usado pelo Vite.
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - wdc-cube-solid@1.6.1
+  - wdc-cube-test@1.6.1
+  - wdc-cube@1.6.1

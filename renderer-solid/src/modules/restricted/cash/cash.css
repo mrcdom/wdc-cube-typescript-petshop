@@ -1,0 +1,234 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.cash {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cash > .toolbar {
+  margin-bottom: 0;
+}
+.cash-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 3fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .cash-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.cash-loading {
+  opacity: 0.6;
+}
+.cash-boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.cash-grid {
+  max-height: 260px;
+}
+.cash-history {
+  max-height: 420px;
+}
+.cash-open {
+  margin-top: 12px;
+}
+.cash-plus {
+  color: var(--ok);
+}
+.cash-minus {
+  color: var(--danger);
+}
+.cash-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+/* lista de valores (rótulo à esquerda, valor à direita) */
+.value-list {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 24px;
+  margin: 0;
+}
+.value-list dt {
+  color: var(--ink-soft);
+}
+.value-list dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.value-list .value-strong {
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  font-weight: 700;
+  color: var(--brand-900);
+}
+.value-list dd.value-strong {
+  color: inherit;
+}
+
+/* passos verticais */
+.vsteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vstep {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 18px;
+}
+.vstep:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--line);
+}
+.vstep-done:not(:last-child)::before {
+  background: var(--brand-600);
+}
+.vstep-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-mute);
+  font-weight: 700;
+  font-size: 0.9em;
+}
+.vstep-done .vstep-mark {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+  color: #fff;
+}
+.vstep-current .vstep-mark {
+  border-color: var(--brand-700);
+  color: var(--brand-700);
+}
+.vstep-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 3px;
+}
+.vstep-current .vstep-text strong {
+  color: var(--brand-800);
+}
+
+/* passos horizontais (assistente) */
+.hsteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.hstep button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-mute);
+  font: inherit;
+  cursor: pointer;
+}
+.hstep button:disabled {
+  cursor: default;
+}
+.hstep-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-size: 0.82em;
+  font-weight: 700;
+}
+.hstep-done button {
+  color: var(--brand-700);
+}
+.hstep-done .hstep-mark {
+  background: var(--brand-600);
+  color: #fff;
+}
+.hstep-current button {
+  color: var(--brand-900);
+  font-weight: 650;
+  background: var(--brand-50);
+}
+.hstep-current .hstep-mark {
+  background: var(--brand-700);
+  color: #fff;
+}
+
+/* contagem */
+.closing-count {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+}
+.closing-coin {
+  display: grid;
+  grid-template-columns: 70px 90px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.closing-coin .input {
+  height: 32px;
+  text-align: right;
+}
+.closing-coin-label {
+  font-weight: 600;
+}
+.closing-is-coin .closing-coin-label {
+  color: var(--ink-soft);
+}
+.closing-sub {
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.closing-methods summary {
+  cursor: pointer;
+  color: var(--info);
+  margin-bottom: 8px;
+}
+.closing-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+}
+.closing-diff strong {
+  font-size: 1.4em;
+}
+.closing-diff-ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.closing-diff-bad {
+  background: var(--danger-bg);
+  color: var(--danger);
+}

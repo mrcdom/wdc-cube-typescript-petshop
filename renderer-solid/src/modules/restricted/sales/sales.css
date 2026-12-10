@@ -1,0 +1,46 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.sales-summary {
+  align-self: center;
+  font-size: 1em;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.sale-paga {
+  color: var(--ok);
+}
+.sale-cancelada {
+  color: var(--danger);
+}
+.sale-rascunho {
+  color: var(--warn);
+}
+
+.sale-items {
+  max-height: 320px;
+}
+.sale-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sale-total {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  font-size: 1.15em;
+}
+.sale-total strong {
+  font-size: 1.3em;
+  color: var(--brand-900);
+}
+
+.receipt-frame {
+  width: 100%;
+  height: 60vh;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}

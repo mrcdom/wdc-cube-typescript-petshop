@@ -1,0 +1,352 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.products {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+}
+@media (max-width: 1000px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+}
+.products-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+}
+.products-side .card-title {
+  margin-bottom: 8px;
+}
+.products-tree {
+  flex: 1 1 auto;
+  min-height: 240px;
+  overflow: auto;
+}
+.products-main {
+  min-width: 0;
+}
+
+/* árvore */
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+.tree-row:hover {
+  background: var(--surface-2);
+}
+.tree-row-on,
+.tree-row-on:hover {
+  background: var(--brand-100);
+  color: var(--brand-900);
+  font-weight: 650;
+}
+.tree-all {
+  justify-content: space-between;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.tree-all.tree-row-on {
+  background: var(--brand-100);
+}
+.tree-twist {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.tree-label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px 5px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tree-label span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tree-count {
+  flex: none;
+  font-size: 0.82em;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* nuvem de tags */
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.tag {
+  padding: 1px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--brand-700);
+  font-family: inherit;
+  cursor: pointer;
+}
+.tag:hover {
+  background: var(--brand-50);
+}
+.tag-on {
+  background: var(--brand-700);
+  color: #fff;
+}
+.tag-on:hover {
+  background: var(--brand-800);
+}
+
+/* filtros avançados e chips */
+.advanced {
+  margin-bottom: 10px;
+}
+.advanced-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--info);
+  font: inherit;
+  cursor: pointer;
+}
+.advanced-trigger[data-expanded] .icon {
+  transform: rotate(90deg);
+}
+.advanced-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 12px 0 4px;
+}
+.advanced-price {
+  width: 320px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: var(--brand-100);
+  color: var(--brand-900);
+  font-size: 0.9em;
+}
+.chip-x {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.chip-x:hover {
+  background: rgb(0 0 0 / 0.08);
+}
+
+.product-thumb {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.page-size .select-trigger {
+  min-width: 140px;
+}
+.stock-ok {
+  color: var(--ok);
+}
+.stock-baixo {
+  color: var(--warn);
+}
+.stock-zerado {
+  color: var(--danger);
+}
+
+/* ficha */
+.product-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.product-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.product-head-text .page-title,
+.product-head-text .page-subtitle {
+  margin: 0;
+}
+.product-photo {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.product-margin {
+  display: flex;
+  align-items: center;
+  height: var(--control-h);
+  font-weight: 650;
+}
+.product-active {
+  justify-content: flex-end;
+  padding-bottom: 8px;
+}
+.product-form-actions {
+  margin-top: 16px;
+}
+.is-loading {
+  opacity: 0.6;
+}
+
+/* importação */
+.import-columns {
+  border-collapse: collapse;
+  width: 100%;
+}
+.import-columns th,
+.import-columns td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.import-columns th {
+  width: 140px;
+  white-space: nowrap;
+}
+.import-progress {
+  padding: 20px 0;
+}
+.import-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ok);
+  font-weight: 650;
+}
+.import-errors ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  max-height: 240px;
+  overflow: auto;
+  color: var(--danger);
+}
+
+/* modelo de categorias */
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+.categories-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 280px;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.categories-tree,
+.categories-focus {
+  overflow: auto;
+}
+.cat-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.cat-list .tree-row {
+  width: 100%;
+  text-align: left;
+  gap: 8px;
+  justify-content: space-between;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+.categories-graph {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.categories-graph .graph-editor {
+  flex: 1;
+}
+.categories-hint {
+  font-size: 0.82em;
+  max-width: 420px;
+  text-align: right;
+}
+.relations {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.relations li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--info-bg);
+  color: var(--info);
+}
+.categories-actions {
+  flex-wrap: wrap;
+}

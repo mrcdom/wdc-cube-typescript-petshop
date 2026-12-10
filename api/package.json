@@ -1,0 +1,25 @@
+{
+  "name": "petshop-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API do pet shop: roteador puro (Request → Response), dados gerados e o service worker que a serve.",
+  "type": "module",
+  "sideEffects": [
+    "./src/worker.ts"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "petshop-presentation": "workspace:*"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

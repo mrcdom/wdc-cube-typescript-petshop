@@ -1,0 +1,19 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.svc-toolbar {
+  margin-top: 12px;
+}
+.svc-adjust {
+  width: 130px !important;
+}
+.svc-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.svc-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}

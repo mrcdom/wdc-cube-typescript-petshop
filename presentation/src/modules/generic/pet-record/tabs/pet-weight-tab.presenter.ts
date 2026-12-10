@@ -1,0 +1,105 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Aba "Peso" da ficha do pet: as pesagens vêm no próprio pet; a nova pesagem troca a lista inteira
+ * (`PUT /pets/:id` com `weights`).
+ */
+import { ChildPresenter, untracked } from 'wdc-cube';
+import { ApiError, formatDate } from '../../../../domain/index';
+import { todayIso, weightLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
+import { PetsApi, type PetRow } from '../../../concrete/restricted/pets/pets.api';
+import type { PetRecordKeys } from '../pet-record.contract';
+import type { PetRecordPresenter } from '../pet-record.presenter';
+import { canEditPet } from '../pet-record-access';
+import type { PetRecordTabPresenter } from '../pet-record-tab';
+import { isoOfDate } from './pet-dates';
+import { PetWeightTabScope, type WeightPoint } from './pet-weight-tab.scope';
+
+const kgDelta = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+
+/** As pesagens para leitura, em ordem de data, com a variação de uma para a outra. */
+export function weightPoints(weights: readonly { date: string; grams: number }[]): WeightPoint[] {
+  const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+  return sorted.map((w, i) => {
+    const before = sorted[i - 1];
+    return {
+      date: w.date,
+      grams: w.grams,
+      kg: w.grams / 1000,
+      dateLabel: formatDate(w.date),
+      weightLabel: weightLabel(w.grams),
+      deltaLabel: before ? `${kgDelta.format((w.grams - before.grams) / 1000)} kg` : '',
+    };
+  });
+}
+
+/** Aba "Peso". */
+export class PetWeightTabPresenter
+  extends ChildPresenter<PetRecordPresenter, PetWeightTabScope>
+  implements PetRecordTabPresenter<PetWeightTabScope>
+{
+  private pet: PetRow | undefined;
+
+  constructor(owner: PetRecordPresenter) {
+    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    super(owner, untracked(() => new PetWeightTabScope()));
+    const s = this.scope;
+    s.newDate = todayIso();
+    s.onSyncDate = (date) => untracked(() => (s.newDate = date ? isoOfDate(date) : ''));
+    s.onSyncKg = (text) => untracked(() => (s.newKg = text.slice(0, 8)));
+    s.onAdd = this.action(() => this.add());
+    s.onRemove = this.action((date: string) => this.remove(date));
+  }
+
+  async applyParameters(_keys: PetRecordKeys, initialization: boolean): Promise<void> {
+    if (initialization) this.scope.readOnly = !canEditPet(this.owner.app.session?.user.profile);
+  }
+
+  publishParameters(_keys: PetRecordKeys): void {
+    // sem parâmetro próprio
+  }
+
+  showPet(pet: PetRow): void {
+    this.pet = pet;
+    this.scope.points = weightPoints(pet.weights);
+  }
+
+
+  private async add(): Promise<void> {
+    const s = this.scope;
+    s.submitted = true;
+    const grams = s.newGrams;
+    if (!this.pet || s.readOnly || s.saving || grams === undefined || !s.newDate) return;
+    // uma pesagem por dia: a do mesmo dia é trocada
+    const weights = [...this.pet.weights.filter((w) => w.date !== s.newDate), { date: s.newDate, grams }];
+    if (await this.saveWeights(weights)) {
+      s.newKg = '';
+      s.submitted = false;
+    }
+  }
+
+  private async remove(date: string): Promise<void> {
+    if (!this.pet || this.scope.readOnly) return;
+    await this.saveWeights(this.pet.weights.filter((w) => w.date !== date));
+  }
+
+  private async saveWeights(weights: { date: string; grams: number }[]): Promise<boolean> {
+    const s = this.scope;
+    const pet = this.pet!;
+    s.saving = true;
+    s.error = undefined;
+    try {
+      const saved = await PetsApi.INSTANCE.update(pet.id, { weights });
+      await this.owner.petChanged(saved); // o cabeçalho, o resumo e esta aba seguem
+      return true;
+    } catch (caught) {
+      if (caught instanceof ApiError && (caught.status === 422 || caught.status === 400 || caught.status === 403)) {
+        s.error = caught.message;
+        return false;
+      }
+      throw caught;
+    } finally {
+      s.saving = false;
+    }
+  }
+}

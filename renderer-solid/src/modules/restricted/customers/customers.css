@@ -1,0 +1,62 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.situation-ativo {
+  color: var(--ok);
+}
+.situation-inativo {
+  color: var(--ink-mute);
+}
+.situation-devedor {
+  color: var(--danger);
+}
+
+.customer-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.customer-head-text {
+  flex: 1;
+  min-width: 0;
+}
+.customer-head .page-title {
+  font-size: 1.4em;
+}
+.customer-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--brand-600);
+  color: #fff;
+  font-size: 1.3em;
+  font-weight: 700;
+}
+
+.customer-form {
+  max-width: 1100px;
+}
+
+.kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+}
+.kpi strong {
+  font-size: 1.35em;
+  color: var(--brand-900);
+}
+.kpi span {
+  font-size: 0.86em;
+  color: var(--ink-mute);
+}
+
+.history-grid {
+  max-height: 60vh;
+}

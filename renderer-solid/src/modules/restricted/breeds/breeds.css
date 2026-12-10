@@ -1,0 +1,62 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.breeds-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 260px;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1200px) {
+  .breeds-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .breeds-focus {
+    grid-column: 1 / -1;
+  }
+}
+.breeds-tree {
+  max-height: 640px;
+  overflow: auto;
+}
+.breeds-tree .tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink-mute);
+}
+.crumb {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--info);
+  font: inherit;
+  cursor: pointer;
+}
+.crumb-on {
+  color: var(--brand-900);
+  font-weight: 700;
+}
+.breeds-hint {
+  margin: 0;
+  font-size: 0.86em;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+}
+.facts dt {
+  color: var(--ink-soft);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}

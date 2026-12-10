@@ -1,0 +1,97 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+}
+.settings-nav-item {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-nav-item:hover {
+  background: var(--surface-2);
+}
+.settings-nav-on,
+.settings-nav-on:hover {
+  background: var(--brand-700);
+  color: #fff;
+  font-weight: 650;
+}
+.settings-head p {
+  margin: 2px 0 12px;
+}
+.settings-section[hidden] {
+  display: none;
+}
+.settings-section .card + .card {
+  margin-top: 16px;
+}
+.unit-logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+.unit-logo img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.unit-logo .dropzone-wrap {
+  flex: 1;
+}
+.hours-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+.hours th {
+  text-align: left;
+  padding-right: 12px;
+  font-weight: 600;
+}
+.hours td {
+  padding: 4px 6px;
+}
+.hours .input {
+  width: 120px;
+}
+.holiday-chips {
+  margin-top: 10px;
+}
+.confirm-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.user-units {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.api-counts {
+  margin-bottom: 14px;
+}

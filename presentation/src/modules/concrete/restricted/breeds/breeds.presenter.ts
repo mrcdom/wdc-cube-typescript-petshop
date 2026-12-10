@@ -1,0 +1,149 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Presenter de `/loja/racas` (Raças): a taxonomia (carregada uma vez) e a raça em foco, no endereço. Escolher
+ * uma raça na árvore ou no gráfico muda o foco (estado + `updateHistory`, sem flip).
+ */
+import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
+import type { RootPresenter } from '../../../root.presenter';
+import { BreedsApi, type Taxonomy } from './breeds.api';
+import { BreedsKeys } from './breeds.key';
+import { BreedsScope, type TaxonNode } from './breeds.scope';
+
+/** Tela raças. */
+export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
+  private pending = 0;
+  /** A taxonomia em mãos (chega por `deliver`, fora do flip). */
+  private taxonomy: Taxonomy | undefined;
+  /** Pedida? (no diário: um flip que falha a devolve). */
+  private readonly requested = Scope.property(this.scope, false);
+
+  constructor(app: RootPresenter) {
+    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    super(app, untracked(() => new BreedsScope()));
+  }
+
+  override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
+    const keys = new BreedsKeys(this.app, intent);
+    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    if (!(await keys.owner?.allowEntry('racas', intent))) return false;
+    if (initialization) {
+      this.scope.onFocusBreed = this.action(this.onFocusBreed);
+      this.scope.onFocusNode = this.action(this.onFocusNode);
+      this.scope.onRetry = this.action(async () => this.reload());
+    }
+    this.scope.breedId = keys.breed;
+    this.showFocus();
+    keys.parentSlot(this.scope);
+    // a taxonomia não muda com o endereço: pedida uma vez (regra 17)
+    if (!this.requested()) {
+      this.requested(true);
+      this.afterCommit(() => this.load());
+    }
+    return true;
+  }
+
+  override publishParameters(intent: FlipIntent): void {
+    const keys = new BreedsKeys(this.app, intent);
+    keys.breed = this.scope.breedId;
+  }
+
+  protected async onFocusBreed(id: number): Promise<void> {
+    if (!this.taxonomy?.breeds.some((breed) => breed.id === id) || id === this.scope.breedId) return;
+    this.scope.breedId = id;
+    this.showFocus();
+    this.updateHistory(); // mesmo place: sem flip (regra 7)
+  }
+
+  protected async onFocusNode(nodeId: string): Promise<void> {
+    const breed = /^b:(\d+)$/.exec(nodeId);
+    if (breed) {
+      await this.onFocusBreed(Number(breed[1]));
+      return;
+    }
+    // espécie ou grupo: só o gráfico vai até ele (não é identidade da tela)
+    if (this.findNode(nodeId)) this.scope.centerId = nodeId;
+  }
+
+  private reload(): void {
+    this.scope.loading = true;
+    this.scope.error = '';
+    // pedida de novo: uma viagem que passe por aqui não pede outra vez
+    this.requested(true);
+    void this.load();
+  }
+
+  private async load(): Promise<void> {
+    const token = ++this.pending;
+    await this.deliver(
+      BreedsApi.INSTANCE.taxonomy(),
+      (taxonomy) => {
+        if (token !== this.pending) return;
+        this.taxonomy = taxonomy;
+        this.scope.loading = false;
+        // a falha anterior não vale mais (a nova tentativa pode vir de uma viagem, sem o "Tentar de novo")
+        this.scope.error = '';
+        this.scope.tree = treeOf(taxonomy);
+        const pets = taxonomy.species.reduce((sum, s) => sum + s.petCount, 0);
+        this.scope.summary = `${taxonomy.species.length} espécies, ${taxonomy.breeds.length} raças e ${pets.toLocaleString('pt-BR')} pets cadastrados`;
+        this.showFocus();
+      },
+      (caught) => {
+        if (token !== this.pending) return;
+        this.scope.loading = false;
+        this.scope.error = caught instanceof Error ? caught.message : String(caught);
+        this.requested(false);
+      },
+    );
+  }
+
+  /** Mostra a raça em foco (se a taxonomia já chegou); um id que não existe fica só no endereço. */
+  private showFocus(): void {
+    const taxonomy = this.taxonomy;
+    const breed = taxonomy?.breeds.find((b) => b.id === this.scope.breedId);
+    if (!taxonomy || !breed) {
+      this.scope.focusName = '';
+      this.scope.facts = [];
+      this.scope.centerId = 'raiz';
+      return;
+    }
+    const species = taxonomy.species.find((s) => s.id === breed.speciesId);
+    const groupPets = taxonomy.breeds.filter((b) => b.speciesId === breed.speciesId && b.group === breed.group).reduce((sum, b) => sum + b.petCount, 0);
+    const share = species?.petCount ? Math.round((breed.petCount / species.petCount) * 1000) / 10 : 0;
+    this.scope.focusName = breed.name;
+    this.scope.centerId = `b:${breed.id}`;
+    this.scope.facts = [
+      ['Espécie', species?.name ?? breed.speciesId],
+      ['Grupo', breed.group],
+      ['Pets cadastrados', breed.petCount.toLocaleString('pt-BR')],
+      ['Na espécie', `${share.toLocaleString('pt-BR')}% dos pets`],
+      ['No grupo', `${groupPets.toLocaleString('pt-BR')} pets`],
+    ];
+  }
+
+  private findNode(id: string, node: TaxonNode | undefined = this.scope.tree): TaxonNode | undefined {
+    if (!node) return undefined;
+    if (node.id === id) return node;
+    for (const child of node.children) {
+      const found = this.findNode(id, child);
+      if (found) return found;
+    }
+    return undefined;
+  }
+}
+
+/** Monta a árvore espécie → grupo → raça. */
+function treeOf(taxonomy: Taxonomy): TaxonNode {
+  let groupCode = 20000;
+  const species = taxonomy.species.map((s, index): TaxonNode => {
+    const breeds = taxonomy.breeds.filter((b) => b.speciesId === s.id);
+    const groups = [...new Set(breeds.map((b) => b.group))].map((group): TaxonNode => {
+      const children = breeds
+        .filter((b) => b.group === group)
+        .map((b): TaxonNode => ({ id: `b:${b.id}`, code: b.id, name: b.name, pets: b.petCount, kind: 'raca', children: [] }));
+      return { id: `g:${s.id}:${group}`, code: groupCode++, name: group, pets: children.reduce((sum, c) => sum + c.pets, 0), kind: 'grupo', children };
+    });
+    return { id: `s:${s.id}`, code: 10000 + index, name: s.name, pets: s.petCount, kind: 'especie', children: groups };
+  });
+  return { id: 'raiz', code: 0, name: 'Espécies', pets: species.reduce((sum, s) => sum + s.pets, 0), kind: 'especie', children: species };
+}

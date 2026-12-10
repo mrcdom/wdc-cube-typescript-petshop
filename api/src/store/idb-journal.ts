@@ -1,0 +1,103 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * O diário no IndexedDB (banco `petshop-api` v1): `changes` (chave `coleção/chave`), `blobs` (fotos e
+ * anexos) e `meta` (data-âncora, versão da semente, configuração da demo). É a única persistência que
+ * o service worker tem; o navegador o encerra depois de ocioso, e a base é refeita da semente mais
+ * estas alterações.
+ */
+import { changeId, type Change, type Journal, type JournalMeta, type StoredBlob } from './journal';
+
+const DB_NAME = 'petshop-api';
+const META_KEY = 'meta';
+
+function promised<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function done(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? new Error('Transação abortada.'));
+  });
+}
+
+/** Diário no IndexedDB. */
+export class IdbJournal implements Journal {
+  #db: Promise<IDBDatabase> | undefined;
+
+  constructor(private readonly factory: IDBFactory = indexedDB) {}
+
+  #open(): Promise<IDBDatabase> {
+    this.#db ??= new Promise((resolve, reject) => {
+      const request = this.factory.open(DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        db.createObjectStore('changes', { keyPath: 'id' });
+        db.createObjectStore('blobs', { keyPath: 'id' });
+        db.createObjectStore('meta');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return this.#db;
+  }
+
+  async load(): Promise<{ meta: JournalMeta | undefined; changes: Change[] }> {
+    const db = await this.#open();
+    const tx = db.transaction(['changes', 'meta'], 'readonly');
+    const [rows, meta] = await Promise.all([
+      promised(tx.objectStore('changes').getAll() as IDBRequest<(Change & { id: string })[]>),
+      promised(tx.objectStore('meta').get(META_KEY) as IDBRequest<JournalMeta | undefined>),
+    ]);
+    return { meta, changes: rows.map(({ collection, key, value }) => ({ collection, key, value })) };
+  }
+
+  async write(changes: readonly Change[]): Promise<void> {
+    if (!changes.length) return;
+    const db = await this.#open();
+    const tx = db.transaction('changes', 'readwrite');
+    const store = tx.objectStore('changes');
+    for (const change of changes) store.put({ id: changeId(change), ...change });
+    await done(tx);
+  }
+
+  async writeMeta(meta: JournalMeta): Promise<void> {
+    const db = await this.#open();
+    const tx = db.transaction('meta', 'readwrite');
+    tx.objectStore('meta').put(meta, META_KEY);
+    await done(tx);
+  }
+
+  async putBlob(blob: StoredBlob): Promise<void> {
+    const db = await this.#open();
+    const tx = db.transaction('blobs', 'readwrite');
+    tx.objectStore('blobs').put(blob);
+    await done(tx);
+  }
+
+  async getBlob(id: number): Promise<StoredBlob | undefined> {
+    const db = await this.#open();
+    return promised(db.transaction('blobs', 'readonly').objectStore('blobs').get(id) as IDBRequest<StoredBlob | undefined>);
+  }
+
+  async clear(): Promise<void> {
+    const db = await this.#open();
+    const tx = db.transaction(['changes', 'blobs'], 'readwrite');
+    tx.objectStore('changes').clear();
+    tx.objectStore('blobs').clear();
+    await done(tx);
+  }
+
+  async size(): Promise<{ changes: number; blobBytes: number }> {
+    const db = await this.#open();
+    const tx = db.transaction(['changes', 'blobs'], 'readonly');
+    const changes = await promised(tx.objectStore('changes').count());
+    const blobs = await promised(tx.objectStore('blobs').getAll() as IDBRequest<StoredBlob[]>);
+    return { changes, blobBytes: blobs.reduce((sum, blob) => sum + blob.data.byteLength, 0) };
+  }
+}

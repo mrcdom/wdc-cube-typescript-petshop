@@ -1,0 +1,22 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Scope de `/loja/pdv/recibo` (Recibo): o recibo da venda paga, para imprimir.
+ */
+import { Observable, observe, Scope } from 'wdc-cube';
+
+/** Diálogo do recibo (`/loja/pdv/recibo`). */
+@Observable
+export class PosReceiptScope extends Scope {
+  @observe() title = 'Recibo';
+  /** Venda (do endereço). */
+  @observe() receiptSale?: number;
+  @observe() loading = false;
+  @observe() error = '';
+  /** O recibo em HTML (documento inteiro, gerado pela API). */
+  @observe() html = '';
+
+  /** Fecha o recibo e volta ao PDV, pronto para a próxima venda. */
+  onClose = Scope.ASYNC_ACTION;
+  onRetry = Scope.ASYNC_ACTION;
+}

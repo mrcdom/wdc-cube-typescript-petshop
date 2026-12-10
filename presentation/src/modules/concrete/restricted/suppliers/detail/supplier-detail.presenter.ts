@@ -1,0 +1,256 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Presenter de `/loja/fornecedores/ficha`: o cadastro do fornecedor (inclusão, alteração, exclusão) e
+ * os pedidos de compra. O diálogo de pedido avisa a ficha (`refreshOrders`) depois de gravar.
+ */
+import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
+import { ApiError } from '../../../../../domain/index';
+import type { RootPresenter } from '../../../../root.presenter';
+import { orderGridRow } from '../supplier-format';
+import { SuppliersApi, type SupplierDraft, type SupplierRow } from '../suppliers.api';
+import { SupplierListKeys } from '../list/supplier-list.key';
+import { SupplierOrderKeys } from './order/supplier-order.key';
+import { SupplierDetailKeys } from './supplier-detail.key';
+import { SupplierDetailScope, type ContactField, type ContactRow } from './supplier-detail.scope';
+
+/** Os valores do formulário, para saber se mudou. */
+type FormValues = Pick<SupplierDetailScope, 'name' | 'cnpj' | 'leadDaysText' | 'contacts'>;
+
+/** Ficha do fornecedor. */
+export class SupplierDetailPresenter extends CubePresenter<RootPresenter, SupplierDetailScope> {
+  private pending = 0;
+  private ordersPending = 0;
+  private loaded: FormValues | undefined;
+  private loadedId: number | 'novo' | undefined;
+  private nextKey = 1;
+
+  constructor(app: RootPresenter) {
+    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    super(app, untracked(() => new SupplierDetailScope()));
+  }
+
+  override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
+    const keys = new SupplierDetailKeys(this.app, intent);
+    keys.screen = this;
+    if (initialization) this.bindActions();
+    this.scope.supplier = keys.supplier;
+    const wanted = keys.supplier ?? 'novo';
+    if (wanted !== this.loadedId) this.scope.loading = true;
+    keys.parentSlot(this.scope);
+    // abrir e fechar o pedido passa por aqui: o cadastro em mãos vale (regra 17)
+    if (wanted !== this.loadedId) this.afterCommit(() => this.load(keys.supplier));
+    return true;
+  }
+
+  override publishParameters(intent: FlipIntent): void {
+    const keys = new SupplierDetailKeys(this.app, intent);
+    keys.supplier = this.scope.supplier;
+  }
+
+  /** Quem gravou um pedido avisa: recarrega os pedidos. */
+  refreshOrders(): void {
+    if (this.scope.supplier !== undefined) this.loadOrders(this.scope.supplier);
+  }
+
+  private bindActions(): void {
+    const scope = this.scope;
+    const sync = (field: 'name' | 'cnpj' | 'leadDaysText') => (value: string) =>
+      untracked(() => {
+        scope[field] = field === 'cnpj' ? value.replace(/\D/g, '') : value;
+        scope.dirty = this.changed();
+      });
+    scope.onSyncName = sync('name');
+    scope.onSyncCnpj = sync('cnpj');
+    scope.onSyncLead = sync('leadDaysText');
+    scope.onEditContact = this.action(this.onEditContact);
+    scope.onAddContact = this.action(this.onAddContact);
+    scope.onRemoveContact = this.action(this.onRemoveContact);
+    scope.onSave = this.action(this.onSave);
+    scope.onDiscard = this.action(this.onDiscard);
+    scope.onDelete = this.action(this.onDelete);
+    scope.onBack = this.action(this.onBack);
+    scope.onOpenOrder = this.action(this.onOpenOrder);
+    scope.onNewOrder = this.action(this.onNewOrder);
+  }
+
+  protected async onEditContact(key: string, field: ContactField, value: string): Promise<void> {
+    const clean = field === 'phone' ? value.replace(/\D/g, '').slice(0, 11) : value.trim().slice(0, field === 'email' ? 120 : 60);
+    this.scope.contacts = this.scope.contacts.map((c) => (c.key === key ? { ...c, [field]: clean } : c));
+    this.scope.dirty = this.changed();
+  }
+
+  protected async onAddContact(): Promise<void> {
+    this.scope.contacts = [...this.scope.contacts, { key: `n${this.nextKey++}`, name: '', phone: '', email: '' }];
+    this.scope.dirty = this.changed();
+  }
+
+  protected async onRemoveContact(key: string): Promise<void> {
+    this.scope.contacts = this.scope.contacts.filter((c) => c.key !== key);
+    this.scope.dirty = this.changed();
+  }
+
+  protected async onSave(): Promise<void> {
+    const scope = this.scope;
+    scope.submitted = true;
+    if (!scope.name.trim() || scope.cnpjError || scope.leadError || scope.contactsError) {
+      scope.notice = 'Confira os campos destacados.';
+      return;
+    }
+    const draft: SupplierDraft = {
+      name: scope.name.trim(),
+      cnpj: scope.cnpj,
+      leadDays: Number(scope.leadDaysText.trim()),
+      contacts: scope.contacts.map(({ name, phone, email }) => ({ name: name.trim(), phone, email })),
+    };
+    scope.saving = true;
+    scope.notice = undefined;
+    try {
+      const wasNew = scope.isNew;
+      const saved = wasNew ? await SuppliersApi.INSTANCE.create(draft) : await SuppliersApi.INSTANCE.update(scope.supplier!, draft);
+      scope.supplier = saved.id;
+      this.loadedId = saved.id;
+      this.showSupplier(saved);
+      scope.notice = wasNew ? 'Fornecedor incluído.' : 'Alterações gravadas.';
+      if (wasNew) {
+        this.updateHistory(); // a ficha agora tem id: o endereço acompanha
+        this.loadOrders(saved.id);
+      }
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) scope.notice = caught.message;
+      else throw caught;
+    } finally {
+      scope.saving = false;
+    }
+  }
+
+  protected async onDiscard(): Promise<void> {
+    if (this.loaded) this.showForm(this.loaded);
+    this.scope.submitted = false;
+    this.scope.notice = undefined;
+  }
+
+  protected async onDelete(): Promise<void> {
+    const id = this.scope.supplier;
+    if (id === undefined) return;
+    try {
+      await SuppliersApi.INSTANCE.remove(id);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 409) {
+        this.scope.notice = caught.message;
+        return;
+      }
+      throw caught;
+    }
+    await new SupplierListKeys(this.app).flip();
+  }
+
+  protected async onBack(): Promise<void> {
+    await new SupplierListKeys(this.app).flip();
+  }
+
+  protected async onOpenOrder(orderId: number): Promise<void> {
+    const keys = new SupplierOrderKeys(this.app);
+    keys.order = orderId;
+    await keys.flip();
+  }
+
+  protected async onNewOrder(): Promise<void> {
+    if (this.scope.isNew) return;
+    const keys = new SupplierOrderKeys(this.app);
+    keys.order = undefined;
+    await keys.flip();
+  }
+
+
+  private load(id: number | undefined): void {
+    const token = ++this.pending;
+    this.scope.error = undefined;
+    this.scope.notice = undefined;
+    this.scope.submitted = false;
+    if (id === undefined) {
+      this.loadedId = 'novo';
+      this.scope.loading = false;
+      this.scope.title = '';
+      this.scope.productCount = 0;
+      this.scope.orders = [];
+      this.loaded = { name: '', cnpj: '', leadDaysText: '7', contacts: [] };
+      this.showForm(this.loaded);
+      return;
+    }
+    this.scope.loading = true;
+    void this.deliver(
+      SuppliersApi.INSTANCE.get(id),
+      (supplier) => {
+        if (token !== this.pending) return;
+        this.loadedId = id;
+        this.showSupplier(supplier);
+        this.scope.loading = false;
+      },
+      (caught) => {
+        if (token !== this.pending) return;
+        this.scope.loading = false;
+        this.loadedId = undefined;
+        if (caught instanceof ApiError && caught.status === 404) {
+          this.scope.error = `O fornecedor ${id} não existe (ou foi excluído).`;
+          return;
+        }
+        this.scope.error = 'Não foi possível abrir o fornecedor.';
+        this.app.unexpected('Não foi possível abrir o fornecedor.', caught);
+      },
+    );
+    this.loadOrders(id);
+  }
+
+  private loadOrders(id: number): void {
+    const token = ++this.ordersPending;
+    this.scope.ordersLoading = true;
+    void this.deliver(
+      SuppliersApi.INSTANCE.orders(id),
+      (orders) => {
+        if (token !== this.ordersPending) return;
+        this.scope.orders = orders.map(orderGridRow);
+        this.scope.ordersLoading = false;
+      },
+      (caught) => {
+        if (token !== this.ordersPending) return;
+        this.scope.ordersLoading = false;
+        this.app.unexpected('Não foi possível carregar os pedidos.', caught);
+      },
+    );
+  }
+
+  private showSupplier(supplier: SupplierRow): void {
+    this.scope.title = supplier.name;
+    this.scope.productCount = supplier.productCount;
+    this.loaded = {
+      name: supplier.name,
+      cnpj: supplier.cnpj,
+      leadDaysText: String(supplier.leadDays),
+      contacts: supplier.contacts.map((c) => this.contactRow(c)),
+    };
+    this.showForm(this.loaded);
+  }
+
+  private contactRow(contact: { name: string; phone: string; email: string }): ContactRow {
+    return { key: `c${this.nextKey++}`, ...contact };
+  }
+
+  private showForm(values: FormValues): void {
+    Object.assign(this.scope, values);
+    this.scope.dirty = false;
+  }
+
+  private changed(): boolean {
+    const loaded = this.loaded;
+    const scope = this.scope;
+    if (!loaded) return false;
+    const contacts = (list: readonly ContactRow[]) => JSON.stringify(list.map(({ name, phone, email }) => [name, phone, email]));
+    return (
+      scope.name !== loaded.name ||
+      scope.cnpj !== loaded.cnpj ||
+      scope.leadDaysText !== loaded.leadDaysText ||
+      contacts(scope.contacts) !== contacts(loaded.contacts)
+    );
+  }
+}

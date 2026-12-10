@@ -1,0 +1,27 @@
+{
+  "name": "wdc-cube-petshop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Patas & Cia: pet shop de demonstração da arquitetura wdc-cube, com views em Solid 2 + Kobalte.",
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter petshop-presentation run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-renderer-solid run dev)",
+    "build": "pnpm --filter petshop-presentation run build && pnpm -r --if-present --filter !petshop-presentation run build",
+    "typecheck": "pnpm --filter petshop-presentation run build && pnpm -r --if-present run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rimraf -g \"*/lib\" \"*/build\" \"*/*.tsbuildinfo\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "rimraf": "^6.1.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+lib/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.vite/
+.claude/notes/
+.claude/settings.local.json
+.playwright-mcp/

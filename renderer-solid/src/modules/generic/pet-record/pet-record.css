@@ -1,0 +1,255 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.pet-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pet-head-photo {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.pet-head-text {
+  flex: 1;
+  min-width: 0;
+}
+.pet-back {
+  padding: 0;
+  font-size: 0.88em;
+}
+.pet-head-owner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* resumo e fotos */
+.pet-summary,
+.pet-photos {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.pet-portrait {
+  margin: 0;
+  padding: 10px;
+  text-align: center;
+}
+.pet-portrait img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface-3);
+}
+.pet-portrait figcaption {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--brand-900);
+}
+.props {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  margin: 0;
+  border-top: 1px solid var(--line-soft);
+}
+.props dt,
+.props dd {
+  margin: 0;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.props dt {
+  color: var(--ink-mute);
+}
+
+/* dados */
+.pet-form {
+  max-width: 1000px;
+}
+.pet-sex {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pet-neutered {
+  align-self: end;
+  padding-bottom: 8px;
+}
+
+/* vacinas */
+.vaccine-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-color: var(--brand-600);
+}
+.vaccines-grid {
+  max-height: 50vh;
+}
+
+/* prontuário */
+.notes-attach {
+  display: grid;
+  grid-template-columns: minmax(240px, 360px) 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.attachments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attachments li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.note-head {
+  margin-bottom: 8px;
+  color: var(--brand-800);
+}
+.rich-html p {
+  margin: 0 0 6px;
+}
+
+/* peso */
+.weight-bottom {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.weight-grid {
+  max-height: 320px;
+}
+
+/* genealogia: cada ramo é o nó e, à direita, a coluna dos pais, ligados por traços */
+.pedigree {
+  overflow: auto;
+  padding: 24px;
+  background: var(--surface-2);
+}
+.ped-branch {
+  display: flex;
+  align-items: center;
+}
+.ped-parents {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 36px;
+  padding-left: 18px;
+}
+.ped-parents::before {
+  content: '';
+  position: absolute;
+  left: -36px;
+  top: 50%;
+  width: 36px;
+  border-top: 1.5px solid var(--line);
+}
+.ped-parents::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  border-left: 1.5px solid var(--line);
+}
+.ped-parents > .ped-branch {
+  position: relative;
+}
+.ped-parents > .ped-branch::before {
+  content: '';
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 18px;
+  border-top: 1.5px solid var(--line);
+}
+.ped-node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+.ped-node:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.ped-M {
+  border-left-color: var(--svc-banho);
+}
+.ped-F {
+  border-left-color: var(--svc-estetica);
+}
+.ped-node img {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+}
+.ped-text {
+  display: flex;
+  flex-direction: column;
+}
+.ped-role,
+.ped-detail {
+  font-size: 0.82em;
+  color: var(--ink-mute);
+}
+.offspring {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* galeria */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.gallery-item {
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.gallery-main {
+  border-color: var(--brand-600);
+  box-shadow: 0 0 0 2px var(--brand-100);
+}
+.gallery-item img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.gallery-item figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 900px) {
+  .pet-summary,
+  .pet-photos,
+  .weight-bottom,
+  .notes-attach {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  // Roteador e worker: os tipos do contrato vêm de petshop-presentation/domain.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "exactOptionalPropertyTypes": false,
+    "types": []
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}
