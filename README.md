@@ -2,29 +2,84 @@
 
 Sistema interno fictício de uma rede de pet shops com 4 unidades, usado como aplicação de referência da
 arquitetura [wdc-cube](https://www.npmjs.com/package/wdc-cube) (places, presenters, scopes, endereço derivado do
-estado). As views são em **Solid 2** com **Kobalte**. O backend é uma API HTTP que roda num **service worker** do
-próprio navegador, com dados gerados, sobre os repositórios do framework de persistência WDC (`wdc-framework-domain`
-e `wdc-framework-memory`, por link local de `../wdc-cube-typescript/libs`). Ver [docs/plano-backends.md](docs/plano-backends.md).
+estado). As views são em **Solid 2** com **Kobalte**. A mesma API REST (regras em `core`) tem dois backends, sobre o
+framework de persistência WDC (`wdc-framework-*`, por link local de `../wdc-cube-typescript/libs`). Ver
+[docs/plano-backends.md](docs/plano-backends.md).
 
-## Como rodar
+## Duas distribuições
+
+| | Autocontida (`app-standalone`) | Cliente-servidor (`app-spa` + `backend-nest`) |
+| --- | --- | --- |
+| API | service worker do próprio navegador | NestJS 12 (Node) |
+| Dados | memória (`wdc-framework-memory`), alterações num diário no IndexedDB | PostgreSQL 19 (`wdc-framework-sql` + `wdc-framework-persistence`, `pg`) |
+| Como sobe | `pnpm dev` | `docker compose up` (ou o Nest local + `pnpm dev:spa`) |
+
+Usuários (senha **`petshop`**): `ana` (gerente), `bruno` (recepção), `carla` (veterinário), `davi` (banho e tosa),
+`elisa` (caixa).
+
+### Autocontida
 
 ```bash
 pnpm install
-pnpm dev        # compila a apresentação, mantém um tsc -w e sobe o Vite
+pnpm dev        # compila a apresentação e os dados em memória, mantém os tsc -w e sobe o Vite
 ```
 
-Abra <http://127.0.0.1:5181/>. Usuários (senha **`petshop`**): `ana` (gerente), `bruno` (recepção), `carla`
-(veterinário), `davi` (banho e tosa), `elisa` (caixa).
+Abra <http://127.0.0.1:5181/>. Nada além do navegador: a API roda no service worker.
+
+### Cliente-servidor em Docker (Colima serve)
+
+```bash
+pnpm install
+pnpm docker:prepare            # empacota as bibliotecas do framework em vendor/ (ver abaixo)
+docker compose up -d --build   # db (postgres:19) → api (Nest) → web (nginx com o SPA)
+```
+
+Abra <http://localhost:8080/>. Na primeira partida a API cria o esquema e carrega a semente (~1,2 s); as alterações
+ficam no volume `petshop_pgdata` (sobrevivem a `docker compose down`; `down -v` apaga). `pnpm docker:up` faz os dois
+passos.
+
+| Serviço | Imagem | Porta no hospedeiro |
+| --- | --- | --- |
+| `db` | `postgres:19`, volume `pgdata`, healthcheck `pg_isready` | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
+| `api` | `backend-nest/Dockerfile`: Node 24 alpine + `dist/` (servidor num arquivo só), healthcheck `GET /api/saude` | — (só na rede do compose) |
+| `web` | `app-spa/Dockerfile`: nginx com o build do SPA; `/api/` → `api:3000` | `8080` (`PETSHOP_WEB_PORT`) |
+
+Variáveis da API (`backend-nest/src/main.ts`): `DATABASE_URL` (padrão
+`postgres://postgres:petshop@127.0.0.1:5432/petshop`), `PG_POOL_MAX` (10), `PORT` (3000), `HOST` (0.0.0.0), `TZ` (o
+relógio da demonstração é o local; no compose, `PETSHOP_TZ`, padrão `America/Sao_Paulo`). A latência e a falha
+simuladas da demonstração começam desligadas no servidor (ligam-se em Configurações → Demonstração).
+`pnpm --filter petshop-backend-nest seed` semeia a base de novo.
+
+**Bibliotecas do framework no Docker.** Enquanto `wdc-framework-*` não estão no npm, os pacotes as pedem por
+`link:../../wdc-cube-typescript/libs/...`, fora do contexto de build. `pnpm docker:prepare`
+(`scripts/docker-prepare.mjs`) roda `pnpm pack` em cada uma para `vendor/<nome>.tgz` (ignorada pelo git;
+`WDC_LIBS` muda a pasta de origem), e os Dockerfiles acrescentam, só dentro da imagem, um `overrides` que troca cada
+biblioteca pelo pacote de `vendor/` (`scripts/docker-overrides.mjs`). Quando forem publicadas, basta trocar os `link:`
+pela versão e apagar esse passo.
+
+### Desenvolvimento do SPA com o Nest
+
+```bash
+docker compose up -d db                                                   # só o PostgreSQL, em 127.0.0.1:5433
+DATABASE_URL=postgres://postgres:petshop@127.0.0.1:5433/petshop pnpm dev:nest   # API em :3000
+pnpm dev:spa                                                              # SPA em http://127.0.0.1:5182/, /api → :3000
+```
+
+`pnpm dev:nest` compila e empacota o backend e o sobe (`petshop-backend-nest start:dev`); o Vite do SPA repassa
+`/api` para `PETSHOP_API` (padrão `http://127.0.0.1:3000`).
+
+### Verificação
 
 ```bash
 pnpm typecheck  # todos os pacotes
-pnpm test       # apresentação (sem DOM) e suíte HTTP da API (Node), sobre a memória e o SQL (PGlite)
+pnpm test       # apresentação (sem DOM) e a suíte HTTP da API (Node) sobre cada backend
 pnpm build
 ```
 
-A suíte da API (`api-test`) roda a mesma bateria sobre cada backend: memória e PGlite sempre; um PostgreSQL 19 real
-quando `PETSHOP_PG_URL` está definida (cada teste trabalha numa cópia de um banco modelo semeado, apagada no fim).
-Com o Docker (ou o Colima):
+A suíte da API (`api-test`) roda a mesma bateria (`test/common`) sobre cada backend: o roteador do núcleo com a
+memória e com o SQL no PGlite, e o **aplicativo Nest** (em processo, por HTTP) sobre o PGlite — sempre; e o SQL e o
+Nest num PostgreSQL 19 real quando `PETSHOP_PG_URL` está definida (cada teste trabalha numa cópia de um banco modelo
+semeado, apagada no fim):
 
 ```bash
 docker run -d --rm --name petshop-pg -e POSTGRES_PASSWORD=petshop -p 55433:5432 postgres:19
@@ -42,12 +97,17 @@ data-memory/         petshop-data-memory — repositórios em memória (wdc-fram
                      service worker
 data-sql/            petshop-data-sql — esquema PostgreSQL (migrações), tabelas tipadas e repositórios sobre
                      wdc-framework-sql, carga da semente, backend sobre wdc-framework-persistence
-api-test/            petshop-api-test — suíte HTTP comum (roteador do core sobre data-memory e sobre data-sql)
+backend-nest/        petshop-backend-nest — aplicativo NestJS sobre data-sql: controladores, guarda de sessão e perfil,
+                     contexto por pedido, filtro de exceções, transações; Dockerfile
+api-test/            petshop-api-test — suíte HTTP comum (roteador do core sobre data-memory e data-sql; o Nest)
 presentation/        petshop-presentation — places, keys, presenters, scopes, domínio (só .ts, sem view)
 presentation-test/   petshop-presentation-test — testes da apresentação, sem DOM (Vitest + wdc-cube-test)
 views-solid/         petshop-views-solid — views Solid 2 + Kobalte e a partida comum (código-fonte, sem build próprio)
 app-standalone/      petshop-app-standalone — autocontido: views + API no service worker (`pnpm dev`, porta 5181)
-app-spa/             petshop-app-spa — SPA comum: views + backend em /api (`pnpm dev:spa`, porta 5182)
+app-spa/             petshop-app-spa — SPA comum: views + backend em /api (`pnpm dev:spa`, porta 5182); Dockerfile e
+                     nginx.conf da imagem `web`
+scripts/             docker-prepare.mjs / docker-overrides.mjs (bibliotecas do framework no build do Docker)
+compose.yaml         db (postgres:19) + api (Nest) + web (nginx)
 ```
 
 - A **apresentação** compila com `tsc -b` para `lib/` (decoradores legados do wdc-cube); o renderer e os testes

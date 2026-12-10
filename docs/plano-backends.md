@@ -42,10 +42,12 @@ repositórios com uma biblioteca do framework portado do Java (`wdc-framework-*`
 
 ## Fases
 
-1. `core` + `data-memory` com o worker: a distribuição autocontida volta a funcionar igual, agora sobre o framework
-   (a suíte HTTP de hoje passa sem mudar resultados).
-2. `data-sql` (esquema, repositórios) + suíte HTTP no PGlite.
-3. `backend-nest` + Docker compose + `app-spa`; suíte HTTP contra o Nest em PostgreSQL 19; teste no navegador.
+1. ✅ `core` + `data-memory` com o worker: a distribuição autocontida volta a funcionar igual, agora sobre o
+   framework (a suíte HTTP de hoje passa sem mudar resultados).
+2. ✅ `data-sql` (esquema, repositórios) + suíte HTTP no PGlite.
+3. ✅ `backend-nest` + Docker compose + `app-spa`; suíte HTTP contra o Nest em PostgreSQL 19; teste no navegador.
+   Falta: serviços tipados e controladores próprios para as áreas ainda atendidas pelo adaptador genérico (ver
+   "Estado da fase 3").
 4. Documentação (README, `docs/levantamento.md`).
 
 ## Estado da fase 1 (base pronta)
@@ -178,3 +180,86 @@ Ajustes no núcleo (hipóteses que só a memória sustentava):
 - `productRows` lê categorias, fornecedores e estoque uma vez (`productRowsOf`), em vez de várias leituras por produto.
 - O painel não usa mais o sentinela `'...T23:59\u0000'` (o PostgreSQL recusa o caractere nulo): "depois de hoje" é
   `start >= amanhã`.
+
+## Estado da fase 3 (backend-nest + Docker)
+
+```
+backend-nest/  petshop-backend-nest
+  src/create-app.ts                 createPetshopApp({ pool, ... }): SqlBackend + Server do núcleo + AppModule
+  src/main.ts / seed.ts             partida (pg.Pool de DATABASE_URL, espera o banco, migra/semeia) / semente de novo
+  src/app.module.ts                 provedores globais, middleware, guarda, interceptadores e filtro; áreas em ordem
+  src/request-context.ts            AsyncLocalStorage: idioma, relógio, usuário → DataContext → PetshopData
+  src/request-context.middleware.ts abre o contexto e lê o corpo (o analisador do Nest fica desligado)
+  src/session.guard.ts              token `Bearer demo.<id>.<x>`, perfis (`@Public`, `@Profiles`, ou os da rota do núcleo)
+  src/interceptors.ts               Response do núcleo → Express; latência/falha simuladas; transação `required`
+  src/http-error.filter.ts          `{ code, message }` com os estados do roteador neutro
+  src/pipes.ts                      IdPipe (404), ObjectBodyPipe (400 badJson/notObject), LenientBodyPipe
+  src/session/, src/units/          controladores tipados (@Get/@Post/@Put/@Delete, @Param, @Body, @Headers)
+  src/health.controller.ts          GET /api/saude (healthcheck do compose)
+  src/core-routes/                  o adaptador genérico: @All('*path') sobre a tabela de rotas do núcleo
+  build.mjs                         esbuild: dist/main.js com tudo dentro (a imagem não tem node_modules)
+  Dockerfile
+app-spa/Dockerfile, nginx.conf      imagem `web`
+compose.yaml                        db (postgres:19, volume, healthcheck) → api (healthy) → web (:8080)
+scripts/docker-*.mjs                bibliotecas do framework por vendor/ no build da imagem
+```
+
+Decisões:
+
+- **Fronteira núcleo × Nest: serviços tipados onde já foram extraídos, adaptador genérico no resto.** Extrair os
+  serviços de todas as áreas de uma vez seria reescrever as ~100 rotas (≈3 mil linhas) do núcleo numa fase que é de
+  infraestrutura. Ficou assim:
+  - `core/src/services/` — funções `(caller: Caller, id: number, body: Body) → Promise<TipoDoContrato>` com a
+    validação e as regras; `Caller = { data, user }` (o `Ctx` do roteador neutro também serve). Feitas: **sessão**
+    (`sessionService`) e **unidades/usuários** (`unitService`, com os perfis em `UNIT_PROFILES`). O roteador neutro
+    dessas áreas virou só transporte (`resources/session.ts`, `resources/units.ts`), e o Nest tem controladores
+    próprios que chamam as mesmas funções.
+  - As demais áreas (tutores, agenda, catálogo, vendas, campanhas, relatórios, arquivos, demonstração) passam pelo
+    `CoreRoutesController` (`@All('*path')`, registrado por último), que acha a rota na tabela do núcleo e roda
+    `run(ctx)` com um `Ctx` montado do pedido. Não é uma casca: o pedido atravessa o mesmo pipeline do Nest (contexto
+    por pedido, guarda com os perfis da rota do núcleo, simulação, transação, filtro). O que lhe falta é o Nest
+    "ver" cada rota (decoradores, documentação OpenAPI, pipes por parâmetro).
+  - **Para terminar, por área:** mover as funções de `resources/<área>.ts` para `services/<área>.ts` com assinatura
+    tipada (sem `Ctx`: ids numéricos, corpo como `Body`, consultas como um objeto de filtros lido por uma função de
+    transporte comum ao worker e ao Nest), deixar a rota do núcleo como transporte, criar `src/<área>/` no Nest com
+    os controladores. Rotas que devolvem `Response` (arquivos, SVG, CSV, 202 das tarefas) precisam de um tipo de
+    resultado neutro (`{ status, type, body }`) ou de `@Res()` no controlador. As tarefas lentas (`Server.tasks`) e a
+    demonstração (`backend.demo`) podem virar provedores do Nest. Quando todas migrarem, o adaptador genérico sai.
+- **Contexto por pedido:** `AsyncLocalStorage` com o idioma (`Accept-Language`), o relógio (do `Server` do núcleo:
+  os testes fixam hoje/agora) e o usuário; os dados são abertos nele (`backend.open(DataContext)`) e reabertos com o
+  usuário quando a guarda autentica.
+- **Corpo:** o analisador do Nest fica desligado; o middleware lê o corpo inteiro e tenta JSON sem olhar o
+  `Content-Type` (a regra do roteador neutro). Só quem exige objeto recusa JSON malformado.
+- **Transação:** interceptador; todo pedido que não é GET roda em `data.transactions.required` (o
+  `TransactionServiceImpl` do framework). A `Response` do núcleo só é escrita no Express depois do commit.
+- **Simulação da demonstração** desligada por padrão no servidor (`SERVER_DEMO_CONFIG`, só na primeira carga; a
+  configuração gravada no banco vale).
+- **Empacotamento:** o núcleo e os dados são publicados com importações relativas sem extensão (resolução
+  "Bundler"), que o Node não segue. O tsc gera `lib/` (tipos; a suíte da API lê) e o esbuild gera `dist/main.js` com
+  tudo dentro, inclusive o Nest e o pg (3,6 MB): a imagem final é `node:24-alpine` + `dist/`.
+- **Bibliotecas do framework no Docker:** `vendor/` por `pnpm pack` + `overrides` só na imagem (ver o README).
+- **Builder clássico:** o Docker do Colima nesta máquina não tem o buildx; os Dockerfiles não usam recursos do
+  BuildKit (cache de montagem).
+- **Prova:** `api-test` roda `test/common` contra o Nest em processo (porta livre, `fetch`) sobre o PGlite (sempre)
+  e o PostgreSQL 19 (`PETSHOP_PG_URL`).
+
+Leituras uma a uma (apontadas na fase 2), medidas no Nest + PostgreSQL 19 e resolvidas com versões em lote das linhas
+(`customerRows`, `petRows`, `saleRows`, e o `/estoque` lendo produtos, categorias e fornecedores uma vez):
+
+| Rota | Antes | Depois |
+| --- | --- | --- |
+| `GET /tutores` (2400) | 1,3 s | 0,2 s |
+| `GET /pets` (3600) | 5,1 s | 0,03 s |
+| `GET /vendas`, `/vendas/exportacao` | 16 s | 0,1 s |
+| `GET /estoque` (5000) | 5,1 s | 0,03 s |
+| `GET /produtos` | 0,04 s | (já em lote na fase 2) |
+
+As demais rotas GET ficaram abaixo de 0,1 s. Pendências:
+
+- `/tutores` (0,2 s) ainda calcula a situação de todos os tutores para filtrar e ordenar no serviço; com mais
+  volume, a situação e a contagem de pets iriam para o SQL.
+- Na suíte sobre o PostgreSQL, o pg avisa (`DeprecationWarning`: "client.query() when the client is already
+  executing a query", removido no pg 9): consultas simultâneas na mesma conexão — o caso de um `Promise.all` de
+  leituras dentro de uma transação. Funciona (o pg enfileira), mas o executor da transação do
+  `wdc-framework-persistence` deveria serializar as consultas da conexão (ou o núcleo evitar `Promise.all` em
+  transação). Não investigado a fundo.
