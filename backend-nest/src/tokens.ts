@@ -9,7 +9,7 @@ import type { PetshopBackend, Server, ServerOptions } from 'petshop-core';
 
 /** O backend de dados (`SqlBackend`). */
 export const BACKEND = Symbol('PetshopBackend');
-/** O servidor neutro do núcleo: relógio, tarefas lentas, tabela de rotas (o adaptador genérico). */
+/** O servidor neutro do núcleo: relógio, tarefas lentas, o que os Resources recebem em `ResourceDeps`. */
 export const CORE_SERVER = Symbol('CoreServer');
 /** Opções do servidor (relógio, espera da latência simulada). */
 export const SERVER_OPTIONS = Symbol('ServerOptions');

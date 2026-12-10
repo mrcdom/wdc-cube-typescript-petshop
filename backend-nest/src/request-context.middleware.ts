@@ -4,9 +4,9 @@
  * Abre o contexto do pedido (`RequestContext`) e lê o corpo. O analisador de corpo do Nest fica desligado: o corpo
  * é lido aqui, inteiro, para valer a mesma regra do roteador neutro — o JSON é lido pela rota que o pede, sem olhar
  * o `Content-Type`, e um JSON malformado só é erro (400 `request.badJson`) se a rota exigir um objeto (o
- * Resource decide: `objectBody` ou `lenientBody`). `req.body` fica com o valor lido (`FormData` no multipart, ou `BAD_FORM`), `BAD_JSON` (do núcleo) ou
- * `undefined` (vazio); `req.rawBody`, com os bytes
- * (o adaptador genérico refaz o `Request` com eles: formulários e CSV).
+ * Resource decide: `objectBody` ou `lenientBody`). `req.body` fica com o valor lido (`FormData` no multipart, ou
+ * `BAD_FORM`), `BAD_JSON` (do núcleo) ou `undefined` (vazio); `req.rawBody`, com os bytes (a planilha CSV da
+ * importação, lida como veio).
  */
 import { Inject, Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';

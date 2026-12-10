@@ -2,14 +2,14 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * O módulo raiz: o backend de dados e o servidor do núcleo como provedores globais, o middleware de contexto, a
- * guarda, os interceptadores e o filtro globais, e as áreas — primeiro as tipadas, por último o adaptador genérico
+ * guarda, os interceptadores e o filtro globais, e as áreas — um controlador por assunto e, por último, o 404/405
  * (o Express procura as rotas na ordem de registro).
  */
 import { Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { CatalogModule } from './catalog/catalog.controller';
-import { CoreRoutesModule } from './core-routes/core-routes.controller';
 import { DemoModule } from './demo/demo.controller';
+import { FallbackModule } from './fallback.controller';
 import { CustomersModule } from './customers/customers.controller';
 import { FilesModule } from './files/files.controller';
 import { HealthModule } from './health.controller';
@@ -35,7 +35,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       global: true,
-      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CampaignsModule, ReportsModule, DemoModule, ScheduleModule, SalesModule, CashModule, CustomersModule, PetsModule, CatalogModule, StockModule, SuppliersModule, CoreRoutesModule],
+      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CampaignsModule, ReportsModule, DemoModule, ScheduleModule, SalesModule, CashModule, CustomersModule, PetsModule, CatalogModule, StockModule, SuppliersModule, FallbackModule],
       providers: [
         { provide: BACKEND, useValue: backend },
         { provide: CORE_SERVER, useValue: server },

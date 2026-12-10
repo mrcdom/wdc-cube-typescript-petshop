@@ -3,8 +3,8 @@
  *
  * Os interceptadores globais, de fora para dentro:
  *
- * 1. `WebResponseInterceptor` — o adaptador genérico devolve a `Response` (Fetch) do núcleo; ela é escrita no Express
- *    só aqui, depois do commit.
+ * 1. `WebResponseInterceptor` — os métodos das ações devolvem a `Response` (Fetch) do Outcome; ela é escrita no
+ *    Express só aqui, depois do commit.
  * 2. `SimulationInterceptor` — latência e falha simuladas da demonstração (`/_demo/config`); desligadas por padrão no
  *    servidor (a configuração inicial é zero), as rotas da demonstração nunca as sofrem.
  * 3. `TransactionInterceptor` — todo pedido que não é GET roda em `required` (o `TransactionServiceImpl` do
@@ -15,7 +15,6 @@ import { Reflector } from '@nestjs/core';
 import type { Request, Response as ExpressResponse } from 'express';
 import { HttpError, msg, type PetshopBackend, type ServerOptions } from 'petshop-core';
 import { from, lastValueFrom, mergeMap, of, type Observable } from 'rxjs';
-import { CORE_ADAPTER, coreMatchOf } from './core-routes/core-routes';
 import { ACTION } from './actions';
 import { RequestContext } from './request-context';
 import { BACKEND, NO_SIMULATION, SERVER_OPTIONS } from './tokens';
@@ -58,10 +57,6 @@ export class SimulationInterceptor implements NestInterceptor {
     const targets = [context.getHandler(), context.getClass()];
     const action = this.reflector.getAllAndOverride<{ simulated: boolean } | undefined>(ACTION, targets);
     if (action) return action.simulated;
-    if (this.reflector.getAllAndOverride<boolean>(CORE_ADAPTER, targets)) {
-      const match = coreMatchOf(context.switchToHttp().getRequest<Request>());
-      return typeof match === 'object' && match.route.simulate !== false;
-    }
     return !this.reflector.getAllAndOverride<boolean>(NO_SIMULATION, targets);
   }
 }
