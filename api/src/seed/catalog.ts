@@ -17,11 +17,15 @@ export const PRODUCT_COUNT = 5000;
 export const SUPPLIER_COUNT = 80;
 
 /** As tags (códigos, como o endereço as leva) e o nome de cada uma. */
-export const TAG_LABELS: Record<string, string> = {
-  caes: 'Cães', gatos: 'Gatos', aves: 'Aves', roedores: 'Roedores', peixes: 'Peixes', repteis: 'Répteis',
-  filhote: 'Filhote', adulto: 'Adulto', senior: 'Sênior', castrados: 'Castrados', premium: 'Premium',
-  'super-premium': 'Super premium', natural: 'Natural', hipoalergenico: 'Hipoalergênico', 'grain-free': 'Grain free',
-  'sem-corantes': 'Sem corantes', promocao: 'Promoção', lancamento: 'Lançamento', importado: 'Importado', eco: 'Sustentável',
+export const TAG_LABELS: Record<string, Text> = {
+  caes: tx('Dogs', 'Cães', 'Cani'), gatos: tx('Cats', 'Gatos', 'Gatti'), aves: tx('Birds', 'Aves', 'Uccelli'),
+  roedores: tx('Rodents', 'Roedores', 'Roditori'), peixes: tx('Fish', 'Peixes', 'Pesci'), repteis: tx('Reptiles', 'Répteis', 'Rettili'),
+  filhote: tx('Puppy & kitten', 'Filhote', 'Cuccioli'), adulto: tx('Adult', 'Adulto', 'Adulto'), senior: tx('Senior', 'Sênior', 'Senior'),
+  castrados: tx('Neutered', 'Castrados', 'Sterilizzati'), premium: same('Premium'), 'super-premium': tx('Super premium', 'Super premium', 'Super premium'),
+  natural: tx('Natural', 'Natural', 'Naturale'), hipoalergenico: tx('Hypoallergenic', 'Hipoalergênico', 'Ipoallergenico'),
+  'grain-free': tx('Grain free', 'Grain free', 'Senza cereali'), 'sem-corantes': tx('No artificial colors', 'Sem corantes', 'Senza coloranti'),
+  promocao: tx('On sale', 'Promoção', 'In offerta'), lancamento: tx('New', 'Lançamento', 'Novità'), importado: tx('Imported', 'Importado', 'Importato'),
+  eco: tx('Sustainable', 'Sustentável', 'Sostenibile'),
 };
 interface Leaf {
   nouns: Text[];

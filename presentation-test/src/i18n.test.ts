@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { formatAge, formatDate, formatMoney } from 'petshop-presentation/domain';
 import { I18n, LOCALES, t, type MessageKey } from 'petshop-presentation/i18n';
+import { AppearanceService, preferredLocale } from 'petshop-presentation/settings';
 import { enUS } from '../../presentation/src/i18n/messages/en-US';
 import { itIT } from '../../presentation/src/i18n/messages/it-IT';
 import { ptBR } from '../../presentation/src/i18n/messages/pt-BR';
@@ -48,6 +49,15 @@ describe('i18n', () => {
     expect(t('sections.estoque')).toBe('Magazzino');
     expect(formatAge('2026-01-01', '2026-04-01')).toBe('3 mesi');
     expect(formatDate('2026-12-04')).toBe('04/12/2026');
+  });
+
+  it('quem nunca escolheu fica com o idioma do navegador, ou com o inglês', () => {
+    const idioma = (languages: string[]) => (AppearanceService.INSTANCE.install(() => {}, languages), preferredLocale());
+    expect(idioma(['it-CH', 'en'])).toBe('it-IT');
+    expect(idioma(['fr-FR', 'pt-PT'])).toBe('pt-BR');
+    expect(idioma(['en-GB'])).toBe('en-US');
+    expect(idioma(['de-DE', 'fr'])).toBe('en-US');
+    expect(idioma([])).toBe('en-US');
   });
 
   it('idioma desconhecido volta ao padrão', () => {

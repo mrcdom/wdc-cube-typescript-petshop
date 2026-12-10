@@ -14,6 +14,9 @@ export interface Text {
   it: string;
 }
 
+/** A chave de um idioma num `Text` (`en-US` → `en`). */
+export const textKey = (locale: string): keyof Text => (locale.startsWith('pt') ? 'pt' : locale.startsWith('it') ? 'it' : 'en');
+
 /** Texto nos três idiomas. */
 export const tx = (en: string, pt: string, it: string): Text => ({ en, pt, it });
 

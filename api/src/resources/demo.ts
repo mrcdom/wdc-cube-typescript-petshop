@@ -42,8 +42,9 @@ export const demoRoutes: Route[] = [
     run(ctx) {
       const product = ctx.db.c('produtos').get(svgId(ctx));
       if (!product) throw notFound('product');
+      // o desenho é escolhido pela categoria raiz em português (o mesmo em todo idioma); a marca não se traduz
       const brand = BRANDS.find((b) => product.name.includes(b)) ?? product.name.split(' ')[0]!;
-      return svgResponse(productSvg({ id: product.id, name: product.name, root: categoryPath(ctx.db, product.categoryId)[0] ?? '', brand }));
+      return svgResponse(productSvg({ id: product.id, name: product.name, root: categoryPath(ctx.db.database.view('pt-BR'), product.categoryId)[0] ?? '', brand }));
     },
   },
   {

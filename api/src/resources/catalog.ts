@@ -8,6 +8,7 @@ import { badRequest, conflict, created, HttpError, invalid, notFound } from '../
 import { paginate, textFilter, type Sortable } from '../query';
 import { assertUnit, bodyOf, idParam, listBodyOf, queryChoice, queryId, unitOf, type Ctx, type Route } from '../route';
 import { TAG_LABELS } from '../seed/catalog';
+import { textKey } from '../seed/text';
 import { stockKey } from '../store/schema';
 import { isValidCnpj, isValidEan, onlyDigits } from '../util/text';
 import { bool, int, objects, oneOf, str, strs } from '../validate';
@@ -396,7 +397,7 @@ export const catalogRoutes: Route[] = [
         for (const p of ctx.db.c('produtos').all()) for (const t of p.tags) map.set(t, (map.get(t) ?? 0) + 1);
         return map;
       });
-      return [...counts].map(([tag, count]) => ({ tag, label: TAG_LABELS[tag] ?? tag, count })).sort((a, b) => b.count - a.count);
+      return [...counts].map(([tag, count]) => ({ tag, label: TAG_LABELS[tag]?.[textKey(ctx.db.locale)] ?? tag, count })).sort((a, b) => b.count - a.count);
     },
   },
 

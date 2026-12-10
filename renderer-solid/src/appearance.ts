@@ -47,8 +47,9 @@ export function applyAppearance(appearance: Appearance): void {
 
 /** Na partida: aplica a guardada, instala o serviço e passa a acompanhar o tema do sistema. */
 export function startAppearance(): void {
+  // os idiomas do navegador decidem o idioma de quem ainda não escolheu um
+  AppearanceService.INSTANCE.install(applyAppearance, navigator.languages ?? [navigator.language]);
   I18n.INSTANCE.use(readAppearance().locale);
-  AppearanceService.INSTANCE.install(applyAppearance);
   dark.addEventListener('change', paint);
   applyAppearance(readAppearance());
 }

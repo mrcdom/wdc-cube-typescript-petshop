@@ -107,9 +107,18 @@ com um espaço reservado enquanto o arquivo chega). O pacote principal caiu de 7
   de erro, o recibo e os relatórios no idioma pedido; sem cabeçalho, pt-BR. Os `code` não mudaram, exceto o novo
   `vendas_em_rascunho` (fechamento de caixa com vendas abertas), para o cliente decidir pelo código e não pelo texto.
 - **Plural em pt:** no CLDR o português põe o 0 em `one`; os catálogos pt usam `=1 {…}` para manter "0 pets".
-- **Estado:** concluído. Todas as telas, componentes e a API nos três idiomas. Ficam em português, por serem dados:
-  os tipos de serviço e categorias, nomes de produtos/raças/campanhas, as sugestões de vacina (gravadas na carteira)
-  e as notas gravadas no histórico. O CSV de vendas traduz cabeçalhos, mas mantém `;` e vírgula decimal.
+- **Idioma de quem nunca escolheu:** o do navegador (`navigator.languages`, pelo idioma principal), se for pt, en ou
+  it; senão, inglês. A API, sem `Accept-Language`, responde em inglês.
+- **Dados traduzíveis:** os textos de catálogo da base têm uma coluna por idioma: o campo (`name`) é o inglês, o padrão,
+  e ao lado ficam `name_pt` e `name_it` (`api/src/store/localized.ts`, `TRANSLATABLE`). Cada pedido lê a base por uma
+  visão no seu idioma (coluna do idioma, se preenchida; senão a padrão) e grava na coluna dele; registro novo vale
+  também para a padrão; texto gerado pela API (nota de remarcação) grava as três colunas. Cobertos: espécies, raças
+  (nome e grupo), pelagens, alergias, vacinas, prontuário, serviços e categorias de serviço, notas de atendimento e de
+  eventos, categorias e atributos, produtos (nome e linha), etiquetas, campanhas e notas do caixa. A semente monta os
+  três idiomas com o mesmo sorteio: a visão pt-BR é idêntica à semente antiga (conferido registro a registro).
+- **Ficam iguais em todo idioma:** nomes de pessoas, pets, cidades e marcas, documentos (CPF/CNPJ/CEP), moeda (R$).
+- **Estado:** concluído. O texto que o usuário digita fica no idioma em que foi digitado (vale para os outros
+  idiomas como reserva até alguém traduzir). Traduções italianas de raças raras são aproximações.
 
 ## Ajustes na apresentação (feitos)
 

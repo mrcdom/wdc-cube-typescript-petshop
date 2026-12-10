@@ -12,6 +12,7 @@ export {
   FONT_FAMILIES,
   FONT_SIZES,
   LOCALES,
+  preferredLocale,
   readAppearance,
   THEMES,
   writeAppearance,

@@ -47,14 +47,33 @@ export interface Appearance {
   locale: (typeof LOCALES)[number];
 }
 
-/** A de quem não escolheu. */
+/** Idiomas preferidos de quem usa (os do navegador, que o renderer passa ao instalar o serviço). */
+let preferredLanguages: readonly string[] = [];
+
+/**
+ * O idioma de quem nunca escolheu: o primeiro idioma preferido que a interface fala (pelo idioma principal:
+ * `it-CH` → italiano, `pt-PT` → português); nenhum, inglês — o público da demonstração é internacional.
+ */
+export function preferredLocale(): Appearance['locale'] {
+  for (const tag of preferredLanguages) {
+    const exact = LOCALES.find((locale) => locale.toLowerCase() === tag.toLowerCase());
+    if (exact) return exact;
+    const byLanguage = LOCALES.find((locale) => locale.slice(0, 2) === tag.slice(0, 2).toLowerCase());
+    if (byLanguage) return byLanguage;
+  }
+  return 'en-US';
+}
+
+/** A de quem não escolheu (o idioma vem do navegador: `preferredLocale`). */
 export const DEFAULT_APPEARANCE: Appearance = {
   theme: 'claro',
   density: 'confortavel',
   // o padrão não muda a fonte do tema (família e tamanho)
   fontSize: 0,
   fontFamily: FONT_FAMILIES[0],
-  locale: 'pt-BR',
+  get locale() {
+    return preferredLocale();
+  },
 };
 
 /** Chave no `localStorage`. */
@@ -93,9 +112,10 @@ export class AppearanceService {
 
   #apply: ((appearance: Appearance) => void) | undefined;
 
-  /** Instala a função da plataforma (o renderer, na partida; o teste, um dublê). */
-  install(apply: (appearance: Appearance) => void): void {
+  /** Instala a função da plataforma (o renderer, na partida; o teste, um dublê) e os idiomas preferidos de quem usa. */
+  install(apply: (appearance: Appearance) => void, languages: readonly string[] = []): void {
     this.#apply = apply;
+    preferredLanguages = languages;
   }
 
   /** Aplica; sem função instalada, não faz nada (a preferência fica guardada para a próxima partida). */
