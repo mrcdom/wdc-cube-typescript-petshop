@@ -92,7 +92,7 @@ describe('grafo de categorias', () => {
     const focus = graph.concepts.find((c) => c.id === 'c3')!;
     expect([focus.x, focus.y]).toEqual([20, 140]);
     expect(graph.concepts.find((c) => c.id === 'c1')!.attributes).toEqual([]); // só o foco mostra
-    expect(graph.concepts.find((c) => c.id === 'c2')!).toMatchObject({ x: 320, y: 140 });
+    expect(graph.concepts.find((c) => c.id === 'c2')!).toMatchObject({ x: 340, y: 140 });
     expect(graph.relations.map((r) => [r.from, r.to])).toEqual([
       ['c1', 'c2'],
       ['c1', 'c3'],

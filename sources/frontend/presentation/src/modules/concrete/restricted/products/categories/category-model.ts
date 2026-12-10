@@ -29,7 +29,7 @@ export function replaceCategory(model: readonly Category[], category: Category):
 /** Os ids de todas as descendentes de `id`. */
 export function descendantsOf(model: readonly Category[], id: number): Set<number> {
   const ids = new Set<number>();
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const c of model) {
       if (c.parentId !== null && (c.parentId === id || ids.has(c.parentId)) && !ids.has(c.id)) {
