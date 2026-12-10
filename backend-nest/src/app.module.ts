@@ -13,6 +13,7 @@ import { HealthModule } from './health.controller';
 import { HttpErrorFilter } from './http-error.filter';
 import { SimulationInterceptor, TransactionInterceptor, WebResponseInterceptor } from './interceptors';
 import { RequestContextMiddleware } from './request-context.middleware';
+import { ScheduleModule } from './schedule/schedule.controller';
 import { SessionGuard } from './session.guard';
 import { SessionModule } from './session/session.controller';
 import { BACKEND, CORE_SERVER, SERVER_OPTIONS, type PetshopNestOptions } from './tokens';
@@ -24,7 +25,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       global: true,
-      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CoreRoutesModule],
+      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, ScheduleModule, CoreRoutesModule],
       providers: [
         { provide: BACKEND, useValue: backend },
         { provide: CORE_SERVER, useValue: server },
