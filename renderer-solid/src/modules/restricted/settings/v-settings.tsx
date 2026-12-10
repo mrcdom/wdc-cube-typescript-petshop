@@ -7,6 +7,7 @@
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
+import { t } from 'petshop-presentation/i18n';
 import {
   ApiSectionScope,
   AppearanceSectionScope,
@@ -32,7 +33,7 @@ export function SettingsView(props: ViewProps<SettingsScope>): Element {
     <div class="settings">
       <PageHeader title={s.title} subtitle={s.unitLabel} />
       <div class="settings-layout">
-        <nav class="settings-nav card" aria-label="Seções">
+        <nav class="settings-nav card" aria-label={t('settings.sectionsAria')}>
           <For each={s.sections}>
             {(section) => (
               <button
@@ -74,23 +75,23 @@ export function SettingsView(props: ViewProps<SettingsScope>): Element {
 
 /** Espera, falha e aviso comuns às seções; o corpo aparece depois da primeira carga. */
 function Section(props: { section: SettingsSectionScope; children?: Element }): Element {
-  const t = props.section;
+  const s = props.section;
   return (
     <div class="stack">
-      <Show when={t.error}>
+      <Show when={s.error}>
         <p class="form-error" role="alert">
-          {t.error}{' '}
-          <Button size="sm" onClick={() => void t.onRetry()}>
-            Tentar de novo
+          {s.error}{' '}
+          <Button size="sm" onClick={() => void s.onRetry()}>
+            {t('components.ui.retry')}
           </Button>
         </p>
       </Show>
-      <Show when={t.message}>
-        <p class={t.messageIsError ? 'form-error' : 'notice'} role={t.messageIsError ? 'alert' : 'status'}>
-          {t.message}
+      <Show when={s.message}>
+        <p class={s.messageIsError ? 'form-error' : 'notice'} role={s.messageIsError ? 'alert' : 'status'}>
+          {s.message}
         </p>
       </Show>
-      <Show when={t.ready} fallback={<p class="muted">{t.loading ? 'Carregando…' : ''}</p>}>
+      <Show when={s.ready} fallback={<p class="muted">{s.loading ? t('components.ui.loading') : ''}</p>}>
         {props.children}
       </Show>
     </div>
@@ -106,23 +107,23 @@ export function UnitSectionView(props: ViewProps<UnitSectionScope>): Element {
     <Section section={s}>
       <Card>
         <div class="form-grid">
-          <TextField class="span-6" label="Nome da unidade" value={s.unitName} onInput={s.onSyncName} />
-          <TextField class="span-4" label="Cidade" value={s.city} readOnly />
-          <TextField class="span-2" label="UF" value={s.state} readOnly />
-          <TextField class="span-4" label="Meta mensal (R$)" value={s.goal} onInput={s.onSyncGoal} />
+          <TextField class="span-6" label={t('settings.unit.name')} value={s.unitName} onInput={s.onSyncName} />
+          <TextField class="span-4" label={t('settings.unit.city')} value={s.city} readOnly />
+          <TextField class="span-2" label={t('settings.unit.state')} value={s.state} readOnly />
+          <TextField class="span-4" label={t('settings.unit.goal')} value={s.goal} onInput={s.onSyncGoal} />
         </div>
         <div class="unit-logo">
-          <img src={s.logoUrl} alt="Logo da unidade" />
+          <img src={s.logoUrl} alt={t('settings.unit.logoAlt')} />
           <div class="stack">
-            <Dropzone text="Trocar logo (PNG ou SVG)" accept="image/png,image/svg+xml" maxBytes={1_000_000} onFiles={(files) => void s.onLogoChosen(files[0]!.name)} />
+            <Dropzone text={t('settings.unit.logoDrop')} accept="image/png,image/svg+xml" maxBytes={1_000_000} onFiles={(files) => void s.onLogoChosen(files[0]!.name)} />
             <Show when={s.logoFile}>
-              <span class="muted">Escolhido: {s.logoFile} (a demonstração não grava o arquivo).</span>
+              <span class="muted">{t('settings.unit.logoFile', { name: s.logoFile })}</span>
             </Show>
           </div>
         </div>
         <div class="form-actions">
           <Button variant="primary" disabled={s.saving} onClick={() => void s.onSave()}>
-            {s.saving ? 'Gravando…' : 'Gravar'}
+            {s.saving ? t('settings.saving') : t('settings.save')}
           </Button>
         </div>
       </Card>
@@ -138,7 +139,7 @@ export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
   return (
     <Section section={s}>
       <div class="hours-layout">
-        <Card title="Horário de funcionamento">
+        <Card title={t('settings.hours.title')}>
           <table class="hours">
             <tbody>
               <For each={s.days}>
@@ -146,14 +147,14 @@ export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
                   <tr>
                     <th>{day.label}</th>
                     <td>
-                      <Checkbox label="Aberto" checked={day.open} onChange={day.onSyncOpen} />
+                      <Checkbox label={t('settings.hours.open')} checked={day.open} onChange={day.onSyncOpen} />
                     </td>
                     <td>
-                      <input class="input" type="time" aria-label={`${day.label}: abre`} value={day.start} disabled={!day.open} onInput={(e) => day.onSyncStart(e.currentTarget.value)} />
+                      <input class="input" type="time" aria-label={t('settings.hours.opens', { day: day.label })} value={day.start} disabled={!day.open} onInput={(e) => day.onSyncStart(e.currentTarget.value)} />
                     </td>
-                    <td class="muted">às</td>
+                    <td class="muted">{t('settings.hours.to')}</td>
                     <td>
-                      <input class="input" type="time" aria-label={`${day.label}: fecha`} value={day.end} disabled={!day.open} onInput={(e) => day.onSyncEnd(e.currentTarget.value)} />
+                      <input class="input" type="time" aria-label={t('settings.hours.closes', { day: day.label })} value={day.end} disabled={!day.open} onInput={(e) => day.onSyncEnd(e.currentTarget.value)} />
                     </td>
                   </tr>
                 )}
@@ -161,15 +162,15 @@ export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
             </tbody>
           </table>
         </Card>
-        <Card title="Feriados">
-          <p class="muted">Clique num dia para marcar ou desmarcar. Abaixo, os próximos.</p>
+        <Card title={t('settings.hours.holidays')}>
+          <p class="muted">{t('settings.hours.holidaysHint')}</p>
           <MiniCalendar value="" today={todayIso} highlight={(iso) => s.holidays.includes(iso)} onPick={(iso) => void s.onToggleHoliday(iso)} />
           <div class="chips holiday-chips">
             <For each={s.upcomingHolidays}>
               {(holiday) => (
                 <span class="chip">
                   {holiday.label}
-                  <button type="button" class="chip-x" aria-label={`Tirar o feriado ${holiday.label}`} onClick={() => void s.onToggleHoliday(holiday.iso)}>
+                  <button type="button" class="chip-x" aria-label={t('settings.hours.removeHoliday', { date: holiday.label })} onClick={() => void s.onToggleHoliday(holiday.iso)}>
                     ×
                   </button>
                 </span>
@@ -180,18 +181,18 @@ export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
       </div>
       <div class="form-actions">
         <Button variant="primary" disabled={s.saving} onClick={() => void s.onSave()}>
-          {s.saving ? 'Gravando…' : 'Gravar'}
+          {s.saving ? t('settings.saving') : t('settings.save')}
         </Button>
       </div>
     </Section>
   );
 }
 
-const USER_COLUMNS: GridColumn<UserRow>[] = [
-  { id: 'name', header: 'Nome', width: 'minmax(180px, 2fr)', cell: (u) => <span>{u.name}</span> },
-  { id: 'login', header: 'Usuário', width: '120px', cell: (u) => u.login },
-  { id: 'profile', header: 'Perfil', width: '140px', cell: (u) => u.profile },
-  { id: 'units', header: 'Unidades', width: 'minmax(160px, 2fr)', cell: (u) => <span>{u.units}</span> },
+const userColumns = (): GridColumn<UserRow>[] => [
+  { id: 'name', header: t('settings.users.name'), width: 'minmax(180px, 2fr)', cell: (u) => <span>{u.name}</span> },
+  { id: 'login', header: t('settings.users.login'), width: '120px', cell: (u) => u.login },
+  { id: 'profile', header: t('settings.users.profile'), width: '140px', cell: (u) => u.profile },
+  { id: 'units', header: t('settings.users.units'), width: 'minmax(160px, 2fr)', cell: (u) => <span>{u.units}</span> },
 ];
 
 /** Usuários e perfis. */
@@ -203,10 +204,10 @@ export function UsersSectionView(props: ViewProps<UsersSectionScope>): Element {
         <span class="muted">{s.countLabel}</span>
         <div class="spacer" />
         <Button variant="primary" onClick={() => void s.onNewUser()}>
-          Novo usuário
+          {t('settings.users.add')}
         </Button>
       </div>
-      <DataGrid ariaLabel="Usuários" rowKey={(u) => u.id} columns={USER_COLUMNS} rows={s.rows} onRowClick={(u) => void s.onOpenUser(u.id)} loading={s.loading} />
+      <DataGrid ariaLabel={t('settings.users.aria')} rowKey={(u) => u.id} columns={userColumns()} rows={s.rows} onRowClick={(u) => void s.onOpenUser(u.id)} loading={s.loading} />
     </Section>
   );
 }
@@ -218,17 +219,17 @@ export function AppearanceSectionView(props: ViewProps<AppearanceSectionScope>):
     <Section section={s}>
       <Card>
         <div class="form-grid">
-          <Select class="span-6" label="Tema" options={indexed(s.themeOptions)} value={String(s.themeIndex)} onChange={(v) => s.onSyncTheme(Number(v))} />
-          <Select class="span-6" label="Densidade" options={indexed(s.densityOptions)} value={String(s.densityIndex)} onChange={(v) => s.onSyncDensity(Number(v))} />
-          <Select class="span-6" label="Tamanho da fonte" options={indexed(s.fontSizeOptions)} value={String(s.fontSizeIndex)} onChange={(v) => s.onSyncFontSize(Number(v))} />
-          <Select class="span-6" label="Fonte" options={indexed(s.fontFamilyOptions)} value={String(s.fontFamilyIndex)} onChange={(v) => s.onSyncFontFamily(Number(v))} />
-          <Select class="span-6" label="Idioma dos componentes" options={indexed(s.localeOptions)} value={String(s.localeIndex)} onChange={(v) => s.onSyncLocale(Number(v))} />
+          <Select class="span-6" label={t('settings.appearance.theme')} options={indexed(s.themeOptions)} value={String(s.themeIndex)} onChange={(v) => s.onSyncTheme(Number(v))} />
+          <Select class="span-6" label={t('settings.appearance.density')} options={indexed(s.densityOptions)} value={String(s.densityIndex)} onChange={(v) => s.onSyncDensity(Number(v))} />
+          <Select class="span-6" label={t('settings.appearance.fontSize')} options={indexed(s.fontSizeOptions)} value={String(s.fontSizeIndex)} onChange={(v) => s.onSyncFontSize(Number(v))} />
+          <Select class="span-6" label={t('settings.appearance.font')} options={indexed(s.fontFamilyOptions)} value={String(s.fontFamilyIndex)} onChange={(v) => s.onSyncFontFamily(Number(v))} />
+          <Select class="span-6" label={t('settings.appearance.locale')} options={indexed(s.localeOptions)} value={String(s.localeIndex)} onChange={(v) => s.onSyncLocale(Number(v))} />
         </div>
-        <p class="muted">A aparência é sua: fica guardada neste navegador e não vai no endereço.</p>
+        <p class="muted">{t('settings.appearance.hint')}</p>
         <div class="form-actions">
-          <Button onClick={() => void s.onReset()}>Voltar ao padrão</Button>
+          <Button onClick={() => void s.onReset()}>{t('settings.appearance.reset')}</Button>
           <Button variant="primary" onClick={() => void s.onApply()}>
-            Aplicar
+            {t('settings.appearance.apply')}
           </Button>
         </div>
       </Card>
@@ -241,11 +242,11 @@ export function ApiSectionView(props: ViewProps<ApiSectionScope>): Element {
   const s = props.scope;
   return (
     <Section section={s}>
-      <Card title="Comportamento da API">
+      <Card title={t('settings.api.behavior')}>
         <div class="form-grid">
           <RangeSlider
             class="span-6"
-            label="Latência (ms)"
+            label={t('settings.api.latency')}
             min={0}
             max={3000}
             step={50}
@@ -253,17 +254,17 @@ export function ApiSectionView(props: ViewProps<ApiSectionScope>): Element {
             valueLabel={s.latencyLabel}
             onCommit={(range) => s.onSyncLatency(range.min, range.max)}
           />
-          <Select class="span-6" label="Taxa de falha" options={indexed(s.failOptions)} value={String(s.failIndex)} onChange={(v) => s.onSyncFail(Number(v))} />
+          <Select class="span-6" label={t('settings.api.failRate')} options={indexed(s.failOptions)} value={String(s.failIndex)} onChange={(v) => s.onSyncFail(Number(v))} />
         </div>
         <div class="form-actions">
           <Button variant="primary" disabled={s.saving} onClick={() => void s.onSaveConfig()}>
-            Gravar
+            {t('settings.save')}
           </Button>
         </div>
       </Card>
-      <Card title="Dados da demonstração">
+      <Card title={t('settings.api.data')}>
         <dl class="value-list api-counts">
-          <dt>Data-âncora</dt>
+          <dt>{t('settings.api.anchor')}</dt>
           <dd>{s.anchorLabel}</dd>
           <For each={s.counts}>
             {([label, value]) => (
@@ -273,14 +274,14 @@ export function ApiSectionView(props: ViewProps<ApiSectionScope>): Element {
               </>
             )}
           </For>
-          <dt>Diário</dt>
+          <dt>{t('settings.api.journal')}</dt>
           <dd>{s.journalLabel}</dd>
         </dl>
         <Show
           when={!s.restoring}
           fallback={
             <div class="stack" role="status">
-              <strong>Restaurando os dados…</strong>
+              <strong>{t('settings.api.restoring')}</strong>
               <progress class="progress" />
             </div>
           }
@@ -290,17 +291,17 @@ export function ApiSectionView(props: ViewProps<ApiSectionScope>): Element {
             fallback={
               <div class="form-actions">
                 <Button variant="danger" onClick={() => void s.onAskRestore()}>
-                  Restaurar os dados
+                  {t('settings.api.restoreAsk')}
                 </Button>
               </div>
             }
           >
-            <div class="confirm-box" role="alertdialog" aria-label="Confirmar restauração">
-              <span>Todas as alterações feitas na demonstração serão desfeitas. Continuar?</span>
+            <div class="confirm-box" role="alertdialog" aria-label={t('settings.api.confirmAria')}>
+              <span>{t('settings.api.confirm')}</span>
               <div class="spacer" />
-              <Button onClick={() => void s.onCancelRestore()}>Cancelar</Button>
+              <Button onClick={() => void s.onCancelRestore()}>{t('common.cancel')}</Button>
               <Button variant="danger" onClick={() => void s.onRestore()}>
-                Restaurar
+                {t('settings.api.restore')}
               </Button>
             </div>
           </Show>
@@ -320,46 +321,46 @@ export function SettingsUserView(props: ViewProps<SettingsUserScope>): Element {
           {s.message}
         </p>
       </Show>
-      <Show when={!s.loading} fallback={<p class="muted">Carregando…</p>}>
+      <Show when={!s.loading} fallback={<p class="muted">{t('components.ui.loading')}</p>}>
         <div class="form-grid">
-          <TextField class="span-8" label="Nome" value={s.name} onInput={s.onSyncName} />
-          <TextField class="span-4" label="Usuário" value={s.login} onInput={s.onSyncLogin} autocomplete="off" />
+          <TextField class="span-8" label={t('settings.user.name')} value={s.name} onInput={s.onSyncName} />
+          <TextField class="span-4" label={t('settings.user.login')} value={s.login} onInput={s.onSyncLogin} autocomplete="off" />
           <Select
             class="span-6"
-            label="Perfil"
+            label={t('settings.user.profile')}
             options={indexed(s.profileOptions)}
             value={String(s.profileIndex)}
             onChange={(v) => s.onSyncProfile(Number(v))}
             disabled={s.isSelf}
           />
-          <TextField class="span-6" type="password" label="Senha" value={s.password} onInput={s.onSyncPassword} description={s.passwordHint} autocomplete="new-password" />
+          <TextField class="span-6" type="password" label={t('settings.user.password')} value={s.password} onInput={s.onSyncPassword} description={s.passwordHint} autocomplete="new-password" />
         </div>
         <fieldset class="fieldset">
-          <legend class="fieldset-legend">Unidades</legend>
+          <legend class="fieldset-legend">{t('settings.user.units')}</legend>
           <div class="user-units">
             <For each={s.units}>{(unit) => <Checkbox label={unit.label} checked={unit.checked} onChange={(checked) => s.onSyncUnit(unit.id, checked)} />}</For>
           </div>
         </fieldset>
         <Show when={s.confirmingDelete}>
-          <div class="confirm-box" role="alertdialog" aria-label="Confirmar exclusão">
-            <span>Excluir {s.name || 'este usuário'}? Ele não poderá mais entrar.</span>
+          <div class="confirm-box" role="alertdialog" aria-label={t('settings.user.confirmAria')}>
+            <span>{t('settings.user.confirm', { name: s.name || t('settings.user.thisUser') })}</span>
             <div class="spacer" />
-            <Button onClick={() => void s.onCancelDelete()}>Manter</Button>
+            <Button onClick={() => void s.onCancelDelete()}>{t('settings.user.keep')}</Button>
             <Button variant="danger" onClick={() => void s.onDelete()}>
-              Excluir
+              {t('settings.user.remove')}
             </Button>
           </div>
         </Show>
         <div class="form-actions">
           <Show when={!s.isNew && !s.isSelf && !s.confirmingDelete}>
             <Button variant="danger" onClick={() => void s.onAskDelete()}>
-              Excluir
+              {t('settings.user.remove')}
             </Button>
           </Show>
           <div class="spacer" />
-          <Button onClick={() => void s.onClose()}>Cancelar</Button>
+          <Button onClick={() => void s.onClose()}>{t('common.cancel')}</Button>
           <Button variant="primary" disabled={s.saving} onClick={() => void s.onSave()}>
-            {s.saving ? 'Gravando…' : 'Gravar'}
+            {s.saving ? t('settings.saving') : t('settings.save')}
           </Button>
         </div>
       </Show>

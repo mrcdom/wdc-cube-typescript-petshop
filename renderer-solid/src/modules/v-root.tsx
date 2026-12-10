@@ -46,7 +46,7 @@ export function AlertView(props: ViewProps<AlertScope>): Element {
       onClose={() => void props.scope.onClose()}
       footer={
         <Button variant="primary" onClick={() => void props.scope.onClose()}>
-          OK
+          {t('components.ui.ok')}
         </Button>
       }
     >

@@ -30,6 +30,7 @@ import { elementScroll, observeElementOffset, observeElementRect, Virtualizer } 
 import { createMemo, createSignal, For, onSettled, Show, untrack, type Element } from 'solid-js';
 import { Button } from './controls';
 import { Icon } from './icon';
+import { I18n, t } from 'petshop-presentation/i18n';
 
 export type ClientColumn<T> = {
   id: string;
@@ -108,7 +109,7 @@ const features = tableFeatures({
 });
 
 /** Ordem: números pelo valor, textos pelo português. */
-const compare = (x: unknown, y: unknown) => (typeof x === 'number' && typeof y === 'number' ? x - y : String(x ?? '').localeCompare(String(y ?? ''), 'pt-BR'));
+const compare = (x: unknown, y: unknown) => (typeof x === 'number' && typeof y === 'number' ? x - y : I18n.INSTANCE.compare(String(x ?? ''), String(y ?? '')));
 
 /** A grade. */
 export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Element {
@@ -179,7 +180,7 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
       .getRowModel()
       .rows.map((row): Item<T> => {
         if (row.getIsGrouped()) {
-          const label = String(row.getValue(props.groupBy!) ?? '') || '(sem valor)';
+          const label = String(row.getValue(props.groupBy!) ?? '') || t('components.ui.noValue');
           const sums = Object.fromEntries(summed().map((c) => [c.id, Number(row.getValue(c.id))]));
           return { kind: 'group', key: `g:${row.id}`, label, count: row.subRows.length, sums, open: !closed().has(row.id), id: row.id };
         }
@@ -266,8 +267,8 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
                     <input
                       class="input cgrid-filter"
                       type="search"
-                      placeholder={column.sum || column.format ? '>, <, =' : 'Filtrar'}
-                      aria-label={`Filtrar ${column.header}`}
+                      placeholder={column.sum || column.format ? '>, <, =' : t('components.ui.filter')}
+                      aria-label={t('components.ui.filterColumn', { column: column.header })}
                       value={filters()[column.id] ?? ''}
                       onInput={(event) => setFilters({ ...filters(), [column.id]: event.currentTarget.value })}
                     />
@@ -306,14 +307,14 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
         </div>
 
         <Show when={items().length === 0 && !props.loading && !props.error}>
-          <div class="grid-empty">{props.rows.length ? 'Nenhuma linha passa nos filtros.' : (props.empty ?? 'Nada encontrado.')}</div>
+          <div class="grid-empty">{props.rows.length ? t('components.ui.noRowsPassFilters') : (props.empty ?? t('components.ui.notFound'))}</div>
         </Show>
         <Show when={props.error}>
           <div class="grid-empty grid-error">
             <span>{props.error}</span>
             <Show when={props.onRetry}>
               <Button size="sm" onClick={() => props.onRetry!()}>
-                Tentar de novo
+                {t('components.ui.retry')}
               </Button>
             </Show>
           </div>
@@ -324,7 +325,7 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
             <For each={props.columns}>
               {(column, index) => (
                 <div class={['grid-cell', `align-${column.align ?? 'left'}`]} role="cell">
-                  {index() === 0 ? `Total (${filtered().length.toLocaleString('pt-BR')})` : column.sum ? show(column, totals()[column.id] ?? 0) : ''}
+                  {index() === 0 ? t('components.ui.total', { count: I18n.INSTANCE.number(filtered().length) }) : column.sum ? show(column, totals()[column.id] ?? 0) : ''}
                 </div>
               )}
             </For>

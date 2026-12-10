@@ -4,6 +4,7 @@
  * Scope do seletor de produto (combo com itens sob demanda; estoque, PDV e pedido de compra).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../i18n/i18n';
 
 /** Opção do seletor. */
 export interface ProductOption {
@@ -17,7 +18,7 @@ export interface ProductOption {
 @Observable
 export class ProductPickerScope extends Scope {
   /** Rótulo do campo. */
-  @observe() caption = 'Produto';
+  @observe() caption = t('components.productPicker.caption');
   /** Texto digitado (espelho da digitação). */
   @observe() text = '';
   /** Opções da última busca. */

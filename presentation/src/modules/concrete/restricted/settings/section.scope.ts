@@ -5,6 +5,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatDate } from '../../../../domain/index';
+import { I18n, t } from '../../../../i18n/i18n';
 import { Clock } from '../../../../infra/index';
 
 /** Base das seções: espera, falha e aviso. */
@@ -101,7 +102,7 @@ export class UsersSectionScope extends SettingsSectionScope {
   onNewUser = Scope.ASYNC_ACTION;
 
   get countLabel(): string {
-    return this.rows.length === 1 ? '1 usuário' : `${this.rows.length} usuários`;
+    return t('settings.users.count', { count: this.rows.length });
   }
 }
 
@@ -160,7 +161,7 @@ export class ApiSectionScope extends SettingsSectionScope {
 
   /** "Respostas entre 150 e 600 ms". */
   get latencyLabel(): string {
-    return `Respostas entre ${this.latencyMin} e ${this.latencyMax} ms`;
+    return t('settings.api.latencyLabel', { min: String(this.latencyMin), max: String(this.latencyMax) });
   }
 
   get anchorLabel(): string {
@@ -168,6 +169,6 @@ export class ApiSectionScope extends SettingsSectionScope {
   }
 
   get journalLabel(): string {
-    return this.journal === 1 ? '1 alteração guardada' : `${this.journal.toLocaleString('pt-BR')} alterações guardadas`;
+    return t('settings.api.journalLabel', { count: this.journal, text: I18n.INSTANCE.number(this.journal) });
   }
 }

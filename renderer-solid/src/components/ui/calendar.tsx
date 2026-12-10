@@ -1,12 +1,13 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Minicalendário do mês sobre o `Calendar` do Kobalte: navegação entre meses, teclado, nomes em pt-BR e
+ * Minicalendário do mês sobre o `Calendar` do Kobalte: navegação entre meses, teclado, nomes no idioma da interface e
  * acessibilidade vêm dele. A data escolhida vem de fora (do endereço) e a escolha volta por `onPick`, em ISO.
  */
 import { Calendar } from '@kobalte/core/calendar';
 import { createSignal, Show, type Element } from 'solid-js';
 import { Icon } from './icon';
+import { I18n, t } from 'petshop-presentation/i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 /** `aaaa-mm-dd` da data local. */
@@ -37,18 +38,18 @@ export function MiniCalendar(props: CalendarProps): Element {
     <Calendar
       class={['calendar', props.class]}
       selectionMode="single"
-      locale="pt-BR"
+      locale={I18n.INSTANCE.locale}
       value={props.value ? dateOf(props.value) : null}
       focusedValue={focused()}
       onFocusChange={(date: Date) => setNav({ for: props.value, date })}
       onChange={(date) => date && props.onPick(isoOf(date))}
     >
       <Calendar.Header class="calendar-head">
-        <Calendar.PrevTrigger class="icon-btn" aria-label="Mês anterior">
+        <Calendar.PrevTrigger class="icon-btn" aria-label={t('components.ui.previousMonth')}>
           <Icon name="chevron-left" size={16} />
         </Calendar.PrevTrigger>
         <Calendar.Heading class="calendar-title" />
-        <Calendar.NextTrigger class="icon-btn" aria-label="Próximo mês">
+        <Calendar.NextTrigger class="icon-btn" aria-label={t('components.ui.nextMonth')}>
           <Icon name="chevron-right" size={16} />
         </Calendar.NextTrigger>
       </Calendar.Header>

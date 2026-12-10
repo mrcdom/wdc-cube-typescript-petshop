@@ -4,6 +4,7 @@
  * Scope do seletor de tutor (combo com itens sob demanda; ficha do pet, indicação, agenda/novo, PDV).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../i18n/i18n';
 
 /** Opção do seletor. */
 export interface CustomerOption {
@@ -17,9 +18,9 @@ export interface CustomerOption {
 @Observable
 export class CustomerPickerScope extends Scope {
   /** Rótulo do campo. */
-  @observe() caption = 'Tutor';
+  @observe() caption = t('components.customerPicker.caption');
   /** Texto do campo vazio. */
-  @observe() emptyText = 'nome, CPF ou telefone';
+  @observe() emptyText = t('components.customerPicker.empty');
   /** Texto digitado (espelho da digitação). */
   @observe() text = '';
   /** Opções da última busca feita pelo dono (a view padrão busca por {@link find}). */

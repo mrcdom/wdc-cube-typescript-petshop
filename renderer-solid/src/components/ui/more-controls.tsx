@@ -7,6 +7,7 @@ import { Checkbox as KCheckbox } from '@kobalte/core/checkbox';
 import { Tabs as KTabs } from '@kobalte/core/tabs';
 import { createSignal, For, onCleanup, Show, type Element } from 'solid-js';
 import { Icon } from './icon';
+import { t } from 'petshop-presentation/i18n';
 
 export type CheckboxProps = {
   label: string;
@@ -127,7 +128,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
           <div class="input autocomplete-chosen">
             <span class="select-value">{props.selectedLabel}</span>
             <Show when={!props.readOnly}>
-              <button type="button" class="icon-btn autocomplete-clear" aria-label="Limpar" onClick={() => props.onClear()}>
+              <button type="button" class="icon-btn autocomplete-clear" aria-label={t('components.ui.clear')} onClick={() => props.onClear()}>
                 <Icon name="close" size={14} />
               </button>
             </Show>
@@ -173,7 +174,7 @@ export function Autocomplete(props: AutocompleteProps): Element {
           </Show>
           <Show when={open()}>
             <ul class="popover autocomplete-list" role="listbox">
-              <For each={options()} fallback={<li class="autocomplete-none">Nada encontrado.</li>}>
+              <For each={options()} fallback={<li class="autocomplete-none">{t('components.ui.notFound')}</li>}>
                 {(option, index) => (
                   <li
                     role="option"

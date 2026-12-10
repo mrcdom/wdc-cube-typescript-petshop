@@ -5,6 +5,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { SettingsSectionScope } from './section.scope';
+import { t } from '../../../../i18n/i18n';
 
 /** Uma seção da lista. */
 export interface SectionOption {
@@ -17,7 +18,7 @@ export interface SectionOption {
 /** Tela configurações (`/loja/configuracoes`). */
 @Observable
 export class SettingsScope extends Scope {
-  @observe() title = 'Configurações';
+  @observe() title = t('sections.configuracoes');
   @observe() sections: readonly SectionOption[] = [];
   /** A seção ativa (do endereço). */
   @observe() section = 'unidade';

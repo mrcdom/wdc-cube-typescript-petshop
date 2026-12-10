@@ -7,6 +7,7 @@
 import type { Element } from 'solid-js';
 import type { Scope } from 'wdc-cube';
 import { ViewSlot } from 'wdc-cube-solid';
+import { t } from 'petshop-presentation/i18n';
 
 function scopeName(scope: Scope): string {
   return scope.constructor.name.replace(/^Observable/, '') || 'Scope';
@@ -15,7 +16,7 @@ function scopeName(scope: Scope): string {
 function MissingView(props: { scope: Scope }): Element {
   return (
     <div class="missing-view">
-      <b>Não abriu:</b> nenhuma view registrada para {scopeName(props.scope)}.
+      <b>{t('components.ui.noView')}</b> {t('components.ui.noViewFor', { name: scopeName(props.scope) })}
     </div>
   );
 }

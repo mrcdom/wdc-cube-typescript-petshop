@@ -14,6 +14,7 @@ import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-b
 import { createMemo, For, Show, type Element } from 'solid-js';
 import { Button } from './controls';
 import { Icon } from './icon';
+import { I18n, t } from 'petshop-presentation/i18n';
 
 /** Um termo de ordenação (a forma do `SortTerm` do domínio). */
 export type GridSort = { field: string; desc: boolean };
@@ -141,14 +142,14 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
           )}
         </For>
         <Show when={props.rows.length === 0 && !props.loading && !props.error}>
-          <div class="grid-empty">{props.empty ?? 'Nada encontrado.'}</div>
+          <div class="grid-empty">{props.empty ?? t('components.ui.notFound')}</div>
         </Show>
         <Show when={props.error}>
           <div class="grid-empty grid-error">
             <span>{props.error}</span>
             <Show when={props.onRetry}>
               <Button size="sm" onClick={() => props.onRetry!()}>
-                Tentar de novo
+                {t('components.ui.retry')}
               </Button>
             </Show>
           </div>
@@ -177,7 +178,7 @@ export function Pagination(props: PaginationProps): Element {
   const pages = () => Math.max(1, Math.ceil(props.total / props.pageSize));
   const from = () => (props.total === 0 ? 0 : (props.page - 1) * props.pageSize + 1);
   const to = () => Math.min(props.total, props.page * props.pageSize);
-  const fmt = (n: number) => n.toLocaleString('pt-BR');
+  const fmt = (n: number) => I18n.INSTANCE.number(n);
   const go = (page: number) => {
     const target = Math.min(pages(), Math.max(1, page));
     if (target !== props.page) props.onPage(target);
@@ -185,24 +186,24 @@ export function Pagination(props: PaginationProps): Element {
   const first = () => props.disabled || props.page <= 1;
   const last = () => props.disabled || props.page >= pages();
   return (
-    <nav class="pagination" aria-label="Paginação">
+    <nav class="pagination" aria-label={t('components.ui.pagination')}>
       <span class="pagination-range">
-        {fmt(from())}–{fmt(to())} de {fmt(props.total)}
+        {t('components.ui.pageRange', { from: fmt(from()), to: fmt(to()), total: fmt(props.total) })}
       </span>
       <div class="spacer" />
-      <button type="button" class="icon-btn" aria-label="Primeira página" disabled={first()} onClick={() => go(1)}>
+      <button type="button" class="icon-btn" aria-label={t('components.ui.firstPage')} disabled={first()} onClick={() => go(1)}>
         <Icon name="chevrons-left" size={16} />
       </button>
-      <button type="button" class="icon-btn" aria-label="Página anterior" disabled={first()} onClick={() => go(props.page - 1)}>
+      <button type="button" class="icon-btn" aria-label={t('components.ui.previousPage')} disabled={first()} onClick={() => go(props.page - 1)}>
         <Icon name="chevron-left" size={16} />
       </button>
       <span class="pagination-page">
-        Página {fmt(props.page)} de {fmt(pages())}
+        {t('components.ui.pageOf', { page: fmt(props.page), pages: fmt(pages()) })}
       </span>
-      <button type="button" class="icon-btn" aria-label="Próxima página" disabled={last()} onClick={() => go(props.page + 1)}>
+      <button type="button" class="icon-btn" aria-label={t('components.ui.nextPage')} disabled={last()} onClick={() => go(props.page + 1)}>
         <Icon name="chevron-right" size={16} />
       </button>
-      <button type="button" class="icon-btn" aria-label="Última página" disabled={last()} onClick={() => go(pages())}>
+      <button type="button" class="icon-btn" aria-label={t('components.ui.lastPage')} disabled={last()} onClick={() => go(pages())}>
         <Icon name="chevrons-right" size={16} />
       </button>
     </nav>

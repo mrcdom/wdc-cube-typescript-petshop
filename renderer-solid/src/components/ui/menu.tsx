@@ -6,6 +6,7 @@
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { useLocale } from '@kobalte/core/i18n';
 import { NumberFormatter, NumberParser } from '@internationalized/number';
+import { t } from 'petshop-presentation/i18n';
 import { createMemo, createSignal, For, Show, type Element } from 'solid-js';
 
 export type MenuAction = { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean };
@@ -77,7 +78,7 @@ export function EditCell(props: EditCellProps): Element {
           class={['edit-cell', props.changed && 'edit-cell-changed']}
           tabindex={0}
           role="button"
-          aria-label={`${props.label}: ${props.display}. Duplo clique para editar`}
+          aria-label={t('components.ui.editCell', { label: props.label, display: props.display })}
           onDblClick={start}
           onKeyDown={(event: KeyboardEvent) => {
             if (event.key === 'Enter' || event.key === 'F2') {

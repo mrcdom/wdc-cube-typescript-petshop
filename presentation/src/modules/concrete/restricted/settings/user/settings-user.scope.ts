@@ -4,6 +4,7 @@
  * Scope de `/loja/configuracoes/usuario` (Usuário): cadastro, perfil, unidades e senha.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../../i18n/i18n';
 
 /** Uma unidade marcável. */
 export interface UnitCheck {
@@ -16,7 +17,7 @@ export interface UnitCheck {
 @Observable
 export class SettingsUserScope extends Scope {
   /** Título da janela. */
-  @observe() title = 'Novo usuário';
+  @observe() title = t('settings.user.titleNew');
   /** Usuário (do endereço; vazio: novo). */
   @observe() user?: number;
   /** O próprio usuário da sessão (não troca o perfil nem se exclui). */
@@ -52,6 +53,6 @@ export class SettingsUserScope extends Scope {
 
   /** Dica da senha. */
   get passwordHint(): string {
-    return this.isNew ? 'Mínimo de 6 caracteres.' : 'Deixe em branco para manter a senha atual.';
+    return t(this.isNew ? 'settings.user.passwordNew' : 'settings.user.passwordKeep');
   }
 }

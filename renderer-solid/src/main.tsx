@@ -13,6 +13,7 @@ import { PageHistoryManager } from 'wdc-cube';
 import { bindScope } from 'wdc-cube-solid';
 import { FileSaver, HttpClient } from 'petshop-presentation';
 import { RootPresenter } from 'petshop-presentation/root';
+import { t } from 'petshop-presentation/i18n';
 import { RootView } from './modules/v-root';
 import { I18nProvider } from '@kobalte/core/i18n';
 import { locale, startAppearance } from './appearance';
@@ -29,7 +30,7 @@ const RELOAD_KEY = 'petshop:sw-reload';
  * `clients.claim()` do worker; um Shift+F5 vem sem controle, e uma recarga comum resolve (uma vez).
  */
 async function startApi(base: string): Promise<boolean> {
-  if (!('serviceWorker' in navigator)) throw new Error('Este navegador não tem service worker.');
+  if (!('serviceWorker' in navigator)) throw new Error(t('components.start.noServiceWorker'));
   const dev = import.meta.env.DEV;
   await navigator.serviceWorker.register(dev ? `${base}src/sw.ts` : `${base}sw.js`, {
     type: dev ? 'module' : 'classic',
@@ -46,7 +47,7 @@ async function startApi(base: string): Promise<boolean> {
     sessionStorage.removeItem(RELOAD_KEY);
     return true;
   }
-  if (sessionStorage.getItem(RELOAD_KEY) === '1') throw new Error('O service worker não assumiu a página.');
+  if (sessionStorage.getItem(RELOAD_KEY) === '1') throw new Error(t('components.start.swNotControlling'));
   sessionStorage.setItem(RELOAD_KEY, '1');
   location.reload();
   return false;
@@ -118,6 +119,6 @@ async function boot(): Promise<void> {
 }
 
 boot().catch((caught: unknown) => {
-  document.body.textContent = `O pet shop não pôde começar: ${String(caught)}`;
+  document.body.textContent = t('components.start.failed', { error: String(caught) });
   console.error(caught);
 });

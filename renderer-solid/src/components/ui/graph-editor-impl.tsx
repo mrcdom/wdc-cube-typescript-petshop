@@ -16,6 +16,7 @@ import dagre from 'cytoscape-dagre';
 import edgehandles from 'cytoscape-edgehandles';
 import { createEffect, createSignal, For, onCleanup, onSettled, Show, untrack, type Element } from 'solid-js';
 import { cssVar } from './chart';
+import { t } from 'petshop-presentation/i18n';
 
 cytoscape.use(edgehandles);
 cytoscape.use(dagre);
@@ -206,16 +207,16 @@ export default function GraphEditor(props: GraphEditorProps): Element {
       <div class="graph-tools">
         <Show when={!props.readOnly && props.onConnect}>
           <button type="button" class={['btn', 'btn-sm', linking() ? 'btn-primary' : 'btn-ghost']} aria-pressed={linking() ? 'true' : 'false'} onClick={() => setLinking(!linking())}>
-            {linking() ? 'Ligando…' : 'Ligar'}
+            {linking() ? t('components.graph.linking') : t('components.graph.link')}
           </button>
         </Show>
         <button type="button" class="btn btn-sm btn-ghost" onClick={fit}>
-          Ajustar à tela
+          {t('components.graph.fit')}
         </button>
-        <button type="button" class="btn btn-sm btn-ghost" onClick={() => cy?.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })} aria-label="Aproximar">
+        <button type="button" class="btn btn-sm btn-ghost" onClick={() => cy?.zoom({ level: cy.zoom() * 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })} aria-label={t('components.graph.zoomIn')}>
           +
         </button>
-        <button type="button" class="btn btn-sm btn-ghost" onClick={() => cy?.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })} aria-label="Afastar">
+        <button type="button" class="btn btn-sm btn-ghost" onClick={() => cy?.zoom({ level: cy.zoom() / 1.2, renderedPosition: { x: host.clientWidth / 2, y: host.clientHeight / 2 } })} aria-label={t('components.graph.zoomOut')}>
           −
         </button>
       </div>
@@ -225,7 +226,7 @@ export default function GraphEditor(props: GraphEditorProps): Element {
         {(edit) => (
           <input
             class="input graph-rename"
-            aria-label="Novo nome"
+            aria-label={t('components.graph.newName')}
             style={{ left: `${edit().x}px`, top: `${edit().y}px`, width: `${edit().w}px` }}
             value={edit().name}
             ref={(el) => requestAnimationFrame(() => (el.focus(), el.select()))}

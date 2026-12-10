@@ -7,6 +7,7 @@
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
 import { profileLabel, type Unit, type User } from '../../../../domain/index';
 import { HttpClient } from '../../../../infra/index';
+import { I18n, t } from '../../../../i18n/i18n';
 import {
   appearanceLabels,
   AppearanceService,
@@ -119,7 +120,7 @@ class UnitSection extends SectionPresenter<UnitSectionScope> {
     scope.onSave = this.action(async () => this.save());
     scope.onLogoChosen = this.action(async (name: string) => {
       this.scope.logoFile = name;
-      this.say(`Logo "${name}" escolhido. Na demonstração, o logo não é gravado.`);
+      this.say(t('settings.unit.logoChosen', { name }));
     });
     scope.onSyncName = (value) => untracked(() => (scope.unitName = value));
     scope.onSyncGoal = (value) => untracked(() => (scope.goal = value));
@@ -141,14 +142,14 @@ class UnitSection extends SectionPresenter<UnitSectionScope> {
   private async save(): Promise<void> {
     const name = this.scope.unitName.trim();
     const goal = Math.round(Number(this.scope.goal) * 100);
-    if (name.length < 2) return this.say('Informe o nome da unidade.', true);
-    if (!Number.isFinite(goal) || goal < 0) return this.say('A meta mensal deve ser um valor em reais.', true);
+    if (name.length < 2) return this.say(t('settings.unit.nameRequired'), true);
+    if (!Number.isFinite(goal) || goal < 0) return this.say(t('settings.unit.goalInvalid'), true);
     this.scope.saving = true;
     let saved = false;
     try {
       const unit = await SettingsApi.INSTANCE.saveUnit(this.owner.unitId, { name, monthlyGoal: goal });
       this.fill(unit);
-      this.say('Dados da unidade gravados.');
+      this.say(t('settings.unit.saved'));
       saved = true;
     } catch (caught) {
       this.say(message(caught), true);
@@ -161,7 +162,8 @@ class UnitSection extends SectionPresenter<UnitSectionScope> {
   }
 }
 
-const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+/** Dias da semana (0 = domingo), no idioma atual. */
+const weekdays = (): string[] => [0, 1, 2, 3, 4, 5, 6].map((day) => t(`settings.hours.weekdays.d${day}` as 'settings.hours.weekdays.d0'));
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Horários e feriados. */
@@ -171,7 +173,7 @@ class HoursSection extends SectionPresenter<HoursSectionScope> {
   }
 
   protected override bind(scope: HoursSectionScope): void {
-    scope.days = WEEKDAYS.map((label) => {
+    scope.days = weekdays().map((label) => {
       const day = new DayRowScope();
       day.label = label;
       day.update = this.update;
@@ -213,7 +215,7 @@ class HoursSection extends SectionPresenter<HoursSectionScope> {
         continue;
       }
       if (!TIME.test(day.start) || !TIME.test(day.end) || day.start >= day.end) {
-        this.say(`${day.label}: a abertura deve ser antes do fechamento (HH:MM).`, true);
+        this.say(t('settings.hours.invalid', { day: day.label }), true);
         return;
       }
       hours.push([day.start, day.end]);
@@ -222,7 +224,7 @@ class HoursSection extends SectionPresenter<HoursSectionScope> {
     try {
       const unit = await SettingsApi.INSTANCE.saveUnit(this.owner.unitId, { hours, holidays: this.scope.holidays });
       this.fill(unit);
-      this.say('Horários e feriados gravados.');
+      this.say(t('settings.hours.saved'));
     } catch (caught) {
       this.say(message(caught), true);
     } finally {
@@ -259,7 +261,7 @@ class UsersSection extends SectionPresenter<UsersSectionScope> {
 
   protected fill(data: unknown): void {
     const units = this.owner.app.session?.units ?? [];
-    const unitName = (id: number) => units.find((unit) => unit.id === id)?.name ?? `Unidade ${id}`;
+    const unitName = (id: number) => units.find((unit) => unit.id === id)?.name ?? t('settings.unit.fallback', { id: String(id) });
     this.scope.rows = (data as User[])
       .map((user) => ({
         id: user.id,
@@ -268,7 +270,7 @@ class UsersSection extends SectionPresenter<UsersSectionScope> {
         profile: profileLabel(user.profile),
         units: user.unitIds.map(unitName).join(', '),
       }))
-      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      .sort((a, b) => I18n.INSTANCE.compare(a.name, b.name));
   }
 }
 
@@ -333,7 +335,7 @@ class AppearanceSection extends SectionPresenter<AppearanceSectionScope> {
 
   private apply(appearance: Appearance): void {
     writeAppearance(appearance);
-    this.say('Aparência aplicada. Ela fica guardada neste navegador.');
+    this.say(t('settings.appearance.applied'));
     AppearanceService.INSTANCE.apply(appearance);
   }
 }
@@ -348,7 +350,7 @@ class ApiSection extends SectionPresenter<ApiSectionScope> {
   }
 
   protected override bind(scope: ApiSectionScope): void {
-    scope.failOptions = FAIL_RATES.map((rate) => (rate ? `${Math.round(rate * 100)}% das chamadas falham` : 'Sem falhas'));
+    scope.failOptions = FAIL_RATES.map((rate) => (rate ? t('settings.api.failures', { percent: String(Math.round(rate * 100)) }) : t('settings.api.noFailures')));
     scope.onSyncLatency = (min, max) =>
       untracked(() => {
         scope.latencyMin = Math.round(min);
@@ -386,8 +388,8 @@ class ApiSection extends SectionPresenter<ApiSectionScope> {
     this.scope.anchor = state.anchor;
     this.scope.counts = Object.entries(state.counts)
       .filter(([, count]) => count > 0)
-      .sort(([a], [b]) => a.localeCompare(b, 'pt-BR'))
-      .map(([name, count]) => [name, count.toLocaleString('pt-BR')] as const);
+      .sort(([a], [b]) => I18n.INSTANCE.compare(a, b))
+      .map(([name, count]) => [name, I18n.INSTANCE.number(count)] as const);
     this.scope.journal = state.journal?.changes ?? 0;
   }
 
@@ -401,7 +403,7 @@ class ApiSection extends SectionPresenter<ApiSectionScope> {
       });
       this.scope.latencyMin = config.latencyMin;
       this.scope.latencyMax = config.latencyMax;
-      this.say('Configuração da API gravada: vale para as próximas chamadas.');
+      this.say(t('settings.api.saved'));
     } catch (caught) {
       this.say(message(caught), true);
     } finally {
@@ -415,7 +417,7 @@ class ApiSection extends SectionPresenter<ApiSectionScope> {
     try {
       const restored = await SettingsApi.INSTANCE.restore();
       this.showState({ ...restored, journal: { changes: 0 } });
-      this.say(`Dados restaurados (base gerada em ${restored.seedMs} ms). As telas abertas mostram os dados novos ao recarregar.`);
+      this.say(t('settings.api.restored', { ms: String(restored.seedMs) }));
     } catch (caught) {
       this.say(message(caught), true);
     } finally {

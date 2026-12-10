@@ -6,6 +6,7 @@
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { profileLabel, PROFILES, type User } from '../../../../../domain/index';
+import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { SettingsApi } from '../settings.api';
 import { SettingsKeys } from '../settings.key';
@@ -108,7 +109,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     const session = this.app.session;
     const units = session?.units ?? [];
     this.scope.loading = false;
-    this.scope.title = user ? `Usuário: ${user.name}` : 'Novo usuário';
+    this.scope.title = user ? t('settings.user.title', { name: user.name }) : t('settings.user.titleNew');
     this.scope.isSelf = !!user && user.id === session?.user.id;
     this.scope.name = user?.name ?? '';
     this.scope.login = user?.login ?? '';
@@ -129,11 +130,11 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     const unitIds = scope.units.filter((unit) => unit.checked).map((unit) => unit.id);
     const profile = PROFILES[scope.profileIndex];
     let problem = '';
-    if (name.length < 3) problem = 'Informe o nome (3 letras ou mais).';
-    else if (scope.isNew && !/^[a-z0-9._-]{3,20}$/.test(scope.login)) problem = 'Login: de 3 a 20 letras minúsculas, números, ponto ou hífen.';
-    else if (!profile) problem = 'Escolha o perfil.';
-    else if (!unitIds.length) problem = 'Marque ao menos uma unidade.';
-    else if ((scope.isNew || scope.password) && scope.password.length < 6) problem = 'A senha precisa de 6 caracteres ou mais.';
+    if (name.length < 3) problem = t('settings.user.nameRequired');
+    else if (scope.isNew && !/^[a-z0-9._-]{3,20}$/.test(scope.login)) problem = t('settings.user.loginInvalid');
+    else if (!profile) problem = t('settings.user.profileRequired');
+    else if (!unitIds.length) problem = t('settings.user.unitRequired');
+    else if ((scope.isNew || scope.password) && scope.password.length < 6) problem = t('settings.user.passwordShort');
     if (problem || !profile) {
       scope.message = problem;
       return;
@@ -157,7 +158,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
       }
       this.show(saved);
       scope.password = '';
-      scope.message = 'Usuário gravado.';
+      scope.message = t('settings.user.saved');
       if (scope.isSelf) savedSelf = saved;
     } catch (caught) {
       scope.message = message(caught);

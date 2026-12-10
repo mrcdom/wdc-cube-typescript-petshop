@@ -7,6 +7,7 @@
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { formatMoney } from '../../domain/index';
+import { t } from '../../i18n/i18n';
 import { ProductsApi } from '../../modules/concrete/restricted/products/products.api';
 import type { ProductRow } from '../../modules/concrete/restricted/products/products.types';
 import type { OwnerHandler } from '../owner-handler';
@@ -27,7 +28,7 @@ export const PICKER_PAGE_SIZE = 25;
 
 /** Texto de uma opção. */
 export function productOptionLabel(row: ProductRow): string {
-  return `${row.sku} · ${row.name} · ${formatMoney(row.price)} · ${row.stock} un.`;
+  return t('components.productPicker.option', { sku: row.sku, name: row.name, price: formatMoney(row.price), stock: String(row.stock) });
 }
 
 /** Seletor de produto. */

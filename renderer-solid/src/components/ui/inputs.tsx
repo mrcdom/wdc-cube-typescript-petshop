@@ -7,6 +7,7 @@ import { RadioGroup as KRadioGroup } from '@kobalte/core/radio-group';
 import { Slider as KSlider } from '@kobalte/core/slider';
 import { createSignal, For, Show, type Element } from 'solid-js';
 import { Icon } from './icon';
+import { I18n, t } from 'petshop-presentation/i18n';
 
 export type DateFieldProps = {
   label?: string;
@@ -120,7 +121,7 @@ export function Dropzone(props: DropzoneProps): Element {
     if (!list || props.disabled) return;
     const files = [...list];
     const big = props.maxBytes ? files.filter((file) => file.size > props.maxBytes!) : [];
-    setRefused(big.length ? `Grande demais: ${big.map((file) => file.name).join(', ')}.` : '');
+    setRefused(big.length ? t('components.ui.tooBig', { files: big.map((file) => file.name).join(', ') }) : '');
     const ok = files.filter((file) => !big.includes(file));
     if (ok.length) props.onFiles(props.multiple ? ok : ok.slice(0, 1));
   };
@@ -181,7 +182,7 @@ export type RangeSliderProps = {
 export function RangeSlider(props: RangeSliderProps): Element {
   const [dragging, setDragging] = createSignal<number[] | undefined>();
   const shown = () => dragging() ?? [props.value.min, props.value.max];
-  const fmt = (n: number) => n.toLocaleString('pt-BR');
+  const fmt = (n: number) => I18n.INSTANCE.number(n);
   return (
     <KSlider
       class={['range', props.class]}
@@ -199,14 +200,14 @@ export function RangeSlider(props: RangeSliderProps): Element {
         <Show when={props.label}>
           <KSlider.Label class="field-label">{props.label}</KSlider.Label>
         </Show>
-        <span class="range-value">{dragging() ? `${fmt(shown()[0]!)} a ${fmt(shown()[1]!)}` : props.valueLabel}</span>
+        <span class="range-value">{dragging() ? t('format.range', { min: fmt(shown()[0]!), max: fmt(shown()[1]!) }) : props.valueLabel}</span>
       </div>
       <KSlider.Track class="range-track">
         <KSlider.Fill class="range-fill" />
-        <KSlider.Thumb class="range-thumb" aria-label="Mínimo">
+        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.minimum')}>
           <KSlider.Input />
         </KSlider.Thumb>
-        <KSlider.Thumb class="range-thumb" aria-label="Máximo">
+        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.maximum')}>
           <KSlider.Input />
         </KSlider.Thumb>
       </KSlider.Track>

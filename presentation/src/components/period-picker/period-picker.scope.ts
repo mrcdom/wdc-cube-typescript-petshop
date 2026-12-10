@@ -14,8 +14,8 @@ export interface PeriodOption {
   label: string;
 }
 
-/** As opções, na ordem (as mesmas para todo dono). */
-const OPTIONS: readonly PeriodOption[] = PERIODS.map((code) => ({ code, label: PERIOD_LABELS[code] }));
+/** As opções, na ordem (as mesmas para todo dono), no idioma atual. */
+const options = (): readonly PeriodOption[] => PERIODS.map((code) => ({ code, label: PERIOD_LABELS[code] }));
 
 /** Seletor de período. */
 @Observable
@@ -27,7 +27,7 @@ export class PeriodPickerScope extends Scope {
   /** Título sobre a caixa (o dono decide; vazio = sem título). */
   @observe() caption = '';
   /** Os períodos que o dono aceita (por padrão, todos). */
-  @observe() options: readonly PeriodOption[] = OPTIONS;
+  @observe() options: readonly PeriodOption[] = options();
 
   /** Escolha do usuário (o código). */
   onPick = Scope.ASYNC_ACTION_STRING;

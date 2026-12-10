@@ -11,31 +11,33 @@ import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table
 import StarterKit from '@tiptap/starter-kit';
 import { createEffect, createSignal, For, onCleanup, onSettled, Show, type Element } from 'solid-js';
 import { Checkbox } from './more-controls';
+import { t } from 'petshop-presentation/i18n';
 
 import type { RichEditorProps } from './rich-editor';
 
 type Tool = { label: string; title: string; run: (e: Editor) => void; active?: (e: Editor) => boolean };
 
-const TOOLS: Tool[][] = [
+/** As ferramentas, com os títulos no idioma atual. */
+const tools = (): Tool[][] => [
   [
-    { label: 'B', title: 'Negrito', run: (e) => e.chain().focus().toggleBold().run(), active: (e) => e.isActive('bold') },
-    { label: 'I', title: 'Itálico', run: (e) => e.chain().focus().toggleItalic().run(), active: (e) => e.isActive('italic') },
-    { label: 'U', title: 'Sublinhado', run: (e) => e.chain().focus().toggleUnderline().run(), active: (e) => e.isActive('underline') },
-    { label: 'S', title: 'Riscado', run: (e) => e.chain().focus().toggleStrike().run(), active: (e) => e.isActive('strike') },
+    { label: 'B', title: t('components.rich.bold'), run: (e) => e.chain().focus().toggleBold().run(), active: (e) => e.isActive('bold') },
+    { label: 'I', title: t('components.rich.italic'), run: (e) => e.chain().focus().toggleItalic().run(), active: (e) => e.isActive('italic') },
+    { label: 'U', title: t('components.rich.underline'), run: (e) => e.chain().focus().toggleUnderline().run(), active: (e) => e.isActive('underline') },
+    { label: 'S', title: t('components.rich.strike'), run: (e) => e.chain().focus().toggleStrike().run(), active: (e) => e.isActive('strike') },
   ],
   [
-    { label: 'T1', title: 'Título', run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(), active: (e) => e.isActive('heading') },
-    { label: '•', title: 'Lista', run: (e) => e.chain().focus().toggleBulletList().run(), active: (e) => e.isActive('bulletList') },
-    { label: '1.', title: 'Lista numerada', run: (e) => e.chain().focus().toggleOrderedList().run(), active: (e) => e.isActive('orderedList') },
-    { label: '❝', title: 'Citação', run: (e) => e.chain().focus().toggleBlockquote().run(), active: (e) => e.isActive('blockquote') },
+    { label: 'T1', title: t('components.rich.heading'), run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(), active: (e) => e.isActive('heading') },
+    { label: '•', title: t('components.rich.list'), run: (e) => e.chain().focus().toggleBulletList().run(), active: (e) => e.isActive('bulletList') },
+    { label: '1.', title: t('components.rich.orderedList'), run: (e) => e.chain().focus().toggleOrderedList().run(), active: (e) => e.isActive('orderedList') },
+    { label: '❝', title: t('components.rich.quote'), run: (e) => e.chain().focus().toggleBlockquote().run(), active: (e) => e.isActive('blockquote') },
   ],
   [
     {
       label: '🔗',
-      title: 'Link',
+      title: t('components.rich.link'),
       run: (e) => {
         const previous = e.getAttributes('link')['href'] as string | undefined;
-        const url = window.prompt('Endereço do link', previous ?? 'https://');
+        const url = window.prompt(t('components.rich.linkPrompt'), previous ?? 'https://');
         if (url === null) return;
         if (!url) e.chain().focus().unsetLink().run();
         else e.chain().focus().setLink({ href: url }).run();
@@ -44,14 +46,14 @@ const TOOLS: Tool[][] = [
     },
     {
       label: '🖼',
-      title: 'Imagem (endereço)',
+      title: t('components.rich.image'),
       run: (e) => {
-        const url = window.prompt('Endereço da imagem', 'https://');
+        const url = window.prompt(t('components.rich.imagePrompt'), 'https://');
         if (url) e.chain().focus().setImage({ src: url }).run();
       },
     },
-    { label: '▦', title: 'Tabela 3×3', run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
-    { label: '⌫', title: 'Limpar formatação', run: (e) => e.chain().focus().unsetAllMarks().clearNodes().run() },
+    { label: '▦', title: t('components.rich.table'), run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+    { label: '⌫', title: t('components.rich.clearFormat'), run: (e) => e.chain().focus().unsetAllMarks().clearNodes().run() },
   ],
 ];
 
@@ -69,7 +71,7 @@ export default function RichEditor(props: RichEditorProps): Element {
       extensions: [StarterKit.configure({ link: { openOnClick: false } }), Image, Table.configure({ resizable: false }), TableRow, TableHeader, TableCell],
       content: props.value,
       editable: !props.readOnly,
-      editorProps: { attributes: { class: 'rich-content', 'aria-label': props.ariaLabel ?? 'Texto', 'data-placeholder': props.placeholder ?? '' } },
+      editorProps: { attributes: { class: 'rich-content', 'aria-label': props.ariaLabel ?? t('components.rich.text'), 'data-placeholder': props.placeholder ?? '' } },
       onUpdate: ({ editor: e }) => props.onChange(e.isEmpty ? '' : e.getHTML()),
       onTransaction: () => setTick((n) => n + 1),
     });
@@ -95,8 +97,8 @@ export default function RichEditor(props: RichEditorProps): Element {
   return (
     <div class={['rich', props.readOnly && 'rich-readonly']}>
       <Show when={!props.readOnly}>
-        <div class="rich-toolbar" role="toolbar" aria-label="Formatação">
-          <For each={TOOLS}>
+        <div class="rich-toolbar" role="toolbar" aria-label={t('components.rich.toolbar')}>
+          <For each={tools()}>
             {(group) => (
               <div class="rich-group">
                 <For each={group}>
@@ -124,7 +126,7 @@ export default function RichEditor(props: RichEditorProps): Element {
         <textarea class="input textarea rich-source" aria-label="HTML" value={props.value} onInput={(event) => props.onChange(event.currentTarget.value)} />
       </Show>
       <Show when={!props.readOnly}>
-        <Checkbox label="Ver fonte (HTML)" checked={source()} onChange={setSource} />
+        <Checkbox label={t('components.rich.source')} checked={source()} onChange={setSource} />
       </Show>
     </div>
   );

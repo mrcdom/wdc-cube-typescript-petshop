@@ -6,6 +6,7 @@
 import { Dialog as KDialog } from '@kobalte/core/dialog';
 import { Show, type Element } from 'solid-js';
 import { Icon } from './icon';
+import { t } from 'petshop-presentation/i18n';
 
 /** Cabeçalho de página: título, subtítulo e ações à direita. */
 export function PageHeader(props: { title: string; subtitle?: string | undefined; actions?: Element; children?: Element }): Element {
@@ -81,7 +82,7 @@ export function DialogFrame(props: DialogFrameProps): Element {
           <KDialog.Content class={['dialog', `dialog-${props.size ?? 'md'}`]} role={props.role}>
             <header class="dialog-header">
               <KDialog.Title class="dialog-title">{props.title}</KDialog.Title>
-              <KDialog.CloseButton class="icon-btn" aria-label="Fechar">
+              <KDialog.CloseButton class="icon-btn" aria-label={t('common.close')}>
                 <Icon name="close" />
               </KDialog.CloseButton>
             </header>

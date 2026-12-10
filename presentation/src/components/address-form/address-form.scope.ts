@@ -5,6 +5,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatCep } from '../../domain/index';
+import { t } from '../../i18n/i18n';
 
 /** Limite do complemento (o contador da view mostra "n/80"). */
 export const COMPLEMENT_MAX = 80;
@@ -51,19 +52,19 @@ export class AddressFormScope extends Scope {
 
   /** Marca do campo CEP. */
   get cepError(): string | undefined {
-    if (this.cepUnknown) return 'CEP não encontrado: confira ou preencha o endereço à mão.';
-    if (this.cep && this.cep.length !== 8) return 'O CEP tem 8 dígitos.';
+    if (this.cepUnknown) return t('components.address.cepNotFound');
+    if (this.cep && this.cep.length !== 8) return t('components.address.cepDigits');
     return undefined;
   }
 
   /** Marca do campo rua: obrigatória quando há CEP. */
   get streetError(): string | undefined {
-    return this.submitted && this.cep && !this.street.trim() ? 'Informe a rua.' : undefined;
+    return this.submitted && this.cep && !this.street.trim() ? t('components.address.streetRequired') : undefined;
   }
 
   /** Marca do campo número. */
   get numberError(): string | undefined {
-    return this.submitted && this.street.trim() && !this.number.trim() ? 'Informe o número (ou "s/n").' : undefined;
+    return this.submitted && this.street.trim() && !this.number.trim() ? t('components.address.numberRequired') : undefined;
   }
 
   /** O endereço é aceitável para salvar (vazio também é). */

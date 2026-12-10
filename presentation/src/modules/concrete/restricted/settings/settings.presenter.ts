@@ -9,16 +9,13 @@ import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { createSection, type SectionPresenter } from './section.presenter';
+import { t } from '../../../../i18n/i18n';
 import { SETTINGS_SECTIONS, SettingsKeys, type SettingsSection } from './settings.key';
 import { SettingsScope } from './settings.scope';
 
-const SECTION_OPTIONS: { id: SettingsSection; label: string; note: string }[] = [
-  { id: 'unidade', label: 'Dados da unidade', note: 'Nome, meta de vendas do mês e logo da unidade escolhida no topo.' },
-  { id: 'horarios', label: 'Horários e feriados', note: 'Quando a unidade abre; os feriados fecham a agenda.' },
-  { id: 'usuarios', label: 'Usuários e perfis', note: 'Quem entra no sistema e o que cada perfil acessa.' },
-  { id: 'aparencia', label: 'Aparência', note: 'Tema claro ou escuro, densidade, fonte e idioma dos componentes. Fica guardada neste navegador.' },
-  { id: 'api', label: 'API da demonstração', note: 'Latência e falhas simuladas do servidor e a volta aos dados originais.' },
-];
+/** As seções, com nome e nota no idioma atual. */
+const sectionOptions = (): { id: SettingsSection; label: string; note: string }[] =>
+  SETTINGS_SECTIONS.map((id) => ({ id, label: t(`settings.section.${id}.label`), note: t(`settings.section.${id}.note`) }));
 
 /** Tela configurações. */
 export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScope> {
@@ -46,7 +43,7 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
     if (!shell || !(await shell.allowEntry('configuracoes', intent))) return false;
     keys.screen = this; // o diálogo de usuário avisa a lista depois de gravar
     if (initialization) {
-      this.scope.sections = SECTION_OPTIONS;
+      this.scope.sections = sectionOptions();
       this.scope.onSelectSection = this.action(this.onSelectSection);
     }
     this.unit(shell.unitId);

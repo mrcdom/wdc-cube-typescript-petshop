@@ -5,6 +5,7 @@
  * relatórios, vendas, caixa) o lê do endereço com `readPeriod` e o mostra no seletor.
  */
 import { readChoice } from '../../domain/index';
+import { t } from '../../i18n/i18n';
 
 /** Códigos de período, na ordem do seletor. */
 export const PERIODS = ['hoje', '7d', '30d', 'mes', '90d', '6m'] as const;
@@ -14,12 +15,24 @@ export type Period = (typeof PERIODS)[number];
 
 /** Nome de cada período, para leitura. */
 export const PERIOD_LABELS: Record<Period, string> = {
-  hoje: 'Hoje',
-  '7d': 'Últimos 7 dias',
-  '30d': 'Últimos 30 dias',
-  mes: 'Este mês',
-  '90d': 'Últimos 90 dias',
-  '6m': 'Últimos 6 meses',
+  get hoje() {
+    return t('components.period.hoje');
+  },
+  get '7d'() {
+    return t('components.period.7d');
+  },
+  get '30d'() {
+    return t('components.period.30d');
+  },
+  get mes() {
+    return t('components.period.mes');
+  },
+  get '90d'() {
+    return t('components.period.90d');
+  },
+  get '6m'() {
+    return t('components.period.6m');
+  },
 };
 
 /** Período do endereço (escolha fechada), ou `undefined` (o dono usa o seu padrão). */
