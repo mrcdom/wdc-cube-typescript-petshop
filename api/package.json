@@ -14,7 +14,12 @@
   "scripts": {
     "build": "tsc -b",
     "watch": "tsc -b -w --preserveWatchOutput",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b && tsc -p test/tsconfig.json",
+    "test": "vitest run"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "vitest": "^5.1.2"
+  }
 }
