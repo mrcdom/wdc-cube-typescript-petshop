@@ -12,3 +12,5 @@ export { fetchTransport } from './http/fetch-client';
 export * from './session/index';
 export * from './files/index';
 export * from './units/index';
+export * from './customers/index';
+export * from './pets/index';
