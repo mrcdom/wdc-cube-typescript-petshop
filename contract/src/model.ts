@@ -6,20 +6,17 @@
  * dinheiro em centavos (inteiros), pesos em gramas.
  */
 
-/** Porte do animal (também a chave da tabela de preços). */
-export const SIZES = ['P', 'M', 'G', 'GG'] as const;
-/** Porte do animal. */
-export type AnimalSize = (typeof SIZES)[number];
+import type { AnimalSize } from 'petshop-api';
+
+// Porte, situação do atendimento, serviço e atendimento: movidos para `petshop-api` (assunto `schedule`).
+export { SIZES, VISIT_STATUSES } from 'petshop-api';
+export type { AnimalSize, Service, Visit, VisitEvent, VisitStatus } from 'petshop-api';
 
 /** Formas de pagamento (vocabulário comum ao PDV e ao filtro de vendas). */
 export const PAYMENT_METHODS = ['dinheiro', 'pix', 'debito', 'credito', 'fiado'] as const;
 /** Forma de pagamento. */
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-/** Situações de um atendimento, na ordem do fluxo. */
-export const VISIT_STATUSES = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
-/** Situação de um atendimento. */
-export type VisitStatus = (typeof VISIT_STATUSES)[number];
 
 /** Tutor (cliente). */
 export interface Customer {
@@ -92,39 +89,6 @@ export interface MedicalNote {
   /** HTML sanitizado na entrada. */
   html: string;
   attachmentIds: number[];
-}
-
-/** Serviço do catálogo. */
-export interface Service {
-  id: number;
-  category: string;
-  name: string;
-  minutes: number;
-  /** Preço por porte, em centavos. */
-  prices: Record<AnimalSize, number>;
-  color: string;
-}
-
-/** Evento da linha do tempo de um atendimento. */
-export interface VisitEvent {
-  at: string;
-  status: VisitStatus;
-  userId: number;
-  note: string;
-}
-
-/** Atendimento na agenda. */
-export interface Visit {
-  id: number;
-  unitId: number;
-  petId: number;
-  serviceIds: number[];
-  professionalId: number;
-  start: string;
-  end: string;
-  status: VisitStatus;
-  notes: string;
-  events: VisitEvent[];
 }
 
 /** Categoria de produto (árvore, com o modelo da ontologia). */

@@ -9,10 +9,10 @@ import { I18n, t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, profileLabel, type Profile, type Unit, type User, type VisitStatus } from '../../../../domain/index';
 import { apiSession, Clock } from '../../../../infra/index';
-import { PetImageGet } from 'petshop-api';
+import { PetImageGet, ServiceCategoryQuery, UnitQuery, UserQuery, VisitEventCreate, VisitUpdate } from 'petshop-api';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
-import { ScheduleApi, type ScheduleQuery, type ServiceCategory, type VisitRow } from './schedule.api';
+import { queryVisits, type ScheduleQuery, type ServiceCategory, type VisitRow } from './schedule.api';
 import { SCHEDULE_KINDS, ScheduleKeys, type ScheduleKind, type ScheduleViewMode } from './schedule.key';
 import { ScheduleColumnScope, ScheduleScope, VisitCardScope, type ScheduleOption } from './schedule.scope';
 import {
@@ -244,20 +244,23 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   }
 
   private async fetch(query: ScheduleQuery): Promise<Loaded> {
-    const api = ScheduleApi.INSTANCE;
     const today = this.scope.today;
     const [refs, visits, reminders] = await Promise.all([
       this.references(),
-      api.list(query),
-      api.list({ unitId: query.unitId, from: today, to: addDays(today, 1), statuses: 'agendado' }),
+      queryVisits(query),
+      queryVisits({ unitId: query.unitId, from: today, to: addDays(today, 1), statuses: 'agendado' }),
     ]);
     return { query, refs, visits, reminders };
   }
 
   private references(): Promise<References> {
     if (!this.refs) {
-      const api = ScheduleApi.INSTANCE;
-      this.refs = Promise.all([api.units(), api.users(), api.categories()]).then(([units, users, categories]) => ({ units, users, categories }));
+      const session = apiSession();
+      this.refs = Promise.all([new UnitQuery().run(session), new UserQuery().run(session), new ServiceCategoryQuery().run(session)]).then(([{ units }, { users }, { categories }]) => ({
+        units,
+        users,
+        categories,
+      }));
       this.refs.catch(() => (this.refs = undefined));
     }
     return this.refs;
@@ -440,7 +443,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     this.replace(moved);
     this.markPending(id, true);
     try {
-      this.replace(await ScheduleApi.INSTANCE.move(id, start, target));
+      this.replace((await new VisitUpdate().id(id).start(start).professional(target).run(apiSession())).visit);
     } catch (caught) {
       this.replace(visit);
       if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) {
@@ -455,7 +458,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
 
   private async advance(id: number, status: VisitStatus): Promise<void> {
     try {
-      this.replace(await ScheduleApi.INSTANCE.advance(id, status, ''));
+      this.replace((await new VisitEventCreate().id(id).status(status).note('').run(apiSession())).visit);
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
         this.app.alert('warning', t('schedule.statusFailed'), caught.message);

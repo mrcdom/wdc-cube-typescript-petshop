@@ -7,9 +7,10 @@
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, SIZES, type AnimalSize } from '../../../../../domain/index';
+import { apiSession } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { fieldToCents, fieldToInt } from '../../products/catalog-format';
-import { ServicesApi } from '../services.api';
+import { ServiceCategoryQuery, ServiceCreate } from 'petshop-api';
 import { ServicesKeys } from '../services.key';
 import type { ServicesPresenter } from '../services.presenter';
 import { ServiceNewKeys } from './service-new.key';
@@ -62,13 +63,13 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
       const category = scope.categories.find((c) => c.id === scope.categoryId)!;
       const prices = {} as Record<AnimalSize, number>;
       for (const size of SIZES) prices[size] = fieldToCents(scope.prices[size])!;
-      await ServicesApi.INSTANCE.create({
+      await new ServiceCreate().fields({
         name: scope.name.trim(),
         category: category.id,
         minutes: fieldToInt(scope.minutesText)!,
         prices,
         color: category.color,
-      });
+      }).run(apiSession());
       this.services?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
       await new ServicesKeys(this.app).flip();
     } catch (caught) {
@@ -86,7 +87,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
 
   private loadCategories(): void {
     const known = this.services?.serviceCategories;
-    const answer = known?.length ? Promise.resolve(known) : ServicesApi.INSTANCE.categories();
+    const answer = known?.length ? Promise.resolve(known) : new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories);
     void this.deliver(
       answer,
       (categories) => {

@@ -1,14 +1,13 @@
 /*
  * Agenda: dia e semana com os filtros no endereço, remarcar arrastando (otimista; volta no 409),
  * situações pelo menu do cartão, o diálogo do atendimento e o assistente de novo agendamento.
- * O servidor é substituído nos métodos de `ScheduleApi`.
+ * O servidor é substituído nas ações da agenda (`mockAction`, ver `serve`).
  */
 import { ApiError } from 'petshop-presentation/domain';
 import { RestrictedScope } from 'petshop-presentation/restricted';
 import {
   addDays,
   assignLanes,
-  ScheduleApi,
   ScheduleNewScope,
   ScheduleScope,
   ScheduleVisitScope,
@@ -118,7 +117,7 @@ describe('agenda', () => {
   it('respostas que se cruzam: fica a do último pedido (regra 6)', async () => {
     const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
-    const held = holdCalls(ScheduleApi.INSTANCE, 'list');
+    const held = holdCalls(server.api, 'list');
     await scope.onShift(1); // um dia: sem atendimentos
     await scope.onShift(-1); // volta ao dia com atendimentos
     await h.settle();
@@ -297,7 +296,7 @@ describe('atendimento: outro pelo endereço', () => {
     const dialog = h.scope.dialog as ScheduleVisitScope;
     dialog.onSyncNotes('Rascunho do 1.');
     // o 5 é do mesmo pet do 1 e está na agenda: aparece já, sem esperar a carga
-    const get = holdCalls(ScheduleApi.INSTANCE, 'get');
+    const get = holdCalls(server.api, 'get');
     h.history.navigate(`/loja/agenda/atendimento?aga=${DAY}&ata=5`);
     await h.settle();
     expect(h.scope.dialog).toBe(dialog);

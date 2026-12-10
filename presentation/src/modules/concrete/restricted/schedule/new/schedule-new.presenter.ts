@@ -9,7 +9,8 @@
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatMoney, formatPhone, type Profile, type Service } from '../../../../../domain/index';
-import { Clock } from '../../../../../infra/index';
+import { apiSession, Clock } from '../../../../../infra/index';
+import { FreeSlotQuery, ServiceCategoryQuery, ServiceQuery, VisitCreate } from 'petshop-api';
 import type { RootPresenter } from '../../../../root.presenter';
 import { ScheduleApi, type CustomerHit, type FreeSlot, type PetHit, type ServiceCategory } from '../schedule.api';
 import { ScheduleKeys } from '../schedule.key';
@@ -224,7 +225,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.saving = true;
     this.scope.error = '';
     try {
-      await ScheduleApi.INSTANCE.create({ unitId, petId: pet, serviceIds: services, professionalId: professional, start, notes: this.scope.notes.trim() });
+      await new VisitCreate().fields({ unitId, petId: pet, serviceIds: services, professionalId: professional, start, notes: this.scope.notes.trim() }).run(apiSession());
     } catch (caught) {
       if (!(caught instanceof ApiError) || caught.status < 400 || caught.status >= 500) throw caught;
       this.scope.error = caught.message;
@@ -318,10 +319,10 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     }
     const fetched = async (): Promise<Fetched> => {
       const [catalog, info, pets, slots] = await Promise.all([
-        needCatalog ? Promise.all([api.services(), api.categories()]) : undefined,
+        needCatalog ? Promise.all([new ServiceQuery().run(apiSession()).then((o) => o.services), new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories)]) : undefined,
         needCustomer ? api.customer(customer).catch((caught: unknown) => (caught instanceof ApiError && caught.status === 404 ? undefined : Promise.reject(caught))) : undefined,
         needCustomer ? api.petsOf(customer).catch(() => [] as PetHit[]) : undefined,
-        needSlots ? api.free(unitId!, s.date, s.services) : undefined,
+        needSlots ? new FreeSlotQuery().unit(unitId!).date(s.date).services(s.services).run(apiSession()).then((o) => o.slots) : undefined,
       ]);
       return {
         ...(catalog && { catalog: { services: catalog[0], categories: catalog[1] } }),
