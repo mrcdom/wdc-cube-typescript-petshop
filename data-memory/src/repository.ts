@@ -57,6 +57,11 @@ export class MemoryRepository<N extends CollectionName, E extends object, C exte
     return this.spec.query.rows(criteria).map((row) => this.entity(row));
   }
 
+  /** Carimbo de versão: a tabela (comum aos contextos) e a sua versão (muda a cada escrita). */
+  version(): { owner: object; version: number } {
+    return { owner: this.spec.table, version: this.spec.table.version };
+  }
+
   /** A projeção é a entidade inteira (ver o núcleo): o valor é ignorado. */
   newProjection(): E {
     return {} as E;

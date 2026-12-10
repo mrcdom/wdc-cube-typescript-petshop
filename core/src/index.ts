@@ -51,3 +51,8 @@ export * as text from './util/text';
 
 // :: TEMPORÁRIO: área ainda não migrada
 export type { LegacyCollection, Store } from './legacy/store';
+/** Ajudantes legados (sobre `Store`), para os testes de equivalência com `sharedData`. */
+export * as legacyShared from './resources/shared';
+
+// :: Ajudantes comuns sobre os repositórios
+export * as sharedData from './resources/shared-data';

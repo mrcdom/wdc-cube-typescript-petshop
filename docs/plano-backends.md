@@ -113,10 +113,13 @@ Decisões tomadas na base:
 2. **Critério que falta:** acrescente o método em `core/src/data/criteria.ts` (na classe da entidade) e o mapeamento
    em `data-memory/src/tables.ts` (`addCriterion(nome, coluna)`; texto traduzível com `t('campo')`; lista com
    `anyItem`). Critério ligado sem mapeamento é recusado (erro), nunca ignorado.
-3. **Ajudantes de `resources/shared.ts`** (`customerRow`, `productRow`, `memo`...) recebem `Store` (legado). Ao migrar
-   a área que é dona de um ajudante, crie a versão assíncrona sobre `PetshopData` ao lado e mantenha a antiga
-   enquanto outra área não migrada a usar. Caches por versão (`memo`) não valem para repositórios: calcule, ou
-   guarde no serviço por `(chave, hoje)` se a medida pedir.
+3. **Ajudantes comuns: use `resources/shared-data.ts`** (`customerRow`, `petRow`, `visitRow`, `saleRow`,
+   `productRow`, `categoryPath`, `userName`, `lastActivity`, `memo`...): mesmos nomes e resultados de `shared.ts`, mas
+   recebem `ctx.data` e devolvem `Promise` (`await customerRow(ctx.data, c, today)`). Troque o import de `./shared`
+   por `./shared-data`. As versões de `shared.ts` (marcadas `// TEMPORÁRIO`) ficam enquanto alguma área não migrada
+   as usar. `memo(data, chave, [data.visits, ...], async () => ...)` guarda por versão só se todos os repositórios
+   dados oferecerem `version()` (a memória oferece; o SQL não, e então recalcula sempre); liste em `deps` toda
+   coleção que o cálculo lê. A equivalência está em `api-test/test/shared-data.test.ts`.
 4. **Nada de `throw` depois de gravar esperando que a gravação fique:** o pedido roda numa transação e o erro a
    desfaz. Validar antes de gravar continua sendo o padrão.
 5. **Rode** `pnpm typecheck && pnpm test`. A suíte HTTP (`api-test`) é a prova: as respostas não mudam. Quando a

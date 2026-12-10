@@ -28,6 +28,7 @@ import { dayNumber } from '../util/dates';
 
 const caches = new WeakMap<Store, Map<string, { versions: number[]; value: unknown }>>();
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Valor calculado sobre coleções, refeito só quando alguma delas muda. */
 export function memo<T>(db: Store, key: string, deps: readonly CollectionName[], compute: () => T): T {
   let cache = caches.get(db);
@@ -40,11 +41,13 @@ export function memo<T>(db: Store, key: string, deps: readonly CollectionName[],
   return value;
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Nome de um usuário (ou vazio). */
 export function userName(db: Store, id: number | null | undefined): string {
   return id ? (db.c('usuarios').get(id)?.name ?? '') : '';
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Dia (desde 1970) da última atividade de cada tutor: atendimento não cancelado ou compra. */
 export function lastActivity(db: Store, today: string): Map<number, number> {
   return memo(db, `atividade:${today}`, ['atendimentos', 'vendas', 'pets'], () => {
@@ -60,11 +63,13 @@ export function lastActivity(db: Store, today: string): Map<number, number> {
   });
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Situação do tutor (ativo, inativo, devedor) na data. */
 export function situationOf(db: Store, customer: Customer, today: string): CustomerSituation {
   return situationFrom(customer.balance, lastActivity(db, today).get(customer.id), dayNumber(today), dayNumber(customer.createdAt));
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Linha de tutor. */
 export function customerRow(db: Store, customer: Customer, today: string): CustomerRow {
   return {
@@ -75,11 +80,13 @@ export function customerRow(db: Store, customer: Customer, today: string): Custo
   };
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Endereço da foto principal (enviada) ou do retrato gerado. */
 export function petPhotoUrl(pet: Pet): string {
   return pet.mainPhotoId ? `arquivos/${pet.mainPhotoId}` : `img/pet/${pet.id}.svg`;
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Linha de pet. */
 export function petRow(db: Store, pet: Pet): PetRow {
   return {
@@ -91,6 +98,7 @@ export function petRow(db: Store, pet: Pet): PetRow {
   };
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Linha de atendimento. */
 export function visitRow(db: Store, visit: Visit): VisitRow {
   const pet = db.c('pets').get(visit.petId);
@@ -110,6 +118,7 @@ export function visitRow(db: Store, visit: Visit): VisitRow {
   };
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Caminho de categorias até a raiz ("Alimentação › Ração para cães › ..."). */
 export function categoryPath(db: Store, categoryId: number): string[] {
   const names: string[] = [];
@@ -121,6 +130,7 @@ export function categoryPath(db: Store, categoryId: number): string[] {
   return names;
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Ids da categoria e de todas as descendentes. */
 export function categoryAndDescendants(db: Store, categoryId: number): Set<number> {
   const ids = new Set([categoryId]);
@@ -132,17 +142,20 @@ export function categoryAndDescendants(db: Store, categoryId: number): Set<numbe
   return ids;
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Situação de um nível de estoque. */
 export function stockStatus(level: Pick<StockLevel, 'quantity' | 'minimum'>): StockStatus {
   return level.quantity <= 0 ? 'zerado' : level.quantity < level.minimum ? 'baixo' : 'ok';
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Estoque de um produto numa unidade, ou somado nas unidades. */
 export function stockOf(db: Store, product: Product, unitId?: number): { quantity: number; minimum: number } {
   const levels = db.c('estoque').by('productId', product.id).filter((l) => unitId === undefined || l.unitId === unitId);
   return { quantity: levels.reduce((s, l) => s + l.quantity, 0), minimum: levels.reduce((s, l) => s + l.minimum, 0) };
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Linha de produto (estoque da unidade, ou de todas). */
 export function productRow(db: Store, product: Product, unitId?: number): ProductRow {
   const path = categoryPath(db, product.categoryId);
@@ -159,6 +172,7 @@ export function productRow(db: Store, product: Product, unitId?: number): Produc
   };
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Linha de venda (sem os itens). */
 export function saleRow(db: Store, sale: Sale): SaleSummary {
   const { items, ...rest } = sale;
@@ -172,6 +186,7 @@ export function saleRow(db: Store, sale: Sale): SaleSummary {
   };
 }
 
+// TEMPORÁRIO: substituída por shared-data.ts
 /** Nome do item de venda (produto ou serviço). */
 export function itemName(db: Store, item: Sale['items'][number]): string {
   return item.kind === 'produto' ? (db.c('produtos').get(item.refId)?.name ?? '(produto excluído)') : (db.c('servicos').get(item.refId)?.name ?? '(serviço excluído)');

@@ -77,6 +77,18 @@ export interface PetshopRepository<E, C extends Criteria, K> extends Repository<
   list(criteria: C): Promise<E[]>;
   /** Inclui ou substitui pela chave; devolve a entidade como o contexto a vê. */
   save(bean: E): Promise<E>;
+  /**
+   * Opcional: carimbo de versão da tabela (`owner` identifica a tabela guardada, comum a todos os contextos;
+   * `version` muda a cada escrita). A memória oferece; o SQL não (sem carimbo, os caches de `shared-data.ts` não
+   * guardam e recalculam sempre).
+   */
+  version?(): VersionStamp;
+}
+
+/** Carimbo de versão de uma tabela (ver `PetshopRepository.version`). */
+export interface VersionStamp {
+  readonly owner: object;
+  readonly version: number;
 }
 
 /** Repositório de chave numérica gerada (a sequência da tabela). */

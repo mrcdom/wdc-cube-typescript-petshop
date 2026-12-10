@@ -1,0 +1,206 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * O que vários recursos leem, sobre os repositórios (`ctx.data`): cache por versão, linhas com nomes juntados
+ * (tutor, raça, profissional...) e a situação do tutor. Mesmos nomes e mesmos resultados de `shared.ts` (a versão
+ * legada sobre `Store`), mas assíncronos e válidos em qualquer backend. As formas de linha (`XxxRow`) estão no
+ * contrato (`petshop-contract`).
+ *
+ * Textos traduzíveis (nomes de espécie, serviço, categoria...) saem no idioma do contexto de `data`.
+ */
+import type {
+  Customer,
+  CustomerRow,
+  CustomerSituation,
+  Pet,
+  PetRow,
+  Product,
+  ProductRow,
+  Sale,
+  SaleSummary,
+  StockLevel,
+  StockStatus,
+  Visit,
+  VisitRow,
+} from 'petshop-contract';
+import { CategoryCriteria, PetCriteria, SaleCriteria, StockLevelCriteria, VisitCriteria } from '../data/criteria';
+import type { PetshopData } from '../data/petshop-data';
+import type { VersionStamp } from '../data/repositories';
+import { situationFrom } from '../seed/index';
+import { dayNumber } from '../util/dates';
+
+/** O que `memo` precisa de um repositório: o carimbo de versão, se o backend o oferecer. */
+export interface Versioned {
+  version?(): VersionStamp;
+}
+
+const caches = new WeakMap<object, Map<string, { stamps: VersionStamp[]; value: unknown }>>();
+
+/**
+ * Valor calculado sobre repositórios, refeito só quando algum deles muda.
+ *
+ * Funciona nos dois backends: guarda apenas se TODOS os `deps` oferecem `version()` (a memória oferece; o SQL não,
+ * e então `compute` roda sempre). O cache fica preso à tabela do primeiro dependente (vive enquanto ela viver) e a
+ * chave leva o idioma do contexto, pois o valor pode ter textos traduzidos. `deps` precisa listar toda coleção lida
+ * por `compute`.
+ */
+export async function memo<T>(data: PetshopData, key: string, deps: readonly Versioned[], compute: () => Promise<T>): Promise<T> {
+  const stamps: VersionStamp[] = [];
+  for (const dep of deps) {
+    const stamp = dep.version?.();
+    if (!stamp) return compute();
+    stamps.push(stamp);
+  }
+  if (stamps.length === 0) return compute();
+  let cache = caches.get(stamps[0]!.owner);
+  if (!cache) caches.set(stamps[0]!.owner, (cache = new Map()));
+  const fullKey = `${data.context.locale}|${key}`;
+  const same = (a: VersionStamp[]) => a.length === stamps.length && a.every((s, i) => s.owner === stamps[i]!.owner && s.version === stamps[i]!.version);
+  const hit = cache.get(fullKey);
+  if (hit && same(hit.stamps)) return hit.value as T;
+  const value = await compute();
+  // guarda com as versões de ANTES do cálculo: se algo mudou no meio, o próximo pedido recalcula
+  cache.set(fullKey, { stamps, value });
+  return value;
+}
+
+/** Nome de um usuário (ou vazio). */
+export async function userName(data: PetshopData, id: number | null | undefined): Promise<string> {
+  return id ? ((await data.users.fetchById(id))?.name ?? '') : '';
+}
+
+/** Dia (desde 1970) da última atividade de cada tutor: atendimento não cancelado ou compra. */
+export function lastActivity(data: PetshopData, today: string): Promise<Map<number, number>> {
+  return memo(data, `atividade:${today}`, [data.visits, data.sales, data.pets], async () => {
+    const todayDay = dayNumber(today);
+    const owner = new Map((await data.pets.list(new PetCriteria())).map((p) => [p.id, p.customerId]));
+    const last = new Map<number, number>();
+    const touch = (customerId: number | undefined, day: number) => {
+      if (customerId !== undefined && day <= todayDay && day > (last.get(customerId) ?? -Infinity)) last.set(customerId, day);
+    };
+    for (const v of await data.visits.list(new VisitCriteria())) if (v.status !== 'cancelado') touch(owner.get(v.petId), dayNumber(v.start));
+    for (const s of await data.sales.list(new SaleCriteria().status().eq('paga'))) if (s.customerId) touch(s.customerId, dayNumber(s.at));
+    return last;
+  });
+}
+
+/** Situação do tutor (ativo, inativo, devedor) na data. */
+export async function situationOf(data: PetshopData, customer: Customer, today: string): Promise<CustomerSituation> {
+  return situationFrom(customer.balance, (await lastActivity(data, today)).get(customer.id), dayNumber(today), dayNumber(customer.createdAt));
+}
+
+/** Linha de tutor. */
+export async function customerRow(data: PetshopData, customer: Customer, today: string): Promise<CustomerRow> {
+  return {
+    ...customer,
+    petCount: await data.pets.count(new PetCriteria().customerId().eq(customer.id)),
+    situation: await situationOf(data, customer, today),
+    unitName: (await data.units.fetchById(customer.unitId))?.name ?? '',
+  };
+}
+
+/** Endereço da foto principal (enviada) ou do retrato gerado. */
+export function petPhotoUrl(pet: Pet): string {
+  return pet.mainPhotoId ? `arquivos/${pet.mainPhotoId}` : `img/pet/${pet.id}.svg`;
+}
+
+/** Linha de pet. */
+export async function petRow(data: PetshopData, pet: Pet): Promise<PetRow> {
+  return {
+    ...pet,
+    customerName: (await data.customers.fetchById(pet.customerId))?.name ?? '',
+    speciesName: (await data.species.fetchById(pet.speciesId))?.name ?? '',
+    breedName: pet.breedId ? ((await data.breeds.fetchById(pet.breedId))?.name ?? '') : '',
+    photoUrl: petPhotoUrl(pet),
+  };
+}
+
+/** Linha de atendimento. */
+export async function visitRow(data: PetshopData, visit: Visit): Promise<VisitRow> {
+  const pet = await data.pets.fetchById(visit.petId);
+  const customer = pet ? await data.customers.fetchById(pet.customerId) : null;
+  const services = (await Promise.all(visit.serviceIds.map((id) => data.services.fetchById(id)))).filter((s) => s !== null);
+  return {
+    ...visit,
+    petName: pet?.name ?? '(excluído)',
+    speciesId: pet?.speciesId ?? '',
+    customerId: customer?.id ?? 0,
+    customerName: customer?.name ?? '',
+    serviceNames: services.map((s) => s.name),
+    category: services[0]?.category ?? '',
+    color: services[0]?.color ?? '#888888',
+    professionalName: await userName(data, visit.professionalId),
+    price: services.reduce((sum, s) => sum + (pet ? s.prices[pet.size] : s.prices.M), 0),
+  };
+}
+
+/** Caminho de categorias até a raiz ("Alimentação › Ração para cães › ..."). */
+export async function categoryPath(data: PetshopData, categoryId: number): Promise<string[]> {
+  const names: string[] = [];
+  let current = await data.categories.fetchById(categoryId);
+  for (let guard = 0; current && guard < 10; guard++) {
+    names.unshift(current.name);
+    current = current.parentId === null ? null : await data.categories.fetchById(current.parentId);
+  }
+  return names;
+}
+
+/** Ids da categoria e de todas as descendentes. */
+export async function categoryAndDescendants(data: PetshopData, categoryId: number): Promise<Set<number>> {
+  const ids = new Set([categoryId]);
+  const all = await data.categories.list(new CategoryCriteria());
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const c of all) if (c.parentId !== null && ids.has(c.parentId) && !ids.has(c.id)) ids.add(c.id), (grew = true);
+  }
+  return ids;
+}
+
+/** Situação de um nível de estoque (puro; o mesmo de `shared.ts`). */
+export function stockStatus(level: Pick<StockLevel, 'quantity' | 'minimum'>): StockStatus {
+  return level.quantity <= 0 ? 'zerado' : level.quantity < level.minimum ? 'baixo' : 'ok';
+}
+
+/** Estoque de um produto numa unidade, ou somado nas unidades. */
+export async function stockOf(data: PetshopData, product: Product, unitId?: number): Promise<{ quantity: number; minimum: number }> {
+  const criteria = new StockLevelCriteria().productId().eq(product.id);
+  if (unitId !== undefined) criteria.unitId().eq(unitId);
+  const levels = await data.stock.list(criteria);
+  return { quantity: levels.reduce((s, l) => s + l.quantity, 0), minimum: levels.reduce((s, l) => s + l.minimum, 0) };
+}
+
+/** Linha de produto (estoque da unidade, ou de todas). */
+export async function productRow(data: PetshopData, product: Product, unitId?: number): Promise<ProductRow> {
+  const path = await categoryPath(data, product.categoryId);
+  const stock = await stockOf(data, product, unitId);
+  return {
+    ...product,
+    categoryName: path.at(-1) ?? '',
+    categoryPath: path,
+    supplierName: (await data.suppliers.fetchById(product.supplierId))?.name ?? '',
+    stock: stock.quantity,
+    minimum: stock.minimum,
+    stockStatus: stockStatus(stock),
+    imageUrl: `img/produto/${product.id}.svg`,
+  };
+}
+
+/** Linha de venda (sem os itens). */
+export async function saleRow(data: PetshopData, sale: Sale): Promise<SaleSummary> {
+  const { items, ...rest } = sale;
+  return {
+    ...rest,
+    sellerName: await userName(data, sale.sellerId),
+    customerName: sale.customerId ? ((await data.customers.fetchById(sale.customerId))?.name ?? '') : '',
+    unitName: (await data.units.fetchById(sale.unitId))?.name ?? '',
+    itemCount: items.reduce((s, i) => s + i.quantity, 0),
+    methods: [...new Set(sale.payments.map((p) => p.method))],
+  };
+}
+
+/** Nome do item de venda (produto ou serviço). */
+export async function itemName(data: PetshopData, item: Sale['items'][number]): Promise<string> {
+  return item.kind === 'produto'
+    ? ((await data.products.fetchById(item.refId))?.name ?? '(produto excluído)')
+    : ((await data.services.fetchById(item.refId))?.name ?? '(serviço excluído)');
+}
