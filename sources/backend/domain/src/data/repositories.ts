@@ -21,112 +21,28 @@
  *   sequência. `delete` remove as linhas que atendem ao critério.
  * - Escritas acontecem dentro de `transactions.required(...)` (o roteador abre uma por pedido que escreve).
  */
-import type {
-  Breed,
-  Campaign,
-  CashRegister,
-  Category,
-  Customer,
-  MedicalNote,
-  Pet,
-  Product,
-  PurchaseOrder,
-  Sale,
-  Service,
-  Species,
-  StockLevel,
-  StockMovement,
-  Supplier,
-  Unit,
-  User,
-  Vaccine,
-  Visit,
-} from 'petshop-shared-api';
-import type { Criteria, Repository } from 'wdc-framework-domain';
-import type {
-  BreedCriteria,
-  CampaignCriteria,
-  CashRegisterCriteria,
-  CategoryCriteria,
-  CustomerCriteria,
-  FileRecordCriteria,
-  MedicalNoteCriteria,
-  PasswordCriteria,
-  PetCriteria,
-  ProductCriteria,
-  PurchaseOrderCriteria,
-  SaleCriteria,
-  ServiceCriteria,
-  SpeciesCriteria,
-  StockLevelCriteria,
-  StockMovementCriteria,
-  SupplierCriteria,
-  UnitCriteria,
-  UserCriteria,
-  VaccineCriteria,
-  VisitCriteria,
-} from './criteria';
-import type { FileRecord, PasswordRecord } from './schema';
 
-/** O repositório do pet shop: o do framework, mais o que os serviços precisam. */
-export interface PetshopRepository<E, C extends Criteria, K> extends Repository<E, C, K> {
-  /**
-   * Leitura INTERNA do servidor: todas as linhas que atendem ao critério, na ordem pedida, SEM o teto do `RowCap`.
-   * Para os serviços que varrem coleções grandes (estoque, vendas, relatórios). Não serve para listar ao cliente.
-   */
-  list(criteria: C): Promise<E[]>;
-  /** Inclui ou substitui pela chave; devolve a entidade como o contexto a vê. */
-  save(bean: E): Promise<E>;
-  /**
-   * Opcional: carimbo de versão da tabela (`owner` identifica a tabela guardada, comum a todos os contextos;
-   * `version` muda a cada escrita). A memória oferece; o SQL não (sem carimbo, os caches de `shared-data.ts` não
-   * guardam e recalculam sempre).
-   */
-  version?(): VersionStamp;
-}
-
-/** Carimbo de versão de uma tabela (ver `PetshopRepository.version`). */
-export interface VersionStamp {
-  readonly owner: object;
-  readonly version: number;
-}
-
-/** Repositório de chave numérica gerada (a sequência da tabela). */
-export interface SequencedRepository<E extends { id: number }, C extends Criteria> extends PetshopRepository<E, C, number> {
-  /** Inclui com o próximo id da sequência; devolve a entidade como o contexto a vê. */
-  create(fields: Omit<E, 'id'>): Promise<E>;
-}
-
-/**
- * Chave do estoque: produto × unidade (um nível por produto em cada unidade). Na memória a tabela guarda pela chave
- * numérica `stockKey(productId, unitId)` (a do diário, compatível com o de antes); no SQL, chave primária composta.
- */
-export interface StockLevelKey {
-  productId: number;
-  unitId: number;
-}
-
-export type UnitRepository = SequencedRepository<Unit, UnitCriteria>;
-export type UserRepository = SequencedRepository<User, UserCriteria>;
-/** Senhas trocadas (chave = id do usuário; sem registro vale a senha da demonstração). */
-export type PasswordRepository = PetshopRepository<PasswordRecord, PasswordCriteria, number>;
-/** Espécies: chave textual (`cao`, `gato`...). */
-export type SpeciesRepository = PetshopRepository<Species, SpeciesCriteria, string>;
-export type BreedRepository = SequencedRepository<Breed, BreedCriteria>;
-export type CustomerRepository = SequencedRepository<Customer, CustomerCriteria>;
-export type PetRepository = SequencedRepository<Pet, PetCriteria>;
-export type VaccineRepository = SequencedRepository<Vaccine, VaccineCriteria>;
-export type MedicalNoteRepository = SequencedRepository<MedicalNote, MedicalNoteCriteria>;
-export type ServiceRepository = SequencedRepository<Service, ServiceCriteria>;
-export type VisitRepository = SequencedRepository<Visit, VisitCriteria>;
-export type CategoryRepository = SequencedRepository<Category, CategoryCriteria>;
-export type SupplierRepository = SequencedRepository<Supplier, SupplierCriteria>;
-export type ProductRepository = SequencedRepository<Product, ProductCriteria>;
-export type StockLevelRepository = PetshopRepository<StockLevel, StockLevelCriteria, StockLevelKey>;
-export type StockMovementRepository = SequencedRepository<StockMovement, StockMovementCriteria>;
-export type PurchaseOrderRepository = SequencedRepository<PurchaseOrder, PurchaseOrderCriteria>;
-export type SaleRepository = SequencedRepository<Sale, SaleCriteria>;
-export type CashRegisterRepository = SequencedRepository<CashRegister, CashRegisterCriteria>;
-export type CampaignRepository = SequencedRepository<Campaign, CampaignCriteria>;
-/** Registros dos arquivos enviados (o conteúdo fica no `FileStore`). */
-export type FileRecordRepository = SequencedRepository<FileRecord, FileRecordCriteria>;
+export type { PetshopRepository, VersionStamp } from './petshop_repository';
+export type { SequencedRepository } from './sequenced_repository';
+export type { StockLevelKey } from './stock_level/stock_level_key';
+export type { UnitRepository } from './unit/unit_repository';
+export type { UserRepository } from './user/user_repository';
+export type { PasswordRepository } from './password/password_repository';
+export type { SpeciesRepository } from './species/species_repository';
+export type { BreedRepository } from './breed/breed_repository';
+export type { CustomerRepository } from './customer/customer_repository';
+export type { PetRepository } from './pet/pet_repository';
+export type { VaccineRepository } from './vaccine/vaccine_repository';
+export type { MedicalNoteRepository } from './medical_note/medical_note_repository';
+export type { ServiceRepository } from './service/service_repository';
+export type { VisitRepository } from './visit/visit_repository';
+export type { CategoryRepository } from './category/category_repository';
+export type { SupplierRepository } from './supplier/supplier_repository';
+export type { ProductRepository } from './product/product_repository';
+export type { StockLevelRepository } from './stock_level/stock_level_repository';
+export type { StockMovementRepository } from './stock_movement/stock_movement_repository';
+export type { PurchaseOrderRepository } from './purchase_order/purchase_order_repository';
+export type { SaleRepository } from './sale/sale_repository';
+export type { CashRegisterRepository } from './cash_register/cash_register_repository';
+export type { CampaignRepository } from './campaign/campaign_repository';
+export type { FileRecordRepository } from './file_record/file_record_repository';

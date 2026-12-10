@@ -2,7 +2,8 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * As coleções da base (plano, seção 4.3). Os registros são os tipos da API
- * (`petshop-shared-api`); as poucas coleções só da API (senhas, arquivos) estão aqui.
+ * (`petshop-shared-api`); as poucas coleções só da API (senhas, arquivos) estão em `password/` e
+ * `file_record/`.
  */
 import type {
   Breed,
@@ -26,24 +27,9 @@ import type {
   Visit,
   VisitEvent,
 } from 'petshop-shared-api';
+import type { FileRecord } from './file_record/file_record';
 import type { WithTranslations } from './localized';
-
-/** Senha trocada de um usuário (sem registro: vale a senha da demonstração). */
-export interface PasswordRecord {
-  /** Id do usuário. */
-  id: number;
-  hash: string;
-}
-
-/** Arquivo enviado (foto, anexo, logo); o conteúdo fica no armazenamento de blobs. */
-export interface FileRecord {
-  id: number;
-  name: string;
-  type: string;
-  size: number;
-  createdAt: string;
-  userId: number | null;
-}
+import type { PasswordRecord } from './password/password_record';
 
 /** As coleções e o tipo dos registros (com as colunas de tradução dos campos traduzíveis: ver `localized.ts`). */
 export interface Collections {

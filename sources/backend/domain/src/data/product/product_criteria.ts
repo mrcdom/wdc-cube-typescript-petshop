@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ */
+import { PetshopCriteria } from '../petshop_criteria';
+
+export class ProductCriteria extends PetshopCriteria {
+  readonly #productId = this.comparable<number>('productId');
+  readonly #categoryId = this.comparable<number>('categoryId');
+  readonly #supplierId = this.comparable<number>('supplierId');
+  readonly #sku = this.text('sku');
+  readonly #ean = this.text('ean');
+  readonly #name = this.text('name');
+  readonly #active = this.comparable<boolean>('active');
+  productId() { return this.#productId; }
+  categoryId() { return this.#categoryId; }
+  supplierId() { return this.#supplierId; }
+  sku() { return this.#sku; }
+  ean() { return this.#ean; }
+  name() { return this.#name; }
+  active() { return this.#active; }
+}
