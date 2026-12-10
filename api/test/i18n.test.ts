@@ -1,5 +1,5 @@
 /*
- * Idioma das respostas: `Accept-Language` escolhe pt-BR (padrão), en-US ou it-IT; os `code` não mudam.
+ * Idioma das respostas: `Accept-Language` escolhe pt-BR, en-US (padrão) ou it-IT; os `code` não mudam.
  */
 import { DEMO_PASSWORD } from 'petshop-presentation/domain';
 import { describe, expect, it } from 'vitest';
@@ -18,9 +18,9 @@ async function login(language: string | undefined, password = 'errada') {
 
 describe('Accept-Language', () => {
   it('escolhe o idioma pelo cabeçalho, pela preferência e pelo idioma principal', () => {
-    expect(negotiate(undefined)).toBe('pt-BR');
-    expect(negotiate('')).toBe('pt-BR');
-    expect(negotiate('fr-FR, de')).toBe('pt-BR');
+    expect(negotiate(undefined)).toBe('en-US');
+    expect(negotiate('')).toBe('en-US');
+    expect(negotiate('fr-FR, de')).toBe('en-US');
     expect(negotiate('en')).toBe('en-US');
     expect(negotiate('en-GB,en;q=0.9')).toBe('en-US');
     expect(negotiate('it')).toBe('it-IT');
@@ -39,8 +39,9 @@ describe('Accept-Language', () => {
     expect(Translator.of('pt-BR').t('sales.paymentSum', { paid: money(1050), total: money(123450) })).toBe('A soma dos pagamentos (R$\u00a010,50) difere do total (R$\u00a01.234,50).');
   });
 
-  it('sem cabeçalho, responde em pt-BR', async () => {
-    expect(await login(undefined)).toEqual({ status: 401, body: { code: 'credenciais', message: 'Usuário ou senha inválidos.' } });
+  it('sem cabeçalho, responde em en-US', async () => {
+    expect(await login(undefined)).toEqual({ status: 401, body: { code: 'credenciais', message: 'Invalid username or password.' } });
+    expect(await login('pt-BR')).toEqual({ status: 401, body: { code: 'credenciais', message: 'Usuário ou senha inválidos.' } });
   });
 
   it('responde em en-US e it-IT com o mesmo código', async () => {

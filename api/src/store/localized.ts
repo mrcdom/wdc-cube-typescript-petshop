@@ -1,0 +1,100 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Dados traduzíveis: os campos de texto de catálogo (nomes de produto, serviço, raça, categoria, campanha...) têm uma
+ * coluna por idioma. A coluna do campo (`name`) é o inglês, o padrão; ao lado ficam as dos outros idiomas
+ * (`name_pt`, `name_it`), opcionais.
+ *
+ * Os recursos não sabem disso: cada pedido lê a base por uma VISÃO no idioma dele (`Database.view`), que entrega o
+ * campo já no idioma (a coluna do idioma, se tiver valor; senão a padrão) e sem as colunas extras. Quem grava pela
+ * visão grava na coluna do idioma do pedido; num registro novo, o texto vale também para a padrão, para os outros
+ * idiomas não o verem vazio.
+ */
+import type { Locale } from '../i18n/i18n';
+import type { CollectionName } from './schema';
+
+/** Os campos traduzíveis de cada coleção (texto, ou lista de textos). */
+export const TRANSLATABLE: Partial<Record<CollectionName, readonly string[]>> = {
+  especies: ['name'],
+  racas: ['name', 'group'],
+  pets: ['coat'],
+  vacinas: ['name'],
+  prontuario: ['html'],
+  servicos: ['name'],
+  atendimentos: ['notes'],
+  categorias: ['name', 'attributes'],
+  produtos: ['name', 'line'],
+  campanhas: ['title', 'html'],
+};
+
+/** O idioma das colunas padrão. */
+export const DEFAULT_LOCALE: Locale = 'en-US';
+
+/** Sufixo da coluna de cada idioma; o padrão não tem (é a própria coluna do campo). */
+const SUFFIX: Record<Locale, string | undefined> = { 'en-US': undefined, 'pt-BR': 'pt', 'it-IT': 'it' };
+const SUFFIXES = Object.values(SUFFIX).filter((s): s is string => !!s);
+
+/** O nome da coluna de um campo num idioma. */
+export function columnOf(field: string, locale: Locale): string {
+  const suffix = SUFFIX[locale];
+  return suffix ? `${field}_${suffix}` : field;
+}
+
+/** As colunas de tradução de um campo (`name_pt`, `name_it`). */
+export type TranslationColumns<T, K extends keyof T & string> = { [P in K as `${P}_${'pt' | 'it'}`]?: T[P] };
+
+/** Um registro com as colunas de tradução dos campos `K`. */
+export type WithTranslations<T, K extends keyof T & string> = T & TranslationColumns<T, K>;
+
+const filled = (value: unknown) => value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0);
+
+/** O registro como o pedido o vê: cada campo no idioma (ou no padrão), sem as colunas de tradução. */
+export function localize<T>(name: CollectionName, record: T, locale: Locale): T {
+  const fields = TRANSLATABLE[name];
+  if (!fields) return record;
+  const source = record as Record<string, unknown>;
+  const out: Record<string, unknown> = { ...source };
+  for (const field of fields) {
+    const own = source[columnOf(field, locale)];
+    if (filled(own)) out[field] = own;
+    for (const suffix of SUFFIXES) delete out[`${field}_${suffix}`];
+  }
+  return out as T;
+}
+
+const same = (a: unknown, b: unknown) => (Array.isArray(a) || Array.isArray(b) ? JSON.stringify(a) === JSON.stringify(b) : a === b);
+
+/**
+ * O registro a guardar, a partir do que o pedido escreveu (no idioma dele) e do guardado (`stored`, com as colunas).
+ * Campo que o pedido não mudou fica como estava (não copia o texto de reserva para a coluna do idioma); campo
+ * mudado vai para a coluna do idioma. Registro novo: o texto vai também para a coluna padrão.
+ */
+export function delocalize<T>(name: CollectionName, record: T, stored: T | undefined, locale: Locale): T {
+  const fields = TRANSLATABLE[name];
+  if (!fields) return record;
+  const written = record as Record<string, unknown>;
+  const before = stored as Record<string, unknown> | undefined;
+  const out: Record<string, unknown> = { ...written };
+  for (const field of fields) {
+    // as colunas de tradução do guardado continuam (quem escreve pela visão nem as vê)
+    if (before) for (const suffix of SUFFIXES) {
+      const column = `${field}_${suffix}`;
+      if (column in before && !(column in written)) out[column] = before[column];
+    }
+    if (!(field in written)) continue;
+    const column = columnOf(field, locale);
+    if (!before) {
+      if (column !== field) out[column] = written[field];
+      continue;
+    }
+    const seen = filled(before[column]) ? before[column] : before[field];
+    if (same(written[field], seen)) {
+      out[field] = before[field];
+      if (column !== field && column in before) out[column] = before[column];
+    } else if (column !== field) {
+      out[column] = written[field];
+      out[field] = before[field];
+    }
+  }
+  return out as T;
+}

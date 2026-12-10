@@ -5,7 +5,9 @@
  * pendentes e vão ao diário juntas (`flush`), antes de a resposta sair: um F5 logo depois já as vê.
  * Índices por campo são montados sob demanda e descartados quando a coleção muda.
  */
+import type { Locale } from '../i18n/i18n';
 import type { Change } from './journal';
+import { delocalize, localize } from './localized';
 import { COLLECTION_NAMES, keyOf, type CollectionName, type Collections, type Key, type SeedData } from './schema';
 
 /** Uma coleção: registros por chave, com cópia em lista e índices refeitos sob demanda. */
@@ -69,8 +71,8 @@ export class Collection<T> {
 
 type CollectionsOf = { [N in CollectionName]: Collection<Collections[N]> };
 
-/** A base. */
-export class Store {
+/** A base, com as colunas de tradução. Os pedidos a leem e gravam por uma visão no idioma deles (`view`). */
+export class Database {
   readonly #collections = {} as CollectionsOf;
   #pending: Change[] = [];
 
@@ -140,5 +142,126 @@ export class Store {
     const counts = {} as Record<CollectionName, number>;
     for (const name of COLLECTION_NAMES) counts[name] = this.#collections[name].size;
     return counts;
+  }
+
+  readonly #views = new Map<Locale, Store>();
+
+  /** A base vista num idioma (uma por idioma: os caches por visão valem entre pedidos). */
+  view(locale: Locale): Store {
+    let view = this.#views.get(locale);
+    if (!view) this.#views.set(locale, (view = new Store(this, locale)));
+    return view;
+  }
+}
+
+/** Uma coleção vista num idioma: os mesmos registros, com os campos traduzíveis no idioma (cópias em cache). */
+export class LocalizedCollection<T> {
+  #version = -1;
+  #list: T[] = [];
+  #byKey = new Map<Key, T>();
+  #indexes = new Map<string, Map<unknown, T[]>>();
+
+  constructor(
+    private readonly base: Collection<T>,
+    private readonly locale: Locale,
+  ) {}
+
+  #sync(): void {
+    if (this.#version === this.base.version && this.#list.length === this.base.size) return;
+    this.#version = this.base.version;
+    this.#byKey = new Map();
+    for (const [key, record] of this.base.map) this.#byKey.set(key, localize(this.base.name, record, this.locale));
+    this.#list = [...this.#byKey.values()];
+    this.#indexes.clear();
+  }
+
+  /** Muda a cada alteração (para caches de quem lê). */
+  get version(): number {
+    return this.base.version;
+  }
+
+  get size(): number {
+    return this.base.size;
+  }
+
+  all(): readonly T[] {
+    this.#sync();
+    return this.#list;
+  }
+
+  get(key: Key): T | undefined {
+    this.#sync();
+    return this.#byKey.get(key);
+  }
+
+  by<K extends keyof T>(field: K, value: T[K]): readonly T[] {
+    this.#sync();
+    let index = this.#indexes.get(field as string);
+    if (!index) {
+      index = new Map();
+      for (const record of this.#list) {
+        const v = record[field];
+        let list = index.get(v);
+        if (!list) index.set(v, (list = []));
+        list.push(record);
+      }
+      this.#indexes.set(field as string, index);
+    }
+    return index.get(value) ?? [];
+  }
+
+  nextId(): number {
+    return this.base.nextId();
+  }
+}
+
+type LocalizedOf = { [N in CollectionName]?: LocalizedCollection<Collections[N]> };
+
+/** A base no idioma de um pedido: o que os recursos usam (`ctx.db`). */
+export class Store {
+  readonly #collections: LocalizedOf = {};
+
+  constructor(
+    readonly database: Database,
+    readonly locale: Locale,
+  ) {}
+
+  /** Uma coleção, no idioma. */
+  c<N extends CollectionName>(name: N): LocalizedCollection<Collections[N]> {
+    let collection = this.#collections[name] as LocalizedCollection<Collections[N]> | undefined;
+    if (!collection) {
+      collection = new LocalizedCollection(this.database.c(name), this.locale);
+      (this.#collections as Record<CollectionName, unknown>)[name] = collection;
+    }
+    return collection;
+  }
+
+  /** Inclui um registro com id novo (o texto vale para o idioma do pedido e para o padrão). */
+  insert<N extends CollectionName>(name: N, record: Omit<Collections[N], 'id'>): Collections[N] {
+    const full = { ...record, id: this.database.c(name).nextId() } as unknown as Collections[N];
+    return this.put(name, full);
+  }
+
+  /** Grava (inclui ou substitui); devolve o registro como o pedido o vê. */
+  put<N extends CollectionName>(name: N, record: Collections[N]): Collections[N] {
+    const stored = this.database.c(name).get(keyOf(name, record));
+    const saved = this.database.put(name, delocalize(name, record, stored, this.locale));
+    return localize(name, saved, this.locale);
+  }
+
+  /** Altera campos de um registro existente. */
+  patch<N extends CollectionName>(name: N, key: Key, fields: Partial<Collections[N]>): Collections[N] | undefined {
+    const current = this.c(name).get(key);
+    return current ? this.put(name, { ...current, ...fields }) : undefined;
+  }
+
+  /** Exclui um registro. */
+  remove(name: CollectionName, key: Key): boolean {
+    return this.database.remove(name, key);
+  }
+
+  /** Quantidade de registros por coleção. */
+  counts(): Record<CollectionName, number> {
+    return this.database.counts();
   }
 }

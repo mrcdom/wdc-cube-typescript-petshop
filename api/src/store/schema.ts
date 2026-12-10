@@ -25,6 +25,7 @@ import type {
   Vaccine,
   Visit,
 } from 'petshop-presentation/domain';
+import type { WithTranslations } from './localized';
 
 /** Senha trocada de um usuário (sem registro: vale a senha da demonstração). */
 export interface PasswordRecord {
@@ -43,28 +44,28 @@ export interface FileRecord {
   userId: number | null;
 }
 
-/** As coleções e o tipo dos registros. */
+/** As coleções e o tipo dos registros (com as colunas de tradução dos campos traduzíveis: ver `localized.ts`). */
 export interface Collections {
   unidades: Unit;
   usuarios: User;
   senhas: PasswordRecord;
-  especies: Species;
-  racas: Breed;
+  especies: WithTranslations<Species, 'name'>;
+  racas: WithTranslations<Breed, 'name' | 'group'>;
   tutores: Customer;
-  pets: Pet;
-  vacinas: Vaccine;
-  prontuario: MedicalNote;
-  servicos: Service;
-  atendimentos: Visit;
-  categorias: Category;
+  pets: WithTranslations<Pet, 'coat'>;
+  vacinas: WithTranslations<Vaccine, 'name'>;
+  prontuario: WithTranslations<MedicalNote, 'html'>;
+  servicos: WithTranslations<Service, 'name'>;
+  atendimentos: WithTranslations<Visit, 'notes'>;
+  categorias: WithTranslations<Category, 'name' | 'attributes'>;
   fornecedores: Supplier;
-  produtos: Product;
+  produtos: WithTranslations<Product, 'name' | 'line'>;
   estoque: StockLevel;
   movimentos: StockMovement;
   pedidos: PurchaseOrder;
   vendas: Sale;
   caixas: CashRegister;
-  campanhas: Campaign;
+  campanhas: WithTranslations<Campaign, 'title' | 'html'>;
   arquivos: FileRecord;
 }
 

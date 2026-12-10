@@ -52,7 +52,8 @@ export const money = (cents: number): Money => ({ cents });
 
 /**
  * O idioma do cabeçalho `Accept-Language`, pela ordem de preferência (e peso `q`) e pelo idioma
- * principal: `en`, `en-GB` → en-US; `it` → it-IT; `pt`, `pt-PT` → pt-BR. Ausente ou desconhecido: pt-BR.
+ * principal: `en`, `en-GB` → en-US; `it` → it-IT; `pt`, `pt-PT` → pt-BR. Ausente ou desconhecido: en-US
+ * (o público da demonstração é internacional; é também o idioma das colunas padrão dos dados).
  */
 export function negotiate(header: string | null | undefined): Locale {
   const ranges = (header ?? '')
@@ -71,7 +72,7 @@ export function negotiate(header: string | null | undefined): Locale {
     const byLanguage = LOCALES.find((l) => l.slice(0, 2).toLowerCase() === language);
     if (byLanguage) return byLanguage;
   }
-  return LOCALES[0];
+  return 'en-US';
 }
 
 /** Tradutor de um idioma (um por idioma, guardado). */

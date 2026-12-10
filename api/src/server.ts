@@ -11,7 +11,7 @@ import { negotiate, Translator, type Msg } from './i18n/i18n';
 import type { CompiledRoute, Ctx } from './route';
 import { generate, SEED_VERSION } from './seed/index';
 import type { DemoConfig, Journal, JournalMeta } from './store/journal';
-import { Store } from './store/store';
+import { Database, type Store } from './store/store';
 import { localNow } from './util/dates';
 
 /** Configuração padrão da demo: 150 a 600 ms, sem falhas. */
@@ -47,7 +47,7 @@ export interface ServerOptions {
 }
 
 interface State {
-  db: Store;
+  db: Database;
   meta: JournalMeta;
   /** Tempo da última geração (ms). */
   seedMs: number;
@@ -108,7 +108,7 @@ export class Server {
       await this.journal.writeMeta(meta);
     }
     const started = performance.now();
-    const db = new Store(generate(meta.anchor));
+    const db = new Database(generate(meta.anchor));
     if (stored?.seedVersion === SEED_VERSION) db.replay(changes);
     return { db, meta, seedMs: Math.round(performance.now() - started) };
   }
@@ -121,7 +121,7 @@ export class Server {
     await this.journal.writeMeta(fresh);
     this.tasks.clear();
     const started = performance.now();
-    const state: State = { db: new Store(generate(fresh.anchor)), meta: fresh, seedMs: 0 };
+    const state: State = { db: new Database(generate(fresh.anchor)), meta: fresh, seedMs: 0 };
     state.seedMs = Math.round(performance.now() - started);
     this.#state = Promise.resolve(state);
     return state;
@@ -160,7 +160,9 @@ export class Server {
       }
     }
     // a base pode ter sido restaurada durante a espera
-    const { db } = await this.state();
+    const { db: database } = await this.state();
+    // a base no idioma do pedido: os textos de catálogo chegam e são gravados nele
+    const db = database.view(i18n.locale);
     const url = new URL(request.url);
     const params: Record<string, string> = {};
     compiled.names.forEach((name, i) => (params[name] = decodeURIComponent(match[i + 1]!)));
@@ -173,12 +175,12 @@ export class Server {
     const ctx: Ctx = { request, url, params, query: url.searchParams, db, server: this, user: user!, i18n };
     try {
       const result = await compiled.run(ctx);
-      await this.journal.write(db.takePending());
+      await this.journal.write(database.takePending());
       if (result instanceof Response) return result;
       return result === undefined ? noContent() : json(result);
     } catch (caught) {
       // uma rota que falhou no meio pode ter alterado a memória: o que foi alterado fica, mas é gravado
-      await this.journal.write(db.takePending());
+      await this.journal.write(database.takePending());
       if (caught instanceof HttpError) return failure(caught.status, caught.code, i18n.t(caught.msg));
       throw caught;
     }

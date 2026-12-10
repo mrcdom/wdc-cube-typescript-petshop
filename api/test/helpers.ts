@@ -21,6 +21,8 @@ export class Client {
   async call(method: string, path: string, body?: unknown, init: RequestInit = {}): Promise<Response> {
     const headers = new Headers(init.headers);
     if (this.token) headers.set('Authorization', `Bearer ${this.token}`);
+    // os testes conferem os textos em pt-BR; quem quer outro idioma (ou nenhum) passa o cabeçalho
+    if (!headers.has('Accept-Language')) headers.set('Accept-Language', 'pt-BR');
     if (body !== undefined && !(body instanceof FormData) && typeof body !== 'string') headers.set('Content-Type', 'application/json');
     const payload = body === undefined ? undefined : body instanceof FormData || typeof body === 'string' ? body : JSON.stringify(body);
     return this.api.handle(new Request(`http://localhost/api${path}`, { method, headers, ...(payload !== undefined && { body: payload }) }));
