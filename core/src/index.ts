@@ -31,6 +31,8 @@ export {
 export * from './resources/session/index';
 export * from './resources/units/index';
 export * from './resources/files/index';
+export * from './resources/campaigns/index';
+export * from './resources/reports/index';
 
 // :: Dados
 export type { DataContext } from './data/context';
