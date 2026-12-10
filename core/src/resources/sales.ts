@@ -13,7 +13,7 @@ import { cashOf, expectedCash, totalOf } from '../seed/sales';
 import { addDays } from '../util/dates';
 import { escapeXml } from '../util/text';
 import { int, objects, oneOf, str } from '../validate';
-import { itemName, saleRow } from './shared-data';
+import { itemName, saleRow, saleRows } from './shared-data';
 import { CashRegisterCriteria, SaleCriteria } from '../data/criteria';
 
 const SELLERS = ['gerente', 'recepcao', 'caixa'] as const;
@@ -172,8 +172,7 @@ async function filteredSales(ctx: Ctx): Promise<{ rows: SaleSummary[]; sum: numb
     // a forma de pagamento está na lista `payments`: filtrada aqui
     for (const s of await ctx.data.sales.list(criteria)) if (!method || s.payments.some((p) => p.method === method)) filtered.push(s);
   }
-  const rows: SaleSummary[] = [];
-  for (const s of filtered) rows.push(await saleRow(ctx.data, s));
+  const rows = await saleRows(ctx.data, filtered);
   const search = textFilter<SaleSummary>(ctx.query.get('q'), (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
   const sum = rows.reduce((acc, r) => acc + (r.status === 'paga' ? r.total : 0), 0);
   return { rows: search ? rows.filter(search) : rows, sum };

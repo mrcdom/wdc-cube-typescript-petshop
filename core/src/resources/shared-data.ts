@@ -23,7 +23,7 @@ import type {
   Visit,
   VisitRow,
 } from 'petshop-contract';
-import { CategoryCriteria, PetCriteria, SaleCriteria, StockLevelCriteria, SupplierCriteria, VisitCriteria } from '../data/criteria';
+import { BreedCriteria, CategoryCriteria, CustomerCriteria, PetCriteria, SaleCriteria, SpeciesCriteria, StockLevelCriteria, SupplierCriteria, UnitCriteria, UserCriteria, VisitCriteria } from '../data/criteria';
 import type { PetshopData } from '../data/petshop-data';
 import type { VersionStamp } from '../data/repositories';
 import { situationFrom } from '../seed/index';
@@ -119,6 +119,50 @@ export async function customerRow(data: PetshopData, customer: Customer, today: 
     situation: await situationOf(data, customer, today),
     unitName: (await data.units.fetchById(customer.unitId))?.name ?? '',
   };
+}
+
+/**
+ * Linhas de tutor em lote (listagens): as contagens de pets, as unidades e a última atividade lidas uma vez, em vez
+ * de duas leituras por tutor (no SQL, 2400 tutores eram ~4800 consultas). Mesmo resultado de `customerRow`.
+ */
+export async function customerRows(data: PetshopData, customers: readonly Customer[], today: string): Promise<CustomerRow[]> {
+  if (customers.length === 0) return [];
+  const [pets, units, last] = await Promise.all([data.pets.list(new PetCriteria()), data.units.list(new UnitCriteria()), lastActivity(data, today)]);
+  const petCount = new Map<number, number>();
+  for (const pet of pets) petCount.set(pet.customerId, (petCount.get(pet.customerId) ?? 0) + 1);
+  const unitName = new Map(units.map((u) => [u.id, u.name]));
+  const todayDay = dayNumber(today);
+  return customers.map((customer) => ({
+    ...customer,
+    petCount: petCount.get(customer.id) ?? 0,
+    situation: situationFrom(customer.balance, last.get(customer.id), todayDay, dayNumber(customer.createdAt)),
+    unitName: unitName.get(customer.unitId) ?? '',
+  }));
+}
+
+/**
+ * Linhas de pet em lote (listagens): tutores, espécies e raças lidos uma vez, em vez de até três leituras por pet.
+ * Mesmo resultado de `petRow`.
+ */
+export async function petRows(data: PetshopData, pets: readonly Pet[]): Promise<PetRow[]> {
+  if (pets.length === 0) return [];
+  const customerIds = [...new Set(pets.map((p) => p.customerId))];
+  // poucos pets (os de um tutor): leitura por id; muitos: a tabela inteira de uma vez
+  const customers =
+    customerIds.length <= 20
+      ? (await Promise.all(customerIds.map((id) => data.customers.fetchById(id)))).filter((c) => c !== null)
+      : await data.customers.list(new CustomerCriteria());
+  const [species, breeds] = await Promise.all([data.species.list(new SpeciesCriteria()), data.breeds.list(new BreedCriteria())]);
+  const customerName = new Map(customers.map((c) => [c.id, c.name]));
+  const speciesName = new Map(species.map((s) => [s.id, s.name]));
+  const breedName = new Map(breeds.map((b) => [b.id, b.name]));
+  return pets.map((pet) => ({
+    ...pet,
+    customerName: customerName.get(pet.customerId) ?? '',
+    speciesName: speciesName.get(pet.speciesId) ?? '',
+    breedName: pet.breedId ? (breedName.get(pet.breedId) ?? '') : '',
+    photoUrl: petPhotoUrl(pet),
+  }));
 }
 
 /** Endereço da foto principal (enviada) ou do retrato gerado. */
@@ -258,6 +302,36 @@ export async function saleRow(data: PetshopData, sale: Sale): Promise<SaleSummar
     itemCount: items.reduce((s, i) => s + i.quantity, 0),
     methods: [...new Set(sale.payments.map((p) => p.method))],
   };
+}
+
+/**
+ * Linhas de venda em lote (listagens): vendedores, clientes e unidades lidos uma vez, em vez de três leituras por
+ * venda. Mesmo resultado de `saleRow`.
+ */
+export async function saleRows(data: PetshopData, sales: readonly Sale[]): Promise<SaleSummary[]> {
+  if (sales.length === 0) return [];
+  const customerIds = [...new Set(sales.flatMap((s) => (s.customerId ? [s.customerId] : [])))];
+  const [users, units, customers] = await Promise.all([
+    data.users.list(new UserCriteria()),
+    data.units.list(new UnitCriteria()),
+    customerIds.length <= 20
+      ? Promise.all(customerIds.map((id) => data.customers.fetchById(id))).then((list) => list.filter((c) => c !== null))
+      : data.customers.list(new CustomerCriteria()),
+  ]);
+  const userName = new Map(users.map((u) => [u.id, u.name]));
+  const unitName = new Map(units.map((u) => [u.id, u.name]));
+  const customerName = new Map(customers.map((c) => [c.id, c.name]));
+  return sales.map((sale) => {
+    const { items, ...rest } = sale;
+    return {
+      ...rest,
+      sellerName: sale.sellerId ? (userName.get(sale.sellerId) ?? '') : '',
+      customerName: sale.customerId ? (customerName.get(sale.customerId) ?? '') : '',
+      unitName: unitName.get(sale.unitId) ?? '',
+      itemCount: items.reduce((s, i) => s + i.quantity, 0),
+      methods: [...new Set(sale.payments.map((p) => p.method))],
+    };
+  });
 }
 
 /** Nome do item de venda (produto ou serviço). */

@@ -425,19 +425,29 @@ export const catalogRoutes: Route[] = [
       const categoryId = queryId(ctx, 'categoria');
       const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
       const rows: StockRow[] = [];
-      for (const level of await d.stock.list(new StockLevelCriteria().unitId().eq(unitId))) {
+      // produtos, categorias e fornecedores lidos uma vez (antes, até três leituras por nível de estoque)
+      const [levels, products, categories, suppliers] = await Promise.all([
+        d.stock.list(new StockLevelCriteria().unitId().eq(unitId)),
+        d.products.list(new ProductCriteria()),
+        d.categories.list(new CategoryCriteria()),
+        d.suppliers.list(new SupplierCriteria()),
+      ]);
+      const productById = new Map(products.map((p) => [p.id, p]));
+      const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+      const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
+      for (const level of levels) {
         const status = stockStatus(level);
         if (alert && status === 'ok') continue;
-        const product = await d.products.fetchById(level.productId);
+        const product = productById.get(level.productId);
         if (!product || (inCategory && !inCategory.has(product.categoryId))) continue;
         rows.push({
           ...level,
           sku: product.sku,
           productName: product.name,
           categoryId: product.categoryId,
-          categoryName: (await d.categories.fetchById(product.categoryId))?.name ?? '',
+          categoryName: categoryName.get(product.categoryId) ?? '',
           supplierId: product.supplierId,
-          supplierName: (await d.suppliers.fetchById(product.supplierId))?.name ?? '',
+          supplierName: supplierName.get(product.supplierId) ?? '',
           cost: product.cost,
           price: product.price,
           value: Math.max(0, level.quantity) * product.cost,

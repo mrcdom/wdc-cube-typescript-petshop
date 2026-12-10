@@ -13,7 +13,7 @@ import { cepInfo } from '../seed/cep';
 import { isValidCpf, onlyDigits, sanitizeHtml } from '../util/text';
 import { bool, int, ints, isoDate, oneOf, str } from '../validate';
 import { saveUploads } from './files';
-import { customerRow, petPhotoUrl, petRow, saleRow, userName, visitRow } from './shared-data';
+import { customerRow, customerRows, petPhotoUrl, petRow, petRows, saleRows, userName, visitRow } from './shared-data';
 
 // ---------------------------------------------------------------- tutores
 
@@ -190,7 +190,7 @@ export const customerRoutes: Route[] = [
       const criteria = new CustomerCriteria();
       if (unitId !== undefined) criteria.unitId().eq(unitId);
       const customers = (await ctx.data.customers.list(criteria)).filter((c) => !search || search(c));
-      const rows = (await all(customers, (c) => customerRow(ctx.data, c, day))).filter((r) => !situation || r.situation === situation);
+      const rows = (await customerRows(ctx.data, customers, day)).filter((r) => !situation || r.situation === situation);
       return paginate(ctx, rows, CUSTOMER_SORT, [{ field: 'name', desc: false }]);
     },
   },
@@ -233,7 +233,7 @@ export const customerRoutes: Route[] = [
   {
     method: 'GET',
     path: '/tutores/:id/pets',
-    run: async (ctx) => all(await petsOf(ctx, (await getCustomer(ctx)).id), (p) => petRow(ctx.data, p)),
+    run: async (ctx) => petRows(ctx.data, await petsOf(ctx, (await getCustomer(ctx)).id)),
   },
   {
     method: 'GET',
@@ -248,9 +248,9 @@ export const customerRoutes: Route[] = [
           .slice(0, 100),
         (v) => visitRow(ctx.data, v),
       );
-      const sales = await all(
+      const sales = await saleRows(
+        ctx.data,
         (await ctx.data.sales.list(new SaleCriteria().customerId().eq(customer.id))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100),
-        (s) => saleRow(ctx.data, s),
       );
       return { visits, sales };
     },
@@ -267,7 +267,7 @@ export const customerRoutes: Route[] = [
       if (speciesId) criteria.speciesId().eq(speciesId);
       if (size) criteria.size().eq(size);
       if (customerId !== undefined) criteria.customerId().eq(customerId);
-      const rows = await all(await ctx.data.pets.list(criteria), (p) => petRow(ctx.data, p));
+      const rows = await petRows(ctx.data, await ctx.data.pets.list(criteria));
       const search = textFilter<PetRow>(ctx.query.get('q'), (r) => `${r.name} ${r.customerName} ${r.breedName} ${r.speciesName}`);
       return paginate(ctx, search ? rows.filter(search) : rows, PET_SORT, [{ field: 'name', desc: false }]);
     },
