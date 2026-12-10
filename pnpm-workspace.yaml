@@ -2,6 +2,7 @@ packages:
   - contract
   - core
   - data-memory
+  - data-sql
   - api-test
   - presentation
   - presentation-test

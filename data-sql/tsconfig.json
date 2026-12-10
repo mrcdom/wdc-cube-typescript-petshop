@@ -1,0 +1,19 @@
+{
+  // Dados em SQL: compilado pelo tsc para lib/. Roda no Node (servidor e testes); o SQL vai pelo executor do
+  // wdc-framework-persistence.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "exactOptionalPropertyTypes": false,
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "lib",
+    "types": []
+  },
+  "include": ["src"],
+  "references": [{ "path": "../core" }]
+}
