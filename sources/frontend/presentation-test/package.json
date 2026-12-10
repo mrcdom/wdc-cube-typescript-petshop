@@ -1,0 +1,23 @@
+{
+  "name": "petshop-frontend-presentation-test",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Testes da apresentação do pet shop sem DOM (wdc-cube-test).",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "petshop-backend-memory": "workspace:*",
+    "petshop-frontend-presentation": "workspace:*",
+    "petshop-shared-api": "workspace:*",
+    "wdc-cube": "^1.6.1",
+    "wdc-cube-test": "^1.6.1"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "vitest": "^5.1.2"
+  }
+}

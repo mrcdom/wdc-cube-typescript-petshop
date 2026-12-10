@@ -1,0 +1,121 @@
+{
+  "name": "petshop-frontend-presentation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Apresentação do pet shop (wdc-cube): places, keys, presenters, scopes, domínio e acesso à API. Sem tecnologia de view.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./i18n": {
+      "types": "./lib/i18n/index.d.ts",
+      "default": "./lib/i18n/index.js"
+    },
+    "./domain": {
+      "types": "./lib/domain/index.d.ts",
+      "default": "./lib/domain/index.js"
+    },
+    "./infra": {
+      "types": "./lib/infra/index.d.ts",
+      "default": "./lib/infra/index.js"
+    },
+    "./components": {
+      "types": "./lib/components/index.d.ts",
+      "default": "./lib/components/index.js"
+    },
+    "./root": {
+      "types": "./lib/modules/index.d.ts",
+      "default": "./lib/modules/index.js"
+    },
+    "./account": {
+      "types": "./lib/modules/concrete/account/index.d.ts",
+      "default": "./lib/modules/concrete/account/index.js"
+    },
+    "./restricted": {
+      "types": "./lib/modules/concrete/restricted/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/index.js"
+    },
+    "./dashboard": {
+      "types": "./lib/modules/concrete/restricted/dashboard/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/dashboard/index.js"
+    },
+    "./schedule": {
+      "types": "./lib/modules/concrete/restricted/schedule/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/schedule/index.js"
+    },
+    "./customers": {
+      "types": "./lib/modules/concrete/restricted/customers/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/customers/index.js"
+    },
+    "./pets": {
+      "types": "./lib/modules/concrete/restricted/pets/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/pets/index.js"
+    },
+    "./services": {
+      "types": "./lib/modules/concrete/restricted/services/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/services/index.js"
+    },
+    "./products": {
+      "types": "./lib/modules/concrete/restricted/products/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/products/index.js"
+    },
+    "./stock": {
+      "types": "./lib/modules/concrete/restricted/stock/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/stock/index.js"
+    },
+    "./pos": {
+      "types": "./lib/modules/concrete/restricted/pos/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/pos/index.js"
+    },
+    "./sales": {
+      "types": "./lib/modules/concrete/restricted/sales/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/sales/index.js"
+    },
+    "./cash": {
+      "types": "./lib/modules/concrete/restricted/cash/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/cash/index.js"
+    },
+    "./suppliers": {
+      "types": "./lib/modules/concrete/restricted/suppliers/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/suppliers/index.js"
+    },
+    "./campaigns": {
+      "types": "./lib/modules/concrete/restricted/campaigns/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/campaigns/index.js"
+    },
+    "./reports": {
+      "types": "./lib/modules/concrete/restricted/reports/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/reports/index.js"
+    },
+    "./breeds": {
+      "types": "./lib/modules/concrete/restricted/breeds/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/breeds/index.js"
+    },
+    "./settings": {
+      "types": "./lib/modules/concrete/restricted/settings/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/settings/index.js"
+    },
+    "./tour": {
+      "types": "./lib/modules/concrete/restricted/tour/index.d.ts",
+      "default": "./lib/modules/concrete/restricted/tour/index.js"
+    },
+    "./pet-record": {
+      "types": "./lib/modules/generic/pet-record/index.d.ts",
+      "default": "./lib/modules/generic/pet-record/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "watch": "tsc -b -w --preserveWatchOutput",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@messageformat/core": "^3.4.1",
+    "petshop-shared-api": "workspace:*",
+    "wdc-cube": "^1.6.1"
+  },
+  "license": "MIT"
+}

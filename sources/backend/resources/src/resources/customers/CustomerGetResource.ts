@@ -1,0 +1,22 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `GET /tutores/:id` no servidor: a linha do tutor.
+ */
+import { CustomerGet } from 'petshop-shared-api';
+import { pathId, type ResourceDeps } from '../../rest/resource';
+import { customerRow } from '../shared-data';
+import { findCustomer, today } from './customer_mapping';
+import type { ServerSession } from '../../rest/server-session';
+
+export class CustomerGetResource extends CustomerGet {
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
+
+  override async run(_session: ServerSession): Promise<CustomerGet.Outcome> {
+    const caller = { data: this.deps.data };
+    const customer = await findCustomer(caller, pathId(this.pathParams['id']));
+    return this.outcome({ customer: await customerRow(caller.data, customer, today(caller)) });
+  }
+}

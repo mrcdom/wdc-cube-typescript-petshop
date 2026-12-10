@@ -1,15 +1,5 @@
 packages:
-  - api
-  - core
-  - data-memory
-  - data-sql
-  - backend-nest
-  - api-test
-  - presentation
-  - presentation-test
-  - views-solid
-  - app-standalone
-  - app-spa
+  - sources/*/*
 
 allowBuilds:
   # Bundler nativo usado pelo Vite.

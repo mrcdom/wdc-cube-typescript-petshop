@@ -1,0 +1,25 @@
+{
+  "name": "petshop-shared-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A API REST do pet shop por ações: uma classe por ação (rota, perfis, parâmetros fluentes, Outcome e erros estruturados). A mesma classe é o cliente (apresentação) e a base do servidor (Resources do núcleo, worker e Nest). Sem DOM nem Node.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "watch": "tsc -b -w --preserveWatchOutput",
+    "typecheck": "tsc -b && tsc -p test/tsconfig.json",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "vitest": "^5.1.2"
+  }
+}

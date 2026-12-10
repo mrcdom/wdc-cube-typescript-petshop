@@ -1,0 +1,30 @@
+{
+  "name": "petshop-backend-worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "O service worker da distribuição autocontida: a API do pet shop sobre os dados em memória, com o diário no IndexedDB.",
+  "type": "module",
+  "sideEffects": [
+    "./lib/worker.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/worker.d.ts",
+      "default": "./lib/worker.js"
+    },
+    "./idb-journal": {
+      "types": "./lib/idb-journal.d.ts",
+      "default": "./lib/idb-journal.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "watch": "tsc -b -w --preserveWatchOutput",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "petshop-backend-domain": "workspace:*",
+    "petshop-backend-memory": "workspace:*"
+  },
+  "license": "MIT"
+}

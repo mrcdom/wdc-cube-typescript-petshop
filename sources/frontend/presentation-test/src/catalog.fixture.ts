@@ -1,0 +1,224 @@
+/*
+ * Dados de teste do catálogo (lote C): produtos, categorias, tags, fornecedores, estoque, serviços e
+ * os dublês das APIs da área.
+ */
+import {
+  CategoryQuery,
+  InventoryCreate,
+  ProductGet,
+  ProductQuery,
+  PurchaseOrderCreate,
+  PurchaseOrderQuery,
+  PurchaseOrderUpdate,
+  StockMovementCreate,
+  StockMovementQuery,
+  StockQuery,
+  SupplierCreate,
+  SupplierGet,
+  SupplierQuery,
+  SupplierUpdate,
+  TagQuery,
+  type OrderItemDraft,
+  type OrderStatus,
+  type SupplierDraft,
+} from 'petshop-shared-api';
+import type { Page, Service } from 'petshop-frontend-presentation/domain';
+import type { CategoryRow, ProductDetail, ProductRow, TagRow } from 'petshop-frontend-presentation/products';
+import type { ServiceCategory } from 'petshop-frontend-presentation/services';
+import type { StockRow } from 'petshop-frontend-presentation/stock';
+import type { OrderRow, SupplierRow } from 'petshop-frontend-presentation/suppliers';
+import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate } from 'petshop-shared-api';
+import { expect, vi } from 'vitest';
+import { mockAction } from './harness';
+
+/** A consulta com que a ação foi executada contém os parâmetros dados (`toHaveBeenCalledWith(queried({...}))`). */
+export function queried(params: Record<string, unknown>) {
+  return expect.objectContaining({ queryParams: expect.objectContaining(params) });
+}
+
+/** Página e tamanho pedidos na consulta (`page`, `size`). */
+function pagingOf(query: Record<string, unknown>): { page: number; size: number } {
+  return { page: Number(query['page'] ?? 0), size: Number(query['size'] ?? 25) };
+}
+
+export const CATEGORIES: CategoryRow[] = [
+  { id: 1, parentId: null, name: 'Alimentação', attributes: ['Espécie'], relations: [], productCount: 3 },
+  { id: 2, parentId: 1, name: 'Ração para cães', attributes: ['Porte'], relations: [], productCount: 2 },
+  { id: 3, parentId: 1, name: 'Petiscos', attributes: [], relations: [{ kind: 'compativel_com', targetId: 2 }], productCount: 1 },
+  { id: 4, parentId: null, name: 'Brinquedos', attributes: [], relations: [], productCount: 0 },
+];
+
+export const TAGS: TagRow[] = [
+  { tag: 'caes', label: 'Cães', count: 3 },
+  { tag: 'premium', label: 'Premium', count: 1 },
+];
+
+export function productRow(id: number, extra: Partial<ProductRow> = {}): ProductRow {
+  return {
+    id,
+    sku: `PC-${String(id).padStart(5, '0')}`,
+    ean: '',
+    name: `Produto ${id}`,
+    categoryId: 2,
+    tags: ['caes'],
+    price: 1000 * id,
+    cost: 600 * id,
+    supplierId: 7,
+    active: true,
+    categoryName: 'Ração para cães',
+    categoryPath: ['Alimentação', 'Ração para cães'],
+    supplierName: 'Casa Aurora',
+    stock: 10,
+    minimum: 2,
+    stockStatus: 'ok',
+    imageUrl: `img/produto/${id}.svg`,
+    ...extra,
+  };
+}
+
+export function productDetail(id: number): ProductDetail {
+  return {
+    ...productRow(id),
+    levels: [
+      { productId: id, unitId: 1, quantity: 10, minimum: 2, batch: 'L1', expires: '2027-01-31', unitName: 'São Paulo', status: 'ok' },
+      { productId: id, unitId: 2, quantity: 0, minimum: 2, batch: '', expires: null, unitName: 'Campinas', status: 'zerado' },
+    ],
+  };
+}
+
+/** Página de produtos (`total` fixo; a página pedida volta, com teto na última). */
+export function productPage(query: { page: number; size: number }, total = 60): Page<ProductRow> {
+  const last = Math.max(0, Math.ceil(total / query.size) - 1);
+  const page = Math.min(query.page, last);
+  const count = Math.min(query.size, total - page * query.size);
+  return { items: Array.from({ length: Math.max(0, count) }, (_, i) => productRow(page * query.size + i + 1)), total, page, size: query.size };
+}
+
+/**
+ * Liga os dublês das ações de produtos. Os fornecedores (a escolha na ficha) só se ninguém os ligou antes
+ * (`mockSuppliers` tem a lista completa).
+ */
+export function mockProducts(total = 60) {
+  const supplied = vi.isMockFunction(SupplierQuery.prototype.run);
+  return {
+    list: mockAction(ProductQuery, (action) => ({ page: productPage(pagingOf(action.queryParams), total) })),
+    get: mockAction(ProductGet, (action) => ({ product: productDetail(Number(action.pathParams['id'])) })),
+    categories: mockAction(CategoryQuery, () => ({ categories: CATEGORIES })),
+    tags: mockAction(TagQuery, () => ({ tags: TAGS })),
+    ...(!supplied && {
+      suppliers: mockAction(SupplierQuery, () => ({ page: { items: [{ ...supplierRow(7), name: 'Casa Aurora' }], total: 1, page: 0, size: 100 } })),
+    }),
+  };
+}
+
+export const SERVICE_CATEGORIES: ServiceCategory[] = [
+  { id: 'banho', name: 'Banho', color: '#4f9bd9' },
+  { id: 'tosa', name: 'Tosa', color: '#8c6bc8' },
+];
+
+export const SERVICES: Service[] = [
+  { id: 1, category: 'banho', name: 'Banho tradicional', minutes: 60, prices: { P: 4500, M: 6100, G: 8200, GG: 11100 }, color: '#4f9bd9' },
+  { id: 2, category: 'banho', name: 'Banho pelo curto', minutes: 45, prices: { P: 4000, M: 5200, G: 6800, GG: 8800 }, color: '#4f9bd9' },
+  { id: 3, category: 'tosa', name: 'Tosa higiênica', minutes: 30, prices: { P: 3500, M: 4600, G: 5900, GG: 7700 }, color: '#8c6bc8' },
+];
+
+/**
+ * Liga os dublês das ações de serviços. Cada dublê é um `vi.fn` com a assinatura de antes (\`update(id, changes)\`,
+ * \`savePrices(list)\`...), chamado pelas ações com os parâmetros que montaram.
+ */
+export function mockServices() {
+  const api = {
+    list: vi.fn(async (_category?: string): Promise<Service[]> => SERVICES),
+    categories: vi.fn(async (): Promise<ServiceCategory[]> => SERVICE_CATEGORIES),
+    savePrices: vi.fn(async (_list: ServicePriceUpdate.Fields): Promise<Service[]> => []),
+    update: vi.fn(async (id: number, _changes: ServiceUpdate.Fields): Promise<Service> => SERVICES.find((s) => s.id === id)!),
+    create: vi.fn(async (draft: ServiceCreate.Fields): Promise<Service> => ({ id: 99, color: '', ...draft })),
+  };
+  mockAction(ServiceQuery, async (action) => ({ services: await (action.queryParams['categoria'] === undefined ? api.list() : api.list(String(action.queryParams['categoria']))) }));
+  mockAction(ServiceCategoryQuery, async () => ({ categories: await api.categories() }));
+  mockAction(ServicePriceUpdate, async (action) => ({ services: await api.savePrices(action.body as ServicePriceUpdate.Fields) }));
+  mockAction(ServiceUpdate, async (action) => ({ service: await api.update(Number(action.pathParams['id']), action.body as ServiceUpdate.Fields) }));
+  mockAction(ServiceCreate, async (action) => ({ service: await api.create(action.body as ServiceCreate.Fields) }));
+  return api;
+}
+
+export function stockRow(productId: number, quantity: number, extra: Partial<StockRow> = {}): StockRow {
+  return {
+    productId,
+    unitId: 1,
+    quantity,
+    minimum: 5,
+    batch: '',
+    expires: null,
+    sku: `PC-${productId}`,
+    productName: `Produto ${productId}`,
+    categoryId: 2,
+    categoryName: 'Ração para cães',
+    supplierId: 7,
+    supplierName: 'Casa Aurora',
+    cost: 1000,
+    price: 2000,
+    value: Math.max(0, quantity) * 1000,
+    status: quantity <= 0 ? 'zerado' : quantity < 5 ? 'baixo' : 'ok',
+    ...extra,
+  };
+}
+
+export const STOCK: StockRow[] = [stockRow(1, 10), stockRow(2, 3), stockRow(3, 0, { categoryName: 'Petiscos', supplierName: 'Atacado Ipê' })];
+
+export function mockStock() {
+  return {
+    levels: mockAction(StockQuery, () => ({ rows: STOCK })),
+    movements: mockAction(StockMovementQuery, () => ({ movements: [] })),
+    move: mockAction(StockMovementCreate, () => ({ level: { productId: 1, unitId: 1, quantity: 15, minimum: 5, batch: '', expires: null } })),
+    count: mockAction(InventoryCreate, () => ({ adjusted: 1 })),
+  };
+}
+
+export function supplierRow(id: number): SupplierRow {
+  return {
+    id,
+    name: `Fornecedor ${id}`,
+    cnpj: '11222333000181',
+    contacts: [{ name: 'Ana', phone: '11987654321', email: 'ana@exemplo.com' }],
+    leadDays: 7,
+    productCount: 3,
+    openOrders: 1,
+  };
+}
+
+export const ORDERS: OrderRow[] = [
+  {
+    id: 5,
+    supplierId: 7,
+    unitId: 1,
+    status: 'rascunho',
+    createdAt: '2026-12-01T10:00',
+    items: [{ productId: 1, quantity: 4, cost: 600, productName: 'Produto 1', sku: 'PC-00001' }],
+    total: 2400,
+  },
+];
+
+export function mockSuppliers(total = 80) {
+  return {
+    list: mockAction(SupplierQuery, (action) => {
+      const { page, size } = pagingOf(action.queryParams);
+      const last = Math.ceil(total / size) - 1;
+      const at = Math.min(page, last);
+      return { page: { items: Array.from({ length: Math.min(size, total - at * size) }, (_, i) => supplierRow(at * size + i + 1)), total, page: at, size } };
+    }),
+    get: mockAction(SupplierGet, (action) => ({ supplier: supplierRow(Number(action.pathParams['id'])) })),
+    orders: mockAction(PurchaseOrderQuery, () => ({ orders: ORDERS })),
+    update: mockAction(SupplierUpdate, (action) => ({ supplier: { ...supplierRow(Number(action.pathParams['id'])), ...(action.body as Partial<SupplierDraft>) } })),
+    create: mockAction(SupplierCreate, (action) => ({ supplier: { ...supplierRow(81), ...(action.body as Partial<SupplierDraft>) } })),
+    createOrder: mockAction(PurchaseOrderCreate, (action) => {
+      const body = action.body as { unitId: number; items: OrderItemDraft[] };
+      return { order: { id: 9, supplierId: Number(action.pathParams['id']), unitId: body.unitId, status: 'rascunho' as const, items: [...body.items], createdAt: '2026-12-04T09:00' } };
+    }),
+    updateOrder: mockAction(PurchaseOrderUpdate, (action) => {
+      const body = action.body as { status?: OrderStatus };
+      const order = { id: Number(action.pathParams['pedido']), supplierId: Number(action.pathParams['id']), unitId: 1, items: [], createdAt: '2026-12-01T10:00' };
+      return { order: { ...order, status: body.status ?? ('rascunho' as const) } };
+    }),
+  };
+}

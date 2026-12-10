@@ -3,31 +3,38 @@
 O pet shop passa a ter duas distribuições com a mesma API REST e as mesmas regras:
 
 - **autocontida** (`app-standalone`): views + API num service worker, dados em memória com diário no IndexedDB;
-- **cliente-servidor** (`app-spa` + `backend-nest`): SPA comum que fala com um backend NestJS sobre PostgreSQL 19
+- **cliente-servidor** (`app-spa` + `sources/backend/nest`): SPA comum que fala com um backend NestJS sobre PostgreSQL 19
   (Docker, via Colima nesta máquina).
 
 As regras de negócio existem uma vez só (`core`), sobre interfaces de repositório. Cada backend implementa os
 repositórios com uma biblioteca do framework portado do Java (`wdc-framework-*`, em
 `wdc-cube-typescript/libs`, ramo `persistence-port`).
 
+
+> **Pastas e pacotes (reorganização):** os projetos estão em `sources/{shared,backend,frontend}`. O antigo `core`
+> (`petshop-core`) se dividiu em `sources/backend/domain` (`petshop-backend-domain`: dados, critérios, repositórios,
+> semente) e `sources/backend/resources` (`petshop-backend-resources`: Resources, roteador, sessão, i18n); `data-memory`
+> é `sources/backend/memory`, sem o service worker, que foi para `sources/backend/worker`; `data-sql` é
+> `sources/backend/sql`; `backend-nest` é `sources/backend/nest`; `api-test` é `sources/backend/test`. O texto abaixo
+> guarda os nomes da época onde narra a história.
 ## Pacotes
 
 | Pacote | Conteúdo | Depende de |
 | --- | --- | --- |
-| `api` (`petshop-api`) | a API REST por ações (substituiu `contract`; ver `docs/plano-api-acoes.md`) | — |
+| `api` (`petshop-shared-api`) | a API REST por ações (substituiu `contract`; ver `docs/plano-api-acoes.md`) | — |
 | `presentation`, `views-solid`, `app-standalone`, `app-spa` | como hoje | api |
-| `core` (`petshop-core`) | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; os Resources (um por ação de `petshop-api`) e o roteador `Request → Response` | api, wdc-framework-domain |
-| `data-memory` | repositórios sobre `wdc-framework-memory`, diário (IndexedDB e memória), o service worker | core, wdc-framework-memory |
-| `data-sql` | esquema SQL (migrações), tabelas tipadas, repositórios sobre `wdc-framework-sql`, carga da semente | core, wdc-framework-sql |
-| `backend-nest` | aplicativo NestJS: controladores por área que chamam os serviços do `core`, guarda de sessão e perfil, idioma (`Accept-Language`), filtro de exceções → `{ code, message }`; transações por `wdc-framework-persistence` (`pg`); `Dockerfile` e `compose.yaml` (postgres:19 + backend + nginx servindo o `app-spa`) | core, data-sql, wdc-framework-persistence |
+| `core` (`petshop-core`) | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; os Resources (um por ação de `petshop-shared-api`) e o roteador `Request → Response` | api, wdc-framework-domain |
+| `sources/backend/memory` | repositórios sobre `wdc-framework-memory`, diário (IndexedDB e memória), o service worker | core, wdc-framework-memory |
+| `sources/backend/sql` | esquema SQL (migrações), tabelas tipadas, repositórios sobre `wdc-framework-sql`, carga da semente | core, wdc-framework-sql |
+| `sources/backend/nest` | aplicativo NestJS: controladores por área que chamam os serviços do `core`, guarda de sessão e perfil, idioma (`Accept-Language`), filtro de exceções → `{ code, message }`; transações por `wdc-framework-persistence` (`pg`); `Dockerfile` e `compose.yaml` (postgres:19 + backend + nginx servindo o `app-spa`) | core, data-sql, wdc-framework-persistence |
 
-O `api/` de então (o servidor em memória) deixou de existir: o que era regra foi para `core`, o armazenamento em
-memória para `data-memory`. Hoje `api/` é outro pacote, o `petshop-api` (as ações).
+O `sources/shared/api/` de então (o servidor em memória) deixou de existir: o que era regra foi para `core`, o armazenamento em
+memória para `sources/backend/memory`. Hoje `sources/shared/api/` é outro pacote, o `petshop-shared-api` (as ações).
 
 ## Decisões
 
 - **Mesma API nos dois lados, provada por teste:** os testes HTTP de hoje (`api/test`) viram uma suíte comum que roda
-  contra o roteador do `core` com `data-memory` e contra o `backend-nest` (PGlite no CI; PostgreSQL 19 com
+  contra o roteador do `core` com `sources/backend/memory` e contra o `sources/backend/nest` (PGlite no CI; PostgreSQL 19 com
   `PETSHOP_PG_URL`).
 - **Textos traduzíveis:** colunas por idioma (`name`, `name_pt`, `name_it`). O idioma do pedido é contexto da execução
   (no Nest, `AsyncLocalStorage`; no worker, um pedido de cada vez). Na leitura, o campo do mapeamento é a expressão
@@ -43,10 +50,10 @@ memória para `data-memory`. Hoje `api/` é outro pacote, o `petshop-api` (as a�
 
 ## Fases
 
-1. ✅ `core` + `data-memory` com o worker: a distribuição autocontida volta a funcionar igual, agora sobre o
+1. ✅ `core` + `sources/backend/memory` com o worker: a distribuição autocontida volta a funcionar igual, agora sobre o
    framework (a suíte HTTP de hoje passa sem mudar resultados).
-2. ✅ `data-sql` (esquema, repositórios) + suíte HTTP no PGlite.
-3. ✅ `backend-nest` + Docker compose + `app-spa`; suíte HTTP contra o Nest em PostgreSQL 19; teste no navegador.
+2. ✅ `sources/backend/sql` (esquema, repositórios) + suíte HTTP no PGlite.
+3. ✅ `sources/backend/nest` + Docker compose + `app-spa`; suíte HTTP contra o Nest em PostgreSQL 19; teste no navegador.
    Os serviços tipados e os controladores por área vieram com a API por ações (`docs/plano-api-acoes.md`): um
    controlador por assunto, e o adaptador genérico saiu.
 4. Documentação (README, `docs/levantamento.md`).
@@ -54,15 +61,15 @@ memória para `data-memory`. Hoje `api/` é outro pacote, o `petshop-api` (as a�
 ## Estado da fase 1 (base pronta)
 
 ```
-core/          petshop-core — roteador neutro (route.ts, router.ts, server.ts), http/query/validate, i18n da API,
+core/          (hoje sources/backend/domain + sources/backend/resources) — roteador neutro (route.ts, router.ts, server.ts), http/query/validate, i18n da API,
                util, images, seed (semente determinística), resources (as rotas)
   src/data/    context.ts (DataContext: idioma, hoje/agora, usuário), criteria.ts (21 XxxCriteria),
                repositories.ts (21 XxxRepository + regras comuns), petshop-data.ts (PetshopData, FileStore,
                PetshopBackend, DemoControl), schema.ts (linhas guardadas, com colunas de tradução), localized.ts
-data-memory/   petshop-data-memory — tables.ts (MemoryTables + mapeamento dos critérios por idioma),
+sources/backend/memory/   petshop-backend-memory (worker.ts e idb-journal.ts hoje em sources/backend/worker) — tables.ts (MemoryTables + mapeamento dos critérios por idioma),
                repository.ts (MemoryRepository genérico), backend.ts (MemoryBackend: semente + diário, onCommit,
                exclusive; createMemoryApi), journal.ts / idb-journal.ts, worker.ts
-api-test/      petshop-api-test — a suíte HTTP comum (roteador do core + data-memory) e os testes da base
+sources/backend/test/      petshop-backend-test — a suíte HTTP comum (roteador do core + data-memory) e os testes da base
 ```
 
 Decisões tomadas na base:
@@ -86,7 +93,7 @@ Decisões tomadas na base:
 ## Como migrar uma área
 
 Áreas migradas: `session`, `units`, `demo`, `files`. Faltam `customers`, `schedule`, `catalog`, `sales`, `reports`,
-`campaigns` (cada uma em `core/src/resources/<área>.ts`). **Todas já migraram** (o adaptador `ctx.db` foi removido); o roteiro fica como referência para áreas novas. Passo a passo para uma área:
+`campaigns` (cada uma em `sources/backend/resources/src/resources/<área>.ts`). **Todas já migraram** (o adaptador `ctx.db` foi removido); o roteiro fica como referência para áreas novas. Passo a passo para uma área:
 
 1. **Troque `ctx.db` por `ctx.data` no arquivo da área.** Cada coleção tem o seu repositório
    (`especies` → `species`, `racas` → `breeds`, `tutores` → `customers`, `vacinas` → `vaccines`,
@@ -110,8 +117,8 @@ Decisões tomadas na base:
    | `unitOf` / `assertUnit` legados | `await unitOf(ctx)` / `await assertUnit(ctx, id)` |
    | `ctx.server.journal.putBlob/getBlob` | `ctx.data.files.put/get` |
 
-2. **Critério que falta:** acrescente o método em `core/src/data/criteria.ts` (na classe da entidade) e o mapeamento
-   em `data-memory/src/tables.ts` (`addCriterion(nome, coluna)`; texto traduzível com `t('campo')`; lista com
+2. **Critério que falta:** acrescente o método em `sources/backend/domain/src/data/criteria.ts` (na classe da entidade) e o mapeamento
+   em `sources/backend/memory/src/tables.ts` (`addCriterion(nome, coluna)`; texto traduzível com `t('campo')`; lista com
    `anyItem`). Critério ligado sem mapeamento é recusado (erro), nunca ignorado.
 3. **Ajudantes comuns: use `resources/shared-data.ts`** (`customerRow`, `petRow`, `visitRow`, `saleRow`,
    `productRow`, `categoryPath`, `userName`, `lastActivity`, `memo`...): recebem `ctx.data` e devolvem `Promise`
@@ -121,7 +128,7 @@ Decisões tomadas na base:
    mesmo cálculo.
 4. **Nada de `throw` depois de gravar esperando que a gravação fique:** o pedido roda numa transação e o erro a
    desfaz. Validar antes de gravar continua sendo o padrão.
-5. **Rode** `pnpm typecheck && pnpm test`. A suíte HTTP (`api-test`) é a prova: as respostas não mudam.
+5. **Rode** `pnpm typecheck && pnpm test`. A suíte HTTP (`sources/backend/test`) é a prova: as respostas não mudam.
 
 Exemplo (de `units.ts`, `DELETE /usuarios/:id`):
 
@@ -157,7 +164,7 @@ E `POST /usuarios`: `ctx.db.c('usuarios').all().some((u) => u.login === login)` 
 
 ## Estado da fase 2 (data-sql)
 
-`data-sql/` (petshop-data-sql): `migrations.ts` (esquema em migrações versionadas, `migrate(executor)`), `tables.ts`
+`sources/backend/sql/` (petshop-backend-sql): `migrations.ts` (esquema em migrações versionadas, `migrate(executor)`), `tables.ts`
 (tabelas tipadas do wdc-framework-sql, mapeamento campo ↔ coluna e critérios), `repository.ts` (`SqlRepository`, o
 mesmo comportamento do repositório em memória), `backend.ts` (`SqlBackend`: transações do `TransactionServiceImpl`,
 executor do `TransactionAwareConnectionProvider` com `DataGuard`, carga da semente, demonstração, arquivos `bytea`).
@@ -169,7 +176,7 @@ executor do `TransactionAwareConnectionProvider` com `DataGuard`, carga da semen
 - **Alterações da demonstração:** `demo_change`, por gatilhos de comando (tabelas de transição), calados na carga.
 - **Carga:** um `INSERT ... SELECT FROM jsonb_to_recordset($1)` por lote de 4000 linhas: ~1,2 s no PostgreSQL 19,
   ~1,6 s no PGlite (com os ~0,3 s da geração).
-- **Suíte:** `api-test/test/common` roda sobre memória, PGlite e (com `PETSHOP_PG_URL`) PostgreSQL;
+- **Suíte:** `sources/backend/test/test/common` roda sobre memória, PGlite e (com `PETSHOP_PG_URL`) PostgreSQL;
   `test/memory` e `test/sql` são os testes próprios de cada um. Cada base de teste é cópia de um modelo semeado.
 - **PGlite é uma sessão só:** nenhum fluxo do núcleo usa `requiresNew`; a partida (migração + carga) roda num
   `required`.
@@ -185,7 +192,7 @@ Ajustes no núcleo (hipóteses que só a memória sustentava):
 ## Estado da fase 3 (backend-nest + Docker)
 
 ```
-backend-nest/  petshop-backend-nest
+sources/backend/nest/  petshop-backend-nest
   src/create-app.ts                 createPetshopApp({ pool, ... }): SqlBackend + Server do núcleo + AppModule
   src/main.ts / seed.ts             partida (pg.Pool de DATABASE_URL, espera o banco, migra/semeia) / semente de novo
   src/app.module.ts                 provedores globais, middleware, guarda, interceptadores e filtro; áreas em ordem
@@ -201,7 +208,7 @@ backend-nest/  petshop-backend-nest
   src/fallback.controller.ts        404/405 com as mensagens do roteador neutro
   build.mjs                         esbuild: dist/main.js com tudo dentro (a imagem não tem node_modules)
   Dockerfile
-app-spa/Dockerfile, nginx.conf      imagem `web`
+sources/frontend/app-spa/Dockerfile, nginx.conf      imagem `web`
 compose.yaml                        db (postgres:19, volume, healthcheck) → api (healthy) → web (:8080)
 scripts/docker-*.mjs                bibliotecas do framework por vendor/ no build da imagem
 ```
@@ -212,7 +219,7 @@ Decisões:
   ação com Resource no núcleo e método num controlador do Nest; o adaptador genérico saiu).** Na fase 3, extrair os
   serviços de todas as áreas de uma vez seria reescrever as ~100 rotas (≈3 mil linhas) do núcleo numa fase que é de
   infraestrutura. Ficou assim:
-  - `core/src/services/` — funções `(caller: Caller, id: number, body: Body) → Promise<TipoDoContrato>` com a
+  - `sources/backend/resources/src/services/` — funções `(caller: Caller, id: number, body: Body) → Promise<TipoDoContrato>` com a
     validação e as regras; `Caller = { data, user }` (o `Ctx` do roteador neutro também serve). Feitas: **sessão**
     (`sessionService`) e **unidades/usuários** (`unitService`, com os perfis em `UNIT_PROFILES`). O roteador neutro
     dessas áreas virou só transporte (`resources/session.ts`, `resources/units.ts`), e o Nest tem controladores
@@ -243,7 +250,7 @@ Decisões:
 - **Bibliotecas do framework no Docker:** `vendor/` por `pnpm pack` + `overrides` só na imagem (ver o README).
 - **Builder clássico:** o Docker do Colima nesta máquina não tem o buildx; os Dockerfiles não usam recursos do
   BuildKit (cache de montagem).
-- **Prova:** `api-test` roda `test/common` contra o Nest em processo (porta livre, `fetch`) sobre o PGlite (sempre)
+- **Prova:** `sources/backend/test` roda `test/common` contra o Nest em processo (porta livre, `fetch`) sobre o PGlite (sempre)
   e o PostgreSQL 19 (`PETSHOP_PG_URL`).
 
 Leituras uma a uma (apontadas na fase 2), medidas no Nest + PostgreSQL 19 e resolvidas com versões em lote das linhas
@@ -262,10 +269,10 @@ As demais rotas GET ficaram abaixo de 0,1 s. Resolvido depois:
 - **Consultas concorrentes na mesma conexão.** O pg avisava (`DeprecationWarning`: "client.query() when the client is
   already executing a query", recusado no pg 9) por `Promise.all` de leituras do núcleo dentro de transações (login,
   linhas de tutor, relatórios...): todas usam a conexão da transação, que só executa uma consulta por vez. O executor
-  do `SqlBackend` passou a enfileirar as consultas de cada conexão (`data-sql/src/serial-executor.ts`): o núcleo
+  do `SqlBackend` passou a enfileirar as consultas de cada conexão (`sources/backend/sql/src/serial-executor.ts`): o núcleo
   continua neutro (fora de transação o paralelismo pelo pool é real), e o tempo não muda (a conexão já era
   sequencial; o pg enfileirava sozinho). O lugar natural seria a `PgConnection` do `wdc-framework-persistence`. A
-  suíte sobre o PostgreSQL falha se o pg receber uma consulta com outra na fila (`api-test/test/support/backends.ts`).
+  suíte sobre o PostgreSQL falha se o pg receber uma consulta com outra na fila (`sources/backend/test/test/support/backends.ts`).
 - **Situação do tutor na consulta.** `CustomerCriteria.situation()` (no dia de `on(dia)`) e a ordem `orderBy`
   (`situation`, `balance`, `createdAt`, `id`, com desempate pelo id): o SQL traduz numa expressão (saldo, cadastro e as
   últimas atividades em subconsultas por índice, `customer-situation.ts`); a memória calcula com a última atividade

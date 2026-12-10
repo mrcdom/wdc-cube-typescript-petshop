@@ -1,0 +1,30 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `DELETE /tutores/:id` no servidor: só sem atendimentos nem compras; os pets (com vacinas e prontuário) vão junto. 204.
+ */
+import { CustomerDelete } from 'petshop-shared-api';
+import { CustomerCriteria, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
+import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { petsOf, removePet } from '../pets/pet_mapping';
+import { findCustomer } from './customer_mapping';
+import type { ServerSession } from '../../rest/server-session';
+
+export class CustomerDeleteResource extends CustomerDelete {
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
+
+  override async run(_session: ServerSession): Promise<CustomerDelete.Outcome> {
+    const caller = { data: this.deps.data };
+    const { data } = caller;
+    const customer = await findCustomer(caller, pathId(this.pathParams['id']));
+    const pets = await petsOf(caller, customer.id);
+    const visits = pets.length > 0 && (await data.visits.count(new VisitCriteria().petId().in(pets.map((p) => p.id)))) > 0;
+    const sales = (await data.sales.count(new SaleCriteria().customerId().eq(customer.id))) > 0;
+    if (visits || sales) throw fail(CustomerDelete.Errors.InUse, 'customers.customerInUse');
+    for (const pet of pets) await removePet(caller, pet);
+    await data.customers.delete(new CustomerCriteria().customerId().eq(customer.id));
+    return this.outcome({}, 204);
+  }
+}

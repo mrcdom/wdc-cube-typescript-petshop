@@ -1,0 +1,27 @@
+{
+  "name": "petshop-backend-memory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dados do pet shop em memória (wdc-framework-memory): os repositórios do domínio sobre MemoryTables, a carga da semente, o diário (interface e versão em memória) e a API pronta sobre eles.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "watch": "tsc -b -w --preserveWatchOutput",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "petshop-backend-domain": "workspace:*",
+    "petshop-backend-resources": "workspace:*",
+    "petshop-shared-api": "workspace:*",
+    "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain",
+    "wdc-framework-memory": "link:../../../../wdc-cube-typescript/libs/framework-memory"
+  },
+  "license": "MIT"
+}

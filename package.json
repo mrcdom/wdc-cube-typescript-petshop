@@ -10,13 +10,13 @@
     "node": "^22.12.0 || >=24.0.0"
   },
   "scripts": {
-    "dev:spa": "pnpm --filter petshop-presentation run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-app-spa run dev)",
-    "dev": "pnpm --filter petshop-presentation run build && pnpm --filter petshop-data-memory run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-data-memory run watch & pnpm --filter petshop-app-standalone run dev)",
+    "dev:spa": "pnpm --filter petshop-frontend-presentation run build && (pnpm --filter petshop-frontend-presentation run watch & pnpm --filter petshop-frontend-app-spa run dev)",
+    "dev": "pnpm --filter petshop-frontend-presentation run build && pnpm --filter petshop-backend-worker run build && (pnpm --filter petshop-frontend-presentation run watch & pnpm --filter petshop-backend-worker run watch & pnpm --filter petshop-frontend-app-standalone run dev)",
     "build": "pnpm -r --if-present run build",
-    "typecheck": "pnpm --filter petshop-presentation --filter petshop-data-memory run build && pnpm -r --if-present run typecheck",
+    "typecheck": "pnpm --filter petshop-frontend-presentation --filter petshop-backend-worker run build && pnpm -r --if-present run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "clean": "rimraf -g \"*/lib\" \"*/build\" \"*/dist\" \"*/*.tsbuildinfo\"",
+    "clean": "rimraf -g \"sources/*/*/lib\" \"sources/*/*/build\" \"sources/*/*/dist\" \"sources/*/*/*.tsbuildinfo\"",
     "docker:prepare": "node scripts/docker-prepare.mjs",
     "docker:up": "node scripts/docker-prepare.mjs && docker compose up -d --build",
     "dev:nest": "pnpm --filter petshop-backend-nest run start:dev"

@@ -18,18 +18,21 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const libs = resolve(root, process.env.WDC_LIBS ?? '../wdc-cube-typescript/libs');
 const vendor = join(root, 'vendor');
 
-// as bibliotecas que algum pacote do repositório pede por `link:`
+// as bibliotecas que algum pacote do repositório (sources/<papel>/<projeto>) pede por `link:`
 const linked = new Map();
-for (const dir of readdirSync(root, { withFileTypes: true })) {
-  if (!dir.isDirectory()) continue;
-  let manifest;
-  try {
-    manifest = JSON.parse(readFileSync(join(root, dir.name, 'package.json'), 'utf8'));
-  } catch {
-    continue;
-  }
-  for (const [name, spec] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
-    if (typeof spec === 'string' && spec.startsWith('link:')) linked.set(name, join(libs, spec.split('/').at(-1)));
+for (const role of readdirSync(join(root, 'sources'), { withFileTypes: true })) {
+  if (!role.isDirectory()) continue;
+  for (const dir of readdirSync(join(root, 'sources', role.name), { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    let manifest;
+    try {
+      manifest = JSON.parse(readFileSync(join(root, 'sources', role.name, dir.name, 'package.json'), 'utf8'));
+    } catch {
+      continue;
+    }
+    for (const [name, spec] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
+      if (typeof spec === 'string' && spec.startsWith('link:')) linked.set(name, join(libs, spec.split('/').at(-1)));
+    }
   }
 }
 

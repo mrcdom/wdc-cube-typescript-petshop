@@ -1,0 +1,229 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * Presenter de `/loja/pets/lista`: os pets da rede em cartões (ou grade), com busca, espécie, porte e
+ * página. Os filtros são do conceito: a lista muda o estado, devolve-o com `moveTo` e chama
+ * `updateHistory` (padrão do conceito).
+ */
+import { t } from '../../../../../i18n/i18n';
+import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
+import { reuseRows, type AnimalSize, type Page } from '../../../../../domain/index';
+import type { RootPresenter } from '../../../../root.presenter';
+import { PetDetailKeys } from '../detail/pet-detail.key';
+import { petCardOf } from '../pet-card';
+import { todayIso, type SpeciesId } from '../pet-vocabulary';
+import type { PetListView } from '../pets.key';
+import type { PetsPresenter, PetsWhere } from '../pets.presenter';
+import { PetListKeys } from './pet-list.key';
+import { PET_PAGE_SIZE, PetListScope } from './pet-list.scope';
+import { PetQuery, type PetRow } from 'petshop-shared-api';
+import { apiSession } from '../../../../../infra/index';
+
+/** Espera da digitação antes de buscar. */
+const TYPING_DELAY = 400;
+
+/** Perfis que cadastram pets. */
+const WRITERS = ['gerente', 'recepcao', 'veterinario'];
+
+/** O que define a página em mãos (a visão não muda os dados). */
+const signatureOf = (where: PetsWhere) => JSON.stringify([where.search, where.species, where.size, where.page]);
+
+/** Lista de pets. */
+export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope> {
+  private concept: PetsPresenter | undefined;
+  private pending = 0;
+  private loadedFor: string | undefined;
+  private rawRows = new Map<number, PetRow>();
+  private typingTimer: ReturnType<typeof setTimeout> | undefined;
+  private searchNow: () => Promise<void> = async () => {};
+
+  constructor(app: RootPresenter) {
+    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    super(app, untracked(() => new PetListScope()));
+  }
+
+  override release(): void {
+    if (this.typingTimer) clearTimeout(this.typingTimer);
+    super.release();
+  }
+
+  override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
+    const keys = new PetListKeys(this.app, intent);
+    // em toda chamada: quem decide o conceito (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    this.concept = keys.concept;
+    if (initialization) {
+      this.searchNow = this.action(this.onSearch);
+      this.scope.onSearch = this.searchNow;
+      this.scope.onSyncSearch = (text) => this.onSyncSearch(text);
+      this.scope.onSpecies = this.action(this.onSpecies);
+      this.scope.onSize = this.action(this.onSize);
+      this.scope.onPage = this.action(this.onPage);
+      this.scope.onView = this.action(this.onView);
+      this.scope.onClearFilters = this.action(this.onClearFilters);
+      this.scope.onRetry = this.action(this.onRetry);
+      this.scope.onNew = this.action(this.onNew);
+      this.scope.canCreate = WRITERS.includes(this.app.session?.user.profile ?? '');
+    }
+    const where: PetsWhere = { search: keys.search, species: keys.species, size: keys.size, page: keys.page, view: keys.view };
+    this.show(where);
+    keys.parentSlot(this.scope);
+    if (signatureOf(where) !== this.loadedFor) {
+      this.afterCommit(() => {
+        const token = this.begin(where);
+        return this.deliver(
+          this.query(where),
+          (page) => this.apply(token, page),
+          (caught) => this.fail(token, caught),
+        );
+      });
+    }
+    return true;
+  }
+
+  // :: Ações
+
+  protected onSyncSearch(text: string): void {
+    untracked(() => (this.scope.searchText = text));
+    if (this.typingTimer) clearTimeout(this.typingTimer);
+    this.typingTimer = setTimeout(() => {
+      this.typingTimer = undefined;
+      void this.searchNow();
+    }, TYPING_DELAY);
+  }
+
+  protected async onSearch(): Promise<void> {
+    if (this.typingTimer) clearTimeout(this.typingTimer);
+    this.typingTimer = undefined;
+    const search = this.scope.searchText.trim().slice(0, 80) || undefined;
+    if (search === this.scope.search) return;
+    await this.moveTo({ ...this.where(), search, page: 1 });
+  }
+
+  protected async onSpecies(species: SpeciesId | undefined): Promise<void> {
+    if (species === this.scope.species) return;
+    await this.moveTo({ ...this.where(), species, page: 1 });
+  }
+
+  protected async onSize(size: AnimalSize | undefined): Promise<void> {
+    if (size === this.scope.size) return;
+    await this.moveTo({ ...this.where(), size, page: 1 });
+  }
+
+  protected async onPage(page: number): Promise<void> {
+    const wanted = Math.max(1, Math.trunc(page) || 1);
+    if (wanted === this.scope.page) return;
+    await this.moveTo({ ...this.where(), page: wanted });
+  }
+
+  protected async onView(view: PetListView): Promise<void> {
+    if (view === this.scope.view) return;
+    // só a visão: os dados em mãos servem (sem recarga)
+    const where = { ...this.where(), view };
+    this.show(where);
+    this.concept?.moveTo(where);
+    this.updateHistory();
+  }
+
+  protected async onClearFilters(): Promise<void> {
+    untracked(() => (this.scope.searchText = ''));
+    await this.moveTo({ ...this.where(), search: undefined, species: undefined, size: undefined, page: 1 });
+  }
+
+  protected async onRetry(): Promise<void> {
+    await this.reload(this.where());
+  }
+
+  protected async onNew(): Promise<void> {
+    const keys = new PetDetailKeys(this.app);
+    keys.petId = undefined; // sem pet: cadastro de um novo
+    keys.recordTab = undefined;
+    await keys.flip();
+  }
+
+  // :: Estado
+
+  private where(): PetsWhere {
+    const s = this.scope;
+    return { search: s.search, species: s.species, size: s.size, page: s.page, view: s.view };
+  }
+
+  private show(where: PetsWhere): void {
+    // o que vem do endereço (ou do estado) é parte da viagem: no diário (um flip que falha devolve)
+    if (where.search !== this.scope.search || !this.scope.searchText) this.scope.searchText = where.search ?? '';
+    this.scope.search = where.search;
+    this.scope.species = where.species;
+    this.scope.size = where.size;
+    this.scope.page = where.page;
+    this.scope.view = where.view;
+  }
+
+  private async moveTo(where: PetsWhere): Promise<void> {
+    this.show(where);
+    this.concept?.moveTo(where);
+    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    await this.reload(where);
+  }
+
+  // :: Carga
+
+  private query(where: PetsWhere): Promise<Page<PetRow>> {
+    return new PetQuery()
+      .search(where.search || undefined)
+      .species(where.species || undefined)
+      .animalSize(where.size || undefined)
+      .page(Math.max(0, where.page - 1))
+      .size(PET_PAGE_SIZE)
+      .sort([{ field: 'name', desc: false }])
+      .run(apiSession())
+      .then((o) => o.page);
+  }
+
+  private begin(where: PetsWhere): number {
+    this.loadedFor = signatureOf(where);
+    this.scope.loading = true;
+    return ++this.pending;
+  }
+
+  private async reload(where: PetsWhere): Promise<void> {
+    const token = this.begin(where);
+    try {
+      this.apply(token, await this.query(where));
+    } catch (caught) {
+      this.fail(token, caught);
+    }
+  }
+
+  private apply(token: number, page: Page<PetRow>): void {
+    if (token !== this.pending) return;
+    this.scope.loading = false;
+    this.scope.error = undefined;
+    this.scope.total = page.total;
+    const served = page.page + 1;
+    if (served !== this.scope.page && page.total > 0) {
+      this.scope.page = served;
+      this.loadedFor = signatureOf(this.where());
+      this.concept?.moveTo(this.where());
+      this.updateHistory();
+    }
+    this.rawRows = new Map(page.items.map((row) => [row.id, row]));
+    const today = todayIso();
+    this.scope.pets = reuseRows(this.scope.pets, page.items, (row) => row.id, (row, reuse) =>
+      petCardOf(row, reuse, this, (pet) => this.action(() => this.open(pet.id)), today),
+    );
+  }
+
+  private fail(token: number, caught: unknown): void {
+    if (token !== this.pending) return;
+    this.loadedFor = undefined;
+    this.scope.loading = false;
+    this.scope.error = t('pets.list.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();
+  }
+
+  private async open(petId: number): Promise<void> {
+    const keys = new PetDetailKeys(this.app); // do estado: a lista volta filtrada
+    keys.petId = petId;
+    keys.recordTab = undefined;
+    keys.pet = this.rawRows.get(petId); // atributo: a ficha mostra o cabeçalho sem esperar
+    await keys.flip();
+  }
+}

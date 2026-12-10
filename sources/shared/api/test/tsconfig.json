@@ -1,0 +1,10 @@
+{
+  // Os testes da base: conferidos pelo `typecheck` (não emitem). Usam o `fetch` e o `Response` do Node.
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "exactOptionalPropertyTypes": false,
+    "types": ["node"]
+  },
+  "include": [".", "../vitest.config.ts"]
+}

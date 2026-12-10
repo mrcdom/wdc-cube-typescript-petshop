@@ -1,0 +1,26 @@
+{
+  "name": "petshop-backend-resources",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Recursos do servidor do pet shop: as ações (Resources, uma por ação de petshop-shared-api), a sessão do servidor, o roteador neutro (Request → Response), validação e as mensagens da API. Sem DOM nem APIs do Node.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "watch": "tsc -b -w --preserveWatchOutput",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@messageformat/core": "^3.4.1",
+    "petshop-backend-domain": "workspace:*",
+    "petshop-shared-api": "workspace:*",
+    "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain"
+  },
+  "license": "MIT"
+}

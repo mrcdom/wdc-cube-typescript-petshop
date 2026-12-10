@@ -95,7 +95,7 @@ com um espaço reservado enquanto o arquivo chega). O pacote principal caiu de 7
 ## Internacionalização (pt-BR, en-US, it-IT)
 
 - **Onde:** na apresentação (`presentation/src/i18n`), porque presenters e scopes escrevem texto. As views usam o
-  mesmo `t` (`petshop-presentation/i18n`) para o pouco texto fixo delas.
+  mesmo `t` (`petshop-frontend-presentation/i18n`) para o pouco texto fixo delas.
 - **Catálogos tipados:** `pt-BR.ts` é a base; `en-US.ts` e `it-IT.ts` usam `satisfies Messages` (chave faltando ou
   sobrando não compila). Mensagens em ICU MessageFormat (plural, select), compiladas pelo `@messageformat/core` (MIT).
 - **Formatos:** `I18n` formata números, moeda (sempre reais, com R$), datas e ordenação pelo `Intl` do idioma.

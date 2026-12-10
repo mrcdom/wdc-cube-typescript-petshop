@@ -24,38 +24,141 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2))
 
-  api:
+  sources/backend/domain:
+    dependencies:
+      petshop-shared-api:
+        specifier: workspace:*
+        version: link:../../shared/api
+      wdc-framework-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../../../wdc-cube-typescript/libs/framework-domain
+
+  sources/backend/memory:
+    dependencies:
+      petshop-backend-domain:
+        specifier: workspace:*
+        version: link:../domain
+      petshop-backend-resources:
+        specifier: workspace:*
+        version: link:../resources
+      petshop-shared-api:
+        specifier: workspace:*
+        version: link:../../shared/api
+      wdc-framework-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../../../wdc-cube-typescript/libs/framework-domain
+      wdc-framework-memory:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-memory
+        version: link:../../../../wdc-cube-typescript/libs/framework-memory
+
+  sources/backend/nest:
+    dependencies:
+      '@nestjs/common':
+        specifier: ^12.6.3
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/core':
+        specifier: ^12.6.3
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/platform-express':
+        specifier: ^12.6.3
+        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
+      petshop-backend-domain:
+        specifier: workspace:*
+        version: link:../domain
+      petshop-backend-resources:
+        specifier: workspace:*
+        version: link:../resources
+      petshop-backend-sql:
+        specifier: workspace:*
+        version: link:../sql
+      petshop-shared-api:
+        specifier: workspace:*
+        version: link:../../shared/api
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
+      wdc-framework-persistence:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-persistence
+        version: link:../../../../wdc-cube-typescript/libs/framework-persistence
     devDependencies:
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2))
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
 
-  api-test:
+  sources/backend/resources:
     dependencies:
-      petshop-api:
+      '@messageformat/core':
+        specifier: ^3.4.1
+        version: 3.4.1
+      petshop-backend-domain:
         specifier: workspace:*
-        version: link:../api
+        version: link:../domain
+      petshop-shared-api:
+        specifier: workspace:*
+        version: link:../../shared/api
+      wdc-framework-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../../../wdc-cube-typescript/libs/framework-domain
+
+  sources/backend/sql:
+    dependencies:
+      petshop-backend-domain:
+        specifier: workspace:*
+        version: link:../domain
+      petshop-backend-resources:
+        specifier: workspace:*
+        version: link:../resources
+      wdc-framework-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../../../wdc-cube-typescript/libs/framework-domain
+      wdc-framework-persistence:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-persistence
+        version: link:../../../../wdc-cube-typescript/libs/framework-persistence
+      wdc-framework-sql:
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-sql
+        version: link:../../../../wdc-cube-typescript/libs/framework-sql
+
+  sources/backend/test:
+    dependencies:
+      petshop-backend-domain:
+        specifier: workspace:*
+        version: link:../domain
+      petshop-backend-memory:
+        specifier: workspace:*
+        version: link:../memory
       petshop-backend-nest:
         specifier: workspace:*
-        version: link:../backend-nest
-      petshop-core:
+        version: link:../nest
+      petshop-backend-resources:
         specifier: workspace:*
-        version: link:../core
-      petshop-data-memory:
+        version: link:../resources
+      petshop-backend-sql:
         specifier: workspace:*
-        version: link:../data-memory
-      petshop-data-sql:
+        version: link:../sql
+      petshop-shared-api:
         specifier: workspace:*
-        version: link:../data-sql
+        version: link:../../shared/api
       wdc-framework-domain:
-        specifier: link:../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../wdc-cube-typescript/libs/framework-domain
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../../../wdc-cube-typescript/libs/framework-domain
       wdc-framework-persistence:
-        specifier: link:../../wdc-cube-typescript/libs/framework-persistence
-        version: link:../../wdc-cube-typescript/libs/framework-persistence
+        specifier: link:../../../../wdc-cube-typescript/libs/framework-persistence
+        version: link:../../../../wdc-cube-typescript/libs/framework-persistence
     devDependencies:
       '@electric-sql/pglite':
         specifier: ^0.6.3
@@ -73,15 +176,24 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2))
 
-  app-spa:
+  sources/backend/worker:
+    dependencies:
+      petshop-backend-domain:
+        specifier: workspace:*
+        version: link:../domain
+      petshop-backend-memory:
+        specifier: workspace:*
+        version: link:../memory
+
+  sources/frontend/app-spa:
     dependencies:
       '@solidjs/web':
         specifier: ^2.0.4
         version: 2.0.5(solid-js@2.0.5)
-      petshop-presentation:
+      petshop-frontend-presentation:
         specifier: workspace:*
         version: link:../presentation
-      petshop-views-solid:
+      petshop-frontend-views-solid:
         specifier: workspace:*
         version: link:../views-solid
       solid-js:
@@ -98,18 +210,18 @@ importers:
         specifier: ^8.4.1
         version: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)
 
-  app-standalone:
+  sources/frontend/app-standalone:
     dependencies:
       '@solidjs/web':
         specifier: ^2.0.4
         version: 2.0.5(solid-js@2.0.5)
-      petshop-data-memory:
+      petshop-backend-worker:
         specifier: workspace:*
-        version: link:../data-memory
-      petshop-presentation:
+        version: link:../../backend/worker
+      petshop-frontend-presentation:
         specifier: workspace:*
         version: link:../presentation
-      petshop-views-solid:
+      petshop-frontend-views-solid:
         specifier: workspace:*
         version: link:../views-solid
       solid-js:
@@ -126,120 +238,29 @@ importers:
         specifier: ^8.4.1
         version: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)
 
-  backend-nest:
-    dependencies:
-      '@nestjs/common':
-        specifier: ^12.6.3
-        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/core':
-        specifier: ^12.6.3
-        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.6.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@nestjs/platform-express':
-        specifier: ^12.6.3
-        version: 12.6.3(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(rxjs@7.8.2)
-      petshop-api:
-        specifier: workspace:*
-        version: link:../api
-      petshop-core:
-        specifier: workspace:*
-        version: link:../core
-      petshop-data-sql:
-        specifier: workspace:*
-        version: link:../data-sql
-      pg:
-        specifier: ^8.23.1
-        version: 8.23.1
-      reflect-metadata:
-        specifier: ^0.2.2
-        version: 0.2.2
-      rxjs:
-        specifier: ^7.8.2
-        version: 7.8.2
-      wdc-framework-persistence:
-        specifier: link:../../wdc-cube-typescript/libs/framework-persistence
-        version: link:../../wdc-cube-typescript/libs/framework-persistence
-    devDependencies:
-      '@types/express':
-        specifier: ^5.0.6
-        version: 5.0.6
-      '@types/node':
-        specifier: ^24.19.4
-        version: 24.19.4
-      '@types/pg':
-        specifier: ^8.23.1
-        version: 8.23.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-
-  core:
+  sources/frontend/presentation:
     dependencies:
       '@messageformat/core':
         specifier: ^3.4.1
         version: 3.4.1
-      petshop-api:
+      petshop-shared-api:
         specifier: workspace:*
-        version: link:../api
-      wdc-framework-domain:
-        specifier: link:../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../wdc-cube-typescript/libs/framework-domain
-
-  data-memory:
-    dependencies:
-      petshop-api:
-        specifier: workspace:*
-        version: link:../api
-      petshop-core:
-        specifier: workspace:*
-        version: link:../core
-      wdc-framework-domain:
-        specifier: link:../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../wdc-cube-typescript/libs/framework-domain
-      wdc-framework-memory:
-        specifier: link:../../wdc-cube-typescript/libs/framework-memory
-        version: link:../../wdc-cube-typescript/libs/framework-memory
-
-  data-sql:
-    dependencies:
-      petshop-api:
-        specifier: workspace:*
-        version: link:../api
-      petshop-core:
-        specifier: workspace:*
-        version: link:../core
-      wdc-framework-domain:
-        specifier: link:../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../wdc-cube-typescript/libs/framework-domain
-      wdc-framework-persistence:
-        specifier: link:../../wdc-cube-typescript/libs/framework-persistence
-        version: link:../../wdc-cube-typescript/libs/framework-persistence
-      wdc-framework-sql:
-        specifier: link:../../wdc-cube-typescript/libs/framework-sql
-        version: link:../../wdc-cube-typescript/libs/framework-sql
-
-  presentation:
-    dependencies:
-      '@messageformat/core':
-        specifier: ^3.4.1
-        version: 3.4.1
-      petshop-api:
-        specifier: workspace:*
-        version: link:../api
+        version: link:../../shared/api
       wdc-cube:
         specifier: ^1.6.1
         version: 1.6.1
 
-  presentation-test:
+  sources/frontend/presentation-test:
     dependencies:
-      petshop-api:
+      petshop-backend-memory:
         specifier: workspace:*
-        version: link:../api
-      petshop-data-memory:
-        specifier: workspace:*
-        version: link:../data-memory
-      petshop-presentation:
+        version: link:../../backend/memory
+      petshop-frontend-presentation:
         specifier: workspace:*
         version: link:../presentation
+      petshop-shared-api:
+        specifier: workspace:*
+        version: link:../../shared/api
       wdc-cube:
         specifier: ^1.6.1
         version: 1.6.1
@@ -254,7 +275,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2))
 
-  views-solid:
+  sources/frontend/views-solid:
     dependencies:
       '@atlaskit/pragmatic-drag-and-drop':
         specifier: ^4.0.0
@@ -310,7 +331,7 @@ importers:
       lucide:
         specifier: ^1.89.0
         version: 1.89.0
-      petshop-presentation:
+      petshop-frontend-presentation:
         specifier: workspace:*
         version: link:../presentation
       solid-js:
@@ -341,6 +362,15 @@ importers:
       wdc-cube-test:
         specifier: ^1.6.1
         version: 1.6.1(wdc-cube@1.6.1)
+
+  sources/shared/api:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2))
 
 packages:
 
