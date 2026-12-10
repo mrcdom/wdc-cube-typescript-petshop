@@ -7,7 +7,8 @@
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
-import { CASH_DAY_STEPS, CashClosingScope, CashScope, CashWithdrawalScope, CLOSING_STEPS, DENOMINATIONS } from 'petshop-presentation/cash';
+import { CashClosingScope, CashScope, CashWithdrawalScope, CLOSING_STEP_COUNT, DENOMINATIONS } from 'petshop-presentation/cash';
+import { t } from 'petshop-presentation/i18n';
 import { Badge, Button, Card, Checkbox, DataGrid, DateField, PageHeader, RadioGroup, TextField, type GridColumn, type Tone } from '../../../components/ui';
 import './cash.css';
 
@@ -26,21 +27,23 @@ function differenceClass(cents: number | null): string | undefined {
   return cents < 0 ? 'cash-minus' : 'cash-plus';
 }
 
-const MOVEMENT_COLUMNS: GridColumn<MovementLine>[] = [
-  { id: 'at', header: 'Hora', width: '80px', cell: (m) => m.atLabel },
-  { id: 'kind', header: 'Tipo', width: '110px', cell: (m) => m.kindLabel },
-  { id: 'note', header: 'Observação', width: 'minmax(160px, 2fr)', cell: (m) => <span>{m.note || '—'}</span> },
-  { id: 'amount', header: 'Valor', align: 'right', width: '120px', cell: (m) => <strong class={m.amount < 0 ? 'cash-minus' : 'cash-plus'}>{m.amountLabel}</strong> },
+/** Colunas dos movimentos (função: o texto sai no idioma escolhido na partida). */
+const movementColumns = (): GridColumn<MovementLine>[] => [
+  { id: 'at', header: t('cash.col.time'), width: '80px', cell: (m) => m.atLabel },
+  { id: 'kind', header: t('cash.col.kind'), width: '110px', cell: (m) => m.kindLabel },
+  { id: 'note', header: t('cash.col.note'), width: 'minmax(160px, 2fr)', cell: (m) => <span>{m.note || '—'}</span> },
+  { id: 'amount', header: t('cash.col.amount'), align: 'right', width: '120px', cell: (m) => <strong class={m.amount < 0 ? 'cash-minus' : 'cash-plus'}>{m.amountLabel}</strong> },
 ];
 
-const HISTORY_COLUMNS: GridColumn<HistoryLine>[] = [
-  { id: 'date', header: 'Dia', width: '140px', cell: (h) => h.dateLabel },
-  { id: 'status', header: 'Situação', width: '100px', cell: (h) => <Badge tone={h.statusLabel === 'Aberto' ? 'warn' : 'ok'}>{h.statusLabel}</Badge> },
-  { id: 'sales', header: 'Vendas', align: 'right', width: '80px', cell: (h) => h.saleCount },
-  { id: 'opening', header: 'Abertura', align: 'right', width: '110px', cell: (h) => h.openingLabel },
-  { id: 'expected', header: 'Esperado', align: 'right', width: '110px', cell: (h) => h.expectedLabel },
-  { id: 'closing', header: 'Contado', align: 'right', width: '110px', cell: (h) => h.closingLabel },
-  { id: 'difference', header: 'Diferença', align: 'right', width: '130px', cell: (h) => <strong class={differenceClass(h.difference)}>{h.differenceLabel}</strong> },
+/** Colunas do histórico. */
+const historyColumns = (): GridColumn<HistoryLine>[] => [
+  { id: 'date', header: t('cash.col.day'), width: '140px', cell: (h) => h.dateLabel },
+  { id: 'status', header: t('cash.col.status'), width: '100px', cell: (h) => <Badge tone={h.closingLabel === '—' ? 'warn' : 'ok'}>{h.statusLabel}</Badge> },
+  { id: 'sales', header: t('cash.col.sales'), align: 'right', width: '80px', cell: (h) => h.saleCount },
+  { id: 'opening', header: t('cash.col.opening'), align: 'right', width: '110px', cell: (h) => h.openingLabel },
+  { id: 'expected', header: t('cash.col.expected'), align: 'right', width: '110px', cell: (h) => h.expectedLabel },
+  { id: 'closing', header: t('cash.col.counted'), align: 'right', width: '110px', cell: (h) => h.closingLabel },
+  { id: 'difference', header: t('cash.col.difference'), align: 'right', width: '130px', cell: (h) => <strong class={differenceClass(h.difference)}>{h.differenceLabel}</strong> },
 ];
 
 /** Tela do caixa. */
@@ -55,18 +58,18 @@ export function CashView(props: ViewProps<CashScope>): Element {
         actions={
           <>
             <Button disabled={!s.canMove} onClick={() => void s.onMovement()}>
-              Sangria / suprimento
+              {t('cash.movementButton')}
             </Button>
             <Button variant="primary" disabled={!s.canMove} onClick={() => void s.onCloseRegister()}>
-              Fechar o caixa
+              {t('cash.closeRegister')}
             </Button>
           </>
         }
       />
       <div class="toolbar">
-        <DateField label="Dia" value={s.day} max={s.today} onChange={(date) => void (date ? s.onSelectDate(isoOf(date)) : s.onToday())} />
+        <DateField label={t('cash.day')} value={s.day} max={s.today} onChange={(date) => void (date ? s.onSelectDate(isoOf(date)) : s.onToday())} />
         <Button disabled={s.isToday} onClick={() => void s.onToday()}>
-          Hoje
+          {t('cash.todayButton')}
         </Button>
         <span class="toolbar-note">
           <Badge tone={statusTone()}>{s.statusLabel}</Badge>
@@ -76,15 +79,15 @@ export function CashView(props: ViewProps<CashScope>): Element {
         <p class="form-error" role="alert">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('cash.retry')}
           </Button>
         </p>
       </Show>
 
       <div class={['cash-layout', s.loading && 'cash-loading']} aria-busy={s.loading ? 'true' : 'false'}>
-        <Card title="Passos do dia" class="cash-steps-card">
+        <Card title={t('cash.daySteps')} class="cash-steps-card">
           <ol class="vsteps">
-            <For each={CASH_DAY_STEPS}>
+            <For each={s.daySteps}>
               {(step, index) => (
                 <li class={['vstep', index() < s.stepIndex && 'vstep-done', index() === s.stepIndex && 'vstep-current']} aria-current={index() === s.stepIndex ? 'step' : undefined}>
                   <span class="vstep-mark">{index() < s.stepIndex ? '✓' : index() + 1}</span>
@@ -100,9 +103,9 @@ export function CashView(props: ViewProps<CashScope>): Element {
           </ol>
           <Show when={s.canOpen}>
             <div class="stack cash-open">
-              <TextField label="Valor de abertura (R$)" value={s.openingText} onInput={s.onSyncOpening} error={s.openError || undefined} onEnter={() => void s.onOpenRegister()} />
+              <TextField label={t('cash.openingValue')} value={s.openingText} onInput={s.onSyncOpening} error={s.openError || undefined} onEnter={() => void s.onOpenRegister()} />
               <Button variant="primary" disabled={s.openingBusy} onClick={() => void s.onOpenRegister()}>
-                {s.openingBusy ? 'Abrindo…' : 'Abrir o caixa'}
+                {s.openingBusy ? t('cash.opening') : t('cash.openRegister')}
               </Button>
             </div>
           </Show>
@@ -110,25 +113,25 @@ export function CashView(props: ViewProps<CashScope>): Element {
 
         <div class="stack">
           <div class="cash-boards">
-            <Card title="Gaveta">
+            <Card title={t('cash.drawer')}>
               <dl class="value-list">
-                <dt>Abertura (troco)</dt>
+                <dt>{t('cash.openingChange')}</dt>
                 <dd>{s.openingLabel}</dd>
-                <dt>Vendas em dinheiro</dt>
+                <dt>{t('cash.cashSales')}</dt>
                 <dd>{s.cashSalesLabel}</dd>
-                <dt>Suprimentos</dt>
+                <dt>{t('cash.supplies')}</dt>
                 <dd>{s.suppliesLabel}</dd>
-                <dt>Sangrias</dt>
+                <dt>{t('cash.withdrawals')}</dt>
                 <dd class={s.withdrawals ? 'cash-minus' : undefined}>{s.withdrawalsLabel}</dd>
-                <dt class="value-strong">Esperado</dt>
+                <dt class="value-strong">{t('cash.expected')}</dt>
                 <dd class="value-strong">{s.expectedLabel}</dd>
-                <dt>Contado no fechamento</dt>
+                <dt>{t('cash.countedAtClosing')}</dt>
                 <dd>{s.closingLabel}</dd>
-                <dt>Diferença</dt>
+                <dt>{t('cash.difference')}</dt>
                 <dd class={differenceClass(s.difference)}>{s.differenceLabel}</dd>
               </dl>
             </Card>
-            <Card title="Recebido por forma" actions={<span class="muted">{s.saleCount === 1 ? '1 venda' : `${s.saleCount} vendas`}</span>}>
+            <Card title={t('cash.byMethod')} actions={<span class="muted">{s.saleCountLabel}</span>}>
               <dl class="value-list">
                 <For each={s.methods}>
                   {(line) => (
@@ -138,27 +141,27 @@ export function CashView(props: ViewProps<CashScope>): Element {
                     </>
                   )}
                 </For>
-                <dt class="value-strong">Total</dt>
+                <dt class="value-strong">{t('cash.total')}</dt>
                 <dd class="value-strong">{s.receivedLabel}</dd>
               </dl>
             </Card>
           </div>
-          <Card title="Sangrias e suprimentos">
-            <DataGrid class="cash-grid" ariaLabel="Sangrias e suprimentos" rowKey={(m) => m.key} columns={MOVEMENT_COLUMNS} rows={s.movements} empty="Nenhum movimento neste dia." />
+          <Card title={t('cash.movements')}>
+            <DataGrid class="cash-grid" ariaLabel={t('cash.movements')} rowKey={(m) => m.key} columns={movementColumns()} rows={s.movements} empty={t('cash.noMovements')} />
           </Card>
         </div>
       </div>
 
-      <Card title="Últimos 30 dias">
+      <Card title={t('cash.last30')}>
         <DataGrid
           class="cash-history"
-          ariaLabel="Últimos 30 dias"
+          ariaLabel={t('cash.last30')}
           rowKey={(h) => h.date}
-          columns={HISTORY_COLUMNS}
+          columns={historyColumns()}
           rows={s.history}
           onRowClick={(row) => void s.onSelectDate(row.date)}
           loading={s.loading}
-          empty="Nenhum caixa nos últimos dias."
+          empty={t('cash.noHistory')}
         />
       </Card>
     </div>
@@ -176,18 +179,18 @@ export function CashWithdrawalView(props: ViewProps<CashWithdrawalScope>): Eleme
         </p>
       </Show>
       <RadioGroup
-        label="Tipo"
+        label={t('cash.withdrawal.kind')}
         options={s.kindOptions.map((label, index) => ({ value: String(index), label }))}
         value={String(s.kindIndex)}
         onChange={(value) => void s.onSelectKind(Number(value))}
       />
       <p class="muted">{s.drawerLabel}</p>
-      <TextField label="Valor (R$)" value={s.amountText} onInput={s.onSyncAmount} placeholder="0,00" error={s.amountError || undefined} description={s.afterLabel} autofocus />
-      <TextField label="Observação" multiline value={s.note} onInput={s.onSyncNote} description={s.noteCountLabel} />
+      <TextField label={t('cash.withdrawal.amount')} value={s.amountText} onInput={s.onSyncAmount} placeholder={t('cash.withdrawal.amountPlaceholder')} error={s.amountError || undefined} description={s.afterLabel} autofocus />
+      <TextField label={t('cash.withdrawal.note')} multiline value={s.note} onInput={s.onSyncNote} description={s.noteCountLabel} />
       <div class="form-actions">
-        <Button onClick={() => void s.onClose()}>Cancelar</Button>
+        <Button onClick={() => void s.onClose()}>{t('common.cancel')}</Button>
         <Button variant="primary" disabled={!s.canSave} onClick={() => void s.onSave()}>
-          {s.saving ? 'Gravando…' : 'Gravar'}
+          {s.saving ? t('cash.withdrawal.saving') : t('cash.withdrawal.save')}
         </Button>
       </div>
     </div>
@@ -199,8 +202,8 @@ export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
   const s = props.scope;
   return (
     <div class="stack closing">
-      <ol class="hsteps" aria-label="Passos do fechamento">
-        <For each={CLOSING_STEPS}>
+      <ol class="hsteps" aria-label={t('cash.closing.stepsLabel')}>
+        <For each={s.stepCaptions}>
           {(caption, index) => {
             const n = () => index() + 1;
             return (
@@ -221,7 +224,7 @@ export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
         </p>
       </Show>
       <Show when={s.loading}>
-        <p class="muted">Carregando…</p>
+        <p class="muted">{t('cash.closing.loading')}</p>
       </Show>
 
       <Show when={!s.loading && !s.error}>
@@ -247,11 +250,11 @@ export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
           </div>
           <div class="row">
             <Button size="sm" variant="ghost" onClick={() => void s.onClear()}>
-              Zerar contagem
+              {t('cash.closing.clear')}
             </Button>
             <div class="spacer" />
             <span>
-              Contado: <strong>{s.countedLabel}</strong>
+              {t('cash.closing.countedPrefix')} <strong>{s.countedLabel}</strong>
             </span>
           </div>
         </Show>
@@ -269,7 +272,7 @@ export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
           </dl>
           <Show when={s.methods.length}>
             <details class="closing-methods">
-              <summary>Recebido nas outras formas</summary>
+              <summary>{t('cash.closing.otherMethods')}</summary>
               <dl class="value-list">
                 <For each={s.methods}>
                   {(line) => (
@@ -290,24 +293,24 @@ export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
             <span>{s.differenceText}</span>
           </div>
           <Show when={s.difference !== 0}>
-            <Checkbox label="Conferi a contagem e quero registrar a diferença." checked={s.acknowledged} onChange={(value) => void s.onAcknowledge(value)} />
+            <Checkbox label={t('cash.closing.acknowledge')} checked={s.acknowledged} onChange={(value) => void s.onAcknowledge(value)} />
           </Show>
         </Show>
 
         <Show when={s.step === 4}>
           <dl class="value-list">
-            <dt>Esperado</dt>
+            <dt>{t('cash.expected')}</dt>
             <dd>{s.expectedLabel}</dd>
-            <dt>Contado</dt>
+            <dt>{t('cash.closing.counted')}</dt>
             <dd>{s.countedLabel}</dd>
-            <dt class="value-strong">Diferença</dt>
+            <dt class="value-strong">{t('cash.difference')}</dt>
             <dd class={['value-strong', differenceClass(s.difference)]}>{s.differenceLabel}</dd>
           </dl>
           <Show when={s.draftsWarning}>
             <p class="notice cash-warn" role="status">
               {s.draftsWarning}
             </p>
-            <Checkbox label="Fechar mesmo assim." checked={s.force} onChange={(value) => void s.onForce(value)} />
+            <Checkbox label={t('cash.closing.force')} checked={s.force} onChange={(value) => void s.onForce(value)} />
           </Show>
         </Show>
 
@@ -319,22 +322,22 @@ export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
       </Show>
 
       <div class="form-actions">
-        <Button onClick={() => void s.onClose()}>Cancelar</Button>
+        <Button onClick={() => void s.onClose()}>{t('common.cancel')}</Button>
         <Show when={s.step > 1}>
           <Button disabled={s.saving} onClick={() => void s.onGoStep(s.step - 1)}>
-            Voltar
+            {t('cash.closing.back')}
           </Button>
         </Show>
         <Show
-          when={s.step < CLOSING_STEPS.length}
+          when={s.step < CLOSING_STEP_COUNT}
           fallback={
             <Button variant="primary" disabled={!s.canConfirm} onClick={() => void s.onConfirm()}>
-              {s.saving ? 'Fechando…' : 'Fechar o caixa'}
+              {s.saving ? t('cash.closing.closing') : t('cash.closeRegister')}
             </Button>
           }
         >
           <Button variant="primary" disabled={s.loading || !!s.error} onClick={() => void s.onGoStep(s.step + 1)}>
-            Avançar
+            {t('cash.closing.next')}
           </Button>
         </Show>
       </div>

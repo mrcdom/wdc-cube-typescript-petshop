@@ -7,6 +7,7 @@
 import { createSignal, For, onCleanup, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { PosPaymentScope, PosReceiptScope, PosScope, type SearchHit } from 'petshop-presentation/pos';
+import { t } from 'petshop-presentation/i18n';
 import { Slot } from '../../../components/slot';
 import { Button, Card, DataGrid, DialogFrame, Icon, PageHeader, RadioGroup, Select, TextField, type GridColumn } from '../../../components/ui';
 import './pos.css';
@@ -68,31 +69,31 @@ export function PosView(props: ViewProps<PosScope>): Element {
   };
 
   const cartColumns: GridColumn<CartLine>[] = [
-    { id: 'name', header: 'Item', width: 'minmax(180px, 3fr)', cell: (l) => <span>{l.name}</span> },
-    { id: 'kind', header: 'Tipo', width: '90px', cell: (l) => l.kindLabel },
+    { id: 'name', header: t('pos.col.item'), width: 'minmax(180px, 3fr)', cell: (l) => <span>{l.name}</span> },
+    { id: 'kind', header: t('pos.col.kind'), width: '90px', cell: (l) => l.kindLabel },
     {
       id: 'qty',
-      header: 'Qtd.',
+      header: t('pos.col.qty'),
       align: 'right',
       width: '86px',
-      cell: (l) => <CellNumber value={l.quantity} min={1} step={1} label={`Quantidade de ${l.name}`} onCommit={(q) => void s.onEditLine(l.key, q, l.discountReais)} />,
+      cell: (l) => <CellNumber value={l.quantity} min={1} step={1} label={t('pos.quantityOf', { name: l.name })} onCommit={(q) => void s.onEditLine(l.key, q, l.discountReais)} />,
     },
-    { id: 'price', header: 'Preço', align: 'right', width: '100px', cell: (l) => l.priceLabel },
+    { id: 'price', header: t('pos.col.price'), align: 'right', width: '100px', cell: (l) => l.priceLabel },
     {
       id: 'discount',
-      header: 'Desconto (R$)',
+      header: t('pos.col.discount'),
       align: 'right',
       width: '110px',
-      cell: (l) => <CellNumber value={l.discountReais} min={0} step={0.01} label={`Desconto de ${l.name}`} onCommit={(d) => void s.onEditLine(l.key, l.quantity, d)} />,
+      cell: (l) => <CellNumber value={l.discountReais} min={0} step={0.01} label={t('pos.discountOf', { name: l.name })} onCommit={(d) => void s.onEditLine(l.key, l.quantity, d)} />,
     },
-    { id: 'subtotal', header: 'Subtotal', align: 'right', width: '110px', cell: (l) => <strong>{l.subtotalLabel}</strong> },
+    { id: 'subtotal', header: t('pos.col.subtotal'), align: 'right', width: '110px', cell: (l) => <strong>{l.subtotalLabel}</strong> },
     {
       id: 'remove',
       header: '',
       align: 'center',
       width: '48px',
       cell: (l) => (
-        <button type="button" class="icon-btn" aria-label={`Tirar ${l.name}`} disabled={s.busy} onClick={() => void s.onRemoveLine(l.key)}>
+        <button type="button" class="icon-btn" aria-label={t('pos.removeOf', { name: l.name })} disabled={s.busy} onClick={() => void s.onRemoveLine(l.key)}>
           <Icon name="trash" size={16} />
         </button>
       ),
@@ -111,21 +112,21 @@ export function PosView(props: ViewProps<PosScope>): Element {
         <p class="form-error" role="alert">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('pos.retry')}
           </Button>
         </p>
       </Show>
 
       <div class="pos-layout">
         <div class="pos-left stack">
-          <Card title="Itens">
+          <Card title={t('pos.itemsCard')}>
             <div class="stack">
               <div class="row pos-search-row">
                 <div ref={(el) => (searchBox = el)} class="pos-search">
                   <TextField
                     type="search"
-                    label="Buscar produto ou serviço (F2)"
-                    placeholder="Nome, SKU…"
+                    label={t('pos.searchLabel')}
+                    placeholder={t('pos.searchPlaceholder')}
                     value={s.search}
                     onInput={onType}
                     onEnter={() => void s.onAddFirst()}
@@ -133,7 +134,7 @@ export function PosView(props: ViewProps<PosScope>): Element {
                   />
                 </div>
                 <RadioGroup
-                  label="Porte"
+                  label={t('pos.size')}
                   options={s.sizeOptions.map((size, index) => ({ value: String(index), label: size }))}
                   value={String(s.sizeIndex)}
                   onChange={(value) => void s.onSelectSize(Number(value))}
@@ -142,7 +143,7 @@ export function PosView(props: ViewProps<PosScope>): Element {
               <Show when={s.search.trim()}>
                 <ul class="pos-results" aria-busy={s.searching ? 'true' : 'false'}>
                   <Show when={!s.searching && s.results.length === 0}>
-                    <li class="muted pos-results-none">Nada encontrado.</li>
+                    <li class="muted pos-results-none">{t('pos.nothingFound')}</li>
                   </Show>
                   <For each={s.results}>{(hit) => <HitRow hit={hit} disabled={s.busy} onAdd={() => void s.onAddHit(hit.key)} />}</For>
                 </ul>
@@ -150,7 +151,7 @@ export function PosView(props: ViewProps<PosScope>): Element {
             </div>
           </Card>
 
-          <Card title="Atalhos de serviço">
+          <Card title={t('pos.shortcuts')}>
             <div class="pos-shortcuts">
               <For each={s.shortcuts}>
                 {(shortcut) => (
@@ -171,26 +172,26 @@ export function PosView(props: ViewProps<PosScope>): Element {
           </Card>
         </div>
 
-        <Card class="pos-cart" title="Carrinho" actions={<span class="muted">{s.itemCountLabel}</span>}>
+        <Card class="pos-cart" title={t('pos.cart')} actions={<span class="muted">{s.itemCountLabel}</span>}>
           <div class="stack pos-cart-body">
             <div class="pos-customer">
               <Slot scope={s.customerPicker} />
             </div>
-            <DataGrid class="pos-cart-grid" ariaLabel="Carrinho" rowKey={(line) => line.key} columns={cartColumns} rows={s.lines} loading={s.loading || s.busy} empty="Busque um item ou use um atalho." />
+            <DataGrid class="pos-cart-grid" ariaLabel={t('pos.cart')} rowKey={(line) => line.key} columns={cartColumns} rows={s.lines} loading={s.loading || s.busy} empty={t('pos.cartEmpty')} />
             <dl class="pos-totals">
-              <dt>Bruto</dt>
+              <dt>{t('pos.gross')}</dt>
               <dd>{s.grossLabel}</dd>
-              <dt>Descontos</dt>
+              <dt>{t('pos.discounts')}</dt>
               <dd class={s.discounts ? 'pos-discount' : undefined}>{s.discountsLabel}</dd>
-              <dt class="pos-total">Total</dt>
+              <dt class="pos-total">{t('pos.total')}</dt>
               <dd class="pos-total">{s.totalLabel}</dd>
             </dl>
             <div class="form-actions">
               <Button variant="danger" disabled={!s.sale || s.busy} onClick={() => setConfirmDiscard(true)}>
-                Descartar
+                {t('pos.discard')}
               </Button>
               <Button variant="primary" disabled={!s.canCheckout} onClick={() => void s.onCheckout()}>
-                Receber pagamento
+                {t('pos.checkout')}
               </Button>
             </div>
           </div>
@@ -199,13 +200,13 @@ export function PosView(props: ViewProps<PosScope>): Element {
 
       <Show when={confirmDiscard()}>
         <DialogFrame
-          title="Descartar a venda?"
+          title={t('pos.discardTitle')}
           size="sm"
           role="alertdialog"
           onClose={() => setConfirmDiscard(false)}
           footer={
             <>
-              <Button onClick={() => setConfirmDiscard(false)}>Manter</Button>
+              <Button onClick={() => setConfirmDiscard(false)}>{t('pos.keep')}</Button>
               <Button
                 variant="danger"
                 onClick={() => {
@@ -213,12 +214,12 @@ export function PosView(props: ViewProps<PosScope>): Element {
                   void s.onDiscard();
                 }}
               >
-                Descartar
+                {t('pos.discard')}
               </Button>
             </>
           }
         >
-          <p>Os itens do carrinho serão perdidos.</p>
+          <p>{t('pos.discardText')}</p>
         </DialogFrame>
       </Show>
     </div>
@@ -237,7 +238,7 @@ function HitRow(props: { hit: SearchHit; disabled: boolean; onAdd: () => void })
       </Show>
       <span class="pos-hit-price">{props.hit.priceLabel}</span>
       <Button size="sm" disabled={props.disabled || !props.hit.available} onClick={props.onAdd}>
-        Pôr
+        {t('pos.add')}
       </Button>
     </li>
   );
@@ -265,29 +266,29 @@ export function PosPaymentView(props: ViewProps<PosPaymentScope>): Element {
           </p>
         </Show>
         <div class="row">
-          <span class="muted">{s.loading ? 'Carregando…' : s.summary}</span>
+          <span class="muted">{s.loading ? t('pos.payment.loading') : s.summary}</span>
           <div class="spacer" />
           <strong class="pos-pay-total">{s.totalLabel}</strong>
         </div>
-        <RadioGroup class="pos-methods" label="Forma" options={methodOptions()} value={String(s.methodIndex)} onChange={(value) => void s.onSelectMethod(Number(value))} disabled={s.loading} />
+        <RadioGroup class="pos-methods" label={t('pos.payment.method')} options={methodOptions()} value={String(s.methodIndex)} onChange={(value) => void s.onSelectMethod(Number(value))} disabled={s.loading} />
         <Show when={s.method === 'credito'}>
           <Select
-            label="Parcelas"
+            label={t('pos.payment.installments')}
             options={s.installmentOptions.map((label, index) => ({ value: String(index + 1), label }))}
             value={String(s.installments)}
             onChange={(value) => void s.onSelectInstallments(Number(value))}
           />
         </Show>
         <Show when={s.method === 'dinheiro'}>
-          <TextField label="Valor recebido (R$)" value={s.receivedText} onInput={s.onSyncReceived} placeholder="0,00" description={s.changeLabel} autofocus onEnter={() => s.canConfirm && void s.onConfirm()} />
+          <TextField label={t('pos.payment.received')} value={s.receivedText} onInput={s.onSyncReceived} placeholder={t('pos.payment.receivedPlaceholder')} description={s.changeLabel} autofocus onEnter={() => s.canConfirm && void s.onConfirm()} />
         </Show>
         <Show when={s.blocker}>
           <p class="muted">{s.blocker}</p>
         </Show>
         <div class="form-actions">
-          <Button onClick={() => void s.onClose()}>Voltar ao carrinho</Button>
+          <Button onClick={() => void s.onClose()}>{t('pos.payment.back')}</Button>
           <Button variant="primary" disabled={!s.canConfirm} onClick={() => void s.onConfirm()}>
-            Confirmar pagamento
+            {t('pos.payment.confirm')}
           </Button>
         </div>
       </div>
@@ -305,20 +306,20 @@ export function PosReceiptView(props: ViewProps<PosReceiptScope>): Element {
         <p class="form-error" role="alert">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('pos.retry')}
           </Button>
         </p>
       </Show>
-      <Show when={s.html} fallback={<p class="muted">{s.loading ? 'Gerando o recibo…' : ''}</p>}>
+      <Show when={s.html} fallback={<p class="muted">{s.loading ? t('pos.receipt.generating') : ''}</p>}>
         {/* sandbox sem scripts: o recibo é HTML gerado pela API, só para ler e imprimir */}
-        <iframe ref={(el) => (frame = el)} class="receipt-frame" title="Recibo" sandbox="allow-modals allow-same-origin" srcdoc={s.html} />
+        <iframe ref={(el) => (frame = el)} class="receipt-frame" title={t('pos.receipt.title')} sandbox="allow-modals allow-same-origin" srcdoc={s.html} />
       </Show>
       <div class="form-actions">
         <Button disabled={!s.html} onClick={() => frame?.contentWindow?.print()}>
-          Imprimir
+          {t('pos.receipt.print')}
         </Button>
         <Button variant="primary" onClick={() => void s.onClose()}>
-          Nova venda
+          {t('pos.receipt.newSale')}
         </Button>
       </div>
     </div>

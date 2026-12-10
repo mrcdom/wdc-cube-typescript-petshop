@@ -7,6 +7,7 @@
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { PAYMENT_METHODS } from '../../../../../domain/index';
+import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { apiFailureMessage, SalesApi } from '../../sales/sales.api';
 import type { SaleDetail } from '../../sales/sales.types';
@@ -54,7 +55,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     this.scope.method = keys.method;
     this.dialogSlot(this.scope);
     if (keys.sale === undefined) {
-      this.scope.error = 'Não há venda em aberto para receber. Volte ao PDV e adicione os itens.';
+      this.scope.error = t('pos.payment.noSale');
     } else if (keys.sale !== this.loadedSale()) {
       this.afterCommit(() => this.startLoad());
     }
@@ -153,7 +154,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
       return;
     }
     if (detail.status !== 'rascunho') {
-      this.scope.error = `A venda nº ${detail.id} está ${SALE_STATUS_LABELS[detail.status].toLowerCase()}: não há o que receber.`;
+      this.scope.error = t('pos.payment.notReceivable', { id: String(detail.id), status: SALE_STATUS_LABELS[detail.status].toLowerCase() });
       return;
     }
     this.scope.total = detail.total;

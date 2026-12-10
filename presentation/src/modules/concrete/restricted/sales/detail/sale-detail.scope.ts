@@ -4,13 +4,14 @@
  * Scope de `/loja/vendas/detalhe` (Venda): cabeçalho, itens, pagamentos, recibo e cancelamento.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../../i18n/i18n';
 import type { SaleItemLine } from '../sale-lines';
 import type { SaleStatus } from '../sales.vocab';
 
 /** Diálogo da venda (`/loja/vendas/detalhe`). */
 @Observable
 export class SaleDetailScope extends Scope {
-  @observe() title = 'Venda';
+  @observe() title = t('sales.detail.title');
   /** Número da venda (do endereço). */
   @observe() sale?: number;
   @observe() loading = false;
@@ -46,11 +47,11 @@ export class SaleDetailScope extends Scope {
 
   /** Cabeçalho, para leitura ("04/12/2026 10:31 · São Paulo · vendedor Ana"). */
   get headline(): string {
-    return [this.atLabel, this.unitName, this.sellerName && `vendedor ${this.sellerName}`].filter(Boolean).join(' · ');
+    return [this.atLabel, this.unitName, this.sellerName && t('sales.detail.seller', { name: this.sellerName })].filter(Boolean).join(' · ');
   }
 
   /** Cliente, para leitura. */
   get customerLabel(): string {
-    return this.customerName ? `Cliente: ${this.customerName}` : 'Venda sem cliente identificado';
+    return this.customerName ? t('sales.detail.customer', { name: this.customerName }) : t('sales.detail.noCustomer');
   }
 }

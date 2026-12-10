@@ -5,22 +5,28 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import { dayLabelOf, differenceLabelOf, type CashStatus, type HistoryLine, type MethodLine, type MovementLine } from './cash-lines';
 
-/** Os passos do dia do caixa (o painel de passos): título e o que se faz em cada um. */
-export const CASH_DAY_STEPS: readonly { caption: string; description: string }[] = [
-  { caption: 'Abrir o caixa', description: 'Conte o troco que fica na gaveta e informe o valor de abertura.' },
-  {
-    caption: 'Receber e movimentar',
-    description: 'As vendas do PDV entram aqui. Retire o excesso de dinheiro (sangria) ou reforce o troco (suprimento).',
-  },
-  { caption: 'Fechar o caixa', description: 'No fim do dia, conte cédulas e moedas e confira com o esperado.' },
-];
+/** Um passo do dia do caixa: título e o que se faz nele. */
+export interface CashDayStep {
+  readonly caption: string;
+  readonly description: string;
+}
+
+/** Os passos do dia do caixa (o painel de passos), no idioma atual. */
+export function cashDaySteps(): CashDayStep[] {
+  return [
+    { caption: t('cash.steps.openCaption'), description: t('cash.steps.openText') },
+    { caption: t('cash.steps.receiveCaption'), description: t('cash.steps.receiveText') },
+    { caption: t('cash.steps.closeCaption'), description: t('cash.steps.closeText') },
+  ];
+}
 
 /** Tela do caixa (`/loja/caixa`). */
 @Observable
 export class CashScope extends Scope {
-  @observe() title = 'Caixa';
+  @observe() title = t('sections.caixa');
   /** Data (do endereço); sem ela, hoje. */
   @observe() date?: string;
   /** Hoje (`AAAA-MM-DD`). */
@@ -73,7 +79,9 @@ export class CashScope extends Scope {
 
   /** O dia, para leitura. */
   get dayLabel(): string {
-    return this.day ? `${dayLabelOf(this.day)}${this.isToday ? ' (hoje)' : ''}` : '';
+    if (!this.day) return '';
+    const day = dayLabelOf(this.day);
+    return this.isToday ? t('cash.today', { day }) : day;
   }
 
   /** O passo do dia: 0 sem caixa, 1 aberto, 2 fechado. */
@@ -83,14 +91,19 @@ export class CashScope extends Scope {
 
   /** O que se faz no passo atual. */
   get stepDescription(): string {
-    return CASH_DAY_STEPS[this.stepIndex]?.description ?? '';
+    return this.daySteps[this.stepIndex]?.description ?? '';
+  }
+
+  /** Os passos do dia, para o painel. */
+  get daySteps(): CashDayStep[] {
+    return cashDaySteps();
   }
 
   /** Situação, para leitura. */
   get statusLabel(): string {
-    if (this.status === 'aberto') return 'Caixa aberto';
-    if (this.status === 'fechado') return 'Caixa fechado';
-    return this.isToday ? 'Caixa ainda não aberto hoje' : 'Sem caixa neste dia';
+    if (this.status === 'aberto') return t('cash.status.open');
+    if (this.status === 'fechado') return t('cash.status.closed');
+    return this.isToday ? t('cash.status.notOpenToday') : t('cash.status.noneThisDay');
   }
 
   /** Pode movimentar (sangria/suprimento) e fechar: caixa aberto de hoje. */
@@ -138,5 +151,10 @@ export class CashScope extends Scope {
 
   get receivedLabel(): string {
     return formatMoney(this.received);
+  }
+
+  /** Vendas do dia, para leitura ("3 vendas"). */
+  get saleCountLabel(): string {
+    return t('cash.sales', { count: this.saleCount });
   }
 }

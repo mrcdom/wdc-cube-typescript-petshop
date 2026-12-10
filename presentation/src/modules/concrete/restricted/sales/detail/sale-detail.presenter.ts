@@ -6,6 +6,7 @@
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { formatDateTime, formatMoney } from '../../../../../domain/index';
+import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { paymentLabelOf, saleItemLineOf } from '../sale-lines';
 import { apiFailureMessage, SalesApi } from '../sales.api';
@@ -50,10 +51,10 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
       this.scope.onRetry = this.action(this.onRetry);
     }
     this.scope.sale = keys.sale;
-    this.scope.title = keys.sale ? `Venda nº ${keys.sale}` : 'Venda';
+    this.scope.title = keys.sale ? t('sales.detail.titleOf', { id: String(keys.sale) }) : t('sales.detail.title');
     this.dialogSlot(this.scope);
     if (keys.sale === undefined) {
-      this.scope.error = 'Nenhuma venda indicada no endereço.';
+      this.scope.error = t('sales.detail.noSale');
     } else if (keys.sale !== this.loadedId()) {
       this.afterCommit(() => this.startLoad());
     }

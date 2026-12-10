@@ -6,6 +6,7 @@
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { readIsoDate } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { parseMoneyText } from '../sales/money-text';
@@ -118,7 +119,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     if (!this.scope.canOpen) return;
     const opening = parseMoneyText(this.scope.openingText);
     if (opening === undefined) {
-      this.scope.openError = 'Informe o valor de abertura (o troco na gaveta).';
+      this.scope.openError = t('cash.openingRequired');
       return;
     }
     this.scope.openError = '';

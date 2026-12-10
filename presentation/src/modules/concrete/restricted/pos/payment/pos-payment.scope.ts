@@ -6,7 +6,8 @@
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, PAYMENT_METHODS, type PaymentMethod } from '../../../../../domain/index';
 import { parseMoneyText } from '../../sales/money-text';
-import { PAYMENT_METHOD_OPTIONS } from '../../sales/sales.vocab';
+import { t } from '../../../../../i18n/i18n';
+import { paymentMethodOptions } from '../../sales/sales.vocab';
 
 /** Maior número de parcelas no crédito. */
 export const MAX_INSTALLMENTS = 12;
@@ -17,7 +18,7 @@ export const MIN_INSTALLMENT = 1000;
 /** Diálogo de pagamento (`/loja/pdv/pagamento`). */
 @Observable
 export class PosPaymentScope extends Scope {
-  @observe() title = 'Pagamento';
+  @observe() title = t('pos.payment.title');
   /** Venda (do endereço, a do PDV). */
   @observe() sale?: number;
   /** Forma (do endereço); sem ela, nenhuma escolhida. */
@@ -49,7 +50,7 @@ export class PosPaymentScope extends Scope {
 
   /** Formas, como rótulos. */
   get methodOptions(): readonly string[] {
-    return PAYMENT_METHOD_OPTIONS;
+    return paymentMethodOptions();
   }
 
   /** Posição da forma em {@link methodOptions}; -1 sem forma. */
@@ -63,8 +64,9 @@ export class PosPaymentScope extends Scope {
 
   /** Resumo da venda ("Venda nº 12 · 3 itens · Cliente: Ana"). */
   get summary(): string {
-    const items = this.itemCount === 1 ? '1 item' : `${this.itemCount} itens`;
-    return [this.sale ? `Venda nº ${this.sale}` : '', items, this.customerName && `Cliente: ${this.customerName}`]
+    const items = t('pos.items', { count: this.itemCount });
+    const sale = this.sale ? t('pos.saleNumber', { id: String(this.sale) }) : '';
+    return [sale, items, this.customerName && t('pos.customer', { name: this.customerName })]
       .filter(Boolean)
       .join(' · ');
   }
@@ -78,7 +80,9 @@ export class PosPaymentScope extends Scope {
   get installmentOptions(): string[] {
     return Array.from({ length: this.maxInstallments }, (_, index) => {
       const n = index + 1;
-      return n === 1 ? `À vista · ${formatMoney(this.total)}` : `${n}x de ${formatMoney(Math.round(this.total / n))} sem juros`;
+      return n === 1
+        ? t('pos.payment.upFront', { total: formatMoney(this.total) })
+        : t('pos.payment.installment', { count: String(n), amount: formatMoney(Math.round(this.total / n)) });
     });
   }
 
@@ -91,8 +95,8 @@ export class PosPaymentScope extends Scope {
   get changeLabel(): string {
     const received = this.received;
     if (received === undefined) return '';
-    if (received < this.total) return `Faltam ${formatMoney(this.total - received)}`;
-    return `Troco: ${formatMoney(received - this.total)}`;
+    if (received < this.total) return t('pos.payment.missing', { amount: formatMoney(this.total - received) });
+    return t('pos.payment.change', { amount: formatMoney(received - this.total) });
   }
 
   /** Fiado sem cliente não pode. */
@@ -103,12 +107,12 @@ export class PosPaymentScope extends Scope {
   /** O que impede confirmar, para leitura; vazio se pode. */
   get blocker(): string {
     if (this.loading || this.total <= 0) return '';
-    if (!this.method) return 'Escolha a forma de pagamento.';
-    if (this.needsCustomer) return 'Venda fiado exige o cliente: identifique-o no PDV.';
+    if (!this.method) return t('pos.payment.chooseMethod');
+    if (this.needsCustomer) return t('pos.payment.needsCustomer');
     if (this.method === 'dinheiro') {
       const received = this.received;
-      if (received === undefined) return 'Informe o valor recebido.';
-      if (received < this.total) return 'O valor recebido é menor que o total.';
+      if (received === undefined) return t('pos.payment.informReceived');
+      if (received < this.total) return t('pos.payment.receivedLess');
     }
     return '';
   }
@@ -120,14 +124,15 @@ export class PosPaymentScope extends Scope {
 
   /** Situação da autorização, para leitura. */
   get authStatus(): string {
-    if (this.progress < 0.35) return 'Conectando à operadora…';
-    if (this.progress < 0.75) return 'Aguardando autorização…';
-    return 'Confirmando a transação…';
+    if (this.progress < 0.35) return t('pos.payment.connecting');
+    if (this.progress < 0.75) return t('pos.payment.waiting');
+    return t('pos.payment.confirming');
   }
 
   /** Texto da janela de autorização. */
   get authMessage(): string {
     const card = this.method === 'credito' || this.method === 'debito';
-    return card ? `Autorizando ${formatMoney(this.total)} no cartão` : `Registrando o pagamento de ${formatMoney(this.total)}`;
+    const amount = formatMoney(this.total);
+    return card ? t('pos.payment.authCard', { amount }) : t('pos.payment.authOther', { amount });
   }
 }

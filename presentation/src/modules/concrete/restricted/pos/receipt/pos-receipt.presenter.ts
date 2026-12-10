@@ -5,6 +5,7 @@
  * PDV com o carrinho vazio (a venda paga já saiu dele).
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
+import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { apiFailureMessage, SalesApi } from '../../sales/sales.api';
 import { PosKeys } from '../pos.key';
@@ -40,9 +41,9 @@ export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceipt
       this.scope.onRetry = this.action(this.onRetry);
     }
     this.scope.receiptSale = keys.receiptSale;
-    this.scope.title = keys.receiptSale ? `Recibo da venda nº ${keys.receiptSale}` : 'Recibo';
+    this.scope.title = keys.receiptSale ? t('pos.receipt.titleOf', { id: String(keys.receiptSale) }) : t('pos.receipt.title');
     this.dialogSlot(this.scope);
-    if (keys.receiptSale === undefined) this.scope.error = 'Nenhuma venda indicada no endereço.';
+    if (keys.receiptSale === undefined) this.scope.error = t('pos.receipt.noSale');
     else if (keys.receiptSale !== this.loadedSale()) this.afterCommit(() => this.startLoad());
     return true;
   }
