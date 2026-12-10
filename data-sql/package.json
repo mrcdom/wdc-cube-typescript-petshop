@@ -16,7 +16,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "petshop-contract": "workspace:*",
+    "petshop-api": "workspace:*",
     "petshop-core": "workspace:*",
     "wdc-framework-domain": "link:../../wdc-cube-typescript/libs/framework-domain",
     "wdc-framework-persistence": "link:../../wdc-cube-typescript/libs/framework-persistence",

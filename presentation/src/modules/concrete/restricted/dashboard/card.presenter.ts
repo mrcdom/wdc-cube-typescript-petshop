@@ -26,7 +26,7 @@ import {
   type DashCardScope,
 } from './card.scope';
 import { CARD_LABELS, type CardId } from './cards';
-import type { DashboardData } from 'petshop-contract';
+import type { DashboardData } from 'petshop-api';
 
 /** Próximo atendimento (a linha da agenda). */
 type DashboardVisit = DashboardData['next'][number];

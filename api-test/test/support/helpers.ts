@@ -2,7 +2,7 @@
  * Ajudantes dos testes: a API em processo (o roteador do núcleo sobre o backend da rodada, ver `backends.ts`), com
  * relógio fixo e sem latência.
  */
-import { DEMO_PASSWORD, type Session } from 'petshop-contract';
+import { DEMO_PASSWORD, type UserSession } from 'petshop-api';
 import type { PetshopApi } from 'petshop-core';
 import { apiOn, newStore, type Store, type TestOptions } from './backends';
 
@@ -37,8 +37,8 @@ export class Client {
     return (text ? JSON.parse(text) : undefined) as T;
   }
 
-  async signIn(login = 'ana'): Promise<Session> {
-    const session = await this.json<Session>('POST', '/sessao', { login, password: DEMO_PASSWORD });
+  async signIn(login = 'ana'): Promise<UserSession> {
+    const session = await this.json<UserSession>('POST', '/sessao', { login, password: DEMO_PASSWORD });
     this.token = session.token;
     return session;
   }

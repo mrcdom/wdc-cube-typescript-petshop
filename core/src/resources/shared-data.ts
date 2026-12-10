@@ -3,8 +3,8 @@
  *
  * O que vários recursos leem, sobre os repositórios (`ctx.data`): cache por versão, linhas com nomes juntados
  * (tutor, raça, profissional...) e a situação do tutor. Mesmos nomes e mesmos resultados de `shared.ts` (a versão
- * legada sobre `Store`), mas assíncronos e válidos em qualquer backend. As formas de linha (`XxxRow`) estão no
- * contrato (`petshop-contract`).
+ * legada sobre `Store`), mas assíncronos e válidos em qualquer backend. As formas de linha (`XxxRow`) estão nos
+ * tipos da API (`petshop-api`).
  *
  * Textos traduzíveis (nomes de espécie, serviço, categoria...) saem no idioma do contexto de `data`.
  */
@@ -22,7 +22,7 @@ import type {
   StockStatus,
   Visit,
   VisitRow,
-} from 'petshop-contract';
+} from 'petshop-api';
 import { BreedCriteria, CategoryCriteria, CustomerCriteria, PetCriteria, SaleCriteria, SpeciesCriteria, StockLevelCriteria, SupplierCriteria, UnitCriteria, UserCriteria, VisitCriteria } from '../data/criteria';
 import type { PetshopData } from '../data/petshop-data';
 import type { VersionStamp } from '../data/repositories';

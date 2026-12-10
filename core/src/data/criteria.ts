@@ -12,7 +12,7 @@
  * nos repositórios dos backends).
  */
 import { ComparableCriterion, TextCriterion, type Criteria, type Criterion } from 'wdc-framework-domain';
-import type { CampaignStatus, Profile, VisitStatus } from 'petshop-contract';
+import type { CampaignStatus, Profile, VisitStatus } from 'petshop-api';
 
 type AnyCriterion = Criterion<unknown, unknown>;
 

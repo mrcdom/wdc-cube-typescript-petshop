@@ -12,7 +12,7 @@
  * - `actionRoute` — o Resource como rota do roteador neutro (o worker), no lugar das rotas `{ run(ctx) }`.
  */
 import { FileErrors, isRestBinary, type RestAction, type RestErrorDef, type RestOutcome, type RestResponse } from 'petshop-api';
-import type { Profile } from 'petshop-contract';
+import type { Profile } from 'petshop-api';
 import type { PetshopData } from '../data/petshop-data';
 import { badRequest, HttpError, json } from '../http';
 import { msg, type MessageKey, type MessageValue } from '../i18n/i18n';

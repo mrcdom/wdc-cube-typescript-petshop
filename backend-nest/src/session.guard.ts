@@ -11,7 +11,7 @@ import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@ne
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import type { RestActionClass } from 'petshop-api';
-import type { Profile } from 'petshop-contract';
+import type { Profile } from 'petshop-api';
 import { HttpError, msg, userIdOfToken } from 'petshop-core';
 import { ACTION } from './actions';
 import { CORE_ADAPTER, coreMatchOf } from './core-routes/core-routes';

@@ -8,7 +8,7 @@
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createParamDecorator } from '@nestjs/common';
-import type { User } from 'petshop-contract';
+import type { User } from 'petshop-api';
 import type { Caller, DataContext, PetshopBackend, PetshopData, Server, Translator } from 'petshop-core';
 
 /** O estado de um pedido. */

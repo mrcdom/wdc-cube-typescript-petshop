@@ -1,7 +1,7 @@
 /*
  * Idioma das respostas: `Accept-Language` escolhe pt-BR, en-US (padrão) ou it-IT; os `code` não mudam.
  */
-import { DEMO_PASSWORD } from 'petshop-contract';
+import { DEMO_PASSWORD } from 'petshop-api';
 import { describe, expect, it } from 'vitest';
 import { LOCALES, money, negotiate, ptBR, Translator, type MessageKey } from 'petshop-core';
 import { signedIn, testApi } from '../support/helpers';

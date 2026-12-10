@@ -17,7 +17,7 @@ export {
   type TopProduct,
 } from './card.scope';
 export { CARD_IDS, CARD_LABELS, DEFAULT_CARDS, type CardId } from './cards';
-export type { DashboardData } from 'petshop-contract';
+export type { DashboardData } from 'petshop-api';
 export { DashboardKeys } from './dashboard.key';
 export { DashboardPresenter } from './dashboard.presenter';
 export { DashboardScope, type CardOption } from './dashboard.scope';

@@ -6,7 +6,7 @@
  * assunto (400 inexistente, 403 de outro usuário).
  */
 import { ReportErrors, type QueryValue, type ReportTree } from 'petshop-api';
-import type { Sale, User, Visit } from 'petshop-contract';
+import type { Sale, User, Visit } from 'petshop-api';
 import { CategoryCriteria, SaleCriteria, VisitCriteria } from '../../data/criteria';
 import type { PetshopData } from '../../data/petshop-data';
 import { badRequest } from '../../http';

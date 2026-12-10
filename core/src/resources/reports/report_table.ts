@@ -4,7 +4,7 @@
  * Os relatórios de `GET /relatorios/:nome`, por nome: agregados prontos para gráfico, calculados no servidor.
  */
 import { ReportErrors } from 'petshop-api';
-import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-contract';
+import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-api';
 import { BreedCriteria, CustomerCriteria, PetCriteria, ProductCriteria, ServiceCriteria, StockLevelCriteria, UnitCriteria } from '../../data/criteria';
 import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from '../../seed/schedule';

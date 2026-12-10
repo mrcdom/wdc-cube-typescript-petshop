@@ -5,7 +5,7 @@
  */
 export { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, describeAudience, parseAudience, writeAudience, type Audience } from './audience';
 export { CAMPAIGN_STATUSES, type CampaignStatus, type CampaignSummary } from 'petshop-api';
-export type { AudiencePreview } from 'petshop-contract';
+export type { AudiencePreview } from 'petshop-api';
 export { CampaignsKeys } from './campaigns.key';
 export { CampaignsPresenter } from './campaigns.presenter';
 export { CAMPAIGN_STATUS_LABELS, CampaignRowScope, CampaignsScope, type StatusOption } from './campaigns.scope';

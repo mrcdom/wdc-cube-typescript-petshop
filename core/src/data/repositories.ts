@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Os repositórios de cada entidade (interfaces; os backends implementam). A entidade é o tipo do contrato
- * (`petshop-contract`), tal como o pedido a vê: os textos traduzíveis no idioma do contexto, sem as colunas de
+ * (`petshop-api`), tal como o pedido a vê: os textos traduzíveis no idioma do contexto, sem as colunas de
  * tradução (ver `localized.ts`).
  *
  * Regras comuns a todos (o que um backend precisa cumprir):
@@ -41,7 +41,7 @@ import type {
   User,
   Vaccine,
   Visit,
-} from 'petshop-contract';
+} from 'petshop-api';
 import type { Criteria, Repository } from 'wdc-framework-domain';
 import type {
   BreedCriteria,

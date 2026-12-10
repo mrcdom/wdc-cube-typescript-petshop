@@ -6,7 +6,7 @@
  * devolve um valor utilizável; o lixo some do endereço na próxima escrita, porque as keys publicam
  * só o que leram.
  */
-import { PAGE_SIZES, type PageSize, type SortTerm } from 'petshop-contract';
+import { PAGE_SIZES, type PageSize, type SortTerm } from 'petshop-api';
 
 /** Maior página aceita no endereço. */
 export const MAX_PAGE = 10_000;

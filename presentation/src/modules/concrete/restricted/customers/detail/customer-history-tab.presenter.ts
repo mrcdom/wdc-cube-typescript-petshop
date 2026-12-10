@@ -12,7 +12,7 @@ import type { CustomerDetailPresenter } from './customer-detail.presenter';
 import { CustomerEventScope, CustomerHistoryTabScope } from './customer-history-tab.scope';
 import type { CustomerTabPresenter } from './customer-tab';
 import { CustomerHistoryGet, type CustomerRow } from 'petshop-api';
-import type { CustomerHistory } from 'petshop-contract';
+import type { CustomerHistory } from 'petshop-api';
 
 const VISIT_STATUS = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
 const SALE_STATUS = ['rascunho', 'paga', 'cancelada'] as const;

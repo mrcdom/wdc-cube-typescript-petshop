@@ -4,7 +4,7 @@
  * Vendas (~20 mil, ~60 mil itens) e caixas (1 por unidade por dia aberto), dos 6 meses até a
  * data-âncora. O saldo (fiado) dos tutores sai das vendas fiado recentes.
  */
-import type { CashRegister, Customer, PaymentMethod, Product, Sale, Service, Unit, User } from 'petshop-contract';
+import type { CashRegister, Customer, PaymentMethod, Product, Sale, Service, Unit, User } from 'petshop-api';
 import { addDays, at, dayNumber, minutesOf } from '../util/dates';
 import type { Rng } from '../util/random';
 import type { SeedContext } from './context';

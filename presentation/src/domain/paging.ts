@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Paginação: conta de páginas (os tipos estão no contrato, `petshop-contract`).
+ * Paginação: conta de páginas (os tipos estão em `petshop-api`).
  */
 
 /** Quantidade de páginas para o total e o tamanho (mínimo 1). */

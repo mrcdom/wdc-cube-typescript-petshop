@@ -9,7 +9,7 @@
  * pedido gravou; o commit grava no armazenamento do backend (o diário, na memória) antes de a resposta sair. GET não
  * abre transação (só lê).
  */
-import type { User } from 'petshop-contract';
+import type { User } from 'petshop-api';
 import type { DataContext } from './data/context';
 import type { PetshopBackend, PetshopData } from './data/petshop-data';
 import { failure, HttpError, json, noContent } from './http';

@@ -6,7 +6,7 @@
  * uma ação só fica no Resource dela.
  */
 import { PAYMENT_METHODS, SALE_PERIODS, SaleErrors, type QueryValue, type Sale, type SaleDetail, type SalePeriod, type SaleSummary } from 'petshop-api';
-import { SIZES } from 'petshop-contract';
+import { SIZES } from 'petshop-api';
 import { SaleCriteria } from '../../data/criteria';
 import { fail } from '../../rest/resource';
 import type { Sortable } from '../../query';

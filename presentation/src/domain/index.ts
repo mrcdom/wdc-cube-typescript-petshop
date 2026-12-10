@@ -1,10 +1,11 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * O vocabulário que várias telas leem: o contrato com a API (`petshop-contract`, reexportado), o nome
- * do perfil, a paginação, a formatação e as guardas do endereço.
+ * O vocabulário que várias telas leem: os tipos da API (`petshop-api`, reexportado; `Session` é a sessão do
+ * usuário, `UserSession`), o nome do perfil, a paginação, a formatação e as guardas do endereço.
  */
-export * from 'petshop-contract';
+export * from 'petshop-api';
+export type { UserSession as Session } from 'petshop-api';
 export * from './errors';
 export * from './format';
 export * from './paging';

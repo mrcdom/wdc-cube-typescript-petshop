@@ -4,7 +4,7 @@
  * Tabela de CEP gerada: dentro das faixas das quatro cidades, cada CEP tem rua e bairro fixos
  * (calculados do número). Fora delas, não há endereço (`GET /cep/:cep` responde 404).
  */
-import type { CepAddress } from 'petshop-contract';
+import type { CepAddress } from 'petshop-api';
 import { hashText } from '../util/random';
 import { onlyDigits } from '../util/text';
 import { CEP_RANGES, DISTRICTS, STREETS } from './names';

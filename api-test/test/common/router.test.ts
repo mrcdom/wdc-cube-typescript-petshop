@@ -1,7 +1,7 @@
 /*
  * O roteador no Node, com Request/Response nativos e o diário em memória.
  */
-import { DEMO_PASSWORD, type Page, type Session } from 'petshop-contract';
+import { DEMO_PASSWORD, type Page, type UserSession } from 'petshop-api';
 import { describe, expect, it, vi } from 'vitest';
 import { Client, newStore, signedIn, testApi } from '../support/helpers';
 
@@ -10,11 +10,11 @@ describe('sessão', () => {
     const client = new Client(testApi());
     const response = await client.call('POST', '/sessao', { login: ' Ana ', password: DEMO_PASSWORD });
     expect(response.status).toBe(200);
-    const session = (await response.json()) as Session;
+    const session = (await response.json()) as UserSession;
     expect(session.user).toMatchObject({ login: 'ana', profile: 'gerente', initials: 'AR', unitIds: [1, 2, 3, 4] });
     expect(session.units.map((unit) => unit.state)).toEqual(['SP', 'SP', 'PR', 'MG']);
     client.token = session.token;
-    expect((await client.json<Session>('GET', '/sessao')).user.login).toBe('ana');
+    expect((await client.json<UserSession>('GET', '/sessao')).user.login).toBe('ana');
     expect((await client.call('DELETE', '/sessao')).status).toBe(204);
   });
 

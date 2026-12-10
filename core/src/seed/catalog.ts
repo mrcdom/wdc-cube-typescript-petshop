@@ -4,7 +4,7 @@
  * Catálogo: categorias (60, em 3 níveis, com o modelo da ontologia), fornecedores (80), produtos
  * (5.000), estoque por unidade, pedidos de compra e movimentos de estoque.
  */
-import type { Category, Product, PurchaseOrder, StockLevel, StockMovement, Supplier, Unit, User } from 'petshop-contract';
+import type { Category, Product, PurchaseOrder, StockLevel, StockMovement, Supplier, Unit, User } from 'petshop-api';
 import { addDays, at, dayNumber } from '../util/dates';
 import { normalize, randomCnpj, randomEan } from '../util/text';
 import type { SeedContext } from './context';

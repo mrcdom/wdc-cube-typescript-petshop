@@ -9,7 +9,7 @@ import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
 import type { Period } from '../../../../components/period-picker/period';
 import { DashboardGet } from 'petshop-api';
-import type { DashboardData } from 'petshop-contract';
+import type { DashboardData } from 'petshop-api';
 import { apiSession, apiUrl, Clock } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { createCard, type DashboardCard } from './card.presenter';

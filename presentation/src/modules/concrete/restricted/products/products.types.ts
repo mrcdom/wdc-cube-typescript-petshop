@@ -14,7 +14,7 @@ export type {
   StockStatus,
   TagRow,
   TaskStatus,
-} from 'petshop-contract';
+} from 'petshop-api';
 
 /** Fornecedor resumido (escolha na ficha do produto). */
 export interface SupplierOption {

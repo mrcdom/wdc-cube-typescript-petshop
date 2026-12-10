@@ -5,7 +5,7 @@
  * `especie` (cao, gato...), `unidade` (id), `marketing` (1 = só quem aceita) e `situacao`
  * (ativo, inativo, devedor).
  */
-import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-contract';
+import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-api';
 import type { Collections } from '../data/schema';
 import { columns, compose, type Text, tx } from './text';
 

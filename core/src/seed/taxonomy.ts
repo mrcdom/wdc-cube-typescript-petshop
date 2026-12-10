@@ -3,7 +3,7 @@
  *
  * Espécies e raças (taxonomia espécie → grupo → raça): 6 espécies, 126 raças.
  */
-import type { AnimalSize, Breed, Species } from 'petshop-contract';
+import type { AnimalSize, Breed, Species } from 'petshop-api';
 import { columns, same, tx, type Text } from './text';
 
 /** As pelagens (chave: nome em português, como na semente antiga). */

@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * As coleções da base (plano, seção 4.3). Os registros são os tipos do contrato
- * (`petshop-contract`); as poucas coleções só da API (senhas, arquivos) estão aqui.
+ * As coleções da base (plano, seção 4.3). Os registros são os tipos da API
+ * (`petshop-api`); as poucas coleções só da API (senhas, arquivos) estão aqui.
  */
 import type {
   Breed,
@@ -25,7 +25,7 @@ import type {
   Vaccine,
   Visit,
   VisitEvent,
-} from 'petshop-contract';
+} from 'petshop-api';
 import type { WithTranslations } from './localized';
 
 /** Senha trocada de um usuário (sem registro: vale a senha da demonstração). */

@@ -5,7 +5,7 @@
  * filtro e a leitura do corpo de gravação (422 com as mensagens de sempre; 409 se a campanha já foi enviada).
  */
 import { CAMPAIGN_STATUSES, CampaignErrors, type Campaign } from 'petshop-api';
-import type { Customer, Pet } from 'petshop-contract';
+import type { Customer, Pet } from 'petshop-api';
 import { CustomerCriteria, PetCriteria } from '../../data/criteria';
 import type { PetshopData } from '../../data/petshop-data';
 import { badRequest } from '../../http';

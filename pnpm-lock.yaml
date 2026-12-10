@@ -41,9 +41,6 @@ importers:
       petshop-backend-nest:
         specifier: workspace:*
         version: link:../backend-nest
-      petshop-contract:
-        specifier: workspace:*
-        version: link:../contract
       petshop-core:
         specifier: workspace:*
         version: link:../core
@@ -143,9 +140,6 @@ importers:
       petshop-api:
         specifier: workspace:*
         version: link:../api
-      petshop-contract:
-        specifier: workspace:*
-        version: link:../contract
       petshop-core:
         specifier: workspace:*
         version: link:../core
@@ -178,12 +172,6 @@ importers:
         specifier: ^0.28.2
         version: 0.28.2
 
-  contract:
-    dependencies:
-      petshop-api:
-        specifier: workspace:*
-        version: link:../api
-
   core:
     dependencies:
       '@messageformat/core':
@@ -192,18 +180,15 @@ importers:
       petshop-api:
         specifier: workspace:*
         version: link:../api
-      petshop-contract:
-        specifier: workspace:*
-        version: link:../contract
       wdc-framework-domain:
         specifier: link:../../wdc-cube-typescript/libs/framework-domain
         version: link:../../wdc-cube-typescript/libs/framework-domain
 
   data-memory:
     dependencies:
-      petshop-contract:
+      petshop-api:
         specifier: workspace:*
-        version: link:../contract
+        version: link:../api
       petshop-core:
         specifier: workspace:*
         version: link:../core
@@ -216,9 +201,9 @@ importers:
 
   data-sql:
     dependencies:
-      petshop-contract:
+      petshop-api:
         specifier: workspace:*
-        version: link:../contract
+        version: link:../api
       petshop-core:
         specifier: workspace:*
         version: link:../core
@@ -240,9 +225,6 @@ importers:
       petshop-api:
         specifier: workspace:*
         version: link:../api
-      petshop-contract:
-        specifier: workspace:*
-        version: link:../contract
       wdc-cube:
         specifier: ^1.6.1
         version: 1.6.1

@@ -4,7 +4,7 @@
  * A rota do roteador neutro e o contexto do pedido. Toda rota vem de um Resource (`actionRoute`, em
  * rest/resource.ts); as que não são GET rodam dentro de uma transação (`required`) aberta pelo servidor.
  */
-import type { Profile, User } from 'petshop-contract';
+import type { Profile, User } from 'petshop-api';
 import type { Translator } from './i18n/i18n';
 import type { PetshopData } from './data/petshop-data';
 import type { Server } from './server';

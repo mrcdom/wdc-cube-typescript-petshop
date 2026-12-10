@@ -5,7 +5,7 @@
  * relógio da demonstração (hoje e agora) e o usuário. O roteador monta um por pedido (`PetshopBackend.open`); no
  * worker os pedidos são atendidos um de cada vez, no Nest ele viaja num `AsyncLocalStorage`.
  */
-import type { User } from 'petshop-contract';
+import type { User } from 'petshop-api';
 import type { Locale } from '../i18n/i18n';
 
 /** Contexto de dados de um pedido. */

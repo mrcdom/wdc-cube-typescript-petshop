@@ -4,7 +4,7 @@
  * Tokens de injeção e metadados das rotas.
  */
 import { SetMetadata } from '@nestjs/common';
-import type { Profile } from 'petshop-contract';
+import type { Profile } from 'petshop-api';
 import type { PetshopBackend, Server, ServerOptions } from 'petshop-core';
 
 /** O backend de dados (`SqlBackend`). */
