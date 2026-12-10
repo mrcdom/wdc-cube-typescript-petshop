@@ -23,7 +23,7 @@ import type {
   Visit,
   VisitRow,
 } from 'petshop-contract';
-import { CategoryCriteria, PetCriteria, SaleCriteria, StockLevelCriteria, VisitCriteria } from '../data/criteria';
+import { CategoryCriteria, PetCriteria, SaleCriteria, StockLevelCriteria, SupplierCriteria, VisitCriteria } from '../data/criteria';
 import type { PetshopData } from '../data/petshop-data';
 import type { VersionStamp } from '../data/repositories';
 import { situationFrom } from '../seed/index';
@@ -35,12 +35,30 @@ export interface Versioned {
 }
 
 const caches = new WeakMap<object, Map<string, { stamps: VersionStamp[]; value: Promise<unknown> }>>();
+/** Cache de um pedido só (os dados do pedido, `PetshopData`): o dos backends sem carimbo de versão. */
+const requestCaches = new WeakMap<PetshopData, Map<string, Promise<unknown>>>();
+
+/** Guarda o cálculo enquanto durar o pedido (`data` é de um pedido só); um cálculo que falha sai do cache. */
+function perRequest<T>(data: PetshopData, key: string, compute: () => Promise<T>): Promise<T> {
+  let cache = requestCaches.get(data);
+  if (!cache) requestCaches.set(data, (cache = new Map()));
+  const hit = cache.get(key);
+  if (hit) return hit as Promise<T>;
+  const value = compute();
+  cache.set(key, value);
+  value.catch(() => {
+    if (cache.get(key) === value) cache.delete(key);
+  });
+  return value;
+}
 
 /**
  * Valor calculado sobre repositórios, refeito só quando algum deles muda.
  *
- * Funciona nos dois backends: guarda apenas se TODOS os `deps` oferecem `version()` (a memória oferece; o SQL não,
- * e então `compute` roda sempre). O cache fica preso à tabela do primeiro dependente (vive enquanto ela viver) e a
+ * Funciona nos dois backends: guarda entre pedidos apenas se TODOS os `deps` oferecem `version()` (a memória
+ * oferece). Sem carimbo (o SQL), guarda só durante o pedido (`data` é de um pedido): as linhas de uma listagem
+ * (`customerRow` de 2400 tutores) dividem um cálculo só, e o pedido seguinte recalcula. Dentro de um pedido, o valor
+ * é o da 1ª leitura: uma rota que grava numa coleção de `deps` e depois relê o valor deve usar outra chave. O cache fica preso à tabela do primeiro dependente (vive enquanto ela viver) e a
  * chave leva o idioma do contexto, pois o valor pode ter textos traduzidos. `deps` precisa listar toda coleção lida
  * por `compute`. Guarda a promessa, não o valor: pedidos que chegam enquanto o cálculo corre (um `Promise.all` de
  * linhas, por exemplo) esperam o mesmo cálculo em vez de cada um reler as coleções; um cálculo que falha sai do cache.
@@ -49,7 +67,7 @@ export async function memo<T>(data: PetshopData, key: string, deps: readonly Ver
   const stamps: VersionStamp[] = [];
   for (const dep of deps) {
     const stamp = dep.version?.();
-    if (!stamp) return compute();
+    if (!stamp) return perRequest(data, key, compute);
     stamps.push(stamp);
   }
   if (stamps.length === 0) return compute();
@@ -187,6 +205,46 @@ export async function productRow(data: PetshopData, product: Product, unitId?: n
     stockStatus: stockStatus(stock),
     imageUrl: `img/produto/${product.id}.svg`,
   };
+}
+
+/**
+ * Linhas de vários produtos (estoque da unidade, ou de todas): as mesmas de `productRow`, lendo categorias,
+ * fornecedores e estoque uma vez só (em vez de algumas leituras por produto).
+ */
+export async function productRowsOf(data: PetshopData, products: readonly Product[], unitId?: number): Promise<ProductRow[]> {
+  const categories = new Map((await data.categories.list(new CategoryCriteria())).map((c) => [c.id, c]));
+  const suppliers = new Map((await data.suppliers.list(new SupplierCriteria())).map((s) => [s.id, s.name]));
+  const levels = await data.stock.list(unitId === undefined ? new StockLevelCriteria() : new StockLevelCriteria().unitId().eq(unitId));
+  const stock = new Map<number, { quantity: number; minimum: number }>();
+  for (const level of levels) {
+    const sum = stock.get(level.productId) ?? { quantity: 0, minimum: 0 };
+    sum.quantity += level.quantity;
+    sum.minimum += level.minimum;
+    stock.set(level.productId, sum);
+  }
+  const pathOf = (categoryId: number): string[] => {
+    const names: string[] = [];
+    let current = categories.get(categoryId);
+    for (let guard = 0; current && guard < 10; guard++) {
+      names.unshift(current.name);
+      current = current.parentId === null ? undefined : categories.get(current.parentId);
+    }
+    return names;
+  };
+  return products.map((product) => {
+    const path = pathOf(product.categoryId);
+    const level = stock.get(product.id) ?? { quantity: 0, minimum: 0 };
+    return {
+      ...product,
+      categoryName: path.at(-1) ?? '',
+      categoryPath: path,
+      supplierName: suppliers.get(product.supplierId) ?? '',
+      stock: level.quantity,
+      minimum: level.minimum,
+      stockStatus: stockStatus(level),
+      imageUrl: `img/produto/${product.id}.svg`,
+    };
+  });
 }
 
 /** Linha de venda (sem os itens). */

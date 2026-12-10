@@ -21,7 +21,7 @@ import { TAG_LABELS } from '../seed/catalog';
 import { textKey } from '../seed/text';
 import { isValidCnpj, isValidEan, onlyDigits } from '../util/text';
 import { bool, int, objects, oneOf, str, strs } from '../validate';
-import { categoryAndDescendants, memo, productRow, stockStatus } from './shared-data';
+import { categoryAndDescendants, memo, productRow, productRowsOf, stockStatus } from './shared-data';
 
 // ---------------------------------------------------------------- produtos
 
@@ -43,9 +43,7 @@ const STOCK_FILTERS = ['ok', 'baixo', 'zerado', 'alerta'] as const;
 function productRows(ctx: Ctx, unitId: number | undefined): Promise<ProductRow[]> {
   const d = ctx.data;
   return memo(d, `produtos:${unitId ?? 'todas'}`, [d.products, d.stock, d.categories, d.suppliers], async () => {
-    const rows: ProductRow[] = [];
-    for (const p of await d.products.list(new ProductCriteria())) rows.push(await productRow(d, p, unitId));
-    return rows;
+    return productRowsOf(d, await d.products.list(new ProductCriteria()), unitId);
   });
 }
 
