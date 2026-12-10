@@ -119,7 +119,7 @@ export class Server {
         if (compiled.profiles && !compiled.profiles.includes(user.profile)) return failure(403, 'acesso', i18n.t('server.forbidden'));
       }
       const data = this.backend.open(this.context(i18n, user));
-      const ctx: Ctx = { request, url, params, query: url.searchParams, data, db: data.legacy, server: this, user: user!, i18n };
+      const ctx: Ctx = { request, url, params, query: url.searchParams, data, server: this, user: user!, i18n };
       try {
         const run = async () => compiled.run(ctx);
         const result = request.method === 'GET' ? await run() : await data.transactions.required(run);

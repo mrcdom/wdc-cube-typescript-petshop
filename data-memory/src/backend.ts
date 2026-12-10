@@ -27,7 +27,6 @@ import {
 } from 'petshop-core';
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
-import { LegacyViews } from './legacy-store';
 import { MemoryRepository } from './repository';
 import { buildQueries, createTables, type Queries, type Tables } from './tables';
 
@@ -51,7 +50,6 @@ export class MemoryBackend implements PetshopBackend {
   readonly journal: Journal;
   readonly transactions: MemoryTransactionService;
   readonly tables: Tables;
-  readonly #legacy: LegacyViews;
   readonly #queries = new Map<Locale, Queries>();
   readonly #options: MemoryBackendOptions;
   #state: Promise<DemoState> | undefined;
@@ -61,7 +59,6 @@ export class MemoryBackend implements PetshopBackend {
     this.journal = options.journal ?? new MemoryJournal();
     this.transactions = new MemoryTransactionService({ onCommit: (changes) => this.journal.write(changes.map(toChange)) });
     this.tables = createTables(this.transactions);
-    this.#legacy = new LegacyViews(this.tables);
   }
 
   #today(): string {
@@ -121,7 +118,6 @@ export class MemoryBackend implements PetshopBackend {
       campaigns: new MemoryRepository(repo('campanhas')),
       fileRecords: new MemoryRepository(repo('arquivos')),
       withLocale: (other) => this.open({ ...context, locale: other }),
-      legacy: this.#legacy.view(locale),
     };
   }
 

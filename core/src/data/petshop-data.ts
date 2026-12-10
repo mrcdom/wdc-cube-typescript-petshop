@@ -7,7 +7,6 @@
  */
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from '../i18n/i18n';
-import type { Store } from '../legacy/store';
 import type { DataContext } from './context';
 import type {
   BreedRepository,
@@ -77,9 +76,6 @@ export interface PetshopData {
 
   /** Os mesmos dados vistos noutro idioma (conteúdo gerado num idioma fixo, como o desenho do produto). */
   withLocale(locale: Locale): PetshopData;
-
-  /** TEMPORÁRIO: área ainda não migrada. O acesso antigo (`ctx.db`) sobre as mesmas tabelas, no idioma do contexto. */
-  readonly legacy: Store;
 }
 
 /** Configuração da demonstração (persistida pelo backend). */

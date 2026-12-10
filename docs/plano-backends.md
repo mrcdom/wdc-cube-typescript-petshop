@@ -56,10 +56,9 @@ core/          petshop-core — roteador neutro (route.ts, router.ts, server.ts)
   src/data/    context.ts (DataContext: idioma, hoje/agora, usuário), criteria.ts (21 XxxCriteria),
                repositories.ts (21 XxxRepository + regras comuns), petshop-data.ts (PetshopData, FileStore,
                PetshopBackend, DemoControl), schema.ts (linhas guardadas, com colunas de tradução), localized.ts
-  src/legacy/  TEMPORÁRIO: a interface do acesso antigo (`ctx.db`)
 data-memory/   petshop-data-memory — tables.ts (MemoryTables + mapeamento dos critérios por idioma),
                repository.ts (MemoryRepository genérico), backend.ts (MemoryBackend: semente + diário, onCommit,
-               exclusive; createMemoryApi), journal.ts / idb-journal.ts, legacy-store.ts (TEMPORÁRIO), worker.ts
+               exclusive; createMemoryApi), journal.ts / idb-journal.ts, worker.ts
 api-test/      petshop-api-test — a suíte HTTP comum (roteador do core + data-memory) e os testes da base
 ```
 
@@ -84,9 +83,7 @@ Decisões tomadas na base:
 ## Como migrar uma área
 
 Áreas migradas: `session`, `units`, `demo`, `files`. Faltam `customers`, `schedule`, `catalog`, `sales`, `reports`,
-`campaigns` (cada uma em `core/src/resources/<área>.ts`). Enquanto não migram, usam `ctx.db` (o adaptador
-`// TEMPORÁRIO` sobre as mesmas MemoryTables: o que uma área grava, a outra lê) e os ajudantes `legacyUnitOf` /
-`legacyAssertUnit` de `route.ts`. Passo a passo para uma área:
+`campaigns` (cada uma em `core/src/resources/<área>.ts`). **Todas já migraram** (o adaptador `ctx.db` foi removido); o roteiro fica como referência para áreas novas. Passo a passo para uma área:
 
 1. **Troque `ctx.db` por `ctx.data` no arquivo da área.** Cada coleção tem o seu repositório
    (`especies` → `species`, `racas` → `breeds`, `tutores` → `customers`, `vacinas` → `vaccines`,
@@ -114,17 +111,14 @@ Decisões tomadas na base:
    em `data-memory/src/tables.ts` (`addCriterion(nome, coluna)`; texto traduzível com `t('campo')`; lista com
    `anyItem`). Critério ligado sem mapeamento é recusado (erro), nunca ignorado.
 3. **Ajudantes comuns: use `resources/shared-data.ts`** (`customerRow`, `petRow`, `visitRow`, `saleRow`,
-   `productRow`, `categoryPath`, `userName`, `lastActivity`, `memo`...): mesmos nomes e resultados de `shared.ts`, mas
-   recebem `ctx.data` e devolvem `Promise` (`await customerRow(ctx.data, c, today)`). Troque o import de `./shared`
-   por `./shared-data`. As versões de `shared.ts` (marcadas `// TEMPORÁRIO`) ficam enquanto alguma área não migrada
-   as usar. `memo(data, chave, [data.visits, ...], async () => ...)` guarda por versão só se todos os repositórios
+   `productRow`, `categoryPath`, `userName`, `lastActivity`, `memo`...): recebem `ctx.data` e devolvem `Promise`
+   (`await customerRow(ctx.data, c, today)`). `memo(data, chave, [data.visits, ...], async () => ...)` guarda por versão só se todos os repositórios
    dados oferecerem `version()` (a memória oferece; o SQL não, e então recalcula sempre); liste em `deps` toda
-   coleção que o cálculo lê. A equivalência está em `api-test/test/shared-data.test.ts`.
+   coleção que o cálculo lê. O `memo` guarda a promessa: chamadas simultâneas (`Promise.all` de linhas) dividem o
+   mesmo cálculo.
 4. **Nada de `throw` depois de gravar esperando que a gravação fique:** o pedido roda numa transação e o erro a
    desfaz. Validar antes de gravar continua sendo o padrão.
-5. **Rode** `pnpm typecheck && pnpm test`. A suíte HTTP (`api-test`) é a prova: as respostas não mudam. Quando a
-   última área migrar, apague `core/src/legacy`, `data-memory/src/legacy-store.ts`, `ctx.db`, `PetshopData.legacy`,
-   `legacyUnitOf`/`legacyAssertUnit` e os ajudantes legados de `shared.ts`.
+5. **Rode** `pnpm typecheck && pnpm test`. A suíte HTTP (`api-test`) é a prova: as respostas não mudam.
 
 Exemplo (de `units.ts`, `DELETE /usuarios/:id`):
 

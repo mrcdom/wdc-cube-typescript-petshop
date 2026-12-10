@@ -5,7 +5,7 @@
  * coluna por idioma. A coluna do campo (`name`) é o inglês, o padrão; ao lado ficam as dos outros idiomas
  * (`name_pt`, `name_it`), opcionais.
  *
- * Os serviços não sabem disso: os repositórios (e, TEMPORÁRIO, a visão `ctx.db` das áreas não migradas) entregam o
+ * Os serviços não sabem disso: os repositórios entregam o
  * campo já no idioma (a coluna do idioma, se tiver valor; senão a padrão) e sem as colunas extras. Quem grava pela
  * visão grava na coluna do idioma do pedido; num registro novo, o texto vale também para a padrão, para os outros
  * idiomas não o verem vazio.

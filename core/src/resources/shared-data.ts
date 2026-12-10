@@ -34,7 +34,7 @@ export interface Versioned {
   version?(): VersionStamp;
 }
 
-const caches = new WeakMap<object, Map<string, { stamps: VersionStamp[]; value: unknown }>>();
+const caches = new WeakMap<object, Map<string, { stamps: VersionStamp[]; value: Promise<unknown> }>>();
 
 /**
  * Valor calculado sobre repositórios, refeito só quando algum deles muda.
@@ -42,7 +42,8 @@ const caches = new WeakMap<object, Map<string, { stamps: VersionStamp[]; value: 
  * Funciona nos dois backends: guarda apenas se TODOS os `deps` oferecem `version()` (a memória oferece; o SQL não,
  * e então `compute` roda sempre). O cache fica preso à tabela do primeiro dependente (vive enquanto ela viver) e a
  * chave leva o idioma do contexto, pois o valor pode ter textos traduzidos. `deps` precisa listar toda coleção lida
- * por `compute`.
+ * por `compute`. Guarda a promessa, não o valor: pedidos que chegam enquanto o cálculo corre (um `Promise.all` de
+ * linhas, por exemplo) esperam o mesmo cálculo em vez de cada um reler as coleções; um cálculo que falha sai do cache.
  */
 export async function memo<T>(data: PetshopData, key: string, deps: readonly Versioned[], compute: () => Promise<T>): Promise<T> {
   const stamps: VersionStamp[] = [];
@@ -57,10 +58,13 @@ export async function memo<T>(data: PetshopData, key: string, deps: readonly Ver
   const fullKey = `${data.context.locale}|${key}`;
   const same = (a: VersionStamp[]) => a.length === stamps.length && a.every((s, i) => s.owner === stamps[i]!.owner && s.version === stamps[i]!.version);
   const hit = cache.get(fullKey);
-  if (hit && same(hit.stamps)) return hit.value as T;
-  const value = await compute();
+  if (hit && same(hit.stamps)) return hit.value as Promise<T>;
   // guarda com as versões de ANTES do cálculo: se algo mudou no meio, o próximo pedido recalcula
+  const value = compute();
   cache.set(fullKey, { stamps, value });
+  value.catch(() => {
+    if (cache.get(fullKey)?.value === value) cache.delete(fullKey);
+  });
   return value;
 }
 

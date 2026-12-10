@@ -10,7 +10,6 @@ import type { Profile, User } from 'petshop-contract';
 import { badRequest, HttpError } from './http';
 import { msg, type Translator } from './i18n/i18n';
 import type { PetshopData } from './data/petshop-data';
-import type { Store } from './legacy/store';
 import type { Server } from './server';
 
 /** O contexto de um pedido. */
@@ -22,8 +21,6 @@ export interface Ctx {
   query: URLSearchParams;
   /** Os dados no contexto do pedido (idioma, relógio, usuário): repositórios, transações e arquivos. */
   data: PetshopData;
-  /** TEMPORÁRIO: área ainda não migrada. O acesso antigo à base (= `data.legacy`). */
-  db: Store;
   server: Server;
   /** Usuário do token (sempre presente nas rotas autenticadas). */
   user: User;
@@ -126,18 +123,5 @@ export async function unitOf(ctx: Ctx, name = 'unidade'): Promise<number> {
 /** O usuário trabalha na unidade? Senão, 403. */
 export async function assertUnit(ctx: Ctx, unitId: number): Promise<void> {
   if (!(await ctx.data.units.fetchById(unitId))) throw badRequest('request.unitMissing');
-  if (!ctx.user.unitIds.includes(unitId)) throw new HttpError(403, 'acesso', msg('request.notYourUnit'));
-}
-
-/** TEMPORÁRIO: área ainda não migrada. `unitOf` síncrono, sobre `ctx.db`. */
-export function legacyUnitOf(ctx: Ctx, name = 'unidade'): number {
-  const unitId = queryId(ctx, name) ?? ctx.user.unitIds[0]!;
-  legacyAssertUnit(ctx, unitId);
-  return unitId;
-}
-
-/** TEMPORÁRIO: área ainda não migrada. `assertUnit` síncrono, sobre `ctx.db`. */
-export function legacyAssertUnit(ctx: Ctx, unitId: number): void {
-  if (!ctx.db.c('unidades').get(unitId)) throw badRequest('request.unitMissing');
   if (!ctx.user.unitIds.includes(unitId)) throw new HttpError(403, 'acesso', msg('request.notYourUnit'));
 }
