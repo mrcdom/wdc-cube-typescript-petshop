@@ -3,59 +3,21 @@
  *
  * O presenter da aplicação: lista os places, guarda a sessão, oferece os slots do corpo e do
  * diálogo e mostra os avisos.
+ *
+ * Divisão: a lista de places é declarada em `app-places.ts`, a leitura e o fim da sessão na API em
+ * `session-api.ts` e a virada do dia em `day-watch.ts`. A raiz guarda a sessão e muda o scope.
  */
 import { ApplicationPresenter, Logger, type AlertSeverity, type FlipIntent, type HistoryManager, type ScopeSlot } from 'wdc-cube';
-import { RestErrors, SessionDelete, SessionGet } from 'petshop-shared-api';
 import type { Session } from '../domain/index';
 import { t } from '../i18n/i18n';
-import { apiSession, Clock, HttpClient } from '../infra/index';
-import { AccountKeys } from './concrete/account/account.key';
-import { ForgotPasswordKeys } from './concrete/account/forgot-password/forgot-password.key';
+import { Clock, HttpClient } from '../infra/index';
+import { appPlaces } from './app-places';
 import { SignInKeys } from './concrete/account/sign-in/sign-in.key';
-import { BreedsKeys } from './concrete/restricted/breeds/breeds.key';
-import { CampaignsKeys } from './concrete/restricted/campaigns/campaigns.key';
-import { CampaignEditorKeys } from './concrete/restricted/campaigns/editor/campaign-editor.key';
-import { CashKeys } from './concrete/restricted/cash/cash.key';
-import { CashClosingKeys } from './concrete/restricted/cash/closing/cash-closing.key';
-import { CashWithdrawalKeys } from './concrete/restricted/cash/withdrawal/cash-withdrawal.key';
-import { CustomersKeys } from './concrete/restricted/customers/customers.key';
-import { CustomerDetailKeys } from './concrete/restricted/customers/detail/customer-detail.key';
-import { CustomerDeleteKeys } from './concrete/restricted/customers/detail/delete/customer-delete.key';
-import { CustomerPetKeys } from './concrete/restricted/customers/detail/pet/customer-pet.key';
-import { CustomerListKeys } from './concrete/restricted/customers/list/customer-list.key';
-import { CustomerNewKeys } from './concrete/restricted/customers/list/new/customer-new.key';
-import { DashboardKeys } from './concrete/restricted/dashboard/dashboard.key';
-import { PetDetailKeys } from './concrete/restricted/pets/detail/pet-detail.key';
-import { PetListKeys } from './concrete/restricted/pets/list/pet-list.key';
-import { PetsKeys } from './concrete/restricted/pets/pets.key';
-import { PosPaymentKeys } from './concrete/restricted/pos/payment/pos-payment.key';
-import { PosKeys } from './concrete/restricted/pos/pos.key';
-import { PosReceiptKeys } from './concrete/restricted/pos/receipt/pos-receipt.key';
-import { ProductCategoriesKeys } from './concrete/restricted/products/categories/product-categories.key';
-import { ProductDetailKeys } from './concrete/restricted/products/detail/product-detail.key';
-import { ProductImportKeys } from './concrete/restricted/products/list/import/product-import.key';
-import { ProductListKeys } from './concrete/restricted/products/list/product-list.key';
-import { ProductsKeys } from './concrete/restricted/products/products.key';
-import { ReportsKeys } from './concrete/restricted/reports/reports.key';
 import { RestrictedKeys } from './concrete/restricted/restricted.key';
-import { SaleDetailKeys } from './concrete/restricted/sales/detail/sale-detail.key';
-import { SalesKeys } from './concrete/restricted/sales/sales.key';
-import { ScheduleNewKeys } from './concrete/restricted/schedule/new/schedule-new.key';
-import { ScheduleKeys } from './concrete/restricted/schedule/schedule.key';
-import { ScheduleVisitKeys } from './concrete/restricted/schedule/visit/schedule-visit.key';
-import { ServiceNewKeys } from './concrete/restricted/services/new/service-new.key';
-import { ServicesKeys } from './concrete/restricted/services/services.key';
-import { SettingsKeys } from './concrete/restricted/settings/settings.key';
-import { SettingsUserKeys } from './concrete/restricted/settings/user/settings-user.key';
-import { StockCountKeys } from './concrete/restricted/stock/count/stock-count.key';
-import { StockMovementKeys } from './concrete/restricted/stock/movement/stock-movement.key';
-import { StockKeys } from './concrete/restricted/stock/stock.key';
-import { SupplierOrderKeys } from './concrete/restricted/suppliers/detail/order/supplier-order.key';
-import { SupplierDetailKeys } from './concrete/restricted/suppliers/detail/supplier-detail.key';
-import { SupplierListKeys } from './concrete/restricted/suppliers/list/supplier-list.key';
-import { SuppliersKeys } from './concrete/restricted/suppliers/suppliers.key';
+import { DayWatch } from './day-watch';
 import { RootKeys } from './root.key';
 import { AlertScope, RootScope, type IDialogScope } from './root.scope';
+import { closeSession, fetchSession } from './session-api';
 
 const LOG = Logger.get('Petshop.RootPresenter');
 
@@ -76,62 +38,13 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
   /** A sessão aberta (carregada no login e na volta ao aplicativo, regra 15). */
   private currentSession: Session | undefined;
   private expired: () => Promise<void> = async () => {};
-  /** O dia em que a aplicação está: o último que `checkDay` viu. */
-  private day = Clock.INSTANCE.today();
-  /** Quem quer saber da virada do dia (as telas que mostram "hoje"). */
-  private readonly dayWatchers = new Set<(today: string) => void>();
+  /** A virada do dia: o último dia que `checkDay` viu e quem assinou. */
+  private readonly days = new DayWatch(Clock.INSTANCE.today());
 
   constructor(historyManager: HistoryManager) {
     super(historyManager, new RootScope());
-    // Os places que um endereço pode nomear. Lidos aqui, no construtor: todos os módulos de keys já
-    // carregaram. Um place fora da lista não abre por endereço.
-    this.setPlaces([
-      AccountKeys.place,
-      SignInKeys.place,
-      ForgotPasswordKeys.place,
-      RestrictedKeys.place,
-      DashboardKeys.place,
-      ScheduleKeys.place,
-      ScheduleNewKeys.place,
-      ScheduleVisitKeys.place,
-      CustomersKeys.place,
-      CustomerListKeys.place,
-      CustomerNewKeys.place,
-      CustomerDetailKeys.place,
-      CustomerPetKeys.place,
-      CustomerDeleteKeys.place,
-      PetsKeys.place,
-      PetListKeys.place,
-      PetDetailKeys.place,
-      ServicesKeys.place,
-      ServiceNewKeys.place,
-      ProductsKeys.place,
-      ProductListKeys.place,
-      ProductImportKeys.place,
-      ProductDetailKeys.place,
-      ProductCategoriesKeys.place,
-      StockKeys.place,
-      StockMovementKeys.place,
-      StockCountKeys.place,
-      PosKeys.place,
-      PosPaymentKeys.place,
-      PosReceiptKeys.place,
-      SalesKeys.place,
-      SaleDetailKeys.place,
-      CashKeys.place,
-      CashClosingKeys.place,
-      CashWithdrawalKeys.place,
-      SuppliersKeys.place,
-      SupplierListKeys.place,
-      SupplierDetailKeys.place,
-      SupplierOrderKeys.place,
-      CampaignsKeys.place,
-      CampaignEditorKeys.place,
-      ReportsKeys.place,
-      BreedsKeys.place,
-      SettingsKeys.place,
-      SettingsUserKeys.place,
-    ]);
+    // Os places que um endereço pode nomear (lidos aqui, no construtor: ver app-places.ts).
+    this.setPlaces(appPlaces());
   }
 
   /** Parte o aplicativo no endereço atual; devolve a limpeza (para o dono da view). */
@@ -190,7 +103,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
    * sessão (401), devolve `undefined`: o aviso de sessão vencida já entra na sua vez (`onUnauthorized`).
    */
   async reloadSession(): Promise<Session | undefined> {
-    const session = await this.fetchSession();
+    const session = await fetchSession();
     if (session) this.applySession(session);
     return session;
   }
@@ -230,8 +143,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
    */
   async signOut(): Promise<void> {
     try {
-      const session = apiSession();
-      if (session.token) await new SessionDelete().run(session);
+      await closeSession();
     } catch (caught) {
       LOG.warn('Saída: o servidor não confirmou o fim da sessão', caught);
     } finally {
@@ -241,22 +153,9 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     await new SignInKeys(this).flip();
   }
 
-  /** A sessão do token guardado, ou `undefined` (sem token, ou vencido: então o token é esquecido). */
-  private async fetchSession(): Promise<Session | undefined> {
-    const session = apiSession();
-    if (!session.token) return undefined;
-    try {
-      return (await new SessionGet().run(session)).session;
-    } catch (caught) {
-      if (!RestErrors.Session.is(caught)) throw caught;
-      HttpClient.INSTANCE.token = undefined;
-      return undefined;
-    }
-  }
-
   private async restoreSession(): Promise<void> {
     try {
-      this.applySession(await this.fetchSession());
+      this.applySession(await fetchSession());
     } catch (caught) {
       // sem a sessão, a guarda manda ao login; a falha fica avisada
       this.unexpected(t('root.sessionLost'), caught);
@@ -279,8 +178,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
    * assinante chama no `release`.
    */
   watchDay(listener: (today: string) => void): () => void {
-    this.dayWatchers.add(listener);
-    return () => this.dayWatchers.delete(listener);
+    return this.days.watch(listener);
   }
 
   /**
@@ -289,10 +187,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
    * minuto em minuto. Barato: compara duas datas.
    */
   checkDay(): void {
-    const today = Clock.INSTANCE.today();
-    if (today === this.day) return;
-    this.day = today;
-    for (const listener of [...this.dayWatchers]) listener(today);
+    this.days.check(Clock.INSTANCE.today());
   }
 
   // :: Avisos

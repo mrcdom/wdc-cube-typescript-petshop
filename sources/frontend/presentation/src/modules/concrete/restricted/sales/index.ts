@@ -8,6 +8,7 @@ export { SalesPresenter } from './sales.presenter';
 export { SalesScope, type SalesGridRequest, type SellerOption } from './sales.scope';
 export { apiFailureMessage, TASK_POLL_MS, waitTask } from './sale-tasks';
 export { salesCsv, SALES_SORTABLE, type SaleLine } from './sales-table';
+export { clampSalesPage, normalizeSalesSort, salesQueryOf, salesSignature, SELLER_PROFILES, sellerOptionsOf, type SalesFilter } from './sales-query';
 export type { SaleItemLine } from './sale-lines';
 export type { SaleDetail, SaleSummary, SalesExport, SalesPage, TaskStatus } from './sales.types';
 export { PAYMENT_METHOD_LABELS, SALE_PERIODS, SALE_STATUS_LABELS, type SalePeriod, type SaleStatus } from './sales.vocab';
