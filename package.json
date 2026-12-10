@@ -16,7 +16,7 @@
     "typecheck": "pnpm --filter petshop-presentation --filter petshop-data-memory run build && pnpm -r --if-present run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "clean": "rimraf -g \"*/lib\" \"*/build\" \"*/*.tsbuildinfo\"",
+    "clean": "rimraf -g \"*/lib\" \"*/build\" \"*/dist\" \"*/*.tsbuildinfo\"",
     "docker:prepare": "node scripts/docker-prepare.mjs",
     "docker:up": "node scripts/docker-prepare.mjs && docker compose up -d --build",
     "dev:nest": "pnpm --filter petshop-backend-nest run start:dev"
