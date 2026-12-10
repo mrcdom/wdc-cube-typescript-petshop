@@ -6,7 +6,7 @@
  * filhos (novo agendamento, atendimento) avisam `refresh()` depois de mudar os dados.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
-import { ApiError, PROFILE_LABELS, type Profile, type Unit, type User, type VisitStatus } from '../../../../domain/index';
+import { ApiError, profileLabel, type Profile, type Unit, type User, type VisitStatus } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
@@ -311,7 +311,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
       for (const person of this.staffOf(refs.users, query, timed)) {
         const column = this.columnOf(before.get(`p${person.id}`), `p${person.id}`);
         column.title = person.name;
-        column.subtitle = PROFILE_LABELS[person.profile];
+        column.subtitle = profileLabel(person.profile);
         column.today = false;
         column.closed = closed;
         column.droppable = !closed;
@@ -338,7 +338,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
       ...refs.users
         .filter((u) => STAFF.includes(u.profile) && u.unitIds.includes(unitId))
         .sort(byProfileAndName)
-        .map((u) => ({ value: u.id, label: `${u.name} · ${PROFILE_LABELS[u.profile]}` })),
+        .map((u) => ({ value: u.id, label: `${u.name} · ${profileLabel(u.profile)}` })),
     ];
     if (signatureOfOptions(professionals) !== signatureOfOptions(this.scope.professionals)) this.scope.professionals = professionals;
     const kinds: ScheduleOption<ScheduleKind>[] = [

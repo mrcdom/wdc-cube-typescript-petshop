@@ -1,12 +1,13 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Aparência: preferência do LEITOR (tema claro/escuro, densidade, fonte, idioma dos componentes). Não vai ao endereço — um link
+ * Aparência: preferência do LEITOR (tema claro/escuro, densidade, fonte, idioma da interface). Não vai ao endereço — um link
  * mandado a um colega abre com a preferência dele —, fica no `localStorage` e vale também depois do F5.
  *
  * A apresentação decide e guarda; aplicar é da plataforma: o renderer instala `AppearanceService.apply` (que
  * troca as variáveis do tema) e lê a preferência guardada na partida (`readAppearance`).
  */
+import { LOCALE_NAMES, LOCALES, t } from '../../../../i18n/i18n';
 import { readStored, writeStored } from '../../../../infra/index';
 
 /** Temas: claro, escuro ou o do sistema operacional (o renderer acompanha `prefers-color-scheme`). */
@@ -23,17 +24,19 @@ export const FONT_FAMILIES = [
   'Georgia, serif',
   '"Trebuchet MS", sans-serif',
 ] as const;
-/** Idiomas dos componentes (datas e textos dos controles; o domínio fica em português). */
-export const LOCALES = ['pt-BR', 'en-US'] as const;
+/** Idiomas da interface (os do `i18n`). */
+export { LOCALES };
 
-/** Nomes, para os seletores (na ordem das listas acima). */
-export const APPEARANCE_LABELS = {
-  theme: ['Claro (padrão)', 'Escuro', 'O do sistema'],
-  density: ['Confortável (padrão)', 'Compacta'],
-  fontSize: FONT_SIZES.map((size) => (size === 0 ? 'O do tema' : `${size} px`)),
-  fontFamily: ['A do tema', 'Arial', 'Verdana', 'Georgia', 'Trebuchet'],
-  locale: ['Português (Brasil)', 'English (US)'],
-} as const;
+/** Nomes, para os seletores (na ordem das listas acima), no idioma atual. */
+export function appearanceLabels() {
+  return {
+    theme: THEMES.map((theme) => t(`appearance.theme.${theme}`)),
+    density: DENSITIES.map((density) => t(`appearance.density.${density}`)),
+    fontSize: FONT_SIZES.map((size) => (size === 0 ? t('appearance.themeFont') : t('appearance.px', { size }))),
+    fontFamily: [t('appearance.themeFamily'), 'Arial', 'Verdana', 'Georgia', 'Trebuchet'],
+    locale: LOCALES.map((locale) => LOCALE_NAMES[locale]),
+  };
+}
 
 /** A preferência de aparência. */
 export interface Appearance {

@@ -13,6 +13,7 @@ import {
   type ScopeSlot,
 } from 'wdc-cube';
 import type { Session } from '../domain/index';
+import { t } from '../i18n/i18n';
 import { Clock, HttpClient, SessionApi } from '../infra/index';
 import { AccountKeys } from './concrete/account/account.key';
 import { ForgotPasswordKeys } from './concrete/account/forgot-password/forgot-password.key';
@@ -249,7 +250,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
       this.applySession(await SessionApi.INSTANCE.current());
     } catch (caught) {
       // sem a sessão, a guarda manda ao login; a falha fica avisada
-      this.unexpected('Não foi possível recuperar a sessão.', caught);
+      this.unexpected(t('root.sessionLost'), caught);
     }
   }
 
@@ -257,7 +258,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
   protected async onSessionExpired(): Promise<void> {
     if (!this.currentSession) return;
     this.applySession(undefined);
-    this.alert('info', 'Sessão encerrada', 'Sua sessão terminou. Entre de novo para continuar.');
+    this.alert('info', t('root.sessionEndedTitle'), t('root.sessionEnded'));
     await this.demandSignIn(this.newFlipIntent(this.lastPlace));
   }
 
@@ -289,7 +290,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
 
   override unexpected(message: string, error: unknown): void {
     super.unexpected(message, error);
-    this.alert('error', 'Algo deu errado', message);
+    this.alert('error', t('root.unexpectedTitle'), message);
   }
 
   override alert(severity: AlertSeverity, title: string, message: string, onClose?: () => Promise<void>): void {

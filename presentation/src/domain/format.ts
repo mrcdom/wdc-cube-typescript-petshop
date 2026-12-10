@@ -5,17 +5,16 @@
  * apresentação). O scope leva o número cru e o texto (getter sobre o cru).
  */
 
-const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+import { I18n, t } from '../i18n/i18n';
 
-/** Centavos como moeda ("R$ 1.234,50"). */
+/** Centavos como moeda, na escrita do idioma ("R$ 1.234,50"). */
 export function formatMoney(cents: number): string {
-  return money.format(cents / 100);
+  return I18n.INSTANCE.money(cents);
 }
 
-/** Data ISO (`AAAA-MM-DD`, ou o começo de uma data e hora) como `DD/MM/AAAA`. */
+/** Data ISO (`AAAA-MM-DD`, ou o começo de uma data e hora) na escrita do idioma (`DD/MM/AAAA` em pt-BR). */
 export function formatDate(iso: string | null | undefined): string {
-  const match = iso ? /^(\d{4})-(\d{2})-(\d{2})/.exec(iso) : null;
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+  return I18n.INSTANCE.date(iso);
 }
 
 /** Data e hora ISO (`AAAA-MM-DDTHH:MM`) como `DD/MM/AAAA HH:MM`. */
@@ -73,11 +72,11 @@ export function formatAge(birth: string | null | undefined, today: string): stri
   if (months < 0) return '';
   if (months >= 12) {
     const years = Math.floor(months / 12);
-    return years === 1 ? '1 ano' : `${years} anos`;
+    return t('format.years', { count: years });
   }
-  if (months >= 1) return months === 1 ? '1 mês' : `${months} meses`;
+  if (months >= 1) return t('format.months', { count: months });
   const days = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
-  return days === 1 ? '1 dia' : `${days} dias`;
+  return t('format.days', { count: days });
 }
 
 /**
@@ -97,11 +96,11 @@ export function describeParams(entries: readonly (readonly [string, unknown])[])
 }
 
 function describeValue(value: unknown): string {
-  if (typeof value === 'boolean') return value ? 'sim' : 'não';
+  if (typeof value === 'boolean') return t(value ? 'common.yes' : 'common.no');
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return formatDateTime(value);
   if (typeof value === 'object' && value !== null) {
     if ('field' in value && 'desc' in value) return `${String(value.field)} ${value.desc ? '↓' : '↑'}`;
-    if ('min' in value && 'max' in value) return `${String(value.min)} a ${String(value.max)}`;
+    if ('min' in value && 'max' in value) return t('format.range', { min: String(value.min), max: String(value.max) });
   }
   return String(value);
 }

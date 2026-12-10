@@ -6,6 +6,7 @@
 import { Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { ForgotPasswordScope, SignInScope } from 'petshop-presentation/account';
+import { t } from 'petshop-presentation/i18n';
 import { Button, Icon, TextField } from '../../components/ui';
 import './account.css';
 
@@ -19,7 +20,7 @@ function Door(props: { subtitle: string; children?: Element }): Element {
             <Icon name="paw" size={26} />
           </span>
           <div>
-            <div class="door-name">Patas &amp; Cia</div>
+            <div class="door-name">{t('common.brand')}</div>
             <div class="door-subtitle">{props.subtitle}</div>
           </div>
         </div>
@@ -35,7 +36,7 @@ export function SignInView(props: ViewProps<SignInScope>): Element {
     if (props.scope.canSubmit) void props.scope.onSignIn();
   };
   return (
-    <Door subtitle="Sistema das lojas. Entre para continuar.">
+    <Door subtitle={t('account.signInSubtitle')}>
       <form
         class="stack"
         onSubmit={(event) => {
@@ -43,18 +44,18 @@ export function SignInView(props: ViewProps<SignInScope>): Element {
           submit();
         }}
       >
-        <TextField label="Usuário" value={props.scope.login} onInput={props.scope.onSyncLogin} autocomplete="username" autofocus />
-        <TextField label="Senha" type="password" value={props.scope.password} onInput={props.scope.onSyncPassword} autocomplete="current-password" />
+        <TextField label={t('account.user')} value={props.scope.login} onInput={props.scope.onSyncLogin} autocomplete="username" autofocus />
+        <TextField label={t('account.password')} type="password" value={props.scope.password} onInput={props.scope.onSyncPassword} autocomplete="current-password" />
         <Show when={props.scope.error}>
           <p class="door-error" role="alert">
             {props.scope.error}
           </p>
         </Show>
         <Button type="submit" variant="primary" disabled={!props.scope.canSubmit}>
-          {props.scope.busy ? 'Entrando…' : 'Entrar'}
+          {props.scope.busy ? t('account.signingIn') : t('account.signIn')}
         </Button>
         <button type="button" class="link-btn" onClick={() => void props.scope.onForgot()}>
-          Esqueci a senha
+          {t('account.forgot')}
         </button>
       </form>
       {/* texto da apresentação, com negrito na senha */}
@@ -69,7 +70,7 @@ export function ForgotPasswordView(props: ViewProps<ForgotPasswordScope>): Eleme
     if (props.scope.canSend) void props.scope.onSend();
   };
   return (
-    <Door subtitle="Informe o usuário para receber as instruções.">
+    <Door subtitle={t('account.forgotSubtitle')}>
       <form
         class="stack"
         onSubmit={(event) => {
@@ -77,17 +78,17 @@ export function ForgotPasswordView(props: ViewProps<ForgotPasswordScope>): Eleme
           send();
         }}
       >
-        <TextField label="Usuário" value={props.scope.login} onInput={props.scope.onSyncLogin} autocomplete="username" autofocus />
+        <TextField label={t('account.user')} value={props.scope.login} onInput={props.scope.onSyncLogin} autocomplete="username" autofocus />
         <Show when={props.scope.message}>
           <p class="door-message" role="status">
             {props.scope.message}
           </p>
         </Show>
         <Button type="submit" variant="primary" disabled={!props.scope.canSend}>
-          {props.scope.busy ? 'Enviando…' : 'Enviar instruções'}
+          {props.scope.busy ? t('account.sending') : t('account.send')}
         </Button>
         <button type="button" class="link-btn" onClick={() => void props.scope.onBack()}>
-          Voltar para entrar
+          {t('account.back')}
         </button>
       </form>
     </Door>

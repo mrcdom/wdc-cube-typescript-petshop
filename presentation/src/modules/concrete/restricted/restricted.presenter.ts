@@ -6,7 +6,8 @@
  * seção (`allowEntry`), conforme o perfil.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type Place, type ScopeSlot } from 'wdc-cube';
-import { PROFILE_LABELS, type Session } from '../../../domain/index';
+import { profileLabel, type Session } from '../../../domain/index';
+import { t } from '../../../i18n/i18n';
 import { readStored, writeStored } from '../../../infra/index';
 import type { RootPresenter } from '../../root.presenter';
 import { RestrictedKeys } from './restricted.key';
@@ -114,13 +115,13 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
     this.showSession(session);
     const lostUnit = !session.units.some((unit) => unit.id === this.scope.unitId);
     if (lostUnit || before?.user.profile !== session.user.profile) {
-      const left = before?.units.find((unit) => unit.id === this.scope.unitId)?.name ?? 'anterior';
+      const left = before?.units.find((unit) => unit.id === this.scope.unitId)?.name ?? t('shell.previousUnit');
       // a viagem nasce do estado (regra 8); a unidade perdida sai, e a casca escolhe a padrão
       const intent = this.app.newFlipIntent(this.app.lastPlace);
       if (lostUnit) new RestrictedKeys(this.app, intent).unit = undefined;
       await this.app.flipToIntent(intent);
       // o aviso vem depois da viagem: um scope novo criado antes seria ligado pela view no meio dela
-      if (lostUnit) this.app.alert('info', 'Unidade alterada', `Você não trabalha mais na unidade ${left}; a casca passou para a sua unidade padrão.`);
+      if (lostUnit) this.app.alert('info', t('shell.unitChangedTitle'), t('shell.unitChanged', { unit: left }));
     } else {
       this.updateHistory();
     }
@@ -208,7 +209,7 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
     this.scope.userName = user.name;
     this.scope.userInitials = user.initials;
     this.scope.userHue = user.hue;
-    this.scope.profileLabel = PROFILE_LABELS[user.profile];
+    this.scope.profileLabel = profileLabel(user.profile);
     const units = session.units.map((unit) => ({ id: unit.id, label: `${unit.name} (${unit.state})` }));
     if (JSON.stringify(units) !== JSON.stringify(this.scope.units)) this.scope.units = units;
     const current = this.scope.menu;

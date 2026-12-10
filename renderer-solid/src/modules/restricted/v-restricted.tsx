@@ -6,6 +6,7 @@
 import { For, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { NavItemScope, RestrictedScope } from 'petshop-presentation/restricted';
+import { t } from 'petshop-presentation/i18n';
 import { Slot } from '../../components/slot';
 import { Button, Icon, Select } from '../../components/ui';
 import './restricted.css';
@@ -20,7 +21,7 @@ export function RestrictedView(props: ViewProps<RestrictedScope>): Element {
         <button
           type="button"
           class="topbar-menu"
-          aria-label={s.menuExpanded ? 'Recolher o menu' : 'Abrir o menu'}
+          aria-label={s.menuExpanded ? t('shell.collapseMenu') : t('shell.expandMenu')}
           aria-pressed={s.menuExpanded ? "true" : "false"}
           onClick={() => void s.onToggleMenu()}
         >
@@ -28,11 +29,11 @@ export function RestrictedView(props: ViewProps<RestrictedScope>): Element {
         </button>
         <div class="topbar-brand">
           <Icon name="paw" size={20} />
-          <span>Patas &amp; Cia</span>
+          <span>{t('common.brand')}</span>
         </div>
         <Select
           class="topbar-unit"
-          ariaLabel="Unidade"
+          ariaLabel={t('shell.unit')}
           options={unitOptions()}
           value={String(s.unitId)}
           onChange={(value) => void s.onSelectUnit(Number(value))}
@@ -40,7 +41,7 @@ export function RestrictedView(props: ViewProps<RestrictedScope>): Element {
         />
         <div class="spacer" />
         <Button variant="on-brand" size="sm" onClick={() => void s.onOpenTour()}>
-          Tour
+          {t('shell.tour')}
         </Button>
         <div class="topbar-user">
           <span class="avatar" style={{ background: `hsl(${s.userHue} 55% 42%)` }} aria-hidden="true">
@@ -49,10 +50,10 @@ export function RestrictedView(props: ViewProps<RestrictedScope>): Element {
           <span class="topbar-user-label">{s.userLabel}</span>
         </div>
         <Button variant="on-brand" size="sm" icon="logout" onClick={() => void s.onSignOut()}>
-          Sair
+          {t('shell.signOut')}
         </Button>
       </header>
-      <nav class="sidebar" aria-label="Seções">
+      <nav class="sidebar" aria-label={t('shell.sections')}>
         <For each={s.menu}>{(item) => <NavItem scope={item} collapsed={!s.menuExpanded} />}</For>
       </nav>
       <main class="shell-body">

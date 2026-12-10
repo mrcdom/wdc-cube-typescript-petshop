@@ -4,6 +4,7 @@
  * Seções da loja: o menu da casca e quem pode entrar em cada uma (guarda por seção, `allowEntry`).
  */
 import type { Place } from 'wdc-cube';
+import { t } from '../../../i18n/i18n';
 import type { Profile } from '../../../domain/index';
 import { CampaignsKeys } from './campaigns/campaigns.key';
 import { CashKeys } from './cash/cash.key';
@@ -47,8 +48,8 @@ export type SectionId = (typeof SECTION_IDS)[number];
 export interface Section {
   /** Id. */
   id: SectionId;
-  /** Rótulo no menu. */
-  label: string;
+  /** Rótulo no menu (no idioma atual). */
+  readonly label: string;
   /** Nome do ícone (o renderer desenha). */
   icon: string;
   /** Perfis que entram. */
@@ -58,23 +59,30 @@ export interface Section {
 }
 
 /** As seções, na ordem do menu (plano, seção 1: perfis e o que acessam). */
-export const SECTIONS: readonly Section[] = [
-  { id: 'painel', label: 'Painel', icon: 'painel', profiles: ['gerente'], place: DashboardKeys.place },
-  { id: 'agenda', label: 'Agenda', icon: 'agenda', profiles: ['gerente', 'recepcao', 'veterinario', 'banho_tosa'], place: ScheduleKeys.place },
-  { id: 'tutores', label: 'Tutores', icon: 'tutores', profiles: ['gerente', 'recepcao', 'veterinario'], place: CustomersKeys.place },
-  { id: 'pets', label: 'Pets', icon: 'pets', profiles: ['gerente', 'recepcao', 'veterinario', 'banho_tosa'], place: PetsKeys.place },
-  { id: 'pdv', label: 'PDV', icon: 'pdv', profiles: ['gerente', 'recepcao', 'caixa'], place: PosKeys.place },
-  { id: 'vendas', label: 'Vendas', icon: 'vendas', profiles: ['gerente', 'recepcao', 'caixa'], place: SalesKeys.place },
-  { id: 'caixa', label: 'Caixa', icon: 'caixa', profiles: ['gerente', 'caixa'], place: CashKeys.place },
-  { id: 'servicos', label: 'Serviços', icon: 'servicos', profiles: ['gerente'], place: ServicesKeys.place },
-  { id: 'produtos', label: 'Produtos', icon: 'produtos', profiles: ['gerente'], place: ProductsKeys.place },
-  { id: 'estoque', label: 'Estoque', icon: 'estoque', profiles: ['gerente'], place: StockKeys.place },
-  { id: 'fornecedores', label: 'Fornecedores', icon: 'fornecedores', profiles: ['gerente'], place: SuppliersKeys.place },
-  { id: 'campanhas', label: 'Campanhas', icon: 'campanhas', profiles: ['gerente'], place: CampaignsKeys.place },
-  { id: 'relatorios', label: 'Relatórios', icon: 'relatorios', profiles: ['gerente'], place: ReportsKeys.place },
-  { id: 'racas', label: 'Raças', icon: 'racas', profiles: ['gerente'], place: BreedsKeys.place },
-  { id: 'configuracoes', label: 'Configurações', icon: 'configuracoes', profiles: ['gerente'], place: SettingsKeys.place },
+const SECTION_LIST: readonly Omit<Section, 'label'>[] = [
+  { id: 'painel', icon: 'painel', profiles: ['gerente'], place: DashboardKeys.place },
+  { id: 'agenda', icon: 'agenda', profiles: ['gerente', 'recepcao', 'veterinario', 'banho_tosa'], place: ScheduleKeys.place },
+  { id: 'tutores', icon: 'tutores', profiles: ['gerente', 'recepcao', 'veterinario'], place: CustomersKeys.place },
+  { id: 'pets', icon: 'pets', profiles: ['gerente', 'recepcao', 'veterinario', 'banho_tosa'], place: PetsKeys.place },
+  { id: 'pdv', icon: 'pdv', profiles: ['gerente', 'recepcao', 'caixa'], place: PosKeys.place },
+  { id: 'vendas', icon: 'vendas', profiles: ['gerente', 'recepcao', 'caixa'], place: SalesKeys.place },
+  { id: 'caixa', icon: 'caixa', profiles: ['gerente', 'caixa'], place: CashKeys.place },
+  { id: 'servicos', icon: 'servicos', profiles: ['gerente'], place: ServicesKeys.place },
+  { id: 'produtos', icon: 'produtos', profiles: ['gerente'], place: ProductsKeys.place },
+  { id: 'estoque', icon: 'estoque', profiles: ['gerente'], place: StockKeys.place },
+  { id: 'fornecedores', icon: 'fornecedores', profiles: ['gerente'], place: SuppliersKeys.place },
+  { id: 'campanhas', icon: 'campanhas', profiles: ['gerente'], place: CampaignsKeys.place },
+  { id: 'relatorios', icon: 'relatorios', profiles: ['gerente'], place: ReportsKeys.place },
+  { id: 'racas', icon: 'racas', profiles: ['gerente'], place: BreedsKeys.place },
+  { id: 'configuracoes', icon: 'configuracoes', profiles: ['gerente'], place: SettingsKeys.place },
 ];
+
+export const SECTIONS: readonly Section[] = SECTION_LIST.map((section) => ({
+  ...section,
+  get label() {
+    return t(`sections.${section.id}`);
+  },
+}));
 
 /** As seções em que o perfil entra, na ordem do menu. */
 export function sectionsFor(profile: Profile): Section[] {

@@ -5,7 +5,7 @@
  */
 export {
   APPEARANCE_KEY,
-  APPEARANCE_LABELS,
+  appearanceLabels,
   AppearanceService,
   DEFAULT_APPEARANCE,
   DENSITIES,

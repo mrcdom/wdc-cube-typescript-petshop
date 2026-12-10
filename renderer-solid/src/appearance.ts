@@ -2,10 +2,12 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Aplicar a aparência é da plataforma: a apresentação decide e guarda (`settings/appearance`); aqui ela vira
- * atributos e variáveis do documento (`data-theme`, `data-density`, fonte, idioma). "O do sistema" acompanha o
+ * atributos e variáveis do documento (`data-theme`, `data-density`, fonte, idioma) e escolhe o idioma da
+ * interface (`I18n`). "O do sistema" acompanha o
  * `prefers-color-scheme` enquanto estiver escolhido.
  */
 import { createSignal } from 'solid-js';
+import { I18n } from 'petshop-presentation/i18n';
 import { AppearanceService, readAppearance, type Appearance } from 'petshop-presentation/settings';
 
 /** Idioma dos componentes (o `I18nProvider` do Kobalte, na raiz, o lê). */
@@ -33,12 +35,19 @@ function paint(): void {
 
 /** Aplica a aparência dada. */
 export function applyAppearance(appearance: Appearance): void {
+  // o idioma é escolhido na partida; trocá-lo recarrega a página, e as telas se escrevem de novo no idioma novo
+  // (a preferência já está guardada quando a apresentação chama `apply`)
+  if (current && appearance.locale !== current.locale) {
+    location.reload();
+    return;
+  }
   current = appearance;
   paint();
 }
 
 /** Na partida: aplica a guardada, instala o serviço e passa a acompanhar o tema do sistema. */
 export function startAppearance(): void {
+  I18n.INSTANCE.use(readAppearance().locale);
   AppearanceService.INSTANCE.install(applyAppearance);
   dark.addEventListener('change', paint);
   applyAppearance(readAppearance());

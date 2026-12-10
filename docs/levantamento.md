@@ -92,6 +92,20 @@ com um espaço reservado enquanto o arquivo chega). O pacote principal caiu de 7
 - Célula editável: `@internationalized/number` (ver a linha da grade acima).
 - A faixa de cores do mapa já era o `visualMap` do ECharts.
 
+## Internacionalização (pt-BR, en-US, it-IT)
+
+- **Onde:** na apresentação (`presentation/src/i18n`), porque presenters e scopes escrevem texto. As views usam o
+  mesmo `t` (`petshop-presentation/i18n`) para o pouco texto fixo delas.
+- **Catálogos tipados:** `pt-BR.ts` é a base; `en-US.ts` e `it-IT.ts` usam `satisfies Messages` (chave faltando ou
+  sobrando não compila). Mensagens em ICU MessageFormat (plural, select), compiladas pelo `@messageformat/core` (MIT).
+- **Formatos:** `I18n` formata números, moeda (sempre reais, com R$), datas e ordenação pelo `Intl` do idioma.
+- **Troca:** o idioma é da Aparência; escolhido na partida (`I18n.use`), e trocá-lo recarrega a página no mesmo endereço.
+  Os textos de módulo (`PROFILE_LABELS`, rótulos das seções, `APPEARANCE_LABELS`) viraram funções/getters, para não
+  congelarem no idioma da importação.
+- **Fica em português:** os endereços (`/loja/estoque`) e os dados da demonstração (nomes de produtos, raças).
+- **Estado:** etapa 1 feita (infraestrutura, formatação do domínio, login, casca, menu, avisos da raiz, Aparência).
+  Etapa 2: os demais módulos e as mensagens de erro da API (hoje vêm em português com códigos genéricos).
+
 ## Ajustes na apresentação (feitos)
 
 - **Aparência** (`settings/appearance.ts`): trocou os temas anteriores (tema das abas, modo

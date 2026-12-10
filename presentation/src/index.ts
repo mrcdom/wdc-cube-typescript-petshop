@@ -5,4 +5,5 @@
  * (`petshop-presentation/root`, `/schedule`, `/customers`...).
  */
 export { FileSaver, HttpClient, SessionApi, type SaveFile } from './infra/index';
+export { I18n, LOCALE_NAMES, LOCALES, t, type Locale, type MessageKey } from './i18n/index';
 export { RootKeys, RootPresenter } from './modules/index';

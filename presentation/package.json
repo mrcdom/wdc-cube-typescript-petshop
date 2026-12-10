@@ -10,6 +10,10 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./i18n": {
+      "types": "./lib/i18n/index.d.ts",
+      "default": "./lib/i18n/index.js"
+    },
     "./domain": {
       "types": "./lib/domain/index.d.ts",
       "default": "./lib/domain/index.js"
@@ -109,6 +113,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@messageformat/core": "^3.4.1",
     "wdc-cube": "^1.6.1"
   },
   "license": "MIT"

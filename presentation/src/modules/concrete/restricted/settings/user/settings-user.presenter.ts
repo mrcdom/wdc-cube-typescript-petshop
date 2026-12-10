@@ -5,7 +5,7 @@
  * novo); a senha digitada não (é descartada). Gravar ou excluir avisa a lista das Configurações.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
-import { PROFILE_LABELS, PROFILES, type User } from '../../../../../domain/index';
+import { profileLabel, PROFILES, type User } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { SettingsApi } from '../settings.api';
 import { SettingsKeys } from '../settings.key';
@@ -68,7 +68,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
 
   private bind(): void {
     const scope = this.scope;
-    scope.profileOptions = PROFILES.map((profile) => PROFILE_LABELS[profile]);
+    scope.profileOptions = PROFILES.map((profile) => profileLabel(profile));
     scope.onSave = this.action(this.onSave);
     scope.onAskDelete = this.action(async () => {
       this.scope.confirmingDelete = true;

@@ -3,6 +3,7 @@
  *
  * Recuperar a senha: pede à API (que sempre aceita, na demonstração) e avisa.
  */
+import { t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { SessionApi } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -39,7 +40,7 @@ export class ForgotPasswordPresenter extends CubePresenter<RootPresenter, Forgot
     this.scope.busy = true;
     try {
       await SessionApi.INSTANCE.recover(this.scope.login.trim());
-      this.scope.message = `Se ${this.scope.login.trim()} existir, as instruções foram enviadas ao e-mail cadastrado (simulado).`;
+      this.scope.message = t('account.sent', { login: this.scope.login.trim() });
     } finally {
       this.scope.busy = false;
     }

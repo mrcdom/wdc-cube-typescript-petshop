@@ -3,6 +3,7 @@
  *
  * A raiz: o corpo (a porta ou a casca) e as camadas modais — o diálogo-place e, por cima, o aviso.
  */
+import { t } from 'petshop-presentation/i18n';
 import { Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { AlertScope, RootScope } from 'petshop-presentation/root';
@@ -39,7 +40,7 @@ export function AlertView(props: ViewProps<AlertScope>): Element {
   const tone = () => (props.scope.severity === 'error' ? 'danger' : props.scope.severity === 'warning' ? 'warn' : props.scope.severity === 'success' ? 'ok' : 'info');
   return (
     <DialogFrame
-      title={props.scope.title || 'Aviso'}
+      title={props.scope.title || t('common.notice')}
       size="sm"
       role="alertdialog"
       onClose={() => void props.scope.onClose()}

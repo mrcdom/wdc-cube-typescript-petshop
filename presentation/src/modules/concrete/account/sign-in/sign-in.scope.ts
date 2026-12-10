@@ -4,7 +4,8 @@
  * Scope do login.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
-import { DEMO_PASSWORD, DEMO_USERS, PROFILE_LABELS } from '../../../../domain/index';
+import { t } from '../../../../i18n/i18n';
+import { DEMO_PASSWORD, DEMO_USERS, profileLabel } from '../../../../domain/index';
 
 /** O login. */
 @Observable
@@ -31,7 +32,7 @@ export class SignInScope extends Scope {
 
   /** A dica da demonstração: a senha e um usuário de cada perfil. */
   get demoHint(): string {
-    const users = DEMO_USERS.map((user) => `${user.login} (${PROFILE_LABELS[user.profile].toLowerCase()})`).join(', ');
-    return `Demonstração — senha de todos: <b>${DEMO_PASSWORD}</b>. Usuários: ${users}.`;
+    const users = DEMO_USERS.map((user) => `${user.login} (${profileLabel(user.profile).toLowerCase()})`).join(', ');
+    return t('account.demoHint', { password: DEMO_PASSWORD, users });
   }
 }

@@ -4,6 +4,7 @@
  * Sessão: quem entrou, com que perfil e em quais unidades. Carregada no login e na volta ao
  * aplicativo (F5), pelo presenter da aplicação (regra 15).
  */
+import { t } from '../i18n/i18n';
 
 /** Perfis de usuário. */
 export const PROFILES = ['gerente', 'recepcao', 'veterinario', 'banho_tosa', 'caixa'] as const;
@@ -12,13 +13,10 @@ export const PROFILES = ['gerente', 'recepcao', 'veterinario', 'banho_tosa', 'ca
 export type Profile = (typeof PROFILES)[number];
 
 /** Nome de cada perfil, para leitura. */
-export const PROFILE_LABELS: Record<Profile, string> = {
-  gerente: 'Gerente',
-  recepcao: 'Recepção',
-  veterinario: 'Veterinário',
-  banho_tosa: 'Banho e tosa',
-  caixa: 'Caixa',
-};
+/** Nome do perfil no idioma atual. */
+export function profileLabel(profile: Profile): string {
+  return t(`profiles.${profile}`);
+}
 
 /** Unidade da rede, como a sessão a conhece. */
 export interface UnitSummary {

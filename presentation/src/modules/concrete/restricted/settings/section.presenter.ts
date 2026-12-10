@@ -5,10 +5,10 @@
  * guarda o que foi digitado ao voltar a uma seção). Nenhuma tem parâmetro próprio: a seção ativa é do dono.
  */
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
-import { PROFILE_LABELS, type Unit, type User } from '../../../../domain/index';
+import { profileLabel, type Unit, type User } from '../../../../domain/index';
 import { HttpClient } from '../../../../infra/index';
 import {
-  APPEARANCE_LABELS,
+  appearanceLabels,
   AppearanceService,
   DEFAULT_APPEARANCE,
   FONT_FAMILIES,
@@ -265,7 +265,7 @@ class UsersSection extends SectionPresenter<UsersSectionScope> {
         id: user.id,
         name: user.name,
         login: user.login,
-        profile: PROFILE_LABELS[user.profile],
+        profile: profileLabel(user.profile),
         units: user.unitIds.map(unitName).join(', '),
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
@@ -279,11 +279,12 @@ class AppearanceSection extends SectionPresenter<AppearanceSectionScope> {
   }
 
   protected override bind(scope: AppearanceSectionScope): void {
-    scope.themeOptions = APPEARANCE_LABELS.theme;
-    scope.densityOptions = APPEARANCE_LABELS.density;
-    scope.fontSizeOptions = APPEARANCE_LABELS.fontSize;
-    scope.fontFamilyOptions = APPEARANCE_LABELS.fontFamily;
-    scope.localeOptions = APPEARANCE_LABELS.locale;
+    const labels = appearanceLabels();
+    scope.themeOptions = labels.theme;
+    scope.densityOptions = labels.density;
+    scope.fontSizeOptions = labels.fontSize;
+    scope.fontFamilyOptions = labels.fontFamily;
+    scope.localeOptions = labels.locale;
     this.show(readAppearance(), scope);
     scope.onSyncTheme = (index) => untracked(() => (scope.themeIndex = index));
     scope.onSyncDensity = (index) => untracked(() => (scope.densityIndex = index));
