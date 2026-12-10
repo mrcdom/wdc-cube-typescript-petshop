@@ -56,11 +56,16 @@ describe('dados traduzíveis', () => {
     const missing: string[] = [];
     for (const [name, fields] of Object.entries(TRANSLATABLE) as [CollectionName, string[]][]) {
       for (const record of data[name]) {
-        for (const field of fields) {
-          const value = record[field];
-          const empty = value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
-          if (empty) continue;
-          if (record[`${field}_pt`] === undefined || record[`${field}_it`] === undefined) missing.push(`${name}.${field}`);
+        for (const spec of fields) {
+          const [, list, inner] = /^(\w+)\[\]\.(\w+)$/.exec(spec) ?? [];
+          const owners = list ? ((record[list] as Record<string, unknown>[] | undefined) ?? []) : [record];
+          const field = inner ?? spec;
+          for (const owner of owners) {
+            const value = owner[field];
+            const empty = value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
+            if (empty) continue;
+            if (owner[`${field}_pt`] === undefined || owner[`${field}_it`] === undefined) missing.push(`${name}.${spec}`);
+          }
         }
       }
     }

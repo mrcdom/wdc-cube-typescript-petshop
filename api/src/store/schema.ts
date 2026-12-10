@@ -24,6 +24,7 @@ import type {
   User,
   Vaccine,
   Visit,
+  VisitEvent,
 } from 'petshop-presentation/domain';
 import type { WithTranslations } from './localized';
 
@@ -52,11 +53,11 @@ export interface Collections {
   especies: WithTranslations<Species, 'name'>;
   racas: WithTranslations<Breed, 'name' | 'group'>;
   tutores: Customer;
-  pets: WithTranslations<Pet, 'coat'>;
+  pets: WithTranslations<Pet, 'coat' | 'allergies'>;
   vacinas: WithTranslations<Vaccine, 'name'>;
   prontuario: WithTranslations<MedicalNote, 'html'>;
   servicos: WithTranslations<Service, 'name'>;
-  atendimentos: WithTranslations<Visit, 'notes'>;
+  atendimentos: WithTranslations<Omit<Visit, 'events'>, 'notes'> & { events: WithTranslations<VisitEvent, 'note'>[] };
   categorias: WithTranslations<Category, 'name' | 'attributes'>;
   fornecedores: Supplier;
   produtos: WithTranslations<Product, 'name' | 'line'>;
@@ -64,7 +65,7 @@ export interface Collections {
   movimentos: StockMovement;
   pedidos: PurchaseOrder;
   vendas: Sale;
-  caixas: CashRegister;
+  caixas: Omit<CashRegister, 'movements'> & { movements: WithTranslations<CashRegister['movements'][number], 'note'>[] };
   campanhas: WithTranslations<Campaign, 'title' | 'html'>;
   arquivos: FileRecord;
 }

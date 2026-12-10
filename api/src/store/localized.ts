@@ -13,18 +13,19 @@
 import type { Locale } from '../i18n/i18n';
 import type { CollectionName } from './schema';
 
-/** Os campos traduzíveis de cada coleção (texto, ou lista de textos). */
+/** Os campos traduzíveis de cada coleção (texto, ou lista de textos); `lista[].campo` é o campo de cada item. */
 export const TRANSLATABLE: Partial<Record<CollectionName, readonly string[]>> = {
   especies: ['name'],
   racas: ['name', 'group'],
-  pets: ['coat'],
+  pets: ['coat', 'allergies'],
   vacinas: ['name'],
   prontuario: ['html'],
   servicos: ['name'],
-  atendimentos: ['notes'],
+  atendimentos: ['notes', 'events[].note'],
   categorias: ['name', 'attributes'],
   produtos: ['name', 'line'],
   campanhas: ['title', 'html'],
+  caixas: ['movements[].note'],
 };
 
 /** O idioma das colunas padrão. */
@@ -48,38 +49,38 @@ export type WithTranslations<T, K extends keyof T & string> = T & TranslationCol
 
 const filled = (value: unknown) => value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0);
 
-/** O registro como o pedido o vê: cada campo no idioma (ou no padrão), sem as colunas de tradução. */
-export function localize<T>(name: CollectionName, record: T, locale: Locale): T {
-  const fields = TRANSLATABLE[name];
-  if (!fields) return record;
-  const source = record as Record<string, unknown>;
+/** Um campo traduzível: `name`, ou um campo dos itens de uma lista, `events[].note`. */
+function parse(spec: string): { list?: string; field: string } {
+  const match = /^(\w+)\[\]\.(\w+)$/.exec(spec);
+  return match ? { list: match[1]!, field: match[2]! } : { field: spec };
+}
+
+function localizeFields(source: Record<string, unknown>, fields: readonly string[], locale: Locale): Record<string, unknown> {
   const out: Record<string, unknown> = { ...source };
   for (const field of fields) {
     const own = source[columnOf(field, locale)];
     if (filled(own)) out[field] = own;
     for (const suffix of SUFFIXES) delete out[`${field}_${suffix}`];
   }
-  return out as T;
+  return out;
 }
 
 const same = (a: unknown, b: unknown) => (Array.isArray(a) || Array.isArray(b) ? JSON.stringify(a) === JSON.stringify(b) : a === b);
 
-/**
- * O registro a guardar, a partir do que o pedido escreveu (no idioma dele) e do guardado (`stored`, com as colunas).
- * Campo que o pedido não mudou fica como estava (não copia o texto de reserva para a coluna do idioma); campo
- * mudado vai para a coluna do idioma. Registro novo: o texto vai também para a coluna padrão.
- */
-export function delocalize<T>(name: CollectionName, record: T, stored: T | undefined, locale: Locale): T {
-  const fields = TRANSLATABLE[name];
-  if (!fields) return record;
-  const written = record as Record<string, unknown>;
-  const before = stored as Record<string, unknown> | undefined;
+function delocalizeFields(
+  written: Record<string, unknown>,
+  before: Record<string, unknown> | undefined,
+  fields: readonly string[],
+  locale: Locale,
+): Record<string, unknown> {
   const out: Record<string, unknown> = { ...written };
   for (const field of fields) {
     // as colunas de tradução do guardado continuam (quem escreve pela visão nem as vê)
-    if (before) for (const suffix of SUFFIXES) {
-      const column = `${field}_${suffix}`;
-      if (column in before && !(column in written)) out[column] = before[column];
+    if (before) {
+      for (const suffix of SUFFIXES) {
+        const column = `${field}_${suffix}`;
+        if (column in before && !(column in written)) out[column] = before[column];
+      }
     }
     if (!(field in written)) continue;
     const column = columnOf(field, locale);
@@ -90,10 +91,58 @@ export function delocalize<T>(name: CollectionName, record: T, stored: T | undef
     const seen = filled(before[column]) ? before[column] : before[field];
     if (same(written[field], seen)) {
       out[field] = before[field];
-      if (column !== field && column in before) out[column] = before[column];
     } else if (column !== field) {
       out[column] = written[field];
       out[field] = before[field];
+    }
+  }
+  return out;
+}
+
+/** Agrupa os campos de uma coleção: os do registro e os de cada lista. */
+function groups(name: CollectionName): { own: string[]; lists: Map<string, string[]> } | undefined {
+  const specs = TRANSLATABLE[name];
+  if (!specs) return undefined;
+  const own: string[] = [];
+  const lists = new Map<string, string[]>();
+  for (const spec of specs) {
+    const { list, field } = parse(spec);
+    if (list) lists.set(list, [...(lists.get(list) ?? []), field]);
+    else own.push(field);
+  }
+  return { own, lists };
+}
+
+/** O registro como o pedido o vê: cada campo no idioma (ou no padrão), sem as colunas de tradução. */
+export function localize<T>(name: CollectionName, record: T, locale: Locale): T {
+  const g = groups(name);
+  if (!g) return record;
+  const out = localizeFields(record as Record<string, unknown>, g.own, locale);
+  for (const [list, fields] of g.lists) {
+    const items = out[list];
+    if (Array.isArray(items)) out[list] = items.map((item: Record<string, unknown>) => localizeFields(item, fields, locale));
+  }
+  return out as T;
+}
+
+/**
+ * O registro a guardar, a partir do que o pedido escreveu (no idioma dele) e do guardado (`stored`, com as colunas).
+ * Campo que o pedido não mudou fica como estava (não copia o texto de reserva para a coluna do idioma); campo
+ * mudado vai para a coluna do idioma. Registro (ou item de lista) novo: o texto vai também para a coluna padrão.
+ * Os itens de uma lista se casam pela posição.
+ */
+export function delocalize<T>(name: CollectionName, record: T, stored: T | undefined, locale: Locale): T {
+  const g = groups(name);
+  if (!g) return record;
+  const before = stored as Record<string, unknown> | undefined;
+  const out = delocalizeFields(record as Record<string, unknown>, before, g.own, locale);
+  for (const [list, fields] of g.lists) {
+    const items = out[list];
+    const old = before?.[list];
+    if (Array.isArray(items)) {
+      out[list] = items.map((item: Record<string, unknown>, i: number) =>
+        delocalizeFields(item, Array.isArray(old) ? (old[i] as Record<string, unknown> | undefined) : undefined, fields, locale),
+      );
     }
   }
   return out as T;
