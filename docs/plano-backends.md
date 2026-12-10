@@ -151,3 +151,30 @@ async run(ctx) {
 E `POST /usuarios`: `ctx.db.c('usuarios').all().some((u) => u.login === login)` virou
 `(await ctx.data.users.count(new UserCriteria().login().eq(login))) > 0`, e `ctx.db.insert('usuarios', {...})` virou
 `await ctx.data.users.create({...})`.
+
+## Estado da fase 2 (data-sql)
+
+`data-sql/` (petshop-data-sql): `migrations.ts` (esquema em migrações versionadas, `migrate(executor)`), `tables.ts`
+(tabelas tipadas do wdc-framework-sql, mapeamento campo ↔ coluna e critérios), `repository.ts` (`SqlRepository`, o
+mesmo comportamento do repositório em memória), `backend.ts` (`SqlBackend`: transações do `TransactionServiceImpl`,
+executor do `TransactionAwareConnectionProvider` com `DataGuard`, carga da semente, demonstração, arquivos `bytea`).
+
+- **jsonb × tabelas filhas:** listas e objetos aninhados (itens e pagamentos das vendas, eventos, movimentos do caixa,
+  pesos, telefones, contatos, relações...) ficam em `jsonb`: nenhum critério filtra por campo deles (o único critério
+  sobre lista, `usuarios.unitId`, é um `jsonb_array_elements_text`), e os serviços os leem e gravam com o registro.
+- **Ordem:** `ORDER BY` a chave; nas espécies (chave textual), a coluna `pos` (identidade = ordem de inclusão).
+- **Alterações da demonstração:** `demo_change`, por gatilhos de comando (tabelas de transição), calados na carga.
+- **Carga:** um `INSERT ... SELECT FROM jsonb_to_recordset($1)` por lote de 4000 linhas: ~1,2 s no PostgreSQL 19,
+  ~1,6 s no PGlite (com os ~0,3 s da geração).
+- **Suíte:** `api-test/test/common` roda sobre memória, PGlite e (com `PETSHOP_PG_URL`) PostgreSQL;
+  `test/memory` e `test/sql` são os testes próprios de cada um. Cada base de teste é cópia de um modelo semeado.
+- **PGlite é uma sessão só:** nenhum fluxo do núcleo usa `requiresNew`; a partida (migração + carga) roda num
+  `required`.
+
+Ajustes no núcleo (hipóteses que só a memória sustentava):
+
+- `memo` sem `version()` guarda o cálculo durante o pedido (antes recalculava a cada chamada: `customerRow` de 2400
+  tutores relia atendimentos e vendas 2400 vezes).
+- `productRows` lê categorias, fornecedores e estoque uma vez (`productRowsOf`), em vez de várias leituras por produto.
+- O painel não usa mais o sentinela `'...T23:59\u0000'` (o PostgreSQL recusa o caractere nulo): "depois de hoje" é
+  `start >= amanhã`.

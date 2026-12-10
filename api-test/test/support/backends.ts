@@ -109,7 +109,10 @@ function pgStore(): SqlStore {
   const name = `petshop_t_${tag}_${++pgCount}`;
   const pool = pgModel().then(async (template) => {
     await admin().query(`CREATE DATABASE ${name} TEMPLATE ${template}`);
-    return new pg.Pool({ connectionString: urlOf(name), max: 8 });
+    const created = new pg.Pool({ connectionString: urlOf(name), max: 8 });
+    // a limpeza apaga o banco com FORCE: os clientes ociosos caem com 57P01, o que é esperado
+    created.on('error', () => undefined);
+    return created;
   });
   cleanups.push(async () => {
     await (await pool).end();
