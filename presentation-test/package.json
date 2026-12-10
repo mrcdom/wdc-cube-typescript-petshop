@@ -9,7 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "petshop-api": "workspace:*",
+    "petshop-data-memory": "workspace:*",
     "petshop-presentation": "workspace:*",
     "wdc-cube": "^1.6.1",
     "wdc-cube-test": "^1.6.1"

@@ -24,15 +24,21 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4))
 
-  api:
+  api-test:
     dependencies:
-      '@messageformat/core':
-        specifier: ^3.4.1
-        version: 3.4.1
       petshop-contract:
         specifier: workspace:*
         version: link:../contract
+      petshop-core:
+        specifier: workspace:*
+        version: link:../core
+      petshop-data-memory:
+        specifier: workspace:*
+        version: link:../data-memory
     devDependencies:
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4))
@@ -67,9 +73,9 @@ importers:
       '@solidjs/web':
         specifier: ^2.0.4
         version: 2.0.5(solid-js@2.0.5)
-      petshop-api:
+      petshop-data-memory:
         specifier: workspace:*
-        version: link:../api
+        version: link:../data-memory
       petshop-presentation:
         specifier: workspace:*
         version: link:../presentation
@@ -92,6 +98,33 @@ importers:
 
   contract: {}
 
+  core:
+    dependencies:
+      '@messageformat/core':
+        specifier: ^3.4.1
+        version: 3.4.1
+      petshop-contract:
+        specifier: workspace:*
+        version: link:../contract
+      wdc-framework-domain:
+        specifier: link:../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../wdc-cube-typescript/libs/framework-domain
+
+  data-memory:
+    dependencies:
+      petshop-contract:
+        specifier: workspace:*
+        version: link:../contract
+      petshop-core:
+        specifier: workspace:*
+        version: link:../core
+      wdc-framework-domain:
+        specifier: link:../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../wdc-cube-typescript/libs/framework-domain
+      wdc-framework-memory:
+        specifier: link:../../wdc-cube-typescript/libs/framework-memory
+        version: link:../../wdc-cube-typescript/libs/framework-memory
+
   presentation:
     dependencies:
       '@messageformat/core':
@@ -106,9 +139,9 @@ importers:
 
   presentation-test:
     dependencies:
-      petshop-api:
+      petshop-data-memory:
         specifier: workspace:*
-        version: link:../api
+        version: link:../data-memory
       petshop-presentation:
         specifier: workspace:*
         version: link:../presentation

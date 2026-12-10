@@ -1,11 +1,11 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * A API do pet shop EM PROCESSO para os testes de tutores e pets (lote A): o roteador puro da
- * `petshop-api` atende o `fetch` do `HttpClient`, com a base gerada (dados de verdade, as mesmas
+ * A API do pet shop EM PROCESSO para os testes de tutores e pets (lote A): o roteador do núcleo
+ * sobre a `petshop-data-memory` atende o `fetch` do `HttpClient`, com a base gerada (dados de verdade, as mesmas
  * regras de 404/409/422) e sem latência. O armazenamento da sessão tem dublê em `globalThis` (O§8).
  */
-import { createApi, MemoryJournal, type PetshopApi } from 'petshop-api';
+import { createMemoryApi, MemoryJournal, type PetshopApi } from 'petshop-data-memory';
 import { DEMO_PASSWORD, type Session } from 'petshop-presentation/domain';
 import { HttpClient } from 'petshop-presentation/infra';
 import { vi } from 'vitest';
@@ -61,7 +61,7 @@ let inflight = 0;
  */
 export function useInProcessApi(fresh = false): InProcessApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: { latencyMin: 0, latencyMax: 0, failRate: 0 } };
-  const api = fresh || !shared ? createApi({ journal: new MemoryJournal(), ...options }) : shared;
+  const api = fresh || !shared ? createMemoryApi({ journal: new MemoryJournal(), ...options }) : shared;
   if (!fresh) shared = api;
   const calls: string[] = [];
   vi.stubGlobal('sessionStorage', new MemoryStorage());

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 export default function setup(): void {
   const tsc = fileURLToPath(new URL('../node_modules/.bin/tsc', import.meta.url));
-  const project = fileURLToPath(new URL('../presentation', import.meta.url));
-  execFileSync(tsc, ['-b', project], { stdio: 'inherit' });
+  // a apresentação e os dados em memória (a API em processo dos testes de tutores e pets)
+  const projects = ['../presentation', '../data-memory'].map((path) => fileURLToPath(new URL(path, import.meta.url)));
+  execFileSync(tsc, ['-b', ...projects], { stdio: 'inherit' });
 }
