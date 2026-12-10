@@ -9,7 +9,8 @@ import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PAGE_SIZES, type NumberRange, type PageSize, type SortTerm } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import type { StockFilter } from './catalog-format';
-import { ProductsApi } from './products.api';
+import { CategoryQuery, SupplierQuery, TagQuery } from 'petshop-api';
+import { apiSession } from '../../../../infra/index';
 import { ProductsKeys } from './products.key';
 import { ProductsScope } from './products.scope';
 import type { CategoryRow, SupplierOption, TagRow } from './products.types';
@@ -108,17 +109,17 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
 
   /** As categorias (lidas uma vez; uma falha não fica guardada). */
   categories(): Promise<CategoryRow[]> {
-    return (this.#categories ??= this.#remember(ProductsApi.INSTANCE.categories(), () => (this.#categories = undefined)));
+    return (this.#categories ??= this.#remember(new CategoryQuery().run(apiSession()).then((o) => o.categories), () => (this.#categories = undefined)));
   }
 
   /** As tags em uso. */
   tags(): Promise<TagRow[]> {
-    return (this.#tags ??= this.#remember(ProductsApi.INSTANCE.tags(), () => (this.#tags = undefined)));
+    return (this.#tags ??= this.#remember(new TagQuery().run(apiSession()).then((o) => o.tags), () => (this.#tags = undefined)));
   }
 
   /** Os fornecedores, para escolha. */
   suppliers(): Promise<SupplierOption[]> {
-    return (this.#suppliers ??= this.#remember(ProductsApi.INSTANCE.suppliers(), () => (this.#suppliers = undefined)));
+    return (this.#suppliers ??= this.#remember(supplierOptions(), () => (this.#suppliers = undefined)));
   }
 
   /** Esquece as tabelas de apoio (quem gravou categorias, produtos ou importou chama). */
@@ -131,4 +132,10 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
     answer.catch(drop);
     return answer;
   }
+}
+
+/** Os fornecedores, para escolha (até 100, por nome). */
+async function supplierOptions(): Promise<SupplierOption[]> {
+  const { page } = await new SupplierQuery().size(100).sort([{ field: 'name', desc: false }]).run(apiSession());
+  return page.items.map((item) => ({ id: item.id, name: item.name }));
 }

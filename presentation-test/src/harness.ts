@@ -157,3 +157,26 @@ export function holdCalls<T extends object>(target: T, method: keyof T & string)
     },
   };
 }
+
+/**
+ * Segura as execuções de uma ação (`run` de qualquer instância), como `holdCalls` para os `*.api.ts`: cada execução
+ * espera `release()` e então segue para o `run` de antes (o `mockAction`, se houver), com a mesma instância.
+ */
+export function holdRuns<A extends RestAction<any>>(Action: { prototype: A }) {
+  const proto = Action.prototype as unknown as { run: (this: A, ...args: unknown[]) => Promise<unknown> };
+  const original = proto.run;
+  const calls: { action: A; release: () => void }[] = [];
+  proto.run = function (this: A, ...args: unknown[]) {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    calls.push({ action: this, release });
+    return gate.then(() => original.apply(this, args));
+  };
+  return {
+    calls,
+    releaseAll: () => calls.forEach((call) => call.release()),
+    restore: () => {
+      proto.run = original;
+    },
+  };
+}

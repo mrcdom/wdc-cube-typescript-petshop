@@ -12,7 +12,8 @@ import type { RootPresenter } from '../../../../root.presenter';
 import { ProductPickerPresenter } from '../../../../../components/product-picker/product-picker.presenter';
 import type { RestrictedPresenter } from '../../restricted.presenter';
 import { ProductsApi } from '../../products/products.api';
-import { StockApi } from '../stock.api';
+import { ProductGet, StockMovementCreate, StockMovementQuery } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
 import { StockKeys } from '../stock.key';
 import type { StockPresenter } from '../stock.presenter';
 import { MOVEMENT_KINDS, StockMovementKeys } from './stock-movement.key';
@@ -104,7 +105,12 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     scope.failure = undefined;
     try {
       const delta = scope.delta;
-      await StockApi.INSTANCE.move(unitId, scope.product, scope.kind, scope.kind === 'ajuste' ? delta : Math.abs(delta));
+      await new StockMovementCreate()
+        .unitId(unitId)
+        .productId(scope.product)
+        .kind(scope.kind)
+        .quantity(scope.kind === 'ajuste' ? delta : Math.abs(delta))
+        .run(apiSession());
       this.screen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
       await new StockKeys(this.app).flip();
     } catch (caught) {
@@ -135,7 +141,10 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      Promise.all([ProductsApi.INSTANCE.get(productId), StockApi.INSTANCE.movements(unitId, productId)]),
+      Promise.all([
+        new ProductGet().id(productId).run(apiSession()).then((o) => o.product),
+        new StockMovementQuery().unit(unitId).product(productId).run(apiSession()).then((o) => o.movements),
+      ]),
       ([detail, movements]) => {
         if (token !== this.pending) return;
         const level = detail.levels.find((l) => l.unitId === unitId);

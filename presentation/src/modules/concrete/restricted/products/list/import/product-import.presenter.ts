@@ -8,7 +8,8 @@
 import { t } from '../../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
-import { FileSaver } from '../../../../../../infra/index';
+import { apiSession, FileSaver } from '../../../../../../infra/index';
+import { ProductImport } from 'petshop-api';
 import type { RootPresenter } from '../../../../../root.presenter';
 import { ProductsApi } from '../../products.api';
 import type { ImportResult } from '../../products.types';
@@ -77,7 +78,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     scope.errors = [];
     const token = ++this.pending;
     try {
-      const taskId = await ProductsApi.INSTANCE.importCsv(name, content);
+      const { taskId } = await new ProductImport().file(content, name).run(apiSession());
       if (token === this.pending) this.watch(taskId, token);
     } catch (caught) {
       scope.phase = 'falhou';

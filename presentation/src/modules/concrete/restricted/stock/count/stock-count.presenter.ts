@@ -10,9 +10,10 @@ import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } 
 import { ApiError } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { RestrictedPresenter } from '../../restricted.presenter';
-import { ProductsApi } from '../../products/products.api';
+import { CategoryQuery, InventoryCreate, StockQuery } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
 import type { CategoryRow } from '../../products/products.types';
-import { StockApi, type StockRow } from '../stock.api';
+import type { StockRow } from '../stock.types';
 import { StockKeys } from '../stock.key';
 import type { StockPresenter } from '../stock.presenter';
 import { StockCountKeys } from './stock-count.key';
@@ -108,10 +109,10 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     if (unitId === undefined || !divergent.length) return;
     this.scope.saving = true;
     try {
-      const { adjusted } = await StockApi.INSTANCE.count(
-        unitId,
-        divergent.map((row) => ({ productId: row.productId, quantity: row.counted! })),
-      );
+      const { adjusted } = await new InventoryCreate()
+        .unitId(unitId)
+        .counts(divergent.map((row) => ({ productId: row.productId, quantity: row.counted! })))
+        .run(apiSession());
       this.screen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
       this.counts = new Map();
       this.loadedFor = undefined;
@@ -132,7 +133,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
 
   private loadCategories(): void {
     void this.deliver(
-      ProductsApi.INSTANCE.categories(),
+      new CategoryQuery().run(apiSession()).then((o) => o.categories),
       (categories) => (this.scope.categories = categoryChoices(categories)),
       (caught) => this.app.unexpected(t('stock.counting.categoriesFailed'), caught),
     );
@@ -150,7 +151,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     }
     this.scope.loading = true;
     void this.deliver(
-      StockApi.INSTANCE.levels(unitId, { category }),
+      new StockQuery().unit(unitId).category(category).run(apiSession()).then((o) => o.rows),
       (levels) => {
         if (token !== this.pending) return;
         this.levels = levels.sort((a, b) => I18n.INSTANCE.compare(a.productName, b.productName));

@@ -114,6 +114,8 @@ async function bodyOfRequest(request: Request): Promise<unknown> {
   if ((request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) return request.formData().catch(() => BAD_FORM);
   const text = await request.text();
   if (!text) return undefined;
+  // texto puro (a planilha CSV da importação): vai como veio
+  if ((request.headers.get('Content-Type') ?? '').startsWith('text/')) return text;
   try {
     return JSON.parse(text) as unknown;
   } catch {

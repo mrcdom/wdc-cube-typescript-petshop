@@ -5,7 +5,7 @@
 import { ProductPickerScope } from 'petshop-presentation/components';
 import { SupplierDetailScope, SupplierListScope, SupplierOrderScope } from 'petshop-presentation/suppliers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mockProducts, mockSuppliers } from './catalog.fixture';
+import { mockProducts, mockSuppliers, queried } from './catalog.fixture';
 import { screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
@@ -21,7 +21,7 @@ describe('lista de fornecedores', () => {
     const h = await start('/loja/fornecedores/lista?foa=casa&fob=9');
     const list = screenOf(h) as SupplierListScope;
     expect(list).toBeInstanceOf(SupplierListScope);
-    expect(api.list).toHaveBeenCalledWith('casa', 8, 25);
+    expect(api.list).toHaveBeenCalledWith(queried({ q: 'casa', page: 8, size: 25 }));
     expect(h.history.token).toBe('/loja/fornecedores/lista?foa=casa&fob=4');
     expect(list.query.pageIndex).toBe(3);
     expect(list.rows[0]!.cnpj).toBe('11.222.333/0001-81');
@@ -66,7 +66,12 @@ describe('ficha do fornecedor', () => {
     detail.onSyncCnpj('11.222.333/0001-81');
     await detail.onSave();
     await h.settle();
-    expect(api.update).toHaveBeenCalledWith(7, expect.objectContaining({ cnpj: '11222333000181', contacts: [expect.anything(), { name: 'Beto', phone: '1133334444', email: '' }] }));
+    expect(api.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pathParams: { id: 7 },
+        body: expect.objectContaining({ cnpj: '11222333000181', contacts: [expect.anything(), { name: 'Beto', phone: '1133334444', email: '' }] }),
+      }),
+    );
     expect(detail.dirty).toBe(false);
     h.release();
   });
@@ -96,7 +101,7 @@ describe('pedido de compra', () => {
     expect(order.isNew).toBe(true);
     const picker = order.picker as ProductPickerScope;
     await picker.onSearch('');
-    expect(products.list).toHaveBeenLastCalledWith(expect.objectContaining({ supplierId: 7 }));
+    expect(products.list).toHaveBeenLastCalledWith(queried({ fornecedor: 7 }));
     await picker.onPick(2);
     order.onSyncQuantity('3');
     await order.onAddItem();
@@ -108,8 +113,8 @@ describe('pedido de compra', () => {
     const ordersBefore = api.orders.mock.calls.length;
     await order.onSend();
     await h.settle();
-    expect(api.createOrder).toHaveBeenCalledWith(7, 1, [{ productId: 2, quantity: 5, cost: 1200 }]);
-    expect(api.updateOrder).toHaveBeenCalledWith(7, 9, { status: 'enviado' });
+    expect(api.createOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7 }, body: { unitId: 1, items: [{ productId: 2, quantity: 5, cost: 1200 }] } }));
+    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, pedido: 9 }, body: { status: 'enviado' } }));
     expect(h.history.token).toBe('/loja/fornecedores/ficha/pedido?ffa=7&fpa=9');
     expect(order.status).toBe('enviado');
     expect(order.editable).toBe(false);
@@ -128,7 +133,7 @@ describe('pedido de compra', () => {
     expect(order.dirty).toBe(true);
     await order.onSave();
     await h.settle();
-    expect(api.updateOrder).toHaveBeenCalledWith(7, 5, { items: [{ productId: 1, quantity: 10, cost: 600 }] });
+    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, pedido: 5 }, body: { items: [{ productId: 1, quantity: 10, cost: 600 }] } }));
     await order.onClose();
     await h.settle();
     expect(h.history.token).toBe('/loja/fornecedores/ficha?ffa=7');

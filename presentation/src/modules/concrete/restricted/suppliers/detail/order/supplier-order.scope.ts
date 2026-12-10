@@ -10,7 +10,7 @@ import { formatMoney } from '../../../../../../domain/index';
 import { ProductPickerScope } from '../../../../../../components/product-picker/product-picker.scope';
 import { fieldToInt } from '../../../products/catalog-format';
 import { ORDER_STATUS_LABELS } from '../../supplier-format';
-import type { OrderStatus } from '../../suppliers.api';
+import type { OrderStatus } from '../../suppliers.types';
 
 /** Um item do pedido, pronto para a grade. */
 export interface OrderItem {

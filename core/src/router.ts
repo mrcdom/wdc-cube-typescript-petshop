@@ -7,13 +7,15 @@
 import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';
 import { campaignRoutes } from './resources/campaigns';
-import { catalogRoutes } from './resources/catalog';
+import { CATALOG_RESOURCES } from './resources/catalog/index';
 import { customerRoutes } from './resources/customers';
 import { demoRoutes } from './resources/demo';
 import { FILE_RESOURCES } from './resources/files/index';
 import { reportRoutes } from './resources/reports';
 import { salesRoutes } from './resources/sales';
 import { scheduleRoutes } from './resources/schedule';
+import { STOCK_RESOURCES } from './resources/stock/index';
+import { SUPPLIER_RESOURCES } from './resources/suppliers/index';
 import { SESSION_RESOURCES } from './resources/session/index';
 import { UNIT_RESOURCES } from './resources/units/index';
 import { actionRoute } from './rest/resource';
@@ -31,7 +33,9 @@ export const ROUTES: readonly Route[] = [
   ...UNIT_RESOURCES.map(actionRoute),
   ...customerRoutes,
   ...scheduleRoutes,
-  ...catalogRoutes,
+  ...CATALOG_RESOURCES.map(actionRoute),
+  ...STOCK_RESOURCES.map(actionRoute),
+  ...SUPPLIER_RESOURCES.map(actionRoute),
   ...salesRoutes,
   ...campaignRoutes,
   ...reportRoutes,

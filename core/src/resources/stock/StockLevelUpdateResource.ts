@@ -1,0 +1,33 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `PUT /estoque/:produto/:unidade` no servidor: mínimo, lote e validade (`null` tira) do estoque de um produto numa
+ * unidade do usuário; os campos ausentes ficam como estão.
+ */
+import { StockLevelUpdate } from 'petshop-api';
+import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import type { ServerSession } from '../../rest/server-session';
+import { assertUnit } from '../../route';
+import { int, str } from '../../validate';
+
+export class StockLevelUpdateResource extends StockLevelUpdate {
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
+
+  override async run(session: ServerSession): Promise<StockLevelUpdate.Outcome> {
+    const caller = { data: this.deps.data, user: session.currentUser };
+    const unitId = pathId(this.pathParams['unidade']);
+    await assertUnit(caller, unitId);
+    const level = await caller.data.stock.fetchById({ productId: pathId(this.pathParams['produto']), unitId });
+    if (!level) throw fail(StockLevelUpdate.Errors.NotFound, 'notFound.stock');
+    const body = objectBody(this.body);
+    const saved = await caller.data.stock.save({
+      ...level,
+      minimum: int(body, 'minimum', { label: 'Mínimo', min: 0, required: false }) ?? level.minimum,
+      batch: str(body, 'batch', { label: 'Lote', required: false, max: 20 }) ?? level.batch,
+      expires: body['expires'] === null ? null : (str(body, 'expires', { label: 'Validade', required: false, pattern: /^\d{4}-\d{2}-\d{2}$/ }) ?? level.expires),
+    });
+    return this.outcome({ level: saved });
+  }
+}

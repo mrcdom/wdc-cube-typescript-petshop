@@ -7,6 +7,7 @@
  */
 import { Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { CatalogModule } from './catalog/catalog.controller';
 import { CoreRoutesModule } from './core-routes/core-routes.controller';
 import { FilesModule } from './files/files.controller';
 import { HealthModule } from './health.controller';
@@ -14,6 +15,8 @@ import { HttpErrorFilter } from './http-error.filter';
 import { SimulationInterceptor, TransactionInterceptor, WebResponseInterceptor } from './interceptors';
 import { RequestContextMiddleware } from './request-context.middleware';
 import { SessionGuard } from './session.guard';
+import { StockModule } from './stock/stock.controller';
+import { SuppliersModule } from './suppliers/suppliers.controller';
 import { SessionModule } from './session/session.controller';
 import { BACKEND, CORE_SERVER, SERVER_OPTIONS, type PetshopNestOptions } from './tokens';
 import { UnitsModule } from './units/units.controller';
@@ -24,7 +27,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       global: true,
-      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CoreRoutesModule],
+      imports: [HealthModule, SessionModule, UnitsModule, FilesModule, CatalogModule, StockModule, SuppliersModule, CoreRoutesModule],
       providers: [
         { provide: BACKEND, useValue: backend },
         { provide: CORE_SERVER, useValue: server },

@@ -11,7 +11,9 @@ import { PAGE_SIZES, type NumberRange, type Page, type PageSize } from '../../..
 import type { RootPresenter } from '../../../../root.presenter';
 import type { RestrictedPresenter } from '../../restricted.presenter';
 import { clampPrice, gridQueryOf, sameSort, sortOfGrid, type GridQuery, type StockFilter } from '../catalog-format';
+import { apiSession } from '../../../../../infra/index';
 import { ProductsApi } from '../products.api';
+import { productQuery } from '../products.query';
 import type { ProductsPresenter, ProductsWhere } from '../products.presenter';
 import { PRODUCT_SORT_FIELDS, productGridRow } from '../products-table';
 import type { CategoryRow, ProductRow, TagRow } from '../products.types';
@@ -200,7 +202,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     const token = ++this.pending;
     this.loadedFor = undefined; // até a resposta chegar, não há lista válida
     this.scope.loading = true;
-    const answer = ProductsApi.INSTANCE.list({
+    const answer = productQuery({
       search: where.search,
       category: where.category,
       tags: where.tags,
@@ -210,7 +212,9 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
       size: where.size,
       sort: where.sort,
       unitId: this.shell?.unitId,
-    });
+    })
+      .run(apiSession())
+      .then((outcome) => outcome.page);
     void this.deliver(
       answer,
       (page) => {

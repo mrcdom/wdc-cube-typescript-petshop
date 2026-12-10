@@ -2,12 +2,43 @@
  * Dados de teste do catálogo (lote C): produtos, categorias, tags, fornecedores, estoque, serviços e
  * os dublês das APIs da área.
  */
+import {
+  CategoryQuery,
+  InventoryCreate,
+  ProductGet,
+  ProductQuery,
+  PurchaseOrderCreate,
+  PurchaseOrderQuery,
+  PurchaseOrderUpdate,
+  StockMovementCreate,
+  StockMovementQuery,
+  StockQuery,
+  SupplierCreate,
+  SupplierGet,
+  SupplierQuery,
+  SupplierUpdate,
+  TagQuery,
+  type OrderItemDraft,
+  type OrderStatus,
+  type SupplierDraft,
+} from 'petshop-api';
 import type { Page, Service } from 'petshop-presentation/domain';
-import { ProductsApi, type CategoryRow, type ProductDetail, type ProductQuery, type ProductRow, type TagRow } from 'petshop-presentation/products';
+import type { CategoryRow, ProductDetail, ProductRow, TagRow } from 'petshop-presentation/products';
 import { ServicesApi, type ServiceCategory } from 'petshop-presentation/services';
-import { StockApi, type StockRow } from 'petshop-presentation/stock';
-import { SuppliersApi, type OrderRow, type SupplierRow } from 'petshop-presentation/suppliers';
-import { vi } from 'vitest';
+import type { StockRow } from 'petshop-presentation/stock';
+import type { OrderRow, SupplierRow } from 'petshop-presentation/suppliers';
+import { expect, vi } from 'vitest';
+import { mockAction } from './harness';
+
+/** A consulta com que a ação foi executada contém os parâmetros dados (`toHaveBeenCalledWith(queried({...}))`). */
+export function queried(params: Record<string, unknown>) {
+  return expect.objectContaining({ queryParams: expect.objectContaining(params) });
+}
+
+/** Página e tamanho pedidos na consulta (`page`, `size`). */
+function pagingOf(query: Record<string, unknown>): { page: number; size: number } {
+  return { page: Number(query['page'] ?? 0), size: Number(query['size'] ?? 25) };
+}
 
 export const CATEGORIES: CategoryRow[] = [
   { id: 1, parentId: null, name: 'Alimentação', attributes: ['Espécie'], relations: [], productCount: 3 },
@@ -55,22 +86,27 @@ export function productDetail(id: number): ProductDetail {
 }
 
 /** Página de produtos (`total` fixo; a página pedida volta, com teto na última). */
-export function productPage(query: ProductQuery, total = 60): Page<ProductRow> {
+export function productPage(query: { page: number; size: number }, total = 60): Page<ProductRow> {
   const last = Math.max(0, Math.ceil(total / query.size) - 1);
   const page = Math.min(query.page, last);
   const count = Math.min(query.size, total - page * query.size);
   return { items: Array.from({ length: Math.max(0, count) }, (_, i) => productRow(page * query.size + i + 1)), total, page, size: query.size };
 }
 
-/** Liga os dublês da API de produtos. */
+/**
+ * Liga os dublês das ações de produtos. Os fornecedores (a escolha na ficha) só se ninguém os ligou antes
+ * (`mockSuppliers` tem a lista completa).
+ */
 export function mockProducts(total = 60) {
-  const api = ProductsApi.INSTANCE;
+  const supplied = vi.isMockFunction(SupplierQuery.prototype.run);
   return {
-    list: vi.spyOn(api, 'list').mockImplementation(async (query) => productPage(query, total)),
-    get: vi.spyOn(api, 'get').mockImplementation(async (id) => productDetail(id)),
-    categories: vi.spyOn(api, 'categories').mockResolvedValue(CATEGORIES),
-    tags: vi.spyOn(api, 'tags').mockResolvedValue(TAGS),
-    suppliers: vi.spyOn(api, 'suppliers').mockResolvedValue([{ id: 7, name: 'Casa Aurora' }]),
+    list: mockAction(ProductQuery, (action) => ({ page: productPage(pagingOf(action.queryParams), total) })),
+    get: mockAction(ProductGet, (action) => ({ product: productDetail(Number(action.pathParams['id'])) })),
+    categories: mockAction(CategoryQuery, () => ({ categories: CATEGORIES })),
+    tags: mockAction(TagQuery, () => ({ tags: TAGS })),
+    ...(!supplied && {
+      suppliers: mockAction(SupplierQuery, () => ({ page: { items: [{ ...supplierRow(7), name: 'Casa Aurora' }], total: 1, page: 0, size: 100 } })),
+    }),
   };
 }
 
@@ -121,12 +157,11 @@ export function stockRow(productId: number, quantity: number, extra: Partial<Sto
 export const STOCK: StockRow[] = [stockRow(1, 10), stockRow(2, 3), stockRow(3, 0, { categoryName: 'Petiscos', supplierName: 'Atacado Ipê' })];
 
 export function mockStock() {
-  const api = StockApi.INSTANCE;
   return {
-    levels: vi.spyOn(api, 'levels').mockResolvedValue(STOCK),
-    movements: vi.spyOn(api, 'movements').mockResolvedValue([]),
-    move: vi.spyOn(api, 'move').mockResolvedValue({ productId: 1, unitId: 1, quantity: 15, minimum: 5, batch: '', expires: null }),
-    count: vi.spyOn(api, 'count').mockResolvedValue({ adjusted: 1 }),
+    levels: mockAction(StockQuery, () => ({ rows: STOCK })),
+    movements: mockAction(StockMovementQuery, () => ({ movements: [] })),
+    move: mockAction(StockMovementCreate, () => ({ level: { productId: 1, unitId: 1, quantity: 15, minimum: 5, batch: '', expires: null } })),
+    count: mockAction(InventoryCreate, () => ({ adjusted: 1 })),
   };
 }
 
@@ -155,18 +190,25 @@ export const ORDERS: OrderRow[] = [
 ];
 
 export function mockSuppliers(total = 80) {
-  const api = SuppliersApi.INSTANCE;
   return {
-    list: vi.spyOn(api, 'list').mockImplementation(async (_search, page, size) => {
+    list: mockAction(SupplierQuery, (action) => {
+      const { page, size } = pagingOf(action.queryParams);
       const last = Math.ceil(total / size) - 1;
       const at = Math.min(page, last);
-      return { items: Array.from({ length: Math.min(size, total - at * size) }, (_, i) => supplierRow(at * size + i + 1)), total, page: at, size };
+      return { page: { items: Array.from({ length: Math.min(size, total - at * size) }, (_, i) => supplierRow(at * size + i + 1)), total, page: at, size } };
     }),
-    get: vi.spyOn(api, 'get').mockImplementation(async (id) => supplierRow(id)),
-    orders: vi.spyOn(api, 'orders').mockResolvedValue(ORDERS),
-    update: vi.spyOn(api, 'update').mockImplementation(async (id, draft) => ({ ...supplierRow(id), ...draft })),
-    create: vi.spyOn(api, 'create').mockImplementation(async (draft) => ({ ...supplierRow(81), ...draft })),
-    createOrder: vi.spyOn(api, 'createOrder').mockImplementation(async (supplierId, unitId, items) => ({ id: 9, supplierId, unitId, status: 'rascunho', items: [...items], createdAt: '2026-12-04T09:00' })),
-    updateOrder: vi.spyOn(api, 'updateOrder').mockImplementation(async (supplierId, orderId, change) => ({ id: orderId, supplierId, unitId: 1, status: change.status ?? 'rascunho', items: [], createdAt: '2026-12-01T10:00' })),
+    get: mockAction(SupplierGet, (action) => ({ supplier: supplierRow(Number(action.pathParams['id'])) })),
+    orders: mockAction(PurchaseOrderQuery, () => ({ orders: ORDERS })),
+    update: mockAction(SupplierUpdate, (action) => ({ supplier: { ...supplierRow(Number(action.pathParams['id'])), ...(action.body as Partial<SupplierDraft>) } })),
+    create: mockAction(SupplierCreate, (action) => ({ supplier: { ...supplierRow(81), ...(action.body as Partial<SupplierDraft>) } })),
+    createOrder: mockAction(PurchaseOrderCreate, (action) => {
+      const body = action.body as { unitId: number; items: OrderItemDraft[] };
+      return { order: { id: 9, supplierId: Number(action.pathParams['id']), unitId: body.unitId, status: 'rascunho' as const, items: [...body.items], createdAt: '2026-12-04T09:00' } };
+    }),
+    updateOrder: mockAction(PurchaseOrderUpdate, (action) => {
+      const body = action.body as { status?: OrderStatus };
+      const order = { id: Number(action.pathParams['pedido']), supplierId: Number(action.pathParams['id']), unitId: 1, items: [], createdAt: '2026-12-01T10:00' };
+      return { order: { ...order, status: body.status ?? ('rascunho' as const) } };
+    }),
   };
 }

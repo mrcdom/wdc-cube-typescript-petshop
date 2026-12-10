@@ -7,7 +7,7 @@
 import { formatDate } from '../../../../domain/index';
 import { STOCK_STATUS_LABELS } from '../products/catalog-format';
 import type { StockStatus } from '../products/products.types';
-import type { StockRow } from './stock.api';
+import type { StockRow } from './stock.types';
 
 /** Linha da grade de estoque. */
 export interface StockGridRow {

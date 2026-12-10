@@ -8,7 +8,8 @@
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { formatMoney } from '../../domain/index';
 import { t } from '../../i18n/i18n';
-import { ProductsApi } from '../../modules/concrete/restricted/products/products.api';
+import { apiSession } from '../../infra/index';
+import { productQuery } from '../../modules/concrete/restricted/products/products.query';
 import type { ProductRow } from '../../modules/concrete/restricted/products/products.types';
 import type { OwnerHandler } from '../owner-handler';
 import { ProductPickerScope } from './product-picker.scope';
@@ -78,7 +79,7 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
     const token = ++this.#pending;
     const filter = this.#filter();
     untracked(() => (this.scope.loading = true));
-    const answer = ProductsApi.INSTANCE.list({
+    const answer = productQuery({
       search: text.trim().slice(0, 80) || undefined,
       active: filter.includeInactive ? undefined : true,
       supplierId: filter.supplierId,
@@ -86,7 +87,9 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
       page: 0,
       size: PICKER_PAGE_SIZE,
       sort: [{ field: 'name', desc: false }],
-    });
+    })
+      .run(apiSession())
+      .then((outcome) => outcome.page);
     await this.deliver(
       answer,
       (page) => {

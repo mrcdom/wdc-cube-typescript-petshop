@@ -11,10 +11,12 @@ import {
   ProductListScope,
   ProductsApi,
 } from 'petshop-presentation/products';
+import { ApiError } from 'petshop-presentation/domain';
+import { CategoryUpdate, ProductCreate, ProductGet, ProductImport, ProductQuery, ProductUpdate, type Category } from 'petshop-api';
 import { FileSaver } from 'petshop-presentation/infra';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CATEGORIES, mockProducts } from './catalog.fixture';
-import { holdCalls, screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { CATEGORIES, mockProducts, productDetail, queried } from './catalog.fixture';
+import { holdRuns, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -29,7 +31,7 @@ describe('lista de produtos', () => {
     expect(list).toBeInstanceOf(ProductListScope);
     expect(h.history.token).toBe('/loja/produtos/lista?pra=racao&prb=2&prc=caes,premium&prd=10..80&pre=alerta&prf=2&prh=price:desc');
     expect(api.list).toHaveBeenCalledWith(
-      expect.objectContaining({ search: 'racao', category: 2, tags: ['caes', 'premium'], price: { min: 10, max: 80 }, stock: 'alerta', page: 1, size: 25, sort: [{ field: 'price', desc: true }], unitId: 1 }),
+      queried({ q: 'racao', categoria: 2, tags: 'caes,premium', preco: '10..80', estoque: 'alerta', page: 1, size: 25, sort: 'price:desc', unidade: 1 }),
     );
     expect(list.total).toBe(60);
     expect(list.rows).toHaveLength(25);
@@ -44,7 +46,7 @@ describe('lista de produtos', () => {
     const api = mockProducts();
     const h = await start('/loja/produtos/lista?prh=bogus:asc,price:desc,name:up&pre=xyz&prg=7');
     expect(h.history.token).toBe('/loja/produtos/lista?prh=price:desc');
-    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [{ field: 'price', desc: true }], stock: undefined, size: 25 }));
+    expect(api.list).toHaveBeenLastCalledWith(queried({ sort: 'price:desc', estoque: undefined, size: 25 }));
     h.release();
   });
 
@@ -56,7 +58,7 @@ describe('lista de produtos', () => {
     h.release();
     h = await start('/loja/produtos/lista?prd=500..900');
     expect(h.history.token).toBe('/loja/produtos/lista?prd=500..600');
-    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ price: { min: 500, max: 600 } }));
+    expect(api.list).toHaveBeenLastCalledWith(queried({ preco: '500..600' }));
     expect(listOf(h).priceShownLabel.replace(/\u00a0/g, ' ')).toBe('R$ 500,00 a R$ 600,00');
     h.release();
     h = await start('/loja/produtos/lista?prd=700..900');
@@ -101,7 +103,7 @@ describe('lista de produtos', () => {
     await h.settle();
     expect(h.history.token).toBe('/loja/produtos/lista?prh=stock:asc');
     expect(listOf(h)).toBe(list);
-    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ page: 0, sort: [{ field: 'stock', desc: false }] }));
+    expect(api.list).toHaveBeenLastCalledWith(queried({ page: 0, sort: 'stock:asc' }));
 
     await list.onQuery({ ...list.query, pageIndex: 3 });
     await h.settle();
@@ -139,7 +141,7 @@ describe('lista de produtos', () => {
     mockProducts();
     const h = await start('/loja/produtos/lista');
     const list = listOf(h);
-    const held = holdCalls(ProductsApi.INSTANCE, 'list');
+    const held = holdRuns(ProductQuery);
     await list.onSelectCategory(2);
     await list.onSelectCategory(3);
     expect(held.calls).toHaveLength(2);
@@ -166,7 +168,7 @@ describe('lista de produtos', () => {
     await detail.onBack();
     await h.settle();
     expect(h.history.token).toBe('/loja/produtos/lista?prb=2&prf=2');
-    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ category: 2, page: 1 }));
+    expect(api.list).toHaveBeenLastCalledWith(queried({ categoria: 2, page: 1 }));
     h.release();
   });
 });
@@ -188,7 +190,7 @@ describe('ficha do produto', () => {
 
   it('edita e grava; a validação segura o que falta', async () => {
     mockProducts();
-    const update = vi.spyOn(ProductsApi.INSTANCE, 'update').mockImplementation(async (id) => ({ ...(await ProductsApi.INSTANCE.get(id)) }));
+    const update = mockAction(ProductUpdate, (action) => ({ product: productDetail(Number(action.pathParams['id'])) }));
     const h = await start('/loja/produtos/ficha?pda=4');
     const detail = screenOf(h) as ProductDetailScope;
     expect(detail.dirty).toBe(false);
@@ -203,14 +205,14 @@ describe('ficha do produto', () => {
     expect(detail.marginLabel).toBe('47,7%');
     await detail.onSave();
     await h.settle();
-    expect(update).toHaveBeenCalledWith(4, expect.objectContaining({ price: 4590, tags: ['caes', 'grain-free'] }));
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 4 }, body: expect.objectContaining({ price: 4590, tags: ['caes', 'grain-free'] }) }));
     expect(detail.notice).toBe('Alterações gravadas.');
     h.release();
   });
 
   it('inclusão: sem id, formulário vazio; gravar põe o id no endereço', async () => {
     mockProducts();
-    const create = vi.spyOn(ProductsApi.INSTANCE, 'create').mockImplementation(async (draft) => ({ ...(await ProductsApi.INSTANCE.get(50)), ...draft }));
+    const create = mockAction(ProductCreate, (action) => ({ product: { ...productDetail(50), ...(action.body as object) } }));
     const h = await start('/loja/produtos/ficha');
     const detail = screenOf(h) as ProductDetailScope;
     expect(detail.isNew).toBe(true);
@@ -229,8 +231,9 @@ describe('ficha do produto', () => {
 
   it('produto que não existe: aviso na tela, sem erro inesperado', async () => {
     mockProducts();
-    const { ApiError } = await import('petshop-presentation/domain');
-    vi.spyOn(ProductsApi.INSTANCE, 'get').mockRejectedValue(new ApiError(404, { code: 'nao_encontrado', message: 'Produto não encontrado.' }));
+    mockAction(ProductGet, () => {
+      throw new ApiError(404, { code: 'nao_encontrado', message: 'Produto não encontrado.', reason: 'catalog.product_not_found' });
+    });
     const h = await start('/loja/produtos/ficha?pda=999');
     expect((screenOf(h) as ProductDetailScope).error).toBe('O produto 999 não existe (ou foi excluído).');
     h.release();
@@ -257,7 +260,7 @@ describe('importação de planilha', () => {
 
   it('envia, acompanha a tarefa e avisa a lista ao terminar', async () => {
     const api = mockProducts();
-    vi.spyOn(ProductsApi.INSTANCE, 'importCsv').mockResolvedValue(77);
+    const send = mockAction(ProductImport, () => ({ taskId: 77 }));
     let polls = 0;
     vi.spyOn(ProductsApi.INSTANCE, 'task').mockImplementation(async (id) => {
       polls++;
@@ -270,6 +273,7 @@ describe('importação de planilha', () => {
     const before = api.list.mock.calls.length;
     await dialog.onFile('produtos.csv', new Blob(['nome;categoria;preco']));
     await h.settle();
+    expect((send.mock.calls[0]![0].body as FormData).get('file')).toBeInstanceOf(Blob);
     expect(dialog.phase).toBe('enviando');
     expect(dialog.progress).toBe(50);
     // a próxima consulta vem pelo relógio (intervalo da consulta): espera a fase mudar
@@ -296,7 +300,7 @@ describe('importação de planilha', () => {
 describe('modelo de categorias', () => {
   it('partida a frio com foco: formulário e grafo do ramo; ligar dois conceitos cria a relação', async () => {
     mockProducts();
-    const save = vi.spyOn(ProductsApi.INSTANCE, 'saveCategories').mockImplementation(async (list) => [...list]);
+    const save = mockAction(CategoryUpdate, (action) => ({ categories: [...(action.body as Category[])] }));
     const h = await start('/loja/produtos/categorias?pca=2');
     const scope = screenOf(h) as ProductCategoriesScope;
     expect(scope).toBeInstanceOf(ProductCategoriesScope);
@@ -316,7 +320,7 @@ describe('modelo de categorias', () => {
 
     await scope.onSave();
     await h.settle();
-    expect(save).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compativel_com', targetId: 4 }] })]));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ body: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compativel_com', targetId: 4 }] })]) }));
     h.release();
   });
 

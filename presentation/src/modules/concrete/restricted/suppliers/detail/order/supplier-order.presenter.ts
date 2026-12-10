@@ -11,7 +11,9 @@ import { t } from '../../../../../../i18n/i18n';
 import { ProductPickerPresenter } from '../../../../../../components/product-picker/product-picker.presenter';
 import type { RootPresenter } from '../../../../../root.presenter';
 import type { RestrictedPresenter } from '../../../restricted.presenter';
-import { SuppliersApi, type OrderRow, type OrderStatus } from '../../suppliers.api';
+import { PurchaseOrderCreate, PurchaseOrderQuery, PurchaseOrderUpdate, SupplierGet } from 'petshop-api';
+import { apiSession } from '../../../../../../infra/index';
+import type { OrderRow, OrderStatus } from '../../suppliers.types';
 import { SupplierListKeys } from '../../list/supplier-list.key';
 import { SupplierDetailKeys } from '../supplier-detail.key';
 import type { SupplierDetailPresenter } from '../supplier-detail.presenter';
@@ -151,13 +153,13 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     scope.notice = undefined;
     try {
       if (scope.isNew) {
-        const order = await SuppliersApi.INSTANCE.createOrder(supplierId, unitId, items);
+        const { order } = await new PurchaseOrderCreate().supplier(supplierId).unitId(unitId).items(items).run(apiSession());
         scope.order = order.id;
         scope.createdAt = formatDate(order.createdAt);
         this.loadedFor = `${supplierId}:${order.id}`;
         this.updateHistory(); // o pedido agora tem número: o endereço acompanha
       } else {
-        await SuppliersApi.INSTANCE.updateOrder(supplierId, scope.order!, { items });
+        await new PurchaseOrderUpdate().supplier(supplierId).order(scope.order!).items(items).run(apiSession());
       }
       scope.dirty = false;
       scope.notice = t('suppliers.order.draftSaved');
@@ -180,7 +182,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     if (supplierId === undefined || scope.order === undefined) return;
     scope.saving = true;
     try {
-      const order = await SuppliersApi.INSTANCE.updateOrder(supplierId, scope.order, { status });
+      const { order } = await new PurchaseOrderUpdate().supplier(supplierId).order(scope.order).status(status).run(apiSession());
       scope.status = order.status;
       scope.notice = message;
       this.screen?.refreshOrders();
@@ -198,7 +200,10 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     scope.loading = true;
     scope.notice = undefined;
     void this.deliver(
-      Promise.all([SuppliersApi.INSTANCE.get(supplierId), orderId === undefined ? Promise.resolve([]) : SuppliersApi.INSTANCE.orders(supplierId)]),
+      Promise.all([
+        new SupplierGet().id(supplierId).run(apiSession()).then((o) => o.supplier),
+        orderId === undefined ? Promise.resolve([]) : new PurchaseOrderQuery().supplier(supplierId).run(apiSession()).then((o) => o.orders),
+      ]),
       ([supplier, orders]) => {
         if (token !== this.pending) return;
         scope.supplierName = supplier.name;

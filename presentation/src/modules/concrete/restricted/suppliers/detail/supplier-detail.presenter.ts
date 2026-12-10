@@ -9,7 +9,9 @@ import { ApiError } from '../../../../../domain/index';
 import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { orderGridRow } from '../supplier-format';
-import { SuppliersApi, type SupplierDraft, type SupplierRow } from '../suppliers.api';
+import { PurchaseOrderQuery, SupplierCreate, SupplierDelete, SupplierGet, SupplierUpdate } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
+import type { SupplierDraft, SupplierRow } from '../suppliers.types';
 import { SupplierListKeys } from '../list/supplier-list.key';
 import { SupplierOrderKeys } from './order/supplier-order.key';
 import { SupplierDetailKeys } from './supplier-detail.key';
@@ -108,7 +110,9 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     scope.notice = undefined;
     try {
       const wasNew = scope.isNew;
-      const saved = wasNew ? await SuppliersApi.INSTANCE.create(draft) : await SuppliersApi.INSTANCE.update(scope.supplier!, draft);
+      const { supplier: saved } = wasNew
+        ? await new SupplierCreate().fields(draft).run(apiSession())
+        : await new SupplierUpdate().id(scope.supplier!).fields(draft).run(apiSession());
       scope.supplier = saved.id;
       this.loadedId = saved.id;
       this.showSupplier(saved);
@@ -135,7 +139,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     const id = this.scope.supplier;
     if (id === undefined) return;
     try {
-      await SuppliersApi.INSTANCE.remove(id);
+      await new SupplierDelete().id(id).run(apiSession());
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
         this.scope.notice = caught.message;
@@ -181,7 +185,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     }
     this.scope.loading = true;
     void this.deliver(
-      SuppliersApi.INSTANCE.get(id),
+      new SupplierGet().id(id).run(apiSession()).then((o) => o.supplier),
       (supplier) => {
         if (token !== this.pending) return;
         this.loadedId = id;
@@ -207,7 +211,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     const token = ++this.ordersPending;
     this.scope.ordersLoading = true;
     void this.deliver(
-      SuppliersApi.INSTANCE.orders(id),
+      new PurchaseOrderQuery().supplier(id).run(apiSession()).then((o) => o.orders),
       (orders) => {
         if (token !== this.ordersPending) return;
         this.scope.orders = orders.map(orderGridRow);

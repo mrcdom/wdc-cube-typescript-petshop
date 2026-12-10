@@ -9,9 +9,9 @@
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, type Category } from '../../../../../domain/index';
-import { readStored, writeStored } from '../../../../../infra/index';
+import { apiSession, readStored, writeStored } from '../../../../../infra/index';
+import { CategoryQuery, CategoryUpdate } from 'petshop-api';
 import type { RootPresenter } from '../../../../root.presenter';
-import { ProductsApi } from '../products.api';
 import type { ProductsPresenter } from '../products.presenter';
 import type { CategoryRow } from '../products.types';
 import { ProductListKeys } from '../list/product-list.key';
@@ -197,9 +197,9 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     }
     this.scope.saving = true;
     try {
-      await ProductsApi.INSTANCE.saveCategories(this.model);
+      await new CategoryUpdate().categories(this.model).run(apiSession());
       this.concept?.forget();
-      this.show(await ProductsApi.INSTANCE.categories());
+      this.show(await categories());
       this.scope.notice = t('products.categories.saved');
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422 || caught.status === 400)) {
@@ -212,7 +212,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   protected async onDiscard(): Promise<void> {
     this.scope.notice = undefined;
-    this.show(await ProductsApi.INSTANCE.categories());
+    this.show(await categories());
   }
 
   protected async onBack(): Promise<void> {
@@ -229,7 +229,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      ProductsApi.INSTANCE.categories(),
+      categories(),
       (categories) => {
         if (token !== this.pending) return;
         this.show(categories);
@@ -409,4 +409,9 @@ function readPositions(): Map<string, { x: number; y: number }> {
   } catch {
     return new Map();
   }
+}
+
+/** As categorias, com a contagem de produtos. */
+async function categories(): Promise<CategoryRow[]> {
+  return (await new CategoryQuery().run(apiSession())).categories;
 }
