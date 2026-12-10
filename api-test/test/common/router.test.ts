@@ -3,8 +3,7 @@
  */
 import { DEMO_PASSWORD, type Page, type Session } from 'petshop-contract';
 import { describe, expect, it, vi } from 'vitest';
-import { MemoryJournal } from 'petshop-data-memory';
-import { Client, signedIn, testApi } from './helpers';
+import { Client, newStore, signedIn, testApi } from '../support/helpers';
 
 describe('sessão', () => {
   it('entra, sabe quem é e sai', async () => {
@@ -129,13 +128,13 @@ describe('paginação, ordenação e filtros no servidor', () => {
 
 describe('persistência (diário)', () => {
   it('alteração sobrevive a outra instância (F5 / worker reiniciado); restaurar limpa', async () => {
-    const journal = new MemoryJournal();
-    const client = await signedIn(testApi(journal));
+    const store = newStore();
+    const client = await signedIn(testApi(store));
     const created = await client.json<{ id: number }>('POST', '/tutores', { name: 'Tutora Nova', cpf: '529.982.247-25', phones: ['(11) 98888-7777'], unitId: 1 }, 201);
     expect(created.id).toBe(2401);
     await client.json('PUT', '/pets/1', { name: 'Renomeado' });
 
-    const again = await signedIn(testApi(journal));
+    const again = await signedIn(testApi(store));
     expect((await again.json<{ name: string }>('GET', '/tutores/2401')).name).toBe('Tutora Nova');
     expect((await again.json<{ name: string }>('GET', '/pets/1')).name).toBe('Renomeado');
     expect((await again.json<{ counts: { tutores: number }; journal: { changes: number } }>('GET', '/_demo/estado')).journal.changes).toBe(2);
@@ -143,7 +142,7 @@ describe('persistência (diário)', () => {
     const restored = await again.json<{ counts: { tutores: number } }>('POST', '/_demo/restaurar');
     expect(restored.counts.tutores).toBe(2400);
     expect((await again.call('GET', '/tutores/2401')).status).toBe(404);
-    const third = await signedIn(testApi(journal));
+    const third = await signedIn(testApi(store));
     expect((await third.json<{ name: string }>('GET', '/pets/1')).name).not.toBe('Renomeado');
   });
 
@@ -155,15 +154,15 @@ describe('persistência (diário)', () => {
   });
 
   it('foto enviada fica no diário e é servida', async () => {
-    const journal = new MemoryJournal();
-    const client = await signedIn(testApi(journal));
+    const store = newStore();
+    const client = await signedIn(testApi(store));
     const form = new FormData();
     const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
     form.append('file', new File([png], 'foto.png', { type: 'image/png' }));
     const result = await client.json<{ files: { id: number }[]; pet: { photoIds: number[]; mainPhotoId: number; photoUrl: string } }>('POST', '/pets/5/fotos', form, 201);
     const id = result.files[0]!.id;
     expect(result.pet).toMatchObject({ photoIds: [id], mainPhotoId: id, photoUrl: `arquivos/${id}` });
-    const again = new Client(testApi(journal));
+    const again = new Client(testApi(store));
     const file = await again.call('GET', `/arquivos/${id}`);
     expect(file.status).toBe(200);
     expect(file.headers.get('Content-Type')).toBe('image/png');
@@ -174,7 +173,7 @@ describe('persistência (diário)', () => {
 describe('latência e falhas simuladas', () => {
   it('espera entre o mínimo e o máximo; imagens e _demo não esperam; falha 100% dá 500', async () => {
     const sleep = vi.fn(async (_ms: number) => {});
-    const client = await signedIn(testApi(new MemoryJournal(), { sleep }));
+    const client = await signedIn(testApi(newStore(), { sleep }));
     await client.json('PUT', '/_demo/config', { latencyMin: 100, latencyMax: 300 });
     sleep.mockClear();
     await client.json('GET', '/unidades');
@@ -227,7 +226,7 @@ describe('agenda', () => {
 describe('PDV', () => {
   it('rascunho, itens, pagamento com tarefa lenta, estoque e recibo', async () => {
     let clock = 0;
-    const client = await signedIn(testApi(new MemoryJournal(), { clock: () => clock }));
+    const client = await signedIn(testApi(newStore(), { clock: () => clock }));
     const sale = await client.json<{ id: number; status: string }>('POST', '/vendas', { unitId: 1, customerId: 1 }, 201);
     const product = (await client.json<Page<{ id: number; price: number; stock: number }>>('GET', '/produtos?unidade=1&estoque=ok&ativo=1&size=25')).items[0]!;
     const cart = await client.json<{ total: number; items: unknown[] }>('PATCH', `/vendas/${sale.id}`, { items: [{ kind: 'produto', refId: product.id, quantity: 2 }, { kind: 'servico', refId: 1, quantity: 1, size: 'G' }] });

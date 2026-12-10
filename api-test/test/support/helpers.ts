@@ -1,17 +1,16 @@
 /*
- * Ajudantes dos testes: a API em processo (o roteador do núcleo sobre os dados em memória), com relógio fixo e
- * sem latência.
+ * Ajudantes dos testes: a API em processo (o roteador do núcleo sobre o backend da rodada, ver `backends.ts`), com
+ * relógio fixo e sem latência.
  */
 import { DEMO_PASSWORD, type Session } from 'petshop-contract';
 import type { PetshopApi } from 'petshop-core';
-import { createMemoryApi, MemoryJournal, type Journal } from 'petshop-data-memory';
+import { apiOn, newStore, type Store, type TestOptions } from './backends';
 
-/** Data-âncora dos testes. */
-export const TODAY = '2026-12-04';
+export { BACKEND, newStore, TODAY, type Store } from './backends';
 
-/** API de teste sobre um diário (padrão: novo, em memória). */
-export function testApi(journal: Journal = new MemoryJournal(), extra: { clock?: () => number; sleep?: (ms: number) => Promise<void> } = {}): PetshopApi {
-  return createMemoryApi({ journal, today: () => TODAY, now: () => `${TODAY}T11:30`, config: { latencyMin: 0, latencyMax: 0 }, ...extra });
+/** API de teste sobre uma base (padrão: nova, com a semente). */
+export function testApi(store: Store = newStore(), extra: TestOptions = {}): PetshopApi {
+  return apiOn(store, extra);
 }
 
 /** Cliente de teste: chama a API com o token guardado. */

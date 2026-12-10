@@ -1,10 +1,11 @@
 {
-  // Suíte HTTP: lê o núcleo e os dados em memória compilados (lib/).
+  // Suíte HTTP: lê o núcleo e os dados (memória e SQL) compilados (lib/).
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "exactOptionalPropertyTypes": false,
     "types": ["node"]
   },
-  "include": ["test", "vitest.config.ts", "global-setup.ts"]
+  "include": ["test", "vitest.config.ts", "vitest.projects.ts", "global-setup.ts"]
 }

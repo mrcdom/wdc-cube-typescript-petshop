@@ -4,7 +4,7 @@
  */
 import type { Page } from 'petshop-contract';
 import { describe, expect, it } from 'vitest';
-import { signedIn } from './helpers';
+import { signedIn } from '../support/helpers';
 
 type Row = { id: number; at: string; total: number };
 

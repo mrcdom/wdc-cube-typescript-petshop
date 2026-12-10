@@ -45,12 +45,15 @@ describe('memo', () => {
     expect(await neo.memo(data, 'f', [data.pets], compute)).toBe(2);
   });
 
-  it('sem version() (como no SQL), não guarda', async () => {
-    const data = seeded()('pt-BR');
+  it('sem version() (como no SQL), guarda só durante o pedido', async () => {
+    const open = seeded();
+    const data = open('pt-BR');
     let runs = 0;
     const compute = async () => ++runs;
     const unversioned = {};
     await neo.memo(data, 'k', [data.pets, unversioned], compute);
-    expect(await neo.memo(data, 'k', [data.pets, unversioned], compute)).toBe(2);
+    expect(await neo.memo(data, 'k', [data.pets, unversioned], compute)).toBe(1);
+    // outro pedido (outros dados): recalcula
+    expect(await neo.memo(open('pt-BR'), 'k', [data.pets, unversioned], compute)).toBe(2);
   });
 });

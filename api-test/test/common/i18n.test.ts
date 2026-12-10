@@ -4,7 +4,7 @@
 import { DEMO_PASSWORD } from 'petshop-contract';
 import { describe, expect, it } from 'vitest';
 import { LOCALES, money, negotiate, ptBR, Translator, type MessageKey } from 'petshop-core';
-import { signedIn, testApi } from './helpers';
+import { signedIn, testApi } from '../support/helpers';
 
 async function login(language: string | undefined, password = 'errada') {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };

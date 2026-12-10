@@ -336,7 +336,8 @@ export const reportRoutes: Route[] = [
       const campaigns = (await ctx.data.campaigns.list(new CampaignCriteria().status().ne('rascunho')))
         .filter((c) => c.bannerId)
         .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
-      const later = await visitsBetween(ctx, scope.units, `${today}T23:59\u0000`);
+      // depois de hoje = a partir do dia seguinte (os inícios têm minutos; sem sentinela de texto, que o SQL recusa)
+      const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
       const next = await Promise.all(
         todayVisits
           .concat(later.filter((v) => v.start > `${today}T23:59`))

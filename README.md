@@ -18,8 +18,18 @@ Abra <http://127.0.0.1:5181/>. Usuários (senha **`petshop`**): `ana` (gerente),
 
 ```bash
 pnpm typecheck  # todos os pacotes
-pnpm test       # apresentação (sem DOM) e suíte HTTP da API (Node)
+pnpm test       # apresentação (sem DOM) e suíte HTTP da API (Node), sobre a memória e o SQL (PGlite)
 pnpm build
+```
+
+A suíte da API (`api-test`) roda a mesma bateria sobre cada backend: memória e PGlite sempre; um PostgreSQL 19 real
+quando `PETSHOP_PG_URL` está definida (cada teste trabalha numa cópia de um banco modelo semeado, apagada no fim).
+Com o Docker (ou o Colima):
+
+```bash
+docker run -d --rm --name petshop-pg -e POSTGRES_PASSWORD=petshop -p 55433:5432 postgres:19
+PETSHOP_PG_URL=postgres://postgres:petshop@127.0.0.1:55433/postgres pnpm test
+docker stop petshop-pg
 ```
 
 ## Estrutura
@@ -30,7 +40,9 @@ core/                petshop-core — regras da API: roteador neutro (Request �
                      e repositórios (interfaces), semente determinística, mensagens (en/pt/it)
 data-memory/         petshop-data-memory — repositórios em memória (wdc-framework-memory), diário (IndexedDB) e o
                      service worker
-api-test/            petshop-api-test — suíte HTTP comum (roteador do core sobre data-memory)
+data-sql/            petshop-data-sql — esquema PostgreSQL (migrações), tabelas tipadas e repositórios sobre
+                     wdc-framework-sql, carga da semente, backend sobre wdc-framework-persistence
+api-test/            petshop-api-test — suíte HTTP comum (roteador do core sobre data-memory e sobre data-sql)
 presentation/        petshop-presentation — places, keys, presenters, scopes, domínio (só .ts, sem view)
 presentation-test/   petshop-presentation-test — testes da apresentação, sem DOM (Vitest + wdc-cube-test)
 views-solid/         petshop-views-solid — views Solid 2 + Kobalte e a partida comum (código-fonte, sem build próprio)

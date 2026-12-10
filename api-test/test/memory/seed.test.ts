@@ -7,7 +7,7 @@ import { cashOf, dates, expectedCash, generate, openHours, text, totalOf } from 
 
 const { absMinutes, dayNumber } = dates;
 const { isValidCnpj, isValidCpf, isValidEan } = text;
-import { TODAY } from './helpers';
+const TODAY = '2026-12-04';
 
 const data = generate(TODAY);
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');

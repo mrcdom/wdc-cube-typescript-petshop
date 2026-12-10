@@ -1,12 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import { apiProjects } from './vitest.projects.ts';
 
+// A suíte da API sobre cada backend (ver vitest.projects.ts).
 export default defineConfig({
   test: {
-    name: 'petshop-api',
-    // O roteador é puro: Request/Response nativos do Node.
-    environment: 'node',
-    include: ['test/**/*.test.ts'],
-    // o núcleo e os dados em memória são lidos compilados (lib/)
-    globalSetup: ['./global-setup.ts'],
+    projects: apiProjects(),
   },
 });
