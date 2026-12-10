@@ -1,0 +1,14 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- grupo de campos ---------- */
+.fieldset {
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.fieldset-legend {
+  padding: 0 6px;
+  font-weight: 700;
+  color: var(--brand-900);
+}

@@ -1,0 +1,41 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ficha */
+.product-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.product-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.product-head-text .page-title,
+.product-head-text .page-subtitle {
+  margin: 0;
+}
+.product-photo {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.product-margin {
+  display: flex;
+  align-items: center;
+  height: var(--control-h);
+  font-weight: 650;
+}
+.product-active {
+  justify-content: flex-end;
+  padding-bottom: 8px;
+}
+.product-form-actions {
+  margin-top: 16px;
+}
+.is-loading {
+  opacity: 0.6;
+}

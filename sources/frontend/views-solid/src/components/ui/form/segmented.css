@@ -1,0 +1,25 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- alternância ---------- */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+.segmented-item {
+  white-space: nowrap;
+  height: calc(var(--control-h) - 6px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented-on {
+  background: var(--surface);
+  color: var(--brand-800);
+  box-shadow: var(--shadow-1);
+}

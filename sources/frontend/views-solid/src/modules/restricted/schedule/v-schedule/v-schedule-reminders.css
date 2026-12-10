@@ -1,0 +1,44 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* lembretes */
+.reminders {
+  flex: none;
+  width: 280px;
+  overflow: auto;
+}
+.reminders-note {
+  margin: 0 0 8px;
+  font-size: 0.88em;
+}
+.reminders-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.reminders-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 6px;
+}
+.reminder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.reminder-when {
+  font-size: 0.82em;
+  font-weight: 700;
+  color: var(--brand-700);
+}

@@ -1,0 +1,95 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* a grade */
+.agenda {
+  --gutter: 54px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  overflow: auto;
+}
+.agenda-loading {
+  opacity: 0.65;
+}
+.agenda-head,
+.agenda-body {
+  display: grid;
+  grid-template-columns: var(--gutter) repeat(var(--cols), minmax(150px, 1fr));
+  min-width: min-content;
+}
+.agenda-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--line);
+}
+.agenda-col-head {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border-left: 1px solid var(--line-soft);
+  min-width: 0;
+}
+.agenda-col-head strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--brand-900);
+}
+.agenda-col-head span {
+  font-size: 0.82em;
+  color: var(--ink-mute);
+}
+.agenda-col-head.agenda-today {
+  background: var(--brand-100);
+}
+.agenda-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+.agenda-head .agenda-gutter {
+  background: var(--surface-3);
+}
+.agenda-hours {
+  position: sticky;
+  margin-top: 8px;
+}
+.agenda-hour {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  font-size: 0.78em;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.agenda-body {
+  padding: 8px 0 12px;
+}
+.agenda-col {
+  position: relative;
+  border-left: 1px solid var(--line-soft);
+}
+.agenda-col.agenda-today {
+  background: color-mix(in srgb, var(--brand-50) 70%, transparent);
+}
+.agenda-col.agenda-closed {
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, var(--surface) 8px 16px);
+}
+.agenda-col.agenda-over {
+  background: var(--brand-50);
+  box-shadow: inset 0 0 0 2px var(--brand-600);
+}
+.agenda-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line-soft);
+}

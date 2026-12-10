@@ -1,0 +1,73 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* árvore */
+.tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+.tree-row:hover {
+  background: var(--surface-2);
+}
+.tree-row-on,
+.tree-row-on:hover {
+  background: var(--brand-100);
+  color: var(--brand-900);
+  font-weight: 650;
+}
+.tree-all {
+  justify-content: space-between;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.tree-all.tree-row-on {
+  background: var(--brand-100);
+}
+.tree-twist {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.tree-label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 6px 5px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tree-label span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tree-count {
+  flex: none;
+  font-size: 0.82em;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}

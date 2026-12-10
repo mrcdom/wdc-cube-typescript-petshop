@@ -1,0 +1,17 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- paginação ---------- */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+}
+.pagination .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  background: none;
+}
+.pagination-page {
+  padding: 0 8px;
+}

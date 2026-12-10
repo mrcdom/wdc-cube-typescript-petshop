@@ -1,0 +1,30 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- caixa de seleção ---------- */
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.checkbox-control {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--ink-mute);
+  border-radius: 4px;
+  background: var(--surface);
+  color: #fff;
+}
+.checkbox-control[data-checked] {
+  border-color: var(--brand-700);
+  background: var(--brand-700);
+}
+.checkbox-input:focus-visible + .checkbox-control {
+  box-shadow: var(--focus);
+}
+.checkbox[data-disabled] {
+  opacity: 0.55;
+  cursor: default;
+}

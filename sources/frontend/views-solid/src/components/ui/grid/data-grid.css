@@ -1,0 +1,124 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- grade ---------- */
+.grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.grid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.grid-row {
+  display: grid;
+  grid-template-columns: var(--grid-cols);
+  min-width: min-content;
+  border-bottom: 1px solid var(--line-soft);
+}
+.grid-row:not(.grid-head):nth-child(odd) {
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.grid-row-click {
+  cursor: pointer;
+}
+.grid-row-click:hover,
+.grid-row-click:focus-visible {
+  background: var(--brand-50) !important;
+  box-shadow: none;
+  outline: none;
+}
+.grid-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-3);
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+.grid-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.grid-cell > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.align-right {
+  justify-content: flex-end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.align-center {
+  justify-content: center;
+}
+.grid-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.grid-sort-mark {
+  font-size: 0.85em;
+  opacity: 0.3;
+}
+.grid-sort-on {
+  opacity: 1;
+  color: var(--brand-700);
+}
+.grid-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--ink-mute);
+}
+.grid-error {
+  color: var(--danger);
+}
+.grid-loading .grid-scroll {
+  opacity: 0.6;
+  transition: opacity 200ms 150ms;
+}
+.grid-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--brand-600), transparent);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: progress-slide 1s linear infinite;
+}
+@keyframes progress-slide {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+.grid-footer {
+  border-top: 1px solid var(--line-soft);
+  padding: 6px 12px;
+}

@@ -10,7 +10,13 @@ import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { GRAPH_VIEWS, ProductCategoriesScope } from 'petshop-frontend-presentation/products';
 import { Button, Card, GraphEditor, PageHeader, Segmented, Select, TextField } from '../../../components/ui';
-import './products.css';
+/* o CSS de produtos inteiro, na mesma ordem da lista (a cascata é uma só) */
+import './v-products/v-product-list.css';
+import './v-products/category-tree.css';
+import './v-products/v-product-list-filters.css';
+import './v-products/v-product-detail.css';
+import './v-products/v-product-import.css';
+import './v-product-categories.css';
 
 // funções, e não constantes: o idioma é escolhido depois da importação
 const menu = () => [

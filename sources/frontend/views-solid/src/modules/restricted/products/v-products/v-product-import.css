@@ -1,0 +1,36 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* importação */
+.import-columns {
+  border-collapse: collapse;
+  width: 100%;
+}
+.import-columns th,
+.import-columns td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.import-columns th {
+  width: 140px;
+  white-space: nowrap;
+}
+.import-progress {
+  padding: 20px 0;
+}
+.import-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ok);
+  font-weight: 650;
+}
+.import-errors ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  max-height: 240px;
+  overflow: auto;
+  color: var(--danger);
+}

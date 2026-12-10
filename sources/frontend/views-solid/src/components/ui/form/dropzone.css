@@ -1,0 +1,32 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- área de soltar ---------- */
+.dropzone-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 110px;
+  padding: 16px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink-mute);
+  cursor: pointer;
+}
+.dropzone:hover:not(:disabled),
+.dropzone-over {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+  color: var(--brand-800);
+}
+.dropzone:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

@@ -1,0 +1,24 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- menu ---------- */
+.menu {
+  min-width: 160px;
+  padding: 4px;
+}
+.menu-item {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  outline: none;
+}
+.menu-item[data-highlighted] {
+  background: var(--brand-50);
+  color: var(--brand-900);
+}
+.menu-item[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.menu-danger {
+  color: var(--danger);
+}

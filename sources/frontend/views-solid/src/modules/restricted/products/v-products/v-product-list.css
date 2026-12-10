@@ -1,0 +1,32 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+.products {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+}
+@media (max-width: 1000px) {
+  .products {
+    grid-template-columns: 1fr;
+  }
+}
+.products-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+}
+.products-side .card-title {
+  margin-bottom: 8px;
+}
+.products-tree {
+  flex: 1 1 auto;
+  min-height: 240px;
+  overflow: auto;
+}
+.products-main {
+  min-width: 0;
+}

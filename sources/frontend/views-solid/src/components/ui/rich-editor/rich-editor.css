@@ -1,0 +1,92 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- editor rico ---------- */
+.rich {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rich-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rich-group {
+  display: flex;
+  gap: 2px;
+  padding-right: 6px;
+  border-right: 1px solid var(--line-soft);
+}
+.rich-group:last-child {
+  border-right: 0;
+}
+.rich-tool {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.rich-tool:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.rich-tool-on {
+  background: var(--brand-100);
+  color: var(--brand-800);
+}
+.rich-host .rich-content {
+  min-height: 140px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  resize: vertical;
+  outline: none;
+}
+.rich-host .rich-content:focus {
+  border-color: var(--brand-600);
+  box-shadow: var(--focus);
+}
+.rich-readonly .rich-content {
+  min-height: 0;
+  border: 0;
+  padding: 0;
+}
+.rich-content p {
+  margin: 0 0 6px;
+}
+.rich-content table,
+.rich-html table {
+  border-collapse: collapse;
+  margin: 6px 0;
+}
+.rich-content td,
+.rich-content th,
+.rich-html td,
+.rich-html th {
+  min-width: 60px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+}
+.rich-content img,
+.rich-html img {
+  max-width: 100%;
+}
+.rich-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--ink-mute);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.rich-source {
+  min-height: 180px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}

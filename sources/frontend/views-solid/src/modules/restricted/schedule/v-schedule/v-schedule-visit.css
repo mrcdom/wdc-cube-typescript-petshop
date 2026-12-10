@@ -1,0 +1,47 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* atendimento */
+.visit-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--radius);
+  border-left: 5px solid var(--card);
+  background: color-mix(in srgb, var(--card) 10%, var(--surface));
+}
+.visit-head-text {
+  gap: 4px;
+}
+.visit-head-pet {
+  font-size: 1.2em;
+  color: var(--brand-900);
+}
+.visit-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.visit-steps {
+  flex-wrap: wrap;
+}
+.timeline {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 0 0 10px;
+  border-left: 2px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+.timeline li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9em;
+}
+.timeline-note {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+}

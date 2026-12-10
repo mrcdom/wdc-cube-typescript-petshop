@@ -1,0 +1,27 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- célula editável ---------- */
+.edit-cell {
+  display: block;
+  width: 100%;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  cursor: text;
+  outline: none;
+}
+.edit-cell:hover {
+  background: var(--surface-3);
+}
+.edit-cell:focus-visible {
+  box-shadow: var(--focus);
+}
+.edit-cell-changed {
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-weight: 650;
+}
+.edit-cell-input {
+  height: 30px;
+  text-align: inherit;
+}

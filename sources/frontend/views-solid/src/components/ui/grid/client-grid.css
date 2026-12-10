@@ -1,0 +1,71 @@
+/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+
+/* ---------- grade no cliente ---------- */
+.cgrid .grid-scroll {
+  position: relative;
+}
+.cgrid-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-width: min-content;
+}
+.cgrid-top .grid-head {
+  position: static;
+}
+.cgrid-filters {
+  background: var(--surface-2);
+}
+.cgrid-filters .grid-cell {
+  padding: 4px 6px;
+  min-height: 0;
+}
+.cgrid-filter {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 0.88em;
+}
+.cgrid-body {
+  position: relative;
+  min-width: min-content;
+}
+.cgrid .cgrid-row,
+.cgrid .cgrid-group {
+  height: var(--row-h);
+}
+.cgrid .cgrid-row .grid-cell,
+.cgrid .cgrid-group .grid-cell {
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.cgrid-group {
+  background: var(--brand-50) !important;
+  color: var(--brand-900);
+}
+.cgrid-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cgrid-group .grid-cell:first-child {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+.cgrid .grid-row.cgrid-totals {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--surface-3);
+  font-weight: 700;
+  color: var(--brand-900);
+  border-top: 1px solid var(--line);
+}
