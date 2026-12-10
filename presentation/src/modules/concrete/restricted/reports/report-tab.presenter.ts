@@ -8,7 +8,8 @@
  */
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
 import type { Period } from '../../../../components/period-picker/period';
-import { formatDate, formatMoney } from '../../../../domain/index';
+import { formatMoney } from '../../../../domain/index';
+import { I18n, t } from '../../../../i18n/i18n';
 import {
   BasketReportScope,
   ReferralsReportScope,
@@ -128,7 +129,10 @@ export abstract class ReportTabPresenter<S extends ReportTabScope = ReportTabSco
 
 const api = () => ReportsApi.INSTANCE;
 const percent = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : '0%');
-const count = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`;
+/** Contagem com o substantivo no plural do idioma. */
+const count = (n: number, what: 'sales' | 'pets' | 'referrals' | 'owners' | 'people') => t(`reports.count.${what}`, { count: n });
+/** Dia e mês curtos do idioma (`04/12`, `12/04`). */
+const dayMonth = (iso: string) => I18n.INSTANCE.date(iso, { day: '2-digit', month: '2-digit' });
 
 /** Converte a árvore da API, com a dica de cada nó (`format` escreve o valor). */
 function chartTree(node: ReportTree, format: (value: number) => string, total = node.value): ChartNode {
@@ -185,7 +189,7 @@ class SalesTab extends ReportTabPresenter<SalesReportScope> {
     const series = byUnit.columns.filter((c) => c.key !== 'date').map((c) => ({ key: c.key, name: c.label }));
     this.scope.series = series;
     this.scope.rows = byUnit.rows.map((row) => {
-      const line: Record<string, number | string> = { label: formatDate(String(row['date'])).slice(0, 5) };
+      const line: Record<string, number | string> = { label: dayMonth(String(row['date'])) };
       for (const s of series) line[s.key] = Number(row[s.key]) / 100; // em reais
       return line;
     });
@@ -204,7 +208,7 @@ class SalesTab extends ReportTabPresenter<SalesReportScope> {
       .map((row) => ({
         label: row.seller,
         value: byCount ? row.count : row.value,
-        valueLabel: byCount ? count(row.count, 'venda', 'vendas') : formatMoney(row.value),
+        valueLabel: byCount ? count(row.count, 'sales') : formatMoney(row.value),
       }))
       .sort((a, b) => b.value - a.value)
       .slice(0, 10);
@@ -254,7 +258,7 @@ class TreeTab extends ReportTabPresenter<TreeReportScope> {
     super(owner, () => {
       const scope = new TreeReportScope();
       scope.kind = kind;
-      scope.caption = TREE_CAPTIONS[kind];
+      scope.caption = t(`reports.captions.${kind}`);
       return scope;
     });
   }
@@ -266,17 +270,11 @@ class TreeTab extends ReportTabPresenter<TreeReportScope> {
 
   protected fill(data: unknown): void {
     const { tree } = data as TreeReport;
-    const format = this.kind === 'pets' ? (n: number) => count(n, 'pet', 'pets') : formatMoney;
+    const format = this.kind === 'pets' ? (n: number) => count(n, 'pets') : formatMoney;
     this.scope.tree = chartTree(tree, format);
     this.scope.totalLabel = format(tree.value);
   }
 }
-
-const TREE_CAPTIONS: Record<'catalogo' | 'estoque' | 'pets', string> = {
-  catalogo: 'Vendas por categoria e produto no período (os 8 mais vendidos de cada categoria).',
-  estoque: 'Valor imobilizado em estoque (quantidade × custo) por categoria.',
-  pets: 'Pets atendidos no período por espécie e raça.',
-};
 
 /** Aba Serviços. */
 class ServicesTab extends ReportTabPresenter<ServicesReportScope> {
@@ -298,7 +296,7 @@ class ServicesTab extends ReportTabPresenter<ServicesReportScope> {
     const categories = weekly.columns.filter((c) => c.key !== 'week');
     this.scope.categories = categories.map((c) => c.label);
     this.scope.weeks = weekly.rows.map((row) => ({
-      label: formatDate(String(row['week'])).slice(0, 5),
+      label: dayMonth(String(row['week'])),
       values: categories.map((c) => Number(row[c.key])),
     }));
   }
@@ -328,8 +326,12 @@ class ReferralsTab extends ReportTabPresenter<ReferralsReportScope> {
     this.scope.top = [...report.nodes]
       .sort((a, b) => b.referrals - a.referrals)
       .slice(0, 5)
-      .map((node) => `${node.name}: ${count(node.referrals, 'indicação', 'indicações')}`);
-    this.scope.summary = `${count(report.links.length, 'indicação', 'indicações')} entre ${count(report.nodes.length, 'tutor', 'tutores')}; no grafo, as ${count(shown.size, 'pessoa', 'pessoas')} das maiores redes`;
+      .map((node) => `${node.name}: ${count(node.referrals, 'referrals')}`);
+    this.scope.summary = t('reports.referralsSummary', {
+      links: count(report.links.length, 'referrals'),
+      nodes: count(report.nodes.length, 'owners'),
+      shown: count(shown.size, 'people'),
+    });
   }
 }
 

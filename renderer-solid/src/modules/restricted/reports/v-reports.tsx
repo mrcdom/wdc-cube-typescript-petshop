@@ -19,6 +19,7 @@ import {
   type ChartNode,
   type ReportTabScope,
 } from 'petshop-presentation/reports';
+import { I18n, t } from 'petshop-presentation/i18n';
 import { hierarchy, partition } from 'd3-hierarchy';
 import { Slot } from '../../../components/slot';
 import { Button, Card, Chart, CHART_COLORS, cssVar, Icon, loadMap, PageHeader, Segmented, TabBar, type ChartOption } from '../../../components/ui';
@@ -34,7 +35,7 @@ export function ReportsView(props: ViewProps<ReportsScope>): Element {
           <Slot scope={s.periodPicker} />
         </div>
       </PageHeader>
-      <TabBar ariaLabel="Relatórios" tabs={s.tabs.map((tab) => ({ value: tab.id, label: tab.label }))} value={s.activeTab} onChange={(id) => void s.onSelectTab(id)} />
+      <TabBar ariaLabel={s.title} tabs={s.tabs.map((tab) => ({ value: tab.id, label: tab.label }))} value={s.activeTab} onChange={(id) => void s.onSelectTab(id)} />
       <div class="reports-body">
         <Slot scope={s.body} />
       </div>
@@ -44,18 +45,18 @@ export function ReportsView(props: ViewProps<ReportsScope>): Element {
 
 /** Espera e falha comuns às abas; o conteúdo só aparece depois da primeira carga. */
 function TabFrame(props: { tab: ReportTabScope; children?: Element }): Element {
-  const t = props.tab;
+  const tab = props.tab;
   return (
-    <div class={['stack', t.loading && t.ready && 'report-reloading']} aria-busy={t.loading ? 'true' : 'false'}>
-      <Show when={t.error}>
+    <div class={['stack', tab.loading && tab.ready && 'report-reloading']} aria-busy={tab.loading ? 'true' : 'false'}>
+      <Show when={tab.error}>
         <p class="form-error" role="alert">
-          {t.error}{' '}
-          <Button size="sm" onClick={() => void t.onRetry()}>
-            Tentar de novo
+          {tab.error}{' '}
+          <Button size="sm" onClick={() => void tab.onRetry()}>
+            {t('reports.retry')}
           </Button>
         </p>
       </Show>
-      <Show when={t.ready} fallback={<p class="muted">{t.loading ? 'Carregando o relatório…' : ''}</p>}>
+      <Show when={tab.ready} fallback={<p class="muted">{tab.loading ? t('reports.loading') : ''}</p>}>
         {props.children}
       </Show>
     </div>
@@ -71,9 +72,9 @@ export function SalesReportView(props: ViewProps<SalesReportScope>): Element {
   const lines = (): ChartOption => ({
     grid: { left: 52, right: 16, top: 36, bottom: 28 },
     legend: { top: 0 },
-    tooltip: { trigger: 'axis', valueFormatter: (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) },
+    tooltip: { trigger: 'axis', valueFormatter: (value: number) => I18n.INSTANCE.money(Math.round(value * 100)) },
     xAxis: { type: 'category', data: s.rows.map((row) => row.label), ...axisStyle() },
-    yAxis: { type: 'value', ...axisStyle(), axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => (value >= 1000 ? `${(value / 1000).toLocaleString('pt-BR')} mil` : value.toLocaleString('pt-BR')) } },
+    yAxis: { type: 'value', ...axisStyle(), axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => (value >= 1000 ? t('reports.thousands', { value: I18n.INSTANCE.number(value / 1000) }) : I18n.INSTANCE.number(value)) } },
     series: s.series.map((serie) => ({ type: 'line', name: serie.name, smooth: true, showSymbol: false, data: s.rows.map((row) => row[serie.key]) })),
   });
   const pie = (): ChartOption => ({
@@ -98,28 +99,28 @@ export function SalesReportView(props: ViewProps<SalesReportScope>): Element {
   });
   return (
     <TabFrame tab={s}>
-      <Card title="Vendas por unidade" actions={<strong>{s.totalLabel}</strong>}>
-        <Chart option={lines()} height={300} ariaLabel={`Vendas por unidade no período: ${s.totalLabel}`} />
+      <Card title={t('reports.sales.byUnit')} actions={<strong>{s.totalLabel}</strong>}>
+        <Chart option={lines()} height={300} ariaLabel={t('reports.sales.byUnitAria', { total: s.totalLabel })} />
       </Card>
       <div class="report-pair">
-        <Card title="Formas de pagamento">
-          <Chart option={pie()} height={260} ariaLabel="Vendas por forma de pagamento" />
+        <Card title={t('reports.sales.methods')}>
+          <Chart option={pie()} height={260} ariaLabel={t('reports.sales.methodsAria')} />
         </Card>
         <Card
-          title="Vendedores"
+          title={t('reports.sales.sellers')}
           actions={
             <Segmented
-              ariaLabel="Métrica"
+              ariaLabel={t('reports.sales.metric')}
               options={[
-                { value: 'receita', label: 'Receita' },
-                { value: 'vendas', label: 'Nº de vendas' },
+                { value: 'receita', label: t('reports.sales.revenue') },
+                { value: 'vendas', label: t('reports.sales.count') },
               ]}
               value={s.metric}
               onChange={(value) => void s.onMetric(value)}
             />
           }
         >
-          <Chart option={sellers()} height={Math.max(200, s.sellers.length * 30 + 20)} ariaLabel="Ranking de vendedores" />
+          <Chart option={sellers()} height={Math.max(200, s.sellers.length * 30 + 20)} ariaLabel={t('reports.sales.sellersAria')} />
         </Card>
       </div>
     </TabFrame>
@@ -136,10 +137,10 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
   const [mapError, setMapError] = createSignal('');
   loadMap('BR', MAP_URL).then(
     () => setMapReady(true),
-    (caught: unknown) => setMapError(`O mapa não carregou: ${String(caught)}`),
+    (caught: unknown) => setMapError(t('reports.units.mapError', { error: String(caught) })),
   );
   const valueOf = (row: { customers: number; revenue: number }) => (s.metric === 'tutores' ? row.customers : row.revenue);
-  const labelOf = (row: { customers: number; revenueLabel: string }) => (s.metric === 'tutores' ? `${row.customers.toLocaleString('pt-BR')} tutores` : row.revenueLabel);
+  const labelOf = (row: { customers: number; revenueLabel: string }) => (s.metric === 'tutores' ? t('reports.units.owners', { count: I18n.INSTANCE.number(row.customers) }) : row.revenueLabel);
   const option = (): ChartOption => {
     const byUf = new Map(s.states.map((row) => [row.id.replace(/^BR-/, ''), row]));
     return {
@@ -147,7 +148,7 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
         trigger: 'item',
         formatter: (p: { name: string }) => {
           const row = byUf.get(p.name);
-          return row ? `${row.state}: ${labelOf(row)}` : `${p.name}: sem unidade`;
+          return row ? `${row.state}: ${labelOf(row)}` : t('reports.units.noUnit', { name: p.name });
         },
       },
       visualMap: {
@@ -156,9 +157,9 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
         left: 8,
         bottom: 8,
         calculable: false,
-        text: ['maior', 'menor'],
+        text: [t('reports.units.higher'), t('reports.units.lower')],
         inRange: { color: [cssVar('--brand-100'), cssVar('--brand-700')] },
-        formatter: (value: number) => (s.metric === 'tutores' ? Math.round(value).toLocaleString('pt-BR') : `R$ ${Math.round(value / 100000).toLocaleString('pt-BR')} mil`),
+        formatter: (value: number) => s.metric === 'tutores' ? I18n.INSTANCE.number(Math.round(value)) : t('reports.moneyThousands', { value: I18n.INSTANCE.number(Math.round(value / 100000)) }),
       },
       series: [
         {
@@ -178,31 +179,31 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
     <TabFrame tab={s}>
       <div class="report-pair">
         <Card
-          title="Mapa por estado"
+          title={t('reports.units.map')}
           actions={
             <Segmented
-              ariaLabel="Métrica do mapa"
+              ariaLabel={t('reports.units.mapMetric')}
               options={[
-                { value: 'faturamento', label: 'Faturamento' },
-                { value: 'tutores', label: 'Tutores' },
+                { value: 'faturamento', label: t('reports.units.revenue') },
+                { value: 'tutores', label: t('reports.units.ownersColumn') },
               ]}
               value={s.metric}
               onChange={(value) => void s.onMetric(value)}
             />
           }
         >
-          <Show when={mapReady()} fallback={<p class={mapError() ? 'form-error' : 'muted'}>{mapError() || 'Carregando o mapa…'}</p>}>
-            <Chart option={option()} height={460} ariaLabel={`${s.metricLabel} por estado`} />
+          <Show when={mapReady()} fallback={<p class={mapError() ? 'form-error' : 'muted'}>{mapError() || t('reports.units.loadingMap')}</p>}>
+            <Chart option={option()} height={460} ariaLabel={t('reports.units.mapAria', { metric: s.metricLabel })} />
           </Show>
-          <p class="muted tile-legend">{s.metricLabel}. Estados sem unidade ficam em cinza. Malha: IBGE.</p>
+          <p class="muted tile-legend">{t('reports.units.legend', { metric: s.metricLabel })}</p>
         </Card>
-        <Card title="Estados">
+        <Card title={t('reports.units.states')}>
           <table class="report-table">
             <thead>
               <tr>
-                <th>Estado</th>
-                <th class="num">Tutores</th>
-                <th class="num">Faturamento</th>
+                <th>{t('reports.units.state')}</th>
+                <th class="num">{t('reports.units.ownersColumn')}</th>
+                <th class="num">{t('reports.units.revenue')}</th>
               </tr>
             </thead>
             <tbody>
@@ -210,7 +211,7 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
                 {(row) => (
                   <tr>
                     <td>{row.state}</td>
-                    <td class="num">{row.customers.toLocaleString('pt-BR')}</td>
+                    <td class="num">{I18n.INSTANCE.number(row.customers)}</td>
                     <td class="num">{row.revenueLabel}</td>
                   </tr>
                 )}
@@ -254,9 +255,9 @@ function TreeTable(props: { root: ChartNode }): Element {
     <table class="report-table tree-table">
       <thead>
         <tr>
-          <th>Nome</th>
-          <th class="num">Valor</th>
-          <th class="num">Participação</th>
+          <th>{t('reports.tree.name')}</th>
+          <th class="num">{t('reports.tree.value')}</th>
+          <th class="num">{t('reports.tree.share')}</th>
         </tr>
       </thead>
       <tbody>
@@ -265,7 +266,7 @@ function TreeTable(props: { root: ChartNode }): Element {
             <tr>
               <td style={{ 'padding-left': `${8 + row.depth * 18}px` }}>
                 <Show when={row.node.children.length} fallback={<span class="tree-pad" />}>
-                  <button type="button" class="tree-twist" aria-expanded={open().has(row.node.id) ? 'true' : 'false'} aria-label={`Abrir ${row.node.name}`} onClick={() => toggle(row.node.id)}>
+                  <button type="button" class="tree-twist" aria-expanded={open().has(row.node.id) ? 'true' : 'false'} aria-label={t('reports.tree.open', { name: row.node.name })} onClick={() => toggle(row.node.id)}>
                     <Icon name={open().has(row.node.id) ? 'chevron-down' : 'chevron-right'} size={14} />
                   </button>
                 </Show>
@@ -303,7 +304,7 @@ function Icicle(props: { root: ChartNode; height?: number }): Element {
     return CHART_COLORS[(branch.parent?.children?.indexOf(branch) ?? 0) % CHART_COLORS.length]!;
   };
   return (
-    <svg class="icicle" viewBox={`0 0 ${W} ${H()}`} role="img" aria-label={`Icicle de ${shown().name}`}>
+    <svg class="icicle" viewBox={`0 0 ${W} ${H()}`} role="img" aria-label={t('reports.tree.icicle', { name: shown().name })}>
       <For each={boxes()}>
         {(box) => {
           const width = () => box.x1 - box.x0;
@@ -361,20 +362,20 @@ export function TreeReportView(props: ViewProps<TreeReportScope>): Element {
     <TabFrame tab={s}>
       <Card title={s.caption} actions={<strong>{s.totalLabel}</strong>}>
         <Show when={s.kind !== 'estoque'}>
-          <p class="muted report-hint">{s.kind === 'pets' ? 'Clique num setor para ampliá-lo; clique no centro para voltar.' : 'Clique numa área para entrar; o caminho embaixo volta.'}</p>
+          <p class="muted report-hint">{s.kind === 'pets' ? t('reports.tree.petsHint') : t('reports.tree.treemapHint')}</p>
         </Show>
         <Show when={s.tree}>
           {(tree) => (
             <Show when={s.kind === 'estoque'} fallback={<Chart option={option()} height={440} ariaLabel={s.caption} />}>
               <Icicle root={tree()} height={380} />
-              <p class="muted">Clique num bloco para ampliar; clique na faixa de cima para voltar.</p>
+              <p class="muted">{t('reports.tree.icicleHint')}</p>
             </Show>
           )}
         </Show>
       </Card>
       <Show when={s.tree}>
         {(tree) => (
-          <Card title="Detalhe">
+          <Card title={t('reports.tree.detail')}>
             <TreeTable root={tree()} />
           </Card>
         )}
@@ -396,22 +397,22 @@ export function ServicesReportView(props: ViewProps<ServicesReportScope>): Eleme
     legend: { top: 0 },
     tooltip: { trigger: 'axis' },
     xAxis: { type: 'category', data: s.weeks.map((week) => week.label), ...axisStyle() },
-    yAxis: { type: 'value', ...axisStyle(), axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => value.toLocaleString('pt-BR') } },
+    yAxis: { type: 'value', ...axisStyle(), axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => I18n.INSTANCE.number(value) } },
     series: s.categories.map((name, index) => ({ type: 'bar', name, stack: 'total', data: s.weeks.map((week) => week.values[index] ?? 0), barMaxWidth: 28 })),
   });
   return (
     <TabFrame tab={s}>
       <div class="report-pair">
-        <Card title="Receita: categoria → serviço → porte" actions={<strong>{s.totalLabel}</strong>}>
-          <Chart option={revenue()} height={380} ariaLabel={`Receita de serviços: ${s.totalLabel}`} />
+        <Card title={t('reports.services.revenue')} actions={<strong>{s.totalLabel}</strong>}>
+          <Chart option={revenue()} height={380} ariaLabel={t('reports.services.revenueAria', { total: s.totalLabel })} />
         </Card>
-        <Card title="Atendimentos por semana">
-          <Chart option={weeks()} height={380} ariaLabel="Atendimentos por semana e categoria" />
+        <Card title={t('reports.services.weekly')}>
+          <Chart option={weeks()} height={380} ariaLabel={t('reports.services.weeklyAria')} />
         </Card>
       </div>
       <Show when={s.revenue}>
         {(root) => (
-          <Card title="Detalhe">
+          <Card title={t('reports.tree.detail')}>
             <TreeTable root={root()} />
           </Card>
         )}
@@ -427,7 +428,7 @@ export function ReferralsReportView(props: ViewProps<ReferralsReportScope>): Ele
   const option = (): ChartOption => {
     const ids = new Set(s.nodes.map((node) => node.id));
     return {
-      tooltip: { formatter: (p: { dataType: string; data: { name?: string; referrals?: number } }) => (p.dataType === 'node' ? `${p.data.name}: ${p.data.referrals} indicações` : '') },
+      tooltip: { formatter: (p: { dataType: string; data: { name?: string; referrals?: number } }) => (p.dataType === 'node' ? t('reports.referrals.node', { name: p.data.name, count: p.data.referrals }) : '') },
       series: [
         {
           type: 'graph',
@@ -456,10 +457,10 @@ export function ReferralsReportView(props: ViewProps<ReferralsReportScope>): Ele
   return (
     <TabFrame tab={s}>
       <div class="report-graph">
-        <Card title="Quem indicou quem" actions={<span class="muted">{s.summary}</span>}>
-          <Chart option={option()} height={520} ariaLabel={`Grafo de indicações: ${s.summary}`} />
+        <Card title={t('reports.referrals.who')} actions={<span class="muted">{s.summary}</span>}>
+          <Chart option={option()} height={520} ariaLabel={t('reports.referrals.graphAria', { summary: s.summary })} />
         </Card>
-        <Card title="Quem mais indicou">
+        <Card title={t('reports.referrals.top')}>
           <ol class="report-top">
             <For each={s.top}>{(line) => <li>{line}</li>}</For>
           </ol>
@@ -479,7 +480,7 @@ export function BasketReportView(props: ViewProps<BasketReportScope>): Element {
     const max = Math.max(1, ...others.map((node) => node.weight));
     const R = 180;
     return {
-      tooltip: { formatter: (p: { dataType: string; data: { name?: string; weight?: number; center?: boolean } }) => (p.dataType === 'node' ? (p.data.center ? p.data.name : `${p.data.name}: ${p.data.weight} vendas juntas`) : '') },
+      tooltip: { formatter: (p: { dataType: string; data: { name?: string; weight?: number; center?: boolean } }) => (p.dataType === 'node' ? (p.data.center ? p.data.name : t('reports.basket.together', { name: p.data.name, count: p.data.weight })) : '') },
       series: [
         {
           type: 'graph',
@@ -511,11 +512,11 @@ export function BasketReportView(props: ViewProps<BasketReportScope>): Element {
   };
   return (
     <TabFrame tab={s}>
-      <Card title={s.centerName ? `Saem junto com: ${s.centerName}` : 'Comprados juntos'} actions={<span class="muted">Clique num produto para pô-lo no centro.</span>}>
+      <Card title={s.centerName ? t('reports.basket.withCenter', { name: s.centerName }) : t('reports.tabs.cesta')} actions={<span class="muted">{t('reports.basket.hint')}</span>}>
         <Chart
           option={option()}
           height={520}
-          ariaLabel={`Produtos comprados junto com ${s.centerName}`}
+          ariaLabel={t('reports.basket.aria', { name: s.centerName })}
           onClick={(p) => {
             const id = Number((p.data as { id?: string } | undefined)?.id);
             if (id && id !== s.nodes.find((node) => node.center)?.id) void s.onCenter(id);

@@ -5,6 +5,7 @@
  * contas) e, ao lado, o texto de leitura já formatado (dicas, totais).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../i18n/i18n';
 import type { MapMetric, SalesMetric } from './tabs';
 
 /** Base das abas: espera e falha da carga. */
@@ -92,7 +93,7 @@ export class UnitsReportScope extends ReportTabScope {
 
   /** Nome da métrica, para a legenda. */
   get metricLabel(): string {
-    return this.metric === 'tutores' ? 'Tutores cadastrados' : 'Faturamento no período';
+    return this.metric === 'tutores' ? t('reports.units.customers') : t('reports.units.revenueInPeriod');
   }
 }
 

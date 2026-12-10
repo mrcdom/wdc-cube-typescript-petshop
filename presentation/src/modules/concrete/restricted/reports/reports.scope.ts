@@ -4,6 +4,7 @@
  * Scope de `/loja/relatorios` (Relatórios): as abas, a ativa (o seu scope no corpo) e o seletor de período.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
+import { t } from '../../../../i18n/i18n';
 import type { PeriodPickerScope } from '../../../../components/period-picker/period-picker.scope';
 import type { ReportTabScope } from './report-tab.scope';
 
@@ -16,7 +17,7 @@ export interface ReportTabOption {
 /** Tela relatórios (`/loja/relatorios`). */
 @Observable
 export class ReportsScope extends Scope {
-  @observe() title = 'Relatórios';
+  @observe() title = t('reports.title');
   /** As abas, na ordem. */
   @observe() tabs: readonly ReportTabOption[] = [];
   /** A aba ativa (do endereço). */

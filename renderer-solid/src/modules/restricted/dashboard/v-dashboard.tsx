@@ -17,6 +17,7 @@ import {
   SalesCardScope,
   type DashCardScope,
 } from 'petshop-presentation/dashboard';
+import { I18n, t } from 'petshop-presentation/i18n';
 import { Slot } from '../../../components/slot';
 import { Button, Chart, cssVar, Icon, MenuButton, PageHeader, type ChartOption } from '../../../components/ui';
 import './dashboard.css';
@@ -32,11 +33,11 @@ export function DashboardView(props: ViewProps<DashboardScope>): Element {
         actions={
           <>
             <Show when={s.hidden.length}>
-              <MenuButton label="Adicionar cartão" actions={s.hidden.map((card) => ({ label: card.label, onSelect: () => void s.onAddCard(card.id) }))} />
+              <MenuButton label={t('dashboard.addCard')} actions={s.hidden.map((card) => ({ label: card.label, onSelect: () => void s.onAddCard(card.id) }))} />
             </Show>
             <Show when={!s.isDefault}>
               <Button size="sm" variant="ghost" onClick={() => void s.onResetCards()}>
-                Restaurar cartões
+                {t('dashboard.resetCards')}
               </Button>
             </Show>
           </>
@@ -50,7 +51,7 @@ export function DashboardView(props: ViewProps<DashboardScope>): Element {
         <p class="form-error" role="alert">
           {s.error}{' '}
           <Button size="sm" onClick={() => void s.onRetry()}>
-            Tentar de novo
+            {t('dashboard.retry')}
           </Button>
         </p>
       </Show>
@@ -58,7 +59,7 @@ export function DashboardView(props: ViewProps<DashboardScope>): Element {
         <For each={s.cards}>{(card) => <Slot scope={card} />}</For>
       </div>
       <Show when={!s.cards.length}>
-        <p class="muted">Nenhum cartão no painel. Use "Adicionar cartão".</p>
+        <p class="muted">{t('dashboard.empty')}</p>
       </Show>
     </div>
   );
@@ -74,13 +75,13 @@ function Frame(props: { card: DashCardScope; class?: string; action?: Element; c
         <div class="spacer" />
         {props.action}
         <div class="dash-tools">
-          <button type="button" class="icon-btn" aria-label={`Subir ${c.title}`} disabled={c.first} onClick={() => void c.onMoveUp()}>
+          <button type="button" class="icon-btn" aria-label={t('dashboard.moveUp', { title: c.title })} disabled={c.first} onClick={() => void c.onMoveUp()}>
             ↑
           </button>
-          <button type="button" class="icon-btn" aria-label={`Descer ${c.title}`} disabled={c.last} onClick={() => void c.onMoveDown()}>
+          <button type="button" class="icon-btn" aria-label={t('dashboard.moveDown', { title: c.title })} disabled={c.last} onClick={() => void c.onMoveDown()}>
             ↓
           </button>
-          <button type="button" class="icon-btn" aria-label={`Tirar ${c.title} do painel`} onClick={() => void c.onRemove()}>
+          <button type="button" class="icon-btn" aria-label={t('dashboard.remove', { title: c.title })} onClick={() => void c.onRemove()}>
             <Icon name="close" size={14} />
           </button>
         </div>
@@ -118,21 +119,21 @@ export function AgendaCardView(props: ViewProps<AgendaCardScope>): Element {
         anchor: { show: false },
         title: { offsetCenter: [0, '30%'], fontSize: 12, color: cssVar('--ink-mute') },
         detail: { offsetCenter: [0, '-5%'], fontSize: 26, fontWeight: 700, color: cssVar('--brand-900'), formatter: '{value}%' },
-        data: [{ value: s.occupancyPercent, name: 'ocupação' }],
+        data: [{ value: s.occupancyPercent, name: t('dashboard.agenda.occupancy') }],
       },
     ],
   });
   return (
-    <Frame card={s} class="dash-wide" action={linkAction('Abrir a agenda', () => void s.onOpenSchedule())}>
+    <Frame card={s} class="dash-wide" action={linkAction(t('dashboard.agenda.open'), () => void s.onOpenSchedule())}>
       <div class="agenda-card">
         <div class="agenda-card-gauge">
-          <Chart option={gauge()} height={150} ariaLabel={`Ocupação dos profissionais: ${s.occupancyPercent}%`} />
-          <strong class="agenda-card-total">{s.total} atendimentos</strong>
+          <Chart option={gauge()} height={150} ariaLabel={t('dashboard.agenda.occupancyAria', { percent: s.occupancyPercent })} />
+          <strong class="agenda-card-total">{t('dashboard.agenda.total', { count: s.total })}</strong>
           <span class="muted">{s.statusLine}</span>
         </div>
         <div class="agenda-card-next">
-          <div class="field-label">Próximos</div>
-          <Show when={s.next.length} fallback={<p class="muted">Nada mais hoje.</p>}>
+          <div class="field-label">{t('dashboard.agenda.next')}</div>
+          <Show when={s.next.length} fallback={<p class="muted">{t('dashboard.agenda.nothingMore')}</p>}>
             <ul class="next-list">
               <For each={s.next}>
                 {(visit) => (
@@ -169,27 +170,27 @@ export function SalesCardView(props: ViewProps<SalesCardScope>): Element {
     yAxis: {
       type: 'value',
       splitLine: { lineStyle: { color: cssVar('--line-soft') } },
-      axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => (value >= 1000 ? `${Math.round(value / 1000)} mil` : String(value)) },
+      axisLabel: { color: cssVar('--ink-mute'), formatter: (value: number) => (value >= 1000 ? t('dashboard.sales.thousands', { value: I18n.INSTANCE.number(Math.round(value / 1000)) }) : I18n.INSTANCE.number(value)) },
     },
     series: [{ type: 'bar', data: s.daily.map((day) => day.reais), itemStyle: { color: cssVar('--brand-600'), borderRadius: [3, 3, 0, 0] }, barMaxWidth: 18 }],
   });
   return (
-    <Frame card={s} class="dash-wide" action={linkAction('Ver vendas', () => void s.onOpenSales())}>
+    <Frame card={s} class="dash-wide" action={linkAction(t('dashboard.sales.open'), () => void s.onOpenSales())}>
       <div class="kpis dash-kpis">
         <div class="kpi">
           <strong>{s.revenueLabel}</strong>
-          <span>hoje, em {s.count} vendas</span>
+          <span>{t('dashboard.sales.today', { count: s.count })}</span>
         </div>
         <div class="kpi">
           <strong>{s.ticketLabel}</strong>
-          <span>ticket médio</span>
+          <span>{t('dashboard.sales.ticket')}</span>
         </div>
         <div class="kpi">
           <strong>{s.periodTotalLabel}</strong>
           <span>{s.periodLabel}</span>
         </div>
       </div>
-      <Chart option={option()} height={200} ariaLabel={`Faturamento diário, ${s.periodLabel}: ${s.periodTotalLabel}`} />
+      <Chart option={option()} height={200} ariaLabel={t('dashboard.sales.aria', { period: s.periodLabel, total: s.periodTotalLabel })} />
     </Frame>
   );
 }
@@ -219,9 +220,7 @@ export function GoalCardView(props: ViewProps<GoalCardScope>): Element {
         <Ring ratio={s.ratio} label={s.ratioLabel} />
         <div class="stack goal-text">
           <strong>{s.ratioLabel}</strong>
-          <span>
-            {s.achievedLabel} de {s.monthlyLabel}
-          </span>
+          <span>{t('dashboard.goal.achievedOf', { achieved: s.achievedLabel, monthly: s.monthlyLabel })}</span>
           <span class="muted">{s.remainingLabel}</span>
         </div>
       </div>
@@ -242,8 +241,8 @@ export function CampaignsCardView(props: ViewProps<CampaignsCardScope>): Element
   onCleanup(() => clearInterval(timer));
   return (
     <Frame card={s}>
-      <Show when={s.banners.length} fallback={<p class="muted">Nenhuma campanha no ar.</p>}>
-        <div class="carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carrossel">
+      <Show when={s.banners.length} fallback={<p class="muted">{t('dashboard.campaigns.empty')}</p>}>
+        <div class="carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription={t('dashboard.campaigns.carousel')}>
           <For each={s.banners}>
             {(banner, i) => (
               <button
@@ -261,7 +260,7 @@ export function CampaignsCardView(props: ViewProps<CampaignsCardScope>): Element
           <div class="carousel-dots">
             <For each={s.banners}>
               {(banner, i) => (
-                <button type="button" class={['carousel-dot', i() === current() && 'carousel-dot-on']} aria-label={`Mostrar ${banner.title}`} onClick={() => setIndex(i())} />
+                <button type="button" class={['carousel-dot', i() === current() && 'carousel-dot-on']} aria-label={t('dashboard.campaigns.show', { title: banner.title })} onClick={() => setIndex(i())} />
               )}
             </For>
           </div>
@@ -276,7 +275,7 @@ export function ProductsCardView(props: ViewProps<ProductsCardScope>): Element {
   const s = props.scope;
   return (
     <Frame card={s}>
-      <Show when={s.products.length} fallback={<p class="muted">Sem vendas no período.</p>}>
+      <Show when={s.products.length} fallback={<p class="muted">{t('dashboard.products.empty')}</p>}>
         <div class="tag-cloud dash-cloud">
           <For each={s.products}>
             {(product) => (
@@ -295,8 +294,8 @@ export function ProductsCardView(props: ViewProps<ProductsCardScope>): Element {
 export function AlertsCardView(props: ViewProps<AlertsCardScope>): Element {
   const s = props.scope;
   return (
-    <Frame card={s} action={linkAction('Abrir o estoque', () => void s.onOpenStock())}>
-      <Show when={!s.clear} fallback={<p class="dash-ok">Estoque em ordem.</p>}>
+    <Frame card={s} action={linkAction(t('dashboard.alerts.open'), () => void s.onOpenStock())}>
+      <Show when={!s.clear} fallback={<p class="dash-ok">{t('dashboard.alerts.ok')}</p>}>
         <ul class="alerts">
           <li class={s.lowStock ? 'alert-warn' : undefined}>{s.lowStockLabel}</li>
           <li class={s.expiring ? 'alert-danger' : undefined}>{s.expiringLabel}</li>
