@@ -11,7 +11,7 @@ import { SIZE_CODES, SIZE_LABELS, SPECIES_IDS, SPECIES_LABELS, type SpeciesId } 
 import type { PetListView } from '../pets.key';
 
 /** Pets por página. */
-export const PET_PAGE_SIZE = 25;
+export const PET_PAGE_SIZE = 25 as const;
 
 /** Tela pets (`/loja/pets/lista`). */
 @Observable

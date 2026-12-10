@@ -7,11 +7,12 @@
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
 import type { RootPresenter } from '../../../../../root.presenter';
-import { CustomersApi } from '../../customers.api';
 import { CustomerListKeys } from '../../list/customer-list.key';
 import { CustomerDetailKeys } from '../customer-detail.key';
 import { CustomerDeleteKeys } from './customer-delete.key';
 import { CustomerDeleteScope } from './customer-delete.scope';
+import { apiSession } from '../../../../../../infra/index';
+import { CustomerDelete } from 'petshop-api';
 
 /** Perfis que excluem tutores. */
 const DELETERS = ['gerente', 'recepcao'];
@@ -61,7 +62,7 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
     this.scope.deleting = true;
     this.scope.error = undefined;
     try {
-      await CustomersApi.INSTANCE.remove(id);
+      await new CustomerDelete().id(id).run(apiSession());
       // a lista do conceito volta com os filtros dela e busca de novo (é outro presenter)
       await new CustomerListKeys(this.app).flip();
     } catch (caught) {

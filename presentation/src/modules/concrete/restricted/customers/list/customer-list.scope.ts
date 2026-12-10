@@ -6,13 +6,13 @@
 import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { SortTerm } from '../../../../../domain/index';
-import type { CustomerSituation } from '../customers.api';
 import {
   CUSTOMER_PAGE_SIZE,
   CUSTOMER_STATUS_CODES,
   CUSTOMER_STATUS_LABELS,
   type CustomerStatus,
 } from '../customers-table';
+import type { CustomerSituation } from 'petshop-api';
 
 /** Pedido de consulta vindo da grade: ordem (códigos das colunas) e página (a partir de 1). */
 export interface CustomerGridQuery {

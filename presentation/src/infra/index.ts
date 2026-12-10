@@ -6,5 +6,5 @@
  */
 export { Clock } from './clock';
 export { FileSaver, type SaveFile } from './files';
-export { apiSession, HttpClient, type HttpMethod } from './http';
+export { apiSession, apiUrl, HttpClient, type HttpMethod } from './http';
 export { readStored, writeStored } from './storage';

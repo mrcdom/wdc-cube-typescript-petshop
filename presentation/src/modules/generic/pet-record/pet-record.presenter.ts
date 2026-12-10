@@ -8,7 +8,6 @@
 import { I18n, t } from '../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, type Vaccine } from '../../../domain/index';
-import { PetsApi, type PetRow } from '../../concrete/restricted/pets/pets.api';
 import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel, srdLabel } from '../../concrete/restricted/pets/pet-vocabulary';
 import type { RootPresenter } from '../../root.presenter';
 import type { PetRecordHost, PetRecordKeys, PetRecordMount, PetRecordTab } from './pet-record.contract';
@@ -21,6 +20,8 @@ import { PetPhotosTabPresenter } from './tabs/pet-photos-tab.presenter';
 import { PetSummaryTabPresenter } from './tabs/pet-summary-tab.presenter';
 import { PetVaccinesTabPresenter } from './tabs/pet-vaccines-tab.presenter';
 import { PetWeightTabPresenter } from './tabs/pet-weight-tab.presenter';
+import { apiSession, apiUrl } from '../../../infra/index';
+import { PetGet, type PetRow } from 'petshop-api';
 
 /** O que a montagem diz a cada viagem (lido em toda chamada, regra 1). */
 interface MountContext {
@@ -79,7 +80,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
         this.afterCommit(() => {
           const token = this.begin();
           return this.deliver(
-            PetsApi.INSTANCE.get(petId),
+            new PetGet().id(petId).run(apiSession()).then((o) => o.pet),
             (loaded) => this.apply(token, loaded),
             (caught) => this.fail(token, caught),
           );
@@ -230,7 +231,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     if (petId === undefined) return;
     const token = this.begin();
     try {
-      this.apply(token, await PetsApi.INSTANCE.get(petId));
+      this.apply(token, (await new PetGet().id(petId).run(apiSession())).pet);
     } catch (caught) {
       this.fail(token, caught);
     }
@@ -272,7 +273,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
           .filter(Boolean)
           .join(' · ')
       : '';
-    s.photoUrl = row ? PetsApi.INSTANCE.fileUrl(row.photoUrl) : '';
+    s.photoUrl = row ? apiUrl(row.photoUrl) : '';
     s.customerId = row?.customerId ?? (s.isNew ? this.context().customerId : undefined);
     s.customerName = row?.customerName ?? '';
   }

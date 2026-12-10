@@ -10,8 +10,9 @@
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { ApiError } from '../../domain/index';
-import { CustomersApi } from '../../modules/concrete/restricted/customers/customers.api';
 import { AddressFormScope, COMPLEMENT_MAX } from './address-form.scope';
+import { apiSession } from '../../infra/index';
+import { CepGet } from 'petshop-api';
 
 /** O endereço como o cadastro o guarda. */
 export interface AddressValue {
@@ -123,7 +124,7 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
     const token = ++this.pending;
     this.scope.looking = true;
     try {
-      const found = await CustomersApi.INSTANCE.cep(cep);
+      const found = (await new CepGet().cep(cep).run(apiSession())).address;
       if (token !== this.pending) return;
       this.scope.city = found.city;
       this.scope.state = found.state;

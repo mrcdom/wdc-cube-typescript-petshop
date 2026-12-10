@@ -6,8 +6,8 @@
  * outro), então os dois publicam os mesmos nomes sem criar dois donos (padrão do genérico).
  */
 import type { FlipIntent, ScopeSlot } from 'wdc-cube';
-import type { PetRow } from '../../concrete/restricted/pets/pets.api';
 import type { RootPresenter } from '../../root.presenter';
+import type { PetRow } from 'petshop-api';
 
 /** Abas da ficha do pet, na ordem da barra (a primeira é a padrão). */
 export const PET_RECORD_TABS = ['resumo', 'dados', 'vacinas', 'prontuario', 'peso', 'genealogia', 'fotos'] as const;

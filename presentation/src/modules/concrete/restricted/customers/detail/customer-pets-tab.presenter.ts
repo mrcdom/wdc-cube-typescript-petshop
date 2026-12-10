@@ -8,14 +8,14 @@
 import { I18n, t } from '../../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { petCardOf } from '../../pets/pet-card';
-import type { PetRow } from '../../pets/pets.api';
-import { CustomersApi, type CustomerRow } from '../customers.api';
 import { reuseRows } from '../../../../../domain/index';
 import type { CustomerDetailKeys } from './customer-detail.key';
 import type { CustomerDetailPresenter } from './customer-detail.presenter';
 import { CustomerPetsTabScope } from './customer-pets-tab.scope';
 import type { CustomerTabPresenter } from './customer-tab';
 import { CustomerPetKeys } from './pet/customer-pet.key';
+import { apiSession } from '../../../../../infra/index';
+import { CustomerPetQuery, type CustomerRow, type PetRow } from 'petshop-api';
 
 /** Perfis que cadastram pets. */
 const WRITERS = ['gerente', 'recepcao', 'veterinario'];
@@ -44,7 +44,7 @@ export class CustomerPetsTabPresenter
     this.afterCommit(() => {
       const token = this.begin(customerId);
       return this.deliver(
-        CustomersApi.INSTANCE.pets(customerId),
+        new CustomerPetQuery().id(customerId).run(apiSession()).then((o) => o.pets),
         (rows) => this.apply(token, rows),
         (caught) => this.fail(token, caught),
       );
@@ -65,7 +65,7 @@ export class CustomerPetsTabPresenter
     if (customerId === undefined) return;
     const token = this.begin(customerId);
     try {
-      this.apply(token, await CustomersApi.INSTANCE.pets(customerId));
+      this.apply(token, (await new CustomerPetQuery().id(customerId).run(apiSession())).pets);
     } catch (caught) {
       this.fail(token, caught);
     }

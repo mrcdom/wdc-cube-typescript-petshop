@@ -5,9 +5,9 @@
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import { PET_RECORD_TABS, type PetRecordKeys, type PetRecordTab } from '../../../../generic/pet-record/pet-record.contract';
-import type { PetRow } from '../pets.api';
 import type { RootPresenter } from '../../../../root.presenter';
 import { PetsKeys } from '../pets.key';
+import type { PetRow } from 'petshop-api';
 
 /** Prefixo dos nomes deste arquivo — único no aplicativo. */
 const PREFIX = 'pf';

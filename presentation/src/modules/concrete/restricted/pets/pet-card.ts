@@ -5,8 +5,9 @@
  */
 import type { Scope } from 'wdc-cube';
 import { PetCardScope } from './pet-card.scope';
-import { PetsApi, type PetRow } from './pets.api';
 import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel, srdLabel } from './pet-vocabulary';
+import { apiUrl } from '../../../../infra/index';
+import type { PetRow } from 'petshop-api';
 
 /**
  * Preenche o cartão (reaproveitado, se houver) com TODOS os campos (regra 16). A ação de abrir é
@@ -28,7 +29,7 @@ export function petCardOf(
   card.size = row.size;
   card.sizeLabel = SIZE_LABELS[row.size];
   card.customerName = row.customerName;
-  card.photoUrl = PetsApi.INSTANCE.fileUrl(row.photoUrl);
+  card.photoUrl = apiUrl(row.photoUrl);
   card.neutered = row.neutered;
   if (!reuse) {
     card.onOpen = open(row);

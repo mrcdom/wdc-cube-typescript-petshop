@@ -8,13 +8,14 @@ import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError, formatDate } from '../../../../domain/index';
 import { kgNumber, todayIso, weightLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
-import { PetsApi, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canEditPet } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { isoOfDate } from './pet-dates';
 import { PetWeightTabScope, type WeightPoint } from './pet-weight-tab.scope';
+import { apiSession } from '../../../../infra/index';
+import { type PetRow, PetUpdate } from 'petshop-api';
 
 
 /** As pesagens para leitura, em ordem de data, com a variação de uma para a outra. */
@@ -89,7 +90,7 @@ export class PetWeightTabPresenter
     s.saving = true;
     s.error = undefined;
     try {
-      const saved = await PetsApi.INSTANCE.update(pet.id, { weights });
+      const saved = (await new PetUpdate().id(pet.id).fields({ weights }).run(apiSession())).pet;
       await this.owner.petChanged(saved); // o cabeçalho, o resumo e esta aba seguem
       return true;
     } catch (caught) {

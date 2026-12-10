@@ -12,11 +12,12 @@ import type { RootPresenter } from '../../../../root.presenter';
 import { PetDetailKeys } from '../detail/pet-detail.key';
 import { petCardOf } from '../pet-card';
 import { todayIso, type SpeciesId } from '../pet-vocabulary';
-import { PetsApi, type PetRow } from '../pets.api';
 import type { PetListView } from '../pets.key';
 import type { PetsPresenter, PetsWhere } from '../pets.presenter';
 import { PetListKeys } from './pet-list.key';
 import { PET_PAGE_SIZE, PetListScope } from './pet-list.scope';
+import { PetQuery, type PetRow } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
 
 /** Espera da digitação antes de buscar. */
 const TYPING_DELAY = 400;
@@ -166,7 +167,15 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
   // :: Carga
 
   private query(where: PetsWhere): Promise<Page<PetRow>> {
-    return PetsApi.INSTANCE.list({ search: where.search, species: where.species, size: where.size, page: where.page, pageSize: PET_PAGE_SIZE });
+    return new PetQuery()
+      .search(where.search || undefined)
+      .species(where.species || undefined)
+      .animalSize(where.size || undefined)
+      .page(Math.max(0, where.page - 1))
+      .size(PET_PAGE_SIZE)
+      .sort([{ field: 'name', desc: false }])
+      .run(apiSession())
+      .then((o) => o.page);
   }
 
   private begin(where: PetsWhere): number {

@@ -11,9 +11,10 @@ import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { AddressFormPresenter } from '../../../../components/address-form/address-form.presenter';
 import { CustomerPickerPresenter, customerOptionLabel } from '../../../../components/customer-picker/customer-picker.presenter';
 import type { Session } from '../../../../domain/index';
-import { CustomersApi, type CustomerFields, type CustomerRow } from './customers.api';
 import { CustomerFormScope } from './customer-form.scope';
 import { onlyDigits, phoneDigits } from './customer-rules';
+import { apiSession } from '../../../../infra/index';
+import { type CustomerFields, CustomerGet, type CustomerRow } from 'petshop-api';
 
 /** Formulário do tutor. */
 export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope> {
@@ -121,7 +122,7 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
   private async loadReferrerLabel(): Promise<void> {
     const id = this.referredBy;
     if (id === null) return;
-    const row = await CustomersApi.INSTANCE.get(id);
+    const row = (await new CustomerGet().id(id).run(apiSession())).customer;
     if (this.referredBy === id) this.referrer.show(id, customerOptionLabel(row));
   }
 }

@@ -6,17 +6,8 @@
 export { CustomersKeys } from './customers.key';
 export { CustomersPresenter, type CustomersWhere } from './customers.presenter';
 export { CustomersScope } from './customers.scope';
-export {
-  CustomersApi,
-  type CepAddress,
-  type CustomerFields,
-  type CustomerHistory,
-  type CustomerQuery,
-  type CustomerRow,
-  type CustomerSaleRow,
-  type CustomerSituation,
-  type CustomerVisitRow,
-} from './customers.api';
+export type { CepAddress, CustomerFields, CustomerRow, CustomerSituation } from 'petshop-api';
+export type { CustomerHistory } from 'petshop-contract';
 export {
   CUSTOMER_PAGE_SIZE,
   CUSTOMER_SORT_CODES,

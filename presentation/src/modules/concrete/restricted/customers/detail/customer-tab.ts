@@ -8,8 +8,8 @@
  * Qual aba está ativa é parâmetro da ficha (`cfb`), nunca um place.
  */
 import type { Scope } from 'wdc-cube';
-import type { CustomerRow } from '../customers.api';
 import type { CustomerDetailKeys } from './customer-detail.key';
+import type { CustomerRow } from 'petshop-api';
 
 /** O que uma aba oferece à ficha. */
 export interface CustomerTabPresenter<S extends Scope = Scope> {

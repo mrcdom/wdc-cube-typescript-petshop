@@ -7,10 +7,11 @@
 import { ApiError } from '../../../../../domain/index';
 import { CustomerForm } from '../customer-form';
 import type { CustomerFormScope } from '../customer-form.scope';
-import { CustomersApi, type CustomerRow } from '../customers.api';
 import type { CustomerDetailKeys } from './customer-detail.key';
 import type { CustomerDetailPresenter } from './customer-detail.presenter';
 import type { CustomerTabPresenter } from './customer-tab';
+import { apiSession } from '../../../../../infra/index';
+import { type CustomerRow, CustomerUpdate } from 'petshop-api';
 
 /** Perfis que alteram o cadastro do tutor. */
 const WRITERS = ['gerente', 'recepcao', 'caixa'];
@@ -47,7 +48,7 @@ export class CustomerDataTabPresenter extends CustomerForm implements CustomerTa
     form.saving = true;
     form.error = undefined;
     try {
-      const saved = await CustomersApi.INSTANCE.update(row.id, this.read());
+      const saved = (await new CustomerUpdate().id(row.id).fields(this.read()).run(apiSession())).customer;
       form.dirty = false;
       this.row = saved;
       this.detail.showCustomer(saved); // o cabeçalho e as outras abas seguem

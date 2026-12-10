@@ -7,12 +7,13 @@
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError, formatDateTime, reuseRows } from '../../../../domain/index';
-import { PetsApi, type MedicalNoteRow, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canWriteNotes } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { MedicalNoteScope, PetNotesTabScope, type AttachmentItem } from './pet-notes-tab.scope';
+import { apiSession } from '../../../../infra/index';
+import { FileCreate, FileGet, MedicalNoteCreate, MedicalNoteQuery, type MedicalNoteRow, type PetRow } from 'petshop-api';
 
 /** Limite do texto da anotação (o servidor aceita até 50 mil). */
 const DRAFT_MAX = 50_000;
@@ -42,8 +43,11 @@ export class PetNotesTabPresenter
       s.draftAttachments = [...s.draftAttachments, file];
     });
     s.uploadAttachment = async (file, name) => {
-      const uploaded = await PetsApi.INSTANCE.uploadFile(file, name);
-      void this.attached({ id: uploaded.id, name: uploaded.name, url: PetsApi.INSTANCE.fileUrl(`arquivos/${uploaded.id}`) });
+      const {
+        files: [uploaded],
+      } = await new FileCreate().file(file, name).run(apiSession());
+      if (!uploaded) throw new Error('O servidor não devolveu o arquivo.');
+      void this.attached({ id: uploaded.id, name: uploaded.name, url: new FileGet().id(uploaded.id).url(apiSession()) });
       return uploaded;
     };
   }
@@ -55,7 +59,7 @@ export class PetNotesTabPresenter
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        PetsApi.INSTANCE.notes(petId),
+        new MedicalNoteQuery().id(petId).run(apiSession()).then((o) => o.notes),
         (list) => this.apply(token, list),
         (caught) => this.fail(token, caught),
       );
@@ -88,10 +92,10 @@ export class PetNotesTabPresenter
     s.saving = true;
     s.saveError = undefined;
     try {
-      await PetsApi.INSTANCE.addNote(petId, s.draft, s.draftAttachments.map((item) => item.id));
+      (await new MedicalNoteCreate().id(petId).html(s.draft).attachmentIds(s.draftAttachments.map((item) => item.id)).run(apiSession())).note;
       this.discard();
       const token = this.begin(petId);
-      this.apply(token, await PetsApi.INSTANCE.notes(petId));
+      this.apply(token, (await new MedicalNoteQuery().id(petId).run(apiSession())).notes);
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 403 || caught.status === 422 || caught.status === 400)) s.saveError = caught.message;
       else throw caught;
@@ -111,7 +115,7 @@ export class PetNotesTabPresenter
     if (petId === undefined) return;
     const token = this.begin(petId);
     try {
-      this.apply(token, await PetsApi.INSTANCE.notes(petId));
+      this.apply(token, (await new MedicalNoteQuery().id(petId).run(apiSession())).notes);
     } catch (caught) {
       this.fail(token, caught);
     }
@@ -127,7 +131,7 @@ export class PetNotesTabPresenter
       row.whenLabel = formatDateTime(note.date);
       row.vetName = note.vetName;
       row.html = note.html;
-      row.attachments = note.attachmentIds.map((id, index) => ({ id, name: t('pets.notes.attachment', { n: index + 1 }), url: PetsApi.INSTANCE.fileUrl(`arquivos/${id}`) }));
+      row.attachments = note.attachmentIds.map((id, index) => ({ id, name: t('pets.notes.attachment', { n: index + 1 }), url: new FileGet().id(id).url(apiSession()) }));
       row.update = this.update;
       return row;
     });
