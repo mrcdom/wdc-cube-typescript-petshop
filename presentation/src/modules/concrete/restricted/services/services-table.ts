@@ -4,6 +4,7 @@
  * A tabela de preços dos serviços: as categorias (vocabulário fechado do endereço), as colunas
  * editáveis e a montagem das linhas (valores em reais, como a grade os edita).
  */
+import { t } from '../../../../i18n/i18n';
 import { SIZES, type AnimalSize, type Service } from '../../../../domain/index';
 
 /** Categorias de serviço que o endereço aceita (as mesmas da API). */
@@ -19,7 +20,20 @@ export const EDITABLE_FIELDS = ['minutes', ...SIZES] as const;
 export type ServiceField = (typeof EDITABLE_FIELDS)[number];
 
 /** Nome de cada porte, para o título da coluna. */
-export const SIZE_LABELS: Record<AnimalSize, string> = { P: 'Pequeno', M: 'Médio', G: 'Grande', GG: 'Gigante' };
+export const SIZE_LABELS: Record<AnimalSize, string> = {
+  get P() {
+    return t('services.sizes.P');
+  },
+  get M() {
+    return t('services.sizes.M');
+  },
+  get G() {
+    return t('services.sizes.G');
+  },
+  get GG() {
+    return t('services.sizes.GG');
+  },
+};
 
 /** Uma alteração ainda não gravada. */
 export interface ServiceEdit {
@@ -70,8 +84,8 @@ export function serviceGridRow(service: Service, categoryName: string, edit: Ser
 
 /** Duração para leitura ("1h 30min", "45 min"). */
 export function formatMinutes(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return t('services.minutes', { minutes });
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return rest ? `${hours}h ${rest}min` : `${hours}h`;
+  return rest ? t('services.hoursMinutes', { hours, minutes: rest }) : t('services.hours', { hours });
 }

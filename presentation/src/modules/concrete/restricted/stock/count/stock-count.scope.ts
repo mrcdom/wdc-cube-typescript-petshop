@@ -4,6 +4,7 @@
  * Scope de `/loja/estoque/inventario`: a contagem de uma categoria (com as descendentes), editada na
  * grade célula a célula, a divergência de cada produto e o resumo antes de aplicar os ajustes.
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatQuantity } from '../../products/catalog-format';
 
@@ -33,7 +34,7 @@ export interface CountCategory {
 /** Diálogo de inventário. */
 @Observable
 export class StockCountScope extends Scope {
-  @observe() title = 'Inventário';
+  @observe() title = t('stock.count');
   /** Categoria contada (do endereço). */
   @observe() category?: number;
   @observe() categories: CountCategory[] = [];
@@ -68,13 +69,13 @@ export class StockCountScope extends Scope {
 
   /** "12 de 40 contados · 3 divergências (−5 unidades)". */
   get summary(): string {
-    if (!this.rows.length) return this.category === undefined ? 'Escolha a categoria a contar.' : 'Nenhum produto nesta categoria.';
+    if (!this.rows.length) return this.category === undefined ? t('stock.counting.chooseCategory') : t('stock.counting.empty');
     const divergent = this.divergent;
     const net = divergent.reduce((sum, row) => sum + row.diff!, 0);
     const sign = net > 0 ? '+' : '';
-    const parts = [`${formatQuantity(this.countedCount)} de ${formatQuantity(this.rows.length)} contados`];
-    parts.push(divergent.length === 1 ? '1 divergência' : `${divergent.length} divergências`);
-    if (divergent.length) parts.push(`saldo ${sign}${formatQuantity(net)} un.`);
+    const parts = [t('stock.counting.counted', { counted: formatQuantity(this.countedCount), total: formatQuantity(this.rows.length) })];
+    parts.push(t('stock.counting.divergences', { count: divergent.length }));
+    if (divergent.length) parts.push(t('stock.counting.balance', { value: `${sign}${formatQuantity(net)}` }));
     return parts.join(' · ');
   }
 

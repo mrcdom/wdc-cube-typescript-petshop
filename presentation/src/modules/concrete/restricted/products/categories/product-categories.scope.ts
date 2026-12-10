@@ -4,11 +4,19 @@
  * Scope de `/loja/produtos/categorias`: o modelo do catálogo (categorias, atributos e relações) em
  * edição, o grafo que o editor de ontologia desenha e o formulário da categoria em foco.
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatQuantity } from '../catalog-format';
 
 /** Tipos de relação entre categorias (além de "contém", que é a árvore). */
-export const RELATION_LABELS = { e_um: 'é um', compativel_com: 'compatível com' } as const;
+export const RELATION_LABELS = {
+  get e_um(): string {
+    return t('products.categories.relations.e_um');
+  },
+  get compativel_com(): string {
+    return t('products.categories.relations.compativel_com');
+  },
+};
 
 /** Tipo de relação. */
 export type RelationKind = keyof typeof RELATION_LABELS;
@@ -123,8 +131,9 @@ export class ProductCategoriesScope extends Scope {
 
   /** "Ração para cães · 812 produtos". */
   get focusLabel(): string {
-    if (!this.hasFocus) return 'Nenhuma categoria em foco';
-    return `${this.name || '(sem nome)'} · ${this.focusCount === 1 ? '1 produto' : `${formatQuantity(this.focusCount)} produtos`}`;
+    if (!this.hasFocus) return t('products.categories.noFocus');
+    const count = t('products.count', { count: this.focusCount, qty: formatQuantity(this.focusCount) });
+    return t('products.categories.focusLabel', { name: this.name || t('products.categories.noName'), count });
   }
 
   /** Só sai do modelo quem não tem produtos nem subcategorias. */
@@ -134,8 +143,8 @@ export class ProductCategoriesScope extends Scope {
 
   get deleteHint(): string {
     if (!this.hasFocus) return '';
-    if (this.focusCount > 0) return 'Tem produtos: mude-os de categoria antes.';
-    if (this.focusHasChildren) return 'Tem subcategorias: exclua-as antes.';
+    if (this.focusCount > 0) return t('products.categories.hintProducts');
+    if (this.focusHasChildren) return t('products.categories.hintChildren');
     return '';
   }
 
@@ -154,7 +163,7 @@ export class ProductCategoriesScope extends Scope {
         }
       }
     }
-    return [{ id: null, label: '(primeiro nível)' }, ...this.items.filter((item) => !blocked.has(item.id)).map((item) => ({ id: item.id, label: this.pathOf(item.id) }))];
+    return [{ id: null, label: t('products.categories.topLevel') }, ...this.items.filter((item) => !blocked.has(item.id)).map((item) => ({ id: item.id, label: this.pathOf(item.id) }))];
   }
 
   get parentIndex(): number {

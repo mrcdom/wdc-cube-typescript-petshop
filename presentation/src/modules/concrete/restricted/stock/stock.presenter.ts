@@ -4,6 +4,7 @@
  * Presenter de `/loja/estoque`: o estoque da unidade (com agrupamento e só alertas, do endereço) e a
  * porta dos diálogos de movimento e inventário, que o avisam depois de mudar o estoque.
  */
+import { t } from '../../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
@@ -133,8 +134,8 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
       (caught) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        this.scope.error = 'Não foi possível carregar o estoque.';
-        this.app.unexpected('Não foi possível carregar o estoque.', caught);
+        this.scope.error = t('stock.loadFailed');
+        this.app.unexpected(t('stock.loadFailed'), caught);
       },
     );
   }

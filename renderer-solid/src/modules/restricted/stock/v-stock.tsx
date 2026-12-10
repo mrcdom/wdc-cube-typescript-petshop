@@ -5,6 +5,7 @@
  * soma, totais e ações por linha. Diálogos de movimento (entrada, saída, ajuste) e de inventário.
  */
 import { For, Show, type Element } from 'solid-js';
+import { I18n, t } from 'petshop-presentation/i18n';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { formatMoney } from 'petshop-presentation/domain';
 import { STOCK_GROUPINGS, StockCountScope, StockMovementScope, StockScope, type CountRow, type StockGridRow } from 'petshop-presentation/stock';
@@ -15,24 +16,24 @@ import '../customers/customers.css';
 import './stock.css';
 
 const reais = (value: number) => formatMoney(Math.round(value * 100));
-const quantity = (value: number) => value.toLocaleString('pt-BR');
+const quantity = (value: number) => I18n.INSTANCE.number(value);
 
 /** Tela do estoque. */
 export function StockView(props: ViewProps<StockScope>): Element {
   const s = props.scope;
   const columns: ClientColumn<StockGridRow>[] = [
-    { id: 'sku', header: 'SKU', width: '110px', value: (r) => r.sku },
-    { id: 'productName', header: 'Produto', width: 'minmax(220px, 3fr)', value: (r) => r.productName },
-    { id: 'categoryName', header: 'Categoria', width: 'minmax(140px, 1.4fr)', value: (r) => r.categoryName },
-    { id: 'supplierName', header: 'Fornecedor', width: 'minmax(140px, 1.4fr)', value: (r) => r.supplierName },
-    { id: 'quantity', header: 'Qtd.', align: 'right', width: '90px', value: (r) => r.quantity, format: quantity, sum: true },
-    { id: 'minimum', header: 'Mínimo', align: 'right', width: '90px', value: (r) => r.minimum, format: quantity },
-    { id: 'shortage', header: 'Falta', align: 'right', width: '80px', value: (r) => r.shortage, format: quantity, sum: true },
-    { id: 'statusLabel', header: 'Situação', width: '110px', value: (r) => r.statusLabel, cell: (r) => <strong class={`stock-${r.status}`}>{r.statusLabel}</strong> },
-    { id: 'cost', header: 'Custo', align: 'right', width: '110px', value: (r) => r.cost, format: reais },
-    { id: 'value', header: 'Valor', align: 'right', width: '130px', value: (r) => r.value, format: reais, sum: true },
-    { id: 'batch', header: 'Lote', width: '100px', value: (r) => r.batch },
-    { id: 'expires', header: 'Validade', width: '110px', value: (r) => r.expires },
+    { id: 'sku', header: t('stock.col.sku'), width: '110px', value: (r) => r.sku },
+    { id: 'productName', header: t('stock.col.product'), width: 'minmax(220px, 3fr)', value: (r) => r.productName },
+    { id: 'categoryName', header: t('stock.col.category'), width: 'minmax(140px, 1.4fr)', value: (r) => r.categoryName },
+    { id: 'supplierName', header: t('stock.col.supplier'), width: 'minmax(140px, 1.4fr)', value: (r) => r.supplierName },
+    { id: 'quantity', header: t('stock.col.quantity'), align: 'right', width: '90px', value: (r) => r.quantity, format: quantity, sum: true },
+    { id: 'minimum', header: t('stock.col.minimum'), align: 'right', width: '90px', value: (r) => r.minimum, format: quantity },
+    { id: 'shortage', header: t('stock.col.shortage'), align: 'right', width: '80px', value: (r) => r.shortage, format: quantity, sum: true },
+    { id: 'statusLabel', header: t('stock.col.status'), width: '110px', value: (r) => r.statusLabel, cell: (r) => <strong class={`stock-${r.status}`}>{r.statusLabel}</strong> },
+    { id: 'cost', header: t('stock.col.cost'), align: 'right', width: '110px', value: (r) => r.cost, format: reais },
+    { id: 'value', header: t('stock.col.value'), align: 'right', width: '130px', value: (r) => r.value, format: reais, sum: true },
+    { id: 'batch', header: t('stock.col.batch'), width: '100px', value: (r) => r.batch },
+    { id: 'expires', header: t('stock.col.expires'), width: '110px', value: (r) => r.expires },
     {
       id: 'actions',
       header: '',
@@ -42,13 +43,13 @@ export function StockView(props: ViewProps<StockScope>): Element {
       value: () => '',
       cell: (r) => (
         <MenuButton
-          label="Ações"
-          ariaLabel={`Ações de ${r.productName}`}
+          label={t('stock.actions')}
+          ariaLabel={t('stock.actionsOf', { name: r.productName })}
           actions={[
-            { label: 'Entrada', onSelect: () => void s.onMove(r.productId, 'entrada') },
-            { label: 'Saída', onSelect: () => void s.onMove(r.productId, 'saida') },
-            { label: 'Ajuste', onSelect: () => void s.onMove(r.productId, 'ajuste') },
-            { label: 'Abrir o produto', onSelect: () => void s.onOpenProduct(r.productId) },
+            { label: t('stock.movement.kinds.entrada'), onSelect: () => void s.onMove(r.productId, 'entrada') },
+            { label: t('stock.movement.kinds.saida'), onSelect: () => void s.onMove(r.productId, 'saida') },
+            { label: t('stock.movement.kinds.ajuste'), onSelect: () => void s.onMove(r.productId, 'ajuste') },
+            { label: t('stock.openProduct'), onSelect: () => void s.onOpenProduct(r.productId) },
           ]}
         />
       ),
@@ -57,13 +58,13 @@ export function StockView(props: ViewProps<StockScope>): Element {
   return (
     <div class="page-fill">
       <PageHeader
-        title="Estoque"
-        subtitle={s.unitName ? `Unidade ${s.unitName}` : undefined}
+        title={t('stock.title')}
+        subtitle={s.unitName ? t('stock.unit', { name: s.unitName }) : undefined}
         actions={
           <>
-            <Button onClick={() => void s.onCount()}>Inventário</Button>
+            <Button onClick={() => void s.onCount()}>{t('stock.count')}</Button>
             <Button variant="primary" onClick={() => void s.onNewMovement()}>
-              Novo movimento
+              {t('stock.newMovement')}
             </Button>
           </>
         }
@@ -71,36 +72,36 @@ export function StockView(props: ViewProps<StockScope>): Element {
       <div class="kpis stock-kpis">
         <div class="kpi">
           <strong>{s.productCountLabel}</strong>
-          <span>produtos na unidade</span>
+          <span>{t('stock.kpiProducts')}</span>
         </div>
         <div class="kpi">
           <strong>{s.totalValueLabel}</strong>
-          <span>valor imobilizado</span>
+          <span>{t('stock.kpiValue')}</span>
         </div>
         <div class="kpi stock-kpi-warn">
           <strong>{s.alertLabel}</strong>
-          <span>abaixo do mínimo ou zerados</span>
+          <span>{t('stock.kpiAlerts')}</span>
         </div>
         <div class="kpi stock-kpi-danger">
           <strong>{s.zeroLabel}</strong>
-          <span>zerados</span>
+          <span>{t('stock.kpiZero')}</span>
         </div>
       </div>
       <div class="toolbar">
         <Select
-          label="Agrupar por"
+          label={t('stock.groupBy')}
           options={s.groupingLabels.map((label, index) => ({ value: String(index), label }))}
           value={String(s.groupingIndex)}
           onChange={(value) => void s.onGroupBy(Number(value) === 0 ? undefined : STOCK_GROUPINGS[Number(value) - 1])}
         />
-        <Checkbox label="Só com alerta" checked={s.alertsOnly} onChange={(value) => void s.onAlertsOnly(value)} />
+        <Checkbox label={t('stock.alertsOnly')} checked={s.alertsOnly} onChange={(value) => void s.onAlertsOnly(value)} />
         <Button size="sm" variant="ghost" onClick={() => void s.onRefresh()}>
-          Atualizar
+          {t('stock.refresh')}
         </Button>
         <span class="toolbar-note">{s.shownLabel}</span>
       </div>
       <ClientGrid
-        ariaLabel="Estoque"
+        ariaLabel={t('stock.title')}
         columns={columns}
         rows={s.rows}
         rowKey={(r) => r.productId}
@@ -108,7 +109,7 @@ export function StockView(props: ViewProps<StockScope>): Element {
         loading={s.loading}
         error={s.error}
         onRetry={() => void s.onRefresh()}
-        empty={s.alertsOnly ? 'Nenhum produto com alerta.' : 'Nenhum produto nesta unidade.'}
+        empty={s.alertsOnly ? t('stock.emptyAlerts') : t('stock.emptyUnit')}
       />
     </div>
   );
@@ -130,19 +131,19 @@ export function StockMovementView(props: ViewProps<StockMovementScope>): Element
             <img class="stock-product-img" src={s.imageUrl} alt="" />
           </Show>
           <div class="stack stock-product-text">
-            <strong>{s.loading ? 'Carregando…' : s.productName}</strong>
+            <strong>{s.loading ? t('stock.movement.loading') : s.productName}</strong>
             <span class="muted">
-              {s.sku} · {s.unitName} · mínimo {quantity(s.minimum)}
+              {s.sku} · {s.unitName} · {t('stock.movement.minimum', { qty: quantity(s.minimum) })}
             </span>
           </div>
           <div class="spacer" />
           <Button size="sm" variant="ghost" onClick={() => void s.onChangeProduct()}>
-            Trocar produto
+            {t('stock.movement.changeProduct')}
           </Button>
         </div>
       </Show>
       <RadioGroup
-        label="Tipo"
+        label={t('stock.movement.kind')}
         options={s.kindLabels.map((label, index) => ({ value: String(index), label }))}
         value={String(s.kindIndex)}
         onChange={(value) => void s.onPickKind(Number(value))}
@@ -157,7 +158,7 @@ export function StockMovementView(props: ViewProps<StockMovementScope>): Element
       />
       <Show when={s.recent.length}>
         <div>
-          <div class="field-label">Últimos movimentos</div>
+          <div class="field-label">{t('stock.movement.recent')}</div>
           <ul class="stock-recent">
             <For each={s.recent}>
               {(movement) => (
@@ -172,9 +173,9 @@ export function StockMovementView(props: ViewProps<StockMovementScope>): Element
         </div>
       </Show>
       <div class="form-actions">
-        <Button onClick={() => void s.onClose()}>Cancelar</Button>
+        <Button onClick={() => void s.onClose()}>{t('common.cancel')}</Button>
         <Button variant="primary" disabled={!s.canSave} onClick={() => void s.onSave()}>
-          {s.saving ? 'Gravando…' : 'Gravar'}
+          {s.saving ? t('stock.movement.saving') : t('stock.movement.save')}
         </Button>
       </div>
     </div>
@@ -200,7 +201,7 @@ function CountInput(props: { row: CountRow; onCount: (value: number | null) => v
       min={0}
       step={1}
       inputmode="numeric"
-      aria-label={`Contado de ${props.row.productName}`}
+      aria-label={t('stock.counting.countedOf', { name: props.row.productName })}
       value={props.row.counted ?? ''}
       onChange={(event) => commit(event.currentTarget)}
       onKeyDown={(event) => event.key === 'Enter' && commit(event.currentTarget)}
@@ -212,14 +213,14 @@ function CountInput(props: { row: CountRow; onCount: (value: number | null) => v
 export function StockCountView(props: ViewProps<StockCountScope>): Element {
   const s = props.scope;
   const columns: ClientColumn<CountRow>[] = [
-    { id: 'sku', header: 'SKU', width: '100px', value: (r) => r.sku },
-    { id: 'productName', header: 'Produto', width: 'minmax(200px, 3fr)', value: (r) => r.productName },
-    { id: 'categoryName', header: 'Categoria', width: 'minmax(120px, 1fr)', value: (r) => r.categoryName },
-    { id: 'expected', header: 'Sistema', align: 'right', width: '90px', value: (r) => r.expected, format: quantity },
-    { id: 'counted', header: 'Contado', align: 'right', width: '100px', value: (r) => r.counted ?? '', cell: (r) => <CountInput row={r} onCount={(value) => void s.onCount(r.productId, value)} /> },
+    { id: 'sku', header: t('stock.col.sku'), width: '100px', value: (r) => r.sku },
+    { id: 'productName', header: t('stock.col.product'), width: 'minmax(200px, 3fr)', value: (r) => r.productName },
+    { id: 'categoryName', header: t('stock.col.category'), width: 'minmax(120px, 1fr)', value: (r) => r.categoryName },
+    { id: 'expected', header: t('stock.col.system'), align: 'right', width: '90px', value: (r) => r.expected, format: quantity },
+    { id: 'counted', header: t('stock.col.counted'), align: 'right', width: '100px', value: (r) => r.counted ?? '', cell: (r) => <CountInput row={r} onCount={(value) => void s.onCount(r.productId, value)} /> },
     {
       id: 'diff',
-      header: 'Diferença',
+      header: t('stock.col.diff'),
       align: 'right',
       width: '100px',
       value: (r) => r.diff ?? '',
@@ -235,8 +236,8 @@ export function StockCountView(props: ViewProps<StockCountScope>): Element {
       </Show>
       <div class="row stock-count-head">
         <Select
-          label="Categoria"
-          placeholder="Escolha a categoria"
+          label={t('stock.counting.category')}
+          placeholder={t('stock.counting.choose')}
           options={s.categories.map((category, index) => ({ value: String(index), label: category.label }))}
           value={s.categoryIndex < 0 ? '' : String(s.categoryIndex)}
           onChange={(value) => void s.onPickCategory(Number(value))}
@@ -244,19 +245,19 @@ export function StockCountView(props: ViewProps<StockCountScope>): Element {
         <span class="muted">{s.summary}</span>
       </div>
       <Show when={s.category !== undefined}>
-        <ClientGrid class="stock-count-grid" ariaLabel="Contagem" columns={columns} rows={s.rows} rowKey={(r) => r.productId} loading={s.loading} rowHeight={40} />
+        <ClientGrid class="stock-count-grid" ariaLabel={t('stock.counting.grid')} columns={columns} rows={s.rows} rowKey={(r) => r.productId} loading={s.loading} rowHeight={40} />
       </Show>
       <div class="form-actions">
         <Button variant="ghost" disabled={!s.rows.length || s.saving} onClick={() => void s.onFillExpected()}>
-          Preencher os que faltam com o sistema
+          {t('stock.counting.fill')}
         </Button>
         <Button variant="ghost" disabled={!s.countedCount || s.saving} onClick={() => void s.onClear()}>
-          Limpar
+          {t('stock.counting.clear')}
         </Button>
         <div class="spacer" />
-        <Button onClick={() => void s.onClose()}>Fechar</Button>
+        <Button onClick={() => void s.onClose()}>{t('common.close')}</Button>
         <Button variant="primary" disabled={!s.canApply} onClick={() => void s.onApply()}>
-          {s.saving ? 'Aplicando…' : 'Aplicar ajustes'}
+          {s.saving ? t('stock.counting.applying') : t('stock.counting.apply')}
         </Button>
       </div>
     </div>

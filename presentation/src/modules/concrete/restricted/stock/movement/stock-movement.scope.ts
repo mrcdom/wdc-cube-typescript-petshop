@@ -4,13 +4,24 @@
  * Scope de `/loja/estoque/movimento`: o produto (escolhido aqui ou vindo do endereço), o tipo e a
  * quantidade, o saldo que vai ficar e os últimos movimentos do produto na unidade.
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { ProductPickerScope } from '../../../../../components/product-picker/product-picker.scope';
 import { formatQuantity } from '../../products/catalog-format';
 import { MOVEMENT_KINDS, type MovementKind } from './stock-movement.key';
 
 /** Nome de cada tipo de movimento. */
-export const MOVEMENT_LABELS: Record<MovementKind, string> = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste' };
+export const MOVEMENT_LABELS: Record<MovementKind, string> = {
+  get entrada() {
+    return t('stock.movement.kinds.entrada');
+  },
+  get saida() {
+    return t('stock.movement.kinds.saida');
+  },
+  get ajuste() {
+    return t('stock.movement.kinds.ajuste');
+  },
+};
 
 /** Um movimento recente, pronto para leitura. */
 export interface MovementRow {
@@ -26,7 +37,7 @@ export interface MovementRow {
 /** Diálogo de movimento de estoque. */
 @Observable
 export class StockMovementScope extends Scope {
-  @observe() title = 'Movimentar estoque';
+  @observe() title = t('stock.movement.title');
   /** Produto (do endereço). */
   @observe() product?: number;
   @observe() productName = '';
@@ -76,20 +87,20 @@ export class StockMovementScope extends Scope {
 
   get quantityError(): string | null {
     if (!this.submitted && !this.quantityText) return null;
-    if (this.delta === undefined) return this.kind === 'ajuste' ? 'Diferença diferente de zero (pode ser negativa).' : 'Quantidade inteira maior que zero.';
-    if (this.current + this.delta < 0) return `Não há estoque para isso (há ${formatQuantity(this.current)}).`;
+    if (this.delta === undefined) return this.kind === 'ajuste' ? t('stock.movement.diffError') : t('stock.movement.quantityError');
+    if (this.current + this.delta < 0) return t('stock.movement.noStock', { qty: formatQuantity(this.current) });
     return null;
   }
 
   /** O que fica no estoque depois do movimento. */
   get resultLabel(): string {
     const delta = this.delta;
-    if (delta === undefined) return `${formatQuantity(this.current)} em estoque`;
+    if (delta === undefined) return t('stock.movement.inStock', { qty: formatQuantity(this.current) });
     return `${formatQuantity(this.current)} → ${formatQuantity(this.current + delta)}`;
   }
 
   get quantityCaption(): string {
-    return this.kind === 'ajuste' ? 'Diferença (+/-)' : 'Quantidade';
+    return this.kind === 'ajuste' ? t('stock.movement.diffCaption') : t('stock.movement.quantityCaption');
   }
 
   get canSave(): boolean {

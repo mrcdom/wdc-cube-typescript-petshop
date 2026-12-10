@@ -4,6 +4,7 @@
  * Scope de `/loja/produtos/lista/importar`: escolher a planilha, acompanhar a tarefa do servidor e
  * ler o resultado (incluídos, alterados e as linhas recusadas).
  */
+import { t } from '../../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 
 /** Fases da importação. */
@@ -16,21 +17,30 @@ export interface ImportErrorRow {
 }
 
 /** As colunas que a planilha aceita, para a explicação. */
-export const IMPORT_COLUMNS: readonly { name: string; required: boolean; note: string }[] = [
-  { name: 'sku', required: false, note: 'código existente: altera o produto; vazio: inclui' },
-  { name: 'nome', required: true, note: 'até 120 caracteres' },
-  { name: 'categoria', required: true, note: 'id de uma categoria final' },
-  { name: 'preco', required: true, note: 'em reais (12,90)' },
-  { name: 'custo', required: false, note: 'em reais; vazio: 60% do preço' },
-  { name: 'fornecedor', required: false, note: 'id do fornecedor' },
-  { name: 'ean', required: false, note: 'EAN-13 válido' },
-  { name: 'tags', required: false, note: 'separadas por | (caes|premium)' },
-];
+export const IMPORT_COLUMNS: readonly { name: string; required: boolean; note: string }[] = (
+  [
+    ['sku', false],
+    ['nome', true],
+    ['categoria', true],
+    ['preco', true],
+    ['custo', false],
+    ['fornecedor', false],
+    ['ean', false],
+    ['tags', false],
+  ] as const
+).map(([name, required]) => ({
+  name,
+  required,
+  // os nomes das colunas são da planilha (não se traduzem); a explicação, sim
+  get note() {
+    return t(`products.import.columns.${name}`);
+  },
+}));
 
 /** Diálogo de importação de produtos. */
 @Observable
 export class ProductImportScope extends Scope {
-  @observe() title = 'Importar produtos de planilha';
+  @observe() title = t('products.import.title');
   @observe() phase: ImportPhase = 'escolher';
   @observe() fileName = '';
   /** Andamento, de 0 a 100. */
@@ -61,14 +71,13 @@ export class ProductImportScope extends Scope {
   /** "Enviando produtos.csv…" / "Importando: 40%". */
   get status(): string {
     if (this.phase !== 'enviando') return '';
-    return this.progress === 0 ? `Enviando ${this.fileName}…` : `Importando ${this.fileName}: ${this.progress}%`;
+    return this.progress === 0 ? t('products.import.sending', { file: this.fileName }) : t('products.import.importing', { file: this.fileName, progress: this.progress });
   }
 
   /** "12 incluídos, 3 alterados, 2 linhas recusadas". */
   get summary(): string {
-    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-    const parts = [plural(this.created, 'incluído', 'incluídos'), plural(this.updated, 'alterado', 'alterados')];
-    if (this.errors.length) parts.push(plural(this.errors.length, 'linha recusada', 'linhas recusadas'));
+    const parts = [t('products.import.created', { count: this.created }), t('products.import.updated', { count: this.updated })];
+    if (this.errors.length) parts.push(t('products.import.rejected', { count: this.errors.length }));
     return parts.join(', ');
   }
 }

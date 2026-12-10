@@ -7,6 +7,7 @@
  */
 import { Collapsible } from '@kobalte/core/collapsible';
 import { createMemo, createSignal, For, Show, type Element } from 'solid-js';
+import { I18n, t } from 'petshop-presentation/i18n';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import {
   PRODUCT_TABS,
@@ -52,7 +53,7 @@ function buildTree(categories: readonly CategoryOption[]): TreeNode[] {
     (parent ? parent.children : roots).push(node);
   }
   const sort = (list: TreeNode[]) => {
-    list.sort((a, b) => a.category.name.localeCompare(b.category.name, 'pt-BR'));
+    list.sort((a, b) => I18n.INSTANCE.compare(a.category.name, b.category.name));
     list.forEach((node) => sort(node.children));
   };
   sort(roots);
@@ -90,7 +91,7 @@ function CategoryTree(props: { categories: readonly CategoryOption[]; selected: 
           </button>
           <button type="button" class="tree-label" onClick={() => props.onSelect(props.selected === c().id ? undefined : c().id)}>
             <span>{c().name}</span>
-            <span class="tree-count">{c().count.toLocaleString('pt-BR')}</span>
+            <span class="tree-count">{I18n.INSTANCE.number(c().count)}</span>
           </button>
         </div>
         <Show when={branch() && isOpen(c().id)}>
@@ -104,10 +105,10 @@ function CategoryTree(props: { categories: readonly CategoryOption[]; selected: 
   return (
     <div class="tree">
       <button type="button" class={['tree-row', 'tree-all', props.selected === undefined && 'tree-row-on']} onClick={() => props.onSelect(undefined)}>
-        <span>Todas as categorias</span>
-        <span class="tree-count">{tree().reduce((sum, node) => sum + node.category.count, 0).toLocaleString('pt-BR')}</span>
+        <span>{t('products.list.allCategories')}</span>
+        <span class="tree-count">{I18n.INSTANCE.number(tree().reduce((sum, node) => sum + node.category.count, 0))}</span>
       </button>
-      <ul role="tree" aria-label="Categorias">
+      <ul role="tree" aria-label={t('products.list.categories')}>
         <For each={tree()}>{(node) => <Node node={node} depth={0} />}</For>
       </ul>
     </div>
@@ -131,14 +132,14 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
     });
   const columns: GridColumn<ProductGridRow>[] = [
     { id: 'image', header: '', width: '52px', cell: (r) => <img class="product-thumb" src={r.imageUrl} alt="" loading="lazy" /> },
-    { id: 'sku', header: 'SKU', sortable: true, width: '100px', cell: (r) => r.sku },
-    { id: 'name', header: 'Produto', sortable: true, width: 'minmax(220px, 3fr)', cell: (r) => <span title={r.tags}>{r.name}</span> },
-    { id: 'categoryName', header: 'Categoria', sortable: true, width: 'minmax(140px, 1.5fr)', cell: (r) => <span title={r.categoryPath}>{r.categoryName}</span> },
-    { id: 'supplierName', header: 'Fornecedor', sortable: true, width: 'minmax(140px, 1.3fr)', cell: (r) => <span>{r.supplierName}</span> },
-    { id: 'price', header: 'Preço', sortable: true, align: 'right', width: '110px', cell: (r) => r.priceText },
+    { id: 'sku', header: t('products.col.sku'), sortable: true, width: '100px', cell: (r) => r.sku },
+    { id: 'name', header: t('products.col.product'), sortable: true, width: 'minmax(220px, 3fr)', cell: (r) => <span title={r.tags}>{r.name}</span> },
+    { id: 'categoryName', header: t('products.col.category'), sortable: true, width: 'minmax(140px, 1.5fr)', cell: (r) => <span title={r.categoryPath}>{r.categoryName}</span> },
+    { id: 'supplierName', header: t('products.col.supplier'), sortable: true, width: 'minmax(140px, 1.3fr)', cell: (r) => <span>{r.supplierName}</span> },
+    { id: 'price', header: t('products.col.price'), sortable: true, align: 'right', width: '110px', cell: (r) => r.priceText },
     {
       id: 'stock',
-      header: 'Estoque',
+      header: t('products.col.stock'),
       sortable: true,
       align: 'right',
       width: '100px',
@@ -148,17 +149,17 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
         </strong>
       ),
     },
-    { id: 'active', header: 'Situação', sortable: true, width: '100px', cell: (r) => (r.active ? <Badge tone="ok">Ativo</Badge> : <Badge>Inativo</Badge>) },
+    { id: 'active', header: t('products.col.status'), sortable: true, width: '100px', cell: (r) => (r.active ? <Badge tone="ok">{t('products.active')}</Badge> : <Badge>{t('products.inactive')}</Badge>) },
   ];
   return (
     <div class="products">
       <aside class="products-side">
         <section class="card products-tree">
-          <h2 class="card-title">Categorias</h2>
+          <h2 class="card-title">{t('products.list.categories')}</h2>
           <CategoryTree categories={s.categories} selected={s.category} onSelect={(id) => void s.onSelectCategory(id)} />
         </section>
         <section class="card">
-          <h2 class="card-title">Tags</h2>
+          <h2 class="card-title">{t('products.list.tags')}</h2>
           <div class="tag-cloud">
             <For each={s.tags} keyed={(tag: (typeof s.tags)[number]) => tag.tag}>
               {(tag) => (
@@ -167,7 +168,7 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
                   class={['tag', tag().selected && 'tag-on']}
                   aria-pressed={tag().selected ? 'true' : 'false'}
                   style={{ 'font-size': `${0.8 + (tag().count / maxTag()) * 0.55}em` }}
-                  title={`${tag().count.toLocaleString('pt-BR')} produtos`}
+                  title={t('products.tagCount', { count: tag().count, qty: I18n.INSTANCE.number(tag().count) })}
                   onClick={() => void s.onToggleTag(tag().tag)}
                 >
                   #{tag().label}
@@ -180,33 +181,33 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
 
       <div class="page-fill products-main">
         <PageHeader
-          title="Produtos"
-          subtitle={`${s.totalLabel}${s.unitName ? ` · estoque da unidade ${s.unitName}` : ''}`}
+          title={t('products.title')}
+          subtitle={`${s.totalLabel}${s.unitName ? t('products.list.unitStock', { name: s.unitName }) : ''}`}
           actions={
             <>
-              <Button onClick={() => void s.onCategories()}>Categorias</Button>
+              <Button onClick={() => void s.onCategories()}>{t('products.list.categories')}</Button>
               <Button icon="upload" onClick={() => void s.onImport()}>
-                Importar planilha
+                {t('products.list.import')}
               </Button>
               <Button variant="primary" onClick={() => void s.onNew()}>
-                Novo produto
+                {t('products.list.newProduct')}
               </Button>
             </>
           }
         />
         <div class="toolbar">
-          <TextField class="toolbar-search" type="search" label="Buscar" placeholder="Nome, SKU ou EAN" value={s.searchText} onInput={s.onSyncSearch} onEnter={() => void s.onSearch()} />
-          <Button onClick={() => void s.onSearch()}>Buscar</Button>
+          <TextField class="toolbar-search" type="search" label={t('products.list.search')} placeholder={t('products.list.searchPlaceholder')} value={s.searchText} onInput={s.onSyncSearch} onEnter={() => void s.onSearch()} />
+          <Button onClick={() => void s.onSearch()}>{t('products.list.search')}</Button>
         </div>
         <Collapsible class="advanced" defaultOpen={s.hasAdvancedFilters}>
           <Collapsible.Trigger class="advanced-trigger">
             <Icon name="chevron-right" size={16} />
-            Filtros avançados
+            {t('products.list.advanced')}
           </Collapsible.Trigger>
           <Collapsible.Content class="advanced-content">
             <RangeSlider
               class="advanced-price"
-              label="Preço (R$)"
+              label={t('products.list.price')}
               min={s.priceBounds.min}
               max={s.priceBounds.max}
               step={5}
@@ -215,7 +216,7 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
               onCommit={(range) => void s.onPriceRange(range)}
             />
             <Select
-              label="Estoque"
+              label={t('products.list.stock')}
               options={s.stockLabels.map((label, index) => ({ value: String(index), label }))}
               value={String(s.stockIndex)}
               onChange={(value) => void s.onStockFilter(Number(value) === 0 ? undefined : s.stockChoices[Number(value) - 1])}
@@ -223,24 +224,24 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
           </Collapsible.Content>
         </Collapsible>
         <Show when={s.activeFilters.length}>
-          <div class="chips" aria-label="Filtros em uso">
+          <div class="chips" aria-label={t('products.list.activeFilters')}>
             <For each={s.activeFilters} keyed={(filter: (typeof s.activeFilters)[number]) => filter.id}>
               {(filter) => (
                 <span class="chip">
                   {filter().label}
-                  <button type="button" class="chip-x" aria-label={`Tirar o filtro ${filter().label}`} onClick={() => void s.onRemoveFilter(filter().id)}>
+                  <button type="button" class="chip-x" aria-label={t('products.list.removeFilter', { label: filter().label })} onClick={() => void s.onRemoveFilter(filter().id)}>
                     <Icon name="close" size={12} />
                   </button>
                 </span>
               )}
             </For>
             <Button size="sm" variant="ghost" onClick={() => void s.onClearFilters()}>
-              Limpar filtros
+              {t('products.list.clearFilters')}
             </Button>
           </div>
         </Show>
         <DataGrid
-          ariaLabel="Produtos"
+          ariaLabel={t('products.title')}
           rowKey={(row) => row.id}
           columns={columns}
           rows={s.rows}
@@ -250,13 +251,13 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
           loading={s.loading}
           error={s.error}
           onRetry={() => void s.onRefresh()}
-          empty="Nenhum produto com esses filtros."
+          empty={t('products.list.empty')}
           footer={
             <div class="row">
               <Select
                 class="page-size"
-                ariaLabel="Linhas por página"
-                options={[10, 25, 50, 100].map((n) => ({ value: String(n), label: `${n} por página` }))}
+                ariaLabel={t('products.list.pageSize')}
+                options={[10, 25, 50, 100].map((n) => ({ value: String(n), label: t('products.list.perPage', { count: n }) }))}
                 value={String(s.query.pageSize)}
                 onChange={(value) => request({ size: Number(value) })}
               />
@@ -273,13 +274,13 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
 
 // :: Ficha
 
-const LEVEL_COLUMNS: GridColumn<LevelRow>[] = [
-  { id: 'unit', header: 'Unidade', width: 'minmax(160px, 2fr)', cell: (l) => <span>{l.unitName}</span> },
-  { id: 'qty', header: 'Quantidade', align: 'right', width: '110px', cell: (l) => l.quantity.toLocaleString('pt-BR') },
-  { id: 'min', header: 'Mínimo', align: 'right', width: '100px', cell: (l) => l.minimum.toLocaleString('pt-BR') },
-  { id: 'status', header: 'Situação', width: '110px', cell: (l) => <Badge tone={STOCK_TONES[l.status] ?? 'neutral'}>{l.statusLabel}</Badge> },
-  { id: 'batch', header: 'Lote', width: '110px', cell: (l) => l.batch || '—' },
-  { id: 'expires', header: 'Validade', width: '110px', cell: (l) => l.expires || '—' },
+const levelColumns = (): GridColumn<LevelRow>[] => [
+  { id: 'unit', header: t('products.col.unit'), width: 'minmax(160px, 2fr)', cell: (l) => <span>{l.unitName}</span> },
+  { id: 'qty', header: t('products.col.quantity'), align: 'right', width: '110px', cell: (l) => I18n.INSTANCE.number(l.quantity) },
+  { id: 'min', header: t('products.col.minimum'), align: 'right', width: '100px', cell: (l) => I18n.INSTANCE.number(l.minimum) },
+  { id: 'status', header: t('products.col.status'), width: '110px', cell: (l) => <Badge tone={STOCK_TONES[l.status] ?? 'neutral'}>{l.statusLabel}</Badge> },
+  { id: 'batch', header: t('products.col.batch'), width: '110px', cell: (l) => l.batch || '—' },
+  { id: 'expires', header: t('products.col.expires'), width: '110px', cell: (l) => l.expires || '—' },
 ];
 
 /** Ficha do produto. */
@@ -298,18 +299,18 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
           <h1 class="page-title">{s.heading}</h1>
           <p class="page-subtitle">{[s.sku, s.categoryPath, s.stockSummary].filter(Boolean).join(' · ')}</p>
           <div class="row">
-            <Show when={!s.isNew}>{s.active ? <Badge tone="ok">Ativo</Badge> : <Badge>Inativo</Badge>}</Show>
+            <Show when={!s.isNew}>{s.active ? <Badge tone="ok">{t('products.active')}</Badge> : <Badge>{t('products.inactive')}</Badge>}</Show>
           </div>
         </div>
         <div class="spacer" />
         <div class="page-actions">
           <Button icon="chevron-left" onClick={() => void s.onBack()}>
-            Voltar
+            {t('products.detail.back')}
           </Button>
           <Show when={!s.isNew}>
-            <Button onClick={() => void s.onMoveStock()}>Movimentar estoque</Button>
+            <Button onClick={() => void s.onMoveStock()}>{t('products.detail.moveStock')}</Button>
             <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-              Excluir
+              {t('products.detail.delete')}
             </Button>
           </Show>
         </div>
@@ -327,18 +328,18 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
       </Show>
 
       <Show when={!s.isNew}>
-        <TabBar ariaLabel="Seções do produto" tabs={PRODUCT_TABS.map((tab, index) => ({ value: tab, label: s.tabLabels[index]! }))} value={s.tab} onChange={(value) => void s.onSelectTab(value as typeof s.tab)} />
+        <TabBar ariaLabel={t('products.detail.sections')} tabs={PRODUCT_TABS.map((tab, index) => ({ value: tab, label: s.tabLabels[index]! }))} value={s.tab} onChange={(value) => void s.onSelectTab(value as typeof s.tab)} />
       </Show>
 
       <Show when={s.tab === 'dados' || s.isNew}>
         <section class={['card', s.loading && 'is-loading']}>
           <div class="form-grid">
-            <TextField class="span-8" label="Nome" value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
-            <TextField class="span-4" label="EAN" value={s.ean} onInput={s.onSyncEan} error={s.eanError ?? undefined} placeholder="13 dígitos" />
+            <TextField class="span-8" label={t('products.detail.name')} value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
+            <TextField class="span-4" label={t('products.detail.ean')} value={s.ean} onInput={s.onSyncEan} error={s.eanError ?? undefined} placeholder={t('products.detail.eanPlaceholder')} />
             <Select
               class="span-8"
-              label="Categoria"
-              placeholder="Escolha"
+              label={t('products.detail.category')}
+              placeholder={t('products.detail.choose')}
               options={choices(s.categoryOptions)}
               value={s.categoryId === undefined ? '' : String(s.categoryId)}
               onChange={(value) => s.onPickCategory(Number(value))}
@@ -346,48 +347,48 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
             />
             <Select
               class="span-4"
-              label="Fornecedor"
-              placeholder="Escolha"
+              label={t('products.detail.supplier')}
+              placeholder={t('products.detail.choose')}
               options={choices(s.supplierOptions)}
               value={s.supplierId === undefined ? '' : String(s.supplierId)}
               onChange={(value) => s.onPickSupplier(Number(value))}
               error={s.supplierError ?? undefined}
             />
-            <TextField class="span-3" label="Preço (R$)" value={s.priceText} onInput={s.onSyncPrice} error={s.priceError ?? undefined} placeholder="0,00" />
-            <TextField class="span-3" label="Custo (R$)" value={s.costText} onInput={s.onSyncCost} error={s.costError ?? undefined} placeholder="0,00" />
+            <TextField class="span-3" label={t('products.detail.price')} value={s.priceText} onInput={s.onSyncPrice} error={s.priceError ?? undefined} placeholder={t('products.detail.moneyPlaceholder')} />
+            <TextField class="span-3" label={t('products.detail.cost')} value={s.costText} onInput={s.onSyncCost} error={s.costError ?? undefined} placeholder={t('products.detail.moneyPlaceholder')} />
             <div class="field span-2">
-              <span class="field-label">Margem</span>
+              <span class="field-label">{t('products.detail.margin')}</span>
               <span class="product-margin">{s.marginLabel}</span>
             </div>
             <div class="field span-4 product-active">
-              <Checkbox label="Ativo (aparece no PDV)" checked={s.active} onChange={s.onSyncActive} />
+              <Checkbox label={t('products.detail.activeCheck')} checked={s.active} onChange={s.onSyncActive} />
             </div>
-            <TextField class="span-12" label="Tags" value={s.tagsText} onInput={s.onSyncTags} description="Separadas por vírgula (caes, premium)." />
+            <TextField class="span-12" label={t('products.detail.tags')} value={s.tagsText} onInput={s.onSyncTags} description={t('products.detail.tagsHint')} />
           </div>
           <div class="form-actions product-form-actions">
             <Button disabled={!s.dirty || s.saving} onClick={() => void s.onDiscard()}>
-              Descartar
+              {t('products.detail.discard')}
             </Button>
             <Button variant="primary" disabled={!s.canSave} onClick={() => void s.onSave()}>
-              {s.saving ? 'Gravando…' : 'Gravar'}
+              {s.saving ? t('products.detail.saving') : t('products.detail.save')}
             </Button>
           </div>
         </section>
       </Show>
 
       <Show when={s.tab === 'estoque' && !s.isNew}>
-        <DataGrid ariaLabel="Estoque por unidade" columns={LEVEL_COLUMNS} rows={s.levels} loading={s.loading} empty="Sem estoque registrado." />
+        <DataGrid ariaLabel={t('products.detail.levels')} columns={levelColumns()} rows={s.levels} loading={s.loading} empty={t('products.detail.noLevels')} />
       </Show>
 
       <Show when={confirmDelete()}>
         <DialogFrame
-          title="Excluir o produto?"
+          title={t('products.detail.confirmTitle')}
           size="sm"
           role="alertdialog"
           onClose={() => setConfirmDelete(false)}
           footer={
             <>
-              <Button onClick={() => setConfirmDelete(false)}>Manter</Button>
+              <Button onClick={() => setConfirmDelete(false)}>{t('products.detail.keep')}</Button>
               <Button
                 variant="danger"
                 onClick={() => {
@@ -395,14 +396,12 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
                   void s.onDelete();
                 }}
               >
-                Excluir
+                {t('products.detail.delete')}
               </Button>
             </>
           }
         >
-          <p>
-            “{s.title}” sai do catálogo. As vendas antigas continuam com o nome dele.
-          </p>
+          <p>{t('products.detail.confirmText', { name: s.title })}</p>
         </DialogFrame>
       </Show>
     </div>
@@ -423,7 +422,7 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
       </Show>
 
       <Show when={s.phase === 'escolher'}>
-        <p>A planilha é um CSV (separado por ponto e vírgula ou vírgula), com uma linha de títulos e estas colunas:</p>
+        <p>{t('products.import.intro')}</p>
         <table class="import-columns">
           <tbody>
             <For each={s.columns}>
@@ -439,13 +438,13 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
             </For>
           </tbody>
         </table>
-        <Dropzone text="Solte a planilha aqui, ou clique para escolher" accept=".csv,text/csv" maxBytes={2_000_000} onFiles={(files) => void s.onFile(files[0]!.name, files[0]!)} />
+        <Dropzone text={t('products.import.drop')} accept=".csv,text/csv" maxBytes={2_000_000} onFiles={(files) => void s.onFile(files[0]!.name, files[0]!)} />
         <div class="form-actions">
           <Button variant="ghost" onClick={() => void s.onTemplate()}>
-            Baixar modelo
+            {t('products.import.template')}
           </Button>
           <div class="spacer" />
-          <Button onClick={() => void s.onClose()}>Fechar</Button>
+          <Button onClick={() => void s.onClose()}>{t('common.close')}</Button>
         </div>
       </Show>
 
@@ -455,7 +454,7 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
           <progress class="progress" max={100} value={s.progress} />
         </div>
         <div class="form-actions">
-          <Button onClick={() => void s.onStopWatching()}>Fechar e deixar importando</Button>
+          <Button onClick={() => void s.onStopWatching()}>{t('products.import.keepImporting')}</Button>
         </div>
       </Show>
 
@@ -467,12 +466,12 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
         </Show>
         <Show when={s.errors.length}>
           <div class="import-errors">
-            <div class="field-label">Linhas recusadas</div>
+            <div class="field-label">{t('products.import.rejectedTitle')}</div>
             <ul>
               <For each={s.errors}>
                 {(error) => (
                   <li>
-                    <strong>Linha {error.line}</strong> — {error.message}
+                    <strong>{t('products.import.line', { line: error.line })}</strong> — {error.message}
                   </li>
                 )}
               </For>
@@ -480,9 +479,9 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
           </div>
         </Show>
         <div class="form-actions">
-          <Button onClick={() => void s.onRestart()}>Outra planilha</Button>
+          <Button onClick={() => void s.onRestart()}>{t('products.import.another')}</Button>
           <Button variant="primary" onClick={() => void s.onClose()}>
-            Fechar
+            {t('common.close')}
           </Button>
         </div>
       </Show>

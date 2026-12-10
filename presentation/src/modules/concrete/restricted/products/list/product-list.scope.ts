@@ -4,6 +4,7 @@
  * Scope de `/loja/produtos/lista`: filtros (árvore de categorias, tags, faixa de preço, estoque,
  * busca) e a grade de produtos do servidor, no modo controlado (a consulta é do presenter).
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { type NumberRange } from '../../../../../domain/index';
 import {
@@ -103,7 +104,7 @@ export class ProductListScope extends Scope {
 
   /** "5.000 produtos". */
   get totalLabel(): string {
-    return this.total === 1 ? '1 produto' : `${formatQuantity(this.total)} produtos`;
+    return t('products.count', { count: this.total, qty: formatQuantity(this.total) });
   }
 
   /** Nome da categoria escolhida, com o caminho. */
@@ -122,12 +123,12 @@ export class ProductListScope extends Scope {
   get activeFilters(): ActiveFilter[] {
     const list: ActiveFilter[] = [];
     if (this.search) list.push({ id: 'busca', label: `“${this.search}”` });
-    if (this.category !== undefined) list.push({ id: 'categoria', label: this.categoryLabel || `Categoria ${this.category}` });
+    if (this.category !== undefined) list.push({ id: 'categoria', label: this.categoryLabel || t('products.list.categoryFilter', { id: String(this.category) }) });
     for (const tag of this.selectedTags) {
       list.push({ id: `tag:${tag}`, label: `#${this.tags.find((t) => t.tag === tag)?.label ?? tag}` });
     }
     if (this.price) list.push({ id: 'preco', label: formatPriceRange(this.price) });
-    if (this.stock) list.push({ id: 'estoque', label: `Estoque: ${STOCK_FILTER_LABELS[this.stock]}` });
+    if (this.stock) list.push({ id: 'estoque', label: t('products.list.stockFilter', { label: STOCK_FILTER_LABELS[this.stock] }) });
     return list;
   }
 
@@ -143,7 +144,7 @@ export class ProductListScope extends Scope {
 
   /** Rótulos da escolha de estoque (o primeiro é "todos"). */
   get stockLabels(): string[] {
-    return ['Todos', ...STOCK_FILTERS.map((filter) => STOCK_FILTER_LABELS[filter])];
+    return [t('products.list.all'), ...STOCK_FILTERS.map((filter) => STOCK_FILTER_LABELS[filter])];
   }
 
   /** A faixa mostrada (a escolhida ou a inteira). */

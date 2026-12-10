@@ -4,6 +4,7 @@
  * Vocabulário e leitura de valores do catálogo, comuns às telas da área (lista, ficha, estoque,
  * serviços, fornecedores): situação de estoque, dinheiro no campo de texto e consulta das grades.
  */
+import { I18n, t } from '../../../../i18n/i18n';
 import { formatMoney, type NumberRange, type SortTerm } from '../../../../domain/index';
 import type { StockStatus } from './products.types';
 
@@ -15,17 +16,31 @@ export type StockFilter = (typeof STOCK_FILTERS)[number];
 
 /** Nome de cada filtro de estoque, para leitura. */
 export const STOCK_FILTER_LABELS: Record<StockFilter, string> = {
-  ok: 'Em dia',
-  baixo: 'Abaixo do mínimo',
-  zerado: 'Zerado',
-  alerta: 'Com alerta (baixo ou zerado)',
+  get ok() {
+    return t('products.stockFilters.ok');
+  },
+  get baixo() {
+    return t('products.stockFilters.baixo');
+  },
+  get zerado() {
+    return t('products.stockFilters.zerado');
+  },
+  get alerta() {
+    return t('products.stockFilters.alerta');
+  },
 };
 
 /** Nome de cada situação de estoque. */
 export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
-  ok: 'Em dia',
-  baixo: 'Baixo',
-  zerado: 'Zerado',
+  get ok() {
+    return t('products.stockStatus.ok');
+  },
+  get baixo() {
+    return t('products.stockStatus.baixo');
+  },
+  get zerado() {
+    return t('products.stockStatus.zerado');
+  },
 };
 
 /**
@@ -57,12 +72,12 @@ export function fieldToInt(text: string): number | undefined {
 export function formatMargin(price: number, cost: number): string {
   if (price <= 0) return '';
   const margin = ((price - cost) / price) * 100;
-  return `${margin.toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;
+  return `${I18n.INSTANCE.number(margin, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;
 }
 
 /** Quantidade com separador de milhar ("1.234"). */
 export function formatQuantity(quantity: number): string {
-  return quantity.toLocaleString('pt-BR');
+  return I18n.INSTANCE.number(quantity);
 }
 
 /** Limites da faixa de preço do filtro, em reais. */
@@ -82,7 +97,7 @@ export function clampPrice(range: NumberRange | undefined): NumberRange | undefi
 
 /** Faixa de preço em reais para leitura ("R$ 10,00 a R$ 80,00"). */
 export function formatPriceRange(range: { min: number; max: number }): string {
-  return `${formatMoney(Math.round(range.min * 100))} a ${formatMoney(Math.round(range.max * 100))}`;
+  return t('format.range', { min: formatMoney(Math.round(range.min * 100)), max: formatMoney(Math.round(range.max * 100)) });
 }
 
 /** Ordenação de uma coluna, como a grade a entende (`id` = campo da API). */

@@ -5,6 +5,7 @@
  * avisa a tela de estoque (`refresh`). O produto vem do endereço ou é escolhido aqui, pelo seletor de
  * produto (componente, forma mínima: o escolhido é estado deste presenter).
  */
+import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatDateTime } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -157,13 +158,13 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
         if (token !== this.pending) return;
         this.scope.loading = false;
         if (caught instanceof ApiError && caught.status === 404) {
-          this.scope.failure = `O produto ${productId} não existe.`;
+          this.scope.failure = t('stock.movement.notFound', { id: String(productId) });
           this.scope.product = undefined;
           this.picker.show(undefined);
           this.updateHistory();
           return;
         }
-        this.app.unexpected('Não foi possível carregar o produto.', caught);
+        this.app.unexpected(t('stock.movement.loadFailed'), caught);
       },
     );
   }

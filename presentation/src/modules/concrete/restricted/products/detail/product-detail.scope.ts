@@ -4,6 +4,7 @@
  * Scope de `/loja/produtos/ficha`: cabeçalho, abas (dados e estoque por unidade) e o formulário,
  * com a validação como getters (o que outra view escreveria igual fica aqui, regra 13).
  */
+import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { fieldToCents, formatMargin, isValidEan } from '../catalog-format';
 import type { StockStatus } from '../products.types';
@@ -28,7 +29,14 @@ export interface LevelRow {
 }
 
 /** Nome de cada aba. */
-export const PRODUCT_TAB_LABELS: Record<ProductTab, string> = { dados: 'Dados', estoque: 'Estoque por unidade' };
+export const PRODUCT_TAB_LABELS: Record<ProductTab, string> = {
+  get dados() {
+    return t('products.detail.tabs.dados');
+  },
+  get estoque() {
+    return t('products.detail.tabs.estoque');
+  },
+};
 
 /** Tela da ficha do produto. */
 @Observable
@@ -93,7 +101,7 @@ export class ProductDetailScope extends Scope {
   }
 
   get heading(): string {
-    return this.isNew ? 'Novo produto' : this.title || 'Produto';
+    return this.isNew ? t('products.detail.newProduct') : this.title || t('products.detail.product');
   }
 
   get tabIndex(): number {
@@ -101,29 +109,29 @@ export class ProductDetailScope extends Scope {
   }
 
   get nameError(): string | null {
-    return this.submitted && !this.name.trim() ? 'Informe o nome.' : null;
+    return this.submitted && !this.name.trim() ? t('products.detail.nameRequired') : null;
   }
 
   get eanError(): string | null {
-    return isValidEan(this.ean.trim()) ? null : 'EAN-13 inválido (13 dígitos, com o verificador).';
+    return isValidEan(this.ean.trim()) ? null : t('products.detail.eanInvalid');
   }
 
   get priceError(): string | null {
     if (!this.submitted && !this.priceText) return null;
-    return fieldToCents(this.priceText) === undefined ? 'Informe o preço.' : null;
+    return fieldToCents(this.priceText) === undefined ? t('products.detail.priceRequired') : null;
   }
 
   get costError(): string | null {
     if (!this.submitted && !this.costText) return null;
-    return fieldToCents(this.costText) === undefined ? 'Informe o custo.' : null;
+    return fieldToCents(this.costText) === undefined ? t('products.detail.costRequired') : null;
   }
 
   get categoryError(): string | null {
-    return this.submitted && this.categoryId === undefined ? 'Escolha a categoria.' : null;
+    return this.submitted && this.categoryId === undefined ? t('products.detail.categoryRequired') : null;
   }
 
   get supplierError(): string | null {
-    return this.submitted && this.supplierId === undefined ? 'Escolha o fornecedor.' : null;
+    return this.submitted && this.supplierId === undefined ? t('products.detail.supplierRequired') : null;
   }
 
   /** Margem sobre o preço, com o que está digitado. */

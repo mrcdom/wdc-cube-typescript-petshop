@@ -4,6 +4,7 @@
  * Scope de `/loja/servicos`: a tabela de preços por porte, editada célula a célula; as alterações
  * ficam pendentes até gravar.
  */
+import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { ServiceCategoryId, ServiceField, ServiceGridRow } from './services-table';
 
@@ -24,7 +25,7 @@ export class ServicesScope extends Scope {
   /** Aviso da última gravação (fica, mesmo se um flip falhar: regra 18). */
   @observe({ kept: true }) notice?: string;
   /** As abas de categoria (a primeira é "Todos"). */
-  @observe() tabs: CategoryTab[] = [{ id: undefined, label: 'Todos', color: '#0f766e' }];
+  @observe() tabs: CategoryTab[] = [{ id: undefined, label: t('services.all'), color: '#0f766e' }];
   /** Categoria escolhida (do endereço). */
   @observe() category?: ServiceCategoryId;
   /** As linhas da categoria escolhida, com as alterações pendentes. */
@@ -57,11 +58,11 @@ export class ServicesScope extends Scope {
 
   /** "12 serviços" ou "12 serviços · 3 alterações em 2 serviços, não gravadas". */
   get summary(): string {
-    const total = this.rows.length === 1 ? '1 serviço' : `${this.rows.length} serviços`;
+    const total = t('services.count', { count: this.rows.length });
     if (!this.pendingCount) return total;
-    const cells = this.pendingCount === 1 ? '1 alteração' : `${this.pendingCount} alterações`;
-    const services = this.pendingServices === 1 ? '1 serviço' : `${this.pendingServices} serviços`;
-    return `${total} · ${cells} em ${services}, não gravadas`;
+    const changes = t('services.changes', { count: this.pendingCount });
+    const services = t('services.count', { count: this.pendingServices });
+    return t('services.summaryPending', { total, changes, services });
   }
 
   /** O reajuste digitado, se vale (de -50% a +100%). */
