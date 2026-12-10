@@ -3,6 +3,9 @@
  * partida a frio dos places.
  */
 import {
+  CustomerGet,
+  CustomerPetQuery,
+  CustomerQuery,
   FreeSlotQuery,
   ServiceCategoryQuery,
   ServiceQuery,
@@ -13,14 +16,15 @@ import {
   VisitGet,
   VisitQuery,
   VisitUpdate,
+  type CustomerRow,
   type NewVisit,
+  type PetRow,
   type VisitStatus,
 } from 'petshop-api';
 import { ApiError, type Service, type Unit, type User } from 'petshop-presentation/domain';
 import {
   addDays,
   localDate,
-  ScheduleApi,
   type CustomerHit,
   type FreeSlot,
   type PetHit,
@@ -164,16 +168,15 @@ export function serve(visits: VisitRow[]) {
   mockAction(UserQuery, async () => ({ users: await api.users() }));
   mockAction(ServiceCategoryQuery, async () => ({ categories: await api.categories() }));
   mockAction(ServiceQuery, async () => ({ services: await api.services() }));
-  const people = ScheduleApi.INSTANCE;
   return {
     api,
     ...api,
-    customer: vi.spyOn(people, 'customer').mockImplementation(async (id) => {
-      if (id !== CUSTOMER.id) throw new ApiError(404, { code: 'nao_encontrado', message: 'Tutor não encontrado.' });
-      return CUSTOMER;
+    customer: mockAction(CustomerGet, (action) => {
+      if (Number(action.pathParams['id']) !== CUSTOMER.id) throw new ApiError(404, { code: 'nao_encontrado', message: 'Tutor não encontrado.' });
+      return { customer: CUSTOMER as CustomerRow };
     }),
-    petsOf: vi.spyOn(people, 'petsOf').mockResolvedValue(PETS),
-    search: vi.spyOn(people, 'searchCustomers').mockResolvedValue({ items: [CUSTOMER], total: 1, page: 0, size: 25 }),
+    petsOf: mockAction(CustomerPetQuery, () => ({ pets: PETS as PetRow[] })),
+    search: mockAction(CustomerQuery, () => ({ page: { items: [CUSTOMER as CustomerRow], total: 1, page: 0, size: 25 } })),
   };
 }
 

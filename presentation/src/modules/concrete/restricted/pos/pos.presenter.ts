@@ -6,7 +6,7 @@
  * Cada mudança manda a lista inteira de itens (o preço vem do catálogo, no servidor).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
-import { SaleCreate, SaleGet, SaleUpdate } from 'petshop-api';
+import { ProductQuery, SaleCreate, SaleGet, SaleUpdate, ServiceQuery, type Page } from 'petshop-api';
 import { SIZES, type Service } from '../../../../domain/index';
 import { apiSession } from '../../../../infra/index';
 import { CustomerPickerPresenter } from '../../../../components/index';
@@ -18,10 +18,17 @@ import { apiFailureMessage } from '../sales/sale-tasks';
 import type { SaleDetail, SaleItemInput } from '../sales/sales.types';
 import { SALE_STATUS_LABELS } from '../sales/sales.vocab';
 import { PosPaymentKeys } from './payment/pos-payment.key';
-import { PosApi, type PosProductHit } from './pos.api';
 import { PosKeys } from './pos.key';
-import { isCounterService, plain, productHitOf, serviceHitOf, shortcutsOf, type SearchHit } from './pos-lines';
+import { isCounterService, plain, productHitOf, type PosProductHit, serviceHitOf, shortcutsOf, type SearchHit } from './pos-lines';
 import { PosScope } from './pos.scope';
+
+/** Itens da busca por página. */
+export const POS_SEARCH_SIZE = 25;
+
+/** Produtos ativos que casam com o texto (nome, SKU, EAN, categoria), com o estoque da unidade (`ProductQuery`). */
+function searchProducts(unitId: number, text: string): Promise<Page<PosProductHit>> {
+  return new ProductQuery().unit(unitId).search(text).active(true).size(POS_SEARCH_SIZE).run(apiSession()).then((o) => o.page);
+}
 
 /** Texto mínimo para buscar. */
 const MIN_SEARCH = 2;
@@ -118,7 +125,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     }
     this.scope.searching = true;
     void this.deliver(
-      PosApi.INSTANCE.searchProducts(this.unitId(), query),
+      searchProducts(this.unitId(), query),
       (page) => {
         if (token !== this.pendingSearch) return; // digitação mais nova venceu (regra 6)
         this.showResults(query, page.items);
@@ -149,7 +156,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       }
       this.scope.searching = true;
       try {
-        const page = await PosApi.INSTANCE.searchProducts(this.unitId(), query);
+        const page = await searchProducts(this.unitId(), query);
         if (token !== this.pendingSearch) return;
         this.showResults(query, page.items);
       } catch (caught) {
@@ -411,7 +418,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   /** Serviços (atalhos e busca): uma vez, depois do flip. */
   private startServices(): void {
     void this.deliver(
-      PosApi.INSTANCE.services(),
+      new ServiceQuery().run(apiSession()).then((o) => o.services),
       (services) => {
         this.services = services;
         this.scope.shortcuts = shortcutsOf(services, this.scope.size);

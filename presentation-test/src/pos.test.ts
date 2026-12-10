@@ -4,11 +4,11 @@
  */
 import { CustomerQuery } from 'petshop-api';
 import { ApiError, type Service } from 'petshop-presentation/domain';
-import { PosApi, PosPaymentScope, PosReceiptScope, PosScope, type PosProductHit } from 'petshop-presentation/pos';
+import { PosPaymentScope, PosReceiptScope, PosScope, type PosProductHit } from 'petshop-presentation/pos';
 import type { SaleDetail } from 'petshop-presentation/sales';
-import { PaymentAuthorize, SaleCreate, SaleGet, SaleReceiptGet, SaleUpdate, TaskGet, type SaleItemInput, type SalePayment, type TaskStatus } from 'petshop-api';
+import { PaymentAuthorize, ProductQuery, SaleCreate, SaleGet, SaleReceiptGet, SaleUpdate, ServiceQuery, TaskGet, type ProductRow, type SaleItemInput, type SalePayment, type TaskStatus } from 'petshop-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { holdCalls, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { holdAction, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -48,7 +48,7 @@ const RACAO = { kind: 'produto' as const, refId: 7, quantity: 2, price: 12990, d
 /** Monta o servidor do PDV: catálogo de serviços e um rascunho que guarda o que recebe. */
 function buildServer(initial?: SaleDetail) {
   let current = initial;
-  vi.spyOn(PosApi.INSTANCE, 'services').mockResolvedValue(SERVICES);
+  mockAction(ServiceQuery, () => ({ services: SERVICES }));
   const get = vi.fn(async (id: number): Promise<SaleDetail> => {
     if (!current || current.id !== id) throw new ApiError(404, { code: 'nao_encontrado', message: 'Venda não encontrada.' });
     return current;
@@ -157,15 +157,17 @@ describe('PDV: o carrinho', () => {
 
   it('a busca: a resposta da digitação mais nova vence; Enter põe o primeiro disponível', async () => {
     fakeServer();
-    const search = vi.spyOn(PosApi.INSTANCE, 'searchProducts').mockImplementation(async (_unit, text) => ({
-      items: text === 'ra' ? [product(1, 'Ração velha', 1000)] : [product(7, 'Ração Adultos 15 kg', 12990, 0), product(8, 'Ração Filhotes', 8990)],
-      total: 2,
-      page: 0,
-      size: 25,
+    const search = mockAction(ProductQuery, (action) => ({
+      page: {
+        items: (action.queryParams['q'] === 'ra' ? [product(1, 'Ração velha', 1000)] : [product(7, 'Ração Adultos 15 kg', 12990, 0), product(8, 'Ração Filhotes', 8990)]) as ProductRow[],
+        total: 2,
+        page: 0,
+        size: 25,
+      },
     }));
     const h = await start('/loja/pdv');
     const pos = screenOf(h) as PosScope;
-    const held = holdCalls(PosApi.INSTANCE, 'searchProducts');
+    const held = holdAction(ProductQuery);
     // a view espelha cada tecla e busca na pausa
     pos.onSyncSearch('ra');
     await pos.onSearch('ra');
@@ -192,11 +194,13 @@ describe('PDV: o carrinho', () => {
 
   it('Enter logo depois de digitar (leitor de código de barras) busca o texto novo antes de pôr o item', async () => {
     fakeServer();
-    const search = vi.spyOn(PosApi.INSTANCE, 'searchProducts').mockImplementation(async (_unit, text) => ({
-      items: text === 'racao' ? [product(1, 'Ração velha', 1000)] : [product(8, 'Ração Filhotes', 8990, 10, '7898')],
-      total: 1,
-      page: 0,
-      size: 25,
+    const search = mockAction(ProductQuery, (action) => ({
+      page: {
+        items: (action.queryParams['q'] === 'racao' ? [product(1, 'Ração velha', 1000)] : [product(8, 'Ração Filhotes', 8990, 10, '7898')]) as ProductRow[],
+        total: 1,
+        page: 0,
+        size: 25,
+      },
     }));
     const h = await start('/loja/pdv');
     const pos = screenOf(h) as PosScope;
@@ -209,7 +213,7 @@ describe('PDV: o carrinho', () => {
     pos.onSyncSearch('7898');
     await pos.onAddFirst();
     await h.settle();
-    expect(search).toHaveBeenLastCalledWith(1, '7898');
+    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ unidade: 1, q: '7898' }) }));
     expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'produto', refId: 8, quantity: 1, discount: 0 }] });
     expect(pos.results.map((hit) => hit.name)).toEqual(['Ração Filhotes']);
     h.release();

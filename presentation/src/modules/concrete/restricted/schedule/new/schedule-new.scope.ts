@@ -7,7 +7,7 @@
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, formatPhone } from '../../../../../domain/index';
-import type { CustomerHit, PetHit } from '../schedule.api';
+import type { CustomerHit, PetHit } from '../schedule-query';
 import { dateTimeAt, durationLabel, longDateLabel, minutesOf, rangeLabel } from '../schedule-time';
 import { NOTES_MAX } from '../visit/schedule-visit.scope';
 

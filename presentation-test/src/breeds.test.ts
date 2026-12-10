@@ -1,10 +1,11 @@
 /*
  * Raças: a taxonomia carregada uma vez, a raça em foco no endereço (estado + updateHistory, sem flip).
  */
-import { BreedsApi, BreedsScope, type Taxonomy } from 'petshop-presentation/breeds';
+import { BreedQuery, SpeciesQuery } from 'petshop-api';
+import { BreedsScope, type Taxonomy } from 'petshop-presentation/breeds';
 import type { RestrictedScope } from 'petshop-presentation/restricted';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop } from './harness';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -20,8 +21,14 @@ const TAXONOMY: Taxonomy = {
   ],
 };
 
+/** Espécies e raças pelas duas ações; o espião de `SpeciesQuery` conta as cargas (uma por par de pedidos). */
+function mockTaxonomy(species: () => Promise<Taxonomy['species']>) {
+  mockAction(BreedQuery, () => ({ breeds: TAXONOMY.breeds }));
+  return mockAction(SpeciesQuery, async () => ({ species: await species() }));
+}
+
 async function start(location: string) {
-  const load = vi.spyOn(BreedsApi.INSTANCE, 'taxonomy').mockResolvedValue(TAXONOMY);
+  const load = mockTaxonomy(async () => TAXONOMY.species);
   const h = await startPetshop(location, { session: sessionOf('gerente') });
   return { h, load, screen: () => screenOf(h) as BreedsScope };
 }
@@ -59,7 +66,14 @@ describe('raças', () => {
   });
 
   it('falha: a nova tentativa por uma viagem apaga o erro; depois do "Tentar de novo", a viagem não pede outra vez', async () => {
-    const load = vi.spyOn(BreedsApi.INSTANCE, 'taxonomy').mockRejectedValueOnce(new Error('fora do ar')).mockResolvedValue(TAXONOMY);
+    let fail = true;
+    const load = mockTaxonomy(async () => {
+      if (fail) {
+        fail = false;
+        throw new Error('fora do ar');
+      }
+      return TAXONOMY.species;
+    });
     const h = await startPetshop('/loja/racas', { session: sessionOf('gerente') });
     const breeds = screenOf(h) as BreedsScope;
     expect(breeds.error).toBe('fora do ar');
@@ -72,7 +86,7 @@ describe('raças', () => {
     expect(breeds.error).toBe('');
 
     // falha de novo, o leitor tenta de novo; a viagem seguinte não repete o pedido
-    load.mockRejectedValueOnce(new Error('fora do ar'));
+    fail = true;
     await breeds.onRetry();
     await h.settle();
     expect(breeds.error).toBe('fora do ar');

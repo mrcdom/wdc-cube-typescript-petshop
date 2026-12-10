@@ -5,7 +5,10 @@
  */
 import { formatMoney, type AnimalSize, type Service } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
-import type { PosProductHit } from './pos.api';
+import type { ProductRow } from 'petshop-api';
+
+/** Produto encontrado na busca do PDV (o que o PDV lê da linha de produto). */
+export type PosProductHit = Pick<ProductRow, 'id' | 'name' | 'sku' | 'ean' | 'price' | 'stock' | 'active' | 'categoryName'>;
 
 /** Categorias de serviço vendidas no balcão (hospedagem tem fluxo próprio). */
 const COUNTER_CATEGORIES_EXCLUDED = ['hospedagem'];

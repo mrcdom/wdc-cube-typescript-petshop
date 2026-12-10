@@ -10,7 +10,7 @@ import { PeriodPickerPresenter } from '../../../../components/period-picker/peri
 import type { Period } from '../../../../components/period-picker/period';
 import { DashboardGet } from 'petshop-api';
 import type { DashboardData } from 'petshop-contract';
-import { apiSession, Clock, HttpClient } from '../../../../infra/index';
+import { apiSession, apiUrl, Clock } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { createCard, type DashboardCard } from './card.presenter';
 import { CARD_IDS, CARD_LABELS, DEFAULT_CARDS, type CardId } from './cards';
@@ -97,7 +97,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
 
   /** Endereço de uma imagem da API (`img/banner/1.svg`). */
   imageUrl(path: string): string {
-    return `${HttpClient.INSTANCE.baseUrl}/${path}`;
+    return apiUrl(path);
   }
 
   // :: Ações

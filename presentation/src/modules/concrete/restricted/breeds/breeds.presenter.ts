@@ -7,9 +7,22 @@
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { I18n, t } from '../../../../i18n/i18n';
 import type { RootPresenter } from '../../../root.presenter';
-import { BreedsApi, type Taxonomy } from './breeds.api';
+import { BreedQuery, SpeciesQuery, type BreedRow, type SpeciesRow } from 'petshop-api';
+import { apiSession } from '../../../../infra/index';
 import { BreedsKeys } from './breeds.key';
 import { BreedsScope, type TaxonNode } from './breeds.scope';
+
+/** A taxonomia inteira (os dois recursos juntos). */
+export interface Taxonomy {
+  species: SpeciesRow[];
+  breeds: BreedRow[];
+}
+
+/** Espécies e raças, num pedido só para quem chama (`SpeciesQuery` e `BreedQuery`). */
+async function loadTaxonomy(): Promise<Taxonomy> {
+  const [{ species }, { breeds }] = await Promise.all([new SpeciesQuery().run(apiSession()), new BreedQuery().run(apiSession())]);
+  return { species, breeds };
+}
 
 /** Tela raças. */
 export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
@@ -77,7 +90,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
   private async load(): Promise<void> {
     const token = ++this.pending;
     await this.deliver(
-      BreedsApi.INSTANCE.taxonomy(),
+      loadTaxonomy(),
       (taxonomy) => {
         if (token !== this.pending) return;
         this.taxonomy = taxonomy;

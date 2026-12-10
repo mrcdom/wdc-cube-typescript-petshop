@@ -5,7 +5,7 @@
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
-import type { VisitRow } from '../schedule.api';
+import type { VisitRow } from '../schedule-query';
 import { ScheduleKeys } from '../schedule.key';
 
 /** Prefixo dos nomes deste arquivo — único no aplicativo. */

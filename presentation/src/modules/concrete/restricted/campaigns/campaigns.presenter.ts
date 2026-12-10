@@ -7,7 +7,7 @@
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
 import { CAMPAIGN_STATUSES, CampaignQuery, type CampaignStatus, type CampaignSummary } from 'petshop-api';
-import { apiSession, HttpClient } from '../../../../infra/index';
+import { apiSession, apiUrl } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { reuseRows } from '../../../../domain/index';
 import { describeAudience, parseAudience } from './audience';
@@ -117,7 +117,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     row.status = campaign.status;
     row.audience = describeAudience(parseAudience(campaign.audienceFilter), (id) => this.app.session?.units.find((u) => u.id === id)?.name);
     row.recipientCount = campaign.recipientCount;
-    row.bannerUrl = campaign.bannerUrl ? `${HttpClient.INSTANCE.baseUrl}/${campaign.bannerUrl}?w=240` : '';
+    row.bannerUrl = campaign.bannerUrl ? `${apiUrl(campaign.bannerUrl)}?w=240` : '';
     if (!reuse) {
       row.onOpen = this.action(async () => {
         const keys = new CampaignEditorKeys(this.app);

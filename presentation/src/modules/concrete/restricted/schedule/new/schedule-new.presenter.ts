@@ -9,10 +9,10 @@
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatMoney, formatPhone, type Profile, type Service } from '../../../../../domain/index';
-import { apiSession, Clock } from '../../../../../infra/index';
-import { FreeSlotQuery, ServiceCategoryQuery, ServiceQuery, VisitCreate } from 'petshop-api';
+import { apiSession, apiUrl, Clock } from '../../../../../infra/index';
+import { CustomerGet, CustomerPetQuery, CustomerQuery, FreeSlotQuery, ServiceCategoryQuery, ServiceQuery, VisitCreate } from 'petshop-api';
 import type { RootPresenter } from '../../../../root.presenter';
-import { ScheduleApi, type CustomerHit, type FreeSlot, type PetHit, type ServiceCategory } from '../schedule.api';
+import { type CustomerHit, type FreeSlot, type PetHit, type ServiceCategory } from '../schedule-query';
 import { ScheduleKeys } from '../schedule.key';
 import type { SchedulePresenter } from '../schedule.presenter';
 import { durationLabel, minutesOf, SERVICE_TEAMS, TEAM_LABELS } from '../schedule-time';
@@ -287,7 +287,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const token = ++this.searches;
     let page;
     try {
-      page = await ScheduleApi.INSTANCE.searchCustomers(search, 25);
+      page = (await new CustomerQuery().search(search).size(25).sort([{ field: 'name', desc: false }]).run(apiSession())).page;
     } catch (caught) {
       // a busca é só uma consulta da combo: falhou, a lista fica vazia e o motivo vai ao aviso
       if (token === this.searches) this.app.unexpected(t('schedule.new.searchFailed'), caught);
@@ -301,7 +301,6 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   /** Busca o que falta para o que está escolhido; a resposta toma a sua vez (regra 19). */
   private ensureLoaded(): void {
-    const api = ScheduleApi.INSTANCE;
     const s = this.scope;
     const needCatalog = !this.catalog;
     const customer = s.customer;
@@ -320,8 +319,8 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const fetched = async (): Promise<Fetched> => {
       const [catalog, info, pets, slots] = await Promise.all([
         needCatalog ? Promise.all([new ServiceQuery().run(apiSession()).then((o) => o.services), new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories)]) : undefined,
-        needCustomer ? api.customer(customer).catch((caught: unknown) => (caught instanceof ApiError && caught.status === 404 ? undefined : Promise.reject(caught))) : undefined,
-        needCustomer ? api.petsOf(customer).catch(() => [] as PetHit[]) : undefined,
+        needCustomer ? new CustomerGet().id(customer).run(apiSession()).then((o): CustomerHit => o.customer).catch((caught: unknown) => (caught instanceof ApiError && caught.status === 404 ? undefined : Promise.reject(caught))) : undefined,
+        needCustomer ? new CustomerPetQuery().id(customer).run(apiSession()).then((o): PetHit[] => o.pets).catch(() => [] as PetHit[]) : undefined,
         needSlots ? new FreeSlotQuery().unit(unitId!).date(s.date).services(s.services).run(apiSession()).then((o) => o.slots) : undefined,
       ]);
       return {
@@ -357,7 +356,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       // a foto vem como caminho da API; a view recebe o endereço pronto
       s.pets = data.customer.pets.map((pet) => ({
         ...pet,
-        photoUrl: ScheduleApi.INSTANCE.assetUrl(pet.photoUrl),
+        photoUrl: apiUrl(pet.photoUrl),
         title: `${pet.name} ${pet.sex === 'F' ? '♀' : '♂'}`,
         detail: [pet.speciesName, pet.breedName, pet.size].filter(Boolean).join(' · '),
       }));

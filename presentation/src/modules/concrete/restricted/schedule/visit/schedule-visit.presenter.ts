@@ -12,7 +12,7 @@ import { apiSession } from '../../../../../infra/index';
 import { PetImageGet } from 'petshop-api';
 import type { RootPresenter } from '../../../../root.presenter';
 import { PetDetailKeys } from '../../pets/detail/pet-detail.key';
-import type { VisitRow } from '../schedule.api';
+import type { VisitRow } from '../schedule-query';
 import { UserQuery, VisitEventCreate, VisitGet, VisitUpdate } from 'petshop-api';
 import { ScheduleKeys } from '../schedule.key';
 import type { SchedulePresenter } from '../schedule.presenter';

@@ -12,7 +12,7 @@ import { apiSession, Clock } from '../../../../infra/index';
 import { PetImageGet, ServiceCategoryQuery, UnitQuery, UserQuery, VisitEventCreate, VisitUpdate } from 'petshop-api';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
-import { queryVisits, type ScheduleQuery, type ServiceCategory, type VisitRow } from './schedule.api';
+import { queryVisits, type ScheduleQuery, type ServiceCategory, type VisitRow } from './schedule-query';
 import { SCHEDULE_KINDS, ScheduleKeys, type ScheduleKind, type ScheduleViewMode } from './schedule.key';
 import { ScheduleColumnScope, ScheduleScope, VisitCardScope, type ScheduleOption } from './schedule.scope';
 import {
