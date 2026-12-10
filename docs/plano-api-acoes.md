@@ -1,0 +1,241 @@
+# Plano: API por ações (XxxVerbo / XxxVerboResource)
+
+A API REST do pet shop deixa de ser descrita por tipos soltos (`contract/`) e objetos de acesso por assunto
+(`presentation/**/*.api.ts`) e passa a ser descrita por **uma classe por ação**. A mesma classe é o cliente (no
+apresentador) e a base do servidor (`XxxVerboResource`, no worker e no Nest). A semântica da API não muda: as
+rotas, os corpos e as respostas continuam os de hoje; muda a forma de declarar e de chamar.
+
+## Pacote `api/` (petshop-api)
+
+Substitui `contract/`. Roda em qualquer lugar (sem DOM, sem Node): o navegador, o service worker e o Node o usam.
+
+```
+api/src/
+  rest_types.ts            tipos e estruturas comuns a toda a API: Session, RestOutcome, RestError (estruturada),
+                           RestBinary, Page, SortTerm, TaskStatus, erros comuns (sessão, acesso, validação...)
+  http/HttpClient.ts       o singleton (interface + INSTANCE substituível) e o envio (método, caminho, corpo, sessão)
+  http/fetch-client.ts     implementação sobre fetch (navegador e worker; Node 18+ também)
+  customers/
+    customer_types.ts      tipos e erros comuns do assunto (CustomerRow, CustomerErrors...)
+    CustomerQuery.ts       uma ação: classe + namespace com os tipos/erros só dela + Outcome
+    CustomerGet.ts  CustomerCreate.ts  CustomerUpdate.ts  CustomerDelete.ts ...
+  pets/  schedule/  catalog/  stock/  suppliers/  sales/  cash/  campaigns/  reports/  units/  session/  demo/  files/
+  index.ts                 reexporta tudo
+```
+
+### Convenções
+
+- **Nomes:** classe `RecursoVerbo` em inglês, verbo de uma lista fixa (`Query` lista/pesquisa, `Get` um,
+  `Create`, `Update`, `Delete`) ou o verbo do negócio (`CashRegisterClose`, `VisitReschedule`,
+  `PaymentAuthorize`, `ProductImport`). Arquivo com o nome da classe; tipos do assunto em `xxx_types.ts`.
+- **Tipos e erros de uma ação:** no `namespace` com o nome da ação, no mesmo arquivo (`CustomerUpdate.Fields`,
+  `CustomerUpdate.Errors.CpfTaken`, `CustomerUpdate.Outcome`).
+- **Parâmetros fluentes:** métodos que preenchem e devolvem `this` (`.unit(1).search('ana').page(0, 25)`).
+- **Rota declarada na ação:** `static readonly route = { method, path }` e `static readonly profiles` (quem pode
+  chamar; ausente = qualquer sessão; `public` = sem sessão). O cliente monta o pedido a partir dela; o worker e o
+  Nest a usam para rotear e para a guarda de perfil.
+- **`run(session)`:** no cliente envia pelo `HttpClient` e devolve o `Outcome`. Falha de negócio ou de rede é
+  **lançada** como `RestError` (com `code`, `status`, `message` já no idioma da sessão, e a definição estruturada
+  que permite `error.is(CustomerUpdate.Errors.CpfTaken)`).
+- **`Outcome`:** cada ação define o seu, estendendo `RestOutcome` (`elapsedMs`, `status`, e o que vier em cabeçalho
+  de resposta já convertido em campo — o apresentador nunca lê cabeçalho HTTP).
+- **`Session`:** o que as ações precisam para executar: token de acesso, idioma (`Accept-Language`), base da API;
+  o `HttpClient` a converte em cabeçalhos. No servidor, a sessão é reconstruída dos cabeçalhos com o usuário já
+  validado (`ServerSession`: token + usuário + idioma + relógio).
+
+### Respostas e envios que não são JSON
+
+- **Arquivo que desce** (CSV, recibo HTML, anexo): `Outcome` com `content: Blob`, `contentType`, `fileName`.
+- **Imagem que o `<img>` busca** (foto, SVG do produto, logo): a ação oferece `url(session)` em vez de `run`.
+- **Envio de arquivos** (fotos, anexos, CSV): `.file(blob, nome)` na ação; o cliente envia `multipart`.
+- **Tarefa demorada** (pagamento, importação): `Outcome` com `taskId`; `TaskGet` lê a situação.
+- **No servidor**, o `Resource` que entrega arquivo devolve `RestBinary { bytes, contentType, fileName }`; o
+  worker e o Nest o convertem em resposta HTTP.
+
+## Servidor: `XxxVerboResource`
+
+Em `core/src/resources/<assunto>/XxxVerboResource.ts`: `class CustomerUpdateResource extends CustomerUpdate`,
+com as dependências no construtor (`PetshopData` e o que mais precisar) e `run(session: ServerSession)` que valida
+a entrada, mapeia valores próprios da ação, confere o que depende dos dados (unidade do usuário, situação...), age
+sobre os repositórios e devolve o `Outcome`. Mapeamentos de tipos comuns ficam num lugar comum do assunto
+(`core/src/resources/<assunto>/<assunto>_mapping.ts`).
+
+- **Worker:** o roteador do core monta a tabela a partir das classes de ação (`route`, `profiles`), cria o
+  `Resource`, preenche com os parâmetros do pedido e chama `run`. Some a tabela de rotas `{ run(ctx) }` de hoje.
+- **Nest:** um controlador por assunto; cada método instancia o `Resource`, injeta as dependências, adapta
+  `@Param/@Query/@Body` à forma fluente da ação, chama `run` e entrega o `Outcome`. Some o adaptador genérico.
+- **Apresentação:** os `*.api.ts` somem; os presenters fazem `await new CustomerUpdate().withId(id)....run(session)`.
+
+## Ordem
+
+1. Base: `api/` (rest_types, HttpClient, RestError, Session, Outcome, RestBinary, a classe base de ação),
+   `ServerSession`, roteador do worker e infraestrutura do Nest sobre ações; os assuntos `session` e `units`
+   convertidos de ponta a ponta (ação, Resource, controlador, presenters) como referência.
+2. Os demais assuntos em paralelo, cada um de ponta a ponta.
+3. Remoção de `contract/`, dos `*.api.ts`, da tabela `{ run(ctx) }` e do adaptador genérico do Nest.
+
+## Estado (passo 1 concluído)
+
+- `api/` (petshop-api) existe com a base (`rest_types.ts`, `rest_action.ts`, `http/HttpClient.ts`,
+  `http/fetch-client.ts`) e os assuntos `session` e `units` convertidos. `contract/` continua, reexportando do
+  `api/` o que já foi para lá (`Session` do contrato = `UserSession` do api; `ApiErrorBody` = `RestErrorBody`;
+  paginação e tarefas = `rest_types`).
+- Núcleo: `core/src/rest/server-session.ts` (`ServerSession`), `core/src/rest/resource.ts` (`ResourceDeps`,
+  `ResourceClass`, `fail`, `objectBody`/`lenientBody`/`pathId`, `responseOf`, `actionRoute`) e os Resources em
+  `core/src/resources/session/` e `core/src/resources/units/`. Sumiram `core/src/services/*` e as rotas
+  `{ run(ctx) }` desses dois assuntos.
+- Nest: `backend-nest/src/actions.ts` (`@Action`, `@CurrentSession`, `@Deps`, `execute`); a guarda lê os perfis da
+  ação; o filtro trata `RestError`; o corpo não tem pipe (o Resource valida).
+- Apresentação: `apiSession()` (infra/http.ts) dá a sessão das ações; `ApiError` é o próprio `RestError` (nome
+  antigo mantido); `SessionApi` sumiu; `SettingsApi` só tem a demonstração. Testes: `mockAction` (harness.ts).
+
+### Decisões tomadas na implementação
+
+- **Os sacos de parâmetros são públicos** (`pathParams`, `queryParams`, `body`): os métodos fluentes os preenchem
+  no cliente; o worker os preenche com o texto do pedido (`fillFromRequest`) e o Nest pelos mesmos métodos fluentes.
+  O Resource **sempre valida** (o id do caminho com `pathId`, o corpo com `objectBody`/`lenientBody`), então chegar
+  número ou texto dá no mesmo e a validação mora num lugar só.
+- **Setters de corpo inteiro substituem o corpo como veio** (`fields(...)`, `changes(...)`): o Nest passa o
+  `@Body()` cru por eles, e um corpo malformado (`BAD_JSON`, lista) chega ao Resource intacto e recebe o mesmo 400.
+- **`encode`/`decode` explícitos em cada ação**: o Outcome tem campos com nome (`unit`, `users`, `session`), e o
+  par `decode` (cliente) / `encode` (servidor) diz como o corpo e os cabeçalhos viram esses campos. O estado de
+  sucesso (201, 204) vem do Resource (`this.outcome(campos, 201)`).
+- **Erros estruturados = (estado, código)**. O corpo da API continua `{ code, message }`; duas definições com o
+  mesmo par (ex.: os três 409 `conflito` de usuários) não se distinguem no cliente. As ações reexportam os erros do
+  assunto com nomes do caso (`UserCreate.Errors.LoginTaken = UnitErrors.Conflict`). No servidor,
+  `fail(def, 'chave.da.mensagem')` lança com a mensagem traduzida.
+- **`HttpClient` de `petshop-api`**: `HttpClient.INSTANCE` (substituível) guarda a base (`baseUrl`) e um aviso de
+  falhas (`onFailure`); o envio é de um transporte (`fetchTransport` por padrão). A apresentação liga o 401 a
+  `onUnauthorized` por esse aviso; o `HttpClient` antigo da apresentação delega a base a ele.
+- **Nest sem `@Res()` à mão**: `@Action(X)` declara a resposta como "não é do Nest"; o `WebResponseInterceptor`
+  escreve a `Response` do Outcome depois do commit, como já fazia com o adaptador genérico.
+- **Mensagens do próprio cliente** (sem rede, erro fora do formato) saem em pt/en/it conforme `session.locale`.
+
+## Como converter um assunto
+
+Exemplo: `units` (já convertido; copie dele). Para cada rota do assunto em `core/src/resources/<arquivo>.ts`:
+
+1. **Tipos do assunto** — crie `api/src/<assunto>/<assunto>_types.ts` com as entidades e os tipos de gravação do
+   assunto (mova-os de `contract/src/*.ts`) e os erros comuns (`XxxErrors = { NotFound: RestErrors.NotFound, ... }`).
+   Em `contract/`, troque as definições movidas por `export type { ... } from 'petshop-api'`.
+2. **Ações** — um arquivo por rota, `api/src/<assunto>/<Recurso><Verbo>.ts`: rota e perfis estáticos, métodos
+   fluentes (um por parâmetro de caminho/consulta; para o corpo, `fields(...)` que substitui o corpo e, se ajudar,
+   setters por campo com `bodyField`), `decode`/`encode` e o `namespace` com `Fields`, `Outcome` e `Errors`.
+   Exporte no `index.ts` do assunto e em `api/src/index.ts`.
+3. **Resources** — `core/src/resources/<assunto>/<Ação>Resource.ts`: `extends` a ação, `constructor(private readonly
+   deps: ResourceDeps)`, `override async run(session: ServerSession)`. Traga o corpo da função `run(ctx)` antiga:
+   `ctx.data` → `this.deps.data`, `ctx.user` → `session.currentUser`, `ctx.server` → `this.deps.server`,
+   `ctx.i18n` → `session.i18n`, `idParam(ctx)` → `pathId(this.pathParams['id'])`, `bodyOf(ctx)` →
+   `objectBody(this.body)`, `ctx.query.get('x')` → `this.queryParams['x']` (texto). Erros: `fail(Ação.Errors.X,
+   'chave')` (ou os ajudantes `invalid`/`conflict`/`notFound` de sempre, que dão o mesmo). Devolva
+   `this.outcome({ campos }, estado)`. Arquivo: `this.outcome({ file: { bytes, contentType, fileName } })` com
+   `encode` devolvendo `body: outcome.file` (`RestBinary`). Leituras comuns a várias ações do assunto: em
+   `<assunto>_mapping.ts`. Liste os Resources em `<ASSUNTO>_RESOURCES` no `index.ts` da pasta.
+4. **Worker** — em `core/src/router.ts`, troque `...xxxRoutes` por `...XXX_RESOURCES.map(actionRoute)` (mesma
+   posição: a ordem de busca importa) e apague o arquivo antigo de rotas. Exporte a pasta em `core/src/index.ts`.
+5. **Nest** — `backend-nest/src/<assunto>/<assunto>.controller.ts`: um `@Controller` por prefixo de caminho; cada
+   método com `@Get/@Post...`, `@Action(Ação)`, `@CurrentSession()`, `@Deps()`, `@Param('id', IdPipe)`,
+   `@Query('x')`, `@Body()` (cru) e `return execute(new AçãoResource(deps).id(id).fields(body as Ação.Fields),
+   session)`. Registre o módulo em `app.module.ts` **antes** de `CoreRoutesModule`. Rota pública: a ação diz
+   (`profiles = 'public'`); rota sem simulação: `@NoSimulation()`.
+6. **Apresentação** — troque cada `XxxApi.INSTANCE.metodo(...)` por `(await new Ação()...run(apiSession())).campo`
+   e apague o `*.api.ts` (ou a parte dele) e a sua exportação no `index.ts` do módulo. `caught instanceof ApiError`
+   continua valendo (é `RestError`); código novo pode usar `Ação.Errors.X.is(caught)`.
+7. **Testes** — `presentation-test`: troque `vi.spyOn(XxxApi.INSTANCE, 'metodo').mockResolvedValue(v)` por
+   `mockAction(Ação, (action) => ({ campo: v }))`, e `toHaveBeenCalledWith(1, {...})` por
+   `toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: {...} }))`. `api-test`: a suíte comum
+   não muda (a semântica é a mesma); acrescente em `test/common/actions.test.ts` (ou num arquivo do assunto) um
+   teste pelas ações (`new Ação()....run({ token, baseUrl: BASE })`) com os erros estruturados.
+8. `pnpm clean && pnpm typecheck && pnpm test && pnpm build`.
+
+### Antes e depois (`PUT /unidades/:id`)
+
+Ação (`api/src/units/UnitUpdate.ts`), nova:
+
+```ts
+export class UnitUpdate extends RestAction<UnitUpdate.Outcome> {
+  static override readonly route: RestRoute = { method: 'PUT', path: '/unidades/:id' };
+  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  id(id: number): this { this.pathParams['id'] = id; return this; }
+  name(name: string): this { return this.bodyField('name', name); }
+  changes(changes: UnitChanges): this { this.body = changes; return this; }
+  protected override decode(reply: RestReply) { return this.decoded(reply, { unit: reply.body as Unit }); }
+  override encode(outcome: UnitUpdate.Outcome): RestResponse { return { status: outcome.status, body: outcome.unit }; }
+}
+export namespace UnitUpdate {
+  export type Fields = UnitChanges;
+  export interface Outcome extends RestOutcome { unit: Unit }
+  export const Errors = { NotFound: UnitErrors.UnitNotFound, NotYourUnit: UnitErrors.Forbidden, Invalid: UnitErrors.Invalid } as const;
+}
+```
+
+Servidor, antes (rota + serviço):
+
+```ts
+{ method: 'PUT', path: '/unidades/:id', profiles: ['gerente'], run: async (ctx) => units.updateUnit(ctx, idParam(ctx), await bodyOf(ctx)) }
+```
+
+depois (`core/src/resources/units/UnitUpdateResource.ts`):
+
+```ts
+export class UnitUpdateResource extends UnitUpdate {
+  constructor(private readonly deps: ResourceDeps) { super(); }
+  override async run(session: ServerSession): Promise<UnitUpdate.Outcome> {
+    const caller = { data: this.deps.data, user: session.currentUser };
+    const id = pathId(this.pathParams['id']);
+    const body = objectBody(this.body);
+    const unit = await findUnit(caller, id);
+    await assertUnit(caller, unit.id);
+    // ... validação dos campos e gravação ...
+    return this.outcome({ unit: saved });
+  }
+}
+```
+
+Nest, antes:
+
+```ts
+@Put(':id') @Profiles(...P.updateUnit)
+update(@CurrentCaller() caller: Caller, @Param('id', IdPipe) id: number, @Body(ObjectBodyPipe) body: JsonBody): Promise<Unit> {
+  return unitService.updateUnit(caller, id, body);
+}
+```
+
+depois:
+
+```ts
+@Put(':id') @Action(UnitUpdate)
+update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
+  return execute(new UnitUpdateResource(deps).id(id).changes(body as UnitUpdate.Fields), session);
+}
+```
+
+Presenter, antes: `const unit = await SettingsApi.INSTANCE.saveUnit(this.owner.unitId, { name, monthlyGoal: goal });`
+depois: `const { unit } = await new UnitUpdate().id(this.owner.unitId).name(name).monthlyGoal(goal).run(apiSession());`
+
+Teste da apresentação, antes:
+`saveUnit: vi.spyOn(api, 'saveUnit').mockImplementation(async (_id, changes) => ({ ...UNIT, ...changes }))` e
+`expect(saveUnit).toHaveBeenCalledWith(1, expect.objectContaining({ holidays }))`; depois:
+`saveUnit: mockAction(UnitUpdate, (action) => ({ unit: { ...UNIT, ...(action.body as object) } }))` e
+`expect(saveUnit).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ holidays }) }))`.
+
+### Assuntos restantes (88 rotas)
+
+| Assunto (`api/src/…`) | Arquivo de rotas de hoje | Rotas | Quais |
+| --- | --- | --- | --- |
+| `customers` | `customers.ts` | 8 | `GET/POST /tutores`, `GET/PUT/DELETE /tutores/:id`, `GET /tutores/:id/pets`, `GET /tutores/:id/historico`, `GET /cep/:cep` |
+| `pets` | `customers.ts` | 13 | `GET/POST /pets`, `GET/PUT/DELETE /pets/:id`, `GET/PUT /pets/:id/vacinas`, `GET/POST /pets/:id/prontuario`, `POST /pets/:id/fotos` (envio), `GET /pets/:id/genealogia`, `GET /especies`, `GET /racas` |
+| `schedule` | `schedule.ts` | 11 | `GET/POST /agenda`, `GET /agenda/livres`, `GET/PATCH /agenda/:id`, `POST /agenda/:id/eventos`, `GET /servicos/categorias`, `GET/POST /servicos`, `PUT /servicos/:id`, `PATCH /servicos/precos` |
+| `catalog` | `catalog.ts` | 9 | `GET/POST /produtos`, `GET/PUT/DELETE /produtos/:id`, `POST /produtos/importar` (envio + tarefa), `GET/PUT /categorias`, `GET /tags` |
+| `stock` | `catalog.ts` | 5 | `GET /estoque`, `GET/POST /estoque/movimentos`, `POST /estoque/inventario`, `PUT /estoque/:produto/:unidade` |
+| `suppliers` | `catalog.ts` | 8 | `GET/POST /fornecedores`, `GET/PUT/DELETE /fornecedores/:id`, `GET/POST /fornecedores/:id/pedidos`, `PUT /fornecedores/:id/pedidos/:pedido` |
+| `sales` | `sales.ts` | 7 | `GET/POST /vendas`, `GET /vendas/exportacao` (arquivo), `GET/PATCH /vendas/:id`, `POST /vendas/:id/pagamentos` (tarefa), `GET /vendas/:id/recibo` (texto) |
+| `cash` | `sales.ts` | 5 | `GET/POST /caixas`, `GET /caixas/:id`, `POST /caixas/:id/movimentos`, `POST /caixas/:id/fechamento` |
+| `campaigns` | `campaigns.ts` | 6 | `GET/POST /campanhas`, `GET/PUT/DELETE /campanhas/:id`, `POST /campanhas/:id/publico` |
+| `reports` | `reports.ts` | 3 | `GET /painel`, `GET /relatorios`, `GET /relatorios/:nome` |
+| `demo` | `demo.ts` | 11 | `GET /img/{pet,produto,avatar,tutor,banner,unidade}/:file` (imagens: `url(session)`), `GET /tarefas/:id` (`TaskGet`), `GET/PUT /_demo/config`, `POST /_demo/restaurar`, `GET /_demo/estado` |
+| `files` | `files.ts` | 2 | `POST /arquivos` (envio), `GET /arquivos/:id` (arquivo) |
+
+Pendências de infraestrutura para os assuntos com arquivos: o worker já entrega `FormData` em `body` para
+`multipart/form-data`; o Nest ainda não (o middleware guarda os bytes em `req.rawBody`: falta convertê-los em
+`FormData` para o Resource). A ação com `url(session)` para imagens ainda não existe na base.
