@@ -7,7 +7,8 @@
  */
 import type { TaskStarted } from 'petshop-contract';
 import { ApiError, writeSort, type PaymentMethod } from '../../../../domain/index';
-import { HttpClient } from '../../../../infra/index';
+import { apiSession, HttpClient } from '../../../../infra/index';
+import { TaskGet } from 'petshop-api';
 import type {
   SaleDetail,
   SaleItemInput,
@@ -76,7 +77,7 @@ export class SalesApi {
 
   /** Andamento de uma tarefa lenta. */
   async task(id: number): Promise<TaskStatus> {
-    return this.#http.request<TaskStatus>('GET', `/tarefas/${id}`);
+    return (await new TaskGet().id(id).run(apiSession())).task;
   }
 
   /**

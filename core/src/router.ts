@@ -9,7 +9,7 @@ import { negotiate, Translator } from './i18n/i18n';
 import { campaignRoutes } from './resources/campaigns';
 import { catalogRoutes } from './resources/catalog';
 import { customerRoutes } from './resources/customers';
-import { demoRoutes } from './resources/demo';
+import { DEMO_RESOURCES } from './resources/demo/index';
 import { FILE_RESOURCES } from './resources/files/index';
 import { reportRoutes } from './resources/reports';
 import { salesRoutes } from './resources/sales';
@@ -36,7 +36,7 @@ export const ROUTES: readonly Route[] = [
   ...campaignRoutes,
   ...reportRoutes,
   ...FILE_RESOURCES.map(actionRoute),
-  ...demoRoutes,
+  ...DEMO_RESOURCES.map(actionRoute),
 ];
 
 /** Opções do roteador. */

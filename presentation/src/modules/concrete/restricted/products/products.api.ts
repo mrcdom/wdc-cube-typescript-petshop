@@ -6,7 +6,8 @@
  */
 import { writeSort, type Category, type NumberRange, type Page, type SortTerm } from '../../../../domain/index';
 import type { TaskStarted } from 'petshop-contract';
-import { HttpClient } from '../../../../infra/index';
+import { apiSession, HttpClient } from '../../../../infra/index';
+import { TaskGet } from 'petshop-api';
 import type {
   CategoryRow,
   ProductDetail,
@@ -124,8 +125,8 @@ export class ProductsApi {
   }
 
   /** O andamento de uma tarefa. */
-  task<T>(id: number): Promise<TaskStatus<T>> {
-    return this.#http.request('GET', `/tarefas/${id}`);
+  async task<T>(id: number): Promise<TaskStatus<T>> {
+    return (await new TaskGet<T>().id(id).run(apiSession())).task;
   }
 
   /** Endereço completo de uma imagem da API (`img/produto/1.svg`). */

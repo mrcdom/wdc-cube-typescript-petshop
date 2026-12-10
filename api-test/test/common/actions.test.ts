@@ -5,6 +5,17 @@
  * `RestBinary` em resposta.
  */
 import {
+  AvatarImageGet,
+  BannerImageGet,
+  CustomerImageGet,
+  DemoConfigGet,
+  DemoConfigUpdate,
+  DemoRestore,
+  DemoStateGet,
+  PetImageGet,
+  ProductImageGet,
+  TaskGet,
+  UnitLogoGet,
   DEMO_PASSWORD,
   FileCreate,
   FileGet,
@@ -166,5 +177,60 @@ describe('RestBinary no servidor', () => {
     expect(response.headers.get('X-Total-Count')).toBe('3');
     expect(await response.json()).toEqual([1]);
     expect(responseOf({ status: 204 }).status).toBe(204);
+  });
+});
+
+describe('demo por ações (imagens por url, tarefas e controles)', () => {
+  it('imagens: endereço montado pela ação, SVG em cache; 404 com reason', async () => {
+    const urls = [
+      new PetImageGet().id(1).url({ baseUrl: BASE }),
+      new PetImageGet().id(3600).variant(2).url({ baseUrl: BASE }),
+      new ProductImageGet().id(42).url({ baseUrl: BASE }),
+      new AvatarImageGet().id(1).url({ baseUrl: BASE }),
+      new CustomerImageGet().id(7).url({ baseUrl: BASE }),
+      new BannerImageGet().id(1).width(320).url({ baseUrl: BASE }),
+      new UnitLogoGet().id(2).url({ baseUrl: BASE }),
+    ];
+    expect(urls[1]).toBe(`${BASE}/img/pet/3600.svg?v=2`);
+    for (const url of urls) {
+      const response = await fetch(url);
+      expect(response.status, url).toBe(200);
+      expect(response.headers.get('Content-Type')).toBe('image/svg+xml; charset=utf-8');
+      expect(response.headers.get('Cache-Control')).toBe('public, max-age=86400');
+    }
+    expect(await (await fetch(urls[5]!)).text()).toContain('width="320" height="96"');
+    const missing = await fetch(new PetImageGet().id(99999).url({ baseUrl: BASE }));
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ code: 'nao_encontrado', reason: 'demo.pet_not_found' });
+    const badName = await fetch(new PetImageGet().file('abc.svg').url({ baseUrl: BASE }));
+    expect(badName.status).toBe(404);
+    expect(await badName.json()).toMatchObject({ code: 'nao_encontrado', reason: 'demo.bad_image_name' });
+  });
+
+  it('tarefa inexistente: 404 com reason; pede sessão', async () => {
+    const ana = await signIn('ana', 'en-US');
+    const missing = await failureOf(new TaskGet().id(999999).run(ana));
+    expect(missing.is(TaskGet.Errors.NotFound)).toBe(true);
+    expect(missing.status).toBe(404);
+    expect((await failureOf(new TaskGet().id(1).run({ baseUrl: BASE }))).is(RestErrors.Session)).toBe(true);
+  });
+
+  it('configuração, estado e restauração; erros de faixa com reason', async () => {
+    const session = { baseUrl: BASE };
+    const { config } = await new DemoConfigGet().run(session);
+    expect(config).toMatchObject({ seedVersion: expect.any(Number), anchor: expect.any(String) });
+    const { config: saved } = await new DemoConfigUpdate().latency(0, 0).failRate(0).run(session);
+    expect(saved).toMatchObject({ latencyMin: 0, latencyMax: 0, failRate: 0, anchor: config.anchor });
+    const range = await failureOf(new DemoConfigUpdate().failRate(2).run({ baseUrl: BASE, locale: 'pt-BR' }));
+    expect(range.is(DemoConfigUpdate.Errors.OutOfRange)).toBe(true);
+    expect(range.message).toBe('"failRate" deve estar entre 0 e 1.');
+    const inverted = await failureOf(new DemoConfigUpdate().latency(300, 100).run(session));
+    expect(inverted.is(DemoConfigUpdate.Errors.LatencyInverted)).toBe(true);
+    const { state } = await new DemoStateGet().run(session);
+    expect(state.config).toEqual({ latencyMin: 0, latencyMax: 0, failRate: 0 });
+    expect(state.counts['tutores']).toBeGreaterThan(0);
+    const { restored } = await new DemoRestore().run(session);
+    expect(restored.anchor).toBe(config.anchor);
+    expect(restored.counts['tutores']).toBe(state.counts['tutores']);
   });
 });

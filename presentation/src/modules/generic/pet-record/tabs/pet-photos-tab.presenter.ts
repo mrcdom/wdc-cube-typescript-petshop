@@ -7,6 +7,8 @@
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError } from '../../../../domain/index';
+import { apiSession } from '../../../../infra/index';
+import { PetImageGet } from 'petshop-api';
 import { PetsApi, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
@@ -52,7 +54,7 @@ export class PetPhotosTabPresenter
     const api = PetsApi.INSTANCE;
     this.scope.photos = pet.photoIds.map((id) => ({ id, url: api.fileUrl(`arquivos/${id}`) }));
     this.scope.mainPhotoId = pet.mainPhotoId ?? undefined;
-    this.scope.portraitUrl = api.fileUrl(`img/pet/${pet.id}.svg`);
+    this.scope.portraitUrl = new PetImageGet().id(pet.id).url(apiSession());
   }
 
 

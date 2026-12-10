@@ -6,8 +6,8 @@
  */
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
 import { profileLabel, type Unit, type User } from '../../../../domain/index';
-import { UnitGet, UnitUpdate, UserQuery } from 'petshop-api';
-import { apiSession, HttpClient } from '../../../../infra/index';
+import { DemoConfigGet, DemoConfigUpdate, DemoRestore, DemoStateGet, UnitGet, UnitLogoGet, UnitUpdate, UserQuery } from 'petshop-api';
+import { apiSession } from '../../../../infra/index';
 import { I18n, t } from '../../../../i18n/i18n';
 import {
   appearanceLabels,
@@ -31,7 +31,6 @@ import {
   UsersSectionScope,
   type SettingsSectionScope,
 } from './section.scope';
-import { SettingsApi } from './settings.api';
 import type { SettingsSection } from './settings.key';
 import type { SettingsPresenter } from './settings.presenter';
 import { SettingsUserKeys } from './user/settings-user.key';
@@ -137,7 +136,7 @@ class UnitSection extends SectionPresenter<UnitSectionScope> {
     this.scope.city = unit.city;
     this.scope.state = unit.state;
     this.scope.goal = (unit.monthlyGoal / 100).toFixed(2);
-    this.scope.logoUrl = `${HttpClient.INSTANCE.baseUrl}/img/unidade/${unit.id}.svg`;
+    this.scope.logoUrl = new UnitLogoGet().id(unit.id).url(apiSession());
   }
 
   private async save(): Promise<void> {
@@ -373,7 +372,10 @@ class ApiSection extends SectionPresenter<ApiSectionScope> {
   }
 
   protected fetch() {
-    return Promise.all([SettingsApi.INSTANCE.demoConfig(), SettingsApi.INSTANCE.demoState()]);
+    return Promise.all([
+      new DemoConfigGet().run(apiSession()).then((outcome) => outcome.config),
+      new DemoStateGet().run(apiSession()).then((outcome) => outcome.state),
+    ]);
   }
 
   protected fill(data: unknown): void {
@@ -397,11 +399,10 @@ class ApiSection extends SectionPresenter<ApiSectionScope> {
   private async saveConfig(): Promise<void> {
     this.scope.saving = true;
     try {
-      const config = await SettingsApi.INSTANCE.saveDemoConfig({
-        latencyMin: this.scope.latencyMin,
-        latencyMax: Math.max(this.scope.latencyMin, this.scope.latencyMax),
-        failRate: FAIL_RATES[this.scope.failIndex] ?? 0,
-      });
+      const { config } = await new DemoConfigUpdate()
+        .latency(this.scope.latencyMin, Math.max(this.scope.latencyMin, this.scope.latencyMax))
+        .failRate(FAIL_RATES[this.scope.failIndex] ?? 0)
+        .run(apiSession());
       this.scope.latencyMin = config.latencyMin;
       this.scope.latencyMax = config.latencyMax;
       this.say(t('settings.api.saved'));
@@ -416,7 +417,7 @@ class ApiSection extends SectionPresenter<ApiSectionScope> {
     this.scope.confirmingRestore = false;
     this.scope.restoring = true;
     try {
-      const restored = await SettingsApi.INSTANCE.restore();
+      const { restored } = await new DemoRestore().run(apiSession());
       this.showState({ ...restored, journal: { changes: 0 } });
       this.say(t('settings.api.restored', { ms: String(restored.seedMs) }));
     } catch (caught) {

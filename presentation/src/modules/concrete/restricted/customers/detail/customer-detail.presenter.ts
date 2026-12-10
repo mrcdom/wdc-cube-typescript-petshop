@@ -8,6 +8,8 @@
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../domain/index';
+import { apiSession } from '../../../../../infra/index';
+import { CustomerImageGet } from 'petshop-api';
 import type { RootPresenter } from '../../../../root.presenter';
 import { CustomersApi, type CustomerRow } from '../customers.api';
 import { customerRowFields } from '../customers-table';
@@ -229,6 +231,6 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     s.balanceLabel = fields && fields.balance !== 0 ? fields.balanceLabel : '';
     s.petCount = fields?.petCount ?? 0;
     s.marketing = row?.marketing ?? false;
-    s.avatarUrl = row ? CustomersApi.INSTANCE.imageUrl(`img/tutor/${row.id}.svg`) : '';
+    s.avatarUrl = row ? new CustomerImageGet().id(row.id).url(apiSession()) : '';
   }
 }

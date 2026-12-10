@@ -2,7 +2,19 @@
  * Configurações: seções como filhos (a ativa no endereço, todas vivas depois da visita), aparência como
  * preferência local (fora do endereço, mantida no recarregar), usuário como diálogo-place, API da demo; e o tour.
  */
-import { SessionGet, UnitGet, UnitUpdate, UserCreate, UserGet, UserQuery, UserUpdate } from 'petshop-api';
+import {
+  DemoConfigGet,
+  DemoConfigUpdate,
+  DemoRestore,
+  DemoStateGet,
+  SessionGet,
+  UnitGet,
+  UnitUpdate,
+  UserCreate,
+  UserGet,
+  UserQuery,
+  UserUpdate,
+} from 'petshop-api';
 import type { Session, Unit, User } from 'petshop-presentation/domain';
 import type { RestrictedScope } from 'petshop-presentation/restricted';
 import {
@@ -11,7 +23,6 @@ import {
   AppearanceSectionScope,
   HoursSectionScope,
   readAppearance,
-  SettingsApi,
   SettingsScope,
   SettingsUserScope,
   UnitSectionScope,
@@ -61,7 +72,6 @@ const USERS: User[] = [
 ];
 
 async function start(location: string) {
-  const api = SettingsApi.INSTANCE;
   const spies = {
     unit: mockAction(UnitGet, () => ({ unit: UNIT })),
     saveUnit: mockAction(UnitUpdate, (action) => ({ unit: { ...UNIT, ...(action.body as object) } })),
@@ -69,10 +79,14 @@ async function start(location: string) {
     user: mockAction(UserGet, (action) => ({ user: USERS.find((u) => u.id === action.pathParams['id'])! })),
     createUser: mockAction(UserCreate, (action) => ({ user: { ...USERS[1]!, ...(action.body as object), id: 30 } })),
     updateUser: mockAction(UserUpdate, (action) => ({ user: { ...USERS[1]!, ...(action.body as object), id: Number(action.pathParams['id']) } })),
-    demoConfig: vi.spyOn(api, 'demoConfig').mockResolvedValue({ latencyMin: 150, latencyMax: 600, failRate: 0.05, anchor: '2026-12-04', seedVersion: 1 }),
-    demoState: vi.spyOn(api, 'demoState').mockResolvedValue({ anchor: '2026-12-04', seedVersion: 1, seedMs: 300, config: { latencyMin: 150, latencyMax: 600, failRate: 0.05 }, counts: { tutores: 2400, pets: 3600 }, journal: { changes: 7, blobBytes: 0 } }),
-    saveDemoConfig: vi.spyOn(api, 'saveDemoConfig').mockImplementation(async (c) => ({ ...c, anchor: '2026-12-04', seedVersion: 1 })),
-    restore: vi.spyOn(api, 'restore').mockResolvedValue({ anchor: '2026-12-04', seedMs: 250, counts: { tutores: 2400 } }),
+    demoConfig: mockAction(DemoConfigGet, () => ({ config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, anchor: '2026-12-04', seedVersion: 1 } })),
+    demoState: mockAction(DemoStateGet, () => ({
+      state: { anchor: '2026-12-04', seedVersion: 1, seedMs: 300, config: { latencyMin: 150, latencyMax: 600, failRate: 0.05 }, counts: { tutores: 2400, pets: 3600 }, journal: { changes: 7, blobBytes: 0 } },
+    })),
+    saveDemoConfig: mockAction(DemoConfigUpdate, (action) => ({
+      config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, ...(action.body as object), anchor: '2026-12-04', seedVersion: 1 },
+    })),
+    restore: mockAction(DemoRestore, () => ({ restored: { anchor: '2026-12-04', seedMs: 250, counts: { tutores: 2400 } } })),
   };
   const h = await startPetshop(location, { session: sessionOf('gerente') });
   return { h, ...spies, screen: () => screenOf(h) as SettingsScope };
@@ -167,7 +181,7 @@ describe('configurações', () => {
     api.onSyncFail(0);
     await api.onSaveConfig();
     await h.settle();
-    expect(saveDemoConfig).toHaveBeenCalledWith({ latencyMin: 0, latencyMax: 2000, failRate: 0 });
+    expect(saveDemoConfig).toHaveBeenCalledWith(expect.objectContaining({ body: { latencyMin: 0, latencyMax: 2000, failRate: 0 } }));
     await api.onAskRestore();
     await h.settle();
     expect(api.confirmingRestore).toBe(true);

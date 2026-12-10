@@ -8,7 +8,8 @@
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import type { Campaign } from '../../../../../domain/index';
 import { I18n, t } from '../../../../../i18n/i18n';
-import { HttpClient } from '../../../../../infra/index';
+import { apiSession } from '../../../../../infra/index';
+import { BannerImageGet } from 'petshop-api';
 import type { RootPresenter } from '../../../../root.presenter';
 import { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, parseAudience, writeAudience } from '../audience';
 import { CampaignsApi, type CampaignStatus } from '../campaigns.api';
@@ -145,7 +146,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.html = campaign.html;
     this.scope.status = campaign.status;
     this.bannerId(campaign.bannerId);
-    this.scope.bannerUrl = campaign.bannerId ? `${HttpClient.INSTANCE.baseUrl}/img/banner/${campaign.bannerId}.svg?w=640` : '';
+    this.scope.bannerUrl = campaign.bannerId ? new BannerImageGet().id(campaign.bannerId).width(640).url(apiSession()) : '';
     this.showAudience(campaign.audienceFilter);
   }
 

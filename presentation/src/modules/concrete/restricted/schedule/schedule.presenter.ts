@@ -8,7 +8,8 @@
 import { I18n, t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, profileLabel, type Profile, type Unit, type User, type VisitStatus } from '../../../../domain/index';
-import { Clock } from '../../../../infra/index';
+import { apiSession, Clock } from '../../../../infra/index';
+import { PetImageGet } from 'petshop-api';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { ScheduleApi, type ScheduleQuery, type ServiceCategory, type VisitRow } from './schedule.api';
@@ -401,7 +402,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     card.color = visit.color;
     card.price = visit.price;
     card.notes = visit.notes;
-    card.photoUrl = ScheduleApi.INSTANCE.assetUrl(`img/pet/${visit.petId}.svg`);
+    card.photoUrl = new PetImageGet().id(visit.petId).url(apiSession());
     card.movable = isMovable(visit.status) && !!profile && BOOKERS.includes(profile);
     card.steps = NEXT_STATUS[visit.status].map((status) => ({ status, label: STATUS_ACTION_LABELS[status] }));
     if (!reuse) {

@@ -8,6 +8,8 @@
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatDateTime, type Profile, type User, type VisitStatus } from '../../../../../domain/index';
+import { apiSession } from '../../../../../infra/index';
+import { PetImageGet } from 'petshop-api';
 import type { RootPresenter } from '../../../../root.presenter';
 import { PetDetailKeys } from '../../pets/detail/pet-detail.key';
 import { ScheduleApi, type VisitRow } from '../schedule.api';
@@ -176,7 +178,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     scope.status = row.status;
     scope.color = row.color;
     scope.price = row.price;
-    scope.photoUrl = ScheduleApi.INSTANCE.assetUrl(`img/pet/${row.petId}.svg`);
+    scope.photoUrl = new PetImageGet().id(row.petId).url(apiSession());
     scope.notes = row.notes;
     // o rascunho segue o gravado, salvo se a pessoa já estava escrevendo
     if (draftUntouched) scope.notesDraft = row.notes.slice(0, NOTES_MAX);
