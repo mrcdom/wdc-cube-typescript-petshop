@@ -57,7 +57,7 @@ export function sortBy<T>(items: readonly T[], terms: readonly SortTerm[], sorta
 }
 
 /** Lê `page` e `size` da consulta. */
-export function readPaging(ctx: Ctx): { page: number; size: number } {
+export function readPaging(ctx: Pick<Ctx, 'query'>): { page: number; size: number } {
   const rawSize = ctx.query.get('size');
   const size = rawSize ? Number(rawSize) : PAGE_SIZES[0];
   if (!(PAGE_SIZES as readonly number[]).includes(size)) throw badRequest('request.pageSize', { sizes: PAGE_SIZES.join(', ') });
@@ -67,7 +67,7 @@ export function readPaging(ctx: Ctx): { page: number; size: number } {
 }
 
 /** Ordena e pagina (página acima da última vira a última). */
-export function paginate<T, R = T>(ctx: Ctx, items: readonly T[], sortable: Sortable<T>, defaults: readonly SortTerm[], map?: (record: T) => R): Page<R> {
+export function paginate<T, R = T>(ctx: Pick<Ctx, 'query'>, items: readonly T[], sortable: Sortable<T>, defaults: readonly SortTerm[], map?: (record: T) => R): Page<R> {
   const terms = readSortParam(ctx.query.get('sort'), Object.keys(sortable));
   const { page: wanted, size } = readPaging(ctx);
   const sorted = sortBy(items, terms.length ? terms : defaults, sortable);

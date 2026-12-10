@@ -14,7 +14,7 @@ import {
 } from 'petshop-presentation/sales';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RestrictedScope } from 'petshop-presentation/restricted';
-import { holdActions, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { holdAction, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -196,7 +196,7 @@ describe('vendas: Voltar no meio da carga', () => {
     mockList((query) => pageOf([summary(query.period === '30d' ? 30 : 7)]));
     const h = await start('/loja/vendas');
     const sales = screenOf(h) as SalesScope;
-    const held = holdActions(SaleQuery);
+    const held = holdAction(SaleQuery);
     h.history.navigate('/loja/vendas?vda=30d');
     await h.settle();
     expect(sales.loading).toBe(true);

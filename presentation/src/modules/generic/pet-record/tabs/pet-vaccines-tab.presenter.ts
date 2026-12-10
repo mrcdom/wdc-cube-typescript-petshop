@@ -8,13 +8,14 @@ import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError, formatDate, reuseRows, type Vaccine } from '../../../../domain/index';
 import { todayIso } from '../../../concrete/restricted/pets/pet-vocabulary';
-import { PetsApi, type PetRow, type VaccineFields } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canEditPet } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { isoOfDate } from './pet-dates';
 import { PetVaccinesTabScope, VaccineRowScope, type DoseStatus, type VaccineInput } from './pet-vaccines-tab.scope';
+import { apiSession } from '../../../../infra/index';
+import { type PetRow, type VaccineFields, VaccineQuery, VaccineReplace } from 'petshop-api';
 
 /** Dias antes da próxima dose em que ela aparece como "próxima". */
 const SOON_DAYS = 30;
@@ -65,7 +66,7 @@ export class PetVaccinesTabPresenter
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        PetsApi.INSTANCE.vaccines(petId),
+        new VaccineQuery().id(petId).run(apiSession()).then((o) => o.vaccines),
         (list) => this.apply(token, list),
         (caught) => this.fail(token, caught),
       );
@@ -140,10 +141,7 @@ export class PetVaccinesTabPresenter
     s.saving = true;
     s.saveError = undefined;
     try {
-      const list = await PetsApi.INSTANCE.saveVaccines(
-        petId,
-        this.drafts().map(({ key: _key, ...fields }) => fields),
-      );
+      const list = (await new VaccineReplace().id(petId).vaccines(this.drafts().map(({ key: _key, ...fields }) => fields)).run(apiSession())).vaccines;
       this.apply(++this.pending, list);
       this.owner.vaccinesSaved(petId, list); // o resumo mostra a próxima dose
     } catch (caught) {
@@ -167,7 +165,7 @@ export class PetVaccinesTabPresenter
     if (petId === undefined) return;
     const token = this.begin(petId);
     try {
-      this.apply(token, await PetsApi.INSTANCE.vaccines(petId));
+      this.apply(token, (await new VaccineQuery().id(petId).run(apiSession())).vaccines);
     } catch (caught) {
       this.fail(token, caught);
     }

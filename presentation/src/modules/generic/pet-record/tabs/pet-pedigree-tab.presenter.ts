@@ -7,11 +7,12 @@
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { SEX_LABELS, srdLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
-import { PetsApi, type Pedigree, type PedigreeNode, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { PetPedigreeTabScope, type PedigreeItem } from './pet-pedigree-tab.scope';
+import { apiSession, apiUrl } from '../../../../infra/index';
+import { type Pedigree, PedigreeGet, type PedigreeNode, type PetRow } from 'petshop-api';
 
 const ROLES: Record<string, () => string> = {
   pai: () => t('pets.pedigree.roles.pai'),
@@ -46,7 +47,7 @@ export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M'
     name: node.name,
     detail: [node.breedName || srdLabel(), yearOf(node.birth)].filter(Boolean).join(' · '),
     sex: node.sex,
-    photoUrl: PetsApi.INSTANCE.fileUrl(node.photoUrl),
+    photoUrl: apiUrl(node.photoUrl),
     // um desconhecido além dos pais não vale um nó
     parents: path.length >= 1 ? parents.filter((parent) => parent.petId !== undefined) : parents,
   };
@@ -79,7 +80,7 @@ export class PetPedigreeTabPresenter
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        PetsApi.INSTANCE.pedigree(petId),
+        new PedigreeGet().id(petId).run(apiSession()).then((o) => o.pedigree),
         (pedigree) => this.apply(token, pedigree),
         (caught) => this.fail(token, caught),
       );
@@ -117,7 +118,7 @@ export class PetPedigreeTabPresenter
     if (petId === undefined) return;
     const token = this.begin(petId);
     try {
-      this.apply(token, await PetsApi.INSTANCE.pedigree(petId));
+      this.apply(token, (await new PedigreeGet().id(petId).run(apiSession())).pedigree);
     } catch (caught) {
       this.fail(token, caught);
     }
@@ -134,7 +135,7 @@ export class PetPedigreeTabPresenter
       petId: child.id,
       name: child.name,
       detail: [SEX_LABELS[child.sex === 'M' ? 'M' : 'F'], yearOf(child.birth)].filter(Boolean).join(' · '),
-      photoUrl: PetsApi.INSTANCE.fileUrl(child.photoUrl),
+      photoUrl: apiUrl(child.photoUrl),
     }));
   }
 

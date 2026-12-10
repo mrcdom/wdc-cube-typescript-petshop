@@ -18,3 +18,5 @@ export * from './reports/index';
 export * from './schedule/index';
 export * from './sales/index';
 export * from './cash/index';
+export * from './customers/index';
+export * from './pets/index';

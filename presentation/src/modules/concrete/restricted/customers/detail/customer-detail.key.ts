@@ -5,9 +5,9 @@
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
-import type { CustomerRow } from '../customers.api';
 import { CustomersKeys } from '../customers.key';
 import type { CustomerDetailPresenter } from './customer-detail.presenter';
+import type { CustomerRow } from 'petshop-api';
 
 /** Prefixo dos nomes deste arquivo — único no aplicativo. */
 const PREFIX = 'cf';

@@ -5,12 +5,8 @@
  * e a tabela de preços por porte, os horários livres, as categorias de serviço, os pedidos de agendamento e de
  * serviço e os erros do assunto.
  */
+import type { AnimalSize } from '../pets/pet_types';
 import { restError, RestErrors } from '../rest_types';
-
-/** Porte do animal (também a chave da tabela de preços). */
-export const SIZES = ['P', 'M', 'G', 'GG'] as const;
-/** Porte do animal. */
-export type AnimalSize = (typeof SIZES)[number];
 
 /** Situações de um atendimento, na ordem do fluxo. */
 export const VISIT_STATUSES = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;

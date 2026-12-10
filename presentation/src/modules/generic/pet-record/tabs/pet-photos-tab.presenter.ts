@@ -7,14 +7,13 @@
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { ApiError } from '../../../../domain/index';
-import { apiSession } from '../../../../infra/index';
-import { PetImageGet } from 'petshop-api';
-import { PetsApi, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canUploadPhotos } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { PetPhotosTabScope } from './pet-photos-tab.scope';
+import { apiSession } from '../../../../infra/index';
+import { FileGet, PetImageGet, PetPhotoCreate, type PetRow, PetUpdate } from 'petshop-api';
 
 /** Aba "Fotos". */
 export class PetPhotosTabPresenter
@@ -35,7 +34,7 @@ export class PetPhotosTabPresenter
     s.uploadPhoto = async (file, name) => {
       const pet = this.pet;
       if (!pet) throw new Error(t('pets.photos.notLoaded'));
-      const result = await PetsApi.INSTANCE.uploadPhoto(pet.id, file, name);
+      const result = await new PetPhotoCreate().id(pet.id).file(file, name).run(apiSession());
       void this.uploaded(result.pet);
       return result;
     };
@@ -51,8 +50,7 @@ export class PetPhotosTabPresenter
 
   showPet(pet: PetRow): void {
     this.pet = pet;
-    const api = PetsApi.INSTANCE;
-    this.scope.photos = pet.photoIds.map((id) => ({ id, url: api.fileUrl(`arquivos/${id}`) }));
+    this.scope.photos = pet.photoIds.map((id) => ({ id, url: new FileGet().id(id).url(apiSession()) }));
     this.scope.mainPhotoId = pet.mainPhotoId ?? undefined;
     this.scope.portraitUrl = new PetImageGet().id(pet.id).url(apiSession());
   }
@@ -73,7 +71,7 @@ export class PetPhotosTabPresenter
     s.saving = true;
     s.error = undefined;
     try {
-      await this.owner.petChanged(await PetsApi.INSTANCE.update(pet.id, fields));
+      await this.owner.petChanged((await new PetUpdate().id(pet.id).fields(fields).run(apiSession())).pet);
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 422 || caught.status === 400 || caught.status === 403)) s.error = caught.message;
       else throw caught;

@@ -9,11 +9,12 @@ import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } 
 import { ApiError } from '../../../../../../domain/index';
 import type { RootPresenter } from '../../../../../root.presenter';
 import { CustomerForm } from '../../customer-form';
-import { CustomersApi } from '../../customers.api';
 import { CustomerDetailKeys } from '../../detail/customer-detail.key';
 import { CustomerListKeys } from '../customer-list.key';
 import { CustomerNewKeys } from './customer-new.key';
 import { CustomerNewScope } from './customer-new.scope';
+import { apiSession } from '../../../../../../infra/index';
+import { CustomerCreate } from 'petshop-api';
 
 /** Diálogo novo tutor. */
 export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerNewScope> {
@@ -60,7 +61,7 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
     form.saving = true;
     form.error = undefined;
     try {
-      const created = await CustomersApi.INSTANCE.create(this.form.read());
+      const created = (await new CustomerCreate().fields(this.form.read()).run(apiSession())).customer;
       form.dirty = false;
       const keys = new CustomerDetailKeys(this.app);
       keys.customer = created.id;

@@ -1,0 +1,41 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `GET /pets/:id/genealogia` no servidor: o pet com três gerações acima e os filhos.
+ */
+import { PedigreeGet } from 'petshop-api';
+import type { PedigreeNode } from 'petshop-api';
+import { pathId, type ResourceDeps } from '../../rest/resource';
+import type { Caller } from '../../route';
+import { petPhotoUrl } from '../shared-data';
+import { childrenOf, findPet } from './pet_mapping';
+
+async function pedigree(caller: Pick<Caller, 'data'>, id: number | null, depth: number): Promise<PedigreeNode | null> {
+  const { data } = caller;
+  const pet = id === null ? null : await data.pets.fetchById(id);
+  if (!pet) return null;
+  return {
+    id: pet.id,
+    name: pet.name,
+    sex: pet.sex,
+    breedName: pet.breedId ? ((await data.breeds.fetchById(pet.breedId))?.name ?? '') : '',
+    birth: pet.birth,
+    photoUrl: petPhotoUrl(pet),
+    father: depth > 0 ? await pedigree(caller, pet.fatherId, depth - 1) : null,
+    mother: depth > 0 ? await pedigree(caller, pet.motherId, depth - 1) : null,
+  };
+}
+import type { ServerSession } from '../../rest/server-session';
+
+export class PedigreeGetResource extends PedigreeGet {
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
+
+  override async run(_session: ServerSession): Promise<PedigreeGet.Outcome> {
+    const caller = { data: this.deps.data };
+    const pet = await findPet(caller, pathId(this.pathParams['id']));
+    const children = (await childrenOf(caller, pet.id)).map((p) => ({ id: p.id, name: p.name, sex: p.sex, birth: p.birth, photoUrl: petPhotoUrl(p) }));
+    return this.outcome({ pedigree: { ...(await pedigree(caller, pet.id, 3))!, children } });
+  }
+}

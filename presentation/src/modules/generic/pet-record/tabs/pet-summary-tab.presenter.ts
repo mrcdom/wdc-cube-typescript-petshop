@@ -7,11 +7,12 @@ import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { formatDate, type Vaccine } from '../../../../domain/index';
 import { ageLabel, SEX_LABELS, SIZE_LABELS, speciesLabel, todayIso, weightLabel } from '../../../concrete/restricted/pets/pet-vocabulary';
-import { PetsApi, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { PetSummaryTabScope } from './pet-summary-tab.scope';
+import { apiSession, apiUrl } from '../../../../infra/index';
+import { type PetRow, VaccineQuery } from 'petshop-api';
 
 /** A próxima dose: a mais próxima ainda por dar (vencida ou não). */
 export function nextDose(vaccines: readonly Vaccine[]): Vaccine | undefined {
@@ -41,7 +42,7 @@ export class PetSummaryTabPresenter
       this.loadedFor = petId;
       const token = ++this.pending;
       return this.deliver(
-        PetsApi.INSTANCE.vaccines(petId),
+        new VaccineQuery().id(petId).run(apiSession()).then((o) => o.vaccines),
         (list) => this.showVaccines(token, list),
         () => {
           // a falha não é "sem vacinas": diz que não deu para consultar (voltar à aba tenta de novo)
@@ -63,7 +64,7 @@ export class PetSummaryTabPresenter
     const birth = pet.birth ? `${formatDate(pet.birth)} (${ageLabel(pet.birth)})` : t('pets.summary.unknown');
     const last = pet.weights.at(-1);
     s.name = pet.name;
-    s.photoUrl = PetsApi.INSTANCE.fileUrl(pet.photoUrl);
+    s.photoUrl = apiUrl(pet.photoUrl);
     s.allergies = pet.allergies;
     s.weightLabel = last ? t('pets.summary.weightAt', { weight: weightLabel(last.grams), date: formatDate(last.date) }) : t('pets.summary.noWeight');
     s.items = [

@@ -5,8 +5,7 @@
  * comum, e o componente a chama dentro de uma ação dele. Uma exceção do dono tem de chegar ao
  * `unexpected` da aplicação (o tratamento visual de qualquer ação), sem escapar para a view.
  */
-import { CustomersApi } from 'petshop-presentation/customers';
-import { DashboardGet } from 'petshop-api';
+import { CustomerQuery, DashboardGet } from 'petshop-api';
 import { DashboardPresenter, type DashboardScope } from 'petshop-presentation/dashboard';
 import { PosApi, PosPresenter, type PosScope } from 'petshop-presentation/pos';
 import { StockMovementPresenter, type StockMovementScope } from 'petshop-presentation/stock';
@@ -44,7 +43,7 @@ describe('guarda das funções do dono nos componentes', () => {
 
   it('seletor de tutor (PDV): as falhas de onChange e de onClear são relatadas', async () => {
     vi.spyOn(PosApi.INSTANCE, 'services').mockResolvedValue([]);
-    vi.spyOn(CustomersApi.INSTANCE, 'search').mockResolvedValue([{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never]);
+    mockAction(CustomerQuery, () => ({ page: { items: [{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never], total: 1, page: 0, size: 25 } }));
     const h = await startPetshop('/loja/pdv', { session: sessionOf('caixa') });
     const picker = (screenOf(h) as PosScope).customerPicker!;
     await picker.find('car');

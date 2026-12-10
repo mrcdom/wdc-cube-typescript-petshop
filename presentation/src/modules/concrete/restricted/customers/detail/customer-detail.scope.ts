@@ -6,8 +6,8 @@
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
-import type { CustomerSituation } from '../customers.api';
 import { CUSTOMER_TABS, type CustomerTab } from './customer-detail.key';
+import type { CustomerSituation } from 'petshop-api';
 
 /** Rótulo de cada aba. */
 export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = {

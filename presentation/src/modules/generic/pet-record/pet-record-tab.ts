@@ -8,8 +8,8 @@
  * Qual aba está ativa é parâmetro da montagem (`pfb`/`cpb`), nunca um place.
  */
 import type { Scope } from 'wdc-cube';
-import type { PetRow } from '../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from './pet-record.contract';
+import type { PetRow } from 'petshop-api';
 
 /** O que uma aba oferece à ficha. */
 export interface PetRecordTabPresenter<S extends Scope = Scope> {

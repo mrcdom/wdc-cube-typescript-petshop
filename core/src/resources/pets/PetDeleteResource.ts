@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `DELETE /pets/:id` no servidor: só sem atendimentos; vacinas e prontuário vão junto. 204.
+ */
+import { PetDelete } from 'petshop-api';
+import { VisitCriteria } from '../../data/criteria';
+import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { findPet, removePet } from './pet_mapping';
+import type { ServerSession } from '../../rest/server-session';
+
+export class PetDeleteResource extends PetDelete {
+  constructor(private readonly deps: ResourceDeps) {
+    super();
+  }
+
+  override async run(_session: ServerSession): Promise<PetDelete.Outcome> {
+    const caller = { data: this.deps.data };
+    const pet = await findPet(caller, pathId(this.pathParams['id']));
+    if ((await caller.data.visits.count(new VisitCriteria().petId().eq(pet.id))) > 0) throw fail(PetDelete.Errors.InUse, 'customers.petInUse');
+    await removePet(caller, pet);
+    return this.outcome({}, 204);
+  }
+}

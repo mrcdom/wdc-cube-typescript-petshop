@@ -9,7 +9,6 @@ import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { reuseRows, type Page, type SortTerm } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
-import { CustomersApi, type CustomerRow } from '../customers.api';
 import type { CustomersPresenter, CustomersWhere } from '../customers.presenter';
 import {
   CUSTOMER_PAGE_SIZE,
@@ -24,6 +23,8 @@ import { CustomerDetailKeys } from '../detail/customer-detail.key';
 import { CustomerListKeys } from './customer-list.key';
 import { CustomerListScope, CustomerRowScope, type CustomerGridQuery } from './customer-list.scope';
 import { CustomerNewKeys } from './new/customer-new.key';
+import { CustomerQuery, type CustomerRow } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
 
 /** Espera da digitação antes de buscar. */
 const TYPING_DELAY = 400;
@@ -171,13 +172,14 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
   // :: Carga
 
   private query(where: CustomersWhere): Promise<Page<CustomerRow>> {
-    return CustomersApi.INSTANCE.list({
-      search: where.search,
-      situation: where.status ? CUSTOMER_STATUSES[where.status] : undefined,
-      page: where.page,
-      size: CUSTOMER_PAGE_SIZE,
-      sort: customerSortToApi(where.sort as SortTerm[]),
-    });
+    return new CustomerQuery()
+      .search(where.search || undefined)
+      .situation(where.status ? CUSTOMER_STATUSES[where.status] : undefined)
+      .page(Math.max(0, where.page - 1))
+      .size(CUSTOMER_PAGE_SIZE)
+      .sort(customerSortToApi(where.sort as SortTerm[]))
+      .run(apiSession())
+      .then((o) => o.page);
   }
 
   private begin(where: CustomersWhere): number {

@@ -2,8 +2,10 @@
  * Pets e a ficha do pet (lote A): lista em cartões/grade, o genérico pet-record nas duas montagens
  * (`/loja/pets/ficha` e `/loja/tutores/ficha/pet`) e o fluxo "cadastrar pet".
  */
-import { CustomerDetailScope, CustomerPetsTabScope, CustomersApi } from 'petshop-presentation/customers';
-import { PetListScope, PetsApi } from 'petshop-presentation/pets';
+import { CustomerPetQuery, PetGet, PetQuery, VaccineQuery } from 'petshop-api';
+import { CustomerDetailScope, CustomerPetsTabScope } from 'petshop-presentation/customers';
+import { apiSession } from 'petshop-presentation/infra';
+import { PetListScope } from 'petshop-presentation/pets';
 import {
   PetDataTabScope,
   PetNotesTabScope,
@@ -16,7 +18,7 @@ import {
 } from 'petshop-presentation/pet-record';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { drain, settleUntil, startWithApi, useInProcessApi, type InProcessApi } from './customers-pets.fixture';
-import { holdCalls, screenOf, type Harness } from './harness';
+import { holdAction, screenOf, type Harness } from './harness';
 
 let server: InProcessApi;
 
@@ -77,7 +79,7 @@ describe('lista de pets', () => {
   it('regra 6: a página pedida por último é a que fica', async () => {
     const h = await startWithApi('/loja/pets/lista', server);
     const list = listOf(h);
-    const hold = holdCalls(PetsApi.INSTANCE, 'list');
+    const hold = holdAction(PetQuery);
     const a = list.onPage(2);
     await h.settle();
     hold.calls[0]!.release();
@@ -120,9 +122,10 @@ describe('ficha do pet (genérico)', () => {
     ['/loja/pets/ficha?pfa=12&pfb=vacinas', 'Pets'],
     ['/loja/tutores/ficha/pet?cfa=CUSTOMER&cpa=12&cpb=vacinas', 'Ficha do tutor'],
   ])('a mesma ficha nas duas montagens: %s', async (address, origin) => {
-    const pet = await PetsApi.INSTANCE.get(12).catch(async () => {
+    const getPet = async () => (await new PetGet().id(12).run(apiSession())).pet;
+    const pet = await getPet().catch(async () => {
       await server.signIn();
-      return PetsApi.INSTANCE.get(12);
+      return getPet();
     });
     const location = address.replace('CUSTOMER', String(pet.customerId));
     const h = await startWithApi(location, server);
@@ -186,7 +189,7 @@ describe('ficha do pet (genérico)', () => {
     await tab.onSave();
     await drain(h);
     expect(tab.dirty).toBe(false);
-    const stored = await PetsApi.INSTANCE.vaccines(20);
+    const stored = (await new VaccineQuery().id(20).run(apiSession())).vaccines;
     expect(stored.some((v) => v.name === 'Antirrábica' && v.batch === 'L-77' && v.next === '2027-11-20')).toBe(true);
     expect(stored).toHaveLength(before === 0 ? 1 : before);
     h.release();
@@ -236,7 +239,7 @@ describe('ficha do pet (genérico)', () => {
 
   it('genealogia: abrir um parente troca o pet no mesmo place (sem flip), e o endereço segue', async () => {
     // um pet com pai conhecido
-    const page = await PetsApi.INSTANCE.list({ search: undefined, species: 'cao', size: undefined, page: 1, pageSize: 100 });
+    const page = (await new PetQuery().species('cao').page(0).size(100).sort([{ field: 'name', desc: false }]).run(apiSession())).page;
     const child = page.items.find((pet) => pet.fatherId !== null)!;
     expect(child).toBeDefined();
     const h = await startWithApi(`/loja/pets/ficha?pfa=${child.id}&pfb=genealogia`, server);
@@ -258,7 +261,7 @@ describe('ficha do pet (genérico)', () => {
   });
 
   it('resumo: falha ao consultar as vacinas não se passa por "sem vacinas registradas"', async () => {
-    vi.spyOn(PetsApi.INSTANCE, 'vaccines').mockRejectedValue(new Error('rede fora'));
+    vi.spyOn(VaccineQuery.prototype, 'run').mockRejectedValue(new Error('rede fora'));
     const h = await startWithApi('/loja/pets/ficha?pfa=12', server);
     const summary = recordOf(h).tabBody as PetSummaryTabScope;
     expect(summary.nextVaccineLabel).toBe('não foi possível consultar as vacinas');
@@ -336,7 +339,7 @@ describe('cadastrar pet', () => {
     expect(petsTab.pets).toHaveLength(count + 1);
     expect(detail.petCount).toBe(petCount + 1);
     for (const card of cards) expect(petsTab.pets).toContain(card);
-    const stored = await PetsApi.INSTANCE.get(id);
+    const stored = (await new PetGet().id(id).run(apiSession())).pet;
     expect(stored).toMatchObject({ customerId: 7, name: 'Paçoca', speciesId: 'cao', size: 'G', sex: 'F', birth: '2024-03-10', neutered: true, allergies: 'frango' });
 
     // fotos: envio pela zona de arquivos; a primeira vira a principal
@@ -387,7 +390,7 @@ describe('cadastrar pet', () => {
     await data.onSave();
     await drain(h);
     expect(h.history.token).toMatch(/^\/loja\/pets\/ficha\?peb=gato&pfa=\d+&pfb=fotos$/);
-    expect((await CustomersApi.INSTANCE.pets(options[0]!.id)).some((pet) => pet.name === 'Mingau')).toBe(true);
+    expect((await new CustomerPetQuery().id(options[0]!.id).run(apiSession())).pets.some((pet) => pet.name === 'Mingau')).toBe(true);
     h.release();
   });
 

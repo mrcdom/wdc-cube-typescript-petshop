@@ -6,20 +6,18 @@
 export { PetsKeys, PET_VIEWS, type PetListView } from './pets.key';
 export { PetsPresenter, type PetsWhere } from './pets.presenter';
 export { PetsScope } from './pets.scope';
-export {
-  PetsApi,
-  type BreedRow,
-  type MedicalNoteRow,
-  type Pedigree,
-  type PedigreeChild,
-  type PedigreeNode,
-  type PetFields,
-  type PetQuery,
-  type PetRow,
-  type SpeciesRow,
-  type UploadedFile,
-  type VaccineFields,
-} from './pets.api';
+export type {
+  BreedRow,
+  MedicalNoteRow,
+  Pedigree,
+  PedigreeChild,
+  PedigreeNode,
+  PetFields,
+  PetRow,
+  SpeciesRow,
+  UploadedFile,
+  VaccineFields,
+} from 'petshop-api';
 export {
   ageLabel,
   SEX_LABELS,

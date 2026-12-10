@@ -6,7 +6,7 @@
  */
 import { t } from '../../../../i18n/i18n';
 import { formatCpf, formatDate, formatMoney, formatPhone, type SortTerm } from '../../../../domain/index';
-import type { CustomerRow, CustomerSituation } from './customers.api';
+import type { CustomerRow, CustomerSituation } from 'petshop-api';
 
 /** Colunas que a tabela ordena de fato: código no endereço → campo da API. */
 export const CUSTOMER_SORTS = {

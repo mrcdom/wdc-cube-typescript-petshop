@@ -10,11 +10,12 @@ import {
   CustomerListScope,
   CustomerNewScope,
   CustomerPetsTabScope,
-  CustomersApi,
 } from 'petshop-presentation/customers';
+import { CustomerCreate, CustomerGet, CustomerQuery } from 'petshop-api';
+import { apiSession } from 'petshop-presentation/infra';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { drain, settleUntil, startWithApi, useInProcessApi, type InProcessApi } from './customers-pets.fixture';
-import { holdCalls, screenOf, type Harness } from './harness';
+import { holdAction, screenOf, type Harness } from './harness';
 
 let server: InProcessApi;
 
@@ -118,7 +119,7 @@ describe('lista de tutores', () => {
   it('regra 6: a resposta atrasada de uma busca antiga não passa por cima da nova', async () => {
     const h = await startWithApi('/loja/tutores/lista', server);
     const list = listOf(h);
-    const hold = holdCalls(CustomersApi.INSTANCE, 'list');
+    const hold = holdAction(CustomerQuery);
     list.onSyncSearch('ana');
     const first = list.onSearch();
     await h.settle();
@@ -229,14 +230,14 @@ describe('cadastro de tutor', () => {
     expect(detail.name).toBe('Helena Duarte Teste');
     expect(detail.tabBody).toBeInstanceOf(CustomerPetsTabScope);
     const id = Number(/cfa=(\d+)/.exec(h.history.token)![1]);
-    const saved = await CustomersApi.INSTANCE.get(id);
+    const saved = (await new CustomerGet().id(id).run(apiSession())).customer;
     expect(saved.address).toBe(`${form.address!.street}, 1500, apto 42 — ${form.address!.district}`);
     expect(saved.marketing).toBe(true);
     h.release();
   });
 
   it('CPF já cadastrado: a recusa do servidor fica no formulário, sem alerta', async () => {
-    const existing = (await CustomersApi.INSTANCE.list({ search: undefined, situation: undefined, page: 1, size: 25, sort: [] })).items[0]!;
+    const existing = (await new CustomerQuery().page(0).size(25).run(apiSession())).page.items[0]!;
     const h = await startWithApi('/loja/tutores/lista/novo', server);
     const form = (h.scope.dialog as CustomerNewScope).form!;
     form.onSyncName('Outro Nome');
@@ -336,7 +337,7 @@ describe('ficha do tutor', () => {
     const h = await startWithApi('/loja/tutores/ficha?cfa=999999', server);
     const detail = detailOf(h);
     expect(detail.error).toMatch(/não existe/);
-    const hold = holdCalls(CustomersApi.INSTANCE, 'get');
+    const hold = holdAction(CustomerGet);
     h.history.navigate('/loja/tutores/ficha?cfa=7');
     await settleUntil(h, () => hold.calls.length > 0);
     expect(detailOf(h)).toBe(detail);
@@ -352,16 +353,19 @@ describe('ficha do tutor', () => {
     server = useInProcessApi(true);
     const created = await (async () => {
       await server.signIn();
-      return CustomersApi.INSTANCE.create({
-        name: 'Tutor Para Excluir',
-        cpf: cpfFrom('111444777'),
-        phones: ['11999990000'],
-        email: '',
-        cep: '',
-        address: '',
-        referredBy: null,
-        marketing: false,
-      });
+      const outcome = await new CustomerCreate()
+        .fields({
+          name: 'Tutor Para Excluir',
+          cpf: cpfFrom('111444777'),
+          phones: ['11999990000'],
+          email: '',
+          cep: '',
+          address: '',
+          referredBy: null,
+          marketing: false,
+        })
+        .run(apiSession());
+      return outcome.customer;
     })();
     const h = await startWithApi(`/loja/tutores/ficha/excluir?cla=excluir&cfa=${created.id}`, server);
     const dialog = h.scope.dialog as CustomerDeleteScope;

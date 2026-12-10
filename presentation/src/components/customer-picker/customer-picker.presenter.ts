@@ -8,9 +8,10 @@
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { formatCpf, formatPhone } from '../../domain/index';
-import { CustomersApi, type CustomerRow } from '../../modules/concrete/restricted/customers/customers.api';
 import type { OwnerHandler } from '../owner-handler';
 import { CustomerPickerScope, type CustomerOption } from './customer-picker.scope';
+import { apiSession } from '../../infra/index';
+import { CustomerQuery, type CustomerRow } from 'petshop-api';
 
 /** Texto da opção de um tutor. */
 export function customerOptionLabel(row: Pick<CustomerRow, 'name' | 'cpf' | 'phones'>): string {
@@ -82,7 +83,7 @@ export class CustomerPickerPresenter extends ChildPresenter<IChildOwner, Custome
   private async find(text: string, exclude: number | undefined): Promise<CustomerOption[]> {
     const query = text.trim();
     if (query.length < 2) return [];
-    const rows = await CustomersApi.INSTANCE.search(query);
+    const rows = (await new CustomerQuery().search(query).size(25).sort([{ field: 'name', desc: false }]).run(apiSession())).page.items;
     const found = rows.filter((row) => row.id !== exclude).map((row) => ({ id: row.id, label: customerOptionLabel(row) }));
     for (const option of found) this.labels.set(option.id, option.label);
     return found;

@@ -2,7 +2,7 @@
  * PDV: o carrinho em rascunho no servidor (o endereço leva só o número), a busca, o pagamento com
  * autorização lenta, o recibo e o fluxo "vender" com F5 no meio.
  */
-import { CustomersApi } from 'petshop-presentation/customers';
+import { CustomerQuery } from 'petshop-api';
 import { ApiError, type Service } from 'petshop-presentation/domain';
 import { PosApi, PosPaymentScope, PosReceiptScope, PosScope, type PosProductHit } from 'petshop-presentation/pos';
 import type { SaleDetail } from 'petshop-presentation/sales';
@@ -217,7 +217,7 @@ describe('PDV: o carrinho', () => {
 
   it('o cliente: escolhido antes do primeiro item aparece no cabeçalho; limpar a combo tira da venda', async () => {
     const server = fakeServer();
-    vi.spyOn(CustomersApi.INSTANCE, 'search').mockResolvedValue([{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never]);
+    mockAction(CustomerQuery, () => ({ page: { items: [{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never], total: 1, page: 0, size: 25 } }));
     const h = await start('/loja/pdv');
     const pos = screenOf(h) as PosScope;
     const picker = pos.customerPicker!;

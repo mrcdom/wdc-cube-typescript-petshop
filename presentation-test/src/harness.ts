@@ -159,14 +159,15 @@ export function holdCalls<T extends object>(target: T, method: keyof T & string)
 }
 
 /**
- * Segura as execuções de uma ação (`run` do protótipo, já simulado por `mockAction`) até `release`: a forma de
- * `holdCalls` para as ações, que preserva o `this` de cada instância.
+ * Segura as execuções de uma ação (`run` no protótipo) até `release`: a versão de `holdCalls` para as ações de
+ * `petshop-api` (a execução segue com a própria instância da ação).
  */
-export function holdActions(Action: { prototype: RestAction<any> }) {
-  const proto = Action.prototype as unknown as { run: (this: unknown, ...args: unknown[]) => Promise<unknown> };
+export function holdAction<A extends RestAction<any>>(Action: { prototype: A }) {
+  const proto = Action.prototype as unknown as { run: (this: A, ...args: unknown[]) => Promise<unknown> };
+  const own = Object.prototype.hasOwnProperty.call(proto, 'run');
   const original = proto.run;
-  const calls: { action: unknown; release: () => void }[] = [];
-  proto.run = function (this: unknown, ...args: unknown[]) {
+  const calls: { action: A; release: () => void }[] = [];
+  proto.run = function (this: A, ...args: unknown[]) {
     let release = () => {};
     const gate = new Promise<void>((resolve) => (release = resolve));
     calls.push({ action: this, release });
@@ -176,7 +177,8 @@ export function holdActions(Action: { prototype: RestAction<any> }) {
     calls,
     releaseAll: () => calls.forEach((call) => call.release()),
     restore: () => {
-      proto.run = original;
+      if (own) proto.run = original;
+      else delete (proto as { run?: unknown }).run;
     },
   };
 }

@@ -90,7 +90,7 @@ export function idParam(ctx: Ctx, name = 'id'): number {
 }
 
 /** Id numérico opcional da consulta; inválido = 400. */
-export function queryId(ctx: Ctx, name: string): number | undefined {
+export function queryId(ctx: Pick<Ctx, 'query'>, name: string): number | undefined {
   const raw = ctx.query.get(name);
   if (raw === null || raw === '') return undefined;
   if (!/^\d{1,9}$/.test(raw)) throw badRequest('request.param', { name });
@@ -106,7 +106,7 @@ export function queryDate(ctx: Ctx, name: string): string | undefined {
 }
 
 /** Escolha fechada opcional da consulta; fora da lista = 400. */
-export function queryChoice<T extends string>(ctx: Ctx, name: string, allowed: readonly T[]): T | undefined {
+export function queryChoice<T extends string>(ctx: Pick<Ctx, 'query'>, name: string, allowed: readonly T[]): T | undefined {
   const raw = ctx.query.get(name);
   if (raw === null || raw === '') return undefined;
   if (!allowed.includes(raw as T)) throw badRequest('request.paramChoice', { name, allowed: allowed.join(', ') });

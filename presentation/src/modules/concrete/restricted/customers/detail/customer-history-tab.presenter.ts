@@ -6,12 +6,13 @@
 import { t } from '../../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { formatDateTime, formatMoney, reuseRows } from '../../../../../domain/index';
-import { Clock } from '../../../../../infra/index';
-import { CustomersApi, type CustomerHistory, type CustomerRow } from '../customers.api';
+import { apiSession, Clock } from '../../../../../infra/index';
 import type { CustomerDetailKeys } from './customer-detail.key';
 import type { CustomerDetailPresenter } from './customer-detail.presenter';
 import { CustomerEventScope, CustomerHistoryTabScope } from './customer-history-tab.scope';
 import type { CustomerTabPresenter } from './customer-tab';
+import { CustomerHistoryGet, type CustomerRow } from 'petshop-api';
+import type { CustomerHistory } from 'petshop-contract';
 
 const VISIT_STATUS = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
 const SALE_STATUS = ['rascunho', 'paga', 'cancelada'] as const;
@@ -76,7 +77,7 @@ export class CustomerHistoryTabPresenter
     this.afterCommit(() => {
       const token = this.begin(customerId);
       return this.deliver(
-        CustomersApi.INSTANCE.history(customerId),
+        new CustomerHistoryGet().id(customerId).run(apiSession()).then((o) => o.history as CustomerHistory),
         (history) => this.apply(token, history),
         (caught) => this.fail(token, caught),
       );
@@ -101,7 +102,7 @@ export class CustomerHistoryTabPresenter
     if (customerId === undefined) return;
     const token = this.begin(customerId);
     try {
-      this.apply(token, await CustomersApi.INSTANCE.history(customerId));
+      this.apply(token, (await new CustomerHistoryGet().id(customerId).run(apiSession())).history as CustomerHistory);
     } catch (caught) {
       this.fail(token, caught);
     }

@@ -8,14 +8,14 @@ import { I18n, t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { CustomerPickerPresenter, customerOptionLabel } from '../../../../components/customer-picker/customer-picker.presenter';
 import { ApiError, SIZES } from '../../../../domain/index';
-import { CustomersApi } from '../../../concrete/restricted/customers/customers.api';
 import { SPECIES_IDS } from '../../../concrete/restricted/pets/pet-vocabulary';
-import { PetsApi, type PetFields, type PetRow } from '../../../concrete/restricted/pets/pets.api';
 import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canEditPet } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { ALLERGIES_MAX, PetDataTabScope } from './pet-data-tab.scope';
+import { apiSession } from '../../../../infra/index';
+import { BreedQuery, CustomerGet, PetCreate, type PetFields, type PetRow, PetUpdate } from 'petshop-api';
 
 const isoOf = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -146,7 +146,7 @@ export class PetDataTabPresenter
     const token = ++this.breedsPending;
     this.scope.loadingBreeds = true;
     try {
-      const list = await PetsApi.INSTANCE.breeds(species);
+      const list = (await new BreedQuery().species(species).run(apiSession())).breeds;
       if (token !== this.breedsPending) return;
       this.scope.breeds = list
         .map((breed) => ({ id: breed.id, label: breed.name }))
@@ -159,7 +159,7 @@ export class PetDataTabPresenter
   private async fetchCustomerLabel(): Promise<void> {
     const id = this.scope.customerId;
     if (id === undefined) return;
-    const row = await CustomersApi.INSTANCE.get(id);
+    const row = (await new CustomerGet().id(id).run(apiSession())).customer;
     if (this.scope.customerId === id) this.scope.customerLabel = customerOptionLabel(row);
   }
 
@@ -192,12 +192,12 @@ export class PetDataTabPresenter
     s.error = undefined;
     try {
       if (s.isNew) {
-        const created = await PetsApi.INSTANCE.create(this.read());
+        const created = (await new PetCreate().fields(this.read()).run(apiSession())).pet;
         s.dirty = false;
         this.pet = created;
         await this.owner.petCreated(created);
       } else if (this.pet) {
-        const saved = await PetsApi.INSTANCE.update(this.pet.id, this.read());
+        const saved = (await new PetUpdate().id(this.pet.id).fields(this.read()).run(apiSession())).pet;
         s.dirty = false;
         this.pet = saved;
         await this.owner.petChanged(saved);
