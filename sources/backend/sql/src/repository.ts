@@ -14,57 +14,27 @@
  *   relê a linha; `create` pega o próximo valor da sequência da tabela. Campo do registro sem coluna é erro (a
  *   memória guardaria qualquer campo; aqui ele se perderia em silêncio).
  */
-import {
-  customerOrderTerms,
-  customerSituationDay,
-  delocalize,
-  localize,
-  TRANSLATABLE,
-  type CollectionName,
-  type Collections,
-  type Locale,
-  type CustomerCriteria,
-  type PetshopCriteria,
-  type SituationCriterion,
-  type PetshopRepository,
-} from 'petshop-backend-domain';
+import { delocalize, localize, type CollectionName, type Collections, type Locale, type PetshopRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';
 import {
-  CriterionTranslator,
   deleteFrom,
-  exists,
   fetchCount,
-  fieldOf,
   insertInto,
   nextval,
   noCondition,
-  quoteName,
   select,
   selectCount,
-  sql,
   update,
   type Column,
   type Condition,
-  type Field,
-  type SortField,
   type SqlExecutor,
-  type SqlRow,
 } from 'wdc-framework-sql';
-import { fromColumn, readExpr, toColumn } from './column-values';
-import { situationExpr } from './customer-situation';
-import { CRITERIA, TABLES, type PetshopTable, type TableMapping } from './tables';
-
-/** Uma linha guardada: o registro com as colunas de tradução (as nulas, e os opcionais nulos, ausentes). */
-type Stored = Record<string, unknown>;
+import { readExpr, toColumn } from './column-values';
+import { conditions, ordering } from './sql-conditions';
+import { checkColumns, keyCondition, storedOf, type Stored } from './stored-row';
+import { TABLES, type PetshopTable, type TableMapping } from './tables';
 
 const ALIAS = 't';
-
-/** Os campos traduzíveis próprios de uma coleção (não os dos itens de listas). */
-const OWN_TRANSLATABLE = Object.fromEntries(
-  Object.entries(TRANSLATABLE).map(([name, specs]) => [name, new Set(specs.filter((s) => !s.includes('[]')))]),
-) as Partial<Record<CollectionName, ReadonlySet<string>>>;
-
-const SUFFIX: Record<Locale, string | undefined> = { 'en-US': undefined, 'pt-BR': 'pt', 'it-IT': 'it' };
 
 /**
  * O repositório de uma coleção. `E` é a entidade como o contexto a vê; `K`, a chave da interface (o `id`, salvo no
@@ -83,83 +53,13 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
 
   // :: Leitura
 
-  /** A linha lida → o registro guardado. */
-  #stored(row: SqlRow): Stored {
-    const out: Stored = {};
-    for (const spec of this.#map.specs) {
-      const value = fromColumn(spec, row[spec.column]);
-      if (value === null && spec.optional) continue;
-      out[spec.field] = value;
-    }
-    return out;
-  }
-
   /** O registro guardado → a entidade no idioma do contexto. */
   #entity(stored: Stored): E {
     return localize(this.name, stored as unknown as Collections[N], this.locale) as unknown as E;
   }
 
-  /** A coluna (ou a expressão no idioma, para texto traduzível) de um campo. */
-  #fieldExpr(t: PetshopTable, field: string): Field<unknown> {
-    const spec = this.#map.specs.find((s) => s.field === field);
-    if (!spec) throw new Error(`${this.name}: campo sem coluna: ${field}`);
-    const column = t.cols[spec.column]!;
-    const suffix = SUFFIX[this.locale];
-    if (!suffix || !OWN_TRANSLATABLE[this.name]?.has(field)) return column;
-    const own = t.cols[`${spec.column}_${suffix}`]!;
-    return sql`COALESCE(NULLIF(${own}, ''), ${column})`;
-  }
-
-  /** As condições de um critério (e dos grupos `anyOf`). Critério ligado sem mapeamento é recusado. */
   #conditions(t: PetshopTable, criteria: Criteria): Condition {
-    const mapped = CRITERIA[this.name];
-    const parts: (Condition | null)[] = [];
-    for (const criterion of criteria.criterions()) {
-      if (!criterion.isSet()) continue;
-      const target = mapped[criterion.name()];
-      if (target === undefined) throw new Error(`${this.name}: critério '${criterion.name()}' sem mapeamento`);
-      if (target === 'situation:') {
-        // a situação do tutor no dia do critério (ver customer-situation.ts)
-        parts.push(CriterionTranslator.translate(situationExpr(t, (criterion as SituationCriterion<unknown>).day()), criterion as never));
-      } else if (target.startsWith('anyItem:')) {
-        // algum item da lista jsonb atende (os itens são números: ids)
-        const list = t.cols[TABLES[this.name].specs.find((s) => s.field === target.slice(8))!.column]!;
-        const item = fieldOf<number>({ render: () => '(item.value)::bigint' });
-        const onItem = CriterionTranslator.translate(item, criterion as never);
-        parts.push(
-          onItem &&
-            exists(
-              select(sql`1`)
-                .from(sql`jsonb_array_elements_text(${list}) AS item`)
-                .where(onItem),
-            ),
-        );
-      } else {
-        parts.push(CriterionTranslator.translate(this.#fieldExpr(t, target), criterion as never));
-      }
-    }
-    parts.push(CriterionTranslator.anyOf(criteria.anyOf(), (group) => this.#conditions(t, group)));
-    return CriterionTranslator.and(parts);
-  }
-
-  /**
-   * A ordem: a da tabela, salvo a pedida aos tutores (`customerOrderTerms`, com o desempate pelo id). Uma ordem
-   * pedida e desconhecida é recusada, como na memória.
-   */
-  #ordering(t: PetshopTable, criteria: Criteria): SortField[] {
-    const orderBy = (criteria as Partial<PetshopCriteria>).orderBy;
-    if (orderBy && this.name === 'tutores') {
-      const day = (criteria as CustomerCriteria).situationDay;
-      const fields = customerOrderTerms(orderBy).map(({ field, desc }) => {
-        const expr: Field<unknown> =
-          field === 'situation' ? situationExpr(t, customerSituationDay(day)) : t.cols[field === 'createdAt' ? 'created_at' : field]!;
-        return desc ? expr.desc() : expr.asc();
-      });
-      return [...fields, t.cols['id']!.asc()];
-    }
-    if (orderBy) throw new InvalidRequestException(`${this.name}: ordem desconhecida: ${orderBy}`);
-    if (this.name === 'especies') return [fieldOf({ render: () => `${quoteName(t.qualifier)}."pos"` }).asc()];
-    return this.#map.keys.map((k) => t.cols[k.column]!.asc());
+    return conditions(this.name, this.locale, t, criteria);
   }
 
   async #rows(criteria: Criteria, offset = 0, limit = 0): Promise<Stored[]> {
@@ -167,21 +67,10 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     const query = select(...this.#map.specs.map((s) => readExpr(t, s).as(s.column)))
       .from(t)
       .where(this.#conditions(t, criteria))
-      .orderBy(this.#ordering(t, criteria));
+      .orderBy(ordering(this.name, t, criteria));
     if (limit > 0) query.limit(limit);
     if (offset > 0) query.offset(offset);
-    return (await query.fetch(this.executor)).map((row) => this.#stored(row));
-  }
-
-  /** A condição da chave de um registro (ou da chave da interface). */
-  #keyCondition(t: PetshopTable, source: Record<string, unknown>): Condition {
-    const parts: Condition[] = [];
-    for (const key of this.#map.keys) {
-      const value = source[key.field];
-      if (value === undefined || value === null) throw new InvalidRequestException(`${this.name}: sem a chave (${key.field})`);
-      parts.push(t.cols[key.column]!.eq(value));
-    }
-    return CriterionTranslator.and(parts);
+    return (await query.fetch(this.executor)).map((row) => storedOf(this.#map, row));
   }
 
   /** A chave da interface como registro: o `id`, ou os campos da chave composta. */
@@ -193,9 +82,9 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     const t = this.#map.as(ALIAS);
     const rows = await select(...this.#map.specs.map((s) => readExpr(t, s).as(s.column)))
       .from(t)
-      .where(this.#keyCondition(t, source))
+      .where(keyCondition(this.name, this.#map, t, source))
       .fetch(this.executor);
-    return rows[0] ? this.#stored(rows[0]) : null;
+    return rows[0] ? storedOf(this.#map, rows[0]) : null;
   }
 
   async count(criteria: C): Promise<number> {
@@ -232,17 +121,8 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
 
   // :: Escrita
 
-  /** Confere que todo campo do registro tem coluna. */
-  #check(record: Record<string, unknown>): void {
-    for (const field of Object.keys(record)) {
-      if (!this.#map.fields.has(field) && record[field] !== undefined) {
-        throw new InvalidRequestException(`${this.name}: campo sem coluna: ${field}`);
-      }
-    }
-  }
-
   async #insert(record: Record<string, unknown>): Promise<void> {
-    this.#check(record);
+    checkColumns(this.name, this.#map, record);
     const statement = insertInto(this.#map.table);
     for (const spec of this.#map.specs) {
       const value = record[spec.field];
@@ -254,14 +134,14 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
   }
 
   async #update(record: Record<string, unknown>): Promise<boolean> {
-    this.#check(record);
+    checkColumns(this.name, this.#map, record);
     const t = this.#map.table;
     const statement = update(t);
     for (const spec of this.#map.specs) {
       if (spec.key) continue;
       statement.set(t.cols[spec.column] as Column<unknown>, toColumn(spec, record[spec.field]));
     }
-    statement.where(this.#keyCondition(t, record));
+    statement.where(keyCondition(this.name, this.#map, t, record));
     return (await statement.execute(this.executor)) > 0;
   }
 

@@ -9,72 +9,17 @@
  * O que a grade guarda (filtros, ordem, grupos recolhidos) é estado de leitura desta tela, não do endereço:
  * os dados e o agrupamento vêm do scope.
  */
-import {
-  aggregationFn_sum,
-  columnFilteringFeature,
-  columnGroupingFeature,
-  constructTable,
-  createExpandedRowModel,
-  createFilteredRowModel,
-  createGroupedRowModel,
-  createSortedRowModel,
-  rowAggregationFeature,
-  rowExpandingFeature,
-  rowSortingFeature,
-  tableFeatures,
-  type ColumnDef,
-  type RowData,
-} from '@tanstack/table-core';
-import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings';
+import { constructTable, type ColumnDef, type RowData } from '@tanstack/table-core';
 import { elementScroll, observeElementOffset, observeElementRect, Virtualizer } from '@tanstack/virtual-core';
 import { createMemo, createSignal, For, onSettled, Show, untrack, type Element } from 'solid-js';
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import { Button } from '../form/button';
+import { compare, features, matcher } from './client-grid-table';
 import { type ClientColumn, type ClientGridProps, type Item } from './client-grid-types';
 import { GroupRow } from './group-row';
 
 /** Linhas a mais desenhadas acima e abaixo da área visível (o `overscan` do Virtualizer). */
 const OVERSCAN = 8;
-
-/** Texto sem acento e sem caixa, para o filtro. */
-function plainText(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-/**
- * Filtro de coluna: texto contém; nas numéricas aceita também `>10`, `<=3`, `=0`.
- */
-function matcher(filter: string): (value: string | number) => boolean {
-  const text = filter.trim();
-  const compare = /^(>=|<=|>|<|=)\s*(-?[\d.,]+)$/.exec(text);
-  if (compare) {
-    const limit = Number(compare[2]!.replace(/\./g, '').replace(',', '.'));
-    const op = compare[1];
-    return (value) => {
-      if (typeof value !== 'number') return false;
-      return op === '>' ? value > limit : op === '<' ? value < limit : op === '>=' ? value >= limit : op === '<=' ? value <= limit : value === limit;
-    };
-  }
-  const needle = plainText(text);
-  return (value) => plainText(String(value)).includes(needle);
-}
-
-const features = tableFeatures({
-  coreReactivityFeature: storeReactivityBindings(),
-  columnFilteringFeature,
-  columnGroupingFeature,
-  rowAggregationFeature,
-  rowSortingFeature,
-  rowExpandingFeature,
-  filteredRowModel: createFilteredRowModel(),
-  groupedRowModel: createGroupedRowModel(),
-  sortedRowModel: createSortedRowModel(),
-  expandedRowModel: createExpandedRowModel(),
-  aggregationFns: { sum: aggregationFn_sum },
-});
-
-/** Ordem: números pelo valor, textos pelo português. */
-const compare = (x: unknown, y: unknown) => (typeof x === 'number' && typeof y === 'number' ? x - y : I18n.INSTANCE.compare(String(x ?? ''), String(y ?? '')));
 
 /** A grade. */
 export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Element {

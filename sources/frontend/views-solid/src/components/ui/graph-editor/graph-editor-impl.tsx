@@ -15,8 +15,8 @@ import cytoscape, { type Core, type ElementDefinition, type NodeSingular } from 
 import dagre from 'cytoscape-dagre';
 import edgehandles from 'cytoscape-edgehandles';
 import { createEffect, createSignal, For, onCleanup, onSettled, Show, untrack, type Element } from 'solid-js';
-import { cssVar } from '../chart/chart';
 import { t } from 'petshop-frontend-presentation/i18n';
+import { graphStyle } from './graph-style';
 
 cytoscape.use(edgehandles);
 cytoscape.use(dagre);
@@ -31,63 +31,6 @@ export default function GraphEditor(props: GraphEditorProps): Element {
   const [linking, setLinking] = createSignal(false);
   const [menuAt, setMenuAt] = createSignal<{ id: string; x: number; y: number } | undefined>();
   const [editing, setEditing] = createSignal<{ id: string; name: string; x: number; y: number; w: number } | undefined>();
-
-  const style = (): cytoscape.StylesheetJson => [
-    // só os conceitos (o edgehandles cria um nó provisório, sem esses dados)
-    {
-      selector: 'node[label]',
-      style: {
-        shape: 'round-rectangle',
-        label: 'data(label)',
-        width: 'data(w)',
-        height: 34,
-        'text-valign': 'center',
-        'text-halign': 'center',
-        'font-size': 13,
-        // o Cytoscape não aceita aspas na família: os nomes vão sem elas
-        'font-family': (cssVar('--font') || 'sans-serif').replace(/['"]/g, ''),
-        color: cssVar('--ink'),
-        'background-color': cssVar('--surface'),
-        'border-width': 1.5,
-        'border-color': cssVar('--brand-600'),
-      },
-    },
-    {
-      selector: 'node.root',
-      style: { 'background-color': cssVar('--brand-700'), 'border-color': cssVar('--brand-800'), color: '#ffffff', 'font-weight': 'bold' },
-    },
-    { selector: 'node.focus', style: { 'border-color': cssVar('--warn'), 'border-width': 3 } },
-    {
-      selector: 'edge',
-      style: {
-        width: 1.4,
-        'curve-style': 'bezier',
-        'target-arrow-shape': 'triangle',
-        'line-color': cssVar('--ink-mute'),
-        'target-arrow-color': cssVar('--ink-mute'),
-      },
-    },
-    {
-      selector: 'edge.rel',
-      style: {
-        'line-style': 'dashed',
-        'line-color': cssVar('--info'),
-        'target-arrow-color': cssVar('--info'),
-        label: 'data(label)',
-        'font-size': 11,
-        color: cssVar('--info'),
-        'text-background-color': cssVar('--surface'),
-        'text-background-opacity': 1,
-        'text-background-padding': '2px',
-      },
-    },
-    // edgehandles: a linha provisória enquanto liga
-    {
-      selector: '.eh-ghost-edge, .eh-preview',
-      style: { 'line-color': cssVar('--brand-600'), 'target-arrow-color': cssVar('--brand-600'), 'line-style': 'dashed' },
-    },
-    { selector: '.eh-hover, .eh-target', style: { 'border-color': cssVar('--brand-700'), 'border-width': 3 } },
-  ];
 
   const elements = (): ElementDefinition[] => [
     ...props.nodes.map((node) => ({
@@ -136,7 +79,7 @@ export default function GraphEditor(props: GraphEditorProps): Element {
   };
 
   onSettled(() => {
-    const c = cytoscape({ container: host, style: style(), layout: { name: 'preset' }, minZoom: 0.15, maxZoom: 2.5, boxSelectionEnabled: false });
+    const c = cytoscape({ container: host, style: graphStyle(), layout: { name: 'preset' }, minZoom: 0.15, maxZoom: 2.5, boxSelectionEnabled: false });
     cy = c;
     c.autoungrabify(!!props.readOnly);
 
