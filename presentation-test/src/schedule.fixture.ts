@@ -1,10 +1,35 @@
 /*
- * Dados de teste da agenda (lote B) e o dublê de `ScheduleApi`: usados pelos testes da agenda e pela
+ * Dados de teste da agenda (lote B) e os dublês das ações da agenda: usados pelos testes da agenda e pela
  * partida a frio dos places.
  */
+import {
+  FreeSlotQuery,
+  ServiceCategoryQuery,
+  ServiceQuery,
+  UnitQuery,
+  UserQuery,
+  VisitCreate,
+  VisitEventCreate,
+  VisitGet,
+  VisitQuery,
+  VisitUpdate,
+  type NewVisit,
+  type VisitStatus,
+} from 'petshop-api';
 import { ApiError, type Service, type Unit, type User } from 'petshop-presentation/domain';
-import { addDays, localDate, ScheduleApi, type CustomerHit, type FreeSlot, type PetHit, type ServiceCategory, type VisitRow } from 'petshop-presentation/schedule';
+import {
+  addDays,
+  localDate,
+  ScheduleApi,
+  type CustomerHit,
+  type FreeSlot,
+  type PetHit,
+  type ScheduleQuery,
+  type ServiceCategory,
+  type VisitRow,
+} from 'petshop-presentation/schedule';
 import { vi } from 'vitest';
+import { mockAction } from './harness';
 
 // :: Dados de teste (datas a partir de hoje: o assistente não agenda no passado)
 
@@ -82,32 +107,77 @@ export const SLOTS: FreeSlot[] = [
   { professionalId: 11, professionalName: 'Davi', start: `${DAY}T14:00`, end: `${DAY}T15:00` },
 ];
 
-/** O servidor de mentira: a agenda é uma lista mutável por teste. */
+/** Os parâmetros de consulta como texto (o que a ação montou). */
+const text = (value: unknown): string | undefined => (value === undefined ? undefined : String(value));
+
+/**
+ * O servidor de mentira: a agenda é uma lista mutável por teste. Cada dublê é um `vi.fn` com a assinatura de antes
+ * (\`list(query)\`, \`move(id, start, professionalId)\`...); as ações (\`mockAction\`) o chamam com os parâmetros que
+ * montaram, lidos na hora (\`holdCalls(server.api, 'list')\` segura as consultas).
+ */
 export function serve(visits: VisitRow[]) {
-  const api = ScheduleApi.INSTANCE;
-  return {
-    list: vi.spyOn(api, 'list').mockImplementation(async (q) =>
+  const api = {
+    list: vi.fn(async (q: ScheduleQuery): Promise<VisitRow[]> =>
       visits.filter((v) => v.unitId === q.unitId && v.start.slice(0, 10) >= q.from && v.start.slice(0, 10) <= q.to && (!q.statuses || q.statuses.split(',').includes(v.status))),
     ),
-    get: vi.spyOn(api, 'get').mockImplementation(async (id) => {
+    get: vi.fn(async (id: number): Promise<VisitRow> => {
       const found = visits.find((v) => v.id === id);
       if (!found) throw new ApiError(404, { code: 'nao_encontrado', message: 'Atendimento não encontrado.' });
       return found;
     }),
-    move: vi.spyOn(api, 'move'),
-    advance: vi.spyOn(api, 'advance'),
-    saveNotes: vi.spyOn(api, 'saveNotes'),
-    create: vi.spyOn(api, 'create'),
-    free: vi.spyOn(api, 'free').mockResolvedValue(SLOTS),
-    units: vi.spyOn(api, 'units').mockResolvedValue(UNITS),
-    users: vi.spyOn(api, 'users').mockResolvedValue(USERS),
-    categories: vi.spyOn(api, 'categories').mockResolvedValue(CATEGORIES),
-    services: vi.spyOn(api, 'services').mockResolvedValue(SERVICES),
-    customer: vi.spyOn(api, 'customer').mockImplementation(async (id) => {
+    move: vi.fn(async (id: number, start: string, professionalId: number): Promise<VisitRow> => ({ ...visits.find((v) => v.id === id)!, start, professionalId })),
+    advance: vi.fn(async (id: number, status: VisitStatus, _note: string): Promise<VisitRow> => ({ ...visits.find((v) => v.id === id)!, status })),
+    saveNotes: vi.fn(async (id: number, notes: string): Promise<VisitRow> => ({ ...visits.find((v) => v.id === id)!, notes })),
+    create: vi.fn(async (visit: NewVisit): Promise<VisitRow> => visitOf(visit)),
+    free: vi.fn(async (_unitId: number, _date: string, _serviceIds: readonly number[], _professionalId?: number): Promise<FreeSlot[]> => SLOTS),
+    units: vi.fn(async (): Promise<Unit[]> => UNITS),
+    users: vi.fn(async (): Promise<User[]> => USERS),
+    categories: vi.fn(async (): Promise<ServiceCategory[]> => CATEGORIES),
+    services: vi.fn(async (): Promise<Service[]> => SERVICES),
+  };
+  mockAction(VisitQuery, async (action) => {
+    const q = action.queryParams;
+    const query: ScheduleQuery = { unitId: Number(q['unidade']), from: text(q['de'])!, to: text(q['ate'])! };
+    if (q['profissional'] !== undefined) query.professionalId = Number(q['profissional']);
+    if (q['tipo'] !== undefined) query.kind = text(q['tipo']);
+    if (q['situacao'] !== undefined) query.statuses = text(q['situacao']);
+    return { visits: await api.list(query) };
+  });
+  mockAction(VisitGet, async (action) => ({ visit: await api.get(Number(action.pathParams['id'])) }));
+  mockAction(VisitUpdate, async (action) => {
+    const id = Number(action.pathParams['id']);
+    const body = action.body as VisitUpdate.Fields;
+    return { visit: body.notes !== undefined ? await api.saveNotes(id, body.notes) : await api.move(id, body.start!, body.professionalId!) };
+  });
+  mockAction(VisitEventCreate, async (action) => {
+    const body = action.body as VisitEventCreate.Fields;
+    return { visit: await api.advance(Number(action.pathParams['id']), body.status, body.note ?? '') };
+  });
+  mockAction(VisitCreate, async (action) => ({ visit: await api.create(action.body as VisitCreate.Fields) }));
+  mockAction(FreeSlotQuery, async (action) => {
+    const q = action.queryParams;
+    const ids = String(q['servicos'] ?? '').split(',').filter(Boolean).map(Number);
+    const args: [number, string, number[]] = [Number(q['unidade']), text(q['data'])!, ids];
+    return { slots: await (q['profissional'] === undefined ? api.free(...args) : api.free(...args, Number(q['profissional']))) };
+  });
+  mockAction(UnitQuery, async () => ({ units: await api.units() }));
+  mockAction(UserQuery, async () => ({ users: await api.users() }));
+  mockAction(ServiceCategoryQuery, async () => ({ categories: await api.categories() }));
+  mockAction(ServiceQuery, async () => ({ services: await api.services() }));
+  const people = ScheduleApi.INSTANCE;
+  return {
+    api,
+    ...api,
+    customer: vi.spyOn(people, 'customer').mockImplementation(async (id) => {
       if (id !== CUSTOMER.id) throw new ApiError(404, { code: 'nao_encontrado', message: 'Tutor não encontrado.' });
       return CUSTOMER;
     }),
-    petsOf: vi.spyOn(api, 'petsOf').mockResolvedValue(PETS),
-    search: vi.spyOn(api, 'searchCustomers').mockResolvedValue({ items: [CUSTOMER], total: 1, page: 0, size: 25 }),
+    petsOf: vi.spyOn(people, 'petsOf').mockResolvedValue(PETS),
+    search: vi.spyOn(people, 'searchCustomers').mockResolvedValue({ items: [CUSTOMER], total: 1, page: 0, size: 25 }),
   };
+}
+
+/** A linha de um atendimento novo (o que o servidor devolveria). */
+function visitOf(draft: NewVisit): VisitRow {
+  return visit(900, draft.start, draft.start, draft.professionalId, { unitId: draft.unitId, petId: draft.petId, serviceIds: draft.serviceIds, notes: draft.notes });
 }

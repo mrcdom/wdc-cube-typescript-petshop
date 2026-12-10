@@ -1,12 +1,13 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Acesso aos recursos da agenda: atendimentos, horários livres, linha do tempo e o que as telas da
- * agenda leem de outras áreas (serviços, unidades, profissionais, busca de tutor e os pets dele). As
- * formas de linha são do contrato (`petshop-contract`).
+ * O que as telas da agenda leem de assuntos ainda não convertidos para ações (busca de tutor, os pets dele e o
+ * endereço das imagens), e a consulta à agenda em forma de filtro. Os atendimentos, horários livres e serviços vêm
+ * das ações do assunto `schedule` (`petshop-api`).
  */
-import type { CustomerRow, FreeSlot, NewVisit, Page, PetRow, Service, ServiceCategory, Unit, User, VisitRow, VisitStatus } from 'petshop-contract';
-import { HttpClient } from '../../../../infra/index';
+import { VisitQuery, type FreeSlot, type NewVisit, type ServiceCategory, type VisitRow } from 'petshop-api';
+import type { CustomerRow, Page, PetRow } from 'petshop-contract';
+import { apiSession, HttpClient } from '../../../../infra/index';
 
 export type { FreeSlot, NewVisit, ServiceCategory, VisitRow };
 
@@ -27,6 +28,12 @@ export interface ScheduleQuery {
   statuses?: string | undefined;
 }
 
+/** Atendimentos da unidade no intervalo (datas inclusivas), pela ação `VisitQuery`. */
+export async function queryVisits(q: ScheduleQuery): Promise<VisitRow[]> {
+  const action = new VisitQuery().unit(q.unitId).from(q.from).to(q.to).professional(q.professionalId).category(q.kind).statuses(q.statuses);
+  return (await action.run(apiSession())).visits;
+}
+
 const query = (entries: Record<string, string | number | undefined>) => {
   const params = new URLSearchParams();
   for (const [name, value] of Object.entries(entries)) if (value !== undefined && value !== '') params.set(name, String(value));
@@ -34,69 +41,12 @@ const query = (entries: Record<string, string | number | undefined>) => {
   return text ? `?${text}` : '';
 };
 
-/** Recursos da agenda. */
+/** O que a agenda lê de tutores, pets e imagens (até esses assuntos virarem ações). */
 export class ScheduleApi {
   /** A instância usada pelos presenters (os testes a espionam). */
   static readonly INSTANCE = new ScheduleApi();
 
   readonly #http = HttpClient.INSTANCE;
-
-  /** Atendimentos da unidade no intervalo (datas inclusivas). */
-  list(q: ScheduleQuery): Promise<VisitRow[]> {
-    const path = `/agenda${query({ unidade: q.unitId, de: q.from, ate: q.to, profissional: q.professionalId, tipo: q.kind, situacao: q.statuses })}`;
-    return this.#http.request<VisitRow[]>('GET', path);
-  }
-
-  /** Um atendimento. */
-  get(id: number): Promise<VisitRow> {
-    return this.#http.request<VisitRow>('GET', `/agenda/${id}`);
-  }
-
-  /** Horários livres para os serviços na data (de um profissional, ou de todos). */
-  free(unitId: number, date: string, serviceIds: readonly number[], professionalId?: number): Promise<FreeSlot[]> {
-    const path = `/agenda/livres${query({ unidade: unitId, data: date, servicos: serviceIds.join(','), profissional: professionalId })}`;
-    return this.#http.request<FreeSlot[]>('GET', path);
-  }
-
-  /** Agenda; conflito de horário: `ApiError` 409. */
-  create(visit: NewVisit): Promise<VisitRow> {
-    return this.#http.request<VisitRow>('POST', '/agenda', visit);
-  }
-
-  /** Move para outro horário ou profissional; conflito: `ApiError` 409. */
-  move(id: number, start: string, professionalId: number): Promise<VisitRow> {
-    return this.#http.request<VisitRow>('PATCH', `/agenda/${id}`, { start, professionalId });
-  }
-
-  /** Grava as observações. */
-  saveNotes(id: number, notes: string): Promise<VisitRow> {
-    return this.#http.request<VisitRow>('PATCH', `/agenda/${id}`, { notes });
-  }
-
-  /** Avança a situação (a máquina de situações; transição recusada: `ApiError` 409). */
-  advance(id: number, status: VisitStatus, note: string): Promise<VisitRow> {
-    return this.#http.request<VisitRow>('POST', `/agenda/${id}/eventos`, { status, note });
-  }
-
-  /** O catálogo de serviços. */
-  services(): Promise<Service[]> {
-    return this.#http.request<Service[]>('GET', '/servicos');
-  }
-
-  /** As categorias de serviço. */
-  categories(): Promise<ServiceCategory[]> {
-    return this.#http.request<ServiceCategory[]>('GET', '/servicos/categorias');
-  }
-
-  /** As unidades (horários de funcionamento e feriados). */
-  units(): Promise<Unit[]> {
-    return this.#http.request<Unit[]>('GET', '/unidades');
-  }
-
-  /** Os usuários (profissionais e quem registrou os eventos). */
-  users(): Promise<User[]> {
-    return this.#http.request<User[]>('GET', '/usuarios');
-  }
 
   /** Busca tutores por nome, CPF, e-mail ou telefone. */
   searchCustomers(text: string, size: 25 | 50 | 100 = 25): Promise<Page<CustomerHit>> {

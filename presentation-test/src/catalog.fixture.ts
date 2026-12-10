@@ -4,10 +4,12 @@
  */
 import type { Page, Service } from 'petshop-presentation/domain';
 import { ProductsApi, type CategoryRow, type ProductDetail, type ProductQuery, type ProductRow, type TagRow } from 'petshop-presentation/products';
-import { ServicesApi, type ServiceCategory } from 'petshop-presentation/services';
+import type { ServiceCategory } from 'petshop-presentation/services';
 import { StockApi, type StockRow } from 'petshop-presentation/stock';
 import { SuppliersApi, type OrderRow, type SupplierRow } from 'petshop-presentation/suppliers';
+import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate } from 'petshop-api';
 import { vi } from 'vitest';
+import { mockAction } from './harness';
 
 export const CATEGORIES: CategoryRow[] = [
   { id: 1, parentId: null, name: 'Alimentação', attributes: ['Espécie'], relations: [], productCount: 3 },
@@ -85,15 +87,24 @@ export const SERVICES: Service[] = [
   { id: 3, category: 'tosa', name: 'Tosa higiênica', minutes: 30, prices: { P: 3500, M: 4600, G: 5900, GG: 7700 }, color: '#8c6bc8' },
 ];
 
+/**
+ * Liga os dublês das ações de serviços. Cada dublê é um `vi.fn` com a assinatura de antes (\`update(id, changes)\`,
+ * \`savePrices(list)\`...), chamado pelas ações com os parâmetros que montaram.
+ */
 export function mockServices() {
-  const api = ServicesApi.INSTANCE;
-  return {
-    list: vi.spyOn(api, 'list').mockResolvedValue(SERVICES),
-    categories: vi.spyOn(api, 'categories').mockResolvedValue(SERVICE_CATEGORIES),
-    savePrices: vi.spyOn(api, 'savePrices').mockResolvedValue([]),
-    update: vi.spyOn(api, 'update').mockImplementation(async (id) => SERVICES.find((s) => s.id === id)!),
-    create: vi.spyOn(api, 'create').mockImplementation(async (draft) => ({ id: 99, ...draft })),
+  const api = {
+    list: vi.fn(async (_category?: string): Promise<Service[]> => SERVICES),
+    categories: vi.fn(async (): Promise<ServiceCategory[]> => SERVICE_CATEGORIES),
+    savePrices: vi.fn(async (_list: ServicePriceUpdate.Fields): Promise<Service[]> => []),
+    update: vi.fn(async (id: number, _changes: ServiceUpdate.Fields): Promise<Service> => SERVICES.find((s) => s.id === id)!),
+    create: vi.fn(async (draft: ServiceCreate.Fields): Promise<Service> => ({ id: 99, color: '', ...draft })),
   };
+  mockAction(ServiceQuery, async (action) => ({ services: await (action.queryParams['categoria'] === undefined ? api.list() : api.list(String(action.queryParams['categoria']))) }));
+  mockAction(ServiceCategoryQuery, async () => ({ categories: await api.categories() }));
+  mockAction(ServicePriceUpdate, async (action) => ({ services: await api.savePrices(action.body as ServicePriceUpdate.Fields) }));
+  mockAction(ServiceUpdate, async (action) => ({ service: await api.update(Number(action.pathParams['id']), action.body as ServiceUpdate.Fields) }));
+  mockAction(ServiceCreate, async (action) => ({ service: await api.create(action.body as ServiceCreate.Fields) }));
+  return api;
 }
 
 export function stockRow(productId: number, quantity: number, extra: Partial<StockRow> = {}): StockRow {

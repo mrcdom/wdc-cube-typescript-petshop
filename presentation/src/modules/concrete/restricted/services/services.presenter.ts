@@ -8,9 +8,10 @@
 import { I18n, t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, SIZES, type AnimalSize, type Service } from '../../../../domain/index';
+import { apiSession } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { ServiceNewKeys } from './new/service-new.key';
-import { ServicesApi, type ServiceCategory } from './services.api';
+import { ServiceCategoryQuery, ServicePriceUpdate, ServiceQuery, ServiceUpdate, type ServiceCategory } from 'petshop-api';
 import { ServicesKeys } from './services.key';
 import { ServicesScope } from './services.scope';
 import { serviceGridRow, type ServiceCategoryId, type ServiceEdit, type ServiceField } from './services-table';
@@ -123,13 +124,13 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
       const prices: { id: number; prices: Record<AnimalSize, number> }[] = [];
       for (const [id, edit] of this.edits) {
         const service = this.services.find((s) => s.id === id)!;
-        if (edit.minutes !== undefined) await ServicesApi.INSTANCE.update(id, { minutes: edit.minutes });
+        if (edit.minutes !== undefined) await new ServiceUpdate().id(id).minutes(edit.minutes).run(apiSession());
         if (edit.prices) prices.push({ id, prices: { ...service.prices, ...edit.prices } });
       }
-      if (prices.length) await ServicesApi.INSTANCE.savePrices(prices);
+      if (prices.length) await new ServicePriceUpdate().prices(prices).run(apiSession());
       const count = this.edits.size;
       this.edits = new Map();
-      this.services = await ServicesApi.INSTANCE.list();
+      this.services = (await new ServiceQuery().run(apiSession())).services;
       this.showRows();
       this.scope.notice = t('services.saved', { count });
     } catch (caught) {
@@ -154,7 +155,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      Promise.all([ServicesApi.INSTANCE.list(), ServicesApi.INSTANCE.categories()]),
+      Promise.all([new ServiceQuery().run(apiSession()).then((o) => o.services), new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories)]),
       ([services, categories]) => {
         if (token !== this.pending) return;
         this.services = services;

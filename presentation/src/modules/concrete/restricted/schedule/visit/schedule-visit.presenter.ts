@@ -8,9 +8,11 @@
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatDateTime, type Profile, type User, type VisitStatus } from '../../../../../domain/index';
+import { apiSession } from '../../../../../infra/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { PetDetailKeys } from '../../pets/detail/pet-detail.key';
 import { ScheduleApi, type VisitRow } from '../schedule.api';
+import { UserQuery, VisitEventCreate, VisitGet, VisitUpdate } from 'petshop-api';
 import { ScheduleKeys } from '../schedule.key';
 import type { SchedulePresenter } from '../schedule.presenter';
 import { NEXT_STATUS, STATUS_ACTION_LABELS, VISIT_STATUS_LABELS } from '../schedule-time';
@@ -94,7 +96,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     if (!id || !NEXT_STATUS[this.scope.status].includes(status)) return;
     this.scope.saving = true;
     try {
-      this.showRow(await ScheduleApi.INSTANCE.advance(id, status, ''));
+      this.showRow((await new VisitEventCreate().id(id).status(status).note('').run(apiSession())).visit);
       this.screen?.refresh();
     } catch (caught) {
       if (!(caught instanceof ApiError) || caught.status !== 409) throw caught;
@@ -111,7 +113,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     if (!id || !this.scope.notesChanged || this.scope.notesTooLong) return;
     this.scope.saving = true;
     try {
-      this.showRow(await ScheduleApi.INSTANCE.saveNotes(id, this.scope.notesDraft.trim()));
+      this.showRow((await new VisitUpdate().id(id).notes(this.scope.notesDraft.trim()).run(apiSession())).visit);
       this.screen?.refresh();
     } finally {
       this.scope.saving = false;
@@ -139,7 +141,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      Promise.all([ScheduleApi.INSTANCE.get(id), this.usersOnce()]),
+      Promise.all([new VisitGet().id(id).run(apiSession()).then(({ visit }) => visit), this.usersOnce()]),
       ([row]) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
@@ -159,7 +161,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
   }
 
   private async usersOnce(): Promise<User[]> {
-    this.users ??= await ScheduleApi.INSTANCE.users();
+    this.users ??= (await new UserQuery().run(apiSession())).users;
     return this.users;
   }
 
