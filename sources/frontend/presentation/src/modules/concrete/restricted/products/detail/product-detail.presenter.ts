@@ -4,23 +4,23 @@
  * Presenter de `/loja/produtos/ficha`: abre o produto (da linha clicada, na hora; do servidor, pelo
  * id do endereço), edita, grava, exclui (ou desativa, se já foi vendido) e mostra o estoque de cada
  * unidade. A aba é parâmetro do dono (não é place).
+ *
+ * Divisão: os cálculos do formulário, do estoque e das opções (`product-detail-form`) e a API
+ * (`product-detail-api`) DEVOLVEM valores; só este presenter escreve no scope.
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
-import { ApiError, formatDate } from '../../../../../domain/index';
+import { ApiError } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
-import { centsToField, fieldToCents, formatQuantity, isValidEan, parseTags, STOCK_STATUS_LABELS } from '../catalog-format';
-import { ProductCreate, ProductDelete, ProductGet, ProductImageGet, ProductUpdate } from 'petshop-shared-api';
-import { apiSession } from '../../../../../infra/index';
+import { formatQuantity, STOCK_STATUS_LABELS } from '../catalog-format';
 import type { ProductsPresenter } from '../products.presenter';
-import type { CategoryRow, ProductDetail, ProductDraft, ProductRow, SupplierOption } from '../products.types';
+import type { ProductDetail, ProductRow } from '../products.types';
 import { ProductListKeys } from '../list/product-list.key';
 import { StockMovementKeys } from '../../stock/movement/stock-movement.key';
+import { deleteProduct, fetchProduct, productImageUrl, saveProduct } from './product-detail-api';
+import { categoryOptions, draftOf, emptyForm, formChanged, formOf, levelRows, supplierOptions, type FormValues } from './product-detail-form';
 import { ProductDetailKeys, type ProductTab } from './product-detail.key';
 import { ProductDetailScope } from './product-detail.scope';
-
-/** Os valores do formulário, para saber se mudou. */
-type FormValues = Pick<ProductDetailScope, 'name' | 'ean' | 'priceText' | 'costText' | 'tagsText' | 'active' | 'categoryId' | 'supplierId'>;
 
 /** Ficha do produto. */
 export class ProductDetailPresenter extends CubePresenter<RootPresenter, ProductDetailScope> {
@@ -102,7 +102,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   protected async onSave(): Promise<void> {
     const scope = this.scope;
     scope.submitted = true;
-    const draft = this.draft();
+    const draft = draftOf(scope);
     if (!draft) {
       scope.notice = t('products.detail.checkFields');
       return;
@@ -110,11 +110,9 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     scope.saving = true;
     scope.notice = undefined;
     try {
-      const { product: saved } = scope.isNew
-        ? await new ProductCreate().fields(draft).run(apiSession())
-        : await new ProductUpdate().id(scope.product!).fields(draft).run(apiSession());
+      const saved = await saveProduct(scope.isNew ? undefined : scope.product!, draft);
       this.concept?.forget(); // tags e contagens das categorias mudaram
-      const { product: detail } = await new ProductGet().id(saved.id).run(apiSession());
+      const detail = await fetchProduct(saved.id);
       const wasNew = scope.isNew;
       scope.product = saved.id;
       this.loadedId = saved.id;
@@ -139,7 +137,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   protected async onDelete(): Promise<void> {
     const id = this.scope.product;
     if (id === undefined) return;
-    const { deactivated } = await new ProductDelete().id(id).run(apiSession());
+    const { deactivated } = await deleteProduct(id);
     this.concept?.forget();
     if (deactivated) {
       // com vendas, o produto só sai de linha
@@ -171,21 +169,13 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     this.scope.error = undefined;
     this.scope.notice = undefined;
     this.scope.submitted = false;
-    const answer = Promise.all([
-      id === undefined
-        ? Promise.resolve(undefined)
-        : new ProductGet()
-            .id(id)
-            .run(apiSession())
-            .then((o) => o.product),
-      concept.categories(),
-      concept.suppliers(),
-    ]);
+    const answer = Promise.all([id === undefined ? Promise.resolve(undefined) : fetchProduct(id), concept.categories(), concept.suppliers()]);
     void this.deliver(
       answer,
       ([detail, categories, suppliers]) => {
         if (token !== this.pending) return;
-        this.showLookups(categories, suppliers);
+        this.scope.categoryOptions = categoryOptions(categories, (a, b) => I18n.INSTANCE.compare(a, b));
+        this.scope.supplierOptions = supplierOptions(suppliers);
         this.loadedId = id ?? 'novo';
         if (detail) this.showDetail(detail);
         else this.showEmpty();
@@ -205,56 +195,19 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     );
   }
 
-  private showLookups(categories: CategoryRow[], suppliers: SupplierOption[]): void {
-    // só categorias finais recebem produtos; o rótulo leva o caminho
-    const byId = new Map(categories.map((c) => [c.id, c]));
-    const hasChildren = new Set(categories.map((c) => c.parentId).filter((id): id is number => id !== null));
-    const pathOf = (category: CategoryRow) => {
-      const names: string[] = [];
-      for (let c: CategoryRow | undefined = category, guard = 0; c && guard < 10; guard++) {
-        names.unshift(c.name);
-        c = c.parentId === null ? undefined : byId.get(c.parentId);
-      }
-      return names.join(' › ');
-    };
-    this.scope.categoryOptions = categories
-      .filter((c) => !hasChildren.has(c.id))
-      .map((c) => ({ id: c.id, label: pathOf(c) }))
-      .sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
-    this.scope.supplierOptions = suppliers.map((s) => ({ id: s.id, label: s.name }));
-  }
-
   private showHeader(row: ProductRow): void {
     const scope = this.scope;
     scope.sku = row.sku;
     scope.title = row.name;
     scope.categoryPath = row.categoryPath.join(' › ');
-    scope.imageUrl = new ProductImageGet().id(row.id).url(apiSession());
+    scope.imageUrl = productImageUrl(row.id);
     scope.stockSummary = t('products.detail.stockSummary', { qty: formatQuantity(row.stock), status: STOCK_STATUS_LABELS[row.stockStatus] });
   }
 
   private showDetail(detail: ProductDetail): void {
     this.showHeader({ ...detail, stock: detail.levels.reduce((sum, level) => sum + level.quantity, 0) });
-    this.scope.levels = detail.levels.map((level) => ({
-      unitId: level.unitId,
-      unitName: level.unitName,
-      quantity: level.quantity,
-      minimum: level.minimum,
-      status: level.status,
-      statusLabel: STOCK_STATUS_LABELS[level.status],
-      batch: level.batch || '—',
-      expires: formatDate(level.expires) || '—',
-    }));
-    this.loaded = {
-      name: detail.name,
-      ean: detail.ean,
-      priceText: centsToField(detail.price),
-      costText: centsToField(detail.cost),
-      tagsText: detail.tags.join(', '),
-      active: detail.active,
-      categoryId: detail.categoryId,
-      supplierId: detail.supplierId,
-    };
+    this.scope.levels = levelRows(detail);
+    this.loaded = formOf(detail);
     this.showForm(this.loaded);
   }
 
@@ -266,16 +219,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     scope.imageUrl = '';
     scope.stockSummary = '';
     scope.levels = [];
-    this.loaded = {
-      name: '',
-      ean: '',
-      priceText: '',
-      costText: '',
-      tagsText: '',
-      active: true,
-      categoryId: undefined,
-      supplierId: undefined,
-    };
+    this.loaded = emptyForm();
     this.showForm(this.loaded);
   }
 
@@ -285,29 +229,6 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   }
 
   private changed(): boolean {
-    const loaded = this.loaded;
-    if (!loaded) return false;
-    const scope = this.scope;
-    return (Object.keys(loaded) as (keyof FormValues)[]).some((field) => scope[field] !== loaded[field]);
-  }
-
-  /** O rascunho a gravar, ou `undefined` se algum campo não vale. */
-  private draft(): ProductDraft | undefined {
-    const scope = this.scope;
-    const price = fieldToCents(scope.priceText);
-    const cost = fieldToCents(scope.costText);
-    const ean = scope.ean.trim();
-    if (!scope.name.trim() || price === undefined || cost === undefined || !isValidEan(ean)) return undefined;
-    if (scope.categoryId === undefined || scope.supplierId === undefined) return undefined;
-    return {
-      name: scope.name.trim(),
-      ean,
-      categoryId: scope.categoryId,
-      supplierId: scope.supplierId,
-      tags: parseTags(scope.tagsText),
-      price,
-      cost,
-      active: scope.active,
-    };
+    return this.loaded ? formChanged(this.loaded, this.scope) : false;
   }
 }
