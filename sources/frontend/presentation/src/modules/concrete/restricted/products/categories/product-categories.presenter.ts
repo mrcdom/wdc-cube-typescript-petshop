@@ -5,30 +5,34 @@
  * atributos de cada uma e as relações "é um" e "compatível com") numa cópia de trabalho, desenhada
  * pelo editor de ontologia, e grava o modelo inteiro. A categoria em foco é parâmetro do endereço;
  * as posições dos conceitos no desenho são preferência do leitor (armazenamento local).
+ *
+ * Divisão: as operações sobre o modelo (`category-model`), o desenho (`category-graph`), as
+ * preferências (`category-preferences`) e a API (`category-api`) são funções que DEVOLVEM valores;
+ * só este presenter guarda o modelo e escreve no scope.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, type Category } from '../../../../../domain/index';
-import { apiSession, readStored, writeStored } from '../../../../../infra/index';
-import { CategoryQuery, CategoryUpdate } from 'petshop-shared-api';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { ProductsPresenter } from '../products.presenter';
 import type { CategoryRow } from '../products.types';
 import { ProductListKeys } from '../list/product-list.key';
+import { fetchCategories, saveCategories } from './category-api';
+import { buildCategoryGraph } from './category-graph';
+import {
+  canReparent,
+  categoryIdOf,
+  cleanCategoryName,
+  findCategory,
+  nextCategoryId,
+  parseAttributes,
+  removeCategory,
+  replaceCategory,
+  withoutRelation,
+} from './category-model';
+import { readGraphView, readPositions, writeGraphView, writePositions } from './category-preferences';
 import { ProductCategoriesKeys } from './product-categories.key';
-import { GRAPH_VIEWS, ProductCategoriesScope, RELATION_LABELS, type CategoryGraph, type GraphView, type RelationKind } from './product-categories.scope';
-
-const POSITIONS_KEY = 'petshop:categorias:posicoes';
-
-/**
- * Id do conceito no desenho: `c` + id da categoria. Só o número colidiria com as células "0" e "1"
- * que o maxGraph reserva (raiz e camada).
- */
-const conceptId = (id: number) => `c${id}`;
-
-/** O id da categoria de um conceito (`c12` → 12), ou `undefined`. */
-const categoryIdOf = (concept: string) => (/^c\d+$/.test(concept) ? Number(concept.slice(1)) : undefined);
-const VIEW_KEY = 'petshop:categorias:grafo';
+import { ProductCategoriesScope, RELATION_LABELS, type GraphView, type RelationKind } from './product-categories.scope';
 
 /** Modelo de categorias. */
 export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, ProductCategoriesScope> {
@@ -55,8 +59,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     this.concept = keys.concept;
     if (initialization) {
       this.bindActions();
-      const view = readStored('local', VIEW_KEY);
-      this.scope.graphView = (GRAPH_VIEWS as readonly string[]).includes(view ?? '') ? (view as GraphView) : 'ramo';
+      this.scope.graphView = readGraphView();
     }
 
     this.scope.focus = keys.focus;
@@ -80,14 +83,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
       untracked(() => {
         const category = this.find(scope.focus);
         if (!category) return;
-        const attributes = [
-          ...new Set(
-            text
-              .split('\n')
-              .map((line) => line.trim())
-              .filter(Boolean),
-          ),
-        ].slice(0, 20);
+        const attributes = parseAttributes(text);
         if (attributes.join('\n') === category.attributes.join('\n')) return;
         this.replace({ ...category, attributes });
         scope.attributesText = attributes.join('\n');
@@ -97,7 +93,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
       // o ramo tem posições calculadas; só o catálogo inteiro guarda o arranjo do leitor
       if (scope.graphView !== 'tudo') return;
       this.positions.set(id, { x, y });
-      writeStored('local', POSITIONS_KEY, JSON.stringify([...this.positions]));
+      writePositions(this.positions);
     };
     scope.onPickParent = this.action(this.onPickParent);
     scope.onAddChild = this.action(this.onAddChild);
@@ -124,7 +120,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onPickParent(parentId: number | null): Promise<void> {
     const category = this.find(this.scope.focus);
     if (!category || category.parentId === parentId) return;
-    if (parentId !== null && this.descendants(category.id).has(parentId)) return; // sem ciclo
+    if (!canReparent(this.model, category.id, parentId)) return; // sem ciclo
     this.replace({ ...category, parentId });
     this.changed();
   }
@@ -140,7 +136,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onDelete(): Promise<void> {
     const category = this.find(this.scope.focus);
     if (!category || !this.scope.canDelete) return;
-    this.model = this.model.filter((c) => c.id !== category.id).map((c) => ({ ...c, relations: c.relations.filter((r) => r.targetId !== category.id) }));
+    this.model = removeCategory(this.model, category.id);
     this.changed();
     this.focusOn(category.parentId ?? undefined);
   }
@@ -148,7 +144,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onRemoveRelation(kind: RelationKind, targetId: number): Promise<void> {
     const category = this.find(this.scope.focus);
     if (!category) return;
-    this.replace({ ...category, relations: category.relations.filter((r) => !(r.kind === kind && r.targetId === targetId)) });
+    this.replace(withoutRelation(category, kind, targetId));
     this.changed();
   }
 
@@ -185,7 +181,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onGraphView(view: GraphView): Promise<void> {
     if (view === this.scope.graphView) return;
     this.scope.graphView = view;
-    writeStored('local', VIEW_KEY, view);
+    writeGraphView(view);
     this.showGraph();
   }
 
@@ -198,9 +194,9 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     }
     this.scope.saving = true;
     try {
-      await new CategoryUpdate().categories(this.model).run(apiSession());
+      await saveCategories(this.model);
       this.concept?.forget();
-      this.show(await categories());
+      this.show(await fetchCategories());
       this.scope.notice = t('products.categories.saved');
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422 || caught.status === 400)) {
@@ -213,7 +209,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   protected async onDiscard(): Promise<void> {
     this.scope.notice = undefined;
-    this.show(await categories());
+    this.show(await fetchCategories());
   }
 
   protected async onBack(): Promise<void> {
@@ -230,7 +226,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      categories(),
+      fetchCategories(),
       (categories) => {
         if (token !== this.pending) return;
         this.show(categories);
@@ -280,60 +276,9 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   private showGraph(): void {
-    const graph = this.buildGraph();
-    const current = this.scope.graph;
+    const graph = buildCategoryGraph(this.model, this.scope.focus, this.scope.graphView, this.positions);
     // o mesmo desenho não é refeito (o editor perderia o que o usuário arrumou)
-    if (JSON.stringify(graph) !== JSON.stringify(current)) this.scope.graph = graph;
-  }
-
-  /**
-   * O grafo. No ramo, a vizinhança da categoria em foco (mãe, ela, filhas e destinos das relações),
-   * em posições calculadas aqui (o desenho é sempre o mesmo para o mesmo foco); sem foco, as de
-   * primeiro nível. No catálogo inteiro, as posições guardadas pelo leitor (ou o layout em árvore).
-   */
-  private buildGraph(): CategoryGraph {
-    const focus = this.find(this.scope.focus);
-    const placed = new Map<number, { x: number; y: number }>();
-    let whole = false;
-    if (this.scope.graphView === 'tudo') {
-      whole = true;
-      for (const c of this.model) placed.set(c.id, this.positions.get(conceptId(c.id)) ?? { x: 0, y: 0 });
-    } else if (!focus) {
-      this.model.filter((c) => c.parentId === null).forEach((c, i) => placed.set(c.id, { x: 20 + (i % 3) * 205, y: 30 + Math.floor(i / 3) * 170 }));
-    } else {
-      const parent = this.find(focus.parentId);
-      const children = this.model.filter((c) => c.parentId === focus.id);
-      const perRow = 3;
-      const width = Math.min(children.length, perRow) * 205;
-      const center = Math.max(20, width / 2 - 95);
-      if (parent) placed.set(parent.id, { x: center, y: 20 });
-      const focusY = parent ? 140 : 30;
-      placed.set(focus.id, { x: center, y: focusY });
-      const childrenY = focusY + 90 + focus.attributes.length * 22;
-      children.forEach((c, i) => placed.set(c.id, { x: 20 + (i % perRow) * 205, y: childrenY + Math.floor(i / perRow) * 110 }));
-      const right = Math.max(width, center + 240) + 80;
-      focus.relations.forEach((r, i) => {
-        if (!placed.has(r.targetId)) placed.set(r.targetId, { x: right, y: focusY + i * 90 });
-      });
-    }
-    const concepts = this.model
-      .filter((c) => placed.has(c.id))
-      .map((c) => {
-        const at = placed.get(c.id)!;
-        // no ramo, só a em foco mostra os atributos (o desenho fica legível)
-        const attributes = whole || c.id === focus?.id || (!focus && c.parentId === null) ? c.attributes : [];
-        return { id: conceptId(c.id), name: c.name, root: c.parentId === null, x: at.x, y: at.y, attributes };
-      });
-    const relations = [];
-    for (const c of this.model) {
-      if (!placed.has(c.id)) continue;
-      if (c.parentId !== null && placed.has(c.parentId))
-        relations.push({ from: conceptId(c.parentId), to: conceptId(c.id), label: t('products.categories.contains') });
-      for (const r of c.relations)
-        if (placed.has(r.targetId)) relations.push({ from: conceptId(c.id), to: conceptId(r.targetId), label: RELATION_LABELS[r.kind] });
-    }
-    const positioned = !whole || this.model.every((c) => this.positions.has(conceptId(c.id)));
-    return { concepts, relations, positioned };
+    if (JSON.stringify(graph) !== JSON.stringify(this.scope.graph)) this.scope.graph = graph;
   }
 
   // ------------------------------------------------------------ apoio
@@ -345,7 +290,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   private addCategory(parentId: number | null): void {
-    const id = this.model.reduce((max, c) => Math.max(max, c.id), 0) + 1;
+    const id = nextCategoryId(this.model);
     this.model = [...this.model, { id, parentId, name: t('products.categories.newCategory'), attributes: [], relations: [] }];
     this.counts.set(id, 0);
     this.changed();
@@ -354,7 +299,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   private rename(id: number | undefined, label: string): void {
     const category = this.find(id);
-    const name = label.trim().slice(0, 60);
+    const name = cleanCategoryName(label);
     if (!category || !name || name === category.name) return;
     this.replace({ ...category, name });
     if (id === this.scope.focus) this.scope.name = name;
@@ -362,25 +307,11 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   private find(id: number | null | undefined): Category | undefined {
-    return id === null || id === undefined ? undefined : this.model.find((c) => c.id === id);
+    return findCategory(this.model, id);
   }
 
   private replace(category: Category): void {
-    this.model = this.model.map((c) => (c.id === category.id ? category : c));
-  }
-
-  private descendants(id: number): Set<number> {
-    const ids = new Set<number>();
-    for (let grew = true; grew;) {
-      grew = false;
-      for (const c of this.model) {
-        if (c.parentId !== null && (c.parentId === id || ids.has(c.parentId)) && !ids.has(c.id)) {
-          ids.add(c.id);
-          grew = true;
-        }
-      }
-    }
-    return ids;
+    this.model = replaceCategory(this.model, category);
   }
 
   /** O modelo mudou: marca, redesenha a árvore e o foco. */
@@ -396,25 +327,4 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     keys.page = 1;
     await keys.flip();
   }
-}
-
-/** As posições guardadas (o armazenamento pode faltar ou trazer lixo). */
-function readPositions(): Map<string, { x: number; y: number }> {
-  try {
-    const list = JSON.parse(readStored('local', POSITIONS_KEY) ?? '[]') as unknown;
-    if (!Array.isArray(list)) return new Map();
-    return new Map(
-      list.filter(
-        (entry): entry is [string, { x: number; y: number }] =>
-          Array.isArray(entry) && typeof entry[0] === 'string' && typeof entry[1]?.x === 'number' && typeof entry[1]?.y === 'number',
-      ),
-    );
-  } catch {
-    return new Map();
-  }
-}
-
-/** As categorias, com a contagem de produtos. */
-async function categories(): Promise<CategoryRow[]> {
-  return (await new CategoryQuery().run(apiSession())).categories;
 }

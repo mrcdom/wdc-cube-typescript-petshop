@@ -10,6 +10,22 @@ export { NO_FILTERS, ProductsPresenter, type ProductsWhere } from './products.pr
 export { ProductsScope } from './products.scope';
 export { PRODUCT_SORT_FIELDS, productGridRow, type ProductGridRow } from './products-table';
 export type * from './products.types';
+export { buildCategoryGraph, type ConceptPosition } from './categories/category-graph';
+export {
+  canReparent,
+  categoryIdOf,
+  cleanCategoryName,
+  conceptId,
+  descendantsOf,
+  findCategory,
+  nextCategoryId,
+  parseAttributes,
+  removeCategory,
+  replaceCategory,
+  withoutRelation,
+} from './categories/category-model';
+export { parseGraphView, parsePositions } from './categories/category-preferences';
+export { categoryOptions, draftOf, emptyForm, formChanged, formOf, levelRows, supplierOptions, type FormValues } from './detail/product-detail-form';
 export { ProductListKeys } from './list/product-list.key';
 export { ProductListPresenter } from './list/product-list.presenter';
 export { ProductListScope, type ActiveFilter, type CategoryOption, type TagOption } from './list/product-list.scope';
