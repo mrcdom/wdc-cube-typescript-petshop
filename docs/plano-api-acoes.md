@@ -74,7 +74,7 @@ sobre os repositórios e devolve o `Outcome`. Mapeamentos de tipos comuns ficam 
 2. Os demais assuntos em paralelo, cada um de ponta a ponta.
 3. Remoção de `contract/`, dos `*.api.ts`, da tabela `{ run(ctx) }` e do adaptador genérico do Nest.
 
-## Estado (passo 1 concluído)
+## Estado (passo 1 concluído; base completada com multipart no Nest, `RestUrlAction` e `reason`)
 
 - `api/` (petshop-api) existe com a base (`rest_types.ts`, `rest_action.ts`, `http/HttpClient.ts`,
   `http/fetch-client.ts`) e os assuntos `session` e `units` convertidos. `contract/` continua, reexportando do
@@ -83,7 +83,7 @@ sobre os repositórios e devolve o `Outcome`. Mapeamentos de tipos comuns ficam 
 - Núcleo: `core/src/rest/server-session.ts` (`ServerSession`), `core/src/rest/resource.ts` (`ResourceDeps`,
   `ResourceClass`, `fail`, `objectBody`/`lenientBody`/`pathId`, `responseOf`, `actionRoute`) e os Resources em
   `core/src/resources/session/` e `core/src/resources/units/`. Sumiram `core/src/services/*` e as rotas
-  `{ run(ctx) }` desses dois assuntos.
+  `{ run(ctx) }` desses dois assuntos. Depois, `files` também (referência de multipart e de ação de endereço).
 - Nest: `backend-nest/src/actions.ts` (`@Action`, `@CurrentSession`, `@Deps`, `execute`); a guarda lê os perfis da
   ação; o filtro trata `RestError`; o corpo não tem pipe (o Resource valida).
 - Apresentação: `apiSession()` (infra/http.ts) dá a sessão das ações; `ApiError` é o próprio `RestError` (nome
@@ -100,15 +100,28 @@ sobre os repositórios e devolve o `Outcome`. Mapeamentos de tipos comuns ficam 
 - **`encode`/`decode` explícitos em cada ação**: o Outcome tem campos com nome (`unit`, `users`, `session`), e o
   par `decode` (cliente) / `encode` (servidor) diz como o corpo e os cabeçalhos viram esses campos. O estado de
   sucesso (201, 204) vem do Resource (`this.outcome(campos, 201)`).
-- **Erros estruturados = (estado, código)**. O corpo da API continua `{ code, message }`; duas definições com o
-  mesmo par (ex.: os três 409 `conflito` de usuários) não se distinguem no cliente. As ações reexportam os erros do
-  assunto com nomes do caso (`UserCreate.Errors.LoginTaken = UnitErrors.Conflict`). No servidor,
-  `fail(def, 'chave.da.mensagem')` lança com a mensagem traduzida.
+- **Erros estruturados com `reason`**. O corpo de erro é `{ code, message, reason? }`: `code` e `message` como
+  sempre (quem só lê `code` não muda); `reason` é o identificador específico do erro declarado
+  (`users.login_taken`), em minúsculas com `_`, prefixado pelo assunto. `restError(status, code, reason?)`;
+  `def.is(erro)` compara pela `reason` quando a definição tem uma, senão por estado e código (os genéricos de
+  `RestErrors`, sem `reason`, casam com qualquer erro do tipo). No servidor, `fail(def, 'chave.da.mensagem')` lança
+  com a mensagem traduzida e a `reason` da definição; o worker e o filtro do Nest a põem no corpo. Os erros de
+  validação de campo que vêm dos ajudantes (`str`, `int`, `invalid`...) continuam genéricos (`RestErrors.Validation`).
 - **`HttpClient` de `petshop-api`**: `HttpClient.INSTANCE` (substituível) guarda a base (`baseUrl`) e um aviso de
   falhas (`onFailure`); o envio é de um transporte (`fetchTransport` por padrão). A apresentação liga o 401 a
   `onUnauthorized` por esse aviso; o `HttpClient` antigo da apresentação delega a base a ele.
 - **Nest sem `@Res()` à mão**: `@Action(X)` declara a resposta como "não é do Nest"; o `WebResponseInterceptor`
   escreve a `Response` do Outcome depois do commit, como já fazia com o adaptador genérico.
+- **Multipart igual nos dois backends**: o Resource recebe `multipart/form-data` em `body` como `FormData` da
+  Fetch API. O worker o lê do `Request`; o middleware do Nest, dos bytes do corpo (por um `Request`). Ilegível vira
+  `BAD_FORM`; `formBody(this.body)` devolve o `FormData` ou responde 400 (`files.not_multipart`). No cliente,
+  `fileField(nome, blob, arquivo)`/`formField` montam o `FormData`.
+- **Ações de endereço (`RestUrlAction`)**: imagens e arquivos que o navegador busca sozinho. O cliente só chama
+  `url(session)` (base + caminho + consulta; `run` lança). São públicas (`profiles = 'public'`) e sem simulação
+  (`simulated = false`), porque o `<img>` não manda o token nem cabeçalhos — o mesmo de hoje: `/img/*` e
+  `/arquivos/:id` não pedem sessão. No servidor o Resource devolve `RestBinary`, e o `encode` pode acrescentar
+  cabeçalhos (`Content-Disposition`, `Cache-Control`, CSP). Exemplo: `FileGet`. `static simulated` também vale
+  para as demais ações (o worker e o Nest o leem).
 - **Mensagens do próprio cliente** (sem rede, erro fora do formato) saem em pt/en/it conforme `session.locale`.
 
 ## Como converter um assunto
@@ -116,7 +129,10 @@ sobre os repositórios e devolve o `Outcome`. Mapeamentos de tipos comuns ficam 
 Exemplo: `units` (já convertido; copie dele). Para cada rota do assunto em `core/src/resources/<arquivo>.ts`:
 
 1. **Tipos do assunto** — crie `api/src/<assunto>/<assunto>_types.ts` com as entidades e os tipos de gravação do
-   assunto (mova-os de `contract/src/*.ts`) e os erros comuns (`XxxErrors = { NotFound: RestErrors.NotFound, ... }`).
+   assunto (mova-os de `contract/src/*.ts`) e os erros do assunto. **Todo erro declarado de assunto ou de ação tem
+   `reason`**: `XxxErrors = { NotFound: restError(404, 'nao_encontrado', 'customers.not_found'), ... }`, um por caso
+   que a tela possa querer separar (mesmo estado e código, `reason` diferente). Só os genéricos de validação de
+   campo reaproveitam `RestErrors.Validation` sem `reason`.
    Em `contract/`, troque as definições movidas por `export type { ... } from 'petshop-api'`.
 2. **Ações** — um arquivo por rota, `api/src/<assunto>/<Recurso><Verbo>.ts`: rota e perfis estáticos, métodos
    fluentes (um por parâmetro de caminho/consulta; para o corpo, `fields(...)` que substitui o corpo e, se ajudar,
@@ -126,26 +142,31 @@ Exemplo: `units` (já convertido; copie dele). Para cada rota do assunto em `cor
    deps: ResourceDeps)`, `override async run(session: ServerSession)`. Traga o corpo da função `run(ctx)` antiga:
    `ctx.data` → `this.deps.data`, `ctx.user` → `session.currentUser`, `ctx.server` → `this.deps.server`,
    `ctx.i18n` → `session.i18n`, `idParam(ctx)` → `pathId(this.pathParams['id'])`, `bodyOf(ctx)` →
-   `objectBody(this.body)`, `ctx.query.get('x')` → `this.queryParams['x']` (texto). Erros: `fail(Ação.Errors.X,
-   'chave')` (ou os ajudantes `invalid`/`conflict`/`notFound` de sempre, que dão o mesmo). Devolva
+   `objectBody(this.body)`, `ctx.request.formData()` → `formBody(this.body)`, `ctx.query.get('x')` →
+   `this.queryParams['x']` (texto). Erros declarados: sempre `fail(Ação.Errors.X, 'chave')` (leva a `reason`);
+   `invalid`/`badRequest` só para validação genérica de campo. Devolva
    `this.outcome({ campos }, estado)`. Arquivo: `this.outcome({ file: { bytes, contentType, fileName } })` com
-   `encode` devolvendo `body: outcome.file` (`RestBinary`). Leituras comuns a várias ações do assunto: em
+   `encode` devolvendo `body: outcome.file` (`RestBinary`). Imagem ou arquivo que o navegador busca (`<img src>`,
+   link): a ação estende `RestUrlAction` (pública, sem simulação; o cliente usa `url(session)`); ver `FileGet`.
+   Envio de arquivos: métodos fluentes com `fileField` e, para o servidor, `form(form: FormData)`; ver `FileCreate`. Leituras comuns a várias ações do assunto: em
    `<assunto>_mapping.ts`. Liste os Resources em `<ASSUNTO>_RESOURCES` no `index.ts` da pasta.
 4. **Worker** — em `core/src/router.ts`, troque `...xxxRoutes` por `...XXX_RESOURCES.map(actionRoute)` (mesma
    posição: a ordem de busca importa) e apague o arquivo antigo de rotas. Exporte a pasta em `core/src/index.ts`.
 5. **Nest** — `backend-nest/src/<assunto>/<assunto>.controller.ts`: um `@Controller` por prefixo de caminho; cada
    método com `@Get/@Post...`, `@Action(Ação)`, `@CurrentSession()`, `@Deps()`, `@Param('id', IdPipe)`,
    `@Query('x')`, `@Body()` (cru) e `return execute(new AçãoResource(deps).id(id).fields(body as Ação.Fields),
-   session)`. Registre o módulo em `app.module.ts` **antes** de `CoreRoutesModule`. Rota pública: a ação diz
+   session)`. Multipart: `@Body()` já é o `FormData` (`.form(body as FormData)`). Registre o módulo em `app.module.ts` **antes** de `CoreRoutesModule`. Rota pública: a ação diz
    (`profiles = 'public'`); rota sem simulação: `@NoSimulation()`.
 6. **Apresentação** — troque cada `XxxApi.INSTANCE.metodo(...)` por `(await new Ação()...run(apiSession())).campo`
    e apague o `*.api.ts` (ou a parte dele) e a sua exportação no `index.ts` do módulo. `caught instanceof ApiError`
-   continua valendo (é `RestError`); código novo pode usar `Ação.Errors.X.is(caught)`.
+   continua valendo (é `RestError`); código novo pode usar `Ação.Errors.X.is(caught)` (pela `reason`). Endereço de
+   imagem: `new XxxImageGet().id(id).url(apiSession())` no lugar de montar `${baseUrl}/img/...` à mão.
 7. **Testes** — `presentation-test`: troque `vi.spyOn(XxxApi.INSTANCE, 'metodo').mockResolvedValue(v)` por
    `mockAction(Ação, (action) => ({ campo: v }))`, e `toHaveBeenCalledWith(1, {...})` por
    `toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: {...} }))`. `api-test`: a suíte comum
    não muda (a semântica é a mesma); acrescente em `test/common/actions.test.ts` (ou num arquivo do assunto) um
-   teste pelas ações (`new Ação()....run({ token, baseUrl: BASE })`) com os erros estruturados.
+   teste pelas ações (`new Ação()....run({ token, baseUrl: BASE })`) com os erros estruturados (`is` e `reason`).
+   Testes que comparam o corpo de erro exato (`toEqual({ code, message })`) passam a incluir a `reason`.
 8. `pnpm clean && pnpm typecheck && pnpm test && pnpm build`.
 
 ### Antes e depois (`PUT /unidades/:id`)
@@ -219,7 +240,7 @@ Teste da apresentação, antes:
 `saveUnit: mockAction(UnitUpdate, (action) => ({ unit: { ...UNIT, ...(action.body as object) } }))` e
 `expect(saveUnit).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ holidays }) }))`.
 
-### Assuntos restantes (88 rotas)
+### Assuntos restantes (86 rotas)
 
 | Assunto (`api/src/…`) | Arquivo de rotas de hoje | Rotas | Quais |
 | --- | --- | --- | --- |
@@ -234,8 +255,7 @@ Teste da apresentação, antes:
 | `campaigns` | `campaigns.ts` | 6 | `GET/POST /campanhas`, `GET/PUT/DELETE /campanhas/:id`, `POST /campanhas/:id/publico` |
 | `reports` | `reports.ts` | 3 | `GET /painel`, `GET /relatorios`, `GET /relatorios/:nome` |
 | `demo` | `demo.ts` | 11 | `GET /img/{pet,produto,avatar,tutor,banner,unidade}/:file` (imagens: `url(session)`), `GET /tarefas/:id` (`TaskGet`), `GET/PUT /_demo/config`, `POST /_demo/restaurar`, `GET /_demo/estado` |
-| `files` | `files.ts` | 2 | `POST /arquivos` (envio), `GET /arquivos/:id` (arquivo) |
 
-Pendências de infraestrutura para os assuntos com arquivos: o worker já entrega `FormData` em `body` para
-`multipart/form-data`; o Nest ainda não (o middleware guarda os bytes em `req.rawBody`: falta convertê-los em
-`FormData` para o Resource). A ação com `url(session)` para imagens ainda não existe na base.
+`files` já está convertido (referência de multipart e de `RestUrlAction`). As rotas `{ run(ctx) }` que guardam
+envios (`POST /pets/:id/fotos`) usam `saveUploads(ctx)`; ao converter, passe a `storeUploads(caller,
+formBody(this.body))` de `core/src/resources/files/uploads.ts`.
