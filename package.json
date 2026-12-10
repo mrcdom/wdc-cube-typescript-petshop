@@ -10,7 +10,8 @@
     "node": "^22.12.0 || >=24.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter petshop-presentation run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-renderer-solid run dev)",
+    "dev:spa": "pnpm --filter petshop-presentation run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-app-spa run dev)",
+    "dev": "pnpm --filter petshop-presentation run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-app-standalone run dev)",
     "build": "pnpm --filter petshop-presentation run build && pnpm -r --if-present --filter !petshop-presentation run build",
     "typecheck": "pnpm --filter petshop-presentation run build && pnpm -r --if-present run typecheck",
     "test": "vitest run",

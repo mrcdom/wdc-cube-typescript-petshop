@@ -2,7 +2,9 @@ packages:
   - api
   - presentation
   - presentation-test
-  - renderer-solid
+  - views-solid
+  - app-standalone
+  - app-spa
 
 allowBuilds:
   # Bundler nativo usado pelo Vite.

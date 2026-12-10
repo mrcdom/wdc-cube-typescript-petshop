@@ -1,8 +1,9 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Partida do pet shop: instrumentação dos scopes, API no service worker, serviços da plataforma,
- * catálogo de views e a raiz do wdc-cube.
+ * Partida do pet shop, comum aos aplicativos: instrumentação dos scopes, serviços da plataforma, catálogo de
+ * views e a raiz do wdc-cube. Onde a API mora é do aplicativo: o autocontido a sobe num service worker, o SPA fala
+ * com o backend (`startPetshop`).
  */
 // Primeiro, de propósito: decide como todo scope avisa as mudanças, e precisa rodar antes de existir um.
 import './instrumentation';
@@ -22,36 +23,6 @@ import './styles/index.css';
 
 type Probe = typeof import('wdc-cube-test').UndoProbe;
 let undoProbe: Probe | undefined;
-
-const RELOAD_KEY = 'petshop:sw-reload';
-
-/**
- * Registra o service worker da API e espera ele controlar a página. A 1ª visita fica controlada pelo
- * `clients.claim()` do worker; um Shift+F5 vem sem controle, e uma recarga comum resolve (uma vez).
- */
-async function startApi(base: string): Promise<boolean> {
-  if (!('serviceWorker' in navigator)) throw new Error(t('components.start.noServiceWorker'));
-  const dev = import.meta.env.DEV;
-  await navigator.serviceWorker.register(dev ? `${base}src/sw.ts` : `${base}sw.js`, {
-    type: dev ? 'module' : 'classic',
-    scope: base,
-  });
-  await navigator.serviceWorker.ready;
-  if (!navigator.serviceWorker.controller) {
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, 3000);
-      navigator.serviceWorker.addEventListener('controllerchange', () => (clearTimeout(timer), resolve()), { once: true });
-    });
-  }
-  if (navigator.serviceWorker.controller) {
-    sessionStorage.removeItem(RELOAD_KEY);
-    return true;
-  }
-  if (sessionStorage.getItem(RELOAD_KEY) === '1') throw new Error(t('components.start.swNotControlling'));
-  sessionStorage.setItem(RELOAD_KEY, '1');
-  location.reload();
-  return false;
-}
 
 /** Salvar arquivo: o serviço da plataforma que a apresentação usa. */
 function saveFile(name: string, content: Blob): void {
@@ -100,12 +71,30 @@ function App(): Element {
   );
 }
 
-async function boot(): Promise<void> {
+/** Como o aplicativo começa. */
+export interface StartOptions {
+  /** Endereço da API (`/api`, `https://…/api`). */
+  apiBase: string;
+  /**
+   * Prepara a API antes da primeira tela (o autocontido registra o service worker). `false`: a página vai recarregar,
+   * não desenha nada.
+   */
+  prepareApi?: () => Promise<boolean>;
+}
+
+/** Começa o aplicativo no `#root`. */
+export function startPetshop(options: StartOptions): void {
+  boot(options).catch((caught: unknown) => {
+    document.body.textContent = t('components.start.failed', { error: String(caught) });
+    console.error(caught);
+  });
+}
+
+async function boot(options: StartOptions): Promise<void> {
   // antes de tudo: a tela de espera já sai no tema escolhido
   startAppearance();
-  const base = import.meta.env.BASE_URL;
-  HttpClient.INSTANCE.baseUrl = `${base}api`;
-  if (!(await startApi(base))) return;
+  HttpClient.INSTANCE.baseUrl = options.apiBase;
+  if (options.prepareApi && !(await options.prepareApi())) return;
   FileSaver.INSTANCE.install(saveFile);
   registerAllViews();
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('probe') !== '0') undoProbe = (await import('wdc-cube-test')).UndoProbe;
@@ -117,8 +106,3 @@ async function boot(): Promise<void> {
     host.replaceChildren();
   });
 }
-
-boot().catch((caught: unknown) => {
-  document.body.textContent = t('components.start.failed', { error: String(caught) });
-  console.error(caught);
-});

@@ -3,6 +3,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => ({
   plugins: [solid()],
+  // os arquivos públicos (mapa, ícone) são das views, comuns aos dois aplicativos
+  publicDir: '../views-solid/public',
   // GitHub Pages serve o projeto em `/<repo>/`; em desenvolvimento, na raiz.
   base: process.env.PUBLIC_BASE_PATH ?? '/',
   // O Logger do wdc-cube liga debug/info com NODE_ENV === 'development'.

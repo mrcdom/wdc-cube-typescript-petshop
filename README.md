@@ -27,12 +27,14 @@ pnpm build
 api/                 petshop-api — roteador puro (Request → Response), dados gerados, service worker
 presentation/        petshop-presentation — places, keys, presenters, scopes, domínio (só .ts, sem view)
 presentation-test/   petshop-presentation-test — testes da apresentação, sem DOM (Vitest + wdc-cube-test)
-renderer-solid/      petshop-renderer-solid — views Solid 2 + Kobalte (Vite, porta 5181)
+views-solid/         petshop-views-solid — views Solid 2 + Kobalte e a partida comum (código-fonte, sem build próprio)
+app-standalone/      petshop-app-standalone — autocontido: views + API no service worker (`pnpm dev`, porta 5181)
+app-spa/             petshop-app-spa — SPA comum: views + backend em /api (`pnpm dev:spa`, porta 5182)
 ```
 
 - A **apresentação** compila com `tsc -b` para `lib/` (decoradores legados do wdc-cube); o renderer e os testes
   leem `lib/`.
-- O **renderer** espelha a árvore da apresentação em `src/modules` (`v-xxx.tsx`, cada área com seu
+- As **views** espelham a árvore da apresentação em `src/modules` (`v-xxx.tsx`, cada área com seu
   `registerViews`, reunidos em `view-catalog.ts`). Scope sem view registrada aparece na tela como "Não abriu".
 
 ## Licença

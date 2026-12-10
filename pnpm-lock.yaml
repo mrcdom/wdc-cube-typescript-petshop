@@ -37,6 +37,59 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4))
 
+  app-spa:
+    dependencies:
+      '@solidjs/web':
+        specifier: ^2.0.4
+        version: 2.0.5(solid-js@2.0.5)
+      petshop-presentation:
+        specifier: workspace:*
+        version: link:../presentation
+      petshop-views-solid:
+        specifier: workspace:*
+        version: link:../views-solid
+      solid-js:
+        specifier: ^2.0.4
+        version: 2.0.5
+    devDependencies:
+      '@solidjs/vite-plugin':
+        specifier: ^3.0.1
+        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.2(@types/node@24.19.4))
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.2(@types/node@24.19.4)
+
+  app-standalone:
+    dependencies:
+      '@solidjs/web':
+        specifier: ^2.0.4
+        version: 2.0.5(solid-js@2.0.5)
+      petshop-api:
+        specifier: workspace:*
+        version: link:../api
+      petshop-presentation:
+        specifier: workspace:*
+        version: link:../presentation
+      petshop-views-solid:
+        specifier: workspace:*
+        version: link:../views-solid
+      solid-js:
+        specifier: ^2.0.4
+        version: 2.0.5
+    devDependencies:
+      '@solidjs/vite-plugin':
+        specifier: ^3.0.1
+        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.2(@types/node@24.19.4))
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.2(@types/node@24.19.4)
+
   presentation:
     dependencies:
       '@messageformat/core':
@@ -68,7 +121,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.4)(vite@8.4.2(@types/node@24.19.4))
 
-  renderer-solid:
+  views-solid:
     dependencies:
       '@atlaskit/pragmatic-drag-and-drop':
         specifier: ^4.0.0
@@ -124,9 +177,6 @@ importers:
       lucide:
         specifier: ^1.89.0
         version: 1.89.0
-      petshop-api:
-        specifier: workspace:*
-        version: link:../api
       petshop-presentation:
         specifier: workspace:*
         version: link:../presentation
@@ -140,9 +190,6 @@ importers:
         specifier: ^1.6.1
         version: 1.6.1(solid-js@2.0.5)(wdc-cube@1.6.1)
     devDependencies:
-      '@solidjs/vite-plugin':
-        specifier: ^3.0.1
-        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.2(@types/node@24.19.4))
       '@types/cytoscape-dagre':
         specifier: ^2.3.4
         version: 2.3.4
