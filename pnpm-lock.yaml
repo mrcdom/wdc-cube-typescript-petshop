@@ -35,6 +35,9 @@ importers:
       petshop-data-memory:
         specifier: workspace:*
         version: link:../data-memory
+      wdc-framework-domain:
+        specifier: link:../../wdc-cube-typescript/libs/framework-domain
+        version: link:../../wdc-cube-typescript/libs/framework-domain
     devDependencies:
       '@types/node':
         specifier: ^24.19.4

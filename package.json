@@ -11,9 +11,9 @@
   },
   "scripts": {
     "dev:spa": "pnpm --filter petshop-presentation run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-app-spa run dev)",
-    "dev": "pnpm --filter petshop-presentation run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-app-standalone run dev)",
-    "build": "pnpm --filter petshop-presentation run build && pnpm -r --if-present --filter !petshop-presentation run build",
-    "typecheck": "pnpm --filter petshop-presentation run build && pnpm -r --if-present run typecheck",
+    "dev": "pnpm --filter petshop-presentation run build && pnpm --filter petshop-data-memory run build && (pnpm --filter petshop-presentation run watch & pnpm --filter petshop-data-memory run watch & pnpm --filter petshop-app-standalone run dev)",
+    "build": "pnpm -r --if-present run build",
+    "typecheck": "pnpm --filter petshop-presentation --filter petshop-data-memory run build && pnpm -r --if-present run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "clean": "rimraf -g \"*/lib\" \"*/build\" \"*/*.tsbuildinfo\""

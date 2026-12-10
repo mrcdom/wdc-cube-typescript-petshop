@@ -11,7 +11,8 @@
   "dependencies": {
     "petshop-contract": "workspace:*",
     "petshop-core": "workspace:*",
-    "petshop-data-memory": "workspace:*"
+    "petshop-data-memory": "workspace:*",
+    "wdc-framework-domain": "link:../../wdc-cube-typescript/libs/framework-domain"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
