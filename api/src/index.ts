@@ -20,3 +20,6 @@ export * from './sales/index';
 export * from './cash/index';
 export * from './customers/index';
 export * from './pets/index';
+export * from './catalog/index';
+export * from './stock/index';
+export * from './suppliers/index';

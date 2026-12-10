@@ -7,7 +7,7 @@
 import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';
 import { CAMPAIGN_RESOURCES } from './resources/campaigns/index';
-import { catalogRoutes } from './resources/catalog';
+import { CATALOG_RESOURCES } from './resources/catalog/index';
 import { CEP_RESOURCES, CUSTOMER_RESOURCES } from './resources/customers/index';
 import { DEMO_RESOURCES } from './resources/demo/index';
 import { FILE_RESOURCES } from './resources/files/index';
@@ -16,6 +16,8 @@ import { REPORT_RESOURCES } from './resources/reports/index';
 import { SALE_RESOURCES } from './resources/sales/index';
 import { CASH_RESOURCES } from './resources/cash/index';
 import { SCHEDULE_RESOURCES } from './resources/schedule/index';
+import { STOCK_RESOURCES } from './resources/stock/index';
+import { SUPPLIER_RESOURCES } from './resources/suppliers/index';
 import { SESSION_RESOURCES } from './resources/session/index';
 import { UNIT_RESOURCES } from './resources/units/index';
 import { actionRoute } from './rest/resource';
@@ -35,7 +37,9 @@ export const ROUTES: readonly Route[] = [
   ...PET_RESOURCES.map(actionRoute),
   ...CEP_RESOURCES.map(actionRoute),
   ...SCHEDULE_RESOURCES.map(actionRoute),
-  ...catalogRoutes,
+  ...CATALOG_RESOURCES.map(actionRoute),
+  ...STOCK_RESOURCES.map(actionRoute),
+  ...SUPPLIER_RESOURCES.map(actionRoute),
   ...SALE_RESOURCES.map(actionRoute),
   ...CASH_RESOURCES.map(actionRoute),
   ...CAMPAIGN_RESOURCES.map(actionRoute),

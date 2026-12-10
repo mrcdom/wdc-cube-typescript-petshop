@@ -11,7 +11,9 @@ import type { RestrictedPresenter } from '../restricted.presenter';
 import { ProductDetailKeys } from '../products/detail/product-detail.key';
 import { StockCountKeys } from './count/stock-count.key';
 import { StockMovementKeys, type MovementKind } from './movement/stock-movement.key';
-import { StockApi, type StockRow } from './stock.api';
+import { StockQuery } from 'petshop-api';
+import { apiSession } from '../../../../infra/index';
+import type { StockRow } from './stock.types';
 import { StockKeys, type StockGrouping } from './stock.key';
 import { StockScope } from './stock.scope';
 import { stockGridRow } from './stock-table';
@@ -118,7 +120,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      StockApi.INSTANCE.levels(unitId),
+      new StockQuery().unit(unitId).run(apiSession()).then((o) => o.rows),
       (rows) => {
         if (token !== this.pending) return;
         this.all = rows;

@@ -10,7 +10,8 @@ import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError, formatDate } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { centsToField, fieldToCents, formatQuantity, isValidEan, parseTags, STOCK_STATUS_LABELS } from '../catalog-format';
-import { ProductsApi } from '../products.api';
+import { ProductCreate, ProductDelete, ProductGet, ProductImageGet, ProductUpdate } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
 import type { ProductsPresenter } from '../products.presenter';
 import type { CategoryRow, ProductDetail, ProductDraft, ProductRow, SupplierOption } from '../products.types';
 import { ProductListKeys } from '../list/product-list.key';
@@ -104,11 +105,11 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     scope.saving = true;
     scope.notice = undefined;
     try {
-      const saved = scope.isNew
-        ? await ProductsApi.INSTANCE.create(draft)
-        : await ProductsApi.INSTANCE.update(scope.product!, draft);
+      const { product: saved } = scope.isNew
+        ? await new ProductCreate().fields(draft).run(apiSession())
+        : await new ProductUpdate().id(scope.product!).fields(draft).run(apiSession());
       this.concept?.forget(); // tags e contagens das categorias mudaram
-      const detail = await ProductsApi.INSTANCE.get(saved.id);
+      const { product: detail } = await new ProductGet().id(saved.id).run(apiSession());
       const wasNew = scope.isNew;
       scope.product = saved.id;
       this.loadedId = saved.id;
@@ -133,7 +134,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   protected async onDelete(): Promise<void> {
     const id = this.scope.product;
     if (id === undefined) return;
-    const { deactivated } = await ProductsApi.INSTANCE.remove(id);
+    const { deactivated } = await new ProductDelete().id(id).run(apiSession());
     this.concept?.forget();
     if (deactivated) {
       // com vendas, o produto só sai de linha
@@ -166,7 +167,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     this.scope.notice = undefined;
     this.scope.submitted = false;
     const answer = Promise.all([
-      id === undefined ? Promise.resolve(undefined) : ProductsApi.INSTANCE.get(id),
+      id === undefined ? Promise.resolve(undefined) : new ProductGet().id(id).run(apiSession()).then((o) => o.product),
       concept.categories(),
       concept.suppliers(),
     ]);
@@ -218,7 +219,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     scope.sku = row.sku;
     scope.title = row.name;
     scope.categoryPath = row.categoryPath.join(' › ');
-    scope.imageUrl = ProductsApi.INSTANCE.imageUrl(row.imageUrl);
+    scope.imageUrl = new ProductImageGet().id(row.id).url(apiSession());
     scope.stockSummary = t('products.detail.stockSummary', { qty: formatQuantity(row.stock), status: STOCK_STATUS_LABELS[row.stockStatus] });
   }
 

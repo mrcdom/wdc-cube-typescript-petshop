@@ -4,7 +4,7 @@
  * Superfície pública da área `products` (subcaminho do pacote).
  */
 export * from './catalog-format';
-export { ProductsApi, queryString, type ProductQuery } from './products.api';
+export { productQuery, type ProductFilters } from './products.query';
 export { ProductsKeys } from './products.key';
 export { NO_FILTERS, ProductsPresenter, type ProductsWhere } from './products.presenter';
 export { ProductsScope } from './products.scope';

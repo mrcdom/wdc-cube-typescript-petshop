@@ -9,7 +9,8 @@ import { t } from '../../../../../i18n/i18n';
 import type { RootPresenter } from '../../../../root.presenter';
 import { gridQueryOf, type GridQuery } from '../../products/catalog-format';
 import { supplierGridRow } from '../supplier-format';
-import { SuppliersApi } from '../suppliers.api';
+import { SupplierQuery, type PageSize } from 'petshop-api';
+import { apiSession } from '../../../../../infra/index';
 import type { SuppliersPresenter, SuppliersWhere } from '../suppliers.presenter';
 import { SupplierDetailKeys } from '../detail/supplier-detail.key';
 import { SupplierListKeys } from './supplier-list.key';
@@ -96,7 +97,12 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
     this.loadedFor = undefined;
     this.scope.loading = true;
     void this.deliver(
-      SuppliersApi.INSTANCE.list(where.search, where.page - 1, SUPPLIER_PAGE_SIZE),
+      new SupplierQuery()
+        .search(where.search)
+        .page(where.page - 1)
+        .size(SUPPLIER_PAGE_SIZE as PageSize)
+        .run(apiSession())
+        .then((o) => o.page),
       (page) => {
         if (token !== this.pending) return;
         this.scope.rows = page.items.map(supplierGridRow);

@@ -1,0 +1,94 @@
+/*
+ * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ *
+ * `/fornecedores` (assunto `suppliers`): fornecedores e os seus pedidos de compra.
+ */
+import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  PurchaseOrderCreate,
+  PurchaseOrderQuery,
+  PurchaseOrderUpdate,
+  SupplierCreate,
+  SupplierDelete,
+  SupplierGet,
+  SupplierQuery,
+  SupplierUpdate,
+} from 'petshop-api';
+import {
+  PurchaseOrderCreateResource,
+  PurchaseOrderQueryResource,
+  PurchaseOrderUpdateResource,
+  SupplierCreateResource,
+  SupplierDeleteResource,
+  SupplierGetResource,
+  SupplierQueryResource,
+  SupplierUpdateResource,
+  type ResourceDeps,
+  type ServerSession,
+} from 'petshop-core';
+import { Action, CurrentSession, Deps, execute } from '../actions';
+import { withQuery } from '../catalog/query';
+import { IdPipe } from '../pipes';
+
+@Controller('fornecedores')
+export class SuppliersController {
+  @Get()
+  @Action(SupplierQuery)
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
+    return execute(withQuery(new SupplierQueryResource(deps), query), session);
+  }
+
+  @Get(':id')
+  @Action(SupplierGet)
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
+    return execute(new SupplierGetResource(deps).id(id), session);
+  }
+
+  @Post()
+  @Action(SupplierCreate)
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
+    return execute(new SupplierCreateResource(deps).fields(body as SupplierCreate.Fields), session);
+  }
+
+  @Put(':id')
+  @Action(SupplierUpdate)
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
+    return execute(new SupplierUpdateResource(deps).id(id).fields(body as SupplierUpdate.Fields), session);
+  }
+
+  @Delete(':id')
+  @Action(SupplierDelete)
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
+    return execute(new SupplierDeleteResource(deps).id(id), session);
+  }
+
+  @Get(':id/pedidos')
+  @Action(PurchaseOrderQuery)
+  orders(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
+    return execute(new PurchaseOrderQueryResource(deps).supplier(id), session);
+  }
+
+  @Post(':id/pedidos')
+  @Action(PurchaseOrderCreate)
+  createOrder(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
+    return execute(new PurchaseOrderCreateResource(deps).supplier(id).fields(body as PurchaseOrderCreate.Fields), session);
+  }
+
+  @Put(':id/pedidos/:pedido')
+  @Action(PurchaseOrderUpdate)
+  updateOrder(
+    @CurrentSession() session: ServerSession,
+    @Deps() deps: ResourceDeps,
+    @Param('id', IdPipe) id: number,
+    @Param('pedido') order: string,
+    @Body() body: unknown,
+  ): Promise<Response> {
+    // o pedido vai como veio: o Resource confere o fornecedor (404) antes do pedido, como no worker
+    const resource = new PurchaseOrderUpdateResource(deps).supplier(id).fields(body as PurchaseOrderUpdate.Fields);
+    resource.pathParams['pedido'] = order;
+    return execute(resource, session);
+  }
+}
+
+@Module({ controllers: [SuppliersController] })
+export class SuppliersModule {}

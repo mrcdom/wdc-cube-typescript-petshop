@@ -3,7 +3,7 @@
  *
  * Superfície pública da área `suppliers` (subcaminho do pacote).
  */
-export { SuppliersApi, type OrderItemRow, type OrderRow, type OrderStatus, type SupplierDraft, type SupplierRow } from './suppliers.api';
+export type { OrderItemRow, OrderRow, OrderStatus, SupplierDraft, SupplierRow } from './suppliers.types';
 export * from './supplier-format';
 export { SuppliersKeys } from './suppliers.key';
 export { SuppliersPresenter, type SuppliersWhere } from './suppliers.presenter';

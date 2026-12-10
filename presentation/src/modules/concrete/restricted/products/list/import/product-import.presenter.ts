@@ -8,9 +8,9 @@
 import { t } from '../../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
-import { FileSaver } from '../../../../../../infra/index';
+import { apiSession, FileSaver } from '../../../../../../infra/index';
+import { ProductImport, TaskGet } from 'petshop-api';
 import type { RootPresenter } from '../../../../../root.presenter';
-import { ProductsApi } from '../../products.api';
 import type { ImportResult } from '../../products.types';
 import { ProductListKeys } from '../product-list.key';
 import type { ProductListPresenter } from '../product-list.presenter';
@@ -77,7 +77,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     scope.errors = [];
     const token = ++this.pending;
     try {
-      const taskId = await ProductsApi.INSTANCE.importCsv(name, content);
+      const { taskId } = await new ProductImport().file(content, name).run(apiSession());
       if (token === this.pending) this.watch(taskId, token);
     } catch (caught) {
       scope.phase = 'falhou';
@@ -115,7 +115,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
   /** Consulta o andamento até terminar; cada resposta chega pela fila (`deliver`, regra 19). */
   private watch(taskId: number, token: number): void {
     void this.deliver(
-      ProductsApi.INSTANCE.task<ImportResult>(taskId),
+      new TaskGet<ImportResult>().id(taskId).run(apiSession()).then((o) => o.task),
       (task) => {
         if (token !== this.pending) return;
         this.scope.progress = Math.round(task.progress * 100);

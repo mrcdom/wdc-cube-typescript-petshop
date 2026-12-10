@@ -3,11 +3,11 @@
  * inventário; os diálogos avisam a tela depois de mudar o estoque, e abrir e fechar não recarrega.
  */
 import { ProductPickerScope } from 'petshop-presentation/components';
-import { ProductsApi } from 'petshop-presentation/products';
+import { CategoryQuery } from 'petshop-api';
 import { StockCountScope, StockMovementScope, StockScope } from 'petshop-presentation/stock';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mockProducts, mockStock } from './catalog.fixture';
-import { screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { mockProducts, mockStock, queried } from './catalog.fixture';
+import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -23,7 +23,7 @@ describe('estoque', () => {
     const h = await start('/loja/estoque?esa=fornecedor&esb=1');
     const scope = screen(h);
     expect(scope).toBeInstanceOf(StockScope);
-    expect(api.levels).toHaveBeenCalledWith(1);
+    expect(api.levels).toHaveBeenCalledWith(queried({ unidade: 1 }));
     expect(scope.grouping).toEqual(['supplierName']);
     expect(scope.rows.map((r) => r.productId)).toEqual([2, 3]);
     expect(scope.productCount).toBe(3);
@@ -68,7 +68,7 @@ describe('estoque', () => {
     again.onSyncQuantity('5');
     await again.onSave();
     await h.settle();
-    expect(stock.move).toHaveBeenCalledWith(1, 1, 'entrada', 5);
+    expect(stock.move).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, productId: 1, kind: 'entrada', quantity: 5 } }));
     expect(h.history.token).toBe('/loja/estoque');
     expect(stock.levels).toHaveBeenCalledTimes(2);
     h.release();
@@ -97,7 +97,7 @@ describe('estoque', () => {
     expect(dialog.product).toBeUndefined();
     const picker = dialog.picker as ProductPickerScope;
     await picker.onSearch('produto');
-    expect(products.list).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'produto', page: 0, size: 25, unitId: 1 }));
+    expect(products.list).toHaveBeenLastCalledWith(queried({ q: 'produto', page: 0, size: 25, unidade: 1 }));
     expect(plain(picker.options[0]!.label)).toBe('PC-00001 · Produto 1 · R$ 10,00 · 10 un.');
     await picker.onPick(1);
     await h.settle();
@@ -109,13 +109,13 @@ describe('estoque', () => {
 
   it('inventário: categoria no endereço, contagem na grade e ajuste das divergências', async () => {
     const stock = mockStock();
-    vi.spyOn(ProductsApi.INSTANCE, 'categories').mockResolvedValue([
-      { id: 2, parentId: null, name: 'Rações', attributes: [], relations: [], productCount: 3 },
-    ]);
+    mockAction(CategoryQuery, () => ({
+      categories: [{ id: 2, parentId: null, name: 'Rações', attributes: [], relations: [], productCount: 3 }],
+    }));
     const h = await start('/loja/estoque/inventario?eia=2');
     const dialog = h.scope.dialog as StockCountScope;
     expect(dialog.categories.map((c) => c.label)).toEqual(['Rações (3)']);
-    expect(stock.levels).toHaveBeenCalledWith(1, { category: 2 });
+    expect(stock.levels).toHaveBeenCalledWith(queried({ unidade: 1, categoria: 2 }));
     expect(dialog.summary).toBe('0 de 3 contados · 0 divergências');
     await dialog.onCount(2, 5);
     await dialog.onFillExpected();
@@ -123,7 +123,7 @@ describe('estoque', () => {
     expect(dialog.summary).toBe('3 de 3 contados · 1 divergência · saldo +2 un.');
     await dialog.onApply();
     await h.settle();
-    expect(stock.count).toHaveBeenCalledWith(1, [{ productId: 2, quantity: 5 }]);
+    expect(stock.count).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, counts: [{ productId: 2, quantity: 5 }] } }));
     expect(dialog.notice).toBe('1 produto ajustado.');
     expect(screen(h)).toBeInstanceOf(StockScope);
     h.release();

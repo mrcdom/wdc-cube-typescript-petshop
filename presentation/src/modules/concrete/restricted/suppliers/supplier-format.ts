@@ -5,7 +5,7 @@
  */
 import { formatCnpj, formatDate, formatMoney, formatPhone } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
-import type { OrderRow, OrderStatus, SupplierRow } from './suppliers.api';
+import type { OrderRow, OrderStatus, SupplierRow } from './suppliers.types';
 
 /** Nome de cada situação de pedido. */
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {

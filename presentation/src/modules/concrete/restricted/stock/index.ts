@@ -3,7 +3,7 @@
  *
  * Superfície pública da área `stock` (subcaminho do pacote).
  */
-export { StockApi, type StockRow } from './stock.api';
+export type { StockRow } from './stock.types';
 export { StockKeys, STOCK_GROUPINGS, type StockGrouping } from './stock.key';
 export { StockPresenter } from './stock.presenter';
 export { GROUPING_LABELS, StockScope } from './stock.scope';

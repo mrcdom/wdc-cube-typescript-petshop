@@ -15,72 +15,8 @@ export type { Service, Visit, VisitEvent, VisitStatus } from 'petshop-api';
 /** Formas de pagamento: movidas para `petshop-api` (assunto `sales`). */
 export { PAYMENT_METHODS, type PaymentMethod } from 'petshop-api';
 
-/** Categoria de produto (árvore, com o modelo da ontologia). */
-export interface Category {
-  id: number;
-  parentId: number | null;
-  name: string;
-  attributes: string[];
-  relations: { kind: 'e_um' | 'compativel_com'; targetId: number }[];
-}
-
-/** Produto. */
-export interface Product {
-  id: number;
-  sku: string;
-  ean: string;
-  name: string;
-  /** Tipo e marca, sem variante nem tamanho (o nome curto, para gráficos e nuvens); os cadastrados à mão não têm. */
-  line?: string;
-  categoryId: number;
-  tags: string[];
-  /** Centavos. */
-  price: number;
-  /** Centavos. */
-  cost: number;
-  supplierId: number;
-  active: boolean;
-}
-
-/** Estoque de um produto numa unidade. */
-export interface StockLevel {
-  productId: number;
-  unitId: number;
-  quantity: number;
-  minimum: number;
-  batch: string;
-  expires: string | null;
-}
-
-/** Movimento de estoque. */
-export interface StockMovement {
-  id: number;
-  productId: number;
-  unitId: number;
-  kind: 'entrada' | 'saida' | 'ajuste';
-  quantity: number;
-  at: string;
-  userId: number;
-}
-
-/** Fornecedor. */
-export interface Supplier {
-  id: number;
-  name: string;
-  cnpj: string;
-  contacts: { name: string; phone: string; email: string }[];
-  leadDays: number;
-}
-
-/** Pedido de compra. */
-export interface PurchaseOrder {
-  id: number;
-  supplierId: number;
-  unitId: number;
-  status: 'rascunho' | 'enviado' | 'recebido';
-  items: { productId: number; quantity: number; cost: number }[];
-  createdAt: string;
-}
+// Catálogo, estoque e fornecedores: movidos para `petshop-api` (assuntos `catalog`, `stock` e `suppliers`).
+export type { Category, Product, PurchaseOrder, StockLevel, StockMovement, Supplier } from 'petshop-api';
 
 /** Venda e caixa: movidos para `petshop-api` (assuntos `sales` e `cash`). */
 export type { CashRegister, Sale } from 'petshop-api';
