@@ -30,6 +30,7 @@ import { TransactionAwareConnectionProvider, TransactionServiceImpl, type Connec
 import { DataGuard, quoteName, type SqlExecutor } from 'wdc-framework-sql';
 import { migrate } from './migrations';
 import { SqlRepository } from './repository';
+import { serialExecutor } from './serial-executor';
 import { LOAD_ORDER, SQL_TYPE, TABLES } from './tables';
 
 /** Opções do backend SQL. */
@@ -85,7 +86,10 @@ export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<v
 export class SqlBackend implements PetshopBackend {
   readonly transactions: TransactionServiceImpl;
   readonly connections: TransactionAwareConnectionProvider;
-  /** O executor dos repositórios: a conexão da transação corrente (ou uma do pool, fora dela), guardada. */
+  /**
+   * O executor dos repositórios: a conexão da transação corrente (ou uma do pool, fora dela), guardada, com as
+   * consultas de cada conexão em fila (`serial-executor.ts`).
+   */
   readonly executor: SqlExecutor;
   readonly #options: SqlBackendOptions;
   #state: Promise<DemoState> | undefined;
@@ -94,8 +98,7 @@ export class SqlBackend implements PetshopBackend {
     this.#options = options;
     this.transactions = new TransactionServiceImpl(options.pool);
     this.connections = new TransactionAwareConnectionProvider(options.pool);
-    const connections = this.connections;
-    this.executor = DataGuard.wrap({ query: (text, params) => connections.query(text, params) });
+    this.executor = DataGuard.wrap(serialExecutor(this.connections));
   }
 
   #today(): string {

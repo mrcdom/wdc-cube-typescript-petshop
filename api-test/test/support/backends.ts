@@ -19,7 +19,7 @@ import pg from 'pg';
 import type { PetshopApi, PetshopBackend, ServerOptions } from 'petshop-core';
 import { createMemoryApi, MemoryBackend, MemoryJournal } from 'petshop-data-memory';
 import { createSqlApi, SqlBackend } from 'petshop-data-sql';
-import { afterAll, afterEach } from 'vitest';
+import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-framework-persistence';
 import { PgConnectionPool } from 'wdc-framework-persistence/pg';
 import { PglitePool } from './pglite-pool';
@@ -51,6 +51,28 @@ const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
   const pending = cleanups.splice(0);
   await Promise.all(pending.map((cleanup) => cleanup().catch(() => undefined)));
+});
+
+// :: Consultas concorrentes na mesma conexão
+
+/**
+ * O `pg` avisa (e deixa de aceitar no pg 9) uma consulta pedida a um cliente que já tem outra na fila: a mesma
+ * condição do aviso (`_queryQueue.length > 0` fora do modo pipeline), conferida em toda consulta, e não só na
+ * primeira do processo (o aviso do Node sai uma vez). Cada teste sobre o PostgreSQL falha se alguma aconteceu.
+ */
+const concurrent: string[] = [];
+const clientProto = pg.Client.prototype as unknown as { query: (...args: unknown[]) => unknown };
+const originalQuery = clientProto.query;
+clientProto.query = function (this: { _queryQueue?: unknown[]; pipeline?: boolean }, ...args: unknown[]) {
+  if ((this._queryQueue?.length ?? 0) > 0 && !this.pipeline) concurrent.push(String(typeof args[0] === 'string' ? args[0] : (args[0] as { text?: string })?.text).slice(0, 120));
+  return originalQuery.apply(this, args);
+};
+process.on('warning', (warning) => {
+  if (warning.message.includes('already executing a query')) concurrent.push(warning.message);
+});
+afterEach(() => {
+  const found = concurrent.splice(0);
+  expect(found, 'consultas concorrentes na mesma conexão do pg').toEqual([]);
 });
 
 // :: PGlite
