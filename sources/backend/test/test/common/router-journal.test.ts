@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Client, newStore, signedIn, testApi } from '../support/helpers';
 
 describe('persistência (diário)', () => {
-  // três instâncias com a semente inteira: com os outros arquivos em paralelo, passa do prazo padrão de 5 s
+  // três instâncias com a semente inteira: vale o prazo folgado do projeto de cada backend (vitest.projects.ts)
   it('alteração sobrevive a outra instância (F5 / worker reiniciado); restaurar limpa', async () => {
     const store = newStore();
     const client = await signedIn(testApi(store));
@@ -28,7 +28,7 @@ describe('persistência (diário)', () => {
     expect((await again.call('GET', '/tutores/2401')).status).toBe(404);
     const third = await signedIn(testApi(store));
     expect((await third.json<{ name: string }>('GET', '/pets/1')).name).not.toBe('Renomeado');
-  }, 30_000);
+  });
 
   it('CPF repetido: 409; inválido: 422', async () => {
     const client = await signedIn();

@@ -13,14 +13,16 @@ function project(backend: 'memory' | 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg'
   return {
     root,
     test: {
-      name: `petshop-shared-api (${label})`,
+      name: `petshop-backend-test (${label})`,
       // O roteador é puro: Request/Response nativos do Node.
       environment: 'node',
       include: ['test/common/**/*.test.ts', ...(own ? [`test/${own}/**/*.test.ts`] : [])],
       // o núcleo e os dados são lidos compilados (lib/)
       globalSetup: ['./global-setup.ts'],
       env: { PETSHOP_BACKEND: backend },
-      ...(backend !== 'memory' && { testTimeout: 60_000, hookTimeout: 120_000 }),
+      // cada arquivo monta o seu backend (semente, banco, aplicativo Nest): com muitos arquivos em paralelo, o tempo de um
+      // teste depende da carga dos outros. O limite é folgado em todos os backends; o que mede velocidade são as rotas
+      ...(backend === 'memory' ? { testTimeout: 30_000, hookTimeout: 60_000 } : { testTimeout: 60_000, hookTimeout: 120_000 }),
     },
   };
 }
