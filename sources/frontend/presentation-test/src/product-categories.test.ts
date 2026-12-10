@@ -1,0 +1,65 @@
+/*
+ * Produtos (lote C): o modelo de categorias.
+ */
+import { ProductCategoriesScope, ProductListScope } from 'petshop-frontend-presentation/products';
+import { CategoryUpdate, type Category } from 'petshop-shared-api';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CATEGORIES, mockProducts } from './catalog.fixture';
+import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
+
+afterEach(() => vi.restoreAllMocks());
+
+const start = (location: string) => startPetshop(location, { session: sessionOf('gerente') });
+describe('modelo de categorias', () => {
+  it('partida a frio com foco: formulário e grafo do ramo; ligar dois conceitos cria a relação', async () => {
+    mockProducts();
+    const save = mockAction(CategoryUpdate, (action) => ({ categories: [...(action.body as Category[])] }));
+    const h = await start('/loja/produtos/categorias?pca=2');
+    const scope = screenOf(h) as ProductCategoriesScope;
+    expect(scope).toBeInstanceOf(ProductCategoriesScope);
+    expect(scope.name).toBe('Ração para cães');
+    expect(scope.focusLabel).toBe('Ração para cães · 2 produtos');
+    expect(scope.graph.concepts.map((c) => c.id).sort()).toEqual(['c1', 'c2']);
+    expect(scope.canDelete).toBe(false);
+
+    await scope.onConnect('c2', 'c4');
+    await h.settle();
+    expect(scope.dirty).toBe(true);
+    expect(scope.relations.map((r) => r.label)).toEqual(['compatível com Brinquedos']);
+    expect(scope.graph.relations).toContainEqual({ from: 'c2', to: 'c4', label: 'compatível com' });
+
+    scope.onSyncName('Rações caninas');
+    expect(scope.items.find((i) => i.id === 2)!.label).toBe('Rações caninas (2)');
+
+    await scope.onSave();
+    await h.settle();
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ body: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compativel_com', targetId: 4 }] })]) }));
+    h.release();
+  });
+
+  it('nova subcategoria vira o foco (no endereço); excluir volta à mãe', async () => {
+    mockProducts();
+    const h = await start('/loja/produtos/categorias?pca=4');
+    const scope = screenOf(h) as ProductCategoriesScope;
+    await scope.onAddChild();
+    await h.settle();
+    expect(h.history.token).toBe(`/loja/produtos/categorias?pca=${CATEGORIES.length + 1}`);
+    expect(scope.parentId).toBe(4);
+    expect(scope.canDelete).toBe(true);
+    await scope.onDelete();
+    await h.settle();
+    expect(h.history.token).toBe('/loja/produtos/categorias?pca=4');
+    expect(scope.items).toHaveLength(CATEGORIES.length);
+    h.release();
+  });
+
+  it('ver os produtos leva à lista filtrada pela categoria', async () => {
+    mockProducts();
+    const h = await start('/loja/produtos/categorias?pca=3');
+    await (screenOf(h) as ProductCategoriesScope).onShowProducts();
+    await h.settle();
+    expect(h.history.token).toBe('/loja/produtos/lista?prb=3');
+    expect(screenOf(h)).toBeInstanceOf(ProductListScope);
+    h.release();
+  });
+});

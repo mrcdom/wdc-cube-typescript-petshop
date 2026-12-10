@@ -8,7 +8,8 @@
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
-import { createSection, type SectionPresenter } from './section.presenter';
+import { createSection } from './create-section';
+import type { SectionPresenter } from './section.presenter';
 import { t } from '../../../../i18n/i18n';
 import { SETTINGS_SECTIONS, SettingsKeys, type SettingsSection } from './settings.key';
 import { SettingsScope } from './settings.scope';
