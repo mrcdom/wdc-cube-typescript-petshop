@@ -581,6 +581,17 @@ side by side and the requests alternated; PostgreSQL 19 in Colima, both servers 
   (observation 3), `/reports/catalog` 17 → 19.5 ms (`productTotals` scans the items instead of the period's sales'
   index) and `/visits` for a week 7.1 → 8.0 ms.
 
+### Verification
+
+`pnpm clean && pnpm typecheck` (0 errors); `pnpm test` twice (memory, PGlite, Nest + PGlite: 844 tests) and with
+PostgreSQL 19 (`PETSHOP_PG_URL`: 1 106 tests, Nest + PostgreSQL included); `pnpm build`; in the browser (`pnpm dev`,
+the worker in memory) every section and report tab, an owner edited and saved in the screen, and one write per subject
+through the app's API (pet, medical note, visit and its event, sale with payment, cash movement, service, product,
+stock movement, supplier, campaign, categories, unit); Docker (`docker compose up`, Nest + PostgreSQL 19) healthy, the
+dashboard at `localhost:8080` and a supplier written and read back. The repository reads of the resources follow the
+"Reading from a repository" convention (CLAUDE.md): one criterion per line, inline projections, `fetchById` /
+`fetchOne`.
+
 ## Final structure
 
 - `backend/domain`: per subject (`customer/`...) the bean, its criteria, the repository interface with its defaults
