@@ -14,21 +14,21 @@ const PREFIX = 'an';
 const P = {
   /** Passo. */
   step: `${PREFIX}a`,
-  /** Tutor. */
+  /** Customer. */
   customer: `${PREFIX}b`,
   /** Pet. */
   pet: `${PREFIX}c`,
-  /** Serviços. */
+  /** Services. */
   services: `${PREFIX}d`,
-  /** Início. */
+  /** Start. */
   start: `${PREFIX}e`,
-  /** Profissional do horário escolhido. */
+  /** Professional of the chosen time. */
   professional: `${PREFIX}f`,
-  /** Data dos horários livres (antes de escolher um). */
+  /** Date of the free times (before choosing one). */
   date: `${PREFIX}g`,
 } as const;
 
-/** Passos do assistente: tutor, pet, serviços, horário, confirmação. */
+/** Wizard steps: customer, pet, services, time, confirmation. */
 export const NEW_VISIT_STEPS = 5;
 
 /** Keys of `/store/schedule/new`. */
@@ -38,7 +38,7 @@ export class ScheduleNewKeys extends ScheduleKeys {
     return new ScheduleNewPresenter(app);
   });
 
-  /** Passo: passo de 1 ao máximo; o padrão (1) fica fora do endereço. */
+  /** Step: from 1 to the maximum; the default (1) stays out of the address. */
   get step(): number {
     return readStep(this._intent.getParameterAsString(P.step), NEW_VISIT_STEPS);
   }
@@ -47,7 +47,7 @@ export class ScheduleNewKeys extends ScheduleKeys {
     this._intent.setParameter(P.step, value > 1 ? value : undefined);
   }
 
-  /** Tutor: id positivo, ou `undefined`. */
+  /** Customer: positive id, or `undefined`. */
   get customer(): number | undefined {
     return readId(this._intent.getParameterAsString(P.customer));
   }
@@ -65,7 +65,7 @@ export class ScheduleNewKeys extends ScheduleKeys {
     this._intent.setParameter(P.pet, value);
   }
 
-  /** Serviços: ids separados por vírgula, sem repetidos. */
+  /** Services: comma-separated ids, without repeats. */
   get services(): number[] {
     return readIds(this._intent.getParameterAsString(P.services));
   }
@@ -74,7 +74,7 @@ export class ScheduleNewKeys extends ScheduleKeys {
     this._intent.setParameter(P.services, writeList(value));
   }
 
-  /** Início: data e hora ISO válidas. */
+  /** Start: valid ISO date and time. */
   get start(): string | undefined {
     return readIsoDateTime(this._intent.getParameterAsString(P.start));
   }
@@ -83,7 +83,7 @@ export class ScheduleNewKeys extends ScheduleKeys {
     this._intent.setParameter(P.start, value);
   }
 
-  /** Profissional do horário: id positivo, ou `undefined`. */
+  /** Professional of the time: positive id, or `undefined`. */
   get slotProfessional(): number | undefined {
     return readId(this._intent.getParameterAsString(P.professional));
   }
@@ -92,7 +92,7 @@ export class ScheduleNewKeys extends ScheduleKeys {
     this._intent.setParameter(P.professional, value);
   }
 
-  /** Data dos horários livres: data ISO válida, ou `undefined` (a da agenda). */
+  /** Date of the free times: valid ISO date, or `undefined` (the schedule's). */
   get slotDate(): string | undefined {
     return readIsoDate(this._intent.getParameterAsString(P.date));
   }

@@ -1,28 +1,28 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Colunas da lista de vendas: a lista de ordenáveis (ao lado das colunas, regra 10), a linha para a
- * grade e o CSV da exportação (conteúdo montado aqui, testável sem navegador; salvar é da plataforma).
+ * Columns of the sales list: the sortable list (beside the columns, rule 10), the row for the
+ * grid and the export CSV (content built here, testable without a browser; saving belongs to the platform).
  */
 import { formatDateTime, formatMoney, type SortTerm } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
 import { describeMethods, SALE_STATUS_LABELS, type SaleStatus } from './sales.vocab';
 import type { SaleSummary } from './sales.types';
 
-/** Campos que a lista ordena (os nomes da API, que são também os ids das colunas da grade). */
+/** Fields the list sorts (the API names, which are also the grid column ids). */
 export const SALES_SORTABLE = ['id', 'at', 'customerName', 'sellerName', 'itemCount', 'status', 'total'] as const;
 
-/** A ordem padrão (fica fora do endereço). */
+/** The default order (stays out of the address). */
 export const DEFAULT_SALES_SORT: readonly SortTerm[] = [{ field: 'at', desc: true }];
 
-/** Linhas por página da lista. */
+/** Rows per page of the list. */
 export const SALES_PAGE_SIZE = 25;
 
-/** Linha da grade de vendas: o número cru e o texto de leitura. */
+/** Sales grid row: the raw number and the display text. */
 export interface SaleLine {
-  /** Número da venda (também o id da linha). */
+  /** Sale number (also the row id). */
   readonly id: number;
-  /** Data e hora ISO. */
+  /** ISO date and time. */
   readonly at: string;
   readonly atLabel: string;
   readonly customerName: string;
@@ -36,7 +36,7 @@ export interface SaleLine {
   readonly totalLabel: string;
 }
 
-/** A linha da grade para uma venda. */
+/** The grid row for a sale. */
 export function saleLineOf(sale: SaleSummary): SaleLine {
   const installments = Math.max(1, ...sale.payments.map((payment) => payment.installments));
   return {
@@ -54,10 +54,10 @@ export function saleLineOf(sale: SaleSummary): SaleLine {
   };
 }
 
-/** Separador do CSV (o Excel em português espera ponto e vírgula). */
+/** CSV separator (Excel in Portuguese expects a semicolon). */
 const SEPARATOR = ';';
 
-/** Valor em reais com vírgula decimal, sem separador de milhar ("1234,50"), para planilhas. */
+/** Amount in reais with a decimal comma, without a thousands separator ("1234,50"), for spreadsheets. */
 function csvMoney(cents: number): string {
   const sign = cents < 0 ? '-' : '';
   const abs = Math.abs(cents);
@@ -70,8 +70,8 @@ function csvField(value: string | number): string {
 }
 
 /**
- * O CSV das vendas: cabeçalho, uma linha por venda (valores crus: data ISO legível, valor em reais),
- * com BOM para o Excel reconhecer o UTF-8 e quebras `\r\n`.
+ * The sales CSV: header, one line per sale (raw values: readable ISO date, amount in reais),
+ * with a BOM so Excel recognizes UTF-8 and `\r\n` line breaks.
  */
 export function salesCsv(sales: readonly SaleSummary[]): string {
   const header = (['number', 'date', 'unit', 'seller', 'customer', 'items', 'methods', 'status', 'total'] as const).map((column) => t(`sales.csv.${column}`));

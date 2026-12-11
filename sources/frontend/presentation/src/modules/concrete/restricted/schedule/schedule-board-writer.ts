@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Escreve a grade montada (`boardOf`) no scope da agenda, reconciliando colunas e cartões pela identidade
- * (regra 16). Recebe o scope EXPLICITAMENTE do presenter, que é quem decide quando escrever (numa entrega
- * ou numa ação, regra 19); os objetos novos e as suas ações vêm do presenter pelos ganchos (`this.action`).
+ * Writes the assembled grid (`boardOf`) to the schedule's scope, reconciling columns and cards by identity
+ * (rule 16). Receives the scope EXPLICITLY from the presenter, which decides when to write (on a delivery
+ * or in an action, rule 19); the new objects and their actions come from the presenter through the hooks (`this.action`).
  */
 import type { ScheduleReferences } from './schedule-data';
 import type { VisitRow } from './schedule-query';
@@ -13,18 +13,18 @@ import { kindOptionsOf, optionsSignatureOf, professionalOptionsOf } from './sche
 import { laidOut, writeCard } from './schedule-card';
 import type { BoardLayout } from './schedule-layout';
 
-/** O que só o presenter sabe fazer: criar colunas e cartões com as ações ligadas. */
+/** What only the presenter knows how to do: create columns and cards with the actions bound. */
 export interface BoardHooks {
-  /** Coluna nova, com a ação de soltar ligada. */
+  /** New column, with the drop action bound. */
   newColumn(identity: string): ScheduleColumnScope;
-  /** Cartão novo, com as ações de abrir e avançar ligadas ao atendimento. */
+  /** New card, with the open and advance actions bound to the visit. */
   newCard(id: number): VisitCardScope;
   photoUrl(petId: number): string;
-  /** Se quem está na sessão remarca (os cartões movíveis dependem disso). */
+  /** Whether whoever is in the session reschedules (the movable cards depend on it). */
   canMove: boolean;
 }
 
-/** Escreve a grade, as opções dos filtros e os lembretes no scope. */
+/** Writes the grid, the filter options and the reminders to the scope. */
 export function writeBoard(scope: ScheduleScope, board: BoardLayout, refs: ScheduleReferences, unitId: number, hooks: BoardHooks): void {
   scope.dayStart = board.dayStart;
   scope.dayEnd = board.dayEnd;
@@ -55,12 +55,12 @@ export function writeBoard(scope: ScheduleScope, board: BoardLayout, refs: Sched
     return column;
   });
   scope.lodging = board.lodging.map((v) => cardOf(v, cards.get(v.id), 0, 1));
-  // os lembretes são outra lista (outros cartões), reconciliada pelo id como a grade
+  // the reminders are another list (other cards), reconciled by id like the grid
   const reminders = new Map(scope.reminders.map((card) => [card.id, card]));
   scope.reminders = board.reminders.map((v) => cardOf(v, reminders.get(v.id), 0, 1));
 }
 
-/** Opções dos filtros: refeitas só quando mudam (a combo não perde a escolha à toa). */
+/** Filter options: redone only when they change (the combo does not lose the choice for nothing). */
 function writeOptions(scope: ScheduleScope, refs: ScheduleReferences, unitId: number): void {
   const professionals = professionalOptionsOf(refs.users, unitId);
   if (optionsSignatureOf(professionals) !== optionsSignatureOf(scope.professionals)) scope.professionals = professionals;
@@ -68,7 +68,7 @@ function writeOptions(scope: ScheduleScope, refs: ScheduleReferences, unitId: nu
   if (optionsSignatureOf(kinds) !== optionsSignatureOf(scope.kinds)) scope.kinds = kinds;
 }
 
-/** Marca (ou desmarca) o cartão da grade que espera o servidor. */
+/** Marks (or unmarks) the grid card that waits for the server. */
 export function markPending(scope: ScheduleScope, id: number, pending: boolean): void {
   for (const column of scope.columns) for (const card of column.cards) if (card.id === id) card.pending = pending;
 }

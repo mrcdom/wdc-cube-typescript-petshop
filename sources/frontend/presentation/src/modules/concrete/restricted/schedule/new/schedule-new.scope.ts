@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/schedule/new` (Novo agendamento): o assistente em cinco passos — tutor, pet,
- * serviços, horário e confirmação.
+ * Scope of `/store/schedule/new` (New booking): the wizard in five steps — customer, pet,
+ * services, time and confirmation.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -12,7 +12,7 @@ import { dateTimeAt, durationLabel, longDateLabel, minutesOf, rangeLabel } from 
 import { NOTES_MAX } from '../visit/schedule-visit.scope';
 import { SIZE_SHORT_LABELS } from '../../pets/pet-vocabulary';
 
-/** Um pet do tutor, pronto para o cartão de escolha. */
+/** A pet of the customer, ready for the choice card. */
 export interface PetChoice extends PetHit {
   /** "Rex ♂". */
   title: string;
@@ -20,7 +20,7 @@ export interface PetChoice extends PetHit {
   detail: string;
 }
 
-/** Um serviço oferecido, com preço pelo porte do pet escolhido. */
+/** A service offered, with the price by the chosen pet's size. */
 export interface ServiceChoice {
   id: number;
   name: string;
@@ -32,15 +32,15 @@ export interface ServiceChoice {
   label: string;
 }
 
-/** Um horário livre. */
+/** A free time. */
 export interface SlotChoice {
-  /** Início, ISO. */
+  /** Start, ISO. */
   start: string;
   /** "09:15". */
   label: string;
 }
 
-/** Os horários livres de um profissional. */
+/** The free times of a professional. */
 export interface SlotGroup {
   professionalId: number;
   professionalName: string;
@@ -49,58 +49,58 @@ export interface SlotGroup {
   label: string;
 }
 
-/** Opção de tutor na busca. */
+/** Customer option in the search. */
 export interface CustomerChoice {
   id: number;
   /** "Maria Souza · (11) 91234-5678". */
   label: string;
 }
 
-/** Diálogo novo agendamento (`/store/schedule/new`). */
+/** New booking dialog (`/store/schedule/new`). */
 @Observable
 export class ScheduleNewScope extends Scope {
   @observe() title = t('schedule.new.title');
-  /** Passo (do endereço), de 1 a 5. */
+  /** Step (from the address), from 1 to 5. */
   @observe() step = 1;
-  /** O passo mais adiantado que o que já foi escolhido permite. */
+  /** The furthest step that what was already chosen allows. */
   @observe() reachable = 1;
-  /** Tutor (do endereço) e os dados dele. */
+  /** Customer (from the address) and their data. */
   @observe() customer?: number;
   @observe() customerInfo?: CustomerHit;
-  /** Pets do tutor e o escolhido (do endereço). */
+  /** The customer's pets and the chosen one (from the address). */
   @observe() pets: PetChoice[] = [];
   @observe() pet?: number;
-  /** Serviços oferecidos e os escolhidos (do endereço). */
+  /** Services offered and the chosen ones (from the address). */
   @observe() serviceChoices: ServiceChoice[] = [];
   @observe() services: number[] = [];
-  /** Serviços de equipes diferentes (não cabem num agendamento). */
+  /** Services from different teams (they do not fit in one booking). */
   @observe() servicesError = '';
-  /** Data dos horários (do endereço; padrão: a da agenda). */
+  /** Date of the times (from the address; default: the schedule's). */
   @observe() date = '';
-  /** Hoje (a data mínima). */
+  /** Today (the minimum date). */
   @observe() today = '';
-  /** Filtro de profissional dos horários (índice em `professionalChoices`, 0 = todos). */
+  /** Professional filter of the times (index in `professionalChoices`, 0 = all). */
   @observe() professionalFilter = 0;
   @observe() professionalChoices: { id: number | undefined; label: string }[] = [];
-  /** "A partir de" (espelho da digitação, `HH:MM` ou vazio). */
+  /** "From" (mirror of the typing, `HH:MM` or empty). */
   @observe() fromTime = '';
   @observe() slotGroups: SlotGroup[] = [];
   @observe() slotsLoading = false;
   @observe() slotsNote = '';
-  /** Horário escolhido (do endereço): início e profissional. */
+  /** Chosen time (from the address): start and professional. */
   @observe() start?: string;
   @observe() professional?: number;
   @observe() professionalName = '';
-  /** Observações (rascunho; não vai ao endereço). */
+  /** Notes (draft; does not go to the address). */
   @observe() notes = '';
   @observe() loading = false;
   @observe() saving = false;
-  /** Por que não gravou (mantido: explica a falha de um flip, regra 18). */
+  /** Why it did not save (kept: explains the failure of a flip, rule 18). */
   @observe({ kept: true }) error = '';
 
-  /** Fecha o diálogo (volta ao place de cima). */
+  /** Closes the dialog (back to the place above). */
   onClose = Scope.ASYNC_ACTION;
-  /** Vai a um passo (1 a 5), se já alcançável. */
+  /** Goes to a step (1 to 5), if already reachable. */
   onStep = Scope.ASYNC_ACTION_NUMBER;
   onPickCustomer = Scope.ASYNC_ACTION_NUMBER;
   onPickPet = Scope.ASYNC_ACTION_NUMBER;
@@ -113,15 +113,15 @@ export class ScheduleNewScope extends Scope {
   onConfirm = Scope.ASYNC_ACTION;
 
   /**
-   * Busca de tutores para a combo sob demanda: uma consulta (não muda estado), que a view chama a
-   * cada filtro digitado. A escolha volta por `onPickCustomer`.
+   * Customer search for the on-demand combo: a query (changes no state), which the view calls on
+   * each typed filter. The choice comes back through `onPickCustomer`.
    */
   findCustomers: (text: string) => Promise<CustomerChoice[]> = async () => [];
 
-  /** O tutor escolhido, para leitura (vazio enquanto os dados dele não chegam). */
+  /** The chosen customer, for display (empty while their data has not arrived). */
   get customerLabel(): string {
     const info = this.customerInfo;
-    // o endereço (Voltar) pode trocar o tutor antes da carga: os dados de outro não aparecem
+    // the address (Back) may switch the customer before the load: another one's data does not show
     if (!info || info.id !== this.customer) return '';
     const phone = info.phones[0] ? ` · ${formatPhone(info.phones[0])}` : '';
     return `${info.name}${phone}`;
@@ -131,7 +131,7 @@ export class ScheduleNewScope extends Scope {
     return this.pets.find((pet) => pet.id === this.pet);
   }
 
-  /** Índices dos serviços escolhidos na lista oferecida. */
+  /** Indexes of the chosen services in the offered list. */
   get serviceIndexes(): number[] {
     return this.services.map((id) => this.serviceChoices.findIndex((s) => s.id === id)).filter((i) => i >= 0);
   }
@@ -172,14 +172,14 @@ export class ScheduleNewScope extends Scope {
     return `${this.notes.length}/${NOTES_MAX}`;
   }
 
-  /** Passos ainda não alcançáveis (posições a partir de 0, para o painel de passos). */
+  /** Steps not yet reachable (positions from 0, for the steps panel). */
   get lockedSteps(): number[] {
     const locked: number[] = [];
     for (let step = this.reachable + 1; step <= 5; step++) locked.push(step - 1);
     return locked;
   }
 
-  /** O resumo da confirmação, em pares rótulo e valor. */
+  /** The confirmation summary, in label and value pairs. */
   get summaryRows(): string[][] {
     const pet = this.petInfo;
     return [

@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Acesso da tela de vendas à API: a página da lista, a exportação e os usuários (vendedores). Só
- * pedidos e respostas; quem mostra o resultado (e muda o scope) é o presenter.
+ * Access of the sales screen to the API: the list page, the export and the users (sellers). Only
+ * requests and responses; whoever shows the result (and changes the scope) is the presenter.
  */
 import { SaleExport, SaleQuery, UserQuery, type SalePeriod as ApiSalePeriod } from 'petshop-shared-api';
 import { apiSession } from '../../../../infra/index';
 import type { SalesExport, SalesPage, SalesQuery, Seller } from './sales.types';
 
-/** Os filtros e a ordem da consulta numa ação de lista (a página e a exportação). */
+/** The query's filters and order in a list action (the page and the export). */
 function filtered<A extends SaleQuery | SaleExport>(action: A, query: SalesQuery): A {
   action
     .unit(query.unitId)
@@ -19,17 +19,17 @@ function filtered<A extends SaleQuery | SaleExport>(action: A, query: SalesQuery
   return action;
 }
 
-/** Uma página da lista. */
+/** A page of the list. */
 export async function fetchSalesPage(query: SalesQuery): Promise<SalesPage> {
   return (await filtered(new SaleQuery(), query).page(query.page, query.size).run(apiSession())).page;
 }
 
-/** Todas as vendas da consulta, para o CSV (com o total, que pode passar do que veio). */
+/** All sales of the query, for the CSV (with the total, which may exceed what came). */
 export async function exportSales(query: SalesQuery): Promise<SalesExport> {
   return (await filtered(new SaleExport(), query).run(apiSession())).rows;
 }
 
-/** Os usuários (os vendedores saem deles). */
+/** The users (the sellers come from them). */
 export function fetchSellers(): Promise<Seller[]> {
   return new UserQuery().run(apiSession()).then(({ users }): Seller[] => users);
 }

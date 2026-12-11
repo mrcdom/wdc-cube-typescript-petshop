@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/sales` (Vendas): filtros, a página da grade, os totais e a exportação.
+ * Scope of `/store/sales` (Sales): filters, the grid page, the totals and the export.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, pageCount, PAYMENT_METHODS, type PaymentMethod, type SortTerm } from '../../../../domain/index';
@@ -10,58 +10,58 @@ import type { PeriodPickerScope } from '../../../../components/period-picker/per
 import { t } from '../../../../i18n/i18n';
 import { paymentMethodOptions, SALE_PERIOD_LABELS, type SalePeriod } from './sales.vocab';
 
-/** Opção do filtro de vendedor. */
+/** Seller filter option. */
 export interface SellerOption {
-  /** Id do usuário. */
+  /** User id. */
   id: number;
   /** Name. */
   label: string;
 }
 
-/** Pedido da grade: ordem e página (a página a partir de 1). */
+/** Grid request: order and page (the page from 1). */
 export interface SalesGridRequest {
   sort: SortTerm[];
   page: number;
 }
 
-/** Tela de vendas (`/store/sales`). */
+/** Sales screen (`/store/sales`). */
 @Observable
 export class SalesScope extends Scope {
   @observe() title = t('sections.sales');
-  /** Período (do endereço). */
+  /** Period (from the address). */
   @observe() period: SalePeriod = '7d';
-  /** O seletor de período (componente na forma mínima: o período é desta tela). */
+  /** The period picker (component in the minimal shape: the period belongs to this screen). */
   @observe() periodPicker?: PeriodPickerScope;
-  /** Vendedor (do endereço). */
+  /** Seller (from the address). */
   @observe() seller?: number;
-  /** Forma (do endereço). */
+  /** Method (from the address). */
   @observe() method?: PaymentMethod;
-  /** Página, a partir de 1 (do endereço). */
+  /** Page, from 1 (from the address). */
   @observe() page = 1;
-  /** Ordem (do endereço); vazia = a padrão. */
+  /** Order (from the address); empty = the default. */
   @observe() sort: SortTerm[] = [];
-  /** Vendedores da unidade. */
+  /** The unit's sellers. */
   @observe() sellers: SellerOption[] = [];
 
-  /** As vendas da página. */
+  /** The sales of the page. */
   @observe() rows: SaleLine[] = [];
-  /** Quantas vendas a consulta tem. */
+  /** How many sales the query has. */
   @observe() total = 0;
-  /** Soma das pagas da consulta, em centavos. */
+  /** Sum of the paid ones of the query, in cents. */
   @observe() sum = 0;
   @observe() loading = false;
-  /** Falha da última carga (com "tentar de novo"). */
+  /** Failure of the last load (with "try again"). */
   @observe() error?: string;
-  /** Exportação em andamento. */
+  /** Export in progress. */
   @observe() exporting = false;
-  /** Aviso da última exportação (ex.: linhas a mais que o teto). */
+  /** Notice of the last export (e.g. more rows than the ceiling). */
   @observe() exportNote = '';
 
   onSelectSeller = Scope.ASYNC_ACTION_NUMBER;
   onSelectMethod = Scope.ASYNC_ACTION_NUMBER;
-  /** A grade pediu outra ordem ou página. */
+  /** The grid asked for another order or page. */
   onGridRequest = Scope.ASYNC_ACTION_ONE<SalesGridRequest>();
-  /** Página escolhida no navegador de páginas (a partir de 1). */
+  /** Page chosen in the page navigator (from 1). */
   onSelectPage = Scope.ASYNC_ACTION_NUMBER;
   onOpenSale = Scope.ASYNC_ACTION_NUMBER;
   onExportCsv = Scope.ASYNC_ACTION;
@@ -72,43 +72,43 @@ export class SalesScope extends Scope {
     return SALES_PAGE_SIZE;
   }
 
-  /** Quantas páginas há. */
+  /** How many pages there are. */
   get pageCount(): number {
     return pageCount(this.total, SALES_PAGE_SIZE);
   }
 
-  /** A ordem em vigor (a do endereço, ou a padrão), para a grade mostrar. */
+  /** The order in force (the address's, or the default), for the grid to show. */
   get effectiveSort(): readonly SortTerm[] {
     return this.sort.length ? this.sort : DEFAULT_SALES_SORT;
   }
 
-  /** Rótulo do período. */
+  /** Period label. */
   get periodLabel(): string {
     return SALE_PERIOD_LABELS[this.period];
   }
 
-  /** Opções do filtro de vendedor ("Todos" primeiro). */
+  /** Seller filter options ("Todos" first). */
   get sellerOptions(): string[] {
     return [t('sales.allSellers'), ...this.sellers.map((seller) => seller.label)];
   }
 
-  /** Posição do vendedor em {@link sellerOptions}. */
+  /** Position of the seller in {@link sellerOptions}. */
   get sellerIndex(): number {
     const index = this.sellers.findIndex((seller) => seller.id === this.seller);
     return index + 1;
   }
 
-  /** Opções do filtro de forma ("Todas" primeiro). */
+  /** Method filter options ("Todas" first). */
   get methodOptions(): string[] {
     return [t('sales.allMethods'), ...paymentMethodOptions()];
   }
 
-  /** Posição da forma em {@link methodOptions}. */
+  /** Position of the method in {@link methodOptions}. */
   get methodIndex(): number {
     return this.method ? PAYMENT_METHODS.indexOf(this.method) + 1 : 0;
   }
 
-  /** Resumo da consulta ("1.234 vendas · R$ 98.765,43 recebidos"). */
+  /** Query summary ("1.234 vendas · R$ 98.765,43 recebidos"). */
   get summaryLabel(): string {
     if (this.loading && !this.rows.length) return t('sales.loading');
     return t('sales.summary', { count: this.total, sum: formatMoney(this.sum) });

@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cálculos do assistente de novo agendamento, sem estado e sem API: até onde se pode ir, as escolhas de
- * serviço (preço pelo porte, uma equipe só), de pet e de tutor, e os horários livres agrupados por
- * profissional com os filtros. O presenter escreve o resultado no scope.
+ * Calculations of the new booking wizard, with no state and no API: how far one can go, the choices of
+ * service (price by size, a single team), pet and customer, and the free times grouped by
+ * professional with the filters. The presenter writes the result to the scope.
  */
 import { t } from '../../../../../i18n/i18n';
 import { formatMoney, formatPhone, type Service } from '../../../../../domain/index';
@@ -14,7 +14,7 @@ import type { PetChoice, ServiceChoice, SlotGroup } from './schedule-new.scope';
 import type { NewVisitCatalog } from './schedule-new-data';
 import { SIZE_SHORT_LABELS } from '../../pets/pet-vocabulary';
 
-/** "09:30", "0930" ou "930" em minutos; `undefined` se não for hora. */
+/** "09:30", "0930" or "930" in minutes; `undefined` if it is not a time. */
 export function parseTime(text: string): number | undefined {
   const digits = text.replace(/\D/g, '');
   if (digits.length < 3) return undefined;
@@ -24,7 +24,7 @@ export function parseTime(text: string): number | undefined {
   return hours < 24 && minutes < 60 ? hours * 60 + minutes : undefined;
 }
 
-/** O que decide até onde o assistente vai. */
+/** What decides how far the wizard goes. */
 export interface ReachState {
   customer?: number | undefined;
   pet?: number | undefined;
@@ -34,7 +34,7 @@ export interface ReachState {
   professional?: number | undefined;
 }
 
-/** Até onde se pode ir e o passo pedido, sem passar dele. */
+/** How far one can go and the requested step, without going past it. */
 export function reachOf(s: ReachState, step: number): { reachable: number; step: number } {
   let reachable = 1;
   if (s.customer) reachable = 2;
@@ -44,7 +44,7 @@ export function reachOf(s: ReachState, step: number): { reachable: number; step:
   return { reachable, step: Math.max(1, Math.min(step, reachable, NEW_VISIT_STEPS)) };
 }
 
-/** Os serviços oferecidos, com o preço pelo porte do pet. */
+/** The services offered, with the price by the pet's size. */
 export function serviceChoicesOf(catalog: NewVisitCatalog, size: keyof Service['prices']): ServiceChoice[] {
   const categories = new Map(catalog.categories.map((c) => [c.id, c.name]));
   return catalog.services.map((service) => ({
@@ -57,7 +57,7 @@ export function serviceChoicesOf(catalog: NewVisitCatalog, size: keyof Service['
   }));
 }
 
-/** Os serviços escolhidos que existem no catálogo e o aviso se pedem mais de uma equipe. */
+/** The chosen services that exist in the catalog and the notice if they need more than one team. */
 export function checkServices(catalog: NewVisitCatalog, chosen: readonly number[]): { services: number[]; error: string } {
   const known = new Map(catalog.services.map((service) => [service.id, service]));
   const services = chosen.filter((id) => known.has(id));
@@ -67,7 +67,7 @@ export function checkServices(catalog: NewVisitCatalog, chosen: readonly number[
   return { services, error };
 }
 
-/** O pet como a lista do assistente o mostra (a foto vem como caminho da API; `url` a completa). */
+/** The pet as the wizard's list shows it (the photo comes as an API path; `url` completes it). */
 export function petChoiceOf(pet: PetHit, url: (path: string) => string): PetChoice {
   return {
     ...pet,
@@ -77,19 +77,19 @@ export function petChoiceOf(pet: PetHit, url: (path: string) => string): PetChoi
   };
 }
 
-/** A opção da combo de tutores: nome e o primeiro telefone (ou o CPF). */
+/** The option of the customers combo: name and the first phone (or the CPF). */
 export function customerOptionOf(c: CustomerHit): { id: number; label: string } {
   return { id: c.id, label: `${c.name} · ${c.phones[0] ? formatPhone(c.phones[0]) : c.cpf}` };
 }
 
-/** "Todos" e quem tem horário livre, na ordem em que aparecem. */
+/** "All" and whoever has a free time, in the order they appear. */
 export function professionalChoicesOf(slots: readonly FreeSlot[]): { id: number | undefined; label: string }[] {
   const people = new Map<number, string>();
   for (const slot of slots) people.set(slot.professionalId, slot.professionalName);
   return [{ id: undefined as number | undefined, label: t('schedule.allProfessionals') }, ...[...people].map(([id, label]) => ({ id, label }))];
 }
 
-/** Os horários por profissional, com os filtros de profissional e de "a partir de" (minutos). */
+/** The times per professional, with the professional and "from" (minutes) filters. */
 export function slotGroupsOf(slots: readonly FreeSlot[], who: number | undefined, from: number | undefined): SlotGroup[] {
   const groups = new Map<number, SlotGroup>();
   for (const slot of slots) {
@@ -107,7 +107,7 @@ export function slotGroupsOf(slots: readonly FreeSlot[], who: number | undefined
   return [...groups.values()];
 }
 
-/** O aviso sob os horários: nenhum livre, nenhum com os filtros, ou nada. */
+/** The notice under the times: none free, none with the filters, or nothing. */
 export function slotsNoteOf(total: number, shown: number): string {
   return total === 0 ? t('schedule.new.noSlots') : shown === 0 ? t('schedule.new.noSlotsFiltered') : '';
 }

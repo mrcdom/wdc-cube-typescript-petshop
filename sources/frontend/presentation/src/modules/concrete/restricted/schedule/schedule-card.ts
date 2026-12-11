@@ -1,23 +1,23 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cartão de atendimento da agenda: a ordem e as faixas dos cartões de uma coluna e o preenchimento de
- * um cartão a partir da linha. Recebe o cartão explicitamente (novo ou reaproveitado, regra 16) e
- * reescreve TODOS os campos de dados; ligar as ações fica com o presenter.
+ * Schedule visit card: the order and the lanes of a column's cards and the filling of
+ * a card from the row. Receives the card explicitly (new or reused, rule 16) and
+ * rewrites ALL the data fields; binding the actions is left to the presenter.
  */
 import type { VisitRow } from './schedule-query';
 import type { VisitCardScope } from './schedule.scope';
 import { assignLanes, minutesOf, NEXT_STATUS, STATUS_ACTION_LABELS } from './schedule-time';
 import { endMinuteOf } from './schedule-board';
 
-/** Os atendimentos da coluna por início, cada um com a sua faixa. */
+/** The column's visits by start, each with its lane. */
 export function laidOut(visits: readonly VisitRow[]): { visit: VisitRow; lane: number; lanes: number }[] {
   const sorted = [...visits].sort((a, b) => a.start.localeCompare(b.start));
   const lanes = assignLanes(sorted.map((v) => ({ start: minutesOf(v.start), end: endMinuteOf(v) })));
   return sorted.map((visit, i) => ({ visit, lane: lanes[i]!.lane, lanes: lanes[i]!.lanes }));
 }
 
-/** Reescreve o cartão com a linha, a faixa, a foto e se pode ser movido. */
+/** Rewrites the card with the row, the lane, the photo and whether it can be moved. */
 export function writeCard(card: VisitCardScope, visit: VisitRow, lane: number, lanes: number, photoUrl: string, movable: boolean): void {
   card.identity = visit.id;
   card.id = visit.id;

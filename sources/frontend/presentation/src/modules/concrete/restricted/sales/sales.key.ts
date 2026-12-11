@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/sales` (Vendas): the place and the names it reads and writes.
+ * Keys of `/store/sales` (Sales): the place and the names it reads and writes.
  */
 import { PAYMENT_METHODS, readChoice, readId, readPage, readSort, writeSort, type PaymentMethod, type SortTerm } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -15,7 +15,7 @@ const PREFIX = 'vd';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Período. */
+  /** Period. */
   period: `${PREFIX}a`,
   /** Vendedor. */
   seller: `${PREFIX}b`,
@@ -29,7 +29,7 @@ const P = {
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A tela de vendas: o detalhe a avisa depois de mudar uma venda (`refresh`). */
+  /** The sales screen: the detail notifies it after changing a sale (`refresh`). */
   screen: `${PREFIX}f`,
 } as const;
 
@@ -49,7 +49,7 @@ export class SalesKeys extends RestrictedKeys {
     this._intent.setParameter(P.period, value === DEFAULT_SALE_PERIOD ? undefined : value);
   }
 
-  /** Vendedor: id positivo, ou `undefined`. */
+  /** Seller: positive id, or `undefined`. */
   get seller(): number | undefined {
     return readId(this._intent.getParameterAsString(P.seller));
   }
@@ -58,7 +58,7 @@ export class SalesKeys extends RestrictedKeys {
     this._intent.setParameter(P.seller, value);
   }
 
-  /** Forma: escolha fechada (vocabulário do domínio). */
+  /** Method: closed choice (domain vocabulary). */
   get method(): PaymentMethod | undefined {
     return readChoice(this._intent.getParameterAsString(P.method), PAYMENT_METHODS);
   }
@@ -76,7 +76,7 @@ export class SalesKeys extends RestrictedKeys {
     this._intent.setParameter(P.page, value > 1 ? value : undefined);
   }
 
-  /** Ordem: `campo:asc,campo:desc`, só com as colunas que a lista ordena; vazia = a padrão. */
+  /** Order: `field:asc,field:desc`, only with the columns the list sorts; empty = the default. */
   get sort(): SortTerm[] {
     return readSort(this._intent.getParameterAsString(P.sort), SALES_SORTABLE);
   }
@@ -85,7 +85,7 @@ export class SalesKeys extends RestrictedKeys {
     this._intent.setParameter(P.sort, writeSort(value));
   }
 
-  /** A tela de vendas (presente enquanto ela está no caminho). */
+  /** The sales screen (present while it is on the path). */
   get salesScreen(): SalesPresenter | undefined {
     return this._intent.attributes.get(A.screen) as SalesPresenter | undefined;
   }

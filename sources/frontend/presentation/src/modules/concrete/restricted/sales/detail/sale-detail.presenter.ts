@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/sales/detail` (Venda): mostra a venda do endereço, o recibo e cancela (o
- * gerente estorna uma venda paga). Quem muda a venda avisa a lista (`refresh`); fechar não avisa.
+ * Presenter of `/store/sales/detail` (Sale): shows the sale from the address, the receipt and cancels (the
+ * manager refunds a paid sale). Whoever changes the sale notifies the list (`refresh`); closing does not notify.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { SaleGet, SaleReceiptGet, SaleUpdate } from 'petshop-shared-api';
@@ -19,13 +19,13 @@ import { SALE_STATUS_LABELS } from '../sales.vocab';
 import { SaleDetailKeys } from './sale-detail.key';
 import { SaleDetailScope } from './sale-detail.scope';
 
-/** Diálogo da venda. */
+/** Sale dialog. */
 export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetailScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private salesScreen?: SalesPresenter;
   private pending = 0;
-  /** A venda em mãos (no diário: um flip que falha a devolve). */
+  /** The sale at hand (in the journal: a failed flip gives it back). */
   private readonly loadedId = Scope.property(this.scope, 0);
 
   constructor(app: RootPresenter) {
@@ -45,7 +45,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SaleDetailKeys(this.app, intent);
-    // em toda chamada: quem decide o slot e quem é a lista é o nível de cima (regra 1)
+    // on every call: the level above decides the slot and who the list is (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.salesScreen = keys.salesScreen;
     if (initialization) {
@@ -92,7 +92,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     } finally {
       this.scope.cancelling = false;
     }
-    // quem mudou a venda avisa a lista (regra 17)
+    // whoever changed the sale notifies the list (rule 17)
     await this.salesScreen?.refresh();
   }
 

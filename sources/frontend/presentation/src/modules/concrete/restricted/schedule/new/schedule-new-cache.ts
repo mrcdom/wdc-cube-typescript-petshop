@@ -1,15 +1,15 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que o assistente de novo agendamento já tem em mãos (catálogo, de que tutor são os pets, de que
- * consulta são os horários) e, por comparação, o que falta buscar. Controle de carga, não estado de
- * tela: muda só na entrega de uma resposta (`accept`) e quando um 409 invalida os horários
- * (`forgetSlots`), como os campos privados que substituiu. Não toca no scope.
+ * What the new booking wizard already has at hand (catalog, which customer the pets belong to, which
+ * query the times belong to) and, by comparison, what is still to fetch. Load control, not screen
+ * state: it changes only on the delivery of a response (`accept`) and when a 409 invalidates the times
+ * (`forgetSlots`), like the private fields it replaced. It does not touch the scope.
  */
 import type { FreeSlot } from '../schedule-query';
 import type { NewVisitCatalog, NewVisitFetched, NewVisitNeeds } from './schedule-new-data';
 
-/** O que decide o que falta: as escolhas do assistente e a unidade da agenda. */
+/** What decides what is missing: the wizard's choices and the schedule's unit. */
 export interface NewVisitWants {
   customer: number | undefined;
   reachable: number;
@@ -24,7 +24,7 @@ export class NewVisitCache {
   private customerFor = 0;
   private slotsFor = '';
 
-  /** O que falta buscar para as escolhas, ou `undefined` se nada falta. */
+  /** What is still to fetch for the choices, or `undefined` if nothing is missing. */
   needs(w: NewVisitWants): NewVisitNeeds | undefined {
     const catalog = !this.catalog;
     const customer = w.customer !== undefined && w.customer !== this.customerFor ? w.customer : undefined;
@@ -33,7 +33,7 @@ export class NewVisitCache {
     return catalog || customer !== undefined || slots ? { catalog, customer, slots } : undefined;
   }
 
-  /** Guarda o que chegou. */
+  /** Keeps what arrived. */
   accept(data: NewVisitFetched): void {
     if (data.catalog) this.catalog = data.catalog;
     if (data.customer) this.customerFor = data.customer.id;
@@ -43,12 +43,12 @@ export class NewVisitCache {
     }
   }
 
-  /** Os horários em mãos não valem mais: a próxima carga os busca de novo. */
+  /** The times at hand are no longer valid: the next load fetches them again. */
   forgetSlots(): void {
     this.slotsFor = '';
   }
 
-  /** O horário livre em mãos com este início e profissional. */
+  /** The free time at hand with this start and professional. */
   slotOf(start: string | undefined, professionalId: number | undefined): FreeSlot | undefined {
     return this.slots.find((slot) => slot.start === start && slot.professionalId === professionalId);
   }

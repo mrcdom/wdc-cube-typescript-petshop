@@ -1,29 +1,29 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que as telas de vendas, PDV e caixa compartilham ao chamar as ações da API: a mensagem de uma falha da API e o
- * acompanhamento de uma tarefa lenta (o pagamento) até o fim.
+ * What the sales, POS and cash register screens share when calling the API actions: the message of an API failure and
+ * following a slow task (the payment) to the end.
  */
 import { TaskGet, type TaskStatus } from 'petshop-shared-api';
 import { ApiError } from '../../../../domain/index';
 import { apiSession } from '../../../../infra/index';
 
 /**
- * A mensagem de uma falha da API, para mostrar na própria tela (com "tentar de novo"); `undefined`
- * se não é falha da API — um defeito, que vai ao aviso de erro da raiz.
+ * The message of an API failure, to show on the screen itself (with "try again"); `undefined`
+ * if it is not an API failure — a defect, which goes to the root's error notice.
  */
 export function apiFailureMessage(caught: unknown): string | undefined {
   return caught instanceof ApiError ? caught.message : undefined;
 }
 
-/** Intervalo entre consultas a uma tarefa lenta, em ms. */
+/** Interval between queries to a slow task, in ms. */
 export const TASK_POLL_MS = 400;
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * Acompanha a tarefa até o fim (`TaskGet`), avisando o andamento (0 a 1) a cada consulta. Devolve o estado final
- * (com `error` se a tarefa falhou).
+ * Follows the task to the end (`TaskGet`), reporting the progress (0 to 1) on each query. Returns the final state
+ * (with `error` if the task failed).
  */
 export async function waitTask(id: number, onProgress: (progress: number) => void, interval = TASK_POLL_MS): Promise<TaskStatus> {
   for (;;) {

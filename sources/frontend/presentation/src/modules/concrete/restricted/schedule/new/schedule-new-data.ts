@@ -1,30 +1,30 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Acesso do novo agendamento à API: a busca de tutores, a carga do que falta (catálogo, tutor e pets,
- * horários livres) e a gravação. Sem estado e sem scope: devolve valores, e o presenter decide.
+ * Access of the new booking to the API: the customer search, the load of what is missing (catalog, customer and pets,
+ * free times) and saving. No state and no scope: returns values, and the presenter decides.
  */
 import { ApiError, type Service } from '../../../../../domain/index';
 import { apiSession } from '../../../../../infra/index';
 import { CustomerGet, CustomerPetQuery, CustomerQuery, FreeSlotQuery, ServiceCategoryQuery, ServiceQuery, VisitCreate } from 'petshop-shared-api';
 import type { CustomerHit, FreeSlot, NewVisit, PetHit, ServiceCategory } from '../schedule-query';
 
-/** Serviços e categorias. */
+/** Services and categories. */
 export interface NewVisitCatalog {
   services: Service[];
   categories: ServiceCategory[];
 }
 
-/** O que buscar numa carga (só o que falta). */
+/** What to fetch in a load (only what is missing). */
 export interface NewVisitNeeds {
   catalog: boolean;
-  /** Tutor (e os seus pets) a buscar. */
+  /** Customer (and their pets) to fetch. */
   customer: number | undefined;
-  /** Horários a buscar, com a assinatura que os identifica. */
+  /** Times to fetch, with the signature that identifies them. */
   slots: { signature: string; unitId: number; date: string; services: number[] } | undefined;
 }
 
-/** O que uma carga traz (só o que faltava). */
+/** What a load brings (only what was missing). */
 export interface NewVisitFetched {
   catalog?: NewVisitCatalog;
   customer?: { id: number; info: CustomerHit | undefined; pets: PetHit[] };
@@ -32,7 +32,7 @@ export interface NewVisitFetched {
 }
 
 export class ScheduleNewData {
-  /** Até 25 tutores pelo nome, documento ou telefone, por nome. */
+  /** Up to 25 customers by name, document or phone, by name. */
   async searchCustomers(search: string): Promise<CustomerHit[]> {
     return (
       await new CustomerQuery()
@@ -43,7 +43,7 @@ export class ScheduleNewData {
     ).page.items;
   }
 
-  /** Busca em paralelo o que falta; tutor inexistente vem sem `info`, pets que falham vêm vazios. */
+  /** Fetches what is missing in parallel; a nonexistent customer comes without `info`, pets that fail come empty. */
   async fetch(need: NewVisitNeeds): Promise<NewVisitFetched> {
     const customer = need.customer;
     const slotsFor = need.slots;
