@@ -1,34 +1,34 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /suppliers` — uma página de fornecedores (busca no nome, CNPJ e contatos), com a contagem de produtos e
- * de pedidos em aberto.
+ * `GET /suppliers` — a page of suppliers (search in the name, CNPJ and contacts), with the count of products and
+ * of open orders.
  */
 import { RestAction } from '../rest_action';
 import type { Page, PageSize, RestOutcome, RestReply, RestResponse, RestRoute, SortTerm } from '../rest_types';
 import { type SupplierRow } from './supplier_types';
 
-/** Uma página de fornecedores. */
+/** A page of suppliers. */
 export class SupplierQuery extends RestAction<SupplierQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/suppliers' };
 
-  /** Busca (sem acento e sem caixa). */
+  /** Search (accent- and case-insensitive). */
   search(search: string | undefined): this {
     this.queryParams['q'] = search || undefined;
     return this;
   }
 
-  /** Página, a partir de 0. */
+  /** Page, starting at 0. */
   page(page: number): this {
     this.queryParams['page'] = page;
     return this;
   }
-  /** Linhas por página (25, 50 ou 100). */
+  /** Rows per page (25, 50 or 100). */
   size(size: PageSize): this {
     this.queryParams['size'] = size;
     return this;
   }
-  /** Ordem (`id`, `name`, `cnpj`, `leadDays`, `productCount`, `openOrders`); vazia = a padrão. */
+  /** Order (`id`, `name`, `cnpj`, `leadDays`, `productCount`, `openOrders`); empty = the default. */
   sort(terms: readonly SortTerm[]): this {
     this.queryParams['sort'] = terms.length ? terms.map((t) => `${t.field}:${t.desc ? 'desc' : 'asc'}`).join(',') : undefined;
     return this;

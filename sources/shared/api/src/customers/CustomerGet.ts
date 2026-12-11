@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /customers/:id` — um tutor (a linha, com a contagem de pets e a situação).
+ * `GET /customers/:id` — a customer (the row, with the pet count and the situation).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { CustomerErrors, type CustomerRow } from './customer_types';
 
-/** Um tutor. */
+/** A customer. */
 export class CustomerGet extends RestAction<CustomerGet.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/customers/:id',
   };
 
-  /** O tutor. */
+  /** The customer. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -31,7 +31,7 @@ export class CustomerGet extends RestAction<CustomerGet.Outcome> {
 
 export namespace CustomerGet {
   export interface Outcome extends RestOutcome {
-    /** O tutor. */
+    /** The customer. */
     customer: CustomerRow;
   }
 

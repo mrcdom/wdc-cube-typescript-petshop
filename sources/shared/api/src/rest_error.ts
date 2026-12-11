@@ -1,71 +1,71 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Erros da API: o corpo de erro, a definição estruturada (`RestErrorDef`), a falha lançada (`RestError`) e os erros
- * comuns (`RestErrors`). `RestErrorDef` e `RestError` se referem um ao outro e ficam juntos.
+ * API errors: the error body, the structured definition (`RestErrorDef`), the thrown failure (`RestError`) and the common
+ * errors (`RestErrors`). `RestErrorDef` and `RestError` refer to each other and stay together.
  */
 
-/** Corpo de erro devolvido pela API: `{ code, message, reason? }` com o estado HTTP. */
+/** Error body returned by the API: `{ code, message, reason? }` with the HTTP status. */
 export interface RestErrorBody {
-  /** Código estável e genérico (`credentials`, `conflict`...). */
+  /** Stable, generic code (`credentials`, `conflict`...). */
   code: string;
-  /** Mensagem para a pessoa, no idioma do pedido. */
+  /** Message for the person, in the request's language. */
   message: string;
   /**
-   * Identificador específico do erro declarado (`users.login_taken`), quando o servidor lançou um erro com
-   * `reason`. Opcional: quem só lê `code` não muda.
+   * Specific identifier of the declared error (`users.login_taken`), when the server threw an error with a
+   * `reason`. Optional: whoever only reads `code` does not change.
    */
   reason?: string | undefined;
 }
 
 /**
- * Definição estruturada de um erro: o estado HTTP, o código genérico e, nos erros declarados por um assunto ou
- * ação, a `reason` (identificador específico, `users.login_taken`). Declarada como constante no assunto
- * (`UnitErrors.UserNotFound`) ou na ação (`UserCreate.Errors.LoginTaken`), e usada dos dois lados: o servidor
- * lança com ela (`fail(def, chave)`: a resposta leva a `reason`), o cliente pergunta `error.is(def)`.
+ * Structured definition of an error: the HTTP status, the generic code and, in errors declared by a subject or an
+ * action, the `reason` (specific identifier, `users.login_taken`). Declared as a constant in the subject
+ * (`UnitErrors.UserNotFound`) or in the action (`UserCreate.Errors.LoginTaken`), and used on both sides: the server
+ * throws with it (`fail(def, key)`: the response carries the `reason`), the client asks `error.is(def)`.
  *
- * `is` compara pela `reason` quando a definição tem uma; senão, por estado e código (os erros genéricos de
- * `RestErrors`, que valem para qualquer erro daquele tipo).
+ * `is` compares by `reason` when the definition has one; otherwise, by status and code (the generic errors of
+ * `RestErrors`, which apply to any error of that kind).
  */
 export class RestErrorDef {
   constructor(
     readonly status: number,
     readonly code: string,
-    /** Identificador específico (`assunto.caso`, em minúsculas com `_`); ausente nos erros genéricos. */
+    /** Specific identifier (`subject.case`, lowercase with `_`); absent in the generic errors. */
     readonly reason?: string | undefined,
-    /** Para quem lê o código: quando acontece. */
+    /** For whoever reads the code: when it happens. */
     readonly description = '',
   ) {}
 
-  /** O erro é desta definição? (aceita qualquer valor: serve direto no `catch`) */
+  /** Is the error of this definition? (accepts any value: works directly in a `catch`) */
   is(error: unknown): error is RestError {
     if (!(error instanceof RestError) || error.status !== this.status || error.code !== this.code) return false;
     return this.reason === undefined || error.reason === this.reason;
   }
 
-  /** Um `RestError` desta definição, com a mensagem já pronta (no idioma da sessão). */
+  /** A `RestError` of this definition, with the message already built (in the session's language). */
   error(message: string): RestError {
     return new RestError(this.status, { code: this.code, message, reason: this.reason }, this);
   }
 }
 
-/** Declara um erro estruturado (`reason` nos erros de assunto e de ação). */
+/** Declares a structured error (`reason` in subject and action errors). */
 export function restError(status: number, code: string, reason?: string, description?: string): RestErrorDef {
   return new RestErrorDef(status, code, reason, description);
 }
 
 /**
- * Falha de uma ação, lançada por `run`: de negócio (o servidor respondeu 4xx/5xx com `{ code, message }`) ou de
- * rede (estado 0, código `network`). A mensagem já está no idioma da sessão e serve para mostrar à pessoa.
+ * Failure of an action, thrown by `run`: a business failure (the server answered 4xx/5xx with `{ code, message }`) or a
+ * network one (status 0, code `network`). The message is already in the session's language and is fit to show the person.
  */
 export class RestError extends Error {
-  /** Estado HTTP (0: sem resposta). */
+  /** HTTP status (0: no response). */
   readonly status: number;
-  /** Código do corpo de erro. */
+  /** Code of the error body. */
   readonly code: string;
-  /** Identificador específico, se o servidor mandou. */
+  /** Specific identifier, if the server sent one. */
   readonly reason: string | undefined;
-  /** A definição com que foi criado, quando se sabe (no servidor; no cliente, ver `is`). */
+  /** The definition it was created with, when known (on the server; on the client, see `is`). */
   readonly definition: RestErrorDef | undefined;
 
   constructor(status: number, body: RestErrorBody, definition?: RestErrorDef) {
@@ -77,41 +77,41 @@ export class RestError extends Error {
     this.definition = definition;
   }
 
-  /** É da definição dada (mesmo estado e código)? */
+  /** Is it of the given definition (same status and code)? */
   is(definition: RestErrorDef): boolean {
     return definition.is(this);
   }
 
-  /** O corpo da resposta de erro. */
+  /** The error response body. */
   toBody(): RestErrorBody {
     return { code: this.code, message: this.message, ...(this.reason !== undefined && { reason: this.reason }) };
   }
 }
 
-/** Os erros comuns a toda a API (os que qualquer ação pode receber). */
+/** The errors common to the whole API (those any action can receive). */
 export const RestErrors = {
-  /** Pedido malformado: JSON inválido, parâmetro fora do formato. */
-  BadRequest: restError(400, 'bad_request', undefined, 'pedido malformado (JSON, parâmetro)'),
-  /** Sem sessão, ou sessão vencida. */
-  Session: restError(401, 'session', undefined, 'sem sessão ou sessão vencida'),
-  /** O perfil não tem acesso, ou a unidade não é do usuário. */
-  Forbidden: restError(403, 'forbidden', undefined, 'perfil sem acesso ou unidade de outro usuário'),
-  /** O recurso (ou a rota) não existe. */
-  NotFound: restError(404, 'not_found', undefined, 'recurso ou rota inexistente'),
-  /** A rota existe com outro método. */
-  Method: restError(405, 'method_not_allowed', undefined, 'rota existe com outro método'),
-  /** Conflito com o estado dos dados (duplicado, situação que não permite). */
-  Conflict: restError(409, 'conflict', undefined, 'conflito com o estado dos dados'),
-  /** Campo inválido. */
-  Validation: restError(422, 'validation', undefined, 'campo inválido'),
-  /** Falha inesperada do servidor. */
-  Internal: restError(500, 'internal', undefined, 'falha inesperada do servidor'),
-  /** Falha simulada da demonstração (`/_demo/config`). */
-  Simulated: restError(500, 'simulated_failure', undefined, 'falha simulada da demonstração'),
-  /** A unidade pedida não existe. */
-  UnitMissing: restError(400, 'bad_request', 'request.unit_missing', 'unidade inexistente'),
-  /** A unidade pedida não é do usuário. */
-  NotYourUnit: restError(403, 'forbidden', 'request.not_your_unit', 'unidade de outro usuário'),
-  /** Sem resposta do servidor (rede). Só o cliente produz. */
-  Network: restError(0, 'network', undefined, 'sem resposta do servidor'),
+  /** Malformed request: invalid JSON, parameter out of format. */
+  BadRequest: restError(400, 'bad_request', undefined, 'malformed request (JSON, parameter)'),
+  /** No session, or expired session. */
+  Session: restError(401, 'session', undefined, 'no session or expired session'),
+  /** The profile has no access, or the unit is not the user's. */
+  Forbidden: restError(403, 'forbidden', undefined, 'profile without access or unit of another user'),
+  /** The resource (or the route) does not exist. */
+  NotFound: restError(404, 'not_found', undefined, 'resource or route does not exist'),
+  /** The route exists with another method. */
+  Method: restError(405, 'method_not_allowed', undefined, 'route exists with another method'),
+  /** Conflict with the state of the data (duplicate, a status that does not allow it). */
+  Conflict: restError(409, 'conflict', undefined, 'conflict with the state of the data'),
+  /** Invalid field. */
+  Validation: restError(422, 'validation', undefined, 'invalid field'),
+  /** Unexpected server failure. */
+  Internal: restError(500, 'internal', undefined, 'unexpected server failure'),
+  /** Simulated demo failure (`/_demo/config`). */
+  Simulated: restError(500, 'simulated_failure', undefined, 'simulated demo failure'),
+  /** The requested unit does not exist. */
+  UnitMissing: restError(400, 'bad_request', 'request.unit_missing', 'unit does not exist'),
+  /** The requested unit is not the user's. */
+  NotYourUnit: restError(403, 'forbidden', 'request.not_your_unit', 'unit of another user'),
+  /** No response from the server (network). Only the client produces it. */
+  Network: restError(0, 'network', undefined, 'no response from the server'),
 } as const;

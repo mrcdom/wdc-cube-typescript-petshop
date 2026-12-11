@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `reports`: painel e relatórios.
+ * Subject `reports`: dashboard and reports.
  */
 export * from './report_types';
 export { DashboardGet } from './DashboardGet';

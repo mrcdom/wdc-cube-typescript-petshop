@@ -1,24 +1,24 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /users/:id` — altera um usuário. O gerente altera qualquer um (nome, perfil, unidades, senha); os demais,
- * só a si mesmos (nome e senha). Ninguém muda o próprio perfil. Devolve o usuário gravado.
+ * `PUT /users/:id` — changes a user. The manager changes anyone (name, profile, units, password); the others,
+ * only themselves (name and password). Nobody changes their own profile. Returns the saved user.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { UnitErrors, type User, type UserDraft } from './unit_types';
 
-/** Altera um usuário. */
+/** Changes a user. */
 export class UserUpdate extends RestAction<UserUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/users/:id' };
 
-  /** O usuário. */
+  /** The user. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Os campos a gravar (os ausentes ficam como estão; `login` é ignorado); substitui o corpo. */
+  /** The fields to save (absent ones stay as they are; `login` is ignored); replaces the body. */
   fields(fields: UserUpdate.Fields): this {
     this.body = fields;
     return this;
@@ -34,7 +34,7 @@ export class UserUpdate extends RestAction<UserUpdate.Outcome> {
 }
 
 export namespace UserUpdate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = Partial<UserDraft>;
 
   export interface Outcome extends RestOutcome {
@@ -43,9 +43,9 @@ export namespace UserUpdate {
 
   export const Errors = {
     NotFound: UnitErrors.UserNotFound,
-    /** Quem não é gerente quis alterar outro usuário. */
+    /** A non-manager tried to change another user. */
     NotYourself: UnitErrors.NotYourself,
-    /** Mudar o próprio perfil. */
+    /** Changing one's own profile. */
     OwnProfile: UnitErrors.OwnProfile,
     Invalid: UnitErrors.Invalid,
   } as const;

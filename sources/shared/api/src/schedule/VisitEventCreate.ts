@@ -1,34 +1,34 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /visits/:id/events` — avança a situação do atendimento (a máquina de situações) e registra o evento na
- * linha do tempo. 201 com a linha do atendimento.
+ * `POST /visits/:id/events` — advances the visit's status (the status machine) and records the event in the
+ * timeline. 201 with the visit row.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { ScheduleErrors, type VisitRow, type VisitStatus } from './schedule_types';
 
-/** Avança a situação de um atendimento. */
+/** Advances a visit's status. */
 export class VisitEventCreate extends RestAction<VisitEventCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/visits/:id/events' };
 
-  /** O atendimento. */
+  /** The visit. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** A nova situação. */
+  /** The new status. */
   status(status: VisitStatus): this {
     return this.bodyField('status', status);
   }
 
-  /** Observação do evento. */
+  /** Note of the event. */
   note(note: string): this {
     return this.bodyField('note', note);
   }
 
-  /** Os campos do evento; substitui o corpo. */
+  /** The event fields; replaces the body. */
   fields(fields: VisitEventCreate.Fields): this {
     this.body = fields;
     return this;
@@ -44,14 +44,14 @@ export class VisitEventCreate extends RestAction<VisitEventCreate.Outcome> {
 }
 
 export namespace VisitEventCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export interface Fields {
     status: VisitStatus;
     note?: string;
   }
 
   export interface Outcome extends RestOutcome {
-    /** O atendimento com a nova situação. */
+    /** The visit with the new status. */
     visit: VisitRow;
   }
 

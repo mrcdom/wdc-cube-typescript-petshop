@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /pets/:id/vaccines` — troca a lista de vacinas do pet (as sem id são novas; as que faltam, excluídas). Devolve a lista gravada.
+ * `PUT /pets/:id/vaccines` — replaces the pet's vaccine list (those without id are new; the missing ones, deleted). Returns the saved list.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { PetErrors, type Vaccine, type VaccineFields } from './pet_types';
 
-/** Troca as vacinas do pet. */
+/** Replaces the pet's vaccines. */
 export class VaccineReplace extends RestAction<VaccineReplace.Outcome> {
   static override readonly route: RestRoute = {
     method: 'PUT',
@@ -16,13 +16,13 @@ export class VaccineReplace extends RestAction<VaccineReplace.Outcome> {
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** A lista inteira (substitui o corpo). */
+  /** The whole list (replaces the body). */
   vaccines(list: VaccineReplace.Fields): this {
     this.body = list;
     return this;
@@ -38,11 +38,11 @@ export class VaccineReplace extends RestAction<VaccineReplace.Outcome> {
 }
 
 export namespace VaccineReplace {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = VaccineFields[];
 
   export interface Outcome extends RestOutcome {
-    /** As vacinas como ficaram, mais recentes primeiro. */
+    /** The vaccines as they now stand, most recent first. */
     vaccines: Vaccine[];
   }
 

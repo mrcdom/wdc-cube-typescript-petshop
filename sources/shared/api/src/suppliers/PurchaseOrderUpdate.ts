@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /suppliers/:id/purchase-orders/:orderId` — altera os itens (só no rascunho) e/ou a situação (só para a frente;
- * "recebido" dá entrada no estoque da unidade). Só gerentes. Devolve o pedido gravado.
+ * `PUT /suppliers/:id/purchase-orders/:orderId` — changes the items (only in a draft) and/or the status (only forward;
+ * "received" posts the inflow into the unit's stock). Managers only. Returns the saved order.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -10,35 +10,35 @@ import type { Profile } from '../session/session_types';
 import { StockErrors } from '../stock/stock_types';
 import { SupplierErrors, type OrderItemDraft, type OrderStatus, type PurchaseOrder } from './supplier_types';
 
-/** Altera um pedido de compra. */
+/** Changes a purchase order. */
 export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/suppliers/:id/purchase-orders/:orderId' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** O fornecedor. */
+  /** The supplier. */
   supplier(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** O pedido. */
+  /** The order. */
   order(id: number): this {
     this.pathParams['orderId'] = id;
     return this;
   }
 
-  /** As alterações (substitui o corpo). */
+  /** The changes (replaces the body). */
   fields(fields: PurchaseOrderUpdate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** A nova situação. */
+  /** The new status. */
   status(status: OrderStatus): this {
     return this.bodyField('status', status);
   }
 
-  /** Os itens (só no rascunho). */
+  /** The items (only in a draft). */
   items(items: readonly OrderItemDraft[]): this {
     return this.bodyField('items', [...items]);
   }
@@ -53,7 +53,7 @@ export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome>
 }
 
 export namespace PurchaseOrderUpdate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = { status?: OrderStatus; items?: OrderItemDraft[] };
 
   export interface Outcome extends RestOutcome {
@@ -68,7 +68,7 @@ export namespace PurchaseOrderUpdate {
     OrderItems: SupplierErrors.OrderItems,
     ProductMissing: SupplierErrors.ProductMissing,
     ProductNotOfSupplier: SupplierErrors.ProductNotOfSupplier,
-    /** Receber: o produto não tem estoque na unidade do pedido. */
+    /** Receiving: the product has no stock level in the order's unit. */
     StockNotFound: StockErrors.NotFound,
   } as const;
 }

@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /users` — os usuários.
+ * `GET /users` — the users.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { User } from './unit_types';
 
-/** Os usuários. */
+/** The users. */
 export class UserQuery extends RestAction<UserQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/users' };
 

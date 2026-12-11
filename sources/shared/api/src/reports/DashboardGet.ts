@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /dashboard` — os indicadores do dia, a meta e os agregados do período (padrão `30d`), num pedido só.
+ * `GET /dashboard` — the day's indicators, the goal and the period's aggregates (default `30d`), in a single request.
  *
  *   const { dashboard } = await new DashboardGet().unit(1).period('7d').run(session);
  */
@@ -9,17 +9,17 @@ import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { ReportErrors, type DashboardData, type ReportPeriod } from './report_types';
 
-/** O painel. */
+/** The dashboard. */
 export class DashboardGet extends RestAction<DashboardGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/dashboard' };
 
-  /** A unidade (`null`: todas as do usuário). */
+  /** The unit (`null`: all of the user's). */
   unit(unitId: number | null): this {
     this.queryParams['unit'] = unitId ?? undefined;
     return this;
   }
 
-  /** O período. */
+  /** The period. */
   period(period: ReportPeriod): this {
     this.queryParams['period'] = period;
     return this;

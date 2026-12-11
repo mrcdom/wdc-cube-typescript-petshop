@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PATCH /sales/:id` — troca os itens e/ou o cliente do rascunho (a lista de itens vai inteira), ou cancela a venda
- * (`status: 'cancelled'`: rascunho descartado, ou venda paga estornada pelo gerente). Devolve a venda.
+ * `PATCH /sales/:id` — replaces the items and/or the customer of the draft (the item list goes whole), or cancels the sale
+ * (`status: 'cancelled'`: a discarded draft, or a paid sale refunded by the manager). Returns the sale.
  *
  *   const { sale } = await new SaleUpdate().id(7).items(items).run(session);
  *   await new SaleUpdate().id(7).cancel().run(session);
@@ -12,33 +12,33 @@ import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } fr
 import type { Profile } from '../session/session_types';
 import { SaleErrors, type SaleDetail, type SaleItemInput } from './sale_types';
 
-/** Troca os itens e/ou o cliente do rascunho. */
+/** Replaces the items and/or the customer of the draft. */
 export class SaleUpdate extends RestAction<SaleUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PATCH', path: '/sales/:id' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
-  /** A venda. */
+  /** The sale. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Os itens (a lista inteira). */
+  /** The items (the whole list). */
   items(items: readonly SaleItemInput[]): this {
     return this.bodyField('items', items);
   }
 
-  /** O cliente (`null`: tira o cliente). */
+  /** The customer (`null`: removes the customer). */
   customer(customerId: number | null): this {
     return this.bodyField('customerId', customerId);
   }
 
-  /** Cancela (ou estorna) a venda. */
+  /** Cancels (or refunds) the sale. */
   cancel(): this {
     return this.bodyField('status', 'cancelled');
   }
 
-  /** O corpo inteiro; substitui o corpo. */
+  /** The whole body; replaces the body. */
   changes(changes: SaleUpdate.Fields): this {
     this.body = changes;
     return this;
@@ -54,7 +54,7 @@ export class SaleUpdate extends RestAction<SaleUpdate.Outcome> {
 }
 
 export namespace SaleUpdate {
-  /** O corpo do pedido (os campos ausentes ficam como estão). */
+  /** The request body (absent fields stay as they are). */
   export interface Fields {
     items?: readonly SaleItemInput[] | undefined;
     customerId?: number | null | undefined;
@@ -62,7 +62,7 @@ export namespace SaleUpdate {
   }
 
   export interface Outcome extends RestOutcome {
-    /** A venda, com os itens. */
+    /** The sale, with the items. */
     sale: SaleDetail;
   }
 

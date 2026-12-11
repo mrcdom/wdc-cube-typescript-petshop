@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /pets` — cadastra um pet. 201 com a linha do pet.
+ * `POST /pets` — registers a pet. 201 with the pet row.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { PetErrors, type PetFields, type PetRow } from './pet_types';
 
-/** Cadastra um pet. */
+/** Registers a pet. */
 export class PetCreate extends RestAction<PetCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/pets' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
-  /** Os campos (substitui o corpo). */
+  /** The fields (replaces the body). */
   fields(fields: PetCreate.Fields): this {
     this.body = fields;
     return this;
@@ -29,11 +29,11 @@ export class PetCreate extends RestAction<PetCreate.Outcome> {
 }
 
 export namespace PetCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = PetFields;
 
   export interface Outcome extends RestOutcome {
-    /** O pet criado. */
+    /** The created pet. */
     pet: PetRow;
   }
 

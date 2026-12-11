@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `suppliers` (recurso `/suppliers`): o fornecedor, os pedidos de compra, as linhas que a API devolve,
- * o que se grava e os erros do assunto.
+ * Subject `suppliers` (resource `/suppliers`): the supplier, the purchase orders, the rows the API returns,
+ * what gets saved and the subject's errors.
  */
 import { restError, RestErrors } from '../rest_error';
 
-/** Fornecedor. */
+/** Supplier. */
 export interface Supplier {
   id: number;
   name: string;
@@ -15,7 +15,7 @@ export interface Supplier {
   leadDays: number;
 }
 
-/** Pedido de compra. */
+/** Purchase order. */
 export interface PurchaseOrder {
   id: number;
   supplierId: number;
@@ -25,58 +25,58 @@ export interface PurchaseOrder {
   createdAt: string;
 }
 
-/** Situação de um pedido. */
+/** Status of an order. */
 export type OrderStatus = PurchaseOrder['status'];
 
-/** Item de pedido como se grava. */
+/** Order item as saved. */
 export type OrderItemDraft = PurchaseOrder['items'][number];
 
-/** Fornecedor na lista: com a contagem de produtos e de pedidos em aberto. */
+/** Supplier in the list: with the count of products and of open orders. */
 export interface SupplierRow extends Supplier {
   productCount: number;
   openOrders: number;
 }
 
-/** Campos de um fornecedor novo (ou alterado). */
+/** Fields of a new (or changed) supplier. */
 export type SupplierDraft = Omit<Supplier, 'id'>;
 
-/** Item de pedido como a API devolve (com o nome do produto). */
+/** Order item as the API returns it (with the product name). */
 export interface OrderItemRow {
   productId: number;
   quantity: number;
-  /** Custo unitário, em centavos. */
+  /** Unit cost, in cents. */
   cost: number;
   productName: string;
   sku: string;
 }
 
-/** Pedido de compra como a API devolve (com o total). */
+/** Purchase order as the API returns it (with the total). */
 export interface OrderRow extends Omit<PurchaseOrder, 'items'> {
   items: OrderItemRow[];
-  /** Centavos. */
+  /** Cents. */
   total: number;
 }
 
-/** Erros do assunto (os de validação genérica de campo são `RestErrors.Validation`). */
+/** The subject's errors (generic field validation errors are `RestErrors.Validation`). */
 export const SupplierErrors = {
-  /** O fornecedor não existe. */
-  NotFound: restError(404, 'not_found', 'suppliers.not_found', 'fornecedor inexistente'),
-  /** CNPJ com dígitos verificadores errados. */
-  CnpjInvalid: restError(422, 'validation', 'suppliers.cnpj_invalid', 'CNPJ inválido'),
-  /** O CNPJ já é de outro fornecedor. */
-  CnpjTaken: restError(409, 'conflict', 'suppliers.cnpj_taken', 'CNPJ de outro fornecedor'),
-  /** O fornecedor tem produtos ou pedidos. */
-  InUse: restError(409, 'conflict', 'suppliers.in_use', 'fornecedor com produtos ou pedidos'),
-  /** O pedido não existe (ou é de outro fornecedor). */
-  OrderNotFound: restError(404, 'not_found', 'suppliers.order_not_found', 'pedido inexistente'),
-  /** Item de pedido com produto inexistente. */
-  ProductMissing: restError(422, 'validation', 'suppliers.product_missing', 'produto inexistente'),
-  /** Item de pedido com produto de outro fornecedor. */
-  ProductNotOfSupplier: restError(422, 'validation', 'suppliers.product_not_of_supplier', 'produto de outro fornecedor'),
-  /** A situação do pedido só anda para a frente. */
-  OrderBack: restError(409, 'conflict', 'suppliers.order_back', 'situação voltando'),
-  /** Os itens só mudam no rascunho. */
-  OrderItems: restError(409, 'conflict', 'suppliers.order_items', 'itens fora do rascunho'),
-  /** Campo inválido: genérico. */
+  /** The supplier does not exist. */
+  NotFound: restError(404, 'not_found', 'suppliers.not_found', 'supplier does not exist'),
+  /** CNPJ with wrong check digits. */
+  CnpjInvalid: restError(422, 'validation', 'suppliers.cnpj_invalid', 'invalid CNPJ'),
+  /** The CNPJ already belongs to another supplier. */
+  CnpjTaken: restError(409, 'conflict', 'suppliers.cnpj_taken', 'CNPJ of another supplier'),
+  /** The supplier has products or orders. */
+  InUse: restError(409, 'conflict', 'suppliers.in_use', 'supplier with products or orders'),
+  /** The order does not exist (or belongs to another supplier). */
+  OrderNotFound: restError(404, 'not_found', 'suppliers.order_not_found', 'order does not exist'),
+  /** Order item with a nonexistent product. */
+  ProductMissing: restError(422, 'validation', 'suppliers.product_missing', 'product does not exist'),
+  /** Order item with another supplier's product. */
+  ProductNotOfSupplier: restError(422, 'validation', 'suppliers.product_not_of_supplier', 'product of another supplier'),
+  /** The order's status only moves forward. */
+  OrderBack: restError(409, 'conflict', 'suppliers.order_back', 'status going back'),
+  /** The items only change in a draft. */
+  OrderItems: restError(409, 'conflict', 'suppliers.order_items', 'items outside the draft'),
+  /** Invalid field: generic. */
   Invalid: RestErrors.Validation,
 } as const;

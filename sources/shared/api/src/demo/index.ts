@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `demo`: imagens geradas, andamento das tarefas lentas e controles da demonstração.
+ * Subject `demo`: generated images, progress of slow tasks and demo controls.
  */
 export * from './demo_types';
 export { SvgImageAction, type ImageOutcome } from './images';

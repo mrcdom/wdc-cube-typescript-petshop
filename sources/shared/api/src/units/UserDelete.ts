@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /users/:id` — exclui um usuário sem atendimentos futuros (não a si mesmo). Só gerentes. 204.
+ * `DELETE /users/:id` — deletes a user without future visits (not oneself). Managers only. 204.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { UnitErrors } from './unit_types';
 
-/** Exclui um usuário. */
+/** Deletes a user. */
 export class UserDelete extends RestAction<UserDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/users/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** O usuário. */
+  /** The user. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

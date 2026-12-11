@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `reports` (recursos `/reports` e `/dashboard`): agregados prontos para gráfico, em três formas — tabela
- * (`columns`/`rows`), árvore (`tree`) e grafo (`nodes`/`links`) —, os indicadores do painel e os erros do assunto.
+ * Subject `reports` (resources `/reports` and `/dashboard`): chart-ready aggregates, in three shapes — table
+ * (`columns`/`rows`), tree (`tree`) and graph (`nodes`/`links`) —, the dashboard indicators and the subject's errors.
  */
 import { restError, RestErrors } from '../rest_error';
 import type { VisitRow } from '../schedule/schedule_types';
 
-/** Códigos de período (`periodo=`). */
+/** Period codes (`period=`). */
 export const REPORT_PERIODS = ['today', '7d', '30d', 'month', '90d', '6m'] as const;
-/** Período. */
+/** Period. */
 export type ReportPeriod = (typeof REPORT_PERIODS)[number];
 
-/** Os relatórios que a API conhece. */
+/** The reports the API knows. */
 export type ReportName =
   | 'sales-by-unit'
   | 'sales-by-method'
@@ -27,13 +27,13 @@ export type ReportName =
   | 'bought-together'
   | 'weight';
 
-/** Relatório em tabela. */
+/** Table report. */
 export interface TableReport<Row = Record<string, number | string>> {
   columns: { key: string; label: string }[];
   rows: Row[];
 }
 
-/** Nó de árvore de relatório (valor: centavos ou contagem, conforme o relatório). */
+/** Report tree node (value: cents or count, depending on the report). */
 export interface ReportTree {
   id: string;
   name: string;
@@ -41,27 +41,27 @@ export interface ReportTree {
   children?: ReportTree[];
 }
 
-/** Relatório em árvore. */
+/** Tree report. */
 export interface TreeReport {
   tree: ReportTree;
 }
 
-/** Relatório em grafo. */
+/** Graph report. */
 export interface GraphReport<Node, Link> {
   nodes: Node[];
   links: Link[];
 }
 
-/** Indicações: quem indicou quem. */
+/** Referrals: who referred whom. */
 export type ReferralsReport = GraphReport<{ id: number; name: string; unitId: number; referrals: number }, { source: number; target: number }>;
 
-/** Comprados juntos: o produto do centro e os que saem com ele. */
+/** Bought together: the center product and those that sell with it. */
 export type BasketReport = GraphReport<{ id: number; name: string; center: boolean }, { source: number; target: number; weight: number }>;
 
-/** Um relatório, em qualquer das três formas (a forma vem do nome). */
+/** A report, in any of the three shapes (the shape comes from the name). */
 export type ReportData = TableReport | TreeReport | ReferralsReport | BasketReport;
 
-/** Resposta de `/dashboard`. Dinheiro em centavos; razões de 0 a 1. Os próximos atendimentos são linhas da agenda. */
+/** Response of `/dashboard`. Money in cents; ratios from 0 to 1. The upcoming visits are schedule rows. */
 export interface DashboardData {
   date: string;
   units: number[];
@@ -70,24 +70,24 @@ export interface DashboardData {
   sales: { count: number; revenue: number; ticket: number };
   goal: { monthly: number; achieved: number; ratio: number };
   daily: { date: string; revenue: number; count: number }[];
-  /** `shortName`: tipo e marca (sem variante nem tamanho), ou o nome, se o produto não tiver linha. */
+  /** `shortName`: kind and brand (without variant or size), or the name, if the product has no line. */
   topProducts: { id: number; name: string; shortName: string; quantity: number; revenue: number }[];
   campaigns: { id: number; title: string; bannerUrl: string }[];
-  /** Próximos atendimentos (até 8). */
+  /** Upcoming visits (up to 8). */
   next: VisitRow[];
   alerts: { lowStock: number; expiring: number };
 }
 
-/** Erros do assunto (parâmetro de consulta fora do formato: o genérico `RestErrors.BadRequest`). */
+/** The subject's errors (query parameter out of format: the generic `RestErrors.BadRequest`). */
 export const ReportErrors = {
-  /** O relatório não existe. */
-  ReportNotFound: restError(404, 'not_found', 'reports.not_found', 'relatório inexistente'),
-  /** O produto do centro (`bought-together`) não existe, ou não houve venda de produto no período. */
-  ProductNotFound: restError(404, 'not_found', 'reports.product_not_found', 'produto inexistente'),
-  /** O pet (`weight`) não existe. */
-  PetNotFound: restError(404, 'not_found', 'reports.pet_not_found', 'pet inexistente'),
-  /** A unidade pedida não existe (o erro comum). */
+  /** The report does not exist. */
+  ReportNotFound: restError(404, 'not_found', 'reports.not_found', 'report does not exist'),
+  /** The center product (`bought-together`) does not exist, or there was no product sale in the period. */
+  ProductNotFound: restError(404, 'not_found', 'reports.product_not_found', 'product does not exist'),
+  /** The pet (`weight`) does not exist. */
+  PetNotFound: restError(404, 'not_found', 'reports.pet_not_found', 'pet does not exist'),
+  /** The requested unit does not exist (the common error). */
   UnitMissing: RestErrors.UnitMissing,
-  /** A unidade pedida não é do usuário (o erro comum). */
+  /** The requested unit is not the user's (the common error). */
   NotYourUnit: RestErrors.NotYourUnit,
 } as const;

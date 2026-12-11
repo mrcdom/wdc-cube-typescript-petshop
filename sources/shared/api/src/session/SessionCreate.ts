@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /session` — entrar com login e senha. Pública. Devolve a sessão com um token novo.
+ * `POST /session` — log in with login and password. Public. Returns the session with a new token.
  *
  *   const { session } = await new SessionCreate().login('ana').password('petshop').run({ locale: 'pt-BR' });
  */
@@ -10,23 +10,23 @@ import { type RestOutcome, type RestProfiles, type RestReply, type RestResponse,
 import { restError } from '../rest_error';
 import { SessionErrors, type SignInRequest, type UserSession } from './session_types';
 
-/** Entrar. */
+/** Log in. */
 export class SessionCreate extends RestAction<SessionCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/session' };
   static override readonly profiles: RestProfiles = 'public';
 
-  /** Os dois campos de uma vez (substitui o corpo). */
+  /** Both fields at once (replaces the body). */
   fields(fields: SessionCreate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** Login (o servidor ignora caixa e espaços nas pontas). */
+  /** Login (the server ignores case and surrounding spaces). */
   login(login: string): this {
     return this.bodyField('login', login);
   }
 
-  /** Senha. */
+  /** Password. */
   password(password: string): this {
     return this.bodyField('password', password);
   }
@@ -41,18 +41,18 @@ export class SessionCreate extends RestAction<SessionCreate.Outcome> {
 }
 
 export namespace SessionCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = SignInRequest;
 
   export interface Outcome extends RestOutcome {
-    /** A sessão aberta (com o token a guardar). */
+    /** The open session (with the token to keep). */
     session: UserSession;
   }
 
   export const Errors = {
-    /** Faltou o login ou a senha. */
+    /** The login or the password is missing. */
     CredentialsRequired: SessionErrors.CredentialsRequired,
-    /** Login ou senha não conferem. */
-    CredentialsInvalid: restError(401, 'credentials', 'session.credentials_invalid', 'login ou senha não conferem'),
+    /** Login or password do not match. */
+    CredentialsInvalid: restError(401, 'credentials', 'session.credentials_invalid', 'login or password do not match'),
   } as const;
 }

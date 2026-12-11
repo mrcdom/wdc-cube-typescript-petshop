@@ -1,24 +1,24 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /stock/movements` — os últimos 200 movimentos de uma unidade do usuário (de um produto, ou todos), do mais
- * novo ao mais antigo.
+ * `GET /stock/movements` — the last 200 movements of one of the user's units (of one product, or all), from the
+ * newest to the oldest.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { type StockMovement } from './stock_types';
 
-/** Os últimos movimentos de estoque. */
+/** The last stock movements. */
 export class StockMovementQuery extends RestAction<StockMovementQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/stock/movements' };
 
-  /** A unidade (do usuário). */
+  /** The unit (one of the user's). */
   unit(unit: number | undefined): this {
     this.queryParams['unit'] = unit;
     return this;
   }
 
-  /** Só os movimentos deste produto. */
+  /** Only this product's movements. */
   product(product: number | undefined): this {
     this.queryParams['product'] = product;
     return this;

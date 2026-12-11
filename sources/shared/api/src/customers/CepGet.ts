@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /cep/:cep` — o endereço de um CEP (8 dígitos) e a unidade da cidade; fora das faixas conhecidas, 404.
+ * `GET /cep/:cep` — the address of a CEP (8 digits) and the city's unit; outside the known ranges, 404.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { CustomerErrors, type CepAddress } from './customer_types';
 
-/** O endereço de um CEP. */
+/** The address of a CEP. */
 export class CepGet extends RestAction<CepGet.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/cep/:cep',
   };
 
-  /** O CEP (8 dígitos). */
+  /** The CEP (8 digits). */
   cep(cep: string): this {
     this.pathParams['cep'] = cep;
     return this;
@@ -31,7 +31,7 @@ export class CepGet extends RestAction<CepGet.Outcome> {
 
 export namespace CepGet {
   export interface Outcome extends RestOutcome {
-    /** O endereço. */
+    /** The address. */
     address: CepAddress;
   }
 

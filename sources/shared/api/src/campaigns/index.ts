@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `campaigns`: campanhas de e-mail marketing.
+ * Subject `campaigns`: e-mail marketing campaigns.
  */
 export * from './campaign_types';
 export { CampaignAudience } from './CampaignAudience';

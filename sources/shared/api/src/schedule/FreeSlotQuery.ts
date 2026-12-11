@@ -1,36 +1,36 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /visits/free-slots` — os horários livres para os serviços na data (de 15 em 15 minutos), de um profissional ou
- * de todos os do perfil que presta os serviços.
+ * `GET /visits/free-slots` — the free slots for the services on the date (every 15 minutes), of one professional or
+ * of all those of the profile that provides the services.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { ScheduleErrors, type FreeSlot } from './schedule_types';
 
-/** Os horários livres. */
+/** The free slots. */
 export class FreeSlotQuery extends RestAction<FreeSlotQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/visits/free-slots' };
 
-  /** A unidade (padrão: a primeira do usuário). */
+  /** The unit (default: the user's first). */
   unit(unitId: number | undefined): this {
     this.queryParams['unit'] = unitId;
     return this;
   }
 
-  /** A data (padrão: hoje). */
+  /** The date (default: today). */
   date(date: string | undefined): this {
     this.queryParams['date'] = date;
     return this;
   }
 
-  /** Os serviços do atendimento. */
+  /** The visit's services. */
   services(serviceIds: readonly number[]): this {
     this.queryParams['services'] = serviceIds.join(',');
     return this;
   }
 
-  /** Só de um profissional. */
+  /** Only of one professional. */
   professional(professionalId: number | undefined): this {
     this.queryParams['professional'] = professionalId;
     return this;
@@ -47,7 +47,7 @@ export class FreeSlotQuery extends RestAction<FreeSlotQuery.Outcome> {
 
 export namespace FreeSlotQuery {
   export interface Outcome extends RestOutcome {
-    /** Vazio com a unidade fechada. */
+    /** Empty when the unit is closed. */
     slots: FreeSlot[];
   }
 

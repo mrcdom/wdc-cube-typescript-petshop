@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `campaigns` (recurso `/campaigns`): a campanha de e-mail marketing, a linha da lista, a prévia do
- * público, o que se grava e os erros do assunto.
+ * Subject `campaigns` (resource `/campaigns`): the e-mail marketing campaign, the list row, the audience
+ * preview, what gets saved and the subject's errors.
  */
 import type { CustomerRow } from '../customers/customer_types';
 import { restError, RestErrors } from '../rest_error';
 
-/** Situações de uma campanha. */
+/** Statuses of a campaign. */
 export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sent'] as const;
-/** Situação de uma campanha. */
+/** Status of a campaign. */
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
 
-/** Campanha de e-mail marketing. */
+/** E-mail marketing campaign. */
 export interface Campaign {
   id: number;
   title: string;
@@ -23,27 +23,27 @@ export interface Campaign {
   status: CampaignStatus;
 }
 
-/** Linha da lista. */
+/** List row. */
 export type CampaignSummary = Omit<Campaign, 'recipientIds'> & { recipientCount: number; bannerUrl: string | null };
 
-/** Prévia do público de um filtro (`POST /campaigns/:id/audience`): o total e uma amostra de tutores (a linha da lista). */
+/** Audience preview of a filter (`POST /campaigns/:id/audience`): the total and a sample of customers (the list row). */
 export interface AudiencePreview {
   audienceFilter: string;
   total: number;
   sample: CustomerRow[];
 }
 
-/** O que se grava de uma campanha. */
+/** What gets saved of a campaign. */
 export type CampaignDraft = Pick<Campaign, 'title' | 'html' | 'audienceFilter' | 'status' | 'bannerId'>;
 
-/** Erros do assunto (os de validação de campo são o genérico `RestErrors.Validation`). */
+/** The subject's errors (field validation errors are the generic `RestErrors.Validation`). */
 export const CampaignErrors = {
-  /** A campanha não existe. */
-  NotFound: restError(404, 'not_found', 'campaigns.not_found', 'campanha inexistente'),
-  /** Campanha enviada não se altera. */
-  SentReadOnly: restError(409, 'conflict', 'campaigns.sent_read_only', 'alterar campanha enviada'),
-  /** Campanha enviada não se exclui. */
-  SentDelete: restError(409, 'conflict', 'campaigns.sent_delete', 'excluir campanha enviada'),
-  /** Campo inválido (título, conteúdo, público, banner, situação): genérico. */
+  /** The campaign does not exist. */
+  NotFound: restError(404, 'not_found', 'campaigns.not_found', 'campaign does not exist'),
+  /** A sent campaign cannot be changed. */
+  SentReadOnly: restError(409, 'conflict', 'campaigns.sent_read_only', 'changing a sent campaign'),
+  /** A sent campaign cannot be deleted. */
+  SentDelete: restError(409, 'conflict', 'campaigns.sent_delete', 'deleting a sent campaign'),
+  /** Invalid field (title, content, audience, banner, status): generic. */
   Invalid: RestErrors.Validation,
 } as const;

@@ -1,30 +1,30 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `schedule` (recursos `/visits` e `/services`): o atendimento e a sua linha do tempo, o serviço do catálogo
- * e a tabela de preços por porte, os horários livres, as categorias de serviço, os pedidos de agendamento e de
- * serviço e os erros do assunto.
+ * Subject `schedule` (resources `/visits` and `/services`): the visit and its timeline, the catalog service
+ * and the price table by animal size, the free slots, the service categories, the scheduling and service
+ * requests and the subject's errors.
  */
 import type { AnimalSize } from '../pets/pet_types';
 import { restError, RestErrors } from '../rest_error';
 
-/** Situações de um atendimento, na ordem do fluxo. */
+/** Statuses of a visit, in flow order. */
 export const VISIT_STATUSES = ['scheduled', 'confirmed', 'in_progress', 'ready', 'picked_up', 'cancelled'] as const;
-/** Situação de um atendimento. */
+/** Status of a visit. */
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
 
-/** Serviço do catálogo. */
+/** Catalog service. */
 export interface Service {
   id: number;
   category: string;
   name: string;
   minutes: number;
-  /** Preço por porte, em centavos. */
+  /** Price by animal size, in cents. */
   prices: Record<AnimalSize, number>;
   color: string;
 }
 
-/** Evento da linha do tempo de um atendimento. */
+/** Event in a visit's timeline. */
 export interface VisitEvent {
   at: string;
   status: VisitStatus;
@@ -32,7 +32,7 @@ export interface VisitEvent {
   note: string;
 }
 
-/** Atendimento na agenda. */
+/** Visit in the schedule. */
 export interface Visit {
   id: number;
   unitId: number;
@@ -46,23 +46,23 @@ export interface Visit {
   events: VisitEvent[];
 }
 
-/** Atendimento com os nomes para a agenda. */
+/** Visit with the names for the schedule. */
 export type VisitRow = Visit & {
   petName: string;
   speciesId: string;
   customerId: number;
   customerName: string;
   serviceNames: string[];
-  /** Categoria do primeiro serviço (o "tipo" da agenda). */
+  /** Category of the first service (the schedule's "type"). */
   category: string;
-  /** Cor do primeiro serviço. */
+  /** Color of the first service. */
   color: string;
   professionalName: string;
-  /** Valor pelo porte do pet, em centavos. */
+  /** Value by the pet's size, in cents. */
   price: number;
 };
 
-/** Horário livre de um profissional. */
+/** A professional's free slot. */
 export interface FreeSlot {
   professionalId: number;
   professionalName: string;
@@ -70,14 +70,14 @@ export interface FreeSlot {
   end: string;
 }
 
-/** Categoria de serviço (o "tipo" da agenda), com a cor. */
+/** Service category (the schedule's "type"), with the color. */
 export interface ServiceCategory {
   id: string;
   name: string;
   color: string;
 }
 
-/** Pedido de agendamento. */
+/** Scheduling request. */
 export interface NewVisit {
   unitId: number;
   petId: number;
@@ -87,58 +87,58 @@ export interface NewVisit {
   notes: string;
 }
 
-/** Campos de um serviço novo (ou alterado). */
+/** Fields of a new (or changed) service. */
 export type ServiceDraft = Omit<Service, 'id'>;
 
-/** Preços de um serviço (a tabela de preços grava vários de uma vez). */
+/** Prices of a service (the price table saves several at once). */
 export interface ServicePrices {
   id: number;
   prices: Record<AnimalSize, number>;
 }
 
 /**
- * Erros do assunto. Os específicos têm `reason` (distinguíveis no cliente); os de validação de campo são o genérico
- * `RestErrors.Validation` (a mensagem diz qual campo).
+ * The subject's errors. The specific ones have a `reason` (distinguishable on the client); field validation errors are the generic
+ * `RestErrors.Validation` (the message says which field).
  */
 export const ScheduleErrors = {
-  /** O atendimento não existe. */
-  VisitNotFound: restError(404, 'not_found', 'schedule.visit_not_found', 'atendimento inexistente'),
-  /** O serviço não existe. */
-  ServiceNotFound: restError(404, 'not_found', 'services.service_not_found', 'serviço inexistente'),
-  /** Consulta com o fim antes do início. */
-  RangeOrder: restError(400, 'bad_request', 'schedule.range_order', 'intervalo invertido'),
-  /** Consulta com intervalo longo demais. */
-  RangeMax: restError(400, 'bad_request', 'schedule.range_max', 'intervalo longo demais'),
-  /** Lista de serviços da consulta malformada. */
-  ServicesParam: restError(400, 'bad_request', 'schedule.services_param', 'parâmetro servicos malformado'),
-  /** Nenhum serviço pedido. */
-  ServiceRequired: restError(422, 'validation', 'schedule.service_required', 'sem serviço'),
-  /** Algum serviço pedido não existe. */
-  ServiceMissing: restError(422, 'validation', 'schedule.service_missing', 'serviço inexistente na lista'),
-  /** Serviços de profissionais diferentes no mesmo atendimento. */
-  MixedProfessionals: restError(422, 'validation', 'schedule.mixed_professionals', 'serviços de perfis diferentes'),
-  /** O profissional não presta o serviço. */
-  NotProvided: restError(422, 'validation', 'schedule.not_provided', 'profissional não presta o serviço'),
-  /** A unidade está fechada na data. */
-  Closed: restError(422, 'validation', 'schedule.closed', 'unidade fechada'),
-  /** Fora do horário de funcionamento. */
-  OutsideHours: restError(422, 'validation', 'schedule.outside_hours', 'fora do horário'),
-  /** Agendar em unidade de outro usuário. */
-  NotYourUnit: restError(422, 'validation', 'schedule.not_your_unit', 'unidade de outro usuário'),
-  /** O pet não existe. */
-  PetMissing: restError(422, 'validation', 'schedule.pet_missing', 'pet inexistente'),
-  /** O profissional não existe. */
-  ProfessionalMissing: restError(422, 'validation', 'schedule.professional_missing', 'profissional inexistente'),
-  /** Início no passado. */
-  Past: restError(422, 'validation', 'schedule.past', 'início no passado'),
-  /** O profissional não trabalha na unidade na data. */
-  NotWorking: restError(409, 'conflict', 'schedule.not_working', 'profissional fora da escala'),
-  /** O profissional já tem atendimento no horário. */
-  Overlap: restError(409, 'conflict', 'schedule.overlap', 'conflito de horário'),
-  /** Mover atendimento que já começou (ou terminou). */
-  MoveStatus: restError(409, 'conflict', 'schedule.move_status', 'situação não permite mover'),
-  /** Transição de situação recusada. */
-  Transition: restError(409, 'conflict', 'schedule.transition', 'transição de situação recusada'),
-  /** Campo inválido: genérico. */
+  /** The visit does not exist. */
+  VisitNotFound: restError(404, 'not_found', 'schedule.visit_not_found', 'visit does not exist'),
+  /** The service does not exist. */
+  ServiceNotFound: restError(404, 'not_found', 'services.service_not_found', 'service does not exist'),
+  /** Query with the end before the start. */
+  RangeOrder: restError(400, 'bad_request', 'schedule.range_order', 'inverted range'),
+  /** Query with a range that is too long. */
+  RangeMax: restError(400, 'bad_request', 'schedule.range_max', 'range too long'),
+  /** Malformed service list in the query. */
+  ServicesParam: restError(400, 'bad_request', 'schedule.services_param', 'malformed services parameter'),
+  /** No service requested. */
+  ServiceRequired: restError(422, 'validation', 'schedule.service_required', 'no service'),
+  /** Some requested service does not exist. */
+  ServiceMissing: restError(422, 'validation', 'schedule.service_missing', 'service in the list does not exist'),
+  /** Services of different professionals in the same visit. */
+  MixedProfessionals: restError(422, 'validation', 'schedule.mixed_professionals', 'services of different profiles'),
+  /** The professional does not provide the service. */
+  NotProvided: restError(422, 'validation', 'schedule.not_provided', 'professional does not provide the service'),
+  /** The unit is closed on the date. */
+  Closed: restError(422, 'validation', 'schedule.closed', 'unit closed'),
+  /** Outside opening hours. */
+  OutsideHours: restError(422, 'validation', 'schedule.outside_hours', 'outside opening hours'),
+  /** Scheduling in another user's unit. */
+  NotYourUnit: restError(422, 'validation', 'schedule.not_your_unit', 'unit of another user'),
+  /** The pet does not exist. */
+  PetMissing: restError(422, 'validation', 'schedule.pet_missing', 'pet does not exist'),
+  /** The professional does not exist. */
+  ProfessionalMissing: restError(422, 'validation', 'schedule.professional_missing', 'professional does not exist'),
+  /** Start in the past. */
+  Past: restError(422, 'validation', 'schedule.past', 'start in the past'),
+  /** The professional does not work in the unit on the date. */
+  NotWorking: restError(409, 'conflict', 'schedule.not_working', 'professional not on the roster'),
+  /** The professional already has a visit at that time. */
+  Overlap: restError(409, 'conflict', 'schedule.overlap', 'time conflict'),
+  /** Moving a visit that has already started (or finished). */
+  MoveStatus: restError(409, 'conflict', 'schedule.move_status', 'status does not allow moving'),
+  /** Status transition refused. */
+  Transition: restError(409, 'conflict', 'schedule.transition', 'status transition refused'),
+  /** Invalid field: generic. */
   Invalid: RestErrors.Validation,
 } as const;

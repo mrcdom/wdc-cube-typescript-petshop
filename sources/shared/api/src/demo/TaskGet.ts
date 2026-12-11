@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /tasks/:id` — o andamento de uma tarefa lenta (pagamento, importação, exportação). Qualquer sessão; sem
- * latência simulada (a consulta se repete).
+ * `GET /tasks/:id` — the progress of a slow task (payment, import, export). Any session; no
+ * simulated latency (the query is repeated).
  *
  *   const { task } = await new TaskGet().id(8).run(session);
  */
@@ -10,12 +10,12 @@ import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute, TaskStatus } from '../rest_types';
 import { DemoErrors } from './demo_types';
 
-/** O andamento de uma tarefa. */
+/** The progress of a task. */
 export class TaskGet<T = unknown> extends RestAction<TaskGet.Outcome<T>> {
   static override readonly route: RestRoute = { method: 'GET', path: '/tasks/:id' };
   static override readonly simulated: boolean = false;
 
-  /** A tarefa. */
+  /** The task. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

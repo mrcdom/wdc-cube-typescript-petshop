@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `session`: entrar, a sessão do token, sair, recuperar a senha.
+ * Subject `session`: log in, the token's session, log out, recover the password.
  */
 export * from './session_types';
 export { SessionCreate } from './SessionCreate';

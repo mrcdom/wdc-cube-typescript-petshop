@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O transporte padrão do `HttpClient`, sobre `fetch`: a sessão vira cabeçalhos (`Authorization`,
- * `Accept-Language`), o corpo vira JSON (ou vai como `FormData`), e a resposta volta lida conforme a ação pede
- * (JSON, texto ou arquivo). Resposta fora de 2xx vira `RestError` com o `{ code, message }` do servidor; sem
- * resposta, `RestError` de estado 0 e código `network`.
+ * The default transport of the `HttpClient`, over `fetch`: the session becomes headers (`Authorization`,
+ * `Accept-Language`), the body becomes JSON (or goes as `FormData`), and the response comes back read as the action asks
+ * (JSON, text or file). A response outside 2xx becomes a `RestError` with the server's `{ code, message }`; with no
+ * response, a `RestError` with status 0 and code `network`.
  */
 import { type RestFile, type RestReply, type RestRequest, type Session } from '../rest_types';
 import { RestError, RestErrors, type RestErrorBody } from '../rest_error';
 
 const ACCEPT = { json: 'application/json', text: 'text/html, text/plain, */*', binary: '*/*' } as const;
 
-/** As poucas mensagens que o próprio cliente produz (as do servidor já vêm no idioma do pedido). */
+/** The few messages the client itself produces (the server's already come in the request's language). */
 const MESSAGES = {
   pt: { network: (cause: string) => `Sem resposta do servidor (${cause}).`, http: (status: number) => `Falha ${status}.` },
   en: { network: (cause: string) => `No response from the server (${cause}).`, http: (status: number) => `Failure ${status}.` },
@@ -29,7 +29,7 @@ function isErrorBody(value: unknown): value is RestErrorBody {
   );
 }
 
-/** O nome do arquivo de um `Content-Disposition`. */
+/** The file name of a `Content-Disposition`. */
 function fileNameOf(disposition: string | null): string | undefined {
   const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition ?? '');
   return match ? decodeURIComponent(match[1]!) : undefined;
@@ -37,7 +37,7 @@ function fileNameOf(disposition: string | null): string | undefined {
 
 const isFormData = (body: unknown): body is FormData => typeof FormData !== 'undefined' && body instanceof FormData;
 
-/** Envia por `fetch`. */
+/** Sends through `fetch`. */
 export async function fetchTransport(request: RestRequest, session: Session, baseUrl: string): Promise<Omit<RestReply, 'elapsedMs'>> {
   const headers: Record<string, string> = { Accept: ACCEPT[request.accept] };
   if (session.locale) headers['Accept-Language'] = session.locale;
@@ -45,7 +45,7 @@ export async function fetchTransport(request: RestRequest, session: Session, bas
   let body: string | FormData | undefined;
   if (request.body !== undefined) {
     if (isFormData(request.body)) {
-      // o fetch põe o Content-Type com a fronteira: não definir à mão
+      // fetch sets the Content-Type with the boundary: do not set it by hand
       body = request.body;
     } else {
       body = JSON.stringify(request.body);

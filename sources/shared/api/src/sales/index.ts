@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `sales`: vendas, PDV, pagamento e recibo.
+ * Subject `sales`: sales, POS, payment and receipt.
  */
 export * from './sale_types';
 export { PaymentAuthorize } from './PaymentAuthorize';

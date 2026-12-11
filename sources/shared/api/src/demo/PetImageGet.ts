@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/pet/:file` — a foto gerada de um pet. Ação de endereço: `new PetImageGet().id(1).url(session)`.
+ * `GET /img/pet/:file` — a pet's generated photo. Address action: `new PetImageGet().id(1).url(session)`.
  */
 import type { RestRoute } from '../rest_types';
 import { DemoErrors } from './demo_types';
 import { SvgImageAction, type ImageOutcome } from './images';
 
-/** A foto gerada de um pet. */
+/** A pet's generated photo. */
 export class PetImageGet extends SvgImageAction<PetImageGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/pet/:file' };
 
-  /** Variação do desenho (`?v=`). */
+  /** Drawing variant (`?v=`). */
   variant(variant: number): this {
     this.queryParams['v'] = variant;
     return this;

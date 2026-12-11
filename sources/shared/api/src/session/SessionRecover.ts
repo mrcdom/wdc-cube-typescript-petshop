@@ -1,24 +1,24 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /session/recover` — pedir a recuperação da senha (simulada: a demonstração só confere que veio um
- * login). Pública. 204.
+ * `POST /session/recover` — request password recovery (simulated: the demo only checks that a login
+ * came). Public. 204.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { SessionErrors } from './session_types';
 
-/** Recuperar a senha. */
+/** Recover the password. */
 export class SessionRecover extends RestAction<SessionRecover.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/session/recover' };
   static override readonly profiles: RestProfiles = 'public';
 
-  /** O login de quem esqueceu a senha. */
+  /** The login of whoever forgot the password. */
   login(login: string): this {
     return this.bodyField('login', login);
   }
 
-  /** O corpo inteiro (substitui o que houver). */
+  /** The whole body (replaces whatever is there). */
   fields(fields: SessionRecover.Fields): this {
     this.body = fields;
     return this;
@@ -34,7 +34,7 @@ export class SessionRecover extends RestAction<SessionRecover.Outcome> {
 }
 
 export namespace SessionRecover {
-  /** O corpo do pedido. */
+  /** The request body. */
   export interface Fields {
     login: string;
   }
@@ -42,7 +42,7 @@ export namespace SessionRecover {
   export type Outcome = RestOutcome;
 
   export const Errors = {
-    /** Faltou o login. */
+    /** The login is missing. */
     LoginRequired: SessionErrors.LoginRequired,
   } as const;
 }

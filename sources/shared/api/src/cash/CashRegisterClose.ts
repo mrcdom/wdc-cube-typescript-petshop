@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /cash-registers/:id/closing` — fecha o caixa com o valor contado. Com vendas em rascunho no dia, responde 409
- * `draft_sales` (`CashRegisterClose.Errors.DraftSales`) se não vier `force`. Devolve o caixa.
+ * `POST /cash-registers/:id/closing` — closes the cash register with the counted amount. With draft sales on the day, answers 409
+ * `draft_sales` (`CashRegisterClose.Errors.DraftSales`) unless `force` is sent. Returns the register.
  *
  *   const { register } = await new CashRegisterClose().id(3).counted(45_000).force(true).run(session);
  */
@@ -11,28 +11,28 @@ import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } fr
 import type { Profile } from '../session/session_types';
 import { CashErrors, type CashSummary } from './cash_types';
 
-/** Fecha o caixa com o valor contado. */
+/** Closes the cash register with the counted amount. */
 export class CashRegisterClose extends RestAction<CashRegisterClose.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers/:id/closing' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
-  /** O caixa. */
+  /** The cash register. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** O dinheiro contado na gaveta, em centavos. */
+  /** The cash counted in the drawer, in cents. */
   counted(counted: number): this {
     return this.bodyField('counted', counted);
   }
 
-  /** Fecha mesmo com vendas em rascunho no dia. */
+  /** Closes even with draft sales on the day. */
   force(force: boolean): this {
     return this.bodyField('force', force);
   }
 
-  /** O corpo inteiro; substitui o corpo. */
+  /** The whole body; replaces the body. */
   fields(fields: CashRegisterClose.Fields): this {
     this.body = fields;
     return this;
@@ -48,14 +48,14 @@ export class CashRegisterClose extends RestAction<CashRegisterClose.Outcome> {
 }
 
 export namespace CashRegisterClose {
-  /** O corpo do pedido. */
+  /** The request body. */
   export interface Fields {
     counted: number;
     force?: boolean | undefined;
   }
 
   export interface Outcome extends RestOutcome {
-    /** O caixa, com os totais. */
+    /** The cash register, with the totals. */
     register: CashSummary;
   }
 

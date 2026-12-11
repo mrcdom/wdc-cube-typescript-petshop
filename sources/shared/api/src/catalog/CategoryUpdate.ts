@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /categories` — grava o modelo de categorias inteiro (a lista substitui a de antes; sem ciclos, sem tirar
- * categoria com produtos). Só gerentes. Devolve as categorias gravadas.
+ * `PUT /categories` — saves the whole category model (the list replaces the previous one; no cycles, no removing a
+ * category with products). Managers only. Returns the saved categories.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors, type Category } from './catalog_types';
 
-/** Grava o modelo de categorias. */
+/** Saves the category model. */
 export class CategoryUpdate extends RestAction<CategoryUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/categories' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** O modelo inteiro (substitui o corpo). */
+  /** The whole model (replaces the body). */
   categories(categories: readonly Category[]): this {
     this.body = [...categories];
     return this;
@@ -30,7 +30,7 @@ export class CategoryUpdate extends RestAction<CategoryUpdate.Outcome> {
 }
 
 export namespace CategoryUpdate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = Category[];
 
   export interface Outcome extends RestOutcome {

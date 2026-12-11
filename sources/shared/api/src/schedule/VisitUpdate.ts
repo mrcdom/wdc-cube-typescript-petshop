@@ -1,44 +1,44 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PATCH /visits/:id` — remarca (início, profissional, serviços: só agendado ou confirmado; a remarcação entra na
- * linha do tempo) e grava as observações. Só os campos dados.
+ * `PATCH /visits/:id` — reschedules (start, professional, services: only scheduled or confirmed; the rescheduling goes into the
+ * timeline) and saves the notes. Only the given fields.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { ScheduleErrors, type VisitRow } from './schedule_types';
 
-/** Remarca um atendimento ou grava as observações. */
+/** Reschedules a visit or saves the notes. */
 export class VisitUpdate extends RestAction<VisitUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PATCH', path: '/visits/:id' };
 
-  /** O atendimento. */
+  /** The visit. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Novo início. */
+  /** New start. */
   start(start: string): this {
     return this.bodyField('start', start);
   }
 
-  /** Novo profissional. */
+  /** New professional. */
   professional(professionalId: number): this {
     return this.bodyField('professionalId', professionalId);
   }
 
-  /** Novos serviços. */
+  /** New services. */
   services(serviceIds: readonly number[]): this {
     return this.bodyField('serviceIds', [...serviceIds]);
   }
 
-  /** As observações. */
+  /** The notes. */
   notes(notes: string): this {
     return this.bodyField('notes', notes);
   }
 
-  /** Os campos a gravar; substitui o corpo. */
+  /** The fields to save; replaces the body. */
   fields(fields: VisitUpdate.Fields): this {
     this.body = fields;
     return this;
@@ -54,7 +54,7 @@ export class VisitUpdate extends RestAction<VisitUpdate.Outcome> {
 }
 
 export namespace VisitUpdate {
-  /** O corpo do pedido (os campos ausentes ficam como estão). */
+  /** The request body (absent fields stay as they are). */
   export type Fields = Partial<{ start: string; professionalId: number; serviceIds: number[]; notes: string }>;
 
   export interface Outcome extends RestOutcome {

@@ -1,28 +1,28 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A base das ações. Uma ação (`UserUpdate`, `SessionCreate`...) é uma classe que declara a sua rota e os perfis
- * (estáticos), recebe os parâmetros por métodos fluentes e sabe converter a resposta no seu `Outcome`:
+ * The base of the actions. An action (`UserUpdate`, `SessionCreate`...) is a class that declares its route and profiles
+ * (static), receives the parameters through fluent methods and knows how to convert the response into its `Outcome`:
  *
  *   const { user } = await new UserUpdate().id(7).fields({ name: 'Ana' }).run(session);
  *
- * A mesma classe é a base do servidor: `UserUpdateResource extends UserUpdate` (no núcleo) sobrescreve `run` para
- * agir sobre os dados em vez de ir à rede, e o worker e o Nest usam a rota, os perfis e `encode` dela.
+ * The same class is the server's base: `UserUpdateResource extends UserUpdate` (in the core) overrides `run` to
+ * act on the data instead of going to the network, and the worker and Nest use its route, profiles and `encode`.
  *
- * Os parâmetros ficam em três sacos públicos — `pathParams`, `queryParams` e `body` — que os métodos fluentes
- * preenchem. No cliente, os valores chegam tipados (números, objetos); no servidor, o roteador preenche os mesmos
- * sacos com o que veio no pedido (texto do caminho e da consulta, o corpo JSON como veio), e o Resource valida.
+ * The parameters live in three public bags — `pathParams`, `queryParams` and `body` — that the fluent methods
+ * fill. On the client, the values arrive typed (numbers, objects); on the server, the router fills the same
+ * bags with what came in the request (text of the path and the query, the JSON body as it came), and the Resource validates.
  */
 import { HttpClient } from './http/HttpClient';
 import type { RestAccept, RestOutcome, RestProfiles, RestReply, RestRequest, RestResponse, RestRoute, Session } from './rest_types';
 
-/** Valor de um parâmetro da consulta (`undefined` não vai; lista repete o nome). */
+/** Value of a query parameter (`undefined` is not sent; a list repeats the name). */
 export type QueryValue = string | number | boolean | undefined | readonly (string | number)[];
 
-/** Os campos próprios de um Outcome (sem `status` e `elapsedMs`). */
+/** An Outcome's own fields (without `status` and `elapsedMs`). */
 export type OutcomeFields<O extends RestOutcome> = Omit<O, keyof RestOutcome>;
 
-/** A classe de uma ação (o que o roteador do worker e o Nest leem dela). */
+/** The class of an action (what the worker's router and Nest read from it). */
 export interface RestActionClass<A extends RestAction = RestAction> {
   readonly name: string;
   readonly route: RestRoute;
@@ -34,41 +34,41 @@ export interface RestActionClass<A extends RestAction = RestAction> {
 
 const clock = (): number => (globalThis as { performance?: { now(): number } }).performance?.now() ?? Date.now();
 
-/** Base de toda ação. `O` é o Outcome da ação. */
+/** Base of every action. `O` is the action's Outcome. */
 export abstract class RestAction<O extends RestOutcome = RestOutcome> {
-  /** Método e caminho (`/users/:id`). Toda ação declara a sua. */
+  /** Method and path (`/users/:id`). Every action declares its own. */
   declare static readonly route: RestRoute;
-  /** Quem pode chamar: perfis, `'public'` (sem sessão) ou ausente (qualquer sessão). */
+  /** Who may call: profiles, `'public'` (no session) or absent (any session). */
   static readonly profiles: RestProfiles | undefined = undefined;
-  /** Como a resposta é lida no cliente. */
+  /** How the response is read on the client. */
   static readonly accept: RestAccept = 'json';
   /**
-   * Sofre a latência e as falhas simuladas da demonstração (`/_demo/config`) no servidor. As imagens e os controles
-   * da demonstração não sofrem.
+   * Suffers the demo's simulated latency and failures (`/_demo/config`) on the server. The images and the demo
+   * controls do not.
    */
   static readonly simulated: boolean = true;
 
-  /** Parâmetros do caminho (`:id`). */
+  /** Path parameters (`:id`). */
   readonly pathParams: Record<string, string | number | undefined> = {};
-  /** Parâmetros da consulta (`?q=...`). */
+  /** Query parameters (`?q=...`). */
   readonly queryParams: Record<string, QueryValue> = {};
-  /** Corpo do pedido (JSON ou `FormData`). */
+  /** Request body (JSON or `FormData`). */
   body: unknown = undefined;
 
-  /** Quando a ação foi criada: no servidor, o início da execução (o `elapsedMs` do Outcome). */
+  /** When the action was created: on the server, the start of the execution (the Outcome's `elapsedMs`). */
   readonly #started = clock();
 
-  /** A classe da ação (rota, perfis, aceite). */
+  /** The action's class (route, profiles, accept). */
   get definition(): RestActionClass<this> {
     return this.constructor as unknown as RestActionClass<this>;
   }
 
-  /** O pedido montado: caminho preenchido, consulta, corpo e o tipo de resposta esperado. */
+  /** The built request: filled path, query, body and the expected response type. */
   request(): RestRequest {
     const { route, accept, name } = this.definition;
     const path = route.path.replace(/:([a-zA-Z]+)/g, (_, param: string) => {
       const value = this.pathParams[param];
-      if (value === undefined || value === '') throw new Error(`${name}: falta o parâmetro de caminho "${param}"`);
+      if (value === undefined || value === '') throw new Error(`${name}: missing path parameter "${param}"`);
       return encodeURIComponent(String(value));
     });
     const query: string[] = [];
@@ -85,31 +85,31 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
   }
 
   /**
-   * O endereço absoluto do pedido (base da sessão ou do `HttpClient` + caminho + consulta). Serve às ações que o
-   * navegador busca sozinho (`<img src>`, link de download): ver `RestUrlAction`.
+   * The request's absolute address (base of the session or of the `HttpClient` + path + query). Serves the actions the
+   * browser fetches by itself (`<img src>`, download link): see `RestUrlAction`.
    */
   url(session: Session): string {
     return `${session.baseUrl ?? HttpClient.INSTANCE.baseUrl}${this.request().path}`;
   }
 
   /**
-   * Executa: no cliente, envia pelo `HttpClient.INSTANCE` e devolve o Outcome; falha é lançada como `RestError`.
-   * No servidor, o Resource sobrescreve (recebe a `ServerSession`).
+   * Runs: on the client, sends through `HttpClient.INSTANCE` and returns the Outcome; a failure is thrown as `RestError`.
+   * On the server, the Resource overrides it (it receives the `ServerSession`).
    */
   async run(session: Session): Promise<O> {
     const reply = await HttpClient.INSTANCE.send(this.request(), session);
     return this.decode(reply);
   }
 
-  /** Cliente: a resposta de sucesso → o Outcome (o corpo e os cabeçalhos viram campos). */
+  /** Client: the success response → the Outcome (the body and headers become fields). */
   protected abstract decode(reply: RestReply): O;
 
-  /** Servidor: o Outcome → a resposta (o inverso de `decode`). */
+  /** Server: the Outcome → the response (the inverse of `decode`). */
   abstract encode(outcome: O): RestResponse;
 
-  // :: Ajudantes para as ações
+  // :: Helpers for the actions
 
-  /** Preenche um campo do corpo JSON (os métodos fluentes que montam o corpo campo a campo). */
+  /** Fills a field of the JSON body (for the fluent methods that build the body field by field). */
   protected bodyField(name: string, value: unknown): this {
     if (typeof this.body !== 'object' || this.body === null) this.body = {};
     (this.body as Record<string, unknown>)[name] = value;
@@ -117,8 +117,8 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
   }
 
   /**
-   * Anexa um arquivo ao corpo `multipart/form-data` (o corpo vira `FormData`; o `HttpClient` o envia como está). No
-   * servidor, o Resource recebe o mesmo `FormData` em `body`, no worker e no Nest (`formBody`).
+   * Attaches a file to the `multipart/form-data` body (the body becomes `FormData`; the `HttpClient` sends it as is). On the
+   * server, the Resource receives the same `FormData` in `body`, in the worker and in Nest (`formBody`).
    */
   protected fileField(name: string, content: Blob, fileName?: string): this {
     if (!(this.body instanceof FormData)) this.body = new FormData();
@@ -126,43 +126,43 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
     return this;
   }
 
-  /** Um campo de texto no corpo `multipart/form-data`. */
+  /** A text field in the `multipart/form-data` body. */
   protected formField(name: string, value: string): this {
     if (!(this.body instanceof FormData)) this.body = new FormData();
     (this.body as FormData).append(name, value);
     return this;
   }
 
-  /** Cliente: o Outcome com os campos dados e o estado e o tempo da resposta. */
+  /** Client: the Outcome with the given fields and the response's status and time. */
   protected decoded(reply: RestReply, fields: OutcomeFields<O>): O {
     return { ...fields, status: reply.status, elapsedMs: reply.elapsedMs } as O;
   }
 
-  /** Servidor: o Outcome com os campos dados, o estado e o tempo desde a criação da ação. */
+  /** Server: the Outcome with the given fields, the status and the time since the action was created. */
   protected outcome(fields: OutcomeFields<O>, status = 200): O {
     return { ...fields, status, elapsedMs: Math.round(clock() - this.#started) } as O;
   }
 }
 
 /**
- * Ação que o cliente não executa: só monta o endereço (`url(session)`) para o navegador buscar — imagem num
- * `<img src>`, arquivo num link. No servidor é uma ação como as outras: o Resource devolve um `RestBinary`.
+ * An action the client does not run: it only builds the address (`url(session)`) for the browser to fetch — an image in an
+ * `<img src>`, a file in a link. On the server it is an action like the others: the Resource returns a `RestBinary`.
  *
- * O `<img>` não manda cabeçalhos: o endereço não leva o token. Por isso estas ações são públicas
- * (`profiles = 'public'`), como as imagens e os arquivos de hoje; o idioma também não vai (o que a imagem mostra
- * não depende dele).
+ * The `<img>` sends no headers: the address does not carry the token. That is why these actions are public
+ * (`profiles = 'public'`), like today's images and files; the language is not sent either (what the image shows
+ * does not depend on it).
  */
 export abstract class RestUrlAction<O extends RestOutcome = RestOutcome> extends RestAction<O> {
   static override readonly profiles: RestProfiles | undefined = 'public';
   static override readonly accept: RestAccept = 'binary';
   static override readonly simulated: boolean = false;
 
-  /** Não se executa no cliente: use `url(session)`. */
+  /** Not run on the client: use `url(session)`. */
   override async run(_session: Session): Promise<O> {
-    throw new Error(`${this.definition.name}: ação de endereço; use url(session)`);
+    throw new Error(`${this.definition.name}: address action; use url(session)`);
   }
 
   protected override decode(_reply: RestReply): O {
-    throw new Error(`${this.definition.name}: ação de endereço; use url(session)`);
+    throw new Error(`${this.definition.name}: address action; use url(session)`);
   }
 }

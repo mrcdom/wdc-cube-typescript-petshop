@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /customers` — página de tutores, com busca (nome, CPF, e-mail, telefone), situação e unidade.
+ * `GET /customers` — a page of customers, with search (name, CPF, e-mail, phone), situation and unit.
  *
  *   const { page } = await new CustomerQuery().search('silva').size(25).sort([{ field: 'name', desc: false }]).run(session);
  */
@@ -11,44 +11,44 @@ import { RestErrors } from '../rest_error';
 import type { CustomerRow, CustomerSituation } from './customer_types';
 import { sortQuery } from './sort_query';
 
-/** Página de tutores. */
+/** A page of customers. */
 export class CustomerQuery extends RestAction<CustomerQuery.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/customers',
   };
 
-  /** Busca: todas as palavras no nome, CPF, e-mail ou telefones. */
+  /** Search: all the words in the name, CPF, e-mail or phones. */
   search(search: string | undefined): this {
     this.queryParams['q'] = search;
     return this;
   }
 
-  /** Só os da situação. */
+  /** Only those in the situation. */
   situation(situation: CustomerSituation | undefined): this {
     this.queryParams['situation'] = situation;
     return this;
   }
 
-  /** Só os da unidade. */
+  /** Only those of the unit. */
   unit(unit: number | undefined): this {
     this.queryParams['unit'] = unit;
     return this;
   }
 
-  /** Página a partir de 0 (acima da última, a última). */
+  /** Page starting at 0 (beyond the last, the last). */
   page(page: number): this {
     this.queryParams['page'] = page;
     return this;
   }
 
-  /** Linhas por página (25, 50 ou 100). */
+  /** Rows per page (25, 50 or 100). */
   size(size: PageSize): this {
     this.queryParams['size'] = size;
     return this;
   }
 
-  /** Ordenação (campos da lista); vazia, a padrão. */
+  /** Sorting (list fields); empty, the default. */
   sort(terms: readonly SortTerm[]): this {
     this.queryParams['sort'] = sortQuery(terms);
     return this;
@@ -65,7 +65,7 @@ export class CustomerQuery extends RestAction<CustomerQuery.Outcome> {
 
 export namespace CustomerQuery {
   export interface Outcome extends RestOutcome {
-    /** A página. */
+    /** The page. */
     page: Page<CustomerRow>;
   }
 

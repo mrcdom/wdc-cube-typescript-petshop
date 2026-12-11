@@ -1,46 +1,46 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /campaigns` — cria uma campanha (sem situação: rascunho; ao agendar ou enviar, o público fica fixado). Só
- * gerentes. 201 com a campanha criada.
+ * `POST /campaigns` — creates a campaign (no status: draft; when scheduled or sent, the audience is frozen). Managers
+ * only. 201 with the created campaign.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CampaignErrors, type Campaign, type CampaignDraft, type CampaignStatus } from './campaign_types';
 
-/** Cria uma campanha. */
+/** Creates a campaign. */
 export class CampaignCreate extends RestAction<CampaignCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/campaigns' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** Os campos da campanha; substitui o corpo. */
+  /** The campaign fields; replaces the body. */
   fields(fields: CampaignCreate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** Título (até 120 letras; obrigatório). */
+  /** Title (up to 120 characters; required). */
   title(title: string): this {
     return this.bodyField('title', title);
   }
 
-  /** Conteúdo HTML (higienizado no servidor). */
+  /** HTML content (sanitized on the server). */
   html(html: string): this {
     return this.bodyField('html', html);
   }
 
-  /** Filtro do público. */
+  /** Audience filter. */
   audienceFilter(filter: string): this {
     return this.bodyField('audienceFilter', filter);
   }
 
-  /** Banner (`null`: sem banner). */
+  /** Banner (`null`: no banner). */
   bannerId(id: number | null): this {
     return this.bodyField('bannerId', id);
   }
 
-  /** Situação. */
+  /** Status. */
   status(status: CampaignStatus): this {
     return this.bodyField('status', status);
   }
@@ -55,7 +55,7 @@ export class CampaignCreate extends RestAction<CampaignCreate.Outcome> {
 }
 
 export namespace CampaignCreate {
-  /** O corpo do pedido (`title` obrigatório). */
+  /** The request body (`title` required). */
   export type Fields = Partial<CampaignDraft>;
 
   export interface Outcome extends RestOutcome {

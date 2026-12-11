@@ -1,78 +1,78 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /products` — uma página de produtos, com filtros (busca, categoria com as descendentes, tags, faixa de
- * preço, situação do estoque, ativo, fornecedor) e o estoque de uma unidade (ou somado).
+ * `GET /products` — a page of products, with filters (search, category with its descendants, tags, price
+ * range, stock status, active, supplier) and the stock of one unit (or summed).
  *
- *   const { page } = await new ProductQuery().search('ração').unit(1).size(50).run(session);
+ *   const { page } = await new ProductQuery().search('food').unit(1).size(50).run(session);
  */
 import { RestAction } from '../rest_action';
 import type { Page, PageSize, RestOutcome, RestReply, RestResponse, RestRoute, SortTerm } from '../rest_types';
 import { CatalogErrors, type ProductRow, type StockFilter } from './catalog_types';
 
-/** Uma página de produtos. */
+/** A page of products. */
 export class ProductQuery extends RestAction<ProductQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/products' };
 
-  /** Busca (sem acento e sem caixa) no nome, SKU, EAN e categoria. */
+  /** Search (accent- and case-insensitive) in the name, SKU, EAN and category. */
   search(search: string | undefined): this {
     this.queryParams['q'] = search || undefined;
     return this;
   }
 
-  /** Só a categoria e as descendentes. */
+  /** Only the category and its descendants. */
   category(category: number | undefined): this {
     this.queryParams['category'] = category;
     return this;
   }
 
-  /** Só os produtos com todas as tags. */
+  /** Only products with all the tags. */
   tags(tags: readonly string[]): this {
     this.queryParams['tags'] = tags.length ? tags.join(',') : undefined;
     return this;
   }
 
-  /** Faixa de preço, em reais. */
+  /** Price range, in reais. */
   price(min: number, max: number): this {
     this.queryParams['price'] = `${min}..${max}`;
     return this;
   }
 
-  /** Situação do estoque (`alert` = baixo ou zerado). */
+  /** Stock status (`alert` = low or zero). */
   stock(stock: StockFilter | undefined): this {
     this.queryParams['stock'] = stock;
     return this;
   }
 
-  /** Só ativos (`true`), só inativos (`false`) ou todos. */
+  /** Only active (`true`), only inactive (`false`) or all. */
   active(active: boolean | undefined): this {
     this.queryParams['active'] = active === undefined ? undefined : active ? 1 : 0;
     return this;
   }
 
-  /** Unidade do estoque mostrado; sem ela, somado nas unidades. */
+  /** Unit of the stock shown; without it, summed across units. */
   unit(unit: number | undefined): this {
     this.queryParams['unit'] = unit;
     return this;
   }
 
-  /** Só os produtos deste fornecedor. */
+  /** Only this supplier's products. */
   supplier(supplier: number | undefined): this {
     this.queryParams['supplier'] = supplier;
     return this;
   }
 
-  /** Página, a partir de 0. */
+  /** Page, starting at 0. */
   page(page: number): this {
     this.queryParams['page'] = page;
     return this;
   }
-  /** Linhas por página (25, 50 ou 100). */
+  /** Rows per page (25, 50 or 100). */
   size(size: PageSize): this {
     this.queryParams['size'] = size;
     return this;
   }
-  /** Ordem (`id`, `sku`, `name`, `categoryName`, `price`, `cost`, `stock`, `supplierName`, `active`); vazia = a padrão. */
+  /** Order (`id`, `sku`, `name`, `categoryName`, `price`, `cost`, `stock`, `supplierName`, `active`); empty = the default. */
   sort(terms: readonly SortTerm[]): this {
     this.queryParams['sort'] = terms.length ? terms.map((t) => `${t.field}:${t.desc ? 'desc' : 'asc'}`).join(',') : undefined;
     return this;
@@ -93,7 +93,7 @@ export namespace ProductQuery {
   }
 
   export const Errors = {
-    /** Faixa de preço malformada. */
+    /** Malformed price range. */
     PriceRange: CatalogErrors.PriceRange,
   } as const;
 }

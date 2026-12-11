@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config';
 
-// A base da API por ações (montagem do pedido, Outcome, RestError, RestBinary), lida dos fontes.
+// The base of the action API (request building, Outcome, RestError, RestBinary), read from the sources.
 export default defineConfig({
   test: {
     name: 'petshop-shared-api (base)',

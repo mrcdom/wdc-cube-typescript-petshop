@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /customers/:id/history` — atendimentos e compras do tutor (até 100 de cada, mais recentes primeiro).
+ * `GET /customers/:id/history` — the customer's visits and purchases (up to 100 of each, most recent first).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { CustomerErrors, type CustomerHistory } from './customer_types';
 
-/** O histórico do tutor. */
+/** The customer's history. */
 export class CustomerHistoryGet extends RestAction<CustomerHistoryGet.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/customers/:id/history',
   };
 
-  /** O tutor. */
+  /** The customer. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -31,7 +31,7 @@ export class CustomerHistoryGet extends RestAction<CustomerHistoryGet.Outcome> {
 
 export namespace CustomerHistoryGet {
   export interface Outcome extends RestOutcome {
-    /** Atendimentos e compras. */
+    /** Visits and purchases. */
     history: CustomerHistory;
   }
 

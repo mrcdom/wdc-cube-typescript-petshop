@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /services/categories` — as categorias de serviço (o "tipo" da agenda), no idioma do pedido.
+ * `GET /services/categories` — the service categories (the schedule's "type"), in the request's language.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { ServiceCategory } from './schedule_types';
 
-/** As categorias de serviço. */
+/** The service categories. */
 export class ServiceCategoryQuery extends RestAction<ServiceCategoryQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/services/categories' };
 

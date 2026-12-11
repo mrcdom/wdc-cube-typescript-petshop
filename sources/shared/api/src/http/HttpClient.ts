@@ -1,35 +1,35 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O cliente HTTP das ações: um só (`HttpClient.INSTANCE`), substituível. Ele mede o tempo, entrega o pedido ao
- * transporte da plataforma (por padrão, `fetch`: navegador, service worker, Node 18+) e avisa quem quiser das
- * falhas (a apresentação usa o aviso para tratar a sessão vencida). Nada de negócio aqui.
+ * The actions' HTTP client: a single one (`HttpClient.INSTANCE`), replaceable. It measures the time, hands the request to the
+ * platform's transport (by default, `fetch`: browser, service worker, Node 18+) and notifies whoever wants of the
+ * failures (the presentation uses the notice to handle the expired session). No business logic here.
  *
- * Para trocar a plataforma (testes, outro transporte): `HttpClient.INSTANCE = new HttpClient(meuTransporte)`.
+ * To swap the platform (tests, another transport): `HttpClient.INSTANCE = new HttpClient(myTransport)`.
  */
 import { type RestReply, type RestRequest, type Session } from '../rest_types';
 import { RestError } from '../rest_error';
 import { fetchTransport } from './fetch-client';
 
-/** Transporte: envia o pedido e devolve a resposta de sucesso, ou lança `RestError`. */
+/** Transport: sends the request and returns the success response, or throws `RestError`. */
 export type HttpTransport = (request: RestRequest, session: Session, baseUrl: string) => Promise<Omit<RestReply, 'elapsedMs'>>;
 
 const clock = (): number => (globalThis as { performance?: { now(): number } }).performance?.now() ?? Date.now();
 
-/** O cliente HTTP das ações. */
+/** The actions' HTTP client. */
 export class HttpClient {
-  /** A instância que as ações usam. */
+  /** The instance the actions use. */
   static INSTANCE = new HttpClient(fetchTransport);
 
-  /** Base da API quando a sessão não diz outra. */
+  /** API base when the session does not say otherwise. */
   baseUrl = '/api';
 
-  /** Chamado a cada falha (`RestError`), antes de ela chegar a quem chamou. */
+  /** Called on every failure (`RestError`), before it reaches the caller. */
   onFailure: ((error: RestError, session: Session) => void) | undefined;
 
   constructor(readonly transport: HttpTransport) {}
 
-  /** Envia o pedido de uma ação; devolve a resposta com o tempo gasto. Falhas são `RestError`. */
+  /** Sends an action's request; returns the response with the time spent. Failures are `RestError`. */
   async send(request: RestRequest, session: Session): Promise<RestReply> {
     const started = clock();
     try {

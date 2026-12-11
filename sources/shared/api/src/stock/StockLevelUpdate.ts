@@ -1,32 +1,32 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /stock/:productId/:unitId` — altera o mínimo, o lote e a validade do estoque de um produto numa unidade do
- * usuário (os campos ausentes ficam como estão). Só gerentes. Devolve o estoque gravado.
+ * `PUT /stock/:productId/:unitId` — changes the minimum, the batch and the expiry of a product's stock level in one of the
+ * user's units (absent fields stay as they are). Managers only. Returns the saved stock level.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { StockErrors, type StockLevel, type StockLevelChanges } from './stock_types';
 
-/** Altera mínimo, lote e validade do estoque. */
+/** Changes the stock level's minimum, batch and expiry. */
 export class StockLevelUpdate extends RestAction<StockLevelUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/stock/:productId/:unitId' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** O produto. */
+  /** The product. */
   product(id: number): this {
     this.pathParams['productId'] = id;
     return this;
   }
 
-  /** A unidade (do usuário). */
+  /** The unit (one of the user's). */
   unit(id: number): this {
     this.pathParams['unitId'] = id;
     return this;
   }
 
-  /** As alterações (substitui o corpo). */
+  /** The changes (replaces the body). */
   fields(fields: StockLevelUpdate.Fields): this {
     this.body = fields;
     return this;
@@ -42,7 +42,7 @@ export class StockLevelUpdate extends RestAction<StockLevelUpdate.Outcome> {
 }
 
 export namespace StockLevelUpdate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = StockLevelChanges;
 
   export interface Outcome extends RestOutcome {

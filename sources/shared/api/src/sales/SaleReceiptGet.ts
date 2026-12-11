@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /sales/:id/receipt` — o recibo da venda, em HTML (documento inteiro), no idioma da sessão. Arquivo que
- * desce: no cliente, um `RestFile` (`(await action.run(session)).receipt.content.text()`); no servidor, o Resource
- * entrega um `RestBinary` (ver `SaleReceiptGetResource`).
+ * `GET /sales/:id/receipt` — the sale's receipt, in HTML (a whole document), in the session's language. A file that
+ * comes down: on the client, a `RestFile` (`(await action.run(session)).receipt.content.text()`); on the server, the Resource
+ * delivers a `RestBinary` (see `SaleReceiptGetResource`).
  */
 import { RestAction } from '../rest_action';
 import type { RestAccept, RestFile, RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { SaleErrors } from './sale_types';
 
-/** O recibo de uma venda. */
+/** A sale's receipt. */
 export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/sales/:id/receipt' };
   static override readonly accept: RestAccept = 'binary';
 
-  /** A venda. */
+  /** The sale. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -24,7 +24,7 @@ export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome> {
     return this.decoded(reply, { receipt: reply.body as RestFile });
   }
 
-  /** No servidor, o Resource sobrescreve (o corpo é o `RestBinary` que ele montou). */
+  /** On the server, the Resource overrides it (the body is the `RestBinary` it built). */
   override encode(outcome: SaleReceiptGet.Outcome): RestResponse {
     return { status: outcome.status };
   }
@@ -32,7 +32,7 @@ export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome> {
 
 export namespace SaleReceiptGet {
   export interface Outcome extends RestOutcome {
-    /** O recibo (`text/html`). */
+    /** The receipt (`text/html`). */
     receipt: RestFile;
   }
 

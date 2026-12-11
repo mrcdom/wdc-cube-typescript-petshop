@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /reports/:name` — um relatório da unidade (ou da rede) no período. A forma (tabela, árvore ou grafo)
- * depende do relatório.
+ * `GET /reports/:name` — a report of the unit (or of the chain) in the period. The shape (table, tree or graph)
+ * depends on the report.
  *
  *   const { report } = await new ReportGet().name('catalog').unit(1).period('30d').run(session);
  */
@@ -10,35 +10,35 @@ import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { ReportErrors, type ReportData, type ReportName, type ReportPeriod } from './report_types';
 
-/** Um relatório. */
+/** A report. */
 export class ReportGet extends RestAction<ReportGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/reports/:name' };
 
-  /** O relatório. */
+  /** The report. */
   name(name: ReportName): this {
     this.pathParams['name'] = name;
     return this;
   }
 
-  /** A unidade (`null`: todas as do usuário, a rede). */
+  /** The unit (`null`: all of the user's, the chain). */
   unit(unitId: number | null): this {
     this.queryParams['unit'] = unitId ?? undefined;
     return this;
   }
 
-  /** O período. */
+  /** The period. */
   period(period: ReportPeriod): this {
     this.queryParams['period'] = period;
     return this;
   }
 
-  /** O produto do centro (`bought-together`; ausente: o mais vendido). */
+  /** The center product (`bought-together`; absent: the best seller). */
   product(productId: number): this {
     this.queryParams['product'] = productId;
     return this;
   }
 
-  /** O pet (`weight`). */
+  /** The pet (`weight`). */
   pet(petId: number): this {
     this.queryParams['pet'] = petId;
     return this;
@@ -55,7 +55,7 @@ export class ReportGet extends RestAction<ReportGet.Outcome> {
 
 export namespace ReportGet {
   export interface Outcome extends RestOutcome {
-    /** O relatório; a forma (`TableReport`, `TreeReport`, `ReferralsReport`, `BasketReport`) vem do nome. */
+    /** The report; the shape (`TableReport`, `TreeReport`, `ReferralsReport`, `BasketReport`) comes from the name. */
     report: ReportData;
   }
 

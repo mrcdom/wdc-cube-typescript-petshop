@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /pets/:id/photos` — envia fotos do pet (`multipart/form-data`, campo `file`; PNG, JPEG, GIF ou WebP). A primeira vira a principal se não houver. 201 com os arquivos e o pet.
+ * `POST /pets/:id/photos` — uploads photos of the pet (`multipart/form-data`, field `file`; PNG, JPEG, GIF or WebP). The first becomes the main one if there is none. 201 with the files and the pet.
  *
  *   const { files, pet } = await new PetPhotoCreate().id(12).file(blob, 'rex.jpg').run(session);
  */
@@ -11,7 +11,7 @@ import type { Profile } from '../session/session_types';
 import { PetErrors, type PetRow } from './pet_types';
 import { FileErrors, type UploadedFile } from '../files/file_types';
 
-/** Envia fotos do pet. */
+/** Uploads photos of the pet. */
 export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'POST',
@@ -19,18 +19,18 @@ export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome> {
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian', 'groomer'] satisfies Profile[];
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Uma foto (pode chamar mais de uma vez). */
+  /** One photo (may be called more than once). */
   file(content: Blob, fileName: string): this {
     return this.fileField('file', content, fileName);
   }
 
-  /** O formulário inteiro (substitui o corpo; o servidor passa o que recebeu por aqui). */
+  /** The whole form (replaces the body; the server passes what it received through here). */
   form(form: FormData): this {
     this.body = form;
     return this;
@@ -51,9 +51,9 @@ export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome> {
 
 export namespace PetPhotoCreate {
   export interface Outcome extends RestOutcome {
-    /** Os arquivos guardados. */
+    /** The stored files. */
     files: UploadedFile[];
-    /** O pet como ficou (com as fotos novas). */
+    /** The pet as it now stands (with the new photos). */
     pet: PetRow;
   }
 

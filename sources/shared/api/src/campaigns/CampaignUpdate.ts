@@ -1,52 +1,52 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /campaigns/:id` — grava uma campanha ainda não enviada (os campos ausentes ficam como estão). Só gerentes.
- * Devolve a campanha gravada.
+ * `PUT /campaigns/:id` — saves a campaign not yet sent (absent fields stay as they are). Managers only.
+ * Returns the saved campaign.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CampaignErrors, type Campaign, type CampaignDraft, type CampaignStatus } from './campaign_types';
 
-/** Grava uma campanha. */
+/** Saves a campaign. */
 export class CampaignUpdate extends RestAction<CampaignUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/campaigns/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** A campanha. */
+  /** The campaign. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Os campos da campanha; substitui o corpo. */
+  /** The campaign fields; replaces the body. */
   fields(fields: CampaignUpdate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** Título (até 120 letras). */
+  /** Title (up to 120 characters). */
   title(title: string): this {
     return this.bodyField('title', title);
   }
 
-  /** Conteúdo HTML (higienizado no servidor). */
+  /** HTML content (sanitized on the server). */
   html(html: string): this {
     return this.bodyField('html', html);
   }
 
-  /** Filtro do público. */
+  /** Audience filter. */
   audienceFilter(filter: string): this {
     return this.bodyField('audienceFilter', filter);
   }
 
-  /** Banner (`null`: sem banner). */
+  /** Banner (`null`: no banner). */
   bannerId(id: number | null): this {
     return this.bodyField('bannerId', id);
   }
 
-  /** Situação (ao agendar ou enviar, o público fica fixado). */
+  /** Status (when scheduled or sent, the audience is frozen). */
   status(status: CampaignStatus): this {
     return this.bodyField('status', status);
   }

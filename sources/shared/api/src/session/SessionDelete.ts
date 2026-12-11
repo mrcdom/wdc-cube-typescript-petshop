@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /session` — sair. Pública (o token é sem estado: sair é esquecê-lo; o servidor só confirma). 204.
+ * `DELETE /session` — log out. Public (the token is stateless: logging out is forgetting it; the server only confirms). 204.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 
-/** Sair. */
+/** Log out. */
 export class SessionDelete extends RestAction<SessionDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/session' };
   static override readonly profiles: RestProfiles = 'public';

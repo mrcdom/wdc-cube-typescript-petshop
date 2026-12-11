@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /species` — as espécies, com as contagens de raças e de pets.
+ * `GET /species` — the species, with the breed and pet counts.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { SpeciesRow } from './pet_types';
 
-/** As espécies. */
+/** The species. */
 export class SpeciesQuery extends RestAction<SpeciesQuery.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
@@ -25,7 +25,7 @@ export class SpeciesQuery extends RestAction<SpeciesQuery.Outcome> {
 
 export namespace SpeciesQuery {
   export interface Outcome extends RestOutcome {
-    /** As espécies. */
+    /** The species. */
     species: SpeciesRow[];
   }
 }

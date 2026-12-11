@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /sales/:id/payments` — paga o rascunho. A autorização é lenta: 202 com a tarefa que a acompanha
- * (`TaskGet`); a tarefa termina com erro se o cartão for recusado.
+ * `POST /sales/:id/payments` — pays the draft. Authorization is slow: 202 with the task that tracks it
+ * (`TaskGet`); the task finishes with an error if the card is declined.
  *
  *   const { taskId } = await new PaymentAuthorize().id(7).payments([{ method: 'pix', amount: 5000, installments: 1 }]).run(session);
  */
@@ -11,23 +11,23 @@ import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute, Tas
 import type { Profile } from '../session/session_types';
 import { SaleErrors, type SalePayment } from './sale_types';
 
-/** Paga o rascunho. */
+/** Pays the draft. */
 export class PaymentAuthorize extends RestAction<PaymentAuthorize.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/sales/:id/payments' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
-  /** A venda. */
+  /** The sale. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Os pagamentos (a soma fecha com o total da venda). */
+  /** The payments (the sum matches the sale total). */
   payments(payments: readonly SalePayment[]): this {
     return this.bodyField('payments', payments);
   }
 
-  /** O corpo inteiro; substitui o corpo. */
+  /** The whole body; replaces the body. */
   fields(fields: PaymentAuthorize.Fields): this {
     this.body = fields;
     return this;
@@ -43,13 +43,13 @@ export class PaymentAuthorize extends RestAction<PaymentAuthorize.Outcome> {
 }
 
 export namespace PaymentAuthorize {
-  /** O corpo do pedido. */
+  /** The request body. */
   export interface Fields {
     payments: readonly SalePayment[];
   }
 
   export interface Outcome extends RestOutcome {
-    /** A tarefa que acompanha a autorização (`TaskGet`). */
+    /** The task that tracks the authorization (`TaskGet`). */
     taskId: number;
   }
 

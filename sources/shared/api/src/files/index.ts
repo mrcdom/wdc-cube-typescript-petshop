@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `files`: enviar arquivos e o endereço do conteúdo.
+ * Subject `files`: uploading files and the content's address.
  */
 export * from './file_types';
 export { FileCreate } from './FileCreate';

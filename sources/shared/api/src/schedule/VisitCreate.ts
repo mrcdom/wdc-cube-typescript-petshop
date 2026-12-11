@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /visits` — agenda um atendimento (profissional, horário de funcionamento e conflito conferidos). Gerente,
- * recepção e veterinário. 201 com a linha do atendimento.
+ * `POST /visits` — schedules a visit (professional, opening hours and conflicts checked). Manager,
+ * receptionist and veterinarian. 201 with the visit row.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { ScheduleErrors, type NewVisit, type VisitRow } from './schedule_types';
 
-/** Agenda um atendimento. */
+/** Schedules a visit. */
 export class VisitCreate extends RestAction<VisitCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/visits' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
-  /** O pedido de agendamento; substitui o corpo. */
+  /** The scheduling request; replaces the body. */
   fields(fields: VisitCreate.Fields): this {
     this.body = fields;
     return this;
@@ -30,11 +30,11 @@ export class VisitCreate extends RestAction<VisitCreate.Outcome> {
 }
 
 export namespace VisitCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = NewVisit;
 
   export interface Outcome extends RestOutcome {
-    /** O atendimento criado (situação `scheduled`). */
+    /** The created visit (status `scheduled`). */
     visit: VisitRow;
   }
 

@@ -1,24 +1,24 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /files` — envia um ou mais arquivos (`multipart/form-data`, campo `file`). 201 com os registros.
+ * `POST /files` — uploads one or more files (`multipart/form-data`, field `file`). 201 with the records.
  *
- *   const { files: [file] } = await new FileCreate().file(blob, 'exame.pdf').run(session);
+ *   const { files: [file] } = await new FileCreate().file(blob, 'exam.pdf').run(session);
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { FileErrors, type UploadedFile } from './file_types';
 
-/** Envia arquivos. */
+/** Uploads files. */
 export class FileCreate extends RestAction<FileCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/files' };
 
-  /** Um arquivo (pode chamar mais de uma vez). */
+  /** One file (may be called more than once). */
   file(content: Blob, fileName: string): this {
     return this.fileField('file', content, fileName);
   }
 
-  /** O formulário inteiro (substitui o corpo; o servidor passa o que recebeu por aqui). */
+  /** The whole form (replaces the body; the server passes what it received through here). */
   form(form: FormData): this {
     this.body = form;
     return this;

@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /products/:id` — a ficha de um produto, com o estoque de cada unidade. Inexistente:
+ * `GET /products/:id` — a product's record, with the stock of each unit. Nonexistent:
  * `CatalogErrors.ProductNotFound` (404).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { CatalogErrors, type ProductDetail } from './catalog_types';
 
-/** A ficha de um produto. */
+/** A product's record. */
 export class ProductGet extends RestAction<ProductGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/products/:id' };
 
-  /** O produto. */
+  /** The product. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

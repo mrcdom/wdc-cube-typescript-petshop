@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /pets/:id` — altera um pet (os campos ausentes ficam como estão).
+ * `PUT /pets/:id` — changes a pet (absent fields stay as they are).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { PetErrors, type PetFields, type PetRow } from './pet_types';
 
-/** Altera um pet. */
+/** Changes a pet. */
 export class PetUpdate extends RestAction<PetUpdate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'PUT',
@@ -16,13 +16,13 @@ export class PetUpdate extends RestAction<PetUpdate.Outcome> {
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Os campos a alterar (substitui o corpo). */
+  /** The fields to change (replaces the body). */
   fields(fields: PetUpdate.Fields): this {
     this.body = fields;
     return this;
@@ -38,11 +38,11 @@ export class PetUpdate extends RestAction<PetUpdate.Outcome> {
 }
 
 export namespace PetUpdate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = Partial<PetFields>;
 
   export interface Outcome extends RestOutcome {
-    /** O pet como ficou. */
+    /** The pet as it now stands. */
     pet: PetRow;
   }
 

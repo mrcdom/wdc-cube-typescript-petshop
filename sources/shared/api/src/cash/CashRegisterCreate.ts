@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /cash-registers` — abre o caixa de hoje numa unidade do usuário, com o valor de abertura. 201 com o caixa.
+ * `POST /cash-registers` — opens today's cash register in one of the user's units, with the opening amount. 201 with the register.
  *
  *   const { register } = await new CashRegisterCreate().unit(1).opening(20_000).run(session);
  */
@@ -10,22 +10,22 @@ import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } fr
 import type { Profile } from '../session/session_types';
 import { CashErrors, type CashSummary } from './cash_types';
 
-/** Abre o caixa de hoje numa unidade do usuário, com o valor de abertura. */
+/** Opens today's cash register in one of the user's units, with the opening amount. */
 export class CashRegisterCreate extends RestAction<CashRegisterCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
-  /** A unidade. */
+  /** The unit. */
   unit(unitId: number): this {
     return this.bodyField('unitId', unitId);
   }
 
-  /** O dinheiro na gaveta ao abrir, em centavos. */
+  /** The cash in the drawer at opening, in cents. */
   opening(opening: number): this {
     return this.bodyField('opening', opening);
   }
 
-  /** O corpo inteiro; substitui o corpo. */
+  /** The whole body; replaces the body. */
   fields(fields: CashRegisterCreate.Fields): this {
     this.body = fields;
     return this;
@@ -41,14 +41,14 @@ export class CashRegisterCreate extends RestAction<CashRegisterCreate.Outcome> {
 }
 
 export namespace CashRegisterCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export interface Fields {
     unitId: number;
     opening: number;
   }
 
   export interface Outcome extends RestOutcome {
-    /** O caixa, com os totais. */
+    /** The cash register, with the totals. */
     register: CashSummary;
   }
 

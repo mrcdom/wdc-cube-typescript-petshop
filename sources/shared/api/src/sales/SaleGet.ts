@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /sales/:id` — uma venda, com os itens.
+ * `GET /sales/:id` — a sale, with the items.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { SaleErrors, type SaleDetail } from './sale_types';
 
-/** Uma venda, com os itens. */
+/** A sale, with the items. */
 export class SaleGet extends RestAction<SaleGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/sales/:id' };
 
-  /** A venda. */
+  /** The sale. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -28,7 +28,7 @@ export class SaleGet extends RestAction<SaleGet.Outcome> {
 
 export namespace SaleGet {
   export interface Outcome extends RestOutcome {
-    /** A venda, com os itens. */
+    /** The sale, with the items. */
     sale: SaleDetail;
   }
 

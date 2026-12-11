@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /customers` — cadastra um tutor (CPF válido e único, ao menos um telefone). 201 com a linha do tutor.
+ * `POST /customers` — registers a customer (valid and unique CPF, at least one phone). 201 with the customer row.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CustomerErrors, type CustomerFields, type CustomerRow } from './customer_types';
 
-/** Cadastra um tutor. */
+/** Registers a customer. */
 export class CustomerCreate extends RestAction<CustomerCreate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'POST',
@@ -16,7 +16,7 @@ export class CustomerCreate extends RestAction<CustomerCreate.Outcome> {
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
-  /** Os campos (substitui o corpo). */
+  /** The fields (replaces the body). */
   fields(fields: CustomerCreate.Fields): this {
     this.body = fields;
     return this;
@@ -32,11 +32,11 @@ export class CustomerCreate extends RestAction<CustomerCreate.Outcome> {
 }
 
 export namespace CustomerCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = CustomerFields;
 
   export interface Outcome extends RestOutcome {
-    /** O tutor criado. */
+    /** The created customer. */
     customer: CustomerRow;
   }
 

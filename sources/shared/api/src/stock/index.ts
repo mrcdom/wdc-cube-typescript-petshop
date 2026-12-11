@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `stock`: o estoque das unidades, os movimentos e o inventário.
+ * Subject `stock`: the units' stock, the movements and the inventory.
  */
 export * from './stock_types';
 export { InventoryCreate } from './InventoryCreate';

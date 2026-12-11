@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /stock/movements` — lança um movimento (entrada, saída ou ajuste; o ajuste pode ser negativo) de um
- * produto numa unidade do usuário. 201 com o estoque como ficou.
+ * `POST /stock/movements` — posts a movement (in, out or adjustment; the adjustment may be negative) of a
+ * product in one of the user's units. 201 with the stock level as it now stands.
  *
  *   const { level } = await new StockMovementCreate().unitId(1).productId(7).kind('in').quantity(10).run(session);
  */
@@ -12,33 +12,33 @@ import type { Profile } from '../session/session_types';
 import { CatalogErrors } from '../catalog/catalog_types';
 import { StockErrors, type MovementKind, type StockLevel } from './stock_types';
 
-/** Lança um movimento de estoque. */
+/** Posts a stock movement. */
 export class StockMovementCreate extends RestAction<StockMovementCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/stock/movements' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
-  /** Todos os campos (substitui o corpo). */
+  /** All the fields (replaces the body). */
   fields(fields: StockMovementCreate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** A unidade (do usuário). */
+  /** The unit (one of the user's). */
   unitId(unitId: number): this {
     return this.bodyField('unitId', unitId);
   }
 
-  /** O produto. */
+  /** The product. */
   productId(productId: number): this {
     return this.bodyField('productId', productId);
   }
 
-  /** Entrada, saída ou ajuste. */
+  /** In, out or adjustment. */
   kind(kind: MovementKind): this {
     return this.bodyField('kind', kind);
   }
 
-  /** Quantidade (no ajuste, pode ser negativa; nunca zero). */
+  /** Quantity (in an adjustment, may be negative; never zero). */
   quantity(quantity: number): this {
     return this.bodyField('quantity', quantity);
   }
@@ -53,11 +53,11 @@ export class StockMovementCreate extends RestAction<StockMovementCreate.Outcome>
 }
 
 export namespace StockMovementCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = { unitId: number; productId: number; kind: MovementKind; quantity: number };
 
   export interface Outcome extends RestOutcome {
-    /** O estoque como ficou. */
+    /** The stock level as it now stands. */
     level: StockLevel;
   }
 

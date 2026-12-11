@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O pedaço da Fetch API que a `api/` usa, declarado à mão: o pacote compila sem a biblioteca do DOM (nada de
- * `document`, `window`...) e sem os tipos do Node, e roda onde há `fetch` (navegador, service worker, Node 18+).
- * Este arquivo só existe na compilação da `api/` (não vai para lib/); quem consome o pacote tem as declarações
- * completas da sua plataforma, que são compatíveis com estas.
+ * The slice of the Fetch API that `api/` uses, declared by hand: the package compiles without the DOM library (no
+ * `document`, `window`...) and without the Node types, and runs wherever there is `fetch` (browser, service worker, Node 18+).
+ * This file only exists in the compilation of `api/` (it does not go to lib/); whoever consumes the package has the complete
+ * declarations of their platform, which are compatible with these.
  */
 
 interface Blob {

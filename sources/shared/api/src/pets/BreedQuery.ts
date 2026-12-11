@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /breeds` — as raças (de uma espécie, ou todas), com a contagem de pets.
+ * `GET /breeds` — the breeds (of one species, or all), with the pet count.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { BreedRow } from './pet_types';
 
-/** As raças. */
+/** The breeds. */
 export class BreedQuery extends RestAction<BreedQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/breeds' };
 
-  /** Só as da espécie. */
+  /** Only those of the species. */
   species(species: string | undefined): this {
     this.queryParams['species'] = species;
     return this;
@@ -28,7 +28,7 @@ export class BreedQuery extends RestAction<BreedQuery.Outcome> {
 
 export namespace BreedQuery {
   export interface Outcome extends RestOutcome {
-    /** As raças. */
+    /** The breeds. */
     breeds: BreedRow[];
   }
 }

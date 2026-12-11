@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A API REST do pet shop por ações. Ver docs/plan-action-api.md.
+ * The pet shop REST API as actions. See docs/plan-action-api.md.
  */
 export * from './rest_types';
 export * from './rest_error';
@@ -9,7 +9,7 @@ export { RestAction, RestUrlAction, type OutcomeFields, type QueryValue, type Re
 export { HttpClient, type HttpTransport } from './http/HttpClient';
 export { fetchTransport } from './http/fetch-client';
 
-// :: Assuntos
+// :: Subjects
 export * from './session/index';
 export * from './files/index';
 export * from './units/index';

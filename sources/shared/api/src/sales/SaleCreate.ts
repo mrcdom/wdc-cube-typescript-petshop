@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /sales` — abre um rascunho (o carrinho do PDV) numa unidade do usuário. 201 com a venda.
+ * `POST /sales` — opens a draft (the POS cart) in one of the user's units. 201 with the sale.
  *
  *   const { sale } = await new SaleCreate().unit(1).customer(null).run(session);
  */
@@ -10,22 +10,22 @@ import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } fr
 import type { Profile } from '../session/session_types';
 import { SaleErrors, type SaleDetail } from './sale_types';
 
-/** Abre um rascunho. */
+/** Opens a draft. */
 export class SaleCreate extends RestAction<SaleCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/sales' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
-  /** A unidade. */
+  /** The unit. */
   unit(unitId: number): this {
     return this.bodyField('unitId', unitId);
   }
 
-  /** O cliente (`null`: sem cliente). */
+  /** The customer (`null`: no customer). */
   customer(customerId: number | null): this {
     return this.bodyField('customerId', customerId);
   }
 
-  /** O corpo inteiro; substitui o corpo. */
+  /** The whole body; replaces the body. */
   fields(fields: SaleCreate.Fields): this {
     this.body = fields;
     return this;
@@ -41,14 +41,14 @@ export class SaleCreate extends RestAction<SaleCreate.Outcome> {
 }
 
 export namespace SaleCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export interface Fields {
     unitId: number;
     customerId?: number | null | undefined;
   }
 
   export interface Outcome extends RestOutcome {
-    /** A venda, com os itens. */
+    /** The sale, with the items. */
     sale: SaleDetail;
   }
 

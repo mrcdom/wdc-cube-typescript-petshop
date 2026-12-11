@@ -1,23 +1,23 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `pets` (recursos `/pets` — vacinas, prontuário, fotos, genealogia — e a taxonomia `/species`, `/breeds`):
- * as entidades, as linhas da API, o que se grava e os erros comuns às ações do assunto.
+ * Subject `pets` (resources `/pets` — vaccines, medical notes, photos, pedigree — and the taxonomy `/species`, `/breeds`):
+ * the entities, the API rows, what gets saved and the errors common to the subject's actions.
  */
 import { restError, RestErrors } from '../rest_error';
 
-/** Porte do animal (também a chave da tabela de preços). */
+/** Animal size (also the key of the price table). */
 export const SIZES = ['S', 'M', 'L', 'XL'] as const;
-/** Porte do animal. */
+/** Animal size. */
 export type AnimalSize = (typeof SIZES)[number];
 
-/** Espécie. */
+/** Species. */
 export interface Species {
   id: string;
   name: string;
 }
 
-/** Raça. */
+/** Breed. */
 export interface Breed {
   id: number;
   speciesId: string;
@@ -37,7 +37,7 @@ export interface Pet {
   coat: string;
   birth: string | null;
   neutered: boolean;
-  /** Pesagens, em gramas. */
+  /** Weighings, in grams. */
   weights: { date: string; grams: number }[];
   photoIds: number[];
   mainPhotoId: number | null;
@@ -46,7 +46,7 @@ export interface Pet {
   allergies: string;
 }
 
-/** Vacina aplicada. */
+/** Applied vaccine. */
 export interface Vaccine {
   id: number;
   petId: number;
@@ -56,18 +56,18 @@ export interface Vaccine {
   next: string | null;
 }
 
-/** Anotação do prontuário. */
+/** Medical note. */
 export interface MedicalNote {
   id: number;
   petId: number;
   date: string;
   vetId: number;
-  /** HTML sanitizado na entrada. */
+  /** HTML sanitized on input. */
   html: string;
   attachmentIds: number[];
 }
 
-/** Linha de pet da API: o cadastro com os nomes do tutor, da espécie e da raça, e a foto. */
+/** The API's pet row: the record with the names of the customer, species and breed, and the photo. */
 export type PetRow = Pet & {
   customerName: string;
   speciesName: string;
@@ -75,16 +75,16 @@ export type PetRow = Pet & {
   photoUrl: string;
 };
 
-/** Anotação do prontuário com o nome de quem escreveu. */
+/** Medical note with the name of its author. */
 export type MedicalNoteRow = MedicalNote & { vetName: string };
 
-/** Espécie com as contagens (`/species`). */
+/** Species with the counts (`/species`). */
 export type SpeciesRow = Species & { breedCount: number; petCount: number };
 
-/** Raça com a contagem de pets (`/breeds`). */
+/** Breed with the pet count (`/breeds`). */
 export type BreedRow = Breed & { petCount: number };
 
-/** Nó da genealogia (até 3 gerações acima). */
+/** Pedigree node (up to 3 generations above). */
 export interface PedigreeNode {
   id: number;
   name: string;
@@ -96,7 +96,7 @@ export interface PedigreeNode {
   mother: PedigreeNode | null;
 }
 
-/** Filho na genealogia. */
+/** Offspring in the pedigree. */
 export interface PedigreeChild {
   id: number;
   name: string;
@@ -105,10 +105,10 @@ export interface PedigreeChild {
   photoUrl: string;
 }
 
-/** A genealogia do pet: ele, os ascendentes e os filhos. */
+/** The pet's pedigree: the pet, its ancestors and its offspring. */
 export type Pedigree = PedigreeNode & { children: PedigreeChild[] };
 
-/** Campos do cadastro do pet. */
+/** Pet registration fields. */
 export interface PetFields {
   customerId: number;
   name: string;
@@ -127,7 +127,7 @@ export interface PetFields {
   motherId?: number | null;
 }
 
-/** Vacina a salvar (sem id: nova). */
+/** Vaccine to save (without id: new). */
 export interface VaccineFields {
   id?: number;
   name: string;
@@ -137,16 +137,16 @@ export interface VaccineFields {
 }
 
 /**
- * Erros do assunto. Os específicos têm `reason`; os de validação de campo são o genérico `RestErrors.Validation` (a
- * mensagem diz qual campo).
+ * The subject's errors. The specific ones have a `reason`; field validation errors are the generic `RestErrors.Validation` (the
+ * message says which field).
  */
 export const PetErrors = {
-  /** O pet não existe. */
-  NotFound: restError(404, 'not_found', 'pets.pet_not_found', 'pet inexistente'),
-  /** O pet tem atendimentos e não pode ser excluído. */
-  InUse: restError(409, 'conflict', 'pets.pet_in_use', 'pet com atendimentos'),
-  /** Só veterinário ou gerente escreve no prontuário. */
-  RecordVetOnly: restError(403, 'forbidden', 'pets.record_vet_only', 'prontuário só para veterinário ou gerente'),
-  /** Campo inválido (tutor, espécie, raça, pais, datas, pesos, fotos, vacinas, anexos): genérico. */
+  /** The pet does not exist. */
+  NotFound: restError(404, 'not_found', 'pets.pet_not_found', 'pet does not exist'),
+  /** The pet has visits and cannot be deleted. */
+  InUse: restError(409, 'conflict', 'pets.pet_in_use', 'pet with visits'),
+  /** Only a veterinarian or manager writes in the medical notes. */
+  RecordVetOnly: restError(403, 'forbidden', 'pets.record_vet_only', 'medical notes only for veterinarian or manager'),
+  /** Invalid field (customer, species, breed, parents, dates, weights, photos, vaccines, attachments): generic. */
   Invalid: RestErrors.Validation,
 } as const;

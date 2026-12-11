@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id` — um pet (a linha, com tutor, espécie, raça e foto).
+ * `GET /pets/:id` — a pet (the row, with customer, species, breed and photo).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { PetErrors, type PetRow } from './pet_types';
 
-/** Um pet. */
+/** A pet. */
 export class PetGet extends RestAction<PetGet.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/pets/:id',
   };
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -31,7 +31,7 @@ export class PetGet extends RestAction<PetGet.Outcome> {
 
 export namespace PetGet {
   export interface Outcome extends RestOutcome {
-    /** O pet. */
+    /** The pet. */
     pet: PetRow;
   }
 

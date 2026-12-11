@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets` — página de pets, com busca (nome, tutor, raça, espécie), espécie, porte e tutor.
+ * `GET /pets` — a page of pets, with search (name, customer, breed, species), species, size and customer.
  *
  *   const { page } = await new PetQuery().species('cat').size(25).sort([{ field: 'name', desc: false }]).run(session);
  */
@@ -11,47 +11,47 @@ import { RestErrors } from '../rest_error';
 import type { AnimalSize, PetRow } from './pet_types';
 import { sortQuery } from '../customers/sort_query';
 
-/** Página de pets. */
+/** A page of pets. */
 export class PetQuery extends RestAction<PetQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/pets' };
 
-  /** Busca: todas as palavras no nome, tutor, raça ou espécie. */
+  /** Search: all the words in the name, customer, breed or species. */
   search(search: string | undefined): this {
     this.queryParams['q'] = search;
     return this;
   }
 
-  /** Só os da espécie. */
+  /** Only those of the species. */
   species(species: string | undefined): this {
     this.queryParams['species'] = species;
     return this;
   }
 
-  /** Só os do porte (`porte`; `size` é o tamanho da página). */
+  /** Only those of the animal size (`animalSize`; `size` is the page size). */
   animalSize(animalSize: AnimalSize | undefined): this {
     this.queryParams['animalSize'] = animalSize;
     return this;
   }
 
-  /** Só os do tutor. */
+  /** Only the customer's. */
   customer(customer: number | undefined): this {
     this.queryParams['customer'] = customer;
     return this;
   }
 
-  /** Página a partir de 0 (acima da última, a última). */
+  /** Page starting at 0 (beyond the last, the last). */
   page(page: number): this {
     this.queryParams['page'] = page;
     return this;
   }
 
-  /** Linhas por página (25, 50 ou 100). */
+  /** Rows per page (25, 50 or 100). */
   size(size: PageSize): this {
     this.queryParams['size'] = size;
     return this;
   }
 
-  /** Ordenação (campos da lista); vazia, a padrão. */
+  /** Sorting (list fields); empty, the default. */
   sort(terms: readonly SortTerm[]): this {
     this.queryParams['sort'] = sortQuery(terms);
     return this;
@@ -68,7 +68,7 @@ export class PetQuery extends RestAction<PetQuery.Outcome> {
 
 export namespace PetQuery {
   export interface Outcome extends RestOutcome {
-    /** A página. */
+    /** The page. */
     page: Page<PetRow>;
   }
 

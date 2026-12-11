@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /cash-registers` — os caixas da unidade: os dos últimos 30 dias, ou só o da data dada. Mais novo primeiro.
+ * `GET /cash-registers` — the unit's cash registers: those of the last 30 days, or only the given date's. Newest first.
  *
  *   const { registers } = await new CashRegisterQuery().unit(1).date('2026-12-10').run(session);
  */
@@ -9,17 +9,17 @@ import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { CashSummary } from './cash_types';
 
-/** Os caixas da unidade. */
+/** The unit's cash registers. */
 export class CashRegisterQuery extends RestAction<CashRegisterQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/cash-registers' };
 
-  /** A unidade (`unidade`); ausente: a primeira do usuário. */
+  /** The unit (`unit`); absent: the user's first. */
   unit(unitId: number | undefined): this {
     this.queryParams['unit'] = unitId;
     return this;
   }
 
-  /** Só o caixa da data (`data`, ISO). */
+  /** Only the register of the date (`date`, ISO). */
   date(date: string | undefined): this {
     this.queryParams['date'] = date || undefined;
     return this;
@@ -36,7 +36,7 @@ export class CashRegisterQuery extends RestAction<CashRegisterQuery.Outcome> {
 
 export namespace CashRegisterQuery {
   export interface Outcome extends RestOutcome {
-    /** Os caixas, mais novo primeiro. */
+    /** The registers, newest first. */
     registers: CashSummary[];
   }
 }

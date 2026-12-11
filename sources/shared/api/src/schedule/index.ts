@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `schedule`: agenda (atendimentos, horários livres, linha do tempo) e serviços.
+ * Subject `schedule`: schedule (visits, free slots, timeline) and services.
  */
 export * from './schedule_types';
 export { FreeSlotQuery } from './FreeSlotQuery';

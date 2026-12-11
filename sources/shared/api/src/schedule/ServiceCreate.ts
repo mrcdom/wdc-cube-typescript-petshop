@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /services` — inclui um serviço (sem cor, a da categoria). Só gerentes. 201 com o serviço.
+ * `POST /services` — adds a service (without a color, the category's). Managers only. 201 with the service.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { ScheduleErrors, type Service, type ServiceDraft } from './schedule_types';
 
-/** Inclui um serviço. */
+/** Adds a service. */
 export class ServiceCreate extends RestAction<ServiceCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/services' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** Os campos do serviço; substitui o corpo. */
+  /** The service fields; replaces the body. */
   fields(fields: ServiceCreate.Fields): this {
     this.body = fields;
     return this;
@@ -29,7 +29,7 @@ export class ServiceCreate extends RestAction<ServiceCreate.Outcome> {
 }
 
 export namespace ServiceCreate {
-  /** O corpo do pedido (`color` opcional: sem ela, a da categoria). */
+  /** The request body (`color` optional: without it, the category's). */
   export type Fields = Omit<ServiceDraft, 'color'> & { color?: string };
 
   export interface Outcome extends RestOutcome {

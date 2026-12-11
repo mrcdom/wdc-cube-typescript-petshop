@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /products/:id` — exclui um produto sem vendas (204); com vendas, só o desativa (200 com
- * `{ deactivated: true }`). Só gerentes.
+ * `DELETE /products/:id` — deletes a product without sales (204); with sales, only deactivates it (200 with
+ * `{ deactivated: true }`). Managers only.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors } from './catalog_types';
 
-/** Exclui (ou desativa) um produto. */
+/** Deletes (or deactivates) a product. */
 export class ProductDelete extends RestAction<ProductDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/products/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** O produto. */
+  /** The product. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -31,7 +31,7 @@ export class ProductDelete extends RestAction<ProductDelete.Outcome> {
 
 export namespace ProductDelete {
   export interface Outcome extends RestOutcome {
-    /** Tinha vendas: foi só desativado. */
+    /** It had sales: it was only deactivated. */
     deactivated: boolean;
   }
 

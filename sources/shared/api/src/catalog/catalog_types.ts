@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `catalog` (recursos `/products`, `/categories` e `/tags`): o produto, as linhas e a ficha que a API
- * devolve, o que se grava, as categorias (a ontologia), as tags, o resultado da importação e os erros do assunto.
+ * Subject `catalog` (resources `/products`, `/categories` and `/tags`): the product, the rows and the record the API
+ * returns, what gets saved, the categories (the ontology), the tags, the import result and the subject's errors.
  */
 import { restError, RestErrors } from '../rest_error';
 import type { StockLevel, StockStatus } from '../stock/stock_types';
 
-/** Categoria de produto (árvore, com o modelo da ontologia). */
+/** Product category (a tree, with the ontology model). */
 export interface Category {
   id: number;
   parentId: number | null;
@@ -16,118 +16,118 @@ export interface Category {
   relations: { kind: 'is_a' | 'compatible_with'; targetId: number }[];
 }
 
-/** Produto. */
+/** Product. */
 export interface Product {
   id: number;
   sku: string;
   ean: string;
   name: string;
-  /** Tipo e marca, sem variante nem tamanho (o nome curto, para gráficos e nuvens); os cadastrados à mão não têm. */
+  /** Kind and brand, without variant or size (the short name, for charts and clouds); hand-entered ones have none. */
   line?: string;
   categoryId: number;
   tags: string[];
-  /** Centavos. */
+  /** Cents. */
   price: number;
-  /** Centavos. */
+  /** Cents. */
   cost: number;
   supplierId: number;
   active: boolean;
 }
 
-/** Produto como a lista o recebe: com categoria, fornecedor e estoque da unidade. */
+/** Product as the list receives it: with category, supplier and the unit's stock. */
 export interface ProductRow extends Product {
   categoryName: string;
-  /** Caminho da raiz até a categoria do produto. */
+  /** Path from the root to the product's category. */
   categoryPath: string[];
   supplierName: string;
   stock: number;
   minimum: number;
   stockStatus: StockStatus;
-  /** Imagem gerada, relativa à base da API (`img/product/1.svg`). */
+  /** Generated image, relative to the API base (`img/product/1.svg`). */
   imageUrl: string;
 }
 
-/** Estoque de uma unidade, na ficha do produto. */
+/** Stock of one unit, in the product record. */
 export interface ProductLevel extends StockLevel {
   unitName: string;
   status: StockStatus;
 }
 
-/** Produto na ficha: a linha e o estoque de cada unidade. */
+/** Product in the record: the row and the stock of each unit. */
 export interface ProductDetail extends ProductRow {
   levels: ProductLevel[];
 }
 
-/** Campos que a ficha grava (inclusão e alteração). */
+/** Fields the record saves (creation and update). */
 export interface ProductDraft {
   name: string;
   ean: string;
   categoryId: number;
   supplierId: number;
   tags: string[];
-  /** Centavos. */
+  /** Cents. */
   price: number;
-  /** Centavos. */
+  /** Cents. */
   cost: number;
   active: boolean;
 }
 
-/** Filtro de estoque da lista de produtos: `alert` = baixo ou zerado. */
+/** Stock filter of the product list: `alert` = low or zero. */
 export type StockFilter = StockStatus | 'alert';
 
-/** Categoria com a contagem de produtos (dela e das descendentes). */
+/** Category with the product count (its own and its descendants'). */
 export interface CategoryRow extends Category {
   productCount: number;
 }
 
-/** Tag com o nome e a contagem de produtos. */
+/** Tag with the name and the product count. */
 export interface TagRow {
   tag: string;
   label: string;
   count: number;
 }
 
-/** Resultado da importação de planilha. */
+/** Spreadsheet import result. */
 export interface ImportResult {
   created: number;
   updated: number;
   errors: { line: number; message: string }[];
 }
 
-/** Erros do assunto (os de validação genérica de campo são `RestErrors.Validation`). */
+/** The subject's errors (generic field validation errors are `RestErrors.Validation`). */
 export const CatalogErrors = {
-  /** O produto não existe. */
-  ProductNotFound: restError(404, 'not_found', 'catalog.product_not_found', 'produto inexistente'),
-  /** Faixa de preço malformada (`a..b`, com a ≤ b). */
-  PriceRange: restError(400, 'bad_request', 'catalog.price_range', 'faixa de preço malformada'),
-  /** A categoria do produto não existe. */
-  CategoryMissing: restError(422, 'validation', 'catalog.category_missing', 'categoria inexistente'),
-  /** A categoria do produto tem subcategorias (produto só em folha). */
-  CategoryNotLeaf: restError(422, 'validation', 'catalog.category_not_leaf', 'categoria não é folha'),
-  /** EAN com dígito verificador errado. */
-  EanInvalid: restError(422, 'validation', 'catalog.ean_invalid', 'EAN inválido'),
-  /** O EAN já é de outro produto. */
-  EanTaken: restError(409, 'conflict', 'catalog.ean_taken', 'EAN de outro produto'),
-  /** O fornecedor do produto não existe. */
-  SupplierMissing: restError(422, 'validation', 'catalog.supplier_missing', 'fornecedor inexistente'),
-  /** Tag fora do formato (minúsculas, dígitos, `-` e `_`). */
-  TagInvalid: restError(422, 'validation', 'catalog.tag_invalid', 'tag inválida'),
-  /** O envio da importação não tem o arquivo no campo `file`. */
-  FileField: restError(400, 'bad_request', 'catalog.file_field', 'sem arquivo no campo file'),
-  /** A planilha está vazia. */
-  FileEmpty: restError(422, 'validation', 'catalog.file_empty', 'planilha vazia'),
-  /** Falta uma coluna obrigatória no cabeçalho da planilha. */
-  ColumnMissing: restError(422, 'validation', 'catalog.column_missing', 'coluna obrigatória ausente'),
-  /** Ids de categoria repetidos no modelo. */
-  CategoryIdsRepeated: restError(422, 'validation', 'catalog.category_ids_repeated', 'ids de categoria repetidos'),
-  /** A categoria pai não está no modelo. */
-  ParentMissing: restError(422, 'validation', 'catalog.parent_missing', 'categoria pai ausente'),
-  /** O destino de uma relação não está no modelo. */
-  RelationMissing: restError(422, 'validation', 'catalog.relation_missing', 'destino de relação ausente'),
-  /** Ciclo na árvore de categorias. */
-  Cycle: restError(422, 'validation', 'catalog.cycle', 'ciclo na árvore'),
-  /** O modelo tira uma categoria que tem produtos. */
-  CategoryInUse: restError(409, 'conflict', 'catalog.category_in_use', 'categoria com produtos'),
-  /** Campo inválido: genérico. */
+  /** The product does not exist. */
+  ProductNotFound: restError(404, 'not_found', 'catalog.product_not_found', 'product does not exist'),
+  /** Malformed price range (`a..b`, with a ≤ b). */
+  PriceRange: restError(400, 'bad_request', 'catalog.price_range', 'malformed price range'),
+  /** The product's category does not exist. */
+  CategoryMissing: restError(422, 'validation', 'catalog.category_missing', 'category does not exist'),
+  /** The product's category has subcategories (products only on leaves). */
+  CategoryNotLeaf: restError(422, 'validation', 'catalog.category_not_leaf', 'category is not a leaf'),
+  /** EAN with a wrong check digit. */
+  EanInvalid: restError(422, 'validation', 'catalog.ean_invalid', 'invalid EAN'),
+  /** The EAN already belongs to another product. */
+  EanTaken: restError(409, 'conflict', 'catalog.ean_taken', 'EAN of another product'),
+  /** The product's supplier does not exist. */
+  SupplierMissing: restError(422, 'validation', 'catalog.supplier_missing', 'supplier does not exist'),
+  /** Tag out of format (lowercase letters, digits, `-` and `_`). */
+  TagInvalid: restError(422, 'validation', 'catalog.tag_invalid', 'invalid tag'),
+  /** The import upload has no file in the `file` field. */
+  FileField: restError(400, 'bad_request', 'catalog.file_field', 'no file in the file field'),
+  /** The spreadsheet is empty. */
+  FileEmpty: restError(422, 'validation', 'catalog.file_empty', 'empty spreadsheet'),
+  /** A required column is missing from the spreadsheet header. */
+  ColumnMissing: restError(422, 'validation', 'catalog.column_missing', 'required column missing'),
+  /** Repeated category ids in the model. */
+  CategoryIdsRepeated: restError(422, 'validation', 'catalog.category_ids_repeated', 'repeated category ids'),
+  /** The parent category is not in the model. */
+  ParentMissing: restError(422, 'validation', 'catalog.parent_missing', 'parent category missing'),
+  /** The target of a relation is not in the model. */
+  RelationMissing: restError(422, 'validation', 'catalog.relation_missing', 'relation target missing'),
+  /** Cycle in the category tree. */
+  Cycle: restError(422, 'validation', 'catalog.cycle', 'cycle in the tree'),
+  /** The model removes a category that has products. */
+  CategoryInUse: restError(409, 'conflict', 'catalog.category_in_use', 'category with products'),
+  /** Invalid field: generic. */
   Invalid: RestErrors.Validation,
 } as const;

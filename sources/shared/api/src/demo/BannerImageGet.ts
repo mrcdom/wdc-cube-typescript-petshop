@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/banner/:file` — o banner gerado de uma campanha (pelo id do banner ou da campanha). Ação de endereço:
+ * `GET /img/banner/:file` — a campaign's generated banner (by the banner's or the campaign's id). Address action:
  * `new BannerImageGet().id(1).url(session)`.
  */
 import type { RestRoute } from '../rest_types';
 import { DemoErrors } from './demo_types';
 import { SvgImageAction, type ImageOutcome } from './images';
 
-/** O banner gerado de uma campanha (pelo id do banner ou da campanha). */
+/** A campaign's generated banner (by the banner's or the campaign's id). */
 export class BannerImageGet extends SvgImageAction<BannerImageGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/banner/:file' };
 
-  /** Largura de exibição (`?w=`, 160 a 800; fora disso, o tamanho natural). */
+  /** Display width (`?w=`, 160 to 800; otherwise, the natural size). */
   width(width: number): this {
     this.queryParams['w'] = width;
     return this;

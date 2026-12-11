@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `cash`: o caixa do dia.
+ * Subject `cash`: the daily cash register.
  */
 export * from './cash_types';
 export { CashMovementCreate } from './CashMovementCreate';

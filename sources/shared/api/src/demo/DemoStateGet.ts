@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /_demo/state` — a origem da base, a configuração, os registros por coleção e o diário. Pública, sem
- * simulação.
+ * `GET /_demo/state` — the origin of the database, the configuration, the records per collection and the journal. Public, no
+ * simulation.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { DemoState } from './demo_types';
 
-/** O estado da base da demonstração. */
+/** The state of the demo database. */
 export class DemoStateGet extends RestAction<DemoStateGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/_demo/state' };
   static override readonly profiles: RestProfiles = 'public';

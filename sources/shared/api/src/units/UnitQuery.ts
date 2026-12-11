@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /units` — as unidades da rede.
+ * `GET /units` — the chain's units.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Unit } from './unit_types';
 
-/** As unidades da rede. */
+/** The chain's units. */
 export class UnitQuery extends RestAction<UnitQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/units' };
 

@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /customers/:id` — altera um tutor (os campos ausentes ficam como estão).
+ * `PUT /customers/:id` — changes a customer (absent fields stay as they are).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CustomerErrors, type CustomerFields, type CustomerRow } from './customer_types';
 
-/** Altera um tutor. */
+/** Changes a customer. */
 export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'PUT',
@@ -16,13 +16,13 @@ export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome> {
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
-  /** O tutor. */
+  /** The customer. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Os campos a alterar (substitui o corpo). */
+  /** The fields to change (replaces the body). */
   fields(fields: CustomerUpdate.Fields): this {
     this.body = fields;
     return this;
@@ -38,11 +38,11 @@ export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome> {
 }
 
 export namespace CustomerUpdate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = Partial<CustomerFields>;
 
   export interface Outcome extends RestOutcome {
-    /** O tutor como ficou. */
+    /** The customer as it now stands. */
     customer: CustomerRow;
   }
 

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `suppliers`: fornecedores e pedidos de compra.
+ * Subject `suppliers`: suppliers and purchase orders.
  */
 export * from './supplier_types';
 export { PurchaseOrderCreate } from './PurchaseOrderCreate';

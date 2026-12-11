@@ -1,42 +1,42 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /cash-registers/:id/movements` — registra uma sangria ou um suprimento no caixa aberto. 201 com o caixa.
+ * `POST /cash-registers/:id/movements` — records a withdrawal or a deposit in the open cash register. 201 with the register.
  *
- *   const { register } = await new CashMovementCreate().id(3).kind('withdrawal').amount(5000).note('banco').run(session);
+ *   const { register } = await new CashMovementCreate().id(3).kind('withdrawal').amount(5000).note('bank').run(session);
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CashErrors, type CashMovementKind, type CashSummary } from './cash_types';
 
-/** Registra uma sangria ou um suprimento no caixa aberto. */
+/** Records a withdrawal or a deposit in the open cash register. */
 export class CashMovementCreate extends RestAction<CashMovementCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers/:id/movements' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
-  /** O caixa. */
+  /** The cash register. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Sangria ou suprimento. */
+  /** Withdrawal or deposit. */
   kind(kind: CashMovementKind): this {
     return this.bodyField('kind', kind);
   }
 
-  /** O valor, em centavos. */
+  /** The amount, in cents. */
   amount(amount: number): this {
     return this.bodyField('amount', amount);
   }
 
-  /** Observação (até 200 letras). */
+  /** Note (up to 200 characters). */
   note(note: string): this {
     return this.bodyField('note', note);
   }
 
-  /** O corpo inteiro; substitui o corpo. */
+  /** The whole body; replaces the body. */
   fields(fields: CashMovementCreate.Fields): this {
     this.body = fields;
     return this;
@@ -52,7 +52,7 @@ export class CashMovementCreate extends RestAction<CashMovementCreate.Outcome> {
 }
 
 export namespace CashMovementCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export interface Fields {
     kind: CashMovementKind;
     amount: number;
@@ -60,7 +60,7 @@ export namespace CashMovementCreate {
   }
 
   export interface Outcome extends RestOutcome {
-    /** O caixa, com os totais. */
+    /** The cash register, with the totals. */
     register: CashSummary;
   }
 

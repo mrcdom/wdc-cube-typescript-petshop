@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /categories` — as categorias, com a contagem de produtos (dela e das descendentes).
+ * `GET /categories` — the categories, with the product count (its own and its descendants').
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { type CategoryRow } from './catalog_types';
 
-/** As categorias. */
+/** The categories. */
 export class CategoryQuery extends RestAction<CategoryQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/categories' };
 

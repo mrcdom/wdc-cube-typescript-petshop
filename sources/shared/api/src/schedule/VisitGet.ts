@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /visits/:id` — um atendimento.
+ * `GET /visits/:id` — a visit.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { ScheduleErrors, type VisitRow } from './schedule_types';
 
-/** Um atendimento. */
+/** A visit. */
 export class VisitGet extends RestAction<VisitGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/visits/:id' };
 
-  /** O atendimento. */
+  /** The visit. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

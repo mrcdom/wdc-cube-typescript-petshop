@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `units`: unidades e usuários (Configurações).
+ * Subject `units`: units and users (Settings).
  */
 export * from './unit_types';
 export { UnitGet } from './UnitGet';

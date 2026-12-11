@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /users/:id` — um usuário. Inexistente: `UnitErrors.UserNotFound` (404).
+ * `GET /users/:id` — a user. Nonexistent: `UnitErrors.UserNotFound` (404).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { User } from './unit_types';
 
-/** Um usuário. */
+/** A user. */
 export class UserGet extends RestAction<UserGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/users/:id' };
 
-  /** O usuário. */
+  /** The user. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

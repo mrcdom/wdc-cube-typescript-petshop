@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `customers`: tutores e CEP.
+ * Subject `customers`: customers and CEP.
  */
 export * from './customer_types';
 export { CepGet } from './CepGet';

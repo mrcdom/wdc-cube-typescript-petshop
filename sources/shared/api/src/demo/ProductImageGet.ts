@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/product/:file` — a imagem gerada de um produto. Ação de endereço: `new ProductImageGet().id(1).url(session)`.
+ * `GET /img/product/:file` — a product's generated image. Address action: `new ProductImageGet().id(1).url(session)`.
  */
 import type { RestRoute } from '../rest_types';
 import { DemoErrors } from './demo_types';
 import { SvgImageAction, type ImageOutcome } from './images';
 
-/** A imagem gerada de um produto. */
+/** A product's generated image. */
 export class ProductImageGet extends SvgImageAction<ProductImageGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/product/:file' };
 }

@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /reports` — os nomes dos relatórios.
+ * `GET /reports` — the report names.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { ReportName } from './report_types';
 
-/** Os relatórios. */
+/** The reports. */
 export class ReportQuery extends RestAction<ReportQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/reports' };
 

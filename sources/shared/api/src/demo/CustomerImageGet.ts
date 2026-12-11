@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/customer/:file` — o avatar gerado de um tutor. Ação de endereço: `new CustomerImageGet().id(1).url(session)`.
+ * `GET /img/customer/:file` — a customer's generated avatar. Address action: `new CustomerImageGet().id(1).url(session)`.
  */
 import type { RestRoute } from '../rest_types';
 import { DemoErrors } from './demo_types';
 import { SvgImageAction, type ImageOutcome } from './images';
 
-/** O avatar gerado de um tutor. */
+/** A customer's generated avatar. */
 export class CustomerImageGet extends SvgImageAction<CustomerImageGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/customer/:file' };
 }

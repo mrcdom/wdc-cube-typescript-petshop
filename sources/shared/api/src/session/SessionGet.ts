@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /session` — a sessão do token (a volta ao aplicativo, F5; reler depois de mudar a unidade ou o usuário).
- * Token ausente ou vencido: `RestErrors.Session` (401).
+ * `GET /session` — the token's session (returning to the app, F5; reread after changing the unit or the user).
+ * Missing or expired token: `RestErrors.Session` (401).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { UserSession } from './session_types';
 
-/** A sessão do token. */
+/** The token's session. */
 export class SessionGet extends RestAction<SessionGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/session' };
 

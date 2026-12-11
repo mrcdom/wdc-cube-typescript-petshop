@@ -1,154 +1,154 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que é comum a toda a API: a sessão de quem chama (`Session`), o resultado de uma ação (`RestOutcome`), o erro
- * estruturado (`RestError` e as suas definições, em `rest_error.ts`), arquivos (`RestBinary` no servidor, `RestFile` no cliente),
- * paginação, ordenação e tarefas lentas. Cada assunto tem o seu `xxx_types.ts`; cada ação, o seu `namespace`.
+ * What is common to the whole API: the caller's session (`Session`), the result of an action (`RestOutcome`), the structured
+ * error (`RestError` and its definitions, in `rest_error.ts`), files (`RestBinary` on the server, `RestFile` on the client),
+ * pagination, sorting and slow tasks. Each subject has its own `xxx_types.ts`; each action, its own `namespace`.
  */
 
-// :: Pedido
+// :: Request
 
-/** Métodos HTTP usados pela API. */
+/** HTTP methods used by the API. */
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-/** Rota de uma ação: método e caminho com parâmetros (`/users/:id`), relativo à base da API. */
+/** An action's route: method and path with parameters (`/users/:id`), relative to the API base. */
 export interface RestRoute {
   readonly method: HttpMethod;
   readonly path: string;
 }
 
 /**
- * Quem pode chamar uma ação: uma lista de perfis, ou `'public'` (sem sessão). Ausente: qualquer sessão aberta.
- * O cliente não usa; o worker e o Nest aplicam (401 `session`, 403 `forbidden`).
+ * Who may call an action: a list of profiles, or `'public'` (no session). Absent: any open session.
+ * The client does not use it; the worker and Nest enforce it (401 `session`, 403 `forbidden`).
  */
 export type RestProfiles = readonly string[] | 'public';
 
-/** Como a resposta de sucesso é lida: JSON (padrão), texto (recibo em HTML) ou arquivo (`RestFile`). */
+/** How the success response is read: JSON (default), text (HTML receipt) or file (`RestFile`). */
 export type RestAccept = 'json' | 'text' | 'binary';
 
 /**
- * O necessário para executar uma ação: o token de acesso, o idioma (as mensagens de erro e os documentos vêm
- * nele) e, se não for a padrão do `HttpClient`, a base da API. O `HttpClient` a converte em cabeçalhos. No
- * servidor, a `ServerSession` do núcleo estende esta com o usuário já validado e o relógio.
+ * What is needed to run an action: the access token, the language (error messages and documents come
+ * in it) and, if not the `HttpClient` default, the API base. The `HttpClient` converts it into headers. On the
+ * server, the core's `ServerSession` extends this one with the already validated user and the clock.
  */
 export interface Session {
-  /** Token de acesso (`Authorization: Bearer`); ausente nas ações públicas (entrar, recuperar a senha). */
+  /** Access token (`Authorization: Bearer`); absent in public actions (log in, recover the password). */
   readonly token?: string | undefined;
-  /** Idioma (`Accept-Language`): `pt-BR`, `en-US`, `it-IT`. */
+  /** Language (`Accept-Language`): `pt-BR`, `en-US`, `it-IT`. */
   readonly locale?: string | undefined;
-  /** Base da API (`/api`, `https://.../api`); ausente: a do `HttpClient`. */
+  /** API base (`/api`, `https://.../api`); absent: the `HttpClient`'s. */
   readonly baseUrl?: string | undefined;
 }
 
-/** O pedido montado por uma ação, pronto para o `HttpClient`. */
+/** The request built by an action, ready for the `HttpClient`. */
 export interface RestRequest {
   readonly method: HttpMethod;
-  /** Caminho já preenchido e com a consulta (`/users/7`, `/customers?q=ana`). */
+  /** Path already filled and with the query (`/users/7`, `/customers?q=ana`). */
   readonly path: string;
-  /** Corpo: JSON (qualquer valor) ou `FormData` (envio de arquivos). */
+  /** Body: JSON (any value) or `FormData` (file upload). */
   readonly body?: unknown;
   readonly accept: RestAccept;
 }
 
-// :: Resposta
+// :: Response
 
 /**
- * O que toda ação devolve: o estado HTTP e o tempo gasto (no cliente, ida e volta; no servidor, a execução). Cada
- * ação estende com os seus campos (`UserGet.Outcome.user`), inclusive o que a API manda em cabeçalho, já convertido:
- * o apresentador nunca lê cabeçalho HTTP.
+ * What every action returns: the HTTP status and the time spent (on the client, the round trip; on the server, the execution). Each
+ * action extends it with its own fields (`UserGet.Outcome.user`), including what the API sends in a header, already converted:
+ * the presenter never reads an HTTP header.
  */
 export interface RestOutcome {
-  /** Estado HTTP (200, 201, 204...). */
+  /** HTTP status (200, 201, 204...). */
   status: number;
-  /** Tempo gasto, em ms. */
+  /** Time spent, in ms. */
   elapsedMs: number;
 }
 
-/** A resposta de sucesso como o cliente a recebe (o `HttpClient` a entrega à ação, que a converte no Outcome). */
+/** The success response as the client receives it (the `HttpClient` hands it to the action, which converts it into the Outcome). */
 export interface RestReply {
   status: number;
-  /** Cabeçalhos, com o nome em minúsculas. */
+  /** Headers, with lowercase names. */
   headers: Readonly<Record<string, string>>;
-  /** JSON lido (ou `undefined` em 204), texto, ou `RestFile` (conforme `RestAccept`). */
+  /** Parsed JSON (or `undefined` on 204), text, or `RestFile` (according to `RestAccept`). */
   body: unknown;
   elapsedMs: number;
 }
 
-/** A resposta que o servidor escreve para um Outcome (a ação a monta em `encode`; o worker e o Nest a escrevem). */
+/** The response the server writes for an Outcome (the action builds it in `encode`; the worker and Nest write it). */
 export interface RestResponse {
   status: number;
-  /** Cabeçalhos extras (campos do Outcome que viajam em cabeçalho). */
+  /** Extra headers (Outcome fields that travel in a header). */
   headers?: Record<string, string>;
-  /** JSON, ou `RestBinary` (arquivo); ausente = sem corpo. */
+  /** JSON, or `RestBinary` (file); absent = no body. */
   body?: unknown;
 }
 
-/** Arquivo que o servidor entrega (CSV, recibo, anexo, imagem): o worker e o Nest o escrevem como está. */
+/** File the server delivers (CSV, receipt, attachment, image): the worker and Nest write it as is. */
 export interface RestBinary {
   readonly bytes: Uint8Array | string;
   readonly contentType: string;
-  /** Nome sugerido (`Content-Disposition: attachment`); ausente = exibido no lugar. */
+  /** Suggested name (`Content-Disposition: attachment`); absent = displayed inline. */
   readonly fileName?: string | undefined;
-  /** Pode ficar em cache (imagens geradas). */
+  /** May be cached (generated images). */
   readonly cache?: boolean | undefined;
 }
 
-/** É um `RestBinary`? (o servidor decide assim entre JSON e arquivo) */
+/** Is it a `RestBinary`? (this is how the server decides between JSON and file) */
 export function isRestBinary(value: unknown): value is RestBinary {
   return typeof value === 'object' && value !== null && 'bytes' in value && 'contentType' in value;
 }
 
-/** Arquivo como o cliente o recebe (ação com `accept = 'binary'`). */
+/** File as the client receives it (action with `accept = 'binary'`). */
 export interface RestFile {
   readonly content: Blob;
   readonly contentType: string;
   readonly fileName?: string | undefined;
 }
 
-// :: Listas
+// :: Lists
 
-/** Linhas por página aceitas pela API (a primeira é o padrão). */
+/** Rows per page accepted by the API (the first is the default). */
 export const PAGE_SIZES = [25, 50, 100] as const;
 
-/** Linhas por página. */
+/** Rows per page. */
 export type PageSize = (typeof PAGE_SIZES)[number];
 
-/** Um termo de ordenação. */
+/** A sort term. */
 export interface SortTerm {
-  /** Campo (nome do recurso na API). */
+  /** Field (the resource's name in the API). */
   field: string;
-  /** Decrescente. */
+  /** Descending. */
   desc: boolean;
 }
 
-/** Resposta paginada da API: `page` a partir de 0. */
+/** Paged API response: `page` starting at 0. */
 export interface Page<T> {
-  /** Itens da página. */
+  /** Items of the page. */
   items: T[];
-  /** Total de itens que atendem aos filtros. */
+  /** Total of items matching the filters. */
   total: number;
-  /** Página, a partir de 0. */
+  /** Page, starting at 0. */
   page: number;
-  /** Itens por página. */
+  /** Items per page. */
   size: number;
 }
 
-// :: Tarefas lentas
+// :: Slow tasks
 
-/** Andamento de uma tarefa lenta do servidor (`/tasks/:id`). */
+/** Progress of a slow server task (`/tasks/:id`). */
 export interface TaskStatus<T = unknown> {
   id: number;
   kind: string;
-  /** De 0 a 1. */
+  /** From 0 to 1. */
   progress: number;
   done: boolean;
-  /** Resultado, quando terminou bem. */
+  /** Result, when it finished well. */
   result?: T;
-  /** Mensagem de falha, quando a tarefa terminou com erro. */
+  /** Failure message, when the task finished with an error. */
   error?: string;
 }
 
-/** Resposta de quem inicia uma tarefa lenta (202). */
+/** Response of whoever starts a slow task (202). */
 export interface TaskStarted {
   taskId: number;
 }

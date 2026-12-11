@@ -1,15 +1,15 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `stock` (recurso `/stock`): o estoque de cada produto em cada unidade, os movimentos (entrada, saída,
- * ajuste), o inventário e os erros do assunto.
+ * Subject `stock` (resource `/stock`): the stock level of each product in each unit, the movements (in, out,
+ * adjustment), the inventory and the subject's errors.
  */
 import { restError, RestErrors } from '../rest_error';
 
-/** Situação do estoque de um produto (na unidade ou somado). */
+/** Stock status of a product (in the unit or summed). */
 export type StockStatus = 'ok' | 'low' | 'out_of_stock';
 
-/** Estoque de um produto numa unidade. */
+/** Stock level of a product in a unit. */
 export interface StockLevel {
   productId: number;
   unitId: number;
@@ -19,7 +19,7 @@ export interface StockLevel {
   expires: string | null;
 }
 
-/** Movimento de estoque. */
+/** Stock movement. */
 export interface StockMovement {
   id: number;
   productId: number;
@@ -30,10 +30,10 @@ export interface StockMovement {
   userId: number;
 }
 
-/** Tipo de movimento. */
+/** Movement kind. */
 export type MovementKind = StockMovement['kind'];
 
-/** Linha de estoque da unidade, com os dados do produto. */
+/** The unit's stock row, with the product data. */
 export interface StockRow extends StockLevel {
   sku: string;
   productName: string;
@@ -41,33 +41,33 @@ export interface StockRow extends StockLevel {
   categoryName: string;
   supplierId: number;
   supplierName: string;
-  /** Centavos. */
+  /** Cents. */
   cost: number;
-  /** Centavos. */
+  /** Cents. */
   price: number;
-  /** Valor imobilizado (quantidade × custo), em centavos. */
+  /** Tied-up value (quantity × cost), in cents. */
   value: number;
   status: StockStatus;
 }
 
-/** O que se altera do estoque de um produto numa unidade (os campos ausentes ficam como estão). */
+/** What can be changed in a product's stock level in a unit (absent fields stay as they are). */
 export interface StockLevelChanges {
   minimum?: number;
   batch?: string;
-  /** Validade (data ISO) ou `null` (sem). */
+  /** Expiry (ISO date) or `null` (none). */
   expires?: string | null;
 }
 
-/** Erros do assunto (os de validação de campo são o genérico `RestErrors.Validation`). */
+/** The subject's errors (field validation errors are the generic `RestErrors.Validation`). */
 export const StockErrors = {
-  /** O produto não tem estoque na unidade. */
-  NotFound: restError(404, 'not_found', 'stock.not_found', 'sem estoque do produto na unidade'),
-  /** A saída deixaria o estoque negativo. */
-  Short: restError(409, 'conflict', 'stock.short', 'estoque insuficiente'),
-  /** Movimento de quantidade zero. */
-  QuantityZero: restError(422, 'validation', 'stock.quantity_zero', 'quantidade zero'),
-  /** Contagem de inventário de um produto sem estoque na unidade. */
-  NoStock: restError(422, 'validation', 'stock.no_stock', 'produto sem estoque na unidade'),
-  /** Campo inválido: genérico. */
+  /** The product has no stock level in the unit. */
+  NotFound: restError(404, 'not_found', 'stock.not_found', 'no stock of the product in the unit'),
+  /** The outflow would leave the stock negative. */
+  Short: restError(409, 'conflict', 'stock.short', 'insufficient stock'),
+  /** Movement with zero quantity. */
+  QuantityZero: restError(422, 'validation', 'stock.quantity_zero', 'zero quantity'),
+  /** Inventory count of a product without a stock level in the unit. */
+  NoStock: restError(422, 'validation', 'stock.no_stock', 'product without stock in the unit'),
+  /** Invalid field: generic. */
   Invalid: RestErrors.Validation,
 } as const;

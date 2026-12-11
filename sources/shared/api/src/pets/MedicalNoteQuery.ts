@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id/medical-notes` — o prontuário do pet, mais recentes primeiro.
+ * `GET /pets/:id/medical-notes` — the pet's medical notes, most recent first.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { PetErrors, type MedicalNoteRow } from './pet_types';
 
-/** O prontuário do pet. */
+/** The pet's medical notes. */
 export class MedicalNoteQuery extends RestAction<MedicalNoteQuery.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/pets/:id/medical-notes',
   };
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -31,7 +31,7 @@ export class MedicalNoteQuery extends RestAction<MedicalNoteQuery.Outcome> {
 
 export namespace MedicalNoteQuery {
   export interface Outcome extends RestOutcome {
-    /** As anotações. */
+    /** The notes. */
     notes: MedicalNoteRow[];
   }
 

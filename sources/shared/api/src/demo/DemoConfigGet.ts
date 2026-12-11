@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /_demo/config` — latência, falhas simuladas e a origem da base. Pública, sem simulação.
+ * `GET /_demo/config` — latency, simulated failures and the origin of the database. Public, no simulation.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { DemoConfig } from './demo_types';
 
-/** A configuração da demonstração. */
+/** The demo configuration. */
 export class DemoConfigGet extends RestAction<DemoConfigGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/_demo/config' };
   static override readonly profiles: RestProfiles = 'public';

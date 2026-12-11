@@ -1,6 +1,6 @@
 /*
- * A base da API por ações, sem servidor: a montagem do pedido a partir dos parâmetros fluentes, o Outcome (estado,
- * tempo e campos vindos de cabeçalho), o RestError estruturado, o arquivo (`RestFile`) e o `HttpClient` substituível.
+ * The base of the action API, without a server: building the request from the fluent parameters, the Outcome (status,
+ * time and fields coming from headers), the structured RestError, the file (`RestFile`) and the replaceable `HttpClient`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -24,9 +24,9 @@ import {
   type RestRoute,
 } from '../src/index';
 
-/** Uma ação de exemplo com consulta, campo vindo de cabeçalho e erro próprio. */
+/** A sample action with a query, a field coming from a header and its own error. */
 class ThingQuery extends RestAction<ThingQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/coisas/:kind' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/things/:kind' };
 
   kind(kind: string): this {
     this.pathParams['kind'] = kind;
@@ -55,15 +55,15 @@ class ThingQuery extends RestAction<ThingQuery.Outcome> {
 namespace ThingQuery {
   export interface Outcome extends RestOutcome {
     items: string[];
-    /** Vem no cabeçalho `X-Total-Count`. */
+    /** Comes in the `X-Total-Count` header. */
     total: number;
   }
   export const Errors = { Gone: restError(410, 'gone') } as const;
 }
 
-/** Uma ação que baixa um arquivo. */
+/** An action that downloads a file. */
 class ThingDownload extends RestAction<ThingDownload.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/coisas.csv' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/things.csv' };
   static override readonly accept = 'binary' as const;
 
   protected override decode(reply: RestReply): ThingDownload.Outcome {
@@ -87,7 +87,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** `fetch` falso: guarda o que recebeu e devolve a resposta dada. */
+/** Fake `fetch`: keeps what it received and returns the given response. */
 function stubFetch(response: () => Response) {
   const calls: { url: string; init: RequestInit }[] = [];
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
@@ -97,18 +97,18 @@ function stubFetch(response: () => Response) {
   return calls;
 }
 
-describe('montagem do pedido', () => {
-  it('caminho preenchido e codificado, consulta sem os ausentes, listas repetidas', () => {
+describe('building the request', () => {
+  it('path filled and encoded, query without the absent ones, lists repeated', () => {
     const request = new ThingQuery().kind('a b').search(undefined).tags('x', 'y').request();
-    expect(request).toEqual({ method: 'GET', path: '/coisas/a%20b?tag=x&tag=y', accept: 'json' });
+    expect(request).toEqual({ method: 'GET', path: '/things/a%20b?tag=x&tag=y', accept: 'json' });
   });
 
-  it('corpo montado campo a campo pelos métodos fluentes', () => {
+  it('body built field by field by the fluent methods', () => {
     const request = new UnitUpdate().id(3).name('Centro').monthlyGoal(100).request();
     expect(request).toEqual({ method: 'PUT', path: '/units/3', body: { name: 'Centro', monthlyGoal: 100 }, accept: 'json' });
   });
 
-  it('rota e perfis são estáticos da ação', () => {
+  it('route and profiles are statics of the action', () => {
     expect(UnitUpdate.route).toEqual({ method: 'PUT', path: '/units/:id' });
     expect(UnitUpdate.profiles).toEqual(['manager']);
     expect(SessionCreate.profiles).toBe('public');
@@ -116,16 +116,16 @@ describe('montagem do pedido', () => {
     expect(new UserGet().definition).toBe(UserGet);
   });
 
-  it('falta de parâmetro de caminho é erro de programação', () => {
+  it('a missing path parameter is a programming error', () => {
     expect(() => new UserGet().request()).toThrow(/UserGet.*"id"/);
   });
 });
 
-describe('envio e Outcome', () => {
-  it('a sessão vira cabeçalhos; o Outcome traz estado, tempo e o campo que veio em cabeçalho', async () => {
+describe('sending and Outcome', () => {
+  it('the session becomes headers; the Outcome brings status, time and the field that came in a header', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify(['a', 'b']), { status: 200, headers: { 'X-Total-Count': '42' } }));
     const outcome = await new ThingQuery().kind('k').search('ana').run({ token: 'tok', locale: 'it-IT', baseUrl: 'http://x/api' });
-    expect(calls[0]!.url).toBe('http://x/api/coisas/k?q=ana');
+    expect(calls[0]!.url).toBe('http://x/api/things/k?q=ana');
     expect(calls[0]!.init.headers).toMatchObject({ Authorization: 'Bearer tok', 'Accept-Language': 'it-IT', Accept: 'application/json' });
     expect(outcome.items).toEqual(['a', 'b']);
     expect(outcome.total).toBe(42);
@@ -133,7 +133,7 @@ describe('envio e Outcome', () => {
     expect(outcome.elapsedMs).toBeGreaterThanOrEqual(0);
   });
 
-  it('corpo JSON com Content-Type; sem sessão, sem Authorization; base padrão do HttpClient', async () => {
+  it('JSON body with Content-Type; no session, no Authorization; default HttpClient base', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify({ token: 't', user: {}, units: [] })));
     const { session } = await new SessionCreate().login('ana').password('petshop').run({});
     expect(session.token).toBe('t');
@@ -142,24 +142,24 @@ describe('envio e Outcome', () => {
     expect(calls[0]!.init.headers).toEqual({ Accept: 'application/json', 'Content-Type': 'application/json' });
   });
 
-  it('arquivo: conteúdo, tipo e nome do Content-Disposition', async () => {
-    stubFetch(() => new Response('a;b\n', { headers: { 'Content-Type': 'text/csv', 'Content-Disposition': 'attachment; filename="coisas.csv"' } }));
+  it('file: content, type and name from Content-Disposition', async () => {
+    stubFetch(() => new Response('a;b\n', { headers: { 'Content-Type': 'text/csv', 'Content-Disposition': 'attachment; filename="things.csv"' } }));
     const { file } = await new ThingDownload().run({});
     expect(file.contentType).toBe('text/csv');
-    expect(file.fileName).toBe('coisas.csv');
+    expect(file.fileName).toBe('things.csv');
     expect(await file.content.text()).toBe('a;b\n');
   });
 
-  it('o HttpClient é substituível (outro transporte)', async () => {
+  it('the HttpClient is replaceable (another transport)', async () => {
     HttpClient.INSTANCE = new HttpClient(async (request) => ({ status: 200, headers: { 'x-total-count': '1' }, body: [request.path] }));
     const outcome = await new ThingQuery().kind('z').run({});
-    expect(outcome.items).toEqual(['/coisas/z']);
+    expect(outcome.items).toEqual(['/things/z']);
     expect(outcome.total).toBe(1);
   });
 });
 
 describe('RestError', () => {
-  it('resposta de erro vira RestError com código, estado, mensagem e is() pela definição', async () => {
+  it('an error response becomes a RestError with code, status, message and is() by definition', async () => {
     stubFetch(
       () =>
         new Response(JSON.stringify({ code: 'credentials', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' }), { status: 401 }),
@@ -180,7 +180,7 @@ describe('RestError', () => {
     expect(error.toBody()).toEqual({ code: 'credentials', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' });
   });
 
-  it('corpo de erro fora do formato: código http e mensagem no idioma da sessão', async () => {
+  it('error body out of format: http code and message in the session language', async () => {
     stubFetch(() => new Response('<html>', { status: 502 }));
     const error = (await new ThingQuery()
       .kind('k')
@@ -191,7 +191,7 @@ describe('RestError', () => {
     expect(error.message).toBe('Failure 502.');
   });
 
-  it('sem resposta: estado 0, RestErrors.Network', async () => {
+  it('no response: status 0, RestErrors.Network', async () => {
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('failed to fetch');
     });
@@ -203,20 +203,20 @@ describe('RestError', () => {
     expect(error.message).toContain('Sem resposta do servidor');
   });
 
-  it('o HttpClient avisa as falhas (a apresentação trata a sessão vencida assim)', async () => {
+  it('the HttpClient reports failures (this is how the presentation handles the expired session)', async () => {
     stubFetch(() => new Response(JSON.stringify({ code: 'session', message: 'Sessão encerrada.' }), { status: 401 }));
     const seen: [number, string | undefined][] = [];
     HttpClient.INSTANCE.onFailure = (error, session) => seen.push([error.status, session.token]);
     try {
-      await expect(new UserGet().id(1).run({ token: 'velho' })).rejects.toBeInstanceOf(RestError);
+      await expect(new UserGet().id(1).run({ token: 'old' })).rejects.toBeInstanceOf(RestError);
     } finally {
       HttpClient.INSTANCE.onFailure = undefined;
     }
-    expect(seen).toEqual([[401, 'velho']]);
+    expect(seen).toEqual([[401, 'old']]);
   });
 
-  it('definição estruturada cria o erro com ela', () => {
-    const error = ThingQuery.Errors.Gone.error('Sumiu.');
+  it('a structured definition creates the error with it', () => {
+    const error = ThingQuery.Errors.Gone.error('Gone.');
     expect(error).toBeInstanceOf(RestError);
     expect(error.definition).toBe(ThingQuery.Errors.Gone);
     expect(error.is(ThingQuery.Errors.Gone)).toBe(true);
@@ -224,7 +224,7 @@ describe('RestError', () => {
 });
 
 describe('RestBinary', () => {
-  it('é reconhecido pela forma (bytes + contentType)', () => {
+  it('is recognized by its shape (bytes + contentType)', () => {
     expect(isRestBinary({ bytes: new Uint8Array([1]), contentType: 'image/png' })).toBe(true);
     expect(isRestBinary({ bytes: '<svg/>', contentType: 'image/svg+xml', cache: true })).toBe(true);
     expect(isRestBinary({ items: [] })).toBe(false);
@@ -232,9 +232,9 @@ describe('RestBinary', () => {
   });
 });
 
-describe('ação de endereço (RestUrlAction)', () => {
-  it('url() monta o endereço com a base da sessão ou do HttpClient, sem token; run não existe no cliente', async () => {
-    expect(new FileGet().id(9).url({ baseUrl: 'https://x/api', token: 'segredo' })).toBe('https://x/api/files/9');
+describe('address action (RestUrlAction)', () => {
+  it('url() builds the address with the session or HttpClient base, without token; run does not exist on the client', async () => {
+    expect(new FileGet().id(9).url({ baseUrl: 'https://x/api', token: 'secret' })).toBe('https://x/api/files/9');
     expect(new FileGet().id(9).url({})).toBe('/api/files/9');
     expect(FileGet.prototype).toBeInstanceOf(RestUrlAction);
     expect(FileGet.profiles).toBe('public');
@@ -244,9 +244,9 @@ describe('ação de endereço (RestUrlAction)', () => {
 });
 
 describe('multipart', () => {
-  it('file() monta FormData e o fetch o recebe sem Content-Type à mão', async () => {
+  it('file() builds FormData and fetch receives it without a hand-set Content-Type', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify([{ id: 1, name: 'a.txt', type: 'text/plain', size: 2 }]), { status: 201 }));
-    const { files, status } = await new FileCreate().file(new Blob(['oi'], { type: 'text/plain' }), 'a.txt').run({ token: 't' });
+    const { files, status } = await new FileCreate().file(new Blob(['hi'], { type: 'text/plain' }), 'a.txt').run({ token: 't' });
     expect(status).toBe(201);
     expect(files[0]!.id).toBe(1);
     const body = calls[0]!.init.body as FormData;
@@ -257,7 +257,7 @@ describe('multipart', () => {
 });
 
 describe('reason', () => {
-  it('is() compara pela reason quando a definição tem; os genéricos, por estado e código', () => {
+  it('is() compares by reason when the definition has one; the generic ones, by status and code', () => {
     const taken = new RestError(409, { code: 'conflict', message: 'x', reason: 'users.login_taken' });
     expect(taken.is(UnitErrors.LoginTaken)).toBe(true);
     expect(taken.is(UnitErrors.DeleteSelf)).toBe(false);

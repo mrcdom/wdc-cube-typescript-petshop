@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /cash-registers/:id` — um caixa, com os totais.
+ * `GET /cash-registers/:id` — a cash register, with the totals.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { CashErrors, type CashSummary } from './cash_types';
 
-/** Um caixa, com os totais. */
+/** A cash register, with the totals. */
 export class CashRegisterGet extends RestAction<CashRegisterGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/cash-registers/:id' };
 
-  /** O caixa. */
+  /** The cash register. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -28,7 +28,7 @@ export class CashRegisterGet extends RestAction<CashRegisterGet.Outcome> {
 
 export namespace CashRegisterGet {
   export interface Outcome extends RestOutcome {
-    /** O caixa, com os totais. */
+    /** The cash register, with the totals. */
     register: CashSummary;
   }
 

@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /pets/:id` — exclui um pet sem atendimentos (vacinas e prontuário vão junto; os filhos perdem o pai ou a mãe). 204.
+ * `DELETE /pets/:id` — deletes a pet without visits (vaccines and medical notes go along; the offspring lose their father or mother). 204.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { PetErrors } from './pet_types';
 
-/** Exclui um pet. */
+/** Deletes a pet. */
 export class PetDelete extends RestAction<PetDelete.Outcome> {
   static override readonly route: RestRoute = {
     method: 'DELETE',
@@ -16,7 +16,7 @@ export class PetDelete extends RestAction<PetDelete.Outcome> {
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist'] satisfies Profile[];
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

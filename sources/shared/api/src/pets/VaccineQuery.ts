@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id/vaccines` — as vacinas do pet, mais recentes primeiro.
+ * `GET /pets/:id/vaccines` — the pet's vaccines, most recent first.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { PetErrors, type Vaccine } from './pet_types';
 
-/** As vacinas do pet. */
+/** The pet's vaccines. */
 export class VaccineQuery extends RestAction<VaccineQuery.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/pets/:id/vaccines',
   };
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
@@ -31,7 +31,7 @@ export class VaccineQuery extends RestAction<VaccineQuery.Outcome> {
 
 export namespace VaccineQuery {
   export interface Outcome extends RestOutcome {
-    /** As vacinas. */
+    /** The vaccines. */
     vaccines: Vaccine[];
   }
 

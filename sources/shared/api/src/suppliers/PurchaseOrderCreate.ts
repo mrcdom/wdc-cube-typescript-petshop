@@ -1,37 +1,37 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /suppliers/:id/purchase-orders` — cria um pedido em rascunho para uma unidade do usuário, com produtos do
- * fornecedor (sem custo, vale o do produto). Só gerentes. 201 com o pedido.
+ * `POST /suppliers/:id/purchase-orders` — creates a draft order for one of the user's units, with the supplier's
+ * products (without a cost, the product's applies). Managers only. 201 with the order.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { SupplierErrors, type OrderItemDraft, type PurchaseOrder } from './supplier_types';
 
-/** Cria um pedido de compra. */
+/** Creates a purchase order. */
 export class PurchaseOrderCreate extends RestAction<PurchaseOrderCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/suppliers/:id/purchase-orders' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** O fornecedor. */
+  /** The supplier. */
   supplier(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Todos os campos (substitui o corpo). */
+  /** All the fields (replaces the body). */
   fields(fields: PurchaseOrderCreate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** A unidade que recebe (do usuário). */
+  /** The receiving unit (one of the user's). */
   unitId(unitId: number): this {
     return this.bodyField('unitId', unitId);
   }
 
-  /** Os itens. */
+  /** The items. */
   items(items: readonly OrderItemDraft[]): this {
     return this.bodyField('items', [...items]);
   }
@@ -46,7 +46,7 @@ export class PurchaseOrderCreate extends RestAction<PurchaseOrderCreate.Outcome>
 }
 
 export namespace PurchaseOrderCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = { unitId: number; items: OrderItemDraft[] };
 
   export interface Outcome extends RestOutcome {

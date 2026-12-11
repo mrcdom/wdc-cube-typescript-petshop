@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /tags` — as tags em uso, com o nome no idioma e a contagem, da mais usada à menos usada.
+ * `GET /tags` — the tags in use, with the localized name and the count, from most to least used.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { type TagRow } from './catalog_types';
 
-/** As tags em uso. */
+/** The tags in use. */
 export class TagQuery extends RestAction<TagQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/tags' };
 

@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /suppliers/:id` — um fornecedor. Inexistente: `SupplierErrors.NotFound` (404).
+ * `GET /suppliers/:id` — a supplier. Nonexistent: `SupplierErrors.NotFound` (404).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { SupplierErrors, type SupplierRow } from './supplier_types';
 
-/** Um fornecedor. */
+/** A supplier. */
 export class SupplierGet extends RestAction<SupplierGet.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/suppliers/:id' };
 
-  /** O fornecedor. */
+  /** The supplier. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

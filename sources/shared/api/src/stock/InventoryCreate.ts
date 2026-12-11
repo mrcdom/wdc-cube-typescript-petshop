@@ -1,31 +1,31 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /stock/counts` — aplica a contagem do inventário numa unidade do usuário: ajusta o que divergir
- * (um movimento de ajuste por produto). Só gerentes. Devolve quantos foram ajustados.
+ * `POST /stock/counts` — applies the inventory count in one of the user's units: adjusts whatever differs
+ * (one adjustment movement per product). Managers only. Returns how many were adjusted.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { StockErrors } from './stock_types';
 
-/** Aplica a contagem do inventário. */
+/** Applies the inventory count. */
 export class InventoryCreate extends RestAction<InventoryCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/stock/counts' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** Todos os campos (substitui o corpo). */
+  /** All the fields (replaces the body). */
   fields(fields: InventoryCreate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** A unidade (do usuário). */
+  /** The unit (one of the user's). */
   unitId(unitId: number): this {
     return this.bodyField('unitId', unitId);
   }
 
-  /** As quantidades contadas. */
+  /** The counted quantities. */
   counts(counts: readonly { productId: number; quantity: number }[]): this {
     return this.bodyField('counts', [...counts]);
   }
@@ -40,11 +40,11 @@ export class InventoryCreate extends RestAction<InventoryCreate.Outcome> {
 }
 
 export namespace InventoryCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = { unitId: number; counts: { productId: number; quantity: number }[] };
 
   export interface Outcome extends RestOutcome {
-    /** Quantos produtos foram ajustados. */
+    /** How many products were adjusted. */
     adjusted: number;
   }
 

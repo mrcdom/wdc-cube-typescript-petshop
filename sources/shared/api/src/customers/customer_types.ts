@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `customers` (recursos `/customers` e `/cep`): o tutor, a linha da lista, o histórico, o endereço de um CEP,
- * os campos do cadastro e os erros comuns às ações do assunto.
+ * Subject `customers` (resources `/customers` and `/cep`): the customer, the list row, the history, the address of a CEP,
+ * the registration fields and the errors common to the subject's actions.
  */
 import { restError, RestErrors } from '../rest_error';
 import type { SaleSummary } from '../sales/sale_types';
 import type { VisitRow } from '../schedule/schedule_types';
 
-/** Tutor (cliente). */
+/** Customer (pet owner). */
 export interface Customer {
   id: number;
   name: string;
@@ -19,16 +19,16 @@ export interface Customer {
   address: string;
   referredBy: number | null;
   marketing: boolean;
-  /** Saldo (fiado negativo), em centavos. */
+  /** Balance (store credit is negative), in cents. */
   balance: number;
   createdAt: string;
   unitId: number;
 }
 
-/** Situação do tutor, como a API a calcula (ativo nos últimos meses, inativo, devedor). */
+/** The customer's situation, as the API computes it (active in recent months, inactive, in debt). */
 export type CustomerSituation = 'active' | 'inactive' | 'debtor';
 
-/** Linha de tutor da API: o cadastro com a contagem de pets, a situação e a unidade. */
+/** The API's customer row: the record with the pet count, the situation and the unit. */
 export type CustomerRow = Customer & {
   petCount: number;
   situation: CustomerSituation;
@@ -36,26 +36,26 @@ export type CustomerRow = Customer & {
 };
 
 /**
- * Histórico do tutor (`/customers/:id/history`): atendimentos e compras, mais recentes primeiro (as linhas dos
- * assuntos `schedule` e `sales`).
+ * The customer's history (`/customers/:id/history`): visits and purchases, most recent first (the rows of the
+ * `schedule` and `sales` subjects).
  */
 export interface CustomerHistory {
   visits: VisitRow[];
   sales: SaleSummary[];
 }
 
-/** Endereço de um CEP. */
+/** Address of a CEP. */
 export interface CepAddress {
   cep: string;
   street: string;
   district: string;
   city: string;
   state: string;
-  /** Unidade da rede na cidade. */
+  /** The chain's unit in the city. */
   unitId: number;
 }
 
-/** Campos do cadastro (inclusão e alteração). */
+/** Registration fields (creation and update). */
 export interface CustomerFields {
   name: string;
   cpf: string;
@@ -69,18 +69,18 @@ export interface CustomerFields {
 }
 
 /**
- * Erros do assunto. Os específicos têm `reason`; os de validação de campo são o genérico `RestErrors.Validation` (a
- * mensagem diz qual campo).
+ * The subject's errors. The specific ones have a `reason`; field validation errors are the generic `RestErrors.Validation` (the
+ * message says which field).
  */
 export const CustomerErrors = {
-  /** O tutor não existe. */
-  NotFound: restError(404, 'not_found', 'customers.customer_not_found', 'tutor inexistente'),
-  /** O CPF já é de outro tutor. */
-  CpfTaken: restError(409, 'conflict', 'customers.cpf_taken', 'CPF já cadastrado'),
-  /** O tutor tem atendimentos ou compras e não pode ser excluído. */
-  InUse: restError(409, 'conflict', 'customers.customer_in_use', 'tutor com atendimentos ou compras'),
-  /** CEP fora das faixas conhecidas. */
-  CepNotFound: restError(404, 'not_found', 'customers.cep_not_found', 'CEP desconhecido'),
-  /** Campo inválido (nome, CPF, telefones, e-mail, CEP, indicação, unidade): genérico. */
+  /** The customer does not exist. */
+  NotFound: restError(404, 'not_found', 'customers.customer_not_found', 'customer does not exist'),
+  /** The CPF already belongs to another customer. */
+  CpfTaken: restError(409, 'conflict', 'customers.cpf_taken', 'CPF already registered'),
+  /** The customer has visits or purchases and cannot be deleted. */
+  InUse: restError(409, 'conflict', 'customers.customer_in_use', 'customer with visits or purchases'),
+  /** CEP outside the known ranges. */
+  CepNotFound: restError(404, 'not_found', 'customers.cep_not_found', 'unknown CEP'),
+  /** Invalid field (name, CPF, phones, e-mail, CEP, referral, unit): generic. */
   Invalid: RestErrors.Validation,
 } as const;

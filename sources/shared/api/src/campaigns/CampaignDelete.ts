@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /campaigns/:id` — exclui uma campanha ainda não enviada. Só gerentes. 204.
+ * `DELETE /campaigns/:id` — deletes a campaign not yet sent. Managers only. 204.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CampaignErrors } from './campaign_types';
 
-/** Exclui uma campanha. */
+/** Deletes a campaign. */
 export class CampaignDelete extends RestAction<CampaignDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/campaigns/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** A campanha. */
+  /** The campaign. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

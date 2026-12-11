@@ -1,17 +1,17 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /campaigns` — as campanhas (todas, ou só as da situação `situacao`).
+ * `GET /campaigns` — the campaigns (all, or only those with status `status`).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { CampaignStatus, CampaignSummary } from './campaign_types';
 
-/** As campanhas. */
+/** The campaigns. */
 export class CampaignQuery extends RestAction<CampaignQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/campaigns' };
 
-  /** Só as da situação (`undefined`: todas). */
+  /** Only those with the status (`undefined`: all). */
   status(status: CampaignStatus | undefined): this {
     this.queryParams['status'] = status;
     return this;

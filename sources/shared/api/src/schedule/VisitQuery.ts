@@ -1,48 +1,48 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /visits` — os atendimentos da unidade num intervalo de datas (inclusivo; até 62 dias). Banho e tosa vê a
- * própria agenda.
+ * `GET /visits` — the unit's visits in a date range (inclusive; up to 62 days). A groomer sees their
+ * own schedule.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { ScheduleErrors, type VisitRow, type VisitStatus } from './schedule_types';
 
-/** Os atendimentos da unidade no intervalo. */
+/** The unit's visits in the range. */
 export class VisitQuery extends RestAction<VisitQuery.Outcome> {
   static override readonly route: RestRoute = { method: 'GET', path: '/visits' };
 
-  /** A unidade (padrão: a primeira do usuário). */
+  /** The unit (default: the user's first). */
   unit(unitId: number | undefined): this {
     this.queryParams['unit'] = unitId;
     return this;
   }
 
-  /** Primeiro dia (padrão: hoje). */
+  /** First day (default: today). */
   from(date: string | undefined): this {
     this.queryParams['from'] = date;
     return this;
   }
 
-  /** Último dia (padrão: o primeiro). */
+  /** Last day (default: the first). */
   to(date: string | undefined): this {
     this.queryParams['to'] = date;
     return this;
   }
 
-  /** Só de um profissional. */
+  /** Only of one professional. */
   professional(professionalId: number | undefined): this {
     this.queryParams['professional'] = professionalId;
     return this;
   }
 
-  /** Só de uma categoria de serviço (o "tipo"). */
+  /** Only of one service category (the "type"). */
   category(category: string | undefined): this {
     this.queryParams['kind'] = category || undefined;
     return this;
   }
 
-  /** Só nestas situações (lista ou texto separado por vírgula). */
+  /** Only in these statuses (a list or comma-separated text). */
   statuses(statuses: readonly VisitStatus[] | string | undefined): this {
     const text = typeof statuses === 'string' ? statuses : statuses?.join(',');
     this.queryParams['status'] = text || undefined;
@@ -60,7 +60,7 @@ export class VisitQuery extends RestAction<VisitQuery.Outcome> {
 
 export namespace VisitQuery {
   export interface Outcome extends RestOutcome {
-    /** Por início e profissional. */
+    /** By start and professional. */
     visits: VisitRow[];
   }
 

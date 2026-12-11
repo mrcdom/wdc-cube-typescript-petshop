@@ -1,5 +1,5 @@
 {
-  // Os testes da base: conferidos pelo `typecheck` (não emitem). Usam o `fetch` e o `Response` do Node.
+  // The base tests: checked by `typecheck` (they do not emit). They use Node's `fetch` and `Response`.
   "extends": "../../../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,

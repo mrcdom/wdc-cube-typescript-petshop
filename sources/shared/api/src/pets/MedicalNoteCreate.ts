@@ -1,37 +1,37 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /pets/:id/medical-notes` — escreve no prontuário (só veterinário ou gerente; o HTML é sanitizado). 201 com a anotação.
+ * `POST /pets/:id/medical-notes` — writes in the medical notes (veterinarian or manager only; the HTML is sanitized). 201 with the note.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { PetErrors, type MedicalNoteRow } from './pet_types';
 
-/** Escreve no prontuário. */
+/** Writes in the medical notes. */
 export class MedicalNoteCreate extends RestAction<MedicalNoteCreate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'POST',
     path: '/pets/:id/medical-notes',
   };
 
-  /** O pet. */
+  /** The pet. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Os campos (substitui o corpo). */
+  /** The fields (replaces the body). */
   fields(fields: MedicalNoteCreate.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** A anotação (HTML). */
+  /** The note (HTML). */
   html(html: string): this {
     return this.bodyField('html', html);
   }
 
-  /** Os anexos (ids de `/files`). */
+  /** The attachments (ids from `/files`). */
   attachmentIds(ids: readonly number[]): this {
     return this.bodyField('attachmentIds', [...ids]);
   }
@@ -46,11 +46,11 @@ export class MedicalNoteCreate extends RestAction<MedicalNoteCreate.Outcome> {
 }
 
 export namespace MedicalNoteCreate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = { html: string; attachmentIds?: number[] };
 
   export interface Outcome extends RestOutcome {
-    /** A anotação criada. */
+    /** The created note. */
     note: MedicalNoteRow;
   }
 

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /units/:id` — altera nome, meta mensal, horário e feriados de uma unidade do usuário. Só gerentes. Os
- * campos ausentes ficam como estão. Devolve a unidade gravada.
+ * `PUT /units/:id` — changes the name, monthly goal, opening hours and holidays of one of the user's units. Managers only.
+ * Absent fields stay as they are. Returns the saved unit.
  *
  *   const { unit } = await new UnitUpdate().id(1).name('São Paulo Centro').monthlyGoal(20_000_000).run(session);
  */
@@ -11,39 +11,39 @@ import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } fr
 import type { Profile } from '../session/session_types';
 import { UnitErrors, type Unit, type UnitChanges } from './unit_types';
 
-/** Altera uma unidade. */
+/** Changes a unit. */
 export class UnitUpdate extends RestAction<UnitUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/units/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** A unidade. */
+  /** The unit. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** Várias alterações de uma vez (substitui o corpo; os campos `undefined` não vão). */
+  /** Several changes at once (replaces the body; `undefined` fields are not sent). */
   changes(changes: UnitChanges): this {
     this.body = changes;
     return this;
   }
 
-  /** Nome curto (até 40 letras). */
+  /** Short name (up to 40 characters). */
   name(name: string): this {
     return this.bodyField('name', name);
   }
 
-  /** Meta mensal, em centavos. */
+  /** Monthly goal, in cents. */
   monthlyGoal(cents: number): this {
     return this.bodyField('monthlyGoal', cents);
   }
 
-  /** Horário da semana (7 dias, domingo primeiro; `null` = fechado). */
+  /** Weekly opening hours (7 days, Sunday first; `null` = closed). */
   hours(hours: Unit['hours']): this {
     return this.bodyField('hours', hours);
   }
 
-  /** Feriados (datas ISO). */
+  /** Holidays (ISO dates). */
   holidays(holidays: readonly string[]): this {
     return this.bodyField('holidays', [...holidays]);
   }
@@ -58,17 +58,17 @@ export class UnitUpdate extends RestAction<UnitUpdate.Outcome> {
 }
 
 export namespace UnitUpdate {
-  /** O corpo do pedido. */
+  /** The request body. */
   export type Fields = UnitChanges;
 
   export interface Outcome extends RestOutcome {
-    /** A unidade como ficou. */
+    /** The unit as it now stands. */
     unit: Unit;
   }
 
   export const Errors = {
     NotFound: UnitErrors.UnitNotFound,
-    /** A unidade não é do usuário. */
+    /** The unit is not the user's. */
     NotYourUnit: UnitErrors.NotYourUnit,
     Invalid: UnitErrors.Invalid,
   } as const;

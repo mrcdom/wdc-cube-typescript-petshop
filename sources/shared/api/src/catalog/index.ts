@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `catalog`: produtos, categorias (a ontologia), tags e a importação de planilha.
+ * Subject `catalog`: products, categories (the ontology), tags and the spreadsheet import.
  */
 export * from './catalog_types';
 export { CategoryQuery } from './CategoryQuery';

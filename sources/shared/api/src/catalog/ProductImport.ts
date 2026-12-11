@@ -1,34 +1,34 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /products/import` — importa produtos de uma planilha CSV (`multipart/form-data`, campo `file`; ou o texto
- * do CSV como corpo). A importação é aplicada já; a tarefa (202 com o id) só simula o tempo, e o resultado
- * (`ImportResult`) sai no andamento dela (`/tasks/:id`). Só gerentes.
+ * `POST /products/import` — imports products from a CSV spreadsheet (`multipart/form-data`, field `file`; or the CSV
+ * text as the body). The import is applied right away; the task (202 with the id) only simulates the time, and the result
+ * (`ImportResult`) comes out in its progress (`/tasks/:id`). Managers only.
  *
- *   const { taskId } = await new ProductImport().file(blob, 'produtos.csv').run(session);
+ *   const { taskId } = await new ProductImport().file(blob, 'products.csv').run(session);
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute, TaskStarted } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors } from './catalog_types';
 
-/** Importa a planilha de produtos. */
+/** Imports the product spreadsheet. */
 export class ProductImport extends RestAction<ProductImport.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/products/import' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** A planilha (`multipart/form-data`, campo `file`). */
+  /** The spreadsheet (`multipart/form-data`, field `file`). */
   file(content: Blob, fileName: string): this {
     return this.fileField('file', content, fileName);
   }
 
-  /** O formulário inteiro (substitui o corpo; o servidor passa o que recebeu por aqui). */
+  /** The whole form (replaces the body; the server passes what it received through here). */
   form(form: FormData): this {
     this.body = form;
     return this;
   }
 
-  /** O texto do CSV como corpo (sem formulário). */
+  /** The CSV text as the body (no form). */
   csv(text: string): this {
     this.body = text;
     return this;
@@ -45,7 +45,7 @@ export class ProductImport extends RestAction<ProductImport.Outcome> {
 
 export namespace ProductImport {
   export interface Outcome extends RestOutcome {
-    /** A tarefa que acompanha a importação. */
+    /** The task that tracks the import. */
     taskId: number;
   }
 

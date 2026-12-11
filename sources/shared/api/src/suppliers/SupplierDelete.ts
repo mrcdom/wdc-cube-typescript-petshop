@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /suppliers/:id` — exclui um fornecedor sem produtos nem pedidos. Só gerentes. 204.
+ * `DELETE /suppliers/:id` — deletes a supplier without products or orders. Managers only. 204.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { SupplierErrors } from './supplier_types';
 
-/** Exclui um fornecedor. */
+/** Deletes a supplier. */
 export class SupplierDelete extends RestAction<SupplierDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/suppliers/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  /** O fornecedor. */
+  /** The supplier. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;

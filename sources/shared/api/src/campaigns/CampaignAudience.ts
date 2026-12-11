@@ -1,30 +1,30 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /campaigns/:id/audience` — o público de um filtro (o total e uma amostra de até 50 tutores), calculado no
- * servidor. Sem filtro, vale o da campanha.
+ * `POST /campaigns/:id/audience` — the audience of a filter (the total and a sample of up to 50 customers), computed on the
+ * server. Without a filter, the campaign's own applies.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { CampaignErrors, type AudiencePreview } from './campaign_types';
 
-/** A prévia do público. */
+/** The audience preview. */
 export class CampaignAudience extends RestAction<CampaignAudience.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/campaigns/:id/audience' };
 
-  /** A campanha. */
+  /** The campaign. */
   id(id: number): this {
     this.pathParams['id'] = id;
     return this;
   }
 
-  /** O corpo do pedido; substitui o corpo. */
+  /** The request body; replaces the body. */
   fields(fields: CampaignAudience.Fields): this {
     this.body = fields;
     return this;
   }
 
-  /** O filtro a avaliar (ausente: o da campanha). */
+  /** The filter to evaluate (absent: the campaign's). */
   audienceFilter(filter: string): this {
     return this.bodyField('audienceFilter', filter);
   }

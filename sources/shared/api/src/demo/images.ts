@@ -1,26 +1,26 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A base das imagens geradas (`/img/<tipo>/<id>.svg`): ação de endereço (o cliente só monta o `src`), pública e sem
- * latência simulada. O Outcome é o SVG como `RestBinary`, em cache.
+ * The base of the generated images (`/img/<kind>/<id>.svg`): an address action (the client only builds the `src`), public and without
+ * simulated latency. The Outcome is the SVG as a cacheable `RestBinary`.
  */
 import { RestUrlAction } from '../rest_action';
 import type { RestBinary, RestOutcome, RestResponse } from '../rest_types';
 
-/** O Outcome de toda imagem gerada. */
+/** The Outcome of every generated image. */
 export interface ImageOutcome extends RestOutcome {
-  /** O SVG. */
+  /** The SVG. */
   image: RestBinary;
 }
 
-/** Imagem gerada de um registro pelo id. */
+/** Generated image of a record, by id. */
 export abstract class SvgImageAction<O extends ImageOutcome = ImageOutcome> extends RestUrlAction<O> {
-  /** O registro da imagem. */
+  /** The image's record. */
   id(id: number): this {
     return this.file(`${id}.svg`);
   }
 
-  /** O nome do arquivo como veio no caminho (`1.svg`; o servidor o confere). */
+  /** The file name as it came in the path (`1.svg`; the server checks it). */
   file(name: string): this {
     this.pathParams['file'] = name;
     return this;

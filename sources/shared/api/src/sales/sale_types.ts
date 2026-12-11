@@ -1,27 +1,27 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `sales` (recurso `/sales`: lista, exportação, rascunho do PDV, pagamento, recibo): a venda, as formas
- * de pagamento, os períodos da consulta, as linhas e os detalhes que a API devolve, o que o PDV manda e os erros comuns
- * às ações do assunto.
+ * Subject `sales` (resource `/sales`: list, export, POS draft, payment, receipt): the sale, the payment
+ * methods, the query periods, the rows and details the API returns, what the POS sends and the errors common
+ * to the subject's actions.
  */
 import { type Page } from '../rest_types';
 import { restError, RestErrors } from '../rest_error';
 
-/** Formas de pagamento (vocabulário comum ao PDV e ao filtro de vendas). */
+/** Payment methods (vocabulary shared by the POS and the sales filter). */
 export const PAYMENT_METHODS = ['cash', 'pix', 'debit', 'credit', 'on_account'] as const;
-/** Forma de pagamento. */
+/** Payment method. */
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-/** Períodos aceitos em `periodo` (terminando hoje). */
+/** Periods accepted in `period` (ending today). */
 export const SALE_PERIODS = ['today', '7d', '30d', 'month', '90d', '6m'] as const;
-/** Período da consulta de vendas. */
+/** Period of the sales query. */
 export type SalePeriod = (typeof SALE_PERIODS)[number];
 
-/** Situação de uma venda. */
+/** Status of a sale. */
 export type SaleStatus = 'draft' | 'paid' | 'cancelled';
 
-/** Venda (o rascunho é o carrinho do PDV). */
+/** Sale (the draft is the POS cart). */
 export interface Sale {
   id: number;
   unitId: number;
@@ -31,108 +31,108 @@ export interface Sale {
   status: SaleStatus;
   items: { kind: 'product' | 'service'; refId: number; quantity: number; price: number; discount: number }[];
   payments: { method: PaymentMethod; amount: number; installments: number }[];
-  /** Centavos. */
+  /** Cents. */
   total: number;
   at: string;
 }
 
-/** Item de venda. */
+/** Sale item. */
 export type SaleItem = Sale['items'][number];
 
-/** Pagamento de uma venda. */
+/** Payment of a sale. */
 export type SalePayment = Sale['payments'][number];
 
-/** Venda com nomes e contagem de itens (linha da lista). */
+/** Sale with names and item count (list row). */
 export interface SaleSummary extends Omit<Sale, 'items'> {
-  /** Nome de quem vendeu. */
+  /** Name of the seller. */
   sellerName: string;
-  /** Nome do cliente, ou vazio. */
+  /** Customer name, or empty. */
   customerName: string;
-  /** Nome da unidade. */
+  /** Unit name. */
   unitName: string;
-  /** Soma das quantidades. */
+  /** Sum of the quantities. */
   itemCount: number;
-  /** Formas usadas, sem repetição. */
+  /** Methods used, without repetition. */
   methods: PaymentMethod[];
 }
 
-/** Item com o nome e o subtotal. */
+/** Item with the name and the subtotal. */
 export interface SaleItemDetail extends SaleItem {
-  /** Nome do produto ou serviço. */
+  /** Name of the product or service. */
   name: string;
-  /** Preço × quantidade − desconto, em centavos. */
+  /** Price × quantity − discount, in cents. */
   subtotal: number;
 }
 
-/** Venda com os itens. */
+/** Sale with the items. */
 export interface SaleDetail extends SaleSummary {
-  /** Itens, com nome e subtotal. */
+  /** Items, with name and subtotal. */
   items: SaleItemDetail[];
 }
 
-/** Página da lista de vendas, com a soma das pagas da consulta inteira. */
+/** Page of the sales list, with the sum of the paid ones of the whole query. */
 export interface SalesPage extends Page<SaleSummary> {
-  /** Total das vendas pagas da consulta (todas as páginas), em centavos. */
+  /** Total of the query's paid sales (all pages), in cents. */
   sum: number;
 }
 
-/** Todas as vendas da consulta, para exportar. */
+/** All the sales of the query, for export. */
 export interface SalesExport {
-  /** Vendas (até o teto da API), na ordem pedida. */
+  /** Sales (up to the API cap), in the requested order. */
   items: SaleSummary[];
-  /** Quantas a consulta tem (pode passar do teto). */
+  /** How many the query has (may exceed the cap). */
   total: number;
-  /** Total das pagas, em centavos. */
+  /** Total of the paid ones, in cents. */
   sum: number;
 }
 
-/** O que o PDV manda de cada item (o preço é do catálogo, no servidor). */
+/** What the POS sends for each item (the price comes from the catalog, on the server). */
 export interface SaleItemInput {
   kind: SaleItem['kind'];
   refId: number;
   quantity: number;
-  /** Desconto em centavos. */
+  /** Discount in cents. */
   discount: number;
-  /** Porte, para o preço de um serviço novo; sem ele, o servidor mantém o preço que o item tinha. */
+  /** Animal size, for the price of a new service; without it, the server keeps the price the item had. */
   size?: string | undefined;
 }
 
 /**
- * Erros do assunto. Os específicos têm `reason`; os de validação de campo são o genérico `RestErrors.Validation`.
+ * The subject's errors. The specific ones have a `reason`; field validation errors are the generic `RestErrors.Validation`.
  */
 export const SaleErrors = {
-  /** A venda não existe ou é de unidade de outro usuário. */
-  NotFound: restError(404, 'not_found', 'sales.not_found', 'venda inexistente'),
-  /** O cliente indicado não existe. */
-  CustomerMissing: restError(422, 'validation', 'sales.customer_missing', 'cliente inexistente'),
-  /** Produto inexistente ou inativo num item. */
-  ProductMissing: restError(422, 'validation', 'sales.product_missing', 'produto inexistente ou inativo'),
-  /** Serviço inexistente num item. */
-  ServiceMissing: restError(422, 'validation', 'sales.service_missing', 'serviço inexistente'),
-  /** Desconto maior que o valor do item. */
-  DiscountTooHigh: restError(422, 'validation', 'sales.discount_too_high', 'desconto maior que o item'),
-  /** A venda já está cancelada. */
-  AlreadyCancelled: restError(409, 'conflict', 'sales.already_cancelled', 'venda já cancelada'),
-  /** Só o gerente estorna uma venda paga. */
-  CancelManagerOnly: restError(403, 'forbidden', 'sales.cancel_manager_only', 'estorno sem ser gerente'),
-  /** Só o rascunho se altera. */
-  DraftOnly: restError(409, 'conflict', 'sales.draft_only', 'alterar venda que não é rascunho'),
-  /** A venda já foi fechada (paga ou cancelada). */
-  AlreadyClosed: restError(409, 'conflict', 'sales.already_closed', 'pagar venda que não é rascunho'),
-  /** Venda sem itens. */
-  NoItems: restError(422, 'validation', 'sales.no_items', 'pagar venda sem itens'),
-  /** Parcelas só no crédito. */
-  InstallmentsCredit: restError(422, 'validation', 'sales.installments_credit', 'parcelas fora do crédito'),
-  /** Nenhum pagamento. */
-  PaymentRequired: restError(422, 'validation', 'sales.payment_required', 'nenhum pagamento'),
-  /** A soma dos pagamentos não fecha com o total. */
-  PaymentSum: restError(422, 'validation', 'sales.payment_sum', 'pagamentos diferentes do total'),
-  /** Fiado sem cliente na venda. */
-  CreditNeedsCustomer: restError(422, 'validation', 'sales.credit_needs_customer', 'fiado sem cliente'),
-  /** Sem caixa aberto na unidade hoje. */
-  RegisterClosed: restError(409, 'conflict', 'sales.register_closed', 'sem caixa aberto'),
-  /** Estoque insuficiente de um produto. */
-  StockShort: restError(409, 'conflict', 'sales.stock_short', 'estoque insuficiente'),
-  /** Campo inválido: genérico. */
+  /** The sale does not exist or belongs to another user's unit. */
+  NotFound: restError(404, 'not_found', 'sales.not_found', 'sale does not exist'),
+  /** The given customer does not exist. */
+  CustomerMissing: restError(422, 'validation', 'sales.customer_missing', 'customer does not exist'),
+  /** Nonexistent or inactive product in an item. */
+  ProductMissing: restError(422, 'validation', 'sales.product_missing', 'product does not exist or is inactive'),
+  /** Nonexistent service in an item. */
+  ServiceMissing: restError(422, 'validation', 'sales.service_missing', 'service does not exist'),
+  /** Discount greater than the item's value. */
+  DiscountTooHigh: restError(422, 'validation', 'sales.discount_too_high', 'discount greater than the item'),
+  /** The sale is already cancelled. */
+  AlreadyCancelled: restError(409, 'conflict', 'sales.already_cancelled', 'sale already cancelled'),
+  /** Only the manager refunds a paid sale. */
+  CancelManagerOnly: restError(403, 'forbidden', 'sales.cancel_manager_only', 'refund by a non-manager'),
+  /** Only the draft can be changed. */
+  DraftOnly: restError(409, 'conflict', 'sales.draft_only', 'changing a sale that is not a draft'),
+  /** The sale is already closed (paid or cancelled). */
+  AlreadyClosed: restError(409, 'conflict', 'sales.already_closed', 'paying a sale that is not a draft'),
+  /** Sale without items. */
+  NoItems: restError(422, 'validation', 'sales.no_items', 'paying a sale without items'),
+  /** Installments only on credit. */
+  InstallmentsCredit: restError(422, 'validation', 'sales.installments_credit', 'installments outside credit'),
+  /** No payment. */
+  PaymentRequired: restError(422, 'validation', 'sales.payment_required', 'no payment'),
+  /** The sum of the payments does not match the total. */
+  PaymentSum: restError(422, 'validation', 'sales.payment_sum', 'payments differ from the total'),
+  /** Store credit without a customer on the sale. */
+  CreditNeedsCustomer: restError(422, 'validation', 'sales.credit_needs_customer', 'store credit without a customer'),
+  /** No open cash register in the unit today. */
+  RegisterClosed: restError(409, 'conflict', 'sales.register_closed', 'no open cash register'),
+  /** Insufficient stock of a product. */
+  StockShort: restError(409, 'conflict', 'sales.stock_short', 'insufficient stock'),
+  /** Invalid field: generic. */
   Invalid: RestErrors.Validation,
 } as const;
