@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `stock_movements`.
+ * Migration 1 (schema): the `stock_movements` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `stock_movements` (sequência, tabela, índices). */
+/** The statements of the `stock_movements` table (sequence, table, indexes). */
 export const stock_movements: readonly string[] = [
   ...seq('stock_movements'),
   `CREATE TABLE stock_movements (

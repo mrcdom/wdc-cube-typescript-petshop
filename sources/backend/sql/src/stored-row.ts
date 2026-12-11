@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A linha guardada do `SqlRepository`: a conversão da linha lida, a condição da chave e a conferência dos campos
  * antes de gravar.

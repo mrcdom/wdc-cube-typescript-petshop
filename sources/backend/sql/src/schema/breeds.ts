@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `breeds`.
+ * Migration 1 (schema): the `breeds` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `breeds` (sequência, tabela, índices). */
+/** The statements of the `breeds` table (sequence, table, indexes). */
 export const breeds: readonly string[] = [
   ...seq('breeds'),
   `CREATE TABLE breeds (

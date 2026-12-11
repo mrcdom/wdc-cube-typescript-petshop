@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O repositório SQL, comum às 21 coleções, sobre o modelo tipado do wdc-framework-sql (`Table`/`Column`, `select`,
  * `insertInto`, `update`, `deleteFrom`) e o `CriterionTranslator`. As regras que todo backend cumpre estão em

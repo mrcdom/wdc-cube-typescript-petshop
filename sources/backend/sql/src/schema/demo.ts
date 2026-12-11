@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Migração 2 (controle da demonstração): `demo_meta`, `demo_change` e os gatilhos que a mantêm.
  */

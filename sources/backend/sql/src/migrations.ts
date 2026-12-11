@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O esquema SQL (PostgreSQL), em migrações versionadas: cada uma é uma lista de comandos (um por vez: o PGlite e o
  * protocolo estendido do `pg` não aceitam vários comandos com parâmetros), aplicada numa transação por `migrate`.

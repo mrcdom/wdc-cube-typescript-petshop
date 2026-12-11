@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O mapeamento dos critérios de cada coleção.
+ * The criteria mapping of each collection.
  */
 import type { CollectionName } from 'petshop-backend-domain';
 import { units } from './units';
@@ -27,7 +27,7 @@ import { campaigns } from './campaigns';
 import { files } from './files';
 import type { QueryMapping } from './query-mapping';
 
-/** O mapeamento de cada coleção. */
+/** The mapping of each collection. */
 export const MAPPINGS: { [N in CollectionName]: QueryMapping<N> } = {
   units,
   users,

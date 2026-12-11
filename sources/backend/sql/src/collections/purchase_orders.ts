@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O mapeamento da coleção `purchase_orders`: os campos do registro e os critérios.
+ * The mapping of the `purchase_orders` collection: the record fields and the criteria.
  */
 import type { CollectionDef } from './collection-def';
 

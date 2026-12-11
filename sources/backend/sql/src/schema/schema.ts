@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Migração 1 (esquema): as tabelas na ordem de criação (as referenciadas antes) e, no fim, as sequências presas
  * às tabelas.

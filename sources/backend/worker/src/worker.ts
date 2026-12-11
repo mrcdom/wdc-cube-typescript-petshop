@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Entrada do service worker: atende `<escopo>api/...` com o roteador do núcleo sobre os dados em memória (diário
- * no IndexedDB), e assume as páginas já abertas ao ativar. Cada pedido é atendido dentro de `exclusive()` do
- * serviço de transações (ver `MemoryBackend.serve`). A base é montada na 1ª chamada (e de novo quando o
- * navegador encerra e reabre o worker). Os tipos do worker são locais (estruturais), para o arquivo
- * compilar também no renderer, que usa as bibliotecas do DOM.
+ * Service worker entry: serves `<scope>api/...` with the core's router over the in-memory data (journal in
+ * IndexedDB), and takes over the already open pages on activation. Each request is served inside the transaction
+ * service's `exclusive()` (see `MemoryBackend.serve`). The base is built on the first call (and again when the
+ * browser shuts down and reopens the worker). The worker types are local (structural), so the file also
+ * compiles in the renderer, which uses the DOM libraries.
  */
 import { createMemoryApi } from 'petshop-backend-memory';
 import { IdbJournal } from './idb-journal';
@@ -34,7 +34,7 @@ worker.addEventListener('install', () => {
 });
 
 worker.addEventListener('activate', (event) => {
-  // gera a base já na ativação, para a 1ª chamada não esperar
+  // builds the base already on activation, so the first call does not wait
   (event as ExtendableEventLike).waitUntil(Promise.all([worker.clients.claim(), api.backend.ready()]));
 });
 

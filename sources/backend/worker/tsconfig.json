@@ -1,5 +1,5 @@
 {
-  // Service worker: compilado pelo tsc para lib/. Usa os tipos da Fetch API e do IndexedDB (biblioteca do DOM).
+  // Service worker: compiled by tsc into lib/. Uses the Fetch API and IndexedDB types (DOM library).
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",

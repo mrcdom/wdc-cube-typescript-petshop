@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `customers`.
+ * Migration 1 (schema): the `customers` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `customers` (sequência, tabela, índices). */
+/** The statements of the `customers` table (sequence, table, indexes). */
 export const customers: readonly string[] = [
   ...seq('customers'),
   `CREATE TABLE customers (

@@ -1,6 +1,6 @@
 {
-  // Dados em SQL: compilado pelo tsc para lib/. Roda no Node (servidor e testes); o SQL vai pelo executor do
-  // wdc-framework-persistence.
+  // SQL data: compiled by tsc into lib/. Runs on Node (server and tests); the SQL goes through the
+  // wdc-framework-persistence executor.
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",

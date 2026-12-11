@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A situação dos tutores em memória: o critério `situation` e a ordem pedida (`orderBy`).
+ * The customers' situation in memory: the `situation` criterion and the requested order (`orderBy`).
  */
 import { customerOrderTerms, customerSituationDay, dates, situationFrom, type CustomerCriteria, type SituationCriterion } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
@@ -10,12 +10,13 @@ import { MemoryCriterionTranslator, MemoryOrder, type SortKey } from 'wdc-framew
 import type { Tables } from '../tables';
 import type { Row } from './query-mapping';
 
-/** A última atividade guardada por conjunto de tabelas: refeita quando o dia ou a versão de alguma tabela muda. */
+/** The last activity cached per set of tables: recomputed when the day or the version of any table changes. */
 const activityCache = new WeakMap<Tables, { key: string; last: Map<number, number> }>();
 
 /**
- * Dia (desde 1970) da última atividade de cada tutor até `day`: atendimento não cancelado de um pet dele ou venda
- * paga. A mesma conta de `lastActivity` do núcleo, sobre as linhas guardadas (os campos lidos não são traduzíveis).
+ * Day (since 1970) of each customer's last activity up to `day`: a non-cancelled visit of one of their pets or a
+ * paid sale. The same computation as the core's `lastActivity`, over the stored rows (the fields read are not
+ * translatable).
  */
 function lastActivityOf(tables: Tables, day: string): Map<number, number> {
   const key = `${day}|${tables.visits.version}|${tables.sales.version}|${tables.pets.version}`;
@@ -35,14 +36,14 @@ function lastActivityOf(tables: Tables, day: string): Map<number, number> {
   return last;
 }
 
-/** A situação de cada tutor no dia (a de `situationFrom`). */
+/** Each customer's situation on the day (the one from `situationFrom`). */
 function situationIn(tables: Tables, day: string): (row: Row<'customers'>) => CustomerSituation {
   const last = lastActivityOf(tables, day);
   const todayDay = dates.dayNumber(day);
   return (r) => situationFrom(r.balance, last.get(r.id), todayDay, dates.dayNumber(r.createdAt));
 }
 
-/** A ordem pedida aos tutores (`orderBy`), com o desempate pelo id; sem pedido, a da tabela. */
+/** The order requested for customers (`orderBy`), with the id as tie-breaker; without a request, the table's. */
 export function customerOrdering(tables: Tables) {
   return (criteria: unknown): SortKey<Row<'customers'>>[] | null => {
     const { orderBy, situationDay } = criteria as CustomerCriteria;
@@ -62,7 +63,7 @@ export function customerOrdering(tables: Tables) {
   };
 }
 
-/** O critério `situation` dos tutores: a situação no dia do critério. */
+/** The customers' `situation` criterion: the situation on the criterion's day. */
 export function situationCondition(tables: Tables) {
   return (criterion: Criterion<unknown, unknown>) => {
     const day = (criterion as SituationCriterion<unknown>).day();

@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `files`.
+ * Migration 1 (schema): the `files` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `files` (sequência, tabela, índices). */
+/** The statements of the `files` table (sequence, table, indexes). */
 export const files: readonly string[] = [
   ...seq('files'),
   `CREATE TABLE files (

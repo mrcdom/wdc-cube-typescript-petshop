@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `services`.
+ * Migration 1 (schema): the `services` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `services` (sequência, tabela, índices). */
+/** The statements of the `services` table (sequence, table, indexes). */
 export const services: readonly string[] = [
   ...seq('services'),
   `CREATE TABLE services (

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A montagem do `WHERE` e do `ORDER BY` do `SqlRepository`: critérios → condições (com o texto traduzível no idioma
  * do contexto) e a ordem da tabela ou a pedida.

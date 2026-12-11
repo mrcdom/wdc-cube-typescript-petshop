@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Dados do pet shop em SQL (PostgreSQL, wdc-framework-sql): o esquema (migrações), as tabelas tipadas, os
  * repositórios do núcleo, a carga da semente e o backend sobre as transações do wdc-framework-persistence.

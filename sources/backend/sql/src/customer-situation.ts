@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A situação do tutor como expressão SQL (o critério `situation` e a ordem por ela em `CustomerCriteria`): a mesma
  * regra de `situationFrom` e `lastActivity` do núcleo.

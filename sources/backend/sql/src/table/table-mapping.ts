@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O mapeamento de uma coleção: as colunas (com as de tradução), a tabela tipada e a sequência.
  */

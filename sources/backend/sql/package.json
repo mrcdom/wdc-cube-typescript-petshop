@@ -2,7 +2,7 @@
   "name": "petshop-backend-sql",
   "version": "0.0.0",
   "private": true,
-  "description": "Dados do pet shop em SQL (PostgreSQL, wdc-framework-sql): o esquema (migrações), as tabelas tipadas, os repositórios do núcleo, a carga da semente e o backend sobre o serviço de transações do wdc-framework-persistence.",
+  "description": "Pet shop data in SQL (PostgreSQL, wdc-framework-sql): the schema (migrations), the typed tables, the core repositories, the seed loading and the backend over the wdc-framework-persistence transaction service.",
   "type": "module",
   "exports": {
     ".": {

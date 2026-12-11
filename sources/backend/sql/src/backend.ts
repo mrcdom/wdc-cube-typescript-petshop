@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O backend SQL: os repositórios sobre a conexão da transação corrente (`TransactionAwareConnectionProvider`, com o
  * `DataGuard` à frente), as transações do `TransactionServiceImpl` (wdc-framework-persistence) e os controles da

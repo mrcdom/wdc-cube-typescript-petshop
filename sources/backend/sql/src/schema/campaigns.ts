@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `campaigns`.
+ * Migration 1 (schema): the `campaigns` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `campaigns` (sequência, tabela, índices). */
+/** The statements of the `campaigns` table (sequence, table, indexes). */
 export const campaigns: readonly string[] = [
   ...seq('campaigns'),
   `CREATE TABLE campaigns (

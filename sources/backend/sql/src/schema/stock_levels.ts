@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `stock_levels`.
+ * Migration 1 (schema): the `stock_levels` table.
  */
 import { C } from './sql-helpers';
 
-/** Os comandos da tabela `stock_levels` (sequência, tabela, índices). */
+/** The statements of the `stock_levels` table (sequence, table, indexes). */
 export const stock_levels: readonly string[] = [
   `CREATE TABLE stock_levels (
     product_id bigint NOT NULL REFERENCES products (id),

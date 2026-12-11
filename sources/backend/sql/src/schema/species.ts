@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `species`.
+ * Migration 1 (schema): the `species` table.
  */
 import { C } from './sql-helpers';
 
-/** Os comandos da tabela `species` (sequência, tabela, índices). */
+/** The statements of the `species` table (sequence, table, indexes). */
 export const species: readonly string[] = [
   `CREATE TABLE species (
     id text ${C} NOT NULL PRIMARY KEY,

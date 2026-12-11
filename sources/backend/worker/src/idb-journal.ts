@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O diário no IndexedDB (banco `petshop-shared-api` v1): `changes` (chave `coleção/chave`), `blobs` (fotos e
- * anexos) e `meta` (data-âncora, versão da semente, configuração da demo). É a única persistência que
- * o service worker tem; o navegador o encerra depois de ocioso, e a base é refeita da semente mais
- * estas alterações.
+ * The journal in IndexedDB (database `petshop-shared-api` v1): `changes` (key `collection/key`), `blobs` (photos and
+ * attachments) and `meta` (anchor date, seed version, demo configuration). It is the only persistence the
+ * service worker has; the browser shuts it down after it goes idle, and the base is rebuilt from the seed plus
+ * these changes.
  */
 import { changeId, type Change, type Journal, type JournalMeta, type StoredBlob } from 'petshop-backend-memory';
 
@@ -22,11 +22,11 @@ function done(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error ?? new Error('Transação abortada.'));
+    tx.onabort = () => reject(tx.error ?? new Error('Transaction aborted.'));
   });
 }
 
-/** Diário no IndexedDB. */
+/** Journal in IndexedDB. */
 export class IdbJournal implements Journal {
   #db: Promise<IDBDatabase> | undefined;
 

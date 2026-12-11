@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * As tabelas tipadas (wdc-framework-sql): uma por coleção de `petshop-backend-domain` (`schema.ts`), com uma coluna por campo
  * do registro guardado. O esquema em si (tipos, chaves, índices) está nas migrações (`migrations.ts`); aqui fica o
