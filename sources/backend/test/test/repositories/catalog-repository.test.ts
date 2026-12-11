@@ -27,8 +27,9 @@ describe('CategoryRepository', () => {
   it('newProjection: the scalar fields and the parent key; fetchById with it and with a projection', async () => {
     const { repo } = await openRepo();
     const root = (await repo.categories.fetchById(1))!;
-    expect(Object.keys(root).sort()).toEqual(Object.keys(CategoryRepository.newProjection()).sort());
-    expect(root.parent).toEqual({});
+    // a root category: no parent (a null key reads as no relation)
+    expect(Object.keys(root).sort()).toEqual(Object.keys(CategoryRepository.newProjection()).filter((k) => k !== 'parent').sort());
+    expect(root.parent).toBeUndefined();
     expect((await repo.categories.fetchById(1, { id: PV.i64, name: PV.str }))!).toEqual({ id: 1, name: root.name });
     expect(await repo.categories.fetchById(999_999)).toBeNull();
   });

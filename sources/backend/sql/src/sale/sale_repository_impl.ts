@@ -112,7 +112,11 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
   async totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
     const rows = await SaleRepositoryImpl.QUERY.aggregate(
       {
-        groupBy: { day: (t) => isoDate(t.AT), unitId: (t) => t.UNIT_ID, sellerId: (t) => sql`COALESCE(${t.SELLER_ID}, 0)` },
+        groupBy: {
+          day: { over: (t) => isoDate(t.AT), kind: 'str' },
+          unitId: { over: (t) => t.UNIT_ID, kind: 'i64' },
+          sellerId: { over: (t) => sql`COALESCE(${t.SELLER_ID}, 0)`, kind: 'i64' },
+        },
         measures: { count: Measure.count(), total: Measure.sum('total'), firstSaleId: Measure.min('id') },
         where: (t, q, ctx) => q.where(SaleRepositoryImpl.conditions(t, criteria, ctx)),
       },
@@ -145,7 +149,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     const s = EN_SALE.as('item_sale');
     const rows = await SaleItemMapping.QUERY.aggregate(
       {
-        groupBy: { unitId: () => s.UNIT_ID, productId: (i) => i.REF_ID },
+        groupBy: { unitId: { over: () => s.UNIT_ID, kind: 'i64' }, productId: { over: (i) => i.REF_ID, kind: 'i64' } },
         measures: {
           lines: Measure.count(),
           quantity: Measure.sum('quantity'),

@@ -108,9 +108,11 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     const rows = await VisitRepositoryImpl.QUERY.aggregate(
       {
         groupBy: {
-          day: (t) => isoDate(t.START),
-          firstServiceId: (t) =>
-            sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`,
+          day: { over: (t) => isoDate(t.START), kind: 'str' },
+          firstServiceId: {
+            over: (t) => sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`,
+            kind: 'i64',
+          },
         },
         measures: { count: Measure.count() },
         where: (t, q, ctx) => q.where(VisitRepositoryImpl.conditions(t, criteria, ctx)),
@@ -129,7 +131,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     const p = EN_PET.as('line_pet');
     const rows = await VisitServiceMapping.QUERY.aggregate(
       {
-        groupBy: { unitId: () => v.UNIT_ID, serviceId: (s) => s.SERVICE_ID, size: () => p.SIZE },
+        groupBy: { unitId: { over: () => v.UNIT_ID, kind: 'i64' }, serviceId: { over: (s) => s.SERVICE_ID, kind: 'i64' }, size: { over: () => p.SIZE, kind: 'str' } },
         measures: {
           lines: Measure.count(),
           // the first line in (visit, position) order, as one comparable number
@@ -158,7 +160,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     const p = EN_PET.as('visited_pet');
     const rows = await VisitRepositoryImpl.QUERY.aggregate(
       {
-        groupBy: { breedId: () => p.BREED_ID },
+        groupBy: { breedId: { over: () => p.BREED_ID, kind: 'i64' } },
         measures: { pets: Measure.countDistinct(() => p.ID) },
         where: (t, q, ctx) => q.join(p, p.ID.eq(t.PET_ID)).where(p.BREED_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria, ctx)),
       },

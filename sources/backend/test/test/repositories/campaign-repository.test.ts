@@ -47,7 +47,7 @@ describe('CampaignRepository', () => {
     // the derived flat list: the same keys in the same order; empty for a campaign without recipients
     const flat = (await repo.campaigns.fetchById(id!, { id: PV.i64, recipientIds: [PV.i64] }))!;
     expect(flat).toEqual({ id, recipientIds: campaign.recipients!.map((r) => r.customer!.id) });
-    const empty = await repo.campaigns.fetch(new CampaignCriteria().withProjection({ id: PV.i64, recipientCount: PV.i32, recipientIds: [] }));
+    const empty = await repo.campaigns.fetch(new CampaignCriteria().withProjection({ id: PV.i64, recipientCount: PV.i32, recipientIds: [PV.i64] }));
     for (const c of empty) expect(c.recipientIds).toHaveLength(c.recipientCount!);
     expect(empty.some((c) => c.recipientCount === 0)).toBe(true);
   });

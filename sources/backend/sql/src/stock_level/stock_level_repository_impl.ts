@@ -81,7 +81,7 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
   async totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]> {
     const rows = await StockLevelRepositoryImpl.QUERY.aggregate(
       {
-        groupBy: { productId: (t) => t.PRODUCT_ID },
+        groupBy: { productId: { over: (t) => t.PRODUCT_ID, kind: 'i64' } },
         measures: { quantity: Measure.sum('quantity'), minimum: Measure.sum('minimum'), positive: Measure.sum((t) => sql`greatest(${t.QUANTITY}, 0)`) },
         where: (t, q, ctx) => q.where(StockLevelRepositoryImpl.conditions(t, criteria, ctx)),
       },

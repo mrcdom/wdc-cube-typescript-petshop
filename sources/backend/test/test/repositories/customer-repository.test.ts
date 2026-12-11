@@ -26,7 +26,8 @@ describe('CustomerRepository', () => {
   it('newProjection: the scalar fields and the keys of the relations; fetchById with it and with a projection', async () => {
     const { repo } = await openRepo();
     const customer = (await repo.customers.fetchById(1))!;
-    expect(Object.keys(customer).sort()).toEqual(Object.keys(CustomerRepository.newProjection()).sort());
+    // customer 1 was referred by nobody: a null key reads as no relation
+    expect(Object.keys(customer).sort()).toEqual(Object.keys(CustomerRepository.newProjection()).filter((k) => k !== 'referredBy').sort());
     expect(customer.unit).toEqual({ id: expect.any(Number) });
     const named = (await repo.customers.fetchById(1, { id: PV.i64, name: PV.str }))!;
     expect(named).toEqual({ id: 1, name: customer.name });
@@ -143,7 +144,7 @@ describe('CustomerRepository', () => {
     const read = () => repo.customers.fetchById(created.id!, { ...CustomerRepository.newProjection(), phones });
     const stored = (await read())!;
     expect(stored.phones!.map((p) => p.phone)).toEqual(['11911112222', '1133334444']);
-    expect(stored.referredBy).toEqual({});
+    expect(stored.referredBy).toBeUndefined();
     // projection with the name only: the phones of the new bean are not written
     const renamed = { ...stored, name: 'Renamed', phones: [{ phone: '11900000000' }] };
     expect(await repo.transactions.required(() => repo.customers.update(renamed, stored, { name: PV.str }))).toBe(true);

@@ -87,7 +87,8 @@ describe('PetRepository', () => {
       [1, '2025-01-01', 1200],
       [2, '2025-06-01', 2400],
     ]);
-    expect(stored).toMatchObject({ photos: [{ file: { id: 900 } }], mainPhoto: { id: 900 }, breed: {}, birth: '2024-01-02' });
+    expect(stored).toMatchObject({ photos: [{ file: { id: 900 } }], mainPhoto: { id: 900 }, birth: '2024-01-02' });
+    expect(stored.breed).toBeUndefined();
     // the weighings projected and changed: rewritten; the photos not projected: kept
     await repo.transactions.required(() =>
       repo.pets.update({ ...stored, weights: [{ date: '2025-09-09', grams: 3000 }], photos: [] }, stored, { weights: lists.weights }),
@@ -98,7 +99,7 @@ describe('PetRepository', () => {
     await repo.transactions.required(() => repo.pets.update({ ...current, birth: undefined, mainPhoto: {} }, current, PetRepository.newProjection()));
     const cleared = (await read())!;
     expect(cleared.birth).toBeUndefined();
-    expect(cleared.mainPhoto).toEqual({});
+    expect(cleared.mainPhoto).toBeUndefined();
   });
 
   it('delete: refused without a criterion; with one, takes the weighings and photos along', async () => {

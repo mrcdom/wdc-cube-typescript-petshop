@@ -182,7 +182,8 @@ describe('SaleRepository', () => {
       [1, 'product', 10, 2],
       [2, 'service', 3, 1],
     ]);
-    expect(stored).toMatchObject({ itemCount: 3, cashRegister: {}, customer: { id: 5 }, payments: [] });
+    expect(stored).toMatchObject({ itemCount: 3, customer: { id: 5 }, payments: [] });
+    expect(stored.cashRegister).toBeUndefined();
     // projection with the status only: the items of the new bean are not written
     const cancelled = { ...stored, status: 'cancelled' as const, items: [] };
     expect(await repo.transactions.required(() => repo.sales.update(cancelled, stored, { status: 'draft' }))).toBe(true);

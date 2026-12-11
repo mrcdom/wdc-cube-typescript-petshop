@@ -198,9 +198,9 @@ describe('StockMovementRepository', () => {
     expect(movement.id).toBeGreaterThan(0);
     const stored = (await repo.stockMovements.fetchById(movement.id!))!;
     expect(stored).toEqual(movement);
-    // the product's data asked for: there is no row, the product stays out
+    // the product's data asked for: there is no row, the product keeps its key
     const deep = (await repo.stockMovements.fetchById(movement.id!, { id: PV.i64, product: { id: PV.i64, sku: PV.str } }))!;
-    expect(deep.product).toBeUndefined();
+    expect(deep.product).toEqual({ id: 999_999 });
     await repo.transactions.required(() => repo.stockMovements.update({ ...stored, quantity: 4, kind: 'in' }, stored, { quantity: PV.i32 }));
     expect((await repo.stockMovements.fetchById(movement.id!))!).toMatchObject({ quantity: 4, kind: 'adjustment' });
     const lost: StockMovement = { ...movement, id: undefined };
