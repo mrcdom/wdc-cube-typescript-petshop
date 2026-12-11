@@ -8,11 +8,11 @@ state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules 
 
 ## Two distributions
 
-|               | Self-contained (`app-standalone`)                                | Client-server (`app-spa` + `backend-nest`)                              |
-| ------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| API           | the browser's own service worker                                 | NestJS 12 (Node)                                                        |
+|               | Self-contained (`app-standalone`)                                  | Client-server (`app-spa` + `backend-nest`)                              |
+| ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| API           | the browser's own service worker                                   | NestJS 12 (Node)                                                        |
 | Data          | memory (`wdc-framework-memory`), changes in a journal in IndexedDB | PostgreSQL 19 (`wdc-framework-sql` + `wdc-framework-persistence`, `pg`) |
-| How to run it | `pnpm dev`                                                       | `docker compose up` (or local Nest + `pnpm dev:spa`)                    |
+| How to run it | `pnpm dev`                                                         | `docker compose up` (or local Nest + `pnpm dev:spa`)                    |
 
 Users (password **`petshop`**): `ana` (manager), `bruno` (front desk), `carla` (veterinarian), `davi` (bath and
 grooming), `elisa` (cashier).
@@ -46,11 +46,11 @@ steps.
 > The in-browser demo regenerates on its own when the seed version changes; any other PostgreSQL database created
 > with the old schema must be dropped and recreated by hand.
 
-| Service | Image                                                                                                          | Host port                            |
-| ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `db`    | `postgres:19`, volume `pgdata`, healthcheck `pg_isready`                                                       | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
+| Service | Image                                                                                                                | Host port                            |
+| ------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `db`    | `postgres:19`, volume `pgdata`, healthcheck `pg_isready`                                                             | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
 | `api`   | `sources/backend/nest/Dockerfile`: Node 24 alpine + `dist/` (server in a single file), healthcheck `GET /api/health` | — (compose network only)             |
-| `web`   | `sources/frontend/app-spa/Dockerfile`: nginx with the SPA build; `/api/` → `api:3000`                          | `8080` (`PETSHOP_WEB_PORT`)          |
+| `web`   | `sources/frontend/app-spa/Dockerfile`: nginx with the SPA build; `/api/` → `api:3000`                                | `8080` (`PETSHOP_WEB_PORT`)          |
 
 API variables (`sources/backend/nest/src/main.ts`): `DATABASE_URL` (default
 `postgres://postgres:petshop@127.0.0.1:5432/petshop`), `PG_POOL_MAX` (10), `PORT` (3000), `HOST` (0.0.0.0), `TZ` (the

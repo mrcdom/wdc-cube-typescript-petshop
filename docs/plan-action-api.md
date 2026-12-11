@@ -331,7 +331,7 @@ Presentation test, before:
 | `cash`                               | `sales.ts`          | 5      | `GET/POST /caixas`, `GET /caixas/:id`, `POST /caixas/:id/movimentos`, `POST /caixas/:id/fechamento`                                                                                                    |
 | `campaigns`                          | `campaigns.ts`      | 6      | `GET/POST /campanhas`, `GET/PUT/DELETE /campanhas/:id`, `POST /campanhas/:id/publico`                                                                                                                  |
 | `reports`                            | `reports.ts`        | 3      | `GET /painel`, `GET /relatorios`, `GET /relatorios/:nome`                                                                                                                                              |
-| `demo`                               | `demo.ts`           | 11     | `GET /img/{pet,produto,avatar,tutor,banner,unidade}/:file` (images: `url(session)`), `GET /tarefas/:id` (`TaskGet`), `GET/PUT /_demo/config`, `POST /_demo/restaurar`, `GET /_demo/estado`            |
+| `demo`                               | `demo.ts`           | 11     | `GET /img/{pet,produto,avatar,tutor,banner,unidade}/:file` (images: `url(session)`), `GET /tarefas/:id` (`TaskGet`), `GET/PUT /_demo/config`, `POST /_demo/restaurar`, `GET /_demo/estado`             |
 
 `files` is already converted (reference for multipart and for `RestUrlAction`). The `{ run(ctx) }` routes that store
 uploads (`POST /pets/:id/fotos`) use `saveUploads(ctx)`; when converting, switch to
