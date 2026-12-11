@@ -136,7 +136,7 @@ describe('files via actions (multipart and url)', () => {
     const { status, files } = await new FileCreate().file(new Blob(['exam'], { type: 'text/plain' }), 'exam.txt').run(ana);
     expect(status).toBe(201);
     expect(files).toHaveLength(1);
-    expect(files[0]).toMatchObject({ name: 'exam.txt', type: 'text/plain', size: 5 });
+    expect(files[0]).toMatchObject({ name: 'exam.txt', type: 'text/plain', size: 4 });
     // the browser would fetch the url on its own, without a token
     const response = await fetch(new FileGet().id(files[0]!.id).url({ baseUrl: BASE }));
     expect(response.status).toBe(200);
