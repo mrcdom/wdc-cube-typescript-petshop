@@ -1,13 +1,13 @@
 /*
- * `pnpm docker:prepare` — empacota as bibliotecas do framework (wdc-framework-*) para o build do Docker.
+ * `pnpm docker:prepare` — packs the framework libraries (wdc-framework-*) for the Docker build.
  *
- * Enquanto não estão publicadas no npm, elas entram no repositório por `link:` para fora dele
- * (../wdc-cube-typescript/libs), que o contexto do Docker não enxerga. Este script compila cada uma e a empacota com
- * `pnpm pack` em `vendor/<nome>.tgz` (ignorada pelo git); o Dockerfile troca os `link:` por esses pacotes com um
- * `overrides` só dentro da imagem (scripts/docker-overrides.mjs). Quando as bibliotecas forem publicadas, basta
- * trocar os `link:` dos package.json pela versão e apagar este passo.
+ * While they are not published on npm, they enter the repository via `link:` to outside of it
+ * (../wdc-cube-typescript/libs), which the Docker context cannot see. This script builds each one and packs it with
+ * `pnpm pack` into `vendor/<name>.tgz` (ignored by git); the Dockerfile swaps the `link:` entries for these packages
+ * with an `overrides` only inside the image (scripts/docker-overrides.mjs). Once the libraries are published, just
+ * replace the `link:` entries in the package.json files with the version and drop this step.
  *
- * WDC_LIBS: a pasta das bibliotecas (padrão ../wdc-cube-typescript/libs).
+ * WDC_LIBS: the libraries folder (default ../wdc-cube-typescript/libs).
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
@@ -18,7 +18,7 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const libs = resolve(root, process.env.WDC_LIBS ?? '../wdc-cube-typescript/libs');
 const vendor = join(root, 'vendor');
 
-// as bibliotecas que algum pacote do repositório (sources/<papel>/<projeto>) pede por `link:`
+// the libraries that some package of the repository (sources/<role>/<project>) requests via `link:`
 const linked = new Map();
 for (const role of readdirSync(join(root, 'sources'), { withFileTypes: true })) {
   if (!role.isDirectory()) continue;
@@ -39,8 +39,8 @@ for (const role of readdirSync(join(root, 'sources'), { withFileTypes: true })) 
 rmSync(vendor, { recursive: true, force: true });
 mkdirSync(vendor);
 for (const [name, dir] of linked) {
-  // o prepack da biblioteca compila (tsc -b) e copia a LICENSE da raiz de lá; o pnpm troca as dependências
-  // `workspace:` entre elas pela versão
+  // the library's prepack builds it (tsc -b) and copies the LICENSE from its root; pnpm replaces the `workspace:`
+  // dependencies between them with the version
   const before = new Set(readdirSync(vendor));
   execFileSync('pnpm', ['pack', '--pack-destination', vendor], { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
   const packed = readdirSync(vendor).find((file) => !before.has(file));

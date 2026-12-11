@@ -1,5 +1,5 @@
-# O contexto do Docker é a raiz do repositório (sources/backend/nest/Dockerfile e sources/frontend/app-spa/Dockerfile): fica de fora o que se
-# gera e se instala de novo dentro da imagem. `vendor/` entra (bibliotecas do framework, ver scripts/docker-prepare.mjs).
+# The Docker context is the repository root (sources/backend/nest/Dockerfile and sources/frontend/app-spa/Dockerfile): what is
+# generated and installed again inside the image stays out. `vendor/` goes in (framework libraries, see scripts/docker-prepare.mjs).
 **/node_modules
 **/lib
 **/build
