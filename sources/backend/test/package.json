@@ -12,7 +12,7 @@
     "petshop-backend-domain": "workspace:*",
     "petshop-backend-memory": "workspace:*",
     "petshop-backend-nest": "workspace:*",
-    "petshop-backend-resources": "workspace:*",
+    "petshop-backend-business": "workspace:*",
     "petshop-backend-seed": "workspace:*",
     "petshop-backend-sql": "workspace:*",
     "petshop-shared-api": "workspace:*",

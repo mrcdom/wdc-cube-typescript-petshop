@@ -7,7 +7,7 @@
  * browser shuts down and reopens the worker). The worker types are local (structural), so the file also
  * compiles in the renderer, which uses the DOM libraries.
  */
-import { createApi } from 'petshop-backend-resources';
+import { createApi } from 'petshop-backend-business';
 import { MemoryBackend } from 'petshop-backend-memory';
 import { IdbJournal } from './idb-journal';
 

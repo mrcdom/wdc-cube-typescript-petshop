@@ -13,7 +13,7 @@ import {
   CashRegisterQueryResource,
   type ResourceDeps,
   type ServerSession,
-} from 'petshop-backend-resources';
+} from 'petshop-backend-business';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('cash-registers')

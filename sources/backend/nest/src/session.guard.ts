@@ -12,7 +12,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import type { RestActionClass } from 'petshop-shared-api';
 import type { Profile } from 'petshop-shared-api';
-import { HttpError, msg, sharedData, userIdOfToken } from 'petshop-backend-resources';
+import { HttpError, msg, sharedData, userIdOfToken } from 'petshop-backend-business';
 import { ACTION } from './actions';
 import { RequestContext } from './request-context';
 import { PROFILES, PUBLIC } from './tokens';

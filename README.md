@@ -3,7 +3,7 @@
 Fictional internal system of a pet shop chain with 4 branches, used as the reference application of the
 [wdc-cube](https://www.npmjs.com/package/wdc-cube) architecture (places, presenters, scopes, address derived from
 state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules in `sources/backend`: `domain` and
-`resources`) has two backends, on top of the WDC persistence framework (`wdc-framework-*`, via local link to
+`business`) has two backends, on top of the WDC persistence framework (`wdc-framework-*`, via local link to
 `../wdc-cube-typescript/libs`). See [docs/plan-backends.md](docs/plan-backends.md).
 
 ## Two distributions
@@ -113,16 +113,18 @@ sources/
                          repository and rules together). See docs/plan-repositories.md
     seed/                petshop-backend-seed — the demo data: deterministic generation of the whole database
                          from a seed and an anchor date, and its vocabulary (CEP directory, brands, coat colors)
-    resources/           petshop-backend-resources — the server: the Resources (one per action), server session,
-                         neutral router (Request → Response), validation, API messages (en/pt/it), SVG images
-    memory/              petshop-backend-memory — in-memory repositories (wdc-framework-memory: MemoryRepositoryBase,
+    business/            petshop-backend-business — the server: the Resources (one per action), server session,
+                         neutral router (Request → Response), validation, API messages (en/pt/it), SVG images, and
+                         createApi(backend), which assembles the application over any PetshopBackend
+    memory/              petshop-backend-memory — storage adapter in memory (wdc-framework-memory: MemoryRepositoryBase,
                          one XxxRepositoryImpl per entity with its static QUERY), the tables and child tables,
-                         journal (interface and in-memory version), the ready API on top of them
-    sql/                 petshop-backend-sql — PostgreSQL schema (migrations, child tables), typed tables and
-                         repositories on wdc-framework-sql (SqlRepositoryBase, one XxxRepositoryImpl per entity
-                         with its static QUERY), seed loading, backend on wdc-framework-persistence
-    worker/              petshop-backend-worker — the service worker of the self-contained distribution (journal in
-                         IndexedDB)
+                         journal (interface and in-memory version), MemoryBackend; depends only on domain and seed
+    sql/                 petshop-backend-sql — storage adapter in PostgreSQL: schema (migrations, child tables), typed
+                         tables and repositories on wdc-framework-sql (SqlRepositoryBase, one XxxRepositoryImpl per
+                         entity with its static QUERY), seed loading, SqlBackend on wdc-framework-persistence;
+                         depends only on domain and seed
+    worker/              petshop-backend-worker — the service worker of the self-contained distribution: assembles
+                         the API (business createApi over MemoryBackend, journal in IndexedDB)
     nest/                petshop-backend-nest — NestJS application on SQL: one controller per subject (the same
                          actions and Resources), session and role guard, per-request context, exception filter,
                          transactions; Dockerfile

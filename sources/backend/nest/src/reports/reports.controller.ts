@@ -5,7 +5,7 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { ReportGet, ReportQuery } from 'petshop-shared-api';
-import { ReportGetResource, ReportQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import { ReportGetResource, ReportQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('reports')

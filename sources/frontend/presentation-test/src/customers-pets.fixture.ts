@@ -6,7 +6,7 @@
  * 404/409/422 rules) and no latency. Session storage has a test double on `globalThis` (O§8).
  */
 import { MemoryBackend, MemoryJournal } from 'petshop-backend-memory';
-import { createApi, type PetshopApi } from 'petshop-backend-resources';
+import { createApi, type PetshopApi } from 'petshop-backend-business';
 import { DEMO_PASSWORD, type Session } from 'petshop-frontend-presentation/domain';
 import { HttpClient } from 'petshop-frontend-presentation/infra';
 import { vi } from 'vitest';

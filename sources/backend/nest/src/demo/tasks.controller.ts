@@ -5,7 +5,7 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { TaskGet } from 'petshop-shared-api';
-import { TaskGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import { TaskGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('tasks')

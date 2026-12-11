@@ -35,7 +35,7 @@ import {
   UserUpdate,
   type Session,
 } from 'petshop-shared-api';
-import { responseOf } from 'petshop-backend-resources';
+import { responseOf } from 'petshop-backend-business';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 

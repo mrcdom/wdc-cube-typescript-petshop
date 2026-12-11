@@ -5,7 +5,7 @@
  */
 import { Controller, Get, Put } from '@nestjs/common';
 import { UnitGet, UnitQuery, UnitUpdate } from 'petshop-shared-api';
-import { UnitGetResource, UnitQueryResource, UnitUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import { UnitGetResource, UnitQueryResource, UnitUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('units')
