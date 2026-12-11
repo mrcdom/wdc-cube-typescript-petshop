@@ -17,10 +17,7 @@ type MovementRow = StoredRow<'stock_movements'>;
 type Kind = NonNullable<StockMovement['kind']>;
 const changed = Repository.changed;
 
-export class StockMovementRepositoryImpl
-  extends MemoryRepositoryBase<StockMovement, StockMovementCriteria, number>
-  implements StockMovementRepository
-{
+export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovement, StockMovementCriteria, number> implements StockMovementRepository {
   static readonly QUERY: MemoryQuery<StockMovement, MovementRow> = new MemoryQueryBuilder<StockMovement, MovementRow>()
     .setBeanFactory(() => new StockMovement())
     .setTable(MemoryScope.source((db) => db.tables.stock_movements))

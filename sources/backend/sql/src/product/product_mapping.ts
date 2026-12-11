@@ -6,7 +6,15 @@
  * mapping moves into `ProductRepositoryImpl` when the catalog subject converts (plan-repositories, phase 2).
  */
 import { Product, ProductCriteria } from 'petshop-backend-domain';
-import { CriterionTranslator, JsonQueryBuilder, noCondition, type Condition, type JsonChildQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import {
+  CriterionTranslator,
+  JsonQueryBuilder,
+  noCondition,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type SortField,
+} from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { CategoryMapping } from '../category/category_mapping';
 import { SupplierMapping } from '../supplier/supplier_mapping';

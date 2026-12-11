@@ -29,10 +29,7 @@ const { isoMinute } = SqlRepositoryBase;
 
 type Kind = NonNullable<StockMovement['kind']>;
 
-export class StockMovementRepositoryImpl
-  extends SqlRepositoryBase<StockMovement, StockMovementCriteria, number>
-  implements StockMovementRepository
-{
+export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement, StockMovementCriteria, number> implements StockMovementRepository {
   static readonly QUERY: JsonQuery<StockMovement, EnStockMovement> = new JsonQueryBuilder<StockMovement, EnStockMovement>()
     .setAlias('sm')
     .setBeanFactory(() => new StockMovement())

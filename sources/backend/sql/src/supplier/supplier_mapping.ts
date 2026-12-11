@@ -6,7 +6,15 @@
  * into `SupplierRepositoryImpl` when the suppliers subject converts (plan-repositories, phase 2).
  */
 import { Supplier, SupplierCriteria } from 'petshop-backend-domain';
-import { CriterionTranslator, JsonQueryBuilder, noCondition, type Condition, type JsonChildQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import {
+  CriterionTranslator,
+  JsonQueryBuilder,
+  noCondition,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type SortField,
+} from 'wdc-framework-sql';
 import { EN_SUPPLIER, type EnSupplier } from './en_supplier';
 
 export class SupplierMapping {

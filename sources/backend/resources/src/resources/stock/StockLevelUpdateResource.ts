@@ -23,12 +23,17 @@ export class StockLevelUpdateResource extends StockLevelUpdate {
     const level = await stockLevelAt(caller.repo, pathId(this.pathParams['productId']), unitId);
     if (!level) throw fail(StockLevelUpdate.Errors.NotFound, 'notFound.stock');
     const body = objectBody(this.body);
-    const saved = await saveStockLevel(caller.repo, {
-      ...level,
-      minimum: int(body, 'minimum', { label: 'minimum', min: 0, required: false }) ?? level.minimum,
-      batch: str(body, 'batch', { label: 'batch', required: false, max: 20 }) ?? level.batch,
-      expires: body['expires'] === null ? null : (str(body, 'expires', { label: 'expiry', required: false, pattern: /^\d{4}-\d{2}-\d{2}$/ }) ?? level.expires),
-    }, level);
+    const saved = await saveStockLevel(
+      caller.repo,
+      {
+        ...level,
+        minimum: int(body, 'minimum', { label: 'minimum', min: 0, required: false }) ?? level.minimum,
+        batch: str(body, 'batch', { label: 'batch', required: false, max: 20 }) ?? level.batch,
+        expires:
+          body['expires'] === null ? null : (str(body, 'expires', { label: 'expiry', required: false, pattern: /^\d{4}-\d{2}-\d{2}$/ }) ?? level.expires),
+      },
+      level,
+    );
     return this.outcome({ level: saved });
   }
 }

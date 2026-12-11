@@ -23,7 +23,10 @@ export class ProductGetResource extends ProductGet {
     const product = await findProduct(this.deps, pathId(this.pathParams['id']));
     const levels: ProductLevel[] = [];
     // the product's levels with the unit's name: one query
-    const ofProduct = new StockLevelCriteria().productId().eq(product.id).withProjection({ ...stockLevelProjection(), unit: { id: PV.i64, name: PV.str } });
+    const ofProduct = new StockLevelCriteria()
+      .productId()
+      .eq(product.id)
+      .withProjection({ ...stockLevelProjection(), unit: { id: PV.i64, name: PV.str } });
     for (const bean of await fetchAll(repo.stock, ofProduct)) {
       const l = stockLevelOf(bean);
       levels.push({ ...l, unitName: bean.unit?.name ?? '', status: stockStatus(l) });

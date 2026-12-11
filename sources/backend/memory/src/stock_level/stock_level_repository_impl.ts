@@ -69,7 +69,8 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
 
   /** A level's product does not bring the product's levels again. */
   static checkProjection(projection: StockLevel): void {
-    if ((projection.product?.stockLevels?.length ?? 0) > 0) throw new InvalidRequestException("The product of a stock level does not bring the product's levels again");
+    if ((projection.product?.stockLevels?.length ?? 0) > 0)
+      throw new InvalidRequestException("The product of a stock level does not bring the product's levels again");
   }
 
   /** No ordering provisioned: by key (product, then unit). */
