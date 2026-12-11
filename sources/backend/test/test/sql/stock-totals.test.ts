@@ -63,7 +63,7 @@ async function open() {
       expect(
         alert.items.map((r) => [r.id, r.stock]),
         `alert${params}`,
-      ).toEqual(expected.map((r) => [r['id'], r['stock']]));
+      ).toEqual(expected.map((r) => [Number(r['id']), r['stock']]));
     }
   };
 
