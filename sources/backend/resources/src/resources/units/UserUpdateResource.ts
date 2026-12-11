@@ -39,7 +39,12 @@ export class UserUpdateResource extends UserUpdate {
     const password = readPassword(body);
     if (password) await savePassword(repo, user.id, passwordHash(password));
     const saved = { ...user, name, profile, unitIds, initials: initialsOf(name) };
-    await repo.users.update(userBeanOf(saved), userBeanOf(user), { name: PV.str, profile: 'manager', units: PV.singletonList({ unit: { id: PV.i64 } }), initials: PV.str });
+    await repo.users.update(userBeanOf(saved), userBeanOf(user), {
+      name: PV.str,
+      profile: 'manager',
+      units: PV.singletonList({ unit: { id: PV.i64 } }),
+      initials: PV.str,
+    });
     return this.outcome({ user: saved });
   }
 }

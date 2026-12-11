@@ -21,7 +21,10 @@ import { campaigns } from './campaigns';
 import type { QueryMapping } from './query-mapping';
 
 /** The collections still served by the generic repository. */
-export type BridgedName = Exclude<CollectionName, 'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files' | 'users' | 'passwords'>;
+export type BridgedName = Exclude<
+  CollectionName,
+  'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files' | 'users' | 'passwords'
+>;
 
 /** The mapping of each collection served by the generic repository. */
 export const MAPPINGS: { [N in BridgedName]: QueryMapping<N> } = {

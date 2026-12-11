@@ -107,7 +107,13 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
       oldBean ??= {};
     }
     if (!changed(newBean, oldBean, projection, (p) => p.hash)) return false;
-    return (await this.execute(() => update(EN_PASSWORD).set(EN_PASSWORD.HASH, newBean.hash ?? null).where(EN_PASSWORD.ID.eq(id)))) > 0;
+    return (
+      (await this.execute(() =>
+        update(EN_PASSWORD)
+          .set(EN_PASSWORD.HASH, newBean.hash ?? null)
+          .where(EN_PASSWORD.ID.eq(id)),
+      )) > 0
+    );
   }
 
   async delete(criteria: PasswordCriteria): Promise<number> {

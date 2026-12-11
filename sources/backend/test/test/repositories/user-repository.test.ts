@@ -73,7 +73,14 @@ describe('UserRepository', () => {
 
   it('insert with the units in cascade; update writes only the projected fields that changed', async () => {
     const { repo } = await openRepo();
-    const created: User = { name: 'Conformance User', login: 'conformance', profile: 'groomer', units: [{ unit: { id: 2 } }, { unit: { id: 4 } }], initials: 'CU', hue: 10 };
+    const created: User = {
+      name: 'Conformance User',
+      login: 'conformance',
+      profile: 'groomer',
+      units: [{ unit: { id: 2 } }, { unit: { id: 4 } }],
+      initials: 'CU',
+      hue: 10,
+    };
     await repo.transactions.required(() => repo.users.insert(created));
     expect(created.id).toBeGreaterThan(24);
     const read = () => repo.users.fetchById(created.id!, { ...UserRepository.newProjection(), units });
@@ -136,7 +143,10 @@ describe('PasswordRepository', () => {
     expect(Object.keys(stored).sort()).toEqual(Object.keys(PasswordRepository.newProjection()).sort());
     expect(await repo.transactions.required(() => repo.passwords.update({ user: { id: 2 }, hash: 'h1' }, stored))).toBe(false);
     expect(await repo.transactions.required(() => repo.passwords.insertOrUpdate({ user: { id: 2 }, hash: 'h2' }, stored))).toBe(true);
-    expect((await repo.passwords.fetchById(2, { hash: PV.str, user: { id: PV.i64, login: PV.str } }))!).toEqual({ hash: 'h2', user: { id: 2, login: 'bruno' } });
+    expect((await repo.passwords.fetchById(2, { hash: PV.str, user: { id: PV.i64, login: PV.str } }))!).toEqual({
+      hash: 'h2',
+      user: { id: 2, login: 'bruno' },
+    });
     expect(await repo.passwords.count(new PasswordCriteria().userId().in([1, 2, 3]))).toBe(1);
     await expect(repo.passwords.delete(new PasswordCriteria())).rejects.toThrow(InvalidRequestException);
     expect(await repo.transactions.required(() => repo.passwords.delete(new PasswordCriteria().userId().eq(2)))).toBe(1);
