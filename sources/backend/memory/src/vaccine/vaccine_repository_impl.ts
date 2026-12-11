@@ -7,7 +7,6 @@ import { Vaccine, VaccineCriteria, VaccineOrderBy, VaccineRepository } from 'pet
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import type { StoredRow } from '../tables';
 
@@ -27,7 +26,7 @@ export class VaccineRepositoryImpl extends MemoryRepositoryBase<Vaccine, Vaccine
     .addStr('batch', (r) => r.batch)
     .addDate('next', (r) => r.next)
     .lazy((qb) => qb
-      .addBeanField('pet', PetRepositoryImpl, { parent: (r) => r.petId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.petId)))
+      .addBeanField('pet', PetRepositoryImpl.QUERY, { parent: (r) => r.petId, child: (r) => r.id }, PetRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.petId)))
     .lazy((qb) => VaccineRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -43,7 +42,7 @@ export class VaccineRepositoryImpl extends MemoryRepositoryBase<Vaccine, Vaccine
   // :: Conditions
 
   static applyConditions(qb: MemoryQueryBuilder<Vaccine, VaccineRow>): void {
-    qb.addCriterion('vaccineId', (r) => r.id)
+    qb.addKeyCriterion('vaccineId', (r) => r.id)
       .addCriterion('petId', (r) => r.petId)
       .addCriterion('date', (r) => r.date)
       .addCriterion('next', (r) => r.next);
@@ -60,12 +59,12 @@ export class VaccineRepositoryImpl extends MemoryRepositoryBase<Vaccine, Vaccine
   }
 
   async count(criteria: VaccineCriteria): Promise<number> {
-    return this.inScope(() => VaccineRepositoryImpl.QUERY.count(criteria));
+    return VaccineRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: VaccineCriteria, offset = 0, limit = 0): Promise<Vaccine[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => VaccineRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return VaccineRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(vaccine: Vaccine): Promise<boolean> {
@@ -101,7 +100,7 @@ export class VaccineRepositoryImpl extends MemoryRepositoryBase<Vaccine, Vaccine
 
   async delete(criteria: VaccineCriteria): Promise<number> {
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Vaccine without any criterion');
-    const rows = this.inScope(() => VaccineRepositoryImpl.QUERY.rows(criteria));
+    const rows = VaccineRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.vaccines.delete(row.id);
     return rows.length;
   }

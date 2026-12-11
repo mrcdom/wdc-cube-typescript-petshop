@@ -15,11 +15,11 @@ import { VISIT_STATUS_VALUES, Visit,
   type VisitService,
   type VisitServiceLines, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { diffChildren, Measure, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
+import { tableIndex } from '../base/table_index';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
-import { childKey, type StoredRow } from '../tables';
+import { childKey, type MemoryDb, type StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { VisitEventMapping } from './visit_event_mapping';
@@ -27,14 +27,17 @@ import { VisitServiceMapping } from './visit_service_mapping';
 
 type VisitRow = StoredRow<'visits'>;
 const changed = Repository.changed;
-const { compareKeys, translated } = MemoryRepositoryBase;
+const { translated } = MemoryRepositoryBase;
 
-/** The service lines of a visit, by the visit's key (an index over the child table of the scope's database). */
-const SERVICES_OF_VISIT = MemoryScope.source((db) => db.child('visit_services')).index!((r) => r['visitId']);
+/** `serviceLines`' first line as one number: visit key × `LINE_SPAN` + position (a visit has fewer lines). */
+const LINE_SPAN = 1_000_000;
+
+/** The visit of a service line (the index of a visit's lines). */
+const visitOfLine = (r: ChildRow) => r['visitId'];
 /** The visit's first service line (the smallest position), or none. */
-function firstLine(visitId: number): ChildRow | undefined {
+function firstLine(db: MemoryDb, visitId: number): ChildRow | undefined {
   let first: ChildRow | undefined;
-  for (const line of SERVICES_OF_VISIT.get(visitId)) if (!first || (line['pos'] as number) < (first['pos'] as number)) first = line;
+  for (const line of tableIndex(db.child('visit_services'), visitOfLine).get(visitId)) if (!first || (line['pos'] as number) < (first['pos'] as number)) first = line;
   return first;
 }
 
@@ -56,11 +59,11 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
     .addEnm('status', VISIT_STATUS_VALUES, (r) => r.status)
     .addStr('notes',  (r, ctx) => translated(r, 'notes', ctx))
     .lazy((qb) => qb
-      .addBeanField    ('unit',         UnitRepositoryImpl,  { parent: (r) => r.unitId, child: (r) => r.id },         (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField    ('pet',          PetRepositoryImpl,   { parent: (r) => r.petId, child: (r) => r.id },          (k) => k.addI64('id', (r) => r.petId))
-      .addBeanField    ('professional', UserRepositoryImpl,  { parent: (r) => r.professionalId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.professionalId))
-      .addBeanListField('services',     VisitServiceMapping, { parent: (r) => r.id, child: (r) => r['visitId'] })
-      .addBeanListField('events',       VisitEventMapping,   { parent: (r) => r.id, child: (r) => r['visitId'] }))
+      .addBeanField    ('unit',         UnitRepositoryImpl.QUERY,  { parent: (r) => r.unitId, child: (r) => r.id },         UnitRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('pet',          PetRepositoryImpl.QUERY,   { parent: (r) => r.petId, child: (r) => r.id },          PetRepositoryImpl.QUERY.applyConditions,  (k) => k.addI64('id', (r) => r.petId))
+      .addBeanField    ('professional', UserRepositoryImpl.QUERY,  { parent: (r) => r.professionalId, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.professionalId))
+      .addBeanListField('services',     VisitServiceMapping.QUERY, { parent: (r) => r.id, child: (r) => r['visitId'] })
+      .addBeanListField('events',       VisitEventMapping.QUERY,   { parent: (r) => r.id, child: (r) => r['visitId'] }))
     .lazy((qb) => VisitRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -76,7 +79,7 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
   // :: Conditions (the criteria's fields over the row; a collection of visits filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Visit, VisitRow>): void {
-    qb.addCriterion('visitId', (r) => r.id)
+    qb.addKeyCriterion('visitId', (r) => r.id)
       .addCriterion('unitId', (r) => r.unitId)
       .addCriterion('petId', (r) => r.petId)
       .addCriterion('professionalId', (r) => r.professionalId)
@@ -97,70 +100,76 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
   // :: Aggregates (the reports): the same groups and order as SQL's
 
   async countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
-    return this.inScope(() => {
-      const groups = new Map<string, VisitDayCounts>();
-      for (const r of VisitRepositoryImpl.QUERY.rows(criteria)) {
-        const day = r.start.slice(0, 10);
-        const firstServiceId = (firstLine(r.id)?.['serviceId'] as number | null | undefined) ?? null;
-        const key = `${day}|${firstServiceId}`;
-        let group = groups.get(key);
-        if (!group) groups.set(key, (group = { day, firstServiceId, count: 0 }));
-        group.count++;
-      }
-      return [...groups.values()].sort((a, b) => compareKeys([a.day, a.firstServiceId], [b.day, b.firstServiceId]));
-    });
+    const rows = VisitRepositoryImpl.QUERY.aggregate(
+      {
+        groupBy: {
+          day: (r) => r.start.slice(0, 10),
+          firstServiceId: (r, ctx) => (firstLine(ctx.ambient.db, r.id)?.['serviceId'] as number | null | undefined) ?? null,
+        },
+        measures: { count: Measure.count() },
+        where: criteria,
+      },
+      this.options(),
+    );
+    return rows.map((row) => ({
+      day: String(row.day),
+      firstServiceId: row.firstServiceId == null ? null : Number(row.firstServiceId),
+      count: Number(row.count),
+    }));
   }
 
   async serviceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
-    return this.inScope(() => {
-      const pets = MemoryScope.current().db.tables.pets;
-      const groups = new Map<string, VisitServiceLines>();
-      for (const r of VisitRepositoryImpl.QUERY.rows(criteria)) {
-        const pet = pets.get(r.petId);
-        if (!pet) continue;
-        for (const line of SERVICES_OF_VISIT.get(r.id)) {
-          const serviceId = line['serviceId'] as number | null;
-          if (serviceId == null) continue;
-          const position = line['pos'] as number;
-          const key = `${r.unitId}|${serviceId}|${pet.size}`;
-          let group = groups.get(key);
-          if (!group) {
-            group = { unitId: r.unitId, serviceId, size: pet.size, lines: 0, firstVisitId: r.id, firstPosition: position };
-            groups.set(key, group);
-          }
-          group.lines++;
-          if (compareKeys([r.id, position], [group.firstVisitId, group.firstPosition]) < 0) {
-            group.firstVisitId = r.id;
-            group.firstPosition = position;
-          }
-        }
-      }
-      return [...groups.values()].sort((a, b) => compareKeys([a.unitId, a.firstVisitId, a.firstPosition], [b.unitId, b.firstVisitId, b.firstPosition]));
-    });
+    const visits = this.#visitsOf(criteria);
+    const pets = this.db.tables.pets;
+    const visitOf = (line: ChildRow) => visits.get(line['visitId'] as number);
+    const rows = VisitServiceMapping.QUERY.aggregate(
+      {
+        groupBy: { unitId: (l) => visitOf(l)!.unitId, serviceId: (l) => l['serviceId'], size: (l) => pets.get(visitOf(l)!.petId)!.size },
+        measures: {
+          lines: Measure.count(),
+          // the first line in (visit, position) order, as one comparable number (as SQL)
+          firstLine: Measure.min((l) => (l['visitId'] as number) * LINE_SPAN + (l['pos'] as number)),
+        },
+        where: (l) => l['serviceId'] != null && visitOf(l) !== undefined && pets.get(visitOf(l)!.petId) !== undefined,
+        orderBy: [{ by: 'unitId' }, { by: 'firstLine' }],
+      },
+      this.options(),
+    );
+    return rows.map((row) => ({
+      unitId: Number(row.unitId),
+      serviceId: Number(row.serviceId),
+      size: String(row.size) as VisitServiceLines['size'],
+      lines: Number(row.lines),
+      firstVisitId: Math.floor(Number(row.firstLine) / LINE_SPAN),
+      firstPosition: Number(row.firstLine) % LINE_SPAN,
+    }));
   }
 
   async visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
-    return this.inScope(() => {
-      const pets = MemoryScope.current().db.tables.pets;
-      const byBreed = new Map<number, Set<number>>();
-      for (const r of VisitRepositoryImpl.QUERY.rows(criteria)) {
-        const breedId = pets.get(r.petId)?.breedId;
-        if (breedId == null) continue;
-        let seen = byBreed.get(breedId);
-        if (!seen) byBreed.set(breedId, (seen = new Set()));
-        seen.add(r.petId);
-      }
-      return [...byBreed].map(([breedId, seen]) => ({ breedId, pets: seen.size })).sort((a, b) => a.breedId - b.breedId);
-    });
+    const pets = this.db.tables.pets;
+    const rows = VisitRepositoryImpl.QUERY.aggregate(
+      {
+        groupBy: { breedId: (r) => pets.get(r.petId)?.breedId ?? null },
+        measures: { pets: Measure.countDistinct((r) => r.petId) },
+        where: criteria,
+      },
+      this.options(),
+    );
+    return rows.filter((row) => row.breedId != null).map((row) => ({ breedId: Number(row.breedId), pets: Number(row.pets) }));
+  }
+
+  /** The visits the criteria select, by key. */
+  #visitsOf(criteria: VisitCriteria): Map<number, VisitRow> {
+    return new Map(VisitRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => [r.id, r]));
   }
 
   async count(criteria: VisitCriteria): Promise<number> {
-    return this.inScope(() => VisitRepositoryImpl.QUERY.count(criteria));
+    return VisitRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: VisitCriteria, offset = 0, limit = 0): Promise<Visit[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => VisitRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return VisitRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(visit: Visit): Promise<boolean> {
@@ -213,7 +222,7 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
   async delete(criteria: VisitCriteria): Promise<number> {
     // visits go by any of their fields, but not by none: empty criteria would delete the whole schedule
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Visit without any criterion');
-    const ids = this.inScope(() => VisitRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = VisitRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     this.deleteChildren(this.db.child('visit_services'), 'visitId', ids);
     this.deleteChildren(this.db.child('visit_events'), 'visitId', ids);
     for (const id of ids) this.db.tables.visits.delete(id);
@@ -223,9 +232,9 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
   // :: The timeline
 
   /**
-   * Writes the events by position: without the old list (not fetched), rewritten; otherwise the changed positions
-   * updated (the note, when changed, in the request's language column: the other languages keep theirs), the new
-   * ones inserted and the missing ones deleted.
+   * Writes the events by position (`diffChildren`): without the old list (not fetched), rewritten; otherwise the
+   * changed positions patched (the note, when changed, in the request's language column: the other languages keep
+   * theirs), the new ones inserted and the missing ones deleted.
    */
   private writeEvents(id: number, events: readonly VisitEvent[], before: readonly VisitEvent[] | undefined): void {
     const table = this.db.child('visit_events');
@@ -233,20 +242,20 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
       this.replaceChildren(table, 'visitId', id, events, (e) => this.eventRow(e));
       return;
     }
-    for (let i = 0; i < Math.max(events.length, before.length); i++) {
-      const position = i + 1;
-      const event = events[i];
-      const old = before[i];
-      if (event === undefined) {
-        table.delete(childKey(id, position));
-      } else if (old === undefined) {
-        table.insert({ ...this.eventRow(event), visitId: id, pos: position });
-      } else if (JSON.stringify(eventValue(event)) !== JSON.stringify(eventValue(old))) {
-        const changes: Record<string, unknown> = { at: event.at ?? null, status: event.status ?? null, userId: event.user?.id ?? null };
+    diffChildren({
+      table,
+      oldRows: table.filter((r) => r['visitId'] === id).sort((a, b) => (a['pos'] as number) - (b['pos'] as number)),
+      newItems: events,
+      write: (event, i, stored) => {
+        const key = { visitId: id, pos: i + 1 };
+        const old = before[i];
+        if (stored === undefined || old === undefined) return { ...this.eventRow(event), ...key };
+        if (JSON.stringify(eventValue(event)) === JSON.stringify(eventValue(old))) return { ...stored };
+        const changes: ChildRow = { ...key, at: event.at ?? null, status: event.status ?? null, userId: event.user?.id ?? null };
         if (event.note !== old.note) this.setTranslated(changes, 'note', event.note ?? '', false);
-        table.patch(childKey(id, position), changes);
-      }
-    }
+        return changes;
+      },
+    });
   }
 
   /** An event's row (a note in the three languages, `noteTexts`, goes to the three columns). */

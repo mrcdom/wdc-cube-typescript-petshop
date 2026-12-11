@@ -19,8 +19,8 @@ export class UserUnitMapping {
     .setOrdering((t) => UserUnitMapping.orderingOf(t))
     .addI32('position', (t) => t.POS)
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.USER_ID), (k) => k.addI64('id', (t) => t.USER_ID))
-      .addBeanField('unit', UnitRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.UNIT_ID), (k) => k.addI64('id', (t) => t.UNIT_ID)))
+      .addBeanField('user', UserRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.USER_ID), UserRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.USER_ID))
+      .addBeanField('unit', UnitRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.UNIT_ID), UnitRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.UNIT_ID)))
     .build();
 
   /** The list order. */

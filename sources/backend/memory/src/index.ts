@@ -11,7 +11,6 @@ export { childKey, MemoryDb, type ChildTables, type StoredRow, type Tables } fro
 
 // :: The framework pattern (plan-repositories): the base and the converted subjects' repositories
 export { MemoryRepositoryBase } from './base/memory_repository_base';
-export { MemoryScope } from './base/memory_scope';
 export { UnitRepositoryImpl } from './unit/unit_repository_impl';
 export { UserRepositoryImpl } from './user/user_repository_impl';
 export { PasswordRepositoryImpl } from './user/password_repository_impl';

@@ -36,7 +36,7 @@ function nodeOf(pet: Pet | undefined, depth: number): PedigreeNode | null {
     id: pet.id,
     name: pet.name ?? '',
     sex: pet.sex ?? 'M',
-    breedName: pet.breed?.id != null ? (pet.breed.name ?? '') : '',
+    breedName: pet.breed?.name ?? '',
     birth: pet.birth ?? null,
     photoUrl: petPhotoUrl(record),
     father: depth > 0 ? nodeOf(pet.father, depth - 1) : null,

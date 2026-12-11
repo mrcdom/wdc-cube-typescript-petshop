@@ -57,7 +57,7 @@ export function petOf(pet: Pet): PetDto {
     birth: pet.birth ?? null,
     neutered: pet.neutered ?? false,
     weights: (pet.weights ?? []).map((w) => ({ date: w.date ?? '', grams: w.grams ?? 0 })),
-    photoIds: (pet.photos ?? []).flatMap((p) => (p.file?.id != null ? [p.file.id] : [])),
+    photoIds: (pet.photos ?? []).flatMap((p) => (p.file ? [p.file.id!] : [])),
     mainPhotoId: pet.mainPhoto?.id ?? null,
     fatherId: pet.father?.id ?? null,
     motherId: pet.mother?.id ?? null,

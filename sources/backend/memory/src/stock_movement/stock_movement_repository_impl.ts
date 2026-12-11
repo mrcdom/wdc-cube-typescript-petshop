@@ -7,7 +7,6 @@ import { StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMoveme
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import type { StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -28,9 +27,9 @@ export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovem
     .addI32('quantity', (r) => r.quantity)
     .addStr('at',       (r) => r.at)
     .lazy((qb) => qb
-      .addBeanField('product', ProductRepositoryImpl, { parent: (r) => r.productId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.productId))
-      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField('user',    UserRepositoryImpl,    { parent: (r) => r.userId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.userId)))
+      .addBeanField('product', ProductRepositoryImpl.QUERY, { parent: (r) => r.productId, child: (r) => r.id }, ProductRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.productId))
+      .addBeanField('unit',    UnitRepositoryImpl.QUERY,    { parent: (r) => r.unitId, child: (r) => r.id },    UnitRepositoryImpl.QUERY.applyConditions,    (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField('user',    UserRepositoryImpl.QUERY,    { parent: (r) => r.userId, child: (r) => r.id },    UserRepositoryImpl.QUERY.applyConditions,    (k) => k.addI64('id', (r) => r.userId)))
     .lazy((qb) => StockMovementRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -46,7 +45,7 @@ export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovem
   // :: Conditions
 
   static applyConditions(qb: MemoryQueryBuilder<StockMovement, MovementRow>): void {
-    qb.addCriterion('movementId', (r) => r.id)
+    qb.addKeyCriterion('movementId', (r) => r.id)
       .addCriterion('productId', (r) => r.productId)
       .addCriterion('unitId', (r) => r.unitId)
       .addCriterion('kind', (r) => r.kind)
@@ -64,12 +63,12 @@ export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovem
   }
 
   async count(criteria: StockMovementCriteria): Promise<number> {
-    return this.inScope(() => StockMovementRepositoryImpl.QUERY.count(criteria));
+    return StockMovementRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: StockMovementCriteria, offset = 0, limit = 0): Promise<StockMovement[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => StockMovementRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return StockMovementRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(movement: StockMovement): Promise<boolean> {
@@ -106,7 +105,7 @@ export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovem
 
   async delete(criteria: StockMovementCriteria): Promise<number> {
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of StockMovement without any criterion');
-    const rows = this.inScope(() => StockMovementRepositoryImpl.QUERY.rows(criteria));
+    const rows = StockMovementRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.stock_movements.delete(row.id);
     return rows.length;
   }

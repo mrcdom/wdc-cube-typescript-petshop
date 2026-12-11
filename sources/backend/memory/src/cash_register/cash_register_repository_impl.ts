@@ -13,9 +13,8 @@ import {
   type ChildRow,
 } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { diffChildren, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { SaleRepositoryImpl } from '../sale/sale_repository_impl';
 import { childKey, type StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -41,9 +40,9 @@ export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegiste
     .addI32('closing',    (r) => r.closing)
     .addI32('difference', (r) => r.difference)
     .lazy((qb) => qb
-      .addBeanField    ('unit',      UnitRepositoryImpl,  { parent: (r) => r.unitId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanListField('movements', CashMovementMapping, { parent: (r) => r.id, child: (r) => r['cashRegisterId'] })
-      .addBeanListField('sales',     SaleRepositoryImpl,  { parent: (r) => r.id, child: (r) => r.cashId }))
+      .addBeanField    ('unit',      UnitRepositoryImpl.QUERY,  { parent: (r) => r.unitId, child: (r) => r.id }, UnitRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanListField('movements', CashMovementMapping.QUERY, { parent: (r) => r.id, child: (r) => r['cashRegisterId'] })
+      .addBeanListField('sales',     SaleRepositoryImpl.QUERY,  { parent: (r) => r.id, child: (r) => r.cashId }, SaleRepositoryImpl.QUERY.applyConditions))
     .lazy((qb) => CashRegisterRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -65,7 +64,7 @@ export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegiste
   // :: Conditions (the criteria's fields over the row; a collection of cash registers filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<CashRegister, CashRegisterRow>): void {
-    qb.addCriterion('cashId', (r) => r.id)
+    qb.addKeyCriterion('cashId', (r) => r.id)
       .addCriterion('unitId', (r) => r.unitId)
       .addCriterion('date', (r) => r.date)
       // open: no closing yet
@@ -83,12 +82,12 @@ export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegiste
   }
 
   async count(criteria: CashRegisterCriteria): Promise<number> {
-    return this.inScope(() => CashRegisterRepositoryImpl.QUERY.count(criteria));
+    return CashRegisterRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: CashRegisterCriteria, offset = 0, limit = 0): Promise<CashRegister[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => CashRegisterRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return CashRegisterRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(register: CashRegister): Promise<boolean> {
@@ -131,7 +130,7 @@ export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegiste
   async delete(criteria: CashRegisterCriteria): Promise<number> {
     // cash registers go by any of their fields, but not by none: empty criteria would delete every register
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of CashRegister without any criterion');
-    const ids = this.inScope(() => CashRegisterRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = CashRegisterRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     // a register with sales stays: the sales point to it
     const keys = new Set<unknown>(ids);
     for (const sale of this.db.tables.sales.rows())
@@ -142,9 +141,9 @@ export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegiste
   }
 
   /**
-   * Writes the movements against the ones stored (`before`, by position): a new position is inserted (the note also in
-   * the default column), a changed one patched (the note in the language's column only), the positions beyond the list
-   * deleted. Without the stored list, the movements are rewritten.
+   * Writes the movements against the ones stored (`before`, by position: `diffChildren`): a new position is inserted
+   * (the note also in the default column), a changed one patched (the note in the language's column only), the
+   * positions beyond the list deleted. Without the stored list, the movements are rewritten.
    */
   #writeMovements(id: number, items: readonly CashMovement[], before: readonly CashMovement[] | undefined): void {
     const table = this.db.child('cash_movements');
@@ -152,19 +151,20 @@ export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegiste
       this.replaceChildren(table, 'cashRegisterId', id, items, (m) => this.#movementRow(m, true));
       return;
     }
-    for (const [index, item] of items.entries()) {
-      const old = before[index];
-      const position = index + 1;
-      if (!old) {
-        table.insert({ ...this.#movementRow(item, true), cashRegisterId: id, pos: position });
-        continue;
-      }
-      if (JSON.stringify(movementOf(item)) === JSON.stringify(movementOf(old))) continue;
-      const changes: ChildRow = { kind: item.kind ?? null, amount: item.amount ?? null, at: item.at ?? null };
-      if (item.note !== old.note) changes[columnOf('note', this.locale)] = item.note ?? '';
-      table.patch(childKey(id, position), changes);
-    }
-    for (let position = items.length + 1; position <= before.length; position++) table.delete(childKey(id, position));
+    diffChildren({
+      table,
+      oldRows: table.filter((r) => r['cashRegisterId'] === id).sort((a, b) => (a['pos'] as number) - (b['pos'] as number)),
+      newItems: items,
+      write: (item, i, stored) => {
+        const key = { cashRegisterId: id, pos: i + 1 };
+        const old = before[i];
+        if (stored === undefined || old === undefined) return { ...this.#movementRow(item, true), ...key };
+        if (JSON.stringify(movementOf(item)) === JSON.stringify(movementOf(old))) return { ...stored };
+        const changes: ChildRow = { ...key, kind: item.kind ?? null, amount: item.amount ?? null, at: item.at ?? null };
+        if (item.note !== old.note) changes[columnOf('note', this.locale)] = item.note ?? '';
+        return changes;
+      },
+    });
   }
 
   /** A movement's row (`inserting`: the note also goes to the default column). */

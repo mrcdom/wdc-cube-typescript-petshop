@@ -44,10 +44,10 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     .addI32('petCount',  (t) => petCountExpr(t))
     .addEnm('situation', CUSTOMER_SITUATION_VALUES, (t, ctx) => situationExpr(t, ctx.ambient.day))
     .lazy((qb) => qb
-      .addBeanField    ('unit',       UnitRepositoryImpl,     (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     (k) => k.addI64('id', (t) => t.UNIT_ID))
-      .addBeanField    ('referredBy', CustomerRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.REFERRED_BY), (k) => k.addI64('id', (t) => t.REFERRED_BY))
-      .addBeanListField('phones',     CustomerPhoneMapping,   (cq) => cq.child.CUSTOMER_ID.eq(cq.parent.ID))
-      .addBeanListField('pets',       PetRepositoryImpl,      (cq) => cq.child.CUSTOMER_ID.eq(cq.parent.ID)))
+      .addBeanField    ('unit',       UnitRepositoryImpl.QUERY,     (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     UnitRepositoryImpl.applyConditions,     (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField    ('referredBy', CustomerRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.REFERRED_BY), CustomerRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.REFERRED_BY))
+      .addBeanListField('phones',     CustomerPhoneMapping.QUERY,   (cq) => cq.child.CUSTOMER_ID.eq(cq.parent.ID))
+      .addBeanListField('pets',       PetRepositoryImpl.QUERY,      (cq) => cq.child.CUSTOMER_ID.eq(cq.parent.ID), PetRepositoryImpl.applyConditions))
     .build();
 
   /**
@@ -101,15 +101,15 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
   }
 
   count(criteria: CustomerCriteria): Promise<number> {
-    return this.countWhere(CustomerRepositoryImpl.QUERY, (t) => CustomerRepositoryImpl.conditions(t, criteria, this.queryContext()), criteria?.situationDay);
+    return this.countWhere(CustomerRepositoryImpl.QUERY, (t, ctx) => CustomerRepositoryImpl.conditions(t, criteria, ctx), criteria?.situationDay, criteria?.projection);
   }
 
   fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
     return this.fetchWhere(
       CustomerRepositoryImpl.QUERY,
       SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection()),
-      (t) => CustomerRepositoryImpl.conditions(t, criteria, this.queryContext()),
-      (t) => CustomerRepositoryImpl.orderingOf(t, criteria),
+      (t, ctx) => CustomerRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => CustomerRepositoryImpl.orderingOf(t, criteria, ctx),
       offset,
       limit,
       criteria?.situationDay,

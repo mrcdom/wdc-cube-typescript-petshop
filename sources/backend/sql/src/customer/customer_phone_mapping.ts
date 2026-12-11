@@ -19,7 +19,7 @@ export class CustomerPhoneMapping {
     .addI32('position', (t) => t.POS)
     .addStr('phone',    (t) => t.PHONE)
     .lazy((qb) => qb
-      .addBeanField('customer', CustomerRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), (k) => k.addI64('id', (t) => t.CUSTOMER_ID)))
+      .addBeanField('customer', CustomerRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), CustomerRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CUSTOMER_ID)))
     .build();
 
   /** The list order. */

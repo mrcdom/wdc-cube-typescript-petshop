@@ -6,7 +6,6 @@
  */
 import { CustomerPhone, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
-import { MemoryScope } from '../base/memory_scope';
 import { CustomerRepositoryImpl } from './customer_repository_impl';
 
 export class CustomerPhoneMapping {
@@ -18,7 +17,7 @@ export class CustomerPhoneMapping {
     .addI32('position', (r) => r['pos'] as number)
     .addStr('phone',    (r) => r['phone'] as string)
     .lazy((qb) => qb
-      .addBeanField('customer', CustomerRepositoryImpl, { parent: (r) => r['customerId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['customerId'] as number)))
+      .addBeanField('customer', CustomerRepositoryImpl.QUERY, { parent: (r) => r['customerId'], child: (r) => r.id }, CustomerRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['customerId'] as number)))
     .build();
 
   /** The list order. */

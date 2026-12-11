@@ -7,7 +7,6 @@ import { Species, SpeciesCriteria, SpeciesRepository } from 'petshop-backend-dom
 import { InvalidRequestException, ProjectionValues, Repository } from 'wdc-framework-domain';
 import { MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import type { StoredRow } from '../tables';
 
@@ -25,7 +24,7 @@ export class SpeciesRepositoryImpl extends MemoryRepositoryBase<Species, Species
     .addStr('id',   (r) => r.id)
     .addStr('name', (r, ctx) => translated(r, 'name', ctx))
     .lazy((qb) => qb
-      .addBeanListField('breeds', BreedRepositoryImpl, { parent: (r) => r.id, child: (r) => r.speciesId }))
+      .addBeanListField('breeds', BreedRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.speciesId }, BreedRepositoryImpl.QUERY.applyConditions))
     .lazy((qb) => SpeciesRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -37,7 +36,7 @@ export class SpeciesRepositoryImpl extends MemoryRepositoryBase<Species, Species
   // :: Conditions
 
   static applyConditions(qb: MemoryQueryBuilder<Species, SpeciesRow>): void {
-    qb.addCriterion('speciesId', (r) => r.id).addCriterion('name', (r) => translated(r, 'name'));
+    qb.addKeyCriterion('speciesId', (r) => r.id).addCriterion('name', (r, ctx) => translated(r, 'name', ctx));
   }
 
   // :: SpeciesRepository
@@ -51,12 +50,12 @@ export class SpeciesRepositoryImpl extends MemoryRepositoryBase<Species, Species
   }
 
   async count(criteria: SpeciesCriteria): Promise<number> {
-    return this.inScope(() => SpeciesRepositoryImpl.QUERY.count(criteria));
+    return SpeciesRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: SpeciesCriteria, offset = 0, limit = 0): Promise<Species[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection(), PV.str);
-    return this.inScope(() => SpeciesRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return SpeciesRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(species: Species): Promise<boolean> {
@@ -81,7 +80,7 @@ export class SpeciesRepositoryImpl extends MemoryRepositoryBase<Species, Species
 
   async delete(criteria: SpeciesCriteria): Promise<number> {
     if (criteria == null || !criteria.speciesId().isSet()) throw new InvalidRequestException('delete of Species without the key (speciesId)');
-    const rows = this.inScope(() => SpeciesRepositoryImpl.QUERY.rows(criteria));
+    const rows = SpeciesRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.species.delete(row.id);
     return rows.length;
   }

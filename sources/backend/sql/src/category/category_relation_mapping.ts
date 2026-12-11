@@ -22,8 +22,8 @@ export class CategoryRelationMapping {
     .addI32('position', (t) => t.POS)
     .addEnm('kind',     CATEGORY_RELATION_KINDS, (t) => t.KIND)
     .lazy((qb) => qb
-      .addBeanField('category', CategoryRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID))
-      .addBeanField('target',   CategoryRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.TARGET_ID),   (k) => k.addI64('id', (t) => t.TARGET_ID)))
+      .addBeanField('category', CategoryRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), CategoryRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CATEGORY_ID))
+      .addBeanField('target',   CategoryRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.TARGET_ID),   CategoryRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.TARGET_ID)))
     .build();
 
   /** The list order. */

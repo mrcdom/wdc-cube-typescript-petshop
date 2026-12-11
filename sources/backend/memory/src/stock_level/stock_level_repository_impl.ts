@@ -16,7 +16,6 @@ import {
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import type { StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -36,8 +35,8 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
     .addStr('batch',    (r) => r.batch)
     .addStr('expires',  (r) => r.expires as string)
     .lazy((qb) => qb
-      .addBeanField('product', ProductRepositoryImpl, { parent: (r) => r.productId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.productId))
-      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.unitId)))
+      .addBeanField('product', ProductRepositoryImpl.QUERY, { parent: (r) => r.productId, child: (r) => r.id }, ProductRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.productId))
+      .addBeanField('unit',    UnitRepositoryImpl.QUERY,    { parent: (r) => r.unitId, child: (r) => r.id },    UnitRepositoryImpl.QUERY.applyConditions,    (k) => k.addI64('id', (r) => r.unitId)))
     .lazy((qb) => StockLevelRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -59,9 +58,7 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
       .addCriterion('unitId', (r) => r.unitId)
       .addCriterion('quantity', (r) => r.quantity)
       .addCriterion('expires', (r) => r.expires)
-      .addCriterion('alert', (r) => r.quantity <= 0 || r.quantity < r.minimum)
-      // the product's category: the products are another table
-      .addCriterion('categoryId', (r) => MemoryScope.current().db.tables.products.get(r.productId)?.categoryId);
+      .addCriterion('alert', (r) => r.quantity <= 0 || r.quantity < r.minimum);
   }
 
   // :: StockLevelRepository
@@ -75,17 +72,17 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
   }
 
   async count(criteria: StockLevelCriteria): Promise<number> {
-    return this.inScope(() => StockLevelRepositoryImpl.QUERY.count(criteria));
+    return StockLevelRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: StockLevelCriteria, offset = 0, limit = 0): Promise<StockLevel[]> {
     const projection = criteria?.projection ?? this.newProjection();
-    return this.inScope(() => StockLevelRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return StockLevelRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]> {
     const totals = new Map<number, StockTotals>();
-    for (const row of this.inScope(() => StockLevelRepositoryImpl.QUERY.rows(criteria))) {
+    for (const row of StockLevelRepositoryImpl.QUERY.rows(criteria, null, this.options())) {
       let sum = totals.get(row.productId);
       if (!sum) totals.set(row.productId, (sum = { productId: row.productId, quantity: 0, minimum: 0, positive: 0 }));
       sum.quantity += row.quantity;
@@ -125,7 +122,7 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
 
   async delete(criteria: StockLevelCriteria): Promise<number> {
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of StockLevel without any criterion');
-    const rows = this.inScope(() => StockLevelRepositoryImpl.QUERY.rows(criteria));
+    const rows = StockLevelRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.stock_levels.delete(stockKey(row.productId, row.unitId));
     return rows.length;
   }

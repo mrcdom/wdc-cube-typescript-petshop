@@ -113,7 +113,7 @@ export async function visitsBetween(ctx: ReportContext, units: number[], from: s
   return perUnit.flat().map((v) => ({
     id: v.id!,
     petId: v.pet?.id ?? 0,
-    serviceIds: (v.services ?? []).flatMap((s) => (s.service?.id != null ? [s.service.id] : [])),
+    serviceIds: (v.services ?? []).flatMap((s) => (s.service ? [s.service.id!] : [])),
     start: v.start!,
     end: v.end!,
     status: v.status!,

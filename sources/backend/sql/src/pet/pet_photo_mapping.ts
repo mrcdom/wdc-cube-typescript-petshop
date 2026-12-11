@@ -19,8 +19,8 @@ export class PetPhotoMapping {
     .setOrdering((t) => PetPhotoMapping.orderingOf(t))
     .addI32('position', (t) => t.POS)
     .lazy((qb) => qb
-      .addBeanField('pet',  PetRepositoryImpl,        (cq) => cq.child.ID.eq(cq.parent.PET_ID),  (k) => k.addI64('id', (t) => t.PET_ID))
-      .addBeanField('file', FileRecordRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.FILE_ID), (k) => k.addI64('id', (t) => t.FILE_ID)))
+      .addBeanField('pet',  PetRepositoryImpl.QUERY,        (cq) => cq.child.ID.eq(cq.parent.PET_ID),  PetRepositoryImpl.applyConditions,        (k) => k.addI64('id', (t) => t.PET_ID))
+      .addBeanField('file', FileRecordRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.FILE_ID), FileRecordRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.FILE_ID)))
     .build();
 
   /** The list order. */

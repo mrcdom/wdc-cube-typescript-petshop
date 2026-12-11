@@ -35,7 +35,7 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     .addStr('id',   (t) => t.ID)
     .addStr('name', (t, ctx) => translated(nameOf(t), ctx))
     .lazy((qb) => qb
-      .addBeanListField('breeds', BreedRepositoryImpl, (cq) => cq.child.SPECIES_ID.eq(cq.parent.ID)))
+      .addBeanListField('breeds', BreedRepositoryImpl.QUERY, (cq) => cq.child.SPECIES_ID.eq(cq.parent.ID), BreedRepositoryImpl.applyConditions))
     .build();
 
   /** No ordering provisioned: the insertion order (`pos`). */
@@ -64,7 +64,7 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
   }
 
   count(criteria: SpeciesCriteria): Promise<number> {
-    return this.countWhere(SpeciesRepositoryImpl.QUERY, (t, ctx) => SpeciesRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(SpeciesRepositoryImpl.QUERY, (t, ctx) => SpeciesRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: SpeciesCriteria, offset = 0, limit = 0): Promise<Species[]> {

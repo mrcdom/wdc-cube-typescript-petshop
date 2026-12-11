@@ -27,8 +27,8 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     .addStr('batch',    (t) => t.BATCH)
     .addStr('expires',  (t) => isoDate(t.EXPIRES))
     .lazy((qb) => qb
-      .addBeanField('product', ProductRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), (k) => k.addI64('id', (t) => t.PRODUCT_ID))
-      .addBeanField('unit',    UnitRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),    (k) => k.addI64('id', (t) => t.UNIT_ID)))
+      .addBeanField('product', ProductRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), ProductRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.PRODUCT_ID))
+      .addBeanField('unit',    UnitRepositoryImpl.QUERY,    (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),    UnitRepositoryImpl.applyConditions,    (k) => k.addI64('id', (t) => t.UNIT_ID)))
     .build();
 
   /** A level's product does not bring the product's levels again. */
@@ -63,7 +63,7 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
   }
 
   count(criteria: StockLevelCriteria): Promise<number> {
-    return this.countWhere(StockLevelRepositoryImpl.QUERY, (t, ctx) => StockLevelRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(StockLevelRepositoryImpl.QUERY, (t, ctx) => StockLevelRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   /** The slice is cut over the composite key (product, unit) by the library: only the rows that stay are projected. */

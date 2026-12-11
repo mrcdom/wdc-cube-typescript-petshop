@@ -6,7 +6,6 @@
  */
 import { PetPhoto, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
-import { MemoryScope } from '../base/memory_scope';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { PetRepositoryImpl } from './pet_repository_impl';
 
@@ -18,8 +17,8 @@ export class PetPhotoMapping {
     .setOrdering(() => PetPhotoMapping.orderingOf())
     .addI32('position', (r) => r['pos'] as number)
     .lazy((qb) => qb
-      .addBeanField('pet',  PetRepositoryImpl,        { parent: (r) => r['petId'], child: (r) => r.id },  (k) => k.addI64('id', (r) => r['petId'] as number))
-      .addBeanField('file', FileRecordRepositoryImpl, { parent: (r) => r['fileId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['fileId'] as number)))
+      .addBeanField('pet',  PetRepositoryImpl.QUERY,        { parent: (r) => r['petId'], child: (r) => r.id },  PetRepositoryImpl.QUERY.applyConditions,        (k) => k.addI64('id', (r) => r['petId'] as number))
+      .addBeanField('file', FileRecordRepositoryImpl.QUERY, { parent: (r) => r['fileId'], child: (r) => r.id }, FileRecordRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['fileId'] as number)))
     .build();
 
   /** The list order. */

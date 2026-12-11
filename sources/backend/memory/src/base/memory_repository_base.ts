@@ -6,21 +6,27 @@
  *
  * - **The database and the request's context**: each repository instance belongs to one request
  *   (`MemoryBackend.open`): the backend's tables (`db`) and the language and today of the context. The mapping
- *   (`static QUERY`) is shared by every request and every backend.
- * - **Running a query**: `inScope` runs a query (or a write) in the request's `MemoryScope`, where the static mappings
- *   find the tables, the language and the reference day.
+ *   (`static QUERY`) is shared by every request and every backend; the request reaches it as the query's ambient
+ *   values (`QueryAmbient`: the database, the language, the reference day), passed with every query (`options`).
  * - **Value helpers**: `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom` (the same as SQL's).
  * - **Translatable columns** (`name`, `name_pt`, `name_it` in the row): `translated` reads in the request's language
  *   (the language's column when filled, otherwise the default one); `setTranslated` writes the language's column (a
  *   new record also the default one: the rules of `localized.ts`).
- * - **Cascade over owned child tables** (phones, weights...): `insertChildren`, `replaceChildren`, `deleteChildren`.
+ * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (`insertAll`), `replaceChildren`,
+ *   `deleteChildren`.
  * - The framework defaults: `fetchPage` and `insertOrUpdate`.
  */
 import { columnOf, localizedValue, type ChildRow, type Locale, type PetshopCriteria, type RepoContext } from 'petshop-backend-domain';
-import { InvalidRequestException, ProjectionValues, ReadOnlyRepository, Repository, type Criteria, type Page } from 'wdc-framework-domain';
-import type { MemoryTable } from 'wdc-framework-memory';
+import { InvalidRequestException, ProjectionValues, ReadOnlyRepository, Repository, type Criteria, type Page, type QueryAmbient } from 'wdc-framework-domain';
+import type { MemoryQueryContext, MemoryQueryOptions, MemoryTable } from 'wdc-framework-memory';
 import { childKey, type MemoryDb } from '../tables';
-import { MemoryScope } from './memory_scope';
+
+declare module 'wdc-framework-domain' {
+  interface QueryAmbient {
+    /** The database of the backend serving the request (the memory mappings' row sources). */
+    readonly db: MemoryDb;
+  }
+}
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -57,9 +63,14 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
 
   // :: Running queries
 
-  /** Runs a query (or a write) in the request's scope; `day` overrides today (a criteria's reference day). */
-  protected inScope<T>(work: () => T, day?: string): T {
-    return MemoryScope.run({ db: this.db, locale: this.context.locale, day: day ?? this.context.now().slice(0, 10) }, work);
+  /** The ambient values of this request's queries; `day` overrides today (a criteria's reference day). */
+  protected ambient(day?: string): QueryAmbient {
+    return { db: this.db, locale: this.context.locale, day: day ?? this.context.now().slice(0, 10) };
+  }
+
+  /** The options of a query of this request: its ambient values. */
+  protected options(day?: string): MemoryQueryOptions {
+    return { ambient: this.ambient(day) };
   }
 
   // :: Value helpers (the same as SqlRepositoryBase's)
@@ -82,22 +93,6 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
     return criteria != null && (criteria.criterions().some((c) => c.isSet()) || criteria.anyOf().length > 0);
   }
 
-  /**
-   * Compares the group keys of an aggregate as SQL orders them (`ORDER BY`, ascending): numbers by value, text by code
-   * unit (`COLLATE "C"`), `null` last. Compares key by key: `compareKeys([a.day, a.unitId], [b.day, b.unitId])`.
-   */
-  static compareKeys(a: readonly (number | string | null)[], b: readonly (number | string | null)[]): number {
-    for (let i = 0; i < a.length; i++) {
-      const x = a[i] ?? null;
-      const y = b[i] ?? null;
-      if (x === y) continue;
-      if (x === null) return 1;
-      if (y === null) return -1;
-      return x < y ? -1 : 1;
-    }
-    return 0;
-  }
-
   /** The projection of a fetch: the criteria's, with the key always in it (the caller's object is not changed). */
   static projectionFrom<B extends { id?: unknown }>(projection: B | null | undefined, fallback: () => B, key: unknown = PV.i64): B {
     return projection ? { ...projection, id: projection.id ?? key } : fallback();
@@ -105,9 +100,9 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
 
   // :: Translatable columns
 
-  /** A translatable text of a row, in the scope's language: the language's column when filled, otherwise the default. */
-  static translated(row: object, field: string): string {
-    return localizedValue(row, field, MemoryScope.current().locale) as string;
+  /** A translatable text of a row, in the query's language: the language's column when filled, otherwise the default. */
+  static translated(row: object, field: string, ctx: MemoryQueryContext): string {
+    return localizedValue(row, field, ctx.ambient.locale) as string;
   }
 
   /** Writes a translatable text into a row (or a row's changes): the language's column; on insert, also the default. */
@@ -118,7 +113,7 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
 
   // :: Cascade over owned child tables
 
-  /** Inserts the rows of an owned list: one per item, with the parent key and the position (from 1). */
+  /** Inserts the rows of an owned list at once: one per item, with the parent key and the position (from 1). */
   protected insertChildren<I>(
     table: MemoryTable<ChildRow, string>,
     parentField: string,
@@ -126,8 +121,7 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
     items: readonly I[] | null | undefined,
     row: (item: I) => ChildRow,
   ): void {
-    let position = 0;
-    for (const item of items ?? []) table.insert({ ...row(item), [parentField]: parentKey, pos: ++position });
+    if (items?.length) table.insertAll(items.map((item, i) => ({ ...row(item), [parentField]: parentKey, pos: i + 1 })));
   }
 
   /** Rewrites an owned list: deletes the parent's rows and inserts the items again. */

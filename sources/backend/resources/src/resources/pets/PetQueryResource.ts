@@ -69,7 +69,7 @@ export class PetQueryResource extends PetQuery {
       name: p.name ?? '',
       customerName: customerName.get(p.customer!.id!) ?? '',
       speciesName: speciesName.get(p.species!.id!) ?? '',
-      breedName: p.breed?.id != null ? (breedName.get(p.breed.id) ?? '') : '',
+      breedName: p.breed ? (breedName.get(p.breed.id!) ?? '') : '',
       birth: p.birth ?? null,
       size: p.size ?? 'M',
     }));

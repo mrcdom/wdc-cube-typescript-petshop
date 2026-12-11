@@ -7,7 +7,6 @@ import { Service, ServiceCriteria, ServiceRepository } from 'petshop-backend-dom
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import type { StoredRow } from '../tables';
 
 type ServiceRow = StoredRow<'services'>;
@@ -24,7 +23,7 @@ export class ServiceRepositoryImpl extends MemoryRepositoryBase<Service, Service
     .addStr('category', (r) => r.category)
     .addStr('name',     (r, ctx) => translated(r, 'name', ctx))
     .addI32('minutes',  (r) => r.minutes)
-    .addJson('prices',  (r) => r.prices, /*TODO-FIELD { S: 0, M: 0, L: 0, XL: 0 }*/)
+    .addJson('prices',  (r) => r.prices, { S: 0, M: 0, L: 0, XL: 0 })
     .addStr('color',    (r) => r.color)
     .lazy((qb) => ServiceRepositoryImpl.applyConditions(qb))
     .build();
@@ -38,7 +37,7 @@ export class ServiceRepositoryImpl extends MemoryRepositoryBase<Service, Service
   // :: Conditions (the criteria's fields over the row; a collection of services filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Service, ServiceRow>): void {
-    qb.addCriterion('serviceId', (r) => r.id).addCriterion('category', (r) => r.category);
+    qb.addKeyCriterion('serviceId', (r) => r.id).addCriterion('category', (r) => r.category);
   }
 
   // :: ServiceRepository
@@ -52,12 +51,12 @@ export class ServiceRepositoryImpl extends MemoryRepositoryBase<Service, Service
   }
 
   async count(criteria: ServiceCriteria): Promise<number> {
-    return this.inScope(() => ServiceRepositoryImpl.QUERY.count(criteria));
+    return ServiceRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: ServiceCriteria, offset = 0, limit = 0): Promise<Service[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => ServiceRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return ServiceRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(service: Service): Promise<boolean> {
@@ -93,7 +92,7 @@ export class ServiceRepositoryImpl extends MemoryRepositoryBase<Service, Service
 
   async delete(criteria: ServiceCriteria): Promise<number> {
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Service without any criterion');
-    const ids = this.inScope(() => ServiceRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = ServiceRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     // a service some visit uses stays (the visit would lose its line)
     const used = new Set(ids);
     if (this.db.child('visit_services').filter((r) => used.has(r['serviceId'] as number)).length > 0) {

@@ -31,9 +31,9 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
     .addEnm('status',    PURCHASE_ORDER_STATUSES, (t) => t.STATUS)
     .addStr('createdAt', (t) => isoMinute(t.CREATED_AT))
     .lazy((qb) => qb
-      .addBeanField    ('supplier', SupplierRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
-      .addBeanField    ('unit',     UnitRepositoryImpl,       (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     (k) => k.addI64('id', (t) => t.UNIT_ID))
-      .addBeanListField('items',    PurchaseOrderItemMapping, (cq) => cq.child.ORDER_ID.eq(cq.parent.ID)))
+      .addBeanField    ('supplier', SupplierRepositoryImpl.QUERY,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), SupplierRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
+      .addBeanField    ('unit',     UnitRepositoryImpl.QUERY,       (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     UnitRepositoryImpl.applyConditions,     (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanListField('items',    PurchaseOrderItemMapping.QUERY, (cq) => cq.child.ORDER_ID.eq(cq.parent.ID)))
     .build();
 
   /** What a query that starts from the orders must not be asked for: the order's supplier with its orders again. */
@@ -69,7 +69,7 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
   }
 
   count(criteria: PurchaseOrderCriteria): Promise<number> {
-    return this.countWhere(PurchaseOrderRepositoryImpl.QUERY, (t, ctx) => PurchaseOrderRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(PurchaseOrderRepositoryImpl.QUERY, (t, ctx) => PurchaseOrderRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: PurchaseOrderCriteria, offset = 0, limit = 0): Promise<PurchaseOrder[]> {

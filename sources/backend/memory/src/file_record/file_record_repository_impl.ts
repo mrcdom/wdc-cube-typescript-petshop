@@ -7,7 +7,6 @@ import { FileRecord, FileRecordCriteria, FileRecordRepository } from 'petshop-ba
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import type { StoredRow } from '../tables';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 
@@ -26,7 +25,7 @@ export class FileRecordRepositoryImpl extends MemoryRepositoryBase<FileRecord, F
     .addI32('size',      (r) => r.size)
     .addStr('createdAt', (r) => r.createdAt)
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl, { parent: (r) => r.userId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.userId)))
+      .addBeanField('user', UserRepositoryImpl.QUERY, { parent: (r) => r.userId, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.userId)))
     .lazy((qb) => FileRecordRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -38,7 +37,7 @@ export class FileRecordRepositoryImpl extends MemoryRepositoryBase<FileRecord, F
   // :: Conditions
 
   static applyConditions(qb: MemoryQueryBuilder<FileRecord, FileRow>): void {
-    qb.addCriterion('fileId', (r) => r.id).addCriterion('userId', (r) => r.userId);
+    qb.addKeyCriterion('fileId', (r) => r.id).addCriterion('userId', (r) => r.userId);
   }
 
   // :: FileRecordRepository
@@ -52,12 +51,12 @@ export class FileRecordRepositoryImpl extends MemoryRepositoryBase<FileRecord, F
   }
 
   async count(criteria: FileRecordCriteria): Promise<number> {
-    return this.inScope(() => FileRecordRepositoryImpl.QUERY.count(criteria));
+    return FileRecordRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: FileRecordCriteria, offset = 0, limit = 0): Promise<FileRecord[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => FileRecordRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return FileRecordRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(file: FileRecord): Promise<boolean> {
@@ -92,7 +91,7 @@ export class FileRecordRepositoryImpl extends MemoryRepositoryBase<FileRecord, F
 
   async delete(criteria: FileRecordCriteria): Promise<number> {
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of FileRecord without any criterion');
-    const rows = this.inScope(() => FileRecordRepositoryImpl.QUERY.rows(criteria));
+    const rows = FileRecordRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.files.delete(row.id);
     return rows.length;
   }

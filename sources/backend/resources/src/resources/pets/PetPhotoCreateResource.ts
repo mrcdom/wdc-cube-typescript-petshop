@@ -27,7 +27,7 @@ export class PetPhotoCreateResource extends PetPhotoCreate {
     const added: Pet = {
       id: pet.id,
       photos: [...(pet.photos ?? []), ...files.map((f) => ({ file: { id: f.id } }))],
-      mainPhoto: pet.mainPhoto?.id != null ? pet.mainPhoto : { id: files[0]!.id },
+      mainPhoto: pet.mainPhoto ?? { id: files[0]!.id },
     };
     await caller.repo.pets.update(added, pet, photos);
     return this.outcome({ files, pet: (await petRow(caller.repo, pet.id!))! }, 201);

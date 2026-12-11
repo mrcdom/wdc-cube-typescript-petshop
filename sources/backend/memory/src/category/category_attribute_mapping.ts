@@ -9,45 +9,48 @@
  * column when any row of the category has it, otherwise the default one), the rows where it is empty left out, the
  * chosen text as the row's `name`.
  */
-import { CategoryAttribute, columnOf, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type RowSource, type SortKey } from 'wdc-framework-memory';
-import { MemoryScope } from '../base/memory_scope';
+import { CategoryAttribute, columnOf, type ChildRow, type Locale } from 'petshop-backend-domain';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type RowSource, type SortKey } from 'wdc-framework-memory';
+import { tableIndex } from '../base/table_index';
 import { CategoryRepositoryImpl } from './category_repository_impl';
 
-const stored = MemoryScope.source((db) => db.child('category_attributes'));
-
 /** The rows (of any categories) in each one's language list, with the chosen text as `name`. */
-function inLanguage(rows: readonly Readonly<ChildRow>[]): Readonly<ChildRow>[] {
-  const column = columnOf('name', MemoryScope.current().locale);
+function inLanguage(rows: Iterable<Readonly<ChildRow>>, locale: Locale): Readonly<ChildRow>[] {
+  const all = [...rows];
+  const column = columnOf('name', locale);
   const own = new Set<unknown>();
-  if (column !== 'name') for (const row of rows) if (row[column] != null) own.add(row['categoryId']);
+  if (column !== 'name') for (const row of all) if (row[column] != null) own.add(row['categoryId']);
   const out: ChildRow[] = [];
-  for (const row of rows) {
+  for (const row of all) {
     const name = own.has(row['categoryId']) ? row[column] : row['name'];
     if (name != null) out.push({ ...row, name });
   }
   return out;
 }
 
-/** The attributes in the scope's language (an index lookup gives one category's rows: its list is chosen whole). */
-const attributes: RowSource<ChildRow> = {
-  rows: () => inLanguage([...stored.rows()]),
-  index: <V>(valueOf: (row: ChildRow) => V | null | undefined) => {
-    const index = stored.index!(valueOf);
-    return { get: (value: V | null | undefined) => inLanguage(index.get(value)) };
-  },
-};
+/** The attributes in the query's language (an index lookup gives one category's rows: its list is chosen whole). */
+function attributesIn(ctx: MemoryQueryContext): RowSource<ChildRow> {
+  const stored = ctx.ambient.db.child('category_attributes');
+  const { locale } = ctx.ambient;
+  return {
+    rows: () => inLanguage(stored.rows(), locale),
+    index: <V>(valueOf: (row: ChildRow) => V | null | undefined) => {
+      const index = tableIndex(stored, valueOf);
+      return { get: (value: V | null | undefined) => inLanguage(index.get(value), locale) };
+    },
+  };
+}
 
 export class CategoryAttributeMapping {
   // prettier-ignore
   static readonly QUERY: MemoryQuery<CategoryAttribute, ChildRow> = new MemoryQueryBuilder<CategoryAttribute, ChildRow>()
     .setBeanFactory(() => new CategoryAttribute())
-    .setTable(attributes)
+    .setTable((ctx) => attributesIn(ctx))
     .setOrdering(() => CategoryAttributeMapping.orderingOf())
     .addI32('position', (r) => r['pos'] as number)
     .addStr('name',     (r) => r['name'] as string)
     .lazy((qb) => qb
-      .addBeanField('category', CategoryRepositoryImpl, { parent: (r) => r['categoryId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['categoryId'] as number)))
+      .addBeanField('category', CategoryRepositoryImpl.QUERY, { parent: (r) => r['categoryId'], child: (r) => r.id }, CategoryRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['categoryId'] as number)))
     .build();
 
   /** The list order. */

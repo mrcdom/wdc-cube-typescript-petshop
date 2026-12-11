@@ -30,7 +30,7 @@ export class CashMovementMapping {
     .addStr('at',       (t) => isoMinute(t.AT))
     .addStr('note',     (t, ctx) => translated(noteOf(t), ctx))
     .lazy((qb) => qb
-      .addBeanField('cashRegister', CashRegisterRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CASH_REGISTER_ID), (k) => k.addI64('id', (t) => t.CASH_REGISTER_ID)))
+      .addBeanField('cashRegister', CashRegisterRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.CASH_REGISTER_ID), CashRegisterRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CASH_REGISTER_ID)))
     .build();
 
   /** The list order. */

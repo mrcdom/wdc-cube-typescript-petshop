@@ -6,7 +6,6 @@
  */
 import { PurchaseOrderItem, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
-import { MemoryScope } from '../base/memory_scope';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from './purchase_order_repository_impl';
 
@@ -20,8 +19,8 @@ export class PurchaseOrderItemMapping {
     .addI32('quantity', (r) => r['quantity'] as number)
     .addI32('cost',     (r) => r['cost'] as number)
     .lazy((qb) => qb
-      .addBeanField('order',   PurchaseOrderRepositoryImpl, { parent: (r) => r['orderId'], child: (r) => r.id },   (k) => k.addI64('id', (r) => r['orderId'] as number))
-      .addBeanField('product', ProductRepositoryImpl,       { parent: (r) => r['productId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['productId'] as number)))
+      .addBeanField('order',   PurchaseOrderRepositoryImpl.QUERY, { parent: (r) => r['orderId'], child: (r) => r.id },   PurchaseOrderRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['orderId'] as number))
+      .addBeanField('product', ProductRepositoryImpl.QUERY,       { parent: (r) => r['productId'], child: (r) => r.id }, ProductRepositoryImpl.QUERY.applyConditions,       (k) => k.addI64('id', (r) => r['productId'] as number)))
     .build();
 
   /** The list order. */

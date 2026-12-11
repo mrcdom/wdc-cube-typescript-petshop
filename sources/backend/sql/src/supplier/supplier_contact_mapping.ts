@@ -21,7 +21,7 @@ export class SupplierContactMapping {
     .addStr('phone',    (t) => t.PHONE)
     .addStr('email',    (t) => t.EMAIL)
     .lazy((qb) => qb
-      .addBeanField('supplier', SupplierRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), (k) => k.addI64('id', (t) => t.SUPPLIER_ID)))
+      .addBeanField('supplier', SupplierRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), SupplierRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.SUPPLIER_ID)))
     .build();
 
   /** The list order. */

@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   fetchAll,
+  ProductCriteria,
   StockLevelCriteria,
   StockMovementCriteria,
   StockMovementOrderBy,
@@ -74,14 +75,12 @@ describe('StockLevelRepository', () => {
     expect(await repo.stock.count(ofUnit().expires().le(limit))).toBe(all.filter((l) => l.expires != null && l.expires <= limit).length);
     expect(await repo.stock.count(ofUnit().expires().isNull())).toBe(all.filter((l) => l.expires == null).length);
     const product = (await repo.products.fetchById(7))!;
-    const ofCategory = await fetchAll(
-      repo.stock,
-      ofUnit()
-        .categoryId()
-        .in([product.category!.id!])
-        .withProjection({ product: { id: PV.i64, category: { id: PV.i64 } } }),
-    );
+    // the product's category: the relation filtered by the products' criteria (the levels whose product matches)
+    const inCategory = { product: PV.filtered({ id: PV.i64, category: { id: PV.i64 } }, new ProductCriteria().categoryId().in([product.category!.id!])) };
+    const ofCategory = await fetchAll(repo.stock, ofUnit().withProjection(inCategory));
     expect(ofCategory.length).toBeGreaterThan(0);
+    expect(await repo.stock.count(ofUnit().withProjection(inCategory))).toBe(ofCategory.length);
+    expect(await repo.stock.count(ofUnit())).toBeGreaterThan(ofCategory.length);
     expect(ofCategory.every((l) => l.product!.category!.id === product.category!.id)).toBe(true);
     // alternative groups
     const either = new StockLevelCriteria().productId().eq(7).withAnyOf(new StockLevelCriteria().unitId().eq(1), new StockLevelCriteria().unitId().eq(3));

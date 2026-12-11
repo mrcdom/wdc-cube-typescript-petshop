@@ -3,11 +3,11 @@
  *
  * The users in memory, with their units (child table `user_units`, in cascade).
  */
-import { User, UserCriteria, UserRepository, type UserUnit } from 'petshop-backend-domain';
+import { User, UserCriteria, UserRepository, type ChildRow, type UserUnit } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
+import { tableIndex } from '../base/table_index';
 import type { StoredRow } from '../tables';
 import { UserUnitMapping } from './user_unit_mapping';
 
@@ -17,6 +17,9 @@ const changed = Repository.changed;
 /** The units as values (what `update` compares to decide whether to rewrite them). */
 const unitIdsOf = (u: User) => u.units?.map((x) => x.unit?.id);
 const unitRow = (unit: UserUnit) => ({ unitId: MemoryRepositoryBase.requireKey(unit.unit?.id, 'unit of a User') });
+
+/** The user of a `user_units` row (the index of the `unitId` criterion). */
+const userOfUnit = (r: ChildRow) => r['userId'];
 
 export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria, number> implements UserRepository {
   // prettier-ignore
@@ -32,7 +35,7 @@ export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria,
     .addStr('initials', (r) => r.initials)
     .addI32('hue',      (r) => r.hue)
     .lazy((qb) => qb
-      .addBeanListField('units', UserUnitMapping, { parent: (r) => r.id, child: (r) => r['userId'] }))
+      .addBeanListField('units', UserUnitMapping.QUERY, { parent: (r) => r.id, child: (r) => r['userId'] }))
     .lazy((qb) => UserRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -51,18 +54,15 @@ export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria,
   // :: Conditions (the criteria's fields over the row; a collection of users filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<User, UserRow>): void {
-    qb.addCriterion('userId', (r) => r.id)
+    qb.addKeyCriterion('userId', (r) => r.id)
       .addCriterion('login', (r) => r.login)
       .addCriterion('profile', (r) => r.profile)
       // works at the unit: some row of the child table `user_units` matches
-      .addCriterionCondition('unitId', (criterion) => {
+      .addCriterionCondition('unitId', (criterion, ctx) => {
         const onUnit = MemoryCriterionTranslator.translate((row: { unitId: unknown }) => row.unitId, criterion);
         if (!onUnit) return null;
-        return (r) =>
-          MemoryScope.current()
-            .db.child('user_units')
-            .filter((u) => u['userId'] === r.id)
-            .some((u) => onUnit({ unitId: u['unitId'] }));
+        const unitsOf = tableIndex(ctx.ambient.db.child('user_units'), userOfUnit);
+        return (r) => unitsOf.get(r.id).some((u) => onUnit({ unitId: u['unitId'] }));
       });
   }
 
@@ -77,12 +77,12 @@ export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria,
   }
 
   async count(criteria: UserCriteria): Promise<number> {
-    return this.inScope(() => UserRepositoryImpl.QUERY.count(criteria));
+    return UserRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: UserCriteria, offset = 0, limit = 0): Promise<User[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => UserRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return UserRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(user: User): Promise<boolean> {
@@ -125,7 +125,7 @@ export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria,
   async delete(criteria: UserCriteria): Promise<number> {
     // users go by key: the other subjects keep their ids (visits, sales, notes, files), a mass delete is a mistake
     if (criteria == null || !criteria.userId().isSet()) throw new InvalidRequestException('delete of User without the key (userId)');
-    const ids = this.inScope(() => UserRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = UserRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     this.deleteChildren(this.db.child('user_units'), 'userId', ids);
     // the changed password goes with the user (SQL: `ON DELETE CASCADE`)
     for (const id of ids) {

@@ -7,7 +7,6 @@ import { Breed, BreedCriteria, BreedRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { SpeciesRepositoryImpl } from '../species/species_repository_impl';
 import type { StoredRow } from '../tables';
 
@@ -26,7 +25,7 @@ export class BreedRepositoryImpl extends MemoryRepositoryBase<Breed, BreedCriter
     .addStr('name',  (r, ctx) => translated(r, 'name', ctx))
     .addStr('size',  (r) => r.size)
     .lazy((qb) => qb
-      .addBeanField('species', SpeciesRepositoryImpl, { parent: (r) => r.speciesId, child: (r) => r.id }, (k) => k.addStr('id', (r) => r.speciesId)))
+      .addBeanField('species', SpeciesRepositoryImpl.QUERY, { parent: (r) => r.speciesId, child: (r) => r.id }, SpeciesRepositoryImpl.QUERY.applyConditions, (k) => k.addStr('id', (r) => r.speciesId)))
     .lazy((qb) => BreedRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -38,10 +37,10 @@ export class BreedRepositoryImpl extends MemoryRepositoryBase<Breed, BreedCriter
   // :: Conditions
 
   static applyConditions(qb: MemoryQueryBuilder<Breed, BreedRow>): void {
-    qb.addCriterion('breedId', (r) => r.id)
+    qb.addKeyCriterion('breedId', (r) => r.id)
       .addCriterion('speciesId', (r) => r.speciesId)
-      .addCriterion('group', (r) => translated(r, 'group'))
-      .addCriterion('name', (r) => translated(r, 'name'));
+      .addCriterion('group', (r, ctx) => translated(r, 'group', ctx))
+      .addCriterion('name', (r, ctx) => translated(r, 'name', ctx));
   }
 
   // :: BreedRepository
@@ -55,12 +54,12 @@ export class BreedRepositoryImpl extends MemoryRepositoryBase<Breed, BreedCriter
   }
 
   async count(criteria: BreedCriteria): Promise<number> {
-    return this.inScope(() => BreedRepositoryImpl.QUERY.count(criteria));
+    return BreedRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: BreedCriteria, offset = 0, limit = 0): Promise<Breed[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => BreedRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return BreedRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(breed: Breed): Promise<boolean> {
@@ -91,7 +90,7 @@ export class BreedRepositoryImpl extends MemoryRepositoryBase<Breed, BreedCriter
 
   async delete(criteria: BreedCriteria): Promise<number> {
     if (criteria == null || !criteria.breedId().isSet()) throw new InvalidRequestException('delete of Breed without the key (breedId)');
-    const rows = this.inScope(() => BreedRepositoryImpl.QUERY.rows(criteria));
+    const rows = BreedRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.breeds.delete(row.id);
     return rows.length;
   }

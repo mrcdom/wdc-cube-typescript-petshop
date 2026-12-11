@@ -8,7 +8,6 @@
 import { CASH_MOVEMENT_KINDS, CashMovement, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { CashRegisterRepositoryImpl } from './cash_register_repository_impl';
 
 export class CashMovementMapping {
@@ -23,7 +22,7 @@ export class CashMovementMapping {
     .addStr('at',       (r) => r['at'] as string)
     .addStr('note',     (r, ctx) => MemoryRepositoryBase.translated(r, 'note', ctx))
     .lazy((qb) => qb
-      .addBeanField('cashRegister', CashRegisterRepositoryImpl, { parent: (r) => r['cashRegisterId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['cashRegisterId'] as number)))
+      .addBeanField('cashRegister', CashRegisterRepositoryImpl.QUERY, { parent: (r) => r['cashRegisterId'], child: (r) => r.id }, CashRegisterRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['cashRegisterId'] as number)))
     .build();
 
   /** The list order. */

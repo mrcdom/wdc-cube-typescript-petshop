@@ -14,12 +14,12 @@ import { SALE_STATUSES, Sale,
   type SalePaymentTotals,
   type SaleProductTotals, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
-import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { Measure, MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
+import { tableIndex } from '../base/table_index';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
-import type { StoredRow } from '../tables';
+import type { MemoryDb, StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { SaleItemMapping } from './sale_item_mapping';
@@ -44,17 +44,20 @@ const paymentRow = (payment: SalePayment): ChildRow => ({
   installments: payment.installments ?? 1,
 });
 
-/** The items of a sale, by the sale's key (an index over the child table of the scope's database). */
-const ITEMS_OF_SALE = MemoryScope.source((db) => db.child('sale_items')).index!((r) => r['saleId']);
-/** The payments of a sale, by the sale's key. */
-const PAYMENTS_OF_SALE = MemoryScope.source((db) => db.child('sale_payments')).index!((r) => r['saleId']);
-const { compareKeys } = MemoryRepositoryBase;
-const itemCountOf = (r: SaleRow) => ITEMS_OF_SALE.get(r.id).reduce((sum, item) => sum + (item['quantity'] as number), 0);
+/** The sale of a child row (the index of the item count). */
+const saleOfRow = (r: ChildRow) => r['saleId'];
+const itemCountOf = (r: SaleRow, ctx: MemoryQueryContext) =>
+  tableIndex(ctx.ambient.db.child('sale_items'), saleOfRow)
+    .get(r.id)
+    .reduce((sum, item) => sum + (item['quantity'] as number), 0);
+
+/** `productTotals`' first line as one number: sale key × `LINE_SPAN` + position (a sale has fewer lines). */
+const LINE_SPAN = 1_000_000;
 
 /** The keys of the sales with a child row that matches (one pass over the child table per query). */
-function salesWith(table: 'sale_items' | 'sale_payments', matches: (row: ChildRow) => boolean): Set<unknown> {
+function salesWith(db: MemoryDb, table: 'sale_items' | 'sale_payments', matches: (row: ChildRow) => boolean): Set<unknown> {
   const ids = new Set<unknown>();
-  for (const row of MemoryScope.current().db.child(table).rows()) if (matches(row)) ids.add(row['saleId']);
+  for (const row of db.child(table).rows()) if (matches(row)) ids.add(row['saleId']);
   return ids;
 }
 
@@ -69,14 +72,14 @@ export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria,
     .addI32('total',     (r) => r.total)
     .addStr('at',        (r) => r.at)
     // derived, read-only: the sum of the items' quantities
-    .addI32('itemCount', (r) => itemCountOf(r))
+    .addI32('itemCount', (r, ctx) => itemCountOf(r, ctx))
     .lazy((qb) => qb
-      .addBeanField    ('unit',         UnitRepositoryImpl,         { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl, { parent: (r) => r.cashId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.cashId))
-      .addBeanField    ('seller',       UserRepositoryImpl,         { parent: (r) => r.sellerId, child: (r) => r.id },   (k) => k.addI64('id', (r) => r.sellerId))
-      .addBeanField    ('customer',     CustomerRepositoryImpl,     { parent: (r) => r.customerId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.customerId))
-      .addBeanListField('items',        SaleItemMapping,            { parent: (r) => r.id, child: (r) => r['saleId'] })
-      .addBeanListField('payments',     SalePaymentMapping,         { parent: (r) => r.id, child: (r) => r['saleId'] }))
+      .addBeanField    ('unit',         UnitRepositoryImpl.QUERY,         { parent: (r) => r.unitId, child: (r) => r.id },     UnitRepositoryImpl.QUERY.applyConditions,         (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl.QUERY, { parent: (r) => r.cashId, child: (r) => r.id },     CashRegisterRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.cashId))
+      .addBeanField    ('seller',       UserRepositoryImpl.QUERY,         { parent: (r) => r.sellerId, child: (r) => r.id },   UserRepositoryImpl.QUERY.applyConditions,         (k) => k.addI64('id', (r) => r.sellerId))
+      .addBeanField    ('customer',     CustomerRepositoryImpl.QUERY,     { parent: (r) => r.customerId, child: (r) => r.id }, CustomerRepositoryImpl.QUERY.applyConditions,     (k) => k.addI64('id', (r) => r.customerId))
+      .addBeanListField('items',        SaleItemMapping.QUERY,            { parent: (r) => r.id, child: (r) => r['saleId'] })
+      .addBeanListField('payments',     SalePaymentMapping.QUERY,         { parent: (r) => r.id, child: (r) => r['saleId'] }))
     .lazy((qb) => SaleRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -90,7 +93,7 @@ export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria,
   // :: Conditions (the criteria's fields over the row; a collection of sales filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Sale, SaleRow>): void {
-    qb.addCriterion('saleId', (r) => r.id)
+    qb.addKeyCriterion('saleId', (r) => r.id)
       .addCriterion('unitId', (r) => r.unitId)
       .addCriterion('cashId', (r) => r.cashId)
       .addCriterion('sellerId', (r) => r.sellerId)
@@ -98,16 +101,16 @@ export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria,
       .addCriterion('status', (r) => r.status)
       .addCriterion('at', (r) => r.at)
       // over the child tables: an item of the product, a payment of the method
-      .addCriterionCondition('productId', (criterion: Criterion<unknown, unknown>) => {
+      .addCriterionCondition('productId', (criterion: Criterion<unknown, unknown>, ctx) => {
         const onRef = MemoryCriterionTranslator.translate((row: ChildRow) => row['refId'], criterion);
         if (!onRef) return null;
-        const ids = salesWith('sale_items', (row) => row['kind'] === 'product' && onRef(row));
+        const ids = salesWith(ctx.ambient.db, 'sale_items', (row) => row['kind'] === 'product' && onRef(row));
         return (r) => ids.has(r.id);
       })
-      .addCriterionCondition('paymentMethod', (criterion: Criterion<unknown, unknown>) => {
+      .addCriterionCondition('paymentMethod', (criterion: Criterion<unknown, unknown>, ctx) => {
         const onMethod = MemoryCriterionTranslator.translate((row: ChildRow) => row['method'], criterion);
         if (!onMethod) return null;
-        const ids = salesWith('sale_payments', onMethod);
+        const ids = salesWith(ctx.ambient.db, 'sale_payments', onMethod);
         return (r) => ids.has(r.id);
       });
   }
@@ -123,74 +126,75 @@ export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria,
   }
 
   async count(criteria: SaleCriteria): Promise<number> {
-    return this.inScope(() => SaleRepositoryImpl.QUERY.count(criteria));
+    return SaleRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: SaleCriteria, offset = 0, limit = 0): Promise<Sale[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => SaleRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return SaleRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   // :: Aggregates (the reports and the dashboard): the same groups and order as SQL's
 
   async totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
-    return this.inScope(() => {
-      const groups = new Map<string, SaleDayTotals>();
-      for (const r of SaleRepositoryImpl.QUERY.rows(criteria)) {
-        const day = r.at.slice(0, 10);
-        const sellerId = r.sellerId ?? 0;
-        const key = `${day}|${r.unitId}|${sellerId}`;
-        let group = groups.get(key);
-        if (!group) groups.set(key, (group = { day, unitId: r.unitId, sellerId, count: 0, total: 0, firstSaleId: r.id }));
-        group.count++;
-        group.total += r.total ?? 0;
-        if (r.id < group.firstSaleId) group.firstSaleId = r.id;
-      }
-      return [...groups.values()].sort((a, b) => compareKeys([a.day, a.unitId, a.sellerId], [b.day, b.unitId, b.sellerId]));
-    });
+    const rows = SaleRepositoryImpl.QUERY.aggregate(
+      {
+        groupBy: { day: (r) => r.at.slice(0, 10), unitId: (r) => r.unitId, sellerId: (r) => r.sellerId ?? 0 },
+        measures: { count: Measure.count(), total: Measure.sum('total'), firstSaleId: Measure.min('id') },
+        where: criteria,
+      },
+      this.options(),
+    );
+    return rows.map((row) => ({
+      day: String(row.day),
+      unitId: Number(row.unitId),
+      sellerId: Number(row.sellerId),
+      count: Number(row.count),
+      total: Number(row.total ?? 0),
+      firstSaleId: Number(row.firstSaleId),
+    }));
   }
 
   async paymentTotals(criteria: SaleCriteria): Promise<SalePaymentTotals[]> {
-    return this.inScope(() => {
-      const totals = new Map<string, SalePaymentTotals>();
-      for (const r of SaleRepositoryImpl.QUERY.rows(criteria)) {
-        for (const p of PAYMENTS_OF_SALE.get(r.id)) {
-          const method = p['method'] as SalePaymentTotals['method'];
-          let total = totals.get(method);
-          if (!total) totals.set(method, (total = { method, amount: 0 }));
-          total.amount += (p['amount'] as number | null) ?? 0;
-        }
-      }
-      return [...totals.values()].sort((a, b) => compareKeys([a.method], [b.method]));
-    });
+    const sales = this.#salesOf(criteria);
+    const rows = SalePaymentMapping.QUERY.aggregate(
+      { groupBy: { method: 'method' }, measures: { amount: Measure.sum('amount') }, where: (p) => sales.has(p['saleId'] as number) },
+      this.options(),
+    );
+    return rows.map((row) => ({ method: String(row.method) as SalePaymentTotals['method'], amount: Number(row.amount ?? 0) }));
   }
 
   async productTotals(criteria: SaleCriteria): Promise<SaleProductTotals[]> {
-    return this.inScope(() => {
-      const groups = new Map<string, SaleProductTotals>();
-      for (const r of SaleRepositoryImpl.QUERY.rows(criteria)) {
-        for (const item of ITEMS_OF_SALE.get(r.id)) {
-          if (item['kind'] !== 'product') continue;
-          const productId = item['refId'] as number;
-          const position = item['pos'] as number;
-          const quantity = item['quantity'] as number;
-          const key = `${r.unitId}|${productId}`;
-          let group = groups.get(key);
-          if (!group) {
-            group = { unitId: r.unitId, productId, lines: 0, quantity: 0, revenue: 0, firstSaleId: r.id, firstPosition: position };
-            groups.set(key, group);
-          }
-          group.lines++;
-          group.quantity += quantity;
-          group.revenue += (item['price'] as number) * quantity - (item['discount'] as number);
-          if (compareKeys([r.id, position], [group.firstSaleId, group.firstPosition]) < 0) {
-            group.firstSaleId = r.id;
-            group.firstPosition = position;
-          }
-        }
-      }
-      return [...groups.values()].sort((a, b) => compareKeys([a.unitId, a.firstSaleId, a.firstPosition], [b.unitId, b.firstSaleId, b.firstPosition]));
-    });
+    const sales = this.#salesOf(criteria);
+    const rows = SaleItemMapping.QUERY.aggregate(
+      {
+        groupBy: { unitId: (i) => sales.get(i['saleId'] as number)!.unitId, productId: (i) => i['refId'] },
+        measures: {
+          lines: Measure.count(),
+          quantity: Measure.sum('quantity'),
+          revenue: Measure.sum((i) => (i['price'] as number) * (i['quantity'] as number) - (i['discount'] as number)),
+          // the first line in (sale, position) order, as one comparable number (as SQL)
+          firstLine: Measure.min((i) => (i['saleId'] as number) * LINE_SPAN + (i['pos'] as number)),
+        },
+        where: (i) => i['kind'] === 'product' && sales.has(i['saleId'] as number),
+        orderBy: [{ by: 'unitId' }, { by: 'firstLine' }],
+      },
+      this.options(),
+    );
+    return rows.map((row) => ({
+      unitId: Number(row.unitId),
+      productId: Number(row.productId),
+      lines: Number(row.lines),
+      quantity: Number(row.quantity ?? 0),
+      revenue: Number(row.revenue ?? 0),
+      firstSaleId: Math.floor(Number(row.firstLine) / LINE_SPAN),
+      firstPosition: Number(row.firstLine) % LINE_SPAN,
+    }));
+  }
+
+  /** The sales the criteria select, by key. */
+  #salesOf(criteria: SaleCriteria): Map<number, SaleRow> {
+    return new Map(SaleRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => [r.id, r]));
   }
 
   async insert(sale: Sale): Promise<boolean> {
@@ -242,7 +246,7 @@ export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria,
   async delete(criteria: SaleCriteria): Promise<number> {
     // sales go by any of their fields, but not by none: empty criteria would delete every sale
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Sale without any criterion');
-    const ids = this.inScope(() => SaleRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = SaleRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     this.deleteChildren(this.db.child('sale_items'), 'saleId', ids);
     this.deleteChildren(this.db.child('sale_payments'), 'saleId', ids);
     for (const id of ids) this.db.tables.sales.delete(id);

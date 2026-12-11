@@ -8,7 +8,7 @@ import { Product, ProductCriteria, ProductRepository, type VersionStamp } from '
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
+import { tableIndex } from '../base/table_index';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
 import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_impl';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
@@ -18,8 +18,8 @@ type ProductRow = StoredRow<'products'>;
 const changed = Repository.changed;
 const { translated } = MemoryRepositoryBase;
 
-/** The stock levels of a product (an index of the scope's stock table). */
-const levelsOf = MemoryScope.source((db) => db.tables.stock_levels).index!((r) => r.productId);
+/** The stock levels' product (the index of the delete guard). */
+const productOfLevel = (r: StoredRow<'stock_levels'>) => r.productId;
 
 export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, ProductCriteria, number> implements ProductRepository {
   // prettier-ignore
@@ -32,14 +32,14 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
     .addStr('ean',    (r) => r.ean)
     .addStr('name',   (r, ctx) => translated(r, 'name', ctx))
     .addStr('line',   (r, ctx) => translated(r, 'line', ctx))
-    .addJson('tags',  (r) => r.tags, /*TODO-FIELD []*/)
+    .addJson('tags',  (r) => r.tags, [])
     .addI32('price',  (r) => r.price)
     .addI32('cost',   (r) => r.cost)
     .addBit('active', (r) => r.active)
     .lazy((qb) => qb
-      .addBeanField    ('category',    CategoryRepositoryImpl,   { parent: (r) => r.categoryId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.categoryId))
-      .addBeanField    ('supplier',    SupplierRepositoryImpl,   { parent: (r) => r.supplierId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.supplierId))
-      .addBeanListField('stockLevels', StockLevelRepositoryImpl, { parent: (r) => r.id, child: (r) => r.productId }))
+      .addBeanField    ('category',    CategoryRepositoryImpl.QUERY,   { parent: (r) => r.categoryId, child: (r) => r.id }, CategoryRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.categoryId))
+      .addBeanField    ('supplier',    SupplierRepositoryImpl.QUERY,   { parent: (r) => r.supplierId, child: (r) => r.id }, SupplierRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.supplierId))
+      .addBeanListField('stockLevels', StockLevelRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.productId },  StockLevelRepositoryImpl.QUERY.applyConditions))
     .lazy((qb) => ProductRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -52,13 +52,13 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
   // :: Conditions (the criteria's fields over the row; a collection of products filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Product, ProductRow>): void {
-    qb.addCriterion('productId', (r) => r.id)
+    qb.addKeyCriterion('productId', (r) => r.id)
       .addCriterion('categoryId', (r) => r.categoryId)
       .addCriterion('supplierId', (r) => r.supplierId)
       .addCriterion('sku', (r) => r.sku)
       .addCriterion('ean', (r) => r.ean)
       // the name in the request's language (as it reads)
-      .addCriterion('name', (r) => translated(r, 'name'))
+      .addCriterion('name', (r, ctx) => translated(r, 'name', ctx))
       .addCriterion('active', (r) => r.active);
   }
 
@@ -73,12 +73,12 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
   }
 
   async count(criteria: ProductCriteria): Promise<number> {
-    return this.inScope(() => ProductRepositoryImpl.QUERY.count(criteria));
+    return ProductRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => ProductRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return ProductRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   /** The version stamp of the products (the caches of the resources, `memo`). */
@@ -131,9 +131,10 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
   async delete(criteria: ProductCriteria): Promise<number> {
     // products go by any of their fields, but not by none: empty criteria would delete every product
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Product without any criterion');
-    const ids = this.inScope(() => ProductRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = ProductRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     // a product with stock levels stays (the stock is deleted first, by the stock subject)
-    if (this.inScope(() => ids.some((id) => levelsOf.get(id).length > 0))) throw new InvalidRequestException('delete of a Product with stock levels');
+    const levels = tableIndex(this.db.tables.stock_levels, productOfLevel);
+    if (ids.some((id) => levels.get(id).length > 0)) throw new InvalidRequestException('delete of a Product with stock levels');
     for (const id of ids) this.db.tables.products.delete(id);
     return ids.length;
   }

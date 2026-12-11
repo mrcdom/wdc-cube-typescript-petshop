@@ -7,7 +7,6 @@ import { PURCHASE_ORDER_STATUSES, PurchaseOrder, PurchaseOrderCriteria, Purchase
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import type { StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -31,9 +30,9 @@ export class PurchaseOrderRepositoryImpl extends MemoryRepositoryBase<PurchaseOr
     .addEnm('status',    PURCHASE_ORDER_STATUSES, (r) => r.status)
     .addStr('createdAt', (r) => r.createdAt)
     .lazy((qb) => qb
-      .addBeanField    ('supplier', SupplierRepositoryImpl,   { parent: (r) => r.supplierId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.supplierId))
-      .addBeanField    ('unit',     UnitRepositoryImpl,       { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanListField('items',    PurchaseOrderItemMapping, { parent: (r) => r.id, child: (r) => r['orderId'] }))
+      .addBeanField    ('supplier', SupplierRepositoryImpl.QUERY,   { parent: (r) => r.supplierId, child: (r) => r.id }, SupplierRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.supplierId))
+      .addBeanField    ('unit',     UnitRepositoryImpl.QUERY,       { parent: (r) => r.unitId, child: (r) => r.id },     UnitRepositoryImpl.QUERY.applyConditions,     (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanListField('items',    PurchaseOrderItemMapping.QUERY, { parent: (r) => r.id, child: (r) => r['orderId'] }))
     .lazy((qb) => PurchaseOrderRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -54,7 +53,7 @@ export class PurchaseOrderRepositoryImpl extends MemoryRepositoryBase<PurchaseOr
   // :: Conditions (the criteria's fields over the row; a collection of orders filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<PurchaseOrder, PurchaseOrderRow>): void {
-    qb.addCriterion('orderId', (r) => r.id)
+    qb.addKeyCriterion('orderId', (r) => r.id)
       .addCriterion('supplierId', (r) => r.supplierId)
       .addCriterion('unitId', (r) => r.unitId)
       .addCriterion('status', (r) => r.status)
@@ -72,12 +71,12 @@ export class PurchaseOrderRepositoryImpl extends MemoryRepositoryBase<PurchaseOr
   }
 
   async count(criteria: PurchaseOrderCriteria): Promise<number> {
-    return this.inScope(() => PurchaseOrderRepositoryImpl.QUERY.count(criteria));
+    return PurchaseOrderRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: PurchaseOrderCriteria, offset = 0, limit = 0): Promise<PurchaseOrder[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => PurchaseOrderRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return PurchaseOrderRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(order: PurchaseOrder): Promise<boolean> {
@@ -118,7 +117,7 @@ export class PurchaseOrderRepositoryImpl extends MemoryRepositoryBase<PurchaseOr
   async delete(criteria: PurchaseOrderCriteria): Promise<number> {
     // orders go by any of their fields, but not by none: empty criteria would delete every order
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of PurchaseOrder without any criterion');
-    const ids = this.inScope(() => PurchaseOrderRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = PurchaseOrderRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     this.deleteChildren(this.db.child('purchase_order_items'), 'orderId', ids);
     for (const id of ids) this.db.tables.purchase_orders.delete(id);
     return ids.length;

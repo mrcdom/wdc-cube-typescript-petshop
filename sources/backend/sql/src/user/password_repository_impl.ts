@@ -31,7 +31,7 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
     .setOrdering((t, criteria, ctx) => PasswordRepositoryImpl.orderingOf(t, criteria, ctx))
     .addStr('hash', (t) => t.HASH)
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.ID), (k) => k.addI64('id', (t) => t.ID)))
+      .addBeanField('user', UserRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.ID), UserRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -60,7 +60,7 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
   }
 
   count(criteria: PasswordCriteria): Promise<number> {
-    return this.countWhere(PasswordRepositoryImpl.QUERY, (t, ctx) => PasswordRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(PasswordRepositoryImpl.QUERY, (t, ctx) => PasswordRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: PasswordCriteria, offset = 0, limit = 0): Promise<Password[]> {

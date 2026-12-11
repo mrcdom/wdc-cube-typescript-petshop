@@ -44,7 +44,7 @@ export function visitOf(visit: Visit): VisitDto {
     id: visit.id!,
     unitId: visit.unit?.id ?? 0,
     petId: visit.pet?.id ?? 0,
-    serviceIds: (visit.services ?? []).flatMap((s) => (s.service?.id != null ? [s.service.id] : [])),
+    serviceIds: (visit.services ?? []).flatMap((s) => (s.service ? [s.service.id!] : [])),
     professionalId: visit.professional?.id ?? 0,
     start: visit.start ?? '',
     end: visit.end ?? '',
@@ -57,8 +57,8 @@ export function visitOf(visit: Visit): VisitDto {
 /** The API's row of a visit bean (fetched with `visitRowProjection`); a missing pet shows the stand-in name. */
 export function visitRowOf(visit: Visit, locale: Locale): VisitRow {
   const pet = visit.pet?.name != null ? visit.pet : null;
-  const customer = pet?.customer?.id != null ? pet.customer : null;
-  const services = (visit.services ?? []).flatMap((s) => (s.service?.id != null ? [s.service] : []));
+  const customer = pet?.customer ?? null;
+  const services = (visit.services ?? []).flatMap((s) => (s.service ? [s.service] : []));
   return {
     ...visitOf(visit),
     petName: pet?.name ?? Translator.of(locale).t('fallback.deleted'),

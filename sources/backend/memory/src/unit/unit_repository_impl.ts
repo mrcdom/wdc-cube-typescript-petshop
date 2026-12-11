@@ -7,7 +7,6 @@ import { Unit, UnitCriteria, UnitRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import type { StoredRow } from '../tables';
 
 type UnitRow = StoredRow<'units'>;
@@ -25,8 +24,8 @@ export class UnitRepositoryImpl extends MemoryRepositoryBase<Unit, UnitCriteria,
     .addStr('state',       (r) => r.state)
     .addF64('lat',         (r) => r.lat)
     .addF64('long',        (r) => r.long)
-    .addJson('hours',      (r) => r.hours, /*TODO-FIELD []*/)
-    .addJson('holidays',   (r) => r.holidays, /*TODO-FIELD []*/)
+    .addJson('hours',      (r) => r.hours, [])
+    .addJson('holidays',   (r) => r.holidays, [])
     .addI32('monthlyGoal', (r) => r.monthlyGoal)
     .lazy((qb) => UnitRepositoryImpl.applyConditions(qb))
     .build();
@@ -39,7 +38,7 @@ export class UnitRepositoryImpl extends MemoryRepositoryBase<Unit, UnitCriteria,
   // :: Conditions (the criteria's fields over the row; a collection of units filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Unit, UnitRow>): void {
-    qb.addCriterion('unitId', (r) => r.id);
+    qb.addKeyCriterion('unitId', (r) => r.id);
   }
 
   // :: UnitRepository
@@ -53,12 +52,12 @@ export class UnitRepositoryImpl extends MemoryRepositoryBase<Unit, UnitCriteria,
   }
 
   async count(criteria: UnitCriteria): Promise<number> {
-    return this.inScope(() => UnitRepositoryImpl.QUERY.count(criteria));
+    return UnitRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: UnitCriteria, offset = 0, limit = 0): Promise<Unit[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => UnitRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return UnitRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(unit: Unit): Promise<boolean> {
@@ -99,7 +98,7 @@ export class UnitRepositoryImpl extends MemoryRepositoryBase<Unit, UnitCriteria,
 
   async delete(criteria: UnitCriteria): Promise<number> {
     if (criteria == null || !criteria.unitId().isSet()) throw new InvalidRequestException('delete of Unit without the key (unitId)');
-    const rows = this.inScope(() => UnitRepositoryImpl.QUERY.rows(criteria));
+    const rows = UnitRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.units.delete(row.id);
     return rows.length;
   }

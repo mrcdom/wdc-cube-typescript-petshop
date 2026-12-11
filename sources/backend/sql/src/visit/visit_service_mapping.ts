@@ -20,8 +20,8 @@ export class VisitServiceMapping {
     .setOrdering((t) => VisitServiceMapping.orderingOf(t))
     .addI32('position', (t) => t.POS)
     .lazy((qb) => qb
-      .addBeanField('visit',   VisitRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.VISIT_ID),   (k) => k.addI64('id', (t) => t.VISIT_ID))
-      .addBeanField('service', ServiceRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.SERVICE_ID), (k) => k.addI64('id', (t) => t.SERVICE_ID)))
+      .addBeanField('visit',   VisitRepositoryImpl.QUERY,   (cq) => cq.child.ID.eq(cq.parent.VISIT_ID),   VisitRepositoryImpl.applyConditions,   (k) => k.addI64('id', (t) => t.VISIT_ID))
+      .addBeanField('service', ServiceRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.SERVICE_ID), ServiceRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.SERVICE_ID)))
     .build();
 
   /** The list order. */

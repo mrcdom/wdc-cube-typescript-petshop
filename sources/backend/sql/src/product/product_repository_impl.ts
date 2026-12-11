@@ -49,9 +49,9 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     .addI32('cost',   (t) => t.COST)
     .addBit('active', (t) => t.ACTIVE)
     .lazy((qb) => qb
-      .addBeanField    ('category',    CategoryRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID))
-      .addBeanField    ('supplier',    SupplierRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
-      .addBeanListField('stockLevels', StockLevelRepositoryImpl, (cq) => cq.child.PRODUCT_ID.eq(cq.parent.ID)))
+      .addBeanField    ('category',    CategoryRepositoryImpl.QUERY,   (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), CategoryRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CATEGORY_ID))
+      .addBeanField    ('supplier',    SupplierRepositoryImpl.QUERY,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), SupplierRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
+      .addBeanListField('stockLevels', StockLevelRepositoryImpl.QUERY, (cq) => cq.child.PRODUCT_ID.eq(cq.parent.ID),  StockLevelRepositoryImpl.applyConditions))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -81,7 +81,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   }
 
   count(criteria: ProductCriteria): Promise<number> {
-    return this.countWhere(ProductRepositoryImpl.QUERY, (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(ProductRepositoryImpl.QUERY, (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {

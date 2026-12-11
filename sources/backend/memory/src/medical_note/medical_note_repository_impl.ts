@@ -7,7 +7,6 @@ import { MedicalNote, MedicalNoteCriteria, MedicalNoteOrderBy, MedicalNoteReposi
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import type { StoredRow } from '../tables';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
@@ -25,10 +24,10 @@ export class MedicalNoteRepositoryImpl extends MemoryRepositoryBase<MedicalNote,
     .addI64('id',             (r) => r.id)
     .addStr('date',           (r) => r.date)
     .addStr('html',           (r, ctx) => translated(r, 'html', ctx))
-    .addJson('attachmentIds', (r) => r.attachmentIds, /*TODO-FIELD []*/)
+    .addJson('attachmentIds', (r) => r.attachmentIds, [])
     .lazy((qb) => qb
-      .addBeanField('pet', PetRepositoryImpl,  { parent: (r) => r.petId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.petId))
-      .addBeanField('vet', UserRepositoryImpl, { parent: (r) => r.vetId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.vetId)))
+      .addBeanField('pet', PetRepositoryImpl.QUERY,  { parent: (r) => r.petId, child: (r) => r.id }, PetRepositoryImpl.QUERY.applyConditions,  (k) => k.addI64('id', (r) => r.petId))
+      .addBeanField('vet', UserRepositoryImpl.QUERY, { parent: (r) => r.vetId, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.vetId)))
     .lazy((qb) => MedicalNoteRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -44,7 +43,7 @@ export class MedicalNoteRepositoryImpl extends MemoryRepositoryBase<MedicalNote,
   // :: Conditions
 
   static applyConditions(qb: MemoryQueryBuilder<MedicalNote, NoteRow>): void {
-    qb.addCriterion('noteId', (r) => r.id)
+    qb.addKeyCriterion('noteId', (r) => r.id)
       .addCriterion('petId', (r) => r.petId)
       .addCriterion('vetId', (r) => r.vetId)
       .addCriterion('date', (r) => r.date);
@@ -61,12 +60,12 @@ export class MedicalNoteRepositoryImpl extends MemoryRepositoryBase<MedicalNote,
   }
 
   async count(criteria: MedicalNoteCriteria): Promise<number> {
-    return this.inScope(() => MedicalNoteRepositoryImpl.QUERY.count(criteria));
+    return MedicalNoteRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: MedicalNoteCriteria, offset = 0, limit = 0): Promise<MedicalNote[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => MedicalNoteRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return MedicalNoteRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(note: MedicalNote): Promise<boolean> {
@@ -102,7 +101,7 @@ export class MedicalNoteRepositoryImpl extends MemoryRepositoryBase<MedicalNote,
 
   async delete(criteria: MedicalNoteCriteria): Promise<number> {
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of MedicalNote without any criterion');
-    const rows = this.inScope(() => MedicalNoteRepositoryImpl.QUERY.rows(criteria));
+    const rows = MedicalNoteRepositoryImpl.QUERY.rows(criteria, null, this.options());
     for (const row of rows) this.db.tables.medical_notes.delete(row.id);
     return rows.length;
   }

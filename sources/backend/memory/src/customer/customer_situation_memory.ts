@@ -6,8 +6,9 @@
  */
 import { dates, situationFrom } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
-import { MemoryScope } from '../base/memory_scope';
-import type { StoredRow, Tables } from '../tables';
+import type { MemoryQueryContext } from 'wdc-framework-memory';
+import { tableIndex } from '../base/table_index';
+import type { MemoryDb, StoredRow, Tables } from '../tables';
 
 /** The last activity cached per set of tables: recomputed when the day or the version of any table read changes. */
 const activityCache = new WeakMap<Tables, { key: string; last: Map<number, number> }>();
@@ -34,17 +35,17 @@ function lastActivityOf(tables: Tables, day: string): Map<number, number> {
   return last;
 }
 
-/** Each customer's situation on the day, over the scope's tables. */
-export function situationIn(day: string): (row: StoredRow<'customers'>) => CustomerSituation {
-  const last = lastActivityOf(MemoryScope.current().db.tables, day);
+/** Each customer's situation on the day, over the database's tables. */
+export function situationIn(db: MemoryDb, day: string): (row: StoredRow<'customers'>) => CustomerSituation {
+  const last = lastActivityOf(db.tables, day);
   const todayDay = dates.dayNumber(day);
   return (r) => situationFrom(r.balance, last.get(r.id), todayDay, dates.dayNumber(r.createdAt));
 }
 
-/** The pet count of each customer (by the pets' customer, over the scope's tables). */
-const petsByCustomer = MemoryScope.source((db) => db.tables.pets).index!((r) => r.customerId);
+/** The pets' customer (the index of the pet count). */
+const customerOfPet = (r: StoredRow<'pets'>) => r.customerId;
 
-/** How many pets the customer has. */
-export function petCountOf(row: StoredRow<'customers'>): number {
-  return petsByCustomer.get(row.id).length;
+/** How many pets the customer has (over the query's database). */
+export function petCountOf(row: StoredRow<'customers'>, ctx: MemoryQueryContext): number {
+  return tableIndex(ctx.ambient.db.tables.pets, customerOfPet).get(row.id).length;
 }

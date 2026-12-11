@@ -6,7 +6,6 @@
  */
 import { SupplierContact, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
-import { MemoryScope } from '../base/memory_scope';
 import { SupplierRepositoryImpl } from './supplier_repository_impl';
 
 export class SupplierContactMapping {
@@ -20,7 +19,7 @@ export class SupplierContactMapping {
     .addStr('phone',    (r) => r['phone'] as string)
     .addStr('email',    (r) => r['email'] as string)
     .lazy((qb) => qb
-      .addBeanField('supplier', SupplierRepositoryImpl, { parent: (r) => r['supplierId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['supplierId'] as number)))
+      .addBeanField('supplier', SupplierRepositoryImpl.QUERY, { parent: (r) => r['supplierId'], child: (r) => r.id }, SupplierRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['supplierId'] as number)))
     .build();
 
   /** The list order. */

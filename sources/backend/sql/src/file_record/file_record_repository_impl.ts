@@ -37,7 +37,7 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
     .addI32('size',      (t) => t.SIZE)
     .addStr('createdAt', (t) => isoMinute(t.CREATED_AT))
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.USER_ID), (k) => k.addI64('id', (t) => t.USER_ID)))
+      .addBeanField('user', UserRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.USER_ID), UserRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.USER_ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -66,7 +66,7 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
   }
 
   count(criteria: FileRecordCriteria): Promise<number> {
-    return this.countWhere(FileRecordRepositoryImpl.QUERY, (t, ctx) => FileRecordRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(FileRecordRepositoryImpl.QUERY, (t, ctx) => FileRecordRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: FileRecordCriteria, offset = 0, limit = 0): Promise<FileRecord[]> {

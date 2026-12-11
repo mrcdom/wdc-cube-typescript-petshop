@@ -66,7 +66,7 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
   }
 
   count(criteria: UnitCriteria): Promise<number> {
-    return this.countWhere(UnitRepositoryImpl.QUERY, (t, ctx) => UnitRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(UnitRepositoryImpl.QUERY, (t, ctx) => UnitRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: UnitCriteria, offset = 0, limit = 0): Promise<Unit[]> {

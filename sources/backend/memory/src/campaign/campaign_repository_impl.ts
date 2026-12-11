@@ -4,11 +4,11 @@
  * The campaigns in memory: translatable title and content, the banner (a file), the recipients (child table, in
  * cascade, each one a customer) and the derived recipient count.
  */
-import { CAMPAIGN_STATUS_VALUES, Campaign, CampaignCriteria, CampaignRepository, type CampaignRecipient } from 'petshop-backend-domain';
+import { CAMPAIGN_STATUS_VALUES, Campaign, CampaignCriteria, CampaignRepository, type CampaignRecipient, type ChildRow } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
+import { tableIndex } from '../base/table_index';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import type { StoredRow } from '../tables';
 import { CampaignRecipientMapping } from './campaign_recipient_mapping';
@@ -21,8 +21,8 @@ const { translated } = MemoryRepositoryBase;
 const recipientsOf = (c: Campaign) => c.recipients?.map((r) => r.customer?.id);
 const recipientRow = (recipient: CampaignRecipient) => ({ customerId: MemoryRepositoryBase.requireKey(recipient.customer?.id, 'recipient of Campaign') });
 
-/** The recipients of each campaign (by the child rows' campaign, over the scope's tables). */
-const recipientsByCampaign = MemoryScope.source((db) => db.child('campaign_recipients')).index!((r) => r['campaignId']);
+/** The recipients' campaign (the index of the recipient count). */
+const campaignOfRecipient = (r: ChildRow) => r['campaignId'];
 
 export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, CampaignCriteria, number> implements CampaignRepository {
   // prettier-ignore
@@ -37,12 +37,12 @@ export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, Campa
     .addStr('audienceFilter', (r) => r.audienceFilter)
     .addEnm('status',         CAMPAIGN_STATUS_VALUES, (r) => r.status)
     // derived, read-only: the size of the recipient list
-    .addI32('recipientCount', (r) => recipientsByCampaign.get(r.id).length)
-    // derived, read-only: the recipients' keys in order
-    .addJson('recipientIds',  (r) => recipientsByCampaign .get(r.id) .slice() .sort((a, b) => (a['pos'] as number) - (b['pos'] as number)) .map((c) => c['customerId'] as number), /*TODO-FIELD []*/)
+    .addI32('recipientCount', (r, ctx) => tableIndex(ctx.ambient.db.child('campaign_recipients'), campaignOfRecipient).get(r.id).length)
+    // derived, read-only: the recipients' keys in order (a value list over the child table)
+    .addValueListField('recipientIds', { table: (ctx) => ctx.ambient.db.child('campaign_recipients'), value: (c) => c['customerId'] as number, kind: 'i64', where: { parent: (r) => r.id, child: (c) => c['campaignId'] }, orderBy: (c) => c['pos'] })
     .lazy((qb) => qb
-      .addBeanField    ('banner',     FileRecordRepositoryImpl, { parent: (r) => r.bannerId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.bannerId))
-      .addBeanListField('recipients', CampaignRecipientMapping, { parent: (r) => r.id, child: (r) => r['campaignId'] }))
+      .addBeanField    ('banner',     FileRecordRepositoryImpl.QUERY, { parent: (r) => r.bannerId, child: (r) => r.id }, FileRecordRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.bannerId))
+      .addBeanListField('recipients', CampaignRecipientMapping.QUERY, { parent: (r) => r.id, child: (r) => r['campaignId'] }))
     .lazy((qb) => CampaignRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -63,7 +63,7 @@ export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, Campa
   // :: Conditions (the criteria's fields over the row; a collection of campaigns filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Campaign, CampaignRow>): void {
-    qb.addCriterion('campaignId', (r) => r.id)
+    qb.addKeyCriterion('campaignId', (r) => r.id)
       .addCriterion('status', (r) => r.status)
       .addCriterion('bannerId', (r) => r.bannerId);
   }
@@ -79,12 +79,12 @@ export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, Campa
   }
 
   async count(criteria: CampaignCriteria): Promise<number> {
-    return this.inScope(() => CampaignRepositoryImpl.QUERY.count(criteria));
+    return CampaignRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: CampaignCriteria, offset = 0, limit = 0): Promise<Campaign[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => CampaignRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return CampaignRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(campaign: Campaign): Promise<boolean> {
@@ -128,7 +128,7 @@ export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, Campa
   async delete(criteria: CampaignCriteria): Promise<number> {
     // campaigns go by any of their fields, but not by none: empty criteria would delete every campaign
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Campaign without any criterion');
-    const ids = this.inScope(() => CampaignRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = CampaignRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     this.deleteChildren(this.db.child('campaign_recipients'), 'campaignId', ids);
     for (const id of ids) this.db.tables.campaigns.delete(id);
     return ids.length;

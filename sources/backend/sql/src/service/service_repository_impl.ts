@@ -69,7 +69,7 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
   }
 
   count(criteria: ServiceCriteria): Promise<number> {
-    return this.countWhere(ServiceRepositoryImpl.QUERY, (t, ctx) => ServiceRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(ServiceRepositoryImpl.QUERY, (t, ctx) => ServiceRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: ServiceCriteria, offset = 0, limit = 0): Promise<Service[]> {

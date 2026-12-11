@@ -38,7 +38,7 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
     .addStr('batch', (t) => t.BATCH)
     .addStr('next',  (t) => isoDate(t.NEXT))
     .lazy((qb) => qb
-      .addBeanField('pet', PetRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.PET_ID), (k) => k.addI64('id', (t) => t.PET_ID)))
+      .addBeanField('pet', PetRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.PET_ID), PetRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.PET_ID)))
     .build();
 
   /** `MOST_RECENT_FIRST`: by date, most recent first; none: by key. Ties by key. */
@@ -69,7 +69,7 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
   }
 
   count(criteria: VaccineCriteria): Promise<number> {
-    return this.countWhere(VaccineRepositoryImpl.QUERY, (t, ctx) => VaccineRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(VaccineRepositoryImpl.QUERY, (t, ctx) => VaccineRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: VaccineCriteria, offset = 0, limit = 0): Promise<Vaccine[]> {

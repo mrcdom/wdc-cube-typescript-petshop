@@ -7,7 +7,6 @@ import { Supplier, SupplierCriteria, SupplierRepository, type SupplierContact, t
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from '../purchase_order/purchase_order_repository_impl';
 import type { StoredRow } from '../tables';
@@ -33,12 +32,12 @@ export class SupplierRepositoryImpl extends MemoryRepositoryBase<Supplier, Suppl
     .addStr('cnpj',           (r) => r.cnpj)
     .addI32('leadDays',       (r) => r.leadDays)
     // derived, read-only: the product count and the open (not received) order count
-    .addI32('productCount',   (r) => productCountOf(r))
-    .addI32('openOrderCount', (r) => openOrderCountOf(r))
+    .addI32('productCount',   (r, ctx) => productCountOf(r, ctx))
+    .addI32('openOrderCount', (r, ctx) => openOrderCountOf(r, ctx))
     .lazy((qb) => qb
-      .addBeanListField('contacts', SupplierContactMapping,      { parent: (r) => r.id, child: (r) => r['supplierId'] })
-      .addBeanListField('products', ProductRepositoryImpl,       { parent: (r) => r.id, child: (r) => r.supplierId })
-      .addBeanListField('orders',   PurchaseOrderRepositoryImpl, { parent: (r) => r.id, child: (r) => r.supplierId }))
+      .addBeanListField('contacts', SupplierContactMapping.QUERY,      { parent: (r) => r.id, child: (r) => r['supplierId'] })
+      .addBeanListField('products', ProductRepositoryImpl.QUERY,       { parent: (r) => r.id, child: (r) => r.supplierId }, ProductRepositoryImpl.QUERY.applyConditions)
+      .addBeanListField('orders',   PurchaseOrderRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.supplierId }, PurchaseOrderRepositoryImpl.QUERY.applyConditions))
     .lazy((qb) => SupplierRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -62,7 +61,7 @@ export class SupplierRepositoryImpl extends MemoryRepositoryBase<Supplier, Suppl
   // :: Conditions (the criteria's fields over the row; a collection of suppliers filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Supplier, SupplierRow>): void {
-    qb.addCriterion('supplierId', (r) => r.id)
+    qb.addKeyCriterion('supplierId', (r) => r.id)
       .addCriterion('name', (r) => r.name)
       .addCriterion('cnpj', (r) => r.cnpj);
   }
@@ -87,12 +86,12 @@ export class SupplierRepositoryImpl extends MemoryRepositoryBase<Supplier, Suppl
   }
 
   async count(criteria: SupplierCriteria): Promise<number> {
-    return this.inScope(() => SupplierRepositoryImpl.QUERY.count(criteria));
+    return SupplierRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: SupplierCriteria, offset = 0, limit = 0): Promise<Supplier[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => SupplierRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return SupplierRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(supplier: Supplier): Promise<boolean> {
@@ -131,7 +130,7 @@ export class SupplierRepositoryImpl extends MemoryRepositoryBase<Supplier, Suppl
   async delete(criteria: SupplierCriteria): Promise<number> {
     // suppliers go by any of their fields, but not by none: empty criteria would delete every supplier
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Supplier without any criterion');
-    const ids = this.inScope(() => SupplierRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = SupplierRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     this.deleteChildren(this.db.child('supplier_contacts'), 'supplierId', ids);
     for (const id of ids) this.db.tables.suppliers.delete(id);
     return ids.length;

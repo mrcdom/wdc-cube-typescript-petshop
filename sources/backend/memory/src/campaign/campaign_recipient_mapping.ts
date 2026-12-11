@@ -7,7 +7,6 @@
  */
 import { CampaignRecipient, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
-import { MemoryScope } from '../base/memory_scope';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
 import { CampaignRepositoryImpl } from './campaign_repository_impl';
 
@@ -19,8 +18,8 @@ export class CampaignRecipientMapping {
     .setOrdering(() => CampaignRecipientMapping.orderingOf())
     .addI32('position', (r) => r['pos'] as number)
     .lazy((qb) => qb
-      .addBeanField('campaign', CampaignRepositoryImpl, { parent: (r) => r['campaignId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['campaignId'] as number))
-      .addBeanField('customer', CustomerRepositoryImpl, { parent: (r) => r['customerId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['customerId'] as number)))
+      .addBeanField('campaign', CampaignRepositoryImpl.QUERY, { parent: (r) => r['campaignId'], child: (r) => r.id }, CampaignRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['campaignId'] as number))
+      .addBeanField('customer', CustomerRepositoryImpl.QUERY, { parent: (r) => r['customerId'], child: (r) => r.id }, CustomerRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['customerId'] as number)))
     .build();
 
   /** The list order. */

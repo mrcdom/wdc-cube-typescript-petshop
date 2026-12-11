@@ -38,7 +38,7 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
     .addStr('name',  (t, ctx) => translated(nameOf(t), ctx))
     .addStr('size',  (t) => t.SIZE)
     .lazy((qb) => qb
-      .addBeanField('species', SpeciesRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.SPECIES_ID), (k) => k.addStr('id', (t) => t.SPECIES_ID)))
+      .addBeanField('species', SpeciesRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.SPECIES_ID), SpeciesRepositoryImpl.applyConditions, (k) => k.addStr('id', (t) => t.SPECIES_ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -67,7 +67,7 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
   }
 
   count(criteria: BreedCriteria): Promise<number> {
-    return this.countWhere(BreedRepositoryImpl.QUERY, (t, ctx) => BreedRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(BreedRepositoryImpl.QUERY, (t, ctx) => BreedRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: BreedCriteria, offset = 0, limit = 0): Promise<Breed[]> {

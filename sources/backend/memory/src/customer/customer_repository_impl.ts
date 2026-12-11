@@ -12,9 +12,8 @@ import { CUSTOMER_SITUATION_VALUES, Customer,
   type SituationCriterion, } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
 import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
-import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import type { StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -33,7 +32,7 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
   static readonly QUERY: MemoryQuery<Customer, CustomerRow> = new MemoryQueryBuilder<Customer, CustomerRow>()
     .setBeanFactory(() => new Customer())
     .setTable((ctx) => ctx.ambient.db.tables.customers)
-    .setOrdering((criteria) => CustomerRepositoryImpl.orderingOf(criteria))
+    .setOrdering((criteria, ctx) => CustomerRepositoryImpl.orderingOf(criteria, ctx))
     .setProjectionCheck((projection) => CustomerRepositoryImpl.checkProjection(projection))
     .addI64('id',        (r) => r.id)
     .addStr('name',      (r) => r.name)
@@ -45,13 +44,13 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
     .addI32('balance',   (r) => r.balance)
     .addStr('createdAt', (r) => r.createdAt)
     // derived, read-only: the pet count and the situation on the reference day (the request's scope)
-    .addI32('petCount',  (r) => petCountOf(r))
-    .addEnm('situation', CUSTOMER_SITUATION_VALUES, (r, ctx) => situationIn(ctx.ambient.day)(r))
+    .addI32('petCount',  (r, ctx) => petCountOf(r, ctx))
+    .addEnm('situation', CUSTOMER_SITUATION_VALUES, (r, ctx) => situationIn(ctx.ambient.db, ctx.ambient.day)(r))
     .lazy((qb) => qb
-      .addBeanField    ('unit',       UnitRepositoryImpl,     { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField    ('referredBy', CustomerRepositoryImpl, { parent: (r) => r.referredBy, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.referredBy))
-      .addBeanListField('phones',     CustomerPhoneMapping,   { parent: (r) => r.id, child: (r) => r['customerId'] })
-      .addBeanListField('pets',       PetRepositoryImpl,      { parent: (r) => r.id, child: (r) => r.customerId }))
+      .addBeanField    ('unit',       UnitRepositoryImpl.QUERY,     { parent: (r) => r.unitId, child: (r) => r.id },     UnitRepositoryImpl.QUERY.applyConditions,     (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('referredBy', CustomerRepositoryImpl.QUERY, { parent: (r) => r.referredBy, child: (r) => r.id }, CustomerRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.referredBy))
+      .addBeanListField('phones',     CustomerPhoneMapping.QUERY,   { parent: (r) => r.id, child: (r) => r['customerId'] })
+      .addBeanListField('pets',       PetRepositoryImpl.QUERY,      { parent: (r) => r.id, child: (r) => r.customerId }, PetRepositoryImpl.QUERY.applyConditions))
     .lazy((qb) => CustomerRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -63,12 +62,12 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
   }
 
   /** The requested ordering (`CUSTOMER_ORDER_FIELDS` terms), with the key as tie-breaker; none: by key. */
-  static orderingOf(criteria: unknown): SortKey<CustomerRow>[] {
+  static orderingOf(criteria: unknown, ctx: MemoryQueryContext): SortKey<CustomerRow>[] {
     if (!(criteria instanceof CustomerCriteria) || !criteria.orderBy) return [MemoryOrder.asc((r) => r.id)];
     const keys = customerOrderTerms(criteria.orderBy).map(({ field, desc }) => {
       const get =
         field === 'situation'
-          ? situationIn(customerSituationDay(criteria.situationDay))
+          ? situationIn(ctx.ambient.db, customerSituationDay(criteria.situationDay))
           : field === 'balance'
             ? (r: CustomerRow) => r.balance
             : field === 'createdAt'
@@ -82,7 +81,7 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
   // :: Conditions (the criteria's fields over the row; a collection of customers filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Customer, CustomerRow>): void {
-    qb.addCriterion('customerId', (r) => r.id)
+    qb.addKeyCriterion('customerId', (r) => r.id)
       .addCriterion('unitId', (r) => r.unitId)
       .addCriterion('cpf', (r) => r.cpf)
       .addCriterion('name', (r) => r.name)
@@ -92,14 +91,15 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
       .addCriterion('balance', (r) => r.balance)
       .addCriterion('marketing', (r) => r.marketing)
       // the situation on the criterion's reference day (derived, not a column)
-      .addCriterionCondition('situation', (criterion: Criterion<unknown, unknown>) => {
+      .addCriterionCondition('situation', (criterion: Criterion<unknown, unknown>, ctx) => {
         const day = (criterion as SituationCriterion<unknown>).day();
         const onValue = MemoryCriterionTranslator.translate(
           (item: { value: CustomerSituation }) => item.value,
           criterion as Criterion<unknown, CustomerSituation>,
         );
         if (!onValue) return null;
-        return (r) => onValue({ value: situationIn(day)(r) });
+        const situationOf = situationIn(ctx.ambient.db, day);
+        return (r) => onValue({ value: situationOf(r) });
       });
   }
 
@@ -114,12 +114,12 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
   }
 
   async count(criteria: CustomerCriteria): Promise<number> {
-    return this.inScope(() => CustomerRepositoryImpl.QUERY.count(criteria), criteria?.situationDay);
+    return CustomerRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options(criteria?.situationDay) });
   }
 
   async fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => CustomerRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit), criteria?.situationDay);
+    return CustomerRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options(criteria?.situationDay) });
   }
 
   async insert(customer: Customer): Promise<boolean> {
@@ -172,7 +172,7 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
   async delete(criteria: CustomerCriteria): Promise<number> {
     // customers go by any of their fields, but not by none: empty criteria would delete every customer
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Customer without any criterion');
-    const ids = this.inScope(() => CustomerRepositoryImpl.QUERY.rows(criteria).map((r) => r.id), criteria.situationDay);
+    const ids = CustomerRepositoryImpl.QUERY.rows(criteria, null, this.options(criteria.situationDay)).map((r) => r.id);
     this.deleteChildren(this.db.child('customer_phones'), 'customerId', ids);
     for (const id of ids) this.db.tables.customers.delete(id);
     return ids.length;

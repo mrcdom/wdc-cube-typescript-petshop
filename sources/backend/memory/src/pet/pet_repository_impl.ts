@@ -7,7 +7,6 @@ import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetPhoto, t
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
@@ -43,16 +42,16 @@ export class PetRepositoryImpl extends MemoryRepositoryBase<Pet, PetCriteria, nu
     .addBit('neutered',  (r) => r.neutered)
     .addStr('allergies', (r, ctx) => translated(r, 'allergies', ctx))
     .lazy((qb) => qb
-      .addBeanField    ('customer',     CustomerRepositoryImpl,    { parent: (r) => r.customerId, child: (r) => r.id },  (k) => k.addI64('id', (r) => r.customerId))
-      .addBeanField    ('species',      SpeciesRepositoryImpl,     { parent: (r) => r.speciesId, child: (r) => r.id },   (k) => k.addStr('id', (r) => r.speciesId))
-      .addBeanField    ('breed',        BreedRepositoryImpl,       { parent: (r) => r.breedId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.breedId))
-      .addBeanField    ('mainPhoto',    FileRecordRepositoryImpl,  { parent: (r) => r.mainPhotoId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.mainPhotoId))
-      .addBeanField    ('father',       PetRepositoryImpl,         { parent: (r) => r.fatherId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.fatherId))
-      .addBeanField    ('mother',       PetRepositoryImpl,         { parent: (r) => r.motherId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.motherId))
-      .addBeanListField('weights',      PetWeightMapping,          { parent: (r) => r.id, child: (r) => r['petId'] })
-      .addBeanListField('photos',       PetPhotoMapping,           { parent: (r) => r.id, child: (r) => r['petId'] })
-      .addBeanListField('vaccines',     VaccineRepositoryImpl,     { parent: (r) => r.id, child: (r) => r.petId })
-      .addBeanListField('medicalNotes', MedicalNoteRepositoryImpl, { parent: (r) => r.id, child: (r) => r.petId }))
+      .addBeanField    ('customer',     CustomerRepositoryImpl.QUERY,    { parent: (r) => r.customerId, child: (r) => r.id },  CustomerRepositoryImpl.QUERY.applyConditions,   (k) => k.addI64('id', (r) => r.customerId))
+      .addBeanField    ('species',      SpeciesRepositoryImpl.QUERY,     { parent: (r) => r.speciesId, child: (r) => r.id },   SpeciesRepositoryImpl.QUERY.applyConditions,    (k) => k.addStr('id', (r) => r.speciesId))
+      .addBeanField    ('breed',        BreedRepositoryImpl.QUERY,       { parent: (r) => r.breedId, child: (r) => r.id },     BreedRepositoryImpl.QUERY.applyConditions,      (k) => k.addI64('id', (r) => r.breedId))
+      .addBeanField    ('mainPhoto',    FileRecordRepositoryImpl.QUERY,  { parent: (r) => r.mainPhotoId, child: (r) => r.id }, FileRecordRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.mainPhotoId))
+      .addBeanField    ('father',       PetRepositoryImpl.QUERY,         { parent: (r) => r.fatherId, child: (r) => r.id },    PetRepositoryImpl.QUERY.applyConditions,        (k) => k.addI64('id', (r) => r.fatherId))
+      .addBeanField    ('mother',       PetRepositoryImpl.QUERY,         { parent: (r) => r.motherId, child: (r) => r.id },    PetRepositoryImpl.QUERY.applyConditions,        (k) => k.addI64('id', (r) => r.motherId))
+      .addBeanListField('weights',      PetWeightMapping.QUERY,          { parent: (r) => r.id, child: (r) => r['petId'] })
+      .addBeanListField('photos',       PetPhotoMapping.QUERY,           { parent: (r) => r.id, child: (r) => r['petId'] })
+      .addBeanListField('vaccines',     VaccineRepositoryImpl.QUERY,     { parent: (r) => r.id, child: (r) => r.petId },       VaccineRepositoryImpl.QUERY.applyConditions)
+      .addBeanListField('medicalNotes', MedicalNoteRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.petId },       MedicalNoteRepositoryImpl.QUERY.applyConditions))
     .lazy((qb) => PetRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -65,7 +64,7 @@ export class PetRepositoryImpl extends MemoryRepositoryBase<Pet, PetCriteria, nu
   // :: Conditions (the criteria's fields over the row; a collection of pets filters with these too)
 
   static applyConditions(qb: MemoryQueryBuilder<Pet, PetRow>): void {
-    qb.addCriterion('petId', (r) => r.id)
+    qb.addKeyCriterion('petId', (r) => r.id)
       .addCriterion('customerId', (r) => r.customerId)
       .addCriterion('speciesId', (r) => r.speciesId)
       .addCriterion('breedId', (r) => r.breedId)
@@ -86,12 +85,12 @@ export class PetRepositoryImpl extends MemoryRepositoryBase<Pet, PetCriteria, nu
   }
 
   async count(criteria: PetCriteria): Promise<number> {
-    return this.inScope(() => PetRepositoryImpl.QUERY.count(criteria));
+    return PetRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return this.inScope(() => PetRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return PetRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(pet: Pet): Promise<boolean> {
@@ -156,7 +155,7 @@ export class PetRepositoryImpl extends MemoryRepositoryBase<Pet, PetCriteria, nu
   async delete(criteria: PetCriteria): Promise<number> {
     // pets go by any of their fields, but not by none: empty criteria would delete every pet
     if (!MemoryRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Pet without any criterion');
-    const ids = this.inScope(() => PetRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = PetRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     this.deleteChildren(this.db.child('pet_weights'), 'petId', ids);
     this.deleteChildren(this.db.child('pet_photos'), 'petId', ids);
     for (const id of ids) this.db.tables.pets.delete(id);

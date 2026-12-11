@@ -6,7 +6,6 @@
  */
 import { UserUnit, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
-import { MemoryScope } from '../base/memory_scope';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { UserRepositoryImpl } from './user_repository_impl';
 
@@ -18,8 +17,8 @@ export class UserUnitMapping {
     .setOrdering(() => UserUnitMapping.orderingOf())
     .addI32('position', (r) => r['pos'] as number)
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl, { parent: (r) => r['userId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['userId'] as number))
-      .addBeanField('unit', UnitRepositoryImpl, { parent: (r) => r['unitId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['unitId'] as number)))
+      .addBeanField('user', UserRepositoryImpl.QUERY, { parent: (r) => r['userId'], child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['userId'] as number))
+      .addBeanField('unit', UnitRepositoryImpl.QUERY, { parent: (r) => r['unitId'], child: (r) => r.id }, UnitRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['unitId'] as number)))
     .build();
 
   /** The list order. */

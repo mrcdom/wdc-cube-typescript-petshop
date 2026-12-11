@@ -48,8 +48,8 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
     // derived, read-only: the recipients' keys in order (a value list over the child table)
     .addValueListField('recipientIds', { table: EN_CAMPAIGN_RECIPIENT, value: (r) => r.CUSTOMER_ID, kind: 'i64', where: (cq) => cq.child.CAMPAIGN_ID.eq(cq.parent.ID), orderBy: (r) => r.POS })
     .lazy((qb) => qb
-      .addBeanField    ('banner',     FileRecordRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.BANNER_ID), (k) => k.addI64('id', (t) => t.BANNER_ID))
-      .addBeanListField('recipients', CampaignRecipientMapping, (cq) => cq.child.CAMPAIGN_ID.eq(cq.parent.ID)))
+      .addBeanField    ('banner',     FileRecordRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.BANNER_ID), FileRecordRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.BANNER_ID))
+      .addBeanListField('recipients', CampaignRecipientMapping.QUERY, (cq) => cq.child.CAMPAIGN_ID.eq(cq.parent.ID)))
     .build();
 
   /**
@@ -90,7 +90,7 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
   }
 
   count(criteria: CampaignCriteria): Promise<number> {
-    return this.countWhere(CampaignRepositoryImpl.QUERY, (t, ctx) => CampaignRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(CampaignRepositoryImpl.QUERY, (t, ctx) => CampaignRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: CampaignCriteria, offset = 0, limit = 0): Promise<Campaign[]> {

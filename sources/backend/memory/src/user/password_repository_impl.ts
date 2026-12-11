@@ -7,7 +7,6 @@ import { Password, PasswordCriteria, PasswordRepository } from 'petshop-backend-
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
-import { MemoryScope } from '../base/memory_scope';
 import type { StoredRow } from '../tables';
 import { UserRepositoryImpl } from './user_repository_impl';
 
@@ -22,7 +21,7 @@ export class PasswordRepositoryImpl extends MemoryRepositoryBase<Password, Passw
     .setOrdering(() => PasswordRepositoryImpl.orderingOf())
     .addStr('hash', (r) => r.hash)
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl, { parent: (r) => r.id, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.id)))
+      .addBeanField('user', UserRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.id)))
     .lazy((qb) => PasswordRepositoryImpl.applyConditions(qb))
     .build();
 
@@ -34,7 +33,7 @@ export class PasswordRepositoryImpl extends MemoryRepositoryBase<Password, Passw
   // :: Conditions
 
   static applyConditions(qb: MemoryQueryBuilder<Password, PasswordRow>): void {
-    qb.addCriterion('userId', (r) => r.id);
+    qb.addKeyCriterion('userId', (r) => r.id);
   }
 
   // :: PasswordRepository
@@ -48,12 +47,12 @@ export class PasswordRepositoryImpl extends MemoryRepositoryBase<Password, Passw
   }
 
   async count(criteria: PasswordCriteria): Promise<number> {
-    return this.inScope(() => PasswordRepositoryImpl.QUERY.count(criteria));
+    return PasswordRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
   }
 
   async fetch(criteria: PasswordCriteria, offset = 0, limit = 0): Promise<Password[]> {
     const projection = criteria?.projection ?? this.newProjection();
-    return this.inScope(() => PasswordRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+    return PasswordRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
   }
 
   async insert(password: Password): Promise<boolean> {
@@ -74,7 +73,7 @@ export class PasswordRepositoryImpl extends MemoryRepositoryBase<Password, Passw
 
   async delete(criteria: PasswordCriteria): Promise<number> {
     if (criteria == null || !criteria.userId().isSet()) throw new InvalidRequestException('delete of Password without the key (userId)');
-    const ids = this.inScope(() => PasswordRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
+    const ids = PasswordRepositoryImpl.QUERY.rows(criteria, null, this.options()).map((r) => r.id);
     for (const id of ids) this.db.tables.passwords.delete(id);
     return ids.length;
   }

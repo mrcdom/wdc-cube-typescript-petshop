@@ -56,12 +56,12 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     // derived, read-only: the sum of the items' quantities
     .addI32('itemCount', (t) => itemCountExpr(t))
     .lazy((qb) => qb
-      .addBeanField    ('unit',         UnitRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     (k) => k.addI64('id', (t) => t.UNIT_ID))
-      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CASH_ID),     (k) => k.addI64('id', (t) => t.CASH_ID))
-      .addBeanField    ('seller',       UserRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.SELLER_ID),   (k) => k.addI64('id', (t) => t.SELLER_ID))
-      .addBeanField    ('customer',     CustomerRepositoryImpl,     (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), (k) => k.addI64('id', (t) => t.CUSTOMER_ID))
-      .addBeanListField('items',        SaleItemMapping,            (cq) => cq.child.SALE_ID.eq(cq.parent.ID))
-      .addBeanListField('payments',     SalePaymentMapping,         (cq) => cq.child.SALE_ID.eq(cq.parent.ID)))
+      .addBeanField    ('unit',         UnitRepositoryImpl.QUERY,         (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     UnitRepositoryImpl.applyConditions,         (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.CASH_ID),     CashRegisterRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CASH_ID))
+      .addBeanField    ('seller',       UserRepositoryImpl.QUERY,         (cq) => cq.child.ID.eq(cq.parent.SELLER_ID),   UserRepositoryImpl.applyConditions,         (k) => k.addI64('id', (t) => t.SELLER_ID))
+      .addBeanField    ('customer',     CustomerRepositoryImpl.QUERY,     (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), CustomerRepositoryImpl.applyConditions,     (k) => k.addI64('id', (t) => t.CUSTOMER_ID))
+      .addBeanListField('items',        SaleItemMapping.QUERY,            (cq) => cq.child.SALE_ID.eq(cq.parent.ID))
+      .addBeanListField('payments',     SalePaymentMapping.QUERY,         (cq) => cq.child.SALE_ID.eq(cq.parent.ID)))
     .build();
 
   /** The provisioned ordering (`SaleOrderBy`), with the key as tie-breaker; none: by key. */
@@ -92,7 +92,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
   }
 
   count(criteria: SaleCriteria): Promise<number> {
-    return this.countWhere(SaleRepositoryImpl.QUERY, (t, ctx) => SaleRepositoryImpl.conditions(t, criteria, ctx));
+    return this.countWhere(SaleRepositoryImpl.QUERY, (t, ctx) => SaleRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
   }
 
   fetch(criteria: SaleCriteria, offset = 0, limit = 0): Promise<Sale[]> {

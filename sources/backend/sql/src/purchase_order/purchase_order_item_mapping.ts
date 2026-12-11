@@ -21,8 +21,8 @@ export class PurchaseOrderItemMapping {
     .addI32('quantity', (t) => t.QUANTITY)
     .addI32('cost',     (t) => t.COST)
     .lazy((qb) => qb
-      .addBeanField('order',   PurchaseOrderRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.ORDER_ID),   (k) => k.addI64('id', (t) => t.ORDER_ID))
-      .addBeanField('product', ProductRepositoryImpl,       (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), (k) => k.addI64('id', (t) => t.PRODUCT_ID)))
+      .addBeanField('order',   PurchaseOrderRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.ORDER_ID),   PurchaseOrderRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.ORDER_ID))
+      .addBeanField('product', ProductRepositoryImpl.QUERY,       (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), ProductRepositoryImpl.applyConditions,       (k) => k.addI64('id', (t) => t.PRODUCT_ID)))
     .build();
 
   /** The list order. */
