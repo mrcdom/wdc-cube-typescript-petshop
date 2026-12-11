@@ -52,7 +52,7 @@ export function draft(id: number, items: SaleDetail['items'] = [], status: SaleD
   };
 }
 
-export const RACAO = { kind: 'product' as const, refId: 7, quantity: 2, price: 12990, discount: 0, name: 'Ração Adultos 15 kg', subtotal: 25980 };
+export const DOG_FOOD = { kind: 'product' as const, refId: 7, quantity: 2, price: 12990, discount: 0, name: 'Ração Adultos 15 kg', subtotal: 25980 };
 
 /** Monta o servidor do PDV: catálogo de serviços e um rascunho que guarda o que recebe. */
 export function buildServer(initial?: SaleDetail) {

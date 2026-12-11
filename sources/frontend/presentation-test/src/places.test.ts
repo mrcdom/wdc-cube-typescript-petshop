@@ -169,7 +169,7 @@ describe('partida a frio em cada place', () => {
 
 describe('o endereço é entrada de fora', () => {
   it.each([
-    ['/store/schedule?aga=2026-02-31&agb=month&agc=-3&agd=BANHO!', '/store/schedule'],
+    ['/store/schedule?aga=2026-02-31&agb=month&agc=-3&agd=BATH!', '/store/schedule'],
     ['/store/customers/list?clb=0&clc=name:cima,x', '/store/customers/list'],
     ['/store/customers/list?clb=123456', '/store/customers/list?clb=10000'],
     ['/store/customers/list?clb=999999999', '/store/customers/list'],

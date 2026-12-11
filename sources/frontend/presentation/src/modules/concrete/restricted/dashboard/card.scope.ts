@@ -43,7 +43,7 @@ export class NextVisitScope extends Scope {
 
 /** Atendimentos de hoje: contagens, ocupação e os próximos. */
 @Observable
-export class AgendaCardScope extends DashCardScope {
+export class ScheduleCardScope extends DashCardScope {
   @observe() total = 0;
   @observe() done = 0;
   @observe() inProgress = 0;

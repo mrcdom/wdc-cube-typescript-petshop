@@ -97,9 +97,9 @@ export class VisitCardScope extends Scope {
     return durationLabel(this.endMinute - this.startMinute);
   }
 
-  /** Id do arraste (o alvo aceita `^visita-`). */
+  /** Id do arraste (o alvo aceita `^visit-`). */
   get dragId(): string {
-    return `visita-${this.id}`;
+    return `visit-${this.id}`;
   }
 }
 

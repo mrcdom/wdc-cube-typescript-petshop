@@ -4,7 +4,7 @@
  * Superfície pública da área `dashboard` (subcaminho do pacote).
  */
 export {
-  AgendaCardScope,
+  ScheduleCardScope,
   AlertsCardScope,
   CampaignsCardScope,
   DashCardScope,

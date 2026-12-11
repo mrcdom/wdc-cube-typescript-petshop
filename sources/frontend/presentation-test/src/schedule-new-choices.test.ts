@@ -47,7 +47,7 @@ describe('escolhas do assistente', () => {
 
   it('pet e tutor como as listas os mostram', () => {
     const mia = petChoiceOf(PETS[1]!, (path) => `/api/${path}`);
-    expect([mia.title, mia.detail, mia.photoUrl]).toEqual(['Mia ♀', 'Gato · Siamês · S', '/api/img/pet/22.svg']);
+    expect([mia.title, mia.detail, mia.photoUrl]).toEqual(['Mia ♀', 'Gato · Siamês · P', '/api/img/pet/22.svg']);
     expect(customerOptionOf(CUSTOMER)).toEqual({ id: 7, label: 'Maria Souza · (11) 91234-5678' });
   });
 

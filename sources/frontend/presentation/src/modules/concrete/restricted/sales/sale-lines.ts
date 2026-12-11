@@ -23,7 +23,7 @@ export interface SaleItemLine {
   /** Desconto em centavos. */
   readonly discount: number;
   /** Desconto em reais (o campo editável da grade trabalha em reais). */
-  readonly discountReais: number;
+  readonly discountAmount: number;
   readonly discountLabel: string;
   /** Centavos. */
   readonly subtotal: number;
@@ -42,7 +42,7 @@ export function saleItemLineOf(item: SaleItemDetail, index: number): SaleItemLin
     price: item.price,
     priceLabel: formatMoney(item.price),
     discount: item.discount,
-    discountReais: item.discount / 100,
+    discountAmount: item.discount / 100,
     discountLabel: item.discount ? `− ${formatMoney(item.discount)}` : '',
     subtotal: item.subtotal,
     subtotalLabel: formatMoney(item.subtotal),

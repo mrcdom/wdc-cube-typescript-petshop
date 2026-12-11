@@ -7,12 +7,12 @@ import { PosScope } from 'petshop-frontend-presentation/pos';
 import { ProductQuery, type ProductRow } from 'petshop-shared-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { holdAction, mockAction, screenOf } from './harness';
-import { product, draft, RACAO, lastServer, fakeServer, start } from './pos.fixture';
+import { product, draft, DOG_FOOD, lastServer, fakeServer, start } from './pos.fixture';
 
 afterEach(() => vi.restoreAllMocks());
 describe('PDV: o carrinho', () => {
   it('um link com a venda em rascunho reabre o carrinho (F5)', async () => {
-    const server = fakeServer(draft(15, [RACAO]));
+    const server = fakeServer(draft(15, [DOG_FOOD]));
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(pos).toBeInstanceOf(PosScope);
@@ -159,7 +159,7 @@ describe('PDV: o carrinho', () => {
   });
 
   it('F5 num carrinho com cliente: a combo mostra o cliente', async () => {
-    fakeServer({ ...draft(15, [RACAO]), customerId: 10, customerName: 'Carla Souza' });
+    fakeServer({ ...draft(15, [DOG_FOOD]), customerId: 10, customerName: 'Carla Souza' });
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(pos.customerPicker!.selectedId).toBe(10);
@@ -168,7 +168,7 @@ describe('PDV: o carrinho', () => {
   });
 
   it('descartar cancela o rascunho e limpa o endereço', async () => {
-    fakeServer(draft(15, [RACAO]));
+    fakeServer(draft(15, [DOG_FOOD]));
     const cancel = lastServer.cancel;
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
@@ -181,7 +181,7 @@ describe('PDV: o carrinho', () => {
   });
 
   it('um link antigo, de venda já paga, não reabre o carrinho', async () => {
-    fakeServer(draft(15, [RACAO], 'paid'));
+    fakeServer(draft(15, [DOG_FOOD], 'paid'));
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(h.history.token).toBe('/store/pos');

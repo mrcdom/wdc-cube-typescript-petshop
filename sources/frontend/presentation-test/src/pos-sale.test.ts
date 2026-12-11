@@ -5,12 +5,12 @@ import { ApiError } from 'petshop-frontend-presentation/domain';
 import { PosPaymentScope, PosReceiptScope, PosScope } from 'petshop-frontend-presentation/pos';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screenOf } from './harness';
-import { draft, RACAO, lastServer, fakeServer, start } from './pos.fixture';
+import { draft, DOG_FOOD, lastServer, fakeServer, start } from './pos.fixture';
 
 afterEach(() => vi.restoreAllMocks());
 describe('PDV: vender', () => {
   it('carrinho → pagamento (Pix) → autorização → recibo → nova venda', async () => {
-    const server = fakeServer(draft(15, [RACAO]));
+    const server = fakeServer(draft(15, [DOG_FOOD]));
     const { pay, task: wait } = server;
     server.receipt.mockResolvedValue('<html><body>Recibo nº 15</body></html>');
     const h = await start('/store/pos?pva=15');
@@ -51,7 +51,7 @@ describe('PDV: vender', () => {
   });
 
   it('F5 no meio da autorização: a venda já paga leva ao recibo', async () => {
-    fakeServer(draft(15, [RACAO], 'paid'));
+    fakeServer(draft(15, [DOG_FOOD], 'paid'));
     lastServer.receipt.mockResolvedValue('<p>Recibo</p>');
     const h = await start('/store/pos/payment?pva=15&pga=credit');
     expect(h.history.token).toBe('/store/pos/receipt?pza=15');
@@ -64,7 +64,7 @@ describe('PDV: vender', () => {
   });
 
   it('cartão recusado: o aviso fica no diálogo, e o carrinho continua', async () => {
-    fakeServer(draft(15, [{ ...RACAO, quantity: 1, price: 10013, subtotal: 10013 }]));
+    fakeServer(draft(15, [{ ...DOG_FOOD, quantity: 1, price: 10013, subtotal: 10013 }]));
     lastServer.pay.mockResolvedValue({ taskId: 8 });
     lastServer.task.mockResolvedValue({ id: 8, kind: 'payment', progress: 1, done: true, error: 'Cartão recusado pela operadora.' });
     const h = await start('/store/pos/payment?pva=15&pga=credit');
@@ -82,7 +82,7 @@ describe('PDV: vender', () => {
   });
 
   it('dinheiro: troco calculado; sem caixa aberto, o servidor recusa e o aviso aparece', async () => {
-    fakeServer(draft(15, [RACAO]));
+    fakeServer(draft(15, [DOG_FOOD]));
     lastServer.pay.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Não há caixa aberto hoje nesta unidade.' }));
     const h = await start('/store/pos/payment?pva=15&pga=cash');
     const payment = h.scope.dialog as PosPaymentScope;

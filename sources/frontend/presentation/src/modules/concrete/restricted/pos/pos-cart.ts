@@ -32,8 +32,8 @@ export function cartQuantity(quantity: number): number {
 }
 
 /** Desconto digitado em reais, em centavos (nunca negativo). */
-export function cartDiscount(discountReais: number): number {
-  return Math.max(0, Math.round((Number(discountReais) || 0) * 100));
+export function cartDiscount(discountAmount: number): number {
+  return Math.max(0, Math.round((Number(discountAmount) || 0) * 100));
 }
 
 /** Os itens com a linha `key` editada. */

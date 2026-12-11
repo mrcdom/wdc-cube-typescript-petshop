@@ -3,14 +3,14 @@
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
-import { AgendaCardScope } from 'petshop-frontend-presentation/dashboard';
+import { ScheduleCardScope } from 'petshop-frontend-presentation/dashboard';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Chart, cssVar, type ChartOption } from '../../../../components/ui';
 import { Frame } from './frame';
 import { linkAction } from './helpers';
 
 /** Atendimentos de hoje. */
-export function AgendaCardView(props: ViewProps<AgendaCardScope>): Element {
+export function AgendaCardView(props: ViewProps<ScheduleCardScope>): Element {
   const s = props.scope;
   const gauge = (): ChartOption => ({
     series: [

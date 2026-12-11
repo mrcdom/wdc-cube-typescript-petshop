@@ -10,6 +10,7 @@ import { formatMoney, formatPhone } from '../../../../../domain/index';
 import type { CustomerHit, PetHit } from '../schedule-query';
 import { dateTimeAt, durationLabel, longDateLabel, minutesOf, rangeLabel } from '../schedule-time';
 import { NOTES_MAX } from '../visit/schedule-visit.scope';
+import { SIZE_SHORT_LABELS } from '../../pets/pet-vocabulary';
 
 /** Um pet do tutor, pronto para o cartão de escolha. */
 export interface PetChoice extends PetHit {
@@ -185,7 +186,14 @@ export class ScheduleNewScope extends Scope {
       [t('schedule.new.summary.customer'), this.customerLabel],
       [
         t('schedule.new.summary.pet'),
-        pet ? t('schedule.new.petSummary', { name: pet.name, species: pet.speciesName, breed: pet.breedName ? `, ${pet.breedName}` : '', size: pet.size }) : '',
+        pet
+          ? t('schedule.new.petSummary', {
+              name: pet.name,
+              species: pet.speciesName,
+              breed: pet.breedName ? `, ${pet.breedName}` : '',
+              size: SIZE_SHORT_LABELS[pet.size],
+            })
+          : '',
       ],
       [t('schedule.new.summary.services'), this.chosenServices.map((s) => s.name).join(' + ')],
       [t('schedule.new.summary.when'), this.startLabel],

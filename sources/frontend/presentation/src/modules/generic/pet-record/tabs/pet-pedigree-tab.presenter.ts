@@ -15,12 +15,12 @@ import { apiSession, apiUrl } from '../../../../infra/index';
 import { type Pedigree, PedigreeGet, type PedigreeNode, type PetRow } from 'petshop-shared-api';
 
 const ROLES: Record<string, () => string> = {
-  pai: () => t('pets.pedigree.roles.pai'),
-  mae: () => t('pets.pedigree.roles.mae'),
-  'pai.pai': () => t('pets.pedigree.roles.paiPai'),
-  'pai.mae': () => t('pets.pedigree.roles.paiMae'),
-  'mae.pai': () => t('pets.pedigree.roles.maePai'),
-  'mae.mae': () => t('pets.pedigree.roles.maeMae'),
+  father: () => t('pets.pedigree.roles.father'),
+  mother: () => t('pets.pedigree.roles.mother'),
+  'father.father': () => t('pets.pedigree.roles.fatherFather'),
+  'father.mother': () => t('pets.pedigree.roles.fatherMother'),
+  'mother.father': () => t('pets.pedigree.roles.motherFather'),
+  'mother.mother': () => t('pets.pedigree.roles.motherMother'),
 };
 
 /** Papel de um ascendente pelo caminho (`pai.mae.pai` → "Bisavô"). */
@@ -28,7 +28,7 @@ function roleOf(path: string[]): string {
   if (path.length === 0) return '';
   const key = path.join('.');
   if (ROLES[key]) return ROLES[key]();
-  return path.at(-1) === 'pai' ? t('pets.pedigree.roles.greatGrandfather') : t('pets.pedigree.roles.greatGrandmother');
+  return path.at(-1) === 'father' ? t('pets.pedigree.roles.greatGrandfather') : t('pets.pedigree.roles.greatGrandmother');
 }
 
 const yearOf = (birth: string | null) => (birth ? birth.slice(0, 4) : '');
@@ -39,7 +39,7 @@ export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M'
   if (!node) {
     return { key, petId: undefined, role: roleOf(path), name: t('pets.pedigree.unknown'), detail: '', sex, photoUrl: '', parents: [] };
   }
-  const parents = path.length >= 3 ? [] : [pedigreeItem(node.father, [...path, 'pai'], 'M'), pedigreeItem(node.mother, [...path, 'mae'], 'F')];
+  const parents = path.length >= 3 ? [] : [pedigreeItem(node.father, [...path, 'father'], 'M'), pedigreeItem(node.mother, [...path, 'mother'], 'F')];
   return {
     key,
     petId: node.id,

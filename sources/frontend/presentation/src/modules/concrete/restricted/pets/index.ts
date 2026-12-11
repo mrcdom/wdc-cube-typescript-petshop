@@ -23,6 +23,7 @@ export {
   SEX_LABELS,
   SIZE_CODES,
   SIZE_LABELS,
+  SIZE_SHORT_LABELS,
   SPECIES_IDS,
   SPECIES_LABELS,
   speciesLabel,

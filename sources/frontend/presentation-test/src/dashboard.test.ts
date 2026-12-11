@@ -4,7 +4,7 @@
  */
 import { DashboardGet } from 'petshop-shared-api';
 import { PeriodPickerScope } from 'petshop-frontend-presentation/components';
-import { AgendaCardScope, DashboardScope, GoalCardScope, SalesCardScope, type DashboardData } from 'petshop-frontend-presentation/dashboard';
+import { ScheduleCardScope, DashboardScope, GoalCardScope, SalesCardScope, type DashboardData } from 'petshop-frontend-presentation/dashboard';
 import { RestrictedScope } from 'petshop-frontend-presentation/restricted';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { settle } from 'wdc-cube-test';
@@ -87,7 +87,7 @@ describe('dashboard', () => {
       'Mais vendidos',
       'Alertas de estoque',
     ]);
-    const agenda = dash.cards[0] as AgendaCardScope;
+    const agenda = dash.cards[0] as ScheduleCardScope;
     expect(agenda.loading).toBe(false);
     expect(agenda.occupancyPercent).toBe(72);
     expect(agenda.next[0]!.when).toBe('15:30');
@@ -106,7 +106,7 @@ describe('dashboard', () => {
     expect(h.history.token).toBe('/store/dashboard?pna=month&pnb=goals,schedule');
     expect(load).toHaveBeenCalledWith(1, 'month');
     expect(screen().cards.map((card) => card.constructor.name)).toEqual(
-      expect.arrayContaining([expect.stringMatching(/GoalCardScope/), expect.stringMatching(/AgendaCardScope/)]),
+      expect.arrayContaining([expect.stringMatching(/GoalCardScope/), expect.stringMatching(/ScheduleCardScope/)]),
     );
     expect(screen().cards[0]).toBeInstanceOf(GoalCardScope);
     expect(screen().cards[0]!.first).toBe(true);

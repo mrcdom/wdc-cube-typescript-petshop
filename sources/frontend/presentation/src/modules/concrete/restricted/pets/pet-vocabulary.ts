@@ -52,6 +52,22 @@ export const SIZE_LABELS: Record<AnimalSize, string> = {
   },
 };
 
+/** Short label of each size, as the screen shows the code ("P", "M", "G", "GG" in pt-BR). */
+export const SIZE_SHORT_LABELS: Record<AnimalSize, string> = {
+  get S() {
+    return t('pets.sizeCodes.S');
+  },
+  get M() {
+    return t('pets.sizeCodes.M');
+  },
+  get L() {
+    return t('pets.sizeCodes.L');
+  },
+  get XL() {
+    return t('pets.sizeCodes.XL');
+  },
+};
+
 /** Os portes, na ordem. */
 export const SIZE_CODES: readonly AnimalSize[] = SIZES;
 

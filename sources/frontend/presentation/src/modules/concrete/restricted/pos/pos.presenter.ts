@@ -141,11 +141,11 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   // :: Carrinho
 
-  protected async onEditLine(key: string, quantity: number, discountReais: number): Promise<void> {
+  protected async onEditLine(key: string, quantity: number, discountAmount: number): Promise<void> {
     const line = this.scope.lines.find((candidate) => candidate.key === key);
     if (!line) return;
     const qty = cartQuantity(quantity);
-    const discount = cartDiscount(discountReais);
+    const discount = cartDiscount(discountAmount);
     if (discount > line.price * qty) {
       this.scope.notice = t('pos.discountTooBig', { name: line.name });
       // devolve à grade o que vale: só a linha editada é trocada (a view a redesenha com o valor aceito)

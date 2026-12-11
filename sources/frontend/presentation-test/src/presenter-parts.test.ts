@@ -31,7 +31,7 @@ function line(key: string, over: Partial<SaleItemLine> = {}): SaleItemLine {
     price: 1000,
     priceLabel: '',
     discount: 0,
-    discountReais: 0,
+    discountAmount: 0,
     discountLabel: '',
     subtotal: 1000,
     subtotalLabel: '',

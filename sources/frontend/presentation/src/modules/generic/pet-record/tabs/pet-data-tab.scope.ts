@@ -8,7 +8,7 @@ import { Observable, observe, Scope } from 'wdc-cube';
 import type { AnimalSize } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
 import type { CustomerPickerScope } from '../../../../components/customer-picker/customer-picker.scope';
-import { SIZE_CODES, SIZE_LABELS, SPECIES_IDS, SPECIES_LABELS } from '../../../concrete/restricted/pets/pet-vocabulary';
+import { SIZE_CODES, SIZE_LABELS, SIZE_SHORT_LABELS, SPECIES_IDS, SPECIES_LABELS } from '../../../concrete/restricted/pets/pet-vocabulary';
 
 /** Limite das alergias (o contador da view mostra "n/200"). */
 export const ALLERGIES_MAX = 200;
@@ -82,7 +82,7 @@ export class PetDataTabScope extends Scope {
 
   /** Nomes dos portes. */
   get sizeOptions(): string[] {
-    return SIZE_CODES.map((code) => t('pets.data.sizeOption', { label: SIZE_LABELS[code], code }));
+    return SIZE_CODES.map((code) => t('pets.data.sizeOption', { label: SIZE_LABELS[code], code: SIZE_SHORT_LABELS[code] }));
   }
 
   get sizeIndex(): number {

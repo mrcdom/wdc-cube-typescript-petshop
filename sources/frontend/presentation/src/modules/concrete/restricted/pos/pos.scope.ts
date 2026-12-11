@@ -9,6 +9,7 @@ import { t } from '../../../../i18n/i18n';
 import type { CustomerPickerScope } from '../../../../components/index';
 import type { SaleItemLine } from '../sales/sale-lines';
 import type { SearchHit, ShortcutLine } from './pos-lines';
+import { SIZE_SHORT_LABELS } from '../pets/pet-vocabulary';
 
 /** Tela do PDV (`/store/pos`). */
 @Observable
@@ -64,7 +65,7 @@ export class PosScope extends Scope {
 
   /** Portes, para o seletor. */
   get sizeOptions(): string[] {
-    return [...SIZES];
+    return SIZES.map((size) => SIZE_SHORT_LABELS[size]);
   }
 
   /** Posição do porte em {@link sizeOptions}. */

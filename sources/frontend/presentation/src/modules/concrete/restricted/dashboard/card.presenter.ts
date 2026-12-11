@@ -16,7 +16,7 @@ import { ScheduleKeys } from '../schedule/schedule.key';
 import { ScheduleVisitKeys } from '../schedule/visit/schedule-visit.key';
 import { StockKeys } from '../stock/stock.key';
 import {
-  AgendaCardScope,
+  ScheduleCardScope,
   AlertsCardScope,
   CampaignsCardScope,
   GoalCardScope,
@@ -63,9 +63,9 @@ export abstract class DashboardCard<S extends DashCardScope = DashCardScope> ext
 }
 
 /** Atendimentos de hoje. */
-class AgendaCard extends DashboardCard<AgendaCardScope> {
+class ScheduleCard extends DashboardCard<ScheduleCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'schedule', () => new AgendaCardScope());
+    super(owner, 'schedule', () => new ScheduleCardScope());
     // ações próprias: ligadas uma vez, fora do diário (objeto novo)
     untracked(() => {
       this.scope.onOpenSchedule = this.action(async () => {
@@ -226,7 +226,7 @@ class AlertsCard extends DashboardCard<AlertsCardScope> {
 export function createCard(id: CardId, owner: DashboardPresenter): DashboardCard {
   switch (id) {
     case 'schedule':
-      return new AgendaCard(owner);
+      return new ScheduleCard(owner);
     case 'sales':
       return new SalesCard(owner);
     case 'goals':

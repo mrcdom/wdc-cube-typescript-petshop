@@ -1,5 +1,5 @@
 /*
- * Internacionalização: os catálogos dos três idiomas compilam, e o texto e os números seguem o idioma escolhido.
+ * Internacionalização: os catálogos dos três idiomas compilam, e o texto e os números seguem o localeFor escolhido.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { formatAge, formatDate, formatMoney } from 'petshop-frontend-presentation/domain';
@@ -23,7 +23,7 @@ describe('i18n', () => {
     expect(keysOf(itIT).sort()).toEqual(base);
   });
 
-  it('toda mensagem compila e formata em todo idioma', () => {
+  it('toda mensagem compila e formata em todo localeFor', () => {
     const values = { count: 2, name: 'x', unit: 'x', login: 'x', password: 'x', users: 'x', size: 14, min: 1, max: 2 };
     for (const locale of LOCALES) {
       I18n.INSTANCE.use(locale);
@@ -31,7 +31,7 @@ describe('i18n', () => {
     }
   });
 
-  it('o texto, os plurais, a moeda e as datas seguem o idioma', () => {
+  it('o texto, os plurais, a moeda e as datas seguem o localeFor', () => {
     expect(t('sections.stock')).toBe('Estoque');
     expect(formatAge('2024-01-10', '2026-02-10')).toBe('2 anos');
     expect(formatMoney(123450)).toBe('R$ 1.234,50');
@@ -49,16 +49,16 @@ describe('i18n', () => {
     expect(formatDate('2026-12-04')).toBe('04/12/2026');
   });
 
-  it('quem nunca escolheu fica com o idioma do navegador, ou com o inglês', () => {
-    const idioma = (languages: string[]) => (AppearanceService.INSTANCE.install(() => {}, languages), preferredLocale());
-    expect(idioma(['it-CH', 'en'])).toBe('it-IT');
-    expect(idioma(['fr-FR', 'pt-PT'])).toBe('pt-BR');
-    expect(idioma(['en-GB'])).toBe('en-US');
-    expect(idioma(['de-DE', 'fr'])).toBe('en-US');
-    expect(idioma([])).toBe('en-US');
+  it('quem nunca escolheu fica com o localeFor do navegador, ou com o inglês', () => {
+    const localeFor = (languages: string[]) => (AppearanceService.INSTANCE.install(() => {}, languages), preferredLocale());
+    expect(localeFor(['it-CH', 'en'])).toBe('it-IT');
+    expect(localeFor(['fr-FR', 'pt-PT'])).toBe('pt-BR');
+    expect(localeFor(['en-GB'])).toBe('en-US');
+    expect(localeFor(['de-DE', 'fr'])).toBe('en-US');
+    expect(localeFor([])).toBe('en-US');
   });
 
-  it('idioma desconhecido volta ao padrão', () => {
+  it('localeFor desconhecido volta ao padrão', () => {
     I18n.INSTANCE.use('fr-FR');
     expect(I18n.INSTANCE.locale).toBe('pt-BR');
   });

@@ -12,6 +12,7 @@ import { durationLabel, minutesOf, SERVICE_TEAMS, TEAM_LABELS } from '../schedul
 import { NEW_VISIT_STEPS } from './schedule-new.key';
 import type { PetChoice, ServiceChoice, SlotGroup } from './schedule-new.scope';
 import type { NewVisitCatalog } from './schedule-new-data';
+import { SIZE_SHORT_LABELS } from '../../pets/pet-vocabulary';
 
 /** "09:30", "0930" ou "930" em minutos; `undefined` se não for hora. */
 export function parseTime(text: string): number | undefined {
@@ -72,7 +73,7 @@ export function petChoiceOf(pet: PetHit, url: (path: string) => string): PetChoi
     ...pet,
     photoUrl: url(pet.photoUrl),
     title: `${pet.name} ${pet.sex === 'F' ? '♀' : '♂'}`,
-    detail: [pet.speciesName, pet.breedName, pet.size].filter(Boolean).join(' · '),
+    detail: [pet.speciesName, pet.breedName, pet.size && SIZE_SHORT_LABELS[pet.size]].filter(Boolean).join(' · '),
   };
 }
 
