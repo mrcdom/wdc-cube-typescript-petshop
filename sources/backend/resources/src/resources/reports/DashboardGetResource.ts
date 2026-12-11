@@ -84,7 +84,16 @@ export class DashboardGetResource extends DashboardGet {
     });
     const best = [...top].sort((a, b) => b[1].quantity - a[1].quantity).slice(0, 20);
     // the best sellers' names and lines in one query (a deleted product: the fallback name)
-    const named = best.length === 0 ? [] : await fetchAll(repo.products, new ProductCriteria().productId().in(best.map(([id]) => id)).withProjection({ id: PV.i64, name: PV.str, line: PV.str }));
+    const named =
+      best.length === 0
+        ? []
+        : await fetchAll(
+            repo.products,
+            new ProductCriteria()
+              .productId()
+              .in(best.map(([id]) => id))
+              .withProjection({ id: PV.i64, name: PV.str, line: PV.str }),
+          );
     const byId = new Map(named.map((p) => [p.id!, p]));
     const deleted = Translator.of(repo.context.locale).t('fallback.deletedProduct');
     const topProducts = best.map(([id, t]) => {

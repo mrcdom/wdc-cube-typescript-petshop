@@ -11,7 +11,6 @@ import { fail, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { categoryPath, productRowOf, productRowProjection, stockStatus } from '../shared-data';
 
-
 const PV = ProjectionValues.INSTANCE;
 
 export class ProductGetResource extends ProductGet {

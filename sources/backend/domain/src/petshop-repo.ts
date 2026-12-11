@@ -5,12 +5,9 @@
  * files. And what a backend hands to the router (`PetshopBackend`): the repo per context, the turn to serve and the
  * demo controls.
  */
-import type {
-} from 'petshop-shared-api';
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from './locale';
 import type { RepoContext } from './context';
-import type { PetshopRepository, SequencedRepository } from './repositories';
 import type { BreedRepository } from './breed/breed_repository';
 import type { CategoryRepository } from './category/category_repository';
 import type { CustomerRepository } from './customer/customer_repository';
@@ -48,9 +45,8 @@ export interface FileStore {
 }
 
 /**
- * The repositories of a request (the repo). The converted subjects (plan-repositories, phase 1: customers and pets,
- * with units, species, breeds, vaccines, medical notes and files) are the framework interfaces over the domain beans;
- * the others are still the generic repository over the API types.
+ * The repositories of a request (the repo): every collection is a framework interface over the domain beans
+ * (plan-repositories, phases 1 and 2).
  */
 export interface PetshopRepo {
   readonly context: RepoContext;

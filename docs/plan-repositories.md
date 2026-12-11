@@ -362,3 +362,26 @@ return this.outcome({ customer });
   (they come from the short lists): as nested beans they cost a subselect per row, 97 ms instead of 58 ms for 5000 rows.
 - Framework gaps: `Select` has no `GROUP BY` (appended by a small `Statement`); no slice over a composite key; a nested
   bean costs a correlated subselect per row even for a 60-row table.
+
+## Phase 2: merged
+
+The seven subjects (users, campaigns, schedule, suppliers, catalog, stock, sales and cash) are on `master`; every
+collection of `PetshopRepo` is an `XxxRepositoryImpl` in both backends. `SEED_VERSION` 7.
+
+- The temporary read-only mappings (`UserMapping`, `ProductMapping`, `CategoryMapping`, `SupplierMapping`,
+  `StockLevelMapping` and their partial `en_*` tables) are gone: every relation reads through the owner's
+  `XxxRepositoryImpl.QUERY` and `applyConditions`.
+- `SaleItem.product` / `SaleItem.service`: relations by kind (`ref_id` without a foreign key: the join also tests
+  `kind`; no key shortcut). The items' names (sale detail, receipt, the payment's stock error) come from them
+  (`saleItemsNamedProjection`, `saleItemName`); the dashboard's best sellers read their names in one query.
+- Deleting a user takes the changed password in both backends (SQL: `ON DELETE CASCADE`; memory: the repository).
+- The memory bridge (`MemoryRepository`, `AssembledSource`, `queries/`) is removed: no collection was left.
+
+### What remains of the bridge (phase 3)
+
+- SQL: `repository.ts` (`SqlRepository`, exported, no longer instantiated), `sql-conditions.ts`, `stored-row.ts`,
+  `CRITERIA` in `tables.ts` and the `criteria` of each `collections/*.ts` layout (the layouts themselves stay: the
+  seed loading and the schema read them).
+- Domain: `repositories.ts` (`PetshopRepository`, `SequencedRepository`), used only by `SqlRepository`.
+- The reports (`report_table.ts`, `report_mapping.ts`, dashboard) already read through the repositories, but still
+  page whole collections (`fetchAll`) and aggregate in the resource.

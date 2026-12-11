@@ -72,16 +72,14 @@ export class SaleItemMapping {
         (b) => b.product,
         (b, v) => (b.product = v),
         ProductRepositoryImpl.QUERY,
-        (cq) =>
-          cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('product'), ProductRepositoryImpl.applyConditions(cq)),
+        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('product'), ProductRepositoryImpl.applyConditions(cq)),
       );
       qb.addBeanField(
         'service',
         (b) => b.service,
         (b, v) => (b.service = v),
         ServiceRepositoryImpl.QUERY,
-        (cq) =>
-          cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('service'), ServiceRepositoryImpl.applyConditions(cq)),
+        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('service'), ServiceRepositoryImpl.applyConditions(cq)),
       );
     })
     .build();
