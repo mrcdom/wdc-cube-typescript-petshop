@@ -27,8 +27,8 @@ export class VisitEventMapping {
     .addEnm('status',   VISIT_STATUS_VALUES, (t) => t.STATUS)
     .addStr('note',     (t, ctx) => SqlRepositoryBase.translated(eventNoteOf(t), ctx))
     .lazy((qb) => qb
-      .addBeanField('visit', VisitRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.VISIT_ID), VisitRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.VISIT_ID))
-      .addBeanField('user',  UserRepositoryImpl.QUERY,  (cq) => cq.child.ID.eq(cq.parent.USER_ID),  UserRepositoryImpl.applyConditions,  (k) => k.addI64('id', (t) => t.USER_ID)))
+      .addBeanField('visit', VisitRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.VISIT_ID), (k) => k.addI64('id', (t) => t.VISIT_ID))
+      .addBeanField('user',  UserRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.USER_ID),  (k) => k.addI64('id', (t) => t.USER_ID)))
     .build();
 
   /** The list order. */

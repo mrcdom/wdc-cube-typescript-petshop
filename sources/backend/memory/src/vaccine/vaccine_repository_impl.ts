@@ -26,7 +26,7 @@ export class VaccineRepositoryImpl extends MemoryRepositoryBase<Vaccine, Vaccine
     .addStr('batch', (r) => r.batch)
     .addDate('next', (r) => r.next)
     .lazy((qb) => qb
-      .addBeanField('pet', PetRepositoryImpl.QUERY, { parent: (r) => r.petId, child: (r) => r.id }, PetRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.petId)))
+      .addBeanField('pet', PetRepositoryImpl, { parent: (r) => r.petId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.petId)))
     .lazy((qb) => VaccineRepositoryImpl.applyConditions(qb))
     .build();
 

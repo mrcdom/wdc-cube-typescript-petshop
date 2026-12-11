@@ -52,11 +52,11 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     .addEnm('status', VISIT_STATUS_VALUES, (t) => t.STATUS)
     .addStr('notes',  (t, ctx) => translated(notesOf(t), ctx))
     .lazy((qb) => qb
-      .addBeanField    ('unit',         UnitRepositoryImpl.QUERY,  (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),         UnitRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.UNIT_ID))
-      .addBeanField    ('pet',          PetRepositoryImpl.QUERY,   (cq) => cq.child.ID.eq(cq.parent.PET_ID),          PetRepositoryImpl.applyConditions,  (k) => k.addI64('id', (t) => t.PET_ID))
-      .addBeanField    ('professional', UserRepositoryImpl.QUERY,  (cq) => cq.child.ID.eq(cq.parent.PROFESSIONAL_ID), UserRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.PROFESSIONAL_ID))
-      .addBeanListField('services',     VisitServiceMapping.QUERY, (cq) => cq.child.VISIT_ID.eq(cq.parent.ID))
-      .addBeanListField('events',       VisitEventMapping.QUERY,   (cq) => cq.child.VISIT_ID.eq(cq.parent.ID)))
+      .addBeanField    ('unit',         UnitRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),         (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField    ('pet',          PetRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.PET_ID),          (k) => k.addI64('id', (t) => t.PET_ID))
+      .addBeanField    ('professional', UserRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.PROFESSIONAL_ID), (k) => k.addI64('id', (t) => t.PROFESSIONAL_ID))
+      .addBeanListField('services',     VisitServiceMapping, (cq) => cq.child.VISIT_ID.eq(cq.parent.ID))
+      .addBeanListField('events',       VisitEventMapping,   (cq) => cq.child.VISIT_ID.eq(cq.parent.ID)))
     .build();
 
   /** By key; `BY_START`: by start, then by professional. */

@@ -59,11 +59,11 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
     .addEnm('status', VISIT_STATUS_VALUES, (r) => r.status)
     .addStr('notes',  (r, ctx) => translated(r, 'notes', ctx))
     .lazy((qb) => qb
-      .addBeanField    ('unit',         UnitRepositoryImpl.QUERY,  { parent: (r) => r.unitId, child: (r) => r.id },         UnitRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField    ('pet',          PetRepositoryImpl.QUERY,   { parent: (r) => r.petId, child: (r) => r.id },          PetRepositoryImpl.QUERY.applyConditions,  (k) => k.addI64('id', (r) => r.petId))
-      .addBeanField    ('professional', UserRepositoryImpl.QUERY,  { parent: (r) => r.professionalId, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.professionalId))
-      .addBeanListField('services',     VisitServiceMapping.QUERY, { parent: (r) => r.id, child: (r) => r['visitId'] })
-      .addBeanListField('events',       VisitEventMapping.QUERY,   { parent: (r) => r.id, child: (r) => r['visitId'] }))
+      .addBeanField    ('unit',         UnitRepositoryImpl,  { parent: (r) => r.unitId, child: (r) => r.id },         (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('pet',          PetRepositoryImpl,   { parent: (r) => r.petId, child: (r) => r.id },          (k) => k.addI64('id', (r) => r.petId))
+      .addBeanField    ('professional', UserRepositoryImpl,  { parent: (r) => r.professionalId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.professionalId))
+      .addBeanListField('services',     VisitServiceMapping, { parent: (r) => r.id, child: (r) => r['visitId'] })
+      .addBeanListField('events',       VisitEventMapping,   { parent: (r) => r.id, child: (r) => r['visitId'] }))
     .lazy((qb) => VisitRepositoryImpl.applyConditions(qb))
     .build();
 

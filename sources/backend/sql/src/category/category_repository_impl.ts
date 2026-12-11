@@ -45,11 +45,11 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     // derived, read-only: the category's own products (not its descendants')
     .addI32('productCount', (t) => productCountExpr(t))
     .lazy((qb) => qb
-      .addBeanField    ('parent',     CategoryRepositoryImpl.QUERY,   (cq) => cq.child.ID.eq(cq.parent.PARENT_ID),   CategoryRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.PARENT_ID))
-      .addBeanListField('attributes', CategoryAttributeMapping.QUERY, (cq) => cq.where(cq.child.CATEGORY_ID.eq(cq.parent.ID), CategoryAttributeMapping.inLanguage(cq.child, cq.ctx)))
-      .addBeanListField('relations',  CategoryRelationMapping.QUERY,  (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID))
-      .addBeanListField('children',   CategoryRepositoryImpl.QUERY,   (cq) => cq.child.PARENT_ID.eq(cq.parent.ID),   CategoryRepositoryImpl.applyConditions)
-      .addBeanListField('products',   ProductRepositoryImpl.QUERY,    (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID), ProductRepositoryImpl.applyConditions))
+      .addBeanField    ('parent',     CategoryRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.PARENT_ID), (k) => k.addI64('id', (t) => t.PARENT_ID))
+      .addBeanListField('attributes', CategoryAttributeMapping, (cq) => cq.where(cq.child.CATEGORY_ID.eq(cq.parent.ID), CategoryAttributeMapping.inLanguage(cq.child, cq.ctx)))
+      .addBeanListField('relations',  CategoryRelationMapping,  (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID))
+      .addBeanListField('children',   CategoryRepositoryImpl,   (cq) => cq.child.PARENT_ID.eq(cq.parent.ID))
+      .addBeanListField('products',   ProductRepositoryImpl,    (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: by key. */

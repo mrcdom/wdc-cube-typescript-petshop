@@ -24,7 +24,7 @@ export class CategoryAttributeMapping {
     .addI32('position', (t) => t.POS)
     .addStr('name',     (t, ctx) => CategoryAttributeMapping.nameOf(t, ctx))
     .lazy((qb) => qb
-      .addBeanField('category', CategoryRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), CategoryRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CATEGORY_ID)))
+      .addBeanField('category', CategoryRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID)))
     .build();
 
   /** The list order. */

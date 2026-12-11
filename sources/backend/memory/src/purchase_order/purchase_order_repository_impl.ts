@@ -30,9 +30,9 @@ export class PurchaseOrderRepositoryImpl extends MemoryRepositoryBase<PurchaseOr
     .addEnm('status',    PURCHASE_ORDER_STATUSES, (r) => r.status)
     .addStr('createdAt', (r) => r.createdAt)
     .lazy((qb) => qb
-      .addBeanField    ('supplier', SupplierRepositoryImpl.QUERY,   { parent: (r) => r.supplierId, child: (r) => r.id }, SupplierRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.supplierId))
-      .addBeanField    ('unit',     UnitRepositoryImpl.QUERY,       { parent: (r) => r.unitId, child: (r) => r.id },     UnitRepositoryImpl.QUERY.applyConditions,     (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanListField('items',    PurchaseOrderItemMapping.QUERY, { parent: (r) => r.id, child: (r) => r['orderId'] }))
+      .addBeanField    ('supplier', SupplierRepositoryImpl,   { parent: (r) => r.supplierId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.supplierId))
+      .addBeanField    ('unit',     UnitRepositoryImpl,       { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanListField('items',    PurchaseOrderItemMapping, { parent: (r) => r.id, child: (r) => r['orderId'] }))
     .lazy((qb) => PurchaseOrderRepositoryImpl.applyConditions(qb))
     .build();
 

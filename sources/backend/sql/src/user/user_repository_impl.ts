@@ -31,7 +31,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     .addStr('initials', (t) => t.INITIALS)
     .addI32('hue',      (t) => t.HUE)
     .lazy((qb) => qb
-      .addBeanListField('units', UserUnitMapping.QUERY, (cq) => cq.child.USER_ID.eq(cq.parent.ID)))
+      .addBeanListField('units', UserUnitMapping, (cq) => cq.child.USER_ID.eq(cq.parent.ID)))
     .build();
 
   /** What a query that starts from the users must not be asked for: a unit's user with the user's units again. */

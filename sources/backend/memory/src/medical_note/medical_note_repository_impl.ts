@@ -26,8 +26,8 @@ export class MedicalNoteRepositoryImpl extends MemoryRepositoryBase<MedicalNote,
     .addStr('html',           (r, ctx) => translated(r, 'html', ctx))
     .addJson('attachmentIds', (r) => r.attachmentIds, [])
     .lazy((qb) => qb
-      .addBeanField('pet', PetRepositoryImpl.QUERY,  { parent: (r) => r.petId, child: (r) => r.id }, PetRepositoryImpl.QUERY.applyConditions,  (k) => k.addI64('id', (r) => r.petId))
-      .addBeanField('vet', UserRepositoryImpl.QUERY, { parent: (r) => r.vetId, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.vetId)))
+      .addBeanField('pet', PetRepositoryImpl,  { parent: (r) => r.petId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.petId))
+      .addBeanField('vet', UserRepositoryImpl, { parent: (r) => r.vetId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.vetId)))
     .lazy((qb) => MedicalNoteRepositoryImpl.applyConditions(qb))
     .build();
 

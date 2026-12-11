@@ -18,8 +18,8 @@ export class CategoryRelationMapping {
     .addI32('position', (r) => r['pos'] as number)
     .addEnm('kind',     CATEGORY_RELATION_KINDS, (r) => r['kind'] as NonNullable<CategoryRelation['kind']>)
     .lazy((qb) => qb
-      .addBeanField('category', CategoryRepositoryImpl.QUERY, { parent: (r) => r['categoryId'], child: (r) => r.id }, CategoryRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['categoryId'] as number))
-      .addBeanField('target',   CategoryRepositoryImpl.QUERY, { parent: (r) => r['targetId'], child: (r) => r.id },   CategoryRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['targetId'] as number)))
+      .addBeanField('category', CategoryRepositoryImpl, { parent: (r) => r['categoryId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['categoryId'] as number))
+      .addBeanField('target',   CategoryRepositoryImpl, { parent: (r) => r['targetId'], child: (r) => r.id },   (k) => k.addI64('id', (r) => r['targetId'] as number)))
     .build();
 
   /** The list order. */

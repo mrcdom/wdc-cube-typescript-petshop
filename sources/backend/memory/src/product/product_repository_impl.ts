@@ -37,9 +37,9 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
     .addI32('cost',   (r) => r.cost)
     .addBit('active', (r) => r.active)
     .lazy((qb) => qb
-      .addBeanField    ('category',    CategoryRepositoryImpl.QUERY,   { parent: (r) => r.categoryId, child: (r) => r.id }, CategoryRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.categoryId))
-      .addBeanField    ('supplier',    SupplierRepositoryImpl.QUERY,   { parent: (r) => r.supplierId, child: (r) => r.id }, SupplierRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.supplierId))
-      .addBeanListField('stockLevels', StockLevelRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.productId },  StockLevelRepositoryImpl.QUERY.applyConditions))
+      .addBeanField    ('category',    CategoryRepositoryImpl,   { parent: (r) => r.categoryId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.categoryId))
+      .addBeanField    ('supplier',    SupplierRepositoryImpl,   { parent: (r) => r.supplierId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.supplierId))
+      .addBeanListField('stockLevels', StockLevelRepositoryImpl, { parent: (r) => r.id, child: (r) => r.productId }))
     .lazy((qb) => ProductRepositoryImpl.applyConditions(qb))
     .build();
 

@@ -35,9 +35,9 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     .addI32('productCount',   (t) => productCountExpr(t))
     .addI32('openOrderCount', (t) => openOrderCountExpr(t))
     .lazy((qb) => qb
-      .addBeanListField('contacts', SupplierContactMapping.QUERY,      (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID))
-      .addBeanListField('products', ProductRepositoryImpl.QUERY,       (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID), ProductRepositoryImpl.applyConditions)
-      .addBeanListField('orders',   PurchaseOrderRepositoryImpl.QUERY, (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID), PurchaseOrderRepositoryImpl.applyConditions))
+      .addBeanListField('contacts', SupplierContactMapping,      (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID))
+      .addBeanListField('products', ProductRepositoryImpl,       (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID))
+      .addBeanListField('orders',   PurchaseOrderRepositoryImpl, (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID)))
     .build();
 
   /**

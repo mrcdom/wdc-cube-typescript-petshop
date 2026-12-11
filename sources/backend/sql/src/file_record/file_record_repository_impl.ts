@@ -37,7 +37,7 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
     .addI32('size',      (t) => t.SIZE)
     .addStr('createdAt', (t) => isoMinute(t.CREATED_AT))
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.USER_ID), UserRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.USER_ID)))
+      .addBeanField('user', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.USER_ID), (k) => k.addI64('id', (t) => t.USER_ID)))
     .build();
 
   /** No ordering provisioned: by key. */

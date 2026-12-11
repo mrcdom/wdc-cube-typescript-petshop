@@ -27,7 +27,7 @@ export class SalePaymentMapping {
     .addI32('amount',       (t) => t.AMOUNT)
     .addI32('installments', (t) => t.INSTALLMENTS)
     .lazy((qb) => qb
-      .addBeanField('sale', SaleRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.SALE_ID), SaleRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.SALE_ID)))
+      .addBeanField('sale', SaleRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.SALE_ID), (k) => k.addI64('id', (t) => t.SALE_ID)))
     .build();
 
   /** The list order. */

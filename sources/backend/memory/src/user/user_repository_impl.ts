@@ -35,7 +35,7 @@ export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria,
     .addStr('initials', (r) => r.initials)
     .addI32('hue',      (r) => r.hue)
     .lazy((qb) => qb
-      .addBeanListField('units', UserUnitMapping.QUERY, { parent: (r) => r.id, child: (r) => r['userId'] }))
+      .addBeanListField('units', UserUnitMapping, { parent: (r) => r.id, child: (r) => r['userId'] }))
     .lazy((qb) => UserRepositoryImpl.applyConditions(qb))
     .build();
 

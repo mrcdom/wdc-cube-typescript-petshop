@@ -37,11 +37,11 @@ export class CategoryRepositoryImpl extends MemoryRepositoryBase<Category, Categ
     // derived, read-only: the category's own products (not its descendants')
     .addI32('productCount', (r, ctx) => tableIndex(ctx.ambient.db.tables.products, categoryOfProduct).get(r.id).length)
     .lazy((qb) => qb
-      .addBeanField    ('parent',     CategoryRepositoryImpl.QUERY,   { parent: (r) => r.parentId, child: (r) => r.id },   CategoryRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.parentId))
-      .addBeanListField('attributes', CategoryAttributeMapping.QUERY, { parent: (r) => r.id, child: (r) => r['categoryId'] })
-      .addBeanListField('relations',  CategoryRelationMapping.QUERY,  { parent: (r) => r.id, child: (r) => r['categoryId'] })
-      .addBeanListField('children',   CategoryRepositoryImpl.QUERY,   { parent: (r) => r.id, child: (r) => r.parentId },   CategoryRepositoryImpl.QUERY.applyConditions)
-      .addBeanListField('products',   ProductRepositoryImpl.QUERY,    { parent: (r) => r.id, child: (r) => r.categoryId }, ProductRepositoryImpl.QUERY.applyConditions))
+      .addBeanField    ('parent',     CategoryRepositoryImpl,   { parent: (r) => r.parentId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.parentId))
+      .addBeanListField('attributes', CategoryAttributeMapping, { parent: (r) => r.id, child: (r) => r['categoryId'] })
+      .addBeanListField('relations',  CategoryRelationMapping,  { parent: (r) => r.id, child: (r) => r['categoryId'] })
+      .addBeanListField('children',   CategoryRepositoryImpl,   { parent: (r) => r.id, child: (r) => r.parentId })
+      .addBeanListField('products',   ProductRepositoryImpl,    { parent: (r) => r.id, child: (r) => r.categoryId }))
     .lazy((qb) => CategoryRepositoryImpl.applyConditions(qb))
     .build();
 

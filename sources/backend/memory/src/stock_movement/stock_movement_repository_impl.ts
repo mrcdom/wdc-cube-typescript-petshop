@@ -27,9 +27,9 @@ export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovem
     .addI32('quantity', (r) => r.quantity)
     .addStr('at',       (r) => r.at)
     .lazy((qb) => qb
-      .addBeanField('product', ProductRepositoryImpl.QUERY, { parent: (r) => r.productId, child: (r) => r.id }, ProductRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.productId))
-      .addBeanField('unit',    UnitRepositoryImpl.QUERY,    { parent: (r) => r.unitId, child: (r) => r.id },    UnitRepositoryImpl.QUERY.applyConditions,    (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField('user',    UserRepositoryImpl.QUERY,    { parent: (r) => r.userId, child: (r) => r.id },    UserRepositoryImpl.QUERY.applyConditions,    (k) => k.addI64('id', (r) => r.userId)))
+      .addBeanField('product', ProductRepositoryImpl, { parent: (r) => r.productId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.productId))
+      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField('user',    UserRepositoryImpl,    { parent: (r) => r.userId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.userId)))
     .lazy((qb) => StockMovementRepositoryImpl.applyConditions(qb))
     .build();
 

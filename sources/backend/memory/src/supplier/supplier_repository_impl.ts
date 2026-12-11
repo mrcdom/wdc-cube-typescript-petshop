@@ -35,9 +35,9 @@ export class SupplierRepositoryImpl extends MemoryRepositoryBase<Supplier, Suppl
     .addI32('productCount',   (r, ctx) => productCountOf(r, ctx))
     .addI32('openOrderCount', (r, ctx) => openOrderCountOf(r, ctx))
     .lazy((qb) => qb
-      .addBeanListField('contacts', SupplierContactMapping.QUERY,      { parent: (r) => r.id, child: (r) => r['supplierId'] })
-      .addBeanListField('products', ProductRepositoryImpl.QUERY,       { parent: (r) => r.id, child: (r) => r.supplierId }, ProductRepositoryImpl.QUERY.applyConditions)
-      .addBeanListField('orders',   PurchaseOrderRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.supplierId }, PurchaseOrderRepositoryImpl.QUERY.applyConditions))
+      .addBeanListField('contacts', SupplierContactMapping,      { parent: (r) => r.id, child: (r) => r['supplierId'] })
+      .addBeanListField('products', ProductRepositoryImpl,       { parent: (r) => r.id, child: (r) => r.supplierId })
+      .addBeanListField('orders',   PurchaseOrderRepositoryImpl, { parent: (r) => r.id, child: (r) => r.supplierId }))
     .lazy((qb) => SupplierRepositoryImpl.applyConditions(qb))
     .build();
 

@@ -21,7 +21,7 @@ export class PasswordRepositoryImpl extends MemoryRepositoryBase<Password, Passw
     .setOrdering(() => PasswordRepositoryImpl.orderingOf())
     .addStr('hash', (r) => r.hash)
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl.QUERY, { parent: (r) => r.id, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.id)))
+      .addBeanField('user', UserRepositoryImpl, { parent: (r) => r.id, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.id)))
     .lazy((qb) => PasswordRepositoryImpl.applyConditions(qb))
     .build();
 

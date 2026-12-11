@@ -35,9 +35,9 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
     .addI32('closing',    (t) => t.CLOSING)
     .addI32('difference', (t) => t.DIFFERENCE)
     .lazy((qb) => qb
-      .addBeanField    ('unit',      UnitRepositoryImpl.QUERY,  (cq) => cq.child.ID.eq(cq.parent.UNIT_ID), UnitRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.UNIT_ID))
-      .addBeanListField('movements', CashMovementMapping.QUERY, (cq) => cq.child.CASH_REGISTER_ID.eq(cq.parent.ID))
-      .addBeanListField('sales',     SaleRepositoryImpl.QUERY,  (cq) => cq.child.CASH_ID.eq(cq.parent.ID), SaleRepositoryImpl.applyConditions))
+      .addBeanField    ('unit',      UnitRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.UNIT_ID), (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanListField('movements', CashMovementMapping, (cq) => cq.child.CASH_REGISTER_ID.eq(cq.parent.ID))
+      .addBeanListField('sales',     SaleRepositoryImpl,  (cq) => cq.child.CASH_ID.eq(cq.parent.ID)))
     .build();
 
   /**

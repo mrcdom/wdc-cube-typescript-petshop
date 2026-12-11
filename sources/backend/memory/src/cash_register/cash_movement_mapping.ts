@@ -22,7 +22,7 @@ export class CashMovementMapping {
     .addStr('at',       (r) => r['at'] as string)
     .addStr('note',     (r, ctx) => MemoryRepositoryBase.translated(r, 'note', ctx))
     .lazy((qb) => qb
-      .addBeanField('cashRegister', CashRegisterRepositoryImpl.QUERY, { parent: (r) => r['cashRegisterId'], child: (r) => r.id }, CashRegisterRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['cashRegisterId'] as number)))
+      .addBeanField('cashRegister', CashRegisterRepositoryImpl, { parent: (r) => r['cashRegisterId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['cashRegisterId'] as number)))
     .build();
 
   /** The list order. */

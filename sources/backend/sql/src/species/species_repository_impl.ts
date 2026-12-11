@@ -35,7 +35,7 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     .addStr('id',   (t) => t.ID)
     .addStr('name', (t, ctx) => translated(nameOf(t), ctx))
     .lazy((qb) => qb
-      .addBeanListField('breeds', BreedRepositoryImpl.QUERY, (cq) => cq.child.SPECIES_ID.eq(cq.parent.ID), BreedRepositoryImpl.applyConditions))
+      .addBeanListField('breeds', BreedRepositoryImpl, (cq) => cq.child.SPECIES_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: the insertion order (`pos`). */

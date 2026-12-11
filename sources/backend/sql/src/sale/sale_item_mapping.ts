@@ -27,10 +27,10 @@ export class SaleItemMapping {
     .addI32('price',    (t) => t.PRICE)
     .addI32('discount', (t) => t.DISCOUNT)
     .lazy((qb) => qb
-      .addBeanField('sale',    SaleRepositoryImpl.QUERY,    (cq) => cq.child.ID.eq(cq.parent.SALE_ID),                                        SaleRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.SALE_ID))
+      .addBeanField('sale',    SaleRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.SALE_ID), (k) => k.addI64('id', (t) => t.SALE_ID))
       // the item's product or service, by kind (no key shortcut: `ref_id` is the key only for the item's kind)
-      .addBeanField('product', ProductRepositoryImpl.QUERY, (cq) => cq.where(cq.child.ID.eq(cq.parent.REF_ID), cq.parent.KIND.eq('product')), ProductRepositoryImpl.applyConditions)
-      .addBeanField('service', ServiceRepositoryImpl.QUERY, (cq) => cq.where(cq.child.ID.eq(cq.parent.REF_ID), cq.parent.KIND.eq('service')), ServiceRepositoryImpl.applyConditions))
+      .addBeanField('product', ProductRepositoryImpl, (cq) => cq.where(cq.child.ID.eq(cq.parent.REF_ID), cq.parent.KIND.eq('product')))
+      .addBeanField('service', ServiceRepositoryImpl, (cq) => cq.where(cq.child.ID.eq(cq.parent.REF_ID), cq.parent.KIND.eq('service'))))
     .build();
 
   /** The list order. */

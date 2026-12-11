@@ -25,7 +25,7 @@ export class BreedRepositoryImpl extends MemoryRepositoryBase<Breed, BreedCriter
     .addStr('name',  (r, ctx) => translated(r, 'name', ctx))
     .addStr('size',  (r) => r.size)
     .lazy((qb) => qb
-      .addBeanField('species', SpeciesRepositoryImpl.QUERY, { parent: (r) => r.speciesId, child: (r) => r.id }, SpeciesRepositoryImpl.QUERY.applyConditions, (k) => k.addStr('id', (r) => r.speciesId)))
+      .addBeanField('species', SpeciesRepositoryImpl, { parent: (r) => r.speciesId, child: (r) => r.id }, (k) => k.addStr('id', (r) => r.speciesId)))
     .lazy((qb) => BreedRepositoryImpl.applyConditions(qb))
     .build();
 

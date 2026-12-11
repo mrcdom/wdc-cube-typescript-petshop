@@ -25,7 +25,7 @@ export class FileRecordRepositoryImpl extends MemoryRepositoryBase<FileRecord, F
     .addI32('size',      (r) => r.size)
     .addStr('createdAt', (r) => r.createdAt)
     .lazy((qb) => qb
-      .addBeanField('user', UserRepositoryImpl.QUERY, { parent: (r) => r.userId, child: (r) => r.id }, UserRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.userId)))
+      .addBeanField('user', UserRepositoryImpl, { parent: (r) => r.userId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.userId)))
     .lazy((qb) => FileRecordRepositoryImpl.applyConditions(qb))
     .build();
 

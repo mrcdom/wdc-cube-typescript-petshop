@@ -41,8 +41,8 @@ export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, Campa
     // derived, read-only: the recipients' keys in order (a value list over the child table)
     .addValueListField('recipientIds', { table: (ctx) => ctx.ambient.db.child('campaign_recipients'), value: (c) => c['customerId'] as number, kind: 'i64', where: { parent: (r) => r.id, child: (c) => c['campaignId'] }, orderBy: (c) => c['pos'] })
     .lazy((qb) => qb
-      .addBeanField    ('banner',     FileRecordRepositoryImpl.QUERY, { parent: (r) => r.bannerId, child: (r) => r.id }, FileRecordRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r.bannerId))
-      .addBeanListField('recipients', CampaignRecipientMapping.QUERY, { parent: (r) => r.id, child: (r) => r['campaignId'] }))
+      .addBeanField    ('banner',     FileRecordRepositoryImpl, { parent: (r) => r.bannerId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.bannerId))
+      .addBeanListField('recipients', CampaignRecipientMapping, { parent: (r) => r.id, child: (r) => r['campaignId'] }))
     .lazy((qb) => CampaignRepositoryImpl.applyConditions(qb))
     .build();
 

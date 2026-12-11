@@ -18,7 +18,7 @@ export class PetWeightMapping {
     .addDate('date',    (r) => r['date'] as string)
     .addI32('grams',    (r) => r['grams'] as number)
     .lazy((qb) => qb
-      .addBeanField('pet', PetRepositoryImpl.QUERY, { parent: (r) => r['petId'], child: (r) => r.id }, PetRepositoryImpl.QUERY.applyConditions, (k) => k.addI64('id', (r) => r['petId'] as number)))
+      .addBeanField('pet', PetRepositoryImpl, { parent: (r) => r['petId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['petId'] as number)))
     .build();
 
   /** The list order. */

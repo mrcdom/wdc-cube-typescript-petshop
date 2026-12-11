@@ -48,16 +48,16 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     .addBit('neutered',  (t) => t.NEUTERED)
     .addStr('allergies', (t, ctx) => translated(allergiesOf(t), ctx))
     .lazy((qb) => qb
-      .addBeanField    ('customer',     CustomerRepositoryImpl.QUERY,    (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID),   CustomerRepositoryImpl.applyConditions,   (k) => k.addI64('id', (t) => t.CUSTOMER_ID))
-      .addBeanField    ('species',      SpeciesRepositoryImpl.QUERY,     (cq) => cq.child.ID.eq(cq.parent.SPECIES_ID),    SpeciesRepositoryImpl.applyConditions,    (k) => k.addStr('id', (t) => t.SPECIES_ID))
-      .addBeanField    ('breed',        BreedRepositoryImpl.QUERY,       (cq) => cq.child.ID.eq(cq.parent.BREED_ID),      BreedRepositoryImpl.applyConditions,      (k) => k.addI64('id', (t) => t.BREED_ID))
-      .addBeanField    ('mainPhoto',    FileRecordRepositoryImpl.QUERY,  (cq) => cq.child.ID.eq(cq.parent.MAIN_PHOTO_ID), FileRecordRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.MAIN_PHOTO_ID))
-      .addBeanField    ('father',       PetRepositoryImpl.QUERY,         (cq) => cq.child.ID.eq(cq.parent.FATHER_ID),     PetRepositoryImpl.applyConditions,        (k) => k.addI64('id', (t) => t.FATHER_ID))
-      .addBeanField    ('mother',       PetRepositoryImpl.QUERY,         (cq) => cq.child.ID.eq(cq.parent.MOTHER_ID),     PetRepositoryImpl.applyConditions,        (k) => k.addI64('id', (t) => t.MOTHER_ID))
-      .addBeanListField('weights',      PetWeightMapping.QUERY,          (cq) => cq.child.PET_ID.eq(cq.parent.ID))
-      .addBeanListField('photos',       PetPhotoMapping.QUERY,           (cq) => cq.child.PET_ID.eq(cq.parent.ID))
-      .addBeanListField('vaccines',     VaccineRepositoryImpl.QUERY,     (cq) => cq.child.PET_ID.eq(cq.parent.ID),        VaccineRepositoryImpl.applyConditions)
-      .addBeanListField('medicalNotes', MedicalNoteRepositoryImpl.QUERY, (cq) => cq.child.PET_ID.eq(cq.parent.ID),        MedicalNoteRepositoryImpl.applyConditions))
+      .addBeanField    ('customer',     CustomerRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID),   (k) => k.addI64('id', (t) => t.CUSTOMER_ID))
+      .addBeanField    ('species',      SpeciesRepositoryImpl,     (cq) => cq.child.ID.eq(cq.parent.SPECIES_ID),    (k) => k.addStr('id', (t) => t.SPECIES_ID))
+      .addBeanField    ('breed',        BreedRepositoryImpl,       (cq) => cq.child.ID.eq(cq.parent.BREED_ID),      (k) => k.addI64('id', (t) => t.BREED_ID))
+      .addBeanField    ('mainPhoto',    FileRecordRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.MAIN_PHOTO_ID), (k) => k.addI64('id', (t) => t.MAIN_PHOTO_ID))
+      .addBeanField    ('father',       PetRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.FATHER_ID),     (k) => k.addI64('id', (t) => t.FATHER_ID))
+      .addBeanField    ('mother',       PetRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.MOTHER_ID),     (k) => k.addI64('id', (t) => t.MOTHER_ID))
+      .addBeanListField('weights',      PetWeightMapping,          (cq) => cq.child.PET_ID.eq(cq.parent.ID))
+      .addBeanListField('photos',       PetPhotoMapping,           (cq) => cq.child.PET_ID.eq(cq.parent.ID))
+      .addBeanListField('vaccines',     VaccineRepositoryImpl,     (cq) => cq.child.PET_ID.eq(cq.parent.ID))
+      .addBeanListField('medicalNotes', MedicalNoteRepositoryImpl, (cq) => cq.child.PET_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: by key. */

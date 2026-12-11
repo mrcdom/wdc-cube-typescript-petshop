@@ -40,9 +40,9 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
     .addI32('quantity', (t) => t.QUANTITY)
     .addStr('at',       (t) => isoMinute(t.AT))
     .lazy((qb) => qb
-      .addBeanField('product', ProductRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), ProductRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.PRODUCT_ID))
-      .addBeanField('unit',    UnitRepositoryImpl.QUERY,    (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),    UnitRepositoryImpl.applyConditions,    (k) => k.addI64('id', (t) => t.UNIT_ID))
-      .addBeanField('user',    UserRepositoryImpl.QUERY,    (cq) => cq.child.ID.eq(cq.parent.USER_ID),    UserRepositoryImpl.applyConditions,    (k) => k.addI64('id', (t) => t.USER_ID)))
+      .addBeanField('product', ProductRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), (k) => k.addI64('id', (t) => t.PRODUCT_ID))
+      .addBeanField('unit',    UnitRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),    (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField('user',    UserRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.USER_ID),    (k) => k.addI64('id', (t) => t.USER_ID)))
     .build();
 
   /** `MOST_RECENT_FIRST`: by date and time, most recent first; none: by key. Ties by key. */

@@ -20,8 +20,8 @@ export class CampaignRecipientMapping {
     .setOrdering((t) => CampaignRecipientMapping.orderingOf(t))
     .addI32('position', (t) => t.POS)
     .lazy((qb) => qb
-      .addBeanField('campaign', CampaignRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.CAMPAIGN_ID), CampaignRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CAMPAIGN_ID))
-      .addBeanField('customer', CustomerRepositoryImpl.QUERY, (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), CustomerRepositoryImpl.applyConditions, (k) => k.addI64('id', (t) => t.CUSTOMER_ID)))
+      .addBeanField('campaign', CampaignRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CAMPAIGN_ID), (k) => k.addI64('id', (t) => t.CAMPAIGN_ID))
+      .addBeanField('customer', CustomerRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), (k) => k.addI64('id', (t) => t.CUSTOMER_ID)))
     .build();
 
   /** The list order. */
