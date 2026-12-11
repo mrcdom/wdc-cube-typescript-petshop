@@ -3,7 +3,9 @@
  *
  * The products over SQL: translatable name and line, the tags as a JSON value; their category, supplier and stock
  * levels as relations; the derived stock (the levels' sums, of the criteria's unit or of every unit). The texts sort
- * by their stored sort keys and are searched in their stored search texts (`name_sort`, `name_search`...).
+ * by their stored sort keys and are searched in their stored search texts (`name_sort`, `name_search`...). What the
+ * list filters or orders by on another table (the stock's sums, the category's and the supplier's sort keys) is
+ * joined on demand (`JsonJoin`): read once per query, not once per product.
  */
 import { Product, ProductCriteria, ProductRepository, productOrderTerms } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
@@ -13,6 +15,7 @@ import {
   CriterionTranslator,
   deleteFrom,
   insertInto,
+  JsonJoin,
   JsonQueryBuilder,
   nextval,
   noCondition,
@@ -36,7 +39,7 @@ import { EN_STOCK_LEVEL } from '../stock_level/en_stock_level';
 import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_impl';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { EN_PRODUCT, SQ_PRODUCT, type EnProduct } from './en_product';
-import { stockMinimumExpr, stockQuantityExpr, stockStatusExpr } from './product_stock_sql';
+import { stockMinimumExpr, stockQuantityExpr, stockQuantityJoined, stockStatusJoined } from './product_stock_sql';
 
 const changed = Repository.changed;
 const { translated, translatedOf, setCollated } = SqlRepositoryBase;
@@ -53,6 +56,16 @@ const nameSortOf = (t: EnProduct): TranslatedColumns => [t.NAME_SORT, t.NAME_PT_
 const nameSearchOf = (t: EnProduct): TranslatedColumns => [t.NAME_SEARCH, t.NAME_PT_SEARCH, t.NAME_IT_SEARCH];
 const categorySortOf = (c: EnCategory): TranslatedColumns => [c.NAME_SORT, c.NAME_PT_SORT, c.NAME_IT_SORT];
 const categorySearchOf = (c: EnCategory): TranslatedColumns => [c.NAME_SEARCH, c.NAME_PT_SEARCH, c.NAME_IT_SEARCH];
+
+/** The product's category and supplier, joined where the list orders by their names. */
+const CATEGORY = new JsonJoin('category', (t: EnProduct, _ctx, alias) => {
+  const c = EN_CATEGORY.as(alias);
+  return { table: c, on: c.ID.eq(t.CATEGORY_ID) };
+});
+const SUPPLIER = new JsonJoin('supplier', (t: EnProduct, _ctx, alias) => {
+  const s = EN_SUPPLIER.as(alias);
+  return { table: s, on: s.ID.eq(t.SUPPLIER_ID) };
+});
 
 export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCriteria, number> implements ProductRepository {
   // prettier-ignore
@@ -82,7 +95,8 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   /**
    * The requested ordering (`ProductCriteria.orderBy`: `PRODUCT_ORDER_FIELDS` terms, `categoryName:asc,price:desc`),
    * always with the key as tie-breaker; none: by key. The texts by their stored sort keys (`NULL`, an empty text: last
-   * ascending), in the query's language; `stock` by the sum of the criteria's unit (the query's ambient).
+   * ascending), in the query's language; `stock` by the sum of the criteria's unit (the query's ambient). The stock's
+   * sums and the category's and supplier's keys come from joins, made only when the ordering asks for them.
    */
   static orderingOf(t: EnProduct, criteria: unknown, ctx: QueryContext): SortField[] {
     if (!(criteria instanceof ProductCriteria) || !criteria.orderBy) return [t.ID.asc()];
@@ -100,22 +114,16 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
         return t.SKU_SORT;
       case 'name':
         return translatedOf(nameSortOf(t), ctx);
-      case 'categoryName': {
-        const c = EN_CATEGORY.as(`${t.qualifier}_sc`);
-        return sql`(${select(translatedOf(categorySortOf(c), ctx))
-          .from(c)
-          .where(c.ID.eq(t.CATEGORY_ID))})`;
-      }
-      case 'supplierName': {
-        const s = EN_SUPPLIER.as(`${t.qualifier}_ss`);
-        return sql`(${select(s.NAME_SORT).from(s).where(s.ID.eq(t.SUPPLIER_ID))})`;
-      }
+      case 'categoryName':
+        return translatedOf(categorySortOf(ctx.join(t, CATEGORY)), ctx);
+      case 'supplierName':
+        return ctx.join(t, SUPPLIER).NAME_SORT;
       case 'price':
         return t.PRICE;
       case 'cost':
         return t.COST;
       case 'stock':
-        return stockQuantityExpr(t, ctx.ambient.stockUnitId);
+        return stockQuantityJoined(t, ctx);
       case 'active':
         return t.ACTIVE;
       default:
@@ -238,13 +246,15 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     // products go by any of their fields, but not by none: empty criteria would delete every product
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Product without any criterion');
     // a product with stock levels stays (the stock is deleted first, by the stock subject)
-    const keys = () =>
-      select(EN_PRODUCT.ID)
-        .from(EN_PRODUCT)
-        .where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria, this.queryContext()));
+    const keys = () => {
+      const ctx = this.queryContext();
+      const t = EN_PRODUCT.as('dk');
+      // the select takes the joins the conditions ask for (the stock's sums)
+      return ctx.attachJoins(select(t.ID).from(t), t).where(ProductRepositoryImpl.conditions(t, criteria, ctx));
+    };
     const withStock = await selectOne().from(EN_STOCK_LEVEL).where(EN_STOCK_LEVEL.PRODUCT_ID.in(keys())).limit(1).fetch(this.executor);
     if (withStock.length > 0) throw new InvalidRequestException('delete of a Product with stock levels');
-    return this.execute(deleteFrom(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria, this.queryContext())));
+    return this.execute(deleteFrom(EN_PRODUCT).where(EN_PRODUCT.ID.in(keys())));
   }
 }
 
@@ -270,7 +280,7 @@ class ApplyConditions {
       CriterionTranslator.translate(t.PRICE, criteria.price()),
       this.tags(criteria.tags()),
       this.search(criteria.search()),
-      // derived: the stock's status and alert, over the sums of the criteria's unit (the query's ambient)
+      // derived: the stock's status and alert, over the sums of the criteria's unit (the query's ambient), joined
       criteria.stockStatus().isSet() ? CriterionTranslator.translate(this.stockStatus(), criteria.stockStatus()) : null,
       criteria.alert().isSet() ? CriterionTranslator.translate(sql<boolean>`(${this.stockStatus()} <> 'ok')`, criteria.alert()) : null,
       CriterionTranslator.anyOf(criteria.anyOf() as ProductCriteria[], (group) => this.apply(group)),
@@ -278,7 +288,7 @@ class ApplyConditions {
   }
 
   stockStatus(): Field<string> {
-    return stockStatusExpr(this.t, this.ctx.ambient.stockUnitId);
+    return stockStatusJoined(this.t, this.ctx);
   }
 
   /** Each requested tag in the JSON list (`@>`), all of them (`or()`: any). */
