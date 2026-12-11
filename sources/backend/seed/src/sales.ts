@@ -5,14 +5,11 @@
  * the anchor date. The customers' (on-account) balance comes from the recent on-account sales.
  */
 import type { CashRegister, Customer, PaymentMethod, Product, Sale, Service, Unit, User } from 'petshop-shared-api';
-import { addDays, at, dayNumber, minutesOf } from '../util/dates';
-import type { Rng } from '../util/random';
+import { addDays, at, dayNumber, minutesOf } from 'petshop-backend-domain/util/dates';
+import type { Rng } from './rng';
 import type { SeedContext } from './context';
-import { expectedCash } from '../rules/cash_register/expected_cash';
-import { cashOf, totalOf } from '../rules/sale/sale_totals';
-import { openHours } from '../rules/schedule/open_hours';
+import { cashOf, expectedCash, openHours, totalOf, tx } from 'petshop-backend-domain';
 import { columns } from './text';
-import { tx } from '../repo/translated_text';
 
 const CHANGE_FUND = tx('Change fund', 'Troco', 'Fondo cassa');
 const SAFE_DEPOSIT = tx('Deposit to safe', 'Depósito no cofre', 'Versamento in cassaforte');

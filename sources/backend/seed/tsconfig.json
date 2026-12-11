@@ -1,0 +1,19 @@
+{
+  // Demo data: compiled by tsc into lib/. Depends on the domain; nothing depends on it but the backends, the
+  // resources' fake services and the tests.
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "exactOptionalPropertyTypes": false,
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "lib",
+    "types": []
+  },
+  "include": ["src"],
+  "references": [{ "path": "../../shared/api" }, { "path": "../domain" }]
+}

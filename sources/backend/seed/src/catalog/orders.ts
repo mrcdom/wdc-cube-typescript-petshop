@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Product, PurchaseOrder, StockMovement, Supplier, Unit, User } from 'petshop-shared-api';
-import { addDays, at, dayNumber } from '../../util/dates';
+import { addDays, at, dayNumber } from 'petshop-backend-domain/util/dates';
 import type { SeedContext } from '../context';
 
 /** Generates the purchase orders and the stock movements (receipts from received orders and adjustments). */

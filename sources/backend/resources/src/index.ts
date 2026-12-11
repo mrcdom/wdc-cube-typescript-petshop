@@ -2,7 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The pet shop server resources: the actions (Resources), the server session, the neutral router (Request →
- * Response) and the API messages. The data (context, repositories, seed) lives in petshop-backend-domain.
+ * Response) and the API messages. The data (context, repositories) and the business rules live in
+ * petshop-backend-domain; the demo data in petshop-backend-seed.
  */
 export { createApi, ROUTES, type HandleOptions, type PetshopApi } from './router';
 export { Server, userOfToken, type ServerOptions, type Task } from './server';

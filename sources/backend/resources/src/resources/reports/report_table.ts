@@ -5,10 +5,18 @@
  */
 import { ReportErrors } from 'petshop-shared-api';
 import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-shared-api';
-import { BreedCriteria, CustomerCriteria, PetCriteria, ProductCriteria, ServiceCriteria, StockLevelCriteria, UnitCriteria } from 'petshop-backend-domain';
+import {
+  BreedCriteria,
+  CustomerCriteria,
+  PetCriteria,
+  ProductCriteria,
+  ServiceCriteria,
+  SpeciesCriteria,
+  StockLevelCriteria,
+  UnitCriteria,
+} from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
-import { SPECIES } from 'petshop-backend-domain/seed/taxonomy';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
 import { userName } from '../shared-data';
 import { categoryTree, paidSales, prune, scopeOf, visitsIn, type ReportContext } from './report_mapping';
@@ -175,9 +183,9 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     for (const pet of await ctx.repo.pets.list(new PetCriteria().petId().in(petIds)))
       counts.set(pet.breedId ?? `sem-${pet.speciesId}`, (counts.get(pet.breedId ?? `sem-${pet.speciesId}`) ?? 0) + 1);
     const children = await Promise.all(
-      SPECIES.map(async (sp) => ({
+      (await ctx.repo.species.list(new SpeciesCriteria())).map(async (sp) => ({
         id: sp.id,
-        name: (await ctx.repo.species.fetchById(sp.id))?.name ?? sp.name.en,
+        name: sp.name,
         value: 0,
         children: (await ctx.repo.breeds.list(new BreedCriteria().speciesId().eq(sp.id))).map((b) => ({
           id: `r${b.id}`,

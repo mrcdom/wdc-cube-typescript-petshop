@@ -7,7 +7,7 @@ import { PetImageGet } from 'petshop-shared-api';
 import { petSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { COAT_COLORS, groupInPortuguese } from 'petshop-backend-domain/seed/taxonomy';
+import { COAT_COLORS, groupInPortuguese } from 'petshop-backend-seed';
 import { svgBinary, svgId } from './demo_mapping';
 
 export class PetImageGetResource extends PetImageGet {

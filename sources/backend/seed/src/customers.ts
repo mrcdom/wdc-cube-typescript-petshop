@@ -4,15 +4,16 @@
  * Customers (2,400), pets (3,600, with pedigree) and vaccines.
  */
 import type { AnimalSize, Customer, Pet, Vaccine } from 'petshop-shared-api';
-import { addDays, dayNumber } from '../util/dates';
-import type { Rng } from '../util/random';
-import { normalize, randomCpf } from '../util/text';
+import { addDays, dayNumber } from 'petshop-backend-domain/util/dates';
+import type { Rng } from './rng';
+import { normalize } from 'petshop-backend-domain/util/text';
+import { randomCpf } from './documents';
 import { cepInfo } from './cep';
 import type { SeedContext } from './context';
 import { CEP_RANGES, FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES, PET_NAMES_F, PET_NAMES_M } from './names';
 import { BREEDS, SPECIES, SRD_GROUP, type BreedSeed } from './taxonomy';
 import { columns, compose } from './text';
-import { tx, type Text } from '../repo/translated_text';
+import { tx, type Text } from 'petshop-backend-domain';
 
 /** Counts for the medium scale. */
 export const CUSTOMER_COUNT = 2400;

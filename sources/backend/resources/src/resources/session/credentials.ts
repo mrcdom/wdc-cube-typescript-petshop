@@ -8,7 +8,7 @@
  */
 import { DEMO_PASSWORD, type User } from 'petshop-shared-api';
 import type { PetshopRepo } from 'petshop-backend-domain';
-import { hashText } from 'petshop-backend-domain/util/random';
+import { hashText } from 'petshop-backend-domain/util/hash';
 
 /** Password hash (demo: this is not cryptography). */
 export function passwordHash(password: string): string {

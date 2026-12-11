@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { same, tx, type Text } from '../../repo/translated_text';
+import { same, tx, type Text } from 'petshop-backend-domain';
 import type { Leaf, Node } from './leaf';
 import { measures, sizes } from './measures';
 

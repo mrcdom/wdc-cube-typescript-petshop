@@ -4,7 +4,7 @@
  * The four units of the (fictional) "Patas & Cia" chain, with national and municipal holidays.
  */
 import type { Unit } from 'petshop-shared-api';
-import { nationalHolidays } from '../util/dates';
+import { nationalHolidays } from 'petshop-backend-domain/util/dates';
 
 const WEEK: Unit['hours'] = [null, ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '18:00'], ['08:00', '14:00']];
 

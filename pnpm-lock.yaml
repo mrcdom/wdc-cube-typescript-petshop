@@ -44,6 +44,9 @@ importers:
       petshop-backend-resources:
         specifier: workspace:*
         version: link:../resources
+      petshop-backend-seed:
+        specifier: workspace:*
+        version: link:../seed
       petshop-shared-api:
         specifier: workspace:*
         version: link:../../shared/api
@@ -111,12 +114,24 @@ importers:
       petshop-backend-domain:
         specifier: workspace:*
         version: link:../domain
+      petshop-backend-seed:
+        specifier: workspace:*
+        version: link:../seed
       petshop-shared-api:
         specifier: workspace:*
         version: link:../../shared/api
       wdc-framework-domain:
         specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
         version: link:../../../../wdc-cube-typescript/libs/framework-domain
+
+  sources/backend/seed:
+    dependencies:
+      petshop-backend-domain:
+        specifier: workspace:*
+        version: link:../domain
+      petshop-shared-api:
+        specifier: workspace:*
+        version: link:../../shared/api
 
   sources/backend/sql:
     dependencies:
@@ -126,6 +141,9 @@ importers:
       petshop-backend-resources:
         specifier: workspace:*
         version: link:../resources
+      petshop-backend-seed:
+        specifier: workspace:*
+        version: link:../seed
       wdc-framework-domain:
         specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
         version: link:../../../../wdc-cube-typescript/libs/framework-domain
@@ -150,6 +168,9 @@ importers:
       petshop-backend-resources:
         specifier: workspace:*
         version: link:../resources
+      petshop-backend-seed:
+        specifier: workspace:*
+        version: link:../seed
       petshop-backend-sql:
         specifier: workspace:*
         version: link:../sql

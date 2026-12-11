@@ -104,7 +104,10 @@ sources/
                          base), types and errors of each subject, HttpClient
   backend/
     domain/              petshop-backend-domain — the data, without HTTP: data context, persistent entities,
-                         translation columns, criteria and repositories (interfaces), PetshopBackend, seed
+                         translation columns, criteria and repositories (interfaces), PetshopBackend, and the
+                         business rules and reference data that are not actions (rules/)
+    seed/                petshop-backend-seed — the demo data: deterministic generation of the whole database
+                         from a seed and an anchor date, and its vocabulary (CEP directory, brands, coat colors)
     resources/           petshop-backend-resources — the server: the Resources (one per action), server session,
                          neutral router (Request → Response), validation, API messages (en/pt/it), SVG images
     memory/              petshop-backend-memory — in-memory repositories (wdc-framework-memory), journal (interface

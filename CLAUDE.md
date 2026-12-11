@@ -17,9 +17,12 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   (backend and frontend), `backend` (server/worker only), `frontend` (browser only). E.g.: `sources/backend/domain` →
   `petshop-backend-domain`. A `frontend` package never depends on a `backend` one (exception:
   `frontend/app-standalone`, which embeds `backend/worker`); `shared` depends on neither.
-- `backend/domain` describes and stores data (context, entities, criteria, repositories, seed); it knows nothing of
-  HTTP, session or actions. `backend/resources` are the server actions (`XxxVerbResource`), the router, validation
-  and the API messages; it depends on the domain, never the other way around.
+- `backend/domain` describes and stores data (context, entities, criteria, repositories) and holds the business
+  rules and reference data that are not actions (`rules/`: customer situation, campaign audience, opening hours...);
+  it knows nothing of HTTP, session, actions or demo data. `backend/seed` is the demo data (the deterministic
+  generation and its vocabulary); it depends on the domain, never the other way around. `backend/resources` are the
+  server actions (`XxxVerbResource`), the router, validation and the API messages; it depends on the domain (and on
+  the seed only for the demo's fake services: CEP lookup, drawings), never the other way around.
 
 ## One unit per file
 

@@ -2,7 +2,8 @@
  * Stand-in names for records that no longer exist come from the API catalog, in the request's language.
  */
 import { describe, expect, it } from 'vitest';
-import { generate, LOCALES, type PetshopRepo } from 'petshop-backend-domain';
+import { LOCALES, type PetshopRepo } from 'petshop-backend-domain';
+import { generate } from 'petshop-backend-seed';
 import { sharedData } from 'petshop-backend-resources';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 

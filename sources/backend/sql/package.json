@@ -18,6 +18,7 @@
   "dependencies": {
     "petshop-backend-domain": "workspace:*",
     "petshop-backend-resources": "workspace:*",
+    "petshop-backend-seed": "workspace:*",
     "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain",
     "wdc-framework-persistence": "link:../../../../wdc-cube-typescript/libs/framework-persistence",
     "wdc-framework-sql": "link:../../../../wdc-cube-typescript/libs/framework-sql"

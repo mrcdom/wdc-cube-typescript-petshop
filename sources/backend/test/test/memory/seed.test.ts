@@ -3,7 +3,8 @@
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { cashOf, dates, expectedCash, generate, openHours, text, totalOf } from 'petshop-backend-domain';
+import { cashOf, dates, expectedCash, openHours, text, totalOf } from 'petshop-backend-domain';
+import { generate } from 'petshop-backend-seed';
 
 const { absMinutes, dayNumber } = dates;
 const { isValidCnpj, isValidCpf, isValidEan } = text;

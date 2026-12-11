@@ -9,8 +9,6 @@
 import {
   COLLECTION_NAMES,
   DEFAULT_CONFIG,
-  generate,
-  SEED_VERSION,
   type CollectionName,
   type RepoContext,
   type DemoConfig,
@@ -22,6 +20,7 @@ import {
   type StockLevelKey,
   stockKey,
 } from 'petshop-backend-domain';
+import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';

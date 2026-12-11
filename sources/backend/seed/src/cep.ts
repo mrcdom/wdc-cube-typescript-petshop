@@ -5,8 +5,8 @@
  * (computed from the number). Outside them, there is no address (`GET /cep/:cep` answers 404).
  */
 import type { CepAddress } from 'petshop-shared-api';
-import { hashText } from '../util/random';
-import { onlyDigits } from '../util/text';
+import { hashText } from 'petshop-backend-domain/util/hash';
+import { onlyDigits } from 'petshop-backend-domain/util/text';
 import { CEP_RANGES, DISTRICTS, STREETS } from './names';
 
 /** Address of a CEP (the response of `GET /cep/:cep`). */

@@ -4,10 +4,8 @@
  * Campaigns (12); sent and scheduled ones carry the recipients of their audience (see `rules/campaign`).
  */
 import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-shared-api';
-import { inAudience, parseAudience } from '../rules/campaign/campaign_audience';
-import type { Collections } from '../repo/schema';
+import { type Collections, inAudience, parseAudience, type Text, tx } from 'petshop-backend-domain';
 import { columns, compose } from './text';
-import { type Text, tx } from '../repo/translated_text';
 
 const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['status'], lead: Text])[] = [
   [

@@ -5,7 +5,7 @@
  */
 import { CepGet } from 'petshop-shared-api';
 import { fail, type ResourceDeps } from '../../rest/resource';
-import { cepInfo } from 'petshop-backend-domain/seed/cep';
+import { cepInfo } from 'petshop-backend-seed';
 import type { ServerSession } from '../../rest/server-session';
 
 export class CepGetResource extends CepGet {

@@ -5,7 +5,7 @@
  * coat, product package by category, avatar by initials, campaign banner and unit
  * logo. Same id, same image.
  */
-import { hashText } from 'petshop-backend-domain/util/random';
+import { hashText } from 'petshop-backend-domain/util/hash';
 import { escapeXml } from 'petshop-backend-domain/util/text';
 
 const svg = (w: number, h: number, body: string, title: string) =>

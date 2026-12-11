@@ -19,6 +19,7 @@
   "dependencies": {
     "petshop-backend-domain": "workspace:*",
     "petshop-backend-resources": "workspace:*",
+    "petshop-backend-seed": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain",
     "wdc-framework-memory": "link:../../../../wdc-cube-typescript/libs/framework-memory"

@@ -19,6 +19,7 @@
   "dependencies": {
     "@messageformat/core": "^3.4.1",
     "petshop-backend-domain": "workspace:*",
+    "petshop-backend-seed": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain"
   },

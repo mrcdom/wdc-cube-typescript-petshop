@@ -5,9 +5,8 @@
  * same data.
  */
 import type { Customer, Pet } from 'petshop-shared-api';
-import { dayNumber } from '../util/dates';
-import type { SeedData } from '../repo/schema';
-import { situationFrom } from '../rules/customer/customer_situation';
+import { dayNumber } from 'petshop-backend-domain/util/dates';
+import { type SeedData, situationFrom } from 'petshop-backend-domain';
 import { generateCampaigns } from './campaigns';
 import {
   generateCategories,
@@ -87,5 +86,3 @@ export function generate(anchor: string, seed = SEED): SeedData {
     files: [],
   };
 }
-
-export { SEED, SEED_VERSION } from './context';

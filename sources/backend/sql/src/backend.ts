@@ -12,8 +12,6 @@
  */
 import {
   DEFAULT_CONFIG,
-  generate,
-  SEED_VERSION,
   type CollectionName,
   type RepoContext,
   type DemoConfig,
@@ -23,6 +21,7 @@ import {
   type PetshopRepo,
   type StoredBlob,
 } from 'petshop-backend-domain';
+import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-framework-persistence';
 import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';

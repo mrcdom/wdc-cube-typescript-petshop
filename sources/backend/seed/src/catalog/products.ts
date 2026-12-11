@@ -2,12 +2,11 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Category, Product } from 'petshop-shared-api';
-import type { WithTranslations } from '../../repo/localized';
-import { randomEan } from '../../util/text';
+import type { Text, WithTranslations } from 'petshop-backend-domain';
+import { randomEan } from '../documents';
 import type { SeedContext } from '../context';
 import { BRANDS } from '../names';
 import { columns, compose } from '../text';
-import type { Text } from '../../repo/translated_text';
 import type { CategorySeed } from './categories';
 
 /** Count for the medium scale. */

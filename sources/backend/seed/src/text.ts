@@ -8,7 +8,7 @@
  * The generation draws ONCE and builds the three texts from the same draw: the database is the same in every
  * language.
  */
-import type { Text } from '../repo/translated_text';
+import type { Text } from 'petshop-backend-domain';
 
 /** Applies a build function to each language (`compose((l) => `${noun[l]} ${size}`)`). */
 export function compose(build: (lang: keyof Text) => string): Text {

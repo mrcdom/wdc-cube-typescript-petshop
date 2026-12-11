@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import type { Text } from '../../repo/translated_text';
+import type { Text } from 'petshop-backend-domain';
 
 /** The definition of a leaf category's products. */
 export interface Leaf {

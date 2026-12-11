@@ -7,7 +7,7 @@ import { ProductImageGet } from 'petshop-shared-api';
 import { productSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { BRANDS } from 'petshop-backend-domain/seed/names';
+import { BRANDS } from 'petshop-backend-seed';
 import { categoryPath, svgBinary, svgId } from './demo_mapping';
 
 export class ProductImageGetResource extends ProductImageGet {

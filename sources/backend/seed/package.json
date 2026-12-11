@@ -1,0 +1,24 @@
+{
+  "name": "petshop-backend-seed",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Demo data of the pet shop backends: the deterministic generation of the whole database (units, users, customers, pets, schedule, catalog, sales, campaigns) from a seed and an anchor date, and the demo vocabulary the fake services share with it. No HTTP, no DOM, no Node APIs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "watch": "tsc -b -w --preserveWatchOutput",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "petshop-backend-domain": "workspace:*",
+    "petshop-shared-api": "workspace:*"
+  },
+  "license": "MIT"
+}

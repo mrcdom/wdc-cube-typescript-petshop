@@ -3,7 +3,8 @@
  * erasing the others; a new record also applies to the default.
  */
 import { describe, expect, it } from 'vitest';
-import { generate, SpeciesCriteria, TRANSLATABLE, type CollectionName, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import { SpeciesCriteria, TRANSLATABLE, type CollectionName, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import { generate } from 'petshop-backend-seed';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 
 /** The seed data, with known species; `as(locale)` gives the repositories in a language, `stored` the stored row. */

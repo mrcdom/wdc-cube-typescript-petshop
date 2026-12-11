@@ -13,6 +13,7 @@
     "petshop-backend-memory": "workspace:*",
     "petshop-backend-nest": "workspace:*",
     "petshop-backend-resources": "workspace:*",
+    "petshop-backend-seed": "workspace:*",
     "petshop-backend-sql": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain",

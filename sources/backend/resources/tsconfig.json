@@ -15,5 +15,5 @@
     "types": []
   },
   "include": ["src"],
-  "references": [{ "path": "../../shared/api" }, { "path": "../domain" }]
+  "references": [{ "path": "../../shared/api" }, { "path": "../domain" }, { "path": "../seed" }]
 }

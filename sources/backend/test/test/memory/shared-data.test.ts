@@ -2,7 +2,8 @@
  * The common helpers' cache (`memo`): it stores only with a version stamp, and simultaneous requests share the computation.
  */
 import { describe, expect, it } from 'vitest';
-import { generate, LOCALES, type PetshopRepo } from 'petshop-backend-domain';
+import { LOCALES, type PetshopRepo } from 'petshop-backend-domain';
+import { generate } from 'petshop-backend-seed';
 import { sharedData as neo } from 'petshop-backend-resources';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 

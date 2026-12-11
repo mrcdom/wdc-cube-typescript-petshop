@@ -5,15 +5,11 @@
  * each visit and the medical notes of the consultations already done.
  */
 import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus } from 'petshop-shared-api';
-import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber } from '../util/dates';
-import type { Rng } from '../util/random';
-import type { Collections } from '../repo/schema';
-import { openHours } from '../rules/schedule/open_hours';
-import { SERVICE_CATEGORIES } from '../rules/schedule/service_categories';
-import { workUnitOf } from '../rules/schedule/work_unit';
+import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
+import type { Rng } from './rng';
+import { type Collections, openHours, SERVICE_CATEGORIES, type Text, tx, workUnitOf } from 'petshop-backend-domain';
 import type { SeedContext } from './context';
 import { columns, compose } from './text';
-import { type Text, tx } from '../repo/translated_text';
 
 type ServiceDef = readonly [category: string, name: Text, minutes: number, priceS: number, factor: number];
 const SERVICE_DEFS: readonly ServiceDef[] = [

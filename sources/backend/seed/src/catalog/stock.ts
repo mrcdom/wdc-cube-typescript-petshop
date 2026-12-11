@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Product, StockLevel, Unit } from 'petshop-shared-api';
-import { addDays } from '../../util/dates';
+import { addDays } from 'petshop-backend-domain/util/dates';
 import type { SeedContext } from '../context';
 import type { CategorySeed } from './categories';
 

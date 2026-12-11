@@ -5,7 +5,6 @@
  * documents (CPF, CNPJ, EAN-13) and an allow-list HTML sanitizer (the worker has no
  * DOM, so there is no DOMPurify here; the view sanitizes again when displaying).
  */
-import type { Rng } from './random';
 
 /** Text without accents, in lowercase and with single spaces. */
 export function normalize(text: string): string {
@@ -17,7 +16,8 @@ export function onlyDigits(text: string): string {
   return text.replace(/\D/g, '');
 }
 
-function cpfCheck(base: string): string {
+/** The CPF with its two check digits, from the first 9 digits. */
+export function cpfCheck(base: string): string {
   let digits = base;
   for (const start of [10, 11]) {
     let sum = 0;
@@ -34,15 +34,8 @@ export function isValidCpf(cpf: string): boolean {
   return d.length === 11 && !/^(\d)\1{10}$/.test(d) && cpfCheck(d.slice(0, 9)) === d;
 }
 
-/** Generates a valid CPF (digits only). */
-export function randomCpf(rng: Rng): string {
-  for (;;) {
-    const cpf = cpfCheck(rng.digits(9));
-    if (isValidCpf(cpf)) return cpf;
-  }
-}
-
-function cnpjCheck(base: string): string {
+/** The CNPJ with its two check digits, from the first 12 digits. */
+export function cnpjCheck(base: string): string {
   let digits = base;
   for (const weights of [
     [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2],
@@ -62,13 +55,8 @@ export function isValidCnpj(cnpj: string): boolean {
   return d.length === 14 && !/^(\d)\1{13}$/.test(d) && cnpjCheck(d.slice(0, 12)) === d;
 }
 
-/** Generates a valid CNPJ (head office `0001`). */
-export function randomCnpj(rng: Rng): string {
-  return cnpjCheck(`${rng.digits(8)}0001`);
-}
-
-/** EAN-13 check digit for the first 12 digits. */
-function eanCheck(base: string): string {
+/** The EAN-13 with its check digit, from the first 12 digits. */
+export function eanCheck(base: string): string {
   let sum = 0;
   for (let i = 0; i < 12; i++) sum += Number(base[i]) * (i % 2 === 0 ? 1 : 3);
   return base + String((10 - (sum % 10)) % 10);
@@ -77,11 +65,6 @@ function eanCheck(base: string): string {
 /** Valid EAN-13. */
 export function isValidEan(ean: string): boolean {
   return /^\d{13}$/.test(ean) && eanCheck(ean.slice(0, 12)) === ean;
-}
-
-/** Generates a valid EAN-13 with Brazil's prefix (789). */
-export function randomEan(rng: Rng): string {
-  return eanCheck(`789${rng.digits(9)}`);
 }
 
 /** Escapes text for HTML/SVG. */

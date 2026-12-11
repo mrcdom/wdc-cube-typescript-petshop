@@ -2,7 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Supplier } from 'petshop-shared-api';
-import { normalize, randomCnpj } from '../../util/text';
+import { normalize } from 'petshop-backend-domain/util/text';
+import { randomCnpj } from '../documents';
 import type { SeedContext } from '../context';
 import { FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES, SUPPLIER_CORES, SUPPLIER_PREFIXES } from '../names';
 

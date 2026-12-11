@@ -5,7 +5,7 @@
  */
 import type { AnimalSize, Breed, Species } from 'petshop-shared-api';
 import { columns } from './text';
-import { same, tx, type Text } from '../repo/translated_text';
+import { same, tx, type Text } from 'petshop-backend-domain';
 
 /** The coats (key: the Portuguese name, as in the old seed). */
 const COATS: Record<string, Text & { color: string }> = {

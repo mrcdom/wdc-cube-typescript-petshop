@@ -14,8 +14,12 @@ with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cub
 > (`petshop-core`) was split into `sources/backend/domain` (`petshop-backend-domain`: data, criteria, repositories,
 > seed) and `sources/backend/resources` (`petshop-backend-resources`: Resources, router, session, i18n); `data-memory`
 > is `sources/backend/memory`, without the service worker, which went to `sources/backend/worker`; `data-sql` is
-> `sources/backend/sql`; `backend-nest` is `sources/backend/nest`; `api-test` is `sources/backend/test`. The text
-> below keeps the names of the time where it tells the history.
+> `sources/backend/sql`; `backend-nest` is `sources/backend/nest`; `api-test` is `sources/backend/test`. Later the
+> seed left the domain: the business rules and reference data it held (customer situation, campaign audience, service
+> categories, opening hours, sale and cash totals, tag labels, user avatar) went to `sources/backend/domain/src/rules`,
+> and the demo data generation became `sources/backend/seed` (`petshop-backend-seed`, depends on the domain; memory,
+> SQL, the resources' fake services and the tests depend on it). The text below keeps the names of the time where it
+> tells the history.
 
 > **Names in English:** the routes, collections, tables and codes quoted below (`/tutores`, `atendimentos`,
 > `'cancelado'`, `GET /api/saude`…) are the Portuguese ones of the time; they have since been renamed to English

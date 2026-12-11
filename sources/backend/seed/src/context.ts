@@ -4,8 +4,8 @@
  * What every generator receives: the anchor date (the database's "today"), the generated period and one random
  * generator per domain.
  */
-import { addDays, at } from '../util/dates';
-import { Rng } from '../util/random';
+import { addDays, at } from 'petshop-backend-domain/util/dates';
+import { Rng } from './rng';
 
 /** The demo's fixed seed. */
 export const SEED = 'patas-e-cia';

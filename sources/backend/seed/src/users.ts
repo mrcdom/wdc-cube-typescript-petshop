@@ -5,7 +5,7 @@
  * each unit has a manager, receptionist, cashier, veterinarian and groomer.
  */
 import { DEMO_USERS, type DemoUser, type User } from 'petshop-shared-api';
-import { hueOf, initialsOf } from '../rules/user/user_avatar';
+import { hueOf, initialsOf } from 'petshop-backend-domain';
 
 const MORE_USERS: readonly DemoUser[] = [
   { login: 'fernanda', name: 'Fernanda Lima', profile: 'manager', unitIds: [2, 3] },
