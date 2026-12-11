@@ -23,17 +23,17 @@ const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
 
 describe('lista de pets', () => {
   it('partida a frio com filtros; espécie e porte fora da lista saem do endereço', async () => {
-    let h = await startWithApi('/loja/pets/lista?peb=gato&pec=P&pee=grade', server);
+    let h = await startWithApi('/loja/pets/lista?peb=cat&pec=S&pee=grade', server);
     const list = listOf(h);
-    expect(h.history.token).toBe('/loja/pets/lista?peb=gato&pec=P&pee=grade');
+    expect(h.history.token).toBe('/loja/pets/lista?peb=cat&pec=S&pee=grade');
     expect(list.view).toBe('grade');
     expect(list.error).toBeUndefined();
     expect(list.pets.length).toBeGreaterThan(0);
-    expect(list.pets.every((pet) => pet.speciesId === 'gato' && pet.size === 'P')).toBe(true);
+    expect(list.pets.every((pet) => pet.speciesId === 'cat' && pet.size === 'S')).toBe(true);
     expect(list.pets[0]!.photoUrl).toMatch(/^http:\/\/petshop\.test\/api\/(img\/pet\/\d+\.svg|arquivos\/\d+)$/);
     h.release();
 
-    h = await startWithApi('/loja/pets/lista?peb=dragao&pec=XL&pee=lista', server);
+    h = await startWithApi('/loja/pets/lista?peb=dragao&pec=XXL&pee=lista', server);
     expect(h.history.token).toBe('/loja/pets/lista');
     expect(listOf(h).pets).toHaveLength(25);
     h.release();
@@ -49,18 +49,18 @@ describe('lista de pets', () => {
     expect(h.history.token).toBe('/loja/pets/lista?pee=grade');
     expect(server.count('GET /pets?')).toBe(loads);
     expect(list.pets).toBe(cards);
-    await list.onSpecies('cao');
+    await list.onSpecies('dog');
     await drain(h);
-    await list.onSize('G');
+    await list.onSize('L');
     await drain(h);
     await list.onPage(3);
     await drain(h);
-    expect(h.history.token).toBe('/loja/pets/lista?peb=cao&pec=G&ped=3&pee=grade');
-    expect(list.pets.every((pet) => pet.speciesId === 'cao' && pet.size === 'G')).toBe(true);
+    expect(h.history.token).toBe('/loja/pets/lista?peb=dog&pec=L&ped=3&pee=grade');
+    expect(list.pets.every((pet) => pet.speciesId === 'dog' && pet.size === 'L')).toBe(true);
     // filtro novo volta à página 1
     await list.onSize('M');
     await drain(h);
-    expect(h.history.token).toBe('/loja/pets/lista?peb=cao&pec=M&pee=grade');
+    expect(h.history.token).toBe('/loja/pets/lista?peb=dog&pec=M&pee=grade');
     h.release();
   });
 

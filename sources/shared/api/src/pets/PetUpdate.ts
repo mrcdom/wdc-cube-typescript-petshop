@@ -14,7 +14,7 @@ export class PetUpdate extends RestAction<PetUpdate.Outcome> {
     method: 'PUT',
     path: '/pets/:id',
   };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
   /** O pet. */
   id(id: number): this {

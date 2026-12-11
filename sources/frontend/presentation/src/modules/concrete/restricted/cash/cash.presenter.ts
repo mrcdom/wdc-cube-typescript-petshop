@@ -24,7 +24,7 @@ export async function registersOf(unitId: number, date?: string): Promise<CashSu
   return (await new CashRegisterQuery().unit(unitId).date(date).run(apiSession())).registers;
 }
 /** Perfis que operam o caixa (a API recusa os outros). */
-const OPERATORS = ['gerente', 'caixa'];
+const OPERATORS = ['manager', 'cashier'];
 
 /** Tela do caixa. */
 export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
@@ -209,8 +209,8 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     scope.registerId = register?.id ?? 0;
     scope.opening = register?.opening ?? 0;
     scope.cashSales = register?.cashSales ?? 0;
-    scope.supplies = register ? movementTotal(register.movements, 'suprimento') : 0;
-    scope.withdrawals = register ? movementTotal(register.movements, 'sangria') : 0;
+    scope.supplies = register ? movementTotal(register.movements, 'top_up') : 0;
+    scope.withdrawals = register ? movementTotal(register.movements, 'withdrawal') : 0;
     scope.expected = register?.expected ?? 0;
     scope.closing = register?.closing ?? null;
     scope.difference = register?.difference ?? null;

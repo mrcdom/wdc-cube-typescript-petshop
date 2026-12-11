@@ -67,7 +67,7 @@ describe('sales por ações', () => {
     const session = await signIn();
     const created = await new SaleCreate().unit(1).customer(null).run(session);
     expect(created.status).toBe(201);
-    expect(created.sale).toMatchObject({ unitId: 1, status: 'rascunho', items: [] });
+    expect(created.sale).toMatchObject({ unitId: 1, status: 'draft', items: [] });
     const id = created.sale.id;
 
     const { sale: cart } = await new SaleGet().id(id).run(session);
@@ -75,7 +75,7 @@ describe('sales por ações', () => {
     const services = (await (await fetch(`${BASE}/servicos`, { headers: { Authorization: `Bearer ${session.token}` } })).json()) as { id: number }[];
     const { sale: filled } = await new SaleUpdate()
       .id(id)
-      .items([{ kind: 'servico', refId: services[0]!.id, quantity: 1, discount: 0 }])
+      .items([{ kind: 'service', refId: services[0]!.id, quantity: 1, discount: 0 }])
       .run(session);
     expect(filled.items).toHaveLength(1);
 
@@ -85,7 +85,7 @@ describe('sales por ações', () => {
       .run(session);
     expect(paid.status).toBe(202);
     const task = await finished(session, paid.taskId);
-    expect(task).toMatchObject({ kind: 'pagamento', done: true, result: { saleId: id, status: 'paga' } });
+    expect(task).toMatchObject({ kind: 'payment', done: true, result: { saleId: id, status: 'paid' } });
     expect(task.error).toBeUndefined();
 
     const again = await failureOf(
@@ -135,7 +135,7 @@ describe('sales por ações', () => {
     expect(empty.is(PaymentAuthorize.Errors.NoItems)).toBe(true);
 
     const { sale: cancelled } = await new SaleUpdate().id(sale.id).cancel().run(session);
-    expect(cancelled.status).toBe('cancelada');
+    expect(cancelled.status).toBe('cancelled');
     const twice = await failureOf(new SaleUpdate().id(sale.id).cancel().run(session));
     expect(twice.is(SaleUpdate.Errors.AlreadyCancelled)).toBe(true);
     expect(twice.is(SaleUpdate.Errors.DraftOnly)).toBe(false); // mesmo estado e código, outra reason
@@ -160,12 +160,12 @@ describe('cash por ações', () => {
     const high = await failureOf(
       new CashMovementCreate()
         .id(open.id)
-        .kind('sangria')
+        .kind('withdrawal')
         .amount(register.expected + 1)
         .run(session),
     );
     expect(high.is(CashMovementCreate.Errors.WithdrawalTooHigh)).toBe(true);
-    const supply = await new CashMovementCreate().id(open.id).kind('suprimento').amount(1000).note('troco').run(session);
+    const supply = await new CashMovementCreate().id(open.id).kind('top_up').amount(1000).note('troco').run(session);
     expect(supply.status).toBe(201);
     expect(supply.register.expected).toBe(register.expected + 1000);
 

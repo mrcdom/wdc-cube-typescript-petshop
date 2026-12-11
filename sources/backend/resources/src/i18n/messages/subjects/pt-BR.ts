@@ -136,11 +136,11 @@ export const subjectsPtBR = {
     pets: 'Pets atendidos',
     size: 'Porte {size}',
     methods: {
-      dinheiro: 'Dinheiro',
+      cash: 'Dinheiro',
       pix: 'Pix',
-      debito: 'Débito',
-      credito: 'Crédito',
-      fiado: 'Fiado',
+      debit: 'Débito',
+      credit: 'Crédito',
+      on_account: 'Fiado',
     },
   },
   receipt: {
@@ -157,11 +157,11 @@ export const subjectsPtBR = {
     cancelled: 'VENDA CANCELADA',
     noFiscal: 'Documento sem valor fiscal (demonstração).',
     methods: {
-      dinheiro: 'Dinheiro',
+      cash: 'Dinheiro',
       pix: 'Pix',
-      debito: 'Cartão de débito',
-      credito: 'Cartão de crédito',
-      fiado: 'Fiado (conta do cliente)',
+      debit: 'Cartão de débito',
+      credit: 'Cartão de crédito',
+      on_account: 'Fiado (conta do cliente)',
     },
   },
 };

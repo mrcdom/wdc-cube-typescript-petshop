@@ -29,7 +29,7 @@ export class VisitQueryResource extends VisitQuery {
     if (to < from) throw fail(VisitQuery.Errors.RangeOrder, 'schedule.rangeOrder');
     if (dayNumber(to) - dayNumber(from) > MAX_RANGE_DAYS) throw fail(VisitQuery.Errors.RangeMax, 'schedule.rangeMax', { days: MAX_RANGE_DAYS });
     // banho e tosa vê a própria agenda
-    const professionalId = user.profile === 'banho_tosa' ? user.id : queryId(q, 'profissional');
+    const professionalId = user.profile === 'groomer' ? user.id : queryId(q, 'profissional');
     const category = queryText(q, 'tipo');
     const statuses = queryText(q, 'situacao')?.split(',').filter(Boolean);
     const last = addDays(to, 1);

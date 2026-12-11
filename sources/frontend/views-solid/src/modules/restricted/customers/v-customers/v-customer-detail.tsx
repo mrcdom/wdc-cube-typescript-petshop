@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Badge, Button, TabBar, type Tone } from '../../../../components/ui';
 
-const SITUATION_TONES: Record<string, Tone> = { ativo: 'ok', inativo: 'neutral', devedor: 'danger' };
+const SITUATION_TONES: Record<string, Tone> = { active: 'ok', inactive: 'neutral', debtor: 'danger' };
 
 function initials(name: string): string {
   return name

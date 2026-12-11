@@ -62,7 +62,7 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
     <div class="stack">
       <div class="row">
         <strong>{s.number}</strong>
-        <Badge tone={s.status === 'recebido' ? 'ok' : s.status === 'enviado' ? 'warn' : 'neutral'}>{s.statusLabel}</Badge>
+        <Badge tone={s.status === 'received' ? 'ok' : s.status === 'sent' ? 'warn' : 'neutral'}>{s.statusLabel}</Badge>
         <span class="muted">{[s.supplierName, s.unitName, s.createdAt].filter(Boolean).join(' · ')}</span>
       </div>
       <Show when={s.editable}>
@@ -99,7 +99,7 @@ export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element
         <span class="order-total">{s.totalLabel}</span>
         <div class="spacer" />
         <Button onClick={() => void s.onClose()}>{t('suppliers.order.close')}</Button>
-        <Show when={s.status === 'rascunho'}>
+        <Show when={s.status === 'draft'}>
           <Button disabled={!s.canSave} onClick={() => void s.onSave()}>
             {t('suppliers.order.saveDraft')}
           </Button>

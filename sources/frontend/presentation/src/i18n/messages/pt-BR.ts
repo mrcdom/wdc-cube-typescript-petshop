@@ -41,11 +41,11 @@ export const ptBR = {
     range: '{min} a {max}',
   },
   profiles: {
-    gerente: 'Gerente',
-    recepcao: 'Recepção',
-    veterinario: 'Veterinário',
-    banho_tosa: 'Banho e tosa',
-    caixa: 'Caixa',
+    manager: 'Gerente',
+    receptionist: 'Recepção',
+    veterinarian: 'Veterinário',
+    groomer: 'Banho e tosa',
+    cashier: 'Caixa',
   },
   sections: {
     painel: 'Painel',

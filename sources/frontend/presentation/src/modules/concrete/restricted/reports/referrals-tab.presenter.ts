@@ -17,7 +17,7 @@ export class ReferralsTab extends ReportTabPresenter<ReferralsReportScope> {
   }
 
   protected fetch({ unit, period }: TabContext) {
-    return loadReport<ReferralsReport>('indicacoes', unit, period);
+    return loadReport<ReferralsReport>('referrals', unit, period);
   }
 
   protected fill(data: unknown): void {

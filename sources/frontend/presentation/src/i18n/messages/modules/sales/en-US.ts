@@ -8,20 +8,20 @@ import type { pt } from './pt-BR';
 
 export const en = {
   method: {
-    dinheiro: 'Cash',
+    cash: 'Cash',
     pix: 'Pix',
-    debito: 'Debit',
-    credito: 'Credit',
-    fiado: 'On credit',
+    debit: 'Debit',
+    credit: 'Credit',
+    on_account: 'On credit',
   },
   status: {
-    rascunho: 'Open',
-    paga: 'Paid',
-    cancelada: 'Canceled',
+    draft: 'Open',
+    paid: 'Paid',
+    cancelled: 'Canceled',
   },
   kind: {
-    produto: 'Product',
-    servico: 'Service',
+    product: 'Product',
+    service: 'Service',
   },
   payment: '{method} · {total}',
   paymentInstallments: '{method} {count}x of {amount} · {total}',

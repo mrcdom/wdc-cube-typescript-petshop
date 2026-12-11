@@ -38,7 +38,7 @@ export class ProductQuery extends RestAction<ProductQuery.Outcome> {
     return this;
   }
 
-  /** Situação do estoque (`alerta` = baixo ou zerado). */
+  /** Situação do estoque (`alert` = baixo ou zerado). */
   stock(stock: StockFilter | undefined): this {
     this.queryParams['estoque'] = stock;
     return this;
@@ -46,7 +46,7 @@ export class ProductQuery extends RestAction<ProductQuery.Outcome> {
 
   /** Só ativos (`true`), só inativos (`false`) ou todos. */
   active(active: boolean | undefined): this {
-    this.queryParams['ativo'] = active === undefined ? undefined : active ? 1 : 0;
+    this.queryParams['active'] = active === undefined ? undefined : active ? 1 : 0;
     return this;
   }
 

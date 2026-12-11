@@ -110,7 +110,7 @@ describe('montagem do pedido', () => {
 
   it('rota e perfis são estáticos da ação', () => {
     expect(UnitUpdate.route).toEqual({ method: 'PUT', path: '/unidades/:id' });
-    expect(UnitUpdate.profiles).toEqual(['gerente']);
+    expect(UnitUpdate.profiles).toEqual(['manager']);
     expect(SessionCreate.profiles).toBe('public');
     expect(UserGet.profiles).toBeUndefined();
     expect(new UserGet().definition).toBe(UserGet);

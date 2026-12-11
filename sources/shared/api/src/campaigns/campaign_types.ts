@@ -8,7 +8,7 @@ import type { CustomerRow } from '../customers/customer_types';
 import { restError, RestErrors } from '../rest_error';
 
 /** Situações de uma campanha. */
-export const CAMPAIGN_STATUSES = ['rascunho', 'agendada', 'enviada'] as const;
+export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sent'] as const;
 /** Situação de uma campanha. */
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
 

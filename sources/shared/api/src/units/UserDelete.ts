@@ -11,7 +11,7 @@ import { UnitErrors } from './unit_types';
 /** Exclui um usuário. */
 export class UserDelete extends RestAction<UserDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/usuarios/:id' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O usuário. */
   id(id: number): this {

@@ -46,7 +46,7 @@ export class VisitCardScope extends Scope {
   /** Faixa do cartão entre os sobrepostos da coluna, e quantas faixas há. */
   @observe() lane = 0;
   @observe() lanes = 1;
-  @observe() status: VisitStatus = 'agendado';
+  @observe() status: VisitStatus = 'scheduled';
   /** Cor do tipo de serviço. */
   @observe() color = '#888888';
   /** Valor em centavos. */

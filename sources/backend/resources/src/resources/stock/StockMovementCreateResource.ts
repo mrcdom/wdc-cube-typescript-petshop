@@ -23,8 +23,8 @@ export class StockMovementCreateResource extends StockMovementCreate {
     const unitId = int(body, 'unitId', { label: 'Unidade' });
     await assertUnit(caller, unitId);
     const productId = (await findProduct(caller, int(body, 'productId', { label: 'Produto' }))).id;
-    const kind = oneOf(body, 'kind', ['entrada', 'saida', 'ajuste'] as const, { label: 'Tipo' });
-    const quantity = int(body, 'quantity', { label: 'Quantidade', min: kind === 'ajuste' ? -100_000 : 1, max: 100_000 });
+    const kind = oneOf(body, 'kind', ['in', 'out', 'adjustment'] as const, { label: 'Tipo' });
+    const quantity = int(body, 'quantity', { label: 'Quantidade', min: kind === 'adjustment' ? -100_000 : 1, max: 100_000 });
     if (quantity === 0) throw fail(StockMovementCreate.Errors.QuantityZero, 'catalog.quantityZero');
     return this.outcome({ level: await moveStock(caller, productId, unitId, kind, quantity) }, 201);
   }

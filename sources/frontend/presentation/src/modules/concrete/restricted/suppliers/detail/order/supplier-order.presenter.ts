@@ -132,11 +132,11 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
 
   protected async onSend(): Promise<void> {
     if (!(await this.save())) return;
-    await this.advance('enviado', t('suppliers.order.sent'));
+    await this.advance('sent', t('suppliers.order.sent'));
   }
 
   protected async onReceive(): Promise<void> {
-    await this.advance('recebido', t('suppliers.order.received'));
+    await this.advance('received', t('suppliers.order.received'));
   }
 
   /** Volta à ficha, como ela está. */
@@ -225,7 +225,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
           scope.order = undefined;
           this.updateHistory();
         }
-        scope.status = order?.status ?? 'rascunho';
+        scope.status = order?.status ?? 'draft';
         scope.createdAt = order ? formatDate(order.createdAt) : '';
         scope.items = (order?.items ?? []).map((item): OrderItem => ({
           productId: item.productId,

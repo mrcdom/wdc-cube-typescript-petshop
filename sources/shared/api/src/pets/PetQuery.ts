@@ -3,7 +3,7 @@
  *
  * `GET /pets` — página de pets, com busca (nome, tutor, raça, espécie), espécie, porte e tutor.
  *
- *   const { page } = await new PetQuery().species('gato').size(25).sort([{ field: 'name', desc: false }]).run(session);
+ *   const { page } = await new PetQuery().species('cat').size(25).sort([{ field: 'name', desc: false }]).run(session);
  */
 import { RestAction } from '../rest_action';
 import { type Page, type PageSize, type RestOutcome, type RestReply, type RestResponse, type RestRoute, type SortTerm } from '../rest_types';

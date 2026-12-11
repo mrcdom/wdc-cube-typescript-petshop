@@ -123,24 +123,24 @@ describe('pets por ações', () => {
   it('lista, inclui (201), altera, vacinas, prontuário, fotos, genealogia e exclui (204)', async () => {
     const ana = await signIn('ana');
     const { page } = await new PetQuery()
-      .species('gato')
+      .species('cat')
       .page(0)
       .size(50)
       .sort([{ field: 'name', desc: false }])
       .run(ana);
-    expect(page.items.every((p) => p.speciesId === 'gato')).toBe(true);
+    expect(page.items.every((p) => p.speciesId === 'cat')).toBe(true);
     const { species } = await new SpeciesQuery().run(ana);
-    expect(species.some((s) => s.id === 'gato' && s.petCount > 0)).toBe(true);
-    const { breeds } = await new BreedQuery().species('gato').run(ana);
-    expect(breeds.every((b) => b.speciesId === 'gato')).toBe(true);
+    expect(species.some((s) => s.id === 'cat' && s.petCount > 0)).toBe(true);
+    const { breeds } = await new BreedQuery().species('cat').run(ana);
+    expect(breeds.every((b) => b.speciesId === 'cat')).toBe(true);
     const owner = page.items[0]!.customerId;
     const created = await new PetCreate()
       .fields({
         customerId: owner,
         name: 'Bolinha',
-        speciesId: 'gato',
+        speciesId: 'cat',
         breedId: null,
-        size: 'P',
+        size: 'S',
         sex: 'F',
         coat: '',
         birth: null,

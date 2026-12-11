@@ -12,7 +12,7 @@ import { CampaignErrors, type Campaign, type CampaignDraft, type CampaignStatus 
 /** Cria uma campanha. */
 export class CampaignCreate extends RestAction<CampaignCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/campanhas' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos da campanha; substitui o corpo. */
   fields(fields: CampaignCreate.Fields): this {

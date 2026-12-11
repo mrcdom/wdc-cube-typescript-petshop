@@ -5,8 +5,8 @@
  */
 export const pt = {
   title: 'Produtos',
-  stockFilters: { ok: 'Em dia', baixo: 'Abaixo do mínimo', zerado: 'Zerado', alerta: 'Com alerta (baixo ou zerado)' },
-  stockStatus: { ok: 'Em dia', baixo: 'Baixo', zerado: 'Zerado' },
+  stockFilters: { ok: 'Em dia', low: 'Abaixo do mínimo', out_of_stock: 'Zerado', alert: 'Com alerta (baixo ou zerado)' },
+  stockStatus: { ok: 'Em dia', low: 'Baixo', out_of_stock: 'Zerado' },
   count: '{count, plural, =1 {1 produto} other {{qty} produtos}}',
   tagCount: '{qty} produtos',
   list: {
@@ -123,7 +123,7 @@ export const pt = {
   },
   categories: {
     title: 'Categorias',
-    relations: { e_um: 'é um', compativel_com: 'compatível com' },
+    relations: { is_a: 'é um', compatible_with: 'compatível com' },
     contains: 'contém',
     alreadyRelated: '“{from}” já tem relação com “{to}”.',
     relationCreated: 'Relação criada: {from} {relation} {to}.',

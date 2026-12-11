@@ -14,11 +14,11 @@ afterEach(() => vi.restoreAllMocks());
 describe('vendas: a lista', () => {
   it('a frio: filtros, página e ordem do endereço vão à API; o endereço volta igual', async () => {
     const list = mockList(() => pageOf([summary(1)], 1, 40));
-    const h = await start('/loja/vendas?vda=mes&vdb=2&vdc=pix&vdd=2&vde=total:desc');
+    const h = await start('/loja/vendas?vda=month&vdb=2&vdc=pix&vdd=2&vde=total:desc');
     const sales = screenOf(h) as SalesScope;
     expect(sales).toBeInstanceOf(SalesScope);
-    expect(h.history.token).toBe('/loja/vendas?vda=mes&vdb=2&vdc=pix&vdd=2&vde=total:desc');
-    expect(list).toHaveBeenCalledWith({ unitId: 1, period: 'mes', sellerId: 2, method: 'pix', page: 1, size: 25, sort: [{ field: 'total', desc: true }] });
+    expect(h.history.token).toBe('/loja/vendas?vda=month&vdb=2&vdc=pix&vdd=2&vde=total:desc');
+    expect(list).toHaveBeenCalledWith({ unitId: 1, period: 'month', sellerId: 2, method: 'pix', page: 1, size: 25, sort: [{ field: 'total', desc: true }] });
     expect(sales.rows[0]).toMatchObject({ id: 1, atLabel: '03/12/2026 14:05', methodsLabel: 'Pix', statusLabel: 'Paga' });
     expect(sales.summaryLabel).toBe('40 vendas · R$ 123,45 recebidos');
     // vendedores: só os que vendem, da unidade
@@ -51,15 +51,15 @@ describe('vendas: a lista', () => {
 
     await sales.onSelectMethod(4); // crédito
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credito');
+    expect(h.history.token).toBe('/loja/vendas?vdc=credit');
 
     await sales.onGridRequest({ sort: [{ field: 'customerName', desc: false }], page: 1 });
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credito&vde=customerName:asc');
+    expect(h.history.token).toBe('/loja/vendas?vdc=credit&vde=customerName:asc');
 
     await sales.onSelectPage(2);
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credito&vdd=2&vde=customerName:asc');
+    expect(h.history.token).toBe('/loja/vendas?vdc=credit&vdd=2&vde=customerName:asc');
 
     // coluna que não ordena é descartada; a ordem padrão volta a ficar fora do endereço
     await sales.onGridRequest({
@@ -70,12 +70,12 @@ describe('vendas: a lista', () => {
       page: 2,
     });
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credito');
-    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [], page: 0, method: 'credito' }));
+    expect(h.history.token).toBe('/loja/vendas?vdc=credit');
+    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [], page: 0, method: 'credit' }));
 
-    await sales.periodPicker!.onPick('hoje');
+    await sales.periodPicker!.onPick('today');
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vda=hoje&vdc=credito');
+    expect(h.history.token).toBe('/loja/vendas?vda=today&vdc=credit');
     h.release();
   });
 
@@ -146,10 +146,10 @@ describe('vendas: exportação CSV', () => {
       summary(7, {
         total: 123450,
         customerName: 'Silva; Filhos "Ltda"',
-        payments: [{ method: 'credito', amount: 123450, installments: 3 }],
-        methods: ['credito'],
+        payments: [{ method: 'credit', amount: 123450, installments: 3 }],
+        methods: ['credit'],
       }),
-      summary(8, { total: 5, customerName: '', status: 'cancelada' }),
+      summary(8, { total: 5, customerName: '', status: 'cancelled' }),
     ]);
     expect(csv.startsWith('﻿')).toBe(true);
     expect(csv.slice(1).split('\r\n')).toEqual([
@@ -165,13 +165,13 @@ describe('vendas: exportação CSV', () => {
     const rows = mockAction(SaleExport, () => ({ rows: { items: [summary(1), summary(2)], total: 2, sum: 24690 } }));
     const saved: { name: string; content: Blob }[] = [];
     FileSaver.INSTANCE.install((name, content) => saved.push({ name, content }));
-    const h = await start('/loja/vendas?vda=hoje&vdc=pix&vde=total:asc&vdd=2');
+    const h = await start('/loja/vendas?vda=today&vdc=pix&vde=total:asc&vdd=2');
     const sales = screenOf(h) as SalesScope;
     await sales.onExportCsv();
     await h.settle();
-    expect(rows).toHaveBeenCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ periodo: 'hoje', forma: 'pix', sort: 'total:asc' }) }));
+    expect(rows).toHaveBeenCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ periodo: 'today', forma: 'pix', sort: 'total:asc' }) }));
     expect(saved).toHaveLength(1);
-    expect(saved[0]!.name).toBe('vendas-hoje.csv');
+    expect(saved[0]!.name).toBe('vendas-today.csv');
     expect(saved[0]!.content.type).toBe('text/csv;charset=utf-8');
     const text = await saved[0]!.content.text();
     expect(text.split('\r\n')).toHaveLength(4);

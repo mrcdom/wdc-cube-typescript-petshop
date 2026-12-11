@@ -17,7 +17,7 @@ export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome> {
     method: 'POST',
     path: '/pets/:id/fotos',
   };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario', 'banho_tosa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian', 'groomer'] satisfies Profile[];
 
   /** O pet. */
   id(id: number): this {

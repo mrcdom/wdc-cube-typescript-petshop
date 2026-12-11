@@ -49,7 +49,7 @@ describe('situação do tutor no repositório', () => {
   it('critério: os mesmos tutores da situação calculada no serviço', async () => {
     const { data } = await open();
     const rows = await reference(data);
-    for (const situation of ['ativo', 'inativo', 'devedor'] as const) {
+    for (const situation of ['active', 'inactive', 'debtor'] as const) {
       const expected = rows.filter((r) => r.situation === situation).map((r) => r.id);
       expect(expected.length, situation).toBeGreaterThan(5);
       const criteria = new CustomerCriteria().on(TODAY).situation().eq(situation);
@@ -60,8 +60,8 @@ describe('situação do tutor no repositório', () => {
       expect(await data.customers.count(criteria)).toBe(expected.length);
     }
     const some = rows.slice(0, 300).map((r) => r.id);
-    const notActive = await data.customers.list(new CustomerCriteria().on(TODAY).customerId().in(some).situation().ne('ativo').unitId().eq(2));
-    expect(notActive.map((c) => c.id)).toEqual(rows.filter((r) => some.includes(r.id) && r.situation !== 'ativo' && r.unitId === 2).map((r) => r.id));
+    const notActive = await data.customers.list(new CustomerCriteria().on(TODAY).customerId().in(some).situation().ne('active').unitId().eq(2));
+    expect(notActive.map((c) => c.id)).toEqual(rows.filter((r) => some.includes(r.id) && r.situation !== 'active' && r.unitId === 2).map((r) => r.id));
   });
 
   it('ordem: situação, saldo e cadastro, com o desempate pelo id', async () => {
@@ -88,10 +88,10 @@ describe('situação do tutor no repositório', () => {
 
   it('a situação acompanha as gravações (atendimento de hoje torna ativo)', async () => {
     const { data } = await open();
-    const inactive = (await data.customers.list(new CustomerCriteria().on(TODAY).situation().eq('inativo').unitId().eq(1)))[0]!;
+    const inactive = (await data.customers.list(new CustomerCriteria().on(TODAY).situation().eq('inactive').unitId().eq(1)))[0]!;
     const [pet] = await data.pets.list(new PetCriteria().customerId().eq(inactive.id));
     if (!pet) throw new Error('tutor inativo sem pet na semente');
-    const active = () => data.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id).situation().eq('ativo'));
+    const active = () => data.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id).situation().eq('active'));
     expect(await active()).toBe(0);
     await data.transactions.required(async () => {
       await data.visits.create({
@@ -118,26 +118,26 @@ describe('GET /tutores com a situação na consulta', () => {
     const client = await signedIn(testApi(store));
     const cases: { query: string; filter?: (r: CustomerRow) => boolean; sort?: string }[] = [
       { query: '' },
-      { query: 'situacao=devedor', filter: (r) => r.situation === 'devedor' },
-      { query: 'situacao=inativo&sort=name:asc&page=2', filter: (r) => r.situation === 'inativo' },
-      { query: 'situacao=ativo&unidade=2&sort=balance:asc', filter: (r) => r.situation === 'ativo' && r.unitId === 2, sort: 'balance:asc' },
+      { query: 'situacao=debtor', filter: (r) => r.situation === 'debtor' },
+      { query: 'situacao=inactive&sort=name:asc&page=2', filter: (r) => r.situation === 'inactive' },
+      { query: 'situacao=active&unidade=2&sort=balance:asc', filter: (r) => r.situation === 'active' && r.unitId === 2, sort: 'balance:asc' },
       { query: 'sort=situation:asc', sort: 'situation:asc' },
       { query: 'sort=situation:desc&page=3&size=50', sort: 'situation:desc' },
       { query: 'sort=situation:asc,name:desc&page=5', sort: 'situation:asc,name:desc' },
       { query: 'sort=createdAt:desc,situation:asc&size=100&page=7', sort: 'createdAt:desc,situation:asc' },
       { query: 'sort=petCount:desc,situation:asc&page=1', sort: 'petCount:desc,situation:asc' },
-      { query: 'situacao=ativo&sort=unitName:asc,cpf:desc', filter: (r) => r.situation === 'ativo', sort: 'unitName:asc,cpf:desc' },
+      { query: 'situacao=active&sort=unitName:asc,cpf:desc', filter: (r) => r.situation === 'active', sort: 'unitName:asc,cpf:desc' },
       {
         query: 'q=silva&sort=situation:desc',
         filter: (r) => text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'),
         sort: 'situation:desc',
       },
       {
-        query: 'q=silva&situacao=inativo',
-        filter: (r) => r.situation === 'inativo' && text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'),
+        query: 'q=silva&situacao=inactive',
+        filter: (r) => r.situation === 'inactive' && text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'),
       },
-      { query: 'situacao=devedor&sort=balance:asc&page=999', filter: (r) => r.situation === 'devedor', sort: 'balance:asc' },
-      { query: 'situacao=devedor&unidade=4&sort=id:asc', filter: (r) => r.situation === 'devedor' && r.unitId === 4, sort: 'id:asc' },
+      { query: 'situacao=debtor&sort=balance:asc&page=999', filter: (r) => r.situation === 'debtor', sort: 'balance:asc' },
+      { query: 'situacao=debtor&unidade=4&sort=id:asc', filter: (r) => r.situation === 'debtor' && r.unitId === 4, sort: 'id:asc' },
     ];
     for (const { query, filter, sort } of cases) {
       const params = new URLSearchParams(query);

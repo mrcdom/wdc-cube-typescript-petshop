@@ -43,7 +43,7 @@ export class BasketTab extends ReportTabPresenter<BasketReportScope> {
 
   protected fetch({ unit, period }: TabContext) {
     const product = this.product();
-    return loadReport<BasketReport>('comprados-juntos', unit, period, product || undefined);
+    return loadReport<BasketReport>('bought-together', unit, period, product || undefined);
   }
 
   protected fill(data: unknown): void {

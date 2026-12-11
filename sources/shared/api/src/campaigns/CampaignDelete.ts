@@ -11,7 +11,7 @@ import { CampaignErrors } from './campaign_types';
 /** Exclui uma campanha. */
 export class CampaignDelete extends RestAction<CampaignDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/campanhas/:id' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** A campanha. */
   id(id: number): this {

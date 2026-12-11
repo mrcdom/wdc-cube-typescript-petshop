@@ -136,11 +136,11 @@ export const subjectsItIT = {
     pets: 'Animali serviti',
     size: 'Taglia {size}',
     methods: {
-      dinheiro: 'Contanti',
+      cash: 'Contanti',
       pix: 'Pix',
-      debito: 'Debito',
-      credito: 'Credito',
-      fiado: 'A credito',
+      debit: 'Debito',
+      credit: 'Credito',
+      on_account: 'A credito',
     },
   },
   receipt: {
@@ -157,11 +157,11 @@ export const subjectsItIT = {
     cancelled: 'VENDITA ANNULLATA',
     noFiscal: 'Documento senza valore fiscale (demo).',
     methods: {
-      dinheiro: 'Contanti',
+      cash: 'Contanti',
       pix: 'Pix',
-      debito: 'Carta di debito',
-      credito: 'Carta di credito',
-      fiado: 'A credito (conto del cliente)',
+      debit: 'Carta di debito',
+      credit: 'Carta di credito',
+      on_account: 'A credito (conto del cliente)',
     },
   },
 };

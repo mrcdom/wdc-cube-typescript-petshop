@@ -89,21 +89,21 @@ const allergies = (list: readonly Text[]): Text => compose((l) => list.map((a) =
 
 /** Peso típico em gramas por espécie e porte. */
 function typicalWeight(speciesId: string, size: AnimalSize, breed: BreedSeed | undefined): number {
-  if (speciesId === 'cao') return { P: 5500, M: 14000, G: 30000, GG: 52000 }[size];
-  if (speciesId === 'gato') return size === 'M' ? 6500 : 4300;
-  if (speciesId === 'ave') return breed?.name.pt === 'Cacatua' ? 600 : breed?.group.pt === 'Outras' ? 400 : 90;
-  if (speciesId === 'roedor') return breed?.group.pt === 'Lagomorfos' ? 2000 : breed?.name.pt === 'Chinchila' ? 600 : breed?.name.pt === 'Furão' ? 1200 : 150;
-  if (speciesId === 'reptil') return size === 'M' ? 4000 : 700;
+  if (speciesId === 'dog') return { S: 5500, M: 14000, L: 30000, XL: 52000 }[size];
+  if (speciesId === 'cat') return size === 'M' ? 6500 : 4300;
+  if (speciesId === 'bird') return breed?.name.pt === 'Cacatua' ? 600 : breed?.group.pt === 'Outras' ? 400 : 90;
+  if (speciesId === 'rodent') return breed?.group.pt === 'Lagomorfos' ? 2000 : breed?.name.pt === 'Chinchila' ? 600 : breed?.name.pt === 'Furão' ? 1200 : 150;
+  if (speciesId === 'reptile') return size === 'M' ? 4000 : 700;
   return 15;
 }
 
 const AGE_DAYS: Record<string, [number, number]> = {
-  cao: [70, 5000],
-  gato: [70, 5500],
-  ave: [120, 3000],
-  roedor: [60, 1300],
-  reptil: [200, 6000],
-  peixe: [60, 900],
+  dog: [70, 5000],
+  cat: [70, 5500],
+  bird: [120, 3000],
+  rodent: [60, 1300],
+  reptile: [200, 6000],
+  fish: [60, 900],
 };
 
 /** Gera os pets (ids em ordem de nascimento: os pais vêm antes dos filhos). */
@@ -120,7 +120,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
     const species = SPECIES.find((s) => s.id === speciesId)!;
     const breeds = breedsOf.get(speciesId)!;
     // SRD é comum entre cães e gatos
-    const srd = (speciesId === 'cao' || speciesId === 'gato') && rng.chance(speciesId === 'cao' ? 0.28 : 0.55);
+    const srd = (speciesId === 'dog' || speciesId === 'cat') && rng.chance(speciesId === 'dog' ? 0.28 : 0.55);
     const breed = srd ? rng.pick(breeds.filter((b) => b.group === SRD_GROUP)) : rng.pick(breeds.filter((b) => b.group !== SRD_GROUP));
     const sex = rng.chance(0.5) ? 'M' : 'F';
     const [minAge, maxAge] = AGE_DAYS[speciesId]!;
@@ -134,7 +134,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
       const back = i * rng.int(30, 75) + rng.int(0, 20);
       if (back > ageDays - 30) continue;
       const age = ageDays - back;
-      const growth = Math.min(1, 0.25 + age / (speciesId === 'cao' && (size === 'G' || size === 'GG') ? 540 : 365));
+      const growth = Math.min(1, 0.25 + age / (speciesId === 'dog' && (size === 'L' || size === 'XL') ? 540 : 365));
       weights.push({ date: addDays(ctx.anchor, -back), grams: Math.max(5, Math.round((adult * growth * (0.97 + rng.next() * 0.06)) / 10) * 10) });
     }
     return {
@@ -147,7 +147,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
       sex,
       ...columns('coat', rng.pick(species.coats)),
       birth,
-      neutered: rng.chance(speciesId === 'cao' ? 0.55 : speciesId === 'gato' ? 0.75 : 0.05),
+      neutered: rng.chance(speciesId === 'dog' ? 0.55 : speciesId === 'cat' ? 0.75 : 0.05),
       weights,
       photoIds: [],
       mainPhotoId: null,
@@ -164,7 +164,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
     const pet: Pet = { ...draft, id: index + 1 };
     const pool = byBreed.get(pet.breedId!) ?? [];
     const breed = BREEDS[pet.breedId! - 1]!;
-    if ((pet.speciesId === 'cao' || pet.speciesId === 'gato') && breed.group !== SRD_GROUP && rng.chance(0.35)) {
+    if ((pet.speciesId === 'dog' || pet.speciesId === 'cat') && breed.group !== SRD_GROUP && rng.chance(0.35)) {
       const limit = dayNumber(pet.birth!) - 365;
       const older = pool.filter((p) => dayNumber(p.birth!) <= limit && dayNumber(p.birth!) >= limit - 3000);
       const fathers = older.filter((p) => p.sex === 'M');
@@ -181,13 +181,13 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
 
 const RABIES = tx('Rabies', 'Antirrábica', 'Antirabbica');
 const VACCINES: Record<string, readonly (readonly [Text, number])[]> = {
-  cao: [
+  dog: [
     [tx('Canine distemper (V10)', 'V10 (polivalente)', 'Cimurro e polivalente (V10)'), 0.85],
     [RABIES, 0.8],
     [tx('Kennel cough', 'Gripe canina', 'Tosse dei canili'), 0.4],
     [tx('Giardia', 'Giárdia', 'Giardia'), 0.25],
   ],
-  gato: [
+  cat: [
     [tx('Feline panleukopenia (FVRCP)', 'V5 (polivalente felina)', 'Trivalente felina (V5)'), 0.8],
     [RABIES, 0.7],
     [tx('FeLV', 'FeLV', 'FeLV'), 0.35],

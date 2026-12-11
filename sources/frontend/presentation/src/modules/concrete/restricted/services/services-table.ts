@@ -8,7 +8,7 @@ import { t } from '../../../../i18n/i18n';
 import { SIZES, type AnimalSize, type Service } from '../../../../domain/index';
 
 /** Categorias de serviço que o endereço aceita (as mesmas da API). */
-export const SERVICE_CATEGORY_IDS = ['banho', 'tosa', 'banho_tosa', 'estetica', 'consulta', 'vacina', 'hospedagem'] as const;
+export const SERVICE_CATEGORY_IDS = ['bath', 'grooming', 'bath_grooming', 'beauty_care', 'consultation', 'vaccination', 'boarding'] as const;
 
 /** Categoria de serviço. */
 export type ServiceCategoryId = (typeof SERVICE_CATEGORY_IDS)[number];
@@ -21,17 +21,17 @@ export type ServiceField = (typeof EDITABLE_FIELDS)[number];
 
 /** Nome de cada porte, para o título da coluna. */
 export const SIZE_LABELS: Record<AnimalSize, string> = {
-  get P() {
-    return t('services.sizes.P');
+  get S() {
+    return t('services.sizes.S');
   },
   get M() {
     return t('services.sizes.M');
   },
-  get G() {
-    return t('services.sizes.G');
+  get L() {
+    return t('services.sizes.L');
   },
-  get GG() {
-    return t('services.sizes.GG');
+  get XL() {
+    return t('services.sizes.XL');
   },
 };
 
@@ -49,10 +49,10 @@ export interface ServiceGridRow {
   categoryName: string;
   color: string;
   minutes: number;
-  P: number;
+  S: number;
   M: number;
-  G: number;
-  GG: number;
+  L: number;
+  XL: number;
   /** Campos com alteração não gravada (a grade os destaca). */
   changed: ServiceField[];
 }
@@ -74,10 +74,10 @@ export function serviceGridRow(service: Service, categoryName: string, edit: Ser
     categoryName,
     color: service.color,
     minutes,
-    P: price('P'),
+    S: price('S'),
     M: price('M'),
-    G: price('G'),
-    GG: price('GG'),
+    L: price('L'),
+    XL: price('XL'),
     changed,
   };
 }

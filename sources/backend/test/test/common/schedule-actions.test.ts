@@ -60,24 +60,24 @@ describe('schedule por ações', () => {
     const fields = { unitId: 1, petId: 1, serviceIds: [26], professionalId: slot.professionalId, start: slot.start, notes: '' };
     const created = await new VisitCreate().fields(fields).run(session);
     expect(created.status).toBe(201);
-    expect(created.visit).toMatchObject({ status: 'agendado', end: slot.end });
+    expect(created.visit).toMatchObject({ status: 'scheduled', end: slot.end });
     const overlap = await failureOf(new VisitCreate().fields({ ...fields, petId: 2 }).run(session));
     expect(overlap.is(VisitCreate.Errors.Overlap)).toBe(true);
     expect(overlap.reason).toBe('schedule.overlap');
 
     const { visits } = await new VisitQuery().unit(1).from(day).professional(slot.professionalId).run(session);
-    const other = visits.find((v) => v.id !== created.visit.id && v.status !== 'cancelado' && v.category !== 'hospedagem')!;
+    const other = visits.find((v) => v.id !== created.visit.id && v.status !== 'cancelled' && v.category !== 'boarding')!;
     const moved = await failureOf(new VisitUpdate().id(created.visit.id).start(other.start).run(session));
     expect(moved.is(VisitUpdate.Errors.Overlap)).toBe(true);
     const noted = await new VisitUpdate().id(created.visit.id).notes('Cuidado.').run(session);
     expect(noted.visit.notes).toBe('Cuidado.');
 
-    const refused = await failureOf(new VisitEventCreate().id(created.visit.id).status('entregue').run(session));
+    const refused = await failureOf(new VisitEventCreate().id(created.visit.id).status('picked_up').run(session));
     expect(refused.is(VisitEventCreate.Errors.Transition)).toBe(true);
-    const confirmed = await new VisitEventCreate().id(created.visit.id).status('confirmado').run(session);
+    const confirmed = await new VisitEventCreate().id(created.visit.id).status('confirmed').run(session);
     expect(confirmed.status).toBe(201);
-    expect(confirmed.visit.events.map((e) => e.status)).toEqual(['agendado', 'confirmado']);
-    expect((await new VisitGet().id(created.visit.id).run(session)).visit.status).toBe('confirmado');
+    expect(confirmed.visit.events.map((e) => e.status)).toEqual(['scheduled', 'confirmed']);
+    expect((await new VisitGet().id(created.visit.id).run(session)).visit.status).toBe('confirmed');
   });
 
   it('agenda: erros com reason (intervalo, inexistente, serviços)', async () => {
@@ -100,17 +100,17 @@ describe('schedule por ações', () => {
     const session = await signIn();
     const { categories } = await new ServiceCategoryQuery().run(session);
     expect(categories.length).toBeGreaterThan(0);
-    const { services } = await new ServiceQuery().category('banho').run(session);
+    const { services } = await new ServiceQuery().category('bath').run(session);
     expect(services.length).toBeGreaterThan(0);
-    expect(services.every((s) => s.category === 'banho')).toBe(true);
-    const prices = { P: 1000, M: 2000, G: 3000, GG: 4000 };
-    const created = await new ServiceCreate().fields({ category: 'banho', name: 'Hidratação', minutes: 40, prices }).run(session);
+    expect(services.every((s) => s.category === 'bath')).toBe(true);
+    const prices = { S: 1000, M: 2000, L: 3000, XL: 4000 };
+    const created = await new ServiceCreate().fields({ category: 'bath', name: 'Hidratação', minutes: 40, prices }).run(session);
     expect(created.status).toBe(201);
     expect(created.service.color).toMatch(/^#/);
     const updated = await new ServiceUpdate().id(created.service.id).minutes(50).run(session);
     expect(updated.service.minutes).toBe(50);
-    const saved = await new ServicePriceUpdate().prices([{ id: created.service.id, prices: { ...prices, P: 1100 } }]).run(session);
-    expect(saved.services[0]!.prices.P).toBe(1100);
+    const saved = await new ServicePriceUpdate().prices([{ id: created.service.id, prices: { ...prices, S: 1100 } }]).run(session);
+    expect(saved.services[0]!.prices.S).toBe(1100);
 
     const missing = await failureOf(new ServiceUpdate().id(999_999).minutes(50).run(session));
     expect(missing.is(ServiceUpdate.Errors.NotFound)).toBe(true);

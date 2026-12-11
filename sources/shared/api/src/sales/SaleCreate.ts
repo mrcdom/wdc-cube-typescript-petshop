@@ -13,7 +13,7 @@ import { SaleErrors, type SaleDetail } from './sale_types';
 /** Abre um rascunho. */
 export class SaleCreate extends RestAction<SaleCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/vendas' };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** A unidade. */
   unit(unitId: number): this {

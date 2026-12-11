@@ -100,7 +100,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     scope.onSelectTab = this.action(this.onSelectTab);
     scope.onCalculate = this.action(this.onCalculate);
     scope.onSave = this.action(async () => this.save(this.scope.status as CampaignStatus));
-    scope.onSchedule = this.action(async () => this.save('agendada'));
+    scope.onSchedule = this.action(async () => this.save('scheduled'));
     scope.onAskDelete = this.action(async () => {
       this.scope.confirmingDelete = true;
     });
@@ -126,7 +126,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.title = t('campaigns.editor.newTitle');
     this.scope.subject = '';
     this.scope.html = newHtml();
-    this.scope.status = 'rascunho';
+    this.scope.status = 'draft';
     this.bannerId(null);
     this.scope.bannerUrl = '';
     this.showAudience('marketing=1');
@@ -250,7 +250,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       this.scope.campaignId = saved.id;
       this.show(saved);
       this.say(
-        status === 'agendada' ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) }) : t('campaigns.editor.draftSaved'),
+        status === 'scheduled' ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) }) : t('campaigns.editor.draftSaved'),
       );
       if (created) this.updateHistory(); // a campanha nova ganhou id: a identidade mudou
       this.listScreen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)

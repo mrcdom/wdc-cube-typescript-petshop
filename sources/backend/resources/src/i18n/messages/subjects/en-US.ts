@@ -136,11 +136,11 @@ export const subjectsEnUS = {
     pets: 'Pets served',
     size: 'Size {size}',
     methods: {
-      dinheiro: 'Cash',
+      cash: 'Cash',
       pix: 'Pix',
-      debito: 'Debit',
-      credito: 'Credit',
-      fiado: 'Store credit',
+      debit: 'Debit',
+      credit: 'Credit',
+      on_account: 'Store credit',
     },
   },
   receipt: {
@@ -157,11 +157,11 @@ export const subjectsEnUS = {
     cancelled: 'SALE CANCELLED',
     noFiscal: 'Not a tax document (demo).',
     methods: {
-      dinheiro: 'Cash',
+      cash: 'Cash',
       pix: 'Pix',
-      debito: 'Debit card',
-      credito: 'Credit card',
-      fiado: 'Store credit (customer account)',
+      debit: 'Debit card',
+      credit: 'Credit card',
+      on_account: 'Store credit (customer account)',
     },
   },
 };

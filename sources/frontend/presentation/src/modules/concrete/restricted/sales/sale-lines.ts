@@ -37,7 +37,7 @@ export function saleItemLineOf(item: SaleItemDetail, index: number): SaleItemLin
     kind: item.kind,
     refId: item.refId,
     name: item.name,
-    kindLabel: item.kind === 'produto' ? t('sales.kind.produto') : t('sales.kind.servico'),
+    kindLabel: item.kind === 'product' ? t('sales.kind.product') : t('sales.kind.service'),
     quantity: item.quantity,
     price: item.price,
     priceLabel: formatMoney(item.price),

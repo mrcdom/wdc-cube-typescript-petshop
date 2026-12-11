@@ -45,10 +45,10 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
       width: '110px',
       cell: (r) => edit(r, 'minutes', t('services.colMinutes'), formatMinutes(r.minutes)),
     },
-    { id: 'P', header: t('services.sizes.P'), align: 'right', width: '120px', cell: (r) => edit(r, 'P', t('services.sizePrices.P'), reais(r.P)) },
+    { id: 'S', header: t('services.sizes.S'), align: 'right', width: '120px', cell: (r) => edit(r, 'S', t('services.sizePrices.S'), reais(r.S)) },
     { id: 'M', header: t('services.sizes.M'), align: 'right', width: '120px', cell: (r) => edit(r, 'M', t('services.sizePrices.M'), reais(r.M)) },
-    { id: 'G', header: t('services.sizes.G'), align: 'right', width: '120px', cell: (r) => edit(r, 'G', t('services.sizePrices.G'), reais(r.G)) },
-    { id: 'GG', header: t('services.sizes.GG'), align: 'right', width: '120px', cell: (r) => edit(r, 'GG', t('services.sizePrices.GG'), reais(r.GG)) },
+    { id: 'L', header: t('services.sizes.L'), align: 'right', width: '120px', cell: (r) => edit(r, 'L', t('services.sizePrices.L'), reais(r.L)) },
+    { id: 'XL', header: t('services.sizes.XL'), align: 'right', width: '120px', cell: (r) => edit(r, 'XL', t('services.sizePrices.XL'), reais(r.XL)) },
   ];
   const tabValue = (id: string | undefined) => id ?? '*';
   return (

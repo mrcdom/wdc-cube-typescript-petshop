@@ -214,7 +214,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
         return new PetVaccinesTabPresenter(this);
       case 'prontuario':
         return new PetNotesTabPresenter(this);
-      case 'peso':
+      case 'weight':
         return new PetWeightTabPresenter(this);
       case 'genealogia':
         return new PetPedigreeTabPresenter(this);

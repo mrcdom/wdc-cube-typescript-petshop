@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * `PATCH /vendas/:id` — troca os itens e/ou o cliente do rascunho (a lista de itens vai inteira), ou cancela a venda
- * (`status: 'cancelada'`: rascunho descartado, ou venda paga estornada pelo gerente). Devolve a venda.
+ * (`status: 'cancelled'`: rascunho descartado, ou venda paga estornada pelo gerente). Devolve a venda.
  *
  *   const { sale } = await new SaleUpdate().id(7).items(items).run(session);
  *   await new SaleUpdate().id(7).cancel().run(session);
@@ -15,7 +15,7 @@ import { SaleErrors, type SaleDetail, type SaleItemInput } from './sale_types';
 /** Troca os itens e/ou o cliente do rascunho. */
 export class SaleUpdate extends RestAction<SaleUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PATCH', path: '/vendas/:id' };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** A venda. */
   id(id: number): this {
@@ -35,7 +35,7 @@ export class SaleUpdate extends RestAction<SaleUpdate.Outcome> {
 
   /** Cancela (ou estorna) a venda. */
   cancel(): this {
-    return this.bodyField('status', 'cancelada');
+    return this.bodyField('status', 'cancelled');
   }
 
   /** O corpo inteiro; substitui o corpo. */
@@ -58,7 +58,7 @@ export namespace SaleUpdate {
   export interface Fields {
     items?: readonly SaleItemInput[] | undefined;
     customerId?: number | null | undefined;
-    status?: 'cancelada' | undefined;
+    status?: 'cancelled' | undefined;
   }
 
   export interface Outcome extends RestOutcome {

@@ -10,38 +10,38 @@ import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-const summary = (id: number, status: Campaign['status'] = 'rascunho'): CampaignSummary => ({
+const summary = (id: number, status: Campaign['status'] = 'draft'): CampaignSummary => ({
   id,
   title: `Campanha ${id}`,
   html: '<p>oi</p>',
   bannerId: id,
-  audienceFilter: 'especie=gato;marketing=1',
+  audienceFilter: 'species=cat;marketing=1',
   status,
-  recipientCount: status === 'rascunho' ? 0 : 1234,
+  recipientCount: status === 'draft' ? 0 : 1234,
   bannerUrl: `img/banner/${id}.svg`,
 });
 
-const full = (id: number, status: Campaign['status'] = 'rascunho'): Campaign => {
+const full = (id: number, status: Campaign['status'] = 'draft'): Campaign => {
   const { recipientCount: _count, bannerUrl: _url, ...rest } = summary(id, status);
-  return { ...rest, recipientIds: status === 'rascunho' ? [] : [1, 2, 3] };
+  return { ...rest, recipientIds: status === 'draft' ? [] : [1, 2, 3] };
 };
 
 async function start(location: string) {
   const list = mockAction(CampaignQuery, (action) => {
     const status = action.queryParams['situacao'];
-    return { campaigns: [summary(1), summary(2, 'enviada')].filter((c) => !status || c.status === status) };
+    return { campaigns: [summary(1), summary(2, 'sent')].filter((c) => !status || c.status === status) };
   });
   const get = mockAction(CampaignGet, (action) => {
     const id = Number(action.pathParams['id']);
-    return { campaign: full(id, id === 2 ? 'enviada' : 'rascunho') };
+    return { campaign: full(id, id === 2 ? 'sent' : 'draft') };
   });
-  const saved = (id: number, draft: CampaignDraft) => ({ campaign: { ...full(id), ...draft, recipientIds: draft.status === 'agendada' ? [5, 6] : [] } });
+  const saved = (id: number, draft: CampaignDraft) => ({ campaign: { ...full(id), ...draft, recipientIds: draft.status === 'scheduled' ? [5, 6] : [] } });
   const create = mockAction(CampaignCreate, (action) => saved(99, action.body as CampaignDraft));
   const update = mockAction(CampaignUpdate, (action) => saved(Number(action.pathParams['id']), action.body as CampaignDraft));
   const remove = mockAction(CampaignDelete, () => ({}));
   const audience = mockAction(CampaignAudience, () => ({
     preview: {
-      audienceFilter: 'especie=gato',
+      audienceFilter: 'species=cat',
       total: 321,
       sample: [
         {
@@ -58,21 +58,21 @@ async function start(location: string) {
           unitId: 1,
           createdAt: '2026-01-01T10:00',
           unitName: 'São Paulo',
-          situation: 'ativo' as const,
+          situation: 'active' as const,
           petCount: 2,
         },
       ],
     },
   }));
-  const h = await startPetshop(location, { session: sessionOf('gerente') });
+  const h = await startPetshop(location, { session: sessionOf('manager') });
   return { h, list, get, create, update, remove, audience, screen: () => screenOf(h) as CampaignsScope };
 }
 
 describe('campanhas', () => {
   it('lista: filtro no endereço, linhas com público em palavras', async () => {
-    const { h, list, screen } = await start('/loja/campanhas?cma=enviada');
-    expect(h.history.token).toBe('/loja/campanhas?cma=enviada');
-    expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { situacao: 'enviada' } }));
+    const { h, list, screen } = await start('/loja/campanhas?cma=sent');
+    expect(h.history.token).toBe('/loja/campanhas?cma=sent');
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { situacao: 'sent' } }));
     const row = screen().rows[0]!;
     expect(row.title).toBe('Campanha 2');
     expect(row.audience).toBe('Gatos · só quem aceita e-mail');
@@ -132,7 +132,7 @@ describe('campanhas', () => {
     await editor.onSave();
     await h.settle();
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ body: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'especie=cao;marketing=1', status: 'rascunho' }) }),
+      expect.objectContaining({ body: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'species=dog;marketing=1', status: 'draft' }) }),
     );
     expect(h.history.token).toBe('/loja/campanhas/editor?eda=99');
     expect(editor.message).toBe('Rascunho salvo.');
@@ -158,7 +158,7 @@ describe('campanhas', () => {
     const editor = h.scope.dialog as CampaignEditorScope;
     await editor.onCalculate();
     await h.settle();
-    expect(audience).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { audienceFilter: 'especie=gato;marketing=1' } }));
+    expect(audience).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { audienceFilter: 'species=cat;marketing=1' } }));
     expect(editor.audienceLabel).toBe('321 tutores recebem esta campanha.');
     expect(editor.recipients.map((r) => r.name)).toEqual(['Ana']);
     editor.onSyncTestIds([7]);

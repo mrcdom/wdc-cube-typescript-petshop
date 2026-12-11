@@ -45,7 +45,7 @@ export const pt = {
   openProduct: 'Abrir o produto',
   movement: {
     title: 'Movimentar estoque',
-    kinds: { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste' },
+    kinds: { in: 'Entrada', out: 'Saída', adjustment: 'Ajuste' },
     diffError: 'Diferença diferente de zero (pode ser negativa).',
     quantityError: 'Quantidade inteira maior que zero.',
     noStock: 'Não há estoque para isso (há {qty}).',

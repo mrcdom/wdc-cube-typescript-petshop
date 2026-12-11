@@ -24,7 +24,7 @@ const PRODUCT_SORT: Sortable<ProductRow> = {
   active: (r) => r.active,
 };
 
-const STOCK_FILTERS = ['ok', 'baixo', 'zerado', 'alerta'] as const;
+const STOCK_FILTERS = ['ok', 'low', 'out_of_stock', 'alert'] as const;
 
 /** Faixa de preço `a..b` em reais (como o endereço leva), em centavos. */
 function readPriceRange(raw: string | undefined): [number, number] | undefined {
@@ -50,7 +50,7 @@ export class ProductQueryResource extends ProductQuery {
     const tags = (queryText(query, 'tags') ?? '').split(',').filter(Boolean);
     const range = readPriceRange(queryText(query, 'preco'));
     const stock = queryChoice(query, 'estoque', STOCK_FILTERS);
-    const active = queryText(query, 'ativo');
+    const active = queryText(query, 'active');
     const supplierId = queryId(query, 'fornecedor');
     const search = textFilter<ProductRow>(queryText(query, 'q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
     // em cache até o catálogo ou o estoque mudar
@@ -62,7 +62,7 @@ export class ProductQueryResource extends ProductQuery {
         (!inCategory || inCategory.has(r.categoryId)) &&
         tags.every((t) => r.tags.includes(t)) &&
         (!range || (r.price >= range[0] && r.price <= range[1])) &&
-        (!stock || (stock === 'alerta' ? r.stockStatus !== 'ok' : r.stockStatus === stock)) &&
+        (!stock || (stock === 'alert' ? r.stockStatus !== 'ok' : r.stockStatus === stock)) &&
         (active === undefined || r.active === (active === '1' || active === 'true')) &&
         (supplierId === undefined || r.supplierId === supplierId) &&
         (!search || search(r)),

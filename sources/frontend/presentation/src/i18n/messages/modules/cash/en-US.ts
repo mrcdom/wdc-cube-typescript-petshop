@@ -10,8 +10,8 @@ export const en = {
   noDifference: 'no difference',
   today: '{day} (today)',
   movement: {
-    sangria: 'Withdrawal',
-    suprimento: 'Top-up',
+    withdrawal: 'Withdrawal',
+    top_up: 'Top-up',
   },
   open: 'Open',
   closed: 'Closed',

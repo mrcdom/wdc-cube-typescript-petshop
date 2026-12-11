@@ -11,7 +11,7 @@ describe('sessão', () => {
     const response = await client.call('POST', '/sessao', { login: ' Ana ', password: DEMO_PASSWORD });
     expect(response.status).toBe(200);
     const session = (await response.json()) as UserSession;
-    expect(session.user).toMatchObject({ login: 'ana', profile: 'gerente', initials: 'AR', unitIds: [1, 2, 3, 4] });
+    expect(session.user).toMatchObject({ login: 'ana', profile: 'manager', initials: 'AR', unitIds: [1, 2, 3, 4] });
     expect(session.units.map((unit) => unit.state)).toEqual(['SP', 'SP', 'PR', 'MG']);
     client.token = session.token;
     expect((await client.json<UserSession>('GET', '/sessao')).user.login).toBe('ana');

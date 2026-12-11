@@ -8,8 +8,8 @@ import type { pt } from './pt-BR';
 
 export const en = {
   title: 'Services',
-  sizes: { P: 'Small', M: 'Medium', G: 'Large', GG: 'Giant' },
-  sizePrices: { P: 'Small price', M: 'Medium price', G: 'Large price', GG: 'Giant price' },
+  sizes: { S: 'Small', M: 'Medium', L: 'Large', XL: 'Giant' },
+  sizePrices: { S: 'Small price', M: 'Medium price', L: 'Large price', XL: 'Giant price' },
   minutes: '{minutes} min',
   hours: '{hours}h',
   hoursMinutes: '{hours}h {minutes}min',

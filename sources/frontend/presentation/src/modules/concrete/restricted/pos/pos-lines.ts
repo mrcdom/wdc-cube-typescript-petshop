@@ -11,7 +11,7 @@ import type { ProductRow } from 'petshop-shared-api';
 export type PosProductHit = Pick<ProductRow, 'id' | 'name' | 'sku' | 'ean' | 'price' | 'stock' | 'active' | 'categoryName'>;
 
 /** Categorias de serviço vendidas no balcão (hospedagem tem fluxo próprio). */
-const COUNTER_CATEGORIES_EXCLUDED = ['hospedagem'];
+const COUNTER_CATEGORIES_EXCLUDED = ['boarding'];
 
 /** Quantos atalhos de serviço o PDV mostra. */
 export const SHORTCUT_COUNT = 8;
@@ -20,7 +20,7 @@ export const SHORTCUT_COUNT = 8;
 export interface SearchHit {
   /** `p<id>` ou `s<id>`: id da linha. */
   readonly key: string;
-  readonly kind: 'produto' | 'servico';
+  readonly kind: 'product' | 'service';
   readonly refId: number;
   readonly name: string;
   /** SKU e categoria, ou a duração do serviço. */
@@ -58,7 +58,7 @@ export function productHitOf(product: PosProductHit): SearchHit {
   const available = product.active && product.stock > 0;
   return {
     key: `p${product.id}`,
-    kind: 'produto',
+    kind: 'product',
     refId: product.id,
     name: product.name,
     detail: `${product.sku} · ${product.categoryName}`,
@@ -73,7 +73,7 @@ export function productHitOf(product: PosProductHit): SearchHit {
 export function serviceHitOf(service: Service, size: AnimalSize): SearchHit {
   return {
     key: `s${service.id}`,
-    kind: 'servico',
+    kind: 'service',
     refId: service.id,
     name: service.name,
     detail: t('pos.serviceDetail', { minutes: String(service.minutes), size }),

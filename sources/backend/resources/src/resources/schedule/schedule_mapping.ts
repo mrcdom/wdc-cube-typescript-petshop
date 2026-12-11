@@ -21,11 +21,11 @@ import { int, oneOf, str } from '../../validate';
 
 // :: Atendimentos
 
-const blocks = async (data: PetshopData, visit: Pick<Visit, 'serviceIds'>) => (await data.services.fetchById(visit.serviceIds[0]!))?.category !== 'hospedagem';
+const blocks = async (data: PetshopData, visit: Pick<Visit, 'serviceIds'>) => (await data.services.fetchById(visit.serviceIds[0]!))?.category !== 'boarding';
 
 /** Atendimentos não cancelados do profissional (base de `overlapping`). */
 export function activeVisitsOf(data: PetshopData, professionalId: number): Promise<Visit[]> {
-  return data.visits.list(new VisitCriteria().professionalId().eq(professionalId).status().ne('cancelado'));
+  return data.visits.list(new VisitCriteria().professionalId().eq(professionalId).status().ne('cancelled'));
 }
 
 /** Atendimento do mesmo profissional que se sobrepõe ao intervalo, se houver (`visits`: os de `activeVisitsOf`). */
@@ -66,7 +66,7 @@ export async function checkSlot(
 ): Promise<string> {
   const unit = (await data.units.fetchById(unitId))!;
   const profile = CATEGORY_PROFILE[services[0]!.category];
-  if (professional.profile !== profile && !(profile === 'recepcao' && professional.profile === 'gerente')) {
+  if (professional.profile !== profile && !(profile === 'receptionist' && professional.profile === 'manager')) {
     throw fail(ScheduleErrors.NotProvided, 'schedule.notProvided', { professional: professional.name, service: services[0]!.name.toLowerCase() });
   }
   const date = start.slice(0, 10);
@@ -78,9 +78,9 @@ export async function checkSlot(
   const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
   const begin = absMinutes(start);
   const dayStart = dayNumber(date) * 1440;
-  const end = Math.min(begin + minutes, profile === 'recepcao' ? dayStart + hours[1] : Infinity);
+  const end = Math.min(begin + minutes, profile === 'receptionist' ? dayStart + hours[1] : Infinity);
   if (begin < dayStart + hours[0] || end > dayStart + hours[1]) throw fail(ScheduleErrors.OutsideHours, 'schedule.outsideHours');
-  if (profile !== 'recepcao') {
+  if (profile !== 'receptionist') {
     const other = await overlapping(data, await activeVisitsOf(data, professional.id), begin, end, ignoreId);
     if (other)
       throw fail(ScheduleErrors.Overlap, 'schedule.overlap', { professional: professional.name, start: other.start.slice(11), end: other.end.slice(11) });

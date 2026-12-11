@@ -126,7 +126,7 @@ export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetD
   private clear(): void {
     const s = this.scope;
     s.name = '';
-    s.speciesId = 'cao';
+    s.speciesId = 'dog';
     s.breedId = null;
     s.size = 'M';
     s.sex = 'M';

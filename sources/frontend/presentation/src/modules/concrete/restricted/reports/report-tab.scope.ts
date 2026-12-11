@@ -106,7 +106,7 @@ export class TreeReportScope extends ReportTabScope {
   /** Explicação do gráfico. */
   @observe() caption = '';
   /** Qual gráfico (a view escolhe o widget). */
-  @observe() kind: 'catalogo' | 'estoque' | 'pets' = 'catalogo';
+  @observe() kind: 'catalog' | 'estoque' | 'pets' = 'catalog';
 }
 
 /** Uma semana dos atendimentos por categoria. */

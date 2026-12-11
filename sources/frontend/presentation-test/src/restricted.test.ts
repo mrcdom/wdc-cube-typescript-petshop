@@ -14,13 +14,13 @@ import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('entrada', () => {
+describe('in', () => {
   it.each([
-    ['gerente', '/loja/painel', DashboardScope],
-    ['recepcao', '/loja/agenda', ScheduleScope],
-    ['veterinario', '/loja/agenda', ScheduleScope],
-    ['banho_tosa', '/loja/agenda', ScheduleScope],
-    ['caixa', '/loja/pdv', PosScope],
+    ['manager', '/loja/painel', DashboardScope],
+    ['receptionist', '/loja/agenda', ScheduleScope],
+    ['veterinarian', '/loja/agenda', ScheduleScope],
+    ['groomer', '/loja/agenda', ScheduleScope],
+    ['cashier', '/loja/pdv', PosScope],
   ] as const)('%s entra em %s', async (profile, token, Screen) => {
     const h = await startPetshop('', { session: sessionOf(profile) });
     expect(h.history.token).toBe(token);
@@ -30,7 +30,7 @@ describe('entrada', () => {
   });
 
   it('a casca mostra o usuário e só as seções do perfil, com a atual marcada', async () => {
-    const h = await startPetshop('/loja/agenda', { session: sessionOf('recepcao') });
+    const h = await startPetshop('/loja/agenda', { session: sessionOf('receptionist') });
     const shell = h.scope.body as RestrictedScope;
     expect(shell.userName).toBe('Ana Ribeiro');
     expect(shell.profileLabel).toBe('Recepção');
@@ -40,14 +40,14 @@ describe('entrada', () => {
   });
 
   it('seção fora do perfil redireciona à entrada do perfil, sem o parâmetro dela', async () => {
-    const h = await startPetshop('/loja/configuracoes?cga=usuarios', { session: sessionOf('recepcao') });
+    const h = await startPetshop('/loja/configuracoes?cga=usuarios', { session: sessionOf('receptionist') });
     expect(h.history.token).toBe('/loja/agenda');
     expect(screenOf(h)).toBeInstanceOf(ScheduleScope);
     h.release();
   });
 
   it('o menu leva à seção (o conceito abre a lista)', async () => {
-    const h = await startPetshop('/loja/agenda', { session: sessionOf('gerente') });
+    const h = await startPetshop('/loja/agenda', { session: sessionOf('manager') });
     const shell = h.scope.body as RestrictedScope;
     await shell.menu.find((item) => item.label === 'Tutores')!.onSelect();
     await h.settle();

@@ -7,7 +7,7 @@
 import { restError, RestErrors } from '../rest_error';
 
 /** Porte do animal (também a chave da tabela de preços). */
-export const SIZES = ['P', 'M', 'G', 'GG'] as const;
+export const SIZES = ['S', 'M', 'L', 'XL'] as const;
 /** Porte do animal. */
 export type AnimalSize = (typeof SIZES)[number];
 

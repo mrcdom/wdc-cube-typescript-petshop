@@ -33,7 +33,7 @@ describe('Accept-Language', () => {
   it('todas as mensagens compilam em todos os idiomas', () => {
     const keys = (node: object, prefix = ''): string[] =>
       Object.entries(node).flatMap(([k, v]) => (typeof v === 'string' ? [`${prefix}${k}`] : keys(v as object, `${prefix}${k}.`)));
-    const values = { field: 'X', min: 1, max: 2, id: 3, count: 2, parent: 'father', sex: 'M', size: 'P', paid: money(100), total: money(200) };
+    const values = { field: 'X', min: 1, max: 2, id: 3, count: 2, parent: 'father', sex: 'M', size: 'S', paid: money(100), total: money(200) };
     for (const locale of LOCALES) for (const key of keys(ptBR)) expect(() => Translator.of(locale).t(key as MessageKey, values)).not.toThrow();
     expect(Translator.of('en-US').t('sales.draftsPending', { count: 1 })).toBe('There is 1 draft sale; finish them or send "force": true.');
     expect(Translator.of('pt-BR').t('sales.paymentSum', { paid: money(1050), total: money(123450) })).toBe(
@@ -85,7 +85,7 @@ describe('Accept-Language', () => {
 
   it('o recibo segue o idioma; os dados ficam como estão', async () => {
     const client = await signedIn();
-    const { items } = await client.json<{ items: { id: number }[] }>('GET', '/vendas?situacao=paga');
+    const { items } = await client.json<{ items: { id: number }[] }>('GET', '/vendas?situacao=paid');
     const receipt = async (language?: string) =>
       (await client.call('GET', `/vendas/${items[0]!.id}/recibo`, undefined, { headers: language ? { 'Accept-Language': language } : {} })).text();
     const pt = await receipt();

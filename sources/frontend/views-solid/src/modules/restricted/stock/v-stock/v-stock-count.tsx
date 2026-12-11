@@ -31,7 +31,7 @@ export function StockCountView(props: ViewProps<StockCountScope>): Element {
       align: 'right',
       width: '100px',
       value: (r) => r.diff ?? '',
-      cell: (r) => <strong class={r.diff ? (r.diff < 0 ? 'stock-zerado' : 'stock-ok') : undefined}>{r.diffText}</strong>,
+      cell: (r) => <strong class={r.diff ? (r.diff < 0 ? 'stock-out_of_stock' : 'stock-ok') : undefined}>{r.diffText}</strong>,
     },
   ];
   return (

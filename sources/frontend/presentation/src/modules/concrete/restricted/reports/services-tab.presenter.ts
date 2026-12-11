@@ -17,7 +17,7 @@ export class ServicesTab extends ReportTabPresenter<ServicesReportScope> {
   }
 
   protected async fetch({ unit, period }: TabContext) {
-    return Promise.all([loadReport<TreeReport>('servicos-receita', unit, period), loadReport<TableReport>('atendimentos-semana', unit, period)]);
+    return Promise.all([loadReport<TreeReport>('service-revenue', unit, period), loadReport<TableReport>('visits-by-weekday', unit, period)]);
   }
 
   protected fill(data: unknown): void {

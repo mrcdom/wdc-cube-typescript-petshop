@@ -12,7 +12,7 @@ import { UnitErrors, type User, type UserDraft } from './unit_types';
 /** Inclui um usuário. */
 export class UserCreate extends RestAction<UserCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/usuarios' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos do usuário (`login` obrigatório aqui); substitui o corpo. */
   fields(fields: UserCreate.Fields): this {

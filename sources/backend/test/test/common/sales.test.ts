@@ -25,31 +25,31 @@ describe('vendas: carrinho', () => {
   it('o serviço reenviado sem porte mantém o preço do porte escolhido', async () => {
     const client = await signedIn(undefined, 'ana');
     const services = await client.json<{ id: number; prices: Record<string, number> }[]>('GET', '/servicos');
-    const service = services.find((s) => s.prices['G']! !== s.prices['M'])!;
+    const service = services.find((s) => s.prices['L']! !== s.prices['M'])!;
     const sale = await client.json<{ id: number }>('POST', '/vendas', { unitId: 1 }, 201);
     const first = await client.json<{ items: { price: number }[] }>('PATCH', `/vendas/${sale.id}`, {
-      items: [{ kind: 'servico', refId: service.id, quantity: 1, size: 'G' }],
+      items: [{ kind: 'service', refId: service.id, quantity: 1, size: 'L' }],
     });
-    expect(first.items[0]!.price).toBe(service.prices['G']);
+    expect(first.items[0]!.price).toBe(service.prices['L']);
     const again = await client.json<{ items: { price: number; quantity: number }[] }>('PATCH', `/vendas/${sale.id}`, {
-      items: [{ kind: 'servico', refId: service.id, quantity: 2 }],
+      items: [{ kind: 'service', refId: service.id, quantity: 2 }],
     });
-    expect(again.items[0]).toMatchObject({ price: service.prices['G'], quantity: 2 });
+    expect(again.items[0]).toMatchObject({ price: service.prices['L'], quantity: 2 });
     // um serviço novo, sem porte, vale o M
     const added = await client.json<{ items: { price: number }[] }>('PATCH', `/vendas/${sale.id}`, {
       items: [
-        { kind: 'servico', refId: service.id, quantity: 2 },
-        { kind: 'servico', refId: service.id, quantity: 1 },
+        { kind: 'service', refId: service.id, quantity: 2 },
+        { kind: 'service', refId: service.id, quantity: 1 },
       ],
     });
-    expect(added.items.map((i) => i.price)).toEqual([service.prices['G'], service.prices['M']]);
+    expect(added.items.map((i) => i.price)).toEqual([service.prices['L'], service.prices['M']]);
   });
 
   it('o recibo mostra a forma de pagamento por extenso', async () => {
     const client = await signedIn();
     const services = await client.json<{ id: number; category: string }[]>('GET', '/servicos');
     const sale = await client.json<{ id: number }>('POST', '/vendas', { unitId: 1 }, 201);
-    const cart = await client.json<{ total: number }>('PATCH', `/vendas/${sale.id}`, { items: [{ kind: 'servico', refId: services[0]!.id, quantity: 1 }] });
+    const cart = await client.json<{ total: number }>('PATCH', `/vendas/${sale.id}`, { items: [{ kind: 'service', refId: services[0]!.id, quantity: 1 }] });
     await client.json('POST', `/vendas/${sale.id}/pagamentos`, { payments: [{ method: 'pix', amount: cart.total }] }, 202);
     const html = await (await client.call('GET', `/vendas/${sale.id}/recibo`)).text();
     expect(html).toContain('Pix:');

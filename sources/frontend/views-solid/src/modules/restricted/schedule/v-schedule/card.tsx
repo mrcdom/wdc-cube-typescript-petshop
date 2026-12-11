@@ -51,7 +51,7 @@ export function Card(props: { card: VisitCardScope; dayStart: number }): Element
           class="visit-menu"
           label="⋯"
           ariaLabel={t('schedule.card.status', { pet: v.petName })}
-          actions={v.steps.map((step) => ({ label: step.label, danger: step.status === 'cancelado', onSelect: () => void v.onAdvance(step.status) }))}
+          actions={v.steps.map((step) => ({ label: step.label, danger: step.status === 'cancelled', onSelect: () => void v.onAdvance(step.status) }))}
         />
       </Show>
     </div>

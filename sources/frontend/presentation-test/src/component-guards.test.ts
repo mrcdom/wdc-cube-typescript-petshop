@@ -32,7 +32,7 @@ async function expectReported(h: Harness, run: () => Promise<unknown>, boom: Err
 describe('guarda das funções do dono nos componentes', () => {
   it('seletor de período (painel): a falha de onPeriod é relatada', async () => {
     mockAction(DashboardGet, () => new Promise(() => {})); // os dados não importam aqui
-    const h = await startPetshop('/loja/painel', { session: sessionOf('gerente') });
+    const h = await startPetshop('/loja/painel', { session: sessionOf('manager') });
     const boom = new Error('falha no dono (período)');
     const owner = failOwner(DashboardPresenter.prototype, 'onPeriod', boom);
     const picker = (screenOf(h) as DashboardScope).periodPicker!;
@@ -44,7 +44,7 @@ describe('guarda das funções do dono nos componentes', () => {
   it('seletor de tutor (PDV): as falhas de onChange e de onClear são relatadas', async () => {
     mockAction(ServiceQuery, () => ({ services: [] }));
     mockAction(CustomerQuery, () => ({ page: { items: [{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never], total: 1, page: 0, size: 25 } }));
-    const h = await startPetshop('/loja/pdv', { session: sessionOf('caixa') });
+    const h = await startPetshop('/loja/pdv', { session: sessionOf('cashier') });
     const picker = (screenOf(h) as PosScope).customerPicker!;
     await picker.find('car');
 
@@ -61,9 +61,9 @@ describe('guarda das funções do dono nos componentes', () => {
   it('seletor de produto (movimento de estoque): a falha de onPickProduct é relatada', async () => {
     mockStock();
     mockProducts();
-    const h = await startPetshop('/loja/estoque/movimento', { session: sessionOf('gerente') });
+    const h = await startPetshop('/loja/estoque/movimento', { session: sessionOf('manager') });
     const picker = (h.scope.dialog as StockMovementScope).picker!;
-    await picker.onSearch('produto');
+    await picker.onSearch('product');
     const boom = new Error('falha no dono (produto)');
     const owner = failOwner(StockMovementPresenter.prototype, 'onPickProduct', boom);
     await expectReported(h, () => picker.onPick(1), boom);

@@ -14,7 +14,7 @@ import { SaleErrors, type SalePayment } from './sale_types';
 /** Paga o rascunho. */
 export class PaymentAuthorize extends RestAction<PaymentAuthorize.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/vendas/:id/pagamentos' };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** A venda. */
   id(id: number): this {

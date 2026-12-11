@@ -119,7 +119,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     this.scope.isSelf = !!user && user.id === session?.user.id;
     this.scope.name = user?.name ?? '';
     this.scope.login = user?.login ?? '';
-    this.scope.profileIndex = PROFILES.indexOf(user?.profile ?? 'recepcao');
+    this.scope.profileIndex = PROFILES.indexOf(user?.profile ?? 'receptionist');
     // as caixas que não mudaram ficam os mesmos objetos (regra 16: a view não refaz as linhas a cada gravação)
     const previous = this.scope.units;
     const next = units.map((unit) => {

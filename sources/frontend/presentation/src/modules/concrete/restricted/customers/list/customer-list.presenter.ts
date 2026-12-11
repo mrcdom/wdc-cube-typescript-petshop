@@ -30,7 +30,7 @@ import { apiSession } from '../../../../../infra/index';
 const TYPING_DELAY = 400;
 
 /** Perfis que cadastram tutores. */
-const WRITERS = ['gerente', 'recepcao'];
+const WRITERS = ['manager', 'receptionist'];
 
 /** Assinatura de uma consulta: a mesma assinatura, a mesma lista (regra 17). */
 const signatureOf = (where: CustomersWhere) => JSON.stringify([where.search, where.status, where.page, where.sort]);

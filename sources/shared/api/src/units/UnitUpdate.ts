@@ -14,7 +14,7 @@ import { UnitErrors, type Unit, type UnitChanges } from './unit_types';
 /** Altera uma unidade. */
 export class UnitUpdate extends RestAction<UnitUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/unidades/:id' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** A unidade. */
   id(id: number): this {

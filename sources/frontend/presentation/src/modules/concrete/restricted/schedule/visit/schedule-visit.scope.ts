@@ -41,7 +41,7 @@ export class ScheduleVisitScope extends Scope {
   @observe() serviceNames: string[] = [];
   @observe() start = '';
   @observe() end = '';
-  @observe() status: VisitStatus = 'agendado';
+  @observe() status: VisitStatus = 'scheduled';
   @observe() color = '#888888';
   /** Valor em centavos. */
   @observe() price = 0;

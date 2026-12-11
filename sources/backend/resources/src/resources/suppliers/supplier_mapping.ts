@@ -18,7 +18,7 @@ export async function supplierRow(caller: Data, supplier: Supplier): Promise<Sup
   return {
     ...supplier,
     productCount: await caller.data.products.count(new ProductCriteria().supplierId().eq(supplier.id)),
-    openOrders: await caller.data.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id).status().ne('recebido')),
+    openOrders: await caller.data.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id).status().ne('received')),
   };
 }
 

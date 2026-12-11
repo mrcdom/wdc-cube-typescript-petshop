@@ -39,11 +39,11 @@ export const enUS = {
     range: '{min} to {max}',
   },
   profiles: {
-    gerente: 'Manager',
-    recepcao: 'Front desk',
-    veterinario: 'Veterinarian',
-    banho_tosa: 'Grooming',
-    caixa: 'Cashier',
+    manager: 'Manager',
+    receptionist: 'Front desk',
+    veterinarian: 'Veterinarian',
+    groomer: 'Grooming',
+    cashier: 'Cashier',
   },
   sections: {
     painel: 'Dashboard',

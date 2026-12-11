@@ -10,11 +10,11 @@ import { formatQuantity } from '../catalog-format';
 
 /** Tipos de relação entre categorias (além de "contém", que é a árvore). */
 export const RELATION_LABELS = {
-  get e_um(): string {
-    return t('products.categories.relations.e_um');
+  get is_a(): string {
+    return t('products.categories.relations.is_a');
   },
-  get compativel_com(): string {
-    return t('products.categories.relations.compativel_com');
+  get compatible_with(): string {
+    return t('products.categories.relations.compatible_with');
   },
 };
 

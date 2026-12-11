@@ -22,7 +22,7 @@ export class UserDeleteResource extends UserDelete {
     const user = await findUser(caller, pathId(this.pathParams['id']));
     if (user.id === caller.user.id) throw fail(UserDelete.Errors.DeleteSelf, 'units.deleteSelf');
     const now = absMinutes(data.context.now());
-    const visits = await data.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelado'));
+    const visits = await data.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelled'));
     if (visits.some((v) => absMinutes(v.start) > now)) throw fail(UserDelete.Errors.HasVisits, 'units.userHasVisits');
     await data.users.delete(new UserCriteria().userId().eq(user.id));
     await data.passwords.delete(new PasswordCriteria().userId().eq(user.id));

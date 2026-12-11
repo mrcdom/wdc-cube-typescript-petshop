@@ -12,7 +12,7 @@ import { CatalogErrors, type Category } from './catalog_types';
 /** Grava o modelo de categorias. */
 export class CategoryUpdate extends RestAction<CategoryUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/categorias' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O modelo inteiro (substitui o corpo). */
   categories(categories: readonly Category[]): this {

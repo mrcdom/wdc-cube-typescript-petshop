@@ -7,7 +7,7 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { PRODUCT_TABS, ProductDetailScope, type LevelRow } from 'petshop-frontend-presentation/products';
 import { Badge, Button, Checkbox, DataGrid, DialogFrame, Select, TabBar, TextField, type GridColumn, type Tone } from '../../../../components/ui';
 
-const STOCK_TONES: Record<string, Tone> = { ok: 'ok', baixo: 'warn', zerado: 'danger' };
+const STOCK_TONES: Record<string, Tone> = { ok: 'ok', low: 'warn', out_of_stock: 'danger' };
 
 // :: Árvore de categorias
 

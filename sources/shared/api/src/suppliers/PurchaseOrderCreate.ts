@@ -12,7 +12,7 @@ import { SupplierErrors, type OrderItemDraft, type PurchaseOrder } from './suppl
 /** Cria um pedido de compra. */
 export class PurchaseOrderCreate extends RestAction<PurchaseOrderCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/fornecedores/:id/pedidos' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O fornecedor. */
   supplier(id: number): this {

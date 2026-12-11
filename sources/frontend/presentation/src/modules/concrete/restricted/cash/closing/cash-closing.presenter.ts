@@ -172,8 +172,8 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
         }
         this.scope.opening = register.opening;
         this.scope.cashSales = register.cashSales;
-        this.scope.supplies = movementTotal(register.movements, 'suprimento');
-        this.scope.withdrawals = movementTotal(register.movements, 'sangria');
+        this.scope.supplies = movementTotal(register.movements, 'top_up');
+        this.scope.withdrawals = movementTotal(register.movements, 'withdrawal');
         this.scope.expected = register.expected;
         this.scope.methods = methodLinesOf(register);
         this.scope.counts = restoredCounts(readStored('session', countKey(register.id)));

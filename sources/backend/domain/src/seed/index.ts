@@ -35,9 +35,9 @@ export const INACTIVE_AFTER_DAYS = 90;
  * atividade: um tutor recém-cadastrado é ativo, não "inativo" por ainda não ter atendimento nem compra.
  */
 export function situationFrom(balance: number, lastActivityDay: number | undefined, todayDay: number, createdDay?: number): CustomerSituation {
-  if (balance < 0) return 'devedor';
+  if (balance < 0) return 'debtor';
   const last = Math.max(lastActivityDay ?? -Infinity, createdDay ?? -Infinity);
-  return todayDay - last <= INACTIVE_AFTER_DAYS ? 'ativo' : 'inativo';
+  return todayDay - last <= INACTIVE_AFTER_DAYS ? 'active' : 'inactive';
 }
 
 /** Gera a base para a data-âncora (`AAAA-MM-DD`). */
@@ -66,7 +66,7 @@ export function generate(anchor: string, seed = SEED): SeedData {
   const touch = (customerId: number, day: number) => {
     if (day <= todayDay && day > (last.get(customerId) ?? -Infinity)) last.set(customerId, day);
   };
-  for (const v of visits) if (v.status !== 'cancelado') touch(ownerOf.get(v.petId)!, dayNumber(v.start));
+  for (const v of visits) if (v.status !== 'cancelled') touch(ownerOf.get(v.petId)!, dayNumber(v.start));
   for (const s of sales) if (s.customerId) touch(s.customerId, dayNumber(s.at));
   const petsByCustomer = new Map<number, Pet[]>();
   for (const p of pets) petsByCustomer.set(p.customerId, [...(petsByCustomer.get(p.customerId) ?? []), p]);

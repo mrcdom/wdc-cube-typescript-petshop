@@ -15,7 +15,7 @@ export function summary(id: number, extra: Partial<SaleSummary> = {}): SaleSumma
     cashId: 3,
     sellerId: 2,
     customerId: 10,
-    status: 'paga',
+    status: 'paid',
     payments: [{ method: 'pix', amount: 12345, installments: 1 }],
     total: 12345,
     at: '2026-12-03T14:05',
@@ -60,9 +60,9 @@ export function queryOf(action: SaleQuery | SaleExport): ListQuery {
 export function mockList(answer: (query: ListQuery) => SalesPage = () => pageOf([summary(1), summary(2)])) {
   mockAction(UserQuery, () => ({
     users: [
-      { id: 2, name: 'Bruno Lima', profile: 'caixa', unitIds: [1] },
-      { id: 5, name: 'Dora Alves', profile: 'veterinario', unitIds: [1] },
-      { id: 6, name: 'Edu Reis', profile: 'recepcao', unitIds: [2] },
+      { id: 2, name: 'Bruno Lima', profile: 'cashier', unitIds: [1] },
+      { id: 5, name: 'Dora Alves', profile: 'veterinarian', unitIds: [1] },
+      { id: 6, name: 'Edu Reis', profile: 'receptionist', unitIds: [2] },
     ] as never,
   }));
   const list = vi.fn<(query: ListQuery) => void>();
@@ -74,6 +74,6 @@ export function mockList(answer: (query: ListQuery) => SalesPage = () => pageOf(
   return list;
 }
 
-export async function start(location: string, profile: 'gerente' | 'caixa' = 'gerente'): Promise<Harness> {
+export async function start(location: string, profile: 'manager' | 'cashier' = 'manager'): Promise<Harness> {
   return startPetshop(location, { session: sessionOf(profile) });
 }

@@ -13,7 +13,7 @@ export interface CashRegister {
   unitId: number;
   date: string;
   opening: number;
-  movements: { kind: 'sangria' | 'suprimento'; amount: number; at: string; note: string }[];
+  movements: { kind: 'withdrawal' | 'top_up'; amount: number; at: string; note: string }[];
   closing: number | null;
   difference: number | null;
 }

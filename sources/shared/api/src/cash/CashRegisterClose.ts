@@ -14,7 +14,7 @@ import { CashErrors, type CashSummary } from './cash_types';
 /** Fecha o caixa com o valor contado. */
 export class CashRegisterClose extends RestAction<CashRegisterClose.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/caixas/:id/fechamento' };
-  static override readonly profiles: RestProfiles = ['gerente', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
   /** O caixa. */
   id(id: number): this {

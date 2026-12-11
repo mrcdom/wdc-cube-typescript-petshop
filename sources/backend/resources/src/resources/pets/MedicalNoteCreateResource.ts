@@ -19,7 +19,7 @@ export class MedicalNoteCreateResource extends MedicalNoteCreate {
   override async run(session: ServerSession): Promise<MedicalNoteCreate.Outcome> {
     const caller = { data: this.deps.data, user: session.currentUser };
     const { data, user } = caller;
-    if (user.profile !== 'veterinario' && user.profile !== 'gerente') throw fail(MedicalNoteCreate.Errors.VetOnly, 'customers.recordVetOnly');
+    if (user.profile !== 'veterinarian' && user.profile !== 'manager') throw fail(MedicalNoteCreate.Errors.VetOnly, 'customers.recordVetOnly');
     const pet = await findPet(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
     const html = sanitizeHtml(str(body, 'html', { label: 'Anotação', max: 50_000 }));

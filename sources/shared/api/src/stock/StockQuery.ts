@@ -20,7 +20,7 @@ export class StockQuery extends RestAction<StockQuery.Outcome> {
 
   /** Só os baixos e zerados. */
   alertsOnly(alertsOnly: boolean | undefined): this {
-    this.queryParams['alerta'] = alertsOnly ? 1 : undefined;
+    this.queryParams['alert'] = alertsOnly ? 1 : undefined;
     return this;
   }
 

@@ -46,18 +46,18 @@ describe('paginação, ordenação e filtros no servidor', () => {
     expect(tagged.items.every((p) => p.tags.includes('gatos') && p.tags.includes('premium'))).toBe(true);
     const ranged = await client.json<Page<{ price: number }>>('GET', '/produtos?preco=10..20.5&size=100');
     expect(ranged.items.every((p) => p.price >= 1000 && p.price <= 2050)).toBe(true);
-    const alerts = await client.json<Page<{ stockStatus: string }>>('GET', '/produtos?estoque=alerta&unidade=1&size=100');
+    const alerts = await client.json<Page<{ stockStatus: string }>>('GET', '/produtos?estoque=alert&unidade=1&size=100');
     expect(alerts.total).toBeGreaterThan(100);
     expect(alerts.items.every((p) => p.stockStatus !== 'ok')).toBe(true);
   });
 
   it('tutores e pets: busca, situação e ordem por coluna juntada', async () => {
     const client = await signedIn();
-    const debtors = await client.json<Page<{ situation: string; balance: number }>>('GET', '/tutores?situacao=devedor&size=100');
+    const debtors = await client.json<Page<{ situation: string; balance: number }>>('GET', '/tutores?situacao=debtor&size=100');
     expect(debtors.total).toBeGreaterThan(10);
-    expect(debtors.items.every((c) => c.situation === 'devedor' && c.balance < 0)).toBe(true);
-    const pets = await client.json<Page<{ customerName: string; speciesId: string }>>('GET', '/pets?especie=gato&sort=customerName:asc&size=25');
-    expect(pets.items.every((p) => p.speciesId === 'gato')).toBe(true);
+    expect(debtors.items.every((c) => c.situation === 'debtor' && c.balance < 0)).toBe(true);
+    const pets = await client.json<Page<{ customerName: string; speciesId: string }>>('GET', '/pets?especie=cat&sort=customerName:asc&size=25');
+    expect(pets.items.every((p) => p.speciesId === 'cat')).toBe(true);
     const names = pets.items.map((p) => p.customerName);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })));
   });

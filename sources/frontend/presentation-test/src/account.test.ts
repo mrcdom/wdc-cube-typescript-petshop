@@ -25,7 +25,7 @@ describe('login', () => {
     expect(signIn.next).toBe('/loja/agenda?aga=2026-12-04&agb=semana');
     expect(h.history.token.startsWith('/conta/entrar?ena=')).toBe(true);
 
-    const request = mockAction(SessionCreate, () => ({ session: sessionOf('recepcao') }));
+    const request = mockAction(SessionCreate, () => ({ session: sessionOf('receptionist') }));
     signIn.onSyncLogin(' ana ');
     signIn.onSyncPassword('petshop');
     await signIn.onSignIn();

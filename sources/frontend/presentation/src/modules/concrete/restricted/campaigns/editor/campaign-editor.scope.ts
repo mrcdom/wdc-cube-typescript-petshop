@@ -35,7 +35,7 @@ export class CampaignEditorScope extends Scope {
   /** Corpo do e-mail, em HTML (espelho do editor). */
   @observe() html = '';
   /** Situação gravada. */
-  @observe() status = 'rascunho';
+  @observe() status = 'draft';
   /** Banner da campanha (endereço), ou vazio. */
   @observe() bannerUrl = '';
 
@@ -87,7 +87,7 @@ export class CampaignEditorScope extends Scope {
 
   /** Enviada não muda mais. */
   get readOnly(): boolean {
-    return this.status === 'enviada';
+    return this.status === 'sent';
   }
 
   get statusLabel(): string {

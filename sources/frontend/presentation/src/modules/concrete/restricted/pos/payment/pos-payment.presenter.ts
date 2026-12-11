@@ -95,7 +95,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     this.scope.authorizing = true;
     let failure: string | undefined;
     try {
-      const installments = method === 'credito' ? this.scope.installments : 1;
+      const installments = method === 'credit' ? this.scope.installments : 1;
       const { taskId } = await new PaymentAuthorize()
         .id(sale)
         .payments([{ method, amount: this.scope.total, installments }])
@@ -159,12 +159,12 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
   private async show(detail: SaleDetail): Promise<void> {
     this.scope.loading = false;
     this.loadedSale(detail.id);
-    if (detail.status === 'paga') {
+    if (detail.status === 'paid') {
       // F5 no meio da autorização (ou link antigo): o pagamento já valeu; mostra o recibo
       await this.showReceipt(detail.id);
       return;
     }
-    if (detail.status !== 'rascunho') {
+    if (detail.status !== 'draft') {
       this.scope.error = t('pos.payment.notReceivable', { id: String(detail.id), status: SALE_STATUS_LABELS[detail.status].toLowerCase() });
       return;
     }

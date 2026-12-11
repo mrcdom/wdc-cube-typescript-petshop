@@ -26,7 +26,7 @@ export class CashRegisterCloseResource extends CashRegisterClose {
     const body = objectBody(this.body);
     const counted = int(body, 'counted', { label: 'Valor contado', min: 0, max: 100_000_000 });
     const drafts = await data.sales.count(
-      new SaleCriteria().unitId().eq(register.unitId).status().eq('rascunho').at().ge(register.date).at().lt(addDays(register.date, 1)),
+      new SaleCriteria().unitId().eq(register.unitId).status().eq('draft').at().ge(register.date).at().lt(addDays(register.date, 1)),
     );
     // código próprio: o cliente pede a confirmação ("force") por ele, sem ler o texto, que vem no idioma de quem pede
     if (drafts && body['force'] !== true) throw fail(Errors.DraftSales, 'sales.draftsPending', { count: drafts });

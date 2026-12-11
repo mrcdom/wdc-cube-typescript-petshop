@@ -157,7 +157,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   protected async onMoveStock(): Promise<void> {
     const keys = new StockMovementKeys(this.app);
     keys.product = this.scope.product;
-    keys.kind = 'entrada';
+    keys.kind = 'in';
     await keys.flip();
   }
 

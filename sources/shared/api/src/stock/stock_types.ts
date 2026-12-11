@@ -7,7 +7,7 @@
 import { restError, RestErrors } from '../rest_error';
 
 /** Situação do estoque de um produto (na unidade ou somado). */
-export type StockStatus = 'ok' | 'baixo' | 'zerado';
+export type StockStatus = 'ok' | 'low' | 'out_of_stock';
 
 /** Estoque de um produto numa unidade. */
 export interface StockLevel {
@@ -24,7 +24,7 @@ export interface StockMovement {
   id: number;
   productId: number;
   unitId: number;
-  kind: 'entrada' | 'saida' | 'ajuste';
+  kind: 'in' | 'out' | 'adjustment';
   quantity: number;
   at: string;
   userId: number;

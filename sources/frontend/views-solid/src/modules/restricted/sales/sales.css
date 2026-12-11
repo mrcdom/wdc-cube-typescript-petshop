@@ -7,13 +7,13 @@
   color: var(--ink);
 }
 
-.sale-paga {
+.sale-paid {
   color: var(--ok);
 }
-.sale-cancelada {
+.sale-cancelled {
   color: var(--danger);
 }
-.sale-rascunho {
+.sale-draft {
   color: var(--warn);
 }
 

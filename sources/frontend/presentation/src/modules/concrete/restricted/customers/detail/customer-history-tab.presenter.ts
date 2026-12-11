@@ -14,9 +14,9 @@ import type { CustomerTabPresenter } from './customer-tab';
 import { CustomerHistoryGet, type CustomerRow } from 'petshop-shared-api';
 import type { CustomerHistory } from 'petshop-shared-api';
 
-const VISIT_STATUS = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
-const SALE_STATUS = ['rascunho', 'paga', 'cancelada'] as const;
-const METHODS = ['dinheiro', 'pix', 'debito', 'credito', 'fiado'] as const;
+const VISIT_STATUS = ['scheduled', 'confirmed', 'in_progress', 'ready', 'picked_up', 'cancelled'] as const;
+const SALE_STATUS = ['draft', 'paid', 'cancelled'] as const;
+const METHODS = ['cash', 'pix', 'debit', 'credit', 'on_account'] as const;
 
 /** Rótulo de um código conhecido (ou o próprio código). */
 function labelOf<C extends string>(codes: readonly C[], code: string, label: (code: C) => string): string {
@@ -145,12 +145,12 @@ export class CustomerHistoryTabPresenter
         return row;
       },
     );
-    const paid = history.sales.filter((s) => s.status === 'paga');
+    const paid = history.sales.filter((s) => s.status === 'paid');
     this.scope.spent = paid.reduce((sum, s) => sum + s.total, 0);
     this.scope.spentLabel = formatMoney(this.scope.spent);
     // só os que já aconteceram (a agenda tem também os marcados para as próximas semanas)
     const now = Clock.INSTANCE.minute(); // dia e hora LOCAIS, como os da agenda
-    const done = history.visits.filter((v) => v.status !== 'cancelado' && v.start <= now);
+    const done = history.visits.filter((v) => v.status !== 'cancelled' && v.start <= now);
     this.scope.visitCount = done.length;
     this.scope.lastVisitLabel = done[0] ? formatDateTime(done[0].start) : '—';
   }

@@ -15,9 +15,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('sessão depois de gravar', () => {
-  /** A sessão que o servidor devolve depois da gravação (a partida usa `sessionOf('gerente')`). */
+  /** A sessão que o servidor devolve depois da gravação (a partida usa `sessionOf('manager')`). */
   const sessionAfter = (change: (session: Session) => void): Session => {
-    const session = sessionOf('gerente');
+    const session = sessionOf('manager');
     change(session);
     return session;
   };
@@ -43,7 +43,7 @@ describe('sessão depois de gravar', () => {
 
   it('gravar outro usuário não relê a sessão', async () => {
     const { h } = await start('/loja/configuracoes/usuario?cga=usuarios&usa=2');
-    const current = mockAction(SessionGet, () => ({ session: sessionOf('gerente') }));
+    const current = mockAction(SessionGet, () => ({ session: sessionOf('manager') }));
     const dialog = h.scope.dialog as SettingsUserScope;
     await dialog.onSave();
     await h.settle();
@@ -86,7 +86,7 @@ describe('sessão depois de gravar', () => {
     const shell = shellOf(h);
     const menuBefore = shell.menu;
     mockAction(UserUpdate, (action) => ({ user: { ...USERS[0]!, ...(action.body as object), id: 1 } }));
-    const changed = sessionAfter((s) => (s.user.profile = 'recepcao'));
+    const changed = sessionAfter((s) => (s.user.profile = 'receptionist'));
     mockAction(SessionGet, () => ({ session: changed }));
     const dialog = h.scope.dialog as SettingsUserScope;
     dialog.onSyncProfile(1); // recepção

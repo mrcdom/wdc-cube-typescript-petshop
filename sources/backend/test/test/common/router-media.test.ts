@@ -34,7 +34,7 @@ describe('imagens, relatórios e saneamento', () => {
     const names = await client.json<string[]>('GET', '/relatorios');
     expect(names.length).toBeGreaterThanOrEqual(12);
     for (const name of names) {
-      const query = name === 'peso' ? '?pet=1' : '';
+      const query = name === 'weight' ? '?pet=1' : '';
       expect((await client.call('GET', `/relatorios/${name}${query}`)).status, name).toBe(200);
     }
   });

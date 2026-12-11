@@ -8,14 +8,14 @@ import { I18n, t } from '../../../../i18n/i18n';
 
 /** Nome de cada situação, para leitura. */
 export const CAMPAIGN_STATUS_LABELS: Record<string, string> = {
-  get rascunho() {
-    return t('campaigns.status.rascunho');
+  get draft() {
+    return t('campaigns.status.draft');
   },
-  get agendada() {
-    return t('campaigns.status.agendada');
+  get scheduled() {
+    return t('campaigns.status.scheduled');
   },
-  get enviada() {
-    return t('campaigns.status.enviada');
+  get sent() {
+    return t('campaigns.status.sent');
   },
 };
 
@@ -23,7 +23,7 @@ export const CAMPAIGN_STATUS_LABELS: Record<string, string> = {
 @Observable
 export class CampaignRowScope extends Scope {
   @observe() title = '';
-  /** `rascunho`, `agendada` ou `enviada` (a view escolhe a cor). */
+  /** `draft`, `scheduled` ou `sent` (a view escolhe a cor). */
   @observe() status = '';
   /** Público em palavras. */
   @observe() audience = '';
@@ -40,7 +40,7 @@ export class CampaignRowScope extends Scope {
 
   /** "1.234 destinatários" ou "público calculado ao agendar". */
   get recipientsLabel(): string {
-    if (this.status === 'rascunho') return t('campaigns.list.pendingAudience');
+    if (this.status === 'draft') return t('campaigns.list.pendingAudience');
     return t('campaigns.list.recipients', { count: this.recipientCount, total: I18n.INSTANCE.number(this.recipientCount) });
   }
 }

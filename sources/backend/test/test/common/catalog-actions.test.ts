@@ -150,7 +150,7 @@ describe('catalog por ações', () => {
     expect(status).toBe(202);
     const response = await fetch(`${BASE}/tarefas/${taskId}`, { headers: { Authorization: `Bearer ${ana.token}` } });
     const task = (await response.json()) as TaskStatus<ImportResult>;
-    expect(task.kind).toBe('importar-produtos');
+    expect(task.kind).toBe('product_import');
     const empty = await failureOf(new ProductImport().file(new Blob([''], { type: 'text/csv' }), 'vazio.csv').run(ana));
     expect(empty.is(ProductImport.Errors.FileEmpty)).toBe(true);
     const noFile = await failureOf(new ProductImport().form(new FormData()).run(ana));
@@ -178,11 +178,11 @@ describe('stock por ações', () => {
     const ana = await signIn();
     const { rows } = await new StockQuery().unit(1).run(ana);
     const row = rows.find((r) => r.quantity > 2)!;
-    const moved = await new StockMovementCreate().unitId(1).productId(row.productId).kind('entrada').quantity(3).run(ana);
+    const moved = await new StockMovementCreate().unitId(1).productId(row.productId).kind('in').quantity(3).run(ana);
     expect(moved.status).toBe(201);
     expect(moved.level.quantity).toBe(row.quantity + 3);
     const { movements } = await new StockMovementQuery().unit(1).product(row.productId).run(ana);
-    expect(movements[0]).toMatchObject({ productId: row.productId, kind: 'entrada', quantity: 3 });
+    expect(movements[0]).toMatchObject({ productId: row.productId, kind: 'in', quantity: 3 });
     const { adjusted } = await new InventoryCreate()
       .unitId(1)
       .counts([{ productId: row.productId, quantity: row.quantity }])
@@ -195,15 +195,15 @@ describe('stock por ações', () => {
       new StockMovementCreate()
         .unitId(1)
         .productId(row.productId)
-        .kind('saida')
+        .kind('out')
         .quantity(row.quantity + 1)
         .run(ana),
     );
     expect(short.is(StockMovementCreate.Errors.Short)).toBe(true);
     expect(short.reason).toBe('stock.short');
-    const zero = await failureOf(new StockMovementCreate().unitId(1).productId(row.productId).kind('ajuste').quantity(0).run(ana));
+    const zero = await failureOf(new StockMovementCreate().unitId(1).productId(row.productId).kind('adjustment').quantity(0).run(ana));
     expect(zero.is(StockMovementCreate.Errors.QuantityZero)).toBe(true);
-    const noProduct = await failureOf(new StockMovementCreate().unitId(1).productId(999999).kind('entrada').quantity(1).run(ana));
+    const noProduct = await failureOf(new StockMovementCreate().unitId(1).productId(999999).kind('in').quantity(1).run(ana));
     expect(noProduct.reason).toBe('catalog.product_not_found');
     const noStock = await failureOf(
       new InventoryCreate()
@@ -254,18 +254,18 @@ describe('suppliers por ações', () => {
       .items([{ productId: product.id, quantity: 4, cost: 100 }])
       .run(ana);
     expect(created.status).toBe(201);
-    expect(created.order.status).toBe('rascunho');
-    const sent = await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('enviado').run(ana);
-    expect(sent.order.status).toBe('enviado');
+    expect(created.order.status).toBe('draft');
+    const sent = await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('sent').run(ana);
+    expect(sent.order.status).toBe('sent');
     const items = await failureOf(new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).items([]).run(ana));
     expect(items.is(PurchaseOrderUpdate.Errors.OrderItems)).toBe(true);
-    const back = await failureOf(new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('rascunho').run(ana));
+    const back = await failureOf(new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('draft').run(ana));
     expect(back.reason).toBe('suppliers.order_back');
-    await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('recebido').run(ana);
+    await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('received').run(ana);
     const after = (await new ProductGet().id(product.id).run(ana)).product.levels.find((l) => l.unitId === 1)!;
     expect(after.quantity).toBe(product.stock + 4);
     const { orders } = await new PurchaseOrderQuery().supplier(supplier.id).run(ana);
-    expect(orders.find((o) => o.id === created.order.id)).toMatchObject({ status: 'recebido', total: 400 });
+    expect(orders.find((o) => o.id === created.order.id)).toMatchObject({ status: 'received', total: 400 });
 
     const other = page.items.find((s) => s.id !== supplier.id)!;
     const wrong = await failureOf(
@@ -276,7 +276,7 @@ describe('suppliers por ações', () => {
         .run(ana),
     );
     expect(wrong.is(PurchaseOrderCreate.Errors.ProductNotOfSupplier)).toBe(true);
-    const missing = await failureOf(new PurchaseOrderUpdate().supplier(other.id).order(created.order.id).status('recebido').run(ana));
+    const missing = await failureOf(new PurchaseOrderUpdate().supplier(other.id).order(created.order.id).status('received').run(ana));
     expect(missing.reason).toBe('suppliers.order_not_found');
   });
 });

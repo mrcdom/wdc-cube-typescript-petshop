@@ -14,7 +14,7 @@ export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome> {
     method: 'PUT',
     path: '/tutores/:id',
   };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** O tutor. */
   id(id: number): this {

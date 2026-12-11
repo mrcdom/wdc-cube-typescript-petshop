@@ -7,7 +7,7 @@ import { t } from '../../../../i18n/i18n';
 import type { Period } from '../../../../components/period-picker/period';
 
 /** Ids das abas, na ordem da barra. */
-export const REPORT_TABS = ['vendas', 'unidades', 'servicos', 'pets', 'catalogo', 'estoque', 'indicacoes', 'cesta'] as const;
+export const REPORT_TABS = ['vendas', 'unidades', 'servicos', 'pets', 'catalog', 'estoque', 'referrals', 'cesta'] as const;
 
 /** Aba de relatório. */
 export type ReportTab = (typeof REPORT_TABS)[number];
@@ -26,14 +26,14 @@ export const REPORT_TAB_LABELS: Record<ReportTab, string> = {
   get pets() {
     return t('reports.tabs.pets');
   },
-  get catalogo() {
-    return t('reports.tabs.catalogo');
+  get catalog() {
+    return t('reports.tabs.catalog');
   },
   get estoque() {
     return t('reports.tabs.estoque');
   },
-  get indicacoes() {
-    return t('reports.tabs.indicacoes');
+  get referrals() {
+    return t('reports.tabs.referrals');
   },
   get cesta() {
     return t('reports.tabs.cesta');

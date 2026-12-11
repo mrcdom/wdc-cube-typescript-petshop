@@ -12,7 +12,7 @@ import { ScheduleErrors, type Service, type ServicePrices } from './schedule_typ
 /** Grava a tabela de preços. */
 export class ServicePriceUpdate extends RestAction<ServicePriceUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PATCH', path: '/servicos/precos' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os preços de cada serviço; substitui o corpo. */
   prices(list: ServicePriceUpdate.Fields): this {

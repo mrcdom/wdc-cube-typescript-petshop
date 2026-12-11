@@ -14,7 +14,7 @@ export class PetDelete extends RestAction<PetDelete.Outcome> {
     method: 'DELETE',
     path: '/pets/:id',
   };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist'] satisfies Profile[];
 
   /** O pet. */
   id(id: number): this {

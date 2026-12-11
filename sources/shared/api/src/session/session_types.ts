@@ -10,7 +10,7 @@
 import { restError } from '../rest_error';
 
 /** Perfis de usuário. */
-export const PROFILES = ['gerente', 'recepcao', 'veterinario', 'banho_tosa', 'caixa'] as const;
+export const PROFILES = ['manager', 'receptionist', 'veterinarian', 'groomer', 'cashier'] as const;
 
 /** Perfil de usuário. */
 export type Profile = (typeof PROFILES)[number];
@@ -80,11 +80,11 @@ export interface DemoUser {
 
 /** Um usuário de cada perfil, mostrados na tela de login. */
 export const DEMO_USERS: readonly DemoUser[] = [
-  { login: 'ana', name: 'Ana Ribeiro', profile: 'gerente', unitIds: [1, 2, 3, 4] },
-  { login: 'bruno', name: 'Bruno Carvalho', profile: 'recepcao', unitIds: [1] },
-  { login: 'carla', name: 'Carla Menezes', profile: 'veterinario', unitIds: [1, 2] },
-  { login: 'davi', name: 'Davi Nogueira', profile: 'banho_tosa', unitIds: [2] },
-  { login: 'elisa', name: 'Elisa Prado', profile: 'caixa', unitIds: [3] },
+  { login: 'ana', name: 'Ana Ribeiro', profile: 'manager', unitIds: [1, 2, 3, 4] },
+  { login: 'bruno', name: 'Bruno Carvalho', profile: 'receptionist', unitIds: [1] },
+  { login: 'carla', name: 'Carla Menezes', profile: 'veterinarian', unitIds: [1, 2] },
+  { login: 'davi', name: 'Davi Nogueira', profile: 'groomer', unitIds: [2] },
+  { login: 'elisa', name: 'Elisa Prado', profile: 'cashier', unitIds: [3] },
 ];
 
 /** Erros comuns às ações do assunto. */

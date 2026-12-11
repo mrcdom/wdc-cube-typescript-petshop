@@ -60,21 +60,21 @@ export interface Section {
 
 /** As seções, na ordem do menu (plano, seção 1: perfis e o que acessam). */
 const SECTION_LIST: readonly Omit<Section, 'label'>[] = [
-  { id: 'painel', icon: 'painel', profiles: ['gerente'], place: DashboardKeys.place },
-  { id: 'agenda', icon: 'agenda', profiles: ['gerente', 'recepcao', 'veterinario', 'banho_tosa'], place: ScheduleKeys.place },
-  { id: 'tutores', icon: 'tutores', profiles: ['gerente', 'recepcao', 'veterinario'], place: CustomersKeys.place },
-  { id: 'pets', icon: 'pets', profiles: ['gerente', 'recepcao', 'veterinario', 'banho_tosa'], place: PetsKeys.place },
-  { id: 'pdv', icon: 'pdv', profiles: ['gerente', 'recepcao', 'caixa'], place: PosKeys.place },
-  { id: 'vendas', icon: 'vendas', profiles: ['gerente', 'recepcao', 'caixa'], place: SalesKeys.place },
-  { id: 'caixa', icon: 'caixa', profiles: ['gerente', 'caixa'], place: CashKeys.place },
-  { id: 'servicos', icon: 'servicos', profiles: ['gerente'], place: ServicesKeys.place },
-  { id: 'produtos', icon: 'produtos', profiles: ['gerente'], place: ProductsKeys.place },
-  { id: 'estoque', icon: 'estoque', profiles: ['gerente'], place: StockKeys.place },
-  { id: 'fornecedores', icon: 'fornecedores', profiles: ['gerente'], place: SuppliersKeys.place },
-  { id: 'campanhas', icon: 'campanhas', profiles: ['gerente'], place: CampaignsKeys.place },
-  { id: 'relatorios', icon: 'relatorios', profiles: ['gerente'], place: ReportsKeys.place },
-  { id: 'racas', icon: 'racas', profiles: ['gerente'], place: BreedsKeys.place },
-  { id: 'configuracoes', icon: 'configuracoes', profiles: ['gerente'], place: SettingsKeys.place },
+  { id: 'painel', icon: 'painel', profiles: ['manager'], place: DashboardKeys.place },
+  { id: 'agenda', icon: 'agenda', profiles: ['manager', 'receptionist', 'veterinarian', 'groomer'], place: ScheduleKeys.place },
+  { id: 'tutores', icon: 'tutores', profiles: ['manager', 'receptionist', 'veterinarian'], place: CustomersKeys.place },
+  { id: 'pets', icon: 'pets', profiles: ['manager', 'receptionist', 'veterinarian', 'groomer'], place: PetsKeys.place },
+  { id: 'pdv', icon: 'pdv', profiles: ['manager', 'receptionist', 'cashier'], place: PosKeys.place },
+  { id: 'vendas', icon: 'vendas', profiles: ['manager', 'receptionist', 'cashier'], place: SalesKeys.place },
+  { id: 'caixa', icon: 'caixa', profiles: ['manager', 'cashier'], place: CashKeys.place },
+  { id: 'servicos', icon: 'servicos', profiles: ['manager'], place: ServicesKeys.place },
+  { id: 'produtos', icon: 'produtos', profiles: ['manager'], place: ProductsKeys.place },
+  { id: 'estoque', icon: 'estoque', profiles: ['manager'], place: StockKeys.place },
+  { id: 'fornecedores', icon: 'fornecedores', profiles: ['manager'], place: SuppliersKeys.place },
+  { id: 'campanhas', icon: 'campanhas', profiles: ['manager'], place: CampaignsKeys.place },
+  { id: 'relatorios', icon: 'relatorios', profiles: ['manager'], place: ReportsKeys.place },
+  { id: 'racas', icon: 'racas', profiles: ['manager'], place: BreedsKeys.place },
+  { id: 'configuracoes', icon: 'configuracoes', profiles: ['manager'], place: SettingsKeys.place },
 ];
 
 export const SECTIONS: readonly Section[] = SECTION_LIST.map((section) => ({

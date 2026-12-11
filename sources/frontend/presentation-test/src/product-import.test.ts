@@ -10,7 +10,7 @@ import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './h
 
 afterEach(() => vi.restoreAllMocks());
 
-const start = (location: string) => startPetshop(location, { session: sessionOf('gerente') });
+const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const listOf = (h: Harness) => screenOf(h) as ProductListScope;
 describe('importação de planilha', () => {
   it('abrir e fechar o diálogo não recarrega a lista (R17)', async () => {
@@ -40,8 +40,8 @@ describe('importação de planilha', () => {
       return {
         task:
           polls < 2
-            ? { id, kind: 'importar-produtos', progress: 0.5, done: false }
-            : { id, kind: 'importar-produtos', progress: 1, done: true, result: { created: 2, updated: 1, errors: [{ line: 4, message: 'Preço inválido.' }] } },
+            ? { id, kind: 'product_import', progress: 0.5, done: false }
+            : { id, kind: 'product_import', progress: 1, done: true, result: { created: 2, updated: 1, errors: [{ line: 4, message: 'Preço inválido.' }] } },
       };
     });
     const h = await start('/loja/produtos/lista/importar');

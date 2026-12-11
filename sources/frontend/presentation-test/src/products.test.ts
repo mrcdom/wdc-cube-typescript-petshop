@@ -11,18 +11,18 @@ import { holdAction, mockAction, screenOf, sessionOf, startPetshop, type Harness
 
 afterEach(() => vi.restoreAllMocks());
 
-const start = (location: string) => startPetshop(location, { session: sessionOf('gerente') });
+const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const listOf = (h: Harness) => screenOf(h) as ProductListScope;
 
 describe('lista de produtos', () => {
   it('partida a frio com filtros: consulta ao servidor e o endereço como veio', async () => {
     const api = mockProducts();
-    const h = await start('/loja/produtos/lista?pra=racao&prb=2&prc=caes,premium&prd=10..80&pre=alerta&prf=2&prh=price:desc');
+    const h = await start('/loja/produtos/lista?pra=racao&prb=2&prc=caes,premium&prd=10..80&pre=alert&prf=2&prh=price:desc');
     const list = listOf(h);
     expect(list).toBeInstanceOf(ProductListScope);
-    expect(h.history.token).toBe('/loja/produtos/lista?pra=racao&prb=2&prc=caes,premium&prd=10..80&pre=alerta&prf=2&prh=price:desc');
+    expect(h.history.token).toBe('/loja/produtos/lista?pra=racao&prb=2&prc=caes,premium&prd=10..80&pre=alert&prf=2&prh=price:desc');
     expect(api.list).toHaveBeenCalledWith(
-      queried({ q: 'racao', categoria: 2, tags: 'caes,premium', preco: '10..80', estoque: 'alerta', page: 1, size: 25, sort: 'price:desc', unidade: 1 }),
+      queried({ q: 'racao', categoria: 2, tags: 'caes,premium', preco: '10..80', estoque: 'alert', page: 1, size: 25, sort: 'price:desc', unidade: 1 }),
     );
     expect(list.total).toBe(60);
     expect(list.rows).toHaveLength(25);
@@ -117,17 +117,17 @@ describe('lista de produtos', () => {
     expect(h.history.token).toBe('/loja/produtos/lista?prb=3');
     await list.onToggleTag('caes');
     await list.onPriceRange({ min: 20, max: 600 });
-    await list.onStockFilter('zerado');
+    await list.onStockFilter('out_of_stock');
     list.onSyncSearch('  osso ');
     await list.onSearch();
     await h.settle();
-    expect(h.history.token).toBe('/loja/produtos/lista?pra=osso&prb=3&prc=caes&prd=20..600&pre=zerado');
+    expect(h.history.token).toBe('/loja/produtos/lista?pra=osso&prb=3&prc=caes&prd=20..600&pre=out_of_stock');
     expect(list.tags.find((t) => t.tag === 'caes')!.selected).toBe(true);
     // a faixa inteira tira o filtro
     await list.onPriceRange({ min: 0, max: 600 });
     await list.onRemoveFilter('tag:caes');
     await h.settle();
-    expect(h.history.token).toBe('/loja/produtos/lista?pra=osso&prb=3&pre=zerado');
+    expect(h.history.token).toBe('/loja/produtos/lista?pra=osso&prb=3&pre=out_of_stock');
     await list.onClearFilters();
     await h.settle();
     expect(h.history.token).toBe('/loja/produtos/lista');

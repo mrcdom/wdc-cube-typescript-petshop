@@ -13,8 +13,8 @@ describe('PDV', () => {
     const product = (await client.json<Page<{ id: number; price: number; stock: number }>>('GET', '/produtos?unidade=1&estoque=ok&ativo=1&size=25')).items[0]!;
     const cart = await client.json<{ total: number; items: unknown[] }>('PATCH', `/vendas/${sale.id}`, {
       items: [
-        { kind: 'produto', refId: product.id, quantity: 2 },
-        { kind: 'servico', refId: 1, quantity: 1, size: 'G' },
+        { kind: 'product', refId: product.id, quantity: 2 },
+        { kind: 'service', refId: 1, quantity: 1, size: 'L' },
       ],
     });
     expect(cart.items).toHaveLength(2);
@@ -23,15 +23,15 @@ describe('PDV', () => {
     const { taskId } = await client.json<{ taskId: number }>(
       'POST',
       `/vendas/${sale.id}/pagamentos`,
-      { payments: [{ method: total % 100 === 13 ? 'pix' : 'debito', amount: total }] },
+      { payments: [{ method: total % 100 === 13 ? 'pix' : 'debit', amount: total }] },
       202,
     );
     const pending = await client.json<{ done: boolean; progress: number }>('GET', `/tarefas/${taskId}`);
     expect(pending.done).toBe(false);
     clock = 10_000;
     const done = await client.json<{ done: boolean; result: { status: string } }>('GET', `/tarefas/${taskId}`);
-    expect(done).toMatchObject({ done: true, result: { status: 'paga' } });
-    expect((await client.json<{ status: string }>('GET', `/vendas/${sale.id}`)).status).toBe('paga');
+    expect(done).toMatchObject({ done: true, result: { status: 'paid' } });
+    expect((await client.json<{ status: string }>('GET', `/vendas/${sale.id}`)).status).toBe('paid');
     const after = await client.json<{ levels: { unitId: number; quantity: number }[] }>('GET', `/produtos/${product.id}`);
     expect(after.levels.find((l) => l.unitId === 1)!.quantity).toBe(product.stock - 2);
     const receipt = await client.call('GET', `/vendas/${sale.id}/recibo`);

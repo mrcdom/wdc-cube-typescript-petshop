@@ -12,7 +12,7 @@ import { StockErrors, type StockLevel, type StockLevelChanges } from './stock_ty
 /** Altera mínimo, lote e validade do estoque. */
 export class StockLevelUpdate extends RestAction<StockLevelUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/estoque/:produto/:unidade' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O produto. */
   product(id: number): this {

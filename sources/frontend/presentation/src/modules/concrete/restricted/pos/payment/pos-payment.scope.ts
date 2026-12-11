@@ -99,7 +99,7 @@ export class PosPaymentScope extends Scope {
 
   /** Fiado sem cliente não pode. */
   get needsCustomer(): boolean {
-    return this.method === 'fiado' && !this.customerName;
+    return this.method === 'on_account' && !this.customerName;
   }
 
   /** O que impede confirmar, para leitura; vazio se pode. */
@@ -107,7 +107,7 @@ export class PosPaymentScope extends Scope {
     if (this.loading || this.total <= 0) return '';
     if (!this.method) return t('pos.payment.chooseMethod');
     if (this.needsCustomer) return t('pos.payment.needsCustomer');
-    if (this.method === 'dinheiro') {
+    if (this.method === 'cash') {
       const received = this.received;
       if (received === undefined) return t('pos.payment.informReceived');
       if (received < this.total) return t('pos.payment.receivedLess');
@@ -129,7 +129,7 @@ export class PosPaymentScope extends Scope {
 
   /** Texto da janela de autorização. */
   get authMessage(): string {
-    const card = this.method === 'credito' || this.method === 'debito';
+    const card = this.method === 'credit' || this.method === 'debit';
     const amount = formatMoney(this.total);
     return card ? t('pos.payment.authCard', { amount }) : t('pos.payment.authOther', { amount });
   }

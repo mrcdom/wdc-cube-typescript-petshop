@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * `POST /agenda` no servidor: unidade do usuário, pet, serviços, profissional e início conferidos; nasce
- * `agendado`, com o primeiro evento na linha do tempo.
+ * `scheduled`, com o primeiro evento na linha do tempo.
  */
 import { VisitCreate } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
@@ -38,9 +38,9 @@ export class VisitCreateResource extends VisitCreate {
       professionalId: professional.id,
       start,
       end,
-      status: 'agendado',
+      status: 'scheduled',
       notes: str(body, 'notes', { label: 'Observações', required: false, max: 500 }) ?? '',
-      events: [{ at: data.context.now(), status: 'agendado', userId: user.id, note: '' }],
+      events: [{ at: data.context.now(), status: 'scheduled', userId: user.id, note: '' }],
     });
     return this.outcome({ visit: await visitRow(data, visit) }, 201);
   }

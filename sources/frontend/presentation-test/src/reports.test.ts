@@ -14,7 +14,7 @@ const tree = { id: 'raiz', name: 'Catálogo', value: 1000, children: [{ id: 'c1'
 /** Respostas de teste por relatório. */
 function answer(name: ReportName, extra: Record<string, string | number>): unknown {
   switch (name) {
-    case 'vendas-por-unidade':
+    case 'sales-by-unit':
       return {
         columns: [
           { key: 'date', label: 'Dia' },
@@ -22,15 +22,15 @@ function answer(name: ReportName, extra: Record<string, string | number>): unkno
         ],
         rows: [{ date: '2026-12-04', u1: 250_000 }],
       };
-    case 'vendas-por-forma':
+    case 'sales-by-method':
       return {
         columns: [],
         rows: [
           { method: 'pix', label: 'Pix', value: 30_000 },
-          { method: 'fiado', label: 'Fiado', value: 0 },
+          { method: 'on_account', label: 'Fiado', value: 0 },
         ],
       };
-    case 'vendas-por-vendedor':
+    case 'sales-by-seller':
       return {
         columns: [],
         rows: [
@@ -38,10 +38,10 @@ function answer(name: ReportName, extra: Record<string, string | number>): unkno
           { seller: 'Bruno', value: 10_000, count: 9 },
         ],
       };
-    case 'estados':
+    case 'states':
       return { columns: [], rows: [{ id: 'BR-SP', state: 'SP', customers: 10, revenue: 99_900 }] };
-    case 'comprados-juntos': {
-      const center = Number(extra['produto'] ?? 7);
+    case 'bought-together': {
+      const center = Number(extra['product'] ?? 7);
       return {
         nodes: [
           { id: center, name: `P${center}`, center: true },
@@ -69,11 +69,11 @@ async function start(location: string) {
       unit === undefined ? null : Number(unit),
       String(this.queryParams['periodo']),
     ];
-    const product = this.queryParams['produto'];
-    const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { produto: Number(product) }));
+    const product = this.queryParams['product'];
+    const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { product: Number(product) }));
     return { status: 200, elapsedMs: 0, report: report as ReportGet.Outcome['report'] };
   });
-  const h = await startPetshop(location, { session: sessionOf('gerente') });
+  const h = await startPetshop(location, { session: sessionOf('manager') });
   return { h, load, screen: () => screenOf(h) as ReportsScope };
 }
 
@@ -86,10 +86,10 @@ describe('relatórios', () => {
     const sales = screen().body as SalesReportScope;
     expect(sales).toBeInstanceOf(SalesReportScope);
     expect(sales.loading).toBe(false);
-    expect(load.mock.calls.map((call) => call[0]).sort()).toEqual(['vendas-por-forma', 'vendas-por-unidade', 'vendas-por-vendedor']);
+    expect(load.mock.calls.map((call) => call[0]).sort()).toEqual(['sales-by-method', 'sales-by-seller', 'sales-by-unit']);
     // a comparação entre unidades é da rede (sem unidade); as demais, da unidade da casca
-    expect(load).toHaveBeenCalledWith('vendas-por-unidade', null, '30d');
-    expect(load).toHaveBeenCalledWith('vendas-por-forma', 1, '30d');
+    expect(load).toHaveBeenCalledWith('sales-by-unit', null, '30d');
+    expect(load).toHaveBeenCalledWith('sales-by-method', 1, '30d');
     expect(sales.rows).toEqual([{ label: '04/12', u1: 2500 }]); // em reais (o eixo abrevia os milhares)
     expect(sales.methods.map((m) => m.label)).toEqual(['Pix']);
     expect(sales.sellers.map((s) => s.label)).toEqual(['Ana', 'Bruno']);
@@ -97,8 +97,8 @@ describe('relatórios', () => {
   });
 
   it('o link abre a aba como estava: métrica dos vendedores e período', async () => {
-    const { h, screen } = await start('/loja/relatorios?reb=mes&rec=vendas');
-    expect(h.history.token).toBe('/loja/relatorios?reb=mes&rec=vendas');
+    const { h, screen } = await start('/loja/relatorios?reb=month&rec=vendas');
+    expect(h.history.token).toBe('/loja/relatorios?reb=month&rec=vendas');
     const sales = screen().body as SalesReportScope;
     expect(sales.metric).toBe('vendas');
     expect(sales.sellers.map((s) => s.valueLabel)).toEqual(['9 vendas', '2 vendas']);
@@ -152,7 +152,7 @@ describe('relatórios', () => {
     await basket.onCenter(8);
     await h.settle();
     expect(h.history.token).toBe('/loja/relatorios?rea=cesta&ree=8');
-    expect(load).toHaveBeenLastCalledWith('comprados-juntos', 1, '30d', { produto: 8 });
+    expect(load).toHaveBeenLastCalledWith('bought-together', 1, '30d', { product: 8 });
     expect(basket.centerName).toBe('P8');
     h.release();
   });
@@ -163,7 +163,7 @@ describe('relatórios', () => {
     await screen().periodPicker!.onPick('7d');
     await h.settle();
     expect(h.history.token).toBe('/loja/relatorios?rea=pets&reb=7d');
-    expect(load).toHaveBeenCalledWith('pets-especies', 1, '7d');
+    expect(load).toHaveBeenCalledWith('pets-by-species', 1, '7d');
     load.mockClear();
     h.history.navigate('/loja/relatorios?rea=pets&reb=7d');
     await h.settle();
@@ -174,7 +174,7 @@ describe('relatórios', () => {
   it('falha de carga fica na aba, sem aviso global; tentar de novo', async () => {
     const { h, load, screen } = await start('/loja/relatorios?rea=pets');
     load.mockRejectedValueOnce(new Error('Falha simulada.'));
-    await screen().periodPicker!.onPick('hoje');
+    await screen().periodPicker!.onPick('today');
     await h.settle();
     const tab = screen().body as TreeReportScope;
     expect(tab.error).toBe('Falha simulada.');

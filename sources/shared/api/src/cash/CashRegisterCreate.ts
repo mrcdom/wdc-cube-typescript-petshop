@@ -13,7 +13,7 @@ import { CashErrors, type CashSummary } from './cash_types';
 /** Abre o caixa de hoje numa unidade do usuário, com o valor de abertura. */
 export class CashRegisterCreate extends RestAction<CashRegisterCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/caixas' };
-  static override readonly profiles: RestProfiles = ['gerente', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
   /** A unidade. */
   unit(unitId: number): this {

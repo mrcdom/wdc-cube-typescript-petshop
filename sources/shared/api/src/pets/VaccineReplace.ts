@@ -14,7 +14,7 @@ export class VaccineReplace extends RestAction<VaccineReplace.Outcome> {
     method: 'PUT',
     path: '/pets/:id/vacinas',
   };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
   /** O pet. */
   id(id: number): this {

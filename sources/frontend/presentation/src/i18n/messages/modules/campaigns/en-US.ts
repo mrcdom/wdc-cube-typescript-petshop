@@ -8,20 +8,20 @@ import type { pt } from './pt-BR';
 
 export const en = {
   title: 'Campaigns',
-  status: { rascunho: 'Draft', agendada: 'Scheduled', enviada: 'Sent' },
-  statusFilter: { all: 'All', rascunho: 'Drafts', agendada: 'Scheduled', enviada: 'Sent' },
+  status: { draft: 'Draft', scheduled: 'Scheduled', sent: 'Sent' },
+  statusFilter: { all: 'All', draft: 'Drafts', scheduled: 'Scheduled', sent: 'Sent' },
   species: {
-    cao: 'Dogs',
-    gato: 'Cats',
-    ave: 'Birds',
-    roedor: 'Rodents and rabbits',
-    reptil: 'Reptiles',
-    peixe: 'Fish',
+    dog: 'Dogs',
+    cat: 'Cats',
+    bird: 'Birds',
+    rodent: 'Rodents and rabbits',
+    reptile: 'Reptiles',
+    fish: 'Fish',
   },
   situation: {
-    ativo: 'Active',
-    inativo: 'Inactive (no visit in 6 months)',
-    devedor: 'With outstanding balance',
+    active: 'Active',
+    inactive: 'Inactive (no visit in 6 months)',
+    debtor: 'With outstanding balance',
   },
   audience: {
     allOwners: 'All owners',

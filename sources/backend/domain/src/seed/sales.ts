@@ -22,7 +22,7 @@ const SALES_PER_DAY = 35.5;
 
 /** Valor em dinheiro de uma venda (o que entra na gaveta). */
 export function cashOf(sale: Sale): number {
-  return sale.status === 'paga' ? sale.payments.filter((p) => p.method === 'dinheiro').reduce((sum, p) => sum + p.amount, 0) : 0;
+  return sale.status === 'paid' ? sale.payments.filter((p) => p.method === 'cash').reduce((sum, p) => sum + p.amount, 0) : 0;
 }
 
 /** Total de uma venda pelos itens. */
@@ -60,11 +60,11 @@ export function generateSales(
   const rng = ctx.rng('vendas');
   const pickProduct = sampler(rng, pop);
   const productById = (id: number) => products[id - 1]!;
-  const sellable = services.filter((s) => s.category !== 'hospedagem' && s.prices.M > 0);
+  const sellable = services.filter((s) => s.category !== 'boarding' && s.prices.M > 0);
   const customersByUnit = new Map<number, Customer[]>();
   for (const c of customers) customersByUnit.set(c.unitId, [...(customersByUnit.get(c.unitId) ?? []), c]);
   const sellers = (unitId: number) =>
-    users.filter((u) => (u.profile === 'caixa' || u.profile === 'recepcao' || u.profile === 'gerente') && u.unitIds.includes(unitId));
+    users.filter((u) => (u.profile === 'cashier' || u.profile === 'receptionist' || u.profile === 'manager') && u.unitIds.includes(unitId));
   const nowMinutes = minutesOf(ctx.now);
   const anchorDay = dayNumber(ctx.anchor);
   const sales: Sale[] = [];
@@ -101,37 +101,37 @@ export function generateSales(
         for (let j = 0; j < lines; j++) {
           if (rng.chance(0.2)) {
             const service = rng.pick(sellable);
-            const size = rng.pick(['P', 'M', 'M', 'G', 'GG'] as const);
+            const size = rng.pick(['S', 'M', 'M', 'L', 'XL'] as const);
             const price = service.prices[size];
-            items.push({ kind: 'servico', refId: service.id, quantity: 1, price, discount: Math.round(price * discount) });
+            items.push({ kind: 'service', refId: service.id, quantity: 1, price, discount: Math.round(price * discount) });
           } else {
             const product = productById(Math.max(1, pickProduct()));
-            if (items.some((item) => item.kind === 'produto' && item.refId === product.id)) continue;
+            if (items.some((item) => item.kind === 'product' && item.refId === product.id)) continue;
             const quantity = rng.weighted([
               [1, 70],
               [2, 20],
               [3, 7],
               [4, 3],
             ] as const);
-            items.push({ kind: 'produto', refId: product.id, quantity, price: product.price, discount: Math.round(product.price * quantity * discount) });
+            items.push({ kind: 'product', refId: product.id, quantity, price: product.price, discount: Math.round(product.price * quantity * discount) });
           }
         }
         if (!items.length) continue;
         const total = totalOf(items);
         const customer = rng.chance(0.7) ? rng.pick(pool) : null;
         const method: PaymentMethod = rng.weighted([
-          ['dinheiro', 18],
+          ['cash', 18],
           ['pix', 32],
-          ['debito', 20],
-          ['credito', 25],
-          ['fiado', customer ? 5 : 0],
+          ['debit', 20],
+          ['credit', 25],
+          ['on_account', customer ? 5 : 0],
         ] as const);
         const payments: Sale['payments'] = [];
-        if (method !== 'fiado' && method !== 'dinheiro' && total > 6000 && rng.chance(0.08)) {
+        if (method !== 'on_account' && method !== 'cash' && total > 6000 && rng.chance(0.08)) {
           const part = Math.round((total * rng.int(20, 60)) / 100);
-          payments.push({ method: 'dinheiro', amount: part, installments: 1 }, { method, amount: total - part, installments: 1 });
+          payments.push({ method: 'cash', amount: part, installments: 1 }, { method, amount: total - part, installments: 1 });
         } else {
-          const installments = method === 'credito' && total > 20000 ? rng.int(1, Math.min(6, Math.floor(total / 10000))) : 1;
+          const installments = method === 'credit' && total > 20000 ? rng.int(1, Math.min(6, Math.floor(total / 10000))) : 1;
           payments.push({ method, amount: total, installments });
         }
         daySales.push({
@@ -140,7 +140,7 @@ export function generateSales(
           cashId: register.id,
           sellerId: rng.pick(team).id,
           customerId: customer?.id ?? null,
-          status: rng.chance(0.02) ? 'cancelada' : 'paga',
+          status: rng.chance(0.02) ? 'cancelled' : 'paid',
           items,
           payments,
           total,
@@ -162,12 +162,12 @@ export function generateSales(
     const today = register.date === ctx.anchor;
     const cashIn = cashByRegister.get(register.id) ?? 0;
     const hours = openHours(units[register.unitId - 1]!, register.date)!;
-    if (rng.chance(0.05)) register.movements.push({ kind: 'suprimento', amount: 5000, at: at(register.date, hours[0] + 30), ...columns('note', CHANGE_FUND) });
+    if (rng.chance(0.05)) register.movements.push({ kind: 'top_up', amount: 5000, at: at(register.date, hours[0] + 30), ...columns('note', CHANGE_FUND) });
     let drawer = register.opening + cashIn;
     for (let k = 0; drawer > 60_000 && k < 2; k++) {
       const amount = Math.round((drawer * 0.6) / 1000) * 1000;
       const minute = Math.min(hours[0] + 240 + k * 120, today ? nowMinutes - 5 : hours[1] - 10);
-      register.movements.push({ kind: 'sangria', amount, at: at(register.date, minute), ...columns('note', SAFE_DEPOSIT) });
+      register.movements.push({ kind: 'withdrawal', amount, at: at(register.date, minute), ...columns('note', SAFE_DEPOSIT) });
       drawer -= amount;
     }
     if (today) continue;
@@ -178,8 +178,8 @@ export function generateSales(
 
   // fiado dos últimos 60 dias vira saldo devedor; alguns têm crédito
   for (const sale of sales) {
-    if (sale.status !== 'paga' || !sale.customerId || anchorDay - dayNumber(sale.at) > 60) continue;
-    const fiado = sale.payments.filter((p) => p.method === 'fiado').reduce((sum, p) => sum + p.amount, 0);
+    if (sale.status !== 'paid' || !sale.customerId || anchorDay - dayNumber(sale.at) > 60) continue;
+    const fiado = sale.payments.filter((p) => p.method === 'on_account').reduce((sum, p) => sum + p.amount, 0);
     if (fiado) customers[sale.customerId - 1]!.balance -= fiado;
   }
   for (const customer of customers) if (customer.balance === 0 && rng.chance(0.02)) customer.balance = rng.int(1, 10) * 1000;
@@ -189,6 +189,6 @@ export function generateSales(
 /** Dinheiro esperado na gaveta: abertura + vendas em dinheiro + suprimentos − sangrias. */
 export function expectedCash(register: CashRegister, cashIn: number): number {
   let total = register.opening + cashIn;
-  for (const m of register.movements) total += m.kind === 'suprimento' ? m.amount : -m.amount;
+  for (const m of register.movements) total += m.kind === 'top_up' ? m.amount : -m.amount;
   return total;
 }

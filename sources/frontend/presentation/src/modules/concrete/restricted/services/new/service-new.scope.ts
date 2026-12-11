@@ -25,7 +25,7 @@ export class ServiceNewScope extends Scope {
   @observe() categoryId?: string;
   @observe() minutesText = '60';
   /** Preço de cada porte (valor do campo de dinheiro). */
-  @observe() prices: Record<AnimalSize, string> = { P: '', M: '', G: '', GG: '' };
+  @observe() prices: Record<AnimalSize, string> = { S: '', M: '', L: '', XL: '' };
   @observe() categories: CategoryChoice[] = [];
   @observe() saving = false;
   @observe() submitted = false;

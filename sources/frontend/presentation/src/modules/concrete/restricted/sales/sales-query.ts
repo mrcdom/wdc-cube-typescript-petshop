@@ -10,7 +10,7 @@ import type { SellerOption } from './sales.scope';
 import type { SalesQuery, Seller } from './sales.types';
 
 /** Perfis que aparecem como vendedor. */
-export const SELLER_PROFILES: readonly string[] = ['gerente', 'recepcao', 'caixa'];
+export const SELLER_PROFILES: readonly string[] = ['manager', 'receptionist', 'cashier'];
 
 /** O que a tela filtra (os campos do scope que vão à consulta). */
 export interface SalesFilter {

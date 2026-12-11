@@ -3,17 +3,17 @@
  */
 
 /** Relações da ontologia entre categorias (pelos nomes). */
-export const RELATIONS: readonly (readonly [string, 'e_um' | 'compativel_com', string])[] = [
-  ['Alimento úmido para cães', 'compativel_com', 'Comedouros e bebedouros'],
-  ['Ração para cães filhotes', 'compativel_com', 'Vermífugos'],
-  ['Areia sanitária', 'compativel_com', 'Ração para gatos adultos'],
-  ['Antipulgas e carrapatos', 'compativel_com', 'Banho'],
-  ['Coleiras', 'compativel_com', 'Guias'],
-  ['Peitorais', 'compativel_com', 'Guias'],
-  ['Filtros e bombas', 'compativel_com', 'Aquários'],
-  ['Alimento para peixes', 'compativel_com', 'Aquários'],
-  ['Alimento para aves', 'compativel_com', 'Gaiolas e viveiros'],
-  ['Alimento para répteis', 'compativel_com', 'Terrários'],
-  ['Petiscos para gatos', 'e_um', 'Petiscos'],
-  ['Arranhadores', 'compativel_com', 'Varinhas e ratinhos'],
+export const RELATIONS: readonly (readonly [string, 'is_a' | 'compatible_with', string])[] = [
+  ['Alimento úmido para cães', 'compatible_with', 'Comedouros e bebedouros'],
+  ['Ração para cães filhotes', 'compatible_with', 'Vermífugos'],
+  ['Areia sanitária', 'compatible_with', 'Ração para gatos adultos'],
+  ['Antipulgas e carrapatos', 'compatible_with', 'Banho'],
+  ['Coleiras', 'compatible_with', 'Guias'],
+  ['Peitorais', 'compatible_with', 'Guias'],
+  ['Filtros e bombas', 'compatible_with', 'Aquários'],
+  ['Alimento para peixes', 'compatible_with', 'Aquários'],
+  ['Alimento para aves', 'compatible_with', 'Gaiolas e viveiros'],
+  ['Alimento para répteis', 'compatible_with', 'Terrários'],
+  ['Petiscos para gatos', 'is_a', 'Petiscos'],
+  ['Arranhadores', 'compatible_with', 'Varinhas e ratinhos'],
 ];

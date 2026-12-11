@@ -10,10 +10,10 @@ import type { pt } from './pt-BR';
 
 export const it = {
   period: {
-    hoje: 'Oggi',
+    today: 'Oggi',
     '7d': 'Ultimi 7 giorni',
     '30d': 'Ultimi 30 giorni',
-    mes: 'Questo mese',
+    month: 'Questo mese',
     '90d': 'Ultimi 90 giorni',
     '6m': 'Ultimi 6 mesi',
     aria: 'Periodo',

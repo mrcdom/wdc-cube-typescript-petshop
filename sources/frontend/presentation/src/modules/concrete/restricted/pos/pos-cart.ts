@@ -20,9 +20,9 @@ export function cartItemsOf(lines: readonly SaleItemLine[]): SaleItemInput[] {
 /** Os itens com mais um: um produto que já está no carrinho soma 1; o serviço também, se no mesmo preço. */
 export function itemsWithHit(lines: readonly SaleItemLine[], hit: SearchHit, size: AnimalSize): SaleItemInput[] {
   const items = cartItemsOf(lines);
-  const index = lines.findIndex((line) => line.kind === hit.kind && line.refId === hit.refId && (hit.kind === 'produto' || line.price === hit.price));
+  const index = lines.findIndex((line) => line.kind === hit.kind && line.refId === hit.refId && (hit.kind === 'product' || line.price === hit.price));
   if (index >= 0) items[index] = { ...items[index]!, quantity: items[index]!.quantity + 1 };
-  else items.push({ kind: hit.kind, refId: hit.refId, quantity: 1, discount: 0, ...(hit.kind === 'servico' && { size }) });
+  else items.push({ kind: hit.kind, refId: hit.refId, quantity: 1, discount: 0, ...(hit.kind === 'service' && { size }) });
   return items;
 }
 
@@ -58,7 +58,7 @@ export function searchResultsOf(query: string, items: readonly PosProductHit[], 
 /** O resultado da busca com os serviços no preço de outro porte (produtos ficam como estão). */
 export function resultsResized(results: readonly SearchHit[], services: readonly Service[], size: AnimalSize): SearchHit[] {
   return results.map((hit) => {
-    const service = hit.kind === 'servico' ? services.find((candidate) => candidate.id === hit.refId) : undefined;
+    const service = hit.kind === 'service' ? services.find((candidate) => candidate.id === hit.refId) : undefined;
     return service ? serviceHitOf(service, size) : hit;
   });
 }

@@ -34,7 +34,7 @@ describe('PDV: o carrinho', () => {
     await pos.onAddShortcut(1);
     await h.settle();
     expect(server.create).toHaveBeenCalledWith(1, undefined);
-    expect(server.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'servico', refId: 1, quantity: 1, discount: 0, size: 'M' }] });
+    expect(server.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'service', refId: 1, quantity: 1, discount: 0, size: 'M' }] });
     expect(h.history.token).toBe('/loja/pdv?pva=99');
     expect(pos.lines).toHaveLength(1);
 
@@ -44,7 +44,7 @@ describe('PDV: o carrinho', () => {
     expect(pos.lines[0]!.quantity).toBe(2);
     await pos.onEditLine('0', 3, 5);
     await h.settle();
-    expect(server.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'servico', refId: 1, quantity: 3, discount: 500 }] });
+    expect(server.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'service', refId: 1, quantity: 3, discount: 500 }] });
     expect(pos.lines[0]!.subtotal).toBe(5000 * 3 - 500);
     // um segundo item não troca a linha que não mudou (a view não a redesenha)
     const first = pos.lines[0];
@@ -102,7 +102,7 @@ describe('PDV: o carrinho', () => {
 
     await pos.onAddFirst();
     await h.settle();
-    expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'produto', refId: 8, quantity: 1, discount: 0 }] });
+    expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'product', refId: 8, quantity: 1, discount: 0 }] });
     h.release();
   });
 
@@ -128,7 +128,7 @@ describe('PDV: o carrinho', () => {
     await pos.onAddFirst();
     await h.settle();
     expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ unidade: 1, q: '7898' }) }));
-    expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'produto', refId: 8, quantity: 1, discount: 0 }] });
+    expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'product', refId: 8, quantity: 1, discount: 0 }] });
     expect(pos.results.map((hit) => hit.name)).toEqual(['Ração Filhotes']);
     h.release();
   });
@@ -181,7 +181,7 @@ describe('PDV: o carrinho', () => {
   });
 
   it('um link antigo, de venda já paga, não reabre o carrinho', async () => {
-    fakeServer(draft(15, [RACAO], 'paga'));
+    fakeServer(draft(15, [RACAO], 'paid'));
     const h = await start('/loja/pdv?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(h.history.token).toBe('/loja/pdv');

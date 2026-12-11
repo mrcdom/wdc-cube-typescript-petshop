@@ -9,17 +9,17 @@ import { type Page } from '../rest_types';
 import { restError, RestErrors } from '../rest_error';
 
 /** Formas de pagamento (vocabulário comum ao PDV e ao filtro de vendas). */
-export const PAYMENT_METHODS = ['dinheiro', 'pix', 'debito', 'credito', 'fiado'] as const;
+export const PAYMENT_METHODS = ['cash', 'pix', 'debit', 'credit', 'on_account'] as const;
 /** Forma de pagamento. */
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 /** Períodos aceitos em `periodo` (terminando hoje). */
-export const SALE_PERIODS = ['hoje', '7d', '30d', 'mes', '90d', '6m'] as const;
+export const SALE_PERIODS = ['today', '7d', '30d', 'month', '90d', '6m'] as const;
 /** Período da consulta de vendas. */
 export type SalePeriod = (typeof SALE_PERIODS)[number];
 
 /** Situação de uma venda. */
-export type SaleStatus = 'rascunho' | 'paga' | 'cancelada';
+export type SaleStatus = 'draft' | 'paid' | 'cancelled';
 
 /** Venda (o rascunho é o carrinho do PDV). */
 export interface Sale {
@@ -29,7 +29,7 @@ export interface Sale {
   sellerId: number;
   customerId: number | null;
   status: SaleStatus;
-  items: { kind: 'produto' | 'servico'; refId: number; quantity: number; price: number; discount: number }[];
+  items: { kind: 'product' | 'service'; refId: number; quantity: number; price: number; discount: number }[];
   payments: { method: PaymentMethod; amount: number; installments: number }[];
   /** Centavos. */
   total: number;

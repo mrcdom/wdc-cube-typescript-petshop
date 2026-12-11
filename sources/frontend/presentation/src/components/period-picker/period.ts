@@ -1,22 +1,22 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Vocabulário dos períodos (o mesmo da API: `periodo=hoje|7d|30d|mes|90d|6m`). O dono do período (painel,
+ * Vocabulário dos períodos (o mesmo da API: `periodo=today|7d|30d|mes|90d|6m`). O dono do período (painel,
  * relatórios, vendas, caixa) o lê do endereço com `readPeriod` e o mostra no seletor.
  */
 import { readChoice } from '../../domain/index';
 import { t } from '../../i18n/i18n';
 
 /** Códigos de período, na ordem do seletor. */
-export const PERIODS = ['hoje', '7d', '30d', 'mes', '90d', '6m'] as const;
+export const PERIODS = ['today', '7d', '30d', 'month', '90d', '6m'] as const;
 
 /** Período. */
 export type Period = (typeof PERIODS)[number];
 
 /** Nome de cada período, para leitura. */
 export const PERIOD_LABELS: Record<Period, string> = {
-  get hoje() {
-    return t('components.period.hoje');
+  get today() {
+    return t('components.period.today');
   },
   get '7d'() {
     return t('components.period.7d');
@@ -24,8 +24,8 @@ export const PERIOD_LABELS: Record<Period, string> = {
   get '30d'() {
     return t('components.period.30d');
   },
-  get mes() {
-    return t('components.period.mes');
+  get month() {
+    return t('components.period.month');
   },
   get '90d'() {
     return t('components.period.90d');

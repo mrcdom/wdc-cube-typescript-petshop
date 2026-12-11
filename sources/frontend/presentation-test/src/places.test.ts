@@ -41,8 +41,8 @@ type ScopeClass = abstract new (...args: never[]) => Scope;
 
 /** [endereço, tela no corpo da casca, diálogo (ou undefined)]. */
 const CASES: [string, ScopeClass, ScopeClass | undefined][] = [
-  ['/loja/painel?pna=mes&pnb=agenda,vendas', DashboardScope, undefined],
-  ['/loja/agenda?aga=2026-12-04&agb=semana&agc=3&agd=banho', ScheduleScope, undefined],
+  ['/loja/painel?pna=month&pnb=agenda,vendas', DashboardScope, undefined],
+  ['/loja/agenda?aga=2026-12-04&agb=semana&agc=3&agd=bath', ScheduleScope, undefined],
   // o assistente não agenda no passado: o início é sempre uma data futura
   [`/loja/agenda/novo?ana=2&anb=10&anc=20&and=1,2&ane=${DAY}T09:30`, ScheduleScope, ScheduleNewScope],
   ['/loja/agenda/atendimento?ata=5', ScheduleScope, ScheduleVisitScope],
@@ -50,21 +50,21 @@ const CASES: [string, ScopeClass, ScopeClass | undefined][] = [
   ['/loja/tutores/lista/novo', CustomerListScope, CustomerNewScope],
   ['/loja/tutores/ficha?cfa=7&cfb=pets', CustomerDetailScope, undefined],
   ['/loja/tutores/ficha/excluir?cfa=7', CustomerDetailScope, CustomerDeleteScope],
-  ['/loja/pets/lista?pea=rex&peb=cao&pec=G&ped=2&pee=grade', PetListScope, undefined],
+  ['/loja/pets/lista?pea=rex&peb=dog&pec=L&ped=2&pee=grade', PetListScope, undefined],
   ['/loja/pets/ficha?pfa=12&pfb=vacinas', PetRecordScope, undefined],
-  ['/loja/servicos?sva=banho', ServicesScope, undefined],
+  ['/loja/servicos?sva=bath', ServicesScope, undefined],
   ['/loja/servicos/novo', ServicesScope, ServiceNewScope],
-  ['/loja/produtos/lista?pra=racao&prb=2&prc=gatos,filhote&prd=10..99.9&pre=baixo&prf=2&prg=50&prh=price:desc', ProductListScope, undefined],
+  ['/loja/produtos/lista?pra=racao&prb=2&prc=gatos,filhote&prd=10..99.9&pre=low&prf=2&prg=50&prh=price:desc', ProductListScope, undefined],
   ['/loja/produtos/lista/importar', ProductListScope, ProductImportScope],
   ['/loja/produtos/ficha?pda=33&pdb=estoque', ProductDetailScope, undefined],
   ['/loja/produtos/categorias?pca=4', ProductCategoriesScope, undefined],
   ['/loja/estoque?esa=fornecedor&esb=1', StockScope, undefined],
-  ['/loja/estoque/movimento?ema=33&emb=saida', StockScope, StockMovementScope],
+  ['/loja/estoque/movimento?ema=33&emb=out', StockScope, StockMovementScope],
   ['/loja/estoque/inventario?eia=4', StockScope, StockCountScope],
   ['/loja/pdv?pva=15', PosScope, undefined],
   ['/loja/pdv/pagamento?pva=15&pga=pix', PosScope, PosPaymentScope],
   ['/loja/pdv/recibo?pza=15', PosScope, PosReceiptScope],
-  ['/loja/vendas?vda=mes&vdb=2&vdc=credito&vdd=2&vde=total:desc', SalesScope, undefined],
+  ['/loja/vendas?vda=month&vdb=2&vdc=credit&vdd=2&vde=total:desc', SalesScope, undefined],
   ['/loja/vendas/detalhe?vta=15', SalesScope, SaleDetailScope],
   ['/loja/caixa?cxa=2026-12-04', CashScope, undefined],
   ['/loja/caixa/fechamento?cza=3', CashScope, CashClosingScope],
@@ -72,10 +72,10 @@ const CASES: [string, ScopeClass, ScopeClass | undefined][] = [
   ['/loja/fornecedores/lista?foa=pet&fob=2', SupplierListScope, undefined],
   ['/loja/fornecedores/ficha?ffa=8', SupplierDetailScope, undefined],
   ['/loja/fornecedores/ficha/pedido?ffa=8&fpa=5', SupplierDetailScope, SupplierOrderScope],
-  ['/loja/campanhas?cma=rascunho', CampaignsScope, undefined],
+  ['/loja/campanhas?cma=draft', CampaignsScope, undefined],
   ['/loja/campanhas/editor?eda=3&edb=publico', CampaignsScope, CampaignEditorScope],
   // os padrões (aba vendas, métrica receita) ficam fora do endereço; cada aba publica só o seu
-  ['/loja/relatorios?reb=mes&rec=vendas', ReportsScope, undefined],
+  ['/loja/relatorios?reb=month&rec=vendas', ReportsScope, undefined],
   ['/loja/relatorios?rea=unidades&reb=7d&red=tutores', ReportsScope, undefined],
   ['/loja/racas?rca=9', BreedsScope, undefined],
   ['/loja/configuracoes?cga=usuarios', SettingsScope, undefined],
@@ -83,7 +83,7 @@ const CASES: [string, ScopeClass, ScopeClass | undefined][] = [
 ];
 
 async function start(location: string): Promise<Harness> {
-  return startPetshop(location, { session: sessionOf('gerente') });
+  return startPetshop(location, { session: sessionOf('manager') });
 }
 
 describe('partida a frio em cada place', () => {
@@ -169,7 +169,7 @@ describe('partida a frio em cada place', () => {
 
 describe('o endereço é entrada de fora', () => {
   it.each([
-    ['/loja/agenda?aga=2026-02-31&agb=mes&agc=-3&agd=BANHO!', '/loja/agenda'],
+    ['/loja/agenda?aga=2026-02-31&agb=month&agc=-3&agd=BANHO!', '/loja/agenda'],
     ['/loja/tutores/lista?clb=0&clc=nome:cima,x', '/loja/tutores/lista'],
     ['/loja/tutores/lista?clb=123456', '/loja/tutores/lista?clb=10000'],
     ['/loja/tutores/lista?clb=999999999', '/loja/tutores/lista'],
@@ -184,7 +184,7 @@ describe('o endereço é entrada de fora', () => {
   });
 
   it('perfil sem a seção (recepção) não entra no catálogo', async () => {
-    const h = await startPetshop('/loja/produtos/lista?prb=2', { session: sessionOf('recepcao') });
+    const h = await startPetshop('/loja/produtos/lista?prb=2', { session: sessionOf('receptionist') });
     expect(h.history.token).toBe('/loja/agenda');
     h.release();
   });

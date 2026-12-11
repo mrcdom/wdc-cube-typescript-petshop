@@ -9,14 +9,14 @@ import type { OrderRow, OrderStatus, SupplierRow } from './suppliers.types';
 
 /** Nome de cada situação de pedido. */
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  get rascunho() {
-    return t('suppliers.orderStatus.rascunho');
+  get draft() {
+    return t('suppliers.orderStatus.draft');
   },
-  get enviado() {
-    return t('suppliers.orderStatus.enviado');
+  get sent() {
+    return t('suppliers.orderStatus.sent');
   },
-  get recebido() {
-    return t('suppliers.orderStatus.recebido');
+  get received() {
+    return t('suppliers.orderStatus.received');
   },
 };
 

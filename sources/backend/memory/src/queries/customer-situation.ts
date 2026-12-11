@@ -29,8 +29,8 @@ function lastActivityOf(tables: Tables, day: string): Map<number, number> {
     const d = dates.dayNumber(at);
     if (customerId !== undefined && d <= todayDay && d > (last.get(customerId) ?? -Infinity)) last.set(customerId, d);
   };
-  for (const v of tables.atendimentos.rows()) if (v.status !== 'cancelado') touch(owner.get(v.petId), v.start);
-  for (const s of tables.vendas.rows()) if (s.status === 'paga' && s.customerId) touch(s.customerId, s.at);
+  for (const v of tables.atendimentos.rows()) if (v.status !== 'cancelled') touch(owner.get(v.petId), v.start);
+  for (const s of tables.vendas.rows()) if (s.status === 'paid' && s.customerId) touch(s.customerId, s.at);
   activityCache.set(tables, { key, last });
   return last;
 }

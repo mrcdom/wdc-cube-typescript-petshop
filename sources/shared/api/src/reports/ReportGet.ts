@@ -4,7 +4,7 @@
  * `GET /relatorios/:nome` — um relatório da unidade (ou da rede) no período. A forma (tabela, árvore ou grafo)
  * depende do relatório.
  *
- *   const { report } = await new ReportGet().name('catalogo').unit(1).period('30d').run(session);
+ *   const { report } = await new ReportGet().name('catalog').unit(1).period('30d').run(session);
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -32,13 +32,13 @@ export class ReportGet extends RestAction<ReportGet.Outcome> {
     return this;
   }
 
-  /** O produto do centro (`comprados-juntos`; ausente: o mais vendido). */
+  /** O produto do centro (`bought-together`; ausente: o mais vendido). */
   product(productId: number): this {
-    this.queryParams['produto'] = productId;
+    this.queryParams['product'] = productId;
     return this;
   }
 
-  /** O pet (`peso`). */
+  /** O pet (`weight`). */
   pet(petId: number): this {
     this.queryParams['pet'] = petId;
     return this;

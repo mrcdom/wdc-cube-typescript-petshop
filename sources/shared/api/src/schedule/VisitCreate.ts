@@ -12,7 +12,7 @@ import { ScheduleErrors, type NewVisit, type VisitRow } from './schedule_types';
 /** Agenda um atendimento. */
 export class VisitCreate extends RestAction<VisitCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/agenda' };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
   /** O pedido de agendamento; substitui o corpo. */
   fields(fields: VisitCreate.Fields): this {
@@ -34,7 +34,7 @@ export namespace VisitCreate {
   export type Fields = NewVisit;
 
   export interface Outcome extends RestOutcome {
-    /** O atendimento criado (situação `agendado`). */
+    /** O atendimento criado (situação `scheduled`). */
     visit: VisitRow;
   }
 

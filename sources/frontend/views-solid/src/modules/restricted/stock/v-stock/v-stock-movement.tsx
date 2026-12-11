@@ -59,7 +59,7 @@ export function StockMovementView(props: ViewProps<StockMovementScope>): Element
                 <li>
                   <span class="muted">{movement.at}</span>
                   <span>{movement.kindLabel}</span>
-                  <strong class={movement.negative ? 'stock-zerado' : 'stock-ok'}>{movement.quantity}</strong>
+                  <strong class={movement.negative ? 'stock-out_of_stock' : 'stock-ok'}>{movement.quantity}</strong>
                 </li>
               )}
             </For>

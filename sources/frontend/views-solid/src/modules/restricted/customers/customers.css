@@ -1,12 +1,12 @@
 /* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
 
-.situation-ativo {
+.situation-active {
   color: var(--ok);
 }
-.situation-inativo {
+.situation-inactive {
   color: var(--ink-mute);
 }
-.situation-devedor {
+.situation-debtor {
   color: var(--danger);
 }
 

@@ -23,8 +23,8 @@ beforeEach(() => {
   visits = [
     visit(1, `${DAY}T09:00`, `${DAY}T10:00`, 11),
     visit(2, `${DAY}T09:30`, `${DAY}T10:30`, 11),
-    visit(3, `${DAY}T11:00`, `${DAY}T11:30`, 10, { serviceIds: [3], category: 'consulta', serviceNames: ['Consulta clínica'], color: '#e0803a' }),
-    visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelado' }),
+    visit(3, `${DAY}T11:00`, `${DAY}T11:30`, 10, { serviceIds: [3], category: 'consultation', serviceNames: ['Consulta clínica'], color: '#e0803a' }),
+    visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelled' }),
   ];
   server = serve(visits);
 });
@@ -33,7 +33,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('agenda', () => {
   it('link colado: o dia, uma coluna por profissional, cartões em faixas e o endereço mantido', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf('gerente') });
+    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf('manager') });
     const scope = scheduleOf(h);
     expect(scope).toBeInstanceOf(ScheduleScope);
     expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
@@ -60,7 +60,7 @@ describe('agenda', () => {
   });
 
   it('parâmetros inválidos saem do endereço', async () => {
-    const h = await startPetshop('/loja/agenda?aga=2026-13-40&agb=mes&agc=abc&agd=xpto', { session: sessionOf() });
+    const h = await startPetshop('/loja/agenda?aga=2026-13-40&agb=month&agc=abc&agd=xpto', { session: sessionOf() });
     expect(h.history.token).toBe('/loja/agenda');
     expect(scheduleOf(h).date).toBeUndefined();
     expect(scheduleOf(h).shownDate).toBe(TODAY);
@@ -78,13 +78,13 @@ describe('agenda', () => {
     expect(h.history.token).toBe(`/loja/agenda?aga=${addDays(DAY, 1)}&agb=semana`);
     const davi = scope.professionals.findIndex((o) => o.value === 11);
     await scope.onPickProfessional(davi);
-    await scope.onPickKind(scope.kinds.findIndex((o) => o.value === 'banho'));
+    await scope.onPickKind(scope.kinds.findIndex((o) => o.value === 'bath'));
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda?aga=${addDays(DAY, 1)}&agb=semana&agc=11&agd=banho`);
-    expect(server.list).toHaveBeenCalledWith(expect.objectContaining({ professionalId: 11, kind: 'banho' }));
+    expect(h.history.token).toBe(`/loja/agenda?aga=${addDays(DAY, 1)}&agb=semana&agc=11&agd=bath`);
+    expect(server.list).toHaveBeenCalledWith(expect.objectContaining({ professionalId: 11, kind: 'bath' }));
     await scope.onToday();
     await h.settle();
-    expect(h.history.token).toBe('/loja/agenda?agb=semana&agc=11&agd=banho');
+    expect(h.history.token).toBe('/loja/agenda?agb=semana&agc=11&agd=bath');
     expect(screenOf(h)).toBe(scope);
     h.release();
   });
@@ -119,7 +119,7 @@ describe('agenda', () => {
   });
 
   it('banho e tosa vê só a própria coluna e não agenda', async () => {
-    const session = sessionOf('banho_tosa');
+    const session = sessionOf('groomer');
     session.user.id = 11;
     const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session });
     const scope = scheduleOf(h);
@@ -197,13 +197,13 @@ describe('menu do cartão', () => {
     const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const card = scope.columns[1]!.cards[0]!;
-    expect(card.steps.map((s) => s.status)).toEqual(['confirmado', 'em_atendimento', 'cancelado']);
+    expect(card.steps.map((s) => s.status)).toEqual(['confirmed', 'in_progress', 'cancelled']);
     server.advance.mockImplementation(async (id, status) => ({ ...visits.find((v) => v.id === id)!, status }));
-    await card.onAdvance('confirmado');
+    await card.onAdvance('confirmed');
     await h.settle();
-    expect(card.status).toBe('confirmado');
+    expect(card.status).toBe('confirmed');
     expect(card.statusLabel).toBe('Confirmado');
-    expect(card.steps.map((s) => s.status)).toEqual(['em_atendimento', 'cancelado']);
+    expect(card.steps.map((s) => s.status)).toEqual(['in_progress', 'cancelled']);
     h.release();
   });
 });

@@ -49,7 +49,7 @@ export function petSvg(pet: PetPortrait): string {
   const tilt = ((seed >> 9) % 21) - 10;
   let body: string;
   switch (pet.speciesId) {
-    case 'cao': {
+    case 'dog': {
       const floppy = seed % 3 !== 0;
       const ears = floppy
         ? `<ellipse cx="72" cy="112" rx="24" ry="44" fill="${dark}" transform="rotate(18 72 112)"/><ellipse cx="168" cy="112" rx="24" ry="44" fill="${dark}" transform="rotate(-18 168 112)"/>`
@@ -60,7 +60,7 @@ export function petSvg(pet: PetPortrait): string {
         (seed % 4 === 0 ? `<path d="M112 156 q8 20 16 0" fill="#e86a7a"/>` : '');
       break;
     }
-    case 'gato':
+    case 'cat':
       body =
         `<path d="M66 96 L74 30 L114 70Z" fill="${fur}"/><path d="M174 96 L166 30 L126 70Z" fill="${fur}"/>` +
         `<path d="M76 84 L80 46 L104 70Z" fill="#f2a7b5"/><path d="M164 84 L160 46 L136 70Z" fill="#f2a7b5"/>` +
@@ -69,7 +69,7 @@ export function petSvg(pet: PetPortrait): string {
         `<ellipse cx="98" cy="112" rx="3" ry="10" fill="#111"/><ellipse cx="142" cy="112" rx="3" ry="10" fill="#111"/>` +
         `<path d="M114 136 h12 l-6 7z" fill="#e07a8a"/><path d="M84 140 h-34 M84 148 h-30 M156 140 h34 M156 148 h30" stroke="${dark}" stroke-width="2"/>`;
       break;
-    case 'ave':
+    case 'bird':
       body =
         `<ellipse cx="120" cy="140" rx="54" ry="64" fill="${fur}"/><ellipse cx="150" cy="150" rx="26" ry="40" fill="${dark}" transform="rotate(-20 150 150)"/>` +
         `<circle cx="112" cy="92" r="40" fill="${fur}"/><path d="M76 92 L50 102 L78 108Z" fill="#f0b43c"/>` +
@@ -78,7 +78,7 @@ export function petSvg(pet: PetPortrait): string {
           ? `<path d="M112 52 q-6 -26 8 -34 q-2 18 6 30z" fill="${light}"/><circle cx="128" cy="100" r="9" fill="#f08a4b" opacity=".8"/>`
           : '');
       break;
-    case 'roedor': {
+    case 'rodent': {
       const rabbit = pet.group === 'Lagomorfos';
       const ears = rabbit
         ? `<ellipse cx="96" cy="58" rx="14" ry="44" fill="${fur}"/><ellipse cx="144" cy="58" rx="14" ry="44" fill="${fur}"/><ellipse cx="96" cy="60" rx="6" ry="32" fill="#f2a7b5"/><ellipse cx="144" cy="60" rx="6" ry="32" fill="#f2a7b5"/>`
@@ -88,7 +88,7 @@ export function petSvg(pet: PetPortrait): string {
         `<circle cx="120" cy="146" r="6" fill="#e07a8a"/><rect x="114" y="154" width="5" height="9" fill="#fff"/><rect x="121" y="154" width="5" height="9" fill="#fff"/>`;
       break;
     }
-    case 'reptil':
+    case 'reptile':
       body =
         pet.group === 'Quelônios'
           ? `<ellipse cx="120" cy="140" rx="70" ry="46" fill="${dark}"/><path d="M80 130 l20 -24 h40 l20 24 l-20 24 h-40z" fill="${fur}" stroke="${shade(fur, 0.5)}" stroke-width="3"/>` +

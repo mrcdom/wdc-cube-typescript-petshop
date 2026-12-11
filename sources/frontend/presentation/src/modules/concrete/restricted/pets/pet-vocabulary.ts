@@ -9,46 +9,46 @@ import { formatAge, SIZES, type AnimalSize } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
 
 /** Espécies atendidas, na ordem do filtro. */
-export const SPECIES_IDS = ['cao', 'gato', 'ave', 'roedor', 'reptil', 'peixe'] as const;
+export const SPECIES_IDS = ['dog', 'cat', 'bird', 'rodent', 'reptile', 'fish'] as const;
 
 /** Espécie. */
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 
 /** Nome de cada espécie. */
 export const SPECIES_LABELS: Record<SpeciesId, string> = {
-  get cao() {
-    return t('pets.species.cao');
+  get dog() {
+    return t('pets.species.dog');
   },
-  get gato() {
-    return t('pets.species.gato');
+  get cat() {
+    return t('pets.species.cat');
   },
-  get ave() {
-    return t('pets.species.ave');
+  get bird() {
+    return t('pets.species.bird');
   },
-  get roedor() {
-    return t('pets.species.roedor');
+  get rodent() {
+    return t('pets.species.rodent');
   },
-  get reptil() {
-    return t('pets.species.reptil');
+  get reptile() {
+    return t('pets.species.reptile');
   },
-  get peixe() {
-    return t('pets.species.peixe');
+  get fish() {
+    return t('pets.species.fish');
   },
 };
 
 /** Nome de cada porte. */
 export const SIZE_LABELS: Record<AnimalSize, string> = {
-  get P() {
-    return t('pets.sizes.P');
+  get S() {
+    return t('pets.sizes.S');
   },
   get M() {
     return t('pets.sizes.M');
   },
-  get G() {
-    return t('pets.sizes.G');
+  get L() {
+    return t('pets.sizes.L');
   },
-  get GG() {
-    return t('pets.sizes.GG');
+  get XL() {
+    return t('pets.sizes.XL');
   },
 };
 

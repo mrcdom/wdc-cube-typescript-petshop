@@ -17,8 +17,8 @@ beforeEach(() => {
   visits = [
     visit(1, `${DAY}T09:00`, `${DAY}T10:00`, 11),
     visit(2, `${DAY}T09:30`, `${DAY}T10:30`, 11),
-    visit(3, `${DAY}T11:00`, `${DAY}T11:30`, 10, { serviceIds: [3], category: 'consulta', serviceNames: ['Consulta clínica'], color: '#e0803a' }),
-    visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelado' }),
+    visit(3, `${DAY}T11:00`, `${DAY}T11:30`, 10, { serviceIds: [3], category: 'consultation', serviceNames: ['Consulta clínica'], color: '#e0803a' }),
+    visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelled' }),
   ];
   server = serve(visits);
 });
@@ -71,10 +71,10 @@ describe('atendimento (diálogo)', () => {
       const row = visits.find((v) => v.id === id)!;
       return { ...row, status, events: [...row.events, { at: `${TODAY}T09:00`, status, userId: 10, note: '' }] };
     });
-    await dialog.onAdvance('em_atendimento');
+    await dialog.onAdvance('in_progress');
     await h.settle();
-    expect(dialog.status).toBe('em_atendimento');
-    expect(dialog.steps.map((s) => s.status)).toEqual(['pronto']);
+    expect(dialog.status).toBe('in_progress');
+    expect(dialog.steps.map((s) => s.status)).toEqual(['ready']);
     expect(dialog.timeline[0]!.statusLabel).toBe('Em atendimento');
     expect(dialog.timeline[0]!.who).toBe('Carla');
     expect(server.list.mock.calls.length).toBeGreaterThan(loads);

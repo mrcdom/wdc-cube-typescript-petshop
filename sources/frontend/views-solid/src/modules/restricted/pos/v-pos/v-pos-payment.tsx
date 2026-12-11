@@ -41,7 +41,7 @@ export function PosPaymentView(props: ViewProps<PosPaymentScope>): Element {
           onChange={(value) => void s.onSelectMethod(Number(value))}
           disabled={s.loading}
         />
-        <Show when={s.method === 'credito'}>
+        <Show when={s.method === 'credit'}>
           <Select
             label={t('pos.payment.installments')}
             options={s.installmentOptions.map((label, index) => ({ value: String(index + 1), label }))}
@@ -49,7 +49,7 @@ export function PosPaymentView(props: ViewProps<PosPaymentScope>): Element {
             onChange={(value) => void s.onSelectInstallments(Number(value))}
           />
         </Show>
-        <Show when={s.method === 'dinheiro'}>
+        <Show when={s.method === 'cash'}>
           <TextField
             label={t('pos.payment.received')}
             value={s.receivedText}

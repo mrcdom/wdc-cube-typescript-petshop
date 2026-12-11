@@ -9,7 +9,7 @@ import { formatMoney, type NumberRange, type SortTerm } from '../../../../domain
 import type { StockStatus } from './products.types';
 
 /** Filtros de estoque que a lista aceita (o endereço leva o código). */
-export const STOCK_FILTERS = ['ok', 'baixo', 'zerado', 'alerta'] as const;
+export const STOCK_FILTERS = ['ok', 'low', 'out_of_stock', 'alert'] as const;
 
 /** Filtro de estoque. */
 export type StockFilter = (typeof STOCK_FILTERS)[number];
@@ -19,14 +19,14 @@ export const STOCK_FILTER_LABELS: Record<StockFilter, string> = {
   get ok() {
     return t('products.stockFilters.ok');
   },
-  get baixo() {
-    return t('products.stockFilters.baixo');
+  get low() {
+    return t('products.stockFilters.low');
   },
-  get zerado() {
-    return t('products.stockFilters.zerado');
+  get out_of_stock() {
+    return t('products.stockFilters.out_of_stock');
   },
-  get alerta() {
-    return t('products.stockFilters.alerta');
+  get alert() {
+    return t('products.stockFilters.alert');
   },
 };
 
@@ -35,11 +35,11 @@ export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
   get ok() {
     return t('products.stockStatus.ok');
   },
-  get baixo() {
-    return t('products.stockStatus.baixo');
+  get low() {
+    return t('products.stockStatus.low');
   },
-  get zerado() {
-    return t('products.stockStatus.zerado');
+  get out_of_stock() {
+    return t('products.stockStatus.out_of_stock');
   },
 };
 

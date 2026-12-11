@@ -11,7 +11,7 @@ import { PetErrors, type PetFields, type PetRow } from './pet_types';
 /** Cadastra um pet. */
 export class PetCreate extends RestAction<PetCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/pets' };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'veterinario'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
   /** Os campos (substitui o corpo). */
   fields(fields: PetCreate.Fields): this {

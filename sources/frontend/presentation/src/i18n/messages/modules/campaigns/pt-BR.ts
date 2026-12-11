@@ -5,20 +5,20 @@
  */
 export const pt = {
   title: 'Campanhas',
-  status: { rascunho: 'Rascunho', agendada: 'Agendada', enviada: 'Enviada' },
-  statusFilter: { all: 'Todas', rascunho: 'Rascunhos', agendada: 'Agendadas', enviada: 'Enviadas' },
+  status: { draft: 'Rascunho', scheduled: 'Agendada', sent: 'Enviada' },
+  statusFilter: { all: 'Todas', draft: 'Rascunhos', scheduled: 'Agendadas', sent: 'Enviadas' },
   species: {
-    cao: 'Cães',
-    gato: 'Gatos',
-    ave: 'Aves',
-    roedor: 'Roedores e coelhos',
-    reptil: 'Répteis',
-    peixe: 'Peixes',
+    dog: 'Cães',
+    cat: 'Gatos',
+    bird: 'Aves',
+    rodent: 'Roedores e coelhos',
+    reptile: 'Répteis',
+    fish: 'Peixes',
   },
   situation: {
-    ativo: 'Ativos',
-    inativo: 'Inativos (sem visita há 6 meses)',
-    devedor: 'Com saldo devedor',
+    active: 'Ativos',
+    inactive: 'Inativos (sem visita há 6 meses)',
+    debtor: 'Com saldo devedor',
   },
   audience: {
     allOwners: 'Todos os tutores',

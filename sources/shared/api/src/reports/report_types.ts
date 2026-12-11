@@ -8,24 +8,24 @@ import { restError, RestErrors } from '../rest_error';
 import type { VisitRow } from '../schedule/schedule_types';
 
 /** Códigos de período (`periodo=`). */
-export const REPORT_PERIODS = ['hoje', '7d', '30d', 'mes', '90d', '6m'] as const;
+export const REPORT_PERIODS = ['today', '7d', '30d', 'month', '90d', '6m'] as const;
 /** Período. */
 export type ReportPeriod = (typeof REPORT_PERIODS)[number];
 
 /** Os relatórios que a API conhece. */
 export type ReportName =
-  | 'vendas-por-unidade'
-  | 'vendas-por-forma'
-  | 'vendas-por-vendedor'
-  | 'estados'
-  | 'catalogo'
-  | 'indicacoes'
-  | 'estoque-valor'
-  | 'servicos-receita'
-  | 'pets-especies'
-  | 'atendimentos-semana'
-  | 'comprados-juntos'
-  | 'peso';
+  | 'sales-by-unit'
+  | 'sales-by-method'
+  | 'sales-by-seller'
+  | 'states'
+  | 'catalog'
+  | 'referrals'
+  | 'stock-value'
+  | 'service-revenue'
+  | 'pets-by-species'
+  | 'visits-by-weekday'
+  | 'bought-together'
+  | 'weight';
 
 /** Relatório em tabela. */
 export interface TableReport<Row = Record<string, number | string>> {
@@ -82,9 +82,9 @@ export interface DashboardData {
 export const ReportErrors = {
   /** O relatório não existe. */
   ReportNotFound: restError(404, 'nao_encontrado', 'reports.not_found', 'relatório inexistente'),
-  /** O produto do centro (`comprados-juntos`) não existe, ou não houve venda de produto no período. */
+  /** O produto do centro (`bought-together`) não existe, ou não houve venda de produto no período. */
   ProductNotFound: restError(404, 'nao_encontrado', 'reports.product_not_found', 'produto inexistente'),
-  /** O pet (`peso`) não existe. */
+  /** O pet (`weight`) não existe. */
   PetNotFound: restError(404, 'nao_encontrado', 'reports.pet_not_found', 'pet inexistente'),
   /** A unidade pedida não existe (o erro comum). */
   UnitMissing: RestErrors.UnitMissing,

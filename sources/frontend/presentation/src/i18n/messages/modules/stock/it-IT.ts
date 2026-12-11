@@ -48,7 +48,7 @@ export const it = {
   openProduct: 'Apri il prodotto',
   movement: {
     title: 'Movimenta magazzino',
-    kinds: { entrada: 'Carico', saida: 'Scarico', ajuste: 'Rettifica' },
+    kinds: { in: 'Carico', out: 'Scarico', adjustment: 'Rettifica' },
     diffError: 'Differenza diversa da zero (può essere negativa).',
     quantityError: 'Quantità intera maggiore di zero.',
     noStock: 'Giacenza insufficiente (ce ne sono {qty}).',

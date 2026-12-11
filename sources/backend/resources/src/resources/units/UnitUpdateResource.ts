@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * `PUT /unidades/:id` no servidor: altera nome, horário, feriados e meta de uma unidade do usuário (o perfil
- * `gerente` já foi conferido pelo roteador ou pela guarda, a partir de `UnitUpdate.profiles`).
+ * `manager` já foi conferido pelo roteador ou pela guarda, a partir de `UnitUpdate.profiles`).
  *
  * A ordem das conferências é a resposta que a pessoa vê: id (404), corpo (400), unidade existe (404), é do usuário
  * (403), e só então os campos (422).

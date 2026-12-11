@@ -16,7 +16,7 @@ export function generateOrders(
   const rng = ctx.rng('pedidos');
   const bySupplier = new Map<number, Product[]>();
   for (const p of products) if (p.active) bySupplier.set(p.supplierId, [...(bySupplier.get(p.supplierId) ?? []), p]);
-  const managers = (unitId: number) => users.filter((u) => u.profile === 'gerente' && u.unitIds.includes(unitId));
+  const managers = (unitId: number) => users.filter((u) => u.profile === 'manager' && u.unitIds.includes(unitId));
   const anchorDay = dayNumber(ctx.anchor);
   const orders: PurchaseOrder[] = [];
   const movements: StockMovement[] = [];
@@ -27,7 +27,7 @@ export function generateOrders(
     const count = rng.int(2, 5);
     for (let i = 0; i < count; i++) {
       const back = rng.int(0, 180);
-      const status: PurchaseOrder['status'] = back <= 1 && rng.chance(0.5) ? 'rascunho' : back < supplier.leadDays ? 'enviado' : 'recebido';
+      const status: PurchaseOrder['status'] = back <= 1 && rng.chance(0.5) ? 'draft' : back < supplier.leadDays ? 'sent' : 'received';
       drafts.push({
         supplierId: supplier.id,
         unitId: rng.pick(units).id,
@@ -41,7 +41,7 @@ export function generateOrders(
   for (const draft of drafts) {
     const order: PurchaseOrder = { id: orders.length + 1, ...draft };
     orders.push(order);
-    if (order.status !== 'recebido') continue;
+    if (order.status !== 'received') continue;
     const supplier = suppliers[order.supplierId - 1]!;
     const received = addDays(order.createdAt.slice(0, 10), supplier.leadDays);
     if (dayNumber(received) > anchorDay) continue;
@@ -51,7 +51,7 @@ export function generateOrders(
         id: movements.length + 1,
         productId: item.productId,
         unitId: order.unitId,
-        kind: 'entrada',
+        kind: 'in',
         quantity: item.quantity,
         at: at(received, rng.int(9 * 60, 16 * 60)),
         userId: who.id,
@@ -66,7 +66,7 @@ export function generateOrders(
       id: 0,
       productId: product.id,
       unitId: unit.id,
-      kind: 'ajuste',
+      kind: 'adjustment',
       quantity: rng.pick([-3, -2, -1, -1, 1, 2]),
       at: at(addDays(ctx.anchor, -rng.int(0, 180)), rng.int(8 * 60, 18 * 60)),
       userId: (managers(unit.id)[0] ?? users[0]!).id,

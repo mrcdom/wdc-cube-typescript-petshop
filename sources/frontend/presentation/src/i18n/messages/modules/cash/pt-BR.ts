@@ -7,8 +7,8 @@ export const pt = {
   noDifference: 'sem diferença',
   today: '{day} (hoje)',
   movement: {
-    sangria: 'Sangria',
-    suprimento: 'Suprimento',
+    withdrawal: 'Sangria',
+    top_up: 'Suprimento',
   },
   open: 'Aberto',
   closed: 'Fechado',

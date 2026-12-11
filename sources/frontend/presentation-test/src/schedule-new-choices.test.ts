@@ -37,7 +37,7 @@ describe('escolhas do assistente', () => {
   });
 
   it('serviços com o preço do porte; uma equipe só; o que não existe sai', () => {
-    const choices = serviceChoicesOf(catalog, 'G');
+    const choices = serviceChoicesOf(catalog, 'L');
     expect(choices.map((c) => c.price)).toEqual([8000, 2500, 15000]);
     expect(plain(choices[0]!.label)).toBe('Banho tradicional · 1h · R$ 80,00');
     expect(choices[2]!.categoryName).toBe('Consulta');
@@ -47,7 +47,7 @@ describe('escolhas do assistente', () => {
 
   it('pet e tutor como as listas os mostram', () => {
     const mia = petChoiceOf(PETS[1]!, (path) => `/api/${path}`);
-    expect([mia.title, mia.detail, mia.photoUrl]).toEqual(['Mia ♀', 'Gato · Siamês · P', '/api/img/pet/22.svg']);
+    expect([mia.title, mia.detail, mia.photoUrl]).toEqual(['Mia ♀', 'Gato · Siamês · S', '/api/img/pet/22.svg']);
     expect(customerOptionOf(CUSTOMER)).toEqual({ id: 7, label: 'Maria Souza · (11) 91234-5678' });
   });
 

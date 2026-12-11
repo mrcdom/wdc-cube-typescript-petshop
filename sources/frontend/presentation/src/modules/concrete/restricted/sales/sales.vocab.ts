@@ -22,20 +22,20 @@ export const SALE_PERIOD_LABELS: Record<SalePeriod, string> = PERIOD_LABELS;
 
 /** Rótulo de cada forma de pagamento. */
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  get dinheiro() {
-    return t('sales.method.dinheiro');
+  get cash() {
+    return t('sales.method.cash');
   },
   get pix() {
     return t('sales.method.pix');
   },
-  get debito() {
-    return t('sales.method.debito');
+  get debit() {
+    return t('sales.method.debit');
   },
-  get credito() {
-    return t('sales.method.credito');
+  get credit() {
+    return t('sales.method.credit');
   },
-  get fiado() {
-    return t('sales.method.fiado');
+  get on_account() {
+    return t('sales.method.on_account');
   },
 };
 
@@ -49,14 +49,14 @@ export type SaleStatus = Sale['status'];
 
 /** Rótulo de cada situação. */
 export const SALE_STATUS_LABELS: Record<SaleStatus, string> = {
-  get rascunho() {
-    return t('sales.status.rascunho');
+  get draft() {
+    return t('sales.status.draft');
   },
-  get paga() {
-    return t('sales.status.paga');
+  get paid() {
+    return t('sales.status.paid');
   },
-  get cancelada() {
-    return t('sales.status.cancelada');
+  get cancelled() {
+    return t('sales.status.cancelled');
   },
 };
 

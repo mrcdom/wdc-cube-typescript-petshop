@@ -21,8 +21,8 @@ export const PET_RECORD_TAB_LABELS: Record<PetRecordTab, string> = {
   get prontuario() {
     return t('pets.record.tabs.prontuario');
   },
-  get peso() {
-    return t('pets.record.tabs.peso');
+  get weight() {
+    return t('pets.record.tabs.weight');
   },
   get genealogia() {
     return t('pets.record.tabs.genealogia');

@@ -47,10 +47,10 @@ export function boardOf(loaded: ScheduleLoaded, view: ScheduleViewMode | undefin
   const { query, refs, visits } = loaded;
   const unit = refs.units.find((u) => u.id === query.unitId);
   const days = daysOf(query.from, view);
-  const shown = visits.filter((v) => v.status !== 'cancelado');
+  const shown = visits.filter((v) => v.status !== 'cancelled');
   // a hospedagem ocupa o dia todo: vai numa faixa própria, fora da grade de horários
-  const timed = shown.filter((v) => v.category !== 'hospedagem');
-  const lodging = shown.filter((v) => v.category === 'hospedagem');
+  const timed = shown.filter((v) => v.category !== 'boarding');
+  const lodging = shown.filter((v) => v.category === 'boarding');
 
   const columns: ColumnLayout[] = [];
   if (view === 'semana') {
@@ -90,6 +90,6 @@ export function boardOf(loaded: ScheduleLoaded, view: ScheduleViewMode | undefin
     cancelled: visits.length - shown.length,
     columns,
     lodging: view === 'semana' ? [] : lodging.sort(byStart),
-    reminders: loaded.reminders.filter((v) => v.status === 'agendado').sort(byStart),
+    reminders: loaded.reminders.filter((v) => v.status === 'scheduled').sort(byStart),
   };
 }

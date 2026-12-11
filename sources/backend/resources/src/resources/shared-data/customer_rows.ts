@@ -19,8 +19,8 @@ export function lastActivity(data: PetshopData, today: string): Promise<Map<numb
     const touch = (customerId: number | undefined, day: number) => {
       if (customerId !== undefined && day <= todayDay && day > (last.get(customerId) ?? -Infinity)) last.set(customerId, day);
     };
-    for (const v of await data.visits.list(new VisitCriteria())) if (v.status !== 'cancelado') touch(owner.get(v.petId), dayNumber(v.start));
-    for (const s of await data.sales.list(new SaleCriteria().status().eq('paga'))) if (s.customerId) touch(s.customerId, dayNumber(s.at));
+    for (const v of await data.visits.list(new VisitCriteria())) if (v.status !== 'cancelled') touch(owner.get(v.petId), dayNumber(v.start));
+    for (const s of await data.sales.list(new SaleCriteria().status().eq('paid'))) if (s.customerId) touch(s.customerId, dayNumber(s.at));
     return last;
   });
 }

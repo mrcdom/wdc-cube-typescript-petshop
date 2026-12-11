@@ -24,7 +24,7 @@ export class CustomerRowScope extends Scope {
   @observe() email = '';
   @observe() unitName = '';
   @observe() petCount = 0;
-  @observe() situation: CustomerSituation = 'ativo';
+  @observe() situation: CustomerSituation = 'active';
   @observe() situationLabel = '';
   /** Centavos (cru, para ordenar ou somar). */
   @observe() balance = 0;

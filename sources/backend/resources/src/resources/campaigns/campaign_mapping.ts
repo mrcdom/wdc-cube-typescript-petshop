@@ -37,7 +37,7 @@ export async function audienceOf(data: PetshopData, filter: string): Promise<Cus
   const result: Customer[] = [];
   for (const c of customers) {
     // a situação é calculada (não é coluna): avaliada em JS, só quando o filtro a pede
-    const situation = audience.situation ? await situationOf(data, c, today) : 'ativo';
+    const situation = audience.situation ? await situationOf(data, c, today) : 'active';
     if (inAudience(audience, c, petsOf.get(c.id) ?? [], () => situation)) result.push(c);
   }
   return result;
@@ -46,12 +46,12 @@ export async function audienceOf(data: PetshopData, filter: string): Promise<Cus
 /** O que se grava da campanha (inclusão sem `current`; alteração com a campanha de agora). */
 export async function readCampaign(data: PetshopData, body: Record<string, unknown>, current?: Campaign): Promise<Omit<Campaign, 'id'>> {
   const partial = current !== undefined;
-  const status = oneOf(body, 'status', CAMPAIGN_STATUSES, { label: 'Situação', required: false }) ?? current?.status ?? 'rascunho';
-  if (current?.status === 'enviada') throw fail(CampaignErrors.SentReadOnly, 'campaigns.sentReadOnly');
+  const status = oneOf(body, 'status', CAMPAIGN_STATUSES, { label: 'Situação', required: false }) ?? current?.status ?? 'draft';
+  if (current?.status === 'sent') throw fail(CampaignErrors.SentReadOnly, 'campaigns.sentReadOnly');
   const audienceFilter = str(body, 'audienceFilter', { label: 'Público', required: false, max: 200 }) ?? current?.audienceFilter ?? '';
   const bannerId = body['bannerId'] === null ? null : (int(body, 'bannerId', { label: 'Banner', required: false }) ?? current?.bannerId ?? null);
   // ao agendar ou enviar, o público fica fixado
-  const recipientIds = status === 'rascunho' ? [] : (await audienceOf(data, audienceFilter)).map((c) => c.id);
+  const recipientIds = status === 'draft' ? [] : (await audienceOf(data, audienceFilter)).map((c) => c.id);
   return {
     title: str(body, 'title', { label: 'Título', max: 120, required: !partial }) ?? current!.title,
     html: body['html'] !== undefined ? sanitizeHtml(str(body, 'html', { label: 'Conteúdo', required: false, max: 200_000 }) ?? '') : (current?.html ?? ''),

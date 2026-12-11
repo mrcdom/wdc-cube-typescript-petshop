@@ -139,7 +139,7 @@ describe('usuário (diálogo)', () => {
     await dialog.onSave();
     await h.settle();
     expect(updateUser).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 2 }, body: { name: 'Bruno Carvalho', profile: 'recepcao', unitIds: [1, 2], password: 'segura123' } }),
+      expect.objectContaining({ pathParams: { id: 2 }, body: { name: 'Bruno Carvalho', profile: 'receptionist', unitIds: [1, 2], password: 'segura123' } }),
     );
     expect(users).toHaveBeenCalledTimes(2);
     await dialog.onClose();

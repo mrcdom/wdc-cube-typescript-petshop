@@ -18,7 +18,7 @@ export class ProductDeleteResource extends ProductDelete {
   override async run(_session: ServerSession): Promise<ProductDelete.Outcome> {
     const { data } = this.deps;
     const product = await findProduct(this.deps, pathId(this.pathParams['id']));
-    const sold = (await data.sales.list(new SaleCriteria())).some((s) => s.items.some((i) => i.kind === 'produto' && i.refId === product.id));
+    const sold = (await data.sales.list(new SaleCriteria())).some((s) => s.items.some((i) => i.kind === 'product' && i.refId === product.id));
     if (sold) {
       // com histórico de vendas, o produto só é desativado
       await data.products.save({ ...product, active: false });

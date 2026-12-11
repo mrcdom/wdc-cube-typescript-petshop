@@ -65,12 +65,12 @@ export interface MovementLine {
 export function movementLinesOf(movements: readonly CashMovement[]): MovementLine[] {
   return movements
     .map((movement, index) => {
-      const amount = movement.kind === 'sangria' ? -movement.amount : movement.amount;
+      const amount = movement.kind === 'withdrawal' ? -movement.amount : movement.amount;
       return {
         key: String(index),
         at: movement.at,
         atLabel: formatDateTime(movement.at).slice(11) || formatDateTime(movement.at),
-        kindLabel: movement.kind === 'sangria' ? t('cash.movement.sangria') : t('cash.movement.suprimento'),
+        kindLabel: movement.kind === 'withdrawal' ? t('cash.movement.withdrawal') : t('cash.movement.top_up'),
         amount,
         amountLabel: `${amount < 0 ? '−' : '+'} ${formatMoney(Math.abs(amount))}`,
         note: movement.note,

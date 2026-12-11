@@ -23,7 +23,7 @@ import type { Service } from 'petshop-shared-api';
 function line(key: string, over: Partial<SaleItemLine> = {}): SaleItemLine {
   return {
     key,
-    kind: 'produto',
+    kind: 'product',
     refId: Number(key) + 1,
     name: `item ${key}`,
     kindLabel: 'Produto',
@@ -40,11 +40,11 @@ function line(key: string, over: Partial<SaleItemLine> = {}): SaleItemLine {
 }
 
 function hit(over: Partial<SearchHit>): SearchHit {
-  return { key: 'p1', kind: 'produto', refId: 1, name: 'x', detail: '', price: 1000, priceLabel: '', stockLabel: '', available: true, ...over };
+  return { key: 'p1', kind: 'product', refId: 1, name: 'x', detail: '', price: 1000, priceLabel: '', stockLabel: '', available: true, ...over };
 }
 
-const BANHO: Service = { id: 7, category: 'banho', name: 'Banho', minutes: 60, prices: { P: 4000, M: 5000, G: 6000, GG: 7000 }, color: '#00f' };
-const HOTEL: Service = { id: 8, category: 'hospedagem', name: 'Banho e hotel', minutes: 60, prices: { P: 1, M: 1, G: 1, GG: 1 }, color: '#f00' };
+const BANHO: Service = { id: 7, category: 'bath', name: 'Banho', minutes: 60, prices: { S: 4000, M: 5000, L: 6000, XL: 7000 }, color: '#00f' };
+const HOTEL: Service = { id: 8, category: 'boarding', name: 'Banho e hotel', minutes: 60, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#f00' };
 
 function product(id: number, ean: string): PosProductHit {
   return { id, name: `P${id}`, sku: `S${id}`, ean, price: 100, stock: 1, active: true, categoryName: 'c' };
@@ -52,20 +52,20 @@ function product(id: number, ean: string): PosProductHit {
 
 describe('PDV: carrinho (pos-cart)', () => {
   it('os itens saem das linhas só com o que a API recebe', () => {
-    expect(cartItemsOf([line('0', { quantity: 2, discount: 50 })])).toEqual([{ kind: 'produto', refId: 1, quantity: 2, discount: 50 }]);
+    expect(cartItemsOf([line('0', { quantity: 2, discount: 50 })])).toEqual([{ kind: 'product', refId: 1, quantity: 2, discount: 50 }]);
   });
 
   it('um produto já no carrinho soma 1; novo entra no fim; serviço leva o porte', () => {
     const lines = [line('0')];
-    expect(itemsWithHit(lines, hit({ refId: 1 }), 'M')).toEqual([{ kind: 'produto', refId: 1, quantity: 2, discount: 0 }]);
-    expect(itemsWithHit(lines, hit({ refId: 9 }), 'M')[1]).toEqual({ kind: 'produto', refId: 9, quantity: 1, discount: 0 });
-    expect(itemsWithHit(lines, hit({ kind: 'servico', refId: 7 }), 'G')[1]).toEqual({ kind: 'servico', refId: 7, quantity: 1, discount: 0, size: 'G' });
+    expect(itemsWithHit(lines, hit({ refId: 1 }), 'M')).toEqual([{ kind: 'product', refId: 1, quantity: 2, discount: 0 }]);
+    expect(itemsWithHit(lines, hit({ refId: 9 }), 'M')[1]).toEqual({ kind: 'product', refId: 9, quantity: 1, discount: 0 });
+    expect(itemsWithHit(lines, hit({ kind: 'service', refId: 7 }), 'L')[1]).toEqual({ kind: 'service', refId: 7, quantity: 1, discount: 0, size: 'L' });
   });
 
   it('o mesmo serviço em outro preço é outra linha', () => {
-    const lines = [line('0', { kind: 'servico', refId: 7, price: 5000 })];
-    expect(itemsWithHit(lines, hit({ kind: 'servico', refId: 7, price: 5000 }), 'M')).toHaveLength(1);
-    expect(itemsWithHit(lines, hit({ kind: 'servico', refId: 7, price: 6000 }), 'G')).toHaveLength(2);
+    const lines = [line('0', { kind: 'service', refId: 7, price: 5000 })];
+    expect(itemsWithHit(lines, hit({ kind: 'service', refId: 7, price: 5000 }), 'M')).toHaveLength(1);
+    expect(itemsWithHit(lines, hit({ kind: 'service', refId: 7, price: 6000 }), 'L')).toHaveLength(2);
   });
 
   it('quantidade e desconto digitados são normalizados', () => {
@@ -75,7 +75,7 @@ describe('PDV: carrinho (pos-cart)', () => {
 
   it('editar e remover mexem só na linha da chave', () => {
     const lines = [line('0'), line('1')];
-    expect(itemsEdited(lines, '1', 3, 20)[1]).toEqual({ kind: 'produto', refId: 2, quantity: 3, discount: 20 });
+    expect(itemsEdited(lines, '1', 3, 20)[1]).toEqual({ kind: 'product', refId: 2, quantity: 3, discount: 20 });
     expect(itemsEdited(lines, '1', 3, 20)[0]!.quantity).toBe(1);
     expect(itemsWithout(lines, '0').map((item) => item.refId)).toEqual([2]);
   });
@@ -97,23 +97,23 @@ describe('PDV: busca (pos-cart)', () => {
   it('o EAN exato vem primeiro; os serviços de balcão que casam (sem acento) vêm depois', () => {
     const results = searchResultsOf('789', [product(1, '000'), product(2, '789')], [BANHO, HOTEL], 'M');
     expect(results.map((r) => r.key)).toEqual(['p2', 'p1']);
-    const services = searchResultsOf('BÁNHO', [], [BANHO, HOTEL], 'P');
+    const services = searchResultsOf('BÁNHO', [], [BANHO, HOTEL], 'S');
     expect(services.map((r) => [r.key, r.price])).toEqual([['s7', 4000]]);
   });
 
   it('trocar o porte reprecifica só os serviços', () => {
-    const results = [hit({ key: 'p1' }), hit({ key: 's7', kind: 'servico', refId: 7, price: 5000 })];
-    const resized = resultsResized(results, [BANHO], 'G');
+    const results = [hit({ key: 'p1' }), hit({ key: 's7', kind: 'service', refId: 7, price: 5000 })];
+    const resized = resultsResized(results, [BANHO], 'L');
     expect(resized[0]).toBe(results[0]);
     expect(resized[1]!.price).toBe(6000);
   });
 });
 
 describe('Vendas: consulta (sales-query)', () => {
-  const filter = { period: 'hoje', seller: 3, method: undefined, page: 2, sort: [] };
+  const filter = { period: 'today', seller: 3, method: undefined, page: 2, sort: [] };
 
   it('a consulta conta a página a partir de 0', () => {
-    expect(salesQueryOf(4, filter)).toEqual({ unitId: 4, period: 'hoje', sellerId: 3, method: undefined, page: 1, size: 25, sort: [] });
+    expect(salesQueryOf(4, filter)).toEqual({ unitId: 4, period: 'today', sellerId: 3, method: undefined, page: 1, size: 25, sort: [] });
   });
 
   it('a assinatura muda com a unidade, o filtro e o dia', () => {
@@ -141,10 +141,10 @@ describe('Vendas: consulta (sales-query)', () => {
 
   it('vendedores: só perfis de venda da unidade, em ordem de nome', () => {
     const users = [
-      { id: 1, name: 'Zé', profile: 'caixa', unitIds: [4] },
-      { id: 2, name: 'Ana', profile: 'gerente', unitIds: [4, 5] },
-      { id: 3, name: 'Bia', profile: 'veterinario', unitIds: [4] },
-      { id: 4, name: 'Cid', profile: 'recepcao', unitIds: [5] },
+      { id: 1, name: 'Zé', profile: 'cashier', unitIds: [4] },
+      { id: 2, name: 'Ana', profile: 'manager', unitIds: [4, 5] },
+      { id: 3, name: 'Bia', profile: 'veterinarian', unitIds: [4] },
+      { id: 4, name: 'Cid', profile: 'receptionist', unitIds: [5] },
     ];
     expect(sellerOptionsOf(users, 4, (a, b) => a.localeCompare(b))).toEqual([
       { id: 2, label: 'Ana' },

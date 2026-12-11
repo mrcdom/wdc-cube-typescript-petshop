@@ -13,9 +13,9 @@ import type { ScheduleOption } from './schedule.scope';
 import { dateTimeAt, minutesOf, snapMinutes, weekday, weekDays } from './schedule-time';
 
 /** Perfis que agendam e remarcam (a API recusa os demais). */
-export const BOOKERS: readonly Profile[] = ['gerente', 'recepcao', 'veterinario'];
+export const BOOKERS: readonly Profile[] = ['manager', 'receptionist', 'veterinarian'];
 /** Perfis que aparecem como colunas da agenda. */
-export const STAFF: readonly Profile[] = ['veterinario', 'banho_tosa'];
+export const STAFF: readonly Profile[] = ['veterinarian', 'groomer'];
 
 /** Os dias que a visão mostra a partir da data. */
 export function daysOf(date: string, view: ScheduleViewMode | undefined): string[] {
@@ -66,7 +66,7 @@ export function gridRangeOf(unit: Unit | undefined, days: readonly string[]): { 
   };
 }
 
-const PROFILE_ORDER: Record<Profile, number> = { veterinario: 0, banho_tosa: 1, recepcao: 2, gerente: 3, caixa: 4 };
+const PROFILE_ORDER: Record<Profile, number> = { veterinarian: 0, groomer: 1, receptionist: 2, manager: 3, cashier: 4 };
 
 /** Veterinários antes de banho e tosa; no mesmo perfil, pelo nome. */
 export function byProfileAndName(a: User, b: User): number {
@@ -75,7 +75,7 @@ export function byProfileAndName(a: User, b: User): number {
 
 /** As colunas do dia: quem atende na unidade (e quem tem atendimento nela), ou o filtrado; banho e tosa só se vê. */
 export function staffOf(users: readonly User[], query: ScheduleQuery, visits: readonly VisitRow[], me: User | undefined): User[] {
-  if (me?.profile === 'banho_tosa') return users.filter((u) => u.id === me.id);
+  if (me?.profile === 'groomer') return users.filter((u) => u.id === me.id);
   const busy = new Set(visits.map((v) => v.professionalId));
   return users
     .filter((u) =>

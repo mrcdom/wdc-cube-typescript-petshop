@@ -18,7 +18,7 @@ import { apiSession } from '../../../../../infra/index';
 import { CustomerPetQuery, type CustomerRow, type PetRow } from 'petshop-shared-api';
 
 /** Perfis que cadastram pets. */
-const WRITERS = ['gerente', 'recepcao', 'veterinario'];
+const WRITERS = ['manager', 'receptionist', 'veterinarian'];
 
 /** Aba "Pets". */
 export class CustomerPetsTabPresenter

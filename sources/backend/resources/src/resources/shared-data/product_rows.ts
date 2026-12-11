@@ -31,7 +31,7 @@ export async function categoryAndDescendants(data: PetshopData, categoryId: numb
 
 /** Situação de um nível de estoque (puro; o mesmo de `shared.ts`). */
 export function stockStatus(level: Pick<StockLevel, 'quantity' | 'minimum'>): StockStatus {
-  return level.quantity <= 0 ? 'zerado' : level.quantity < level.minimum ? 'baixo' : 'ok';
+  return level.quantity <= 0 ? 'out_of_stock' : level.quantity < level.minimum ? 'low' : 'ok';
 }
 
 /** Estoque de um produto numa unidade, ou somado nas unidades. */

@@ -20,7 +20,7 @@ export class StockMovementQuery extends RestAction<StockMovementQuery.Outcome> {
 
   /** Só os movimentos deste produto. */
   product(product: number | undefined): this {
-    this.queryParams['produto'] = product;
+    this.queryParams['product'] = product;
     return this;
   }
 

@@ -15,7 +15,7 @@ import { categoryTree, paidSales, prune, scopeOf, visitsIn, type ReportContext }
 import { queryId } from '../../rest/params';
 
 export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> = {
-  async 'vendas-por-unidade'(ctx) {
+  async 'sales-by-unit'(ctx) {
     const scope = await scopeOf(ctx);
     const units = await Promise.all(scope.units.map(async (id) => (await ctx.data.units.fetchById(id))!));
     const byDay = new Map<string, Record<string, number | string>>();
@@ -27,7 +27,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     }
     return { columns: [{ key: 'date', label: ctx.i18n.field('Dia') }, ...units.map((u) => ({ key: `u${u.id}`, label: u.name }))], rows: [...byDay.values()] };
   },
-  async 'vendas-por-forma'(ctx) {
+  async 'sales-by-method'(ctx) {
     const totals = new Map<PaymentMethod, number>(PAYMENT_METHODS.map((m) => [m, 0]));
     for (const s of await paidSales(ctx, await scopeOf(ctx))) for (const p of s.payments) totals.set(p.method, totals.get(p.method)! + p.amount);
     return {
@@ -38,7 +38,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       rows: [...totals].map(([method, value]) => ({ method, label: ctx.i18n.t(`reports.methods.${method}`), value })),
     };
   },
-  async 'vendas-por-vendedor'(ctx) {
+  async 'sales-by-seller'(ctx) {
     const totals = new Map<number, { value: number; count: number }>();
     for (const s of await paidSales(ctx, await scopeOf(ctx))) {
       const t = totals.get(s.sellerId) ?? { value: 0, count: 0 };
@@ -77,11 +77,11 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       rows: [...byState].map(([state, r]) => ({ id: `BR-${state}`, state, ...r })),
     };
   },
-  async catalogo(ctx) {
+  async catalog(ctx) {
     const scope = await scopeOf(ctx);
     const byProduct = new Map<number, number>();
     for (const s of await paidSales(ctx, scope))
-      for (const i of s.items) if (i.kind === 'produto') byProduct.set(i.refId, (byProduct.get(i.refId) ?? 0) + i.price * i.quantity - i.discount);
+      for (const i of s.items) if (i.kind === 'product') byProduct.set(i.refId, (byProduct.get(i.refId) ?? 0) + i.price * i.quantity - i.discount);
     const products = new Map((await ctx.data.products.list(new ProductCriteria().productId().in([...byProduct.keys()]))).map((p) => [p.id, p]));
     const byCategory = new Map<number, { id: number; value: number }[]>();
     for (const [id, value] of byProduct) {
@@ -112,7 +112,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     });
     return { nodes, links };
   },
-  async 'estoque-valor'(ctx) {
+  async 'stock-value'(ctx) {
     const scope = await scopeOf(ctx);
     const values = new Map<number, number>();
     const products = new Map((await ctx.data.products.list(new ProductCriteria())).map((p) => [p.id, p]));
@@ -124,11 +124,11 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     }
     return { tree: await categoryTree(ctx, (id) => values.get(id) ?? 0) };
   },
-  async 'servicos-receita'(ctx) {
+  async 'service-revenue'(ctx) {
     const scope = await scopeOf(ctx);
     const services = await ctx.data.services.list(new ServiceCriteria());
     const serviceById = new Map(services.map((s) => [s.id, s]));
-    const visits = (await visitsIn(ctx, scope)).filter((v) => v.status === 'entregue' || v.status === 'pronto');
+    const visits = (await visitsIn(ctx, scope)).filter((v) => v.status === 'picked_up' || v.status === 'ready');
     const pets = new Map((await ctx.data.pets.list(new PetCriteria().petId().in([...new Set(visits.map((v) => v.petId))]))).map((p) => [p.id, p]));
     const byService = new Map<number, Map<string, number>>();
     for (const v of visits) {
@@ -162,12 +162,12 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     };
     return { tree: prune(tree) };
   },
-  async 'pets-especies'(ctx) {
+  async 'pets-by-species'(ctx) {
     const scope = await scopeOf(ctx);
     const petIds: number[] = [];
     const seen = new Set<number>();
     for (const v of await visitsIn(ctx, scope)) {
-      if (v.status === 'cancelado' || seen.has(v.petId)) continue;
+      if (v.status === 'cancelled' || seen.has(v.petId)) continue;
       seen.add(v.petId);
       petIds.push(v.petId);
     }
@@ -188,16 +188,16 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     );
     return { tree: prune({ id: 'raiz', name: ctx.i18n.t('reports.pets'), value: 0, children }) };
   },
-  async 'atendimentos-semana'(ctx) {
+  async 'visits-by-weekday'(ctx) {
     const scope = await scopeOf(ctx, '90d');
     const categories = new Map((await ctx.data.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
     const weeks = new Map<string, Record<string, number | string>>();
     for (const v of await visitsIn(ctx, scope)) {
-      if (v.status === 'cancelado') continue;
+      if (v.status === 'cancelled') continue;
       const day = dayNumber(v.start);
       const monday = isoOfDay(day - ((day + 3) % 7));
       const row = weeks.get(monday) ?? { week: monday, ...Object.fromEntries(SERVICE_CATEGORIES.map((c) => [c.id, 0])) };
-      const category = categories.get(v.serviceIds[0]!) ?? 'banho';
+      const category = categories.get(v.serviceIds[0]!) ?? 'bath';
       row[category] = (row[category] as number) + 1;
       weeks.set(monday, row);
     }
@@ -206,21 +206,21 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))),
     };
   },
-  async 'comprados-juntos'(ctx) {
+  async 'bought-together'(ctx) {
     const scope = await scopeOf(ctx, '90d');
     const sales = await paidSales(ctx, scope);
-    let productId = queryId(ctx.query, 'produto');
+    let productId = queryId(ctx.query, 'product');
     if (productId === undefined) {
       const counts = new Map<number, number>();
-      for (const s of sales) for (const i of s.items) if (i.kind === 'produto') counts.set(i.refId, (counts.get(i.refId) ?? 0) + 1);
+      for (const s of sales) for (const i of s.items) if (i.kind === 'product') counts.set(i.refId, (counts.get(i.refId) ?? 0) + 1);
       productId = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     }
     const center = productId === undefined ? null : await ctx.data.products.fetchById(productId);
     if (!center) throw fail(ReportErrors.ProductNotFound, 'notFound.product');
     const together = new Map<number, number>();
     for (const s of sales) {
-      if (!s.items.some((i) => i.kind === 'produto' && i.refId === center.id)) continue;
-      for (const i of s.items) if (i.kind === 'produto' && i.refId !== center.id) together.set(i.refId, (together.get(i.refId) ?? 0) + 1);
+      if (!s.items.some((i) => i.kind === 'product' && i.refId === center.id)) continue;
+      for (const i of s.items) if (i.kind === 'product' && i.refId !== center.id) together.set(i.refId, (together.get(i.refId) ?? 0) + 1);
     }
     const top = [...together].sort((a, b) => b[1] - a[1]).slice(0, 12);
     const names = new Map((await ctx.data.products.list(new ProductCriteria().productId().in(top.map(([id]) => id)))).map((p) => [p.id, p.name]));
@@ -229,7 +229,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       links: top.map(([id, weight]) => ({ source: center.id, target: id, weight })),
     };
   },
-  async peso(ctx) {
+  async weight(ctx) {
     const pet = await ctx.data.pets.fetchById(queryId(ctx.query, 'pet') ?? 0);
     if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
     return {

@@ -86,7 +86,7 @@ export class SupplierDetailScope extends Scope {
   }
 
   get openOrders(): number {
-    return this.orders.filter((order) => order.status !== 'recebido').length;
+    return this.orders.filter((order) => order.status !== 'received').length;
   }
 
   /** "38 produtos · 2 pedidos em aberto". */

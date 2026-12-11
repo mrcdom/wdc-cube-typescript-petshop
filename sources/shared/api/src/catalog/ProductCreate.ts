@@ -12,7 +12,7 @@ import { CatalogErrors, type ProductDraft, type ProductRow } from './catalog_typ
 /** Inclui um produto. */
 export class ProductCreate extends RestAction<ProductCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/produtos' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos do produto (substitui o corpo). */
   fields(fields: ProductCreate.Fields): this {

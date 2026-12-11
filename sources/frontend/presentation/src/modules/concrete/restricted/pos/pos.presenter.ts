@@ -284,7 +284,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   private showLoaded(detail: SaleDetail): void {
     this.scope.loading = false;
-    if (detail.status !== 'rascunho') {
+    if (detail.status !== 'draft') {
       // link antigo ou outra aba: a venda já saiu do PDV; o endereço perde o número
       this.scope.notice = t('pos.alreadyClosed', { id: String(detail.id), status: SALE_STATUS_LABELS[detail.status].toLowerCase() });
       this.scope.sale = undefined;

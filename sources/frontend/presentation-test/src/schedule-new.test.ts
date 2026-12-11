@@ -19,8 +19,8 @@ beforeEach(() => {
   visits = [
     visit(1, `${DAY}T09:00`, `${DAY}T10:00`, 11),
     visit(2, `${DAY}T09:30`, `${DAY}T10:30`, 11),
-    visit(3, `${DAY}T11:00`, `${DAY}T11:30`, 10, { serviceIds: [3], category: 'consulta', serviceNames: ['Consulta clínica'], color: '#e0803a' }),
-    visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelado' }),
+    visit(3, `${DAY}T11:00`, `${DAY}T11:30`, 10, { serviceIds: [3], category: 'consultation', serviceNames: ['Consulta clínica'], color: '#e0803a' }),
+    visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelled' }),
   ];
   server = serve(visits);
 });
@@ -28,7 +28,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 describe('novo agendamento (assistente)', () => {
   it('passo a passo: tutor, pet, serviços, horário e confirmação', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf('recepcao') });
+    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf('receptionist') });
     await scheduleOf(h).onNew();
     await h.settle();
     const wizard = h.scope.dialog as ScheduleNewScope;
@@ -159,7 +159,7 @@ describe('novo agendamento (assistente)', () => {
   });
 
   it('quem não agenda é devolvido à agenda', async () => {
-    const h = await startPetshop(`/loja/agenda/novo?aga=${DAY}`, { session: sessionOf('banho_tosa') });
+    const h = await startPetshop(`/loja/agenda/novo?aga=${DAY}`, { session: sessionOf('groomer') });
     expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     h.release();

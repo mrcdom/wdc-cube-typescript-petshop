@@ -14,7 +14,7 @@ import { apiSession } from '../../../../../infra/index';
 import { type CustomerRow, CustomerUpdate } from 'petshop-shared-api';
 
 /** Perfis que alteram o cadastro do tutor. */
-const WRITERS = ['gerente', 'recepcao', 'caixa'];
+const WRITERS = ['manager', 'receptionist', 'cashier'];
 
 /** Aba "Dados". */
 export class CustomerDataTabPresenter extends CustomerForm implements CustomerTabPresenter<CustomerFormScope> {

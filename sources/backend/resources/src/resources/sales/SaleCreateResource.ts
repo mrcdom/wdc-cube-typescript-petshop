@@ -27,7 +27,7 @@ export class SaleCreateResource extends SaleCreate {
       cashId: null,
       sellerId: user.id,
       customerId,
-      status: 'rascunho',
+      status: 'draft',
       items: [],
       payments: [],
       total: 0,

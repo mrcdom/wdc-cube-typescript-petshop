@@ -43,9 +43,9 @@ export class SalesTab extends ReportTabPresenter<SalesReportScope> {
   protected async fetch({ unit, period }: TabContext) {
     return Promise.all([
       // a comparação entre unidades é da rede toda
-      loadReport<TableReport>('vendas-por-unidade', null, period),
-      loadReport<TableReport<{ label: string; value: number }>>('vendas-por-forma', unit, period),
-      loadReport<TableReport<{ seller: string; value: number; count: number }>>('vendas-por-vendedor', unit, period),
+      loadReport<TableReport>('sales-by-unit', null, period),
+      loadReport<TableReport<{ label: string; value: number }>>('sales-by-method', unit, period),
+      loadReport<TableReport<{ seller: string; value: number; count: number }>>('sales-by-seller', unit, period),
     ]);
   }
 

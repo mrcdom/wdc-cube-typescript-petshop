@@ -191,10 +191,10 @@
   opacity: 0.75;
 }
 .ped-M {
-  border-left-color: var(--svc-banho);
+  border-left-color: var(--svc-bath);
 }
 .ped-F {
-  border-left-color: var(--svc-estetica);
+  border-left-color: var(--svc-beauty-care);
 }
 .ped-node img {
   width: 36px;

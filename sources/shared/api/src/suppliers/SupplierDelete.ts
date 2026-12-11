@@ -11,7 +11,7 @@ import { SupplierErrors } from './supplier_types';
 /** Exclui um fornecedor. */
 export class SupplierDelete extends RestAction<SupplierDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/fornecedores/:id' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O fornecedor. */
   id(id: number): this {

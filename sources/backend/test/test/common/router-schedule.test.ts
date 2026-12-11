@@ -17,7 +17,7 @@ describe('agenda', () => {
       { unitId: 1, petId: 1, serviceIds: [26], professionalId: slot.professionalId, start: slot.start },
       201,
     );
-    expect(visit).toMatchObject({ status: 'agendado', end: slot.end });
+    expect(visit).toMatchObject({ status: 'scheduled', end: slot.end });
     const again = await client.call('POST', '/agenda', { unitId: 1, petId: 2, serviceIds: [26], professionalId: slot.professionalId, start: slot.start });
     expect(again.status).toBe(409);
 
@@ -25,15 +25,15 @@ describe('agenda', () => {
       'GET',
       `/agenda?unidade=1&de=${day}&profissional=${slot.professionalId}`,
     );
-    const other = dayList.find((v) => v.id !== visit.id && v.status !== 'cancelado' && v.category !== 'hospedagem')!;
+    const other = dayList.find((v) => v.id !== visit.id && v.status !== 'cancelled' && v.category !== 'boarding')!;
     const move = await client.call('PATCH', `/agenda/${visit.id}`, { start: other.start });
     expect(move.status).toBe(409);
     expect(((await move.json()) as { code: string }).code).toBe('conflito');
 
-    expect((await client.call('POST', `/agenda/${visit.id}/eventos`, { status: 'entregue' })).status).toBe(409);
-    const confirmed = await client.json<{ status: string; events: { status: string }[] }>('POST', `/agenda/${visit.id}/eventos`, { status: 'confirmado' }, 201);
-    expect(confirmed.status).toBe('confirmado');
-    expect(confirmed.events.map((e) => e.status)).toEqual(['agendado', 'confirmado']);
+    expect((await client.call('POST', `/agenda/${visit.id}/eventos`, { status: 'picked_up' })).status).toBe(409);
+    const confirmed = await client.json<{ status: string; events: { status: string }[] }>('POST', `/agenda/${visit.id}/eventos`, { status: 'confirmed' }, 201);
+    expect(confirmed.status).toBe('confirmed');
+    expect(confirmed.events.map((e) => e.status)).toEqual(['scheduled', 'confirmed']);
   });
 
   it('intervalo grande demais: 400', async () => {

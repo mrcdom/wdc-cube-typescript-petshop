@@ -29,7 +29,7 @@ export class SupplierOrderScope extends Scope {
   /** Pedido (do endereço); `undefined` = novo. */
   @observe() order?: number;
   @observe() supplierName = '';
-  @observe() status: OrderStatus = 'rascunho';
+  @observe() status: OrderStatus = 'draft';
   @observe() createdAt = '';
   @observe() unitName = '';
   @observe() items: OrderItem[] = [];
@@ -61,7 +61,7 @@ export class SupplierOrderScope extends Scope {
 
   /** Só o rascunho muda de itens. */
   get editable(): boolean {
-    return this.status === 'rascunho' && !this.saving;
+    return this.status === 'draft' && !this.saving;
   }
 
   get number(): string {
@@ -99,6 +99,6 @@ export class SupplierOrderScope extends Scope {
   }
 
   get canReceive(): boolean {
-    return this.status === 'enviado' && !this.saving;
+    return this.status === 'sent' && !this.saving;
   }
 }

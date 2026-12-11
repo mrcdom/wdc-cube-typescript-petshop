@@ -14,7 +14,7 @@ import type { Scope } from 'wdc-cube';
 import { settle, TestHistoryManager, UndoProbe } from 'wdc-cube-test';
 
 /** Uma sessão de teste com o perfil dado, em duas unidades (1 São Paulo, 2 Campinas). */
-export function sessionOf(profile: Profile = 'gerente'): Session {
+export function sessionOf(profile: Profile = 'manager'): Session {
   return {
     token: `teste.${profile}`,
     user: { id: 1, name: 'Ana Ribeiro', login: 'ana', profile, initials: 'AR', hue: 200, unitIds: [1, 2] },

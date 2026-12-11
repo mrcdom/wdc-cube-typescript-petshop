@@ -11,7 +11,7 @@ import { SupplierErrors, type SupplierDraft, type SupplierRow } from './supplier
 /** Inclui um fornecedor. */
 export class SupplierCreate extends RestAction<SupplierCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/fornecedores' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos do fornecedor (substitui o corpo). */
   fields(fields: SupplierCreate.Fields): this {

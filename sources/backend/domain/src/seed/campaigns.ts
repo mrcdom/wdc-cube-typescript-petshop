@@ -2,15 +2,15 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Campanhas (12) e o filtro de público. O filtro é texto `chave=valor;chave=valor` com as chaves
- * `especie` (cao, gato...), `unidade` (id), `marketing` (1 = só quem aceita) e `situacao`
- * (ativo, inativo, devedor).
+ * `species` (dog, cat...), `unit` (id), `marketing` (1 = só quem aceita) e `situation`
+ * (active, inactive, debtor).
  */
 import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-shared-api';
 import type { Collections } from '../data/schema';
 import { columns, compose, type Text, tx } from './text';
 
 /** Situações, na ordem de leitura. */
-export const CUSTOMER_SITUATIONS: readonly CustomerSituation[] = ['ativo', 'inativo', 'devedor'];
+export const CUSTOMER_SITUATIONS: readonly CustomerSituation[] = ['active', 'inactive', 'debtor'];
 
 /** Filtro de público lido. */
 export interface Audience {
@@ -26,10 +26,10 @@ export function parseAudience(filter: string): Audience {
   for (const part of filter.split(';')) {
     const [key, value] = part.split('=').map((s) => s.trim()) as [string, string | undefined];
     if (!value) continue;
-    if (key === 'especie') audience.species = value;
-    else if (key === 'unidade' && /^\d+$/.test(value)) audience.unitId = Number(value);
+    if (key === 'species') audience.species = value;
+    else if (key === 'unit' && /^\d+$/.test(value)) audience.unitId = Number(value);
     else if (key === 'marketing') audience.marketing = value === '1';
-    else if (key === 'situacao' && (CUSTOMER_SITUATIONS as readonly string[]).includes(value)) audience.situation = value as CustomerSituation;
+    else if (key === 'situation' && (CUSTOMER_SITUATIONS as readonly string[]).includes(value)) audience.situation = value as CustomerSituation;
   }
   return audience;
 }
@@ -46,8 +46,8 @@ export function inAudience(audience: Audience, customer: Customer, pets: readonl
 const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['status'], lead: Text])[] = [
   [
     tx('Bath week: 20% off', 'Semana do banho: 20% off', 'Settimana del bagno: 20% di sconto'),
-    'especie=cao;marketing=1',
-    'enviada',
+    'species=dog;marketing=1',
+    'sent',
     tx(
       'Your dog deserves a great bath. This week, 20% off all baths.',
       'Seu cão merece um banho caprichado. Nesta semana, 20% de desconto em banhos.',
@@ -57,7 +57,7 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   [
     tx('Rabies vaccination', 'Vacinação antirrábica', 'Vaccinazione antirabbica'),
     'marketing=1',
-    'enviada',
+    'sent',
     tx(
       'Vaccination drive: protect the ones you love. Book now.',
       'Campanha de vacinação: proteja quem você ama. Agende já.',
@@ -66,8 +66,8 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   ],
   [
     tx('Cats: feline checkup', 'Gatos: check-up felino', 'Gatti: check-up felino'),
-    'especie=gato;marketing=1',
-    'enviada',
+    'species=cat;marketing=1',
+    'sent',
     tx(
       'Cats hide their symptoms. A yearly checkup makes all the difference.',
       'Gatos escondem sintomas. Um check-up anual faz toda a diferença.',
@@ -76,8 +76,8 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   ],
   [
     tx('Pet hotel grand opening — Curitiba', 'Inauguração do hotel pet — Curitiba', 'Inaugurazione del pet hotel — Curitiba'),
-    'unidade=3;marketing=1',
-    'enviada',
+    'unit=3;marketing=1',
+    'sent',
     tx(
       'Our pet hotel in Curitiba is open! First night 30% off.',
       'Nosso hotel pet em Curitiba abriu! Primeira diária com 30% off.',
@@ -87,7 +87,7 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   [
     tx('Premium food: buy 3, pay for 2', 'Ração premium: leve 3, pague 2', 'Cibo premium: prendi 3, paghi 2'),
     'marketing=1',
-    'enviada',
+    'sent',
     tx(
       'Selected premium pet foods on special offer.',
       'Rações premium selecionadas com condição especial.',
@@ -96,8 +96,8 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   ],
   [
     tx('We miss you!', 'Saudade de você!', 'Ci manchi!'),
-    'marketing=1;situacao=inativo',
-    'agendada',
+    'marketing=1;situation=inactive',
+    'scheduled',
     tx(
       "It's been a while. Come back and get a free nail trim.",
       'Faz tempo que não nos vemos. Volte e ganhe um corte de unhas.',
@@ -106,8 +106,8 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   ],
   [
     tx('Summer flea protection', 'Antipulgas de verão', 'Antipulci estivo'),
-    'especie=cao;marketing=1',
-    'agendada',
+    'species=dog;marketing=1',
+    'scheduled',
     tx(
       'Summer is here, and so are the fleas. Protection at a discount.',
       'Verão chegou, e com ele as pulgas. Proteção com desconto.',
@@ -116,8 +116,8 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   ],
   [
     tx("Birds: what's new in feeding", 'Aves: novidades em alimentação', 'Uccelli: novità nell’alimentazione'),
-    'especie=ave;marketing=1',
-    'agendada',
+    'species=bird;marketing=1',
+    'scheduled',
     tx(
       'New seed mixes for cockatiels and parakeets just arrived.',
       'Chegaram as novas misturas de sementes para calopsitas e periquitos.',
@@ -126,8 +126,8 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   ],
   [
     tx('Full spa in Belo Horizonte', 'Spa completo em Belo Horizonte', 'Spa completa a Belo Horizonte'),
-    'unidade=4;marketing=1',
-    'rascunho',
+    'unit=4;marketing=1',
+    'draft',
     tx(
       'Conditioning, soaking tub bath and lots of love.',
       'Hidratação, banho de ofurô e muito carinho.',
@@ -137,7 +137,7 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   [
     tx('Loyalty program', 'Programa de fidelidade', 'Programma fedeltà'),
     'marketing=1',
-    'rascunho',
+    'draft',
     tx(
       'Every 10 baths, one is free. Check out the program.',
       'A cada 10 banhos, um grátis. Conheça o programa.',
@@ -147,7 +147,7 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   [
     tx('Adoption fair', 'Feira de adoção', 'Giornata delle adozioni'),
     '',
-    'rascunho',
+    'draft',
     tx(
       'This Saturday, adoption fair with partner rescue groups at all our stores.',
       'Neste sábado, feira de adoção com ONGs parceiras em todas as unidades.',
@@ -157,7 +157,7 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
   [
     tx('Aquariums: starter kit', 'Aquarismo: kit iniciante', 'Acquari: kit per principianti'),
     'marketing=1',
-    'rascunho',
+    'draft',
     tx(
       'Start your aquarium with guidance from people who know.',
       'Comece seu aquário com orientação de quem entende.',
@@ -180,7 +180,7 @@ export function generateCampaigns(
 ): Collections['campanhas'][] {
   return DEFS.map(([title, filter, status, lead], index) => {
     const audience = parseAudience(filter);
-    const recipientIds = status === 'rascunho' ? [] : customers.filter((c) => inAudience(audience, c, petsOf(c.id), () => situationOf(c))).map((c) => c.id);
+    const recipientIds = status === 'draft' ? [] : customers.filter((c) => inAudience(audience, c, petsOf(c.id), () => situationOf(c))).map((c) => c.id);
     return {
       id: index + 1,
       ...columns('title', title),

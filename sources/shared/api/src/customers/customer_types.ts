@@ -26,7 +26,7 @@ export interface Customer {
 }
 
 /** Situação do tutor, como a API a calcula (ativo nos últimos meses, inativo, devedor). */
-export type CustomerSituation = 'ativo' | 'inativo' | 'devedor';
+export type CustomerSituation = 'active' | 'inactive' | 'debtor';
 
 /** Linha de tutor da API: o cadastro com a contagem de pets, a situação e a unidade. */
 export type CustomerRow = Customer & {

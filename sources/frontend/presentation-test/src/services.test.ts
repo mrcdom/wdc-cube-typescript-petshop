@@ -9,13 +9,13 @@ import { screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-const start = (location: string) => startPetshop(location, { session: sessionOf('gerente') });
+const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const screen = (h: Harness) => screenOf(h) as ServicesScope;
 
 describe('serviços', () => {
   it('partida a frio com categoria; categoria desconhecida sai do endereço', async () => {
     mockServices();
-    const h = await start('/loja/servicos?sva=tosa');
+    const h = await start('/loja/servicos?sva=grooming');
     expect(screen(h)).toBeInstanceOf(ServicesScope);
     expect(screen(h).rows.map((r) => r.name)).toEqual(['Tosa higiênica']);
     expect(screen(h).tabs.map((t) => t.label)).toEqual(['Todos (3)', 'Banho (2)', 'Tosa (1)']);
@@ -32,24 +32,24 @@ describe('serviços', () => {
     const api = mockServices();
     const h = await start('/loja/servicos');
     const scope = screen(h);
-    await scope.onEditCell(1, 'P', 47.5);
+    await scope.onEditCell(1, 'S', 47.5);
     await scope.onEditCell(1, 'minutes', 75);
-    await scope.onEditCell(3, 'GG', 77); // igual ao de antes: não conta
+    await scope.onEditCell(3, 'XL', 77); // igual ao de antes: não conta
     await h.settle();
     expect(scope.pendingCount).toBe(2);
-    expect(scope.rows[0]!.changed).toEqual(['minutes', 'P']);
-    expect(scope.rows[0]!.P).toBe(47.5);
+    expect(scope.rows[0]!.changed).toEqual(['minutes', 'S']);
+    expect(scope.rows[0]!.S).toBe(47.5);
     expect(scope.summary).toBe('3 serviços · 2 alterações em 1 serviço, não gravadas');
 
-    await scope.onSelectCategory('tosa');
+    await scope.onSelectCategory('grooming');
     await h.settle();
-    expect(h.history.token).toBe('/loja/servicos?sva=tosa');
+    expect(h.history.token).toBe('/loja/servicos?sva=grooming');
     expect(scope.pendingCount).toBe(2);
 
     await scope.onSave();
     await h.settle();
     expect(api.update).toHaveBeenCalledWith(1, { minutes: 75 });
-    expect(api.savePrices).toHaveBeenCalledWith([{ id: 1, prices: { P: 4750, M: 6100, G: 8200, GG: 11100 } }]);
+    expect(api.savePrices).toHaveBeenCalledWith([{ id: 1, prices: { S: 4750, M: 6100, L: 8200, XL: 11100 } }]);
     expect(scope.pendingCount).toBe(0);
     expect(scope.notice).toBe('Alteração de 1 serviço gravada.');
     h.release();
@@ -57,17 +57,17 @@ describe('serviços', () => {
 
   it('reajuste percentual nos serviços da aba, arredondado a R$ 0,10', async () => {
     mockServices();
-    const h = await start('/loja/servicos?sva=banho');
+    const h = await start('/loja/servicos?sva=bath');
     const scope = screen(h);
     scope.onSyncAdjust('10');
     await scope.onAdjust();
     await h.settle();
-    expect(scope.rows[0]!.P).toBe(49.5);
+    expect(scope.rows[0]!.S).toBe(49.5);
     expect(scope.pendingServices).toBe(2);
     await scope.onDiscard();
     await h.settle();
     expect(scope.pendingCount).toBe(0);
-    expect(scope.rows[0]!.P).toBe(45);
+    expect(scope.rows[0]!.S).toBe(45);
     h.release();
   });
 
@@ -94,7 +94,7 @@ describe('serviços', () => {
     for (const size of dialog.sizes) dialog.onSyncPrice(size, '30.00');
     await dialog.onSave();
     await h.settle();
-    expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Hidratação', category: 'banho', minutes: 40, color: '#4f9bd9' }));
+    expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Hidratação', category: 'bath', minutes: 40, color: '#4f9bd9' }));
     expect(h.history.token).toBe('/loja/servicos');
     expect(api.list).toHaveBeenCalledTimes(2);
     h.release();
@@ -102,7 +102,7 @@ describe('serviços', () => {
 
   it('link colado no diálogo: abre por cima da tela', async () => {
     mockServices();
-    const h = await start('/loja/servicos/novo?sva=banho');
+    const h = await start('/loja/servicos/novo?sva=bath');
     expect(h.scope.dialog).toBeInstanceOf(ServiceNewScope);
     expect(screen(h)).toBeInstanceOf(ServicesScope);
     h.release();

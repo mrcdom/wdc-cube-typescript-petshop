@@ -48,7 +48,7 @@ export const en = {
   openProduct: 'Open the product',
   movement: {
     title: 'Move stock',
-    kinds: { entrada: 'Stock in', saida: 'Stock out', ajuste: 'Adjustment' },
+    kinds: { in: 'Stock in', out: 'Stock out', adjustment: 'Adjustment' },
     diffError: 'A non-zero difference (may be negative).',
     quantityError: 'A whole quantity greater than zero.',
     noStock: 'Not enough stock for that (there are {qty}).',

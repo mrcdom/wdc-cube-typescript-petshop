@@ -11,7 +11,7 @@ import { ScheduleErrors, type Service, type ServiceDraft } from './schedule_type
 /** Inclui um serviço. */
 export class ServiceCreate extends RestAction<ServiceCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/servicos' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos do serviço; substitui o corpo. */
   fields(fields: ServiceCreate.Fields): this {

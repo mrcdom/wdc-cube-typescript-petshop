@@ -5,8 +5,8 @@
  */
 export const pt = {
   title: 'Serviços',
-  sizes: { P: 'Pequeno', M: 'Médio', G: 'Grande', GG: 'Gigante' },
-  sizePrices: { P: 'Preço pequeno', M: 'Preço médio', G: 'Preço grande', GG: 'Preço gigante' },
+  sizes: { S: 'Pequeno', M: 'Médio', L: 'Grande', XL: 'Gigante' },
+  sizePrices: { S: 'Preço pequeno', M: 'Preço médio', L: 'Preço grande', XL: 'Preço gigante' },
   minutes: '{minutes} min',
   hours: '{hours}h',
   hoursMinutes: '{hours}h {minutes}min',

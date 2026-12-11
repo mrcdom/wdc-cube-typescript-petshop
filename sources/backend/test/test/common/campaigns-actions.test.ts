@@ -59,22 +59,22 @@ describe('campaigns por ações', () => {
     const ana = await signIn('ana');
     const created = await new CampaignCreate().title('Teste das ações').html('<p>oi</p><script>x</script>').audienceFilter('marketing=1').run(ana);
     expect(created.status).toBe(201);
-    expect(created.campaign).toMatchObject({ title: 'Teste das ações', status: 'rascunho', recipientIds: [], bannerId: null });
+    expect(created.campaign).toMatchObject({ title: 'Teste das ações', status: 'draft', recipientIds: [], bannerId: null });
     expect(created.campaign.html).not.toContain('script');
     const id = created.campaign.id;
     expect((await new CampaignGet().id(id).run(ana)).campaign.title).toBe('Teste das ações');
-    const { campaigns } = await new CampaignQuery().status('rascunho').run(ana);
+    const { campaigns } = await new CampaignQuery().status('draft').run(ana);
     expect(campaigns.find((c) => c.id === id)).toMatchObject({ recipientCount: 0, bannerUrl: null });
-    expect(campaigns.every((c) => c.status === 'rascunho')).toBe(true);
+    expect(campaigns.every((c) => c.status === 'draft')).toBe(true);
 
     const { preview } = await new CampaignAudience().id(id).run(ana);
     expect(preview.audienceFilter).toBe('marketing=1');
     expect(preview.sample.length).toBe(Math.min(50, preview.total));
-    const { preview: other } = await new CampaignAudience().id(id).audienceFilter('especie=gato').run(ana);
-    expect(other.audienceFilter).toBe('especie=gato');
+    const { preview: other } = await new CampaignAudience().id(id).audienceFilter('species=cat').run(ana);
+    expect(other.audienceFilter).toBe('species=cat');
 
-    const { campaign } = await new CampaignUpdate().id(id).title('Teste revisto').status('agendada').run(ana);
-    expect(campaign).toMatchObject({ id, title: 'Teste revisto', status: 'agendada', html: created.campaign.html });
+    const { campaign } = await new CampaignUpdate().id(id).title('Teste revisto').status('scheduled').run(ana);
+    expect(campaign).toMatchObject({ id, title: 'Teste revisto', status: 'scheduled', html: created.campaign.html });
     expect(campaign.recipientIds.length).toBe(preview.total);
 
     expect((await new CampaignDelete().id(id).run(ana)).status).toBe(204);
@@ -87,7 +87,7 @@ describe('campaigns por ações', () => {
 
   it('enviada não se altera nem se exclui; validação, perfil e situação da consulta', async () => {
     const ana = await signIn('ana', 'en-US');
-    const { campaign } = await new CampaignCreate().fields({ title: 'Enviada', status: 'enviada' }).run(ana);
+    const { campaign } = await new CampaignCreate().fields({ title: 'Enviada', status: 'sent' }).run(ana);
     const readOnly = await failureOf(new CampaignUpdate().id(campaign.id).title('Outra').run(ana));
     expect(readOnly.is(CampaignUpdate.Errors.SentReadOnly)).toBe(true);
     expect([readOnly.status, readOnly.code, readOnly.reason]).toEqual([409, 'conflito', 'campaigns.sent_read_only']);
@@ -116,14 +116,14 @@ describe('reports por ações', () => {
     expect(dashboard.units).toEqual([1]);
     expect(dashboard.daily).toHaveLength(7);
     const { names } = await new ReportQuery().run(ana);
-    expect(names).toContain('catalogo');
-    const { report } = await new ReportGet().name('catalogo').unit(null).period('30d').run(ana);
+    expect(names).toContain('catalog');
+    const { report } = await new ReportGet().name('catalog').unit(null).period('30d').run(ana);
     expect((report as TreeReport).tree.id).toBe('raiz');
 
-    const missing = await failureOf(new ReportGet().name('xis' as 'catalogo').run(ana));
+    const missing = await failureOf(new ReportGet().name('xis' as 'catalog').run(ana));
     expect(missing.is(ReportGet.Errors.NotFound)).toBe(true);
     expect([missing.status, missing.reason, missing.message]).toEqual([404, 'reports.not_found', 'Relatório não encontrado.']);
-    const pet = await failureOf(new ReportGet().name('peso').pet(999_999).run(ana));
+    const pet = await failureOf(new ReportGet().name('weight').pet(999_999).run(ana));
     expect(pet.is(ReportGet.Errors.PetNotFound)).toBe(true);
     const unit = await failureOf(new DashboardGet().unit(999).run(ana));
     expect(unit.is(DashboardGet.Errors.UnitMissing)).toBe(true);

@@ -5,20 +5,20 @@
  */
 export const pt = {
   method: {
-    dinheiro: 'Dinheiro',
+    cash: 'Dinheiro',
     pix: 'Pix',
-    debito: 'Débito',
-    credito: 'Crédito',
-    fiado: 'Fiado',
+    debit: 'Débito',
+    credit: 'Crédito',
+    on_account: 'Fiado',
   },
   status: {
-    rascunho: 'Em aberto',
-    paga: 'Paga',
-    cancelada: 'Cancelada',
+    draft: 'Em aberto',
+    paid: 'Paga',
+    cancelled: 'Cancelada',
   },
   kind: {
-    produto: 'Produto',
-    servico: 'Serviço',
+    product: 'Produto',
+    service: 'Serviço',
   },
   payment: '{method} · {total}',
   paymentInstallments: '{method} {count}x de {amount} · {total}',

@@ -47,8 +47,8 @@ export const UNIT: Unit = {
 };
 
 export const USERS: User[] = [
-  { id: 1, name: 'Ana Ribeiro', login: 'ana', profile: 'gerente', unitIds: [1, 2], initials: 'AR', hue: 1 },
-  { id: 2, name: 'Bruno Carvalho', login: 'bruno', profile: 'recepcao', unitIds: [1], initials: 'BC', hue: 2 },
+  { id: 1, name: 'Ana Ribeiro', login: 'ana', profile: 'manager', unitIds: [1, 2], initials: 'AR', hue: 1 },
+  { id: 2, name: 'Bruno Carvalho', login: 'bruno', profile: 'receptionist', unitIds: [1], initials: 'BC', hue: 2 },
 ];
 
 export async function start(location: string) {
@@ -75,6 +75,6 @@ export async function start(location: string) {
     })),
     restore: mockAction(DemoRestore, () => ({ restored: { anchor: '2026-12-04', seedMs: 250, counts: { tutores: 2400 } } })),
   };
-  const h = await startPetshop(location, { session: sessionOf('gerente') });
+  const h = await startPetshop(location, { session: sessionOf('manager') });
   return { h, ...spies, screen: () => screenOf(h) as SettingsScope };
 }

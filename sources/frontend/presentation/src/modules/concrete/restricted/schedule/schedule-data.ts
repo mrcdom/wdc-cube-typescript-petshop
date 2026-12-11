@@ -34,7 +34,7 @@ export class ScheduleData {
     const [refs, visits, reminders] = await Promise.all([
       this.references(),
       queryVisits(query),
-      queryVisits({ unitId: query.unitId, from: today, to: addDays(today, 1), statuses: 'agendado' }),
+      queryVisits({ unitId: query.unitId, from: today, to: addDays(today, 1), statuses: 'scheduled' }),
     ]);
     return { query, refs, visits, reminders };
   }

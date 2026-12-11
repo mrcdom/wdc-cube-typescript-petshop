@@ -12,15 +12,15 @@ describe('vendas: o detalhe', () => {
   const DETAIL: SaleDetail = {
     ...summary(1),
     items: [
-      { kind: 'produto', refId: 7, quantity: 1, price: 10000, discount: 0, name: 'Ração', subtotal: 10000 },
-      { kind: 'servico', refId: 1, quantity: 1, price: 2845, discount: 500, name: 'Banho', subtotal: 2345 },
+      { kind: 'product', refId: 7, quantity: 1, price: 10000, discount: 0, name: 'Ração', subtotal: 10000 },
+      { kind: 'service', refId: 1, quantity: 1, price: 2845, discount: 500, name: 'Banho', subtotal: 2345 },
     ],
   };
 
   it('abrir e fechar não refaz a lista; cancelar (gerente) avisa a lista', async () => {
     const list = mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
-    const cancel = mockAction(SaleUpdate, () => ({ sale: { ...DETAIL, status: 'cancelada' as const } }));
+    const cancel = mockAction(SaleUpdate, () => ({ sale: { ...DETAIL, status: 'cancelled' as const } }));
     const h = await start('/loja/vendas?vda=30d');
     const sales = screenOf(h) as SalesScope;
 
@@ -40,7 +40,7 @@ describe('vendas: o detalhe', () => {
 
     await detail.onCancelSale();
     await h.settle();
-    expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { status: 'cancelada' } }));
+    expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { status: 'cancelled' } }));
     expect(detail.statusLabel).toBe('Cancelada');
     expect(detail.canCancel).toBe(false);
     expect(list).toHaveBeenCalledTimes(2);
@@ -55,7 +55,7 @@ describe('vendas: o detalhe', () => {
   it('o caixa não cancela venda paga', async () => {
     mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
-    const h = await start('/loja/vendas/detalhe?vta=1', 'caixa');
+    const h = await start('/loja/vendas/detalhe?vta=1', 'cashier');
     expect((h.scope.dialog as SaleDetailScope).canCancel).toBe(false);
     h.release();
   });

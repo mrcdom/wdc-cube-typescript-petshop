@@ -11,7 +11,7 @@ import { columns } from './helpers';
 
 type OrderRow = SupplierDetailScope['orders'][number];
 
-const ORDER_TONES = { rascunho: 'neutral', enviado: 'warn', recebido: 'ok' } as const;
+const ORDER_TONES = { draft: 'neutral', sent: 'warn', received: 'ok' } as const;
 
 /** Ficha do fornecedor. */
 export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Element {

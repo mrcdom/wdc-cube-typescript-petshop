@@ -66,8 +66,8 @@ export class CustomerQueryResource extends CustomerQuery {
     const situations = async (ids: readonly number[] | undefined): Promise<(c: Customer) => CustomerSituation> => {
       if (situation) return () => situation;
       const active = ids ? new CustomerCriteria().on(day).customerId().in(ids) : criteria();
-      const activeIds = new Set((await data.customers.list(active.situation().eq('ativo'))).map((c) => c.id));
-      return (c) => (c.balance < 0 ? 'devedor' : activeIds.has(c.id) ? 'ativo' : 'inativo');
+      const activeIds = new Set((await data.customers.list(active.situation().eq('active'))).map((c) => c.id));
+      return (c) => (c.balance < 0 ? 'debtor' : activeIds.has(c.id) ? 'active' : 'inactive');
     };
     const pageRows = async (customers: readonly Customer[]) =>
       customers.length === 0 ? [] : customerRowsWith(data, customers, await situations(customers.map((c) => c.id)));

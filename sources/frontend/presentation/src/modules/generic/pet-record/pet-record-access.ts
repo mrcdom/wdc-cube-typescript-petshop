@@ -6,10 +6,10 @@
 import type { Profile } from '../../../domain/index';
 
 /** Altera o cadastro, as vacinas e o peso. */
-export const canEditPet = (profile: Profile | undefined): boolean => profile === 'gerente' || profile === 'recepcao' || profile === 'veterinario';
+export const canEditPet = (profile: Profile | undefined): boolean => profile === 'manager' || profile === 'receptionist' || profile === 'veterinarian';
 
 /** Escreve no prontuário. */
-export const canWriteNotes = (profile: Profile | undefined): boolean => profile === 'gerente' || profile === 'veterinario';
+export const canWriteNotes = (profile: Profile | undefined): boolean => profile === 'manager' || profile === 'veterinarian';
 
 /** Envia fotos e escolhe a principal. */
-export const canUploadPhotos = (profile: Profile | undefined): boolean => profile !== undefined && profile !== 'caixa';
+export const canUploadPhotos = (profile: Profile | undefined): boolean => profile !== undefined && profile !== 'cashier';

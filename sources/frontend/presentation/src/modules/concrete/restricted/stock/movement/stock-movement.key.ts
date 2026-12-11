@@ -19,7 +19,7 @@ const P = {
 } as const;
 
 /** Valores de `kind` (tipo); o primeiro é o padrão. */
-export const MOVEMENT_KINDS = ['entrada', 'saida', 'ajuste'] as const;
+export const MOVEMENT_KINDS = ['in', 'out', 'adjustment'] as const;
 
 /** Tipo. */
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
@@ -40,7 +40,7 @@ export class StockMovementKeys extends StockKeys {
     this._intent.setParameter(P.product, value);
   }
 
-  /** Tipo: escolha fechada; o padrão (`entrada`) fica fora do endereço. */
+  /** Tipo: escolha fechada; o padrão (`in`) fica fora do endereço. */
   get kind(): MovementKind {
     return readChoice(this._intent.getParameterAsString(P.kind), MOVEMENT_KINDS) ?? MOVEMENT_KINDS[0];
   }

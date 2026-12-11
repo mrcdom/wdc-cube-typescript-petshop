@@ -14,7 +14,7 @@ export class CustomerDelete extends RestAction<CustomerDelete.Outcome> {
     method: 'DELETE',
     path: '/tutores/:id',
   };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist'] satisfies Profile[];
 
   /** O tutor. */
   id(id: number): this {

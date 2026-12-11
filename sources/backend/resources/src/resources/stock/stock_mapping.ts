@@ -13,7 +13,7 @@ export async function moveStock(caller: Caller, productId: number, unitId: numbe
   const { data } = caller;
   const level = await data.stock.fetchById({ productId, unitId });
   if (!level) throw fail(StockErrors.NotFound, 'notFound.stock');
-  const delta = kind === 'saida' ? -quantity : quantity;
+  const delta = kind === 'out' ? -quantity : quantity;
   if (level.quantity + delta < 0) throw fail(StockErrors.Short, 'catalog.stockShort', { quantity: level.quantity });
   await data.stockMovements.create({ productId, unitId, kind, quantity: delta, at: data.context.now(), userId: caller.user.id });
   return data.stock.save({ ...level, quantity: level.quantity + delta });

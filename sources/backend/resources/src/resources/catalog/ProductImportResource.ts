@@ -47,7 +47,7 @@ export class ProductImportResource extends ProductImport {
     const result = await this.#import(await this.#csv(), session.i18n);
     const rows = result.created + result.updated + result.errors.length;
     // a importação é aplicada já; a tarefa só simula o tempo (o progresso que a tela mostra)
-    const task = this.deps.server.startTask('importar-produtos', Math.min(8000, 800 + rows * 40), result);
+    const task = this.deps.server.startTask('product_import', Math.min(8000, 800 + rows * 40), result);
     return this.outcome({ taskId: task.id }, 202);
   }
 

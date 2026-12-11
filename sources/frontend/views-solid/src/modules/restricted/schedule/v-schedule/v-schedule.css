@@ -84,27 +84,27 @@
   white-space: nowrap;
   line-height: 1.6;
 }
-.pill-agendado {
+.pill-scheduled {
   background: var(--surface-3);
   color: var(--ink-soft);
 }
-.pill-confirmado {
+.pill-confirmed {
   background: var(--info-bg);
   color: var(--info);
 }
-.pill-em_atendimento {
+.pill-in_progress {
   background: var(--warn-bg);
   color: var(--warn);
 }
-.pill-pronto {
+.pill-ready {
   background: var(--ok-bg);
   color: var(--ok);
 }
-.pill-entregue {
+.pill-picked_up {
   background: var(--brand-100);
   color: var(--brand-800);
 }
-.pill-cancelado {
+.pill-cancelled {
   background: var(--danger-bg);
   color: var(--danger);
   text-decoration: line-through;
@@ -118,11 +118,11 @@
   gap: 6px;
   padding: 8px 10px;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--svc-hospedagem) 12%, var(--surface));
+  background: color-mix(in srgb, var(--svc-boarding) 12%, var(--surface));
 }
 .lodging-title {
   font-weight: 700;
-  color: var(--svc-hospedagem);
+  color: var(--svc-boarding);
   margin-right: 4px;
 }
 .lodging-card {

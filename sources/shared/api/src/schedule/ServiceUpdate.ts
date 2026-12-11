@@ -11,7 +11,7 @@ import { ScheduleErrors, type Service, type ServiceDraft } from './schedule_type
 /** Altera um serviço. */
 export class ServiceUpdate extends RestAction<ServiceUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/servicos/:id' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O serviço. */
   id(id: number): this {

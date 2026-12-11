@@ -12,7 +12,7 @@ export const en = {
   newSupplier: 'New supplier',
   total: '{count, plural, one {1 supplier} other {# suppliers}}',
   leadDays: '{count, plural, one {1 day} other {# days}}',
-  orderStatus: { rascunho: 'Draft', enviado: 'Sent', recebido: 'Received' },
+  orderStatus: { draft: 'Draft', sent: 'Sent', received: 'Received' },
   list: {
     searchPlaceholder: 'Search by name, CNPJ or contact (Enter)',
     search: 'Search',

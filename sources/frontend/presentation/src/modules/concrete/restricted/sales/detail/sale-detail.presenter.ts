@@ -163,7 +163,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     scope.totalLabel = formatMoney(sale.total);
     scope.items = sale.items.map(saleItemLineOf);
     scope.payments = sale.payments.map(paymentLabelOf);
-    scope.canCancel = sale.status === 'paga' && this.app.session?.user.profile === 'gerente';
+    scope.canCancel = sale.status === 'paid' && this.app.session?.user.profile === 'manager';
     this.loadedId(sale.id);
   }
 

@@ -13,7 +13,7 @@ afterEach(() => {
 });
 describe('tour', () => {
   it('página no endereço (parâmetro da casca); avançar sem flip', async () => {
-    const h = await startPetshop('/loja/painel?ljc=5', { session: sessionOf('gerente') });
+    const h = await startPetshop('/loja/painel?ljc=5', { session: sessionOf('manager') });
     const tour = h.scope.dialog as TourScope;
     expect(tour.page).toBe(5);
     expect(tour.pages).toHaveLength(6);

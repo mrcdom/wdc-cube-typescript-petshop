@@ -10,7 +10,7 @@ import { useAutoScroll } from '../dnd';
 import { Column } from './column';
 import { PX_PER_MIN } from './helpers';
 
-const STATUS_ORDER = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
+const STATUS_ORDER = ['scheduled', 'confirmed', 'in_progress', 'ready', 'picked_up', 'cancelled'] as const;
 
 const viewLabel = (view: string) => (view === 'semana' ? t('schedule.bar.weekView') : t('schedule.bar.day'));
 
@@ -187,8 +187,8 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
                           {card.customerName} · {card.servicesLabel}
                         </span>
                       </button>
-                      <Show when={card.steps.some((step) => step.status === 'confirmado')}>
-                        <Button size="sm" onClick={() => void card.onAdvance('confirmado')}>
+                      <Show when={card.steps.some((step) => step.status === 'confirmed')}>
+                        <Button size="sm" onClick={() => void card.onAdvance('confirmed')}>
                           {t('schedule.remindersPanel.confirm')}
                         </Button>
                       </Show>

@@ -8,7 +8,7 @@ import { t } from '../../../../i18n/i18n';
 
 /** Nó da taxonomia (a mesma árvore desenha a lista e o hiperbólico). */
 export interface TaxonNode {
-  /** Id do nó no gráfico (`s:cao`, `g:cao:Companhia`, `b:12`). */
+  /** Id do nó no gráfico (`s:dog`, `g:dog:Companhia`, `b:12`). */
   id: string;
   /** Código numérico do nó (para widgets que identificam por número): o id da raça, ou 10000+ / 20000+. */
   code: number;

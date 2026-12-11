@@ -69,7 +69,7 @@ describe('ficha do pet (genérico)', () => {
       dados: PetDataTabScope,
       vacinas: PetVaccinesTabScope,
       prontuario: PetNotesTabScope,
-      peso: PetWeightTabScope,
+      weight: PetWeightTabScope,
       genealogia: PetPedigreeTabScope,
       fotos: PetPhotosTabScope,
       resumo: PetSummaryTabScope,
@@ -132,7 +132,7 @@ describe('ficha do pet (genérico)', () => {
 
   it('peso: a pesagem nova entra na curva e no cabeçalho do resumo', async () => {
     server = useInProcessApi(true);
-    const h = await startWithApi('/loja/pets/ficha?pfa=30&pfb=peso', server);
+    const h = await startWithApi('/loja/pets/ficha?pfa=30&pfb=weight', server);
     const record = recordOf(h);
     const tab = record.tabBody as PetWeightTabScope;
     const count = tab.points.length;
@@ -156,7 +156,7 @@ describe('ficha do pet (genérico)', () => {
     // um pet com pai conhecido
     const page = (
       await new PetQuery()
-        .species('cao')
+        .species('dog')
         .page(0)
         .size(100)
         .sort([{ field: 'name', desc: false }])

@@ -8,8 +8,8 @@ import type { pt } from './pt-BR';
 
 export const en = {
   title: 'Products',
-  stockFilters: { ok: 'In stock', baixo: 'Below minimum', zerado: 'Out of stock', alerta: 'With alert (low or out)' },
-  stockStatus: { ok: 'In stock', baixo: 'Low', zerado: 'Out of stock' },
+  stockFilters: { ok: 'In stock', low: 'Below minimum', out_of_stock: 'Out of stock', alert: 'With alert (low or out)' },
+  stockStatus: { ok: 'In stock', low: 'Low', out_of_stock: 'Out of stock' },
   count: '{count, plural, one {1 product} other {{qty} products}}',
   tagCount: '{qty} products',
   list: {
@@ -126,7 +126,7 @@ export const en = {
   },
   categories: {
     title: 'Categories',
-    relations: { e_um: 'is a', compativel_com: 'compatible with' },
+    relations: { is_a: 'is a', compatible_with: 'compatible with' },
     contains: 'contains',
     alreadyRelated: '“{from}” is already related to “{to}”.',
     relationCreated: 'Relation created: {from} {relation} {to}.',

@@ -156,8 +156,8 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
       this.scope.notice = t('products.categories.alreadyRelated', { from: from.name, to: to.name });
       return;
     }
-    this.replace({ ...from, relations: [...from.relations, { kind: 'compativel_com', targetId: to.id }] });
-    this.scope.notice = t('products.categories.relationCreated', { from: from.name, relation: RELATION_LABELS.compativel_com, to: to.name });
+    this.replace({ ...from, relations: [...from.relations, { kind: 'compatible_with', targetId: to.id }] });
+    this.scope.notice = t('products.categories.relationCreated', { from: from.name, relation: RELATION_LABELS.compatible_with, to: to.name });
     this.changed();
   }
 

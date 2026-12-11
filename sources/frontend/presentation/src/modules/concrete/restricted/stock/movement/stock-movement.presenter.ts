@@ -111,7 +111,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
         .unitId(unitId)
         .productId(scope.product)
         .kind(scope.kind)
-        .quantity(scope.kind === 'ajuste' ? delta : Math.abs(delta))
+        .quantity(scope.kind === 'adjustment' ? delta : Math.abs(delta))
         .run(apiSession());
       this.screen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
       await new StockKeys(this.app).flip();

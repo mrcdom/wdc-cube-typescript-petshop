@@ -12,12 +12,12 @@ import { findVisit } from './schedule_mapping';
 
 /** Próximas situações aceitas a partir de cada uma. */
 const NEXT_STATUS: Record<VisitStatus, readonly VisitStatus[]> = {
-  agendado: ['confirmado', 'em_atendimento', 'cancelado'],
-  confirmado: ['em_atendimento', 'cancelado'],
-  em_atendimento: ['pronto'],
-  pronto: ['entregue'],
-  entregue: [],
-  cancelado: [],
+  scheduled: ['confirmed', 'in_progress', 'cancelled'],
+  confirmed: ['in_progress', 'cancelled'],
+  in_progress: ['ready'],
+  ready: ['picked_up'],
+  picked_up: [],
+  cancelled: [],
 };
 
 export class VisitEventCreateResource extends VisitEventCreate {

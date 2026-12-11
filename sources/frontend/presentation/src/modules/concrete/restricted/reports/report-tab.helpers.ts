@@ -11,7 +11,7 @@ import { type ChartNode } from './report-tab.scope';
 
 /**
  * O relatório `name` da unidade no período (`unit` nulo: todas as unidades do usuário, a rede); `product`: o centro
- * de `comprados-juntos`. A forma `T` vem do nome.
+ * de `bought-together`. A forma `T` vem do nome.
  */
 export async function loadReport<T>(name: ReportName, unit: number | null, period: Period, product?: number): Promise<T> {
   const action = new ReportGet().name(name).unit(unit).period(period);

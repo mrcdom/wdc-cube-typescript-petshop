@@ -51,9 +51,9 @@ describe('PDV: vender', () => {
   });
 
   it('F5 no meio da autorização: a venda já paga leva ao recibo', async () => {
-    fakeServer(draft(15, [RACAO], 'paga'));
+    fakeServer(draft(15, [RACAO], 'paid'));
     lastServer.receipt.mockResolvedValue('<p>Recibo</p>');
-    const h = await start('/loja/pdv/pagamento?pva=15&pga=credito');
+    const h = await start('/loja/pdv/pagamento?pva=15&pga=credit');
     expect(h.history.token).toBe('/loja/pdv/recibo?pza=15');
     expect(h.scope.dialog).toBeInstanceOf(PosReceiptScope);
     // o PDV atrás do recibo: carrinho vazio, sem o aviso de "venda já paga" sobre a venda que acabou de sair
@@ -66,17 +66,17 @@ describe('PDV: vender', () => {
   it('cartão recusado: o aviso fica no diálogo, e o carrinho continua', async () => {
     fakeServer(draft(15, [{ ...RACAO, quantity: 1, price: 10013, subtotal: 10013 }]));
     lastServer.pay.mockResolvedValue({ taskId: 8 });
-    lastServer.task.mockResolvedValue({ id: 8, kind: 'pagamento', progress: 1, done: true, error: 'Cartão recusado pela operadora.' });
-    const h = await start('/loja/pdv/pagamento?pva=15&pga=credito');
+    lastServer.task.mockResolvedValue({ id: 8, kind: 'payment', progress: 1, done: true, error: 'Cartão recusado pela operadora.' });
+    const h = await start('/loja/pdv/pagamento?pva=15&pga=credit');
     const payment = h.scope.dialog as PosPaymentScope;
     expect(payment.installmentOptions[0]).toBe('À vista · R$ 100,13');
     await payment.onSelectInstallments(2);
     await payment.onConfirm();
     await h.settle();
-    expect(lastServer.pay).toHaveBeenCalledWith(15, [{ method: 'credito', amount: 10013, installments: 3 }]);
+    expect(lastServer.pay).toHaveBeenCalledWith(15, [{ method: 'credit', amount: 10013, installments: 3 }]);
     expect(payment.error).toBe('Cartão recusado pela operadora.');
     expect(payment.authorizing).toBe(false);
-    expect(h.history.token).toBe('/loja/pdv/pagamento?pva=15&pga=credito');
+    expect(h.history.token).toBe('/loja/pdv/pagamento?pva=15&pga=credit');
     expect((screenOf(h) as PosScope).lines).toHaveLength(1);
     h.release();
   });
@@ -84,7 +84,7 @@ describe('PDV: vender', () => {
   it('dinheiro: troco calculado; sem caixa aberto, o servidor recusa e o aviso aparece', async () => {
     fakeServer(draft(15, [RACAO]));
     lastServer.pay.mockRejectedValue(new ApiError(409, { code: 'conflito', message: 'Não há caixa aberto hoje nesta unidade.' }));
-    const h = await start('/loja/pdv/pagamento?pva=15&pga=dinheiro');
+    const h = await start('/loja/pdv/pagamento?pva=15&pga=cash');
     const payment = h.scope.dialog as PosPaymentScope;
     payment.onSyncReceived('200.00');
     expect(payment.blocker).toBe('O valor recebido é menor que o total.');
@@ -93,7 +93,7 @@ describe('PDV: vender', () => {
     await payment.onConfirm();
     await h.settle();
     expect(payment.error).toBe('Não há caixa aberto hoje nesta unidade.');
-    expect(h.history.token).toBe('/loja/pdv/pagamento?pva=15&pga=dinheiro');
+    expect(h.history.token).toBe('/loja/pdv/pagamento?pva=15&pga=cash');
     h.release();
   });
 

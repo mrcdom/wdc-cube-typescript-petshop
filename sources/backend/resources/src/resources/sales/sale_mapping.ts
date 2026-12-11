@@ -36,13 +36,13 @@ export const SALE_EXPORT_LIMIT = 20_000;
 /** Primeiro dia (inclusive) de um período terminando hoje. */
 export function periodStart(period: SalePeriod, today: string): string {
   switch (period) {
-    case 'hoje':
+    case 'today':
       return today;
     case '7d':
       return addDays(today, -6);
     case '30d':
       return addDays(today, -29);
-    case 'mes':
+    case 'month':
       return `${today.slice(0, 8)}01`;
     case '90d':
       return addDays(today, -89);
@@ -80,11 +80,11 @@ export async function readCustomerId(caller: Caller, body: Record<string, unknow
 export async function readItems(caller: Caller, body: Record<string, unknown>, current: Sale['items'] = []): Promise<Sale['items']> {
   const result: Sale['items'] = [];
   for (const [index, o] of objects(body, 'items', { label: 'Itens' }).entries()) {
-    const kind = oneOf(o, 'kind', ['produto', 'servico'] as const, { label: 'Tipo do item' });
+    const kind = oneOf(o, 'kind', ['product', 'service'] as const, { label: 'Tipo do item' });
     const refId = int(o, 'refId', { label: 'Item' });
     const quantity = int(o, 'quantity', { label: 'Quantidade', min: 1, max: 999 });
     let price: number;
-    if (kind === 'produto') {
+    if (kind === 'product') {
       const product = await caller.data.products.fetchById(refId);
       if (!product || !product.active) throw fail(SaleErrors.ProductMissing, 'sales.productMissing');
       price = product.price;
@@ -93,7 +93,7 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
       if (!service) throw fail(SaleErrors.ServiceMissing, 'sales.serviceMissing');
       const size = oneOf(o, 'size', SIZES, { label: 'Porte', required: false });
       const before = current[index];
-      const kept = !size && before?.kind === 'servico' && before.refId === refId ? before : undefined;
+      const kept = !size && before?.kind === 'service' && before.refId === refId ? before : undefined;
       price = kept ? kept.price : service.prices[size ?? 'M'];
     }
     const discount = int(o, 'discount', { label: 'Desconto', min: 0, required: false }) ?? 0;
@@ -118,7 +118,7 @@ export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{
   const toNext = to ? addDays(to, 1) : undefined;
   const sellerId = queryId(ctx, 'vendedor');
   const method = queryChoice(ctx, 'forma', PAYMENT_METHODS);
-  const status = queryChoice(ctx, 'situacao', ['rascunho', 'paga', 'cancelada'] as const);
+  const status = queryChoice(ctx, 'situacao', ['draft', 'paid', 'cancelled'] as const);
   const customerId = queryId(ctx, 'tutor');
   // uma consulta por unidade, na ordem das unidades (a mesma de antes, que desempata a ordenação)
   const filtered: Sale[] = [];
@@ -127,12 +127,12 @@ export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{
     if (sellerId !== undefined) criteria.sellerId().eq(sellerId);
     if (customerId !== undefined) criteria.customerId().eq(customerId);
     if (status) criteria.status().eq(status);
-    else criteria.status().ne('rascunho');
+    else criteria.status().ne('draft');
     // a forma de pagamento está na lista `payments`: filtrada aqui
     for (const s of await caller.data.sales.list(criteria)) if (!method || s.payments.some((p) => p.method === method)) filtered.push(s);
   }
   const rows = await saleRows(caller.data, filtered);
   const search = textFilter<SaleSummary>(queryText(ctx, 'q') ?? null, (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
-  const sum = rows.reduce((acc, r) => acc + (r.status === 'paga' ? r.total : 0), 0);
+  const sum = rows.reduce((acc, r) => acc + (r.status === 'paid' ? r.total : 0), 0);
   return { rows: search ? rows.filter(search) : rows, sum };
 }

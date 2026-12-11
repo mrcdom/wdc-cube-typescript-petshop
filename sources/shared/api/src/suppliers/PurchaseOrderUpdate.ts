@@ -13,7 +13,7 @@ import { SupplierErrors, type OrderItemDraft, type OrderStatus, type PurchaseOrd
 /** Altera um pedido de compra. */
 export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/fornecedores/:id/pedidos/:pedido' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O fornecedor. */
   supplier(id: number): this {

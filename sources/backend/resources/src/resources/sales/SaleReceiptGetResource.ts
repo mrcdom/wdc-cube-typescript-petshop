@@ -59,6 +59,6 @@ td,th{padding:4px;border-bottom:1px solid #ddd;text-align:left}.n{text-align:rig
 </style></head><body><h1>Patas &amp; Cia — ${escapeXml(unit.name)}</h1><div class="muted">${escapeXml(unit.city)}/${escapeXml(unit.state)} · ${i18n.t('receipt.number', { id: sale.id })} · ${i18n.dateTime(sale.at)}</div>
 <div>${i18n.t('receipt.seller', { name: escapeXml(row.sellerName) })}${row.customerName ? ` · ${i18n.t('receipt.customer', { name: escapeXml(row.customerName) })}` : ''}</div>
 <table><thead><tr><th>${i18n.t('receipt.item')}</th><th class="n">${i18n.t('receipt.quantity')}</th><th class="n">${i18n.t('receipt.price')}</th><th class="n">${i18n.t('receipt.discount')}</th><th class="n">${i18n.t('receipt.subtotal')}</th></tr></thead><tbody>${lines}</tbody></table>
-<div class="total">${i18n.t('receipt.total', { total: money(sale.total) })}</div><ul>${payments}</ul>${sale.status === 'cancelada' ? `<p><strong>${i18n.t('receipt.cancelled')}</strong></p>` : ''}
+<div class="total">${i18n.t('receipt.total', { total: money(sale.total) })}</div><ul>${payments}</ul>${sale.status === 'cancelled' ? `<p><strong>${i18n.t('receipt.cancelled')}</strong></p>` : ''}
 <p class="muted">${i18n.t('receipt.noFiscal')}</p></body></html>`;
 }

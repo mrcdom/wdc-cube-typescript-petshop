@@ -15,7 +15,7 @@ import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 export class TreeTab extends ReportTabPresenter<TreeReportScope> {
   constructor(
     owner: ReportsPresenter,
-    private readonly kind: 'catalogo' | 'estoque' | 'pets',
+    private readonly kind: 'catalog' | 'estoque' | 'pets',
   ) {
     super(owner, () => {
       const scope = new TreeReportScope();
@@ -26,7 +26,7 @@ export class TreeTab extends ReportTabPresenter<TreeReportScope> {
   }
 
   protected fetch({ unit, period }: TabContext) {
-    const name = this.kind === 'catalogo' ? 'catalogo' : this.kind === 'estoque' ? 'estoque-valor' : 'pets-especies';
+    const name = this.kind === 'catalog' ? 'catalog' : this.kind === 'estoque' ? 'stock-value' : 'pets-by-species';
     return loadReport<TreeReport>(name, unit, period);
   }
 

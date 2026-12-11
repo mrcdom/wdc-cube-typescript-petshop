@@ -10,7 +10,7 @@ import type { RootPresenter } from '../../root.presenter';
 import type { PetRow } from 'petshop-shared-api';
 
 /** Abas da ficha do pet, na ordem da barra (a primeira é a padrão). */
-export const PET_RECORD_TABS = ['resumo', 'dados', 'vacinas', 'prontuario', 'peso', 'genealogia', 'fotos'] as const;
+export const PET_RECORD_TABS = ['resumo', 'dados', 'vacinas', 'prontuario', 'weight', 'genealogia', 'fotos'] as const;
 
 /** Aba da ficha do pet. */
 export type PetRecordTab = (typeof PET_RECORD_TABS)[number];

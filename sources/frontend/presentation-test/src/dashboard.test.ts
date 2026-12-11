@@ -39,15 +39,15 @@ function dataOf(revenue = 123_456): DashboardData {
         professionalId: 4,
         start: '2026-12-04T15:30',
         end: '2026-12-04T16:30',
-        status: 'agendado',
+        status: 'scheduled',
         notes: '',
         events: [],
         petName: 'Rex',
-        speciesId: 'cao',
+        speciesId: 'dog',
         customerId: 7,
         customerName: 'Ana',
         serviceNames: ['Banho', 'Tosa'],
-        category: 'banho',
+        category: 'bath',
         professionalName: 'Davi',
         color: '#ff0000',
         price: 9000,
@@ -66,7 +66,7 @@ async function start(location: string) {
     const dashboard = await dashboardApi.load(Number(this.queryParams['unidade']), String(this.queryParams['periodo']));
     return { status: 200, elapsedMs: 0, dashboard };
   });
-  const h = await startPetshop(location, { session: sessionOf('gerente') });
+  const h = await startPetshop(location, { session: sessionOf('manager') });
   return { h, load, screen: () => screenOf(h) as DashboardScope };
 }
 
@@ -102,9 +102,9 @@ describe('painel', () => {
   });
 
   it('o link abre igual: cartões e período do endereço, na ordem pedida', async () => {
-    const { h, load, screen } = await start('/loja/painel?pna=mes&pnb=metas,agenda');
-    expect(h.history.token).toBe('/loja/painel?pna=mes&pnb=metas,agenda');
-    expect(load).toHaveBeenCalledWith(1, 'mes');
+    const { h, load, screen } = await start('/loja/painel?pna=month&pnb=metas,agenda');
+    expect(h.history.token).toBe('/loja/painel?pna=month&pnb=metas,agenda');
+    expect(load).toHaveBeenCalledWith(1, 'month');
     expect(screen().cards.map((card) => card.constructor.name)).toEqual(
       expect.arrayContaining([expect.stringMatching(/GoalCardScope/), expect.stringMatching(/AgendaCardScope/)]),
     );
@@ -176,7 +176,7 @@ describe('painel', () => {
   it('falha de carga fica no painel, sem aviso global; tentar de novo recarrega', async () => {
     const { h, load, screen } = await start('/loja/painel?pnb=metas');
     load.mockRejectedValueOnce(new Error('Sem resposta do servidor.'));
-    await screen().periodPicker!.onPick('hoje');
+    await screen().periodPicker!.onPick('today');
     await h.settle();
     expect(screen().error).toBe('Sem resposta do servidor.');
     expect(h.scope.alert).toBeUndefined();
@@ -195,9 +195,9 @@ describe('painel', () => {
     expect(screenOf(h)).toBe(dash);
     expect(dash.cards).toHaveLength(2);
     expect(load).toHaveBeenCalledTimes(1);
-    h.history.navigate('/loja/painel?pna=hoje&pnb=metas,vendas');
+    h.history.navigate('/loja/painel?pna=today&pnb=metas,vendas');
     await h.settle();
-    expect(load).toHaveBeenLastCalledWith(1, 'hoje');
+    expect(load).toHaveBeenLastCalledWith(1, 'today');
     h.release();
   });
 

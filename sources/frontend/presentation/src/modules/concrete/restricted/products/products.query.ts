@@ -15,7 +15,7 @@ export interface ProductFilters {
   tags?: readonly string[];
   /** Faixa de preço em reais. */
   price?: NumberRange | undefined;
-  /** `ok`, `baixo`, `zerado` ou `alerta` (baixo ou zerado). */
+  /** `ok`, `low`, `out_of_stock` ou `alert` (baixo ou zerado). */
   stock?: StockFilter | undefined;
   /** Só ativos (`true`), só inativos (`false`) ou todos. */
   active?: boolean | undefined;

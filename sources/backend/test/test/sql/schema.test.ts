@@ -58,14 +58,14 @@ describe('esquema', () => {
 describe('colunas de tradução', () => {
   it('gravar em pt-BR muda só name_pt; registro novo em it-IT grava name e name_it', async () => {
     const { as, query } = await open();
-    const [before] = await query(`SELECT name, name_pt, name_it FROM especies WHERE id = 'cao'`);
-    await as('pt-BR').transactions.required(() => as('pt-BR').species.update({ id: 'cao', name: 'Cachorro' }));
-    expect(await query(`SELECT name, name_pt, name_it FROM especies WHERE id = 'cao'`)).toEqual([{ ...before, name_pt: 'Cachorro' }]);
+    const [before] = await query(`SELECT name, name_pt, name_it FROM especies WHERE id = 'dog'`);
+    await as('pt-BR').transactions.required(() => as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' }));
+    expect(await query(`SELECT name, name_pt, name_it FROM especies WHERE id = 'dog'`)).toEqual([{ ...before, name_pt: 'Cachorro' }]);
     // regravar sem mudar o texto não copia a reserva para a coluna do idioma
     const italian = as('it-IT');
     await italian.transactions.required(async () => italian.services.save({ ...(await italian.services.fetchById(1))! }));
     const service = await italian.transactions.required(() =>
-      italian.services.create({ category: 'banho', name: 'Bagno al cioccolato', minutes: 30, prices: { P: 1, M: 1, G: 1, GG: 1 }, color: '#000000' }),
+      italian.services.create({ category: 'bath', name: 'Bagno al cioccolato', minutes: 30, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#000000' }),
     );
     expect(await query(`SELECT name, name_pt, name_it FROM servicos WHERE id = $1`, [service.id])).toEqual([
       { name: 'Bagno al cioccolato', name_pt: null, name_it: 'Bagno al cioccolato' },

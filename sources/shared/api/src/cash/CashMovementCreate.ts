@@ -3,7 +3,7 @@
  *
  * `POST /caixas/:id/movimentos` — registra uma sangria ou um suprimento no caixa aberto. 201 com o caixa.
  *
- *   const { register } = await new CashMovementCreate().id(3).kind('sangria').amount(5000).note('banco').run(session);
+ *   const { register } = await new CashMovementCreate().id(3).kind('withdrawal').amount(5000).note('banco').run(session);
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -13,7 +13,7 @@ import { CashErrors, type CashMovementKind, type CashSummary } from './cash_type
 /** Registra uma sangria ou um suprimento no caixa aberto. */
 export class CashMovementCreate extends RestAction<CashMovementCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/caixas/:id/movimentos' };
-  static override readonly profiles: RestProfiles = ['gerente', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
   /** O caixa. */
   id(id: number): this {

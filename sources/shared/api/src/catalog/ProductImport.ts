@@ -15,7 +15,7 @@ import { CatalogErrors } from './catalog_types';
 /** Importa a planilha de produtos. */
 export class ProductImport extends RestAction<ProductImport.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/produtos/importar' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** A planilha (`multipart/form-data`, campo `file`). */
   file(content: Blob, fileName: string): this {

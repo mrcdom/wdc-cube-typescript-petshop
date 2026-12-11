@@ -9,7 +9,7 @@ import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-const start = (location: string) => startPetshop(location, { session: sessionOf('gerente') });
+const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 describe('modelo de categorias', () => {
   it('partida a frio com foco: formulário e grafo do ramo; ligar dois conceitos cria a relação', async () => {
     mockProducts();
@@ -35,7 +35,7 @@ describe('modelo de categorias', () => {
     await h.settle();
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compativel_com', targetId: 4 }] })]),
+        body: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compatible_with', targetId: 4 }] })]),
       }),
     );
     h.release();

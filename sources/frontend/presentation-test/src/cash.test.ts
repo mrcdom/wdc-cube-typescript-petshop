@@ -41,12 +41,12 @@ function register(extra: Partial<CashSummary> = {}): CashSummary {
     unitId: 1,
     date: TODAY,
     opening: 20000,
-    movements: [{ kind: 'sangria', amount: 5000, at: `${TODAY}T12:00`, note: 'cofre' }],
+    movements: [{ kind: 'withdrawal', amount: 5000, at: `${TODAY}T12:00`, note: 'cofre' }],
     closing: null,
     difference: null,
     unitName: 'São Paulo',
     saleCount: 12,
-    byMethod: { dinheiro: 30000, pix: 20000, debito: 0, credito: 15000, fiado: 0 },
+    byMethod: { cash: 30000, pix: 20000, debit: 0, credit: 15000, on_account: 0 },
     cashSales: 30000,
     expected: 45000,
     ...extra,
@@ -62,7 +62,7 @@ function mockList(day: CashSummary | null = register(), history: CashSummary[] =
 }
 
 async function start(location: string): Promise<Harness> {
-  return startPetshop(location, { session: sessionOf('caixa') });
+  return startPetshop(location, { session: sessionOf('cashier') });
 }
 
 describe('caixa: o dia', () => {
@@ -158,7 +158,9 @@ describe('caixa: sangria e suprimento', () => {
     const before = list.mock.calls.length;
     await dialog.onSave();
     await h.settle();
-    expect(move).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 40 }, body: { kind: 'sangria', amount: 10000, note: 'Depósito no banco' } }));
+    expect(move).toHaveBeenCalledWith(
+      expect.objectContaining({ pathParams: { id: 40 }, body: { kind: 'withdrawal', amount: 10000, note: 'Depósito no banco' } }),
+    );
     expect(list.mock.calls.length).toBeGreaterThan(before); // a tela foi avisada
     expect(h.history.token).toBe('/loja/caixa');
     expect(h.scope.dialog).toBeUndefined();

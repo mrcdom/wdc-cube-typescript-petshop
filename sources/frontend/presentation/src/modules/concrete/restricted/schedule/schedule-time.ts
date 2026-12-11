@@ -128,61 +128,61 @@ export function durationLabel(minutes: number): string {
 
 /** Nome de cada situação, para leitura. */
 export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
-  get agendado() {
-    return t('schedule.status.agendado');
+  get scheduled() {
+    return t('schedule.status.scheduled');
   },
-  get confirmado() {
-    return t('schedule.status.confirmado');
+  get confirmed() {
+    return t('schedule.status.confirmed');
   },
-  get em_atendimento() {
-    return t('schedule.status.em_atendimento');
+  get in_progress() {
+    return t('schedule.status.in_progress');
   },
-  get pronto() {
-    return t('schedule.status.pronto');
+  get ready() {
+    return t('schedule.status.ready');
   },
-  get entregue() {
-    return t('schedule.status.entregue');
+  get picked_up() {
+    return t('schedule.status.picked_up');
   },
-  get cancelado() {
-    return t('schedule.status.cancelado');
+  get cancelled() {
+    return t('schedule.status.cancelled');
   },
 };
 
 /** Próximas situações aceitas a partir de cada uma (a mesma máquina da API). */
 export const NEXT_STATUS: Record<VisitStatus, readonly VisitStatus[]> = {
-  agendado: ['confirmado', 'em_atendimento', 'cancelado'],
-  confirmado: ['em_atendimento', 'cancelado'],
-  em_atendimento: ['pronto'],
-  pronto: ['entregue'],
-  entregue: [],
-  cancelado: [],
+  scheduled: ['confirmed', 'in_progress', 'cancelled'],
+  confirmed: ['in_progress', 'cancelled'],
+  in_progress: ['ready'],
+  ready: ['picked_up'],
+  picked_up: [],
+  cancelled: [],
 };
 
 /** O verbo que leva a cada situação (menu e botões). */
 export const STATUS_ACTION_LABELS: Record<VisitStatus, string> = {
-  get agendado() {
-    return t('schedule.action.agendado');
+  get scheduled() {
+    return t('schedule.action.scheduled');
   },
-  get confirmado() {
-    return t('schedule.action.confirmado');
+  get confirmed() {
+    return t('schedule.action.confirmed');
   },
-  get em_atendimento() {
-    return t('schedule.action.em_atendimento');
+  get in_progress() {
+    return t('schedule.action.in_progress');
   },
-  get pronto() {
-    return t('schedule.action.pronto');
+  get ready() {
+    return t('schedule.action.ready');
   },
-  get entregue() {
-    return t('schedule.action.entregue');
+  get picked_up() {
+    return t('schedule.action.picked_up');
   },
-  get cancelado() {
-    return t('schedule.action.cancelado');
+  get cancelled() {
+    return t('schedule.action.cancelled');
   },
 };
 
 /** Só agendados e confirmados podem ser movidos na agenda. */
 export function isMovable(status: VisitStatus): boolean {
-  return status === 'agendado' || status === 'confirmado';
+  return status === 'scheduled' || status === 'confirmed';
 }
 
 /** Um intervalo a distribuir em faixas. */
@@ -235,25 +235,25 @@ export function assignLanes(items: readonly LaneItem[]): LanePlace[] {
 }
 
 /** Equipe que atende cada categoria de serviço (a mesma regra da API: um agendamento, uma equipe). */
-export const SERVICE_TEAMS: Record<string, 'banho_tosa' | 'veterinario' | 'recepcao'> = {
-  banho: 'banho_tosa',
-  tosa: 'banho_tosa',
-  banho_tosa: 'banho_tosa',
-  estetica: 'banho_tosa',
-  consulta: 'veterinario',
-  vacina: 'veterinario',
-  hospedagem: 'recepcao',
+export const SERVICE_TEAMS: Record<string, 'groomer' | 'veterinarian' | 'receptionist'> = {
+  bath: 'groomer',
+  grooming: 'groomer',
+  bath_grooming: 'groomer',
+  beauty_care: 'groomer',
+  consultation: 'veterinarian',
+  vaccination: 'veterinarian',
+  boarding: 'receptionist',
 };
 
 /** Nome de cada equipe, para leitura. */
 export const TEAM_LABELS: Record<string, string> = {
-  get banho_tosa() {
-    return t('schedule.team.banho_tosa');
+  get groomer() {
+    return t('schedule.team.groomer');
   },
-  get veterinario() {
-    return t('schedule.team.veterinario');
+  get veterinarian() {
+    return t('schedule.team.veterinarian');
   },
-  get recepcao() {
-    return t('schedule.team.recepcao');
+  get receptionist() {
+    return t('schedule.team.receptionist');
   },
 };

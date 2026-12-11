@@ -12,7 +12,7 @@ import { CatalogErrors } from './catalog_types';
 /** Exclui (ou desativa) um produto. */
 export class ProductDelete extends RestAction<ProductDelete.Outcome> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/produtos/:id' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O produto. */
   id(id: number): this {

@@ -15,7 +15,7 @@ import { apiSession } from '../../../../../../infra/index';
 import { CustomerDelete } from 'petshop-shared-api';
 
 /** Perfis que excluem tutores. */
-const DELETERS = ['gerente', 'recepcao'];
+const DELETERS = ['manager', 'receptionist'];
 
 /** Diálogo excluir tutor. */
 export class CustomerDeletePresenter extends CubePresenter<RootPresenter, CustomerDeleteScope> {

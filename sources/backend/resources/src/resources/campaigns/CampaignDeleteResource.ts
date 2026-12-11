@@ -17,7 +17,7 @@ export class CampaignDeleteResource extends CampaignDelete {
   override async run(_session: ServerSession): Promise<CampaignDelete.Outcome> {
     const { data } = this.deps;
     const campaign = await findCampaign(data, pathId(this.pathParams['id']));
-    if (campaign.status === 'enviada') throw fail(CampaignDelete.Errors.SentDelete, 'campaigns.sentDelete');
+    if (campaign.status === 'sent') throw fail(CampaignDelete.Errors.SentDelete, 'campaigns.sentDelete');
     await data.campaigns.delete(new CampaignCriteria().campaignId().eq(campaign.id));
     return this.outcome({}, 204);
   }

@@ -133,7 +133,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
         this.loadedUnit = unitId;
         this.scope.totalValue = rows.reduce((sum, row) => sum + row.value, 0);
         this.scope.alertCount = rows.filter((row) => row.status !== 'ok').length;
-        this.scope.zeroCount = rows.filter((row) => row.status === 'zerado').length;
+        this.scope.zeroCount = rows.filter((row) => row.status === 'out_of_stock').length;
         this.scope.productCount = rows.length;
         this.showRows();
         this.scope.error = undefined;

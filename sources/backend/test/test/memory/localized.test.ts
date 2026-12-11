@@ -13,8 +13,8 @@ const seed = () => {
   loadSeed(backend.tables, {
     ...data,
     especies: [
-      { id: 'cao', name: 'Dog', name_pt: 'Cão', name_it: 'Cane' },
-      { id: 'gato', name: 'Cat', name_pt: 'Gato' },
+      { id: 'dog', name: 'Dog', name_pt: 'Cão', name_it: 'Cane' },
+      { id: 'cat', name: 'Cat', name_pt: 'Gato' },
     ],
   });
   const as = (locale: Locale): PetshopData => backend.open({ locale, today: () => '2026-12-04', now: () => '2026-12-04T11:30', user: null });
@@ -25,11 +25,11 @@ const seed = () => {
 describe('dados traduzíveis', () => {
   it('cada idioma lê a coluna dele, ou a padrão, e não mostra as colunas extras', async () => {
     const { as } = seed();
-    expect(await as('en-US').species.fetchById('cao')).toEqual({ id: 'cao', name: 'Dog' });
-    expect(await as('pt-BR').species.fetchById('cao')).toEqual({ id: 'cao', name: 'Cão' });
-    expect(await as('it-IT').species.fetchById('cao')).toEqual({ id: 'cao', name: 'Cane' });
+    expect(await as('en-US').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Dog' });
+    expect(await as('pt-BR').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Cão' });
+    expect(await as('it-IT').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Cane' });
     // sem italiano: o inglês
-    expect((await as('it-IT').species.fetchById('gato'))?.name).toBe('Cat');
+    expect((await as('it-IT').species.fetchById('cat'))?.name).toBe('Cat');
     // o critério de texto compara no idioma do contexto
     expect(await as('it-IT').species.count(new SpeciesCriteria().name().eq('Cat'))).toBe(1);
     expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq('Cat'))).toBe(0);
@@ -37,24 +37,24 @@ describe('dados traduzíveis', () => {
 
   it('gravar num idioma muda só a coluna dele', async () => {
     const { as, stored } = seed();
-    await as('pt-BR').species.update({ id: 'cao', name: 'Cachorro' });
-    expect(stored('especies', 'cao')).toEqual({ id: 'cao', name: 'Dog', name_pt: 'Cachorro', name_it: 'Cane' });
+    await as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' });
+    expect(stored('especies', 'dog')).toEqual({ id: 'dog', name: 'Dog', name_pt: 'Cachorro', name_it: 'Cane' });
     // em inglês, a coluna padrão
-    await as('en-US').species.update({ id: 'cao', name: 'Doggo' });
-    expect(stored('especies', 'cao')).toEqual({ id: 'cao', name: 'Doggo', name_pt: 'Cachorro', name_it: 'Cane' });
+    await as('en-US').species.update({ id: 'dog', name: 'Doggo' });
+    expect(stored('especies', 'dog')).toEqual({ id: 'dog', name: 'Doggo', name_pt: 'Cachorro', name_it: 'Cane' });
     // regravar sem mudar o texto não copia a reserva para a coluna do idioma
     const italian = as('it-IT').species;
-    await italian.save({ ...(await italian.fetchById('gato'))! });
-    expect(stored('especies', 'gato')).toEqual({ id: 'gato', name: 'Cat', name_pt: 'Gato' });
+    await italian.save({ ...(await italian.fetchById('cat'))! });
+    expect(stored('especies', 'cat')).toEqual({ id: 'cat', name: 'Cat', name_pt: 'Gato' });
   });
 
   it('registro novo vale para o idioma de quem criou e para o padrão', async () => {
     const { as, stored } = seed();
     const created = await as('it-IT').services.create({
-      category: 'banho',
+      category: 'bath',
       name: 'Bagno al cioccolato',
       minutes: 30,
-      prices: { P: 1, M: 1, G: 1, GG: 1 },
+      prices: { S: 1, M: 1, L: 1, XL: 1 },
       color: '#000000',
     });
     expect(created.name).toBe('Bagno al cioccolato');
@@ -66,9 +66,9 @@ describe('dados traduzíveis', () => {
 
   it('texto gerado pela API com as colunas é gravado como veio', async () => {
     const { as, stored } = seed();
-    await as('pt-BR').species.save({ id: 'ave', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' } as never);
-    expect(stored('especies', 'ave')).toEqual({ id: 'ave', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' });
-    expect((await as('pt-BR').species.fetchById('ave'))?.name).toBe('Ave');
+    await as('pt-BR').species.save({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' } as never);
+    expect(stored('especies', 'bird')).toEqual({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' });
+    expect((await as('pt-BR').species.fetchById('bird'))?.name).toBe('Ave');
   });
 
   it('a semente tem os três idiomas em todo campo traduzível', () => {

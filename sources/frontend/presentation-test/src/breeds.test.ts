@@ -11,13 +11,13 @@ afterEach(() => vi.restoreAllMocks());
 
 const TAXONOMY: Taxonomy = {
   species: [
-    { id: 'cao', name: 'Cão', breedCount: 2, petCount: 30 },
-    { id: 'gato', name: 'Gato', breedCount: 1, petCount: 10 },
+    { id: 'dog', name: 'Cão', breedCount: 2, petCount: 30 },
+    { id: 'cat', name: 'Gato', breedCount: 1, petCount: 10 },
   ],
   breeds: [
-    { id: 1, speciesId: 'cao', group: 'Companhia', name: 'Pug', petCount: 20 },
-    { id: 2, speciesId: 'cao', group: 'Pastores', name: 'Collie', petCount: 10 },
-    { id: 3, speciesId: 'gato', group: 'Pelo curto', name: 'Siamês', petCount: 10 },
+    { id: 1, speciesId: 'dog', group: 'Companhia', name: 'Pug', petCount: 20 },
+    { id: 2, speciesId: 'dog', group: 'Pastores', name: 'Collie', petCount: 10 },
+    { id: 3, speciesId: 'cat', group: 'Pelo curto', name: 'Siamês', petCount: 10 },
   ],
 };
 
@@ -29,7 +29,7 @@ function mockTaxonomy(species: () => Promise<Taxonomy['species']>) {
 
 async function start(location: string) {
   const load = mockTaxonomy(async () => TAXONOMY.species);
-  const h = await startPetshop(location, { session: sessionOf('gerente') });
+  const h = await startPetshop(location, { session: sessionOf('manager') });
   return { h, load, screen: () => screenOf(h) as BreedsScope };
 }
 
@@ -54,9 +54,9 @@ describe('raças', () => {
     await h.settle();
     expect(h.history.token).toBe('/loja/racas?rca=3');
     expect(breeds.focusName).toBe('Siamês');
-    await breeds.onFocusNode('s:cao');
+    await breeds.onFocusNode('s:dog');
     await h.settle();
-    expect(breeds.centerId).toBe('s:cao');
+    expect(breeds.centerId).toBe('s:dog');
     expect(h.history.token).toBe('/loja/racas?rca=3');
     h.history.navigate('/loja/racas?rca=2');
     await h.settle();
@@ -74,7 +74,7 @@ describe('raças', () => {
       }
       return TAXONOMY.species;
     });
-    const h = await startPetshop('/loja/racas', { session: sessionOf('gerente') });
+    const h = await startPetshop('/loja/racas', { session: sessionOf('manager') });
     const breeds = screenOf(h) as BreedsScope;
     expect(breeds.error).toBe('fora do ar');
     // trocar a unidade passa pela tela: a taxonomia que falhou é pedida de novo, e o erro some

@@ -69,7 +69,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
       // a assinatura não volta num flip que falha: espera o commit (regra 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
       this.scope.canCreate = !!profile && BOOKERS.includes(profile);
-      this.scope.canFilterProfessional = profile !== 'banho_tosa';
+      this.scope.canFilterProfessional = profile !== 'groomer';
     }
     // "hoje" é relido a cada passada: depois da meia-noite, a tela segue o dia novo na próxima viagem
     this.scope.today = Clock.INSTANCE.today();

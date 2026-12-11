@@ -26,7 +26,7 @@ export async function openRegister(caller: Caller, unitId: number, date: string)
 /** Caixa com os totais do dia. */
 export async function cashRow(caller: Caller, register: CashRegister): Promise<CashSummary> {
   const { data } = caller;
-  const sales = await data.sales.list(new SaleCriteria().cashId().eq(register.id).status().eq('paga'));
+  const sales = await data.sales.list(new SaleCriteria().cashId().eq(register.id).status().eq('paid'));
   const byMethod = Object.fromEntries(PAYMENT_METHODS.map((m) => [m, 0])) as Record<PaymentMethod, number>;
   let saleCount = 0;
   let cashIn = 0;

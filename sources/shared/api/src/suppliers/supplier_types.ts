@@ -20,7 +20,7 @@ export interface PurchaseOrder {
   id: number;
   supplierId: number;
   unitId: number;
-  status: 'rascunho' | 'enviado' | 'recebido';
+  status: 'draft' | 'sent' | 'received';
   items: { productId: number; quantity: number; cost: number }[];
   createdAt: string;
 }

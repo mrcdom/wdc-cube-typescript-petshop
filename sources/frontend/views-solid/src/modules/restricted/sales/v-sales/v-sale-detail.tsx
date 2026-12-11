@@ -10,7 +10,7 @@ import { columns } from './helpers';
 
 type SaleItemLine = SaleDetailScope['items'][number];
 
-const STATUS_TONES: Record<string, Tone> = { paga: 'ok', cancelada: 'danger', rascunho: 'warn' };
+const STATUS_TONES: Record<string, Tone> = { paid: 'ok', cancelled: 'danger', draft: 'warn' };
 
 /** Colunas dos itens da venda. */
 const itemColumns = (): GridColumn<SaleItemLine>[] => [

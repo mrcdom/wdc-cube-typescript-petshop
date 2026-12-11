@@ -50,12 +50,12 @@ describe('vocabulário', () => {
 
 describe('cálculos da grade', () => {
   it('consulta do dia e da semana; a assinatura muda com o dia de hoje', () => {
-    expect(scheduleQueryOf('2026-12-04', undefined, 1, 11, 'banho')).toEqual({
+    expect(scheduleQueryOf('2026-12-04', undefined, 1, 11, 'bath')).toEqual({
       unitId: 1,
       from: '2026-12-04',
       to: '2026-12-04',
       professionalId: 11,
-      kind: 'banho',
+      kind: 'bath',
     });
     const week = scheduleQueryOf('2026-12-04', 'semana', 1, undefined, undefined);
     expect([week.from, week.to]).toEqual(['2026-11-30', '2026-12-06']);
@@ -85,7 +85,7 @@ describe('cálculos da grade', () => {
 
   it('opções dos filtros: "todos" primeiro, só os tipos que a agenda conhece', () => {
     expect(professionalOptionsOf(USERS, 2).map((o) => o.value)).toEqual([undefined, 12]);
-    expect(kindOptionsOf([...CATEGORIES, { id: 'outro', name: 'Outro', color: '#000' }]).map((o) => o.value)).toEqual([undefined, 'banho', 'consulta']);
+    expect(kindOptionsOf([...CATEGORIES, { id: 'outro', name: 'Outro', color: '#000' }]).map((o) => o.value)).toEqual([undefined, 'bath', 'consultation']);
   });
 
   it('remarcar: encaixa, fica dentro do dia e não sai do lugar à toa', () => {
@@ -98,7 +98,7 @@ describe('cálculos da grade', () => {
   it('trocar nos dados em mãos: substitui, acrescenta se cai no intervalo, ignora fora dele', () => {
     const a = visit(1, `${DAY}T09:00`, `${DAY}T10:00`, 11);
     const loaded = { query: scheduleQueryOf(DAY, undefined, 1, undefined, undefined), visits: [a], reminders: [a] };
-    const changed = { ...a, status: 'confirmado' as const };
+    const changed = { ...a, status: 'confirmed' as const };
     expect(withVisit(loaded, changed).visits).toEqual([changed]);
     expect(withVisit(loaded, changed).reminders).toEqual([changed]);
     expect(withVisit(loaded, visit(2, `${DAY}T11:00`, `${DAY}T12:00`, 11)).visits).toHaveLength(2);
@@ -121,10 +121,10 @@ describe('montagem da grade', () => {
     visits: [
       visit(1, `${DAY}T09:00`, `${DAY}T10:00`, 11),
       visit(2, `${DAY}T11:00`, `${DAY}T11:30`, 10),
-      visit(3, `${DAY}T12:00`, `${addDays(DAY, 2)}T12:00`, 10, { category: 'hospedagem' }),
-      visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelado' }),
+      visit(3, `${DAY}T12:00`, `${addDays(DAY, 2)}T12:00`, 10, { category: 'boarding' }),
+      visit(4, `${DAY}T15:00`, `${DAY}T16:00`, 11, { status: 'cancelled' }),
     ],
-    reminders: [visit(5, `${DAY}T08:00`, `${DAY}T09:00`, 11), visit(6, `${DAY}T07:00`, `${DAY}T08:00`, 11, { status: 'confirmado' })],
+    reminders: [visit(5, `${DAY}T08:00`, `${DAY}T09:00`, 11), visit(6, `${DAY}T07:00`, `${DAY}T08:00`, 11, { status: 'confirmed' })],
   });
 
   it('dia: uma coluna por profissional, hospedagem à parte, cancelados só contados', () => {

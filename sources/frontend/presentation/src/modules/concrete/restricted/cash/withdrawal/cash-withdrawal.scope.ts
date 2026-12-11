@@ -9,7 +9,7 @@ import { t } from '../../../../../i18n/i18n';
 import { parseMoneyText } from '../../sales/money-text';
 
 /** Tipos de movimento, na ordem das opções. */
-export const MOVEMENT_KINDS = ['sangria', 'suprimento'] as const;
+export const MOVEMENT_KINDS = ['withdrawal', 'top_up'] as const;
 
 /** Tamanho máximo da observação (o da API). */
 export const MOVEMENT_NOTE_MAX = 200;

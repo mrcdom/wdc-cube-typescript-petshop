@@ -8,20 +8,20 @@ import type { pt } from './pt-BR';
 
 export const it = {
   title: 'Campagne',
-  status: { rascunho: 'Bozza', agendada: 'Programmata', enviada: 'Inviata' },
-  statusFilter: { all: 'Tutte', rascunho: 'Bozze', agendada: 'Programmate', enviada: 'Inviate' },
+  status: { draft: 'Bozza', scheduled: 'Programmata', sent: 'Inviata' },
+  statusFilter: { all: 'Tutte', draft: 'Bozze', scheduled: 'Programmate', sent: 'Inviate' },
   species: {
-    cao: 'Cani',
-    gato: 'Gatti',
-    ave: 'Uccelli',
-    roedor: 'Roditori e conigli',
-    reptil: 'Rettili',
-    peixe: 'Pesci',
+    dog: 'Cani',
+    cat: 'Gatti',
+    bird: 'Uccelli',
+    rodent: 'Roditori e conigli',
+    reptile: 'Rettili',
+    fish: 'Pesci',
   },
   situation: {
-    ativo: 'Attivi',
-    inativo: 'Inattivi (nessuna visita da 6 mesi)',
-    devedor: 'Con saldo a debito',
+    active: 'Attivi',
+    inactive: 'Inattivi (nessuna visita da 6 mesi)',
+    debtor: 'Con saldo a debito',
   },
   audience: {
     allOwners: 'Tutti i proprietari',

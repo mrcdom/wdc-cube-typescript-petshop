@@ -39,11 +39,11 @@ export const itIT = {
     range: 'da {min} a {max}',
   },
   profiles: {
-    gerente: 'Responsabile',
-    recepcao: 'Reception',
-    veterinario: 'Veterinario',
-    banho_tosa: 'Toelettatura',
-    caixa: 'Cassa',
+    manager: 'Responsabile',
+    receptionist: 'Reception',
+    veterinarian: 'Veterinario',
+    groomer: 'Toelettatura',
+    cashier: 'Cassa',
   },
   sections: {
     painel: 'Cruscotto',

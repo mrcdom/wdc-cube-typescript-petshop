@@ -28,7 +28,7 @@ export class InventoryCreateResource extends InventoryCreate {
       const level = await caller.data.stock.fetchById({ productId, unitId });
       if (!level) throw fail(InventoryCreate.Errors.NoStock, 'catalog.noStock', { id: productId });
       if (level.quantity === quantity) continue;
-      await moveStock(caller, productId, unitId, 'ajuste', quantity - level.quantity);
+      await moveStock(caller, productId, unitId, 'adjustment', quantity - level.quantity);
       adjusted++;
     }
     return this.outcome({ adjusted });

@@ -26,7 +26,7 @@ export type CustomerSortCode = keyof typeof CUSTOMER_SORTS;
 export const CUSTOMER_SORT_CODES = Object.keys(CUSTOMER_SORTS) as CustomerSortCode[];
 
 /** Situação no endereço (plural, como se lê o filtro) → situação da API. */
-export const CUSTOMER_STATUSES = { ativos: 'ativo', inativos: 'inativo', devedores: 'devedor' } as const satisfies Record<string, CustomerSituation>;
+export const CUSTOMER_STATUSES = { ativos: 'active', inativos: 'inactive', devedores: 'debtor' } as const satisfies Record<string, CustomerSituation>;
 
 /** Filtro de situação (o código do endereço). */
 export type CustomerStatus = keyof typeof CUSTOMER_STATUSES;
@@ -49,14 +49,14 @@ export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
 
 /** Rótulo de cada situação de um tutor. */
 export const SITUATION_LABELS: Record<CustomerSituation, string> = {
-  get ativo() {
-    return t('customers.situations.ativo');
+  get active() {
+    return t('customers.situations.active');
   },
-  get inativo() {
-    return t('customers.situations.inativo');
+  get inactive() {
+    return t('customers.situations.inactive');
   },
-  get devedor() {
-    return t('customers.situations.devedor');
+  get debtor() {
+    return t('customers.situations.debtor');
   },
 };
 

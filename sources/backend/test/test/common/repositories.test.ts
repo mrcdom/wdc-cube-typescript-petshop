@@ -18,7 +18,7 @@ async function open(locale: Locale = 'pt-BR') {
 describe('repositórios', () => {
   it('fetch segue o RowCap; list é a leitura interna, sem teto', async () => {
     const { data } = await open();
-    const paid = new SaleCriteria().status().eq('paga');
+    const paid = new SaleCriteria().status().eq('paid');
     await expect(data.sales.fetch(paid)).rejects.toThrow(InvalidRequestException);
     expect(await data.sales.fetch(paid, 0, 10)).toHaveLength(10);
     const all = await data.sales.list(paid);
@@ -60,8 +60,8 @@ describe('repositórios', () => {
     const en = await as('en-US').species.list(new SpeciesCriteria());
     const pt = await as('pt-BR').species.list(new SpeciesCriteria());
     expect(pt.map((s) => s.id)).toEqual(en.map((s) => s.id));
-    const dog = en.find((s) => s.id === 'cao')!;
-    const cao = pt.find((s) => s.id === 'cao')!;
+    const dog = en.find((s) => s.id === 'dog')!;
+    const cao = pt.find((s) => s.id === 'dog')!;
     expect(dog.name).not.toBe(cao.name);
     expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq(cao.name))).toBe(1);
     expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq(dog.name))).toBe(0);
@@ -70,12 +70,12 @@ describe('repositórios', () => {
 
   it('gravar num idioma muda só a coluna dele; registro novo vale para o padrão', async () => {
     const { as } = await open();
-    const before = (await as('en-US').species.fetchById('cao'))!.name;
-    await as('pt-BR').transactions.required(() => as('pt-BR').species.update({ id: 'cao', name: 'Cachorro' }));
-    expect((await as('pt-BR').species.fetchById('cao'))?.name).toBe('Cachorro');
-    expect((await as('en-US').species.fetchById('cao'))?.name).toBe(before);
+    const before = (await as('en-US').species.fetchById('dog'))!.name;
+    await as('pt-BR').transactions.required(() => as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' }));
+    expect((await as('pt-BR').species.fetchById('dog'))?.name).toBe('Cachorro');
+    expect((await as('en-US').species.fetchById('dog'))?.name).toBe(before);
     const created = await as('it-IT').transactions.required(() =>
-      as('it-IT').services.create({ category: 'banho', name: 'Bagno al cioccolato', minutes: 30, prices: { P: 1, M: 1, G: 1, GG: 1 }, color: '#000000' }),
+      as('it-IT').services.create({ category: 'bath', name: 'Bagno al cioccolato', minutes: 30, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#000000' }),
     );
     expect(created.name).toBe('Bagno al cioccolato');
     expect((await as('en-US').services.fetchById(created.id))?.name).toBe('Bagno al cioccolato');

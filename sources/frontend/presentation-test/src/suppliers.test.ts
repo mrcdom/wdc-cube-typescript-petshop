@@ -13,7 +13,7 @@ afterEach(() => vi.restoreAllMocks());
 /** Texto com o espaço fixo da moeda (Intl) como espaço comum. */
 const plain = (text: string) => text.replace(/\u00a0/g, ' ');
 
-const start = (location: string) => startPetshop(location, { session: sessionOf('gerente') });
+const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 
 describe('lista de fornecedores', () => {
   it('partida a frio com busca e página; a página além da última volta à última', async () => {
@@ -116,9 +116,9 @@ describe('pedido de compra', () => {
     expect(api.createOrder).toHaveBeenCalledWith(
       expect.objectContaining({ pathParams: { id: 7 }, body: { unitId: 1, items: [{ productId: 2, quantity: 5, cost: 1200 }] } }),
     );
-    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, pedido: 9 }, body: { status: 'enviado' } }));
+    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, pedido: 9 }, body: { status: 'sent' } }));
     expect(h.history.token).toBe('/loja/fornecedores/ficha/pedido?ffa=7&fpa=9');
-    expect(order.status).toBe('enviado');
+    expect(order.status).toBe('sent');
     expect(order.editable).toBe(false);
     expect(api.orders.mock.calls.length).toBeGreaterThan(ordersBefore);
     h.release();

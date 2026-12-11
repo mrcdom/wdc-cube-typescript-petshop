@@ -12,7 +12,7 @@ import { CatalogErrors, type ProductDraft, type ProductRow } from './catalog_typ
 /** Altera um produto. */
 export class ProductUpdate extends RestAction<ProductUpdate.Outcome> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/produtos/:id' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O produto. */
   id(id: number): this {

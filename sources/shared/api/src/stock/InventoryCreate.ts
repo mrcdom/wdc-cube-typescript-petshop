@@ -12,7 +12,7 @@ import { StockErrors } from './stock_types';
 /** Aplica a contagem do inventário. */
 export class InventoryCreate extends RestAction<InventoryCreate.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/estoque/inventario' };
-  static override readonly profiles: RestProfiles = ['gerente'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Todos os campos (substitui o corpo). */
   fields(fields: InventoryCreate.Fields): this {

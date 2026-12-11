@@ -33,7 +33,7 @@ const A = {
 export const SCHEDULE_VIEWS = ['dia', 'semana'] as const;
 
 /** Valores de `kind` (tipo): as categorias de serviço da agenda. */
-export const SCHEDULE_KINDS = ['banho', 'tosa', 'banho_tosa', 'estetica', 'consulta', 'vacina', 'hospedagem'] as const;
+export const SCHEDULE_KINDS = ['bath', 'grooming', 'bath_grooming', 'beauty_care', 'consultation', 'vaccination', 'boarding'] as const;
 
 /** Tipo de atendimento (categoria do serviço). */
 export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];

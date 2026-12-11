@@ -47,7 +47,7 @@ describe('semente', () => {
     expect(Math.max(...data.categorias.map((c) => depth(c.id)))).toBe(3);
     for (const unit of data.unidades) {
       const profiles = new Set(data.usuarios.filter((u) => u.unitIds.includes(unit.id)).map((u) => u.profile));
-      expect([...profiles].sort()).toEqual(['banho_tosa', 'caixa', 'gerente', 'recepcao', 'veterinario']);
+      expect([...profiles].sort()).toEqual(['cashier', 'groomer', 'manager', 'receptionist', 'veterinarian']);
     }
     expect(data.usuarios.slice(0, 5).map((u) => u.login)).toEqual(['ana', 'bruno', 'carla', 'davi', 'elisa']);
     expect(new Set(data.usuarios.map((u) => u.login)).size).toBe(24);
@@ -89,7 +89,7 @@ describe('semente', () => {
   });
 
   it('agenda: sem sobreposição por profissional e dentro do horário', () => {
-    const hospedagem = new Set(data.servicos.filter((s) => s.category === 'hospedagem').map((s) => s.id));
+    const hospedagem = new Set(data.servicos.filter((s) => s.category === 'boarding').map((s) => s.id));
     const byPro = new Map<number, typeof data.atendimentos>();
     for (const v of data.atendimentos) {
       const unit = data.unidades[v.unitId - 1]!;
@@ -97,7 +97,7 @@ describe('semente', () => {
       expect(hours).toBeDefined();
       expect(absMinutes(v.start) % 1440).toBeGreaterThanOrEqual(hours[0]);
       expect(absMinutes(v.end) % 1440 || 1440).toBeLessThanOrEqual(hours[1]);
-      if (v.status === 'cancelado' || hospedagem.has(v.serviceIds[0]!)) continue;
+      if (v.status === 'cancelled' || hospedagem.has(v.serviceIds[0]!)) continue;
       byPro.set(v.professionalId, [...(byPro.get(v.professionalId) ?? []), v]);
     }
     for (const list of byPro.values()) {

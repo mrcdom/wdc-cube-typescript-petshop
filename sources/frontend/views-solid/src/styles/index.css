@@ -36,13 +36,13 @@
   --info-bg: #e7effb;
 
   /* tipos de serviço */
-  --svc-banho: #3b82c4;
-  --svc-tosa: #8257c9;
-  --svc-banho-tosa: #26a69a;
-  --svc-estetica: #d9609b;
-  --svc-consulta: #e07b2a;
-  --svc-vacina: #d64545;
-  --svc-hospedagem: #6f9a2f;
+  --svc-bath: #3b82c4;
+  --svc-grooming: #8257c9;
+  --svc-bath-grooming: #26a69a;
+  --svc-beauty-care: #d9609b;
+  --svc-consultation: #e07b2a;
+  --svc-vaccination: #d64545;
+  --svc-boarding: #6f9a2f;
 
   /* forma */
   --radius-sm: 6px;

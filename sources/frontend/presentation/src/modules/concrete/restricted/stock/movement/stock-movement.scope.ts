@@ -12,14 +12,14 @@ import { MOVEMENT_KINDS, type MovementKind } from './stock-movement.key';
 
 /** Nome de cada tipo de movimento. */
 export const MOVEMENT_LABELS: Record<MovementKind, string> = {
-  get entrada() {
-    return t('stock.movement.kinds.entrada');
+  get in() {
+    return t('stock.movement.kinds.in');
   },
-  get saida() {
-    return t('stock.movement.kinds.saida');
+  get out() {
+    return t('stock.movement.kinds.out');
   },
-  get ajuste() {
-    return t('stock.movement.kinds.ajuste');
+  get adjustment() {
+    return t('stock.movement.kinds.adjustment');
   },
 };
 
@@ -47,7 +47,7 @@ export class StockMovementScope extends Scope {
   /** Quantidade em estoque na unidade, antes do movimento. */
   @observe() current = 0;
   @observe() minimum = 0;
-  @observe() kind: MovementKind = 'entrada';
+  @observe() kind: MovementKind = 'in';
   @observe() quantityText = '';
   @observe() loading = false;
   @observe() saving = false;
@@ -80,14 +80,14 @@ export class StockMovementScope extends Scope {
     if (!/^-?\d{1,6}$/.test(text)) return undefined;
     const value = Number(text);
     if (value === 0) return undefined;
-    if (this.kind === 'ajuste') return value;
+    if (this.kind === 'adjustment') return value;
     if (value < 0) return undefined;
-    return this.kind === 'saida' ? -value : value;
+    return this.kind === 'out' ? -value : value;
   }
 
   get quantityError(): string | null {
     if (!this.submitted && !this.quantityText) return null;
-    if (this.delta === undefined) return this.kind === 'ajuste' ? t('stock.movement.diffError') : t('stock.movement.quantityError');
+    if (this.delta === undefined) return this.kind === 'adjustment' ? t('stock.movement.diffError') : t('stock.movement.quantityError');
     if (this.current + this.delta < 0) return t('stock.movement.noStock', { qty: formatQuantity(this.current) });
     return null;
   }
@@ -100,7 +100,7 @@ export class StockMovementScope extends Scope {
   }
 
   get quantityCaption(): string {
-    return this.kind === 'ajuste' ? t('stock.movement.diffCaption') : t('stock.movement.quantityCaption');
+    return this.kind === 'adjustment' ? t('stock.movement.diffCaption') : t('stock.movement.quantityCaption');
   }
 
   get canSave(): boolean {

@@ -21,7 +21,7 @@ export class StockQueryResource extends StockQuery {
     const d = caller.data;
     const query = this.queryParams;
     const unitId = await queryUnit(caller, query);
-    const alert = queryText(query, 'alerta') === '1' || queryText(query, 'alerta') === 'true';
+    const alert = queryText(query, 'alert') === '1' || queryText(query, 'alert') === 'true';
     const categoryId = queryId(query, 'categoria');
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const rows: StockRow[] = [];

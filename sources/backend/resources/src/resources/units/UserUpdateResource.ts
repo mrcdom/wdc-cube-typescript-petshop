@@ -25,7 +25,7 @@ export class UserUpdateResource extends UserUpdate {
     const body = objectBody(this.body);
     const user = await findUser(caller, id);
     const self = user.id === caller.user.id;
-    const manager = caller.user.profile === 'gerente';
+    const manager = caller.user.profile === 'manager';
     if (!self && !manager) throw fail(UserUpdate.Errors.NotYourself, 'server.forbidden');
     const name = str(body, 'name', { label: 'Nome', required: false, min: 3, max: 60 }) ?? user.name;
     const profile = manager ? (oneOf(body, 'profile', PROFILES, { label: 'Perfil', required: false }) ?? user.profile) : user.profile;

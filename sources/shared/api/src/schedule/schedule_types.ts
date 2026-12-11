@@ -9,7 +9,7 @@ import type { AnimalSize } from '../pets/pet_types';
 import { restError, RestErrors } from '../rest_error';
 
 /** Situações de um atendimento, na ordem do fluxo. */
-export const VISIT_STATUSES = ['agendado', 'confirmado', 'em_atendimento', 'pronto', 'entregue', 'cancelado'] as const;
+export const VISIT_STATUSES = ['scheduled', 'confirmed', 'in_progress', 'ready', 'picked_up', 'cancelled'] as const;
 /** Situação de um atendimento. */
 export type VisitStatus = (typeof VISIT_STATUSES)[number];
 

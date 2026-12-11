@@ -21,7 +21,7 @@ import { ScheduleVisitKeys } from './schedule-visit.key';
 import { NOTES_MAX, ScheduleVisitScope } from './schedule-visit.scope';
 
 /** Perfis que mudam a situação e as observações. */
-const EDITORS: readonly Profile[] = ['gerente', 'recepcao', 'veterinario', 'banho_tosa'];
+const EDITORS: readonly Profile[] = ['manager', 'receptionist', 'veterinarian', 'groomer'];
 
 /** Diálogo atendimento. */
 export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, ScheduleVisitScope> {

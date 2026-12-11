@@ -5,7 +5,7 @@ import type { CustomerSituation } from 'petshop-shared-api';
 import { Criterion } from 'wdc-framework-domain';
 
 /**
- * A situação do tutor (`ativo`, `inativo`, `devedor`) no dia de referência dos critérios (`CustomerCriteria.on`):
+ * A situação do tutor (`active`, `inactive`, `debtor`) no dia de referência dos critérios (`CustomerCriteria.on`):
  * devedor se o saldo é negativo; senão ativo se a última atividade (atendimento não cancelado de um pet dele ou venda
  * paga, até o dia) ou o cadastro tem no máximo `INACTIVE_AFTER_DAYS` dias; senão inativo (`situationFrom`). Os
  * backends a calculam na consulta (o SQL numa expressão; a memória com a última atividade guardada por versão).

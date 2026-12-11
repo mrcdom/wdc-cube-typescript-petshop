@@ -42,7 +42,7 @@ export class CategoryUpdateResource extends CategoryUpdate {
       name: str(o, 'name', { label: 'Nome', max: 60 }),
       attributes: strs(o, 'attributes', { label: 'Atributos', required: false }) ?? [],
       relations: objects(o, 'relations', { label: 'Relações', required: false }).map((r) => ({
-        kind: oneOf(r, 'kind', ['e_um', 'compativel_com'] as const, { label: 'Tipo de relação' }),
+        kind: oneOf(r, 'kind', ['is_a', 'compatible_with'] as const, { label: 'Tipo de relação' }),
         targetId: int(r, 'targetId', { label: 'Destino' }),
       })),
     }));

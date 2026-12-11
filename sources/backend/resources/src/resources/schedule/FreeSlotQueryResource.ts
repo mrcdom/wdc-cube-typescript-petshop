@@ -40,11 +40,11 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
     if (onlyId !== undefined) users.userId().eq(onlyId);
     for (const user of await data.users.list(users)) {
       if (workUnitOf(user, date) !== unitId) continue;
-      const busy = profile !== 'recepcao' ? await activeVisitsOf(data, user.id) : [];
+      const busy = profile !== 'receptionist' ? await activeVisitsOf(data, user.id) : [];
       for (let t = hours[0]; t + minutes <= hours[1]; t += 15) {
         const start = dayStart + t;
         if (start <= now) continue;
-        if (profile !== 'recepcao' && (await overlapping(data, busy, start, start + minutes))) continue;
+        if (profile !== 'receptionist' && (await overlapping(data, busy, start, start + minutes))) continue;
         slots.push({ professionalId: user.id, professionalName: user.name, start: at(date, t), end: dateTimeOfAbs(start + minutes) });
       }
     }

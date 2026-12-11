@@ -32,7 +32,7 @@ export class VisitUpdateResource extends VisitUpdate {
     const moving = body['start'] !== undefined || body['professionalId'] !== undefined || body['serviceIds'] !== undefined;
     let { start, end, professionalId, serviceIds } = visit;
     if (moving) {
-      if (visit.status !== 'agendado' && visit.status !== 'confirmado') throw fail(VisitUpdate.Errors.MoveStatus, 'schedule.moveStatus');
+      if (visit.status !== 'scheduled' && visit.status !== 'confirmed') throw fail(VisitUpdate.Errors.MoveStatus, 'schedule.moveStatus');
       start = isoDate(body, 'start', { label: 'Início', time: true, required: false }) ?? start;
       professionalId = int(body, 'professionalId', { label: 'Profissional', required: false }) ?? professionalId;
       serviceIds = ints(body, 'serviceIds', { label: 'Serviços', required: false, min: 1 }) ?? serviceIds;

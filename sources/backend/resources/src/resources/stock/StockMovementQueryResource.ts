@@ -17,7 +17,7 @@ export class StockMovementQueryResource extends StockMovementQuery {
   override async run(session: ServerSession): Promise<StockMovementQuery.Outcome> {
     const caller = { data: this.deps.data, user: session.currentUser };
     const unitId = await queryUnit(caller, this.queryParams);
-    const productId = queryId(this.queryParams, 'produto');
+    const productId = queryId(this.queryParams, 'product');
     const criteria = new StockMovementCriteria().unitId().eq(unitId);
     if (productId !== undefined) criteria.productId().eq(productId);
     const list = await caller.data.stockMovements.list(criteria);

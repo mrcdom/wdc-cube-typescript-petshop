@@ -11,7 +11,7 @@ import { oneOf } from '../../validate';
 import { moveStock } from '../stock/stock_mapping';
 import { findSupplier, readOrderItems } from './supplier_mapping';
 
-const STATUSES = ['rascunho', 'enviado', 'recebido'] as const;
+const STATUSES = ['draft', 'sent', 'received'] as const;
 
 export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
   constructor(private readonly deps: ResourceDeps) {
@@ -26,10 +26,10 @@ export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
     const body = objectBody(this.body);
     const status = oneOf(body, 'status', STATUSES, { label: 'Situação', required: false }) ?? order.status;
     if (STATUSES.indexOf(status) < STATUSES.indexOf(order.status)) throw fail(PurchaseOrderUpdate.Errors.OrderBack, 'catalog.orderBack');
-    if (order.status !== 'rascunho' && body['items'] !== undefined) throw fail(PurchaseOrderUpdate.Errors.OrderItems, 'catalog.orderItems');
+    if (order.status !== 'draft' && body['items'] !== undefined) throw fail(PurchaseOrderUpdate.Errors.OrderItems, 'catalog.orderItems');
     const items = body['items'] !== undefined ? await readOrderItems(caller, body, supplier.id) : order.items;
-    if (status === 'recebido' && order.status !== 'recebido')
-      for (const item of items) await moveStock(caller, item.productId, order.unitId, 'entrada', item.quantity);
+    if (status === 'received' && order.status !== 'received')
+      for (const item of items) await moveStock(caller, item.productId, order.unitId, 'in', item.quantity);
     return this.outcome({ order: await caller.data.purchaseOrders.save({ ...order, status, items }) });
   }
 }

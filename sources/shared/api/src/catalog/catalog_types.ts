@@ -13,7 +13,7 @@ export interface Category {
   parentId: number | null;
   name: string;
   attributes: string[];
-  relations: { kind: 'e_um' | 'compativel_com'; targetId: number }[];
+  relations: { kind: 'is_a' | 'compatible_with'; targetId: number }[];
 }
 
 /** Produto. */
@@ -72,8 +72,8 @@ export interface ProductDraft {
   active: boolean;
 }
 
-/** Filtro de estoque da lista de produtos: `alerta` = baixo ou zerado. */
-export type StockFilter = StockStatus | 'alerta';
+/** Filtro de estoque da lista de produtos: `alert` = baixo ou zerado. */
+export type StockFilter = StockStatus | 'alert';
 
 /** Categoria com a contagem de produtos (dela e das descendentes). */
 export interface CategoryRow extends Category {

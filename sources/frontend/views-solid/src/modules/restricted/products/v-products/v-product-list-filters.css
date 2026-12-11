@@ -100,9 +100,9 @@
 .stock-ok {
   color: var(--ok);
 }
-.stock-baixo {
+.stock-low {
   color: var(--warn);
 }
-.stock-zerado {
+.stock-out_of_stock {
   color: var(--danger);
 }

@@ -24,7 +24,7 @@ import { apiSession } from '../../../../../infra/index';
 import { CustomerGet, type CustomerRow } from 'petshop-shared-api';
 
 /** Perfis que excluem tutores. */
-const DELETERS = ['gerente', 'recepcao'];
+const DELETERS = ['manager', 'receptionist'];
 
 /** Tela ficha do tutor. */
 export class CustomerDetailPresenter extends CubePresenter<RootPresenter, CustomerDetailScope> {

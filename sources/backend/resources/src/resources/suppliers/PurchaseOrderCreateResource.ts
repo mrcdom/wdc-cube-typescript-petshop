@@ -22,7 +22,7 @@ export class PurchaseOrderCreateResource extends PurchaseOrderCreate {
     const unitId = int(body, 'unitId', { label: 'Unidade' });
     await assertUnit(caller, unitId);
     const items = await readOrderItems(caller, body, supplier.id);
-    const order = await caller.data.purchaseOrders.create({ supplierId: supplier.id, unitId, status: 'rascunho', items, createdAt: caller.data.context.now() });
+    const order = await caller.data.purchaseOrders.create({ supplierId: supplier.id, unitId, status: 'draft', items, createdAt: caller.data.context.now() });
     return this.outcome({ order }, 201);
   }
 }

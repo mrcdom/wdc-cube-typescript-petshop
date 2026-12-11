@@ -111,7 +111,7 @@ describe('units por ações', () => {
 
   it('usuários: incluir (201), login repetido, alterar, excluir (204), não a si mesmo', async () => {
     const ana = await signIn('ana');
-    const fields = { name: 'Zeca Tatu', login: 'zz.teste', profile: 'recepcao', unitIds: [1] } as const;
+    const fields = { name: 'Zeca Tatu', login: 'zz.teste', profile: 'receptionist', unitIds: [1] } as const;
     const created = await new UserCreate().fields({ ...fields, unitIds: [...fields.unitIds] }).run(ana);
     expect(created.status).toBe(201);
     expect(created.user).toMatchObject({ login: 'zz.teste', initials: 'ZT' });

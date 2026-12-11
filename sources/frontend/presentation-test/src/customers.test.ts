@@ -34,7 +34,7 @@ describe('lista de tutores', () => {
     expect(list.loading).toBe(false);
     expect(list.total).toBeGreaterThan(0);
     expect(list.rows.length).toBeGreaterThan(0);
-    expect(list.rows.every((row) => row.situation === 'ativo')).toBe(true);
+    expect(list.rows.every((row) => row.situation === 'active')).toBe(true);
     const names = list.rows.map((row) => row.name);
     expect(names).toEqual([...names].sort((a, b) => b.localeCompare(a, 'pt-BR', { sensitivity: 'base' })));
     expect(list.rows[0]!.cpfLabel).toMatch(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/);

@@ -43,7 +43,7 @@ export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PE
 export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[]> {
   const next = addDays(scope.to, 1);
   const perUnit = await Promise.all(
-    scope.units.map((u) => ctx.data.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paga').at().ge(scope.from).at().lt(next))),
+    scope.units.map((u) => ctx.data.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paid').at().ge(scope.from).at().lt(next))),
   );
   return perUnit.flat();
 }

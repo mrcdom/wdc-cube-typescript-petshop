@@ -53,7 +53,7 @@ export async function saleRows(data: PetshopData, sales: readonly Sale[]): Promi
 
 /** Nome do item de venda (produto ou serviço). */
 export async function itemName(data: PetshopData, item: Sale['items'][number]): Promise<string> {
-  return item.kind === 'produto'
+  return item.kind === 'product'
     ? ((await data.products.fetchById(item.refId))?.name ?? '(produto excluído)')
     : ((await data.services.fetchById(item.refId))?.name ?? '(serviço excluído)');
 }

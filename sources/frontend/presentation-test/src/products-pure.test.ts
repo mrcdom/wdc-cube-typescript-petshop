@@ -63,8 +63,8 @@ describe('modelo de categorias', () => {
   });
 
   it('remove uma relação', () => {
-    expect(withoutRelation(MODEL[2]!, 'compativel_com', 2).relations).toEqual([]);
-    expect(withoutRelation(MODEL[2]!, 'e_um', 2).relations).toHaveLength(1);
+    expect(withoutRelation(MODEL[2]!, 'compatible_with', 2).relations).toEqual([]);
+    expect(withoutRelation(MODEL[2]!, 'is_a', 2).relations).toHaveLength(1);
   });
 
   it('atributos e nome digitados', () => {

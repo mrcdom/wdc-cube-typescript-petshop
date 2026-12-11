@@ -37,7 +37,7 @@ export class UnitsTab extends ReportTabPresenter<UnitsReportScope> {
 
   protected fetch({ period }: TabContext) {
     // o mapa é da rede toda (as unidades do usuário)
-    return loadReport<TableReport<{ id: string; state: string; customers: number; revenue: number }>>('estados', null, period);
+    return loadReport<TableReport<{ id: string; state: string; customers: number; revenue: number }>>('states', null, period);
   }
 
   protected fill(data: unknown): void {

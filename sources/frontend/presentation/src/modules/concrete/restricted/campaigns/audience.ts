@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Filtro de público das campanhas: o texto que a API entende (`especie=cao;unidade=1;marketing=1;situacao=ativo`)
+ * Filtro de público das campanhas: o texto que a API entende (`species=dog;unit=1;marketing=1;situation=active`)
  * e as escolhas do formulário.
  */
 import { I18n, t } from '../../../../i18n/i18n';
@@ -9,39 +9,39 @@ import { I18n, t } from '../../../../i18n/i18n';
 /** Espécies que o filtro aceita (as da API), com o nome. */
 export const AUDIENCE_SPECIES: readonly { id: string; label: string }[] = [
   {
-    id: 'cao',
+    id: 'dog',
     get label() {
-      return t('campaigns.species.cao');
+      return t('campaigns.species.dog');
     },
   },
   {
-    id: 'gato',
+    id: 'cat',
     get label() {
-      return t('campaigns.species.gato');
+      return t('campaigns.species.cat');
     },
   },
   {
-    id: 'ave',
+    id: 'bird',
     get label() {
-      return t('campaigns.species.ave');
+      return t('campaigns.species.bird');
     },
   },
   {
-    id: 'roedor',
+    id: 'rodent',
     get label() {
-      return t('campaigns.species.roedor');
+      return t('campaigns.species.rodent');
     },
   },
   {
-    id: 'reptil',
+    id: 'reptile',
     get label() {
-      return t('campaigns.species.reptil');
+      return t('campaigns.species.reptile');
     },
   },
   {
-    id: 'peixe',
+    id: 'fish',
     get label() {
-      return t('campaigns.species.peixe');
+      return t('campaigns.species.fish');
     },
   },
 ];
@@ -49,21 +49,21 @@ export const AUDIENCE_SPECIES: readonly { id: string; label: string }[] = [
 /** Situações de tutor que o filtro aceita. */
 export const AUDIENCE_SITUATIONS: readonly { id: string; label: string }[] = [
   {
-    id: 'ativo',
+    id: 'active',
     get label() {
-      return t('campaigns.situation.ativo');
+      return t('campaigns.situation.active');
     },
   },
   {
-    id: 'inativo',
+    id: 'inactive',
     get label() {
-      return t('campaigns.situation.inativo');
+      return t('campaigns.situation.inactive');
     },
   },
   {
-    id: 'devedor',
+    id: 'debtor',
     get label() {
-      return t('campaigns.situation.devedor');
+      return t('campaigns.situation.debtor');
     },
   },
 ];
@@ -82,10 +82,10 @@ export function parseAudience(filter: string): Audience {
   for (const part of filter.split(';')) {
     const [key, value] = part.split('=').map((s) => s.trim()) as [string, string | undefined];
     if (!value) continue;
-    if (key === 'especie' && AUDIENCE_SPECIES.some((s) => s.id === value)) audience.species = value;
-    else if (key === 'unidade' && /^\d{1,6}$/.test(value)) audience.unitId = Number(value);
+    if (key === 'species' && AUDIENCE_SPECIES.some((s) => s.id === value)) audience.species = value;
+    else if (key === 'unit' && /^\d{1,6}$/.test(value)) audience.unitId = Number(value);
     else if (key === 'marketing') audience.marketing = value === '1';
-    else if (key === 'situacao' && AUDIENCE_SITUATIONS.some((s) => s.id === value)) audience.situation = value;
+    else if (key === 'situation' && AUDIENCE_SITUATIONS.some((s) => s.id === value)) audience.situation = value;
   }
   return audience;
 }
@@ -93,10 +93,10 @@ export function parseAudience(filter: string): Audience {
 /** Escreve o filtro no texto da API. */
 export function writeAudience(audience: Audience): string {
   const parts: string[] = [];
-  if (audience.species) parts.push(`especie=${audience.species}`);
-  if (audience.unitId !== undefined) parts.push(`unidade=${audience.unitId}`);
+  if (audience.species) parts.push(`species=${audience.species}`);
+  if (audience.unitId !== undefined) parts.push(`unit=${audience.unitId}`);
   if (audience.marketing) parts.push('marketing=1');
-  if (audience.situation) parts.push(`situacao=${audience.situation}`);
+  if (audience.situation) parts.push(`situation=${audience.situation}`);
   return parts.join(';');
 }
 

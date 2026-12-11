@@ -66,8 +66,8 @@ describe('cadastrar pet', () => {
     expect(stored).toMatchObject({
       customerId: 7,
       name: 'Paçoca',
-      speciesId: 'cao',
-      size: 'G',
+      speciesId: 'dog',
+      size: 'L',
       sex: 'F',
       birth: '2024-03-10',
       neutered: true,
@@ -95,10 +95,10 @@ describe('cadastrar pet', () => {
 
   it('da lista de pets: o tutor é escolhido no seletor sob demanda', async () => {
     server = useInProcessApi(true);
-    const h = await startWithApi('/loja/pets/lista?peb=gato', server);
+    const h = await startWithApi('/loja/pets/lista?peb=cat', server);
     await listOf(h).onNew();
     await drain(h);
-    expect(h.history.token).toBe('/loja/pets/ficha?peb=gato');
+    expect(h.history.token).toBe('/loja/pets/ficha?peb=cat');
     const data = recordOf(h).tabBody as PetDataTabScope;
     const picker = data.customerPicker!;
     expect(picker).toBeDefined();
@@ -121,7 +121,7 @@ describe('cadastrar pet', () => {
     data.onSyncSpecies(1); // gato
     await data.onSave();
     await drain(h);
-    expect(h.history.token).toMatch(/^\/loja\/pets\/ficha\?peb=gato&pfa=\d+&pfb=fotos$/);
+    expect(h.history.token).toMatch(/^\/loja\/pets\/ficha\?peb=cat&pfa=\d+&pfb=fotos$/);
     expect((await new CustomerPetQuery().id(options[0]!.id).run(apiSession())).pets.some((pet) => pet.name === 'Mingau')).toBe(true);
     h.release();
   });

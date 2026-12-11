@@ -14,7 +14,7 @@ export class CustomerCreate extends RestAction<CustomerCreate.Outcome> {
     method: 'POST',
     path: '/tutores',
   };
-  static override readonly profiles: RestProfiles = ['gerente', 'recepcao', 'caixa'] satisfies Profile[];
+  static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** Os campos (substitui o corpo). */
   fields(fields: CustomerCreate.Fields): this {

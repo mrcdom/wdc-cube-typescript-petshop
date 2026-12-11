@@ -23,7 +23,7 @@ import { apiSession } from '../../../../../infra/index';
 const TYPING_DELAY = 400;
 
 /** Perfis que cadastram pets. */
-const WRITERS = ['gerente', 'recepcao', 'veterinario'];
+const WRITERS = ['manager', 'receptionist', 'veterinarian'];
 
 /** O que define a página em mãos (a visão não muda os dados). */
 const signatureOf = (where: PetsWhere) => JSON.stringify([where.search, where.species, where.size, where.page]);

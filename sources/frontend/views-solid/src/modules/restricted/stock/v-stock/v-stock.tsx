@@ -45,9 +45,9 @@ export function StockView(props: ViewProps<StockScope>): Element {
           label={t('stock.actions')}
           ariaLabel={t('stock.actionsOf', { name: r.productName })}
           actions={[
-            { label: t('stock.movement.kinds.entrada'), onSelect: () => void s.onMove(r.productId, 'entrada') },
-            { label: t('stock.movement.kinds.saida'), onSelect: () => void s.onMove(r.productId, 'saida') },
-            { label: t('stock.movement.kinds.ajuste'), onSelect: () => void s.onMove(r.productId, 'ajuste') },
+            { label: t('stock.movement.kinds.in'), onSelect: () => void s.onMove(r.productId, 'in') },
+            { label: t('stock.movement.kinds.out'), onSelect: () => void s.onMove(r.productId, 'out') },
+            { label: t('stock.movement.kinds.adjustment'), onSelect: () => void s.onMove(r.productId, 'adjustment') },
             { label: t('stock.openProduct'), onSelect: () => void s.onOpenProduct(r.productId) },
           ]}
         />

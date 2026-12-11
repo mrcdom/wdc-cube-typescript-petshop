@@ -37,13 +37,13 @@ export class DashboardGetResource extends DashboardGet {
     for (const unit of units) {
       const hours = openHours(unit, today);
       if (!hours) continue;
-      for (const user of await data.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinario', 'banho_tosa']))) {
+      for (const user of await data.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinarian', 'groomer']))) {
         if (workUnitOf(user, today) === unit.id) capacity += hours[1] - hours[0];
       }
     }
     for (const v of todayVisits) {
       const category = categories.get(v.serviceIds[0]!) ?? '';
-      if (v.status !== 'cancelado' && CATEGORY_PROFILE[category] !== 'recepcao') booked += minutesOf(v.end) - minutesOf(v.start);
+      if (v.status !== 'cancelled' && CATEGORY_PROFILE[category] !== 'receptionist') booked += minutesOf(v.end) - minutesOf(v.start);
     }
     const sales = await paidSales(ctx, scope);
     const todaySales = sales.filter((s) => s.at.startsWith(today));
@@ -61,7 +61,7 @@ export class DashboardGetResource extends DashboardGet {
     const top = new Map<number, { quantity: number; revenue: number }>();
     for (const s of sales) {
       for (const i of s.items) {
-        if (i.kind !== 'produto') continue;
+        if (i.kind !== 'product') continue;
         const t = top.get(i.refId) ?? { quantity: 0, revenue: 0 };
         t.quantity += i.quantity;
         t.revenue += i.price * i.quantity - i.discount;
@@ -85,11 +85,11 @@ export class DashboardGetResource extends DashboardGet {
         .sort((a, b) => b[1].quantity - a[1].quantity)
         .slice(0, 20)
         .map(async ([id, t]) => {
-          const name = await itemName(data, { kind: 'produto', refId: id, quantity: 0, price: 0, discount: 0 });
+          const name = await itemName(data, { kind: 'product', refId: id, quantity: 0, price: 0, discount: 0 });
           return { id, name, shortName: (await data.products.fetchById(id))?.line ?? name, ...t };
         }),
     );
-    const campaigns = (await data.campaigns.list(new CampaignCriteria().status().ne('rascunho')))
+    const campaigns = (await data.campaigns.list(new CampaignCriteria().status().ne('draft')))
       .filter((c) => c.bannerId)
       .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
     // depois de hoje = a partir do dia seguinte (os inícios têm minutos; sem sentinela de texto, que o SQL recusa)
@@ -97,7 +97,7 @@ export class DashboardGetResource extends DashboardGet {
     const next = await Promise.all(
       todayVisits
         .concat(later.filter((v) => v.start > `${today}T23:59`))
-        .filter((v) => (v.status === 'agendado' || v.status === 'confirmado') && absMinutes(v.start) >= nowAbs)
+        .filter((v) => (v.status === 'scheduled' || v.status === 'confirmed') && absMinutes(v.start) >= nowAbs)
         .sort((a, b) => a.start.localeCompare(b.start))
         .slice(0, 8)
         .map((v) => visitRow(data, v)),
@@ -108,10 +108,10 @@ export class DashboardGetResource extends DashboardGet {
         units: scope.units,
         visits: {
           total: todayVisits.length,
-          done: count(['pronto', 'entregue']),
-          inProgress: count(['em_atendimento']),
-          upcoming: count(['agendado', 'confirmado']),
-          cancelled: count(['cancelado']),
+          done: count(['ready', 'picked_up']),
+          inProgress: count(['in_progress']),
+          upcoming: count(['scheduled', 'confirmed']),
+          cancelled: count(['cancelled']),
         },
         occupancy: capacity ? Math.min(1, booked / capacity) : 0,
         sales: { count: todaySales.length, revenue, ticket: todaySales.length ? Math.round(revenue / todaySales.length) : 0 },

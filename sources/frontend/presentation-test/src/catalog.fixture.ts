@@ -44,7 +44,7 @@ function pagingOf(query: Record<string, unknown>): { page: number; size: number 
 export const CATEGORIES: CategoryRow[] = [
   { id: 1, parentId: null, name: 'Alimentação', attributes: ['Espécie'], relations: [], productCount: 3 },
   { id: 2, parentId: 1, name: 'Ração para cães', attributes: ['Porte'], relations: [], productCount: 2 },
-  { id: 3, parentId: 1, name: 'Petiscos', attributes: [], relations: [{ kind: 'compativel_com', targetId: 2 }], productCount: 1 },
+  { id: 3, parentId: 1, name: 'Petiscos', attributes: [], relations: [{ kind: 'compatible_with', targetId: 2 }], productCount: 1 },
   { id: 4, parentId: null, name: 'Brinquedos', attributes: [], relations: [], productCount: 0 },
 ];
 
@@ -81,7 +81,7 @@ export function productDetail(id: number): ProductDetail {
     ...productRow(id),
     levels: [
       { productId: id, unitId: 1, quantity: 10, minimum: 2, batch: 'L1', expires: '2027-01-31', unitName: 'São Paulo', status: 'ok' },
-      { productId: id, unitId: 2, quantity: 0, minimum: 2, batch: '', expires: null, unitName: 'Campinas', status: 'zerado' },
+      { productId: id, unitId: 2, quantity: 0, minimum: 2, batch: '', expires: null, unitName: 'Campinas', status: 'out_of_stock' },
     ],
   };
 }
@@ -112,14 +112,14 @@ export function mockProducts(total = 60) {
 }
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
-  { id: 'banho', name: 'Banho', color: '#4f9bd9' },
-  { id: 'tosa', name: 'Tosa', color: '#8c6bc8' },
+  { id: 'bath', name: 'Banho', color: '#4f9bd9' },
+  { id: 'grooming', name: 'Tosa', color: '#8c6bc8' },
 ];
 
 export const SERVICES: Service[] = [
-  { id: 1, category: 'banho', name: 'Banho tradicional', minutes: 60, prices: { P: 4500, M: 6100, G: 8200, GG: 11100 }, color: '#4f9bd9' },
-  { id: 2, category: 'banho', name: 'Banho pelo curto', minutes: 45, prices: { P: 4000, M: 5200, G: 6800, GG: 8800 }, color: '#4f9bd9' },
-  { id: 3, category: 'tosa', name: 'Tosa higiênica', minutes: 30, prices: { P: 3500, M: 4600, G: 5900, GG: 7700 }, color: '#8c6bc8' },
+  { id: 1, category: 'bath', name: 'Banho tradicional', minutes: 60, prices: { S: 4500, M: 6100, L: 8200, XL: 11100 }, color: '#4f9bd9' },
+  { id: 2, category: 'bath', name: 'Banho pelo curto', minutes: 45, prices: { S: 4000, M: 5200, L: 6800, XL: 8800 }, color: '#4f9bd9' },
+  { id: 3, category: 'grooming', name: 'Tosa higiênica', minutes: 30, prices: { S: 3500, M: 4600, L: 5900, XL: 7700 }, color: '#8c6bc8' },
 ];
 
 /**
@@ -161,7 +161,7 @@ export function stockRow(productId: number, quantity: number, extra: Partial<Sto
     cost: 1000,
     price: 2000,
     value: Math.max(0, quantity) * 1000,
-    status: quantity <= 0 ? 'zerado' : quantity < 5 ? 'baixo' : 'ok',
+    status: quantity <= 0 ? 'out_of_stock' : quantity < 5 ? 'low' : 'ok',
     ...extra,
   };
 }
@@ -194,7 +194,7 @@ export const ORDERS: OrderRow[] = [
     id: 5,
     supplierId: 7,
     unitId: 1,
-    status: 'rascunho',
+    status: 'draft',
     createdAt: '2026-12-01T10:00',
     items: [{ productId: 1, quantity: 4, cost: 600, productName: 'Produto 1', sku: 'PC-00001' }],
     total: 2400,
@@ -222,7 +222,7 @@ export function mockSuppliers(total = 80) {
           id: 9,
           supplierId: Number(action.pathParams['id']),
           unitId: body.unitId,
-          status: 'rascunho' as const,
+          status: 'draft' as const,
           items: [...body.items],
           createdAt: '2026-12-04T09:00',
         },
@@ -237,7 +237,7 @@ export function mockSuppliers(total = 80) {
         items: [],
         createdAt: '2026-12-01T10:00',
       };
-      return { order: { ...order, status: body.status ?? ('rascunho' as const) } };
+      return { order: { ...order, status: body.status ?? ('draft' as const) } };
     }),
   };
 }

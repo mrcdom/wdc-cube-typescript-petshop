@@ -14,7 +14,7 @@ afterEach(() => vi.restoreAllMocks());
 /** Texto com o espaço fixo da moeda (Intl) como espaço comum. */
 const plain = (text: string) => text.replace(/\u00a0/g, ' ');
 
-const start = (location: string) => startPetshop(location, { session: sessionOf('gerente') });
+const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const screen = (h: Harness) => screenOf(h) as StockScope;
 
 describe('estoque', () => {
@@ -48,9 +48,9 @@ describe('estoque', () => {
     const stock = mockStock();
     mockProducts();
     const h = await start('/loja/estoque');
-    await screen(h).onMove(1, 'ajuste');
+    await screen(h).onMove(1, 'adjustment');
     await h.settle();
-    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1&emb=ajuste');
+    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1&emb=adjustment');
     const dialog = h.scope.dialog as StockMovementScope;
     expect(dialog.productName).toBe('Produto 1');
     expect(dialog.current).toBe(10);
@@ -62,13 +62,13 @@ describe('estoque', () => {
     await h.settle();
     expect(stock.levels).toHaveBeenCalledTimes(1);
 
-    await screen(h).onMove(1, 'entrada');
+    await screen(h).onMove(1, 'in');
     await h.settle();
     const again = h.scope.dialog as StockMovementScope;
     again.onSyncQuantity('5');
     await again.onSave();
     await h.settle();
-    expect(stock.move).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, productId: 1, kind: 'entrada', quantity: 5 } }));
+    expect(stock.move).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, productId: 1, kind: 'in', quantity: 5 } }));
     expect(h.history.token).toBe('/loja/estoque');
     expect(stock.levels).toHaveBeenCalledTimes(2);
     h.release();
@@ -79,10 +79,10 @@ describe('estoque', () => {
     mockProducts();
     const h = await start('/loja/estoque/movimento?ema=1');
     const dialog = h.scope.dialog as StockMovementScope;
-    await dialog.onPickKind(dialog.kinds.indexOf('saida'));
+    await dialog.onPickKind(dialog.kinds.indexOf('out'));
     await h.settle();
-    expect(dialog.kind).toBe('saida');
-    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1&emb=saida');
+    expect(dialog.kind).toBe('out');
+    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1&emb=out');
     await dialog.onPickKind(0);
     await h.settle();
     expect(h.history.token).toBe('/loja/estoque/movimento?ema=1');
@@ -96,8 +96,8 @@ describe('estoque', () => {
     const dialog = h.scope.dialog as StockMovementScope;
     expect(dialog.product).toBeUndefined();
     const picker = dialog.picker as ProductPickerScope;
-    await picker.onSearch('produto');
-    expect(products.list).toHaveBeenLastCalledWith(queried({ q: 'produto', page: 0, size: 25, unidade: 1 }));
+    await picker.onSearch('product');
+    expect(products.list).toHaveBeenLastCalledWith(queried({ q: 'product', page: 0, size: 25, unidade: 1 }));
     expect(plain(picker.options[0]!.label)).toBe('PC-00001 · Produto 1 · R$ 10,00 · 10 un.');
     await picker.onPick(1);
     await h.settle();

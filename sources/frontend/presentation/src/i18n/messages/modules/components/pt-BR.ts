@@ -7,10 +7,10 @@
  */
 export const pt = {
   period: {
-    hoje: 'Hoje',
+    today: 'Hoje',
     '7d': 'Últimos 7 dias',
     '30d': 'Últimos 30 dias',
-    mes: 'Este mês',
+    month: 'Este mês',
     '90d': 'Últimos 90 dias',
     '6m': 'Últimos 6 meses',
     aria: 'Período',
