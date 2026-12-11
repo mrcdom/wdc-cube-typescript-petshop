@@ -12,12 +12,10 @@ import type {
   Product as ProductRecord,
   PurchaseOrder as PurchaseOrderRecord,
   Sale as SaleRecord,
-  Service as ServiceRecord,
   StockLevel as StockLevelRecord,
   StockMovement as StockMovementRecord,
   Supplier as SupplierRecord,
   User as UserRecord,
-  Visit as VisitRecord,
 } from 'petshop-shared-api';
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from './locale';
@@ -31,6 +29,8 @@ import type { PetRepository } from './pet/pet_repository';
 import type { SpeciesRepository } from './species/species_repository';
 import type { UnitRepository } from './unit/unit_repository';
 import type { VaccineRepository } from './vaccine/vaccine_repository';
+import type { ServiceRepository } from './service/service_repository';
+import type { VisitRepository } from './visit/visit_repository';
 import type { CampaignCriteria } from './campaign/campaign_criteria';
 import type { CashRegisterCriteria } from './cash_register/cash_register_criteria';
 import type { CategoryCriteria } from './category/category_criteria';
@@ -39,13 +39,11 @@ import type { PasswordRecord } from './password/password_record';
 import type { ProductCriteria } from './product/product_criteria';
 import type { PurchaseOrderCriteria } from './purchase_order/purchase_order_criteria';
 import type { SaleCriteria } from './sale/sale_criteria';
-import type { ServiceCriteria } from './service/service_criteria';
 import type { StockLevelCriteria } from './stock_level/stock_level_criteria';
 import type { StockLevelKey } from './stock_level/stock_level_key';
 import type { StockMovementCriteria } from './stock_movement/stock_movement_criteria';
 import type { SupplierCriteria } from './supplier/supplier_criteria';
 import type { UserCriteria } from './user/user_criteria';
-import type { VisitCriteria } from './visit/visit_criteria';
 import type { CollectionName } from './schema';
 
 /** Content of an uploaded file. */
@@ -79,12 +77,12 @@ export interface PetshopRepo {
   readonly vaccines: VaccineRepository;
   readonly medicalNotes: MedicalNoteRepository;
   readonly fileRecords: FileRecordRepository;
+  readonly services: ServiceRepository;
+  readonly visits: VisitRepository;
 
   // TEMPORARY: subject not converted yet (the generic repository over the API types; phase 2 converts each one)
   readonly users: SequencedRepository<UserRecord, UserCriteria>;
   readonly passwords: PetshopRepository<PasswordRecord, PasswordCriteria, number>;
-  readonly services: SequencedRepository<ServiceRecord, ServiceCriteria>;
-  readonly visits: SequencedRepository<VisitRecord, VisitCriteria>;
   readonly categories: SequencedRepository<CategoryRecord, CategoryCriteria>;
   readonly suppliers: SequencedRepository<SupplierRecord, SupplierCriteria>;
   readonly products: SequencedRepository<ProductRecord, ProductCriteria>;

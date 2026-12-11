@@ -3,10 +3,13 @@
  * memory would store, and the demo counts the changes and restores.
  */
 import { describe, expect, it } from 'vitest';
-import { COLLECTION_NAMES, fetchAll, SpeciesCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import { COLLECTION_NAMES, fetchAll, SpeciesCriteria, type Locale, type PetshopRepo, type Service, type Visit, type VisitEvent } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { sharedData } from 'petshop-backend-resources';
 import { SQL_TYPE, SqlBackend, TABLES } from 'petshop-backend-sql';
 import { backendOn, newStore, SqlStore, TODAY } from '../support/backends';
+
+const PV = ProjectionValues.INSTANCE;
 
 async function open() {
   const store = newStore() as SqlStore;
@@ -64,10 +67,14 @@ describe('translation columns', () => {
     expect(await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'dog'`)).toEqual([{ ...before, name_pt: 'Cachorro' }]);
     // resaving without changing the text does not copy the fallback into the language column
     const italian = as('it-IT');
-    await italian.transactions.required(async () => italian.services.save({ ...(await italian.services.fetchById(1))! }));
-    const service = await italian.transactions.required(() =>
-      italian.services.create({ category: 'bath', name: 'Bagno al cioccolato', minutes: 30, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#000000' }),
-    );
+    const [first] = await query(`SELECT name, name_pt, name_it FROM services WHERE id = 1`);
+    await italian.transactions.required(async () => {
+      const stored = (await italian.services.fetchById(1))!;
+      await italian.services.update({ ...stored }, stored);
+    });
+    expect(await query(`SELECT name, name_pt, name_it FROM services WHERE id = 1`)).toEqual([first]);
+    const service: Service = { category: 'bath', name: 'Bagno al cioccolato', minutes: 30, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#000000' };
+    await italian.transactions.required(() => italian.services.insert(service));
     expect(await query(`SELECT name, name_pt, name_it FROM services WHERE id = $1`, [service.id])).toEqual([
       { name: 'Bagno al cioccolato', name_pt: null, name_it: 'Bagno al cioccolato' },
     ]);
@@ -82,13 +89,17 @@ describe('translation columns', () => {
     expect((await fetchAll(as('pt-BR').species, new SpeciesCriteria())).at(-1)?.id).toBe('amphibian');
   });
 
-  it('text produced by the API with the columns is saved as it came (generic repository)', async () => {
+  it('text produced by the API in the three languages is saved as it came (a visit event note)', async () => {
     const { as, query } = await open();
     const pt = as('pt-BR');
-    await pt.transactions.required(async () =>
-      pt.services.save({ ...(await pt.services.fetchById(1))!, name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' } as never),
-    );
-    expect(await query(`SELECT name, name_pt, name_it FROM services WHERE id = 1`)).toEqual([{ name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' }]);
+    const projection: Visit = { id: PV.i64, events: PV.singletonList({ at: PV.str, status: 'scheduled', user: { id: PV.i64 }, note: PV.str }) };
+    const visit = (await pt.visits.fetchById(1, projection))!;
+    const moved: VisitEvent = { at: `${TODAY}T11:30`, status: 'confirmed', user: { id: 1 }, noteTexts: { en: 'Moved', pt: 'Remarcada', it: 'Spostata' } };
+    await pt.transactions.required(() => pt.visits.update({ ...visit, events: [...visit.events!, moved] }, visit, projection));
+    const position = visit.events!.length + 1;
+    expect(await query(`SELECT note, note_pt, note_it FROM visit_events WHERE visit_id = 1 AND pos = $1`, [position])).toEqual([
+      { note: 'Moved', note_pt: 'Remarcada', note_it: 'Spostata' },
+    ]);
   });
 
   it('child table items keep their translation columns', async () => {

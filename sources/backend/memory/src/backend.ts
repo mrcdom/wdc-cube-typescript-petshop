@@ -29,6 +29,8 @@ import { MemoryJournal, type Change, type Journal, type JournalMeta } from './jo
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
+import { ServiceRepositoryImpl } from './service/service_repository_impl';
+import { VisitRepositoryImpl } from './visit/visit_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { MemoryRepository } from './repository';
@@ -127,11 +129,11 @@ export class MemoryBackend implements PetshopBackend {
       vaccines: new VaccineRepositoryImpl(this.db, context),
       medicalNotes: new MedicalNoteRepositoryImpl(this.db, context),
       fileRecords: new FileRecordRepositoryImpl(this.db, context),
+      services: new ServiceRepositoryImpl(this.db, context),
+      visits: new VisitRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       users: new MemoryRepository(repo('users')),
       passwords: new MemoryRepository(repo('passwords')),
-      services: new MemoryRepository(repo('services')),
-      visits: new MemoryRepository(repo('visits')),
       categories: new MemoryRepository(repo('categories')),
       suppliers: new MemoryRepository(repo('suppliers')),
       products: new MemoryRepository(repo('products')),

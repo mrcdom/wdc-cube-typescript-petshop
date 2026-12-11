@@ -4,10 +4,9 @@
  * `GET /visits/:id` on the server.
  */
 import { VisitGet } from 'petshop-shared-api';
-import type { ResourceDeps } from '../../rest/resource';
+import { fail, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { visitRow } from '../shared-data';
-import { findVisit } from './schedule_mapping';
 
 export class VisitGetResource extends VisitGet {
   constructor(private readonly deps: ResourceDeps) {
@@ -15,7 +14,8 @@ export class VisitGetResource extends VisitGet {
   }
 
   override async run(_session: ServerSession): Promise<VisitGet.Outcome> {
-    const { repo } = this.deps;
-    return this.outcome({ visit: await visitRow(repo, await findVisit(repo, this.pathParams['id'])) });
+    const visit = await visitRow(this.deps.repo, pathId(this.pathParams['id']));
+    if (!visit) throw fail(VisitGet.Errors.NotFound, 'notFound.visit');
+    return this.outcome({ visit });
   }
 }

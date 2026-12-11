@@ -8,6 +8,7 @@ import { badRequest } from '../../http';
 import { BAD_JSON, fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects } from '../../validate';
+import { serviceBeanOf, serviceById } from '../shared-data';
 import { readPrices } from './schedule_mapping';
 
 export class ServicePriceUpdateResource extends ServicePriceUpdate {
@@ -20,14 +21,17 @@ export class ServicePriceUpdateResource extends ServicePriceUpdate {
     if (this.body === undefined || this.body === BAD_JSON) throw badRequest('request.badJson');
     if (!Array.isArray(this.body)) throw badRequest('request.notList');
     const list = objects({ list: this.body }, 'list', { label: 'prices' });
-    const updates: Service[] = [];
+    const updates: { before: Service; after: Service }[] = [];
     for (const o of list) {
-      const service = await repo.services.fetchById(int(o, 'id', { label: 'service' }));
+      const service = await serviceById(repo, int(o, 'id', { label: 'service' }));
       if (!service) throw fail(ServicePriceUpdate.Errors.ServiceMissing, 'schedule.serviceMissing');
-      updates.push({ ...service, prices: readPrices(o['prices']) });
+      updates.push({ before: service, after: { ...service, prices: readPrices(o['prices']) } });
     }
     const services: Service[] = [];
-    for (const s of updates) services.push(await repo.services.save(s));
+    for (const { before, after } of updates) {
+      await repo.services.update(serviceBeanOf(after), serviceBeanOf(before), { id: 1, prices: { S: 1, M: 1, L: 1, XL: 1 } });
+      services.push((await serviceById(repo, after.id))!);
+    }
     return this.outcome({ services });
   }
 }

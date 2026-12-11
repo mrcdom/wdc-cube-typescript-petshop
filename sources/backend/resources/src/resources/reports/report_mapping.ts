@@ -7,7 +7,8 @@
  */
 import { ReportErrors, type QueryValue, type ReportTree } from 'petshop-shared-api';
 import type { Sale, User, Visit } from 'petshop-shared-api';
-import { CategoryCriteria, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
+import { CategoryCriteria, fetchAll, SaleCriteria, VisitCriteria, type Visit as VisitBean } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest } from '../../http';
 import type { Translator } from '../../i18n/i18n';
@@ -48,18 +49,40 @@ export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[
   return perUnit.flat();
 }
 
+/** A visit as the reports read it: the fields they aggregate. */
+export type ReportVisit = Pick<Visit, 'id' | 'petId' | 'serviceIds' | 'start' | 'end' | 'status'>;
+
+const PV = ProjectionValues.INSTANCE;
+
+/** The projection of `ReportVisit` (the keys of the pet and of the services). */
+const reportVisitProjection = (): VisitBean => ({
+  id: PV.i64,
+  pet: { id: PV.i64 },
+  services: PV.singletonList({ service: { id: PV.i64 } }),
+  start: PV.str,
+  end: PV.str,
+  status: 'scheduled',
+});
+
 /** Visits starting between `from` and the end of `to`, unit by unit. */
-export async function visitsBetween(ctx: ReportContext, units: number[], from: string, to?: string): Promise<Visit[]> {
+export async function visitsBetween(ctx: ReportContext, units: number[], from: string, to?: string): Promise<ReportVisit[]> {
   const perUnit = await Promise.all(
     units.map((u) => {
       const criteria = new VisitCriteria().unitId().eq(u).start().ge(from);
-      return ctx.repo.visits.list(to === undefined ? criteria : criteria.start().lt(to));
+      return fetchAll(ctx.repo.visits, (to === undefined ? criteria : criteria.start().lt(to)).withProjection(reportVisitProjection()));
     }),
   );
-  return perUnit.flat();
+  return perUnit.flat().map((v) => ({
+    id: v.id!,
+    petId: v.pet?.id ?? 0,
+    serviceIds: (v.services ?? []).flatMap((s) => (s.service?.id != null ? [s.service.id] : [])),
+    start: v.start!,
+    end: v.end!,
+    status: v.status!,
+  }));
 }
 
-export function visitsIn(ctx: ReportContext, scope: Scope): Promise<Visit[]> {
+export function visitsIn(ctx: ReportContext, scope: Scope): Promise<ReportVisit[]> {
   return visitsBetween(ctx, scope.units, scope.from, addDays(scope.to, 1));
 }
 

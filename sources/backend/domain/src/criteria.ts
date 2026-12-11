@@ -26,7 +26,7 @@ export { PetCriteria } from './pet/pet_criteria';
 export { VaccineCriteria, VaccineOrderBy } from './vaccine/vaccine_criteria';
 export { MedicalNoteCriteria, MedicalNoteOrderBy } from './medical_note/medical_note_criteria';
 export { ServiceCriteria } from './service/service_criteria';
-export { VisitCriteria } from './visit/visit_criteria';
+export { VisitCriteria, VisitOrderBy } from './visit/visit_criteria';
 export { CategoryCriteria } from './category/category_criteria';
 export { SupplierCriteria } from './supplier/supplier_criteria';
 export { ProductCriteria } from './product/product_criteria';

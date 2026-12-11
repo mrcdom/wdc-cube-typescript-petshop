@@ -5,11 +5,11 @@
  */
 import { ReportErrors } from 'petshop-shared-api';
 import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-shared-api';
-import { CustomerCriteria, PetCriteria, ProductCriteria, ServiceCriteria, SpeciesCriteria, StockLevelCriteria, fetchAll } from 'petshop-backend-domain';
+import { CustomerCriteria, PetCriteria, ProductCriteria, SpeciesCriteria, StockLevelCriteria, fetchAll } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
-import { unitsById, userName } from '../shared-data';
+import { serviceList, unitsById, userName } from '../shared-data';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { categoryTree, paidSales, prune, scopeOf, visitsIn, type ReportContext } from './report_mapping';
 import { queryId } from '../../rest/params';
@@ -141,7 +141,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   },
   async 'service-revenue'(ctx) {
     const scope = await scopeOf(ctx);
-    const services = await ctx.repo.services.list(new ServiceCriteria());
+    const services = await serviceList(ctx.repo);
     const serviceById = new Map(services.map((s) => [s.id, s]));
     const visits = (await visitsIn(ctx, scope)).filter((v) => v.status === 'picked_up' || v.status === 'ready');
     const visited = new PetCriteria()
@@ -215,7 +215,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   },
   async 'visits-by-weekday'(ctx) {
     const scope = await scopeOf(ctx, '90d');
-    const categories = new Map((await ctx.repo.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
+    const categories = new Map((await serviceList(ctx.repo)).map((s) => [s.id, s.category]));
     const weeks = new Map<string, Record<string, number | string>>();
     for (const v of await visitsIn(ctx, scope)) {
       if (v.status === 'cancelled') continue;

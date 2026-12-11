@@ -26,3 +26,7 @@ export { PetPhotoMapping } from './pet/pet_photo_mapping';
 export { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
 export { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 export { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
+export { ServiceRepositoryImpl } from './service/service_repository_impl';
+export { VisitRepositoryImpl } from './visit/visit_repository_impl';
+export { VisitServiceMapping } from './visit/visit_service_mapping';
+export { VisitEventMapping } from './visit/visit_event_mapping';
