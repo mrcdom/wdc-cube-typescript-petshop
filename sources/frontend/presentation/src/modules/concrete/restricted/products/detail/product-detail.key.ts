@@ -1,45 +1,45 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/products/detail` (Ficha do produto): o place e os nomes que ele lê e escreve. Sem
- * produto, a ficha é de inclusão.
+ * Keys of `/store/products/detail` (Product record): the place and the names it reads and writes. Without a
+ * product, the record is for creation.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { ProductsKeys } from '../products.key';
 import type { ProductRow } from '../products.types';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pd';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Produto. */
+  /** Product. */
   product: `${PREFIX}a`,
-  /** Aba. */
+  /** Tab. */
   tab: `${PREFIX}b`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A linha clicada na lista (dado em mãos: a ficha abre sem esperar a rede). */
+  /** The row clicked in the list (data at hand: the record opens without waiting for the network). */
   row: `${PREFIX}c`,
 } as const;
 
-/** Abas da ficha (a primeira é a padrão). */
+/** Tabs of the record (the first is the default). */
 export const PRODUCT_TABS = ['data', 'stock'] as const;
 
-/** Aba da ficha. */
+/** Tab of the record. */
 export type ProductTab = (typeof PRODUCT_TABS)[number];
 
-/** Keys de `/store/products/detail`. */
+/** Keys of `/store/products/detail`. */
 export class ProductDetailKeys extends ProductsKeys {
   static override readonly place = ProductsKeys.place.child('detail', async (app: RootPresenter) => {
     const { ProductDetailPresenter } = await import('./product-detail.presenter');
     return new ProductDetailPresenter(app);
   });
 
-  /** Produto: id positivo, ou `undefined` (inclusão). */
+  /** Product: positive id, or `undefined` (creation). */
   get product(): number | undefined {
     return readId(this._intent.getParameterAsString(P.product));
   }
@@ -48,7 +48,7 @@ export class ProductDetailKeys extends ProductsKeys {
     this._intent.setParameter(P.product, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`data`) fica fora do endereço. */
+  /** Tab: closed choice; the default (`data`) stays out of the address. */
   get tab(): ProductTab {
     return readChoice(this._intent.getParameterAsString(P.tab), PRODUCT_TABS) ?? PRODUCT_TABS[0];
   }
@@ -57,7 +57,7 @@ export class ProductDetailKeys extends ProductsKeys {
     this._intent.setParameter(P.tab, value === PRODUCT_TABS[0] ? undefined : value);
   }
 
-  /** A linha clicada na lista (atributo), se veio de lá. */
+  /** The row clicked in the list (attribute), if it came from there. */
   get row(): ProductRow | undefined {
     return this._intent.attributes.get(A.row) as ProductRow | undefined;
   }

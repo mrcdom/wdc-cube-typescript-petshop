@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba Unidades (mapa) dos Relatórios.
+ * Units tab (map) of the Reports.
  */
 import { type TableReport } from 'petshop-shared-api';
 import { formatMoney } from '../../../../domain/index';
@@ -12,7 +12,7 @@ import { MAP_METRICS } from './tabs';
 import { loadReport } from './report-tab.helpers';
 import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 
-/** Aba Unidades (mapa). */
+/** Units tab (map). */
 export class UnitsTab extends ReportTabPresenter<UnitsReportScope> {
   constructor(owner: ReportsPresenter) {
     super(owner, () => new UnitsReportScope());
@@ -36,7 +36,7 @@ export class UnitsTab extends ReportTabPresenter<UnitsReportScope> {
   }
 
   protected fetch({ period }: TabContext) {
-    // o mapa é da rede toda (as unidades do usuário)
+    // the map is network-wide (the user's units)
     return loadReport<TableReport<{ id: string; state: string; customers: number; revenue: number }>>('states', null, period);
   }
 

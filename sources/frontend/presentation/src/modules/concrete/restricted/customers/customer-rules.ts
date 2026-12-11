@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Regras do cadastro do tutor (CPF, telefone, e-mail): uma escrita só, para o cadastro novo e para a
- * ficha (regra 13). A API confere de novo; aqui é para acusar no campo antes de enviar.
+ * Customer registration rules (CPF, phone, email): a single writing, for the new registration and for the
+ * record (rule 13). The API checks again; here it is to flag the field before sending.
  */
 
-/** Só os dígitos. */
+/** Digits only. */
 export const onlyDigits = (text: string): string => text.replace(/\D/g, '');
 
-/** CPF com dígitos verificadores certos (11 dígitos, não todos iguais). */
+/** CPF with correct check digits (11 digits, not all equal). */
 export function isValidCpf(raw: string): boolean {
   const cpf = onlyDigits(raw);
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -21,19 +21,19 @@ export function isValidCpf(raw: string): boolean {
   return digit(9) === Number(cpf[9]) && digit(10) === Number(cpf[10]);
 }
 
-/** Os dígitos de um telefone, sem o código do país (`+55`). */
+/** The digits of a phone, without the country code (`+55`). */
 export function phoneDigits(text: string): string {
   const digits = onlyDigits(text);
   return (digits.length > 11 && digits.startsWith('55') ? digits.slice(2) : digits).slice(0, 11);
 }
 
-/** Telefone com DDD: 10 (fixo) ou 11 (celular) dígitos. */
+/** Phone with area code: 10 (landline) or 11 (mobile) digits. */
 export function isValidPhone(raw: string): boolean {
   const digits = onlyDigits(raw);
   return digits.length === 10 || digits.length === 11;
 }
 
-/** E-mail na forma `nome@dominio.tld`. */
+/** Email in the form `name@domain.tld`. */
 export function isValidEmail(text: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.trim());
 }

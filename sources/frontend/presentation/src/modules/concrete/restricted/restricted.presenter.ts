@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Guarda da área restrita e casca da loja: sem sessão, manda para o login levando o destino; com
- * sessão, desenha a casca (menu e cabeçalho) e oferece o corpo às telas. Cada tela pede entrada por
- * seção (`allowEntry`), conforme o perfil.
+ * Guard of the restricted area and the store's shell: without a session, sends to sign-in carrying the destination; with
+ * a session, draws the shell (menu and header) and offers the body to the screens. Each screen asks for entry by
+ * section (`allowEntry`), according to the profile.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type Place, type ScopeSlot } from 'wdc-cube';
 import { profileLabel, type Session } from '../../../domain/index';
@@ -16,22 +16,22 @@ import { SECTIONS, sectionsFor, type Section, type SectionId } from './sections'
 import { TourPresenter } from './tour/tour.presenter';
 
 /**
- * Chave no `localStorage` do menu recolhido. É preferência de quem usa, não identidade da tela: fica
- * fora do endereço (um link mandado a um colega abre com o menu dele).
+ * Key in `localStorage` of the collapsed menu. It is the user's preference, not the screen's identity: it stays
+ * out of the address (a link sent to a colleague opens with their menu).
  */
 const MENU_KEY = 'petshop:menu';
 
-/** Guarda de sessão e casca da loja. */
+/** Session guard and the store's shell. */
 export class RestrictedPresenter extends CubePresenter<RootPresenter, RestrictedScope> {
   private dialogSlot: ScopeSlot = NOOP_VOID;
-  /** O tour aberto (filho dedicado, liberado com a casca); no diário, para um flip que falhe o devolver (regra 18). */
+  /** The open tour (dedicated child, released with the shell); in the journal, so a failed flip gives it back (rule 18). */
   private readonly tour = Scope.property(this.scope, undefined as TourPresenter | undefined);
   private readonly bodySlot: ScopeSlot = (scope) => {
     this.scope.body = scope ?? undefined;
   };
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new RestrictedScope()),
@@ -40,15 +40,15 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, last: boolean): Promise<boolean> {
     const keys = new RestrictedKeys(this.app, intent);
-    // o slot do nível de cima numa local: o mesmo nome passa adiante, ao corpo (keys.parentSlot = this.bodySlot)
+    // the slot of the level above in a local: the same name is passed on, to the body (keys.parentSlot = this.bodySlot)
     const parentSlot = keys.parentSlot;
-    // campo, e não local: o tour, aberto fora do flip, também o usa
+    // a field, not a local: the tour, opened outside the flip, uses it too
     this.dialogSlot = keys.dialogSlot;
 
     const session = this.app.session;
     if (!session) {
-      // Keys do estado no meio do flip, e está certo: o que importa da intenção em trânsito vai
-      // explícito em `next`, e o login devolve a pessoa a ela depois (regra 11).
+      // Keys from the state in the middle of the flip, and that is right: what matters of the intent in transit goes
+      // explicitly in `next`, and sign-in brings the person back to it later (rule 11).
       await this.app.demandSignIn(intent);
       return false;
     }
@@ -68,11 +68,11 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
     parentSlot(this.scope);
 
     if (last) {
-      // A área sozinha não é uma tela: vai à de entrada do perfil, com a intenção em trânsito.
+      // The area alone is not a screen: goes to the profile's entry screen, with the intent in transit.
       await this.app.flipToIntent(intent.redirect(this.landingPlace(session)));
       return false;
     }
-    // O tour é um diálogo da casca SOBRE a tela atual, que fica no caminho (e viva) atrás dele.
+    // The tour is a shell dialog OVER the current screen, which stays on the path (and alive) behind it.
     this.arrangeTour(keys.tour);
     keys.parentSlot = this.bodySlot;
     return true;
@@ -81,20 +81,20 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
   override publishParameters(intent: FlipIntent): void {
     const keys = new RestrictedKeys(this.app, intent);
     const session = this.app.session;
-    // a unidade padrão do usuário fica fora do endereço
+    // the user's default unit stays out of the address
     keys.unit = session && this.scope.unitId !== this.defaultUnit(session) ? this.scope.unitId : undefined;
     keys.tour = this.tour()?.scope.page;
   }
 
-  /** Fecha o tour: mesma face, sem flip (regra 7). Chamado pela ação de fechar do próprio tour. */
+  /** Closes the tour: same face, no flip (rule 7). Called by the tour's own close action. */
   closeTour(): void {
     this.arrangeTour(undefined);
     this.updateHistory();
   }
 
   /**
-   * Chamado no começo do `applyParameters` de cada tela de seção, ANTES de qualquer pedido à rede.
-   * Recusa em nome da tela, no meio do flip: redireciona com a intenção que a tela passou.
+   * Called at the start of each section screen's `applyParameters`, BEFORE any network request.
+   * Refuses on the screen's behalf, in the middle of the flip: redirects with the intent the screen passed.
    */
   async allowEntry(section: SectionId, intent: FlipIntent): Promise<boolean> {
     const session = this.app.session;
@@ -104,12 +104,12 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
   }
 
   /**
-   * Quem grava algo que a sessão mostra (os dados da unidade, o próprio usuário) avisa a casca, de dentro
-   * da ação de gravar (que já tem a vez): ela relê a sessão do servidor e redesenha o cabeçalho, o
-   * seletor de unidade e o menu. Se o perfil mudou ou a unidade em que se trabalha saiu da lista, viaja ao
-   * mesmo endereço, como na troca de unidade (`onSelectUnit`): a guarda de cada tela decide de novo
-   * (`allowEntry` manda à entrada do perfil o que ele não vê mais) e as telas recarregam pela unidade, que
-   * volta à padrão. Senão só o endereço acompanha (a unidade padrão pode ter mudado).
+   * Whoever saves something the session shows (the unit data, the user themselves) notifies the shell, from inside
+   * the save action (which already has the turn): it rereads the session from the server and redraws the header, the
+   * unit picker and the menu. If the profile changed or the unit being worked in left the list, it travels to the
+   * same address, as in the unit switch (`onSelectUnit`): each screen's guard decides again
+   * (`allowEntry` sends to the profile's entry what it no longer sees) and the screens reload by the unit, which
+   * goes back to the default. Otherwise only the address follows (the default unit may have changed).
    */
   async refreshSession(): Promise<void> {
     const before = this.app.session;
@@ -119,33 +119,33 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
     const lostUnit = !session.units.some((unit) => unit.id === this.scope.unitId);
     if (lostUnit || before?.user.profile !== session.user.profile) {
       const left = before?.units.find((unit) => unit.id === this.scope.unitId)?.name ?? t('shell.previousUnit');
-      // a viagem nasce do estado (regra 8); a unidade perdida sai, e a casca escolhe a padrão
+      // the trip is born from the state (rule 8); the lost unit leaves, and the shell picks the default
       const intent = this.app.newFlipIntent(this.app.lastPlace);
       if (lostUnit) new RestrictedKeys(this.app, intent).unit = undefined;
       await this.app.flipToIntent(intent);
-      // o aviso vem depois da viagem: um scope novo criado antes seria ligado pela view no meio dela
+      // the notice comes after the trip: a new scope created before would be bound by the view in the middle of it
       if (lostUnit) this.app.alert('info', t('shell.unitChangedTitle'), t('shell.unitChanged', { unit: left }));
     } else {
       this.updateHistory();
     }
   }
 
-  /** A unidade em que se trabalha. */
+  /** The unit being worked in. */
   get unitId(): number {
     return this.scope.unitId;
   }
 
   /**
-   * A unidade é o contexto de tudo o que está aberto (a tela e os diálogos sobre ela), e só a casca
-   * sabe que ele mudou. Por isso, e não por descuido da regra 7, troca por uma viagem ao próprio
-   * endereço com a unidade nova: cada presenter do caminho recebe `applyParameters`, compara a unidade
-   * com a da carga em mãos (regra 17) e recarrega o que dependia dela. Nenhuma tela precisa de aviso
-   * à parte, e um flip que falhe devolve a unidade anterior.
+   * The unit is the context of everything that is open (the screen and the dialogs over it), and only the shell
+   * knows it changed. That is why, and not out of carelessness with rule 7, it switches by a trip to its own
+   * address with the new unit: each presenter on the path receives `applyParameters`, compares the unit
+   * with that of the load at hand (rule 17) and reloads what depended on it. No screen needs a separate
+   * notice, and a failed flip gives back the previous unit.
    */
   protected async onSelectUnit(unitId: number): Promise<void> {
     const session = this.app.session;
     if (!session?.units.some((unit) => unit.id === unitId) || unitId === this.scope.unitId) return;
-    // a viagem nasce do estado (regra 8); só a unidade muda
+    // the trip is born from the state (rule 8); only the unit changes
     const intent = this.app.newFlipIntent(this.app.lastPlace);
     new RestrictedKeys(this.app, intent).unit = unitId === this.defaultUnit(session) ? undefined : unitId;
     await this.app.flipToIntent(intent);
@@ -155,21 +155,21 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
     await this.app.signOut();
   }
 
-  /** Abre ou recolhe o menu de seções e lembra a escolha no navegador. */
+  /** Opens or collapses the sections menu and remembers the choice in the browser. */
   protected async onToggleMenu(): Promise<void> {
     this.scope.menuExpanded = !this.scope.menuExpanded;
     writeStored('local', MENU_KEY, this.scope.menuExpanded ? undefined : 'collapsed');
   }
 
-  /** Abre o tour sobre a tela atual: mesma face, sem flip (regra 7). */
+  /** Opens the tour over the current screen: same face, no flip (rule 7). */
   protected async onOpenTour(): Promise<void> {
     this.arrangeTour(1);
     this.updateHistory();
   }
 
   /**
-   * Abre o tour na página, ou o fecha (`undefined`). O que sai é liberado depois do commit: um flip que
-   * falhe ainda o acha vivo (padrão 9.1); fora de um flip, na hora.
+   * Opens the tour on the page, or closes it (`undefined`). The one leaving is released after the commit: a failed
+   * flip still finds it alive (pattern 9.1); outside a flip, right away.
    */
   private arrangeTour(page: number | undefined): void {
     const current = this.tour();
@@ -193,19 +193,19 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
     return (sectionsFor(session.user.profile)[0] ?? SECTIONS[0]!).place;
   }
 
-  /** A unidade pedida, se é do usuário (regra 10: a lista permitida vem da sessão); senão a padrão. */
+  /** The requested unit, if it is the user's (rule 10: the allowed list comes from the session); otherwise the default. */
   private unitOf(requested: number | undefined, session: Session): number {
     return requested !== undefined && session.units.some((unit) => unit.id === requested) ? requested : this.defaultUnit(session);
   }
 
-  /** A unidade padrão do usuário (a primeira): fica fora do endereço. */
+  /** The user's default unit (the first): stays out of the address. */
   private defaultUnit(session: Session): number {
     return session.units[0]?.id ?? 0;
   }
 
   /**
-   * Cabeçalho e menu da sessão: montados ao criar a casca (refeita a cada login) e de novo quando a sessão
-   * muda (`refreshSession`). Os itens do menu que ficam são os mesmos objetos (regra 16).
+   * Header and menu of the session: built when the shell is created (rebuilt on each sign-in) and again when the session
+   * changes (`refreshSession`). The menu items that stay are the same objects (rule 16).
    */
   private showSession(session: Session): void {
     const { user } = session;
@@ -221,7 +221,7 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
   }
 
   private navItem(section: Section): NavItemScope {
-    // objeto novo: fora do diário (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the journal (NEW_SCOPE_NOTE in modules/links.ts)
     const item = untracked(() => new NavItemScope());
     item.identity = section.id;
     item.label = section.label;

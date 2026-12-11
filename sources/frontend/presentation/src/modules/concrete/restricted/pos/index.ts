@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `pos` (subcaminho do pacote).
+ * Public surface of the `pos` area (package subpath).
  */
 export { PosKeys } from './pos.key';
 export { PosPresenter } from './pos.presenter';

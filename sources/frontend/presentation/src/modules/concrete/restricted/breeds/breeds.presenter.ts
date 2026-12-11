@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/breeds` (Raças): a taxonomia (carregada uma vez) e a raça em foco, no endereço. Escolher
- * uma raça na árvore ou no gráfico muda o foco (estado + `updateHistory`, sem flip).
+ * Presenter of `/store/breeds` (Breeds): the taxonomy (loaded once) and the focused breed, in the address. Choosing
+ * a breed in the tree or in the chart changes the focus (state + `updateHistory`, no flip).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { I18n, t } from '../../../../i18n/i18n';
@@ -12,28 +12,28 @@ import { apiSession } from '../../../../infra/index';
 import { BreedsKeys } from './breeds.key';
 import { BreedsScope, type TaxonNode } from './breeds.scope';
 
-/** A taxonomia inteira (os dois recursos juntos). */
+/** The whole taxonomy (the two resources together). */
 export interface Taxonomy {
   species: SpeciesRow[];
   breeds: BreedRow[];
 }
 
-/** Espécies e raças, num pedido só para quem chama (`SpeciesQuery` e `BreedQuery`). */
+/** Species and breeds, in a single request for the caller (`SpeciesQuery` and `BreedQuery`). */
 async function loadTaxonomy(): Promise<Taxonomy> {
   const [{ species }, { breeds }] = await Promise.all([new SpeciesQuery().run(apiSession()), new BreedQuery().run(apiSession())]);
   return { species, breeds };
 }
 
-/** Tela raças. */
+/** Breeds screen. */
 export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
   private pending = 0;
-  /** A taxonomia em mãos (chega por `deliver`, fora do flip). */
+  /** The taxonomy at hand (arrives through `deliver`, outside the flip). */
   private taxonomy: Taxonomy | undefined;
-  /** Pedida? (no diário: um flip que falha a devolve). */
+  /** Requested? (in the journal: a failed flip gives it back). */
   private readonly requested = Scope.property(this.scope, false);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new BreedsScope()),
@@ -42,7 +42,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new BreedsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     if (!(await keys.owner?.allowEntry('breeds', intent))) return false;
     if (initialization) {
       this.scope.onFocusBreed = this.action(this.onFocusBreed);
@@ -52,7 +52,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
     this.scope.breedId = keys.breed;
     this.showFocus();
     keys.parentSlot(this.scope);
-    // a taxonomia não muda com o endereço: pedida uma vez (regra 17)
+    // the taxonomy does not change with the address: requested once (rule 17)
     if (!this.requested()) {
       this.requested(true);
       this.afterCommit(() => this.load());
@@ -69,7 +69,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
     if (!this.taxonomy?.breeds.some((breed) => breed.id === id) || id === this.scope.breedId) return;
     this.scope.breedId = id;
     this.showFocus();
-    this.updateHistory(); // mesmo place: sem flip (regra 7)
+    this.updateHistory(); // same place: no flip (rule 7)
   }
 
   protected async onFocusNode(nodeId: string): Promise<void> {
@@ -78,14 +78,14 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
       await this.onFocusBreed(Number(breed[1]));
       return;
     }
-    // espécie ou grupo: só o gráfico vai até ele (não é identidade da tela)
+    // species or group: only the chart goes to it (it is not the screen's identity)
     if (this.findNode(nodeId)) this.scope.centerId = nodeId;
   }
 
   private reload(): void {
     this.scope.loading = true;
     this.scope.error = '';
-    // pedida de novo: uma viagem que passe por aqui não pede outra vez
+    // requested again: a trip that passes through here does not ask again
     this.requested(true);
     void this.load();
   }
@@ -98,7 +98,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
         if (token !== this.pending) return;
         this.taxonomy = taxonomy;
         this.scope.loading = false;
-        // a falha anterior não vale mais (a nova tentativa pode vir de uma viagem, sem o "Tentar de novo")
+        // the previous failure no longer applies (the new attempt may come from a trip, without "Try again")
         this.scope.error = '';
         this.scope.tree = treeOf(taxonomy);
         const pets = taxonomy.species.reduce((sum, s) => sum + s.petCount, 0);
@@ -115,7 +115,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
     );
   }
 
-  /** Mostra a raça em foco (se a taxonomia já chegou); um id que não existe fica só no endereço. */
+  /** Shows the focused breed (if the taxonomy has arrived); an id that does not exist stays only in the address. */
   private showFocus(): void {
     const taxonomy = this.taxonomy;
     const breed = taxonomy?.breeds.find((b) => b.id === this.scope.breedId);
@@ -150,7 +150,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
   }
 }
 
-/** Monta a árvore espécie → grupo → raça. */
+/** Builds the tree species → group → breed. */
 function treeOf(taxonomy: Taxonomy): TaxonNode {
   let groupCode = 20000;
   const species = taxonomy.species.map((s, index): TaxonNode => {

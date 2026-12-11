@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/services/new`: inclui um serviço e avisa a tela de serviços (`refresh`);
- * cancelar só fecha.
+ * Presenter of `/store/services/new`: creates a service and notifies the services screen (`refresh`);
+ * cancelling only closes.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -16,14 +16,14 @@ import type { ServicesPresenter } from '../services.presenter';
 import { ServiceNewKeys } from './service-new.key';
 import { ServiceNewScope } from './service-new.scope';
 
-/** Diálogo de serviço novo. */
+/** New service dialog. */
 export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNewScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private services: ServicesPresenter | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ServiceNewScope()),
@@ -31,15 +31,15 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ServiceNewKeys(this.app, intent);
-    // em toda chamada: quem decide o slot e a tela de baixo é o nível de cima (regra 1)
+    // on every call: the level above decides the slot and the screen below (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.services = keys.screen;
     if (initialization) {
@@ -75,7 +75,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
           color: category.color,
         })
         .run(apiSession());
-      this.services?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
+      this.services?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
       await new ServicesKeys(this.app).flip();
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 400 || caught.status === 422)) scope.failure = caught.message;
@@ -85,7 +85,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
     }
   }
 
-  /** Volta à tela de serviços, como ela está (cancelar não avisa ninguém). */
+  /** Back to the services screen, as it is (cancelling notifies nobody). */
   protected async onClose(): Promise<void> {
     await new ServicesKeys(this.app).flip();
   }

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/settings` (Configurações): seções como filhos dedicados (padrão 9.2), criadas na
- * primeira visita e mantidas vivas (o deck guarda cada uma); a seção ativa é parâmetro do dono. O diálogo de
- * usuário (place filho) avisa a lista depois de gravar (`refreshUsers`).
+ * Presenter of `/store/settings` (Settings): sections as dedicated children (pattern 9.2), created on the
+ * first visit and kept alive (the deck keeps each one); the active section is a parameter of the owner. The user
+ * dialog (child place) notifies the list after saving (`refreshUsers`).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import type { RootPresenter } from '../../../root.presenter';
@@ -14,38 +14,38 @@ import { t } from '../../../../i18n/i18n';
 import { SETTINGS_SECTIONS, SettingsKeys, type SettingsSection } from './settings.key';
 import { SettingsScope } from './settings.scope';
 
-/** As seções, com nome e nota no idioma atual. */
+/** The sections, with name and note in the current language. */
 const sectionOptions = (): { id: SettingsSection; label: string; note: string }[] =>
   SETTINGS_SECTIONS.map((id) => ({ id, label: t(`settings.section.${id}.label`), note: t(`settings.section.${id}.note`) }));
 
-/** Tela configurações. */
+/** Settings screen. */
 export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScope> {
   private shell: RestrictedPresenter | undefined;
-  /** As seções vivas (no diário: trocado, nunca mudado no lugar; regra 18); liberadas com o dono. */
+  /** The live sections (in the journal: replaced, never changed in place; rule 18); released with the owner. */
   private readonly alive = Scope.property(this.scope, new Map<SettingsSection, SectionPresenter>());
-  /** Unidade da casca (no diário). */
+  /** The shell's unit (in the journal). */
   private readonly unit = Scope.property(this.scope, 0);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SettingsScope()),
     );
   }
 
-  /** A unidade em que se trabalha. */
+  /** The unit being worked in. */
   get unitId(): number {
     return this.unit();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SettingsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     const shell = keys.owner;
     this.shell = shell;
     if (!shell || !(await shell.allowEntry('settings', intent))) return false;
-    keys.screen = this; // o diálogo de usuário avisa a lista depois de gravar
+    keys.screen = this; // the user dialog notifies the list after saving
     if (initialization) {
       this.scope.sections = sectionOptions();
       this.scope.onSelectSection = this.action(this.onSelectSection);
@@ -62,19 +62,19 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
     keys.section = (SETTINGS_SECTIONS as readonly string[]).includes(this.scope.section) ? (this.scope.section as SettingsSection) : 'unit';
   }
 
-  /** Chamado pelo diálogo de usuário depois de gravar ou excluir. */
+  /** Called by the user dialog after saving or deleting. */
   refreshUsers(): void {
     this.alive().get('users')?.reload();
   }
 
   /**
-   * Chamado por quem gravou algo que a sessão mostra (os dados da unidade, o próprio usuário), de dentro
-   * da ação de gravar: a casca relê a sessão (e pode viajar, se a unidade ou o perfil mudaram); aqui, o
-   * nome da unidade e a lista de usuários (que mostra os nomes das unidades) acompanham.
+   * Called by whoever saved something the session shows (the unit data, the user themselves), from inside
+   * the save action: the shell rereads the session (and may travel, if the unit or the profile changed); here, the
+   * unit name and the user list (which shows the unit names) follow.
    */
   async sessionChanged(): Promise<void> {
     await this.shell?.refreshSession();
-    // o perfil novo pode não ver mais as Configurações: a casca já levou a pessoa a outra tela
+    // the new profile may no longer see Settings: the shell has already taken the person to another screen
     if (!this.app.lastPlace.contains(SettingsKeys.place)) return;
     this.showUnitLabel();
     this.refreshUsers();
@@ -89,10 +89,10 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
     const section = SETTINGS_SECTIONS.find((known) => known === id);
     if (!section || section === this.scope.section) return;
     this.activate(section);
-    this.updateHistory(); // mesmo place: sem flip (regra 7)
+    this.updateHistory(); // same place: no flip (rule 7)
   }
 
-  /** Cria a seção na primeira visita (todas ficam vivas) e a ativa. */
+  /** Creates the section on the first visit (all of them stay alive) and activates it. */
   private activate(id: SettingsSection): void {
     let section = this.alive().get(id);
     if (!section) {

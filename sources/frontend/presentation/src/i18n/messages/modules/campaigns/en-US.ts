@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `campaigns`: en-US. As chaves ficam sob `campaigns.` (ex.: `t('campaigns.title')`).
+ * Texts of `campaigns`: en-US. The keys live under `campaigns.` (e.g. `t('campaigns.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

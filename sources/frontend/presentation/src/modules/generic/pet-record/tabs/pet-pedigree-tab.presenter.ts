@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Genealogia" da ficha do pet: pedigree até os bisavós e os filhos; um clique num parente abre
- * a ficha dele no mesmo lugar.
+ * "Pedigree" tab of the pet record: pedigree up to the great-grandparents and the offspring; a click on a relative opens
+ * their record in the same place.
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -15,31 +15,31 @@ import { apiSession, apiUrl } from '../../../../infra/index';
 import { type Pedigree, PedigreeGet, type PedigreeNode, type PetRow } from 'petshop-shared-api';
 
 const ROLES: Record<string, () => string> = {
-  pai: () => t('pets.pedigree.roles.pai'),
-  mae: () => t('pets.pedigree.roles.mae'),
-  'pai.pai': () => t('pets.pedigree.roles.paiPai'),
-  'pai.mae': () => t('pets.pedigree.roles.paiMae'),
-  'mae.pai': () => t('pets.pedigree.roles.maePai'),
-  'mae.mae': () => t('pets.pedigree.roles.maeMae'),
+  father: () => t('pets.pedigree.roles.father'),
+  mother: () => t('pets.pedigree.roles.mother'),
+  'father.father': () => t('pets.pedigree.roles.fatherFather'),
+  'father.mother': () => t('pets.pedigree.roles.fatherMother'),
+  'mother.father': () => t('pets.pedigree.roles.motherFather'),
+  'mother.mother': () => t('pets.pedigree.roles.motherMother'),
 };
 
-/** Papel de um ascendente pelo caminho (`pai.mae.pai` → "Bisavô"). */
+/** Role of an ancestor by the path (`father.mother.father` → "Bisavô"). */
 function roleOf(path: string[]): string {
   if (path.length === 0) return '';
   const key = path.join('.');
   if (ROLES[key]) return ROLES[key]();
-  return path.at(-1) === 'pai' ? t('pets.pedigree.roles.greatGrandfather') : t('pets.pedigree.roles.greatGrandmother');
+  return path.at(-1) === 'father' ? t('pets.pedigree.roles.greatGrandfather') : t('pets.pedigree.roles.greatGrandmother');
 }
 
 const yearOf = (birth: string | null) => (birth ? birth.slice(0, 4) : '');
 
-/** A árvore para leitura: até 3 gerações acima; desconhecidos só até os pais. */
+/** The tree for display: up to 3 generations above; unknown ones only up to the parents. */
 export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M' | 'F'): PedigreeItem {
   const key = ['p', ...path].join('.');
   if (!node) {
     return { key, petId: undefined, role: roleOf(path), name: t('pets.pedigree.unknown'), detail: '', sex, photoUrl: '', parents: [] };
   }
-  const parents = path.length >= 3 ? [] : [pedigreeItem(node.father, [...path, 'pai'], 'M'), pedigreeItem(node.mother, [...path, 'mae'], 'F')];
+  const parents = path.length >= 3 ? [] : [pedigreeItem(node.father, [...path, 'father'], 'M'), pedigreeItem(node.mother, [...path, 'mother'], 'F')];
   return {
     key,
     petId: node.id,
@@ -48,23 +48,23 @@ export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M'
     detail: [node.breedName || srdLabel(), yearOf(node.birth)].filter(Boolean).join(' · '),
     sex: node.sex,
     photoUrl: apiUrl(node.photoUrl),
-    // um desconhecido além dos pais não vale um nó
+    // an unknown one beyond the parents is not worth a node
     parents: path.length >= 1 ? parents.filter((parent) => parent.petId !== undefined) : parents,
   };
 }
 
-/** Quantos ascendentes conhecidos. */
+/** How many known ancestors. */
 function countKnown(item: PedigreeItem): number {
   return item.parents.reduce((sum, parent) => sum + (parent.petId !== undefined ? 1 : 0) + countKnown(parent), 0);
 }
 
-/** Aba "Genealogia". */
+/** "Pedigree" tab. */
 export class PetPedigreeTabPresenter extends ChildPresenter<PetRecordPresenter, PetPedigreeTabScope> implements PetRecordTabPresenter<PetPedigreeTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
 
   constructor(owner: PetRecordPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new PetPedigreeTabScope()),
@@ -91,17 +91,17 @@ export class PetPedigreeTabPresenter extends ChildPresenter<PetRecordPresenter, 
   }
 
   publishParameters(_keys: PetRecordKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showPet(pet: PetRow): void {
-    // a genealogia vem do próprio pedido; mas a raiz é o próprio pet, que pode ter sido alterado
-    // (nome, raça, nascimento, foto principal) depois da carga: ela segue o pet
+    // the pedigree comes from its own request; but the root is the pet itself, which may have been changed
+    // (name, breed, birth, main photo) after the load: it follows the pet
     const tree = this.scope.tree;
     if (!tree || tree.petId !== pet.id) return;
     const root = pedigreeItem({ ...pet, father: null, mother: null }, [], pet.sex);
     const same = root.name === tree.name && root.detail === tree.detail && root.sex === tree.sex && root.photoUrl === tree.photoUrl;
-    // árvore nova só quando muda: a view refaz o desenho a cada árvore
+    // a new tree only when it changes: the view redoes the drawing on each tree
     if (!same) this.scope.tree = { ...tree, name: root.name, detail: root.detail, sex: root.sex, photoUrl: root.photoUrl };
   }
 

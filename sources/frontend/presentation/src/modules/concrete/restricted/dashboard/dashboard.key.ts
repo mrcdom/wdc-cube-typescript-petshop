@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/dashboard` (Painel): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/dashboard` (Dashboard): the place and the names it reads and writes.
  */
 import { readPeriod, type Period } from '../../../../components/period-picker/period';
 import { readCodes, writeList } from '../../../../domain/index';
@@ -9,25 +9,25 @@ import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import { CARD_IDS, DEFAULT_CARDS, DEFAULT_PERIOD, type CardId } from './cards';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pn';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Período dos agregados (faturamento diário, mais vendidos). */
+  /** Period of the aggregates (daily revenue, best sellers). */
   period: `${PREFIX}a`,
-  /** Cartões abertos, na ordem (segmentos empilhados, padrão 9.3). */
+  /** Open cards, in order (stacked segments, pattern 9.3). */
   cards: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/dashboard`. */
+/** Keys of `/store/dashboard`. */
 export class DashboardKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('dashboard', async (app: RootPresenter) => {
     const { DashboardPresenter } = await import('./dashboard.presenter');
     return new DashboardPresenter(app);
   });
 
-  /** Período: escolha fechada; o padrão fica fora do endereço. */
+  /** Period: closed choice; the default stays out of the address. */
   get period(): Period {
     return readPeriod(this._intent.getParameterAsString(P.period)) ?? DEFAULT_PERIOD;
   }
@@ -37,8 +37,8 @@ export class DashboardKeys extends RestrictedKeys {
   }
 
   /**
-   * Cartões: só os conhecidos, sem repetidos, na ordem pedida. Sem o parâmetro, os padrão; com ele vazio
-   * (`pnb=-`), nenhum.
+   * Cards: only the known ones, without repeats, in the requested order. Without the parameter, the defaults; with it empty
+   * (`pnb=-`), none.
    */
   get cards(): CardId[] {
     const raw = this._intent.getParameterAsString(P.cards);
@@ -54,5 +54,5 @@ export class DashboardKeys extends RestrictedKeys {
   }
 }
 
-/** Marca de "nenhum cartão" (a ausência do parâmetro é o padrão). */
+/** Mark of "no card" (the absence of the parameter is the default). */
 const NONE = '-';

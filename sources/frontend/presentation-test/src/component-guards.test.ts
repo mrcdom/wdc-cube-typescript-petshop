@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A guarda das funções que as telas entregam aos componentes (`OwnerHandler`): o dono passa uma função
- * comum, e o componente a chama dentro de uma ação dele. Uma exceção do dono tem de chegar ao
- * `unexpected` da aplicação (o tratamento visual de qualquer ação), sem escapar para a view.
+ * The guard of the functions screens hand to components (`OwnerHandler`): the owner passes a plain
+ * function, and the component calls it inside one of its own actions. An exception from the owner must reach the
+ * application's `unexpected` (the visual handling of any action), without escaping to the view.
  */
 import { CustomerQuery, DashboardGet, ServiceQuery } from 'petshop-shared-api';
 import { DashboardPresenter, type DashboardScope } from 'petshop-frontend-presentation/dashboard';
@@ -16,12 +16,12 @@ import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './h
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Faz o método (protegido) do presenter dono lançar `boom`. */
+/** Makes the (protected) method of the owner presenter throw `boom`. */
 function failOwner(prototype: object, method: string, boom: Error) {
   return vi.spyOn(prototype as Record<string, () => Promise<void>>, method).mockRejectedValue(boom);
 }
 
-/** A ação do componente terminou sem rejeitar, e o erro do dono foi relatado (uma vez). */
+/** The component's action finished without rejecting, and the owner's error was reported (once). */
 async function expectReported(h: Harness, run: () => Promise<unknown>, boom: Error) {
   await expect(run()).resolves.toBeUndefined();
   await settle();
@@ -29,11 +29,11 @@ async function expectReported(h: Harness, run: () => Promise<unknown>, boom: Err
   expect(errors.map((e) => e.error)).toEqual([boom]);
 }
 
-describe('guarda das funções do dono nos componentes', () => {
-  it('seletor de período (painel): a falha de onPeriod é relatada', async () => {
-    mockAction(DashboardGet, () => new Promise(() => {})); // os dados não importam aqui
+describe("guard of the owner's functions in components", () => {
+  it('period picker (dashboard): the failure of onPeriod is reported', async () => {
+    mockAction(DashboardGet, () => new Promise(() => {})); // the data does not matter here
     const h = await startPetshop('/store/dashboard', { session: sessionOf('manager') });
-    const boom = new Error('falha no dono (período)');
+    const boom = new Error('owner failure (period)');
     const owner = failOwner(DashboardPresenter.prototype, 'onPeriod', boom);
     const picker = (screenOf(h) as DashboardScope).periodPicker!;
     await expectReported(h, () => picker.onPick('7d'), boom);
@@ -41,30 +41,30 @@ describe('guarda das funções do dono nos componentes', () => {
     h.release();
   });
 
-  it('seletor de tutor (PDV): as falhas de onChange e de onClear são relatadas', async () => {
+  it('customer picker (POS): the failures of onChange and onClear are reported', async () => {
     mockAction(ServiceQuery, () => ({ services: [] }));
     mockAction(CustomerQuery, () => ({ page: { items: [{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never], total: 1, page: 0, size: 25 } }));
     const h = await startPetshop('/store/pos', { session: sessionOf('cashier') });
     const picker = (screenOf(h) as PosScope).customerPicker!;
     await picker.find('car');
 
-    const boomPick = new Error('falha no dono (escolher tutor)');
+    const boomPick = new Error('owner failure (pick customer)');
     failOwner(PosPresenter.prototype, 'onPickCustomer', boomPick);
     await expectReported(h, () => picker.onPick(10), boomPick);
 
-    const boomClear = new Error('falha no dono (limpar tutor)');
+    const boomClear = new Error('owner failure (clear customer)');
     failOwner(PosPresenter.prototype, 'onClearCustomer', boomClear);
     await expectReported(h, () => picker.onClear(), boomClear);
     h.release();
   });
 
-  it('seletor de produto (movimento de estoque): a falha de onPickProduct é relatada', async () => {
+  it('product picker (stock movement): the failure of onPickProduct is reported', async () => {
     mockStock();
     mockProducts();
     const h = await startPetshop('/store/stock/movement', { session: sessionOf('manager') });
     const picker = (h.scope.dialog as StockMovementScope).picker!;
     await picker.onSearch('product');
-    const boom = new Error('falha no dono (produto)');
+    const boom = new Error('owner failure (product)');
     const owner = failOwner(StockMovementPresenter.prototype, 'onPickProduct', boom);
     await expectReported(h, () => picker.onPick(1), boom);
     expect(owner).toHaveBeenCalledWith(1);

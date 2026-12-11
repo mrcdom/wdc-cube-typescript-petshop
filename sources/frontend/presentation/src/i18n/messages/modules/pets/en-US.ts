@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `pets` (lista de pets e a ficha do pet, com o prontuário): en-US. As chaves
- * ficam sob `pets.` (ex.: `t('pets.title')`).
+ * Texts of `pets` (pet list and the pet record, with the medical notes): en-US. The keys
+ * live under `pets.` (e.g. `t('pets.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';
@@ -16,6 +16,7 @@ export const en = {
   sending: 'Uploading…',
   species: { dog: 'Dog', cat: 'Cat', bird: 'Bird', rodent: 'Rodents and rabbits', reptile: 'Reptile', fish: 'Fish' },
   sizes: { S: 'Small', M: 'Medium', L: 'Large', XL: 'Giant' },
+  sizeCodes: { S: 'S', M: 'M', L: 'L', XL: 'XL' },
   sexes: { M: 'Male', F: 'Female' },
   srd: 'Mixed breed',
   newborn: 'newborn',
@@ -164,12 +165,12 @@ export const en = {
   },
   pedigree: {
     roles: {
-      pai: 'Sire',
-      mae: 'Dam',
-      paiPai: 'Paternal grandsire',
-      paiMae: 'Paternal granddam',
-      maePai: 'Maternal grandsire',
-      maeMae: 'Maternal granddam',
+      father: 'Sire',
+      mother: 'Dam',
+      fatherFather: 'Paternal grandsire',
+      fatherMother: 'Paternal granddam',
+      motherFather: 'Maternal grandsire',
+      motherMother: 'Maternal granddam',
       greatGrandfather: 'Great-grandsire',
       greatGrandmother: 'Great-granddam',
     },

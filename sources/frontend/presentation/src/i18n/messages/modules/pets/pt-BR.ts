@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `pets` (lista de pets e a ficha do pet, com o prontuário): pt-BR (base). As chaves
- * ficam sob `pets.` (ex.: `t('pets.title')`).
+ * Texts of `pets` (pet list and the pet record, with the medical notes): pt-BR (base). The keys
+ * live under `pets.` (e.g. `t('pets.title')`).
  */
 export const pt = {
   title: 'Pets',
@@ -13,6 +13,7 @@ export const pt = {
   sending: 'Enviando…',
   species: { dog: 'Cão', cat: 'Gato', bird: 'Ave', rodent: 'Roedores e coelhos', reptile: 'Réptil', fish: 'Peixe' },
   sizes: { S: 'Pequeno', M: 'Médio', L: 'Grande', XL: 'Gigante' },
+  sizeCodes: { S: 'P', M: 'M', L: 'G', XL: 'GG' },
   sexes: { M: 'Macho', F: 'Fêmea' },
   srd: 'SRD',
   newborn: 'recém-nascido',
@@ -161,12 +162,12 @@ export const pt = {
   },
   pedigree: {
     roles: {
-      pai: 'Pai',
-      mae: 'Mãe',
-      paiPai: 'Avô paterno',
-      paiMae: 'Avó paterna',
-      maePai: 'Avô materno',
-      maeMae: 'Avó materna',
+      father: 'Pai',
+      mother: 'Mãe',
+      fatherFather: 'Avô paterno',
+      fatherMother: 'Avó paterna',
+      motherFather: 'Avô materno',
+      motherMother: 'Avó materna',
       greatGrandfather: 'Bisavô',
       greatGrandmother: 'Bisavó',
     },

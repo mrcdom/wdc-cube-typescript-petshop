@@ -1,16 +1,16 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Tour (Boas-vindas): diálogo da casca sobre a tela atual. É filho dedicado da casca (padrão 9.1), sem
- * place: abrir ou fechar não troca de face, e a tela de trás continua viva e desenhada. A página aberta é
- * parâmetro da casca (`RestrictedKeys.tour`).
+ * Tour (Welcome): a shell dialog over the current screen. It is a dedicated child of the shell (pattern 9.1), without a
+ * place: opening or closing does not change the face, and the screen behind stays alive and drawn. The open page is a
+ * parameter of the shell (`RestrictedKeys.tour`).
  */
 import { ChildPresenter, NOOP_VOID, untracked, type ScopeSlot } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { TOUR_PAGE_COUNT, TourScope, type TourPage } from './tour.scope';
 
-/** As páginas do tour (no idioma atual). */
+/** The tour pages (in the current language). */
 const pages = (): readonly TourPage[] => [
   {
     icon: '🐾',
@@ -50,14 +50,14 @@ const pages = (): readonly TourPage[] => [
   },
 ];
 
-/** Diálogo boas-vindas. */
+/** Welcome dialog. */
 export class TourPresenter extends ChildPresenter<RestrictedPresenter, TourScope> {
-  /** Campo: o dono o entrega em show() (o tour não tem keys próprias) e o release() o usa para tirar o diálogo. */
+  /** A field: the owner hands it over in show() (the tour has no keys of its own) and release() uses it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
 
-  /** @param owner - A casca: fecha o tour (`closeTour`), o libera e atualiza o endereço. */
+  /** @param owner - The shell: closes the tour (`closeTour`), releases it and updates the address. */
   constructor(owner: RestrictedPresenter) {
-    // objeto novo: fora do diário (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the journal (NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => {
@@ -72,7 +72,7 @@ export class TourPresenter extends ChildPresenter<RestrictedPresenter, TourScope
     });
   }
 
-  /** Mostra a página no diálogo; o slot vem da casca a cada viagem (regra 1). */
+  /** Shows the page in the dialog; the slot comes from the shell on every trip (rule 1). */
   show(page: number, dialogSlot: ScopeSlot): void {
     this.dialogSlot = dialogSlot;
     this.scope.page = Math.min(Math.max(page, 1), TOUR_PAGE_COUNT);
@@ -80,7 +80,7 @@ export class TourPresenter extends ChildPresenter<RestrictedPresenter, TourScope
   }
 
   override release(): void {
-    // regra 12, mas só se o slot ainda é dele: um diálogo de tela pode tê-lo ocupado depois
+    // rule 12, but only if the slot is still its own: a screen dialog may have taken it afterwards
     if (this.owner.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
@@ -88,6 +88,6 @@ export class TourPresenter extends ChildPresenter<RestrictedPresenter, TourScope
   protected async onPage(page: number): Promise<void> {
     if (!Number.isInteger(page) || page < 1 || page > TOUR_PAGE_COUNT || page === this.scope.page) return;
     this.scope.page = page;
-    this.updateHistory(); // mesma face: sem flip (regra 7)
+    this.updateHistory(); // same face: no flip (rule 7)
   }
 }

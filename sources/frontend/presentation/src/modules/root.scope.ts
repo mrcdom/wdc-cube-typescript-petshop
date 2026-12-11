@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scopes da raiz: o corpo, a camada de diálogo e o aviso; e o link, peça comum dos esqueletos.
+ * Root scopes: the body, the dialog layer and the notice; and the link, a common piece of the skeletons.
  */
 import { Observable, observe, Scope, type AlertSeverity } from 'wdc-cube';
 
-/** Scope publicado no slot de diálogo: tem título e sabe fechar. */
+/** Scope published in the dialog slot: it has a title and knows how to close. */
 export type IDialogScope = Scope & {
-  /** Título da janela. */
+  /** Window title. */
   title: string;
-  /** Pedido de fechar (o "X" da janela). */
+  /** Request to close (the window's "X"). */
   onClose: () => Promise<void>;
 };
 
-/** Aviso ao usuário (informação ou erro), por cima de tudo. */
+/** Notice to the user (information or error), on top of everything. */
 @Observable
 export class AlertScope extends Scope {
   @observe() severity: AlertSeverity = 'info';
@@ -23,7 +23,7 @@ export class AlertScope extends Scope {
   onClose = Scope.ASYNC_ACTION;
 }
 
-/** Um link de navegação: rótulo e destino (a ação). */
+/** A navigation link: label and destination (the action). */
 @Observable
 export class LinkScope extends Scope {
   @observe() label = '';
@@ -31,13 +31,13 @@ export class LinkScope extends Scope {
   onSelect = Scope.ASYNC_ACTION;
 }
 
-/** Scope da raiz. */
+/** Root scope. */
 @Observable
 export class RootScope extends Scope {
-  /** O que ocupa a página: a porta (login) ou a casca da loja. */
+  /** What fills the page: the door (sign-in) or the store's shell. */
   @observe() body?: Scope;
-  /** O diálogo-place aberto, na camada modal. */
+  /** The open dialog place, in the modal layer. */
   @observe() dialog?: IDialogScope;
-  /** Mantido: um aviso explica uma falha, e o flip que falhou não pode levá-lo junto (regra 18). */
+  /** Kept: a notice explains a failure, and the flip that failed cannot take it along (rule 18). */
   @observe({ kept: true }) alert?: AlertScope;
 }

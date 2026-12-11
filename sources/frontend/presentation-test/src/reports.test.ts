@@ -1,6 +1,6 @@
 /*
- * Relatórios: abas como filhos dedicados (a ativa e os parâmetros dela no endereço), período, troca de aba
- * sem flip, carga com token e sem recarga ao passar pelo caminho.
+ * Reports: tabs as dedicated children (the active one and its parameters in the address), period, tab switch
+ * without a flip, load with token and no reload when passing through the path.
  */
 import { BasketReportScope, ReportsScope, SalesReportScope, TreeReportScope, UnitsReportScope, type ReportName } from 'petshop-frontend-presentation/reports';
 import { ReportGet } from 'petshop-shared-api';
@@ -9,9 +9,9 @@ import { screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-const tree = { id: 'raiz', name: 'Catálogo', value: 1000, children: [{ id: 'c1', name: 'Rações', value: 1000 }] };
+const tree = { id: 'root', name: 'Catálogo', value: 1000, children: [{ id: 'c1', name: 'Rações', value: 1000 }] };
 
-/** Respostas de teste por relatório. */
+/** Test responses per report. */
 function answer(name: ReportName, extra: Record<string, string | number>): unknown {
   switch (name) {
     case 'sales-by-unit':
@@ -55,7 +55,7 @@ function answer(name: ReportName, extra: Record<string, string | number>): unkno
   }
 }
 
-/** Os relatórios como função (nome, unidade, período e o produto, se houver), que os testes espionam; a ação `ReportGet` a chama. */
+/** The reports as a function (name, unit, period and the product, if any), which the tests spy on; the `ReportGet` action calls it. */
 const reportsApi = {
   load: async (name: ReportName, _unit: number | null, _period: string, extra: Record<string, string | number> = {}): Promise<unknown> => answer(name, extra),
 };
@@ -77,8 +77,8 @@ async function start(location: string) {
   return { h, load, screen: () => screenOf(h) as ReportsScope };
 }
 
-describe('relatórios', () => {
-  it('partida a frio: aba e período padrão fora do endereço; a aba Vendas carrega os três relatórios', async () => {
+describe('reports', () => {
+  it('cold start: default tab and period out of the address; the Sales tab loads the three reports', async () => {
     const { h, load, screen } = await start('/store/reports');
     expect(h.history.token).toBe('/store/reports');
     expect(screen().activeTab).toBe('sales');
@@ -87,16 +87,16 @@ describe('relatórios', () => {
     expect(sales).toBeInstanceOf(SalesReportScope);
     expect(sales.loading).toBe(false);
     expect(load.mock.calls.map((call) => call[0]).sort()).toEqual(['sales-by-method', 'sales-by-seller', 'sales-by-unit']);
-    // a comparação entre unidades é da rede (sem unidade); as demais, da unidade da casca
+    // the comparison between units is network-wide (no unit); the others, the shell's unit
     expect(load).toHaveBeenCalledWith('sales-by-unit', null, '30d');
     expect(load).toHaveBeenCalledWith('sales-by-method', 1, '30d');
-    expect(sales.rows).toEqual([{ label: '04/12', u1: 2500 }]); // em reais (o eixo abrevia os milhares)
+    expect(sales.rows).toEqual([{ label: '04/12', u1: 2500 }]); // in reais (the axis abbreviates thousands)
     expect(sales.methods.map((m) => m.label)).toEqual(['Pix']);
     expect(sales.sellers.map((s) => s.label)).toEqual(['Ana', 'Bruno']);
     h.release();
   });
 
-  it('o link abre a aba como estava: métrica dos vendedores e período', async () => {
+  it('the link opens the tab as it was: sellers metric and period', async () => {
     const { h, screen } = await start('/store/reports?reb=month&rec=sales');
     expect(h.history.token).toBe('/store/reports?reb=month&rec=sales');
     const sales = screen().body as SalesReportScope;
@@ -105,13 +105,13 @@ describe('relatórios', () => {
     h.release();
   });
 
-  it('valores inválidos saem do endereço', async () => {
+  it('invalid values leave the address', async () => {
     const { h } = await start('/store/reports?rea=xis&reb=ano&rec=lucro&ree=-4');
     expect(h.history.token).toBe('/store/reports');
     h.release();
   });
 
-  it('trocar a métrica não recarrega; só muda o endereço', async () => {
+  it('changing the metric does not reload; it only changes the address', async () => {
     const { h, load, screen } = await start('/store/reports');
     const sales = screen().body as SalesReportScope;
     load.mockClear();
@@ -123,7 +123,7 @@ describe('relatórios', () => {
     h.release();
   });
 
-  it('trocar de aba não troca de face: a aba que sai deixa de publicar os seus parâmetros', async () => {
+  it('switching tabs does not change the face: the leaving tab stops publishing its parameters', async () => {
     const { h, screen } = await start('/store/reports?rec=sales');
     const reports = screen();
     await reports.onSelectTab('units');
@@ -145,7 +145,7 @@ describe('relatórios', () => {
     h.release();
   });
 
-  it('comprados juntos: clicar num produto o põe no centro, no endereço e recarrega', async () => {
+  it('bought together: clicking a product puts it in the center, in the address, and reloads', async () => {
     const { h, load, screen } = await start('/store/reports?rea=basket');
     const basket = screen().body as BasketReportScope;
     expect(basket.centerName).toBe('P7');
@@ -157,7 +157,7 @@ describe('relatórios', () => {
     h.release();
   });
 
-  it('período novo recarrega a aba ativa; voltar no histórico não recarrega o que está em mãos', async () => {
+  it('a new period reloads the active tab; going back in history does not reload what is at hand', async () => {
     const { h, load, screen } = await start('/store/reports?rea=pets');
     load.mockClear();
     await screen().periodPicker!.onPick('7d');
@@ -171,13 +171,13 @@ describe('relatórios', () => {
     h.release();
   });
 
-  it('falha de carga fica na aba, sem aviso global; tentar de novo', async () => {
+  it('a load failure stays in the tab, no global notice; try again', async () => {
     const { h, load, screen } = await start('/store/reports?rea=pets');
-    load.mockRejectedValueOnce(new Error('Falha simulada.'));
+    load.mockRejectedValueOnce(new Error('Simulated failure.'));
     await screen().periodPicker!.onPick('today');
     await h.settle();
     const tab = screen().body as TreeReportScope;
-    expect(tab.error).toBe('Falha simulada.');
+    expect(tab.error).toBe('Simulated failure.');
     expect(h.scope.alert).toBeUndefined();
     await tab.onRetry();
     await h.settle();

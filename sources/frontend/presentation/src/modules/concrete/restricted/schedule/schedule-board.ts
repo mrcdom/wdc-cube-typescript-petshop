@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cálculos da grade da agenda, sem estado e sem API: a consulta e a sua assinatura, o horário de
- * funcionamento, as colunas de profissionais, as opções dos filtros e as mudanças nos dados em mãos
- * (remarcar, trocar um atendimento). O presenter decide quando chamar e escreve o resultado no scope.
+ * Calculations of the schedule grid, with no state and no API: the query and its signature, the business
+ * hours, the professional columns, the filter options and the changes to the data at hand
+ * (rescheduling, replacing a visit). The presenter decides when to call and writes the result to the scope.
  */
 import { I18n, t } from '../../../../i18n/i18n';
 import { profileLabel, type Profile, type Unit, type User } from '../../../../domain/index';
@@ -12,17 +12,17 @@ import { SCHEDULE_KINDS, type ScheduleKind, type ScheduleViewMode } from './sche
 import type { ScheduleOption } from './schedule.scope';
 import { dateTimeAt, minutesOf, snapMinutes, weekday, weekDays } from './schedule-time';
 
-/** Perfis que agendam e remarcam (a API recusa os demais). */
+/** Profiles that book and reschedule (the API refuses the others). */
 export const BOOKERS: readonly Profile[] = ['manager', 'receptionist', 'veterinarian'];
-/** Perfis que aparecem como colunas da agenda. */
+/** Profiles that show up as schedule columns. */
 export const STAFF: readonly Profile[] = ['veterinarian', 'groomer'];
 
-/** Os dias que a visão mostra a partir da data. */
+/** The days the view shows from the date. */
 export function daysOf(date: string, view: ScheduleViewMode | undefined): string[] {
   return view === 'week' ? weekDays(date) : [date];
 }
 
-/** A consulta à agenda para o que a tela mostra. */
+/** The schedule query for what the screen shows. */
 export function scheduleQueryOf(
   date: string,
   view: ScheduleViewMode | undefined,
@@ -34,30 +34,30 @@ export function scheduleQueryOf(
   return { unitId, from: days[0]!, to: days[days.length - 1]!, professionalId, kind };
 }
 
-/** O que identifica a carga: a consulta e o dia de hoje (os lembretes são de hoje e amanhã). */
+/** What identifies the load: the query and today (the reminders are for today and tomorrow). */
 export function loadSignatureOf(query: ScheduleQuery, today: string): string {
   return `${[query.unitId, query.from, query.to, query.professionalId ?? '', query.kind ?? ''].join('|')}|${today}`;
 }
 
-/** Assinatura de uma lista de opções (refeita só quando muda). */
+/** Signature of a list of options (redone only when it changes). */
 export function optionsSignatureOf(options: readonly ScheduleOption<unknown>[]): string {
   return options.map((o) => `${String(o.value)}=${o.label}`).join('|');
 }
 
-/** Fim em minutos desde a meia-noite do dia do início (hospedagem que vira o dia fica no dia). */
+/** End in minutes since midnight of the start day (boarding that crosses the day stays in the day). */
 export function endMinuteOf(visit: Pick<VisitRow, 'start' | 'end'>): number {
   const end = minutesOf(visit.end);
   return visit.end.slice(0, 10) === visit.start.slice(0, 10) ? end : 24 * 60;
 }
 
-/** Horário de funcionamento do dia, em minutos, ou `undefined` (fechado). */
+/** Business hours of the day, in minutes, or `undefined` (closed). */
 export function hoursOf(unit: Unit | undefined, day: string): [number, number] | undefined {
   if (!unit || unit.holidays.includes(day)) return undefined;
   const hours = unit.hours[weekday(day)];
   return hours ? [minutesOf(hours[0]), minutesOf(hours[1])] : undefined;
 }
 
-/** A grade vai do menor início ao maior fim de funcionamento dos dias mostrados (8h–18h se todos fechados). */
+/** The grid goes from the smallest start to the largest end of business hours of the days shown (8h–18h if all closed). */
 export function gridRangeOf(unit: Unit | undefined, days: readonly string[]): { dayStart: number; dayEnd: number } {
   const open = days.map((day) => hoursOf(unit, day)).filter((h): h is [number, number] => !!h);
   return {
@@ -68,12 +68,12 @@ export function gridRangeOf(unit: Unit | undefined, days: readonly string[]): { 
 
 const PROFILE_ORDER: Record<Profile, number> = { veterinarian: 0, groomer: 1, receptionist: 2, manager: 3, cashier: 4 };
 
-/** Veterinários antes de banho e tosa; no mesmo perfil, pelo nome. */
+/** Veterinarians before groomers; within the same profile, by name. */
 export function byProfileAndName(a: User, b: User): number {
   return PROFILE_ORDER[a.profile] - PROFILE_ORDER[b.profile] || I18n.INSTANCE.compare(a.name, b.name);
 }
 
-/** As colunas do dia: quem atende na unidade (e quem tem atendimento nela), ou o filtrado; banho e tosa só se vê. */
+/** The day's columns: whoever works in the unit (and whoever has a visit there), or the filtered one; a groomer sees only themselves. */
 export function staffOf(users: readonly User[], query: ScheduleQuery, visits: readonly VisitRow[], me: User | undefined): User[] {
   if (me?.profile === 'groomer') return users.filter((u) => u.id === me.id);
   const busy = new Set(visits.map((v) => v.professionalId));
@@ -86,7 +86,7 @@ export function staffOf(users: readonly User[], query: ScheduleQuery, visits: re
     .sort(byProfileAndName);
 }
 
-/** Opções do filtro de profissional: "todos" e quem atende na unidade. */
+/** Options of the professional filter: "all" and whoever works in the unit. */
 export function professionalOptionsOf(users: readonly User[], unitId: number): ScheduleOption<number>[] {
   return [
     { value: undefined, label: t('schedule.allProfessionals') },
@@ -97,7 +97,7 @@ export function professionalOptionsOf(users: readonly User[], unitId: number): S
   ];
 }
 
-/** Opções do filtro de tipo: "todos" e as categorias que a agenda conhece. */
+/** Options of the kind filter: "all" and the categories the schedule knows. */
 export function kindOptionsOf(categories: readonly ServiceCategory[]): ScheduleOption<ScheduleKind>[] {
   return [
     { value: undefined, label: t('schedule.allKinds') },
@@ -108,8 +108,8 @@ export function kindOptionsOf(categories: readonly ServiceCategory[]): ScheduleO
 }
 
 /**
- * O atendimento remarcado para o dia, minuto (encaixado e dentro do dia) e profissional pedidos, ou
- * `undefined` se não sai do lugar.
+ * The visit rescheduled to the requested day, minute (snapped and within the day) and professional, or
+ * `undefined` if it does not move.
  */
 export function movedVisitOf(visit: VisitRow, day: string, minute: number, professionalId: number | undefined, users: readonly User[]): VisitRow | undefined {
   const duration = endMinuteOf(visit) - minutesOf(visit.start);
@@ -121,7 +121,7 @@ export function movedVisitOf(visit: VisitRow, day: string, minute: number, profe
   return { ...visit, start, end: dateTimeAt(day, startMinute + duration), professionalId: target, professionalName: person?.name ?? visit.professionalName };
 }
 
-/** Os atendimentos e lembretes com um atendimento trocado (ou acrescentado, se cai no intervalo consultado). */
+/** The visits and reminders with a visit replaced (or added, if it falls within the queried range). */
 export function withVisit<T extends { query: ScheduleQuery; visits: VisitRow[]; reminders: VisitRow[] }>(loaded: T, visit: VisitRow): T {
   const swap = (list: VisitRow[]) => list.map((v) => (v.id === visit.id ? visit : v));
   const day = visit.start.slice(0, 10);

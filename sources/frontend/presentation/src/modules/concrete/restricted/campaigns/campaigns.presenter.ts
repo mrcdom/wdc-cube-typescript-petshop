@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/campaigns` (Campanhas): a lista filtrada por situação (no endereço) e a porta para o
- * editor (diálogo filho). Quem grava no editor avisa a lista (`refresh`); abrir e fechar o editor não recarrega.
+ * Presenter of `/store/campaigns` (Campaigns): the list filtered by status (in the address) and the door to the
+ * editor (child dialog). Whoever saves in the editor notifies the list (`refresh`); opening and closing the editor does not reload.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
@@ -15,20 +15,20 @@ import { CampaignsKeys } from './campaigns.key';
 import { CampaignRowScope, CampaignsScope } from './campaigns.scope';
 import { CampaignEditorKeys } from './editor/campaign-editor.key';
 
-/** Opções do filtro por situação (no idioma atual). */
+/** Options of the status filter (in the current language). */
 const statusOptions = () => [
   { id: '', label: t('campaigns.statusFilter.all') },
   ...CAMPAIGN_STATUSES.map((id) => ({ id, label: t(`campaigns.statusFilter.${id}`) })),
 ];
 
-/** Tela campanhas. */
+/** Campaigns screen. */
 export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsScope> {
   private pending = 0;
-  /** Assinatura do que está em mãos (no diário: um flip que falha a devolve). */
+  /** Signature of what is at hand (in the journal: a failed flip gives it back). */
   private readonly loaded = Scope.property(this.scope, '\u0000');
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CampaignsScope()),
@@ -37,9 +37,9 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CampaignsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     if (!(await keys.owner?.allowEntry('campaigns', intent))) return false;
-    keys.screen = this; // o editor (abaixo) avisa a lista depois de gravar
+    keys.screen = this; // the editor (below) notifies the list after saving
 
     if (initialization) {
       this.scope.statusOptions = statusOptions();
@@ -50,7 +50,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     this.scope.status = keys.status ?? '';
     keys.parentSlot(this.scope);
 
-    // passar pelo caminho (abrir/fechar o editor) não é recarregar (regra 17)
+    // passing through the path (opening/closing the editor) is not reloading (rule 17)
     if (this.scope.status !== this.loaded()) {
       this.markLoading();
       this.afterCommit(() => this.load());
@@ -63,7 +63,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     keys.status = (CAMPAIGN_STATUSES as readonly string[]).includes(this.scope.status) ? (this.scope.status as CampaignStatus) : undefined;
   }
 
-  /** Chamado por quem mudou os dados (o editor, depois de gravar ou excluir). */
+  /** Called by whoever changed the data (the editor, after saving or deleting). */
   refresh(): void {
     this.reload();
   }
@@ -72,7 +72,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     if (status !== '' && !(CAMPAIGN_STATUSES as readonly string[]).includes(status)) return;
     if (status === this.scope.status) return;
     this.scope.status = status;
-    this.updateHistory(); // mesmo place: sem flip (regra 7)
+    this.updateHistory(); // same place: no flip (rule 7)
     this.reload();
   }
 
@@ -113,7 +113,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
         if (token !== this.pending) return;
         this.scope.loading = false;
         this.scope.error = caught instanceof Error ? caught.message : String(caught);
-        this.loaded('\u0000'); // a próxima passada tenta de novo
+        this.loaded('\u0000'); // the next pass tries again
       },
     );
   }

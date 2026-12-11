@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter do conceito `/store/products`: dono dos filtros da lista (que a ficha e as categorias
- * levam junto, para que voltar caia na lista filtrada) e das tabelas de apoio do catálogo
- * (categorias, tags, fornecedores), lidas uma vez enquanto a área vive. Não desenha.
+ * Presenter of the `/store/products` concept: owner of the list filters (which the record and the categories
+ * carry along, so that going back lands on the filtered list) and of the catalog's support tables
+ * (categories, tags, suppliers), read once while the area lives. Does not draw.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PAGE_SIZES, type NumberRange, type PageSize, type SortTerm } from '../../../../domain/index';
@@ -16,27 +16,27 @@ import { ProductsScope } from './products.scope';
 import type { CategoryRow, SupplierOption, TagRow } from './products.types';
 import { ProductListKeys } from './list/product-list.key';
 
-/** O que o conceito guarda (e publica). */
+/** What the concept holds (and publishes). */
 export interface ProductsWhere {
-  /** Busca. */
+  /** Search. */
   search: string | undefined;
-  /** Categoria (e as descendentes). */
+  /** Category (and its descendants). */
   category: number | undefined;
-  /** Tags (todas). */
+  /** Tags (all of them). */
   tags: string[];
-  /** Faixa de preço, em reais. */
+  /** Price range, in reais. */
   price: NumberRange | undefined;
-  /** Situação do estoque. */
+  /** Stock status. */
   stock: StockFilter | undefined;
-  /** Página, a partir de 1. */
+  /** Page, from 1. */
   page: number;
-  /** Por página. */
+  /** Per page. */
   size: PageSize;
-  /** Ordem. */
+  /** Order. */
   sort: SortTerm[];
 }
 
-/** O estado de partida (sem filtros). */
+/** The starting state (no filters). */
 export const NO_FILTERS: ProductsWhere = {
   search: undefined,
   category: undefined,
@@ -48,12 +48,12 @@ export const NO_FILTERS: ProductsWhere = {
   sort: [],
 };
 
-/** Conceito produtos: guarda, checa a seção e leva à lista quando é o fim do caminho. */
+/** Products concept: guards, checks the section and leads to the list when it is the end of the path. */
 export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScope> {
-  // Num Scope.property: um flip que falha devolve o valor (regra 18).
+  // In a Scope.property: a failed flip gives the value back (rule 18).
   private readonly at = Scope.property<ProductsWhere>(this.scope, NO_FILTERS);
 
-  // Tabelas de apoio: valem enquanto a área vive; quem as muda (categorias) chama `forget`.
+  // Support tables: valid while the area lives; whoever changes them (categories) calls `forget`.
   #categories: Promise<CategoryRow[]> | undefined;
   #tags: Promise<TagRow[]> | undefined;
   #suppliers: Promise<SupplierOption[]> | undefined;
@@ -80,7 +80,7 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
       sort: keys.sort,
     });
     if (last) {
-      // parar no conceito não é um estado: vai à composição padrão, com a intenção em trânsito
+      // stopping at the concept is not a state: goes to the default composition, with the intent in transit
       await this.app.flipToIntent(intent.redirect(ProductListKeys.place));
       return false;
     }
@@ -100,17 +100,17 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
     keys.sort = at.sort;
   }
 
-  /** O que o conceito guarda agora. */
+  /** What the concept holds now. */
   get where(): ProductsWhere {
     return this.at();
   }
 
-  /** A lista devolve o estado ao dono antes de `updateHistory` (padrão do conceito). */
+  /** The list hands the state back to the owner before `updateHistory` (concept pattern). */
   moveTo(where: ProductsWhere): void {
     this.at(where);
   }
 
-  /** As categorias (lidas uma vez; uma falha não fica guardada). */
+  /** The categories (read once; a failure is not kept). */
   categories(): Promise<CategoryRow[]> {
     return (this.#categories ??= this.#remember(
       new CategoryQuery().run(apiSession()).then((o) => o.categories),
@@ -118,7 +118,7 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
     ));
   }
 
-  /** As tags em uso. */
+  /** The tags in use. */
   tags(): Promise<TagRow[]> {
     return (this.#tags ??= this.#remember(
       new TagQuery().run(apiSession()).then((o) => o.tags),
@@ -126,12 +126,12 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
     ));
   }
 
-  /** Os fornecedores, para escolha. */
+  /** The suppliers, for choosing. */
   suppliers(): Promise<SupplierOption[]> {
     return (this.#suppliers ??= this.#remember(supplierOptions(), () => (this.#suppliers = undefined)));
   }
 
-  /** Esquece as tabelas de apoio (quem gravou categorias, produtos ou importou chama). */
+  /** Forgets the support tables (whoever saved categories or products, or imported, calls it). */
   forget(): void {
     this.#categories = undefined;
     this.#tags = undefined;
@@ -143,7 +143,7 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
   }
 }
 
-/** Os fornecedores, para escolha (até 100, por nome). */
+/** The suppliers, for choosing (up to 100, by name). */
 async function supplierOptions(): Promise<SupplierOption[]> {
   const { page } = await new SupplierQuery()
     .size(100)

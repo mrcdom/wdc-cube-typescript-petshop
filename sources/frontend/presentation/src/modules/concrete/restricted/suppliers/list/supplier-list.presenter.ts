@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/suppliers/list`: a grade de fornecedores do servidor. A busca e a página
- * são do conceito (o endereço); cada mudança volta ao conceito e atualiza o endereço.
+ * Presenter of `/store/suppliers/list`: the server's supplier grid. The search and the page
+ * belong to the concept (the address); each change goes back to the concept and updates the address.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
@@ -16,14 +16,14 @@ import { SupplierDetailKeys } from '../detail/supplier-detail.key';
 import { SupplierListKeys } from './supplier-list.key';
 import { SUPPLIER_PAGE_SIZE, SupplierListScope } from './supplier-list.scope';
 
-/** Lista de fornecedores. */
+/** Supplier list. */
 export class SupplierListPresenter extends CubePresenter<RootPresenter, SupplierListScope> {
   private concept: SuppliersPresenter | undefined;
   private pending = 0;
   private loadedFor: string | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SupplierListScope()),
@@ -32,7 +32,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SupplierListKeys(this.app, intent);
-    // em toda chamada: quem decide o dono (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the owner (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
     if (initialization) {
       const scope = this.scope;
@@ -62,7 +62,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
   private go(where: SuppliersWhere): void {
     this.concept!.moveTo(where);
     this.show(where);
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
     this.reload();
   }
 
@@ -83,7 +83,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
   }
 
   protected async onOpen(id: number): Promise<void> {
-    const keys = new SupplierDetailKeys(this.app); // do estado: a lista volta na mesma página
+    const keys = new SupplierDetailKeys(this.app); // from the state: the list comes back on the same page
     keys.supplier = id;
     await keys.flip();
   }
@@ -113,7 +113,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
         this.scope.error = undefined;
         this.scope.loading = false;
         this.loadedFor = JSON.stringify(where);
-        // página além da última: o servidor deu a última, e o endereço acompanha
+        // page beyond the last: the server gave the last one, and the address follows
         if (page.page + 1 !== where.page && page.total > 0) {
           const fixed = { ...where, page: page.page + 1 };
           this.concept!.moveTo(fixed);

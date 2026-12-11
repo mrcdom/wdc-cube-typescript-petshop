@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Escreve no scope do assistente o que deriva dos dados em mãos: as escolhas de serviço, o tutor e os
- * seus pets, os profissionais e os horários. Recebe o scope EXPLICITAMENTE do presenter, que decide quando
- * escrever (na vez dele: flip, ação ou entrega); os cálculos vêm de `schedule-new-choices`.
+ * Writes to the wizard's scope what derives from the data at hand: the service choices, the customer and
+ * their pets, the professionals and the times. Receives the scope EXPLICITLY from the presenter, which decides when to
+ * write (on its turn: flip, action or delivery); the calculations come from `schedule-new-choices`.
  */
 import { apiUrl } from '../../../../../infra/index';
 import type { FreeSlot } from '../schedule-query';
@@ -11,7 +11,7 @@ import type { ScheduleNewScope } from './schedule-new.scope';
 import { checkServices, parseTime, petChoiceOf, professionalChoicesOf, serviceChoicesOf, slotGroupsOf, slotsNoteOf } from './schedule-new-choices';
 import type { NewVisitCatalog, NewVisitFetched } from './schedule-new-data';
 
-/** Serviços oferecidos com o preço pelo porte do pet; confere se cabem num agendamento. */
+/** Services offered with the price by the pet's size; checks whether they fit in one booking. */
 export function writeServices(s: ScheduleNewScope, catalog: NewVisitCatalog | undefined): void {
   if (!catalog) return;
   const choices = serviceChoicesOf(catalog, s.petInfo?.size ?? 'M');
@@ -21,10 +21,10 @@ export function writeServices(s: ScheduleNewScope, catalog: NewVisitCatalog | un
   s.servicesError = error;
 }
 
-/** O tutor e os seus pets; tutor que não existe mais recomeça pelo tutor, pet que não é dele sai. */
+/** The customer and their pets; a customer that no longer exists starts over at the customer, a pet that is not theirs leaves. */
 export function writeCustomer(s: ScheduleNewScope, customer: NonNullable<NewVisitFetched['customer']>): void {
   s.customerInfo = customer.info;
-  // a foto vem como caminho da API; a view recebe o endereço pronto
+  // the photo comes as an API path; the view receives the ready address
   s.pets = customer.pets.map((pet) => petChoiceOf(pet, apiUrl));
   if (!customer.info) {
     s.customer = undefined;
@@ -34,7 +34,7 @@ export function writeCustomer(s: ScheduleNewScope, customer: NonNullable<NewVisi
   }
 }
 
-/** A combo de profissionais dos horários, mantendo a escolha se ela ainda existe. */
+/** The professionals combo of the times, keeping the choice if it still exists. */
 export function writeProfessionals(s: ScheduleNewScope, slots: readonly FreeSlot[]): void {
   const choices = professionalChoicesOf(slots);
   const current = s.professionalChoices[s.professionalFilter]?.id;
@@ -45,7 +45,7 @@ export function writeProfessionals(s: ScheduleNewScope, slots: readonly FreeSlot
   );
 }
 
-/** Os horários por profissional, com os filtros de profissional e de "a partir de". */
+/** The times per professional, with the professional and "from" filters. */
 export function writeSlots(s: ScheduleNewScope, slots: readonly FreeSlot[]): void {
   const groups = slotGroupsOf(slots, s.professionalChoices[s.professionalFilter]?.id, parseTime(s.fromTime));
   s.slotGroups = groups;

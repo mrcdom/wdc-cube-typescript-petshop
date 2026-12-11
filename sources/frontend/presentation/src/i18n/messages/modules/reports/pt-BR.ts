@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `reports`: pt-BR (base). As chaves ficam sob `reports.` (ex.: `t('reports.title')`).
+ * Texts of `reports`: pt-BR (base). The keys live under `reports.` (e.g. `t('reports.title')`).
  */
 export const pt = {
   title: 'Relatórios',

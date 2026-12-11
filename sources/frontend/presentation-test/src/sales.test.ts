@@ -1,6 +1,6 @@
 /*
- * Vendas: lista do servidor com filtros, ordem e página no endereço; exportação CSV montada pela
- * apresentação e testada sem navegador.
+ * Sales: server list with filters, order and page in the address; CSV export built by the
+ * presentation and tested without a browser.
  */
 import { SaleExport, SaleQuery } from 'petshop-shared-api';
 import { FileSaver } from 'petshop-frontend-presentation/infra';
@@ -11,8 +11,8 @@ import { holdAction, mockAction, screenOf } from './harness';
 import { summary, pageOf, mockList, start } from './sales.fixture';
 
 afterEach(() => vi.restoreAllMocks());
-describe('vendas: a lista', () => {
-  it('a frio: filtros, página e ordem do endereço vão à API; o endereço volta igual', async () => {
+describe('sales: the list', () => {
+  it('cold: filters, page and order from the address go to the API; the address comes back the same', async () => {
     const list = mockList(() => pageOf([summary(1)], 1, 40));
     const h = await start('/store/sales?vda=month&vdb=2&vdc=pix&vdd=2&vde=total:desc');
     const sales = screenOf(h) as SalesScope;
@@ -21,14 +21,14 @@ describe('vendas: a lista', () => {
     expect(list).toHaveBeenCalledWith({ unitId: 1, period: 'month', sellerId: 2, method: 'pix', page: 1, size: 25, sort: [{ field: 'total', desc: true }] });
     expect(sales.rows[0]).toMatchObject({ id: 1, atLabel: '03/12/2026 14:05', methodsLabel: 'Pix', statusLabel: 'Paga' });
     expect(sales.summaryLabel).toBe('40 vendas · R$ 123,45 recebidos');
-    // vendedores: só os que vendem, da unidade
+    // sellers: only those who sell, from the unit
     expect(sales.sellerOptions).toEqual(['Todos os vendedores', 'Bruno Lima']);
     expect(sales.sellerIndex).toBe(1);
     expect(sales.methodIndex).toBe(2);
     h.release();
   });
 
-  it('o endereço é entrada de fora: período e ordem desconhecidos somem', async () => {
+  it('the address is outside input: unknown period and order go away', async () => {
     const list = mockList();
     const h = await start('/store/sales?vda=ano&vde=senha:asc,total:cima&vdc=cheque');
     expect(h.history.token).toBe('/store/sales');
@@ -36,7 +36,7 @@ describe('vendas: a lista', () => {
     h.release();
   });
 
-  it('a página além da última: a API devolve a última e o endereço acompanha', async () => {
+  it('the page beyond the last: the API returns the last one and the address follows', async () => {
     mockList((query) => pageOf([summary(1)], Math.min(query.page, 2), 60));
     const h = await start('/store/sales?vdd=9');
     expect(h.history.token).toBe('/store/sales?vdd=3');
@@ -44,12 +44,12 @@ describe('vendas: a lista', () => {
     h.release();
   });
 
-  it('filtro e ordem mudam o endereço (mesmo place); a ordem padrão fica fora dele', async () => {
+  it('filter and order change the address (same place); the default order stays out of it', async () => {
     const list = mockList((query) => pageOf([summary(1)], query.page, 100));
     const h = await start('/store/sales?vdd=3');
     const sales = screenOf(h) as SalesScope;
 
-    await sales.onSelectMethod(4); // crédito
+    await sales.onSelectMethod(4); // credit
     await h.settle();
     expect(h.history.token).toBe('/store/sales?vdc=credit');
 
@@ -61,7 +61,7 @@ describe('vendas: a lista', () => {
     await h.settle();
     expect(h.history.token).toBe('/store/sales?vdc=credit&vdd=2&vde=customerName:asc');
 
-    // coluna que não ordena é descartada; a ordem padrão volta a ficar fora do endereço
+    // a column that does not sort is discarded; the default order is again out of the address
     await sales.onGridRequest({
       sort: [
         { field: 'methodsLabel', desc: false },
@@ -79,7 +79,7 @@ describe('vendas: a lista', () => {
     h.release();
   });
 
-  it('voltar e avançar refazem a lista de cada endereço', async () => {
+  it('back and forward redo the list of each address', async () => {
     const list = mockList();
     const h = await start('/store/sales');
     h.history.navigate('/store/sales?vda=30d');
@@ -94,10 +94,10 @@ describe('vendas: a lista', () => {
   });
 });
 
-describe('vendas: o filtro de vendedor', () => {
-  it('vendedor do endereço que não vende na unidade: o filtro sai, e a lista e o endereço acompanham', async () => {
+describe('sales: the seller filter', () => {
+  it('a seller from the address who does not sell in the unit: the filter goes, and the list and address follow', async () => {
     const list = mockList();
-    const h = await start('/store/sales?vda=30d&vdb=5&vdd=2'); // 5 é veterinária
+    const h = await start('/store/sales?vda=30d&vdb=5&vdd=2'); // 5 is a veterinarian
     const sales = screenOf(h) as SalesScope;
     expect(sales.seller).toBeUndefined();
     expect(sales.sellerIndex).toBe(0);
@@ -106,7 +106,7 @@ describe('vendas: o filtro de vendedor', () => {
     h.release();
   });
 
-  it('a casca troca a unidade: o vendedor da unidade antiga sai do filtro', async () => {
+  it("the shell switches the unit: the old unit's seller leaves the filter", async () => {
     const list = mockList();
     const h = await start('/store/sales?vdb=2');
     await (h.scope.body as RestrictedScope).onSelectUnit(2);
@@ -120,8 +120,8 @@ describe('vendas: o filtro de vendedor', () => {
   });
 });
 
-describe('vendas: Voltar no meio da carga', () => {
-  it('a resposta da carga abandonada não cobre a lista do endereço', async () => {
+describe('sales: Back in the middle of the load', () => {
+  it("the response of the abandoned load does not cover the address's list", async () => {
     mockList((query) => pageOf([summary(query.period === '30d' ? 30 : 7)]));
     const h = await start('/store/sales');
     const sales = screenOf(h) as SalesScope;
@@ -129,7 +129,7 @@ describe('vendas: Voltar no meio da carga', () => {
     h.history.navigate('/store/sales?vda=30d');
     await h.settle();
     expect(sales.loading).toBe(true);
-    h.history.navigate('/store/sales'); // a lista de 7 dias está em mãos: nada a buscar
+    h.history.navigate('/store/sales'); // the 7-day list is at hand: nothing to fetch
     await h.settle();
     held.releaseAll();
     await h.settle();
@@ -140,8 +140,8 @@ describe('vendas: Voltar no meio da carga', () => {
     h.release();
   });
 });
-describe('vendas: exportação CSV', () => {
-  it('o conteúdo: cabeçalho, valores crus em reais, campos com ponto e vírgula entre aspas, BOM', () => {
+describe('sales: CSV export', () => {
+  it('the content: header, raw values in reais, fields with semicolons in quotes, BOM', () => {
     const csv = salesCsv([
       summary(7, {
         total: 123450,
@@ -160,7 +160,7 @@ describe('vendas: exportação CSV', () => {
     ]);
   });
 
-  it('a ação busca todas as linhas da consulta e entrega o arquivo ao serviço de salvar', async () => {
+  it('the action fetches all rows of the query and hands the file to the save service', async () => {
     mockList();
     const rows = mockAction(SaleExport, () => ({ rows: { items: [summary(1), summary(2)], total: 2, sum: 24690 } }));
     const saved: { name: string; content: Blob }[] = [];

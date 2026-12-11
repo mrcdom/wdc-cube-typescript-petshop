@@ -1,15 +1,15 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/customers/detail` (Ficha do tutor): o cabeçalho do tutor, as abas e o place de dentro
- * (a ficha do pet).
+ * Scope of `/store/customers/detail` (Customer record): the customer header, the tabs and the inner place
+ * (the pet record).
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { CUSTOMER_TABS, type CustomerTab } from './customer-detail.key';
 import type { CustomerSituation } from 'petshop-shared-api';
 
-/** Rótulo de cada aba. */
+/** Label of each tab. */
 export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = {
   get data() {
     return t('customers.detail.tabs.data');
@@ -22,10 +22,10 @@ export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = {
   },
 };
 
-/** Tela ficha do tutor (`/store/customers/detail`). */
+/** Customer record screen (`/store/customers/detail`). */
 @Observable
 export class CustomerDetailScope extends Scope {
-  /** Tutor (do endereço). */
+  /** Customer (from the address). */
   @observe() customer?: number;
   @observe() name = '';
   @observe() cpfLabel = '';
@@ -35,40 +35,40 @@ export class CustomerDetailScope extends Scope {
   @observe() sinceLabel = '';
   @observe() situation?: CustomerSituation;
   @observe() situationLabel = '';
-  /** Centavos (negativo: fiado). */
+  /** Cents (negative: on account). */
   @observe() balance = 0;
   @observe() balanceLabel = '';
   @observe() petCount = 0;
   @observe() marketing = false;
-  /** Retrato gerado do tutor (iniciais). */
+  /** Generated portrait of the customer (initials). */
   @observe() avatarUrl = '';
   @observe() loading = false;
-  /** Falha ao carregar (ou tutor inexistente). */
+  /** Failure loading (or a nonexistent customer). */
   @observe() error?: string;
-  /** Aba ativa (do endereço). */
+  /** Active tab (from the address). */
   @observe() tab: CustomerTab = 'data';
-  /** O scope da aba ativa. */
+  /** The scope of the active tab. */
   @observe() tabBody?: Scope;
-  /** O place de dentro (a ficha do pet), quando aberto. */
+  /** The inner place (the pet record), when open. */
   @observe() child?: Scope;
-  /** O perfil pode excluir tutores. */
+  /** The profile can delete customers. */
   @observe() canDelete = false;
 
-  /** Troca de aba (mesmo place: só o endereço muda). */
+  /** Switches tabs (same place: only the address changes). */
   onSelectTab = Scope.ASYNC_ACTION_ONE<CustomerTab>();
-  /** Volta à lista, como estava. */
+  /** Back to the list, as it was. */
   onBack = Scope.ASYNC_ACTION;
-  /** Pede a exclusão (diálogo de confirmação). */
+  /** Asks for deletion (confirmation dialog). */
   onDelete = Scope.ASYNC_ACTION;
-  /** Tenta de novo, depois de uma falha. */
+  /** Tries again, after a failure. */
   onRetry = Scope.ASYNC_ACTION;
 
-  /** As abas, na ordem da barra. */
+  /** The tabs, in the bar's order. */
   get tabs(): { code: CustomerTab; label: string }[] {
     return CUSTOMER_TABS.map((code) => ({ code, label: CUSTOMER_TAB_LABELS[code] }));
   }
 
-  /** Posição da aba ativa. */
+  /** Position of the active tab. */
   get tabIndex(): number {
     return CUSTOMER_TABS.indexOf(this.tab);
   }

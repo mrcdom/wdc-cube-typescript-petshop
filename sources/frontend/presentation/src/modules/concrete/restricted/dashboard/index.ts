@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `dashboard` (subcaminho do pacote).
+ * Public surface of the `dashboard` area (package subpath).
  */
 export {
-  AgendaCardScope,
+  ScheduleCardScope,
   AlertsCardScope,
   CampaignsCardScope,
   DashCardScope,

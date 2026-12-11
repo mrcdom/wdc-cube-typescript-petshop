@@ -1,5 +1,5 @@
 /*
- * Pets (lote A): a lista em cartões/grade.
+ * Pets (batch A): the list as cards/grid.
  */
 import { PetQuery } from 'petshop-shared-api';
 import { PetListScope } from 'petshop-frontend-presentation/pets';
@@ -21,8 +21,8 @@ afterEach(() => {
 const listOf = (h: Harness) => screenOf(h) as PetListScope;
 const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
 
-describe('lista de pets', () => {
-  it('partida a frio com filtros; espécie e porte fora da lista saem do endereço', async () => {
+describe('pet list', () => {
+  it('cold start with filters; species and size outside the list leave the address', async () => {
     let h = await startWithApi('/store/pets/list?peb=cat&pec=S&pee=grid', server);
     const list = listOf(h);
     expect(h.history.token).toBe('/store/pets/list?peb=cat&pec=S&pee=grid');
@@ -39,7 +39,7 @@ describe('lista de pets', () => {
     h.release();
   });
 
-  it('trocar a visão não recarrega; espécie, porte e página vão ao endereço', async () => {
+  it('switching the view does not reload; species, size and page go to the address', async () => {
     const h = await startWithApi('/store/pets/list', server);
     const list = listOf(h);
     const cards = list.pets;
@@ -57,14 +57,14 @@ describe('lista de pets', () => {
     await drain(h);
     expect(h.history.token).toBe('/store/pets/list?peb=dog&pec=L&ped=3&pee=grid');
     expect(list.pets.every((pet) => pet.speciesId === 'dog' && pet.size === 'L')).toBe(true);
-    // filtro novo volta à página 1
+    // a new filter goes back to page 1
     await list.onSize('M');
     await drain(h);
     expect(h.history.token).toBe('/store/pets/list?peb=dog&pec=M&pee=grid');
     h.release();
   });
 
-  it('regra 6: a página pedida por último é a que fica', async () => {
+  it('rule 6: the page requested last is the one that stays', async () => {
     const h = await startWithApi('/store/pets/list', server);
     const list = listOf(h);
     const hold = holdAction(PetQuery);
@@ -83,7 +83,7 @@ describe('lista de pets', () => {
     h.release();
   });
 
-  it('abrir um cartão leva à ficha (montagem de pets) com o cabeçalho na hora; voltar devolve a lista', async () => {
+  it('opening a card leads to the record (pets mount) with the header right away; going back returns the list', async () => {
     const h = await startWithApi('/store/pets/list?pea=rex', server);
     const card = listOf(h).pets[0]!;
     await card.onOpen();

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os cartões do painel: filhos dedicados (padrão 9.3), um por tipo. O painel (dono) os cria, arruma e
- * libera; os dados vêm de um pedido só do dono (`/dashboard`), que os entrega a cada cartão por `show`. Os
- * cartões não têm parâmetros próprios: a identidade da pilha (quais e em que ordem) é do dono.
+ * The dashboard cards: dedicated children (pattern 9.3), one per kind. The dashboard (owner) creates, arranges and
+ * releases them; the data comes from a single request of the owner (`/dashboard`), which hands it to each card through `show`. The
+ * cards have no parameters of their own: the identity of the stack (which ones and in what order) belongs to the owner.
  */
 import { ChildPresenter, untracked } from 'wdc-cube';
 import { formatMoney, reuseRows } from '../../../../domain/index';
@@ -16,7 +16,7 @@ import { ScheduleKeys } from '../schedule/schedule.key';
 import { ScheduleVisitKeys } from '../schedule/visit/schedule-visit.key';
 import { StockKeys } from '../stock/stock.key';
 import {
-  AgendaCardScope,
+  ScheduleCardScope,
   AlertsCardScope,
   CampaignsCardScope,
   GoalCardScope,
@@ -28,21 +28,21 @@ import {
 import { CARD_LABELS, type CardId } from './cards';
 import type { DashboardData } from 'petshop-shared-api';
 
-/** Próximo atendimento (a linha da agenda). */
+/** Next visit (the schedule row). */
 type DashboardVisit = DashboardData['next'][number];
 import type { DashboardPresenter } from './dashboard.presenter';
 
-/** Dia e mês curtos do idioma (`04/12`, `12/04`). */
+/** The language's short day and month (`04/12`, `12/04`). */
 const dayMonth = (iso: string) => I18n.INSTANCE.date(iso, { day: '2-digit', month: '2-digit' });
 
-/** O que o dono sabe de cada cartão. */
+/** What the owner knows about each card. */
 export abstract class DashboardCard<S extends DashCardScope = DashCardScope> extends ChildPresenter<DashboardPresenter, S> {
   protected constructor(
     owner: DashboardPresenter,
     readonly id: CardId,
     create: () => S,
   ) {
-    // objeto novo: fora do diário do flip (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => {
@@ -53,7 +53,7 @@ export abstract class DashboardCard<S extends DashCardScope = DashCardScope> ext
     );
   }
 
-  /** Desenha os dados do painel (o mesmo pedido para todos os cartões). */
+  /** Draws the dashboard data (the same request for all cards). */
   show(data: DashboardData, period: Period): void {
     this.scope.loading = false;
     this.fill(data, period);
@@ -62,11 +62,11 @@ export abstract class DashboardCard<S extends DashCardScope = DashCardScope> ext
   protected abstract fill(data: DashboardData, period: Period): void;
 }
 
-/** Atendimentos de hoje. */
-class AgendaCard extends DashboardCard<AgendaCardScope> {
+/** Today's visits. */
+class ScheduleCard extends DashboardCard<ScheduleCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'schedule', () => new AgendaCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    super(owner, 'schedule', () => new ScheduleCardScope());
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenSchedule = this.action(async () => {
         await new ScheduleKeys(this.owner.app).flip();
@@ -112,11 +112,11 @@ class AgendaCard extends DashboardCard<AgendaCardScope> {
   }
 }
 
-/** Faturamento. */
+/** Revenue. */
 class SalesCard extends DashboardCard<SalesCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'sales', () => new SalesCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenSales = this.action(async () => {
         await new SalesKeys(this.owner.app).flip();
@@ -136,7 +136,7 @@ class SalesCard extends DashboardCard<SalesCardScope> {
   }
 }
 
-/** Meta do mês. */
+/** Goal of the month. */
 class GoalCard extends DashboardCard<GoalCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'goals', () => new GoalCardScope());
@@ -148,11 +148,11 @@ class GoalCard extends DashboardCard<GoalCardScope> {
   }
 }
 
-/** Campanhas no ar. */
+/** Campaigns on air. */
 class CampaignsCard extends DashboardCard<CampaignsCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'campaigns', () => new CampaignsCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenCampaign = this.action(async (id: number) => {
         const keys = new CampaignEditorKeys(this.owner.app);
@@ -164,16 +164,16 @@ class CampaignsCard extends DashboardCard<CampaignsCardScope> {
 
   protected fill(data: DashboardData): void {
     const banners = data.campaigns.map((c) => ({ id: c.id, title: c.title, imageUrl: this.owner.imageUrl(c.bannerUrl) }));
-    // a mesma lista não troca o array (o banner reinicia o ciclo quando a lista muda)
+    // the same list does not replace the array (the banner restarts the cycle when the list changes)
     if (JSON.stringify(banners) !== JSON.stringify(this.scope.banners)) this.scope.banners = banners;
   }
 }
 
-/** Mais vendidos. */
+/** Best sellers. */
 class ProductsCard extends DashboardCard<ProductsCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'products', () => new ProductsCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenProduct = this.action(async (id: number) => {
         const keys = new ProductDetailKeys(this.owner.app);
@@ -187,7 +187,7 @@ class ProductsCard extends DashboardCard<ProductsCardScope> {
     const max = Math.max(1, ...data.topProducts.map((p) => p.quantity));
     const min = Math.min(max, ...data.topProducts.map((p) => p.quantity));
     const top = data.topProducts.slice(0, 12);
-    // dois produtos da mesma linha (variantes): o nome curto não os distingue, vale o completo
+    // two products of the same line (variants): the short name does not tell them apart, the full one does
     const lines = new Map<string, number>();
     for (const p of top) lines.set(p.shortName ?? p.name, (lines.get(p.shortName ?? p.name) ?? 0) + 1);
     this.scope.products = top.map((p) => ({
@@ -202,11 +202,11 @@ class ProductsCard extends DashboardCard<ProductsCardScope> {
   }
 }
 
-/** Alertas de estoque. */
+/** Stock alerts. */
 class AlertsCard extends DashboardCard<AlertsCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'alerts', () => new AlertsCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenStock = this.action(async () => {
         const keys = new StockKeys(this.owner.app);
@@ -222,11 +222,11 @@ class AlertsCard extends DashboardCard<AlertsCardScope> {
   }
 }
 
-/** Cria o cartão do id. */
+/** Creates the card of the id. */
 export function createCard(id: CardId, owner: DashboardPresenter): DashboardCard {
   switch (id) {
     case 'schedule':
-      return new AgendaCard(owner);
+      return new ScheduleCard(owner);
     case 'sales':
       return new SalesCard(owner);
     case 'goals':

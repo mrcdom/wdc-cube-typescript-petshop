@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `sales`: pt-BR (base). As chaves ficam sob `sales.` (ex.: `t('sales.title')`).
+ * Texts of `sales`: pt-BR (base). The keys live under `sales.` (e.g. `t('sales.title')`).
  */
 export const pt = {
   method: {

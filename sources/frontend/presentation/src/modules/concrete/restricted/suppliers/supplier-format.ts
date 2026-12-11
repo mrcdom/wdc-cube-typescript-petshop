@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Vocabulário dos fornecedores: CNPJ, situação dos pedidos e montagem das linhas.
+ * Suppliers vocabulary: CNPJ, order statuses and the assembly of the rows.
  */
 import { formatCnpj, formatDate, formatMoney, formatPhone } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
 import type { OrderRow, OrderStatus, SupplierRow } from './suppliers.types';
 
-/** Nome de cada situação de pedido. */
+/** Name of each order status. */
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   get draft() {
     return t('suppliers.orderStatus.draft');
@@ -20,7 +20,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   },
 };
 
-/** CNPJ com os dígitos verificadores certos. */
+/** CNPJ with the correct check digits. */
 export function isValidCnpj(cnpj: string): boolean {
   const d = cnpj.replace(/\D/g, '');
   if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
@@ -33,7 +33,7 @@ export function isValidCnpj(cnpj: string): boolean {
   return check(12) === Number(d[12]) && check(13) === Number(d[13]);
 }
 
-/** Linha da grade de fornecedores. */
+/** Supplier grid row. */
 export interface SupplierGridRow {
   id: number;
   name: string;
@@ -61,7 +61,7 @@ export function supplierGridRow(row: SupplierRow): SupplierGridRow {
   };
 }
 
-/** Linha da grade de pedidos na ficha. */
+/** Order grid row in the record. */
 export interface OrderGridRow {
   id: number;
   number: string;

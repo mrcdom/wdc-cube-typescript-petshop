@@ -7,7 +7,7 @@
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import {
-  AgendaCardScope,
+  ScheduleCardScope,
   AlertsCardScope,
   CampaignsCardScope,
   DashboardScope,
@@ -35,7 +35,7 @@ export { AlertsCardView } from './v-dashboard/v-alerts-card';
 /** Registers the dashboard views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(DashboardScope, DashboardView);
-  rv(AgendaCardScope, AgendaCardView);
+  rv(ScheduleCardScope, AgendaCardView);
   rv(SalesCardScope, SalesCardView);
   rv(GoalCardScope, GoalCardView);
   rv(CampaignsCardScope, CampaignsCardView);

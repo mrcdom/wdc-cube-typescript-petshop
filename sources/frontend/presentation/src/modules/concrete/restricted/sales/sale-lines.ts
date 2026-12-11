@@ -1,36 +1,36 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linhas de itens e de pagamentos de uma venda, para leitura (detalhe da venda e PDV).
+ * Item and payment lines of a sale, for display (sale detail and POS).
  */
 import { formatMoney } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
 import { PAYMENT_METHOD_LABELS } from './sales.vocab';
 import type { SaleItemDetail, SalePayment } from './sales.types';
 
-/** Linha de item, pronta para a grade. */
+/** Item line, ready for the grid. */
 export interface SaleItemLine {
-  /** Posição na venda (id da linha na grade). */
+  /** Position in the sale (row id in the grid). */
   readonly key: string;
   readonly kind: SaleItemDetail['kind'];
   readonly refId: number;
   readonly name: string;
   readonly kindLabel: string;
   readonly quantity: number;
-  /** Centavos. */
+  /** Cents. */
   readonly price: number;
   readonly priceLabel: string;
-  /** Desconto em centavos. */
+  /** Discount in cents. */
   readonly discount: number;
-  /** Desconto em reais (o campo editável da grade trabalha em reais). */
-  readonly discountReais: number;
+  /** Discount in reais (the grid's editable field works in reais). */
+  readonly discountAmount: number;
   readonly discountLabel: string;
-  /** Centavos. */
+  /** Cents. */
   readonly subtotal: number;
   readonly subtotalLabel: string;
 }
 
-/** A linha de um item. */
+/** The line of an item. */
 export function saleItemLineOf(item: SaleItemDetail, index: number): SaleItemLine {
   return {
     key: String(index),
@@ -42,14 +42,14 @@ export function saleItemLineOf(item: SaleItemDetail, index: number): SaleItemLin
     price: item.price,
     priceLabel: formatMoney(item.price),
     discount: item.discount,
-    discountReais: item.discount / 100,
+    discountAmount: item.discount / 100,
     discountLabel: item.discount ? `− ${formatMoney(item.discount)}` : '',
     subtotal: item.subtotal,
     subtotalLabel: formatMoney(item.subtotal),
   };
 }
 
-/** Um pagamento, para leitura ("Crédito 3x · R$ 120,00"). */
+/** A payment, for display ("Crédito 3x · R$ 120,00"). */
 export function paymentLabelOf(payment: SalePayment): string {
   const method = PAYMENT_METHOD_LABELS[payment.method];
   const total = formatMoney(payment.amount);

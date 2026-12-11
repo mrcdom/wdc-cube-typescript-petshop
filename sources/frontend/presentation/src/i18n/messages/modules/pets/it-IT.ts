@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `pets` (lista de pets e a ficha do pet, com o prontuário): it-IT. As chaves
- * ficam sob `pets.` (ex.: `t('pets.title')`).
+ * Texts of `pets` (pet list and the pet record, with the medical notes): it-IT. The keys
+ * live under `pets.` (e.g. `t('pets.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';
@@ -16,6 +16,7 @@ export const it = {
   sending: 'Invio…',
   species: { dog: 'Cane', cat: 'Gatto', bird: 'Uccello', rodent: 'Roditori e conigli', reptile: 'Rettile', fish: 'Pesce' },
   sizes: { S: 'Piccola', M: 'Media', L: 'Grande', XL: 'Gigante' },
+  sizeCodes: { S: 'S', M: 'M', L: 'L', XL: 'XL' },
   sexes: { M: 'Maschio', F: 'Femmina' },
   srd: 'Meticcio',
   newborn: 'neonato',
@@ -164,12 +165,12 @@ export const it = {
   },
   pedigree: {
     roles: {
-      pai: 'Padre',
-      mae: 'Madre',
-      paiPai: 'Nonno paterno',
-      paiMae: 'Nonna paterna',
-      maePai: 'Nonno materno',
-      maeMae: 'Nonna materna',
+      father: 'Padre',
+      mother: 'Madre',
+      fatherFather: 'Nonno paterno',
+      fatherMother: 'Nonna paterna',
+      motherFather: 'Nonno materno',
+      motherMother: 'Nonna materna',
       greatGrandfather: 'Bisnonno',
       greatGrandmother: 'Bisnonna',
     },

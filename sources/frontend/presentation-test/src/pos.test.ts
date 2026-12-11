@@ -1,18 +1,18 @@
 /*
- * PDV: o carrinho em rascunho no servidor (o endereço leva só o número), a busca, o pagamento com
- * autorização lenta e o recibo.
+ * POS: the draft cart on the server (the address carries only the number), the search, payment with
+ * slow authorization and the receipt.
  */
 import { CustomerQuery } from 'petshop-shared-api';
 import { PosScope } from 'petshop-frontend-presentation/pos';
 import { ProductQuery, type ProductRow } from 'petshop-shared-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { holdAction, mockAction, screenOf } from './harness';
-import { product, draft, RACAO, lastServer, fakeServer, start } from './pos.fixture';
+import { product, draft, DOG_FOOD, lastServer, fakeServer, start } from './pos.fixture';
 
 afterEach(() => vi.restoreAllMocks());
-describe('PDV: o carrinho', () => {
-  it('um link com a venda em rascunho reabre o carrinho (F5)', async () => {
-    const server = fakeServer(draft(15, [RACAO]));
+describe('POS: the cart', () => {
+  it('a link with the draft sale reopens the cart (F5)', async () => {
+    const server = fakeServer(draft(15, [DOG_FOOD]));
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(pos).toBeInstanceOf(PosScope);
@@ -24,12 +24,12 @@ describe('PDV: o carrinho', () => {
     h.release();
   });
 
-  it('o primeiro item cria o rascunho, e o número entra no endereço', async () => {
+  it('the first item creates the draft, and the number enters the address', async () => {
     const server = fakeServer();
     const h = await start('/store/pos');
     const pos = screenOf(h) as PosScope;
     expect(pos.sale).toBeUndefined();
-    expect(pos.shortcuts.map((shortcut) => shortcut.name)).toEqual(['Banho', 'Tosa higiênica']); // sem hospedagem
+    expect(pos.shortcuts.map((shortcut) => shortcut.name)).toEqual(['Banho', 'Tosa higiênica']); // no boarding
 
     await pos.onAddShortcut(1);
     await h.settle();
@@ -38,7 +38,7 @@ describe('PDV: o carrinho', () => {
     expect(h.history.token).toBe('/store/pos?pva=99');
     expect(pos.lines).toHaveLength(1);
 
-    // o mesmo serviço de novo soma 1; a linha editada manda a lista inteira
+    // the same service again adds 1; the edited line sends the whole list
     await pos.onAddShortcut(1);
     await h.settle();
     expect(pos.lines[0]!.quantity).toBe(2);
@@ -46,7 +46,7 @@ describe('PDV: o carrinho', () => {
     await h.settle();
     expect(server.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'service', refId: 1, quantity: 3, discount: 500 }] });
     expect(pos.lines[0]!.subtotal).toBe(5000 * 3 - 500);
-    // um segundo item não troca a linha que não mudou (a view não a redesenha)
+    // a second item does not replace the line that did not change (the view does not redraw it)
     const first = pos.lines[0];
     await pos.onAddShortcut(2);
     await h.settle();
@@ -54,7 +54,7 @@ describe('PDV: o carrinho', () => {
     expect(pos.lines[0]).toBe(first);
     await pos.onRemoveLine('1');
     await h.settle();
-    // desconto maior que o item: o presenter recusa e avisa
+    // a discount bigger than the item: the presenter refuses and warns
     await pos.onEditLine('0', 1, 999);
     await h.settle();
     expect(pos.notice).toContain('passa do valor do item');
@@ -67,7 +67,7 @@ describe('PDV: o carrinho', () => {
     h.release();
   });
 
-  it('a busca: a resposta da digitação mais nova vence; Enter põe o primeiro disponível', async () => {
+  it('search: the response to the newest typing wins; Enter adds the first available', async () => {
     fakeServer();
     const search = mockAction(ProductQuery, (action) => ({
       page: {
@@ -82,7 +82,7 @@ describe('PDV: o carrinho', () => {
     const h = await start('/store/pos');
     const pos = screenOf(h) as PosScope;
     const held = holdAction(ProductQuery);
-    // a view espelha cada tecla e busca na pausa
+    // the view mirrors each key and searches on the pause
     pos.onSyncSearch('ra');
     await pos.onSearch('ra');
     pos.onSyncSearch('racao');
@@ -90,7 +90,7 @@ describe('PDV: o carrinho', () => {
     expect(pos.searching).toBe(true);
     held.calls[1]!.release();
     await h.settle();
-    held.calls[0]!.release(); // a resposta velha chega por último e fica quieta
+    held.calls[0]!.release(); // the old response arrives last and stays quiet
     await h.settle();
     held.restore();
     expect(pos.searching).toBe(false);
@@ -106,7 +106,7 @@ describe('PDV: o carrinho', () => {
     h.release();
   });
 
-  it('Enter logo depois de digitar (leitor de código de barras) busca o texto novo antes de pôr o item', async () => {
+  it('Enter right after typing (barcode reader) searches the new text before adding the item', async () => {
     fakeServer();
     const search = mockAction(ProductQuery, (action) => ({
       page: {
@@ -123,7 +123,7 @@ describe('PDV: o carrinho', () => {
     await h.settle();
     expect(pos.results.map((hit) => hit.name)).toEqual(['Ração velha']);
 
-    // o leitor digita o código e tecla Enter antes da pausa que dispararia a busca
+    // the reader types the code and hits Enter before the pause that would trigger the search
     pos.onSyncSearch('7898');
     await pos.onAddFirst();
     await h.settle();
@@ -133,7 +133,7 @@ describe('PDV: o carrinho', () => {
     h.release();
   });
 
-  it('o cliente: escolhido antes do primeiro item aparece no cabeçalho; limpar a combo tira da venda', async () => {
+  it('the customer: chosen before the first item shows in the header; clearing the combo removes it from the sale', async () => {
     const server = fakeServer();
     mockAction(CustomerQuery, () => ({ page: { items: [{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never], total: 1, page: 0, size: 25 } }));
     const h = await start('/store/pos');
@@ -149,7 +149,7 @@ describe('PDV: o carrinho', () => {
     await h.settle();
     expect(server.create).toHaveBeenCalledWith(1, 10);
 
-    // o "x" da combo
+    // the combo's "x"
     await picker.onClear();
     await h.settle();
     expect(pos.customerId).toBeUndefined();
@@ -158,8 +158,8 @@ describe('PDV: o carrinho', () => {
     h.release();
   });
 
-  it('F5 num carrinho com cliente: a combo mostra o cliente', async () => {
-    fakeServer({ ...draft(15, [RACAO]), customerId: 10, customerName: 'Carla Souza' });
+  it('F5 on a cart with a customer: the combo shows the customer', async () => {
+    fakeServer({ ...draft(15, [DOG_FOOD]), customerId: 10, customerName: 'Carla Souza' });
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(pos.customerPicker!.selectedId).toBe(10);
@@ -167,8 +167,8 @@ describe('PDV: o carrinho', () => {
     h.release();
   });
 
-  it('descartar cancela o rascunho e limpa o endereço', async () => {
-    fakeServer(draft(15, [RACAO]));
+  it('discarding cancels the draft and clears the address', async () => {
+    fakeServer(draft(15, [DOG_FOOD]));
     const cancel = lastServer.cancel;
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
@@ -180,8 +180,8 @@ describe('PDV: o carrinho', () => {
     h.release();
   });
 
-  it('um link antigo, de venda já paga, não reabre o carrinho', async () => {
-    fakeServer(draft(15, [RACAO], 'paid'));
+  it('an old link, to an already paid sale, does not reopen the cart', async () => {
+    fakeServer(draft(15, [DOG_FOOD], 'paid'));
     const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(h.history.token).toBe('/store/pos');

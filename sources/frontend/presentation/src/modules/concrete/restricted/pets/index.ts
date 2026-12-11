@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `pets` (subcaminho do pacote).
+ * Public surface of the `pets` area (package subpath).
  */
 export { PetsKeys, PET_VIEWS, type PetListView } from './pets.key';
 export { PetsPresenter, type PetsWhere } from './pets.presenter';
@@ -23,6 +23,7 @@ export {
   SEX_LABELS,
   SIZE_CODES,
   SIZE_LABELS,
+  SIZE_SHORT_LABELS,
   SPECIES_IDS,
   SPECIES_LABELS,
   speciesLabel,

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/customers/detail` (Ficha do tutor): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/customers/detail` (Customer record): the place and the names it reads and writes.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -9,39 +9,39 @@ import { CustomersKeys } from '../customers.key';
 import type { CustomerDetailPresenter } from './customer-detail.presenter';
 import type { CustomerRow } from 'petshop-shared-api';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cf';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Tutor. */
+  /** Customer. */
   customer: `${PREFIX}a`,
-  /** Aba. */
+  /** Tab. */
   tab: `${PREFIX}b`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A linha clicada na lista (dado em mãos: a ficha mostra o cabeçalho antes da resposta). */
+  /** The row clicked in the list (data at hand: the record shows the header before the response). */
   row: `${PREFIX}c`,
-  /** A ficha, para os places de dentro (a ficha do pet avisa quando salva um pet). */
+  /** The record, for the inner places (the pet record notifies when it saves a pet). */
   detail: `${PREFIX}d`,
 } as const;
 
-/** Abas da ficha do tutor, na ordem da barra (a primeira é a padrão). */
+/** Tabs of the customer record, in the bar's order (the first is the default). */
 export const CUSTOMER_TABS = ['data', 'pets', 'history'] as const;
 
-/** Aba da ficha do tutor. */
+/** Tab of the customer record. */
 export type CustomerTab = (typeof CUSTOMER_TABS)[number];
 
-/** Keys de `/store/customers/detail`. */
+/** Keys of `/store/customers/detail`. */
 export class CustomerDetailKeys extends CustomersKeys {
   static override readonly place = CustomersKeys.place.child('detail', async (app: RootPresenter) => {
     const { CustomerDetailPresenter } = await import('./customer-detail.presenter');
     return new CustomerDetailPresenter(app);
   });
 
-  /** Tutor: id positivo, ou `undefined`. */
+  /** Customer: positive id, or `undefined`. */
   get customer(): number | undefined {
     return readId(this._intent.getParameterAsString(P.customer));
   }
@@ -50,7 +50,7 @@ export class CustomerDetailKeys extends CustomersKeys {
     this._intent.setParameter(P.customer, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`data`) fica fora do endereço. */
+  /** Tab: closed choice; the default (`data`) stays out of the address. */
   get tab(): CustomerTab {
     return readChoice(this._intent.getParameterAsString(P.tab), CUSTOMER_TABS) ?? CUSTOMER_TABS[0];
   }
@@ -59,7 +59,7 @@ export class CustomerDetailKeys extends CustomersKeys {
     this._intent.setParameter(P.tab, value !== CUSTOMER_TABS[0] ? value : undefined);
   }
 
-  /** A linha da lista (atributo), quando se veio de um clique nela. */
+  /** The list row (attribute), when coming from a click on it. */
   get row(): CustomerRow | undefined {
     return this._intent.attributes.get(A.row) as CustomerRow | undefined;
   }
@@ -68,7 +68,7 @@ export class CustomerDetailKeys extends CustomersKeys {
     this._intent.attributes.set(A.row, value);
   }
 
-  /** A ficha do tutor (atributo), lida pelos places de dentro. */
+  /** The customer record (attribute), read by the inner places. */
   get detail(): CustomerDetailPresenter | undefined {
     return this._intent.attributes.get(A.detail) as CustomerDetailPresenter | undefined;
   }

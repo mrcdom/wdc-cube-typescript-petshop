@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O contrato das seções das Configurações: filhos dedicados (padrão 9.2), todas vivas depois da primeira visita (o
- * deck guarda o que foi digitado ao voltar a uma seção). Nenhuma tem parâmetro próprio: a seção ativa é do dono.
- * Cada seção fica no seu arquivo (`*-section.presenter.ts`); `createSection` as cria.
+ * The contract of the Settings sections: dedicated children (pattern 9.2), all alive after the first visit (the
+ * deck keeps what was typed when going back to a section). None has a parameter of its own: the active section belongs to the owner.
+ * Each section lives in its own file (`*-section.presenter.ts`); `createSection` creates them.
  */
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
 import { type SettingsSectionScope } from './section.scope';
@@ -11,14 +11,14 @@ import type { SettingsPresenter } from './settings.presenter';
 
 export const message = (caught: unknown) => (caught instanceof Error ? caught.message : String(caught));
 
-/** O contrato da seção com o dono. */
+/** The section's contract with the owner. */
 export abstract class SectionPresenter<S extends SettingsSectionScope = SettingsSectionScope> extends ChildPresenter<SettingsPresenter, S> {
   protected pending = 0;
-  /** Assinatura do que está em mãos (a unidade, para as seções que dependem dela); no diário (regra 18). */
+  /** Signature of what is at hand (the unit, for the sections that depend on it); in the journal (rule 18). */
   private readonly loaded: (value?: string) => string;
 
   protected constructor(owner: SettingsPresenter, create: () => S) {
-    // objeto novo: fora do diário do flip (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (NEW_SCOPE_NOTE in modules/links.ts)
     super(owner, untracked(create));
     untracked(() => {
       this.scope.onRetry = this.action(async () => this.reload());
@@ -27,7 +27,7 @@ export abstract class SectionPresenter<S extends SettingsSectionScope = Settings
     this.loaded = Scope.property(this.scope, '');
   }
 
-  /** A seção passou a ser a ativa (ou o dono passou pelo caminho): carrega o que falta, depois do commit. */
+  /** The section became the active one (or the owner passed through the path): loads what is missing, after the commit. */
   activate(): void {
     if (this.signature() === this.loaded()) return;
     this.loaded(this.signature());
@@ -36,7 +36,7 @@ export abstract class SectionPresenter<S extends SettingsSectionScope = Settings
     this.afterCommit(() => this.load());
   }
 
-  /** Recarrega (quem mudou os dados chama). */
+  /** Reloads (whoever changed the data calls it). */
   reload(): void {
     this.loaded(this.signature());
     this.scope.loading = true;

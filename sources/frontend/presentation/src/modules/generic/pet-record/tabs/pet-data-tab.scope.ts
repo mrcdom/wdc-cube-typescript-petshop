@@ -1,25 +1,25 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da aba "Dados" da ficha do pet: o cadastro (novo ou alteração).
+ * Scope of the "Data" tab of the pet record: the registration (new or update).
  */
 import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { AnimalSize } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
 import type { CustomerPickerScope } from '../../../../components/customer-picker/customer-picker.scope';
-import { SIZE_CODES, SIZE_LABELS, SPECIES_IDS, SPECIES_LABELS } from '../../../concrete/restricted/pets/pet-vocabulary';
+import { SIZE_CODES, SIZE_LABELS, SIZE_SHORT_LABELS, SPECIES_IDS, SPECIES_LABELS } from '../../../concrete/restricted/pets/pet-vocabulary';
 
-/** Limite das alergias (o contador da view mostra "n/200"). */
+/** Limit of the allergies (the view's counter shows "n/200"). */
 export const ALLERGIES_MAX = 200;
 
-/** Uma raça para escolher. */
+/** A breed to choose. */
 export interface BreedChoice {
   id: number;
   label: string;
 }
 
-/** Aba "Dados". */
+/** "Data" tab. */
 @Observable
 export class PetDataTabScope extends Scope {
   @observe() isNew = false;
@@ -32,27 +32,27 @@ export class PetDataTabScope extends Scope {
   @observe() size: AnimalSize = 'M';
   @observe() sex: 'M' | 'F' = 'M';
   @observe() coat = '';
-  /** Nascimento, ISO (`AAAA-MM-DD`), ou vazio. */
+  /** Birth, ISO (`YYYY-MM-DD`), or empty. */
   @observe() birth = '';
   @observe() neutered = false;
   @observe() allergies = '';
-  /** Tutor fixo (cadastro na ficha do tutor, ou alteração): só para ler. */
+  /** Fixed customer (registration in the customer record, or update): read-only. */
   @observe() customerLabel = '';
-  /** Escolha do tutor (cadastro sem tutor fixo). */
+  /** Choice of the customer (registration without a fixed customer). */
   @observe() customerPicker?: CustomerPickerScope;
   @observe() customerId?: number;
   @observe() submitted = false;
   @observe() saving = false;
   @observe() dirty = false;
-  /** Falha ao salvar (mantida, regra 18). */
+  /** Failure when saving (kept, rule 18). */
   @observe({ kept: true }) error?: string;
 
   onSyncName = Scope.SYNC_ACTION_STRING;
-  /** Espécie pela posição nas escolhas. */
+  /** Species by position in the choices. */
   onSyncSpecies = Scope.SYNC_ACTION_NUMBER;
-  /** Raça pela posição nas escolhas (0 = sem raça definida). */
+  /** Breed by position in the choices (0 = no defined breed). */
   onSyncBreed = Scope.SYNC_ACTION_NUMBER;
-  /** Porte pela posição. */
+  /** Size by position. */
   onSyncSize = Scope.SYNC_ACTION_NUMBER;
   onSyncSex = Scope.SYNC_ACTION_ONE<'M' | 'F'>();
   onSyncCoat = Scope.SYNC_ACTION_STRING;
@@ -62,7 +62,7 @@ export class PetDataTabScope extends Scope {
   onSave = Scope.ASYNC_ACTION;
   onCancel = Scope.ASYNC_ACTION;
 
-  /** Nomes das espécies, na ordem. */
+  /** Species names, in order. */
   get speciesOptions(): string[] {
     return SPECIES_IDS.map((id) => SPECIES_LABELS[id]);
   }
@@ -71,7 +71,7 @@ export class PetDataTabScope extends Scope {
     return SPECIES_IDS.indexOf(this.speciesId as (typeof SPECIES_IDS)[number]);
   }
 
-  /** Nomes das raças, com "Sem raça definida" na frente. */
+  /** Breed names, with "Sem raça definida" in front. */
   get breedOptions(): string[] {
     return [t('pets.data.noBreed'), ...this.breeds.map((breed) => breed.label)];
   }
@@ -80,16 +80,16 @@ export class PetDataTabScope extends Scope {
     return this.breedId === null ? 0 : this.breeds.findIndex((breed) => breed.id === this.breedId) + 1;
   }
 
-  /** Nomes dos portes. */
+  /** Size names. */
   get sizeOptions(): string[] {
-    return SIZE_CODES.map((code) => t('pets.data.sizeOption', { label: SIZE_LABELS[code], code }));
+    return SIZE_CODES.map((code) => t('pets.data.sizeOption', { label: SIZE_LABELS[code], code: SIZE_SHORT_LABELS[code] }));
   }
 
   get sizeIndex(): number {
     return SIZE_CODES.indexOf(this.size);
   }
 
-  /** Nascimento como data (o campo de data trabalha com `Date`). */
+  /** Birth as a date (the date field works with `Date`). */
   get birthDate(): Date | null {
     return this.birth ? new Date(`${this.birth}T12:00:00`) : null;
   }
@@ -110,7 +110,7 @@ export class PetDataTabScope extends Scope {
     return this.birth && this.birth > Clock.INSTANCE.today() ? t('pets.data.birthFuture') : undefined;
   }
 
-  /** Dá para salvar. */
+  /** Can save. */
   get valid(): boolean {
     return !!this.name.trim() && !!this.speciesId && (!this.isNew || this.customerId !== undefined) && !this.birthError;
   }

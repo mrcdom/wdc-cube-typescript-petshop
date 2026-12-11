@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `products` (subcaminho do pacote).
+ * Public surface of the `products` area (package subpath).
  */
 export * from './catalog-format';
 export { productQuery, type ProductFilters } from './products.query';

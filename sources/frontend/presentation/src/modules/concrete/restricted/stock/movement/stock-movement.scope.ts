@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/stock/movement`: o produto (escolhido aqui ou vindo do endereço), o tipo e a
- * quantidade, o saldo que vai ficar e os últimos movimentos do produto na unidade.
+ * Scope of `/store/stock/movement`: the product (chosen here or coming from the address), the kind and the
+ * quantity, the balance that will remain and the product's latest movements in the unit.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -10,7 +10,7 @@ import { ProductPickerScope } from '../../../../../components/product-picker/pro
 import { formatQuantity } from '../../products/catalog-format';
 import { MOVEMENT_KINDS, type MovementKind } from './stock-movement.key';
 
-/** Nome de cada tipo de movimento. */
+/** Name of each movement kind. */
 export const MOVEMENT_LABELS: Record<MovementKind, string> = {
   get in() {
     return t('stock.movement.kinds.in');
@@ -23,28 +23,28 @@ export const MOVEMENT_LABELS: Record<MovementKind, string> = {
   },
 };
 
-/** Um movimento recente, pronto para leitura. */
+/** A recent movement, ready for display. */
 export interface MovementRow {
   id: number;
   at: string;
   kindLabel: string;
   /** "+12", "-3". */
   quantity: string;
-  /** Saída do estoque. */
+  /** Outflow from the stock. */
   negative: boolean;
 }
 
-/** Diálogo de movimento de estoque. */
+/** Stock movement dialog. */
 @Observable
 export class StockMovementScope extends Scope {
   @observe() title = t('stock.movement.title');
-  /** Produto (do endereço). */
+  /** Product (from the address). */
   @observe() product?: number;
   @observe() productName = '';
   @observe() sku = '';
   @observe() imageUrl = '';
   @observe() unitName = '';
-  /** Quantidade em estoque na unidade, antes do movimento. */
+  /** Quantity in stock in the unit, before the movement. */
   @observe() current = 0;
   @observe() minimum = 0;
   @observe() kind: MovementKind = 'in';
@@ -52,29 +52,29 @@ export class StockMovementScope extends Scope {
   @observe() loading = false;
   @observe() saving = false;
   @observe() submitted = false;
-  /** Falha da gravação (fica, mesmo se um flip falhar: regra 18). */
+  /** Save failure (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) failure?: string;
   @observe() recent: MovementRow[] = [];
-  /** O seletor de produto (quando o produto não veio escolhido). */
+  /** The product picker (when the product did not come chosen). */
   @observe() picker?: ProductPickerScope;
 
   readonly kinds = MOVEMENT_KINDS;
   readonly kindLabels = MOVEMENT_KINDS.map((kind) => MOVEMENT_LABELS[kind]);
 
-  /** Escolhe o tipo (índice em {@link kinds}); o tipo vai ao endereço. */
+  /** Picks the kind (index in {@link kinds}); the kind goes to the address. */
   onPickKind = Scope.ASYNC_ACTION_NUMBER;
   onSyncQuantity = Scope.SYNC_ACTION_STRING;
-  /** Troca o produto (volta ao seletor). */
+  /** Switches the product (back to the picker). */
   onChangeProduct = Scope.ASYNC_ACTION;
   onSave = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta ao estoque). */
+  /** Closes the dialog (back to the stock). */
   onClose = Scope.ASYNC_ACTION;
 
   get kindIndex(): number {
     return MOVEMENT_KINDS.indexOf(this.kind);
   }
 
-  /** A quantidade digitada, com o sinal do tipo (o ajuste aceita negativo). */
+  /** The typed quantity, with the kind's sign (the adjustment accepts negatives). */
   get delta(): number | undefined {
     const text = this.quantityText.trim();
     if (!/^-?\d{1,6}$/.test(text)) return undefined;
@@ -92,7 +92,7 @@ export class StockMovementScope extends Scope {
     return null;
   }
 
-  /** O que fica no estoque depois do movimento. */
+  /** What remains in stock after the movement. */
   get resultLabel(): string {
     const delta = this.delta;
     if (delta === undefined) return t('stock.movement.inStock', { qty: formatQuantity(this.current) });

@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da aba "Vacinas" da ficha do pet: a carteira de vacinação, editada linha a linha e salva de
- * uma vez.
+ * Scope of the "Vaccines" tab of the pet record: the vaccination card, edited row by row and saved
+ * at once.
  */
 import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { dateOfIso } from './pet-dates';
 
-/** Situação da próxima dose. */
+/** Status of the next dose. */
 export type DoseStatus = 'up_to_date' | 'due_soon' | 'overdue' | 'no_booster';
 
-/** Uma linha da carteira, como a grade a devolve ao confirmar. */
+/** A row of the card, as the grid returns it on confirming. */
 export interface VaccineInput {
-  /** Identidade da linha (`v12` gravada, `n3` nova). */
+  /** Row identity (`v12` saved, `n3` new). */
   key: string;
   name: string;
   date: Date | null;
@@ -21,32 +21,32 @@ export interface VaccineInput {
   next: Date | null;
 }
 
-/** Uma vacina da carteira. */
+/** A vaccine of the card. */
 @Observable
 export class VaccineRowScope extends Scope {
-  /** Id gravado (ou `undefined` numa linha nova). */
+  /** Saved id (or `undefined` on a new row). */
   @observe() id?: number;
   @observe() name = '';
-  /** Aplicação, ISO. */
+  /** Application, ISO. */
   @observe() date = '';
   @observe() batch = '';
-  /** Próxima dose, ISO ou vazio. */
+  /** Next dose, ISO or empty. */
   @observe() next = '';
   @observe() status: DoseStatus = 'no_booster';
   @observe() statusLabel = '';
 
-  /** Aplicação como data (para o campo de data da grade). */
+  /** Application as a date (for the grid's date field). */
   get dateValue(): Date | null {
     return dateOfIso(this.date);
   }
 
-  /** Próxima dose como data. */
+  /** Next dose as a date. */
   get nextValue(): Date | null {
     return dateOfIso(this.next);
   }
 }
 
-/** Aba "Vacinas". */
+/** "Vaccines" tab. */
 @Observable
 export class PetVaccinesTabScope extends Scope {
   @observe() rows: VaccineRowScope[] = [];
@@ -55,23 +55,23 @@ export class PetVaccinesTabScope extends Scope {
   @observe() dirty = false;
   @observe() saving = false;
   @observe() error?: string;
-  /** Falha ao salvar (mantida, regra 18). */
+  /** Failure when saving (kept, rule 18). */
   @observe({ kept: true }) saveError?: string;
 
-  /** A grade confirmou uma linha (nova ou alterada). */
+  /** The grid confirmed a row (new or changed). */
   onCommitRow = Scope.ASYNC_ACTION_ONE<VaccineInput>();
-  /** A grade excluiu uma linha. */
+  /** The grid deleted a row. */
   onDeleteRow = Scope.ASYNC_ACTION_STRING;
   /** Salva a carteira. */
   onSave = Scope.ASYNC_ACTION;
-  /** Desfaz o que não foi salvo. */
+  /** Undoes what was not saved. */
   onDiscard = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;
 
-  /** Nomes de vacinas comuns (sugestões do campo). */
+  /** Common vaccine names (suggestions for the field). */
   readonly suggestions = ['V8', 'V10', 'Antirrábica', 'Gripe canina', 'Giárdia', 'Leishmaniose', 'V4 felina', 'V5 felina', 'FeLV'];
 
-  /** Confere uma linha antes de a grade aceitar; devolve a falha, ou `undefined`. Não muda nada. */
+  /** Checks a row before the grid accepts it; returns the failure, or `undefined`. Changes nothing. */
   check(input: Pick<VaccineInput, 'name' | 'date' | 'next'>): string | undefined {
     if (!input.name.trim()) return t('pets.vaccines.nameRequired');
     if (!input.date) return t('pets.vaccines.dateRequired');

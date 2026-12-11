@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/cash/withdrawal` (Sangria): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/cash/withdrawal` (Withdrawal): the place and the names it reads and writes.
  */
 import type { RootPresenter } from '../../../../root.presenter';
 import { CashKeys } from '../cash.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'cy'.
+// No names of its own for now; prefix reserved in the plan: 'cy'.
 
-/** Keys de `/store/cash/withdrawal`. */
+/** Keys of `/store/cash/withdrawal`. */
 export class CashWithdrawalKeys extends CashKeys {
   static override readonly place = CashKeys.place.child('withdrawal', async (app: RootPresenter) => {
     const { CashWithdrawalPresenter } = await import('./cash-withdrawal.presenter');

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scopes de `/store/schedule`: a tela, as colunas (profissionais no dia, dias na semana) e os cartões
- * dos atendimentos.
+ * Scopes of `/store/schedule`: the screen, the columns (professionals in the day, days in the week) and the
+ * visit cards.
  */
 import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -10,60 +10,60 @@ import { formatMoney, type VisitStatus } from '../../../../domain/index';
 import type { ScheduleKind, ScheduleViewMode } from './schedule.key';
 import { durationLabel, longDateLabel, rangeLabel, VISIT_STATUS_LABELS, weekLabel } from './schedule-time';
 
-/** Uma opção de escolha (filtro, legenda). */
+/** A choice option (filter, legend). */
 export interface ScheduleOption<T> {
-  /** O valor (`undefined` = todos). */
+  /** The value (`undefined` = all). */
   value: T | undefined;
-  /** Texto. */
+  /** Text. */
   label: string;
-  /** Cor (legenda dos tipos). */
+  /** Color (kinds legend). */
   color?: string;
 }
 
-/** Um item do menu de um cartão: a próxima situação possível. */
+/** An item of a card's menu: the next possible status. */
 export interface StatusStep {
-  /** A situação a que leva. */
+  /** The status it leads to. */
   status: VisitStatus;
-  /** O verbo ("Confirmar presença"). */
+  /** The verb ("Confirmar presença"). */
   label: string;
 }
 
-/** Cartão de um atendimento na agenda. */
+/** Card of a visit in the schedule. */
 @Observable
 export class VisitCardScope extends Scope {
-  /** Id do atendimento (também a `identity`). */
+  /** Visit id (also the `identity`). */
   @observe() id = 0;
   @observe() petName = '';
   @observe() customerName = '';
   @observe() professionalName = '';
   @observe() serviceNames: string[] = [];
-  /** Início e fim, ISO. */
+  /** Start and end, ISO. */
   @observe() start = '';
   @observe() end = '';
-  /** Minutos desde a meia-noite do início e do fim (a geometria da view). */
+  /** Minutes since midnight of the start and of the end (the view's geometry). */
   @observe() startMinute = 0;
   @observe() endMinute = 0;
-  /** Faixa do cartão entre os sobrepostos da coluna, e quantas faixas há. */
+  /** The card's lane among the column's overlapping ones, and how many lanes there are. */
   @observe() lane = 0;
   @observe() lanes = 1;
   @observe() status: VisitStatus = 'scheduled';
-  /** Cor do tipo de serviço. */
+  /** Color of the service kind. */
   @observe() color = '#888888';
-  /** Valor em centavos. */
+  /** Amount in cents. */
   @observe() price = 0;
   @observe() notes = '';
-  /** Endereço da foto do pet. */
+  /** Address of the pet's photo. */
   @observe() photoUrl = '';
-  /** Pode ser arrastado (agendado ou confirmado, e quem vê pode remarcar). */
+  /** Can be dragged (scheduled or confirmed, and whoever sees it can reschedule). */
   @observe() movable = false;
-  /** Remarcação enviada e ainda sem resposta (o cartão já está no lugar novo). */
+  /** Rescheduling sent and still without a response (the card is already in the new spot). */
   @observe() pending = false;
-  /** As próximas situações, para o menu do cartão. */
+  /** The next statuses, for the card's menu. */
   @observe() steps: StatusStep[] = [];
 
-  /** Abre o atendimento (diálogo). */
+  /** Opens the visit (dialog). */
   onOpen = Scope.ASYNC_ACTION;
-  /** Avança a situação. */
+  /** Advances the status. */
   onAdvance = Scope.ASYNC_ACTION_ONE<VisitStatus>();
 
   /** "09:00". */
@@ -71,7 +71,7 @@ export class VisitCardScope extends Scope {
     return this.start.slice(11, 16);
   }
 
-  /** "04/12 09:00" (lembretes: hoje e amanhã juntos). */
+  /** "04/12 09:00" (reminders: today and tomorrow together). */
   get dayTimeLabel(): string {
     return `${this.start.slice(8, 10)}/${this.start.slice(5, 7)} ${this.startLabel}`;
   }
@@ -97,95 +97,95 @@ export class VisitCardScope extends Scope {
     return durationLabel(this.endMinute - this.startMinute);
   }
 
-  /** Id do arraste (o alvo aceita `^visita-`). */
+  /** Drag id (the target accepts `^visit-`). */
   get dragId(): string {
-    return `visita-${this.id}`;
+    return `visit-${this.id}`;
   }
 }
 
-/** Uma coluna da agenda: um profissional (visão dia) ou um dia (visão semana). */
+/** A schedule column: a professional (day view) or a day (week view). */
 @Observable
 export class ScheduleColumnScope extends Scope {
   @observe() title = '';
   @observe() subtitle = '';
-  /** Coluna de hoje (realce). */
+  /** Today's column (highlight). */
   @observe() today = false;
-  /** A unidade está fechada neste dia. */
+  /** The unit is closed on this day. */
   @observe() closed = false;
   @observe() cards: VisitCardScope[] = [];
-  /** Aceita cartões soltos. */
+  /** Accepts dropped cards. */
   @observe() droppable = true;
-  /** O dia da coluna (ISO) e o profissional (visão dia; na semana, quem já atende fica). */
+  /** The column's day (ISO) and the professional (day view; in the week, whoever already serves stays). */
   @observe() day = '';
   @observe() professionalId?: number;
 
-  /** O subtítulo, ou a contagem de atendimentos. */
+  /** The subtitle, or the visit count. */
   get caption(): string {
     if (this.subtitle) return this.subtitle;
     return t('schedule.visits', { count: this.cards.length });
   }
 
-  /** Um cartão (pelo id) solto na coluna, no minuto do dia dado (a view converte a posição). */
+  /** A card (by id) dropped on the column, at the given minute of the day (the view converts the position). */
   onDropVisit = Scope.ASYNC_ACTION_TWO<number, number>();
 }
 
-/** Tela agenda (`/store/schedule`). */
+/** Schedule screen (`/store/schedule`). */
 @Observable
 export class ScheduleScope extends Scope {
   @observe() title = t('schedule.title');
-  /** Data (do endereço; `undefined` = hoje). */
+  /** Date (from the address; `undefined` = today). */
   @observe() date?: string;
-  /** Visão (do endereço). */
+  /** View (from the address). */
   @observe() view: ScheduleViewMode = 'day';
-  /** Profissional (do endereço). */
+  /** Professional (from the address). */
   @observe() professional?: number;
-  /** Tipo (do endereço). */
+  /** Kind (from the address). */
   @observe() kind?: ScheduleKind;
-  /** Hoje (data local), para o realce e o "Hoje". */
+  /** Today (local date), for the highlight and the "Today". */
   @observe() today = '';
 
   @observe() loading = false;
-  /** Carga que falhou (a tela mostra no lugar da grade). */
+  /** Load that failed (the screen shows it in place of the grid). */
   @observe() failure = '';
-  /** Início e fim da grade, em minutos desde a meia-noite (o horário da unidade). */
+  /** Start and end of the grid, in minutes since midnight (the unit's hours). */
   @observe() dayStart = 8 * 60;
   @observe() dayEnd = 18 * 60;
   @observe() columns: ScheduleColumnScope[] = [];
-  /** Hospedagens do dia (visão dia): o dia todo, fora da grade de horários. */
+  /** Boarding of the day (day view): the whole day, outside the time grid. */
   @observe() lodging: VisitCardScope[] = [];
-  /** Opções dos filtros. */
+  /** Filter options. */
   @observe() professionals: ScheduleOption<number>[] = [];
   @observe() kinds: ScheduleOption<ScheduleKind>[] = [];
-  /** Quem vê pode filtrar por profissional (banho e tosa só vê a própria agenda). */
+  /** Whoever sees it can filter by professional (a groomer sees only their own schedule). */
   @observe() canFilterProfessional = true;
-  /** Quem vê pode agendar. */
+  /** Whoever sees it can book. */
   @observe() canCreate = false;
   @observe() total = 0;
   @observe() cancelled = 0;
-  /** Lembretes: atendimentos de hoje e amanhã ainda não confirmados. */
+  /** Reminders: visits of today and tomorrow not yet confirmed. */
   @observe() reminders: VisitCardScope[] = [];
-  /** A janela de lembretes está aberta (preferência da sessão da tela, fora do endereço). */
+  /** The reminders window is open (a preference of the screen's session, out of the address). */
   @observe() remindersOpen = false;
 
   onPickDate = Scope.ASYNC_ACTION_STRING;
-  /** Anda um dia (ou uma semana) para frente (+1) ou para trás (-1). */
+  /** Steps one day (or one week) forward (+1) or back (-1). */
   onShift = Scope.ASYNC_ACTION_NUMBER;
   onToday = Scope.ASYNC_ACTION;
   onPickView = Scope.ASYNC_ACTION_ONE<ScheduleViewMode>();
-  /** Índice nas opções de profissional (0 = todos). */
+  /** Index in the professional options (0 = all). */
   onPickProfessional = Scope.ASYNC_ACTION_NUMBER;
-  /** Índice nas opções de tipo (0 = todos). */
+  /** Index in the kind options (0 = all). */
   onPickKind = Scope.ASYNC_ACTION_NUMBER;
   onNew = Scope.ASYNC_ACTION;
   onRefresh = Scope.ASYNC_ACTION;
   onToggleReminders = Scope.ASYNC_ACTION;
 
-  /** A data mostrada (a do endereço, ou hoje). */
+  /** The date shown (the address's, or today). */
   get shownDate(): string {
     return this.date ?? this.today;
   }
 
-  /** "sexta-feira, 4 de dezembro de 2026", ou a semana. */
+  /** "sexta-feira, 4 de dezembro de 2026", or the week. */
   get dateLabel(): string {
     const date = this.shownDate;
     if (!date) return '';

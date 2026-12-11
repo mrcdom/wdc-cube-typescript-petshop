@@ -1,16 +1,16 @@
 /*
- * PDV: o fluxo "vender" com F5 no meio.
+ * POS: the "sell" flow with an F5 in the middle.
  */
 import { ApiError } from 'petshop-frontend-presentation/domain';
 import { PosPaymentScope, PosReceiptScope, PosScope } from 'petshop-frontend-presentation/pos';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screenOf } from './harness';
-import { draft, RACAO, lastServer, fakeServer, start } from './pos.fixture';
+import { draft, DOG_FOOD, lastServer, fakeServer, start } from './pos.fixture';
 
 afterEach(() => vi.restoreAllMocks());
-describe('PDV: vender', () => {
-  it('carrinho → pagamento (Pix) → autorização → recibo → nova venda', async () => {
-    const server = fakeServer(draft(15, [RACAO]));
+describe('POS: selling', () => {
+  it('cart → payment (Pix) → authorization → receipt → new sale', async () => {
+    const server = fakeServer(draft(15, [DOG_FOOD]));
     const { pay, task: wait } = server;
     server.receipt.mockResolvedValue('<html><body>Recibo nº 15</body></html>');
     const h = await start('/store/pos?pva=15');
@@ -22,7 +22,7 @@ describe('PDV: vender', () => {
     const payment = h.scope.dialog as PosPaymentScope;
     expect(payment).toBeInstanceOf(PosPaymentScope);
     expect(payment.total).toBe(25980);
-    expect(payment.canConfirm).toBe(false); // sem forma
+    expect(payment.canConfirm).toBe(false); // no method
     expect(screenOf(h)).toBe(pos);
 
     await payment.onSelectMethod(1); // Pix
@@ -45,26 +45,26 @@ describe('PDV: vender', () => {
     await h.settle();
     expect(h.history.token).toBe('/store/pos');
     expect(h.scope.dialog).toBeUndefined();
-    // o carrinho não foi buscado de novo ao abrir e fechar os diálogos (regra 17)
-    expect(server.get).toHaveBeenCalledTimes(2); // o PDV e o pagamento, uma vez cada
+    // the cart was not fetched again when opening and closing the dialogs (rule 17)
+    expect(server.get).toHaveBeenCalledTimes(2); // the POS and the payment, once each
     h.release();
   });
 
-  it('F5 no meio da autorização: a venda já paga leva ao recibo', async () => {
-    fakeServer(draft(15, [RACAO], 'paid'));
+  it('F5 in the middle of the authorization: the already paid sale leads to the receipt', async () => {
+    fakeServer(draft(15, [DOG_FOOD], 'paid'));
     lastServer.receipt.mockResolvedValue('<p>Recibo</p>');
     const h = await start('/store/pos/payment?pva=15&pga=credit');
     expect(h.history.token).toBe('/store/pos/receipt?pza=15');
     expect(h.scope.dialog).toBeInstanceOf(PosReceiptScope);
-    // o PDV atrás do recibo: carrinho vazio, sem o aviso de "venda já paga" sobre a venda que acabou de sair
+    // the POS behind the receipt: empty cart, without the "sale already paid" notice about the sale that just left
     const pos = screenOf(h) as PosScope;
     expect(pos.sale).toBeUndefined();
     expect(pos.notice).toBe('');
     h.release();
   });
 
-  it('cartão recusado: o aviso fica no diálogo, e o carrinho continua', async () => {
-    fakeServer(draft(15, [{ ...RACAO, quantity: 1, price: 10013, subtotal: 10013 }]));
+  it('card declined: the notice stays in the dialog, and the cart remains', async () => {
+    fakeServer(draft(15, [{ ...DOG_FOOD, quantity: 1, price: 10013, subtotal: 10013 }]));
     lastServer.pay.mockResolvedValue({ taskId: 8 });
     lastServer.task.mockResolvedValue({ id: 8, kind: 'payment', progress: 1, done: true, error: 'Cartão recusado pela operadora.' });
     const h = await start('/store/pos/payment?pva=15&pga=credit');
@@ -81,8 +81,8 @@ describe('PDV: vender', () => {
     h.release();
   });
 
-  it('dinheiro: troco calculado; sem caixa aberto, o servidor recusa e o aviso aparece', async () => {
-    fakeServer(draft(15, [RACAO]));
+  it('cash: change calculated; with no open register, the server refuses and the notice shows', async () => {
+    fakeServer(draft(15, [DOG_FOOD]));
     lastServer.pay.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Não há caixa aberto hoje nesta unidade.' }));
     const h = await start('/store/pos/payment?pva=15&pga=cash');
     const payment = h.scope.dialog as PosPaymentScope;
@@ -97,7 +97,7 @@ describe('PDV: vender', () => {
     h.release();
   });
 
-  it('pagamento sem venda no endereço avisa; fechar volta ao PDV', async () => {
+  it('payment with no sale in the address warns; closing goes back to the POS', async () => {
     fakeServer();
     const h = await start('/store/pos/payment');
     const payment = h.scope.dialog as PosPaymentScope;

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/customers/detail` (Ficha do tutor): o cabeçalho do tutor e as abas (filhos
- * dedicados, padrão 9.2: a aba ativa é parâmetro, `cfb`). Oferece um slot de dentro à ficha do pet
- * (`ficha/pet`, montagem do genérico), que se desenha no lugar das abas.
+ * Presenter of `/store/customers/detail` (Customer record): the customer header and the tabs (dedicated
+ * children, pattern 9.2: the active tab is a parameter, `cfb`). Offers an inner slot to the pet record
+ * (`detail/pet`, mount of the generic one), which draws itself in place of the tabs.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -23,27 +23,27 @@ import { CustomerPetKeys } from './pet/customer-pet.key';
 import { apiSession } from '../../../../../infra/index';
 import { CustomerGet, type CustomerRow } from 'petshop-shared-api';
 
-/** Perfis que excluem tutores. */
+/** Profiles that delete customers. */
 const DELETERS = ['manager', 'receptionist'];
 
-/** Tela ficha do tutor. */
+/** Customer record screen. */
 export class CustomerDetailPresenter extends CubePresenter<RootPresenter, CustomerDetailScope> {
   private readonly childSlot: ScopeSlot = (scope) => {
     this.scope.child = scope ?? undefined;
   };
-  // As abas vivas: todas ficam (voltar a uma aba é instantâneo). Num Scope.property, trocado e nunca
-  // mudado no lugar: um flip que falha devolve o mapa (regra 18). As abas são ChildPresenter: saem
-  // com a ficha sem laço no release.
+  // The live tabs: all of them stay (going back to a tab is instant). In a Scope.property, replaced and never
+  // changed in place: a failed flip gives the map back (rule 18). The tabs are ChildPresenter: they leave
+  // with the record without a loop in release.
   private readonly tabs = Scope.property(this.scope, new Map<CustomerTab, CustomerTabPresenter>());
-  /** Ficha de pedido: só conta para cima (regra 6). */
+  /** Request ticket: only counts up (rule 6). */
   private pending = 0;
-  /** De qual tutor é o cabeçalho em mãos (ou em curso). */
+  /** Which customer the header at hand (or in progress) belongs to. */
   private loadedFor: number | undefined;
-  /** O tutor em mãos (num Scope.property: o flip que falha o devolve, regra 18). */
+  /** The customer at hand (in a Scope.property: the failed flip gives it back, rule 18). */
   private readonly row = Scope.property<CustomerRow | undefined>(this.scope, undefined);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CustomerDetailScope()),
@@ -52,8 +52,8 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, last: boolean): Promise<boolean> {
     const keys = new CustomerDetailKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1); numa local, porque o mesmo nome passa
-    // adiante, ao nível de baixo (keys.parentSlot = this.childSlot)
+    // on every call: the level above decides the slot (rule 1); in a local, because the same name is passed
+    // on, to the level below (keys.parentSlot = this.childSlot)
     const parentSlot = keys.parentSlot;
     if (initialization) {
       this.scope.onSelectTab = this.action(this.onSelectTab);
@@ -68,12 +68,12 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     if (customerId === undefined) {
       this.scope.error = t('customers.detail.missing');
     } else if (customerId !== this.loadedFor) {
-      // outro tutor: o cabeçalho vem da linha clicada, se houver; o resto chega depois. As abas do
-      // tutor anterior saem (liberadas quando o flip confirmar) e as do novo nascem vazias.
+      // another customer: the header comes from the clicked row, if any; the rest arrives later. The previous
+      // customer's tabs leave (released when the flip commits) and the new one's are born empty.
       const row = keys.row?.id === customerId ? keys.row : undefined;
       this.row(row);
       this.showHeader(row);
-      this.scope.error = undefined; // a falha era do tutor anterior
+      this.scope.error = undefined; // the failure was the previous customer's
       if (this.loadedFor !== undefined) {
         const old = [...this.tabs().values()];
         this.tabs(new Map());
@@ -95,7 +95,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     parentSlot(this.scope);
     await this.activate(keys.tab, keys);
 
-    // o slot de dentro é só da ficha do pet; um diálogo da ficha não o usa, e a ficha do pet sai dele
+    // the inner slot belongs only to the pet record; a dialog of the record does not use it, and the pet record leaves it
     if (!intent.place.contains(CustomerPetKeys.place)) this.childSlot(undefined);
     if (!last) {
       keys.parentSlot = this.childSlot;
@@ -111,12 +111,12 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     this.tabs().get(this.scope.tab)?.publishParameters(keys);
   }
 
-  /** O tutor da ficha. */
+  /** The record's customer. */
   get customerId(): number | undefined {
     return this.scope.customer;
   }
 
-  /** O tutor mudou (salvo na aba Dados): o cabeçalho e as abas seguem. Escreve direto (vez de quem chama). */
+  /** The customer changed (saved on the Data tab): the header and the tabs follow. Writes directly (the caller's turn). */
   showCustomer(row: CustomerRow): void {
     this.row(row);
     this.showHeader(row);
@@ -124,8 +124,8 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
   }
 
   /**
-   * Um pet do tutor foi salvo (pela ficha do pet, de dentro de uma ação dela): recarrega os pets e a
-   * contagem do cabeçalho. Voltar sem salvar não chama (regra 17).
+   * A pet of the customer was saved (by the pet record, from inside one of its actions): reloads the pets and the
+   * header count. Going back without saving does not call it (rule 17).
    */
   async petSaved(): Promise<void> {
     const pets = this.tabs().get('pets') as CustomerPetsTabPresenter | undefined;
@@ -134,18 +134,18 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     if (id !== undefined) this.showCustomer((await new CustomerGet().id(id).run(apiSession())).customer);
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectTab(tab: CustomerTab): Promise<void> {
     if (tab === this.scope.tab && !this.scope.child) return;
-    // com a ficha do pet aberta, a aba leva de volta à ficha do tutor (outro place)
+    // with the pet record open, the tab leads back to the customer record (another place)
     if (this.scope.child) {
       const keys = new CustomerDetailKeys(this.app);
       keys.tab = tab;
       await keys.flip();
       return;
     }
-    await this.activate(tab, new CustomerDetailKeys(this.app)); // mesmo place: sem flip
+    await this.activate(tab, new CustomerDetailKeys(this.app)); // same place: no flip
     this.updateHistory(); // a identidade mudou (regra 7)
   }
 
@@ -168,14 +168,14 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     }
   }
 
-  // :: Abas
+  // :: Tabs
 
   private async activate(tab: CustomerTab, keys: CustomerDetailKeys): Promise<void> {
     let presenter = this.tabs().get(tab);
     const created = !presenter;
     if (!presenter) {
       presenter = this.createTab(tab);
-      const tabs = new Map(this.tabs()); // trocado, nunca mudado no lugar
+      const tabs = new Map(this.tabs()); // replaced, never changed in place
       tabs.set(tab, presenter);
       this.tabs(tabs);
       const row = this.row();
@@ -197,7 +197,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     }
   }
 
-  // :: Carga do tutor
+  // :: Loading the customer
 
   private begin(customerId: number): number {
     this.loadedFor = customerId;

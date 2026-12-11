@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/pets/detail`: montagem do genérico pet-record no conceito de pets.
+ * Keys of `/store/pets/detail`: mount of the generic pet-record in the pets concept.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import { PET_RECORD_TABS, type PetRecordKeys, type PetRecordTab } from '../../../../generic/pet-record/pet-record.contract';
@@ -9,31 +9,31 @@ import type { RootPresenter } from '../../../../root.presenter';
 import { PetsKeys } from '../pets.key';
 import type { PetRow } from 'petshop-shared-api';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pf';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Pet. */
   petId: `${PREFIX}a`,
-  /** Aba da ficha do pet. */
+  /** Tab of the pet record. */
   recordTab: `${PREFIX}b`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A linha do pet já em mãos (quem abriu a ficha a passa). */
+  /** The pet row already at hand (whoever opened the record passes it). */
   pet: `${PREFIX}c`,
 } as const;
 
-/** Keys de `/store/pets/detail` (prova o contrato do genérico com `implements`). */
+/** Keys of `/store/pets/detail` (proves the generic contract with `implements`). */
 export class PetDetailKeys extends PetsKeys implements PetRecordKeys {
   static override readonly place = PetsKeys.place.child('detail', async (app: RootPresenter) => {
     const { PetDetailPresenter } = await import('./pet-detail.presenter');
     return new PetDetailPresenter(app);
   });
 
-  /** Pet: id positivo, ou `undefined`. */
+  /** Pet: positive id, or `undefined`. */
   get petId(): number | undefined {
     return readId(this._intent.getParameterAsString(P.petId));
   }
@@ -42,7 +42,7 @@ export class PetDetailKeys extends PetsKeys implements PetRecordKeys {
     this._intent.setParameter(P.petId, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`summary`) fica fora do endereço. */
+  /** Tab: closed choice; the default (`summary`) stays out of the address. */
   get recordTab(): PetRecordTab {
     return readChoice(this._intent.getParameterAsString(P.recordTab), PET_RECORD_TABS) ?? PET_RECORD_TABS[0];
   }
@@ -51,7 +51,7 @@ export class PetDetailKeys extends PetsKeys implements PetRecordKeys {
     this._intent.setParameter(P.recordTab, value !== PET_RECORD_TABS[0] ? value : undefined);
   }
 
-  /** A linha do pet (atributo), quando quem abriu a ficha já a tinha. */
+  /** The pet row (attribute), when whoever opened the record already had it. */
   get pet(): PetRow | undefined {
     return this._intent.attributes.get(A.pet) as PetRow | undefined;
   }

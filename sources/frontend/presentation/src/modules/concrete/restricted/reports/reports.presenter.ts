@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/reports` (Relatórios): uma aba por relatório (filhos dedicados, padrão 9.2), uma viva
- * de cada vez. A aba ativa e o período são parâmetros do dono; os parâmetros de cada aba são dela, escritos
- * só enquanto ela está ativa (um link abre a aba como estava).
+ * Presenter of `/store/reports` (Reports): one tab per report (dedicated children, pattern 9.2), one alive
+ * at a time. The active tab and the period are parameters of the owner; each tab's parameters are its own, written
+ * only while it is active (a link opens the tab as it was).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
@@ -16,24 +16,24 @@ import { ReportsKeys } from './reports.key';
 import { ReportsScope } from './reports.scope';
 import { DEFAULT_REPORT_PERIOD, DEFAULT_TAB, REPORT_TAB_LABELS, REPORT_TABS, type ReportTab } from './tabs';
 
-/** As abas da barra (no idioma atual: calculadas na criação da tela). */
+/** The bar's tabs (in the current language: calculated when the screen is created). */
 const tabOptions = () => REPORT_TABS.map((id) => ({ id, label: REPORT_TAB_LABELS[id] }));
 
-/** Tela relatórios. */
+/** Reports screen. */
 export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope> {
   private picker!: PeriodPickerPresenter;
 
-  // No diário (regra 18): um flip que falha devolve a aba viva, o período e a unidade.
+  // In the journal (rule 18): a failed flip gives back the live tab, the period and the unit.
   private readonly tab = Scope.property<{ id: ReportTab; presenter: ReportTabPresenter } | undefined>(this.scope, undefined);
   private readonly period = Scope.property<Period>(this.scope, DEFAULT_REPORT_PERIOD);
   private readonly unit = Scope.property(this.scope, 0);
-  /** O dia de hoje: os períodos contam a partir dele. */
+  /** Today: the periods count from it. */
   private readonly day = Scope.property(this.scope, '');
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ReportsScope()),
@@ -42,7 +42,7 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ReportsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     const shell = keys.owner;
     if (!shell || !(await shell.allowEntry('reports', intent))) return false;
 
@@ -51,10 +51,10 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
       this.scope.periodPicker = this.picker.scope;
       this.scope.tabs = tabOptions();
       this.scope.onSelectTab = this.action(this.onSelectTab);
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
-    this.day(Clock.INSTANCE.today()); // relido a cada passada: depois da meia-noite, a próxima viagem recarrega
+    this.day(Clock.INSTANCE.today()); // reread on every pass: after midnight, the next trip reloads
 
     this.period(keys.period);
     this.picker.show(keys.period);
@@ -75,21 +75,21 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
 
   override release(): void {
     this.stopWatchingDay();
-    // a aba (ChildPresenter) é liberada com o dono
+    // the tab (ChildPresenter) is released with the owner
     super.release();
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectTab(id: string): Promise<void> {
     const tab = REPORT_TABS.find((known) => known === id);
     if (!tab || tab === this.tab()?.id) return;
-    // mesmo place: sem flip (regra 7); keys do estado, sem os parâmetros da aba que sai
+    // same place: no flip (rule 7); keys from the state, without the parameters of the leaving tab
     this.activate(tab, new ReportsKeys(this.app));
     this.updateHistory();
   }
 
-  /** O dia virou com os relatórios abertos: a aba à mostra recarrega (se o seu período depende do dia). */
+  /** The day turned over with the reports open: the tab on show reloads (if its period depends on the day). */
   protected async onNewDay(today: string): Promise<void> {
     if (this.app.lastPlace !== ReportsKeys.place) return;
     this.day(today);
@@ -103,14 +103,14 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
     this.updateHistory();
   }
 
-  // :: Abas (padrão 9.2: uma viva de cada vez)
+  // :: Tabs (pattern 9.2: one alive at a time)
 
   private activate(id: ReportTab, keys: ReportsKeys): void {
     const current = this.tab();
     let presenter = current?.id === id ? current.presenter : undefined;
     if (!presenter) {
       presenter = createTab(id, this);
-      // a que sai é solta depois do commit: um flip que falha a encontra viva
+      // the one leaving is dropped after the commit: a failed flip finds it alive
       if (current) this.afterCommit(() => current.presenter.release());
       this.tab({ id, presenter });
     }

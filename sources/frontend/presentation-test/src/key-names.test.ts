@@ -1,8 +1,8 @@
 /*
- * Todo nome de parâmetro e de atributo é único no aplicativo, porque um flip passa a MESMA
- * intenção por todos os `applyParameters` do caminho: dois donos de um nome se sobrescrevem em
- * silêncio (regra 9). Cada `*.key.ts` declara os nomes em tabelas locais (`P`, `A`), todos com o
- * PREFIXO de duas letras do arquivo. Este teste tira a regra da memória de quem escreve.
+ * Every parameter and attribute name is unique in the application, because a flip passes the SAME
+ * intent through every `applyParameters` along the path: two owners of a name overwrite each other
+ * silently (rule 9). Each `*.key.ts` declares the names in local tables (`P`, `A`), all with the
+ * file's two-letter PREFIX. This test takes the rule off the writer's memory.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -35,7 +35,7 @@ function parse(path: string): KeysFile {
       else malformed.push(line);
     }
   }
-  // todo nome entregue à intenção vem de uma das tabelas
+  // every name handed to the intent comes from one of the tables
   const loose: string[] = [];
   const access = /(?:getParameter\w*|setParameter|getScopeSlot|setScopeSlot|attributes\.(?:get|set|has|delete))\(\s*([^,)]+)/g;
   for (const call of source.matchAll(access)) {
@@ -47,22 +47,22 @@ function parse(path: string): KeysFile {
 
 const files = findKeysFiles(MODULES).map(parse);
 
-describe('nomes das keys', () => {
-  it('acha os arquivos de keys (um por place)', () => {
+describe('key names', () => {
+  it('finds the keys files (one per place)', () => {
     expect(files.length).toBe(46);
   });
 
-  it.each(files)('$path: todo nome vem das tabelas do próprio arquivo', (file) => {
-    expect(file.loose, 'nomes escritos fora das tabelas P/A').toEqual([]);
-    expect(file.malformed, 'entradas fora da forma `${PREFIX}x`').toEqual([]);
-    if (file.codes.length > 0) expect(file.prefix, 'quem declara nomes precisa de PREFIX').toMatch(/^[a-z]{2}$/);
-    expect(file.codes.length, 'código local repetido').toBe(new Set(file.codes).size);
+  it.each(files)("$path: every name comes from the file's own tables", (file) => {
+    expect(file.loose, 'names written outside the P/A tables').toEqual([]);
+    expect(file.malformed, 'entries outside the `${PREFIX}x` shape').toEqual([]);
+    if (file.codes.length > 0) expect(file.prefix, 'whoever declares names needs a PREFIX').toMatch(/^[a-z]{2}$/);
+    expect(file.codes.length, 'repeated local code').toBe(new Set(file.codes).size);
   });
 
-  it('dá a cada arquivo de keys um prefixo só dele', () => {
+  it('gives each keys file a prefix of its own', () => {
     const owners = new Map<string, string[]>();
     for (const file of files) if (file.prefix) owners.set(file.prefix, [...(owners.get(file.prefix) ?? []), file.path]);
     const shared = [...owners].filter(([, paths]) => paths.length > 1);
-    expect(shared, 'prefixos usados por mais de um arquivo').toEqual([]);
+    expect(shared, 'prefixes used by more than one file').toEqual([]);
   });
 });

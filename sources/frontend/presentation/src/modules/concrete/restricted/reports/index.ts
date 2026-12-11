@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `reports` (subcaminho do pacote).
+ * Public surface of the `reports` area (package subpath).
  */
 export {
   BasketReportScope,

@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do conceito `/store/suppliers`: vazio (o conceito não desenha).
+ * Scope of the `/store/suppliers` concept: empty (the concept does not draw).
  */
 import { Observable, Scope } from 'wdc-cube';
 
-/** Scope do conceito fornecedores: não é publicado em slot nenhum. */
+/** Scope of the suppliers concept: not published in any slot. */
 @Observable
 export class SuppliersScope extends Scope {}

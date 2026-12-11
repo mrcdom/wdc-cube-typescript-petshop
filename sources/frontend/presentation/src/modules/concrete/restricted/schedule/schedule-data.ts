@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Acesso da agenda à API: a carga (referências, atendimentos e lembretes), remarcar e avançar a
- * situação. Devolve valores e não toca no scope; o presenter decide o que fazer com eles. O único
- * estado é o cache das referências (dados da API, não da tela; uma falha o esquece).
+ * Access of the schedule to the API: the load (references, visits and reminders), rescheduling and advancing the
+ * status. Returns values and does not touch the scope; the presenter decides what to do with them. The only
+ * state is the references cache (API data, not screen data; a failure forgets it).
  */
 import type { Unit, User, VisitStatus } from '../../../../domain/index';
 import { apiSession } from '../../../../infra/index';
@@ -11,14 +11,14 @@ import { PetImageGet, ServiceCategoryQuery, UnitQuery, UserQuery, VisitEventCrea
 import { queryVisits, type ScheduleQuery, type ServiceCategory, type VisitRow } from './schedule-query';
 import { addDays } from './schedule-time';
 
-/** Dados de referência: mudam pouco, carregados uma vez por tela. */
+/** Reference data: changes little, loaded once per screen. */
 export interface ScheduleReferences {
   units: Unit[];
   users: User[];
   categories: ServiceCategory[];
 }
 
-/** O que uma carga traz. */
+/** What a load brings. */
 export interface ScheduleLoaded {
   query: ScheduleQuery;
   refs: ScheduleReferences;
@@ -29,7 +29,7 @@ export interface ScheduleLoaded {
 export class ScheduleData {
   private refs: Promise<ScheduleReferences> | undefined;
 
-  /** Referências, atendimentos da consulta e lembretes (agendados de hoje e amanhã), em paralelo. */
+  /** References, visits of the query and reminders (scheduled for today and tomorrow), in parallel. */
   async load(query: ScheduleQuery, today: string): Promise<ScheduleLoaded> {
     const [refs, visits, reminders] = await Promise.all([
       this.references(),
@@ -39,17 +39,17 @@ export class ScheduleData {
     return { query, refs, visits, reminders };
   }
 
-  /** Remarca; devolve o atendimento como o servidor o gravou. */
+  /** Reschedules; returns the visit as the server saved it. */
   async move(id: number, start: string, professionalId: number): Promise<VisitRow> {
     return (await new VisitUpdate().id(id).start(start).professional(professionalId).run(apiSession())).visit;
   }
 
-  /** Avança a situação; devolve o atendimento como o servidor o gravou. */
+  /** Advances the status; returns the visit as the server saved it. */
   async advance(id: number, status: VisitStatus): Promise<VisitRow> {
     return (await new VisitEventCreate().id(id).status(status).note('').run(apiSession())).visit;
   }
 
-  /** Endereço da foto do pet. */
+  /** Address of the pet's photo. */
   photoUrl(petId: number): string {
     return new PetImageGet().id(petId).url(apiSession());
   }

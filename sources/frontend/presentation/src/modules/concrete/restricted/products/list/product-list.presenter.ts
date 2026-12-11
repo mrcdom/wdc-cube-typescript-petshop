@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/products/list`: a grade de produtos do servidor no modo controlado. Os filtros,
- * a ordem e a página são do conceito (o endereço); cada mudança volta ao conceito, atualiza o
- * endereço e pede a página, com ficha de pedido (regra 6).
+ * Presenter of `/store/products/list`: the server's product grid in controlled mode. The filters,
+ * the order and the page belong to the concept (the address); each change goes back to the concept, updates the
+ * address and requests the page, with a request ticket (rule 6).
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -23,19 +23,19 @@ import { ProductImportKeys } from './import/product-import.key';
 import { ProductListKeys } from './product-list.key';
 import { ProductListScope } from './product-list.scope';
 
-/** Lista de produtos. */
+/** Product list. */
 export class ProductListPresenter extends CubePresenter<RootPresenter, ProductListScope> {
   private concept: ProductsPresenter | undefined;
   private shell: RestrictedPresenter | undefined;
-  // a assinatura do que está na grade: voltar de um diálogo com a mesma não recarrega (regra 17)
+  // the signature of what is in the grid: coming back from a dialog with the same one does not reload (rule 17)
   private loadedFor: string | undefined;
-  // ficha de pedido: só cresce e não volta num flip que falha (regra 18)
+  // request ticket: only grows and does not come back on a failed flip (rule 18)
   private pending = 0;
-  // a última página recebida: a linha clicada viaja como atributo para a ficha
+  // the last page received: the clicked row travels as an attribute to the record
   private lastPage: Page<ProductRow> | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ProductListScope()),
@@ -44,7 +44,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ProductListKeys(this.app, intent);
-    // em toda chamada: quem decide os donos (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the owners (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
     this.shell = keys.owner;
     keys.list = this;
@@ -71,12 +71,12 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     keys.parentSlot(this.scope);
 
     if (initialization) this.afterCommit(() => this.loadLookups());
-    // a mesma consulta já na grade (volta de um diálogo): nada a buscar
+    // the same query already in the grid (coming back from a dialog): nothing to fetch
     if (this.loadedFor !== this.signature()) this.afterCommit(() => this.reload());
     return true;
   }
 
-  /** Quem mudou o catálogo avisa (importação): recarrega a página e as tabelas de apoio. */
+  /** Whoever changed the catalog notifies (import): reloads the page and the support tables. */
   refresh(): void {
     this.concept?.forget();
     this.loadLookups();
@@ -87,11 +87,11 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     return this.concept!.where;
   }
 
-  /** O estado do endereço no scope (o que a view mostra). */
+  /** The address state in the scope (what the view shows). */
   private show(where: ProductsWhere): void {
     const scope = this.scope;
-    // o campo volta à busca aplicada só quando ela muda: passar pelo caminho (abrir e fechar a
-    // importação) não apaga o que foi digitado e ainda não aplicado
+    // the field goes back to the applied search only when it changes: passing through the path (opening and closing the
+    // import) does not erase what was typed and not yet applied
     if (where.search !== scope.search) scope.searchText = where.search ?? '';
     scope.search = where.search;
     scope.category = where.category;
@@ -104,14 +104,14 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     scope.unitName = units.find((unit) => unit.id === this.shell?.unitId)?.name ?? '';
   }
 
-  /** Muda o estado (no conceito), redesenha, atualiza o endereço e pede a página. */
+  /** Changes the state (in the concept), redraws, updates the address and requests the page. */
   private go(change: Partial<ProductsWhere>): void {
     const where = { ...this.where, ...change };
-    // um filtro novo começa na primeira página
+    // a new filter starts on the first page
     if (!('page' in change)) where.page = 1;
     this.concept!.moveTo(where);
     this.show(where);
-    this.updateHistory(); // mesmo place: estado + updateHistory, sem flip (regra 7)
+    this.updateHistory(); // same place: state + updateHistory, no flip (rule 7)
     this.reload();
   }
 
@@ -154,7 +154,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     this.go({ search: undefined, category: undefined, tags: [], price: undefined, stock: undefined });
   }
 
-  /** O pedido da grade: a ordem e o tamanho mudam a primeira página; senão, vale a página pedida. */
+  /** The grid request: the order and the size change to the first page; otherwise, the requested page counts. */
   protected async onQuery(query: GridQuery): Promise<void> {
     const where = this.where;
     const sort = sortOfGrid(query.sorting, PRODUCT_SORT_FIELDS);
@@ -165,10 +165,10 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   }
 
   protected async onOpen(id: number): Promise<void> {
-    const keys = new ProductDetailKeys(this.app); // do estado: a lista volta filtrada
+    const keys = new ProductDetailKeys(this.app); // from the state: the list comes back filtered
     keys.product = id;
     const row = this.lastPage?.items.find((item) => item.id === id);
-    if (row) keys.row = row; // atributo: dado em mãos, não vai ao endereço
+    if (row) keys.row = row; // attribute: data at hand, does not go to the address
     await keys.flip();
   }
 
@@ -193,17 +193,17 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     this.refresh();
   }
 
-  /** A assinatura da consulta (filtros, ordem, página e unidade). */
+  /** The query signature (filters, order, page and unit). */
   private signature(): string {
     return JSON.stringify([this.where, this.shell?.unitId]);
   }
 
-  /** Pede a página da consulta atual; a resposta chega pela fila (`deliver`) e a mais nova vence. */
+  /** Requests the page of the current query; the response arrives through the queue (`deliver`) and the newest wins. */
   private reload(): void {
     const where = this.where;
     const signature = this.signature();
     const token = ++this.pending;
-    this.loadedFor = undefined; // até a resposta chegar, não há lista válida
+    this.loadedFor = undefined; // until the response arrives, there is no valid list
     this.scope.loading = true;
     const answer = productQuery({
       search: where.search,
@@ -221,14 +221,14 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     void this.deliver(
       answer,
       (page) => {
-        if (token !== this.pending) return; // perdeu a corrida: fica quieta
+        if (token !== this.pending) return; // lost the race: stays quiet
         this.lastPage = page;
         this.scope.rows = page.items.map((item) => productGridRow(item, new ProductImageGet().id(item.id).url(apiSession())));
         this.scope.total = page.total;
         this.scope.error = undefined;
         this.scope.loading = false;
         this.loadedFor = signature;
-        // o servidor leva uma página além da última para a última: o endereço acompanha
+        // the server takes a page beyond the last to the last: the address follows
         if (page.page + 1 !== where.page && page.total > 0) {
           const fixed = { ...this.where, page: page.page + 1 };
           this.concept!.moveTo(fixed);
@@ -246,7 +246,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     );
   }
 
-  /** Categorias e tags (do conceito, lidas uma vez). */
+  /** Categories and tags (from the concept, read once). */
   private loadLookups(): void {
     const concept = this.concept;
     if (!concept) return;
@@ -262,7 +262,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     this.scope.tags = tags.map((t) => ({ tag: t.tag, label: t.label, count: t.count, selected: this.where.tags.includes(t.tag) }));
   }
 
-  /** As tags escolhidas, marcadas na nuvem (lista nova só se mudou). */
+  /** The chosen tags, marked in the cloud (a new list only if it changed). */
   private markTags(selected: readonly string[]): void {
     const tags = this.scope.tags;
     if (tags.every((t) => t.selected === selected.includes(t.tag))) return;

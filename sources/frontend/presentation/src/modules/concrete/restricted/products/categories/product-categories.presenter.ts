@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/products/categories`: edita o modelo do catálogo (a árvore de categorias, os
- * atributos de cada uma e as relações "é um" e "compatível com") numa cópia de trabalho, desenhada
- * pelo editor de ontologia, e grava o modelo inteiro. A categoria em foco é parâmetro do endereço;
- * as posições dos conceitos no desenho são preferência do leitor (armazenamento local).
+ * Presenter of `/store/products/categories`: edits the catalog model (the category tree, the
+ * attributes of each one and the "is a" and "compatible with" relations) in a working copy, drawn
+ * by the ontology editor, and saves the whole model. The focused category is an address parameter;
+ * the positions of the concepts in the drawing are the reader's preference (local storage).
  *
- * Divisão: as operações sobre o modelo (`category-model`), o desenho (`category-graph`), as
- * preferências (`category-preferences`) e a API (`category-api`) são funções que DEVOLVEM valores;
- * só este presenter guarda o modelo e escreve no scope.
+ * Split: the operations on the model (`category-model`), the drawing (`category-graph`), the
+ * preferences (`category-preferences`) and the API (`category-api`) are functions that RETURN values;
+ * only this presenter keeps the model and writes to the scope.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -34,19 +34,19 @@ import { readGraphView, readPositions, writeGraphView, writePositions } from './
 import { ProductCategoriesKeys } from './product-categories.key';
 import { ProductCategoriesScope, RELATION_LABELS, type GraphView, type RelationKind } from './product-categories.scope';
 
-/** Modelo de categorias. */
+/** Category model. */
 export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, ProductCategoriesScope> {
   private concept: ProductsPresenter | undefined;
   private pending = 0;
-  // a cópia de trabalho do modelo e as contagens do servidor
+  // the working copy of the model and the server's counts
   private model: Category[] = [];
   private counts = new Map<number, number>();
   private loaded = false;
-  // posições dos conceitos no desenho (preferência do leitor)
+  // positions of the concepts in the drawing (the reader's preference)
   private readonly positions = readPositions();
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ProductCategoriesScope()),
@@ -55,7 +55,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ProductCategoriesKeys(this.app, intent);
-    // em toda chamada: quem decide o dono (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the owner (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
     if (initialization) {
       this.bindActions();
@@ -90,7 +90,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
         this.changed();
       });
     scope.onMoveConcept = (id, x, y) => {
-      // o ramo tem posições calculadas; só o catálogo inteiro guarda o arranjo do leitor
+      // the branch has calculated positions; only the whole catalog stores the reader's arrangement
       if (scope.graphView !== 'all') return;
       this.positions.set(id, { x, y });
       writePositions(this.positions);
@@ -110,7 +110,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     scope.onShowProducts = this.action(this.onShowProducts);
   }
 
-  // ------------------------------------------------------------ ações
+  // ------------------------------------------------------------ actions
 
   protected async onSelect(id: number | undefined): Promise<void> {
     if (id === this.scope.focus) return;
@@ -120,7 +120,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onPickParent(parentId: number | null): Promise<void> {
     const category = this.find(this.scope.focus);
     if (!category || category.parentId === parentId) return;
-    if (!canReparent(this.model, category.id, parentId)) return; // sem ciclo
+    if (!canReparent(this.model, category.id, parentId)) return; // no cycle
     this.replace({ ...category, parentId });
     this.changed();
   }
@@ -220,7 +220,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     await this.showProducts(this.scope.focus);
   }
 
-  // ------------------------------------------------------------ carga e desenho
+  // ------------------------------------------------------------ loading and drawing
 
   private load(): void {
     const token = ++this.pending;
@@ -241,7 +241,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     );
   }
 
-  /** O modelo do servidor vira a cópia de trabalho. */
+  /** The server's model becomes the working copy. */
   private show(categories: CategoryRow[]): void {
     this.model = categories.map(({ productCount: _count, ...category }) => ({ ...category, relations: [...category.relations] }));
     this.counts = new Map(categories.map((c) => [c.id, c.productCount]));
@@ -258,7 +258,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     });
   }
 
-  /** O formulário e o grafo da categoria em foco. */
+  /** The form and the graph of the focused category. */
   private showFocus(): void {
     const scope = this.scope;
     const category = this.find(scope.focus);
@@ -277,16 +277,16 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   private showGraph(): void {
     const graph = buildCategoryGraph(this.model, this.scope.focus, this.scope.graphView, this.positions);
-    // o mesmo desenho não é refeito (o editor perderia o que o usuário arrumou)
+    // the same drawing is not redone (the editor would lose what the user arranged)
     if (JSON.stringify(graph) !== JSON.stringify(this.scope.graph)) this.scope.graph = graph;
   }
 
-  // ------------------------------------------------------------ apoio
+  // ------------------------------------------------------------ support
 
   private focusOn(id: number | undefined): void {
     this.scope.focus = id;
     this.showFocus();
-    this.updateHistory(); // mesmo place: a categoria em foco é parâmetro
+    this.updateHistory(); // same place: the focused category is a parameter
   }
 
   private addCategory(parentId: number | null): void {
@@ -314,7 +314,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     this.model = replaceCategory(this.model, category);
   }
 
-  /** O modelo mudou: marca, redesenha a árvore e o foco. */
+  /** The model changed: marks, redraws the tree and the focus. */
   private changed(): void {
     this.scope.dirty = true;
     this.showItems();
@@ -322,7 +322,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   private async showProducts(id: number | undefined): Promise<void> {
-    const keys = new ProductListKeys(this.app); // do estado: os outros filtros vão junto
+    const keys = new ProductListKeys(this.app); // from the state: the other filters go along
     keys.category = id;
     keys.page = 1;
     await keys.flip();

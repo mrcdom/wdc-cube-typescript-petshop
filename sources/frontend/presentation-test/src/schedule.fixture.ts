@@ -1,6 +1,6 @@
 /*
- * Dados de teste da agenda (lote B) e os dublês das ações da agenda: usados pelos testes da agenda e pela
- * partida a frio dos places.
+ * Schedule test data (batch B) and the test doubles of the schedule actions: used by the schedule tests and by the
+ * places' cold start.
  */
 import {
   CustomerGet,
@@ -35,7 +35,7 @@ import {
 import { vi } from 'vitest';
 import { mockAction } from './harness';
 
-// :: Dados de teste (datas a partir de hoje: o assistente não agenda no passado)
+// :: Test data (dates from today on: the wizard does not book in the past)
 
 export const TODAY = localDate();
 export const DAY = addDays(TODAY, 3);
@@ -116,13 +116,13 @@ export const SLOTS: FreeSlot[] = [
   { professionalId: 11, professionalName: 'Davi', start: `${DAY}T14:00`, end: `${DAY}T15:00` },
 ];
 
-/** Os parâmetros de consulta como texto (o que a ação montou). */
+/** The query parameters as text (what the action built). */
 const text = (value: unknown): string | undefined => (value === undefined ? undefined : String(value));
 
 /**
- * O servidor de mentira: a agenda é uma lista mutável por teste. Cada dublê é um `vi.fn` com a assinatura de antes
- * (\`list(query)\`, \`move(id, start, professionalId)\`...); as ações (\`mockAction\`) o chamam com os parâmetros que
- * montaram, lidos na hora (\`holdCalls(server.api, 'list')\` segura as consultas).
+ * The fake server: the schedule is a mutable list per test. Each double is a `vi.fn` with the former signature
+ * (\`list(query)\`, \`move(id, start, professionalId)\`...); the actions (\`mockAction\`) call it with the parameters they
+ * built, read on the spot (\`holdCalls(server.api, 'list')\` holds the queries).
  */
 export function serve(visits: VisitRow[]) {
   const api = {
@@ -195,7 +195,7 @@ export function serve(visits: VisitRow[]) {
   };
 }
 
-/** A linha de um atendimento novo (o que o servidor devolveria). */
+/** The row of a new visit (what the server would return). */
 function visitOf(draft: NewVisit): VisitRow {
   return visit(900, draft.start, draft.start, draft.professionalId, {
     unitId: draft.unitId,

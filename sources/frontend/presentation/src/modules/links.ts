@@ -1,30 +1,30 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Links de navegação dos esqueletos: um rótulo e uma ação guardada que vai a outro place.
+ * Navigation links of the skeletons: a label and a guarded action that goes to another place.
  */
 import { untracked, type Application, type CubePresenter, type Scope } from 'wdc-cube';
 import { LinkScope } from './root.scope';
 
-/** Quem cria o link: um presenter (a ação é guardada por ele e o link redesenha no ciclo dele). */
+/** Who creates the link: a presenter (the action is guarded by it and the link redraws in its cycle). */
 type LinkOwner = Pick<CubePresenter<Application, Scope>, 'action' | 'update'>;
 
 /*
- * NEW_SCOPE_NOTE — scopes criados fora do diário do flip (`untracked`).
+ * NEW_SCOPE_NOTE — scopes created outside the flip journal (`untracked`).
  *
- * O diário do wdc-cube 1.6.0 registra TODA escrita observada durante um flip, inclusive os
- * inicializadores de um scope recém-construído (com `useDefineForClassFields: false`, eles são
- * atribuições no construtor). Se o flip falha, o diário devolve esses campos ao valor "anterior" —
- * `undefined` —, e uma view já desenhada com esse scope (o flip espera o `import()` do presenter,
- * e o Solid desenha nesse meio-tempo) lê `undefined` onde o tipo diz `string`: no navegador, isso
- * derrubou o sistema reativo do Solid (REACTIVITY_HALTED) no ensaio do UndoProbe. Construir o scope
- * fora do diário é correto (um objeto novo não tem "antes"); as escritas do `applyParameters` nele
- * continuam no diário. Proposta registrada em .claude/notes/wdc-cube-propostas.md (P1).
+ * The journal of wdc-cube 1.6.0 records EVERY observed write during a flip, including the
+ * initializers of a freshly built scope (with `useDefineForClassFields: false`, they are
+ * assignments in the constructor). If the flip fails, the journal returns those fields to the "previous" value —
+ * `undefined` —, and a view already drawn with that scope (the flip waits for the presenter's `import()`,
+ * and Solid draws in the meantime) reads `undefined` where the type says `string`: in the browser, this
+ * brought down Solid's reactive system (REACTIVITY_HALTED) in the UndoProbe rehearsal. Building the scope
+ * outside the journal is correct (a new object has no "before"); the writes of `applyParameters` to it
+ * remain in the journal. Proposal recorded in .claude/notes/wdc-cube-propostas.md (P1).
  */
 
-/** Cria um link; chamar só na inicialização do presenter (ações ligadas uma vez, regra 2). */
+/** Creates a link; call only in the presenter's initialization (actions bound once, rule 2). */
 export function linkOf(owner: LinkOwner, label: string, go: () => Promise<void>): LinkScope {
-  // objeto novo: fora do diário (NEW_SCOPE_NOTE)
+  // new object: outside the journal (NEW_SCOPE_NOTE)
   return untracked(() => {
     const link = new LinkScope();
     link.label = label;

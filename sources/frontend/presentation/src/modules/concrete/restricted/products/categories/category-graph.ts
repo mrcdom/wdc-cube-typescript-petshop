@@ -1,24 +1,24 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O grafo que o editor de ontologia desenha, calculado do modelo, do foco, da vista escolhida e
- * das posições guardadas pelo leitor. Função pura: o presenter só compara e publica no scope.
+ * The graph the ontology editor draws, calculated from the model, the focus, the chosen view and
+ * the positions stored by the reader. A pure function: the presenter only compares and publishes to the scope.
  */
 import { t } from '../../../../../i18n/i18n';
 import type { Category } from '../../../../../domain/index';
 import { conceptId, findCategory } from './category-model';
 import { RELATION_LABELS, type CategoryGraph, type GraphView } from './product-categories.scope';
 
-/** Posição de um conceito no desenho. */
+/** Position of a concept in the drawing. */
 export interface ConceptPosition {
   x: number;
   y: number;
 }
 
 /**
- * O grafo. No ramo, a vizinhança da categoria em foco (mãe, ela, filhas e destinos das relações),
- * em posições calculadas aqui (o desenho é sempre o mesmo para o mesmo foco); sem foco, as de
- * primeiro nível. No catálogo inteiro, as posições guardadas pelo leitor (ou o layout em árvore).
+ * The graph. In the branch, the neighborhood of the focused category (parent, itself, children and relation targets),
+ * in positions calculated here (the drawing is always the same for the same focus); without focus, the
+ * top-level ones. In the whole catalog, the positions stored by the reader (or the tree layout).
  */
 export function buildCategoryGraph(
   model: readonly Category[],
@@ -54,7 +54,7 @@ export function buildCategoryGraph(
     .filter((c) => placed.has(c.id))
     .map((c) => {
       const at = placed.get(c.id)!;
-      // no ramo, só a em foco mostra os atributos (o desenho fica legível)
+      // in the branch, only the focused one shows the attributes (the drawing stays readable)
       const attributes = whole || c.id === focus?.id || (!focus && c.parentId === null) ? c.attributes : [];
       return { id: conceptId(c.id), name: c.name, root: c.parentId === null, x: at.x, y: at.y, attributes };
     });

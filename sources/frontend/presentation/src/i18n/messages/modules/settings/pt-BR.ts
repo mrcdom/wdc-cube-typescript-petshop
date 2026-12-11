@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `settings`: pt-BR (base). As chaves ficam sob `settings.` (ex.: `t('settings.title')`).
+ * Texts of `settings`: pt-BR (base). The keys live under `settings.` (e.g. `t('settings.title')`).
  */
 export const pt = {
   sectionsAria: 'Seções',

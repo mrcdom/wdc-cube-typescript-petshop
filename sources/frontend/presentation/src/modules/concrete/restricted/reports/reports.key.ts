@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/reports` (Relatórios): o place e os nomes que ele lê e escreve. A aba ativa e o período
- * são do dono; cada aba (filho dedicado, padrão 9.2) tem os seus parâmetros, declarados aqui, com o prefixo do
- * dono, e escritos só pela aba enquanto ela está ativa.
+ * Keys of `/store/reports` (Reports): the place and the names it reads and writes. The active tab and the period
+ * belong to the owner; each tab (dedicated child, pattern 9.2) has its own parameters, declared here, with the
+ * owner's prefix, and written only by the tab while it is active.
  */
 import { readPeriod, type Period } from '../../../../components/period-picker/period';
 import { readChoice, readId } from '../../../../domain/index';
@@ -11,31 +11,31 @@ import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import { DEFAULT_REPORT_PERIOD, DEFAULT_TAB, MAP_METRICS, REPORT_TABS, SALES_METRICS, type MapMetric, type ReportTab, type SalesMetric } from './tabs';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 're';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Aba (relatório). */
+  /** Tab (report). */
   tab: `${PREFIX}a`,
-  /** Período. */
+  /** Period. */
   period: `${PREFIX}b`,
-  /** Aba Vendas: métrica do ranking de vendedores. */
+  /** Sales tab: metric of the sellers ranking. */
   metric: `${PREFIX}c`,
-  /** Aba Unidades: métrica do mapa. */
+  /** Units tab: map metric. */
   mapMetric: `${PREFIX}d`,
-  /** Aba Comprados juntos: o produto do centro. */
+  /** Bought together tab: the center product. */
   product: `${PREFIX}e`,
 } as const;
 
-/** Keys de `/store/reports`. */
+/** Keys of `/store/reports`. */
 export class ReportsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('reports', async (app: RootPresenter) => {
     const { ReportsPresenter } = await import('./reports.presenter');
     return new ReportsPresenter(app);
   });
 
-  /** Aba: escolha fechada; a padrão fica fora do endereço. */
+  /** Tab: closed choice; the default stays out of the address. */
   get tab(): ReportTab {
     return readChoice(this._intent.getParameterAsString(P.tab), REPORT_TABS) ?? DEFAULT_TAB;
   }
@@ -44,7 +44,7 @@ export class ReportsKeys extends RestrictedKeys {
     this._intent.setParameter(P.tab, value === DEFAULT_TAB ? undefined : value);
   }
 
-  /** Período: escolha fechada; o padrão fica fora do endereço. */
+  /** Period: closed choice; the default stays out of the address. */
   get period(): Period {
     return readPeriod(this._intent.getParameterAsString(P.period)) ?? DEFAULT_REPORT_PERIOD;
   }
@@ -53,7 +53,7 @@ export class ReportsKeys extends RestrictedKeys {
     this._intent.setParameter(P.period, value === DEFAULT_REPORT_PERIOD ? undefined : value);
   }
 
-  /** Métrica do ranking de vendedores; a padrão (receita) fica fora do endereço. */
+  /** Metric of the sellers ranking; the default (revenue) stays out of the address. */
   get metric(): SalesMetric {
     return readChoice(this._intent.getParameterAsString(P.metric), SALES_METRICS) ?? 'revenue';
   }
@@ -62,7 +62,7 @@ export class ReportsKeys extends RestrictedKeys {
     this._intent.setParameter(P.metric, value === 'revenue' ? undefined : value);
   }
 
-  /** Métrica do mapa; a padrão (faturamento) fica fora do endereço. */
+  /** Map metric; the default (revenue) stays out of the address. */
   get mapMetric(): MapMetric {
     return readChoice(this._intent.getParameterAsString(P.mapMetric), MAP_METRICS) ?? 'revenue';
   }
@@ -71,7 +71,7 @@ export class ReportsKeys extends RestrictedKeys {
     this._intent.setParameter(P.mapMetric, value === 'revenue' ? undefined : value);
   }
 
-  /** Produto do centro (Comprados juntos): id positivo, ou `undefined` (o mais vendido). */
+  /** Center product (Bought together): positive id, or `undefined` (the best seller). */
   get product(): number | undefined {
     return readId(this._intent.getParameterAsString(P.product));
   }

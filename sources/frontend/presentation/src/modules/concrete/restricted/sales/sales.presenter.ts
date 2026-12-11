@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/sales` (Vendas): lista do servidor com filtros, ordem e página no endereço,
- * detalhe em diálogo e exportação CSV (conteúdo montado aqui; salvar é da plataforma, regra 14).
+ * Presenter of `/store/sales` (Sales): server list with filters, order and page in the address,
+ * detail in a dialog and CSV export (content built here; saving belongs to the platform, rule 14).
  *
- * Divisão: os pedidos à API ficam em `sales-api.ts` e os cálculos (consulta, assinatura, ordem,
- * página, vendedores) em `sales-query.ts`; os dois só devolvem valores. Quem muda o scope é este
+ * Split: the API requests live in `sales-api.ts` and the calculations (query, signature, order,
+ * page, sellers) in `sales-query.ts`; both only return values. Whoever changes the scope is this
  * presenter.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
@@ -25,25 +25,25 @@ import { SalesScope, type SalesGridRequest } from './sales.scope';
 import type { SalesPage, SalesQuery, Seller } from './sales.types';
 import type { SalePeriod } from './sales.vocab';
 
-/** Tela de vendas. */
+/** Sales screen. */
 export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   private shell?: RestrictedPresenter;
-  /** Ficha de pedido: só conta para cima e nunca volta (regra 18). */
+  /** Request ticket: only counts up and never comes back (rule 18). */
   private pending = 0;
-  /** A consulta da lista em mãos (no diário: um flip que falha a devolve). */
+  /** The query of the list at hand (in the journal: a failed flip gives it back). */
   private readonly loadedFor = Scope.property(this.scope, '');
-  /** Usuários (carregados uma vez); os vendedores saem deles por unidade. */
+  /** Users (loaded once); the sellers come from them per unit. */
   private users: Seller[] | undefined;
   private picker!: PeriodPickerPresenter;
-  /** A unidade dos vendedores à mostra (no diário: a troca de unidade os refaz). */
+  /** The unit of the sellers on show (in the journal: the unit switch redoes them). */
   private readonly sellersUnit = Scope.property(this.scope, 0);
-  /** O dia de hoje: os períodos contam a partir dele (no diário). */
+  /** Today: the periods count from it (in the journal). */
   private readonly day = Scope.property(this.scope, '');
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SalesScope()),
@@ -52,11 +52,11 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SalesKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await keys.owner?.allowEntry('sales', intent))) return false;
     if (initialization) {
-      // componente na forma mínima: o período é estado desta tela; o scope vai uma vez só
+      // component in the minimal shape: the period is this screen's state; the scope goes only once
       this.picker = new PeriodPickerPresenter(this, (period) => this.onPeriod(period));
       this.picker.scope.caption = t('sales.period');
       this.scope.periodPicker = this.picker.scope;
@@ -67,11 +67,11 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
       this.scope.onOpenSale = this.action(this.onOpenSale);
       this.scope.onExportCsv = this.action(this.onExportCsv);
       this.scope.onRetry = this.action(this.onRetry);
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
     keys.salesScreen = this;
-    this.day(Clock.INSTANCE.today()); // relido a cada passada: depois da meia-noite, a próxima viagem recarrega
+    this.day(Clock.INSTANCE.today()); // reread on every pass: after midnight, the next trip reloads
     keys.parentSlot(this.scope);
 
     this.scope.period = keys.period;
@@ -80,12 +80,12 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.method = keys.method;
     this.scope.page = keys.page;
     this.scope.sort = keys.sort;
-    // a casca trocou a unidade: os vendedores são outros, e o filtro de um da unidade antiga sai
-    // (antes de comparar a consulta, que muda com ele)
+    // the shell switched the unit: the sellers are different, and a filter on one from the old unit leaves
+    // (before comparing the query, which changes with it)
     if (this.users && this.sellersUnit() !== this.unitId()) this.showSellers();
-    // a mesma consulta (voltando do detalhe): nada a buscar (regra 17)
+    // the same query (coming back from the detail): nothing to fetch (rule 17)
     if (this.loadedFor() !== this.signature()) this.afterCommit(() => this.startLoad());
-    else if (this.scope.loading) this.afterCommit(() => this.dropLoad()); // Voltar no meio de outra carga
+    else if (this.scope.loading) this.afterCommit(() => this.dropLoad()); // Back in the middle of another load
     if (!this.users) this.afterCommit(() => this.startSellers());
     return true;
   }
@@ -104,12 +104,12 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     super.release();
   }
 
-  /** Quem mudou uma venda (o detalhe, ao cancelar) avisa: a página é buscada de novo. */
+  /** Whoever changed a sale (the detail, when cancelling) notifies: the page is fetched again. */
   async refresh(): Promise<void> {
     await this.reload();
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onPeriod(period: SalePeriod): Promise<void> {
     if (period === this.scope.period) return;
@@ -118,9 +118,9 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     await this.restart();
   }
 
-  /** O dia virou com a lista aberta: os períodos ("hoje", "últimos 7 dias"...) são de outro dia. */
+  /** The day turned over with the list open: the periods ("hoje", "últimos 7 dias"...) belong to another day. */
   protected async onNewDay(today: string): Promise<void> {
-    if (this.app.lastPlace !== SalesKeys.place) return; // o detalhe por cima: a volta relê o relógio
+    if (this.app.lastPlace !== SalesKeys.place) return; // the detail on top: coming back rereads the clock
     this.day(today);
     if (this.loadedFor() !== this.signature()) await this.reload();
   }
@@ -164,7 +164,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     await keys.flip();
   }
 
-  /** Monta o CSV de todas as vendas da consulta e o entrega ao serviço de salvar. */
+  /** Builds the CSV of all sales of the query and hands it to the save service. */
   protected async onExportCsv(): Promise<void> {
     this.scope.exporting = true;
     this.scope.exportNote = '';
@@ -190,9 +190,9 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     await this.reload();
   }
 
-  // :: Carga
+  // :: Loading
 
-  /** Filtro novo: volta à primeira página, busca e atualiza o endereço (mesmo place, regra 7). */
+  /** New filter: back to the first page, fetches and updates the address (same place, rule 7). */
   private async restart(): Promise<void> {
     this.scope.page = 1;
     await this.reload();
@@ -207,17 +207,17 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     return salesQueryOf(this.unitId(), this.scope);
   }
 
-  /** Uma página da lista. */
+  /** A page of the list. */
   private fetchPage(): Promise<SalesPage> {
     return fetchSalesPage(this.query());
   }
 
-  /** O que identifica a lista em mãos (unidade e consulta). */
+  /** What identifies the list at hand (unit and query). */
   private signature(): string {
     return salesSignature(this.unitId(), this.scope, this.day());
   }
 
-  /** Carga depois do flip: a resposta entra na vez dela (regra 19). */
+  /** Load after the flip: the response comes in on its turn (rule 19). */
   private startLoad(): void {
     const token = ++this.pending;
     const signature = this.signature();
@@ -230,7 +230,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     );
   }
 
-  /** Carga dentro de uma ação: a ação já tem a vez. */
+  /** Load inside an action: the action already has the turn. */
   private async reload(): Promise<void> {
     const token = ++this.pending;
     const signature = this.signature();
@@ -244,12 +244,12 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   }
 
   private show(page: SalesPage, token: number, signature: string): void {
-    if (token !== this.pending) return; // perdeu a corrida: fica quieta (regra 6)
+    if (token !== this.pending) return; // lost the race: stays quiet (rule 6)
     this.scope.rows = page.items.map(saleLineOf);
     this.scope.total = page.total;
     this.scope.sum = page.sum;
     this.scope.loading = false;
-    // a página pedida passava da última: a API devolveu a última, e o endereço acompanha
+    // the requested page was past the last: the API returned the last, and the address follows
     const shown = page.page + 1;
     if (shown !== this.scope.page) {
       this.scope.page = shown;
@@ -269,27 +269,27 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.error = message;
   }
 
-  /** Vendedores: uma vez, depois do flip. */
+  /** Sellers: once, after the flip. */
   private startSellers(): void {
     void this.deliver(
       fetchSellers(),
       (users) => {
         this.users = users;
-        // o vendedor do endereço não é da unidade (link antigo ou editado): a combo mostraria "Todos"
-        // com a lista filtrada por ele; o filtro sai, e a lista e o endereço acompanham
+        // the seller from the address is not from the unit (old or edited link): the combo would show "Todos"
+        // with the list filtered by them; the filter leaves, and the list and the address follow
         if (this.showSellers()) {
           this.startLoad();
           this.updateHistory();
         }
       },
       (caught) => {
-        // sem a lista, o filtro mostra só "Todos"; a falha não impede a tela
+        // without the list, the filter shows only "Todos"; the failure does not block the screen
         if (apiFailureMessage(caught) === undefined) throw caught;
       },
     );
   }
 
-  /** Os vendedores da unidade; devolve `true` se o vendedor do filtro não está entre eles e saiu. */
+  /** The unit's sellers; returns `true` if the filter's seller is not among them and left. */
   private showSellers(): boolean {
     const unitId = this.unitId();
     this.sellersUnit(unitId);
@@ -302,7 +302,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     return true;
   }
 
-  /** Descarta a carga em voo (ela era de outro endereço). */
+  /** Discards the load in flight (it was for another address). */
   private dropLoad(): void {
     ++this.pending;
     this.scope.loading = false;

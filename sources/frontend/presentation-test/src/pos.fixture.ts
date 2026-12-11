@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Dados e dublês dos testes do PDV: serviços, produtos, rascunhos e o servidor de vendas em memória.
+ * Data and test doubles of the POS tests: services, products, drafts and the in-memory sales server.
  */
 import { ApiError, type Service } from 'petshop-frontend-presentation/domain';
 import { type PosProductHit } from 'petshop-frontend-presentation/pos';
@@ -52,9 +52,9 @@ export function draft(id: number, items: SaleDetail['items'] = [], status: SaleD
   };
 }
 
-export const RACAO = { kind: 'product' as const, refId: 7, quantity: 2, price: 12990, discount: 0, name: 'Ração Adultos 15 kg', subtotal: 25980 };
+export const DOG_FOOD = { kind: 'product' as const, refId: 7, quantity: 2, price: 12990, discount: 0, name: 'Ração Adultos 15 kg', subtotal: 25980 };
 
-/** Monta o servidor do PDV: catálogo de serviços e um rascunho que guarda o que recebe. */
+/** Builds the POS server: service catalog and a draft that keeps what it receives. */
 export function buildServer(initial?: SaleDetail) {
   let current = initial;
   mockAction(ServiceQuery, () => ({ services: SERVICES }));
@@ -86,7 +86,7 @@ export function buildServer(initial?: SaleDetail) {
   const pay = vi.fn(async (_id: number, _payments: readonly SalePayment[]) => ({ taskId: 7 }));
   const task = vi.fn(async (id: number): Promise<TaskStatus> => ({ id, kind: 'payment', progress: 1, done: true, result: { saleId: 15, status: 'paid' } }));
   const receipt = vi.fn(async (_id: number) => '<html></html>');
-  // as ações do PDV, com os parâmetros de cada uma passados às funções acima (que os testes conferem)
+  // the POS actions, with each one's parameters passed to the functions above (which the tests check)
   const idOf = (action: { pathParams: Record<string, unknown> }) => action.pathParams['id'] as number;
   mockAction(SaleGet, async (action) => ({ sale: await get(idOf(action)) }));
   mockAction(SaleCreate, async (action) => {
@@ -104,7 +104,7 @@ export function buildServer(initial?: SaleDetail) {
   return { get, create, update, cancel, pay, task, receipt, sale: () => current, setSale: (sale: SaleDetail) => (current = sale) };
 }
 
-/** O servidor do teste em curso (os testes que não guardam o de `fakeServer` o alcançam por aqui). */
+/** The server of the current test (tests that do not keep the one from `fakeServer` reach it through here). */
 export let lastServer: ReturnType<typeof buildServer>;
 
 export function fakeServer(initial?: SaleDetail) {

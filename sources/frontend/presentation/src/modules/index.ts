@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da raiz (subcaminho `petshop-frontend-presentation/root`).
+ * Public surface of the root (subpath `petshop-frontend-presentation/root`).
  */
 export { appPlaces } from './app-places';
 export { DayWatch } from './day-watch';

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/stock`: o estoque da unidade (com agrupamento e só alertas, do endereço) e a
- * porta dos diálogos de movimento e inventário, que o avisam depois de mudar o estoque.
+ * Presenter of `/store/stock`: the unit's stock (with grouping and alerts only, from the address) and the
+ * door to the movement and inventory count dialogs, which notify it after changing the stock.
  */
 import { t } from '../../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
@@ -18,19 +18,19 @@ import { StockKeys, type StockGrouping } from './stock.key';
 import { StockScope } from './stock.scope';
 import { stockGridRow } from './stock-table';
 
-/** Tela do estoque. */
+/** Stock screen. */
 export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
   private shell: RestrictedPresenter | undefined;
   private pending = 0;
-  // a unidade do estoque em mãos: voltar de um diálogo na mesma não recarrega (regra 17)
+  // the unit of the stock at hand: coming back from a dialog on the same one does not reload (rule 17)
   private loadedUnit: number | undefined;
-  // o estoque inteiro da unidade (o filtro de alertas é local: os totais são da unidade toda)
+  // the whole stock of the unit (the alerts filter is local: the totals are for the whole unit)
   private all: StockRow[] = [];
-  // o filtro das linhas à mostra (no diário: um flip que falha o devolve junto com as linhas)
+  // the filter of the rows on show (in the journal: a failed flip gives it back together with the rows)
   private readonly shownAlertsOnly = Scope.property<boolean | undefined>(this.scope, undefined);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new StockScope()),
@@ -39,7 +39,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new StockKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await keys.owner?.allowEntry('stock', intent))) return false;
     keys.screen = this;
@@ -57,7 +57,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
     this.scope.alertsOnly = keys.alertsOnly;
     const unitId = this.shell?.unitId;
     this.scope.unitName = this.app.session?.units.find((unit) => unit.id === unitId)?.name ?? '';
-    // voltar de um diálogo não refaz as linhas (a grade piscaria); só o filtro novo as refaz
+    // coming back from a dialog does not redo the rows (the grid would flicker); only a new filter redoes them
     if (this.loadedUnit === unitId && this.shownAlertsOnly() !== this.scope.alertsOnly) this.showRows();
     keys.parentSlot(this.scope);
     if (this.loadedUnit !== unitId) this.afterCommit(() => this.load());
@@ -70,7 +70,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
     keys.alertsOnly = this.scope.alertsOnly;
   }
 
-  /** Quem mudou o estoque (movimento, inventário) avisa: recarrega. */
+  /** Whoever changed the stock (movement, inventory count) notifies: reloads. */
   refresh(): void {
     this.load();
   }
@@ -78,7 +78,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
   protected async onGroupBy(groupBy: StockGrouping | undefined): Promise<void> {
     if (groupBy === this.scope.groupBy) return;
     this.scope.groupBy = groupBy;
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   protected async onAlertsOnly(alertsOnly: boolean): Promise<void> {

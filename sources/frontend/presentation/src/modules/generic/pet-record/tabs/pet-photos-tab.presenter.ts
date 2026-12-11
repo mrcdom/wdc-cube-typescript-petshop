@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Fotos" da ficha do pet: enviar fotos (`POST /pets/:id/photos`) e escolher a principal, que é a
- * do cabeçalho, dos cartões e da agenda.
+ * "Photos" tab of the pet record: uploading photos (`POST /pets/:id/photos`) and choosing the main one, which is the
+ * one of the header, the cards and the schedule.
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -15,13 +15,13 @@ import { PetPhotosTabScope } from './pet-photos-tab.scope';
 import { apiSession } from '../../../../infra/index';
 import { FileGet, PetImageGet, PetPhotoCreate, type PetRow, PetUpdate } from 'petshop-shared-api';
 
-/** Aba "Fotos". */
+/** "Photos" tab. */
 export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, PetPhotosTabScope> implements PetRecordTabPresenter<PetPhotosTabScope> {
   private pet: PetRow | undefined;
   private readonly uploaded: (row: PetRow) => Promise<void>;
 
   constructor(owner: PetRecordPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new PetPhotosTabScope()),
@@ -29,7 +29,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     const s = this.scope;
     s.onMain = this.action((id: number) => this.save({ mainPhotoId: id }));
     s.onRemove = this.action((id: number) => this.remove(id));
-    // a foto aceita entra por uma ação: a resposta da rede não escreve solta (regra 19)
+    // the accepted photo comes in through an action: the network response does not write loose (rule 19)
     this.uploaded = this.action((row: PetRow) => this.owner.petChanged(row));
     s.uploadPhoto = async (file, name) => {
       const pet = this.pet;
@@ -45,7 +45,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
   }
 
   publishParameters(_keys: PetRecordKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showPet(pet: PetRow): void {

@@ -1,30 +1,30 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/products/list` (Produtos): o place e os nomes que ele lê e escreve. Os filtros são
- * do conceito (herdados); a lista só oferece a si mesma aos diálogos de cima.
+ * Keys of `/store/products/list` (Products): the place and the names it reads and writes. The filters belong
+ * to the concept (inherited); the list only offers itself to the dialogs above.
  */
 import type { RootPresenter } from '../../../../root.presenter';
 import { ProductsKeys } from '../products.key';
 import type { ProductListPresenter } from './product-list.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pa';
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A lista: o diálogo de importação a avisa quando muda o catálogo (`refresh`). */
+  /** The list: the import dialog notifies it when it changes the catalog (`refresh`). */
   list: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/store/products/list`. */
+/** Keys of `/store/products/list`. */
 export class ProductListKeys extends ProductsKeys {
   static override readonly place = ProductsKeys.place.child('list', async (app: RootPresenter) => {
     const { ProductListPresenter } = await import('./product-list.presenter');
     return new ProductListPresenter(app);
   });
 
-  /** A lista (atributo), lida pelos diálogos de dentro. */
+  /** The list (attribute), read by the inner dialogs. */
   get list(): ProductListPresenter | undefined {
     return this._intent.attributes.get(A.list) as ProductListPresenter | undefined;
   }

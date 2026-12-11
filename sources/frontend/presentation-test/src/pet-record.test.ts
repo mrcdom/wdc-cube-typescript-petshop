@@ -1,5 +1,5 @@
 /*
- * Ficha do pet (lote A): o genérico pet-record nas duas montagens (`/store/pets/detail` e
+ * Pet record (batch A): the generic pet-record in both mounts (`/store/pets/detail` and
  * `/store/customers/detail/pet`).
  */
 import { PetGet, PetQuery, VaccineQuery } from 'petshop-shared-api';
@@ -32,11 +32,11 @@ afterEach(() => {
 
 const listOf = (h: Harness) => screenOf(h) as PetListScope;
 const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
-describe('ficha do pet (genérico)', () => {
+describe('pet record (generic)', () => {
   it.each([
     ['/store/pets/detail?pfa=12&pfb=vaccines', 'Pets'],
     ['/store/customers/detail/pet?cfa=CUSTOMER&cpa=12&cpb=vaccines', 'Ficha do tutor'],
-  ])('a mesma ficha nas duas montagens: %s', async (address, origin) => {
+  ])('the same record in both mounts: %s', async (address, origin) => {
     const getPet = async () => (await new PetGet().id(12).run(apiSession())).pet;
     const pet = await getPet().catch(async () => {
       await server.signIn();
@@ -61,7 +61,7 @@ describe('ficha do pet (genérico)', () => {
     h.release();
   });
 
-  it('aba fora da lista vira a padrão; todas as abas abrem', async () => {
+  it('a tab outside the list becomes the default; every tab opens', async () => {
     const h = await startWithApi('/store/pets/detail?pfa=12&pfb=raiox', server);
     expect(h.history.token).toBe('/store/pets/detail?pfa=12');
     const record = recordOf(h);
@@ -83,13 +83,13 @@ describe('ficha do pet (genérico)', () => {
     h.release();
   });
 
-  it('vacinas: incluir, alterar e excluir é rascunho até salvar; salvar grava a lista', async () => {
+  it('vaccines: adding, changing and removing is a draft until saving; saving stores the list', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/pets/detail?pfa=20&pfb=vaccines', server);
     const tab = recordOf(h).tabBody as PetVaccinesTabScope;
     const before = tab.rows.length;
     expect(tab.check({ name: 'V10', date: new Date(2026, 5, 1), next: new Date(2026, 4, 1) })).toBe('A próxima dose não pode ser antes da aplicação.');
-    await tab.onCommitRow({ key: 'nova', name: 'Antirrábica', date: new Date(2026, 10, 20, 12), batch: 'L-77', next: new Date(2027, 10, 20, 12) });
+    await tab.onCommitRow({ key: 'new', name: 'Antirrábica', date: new Date(2026, 10, 20, 12), batch: 'L-77', next: new Date(2027, 10, 20, 12) });
     await h.settle();
     expect(tab.dirty).toBe(true);
     expect(tab.rows).toHaveLength(before + 1);
@@ -110,7 +110,7 @@ describe('ficha do pet (genérico)', () => {
     h.release();
   });
 
-  it('vacinas salvas: o resumo já aberto mostra a próxima dose nova (sem ficar com a de antes)', async () => {
+  it('saved vaccines: the already open summary shows the new next dose (without keeping the previous one)', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/pets/detail?pfa=21', server);
     const record = recordOf(h);
@@ -119,8 +119,8 @@ describe('ficha do pet (genérico)', () => {
     await record.onSelectTab('vaccines');
     await drain(h);
     const tab = record.tabBody as PetVaccinesTabScope;
-    // uma dose recente com reforço daqui a pouco: passa a ser a próxima
-    await tab.onCommitRow({ key: 'nova', name: 'Reforço Teste', date: new Date(2026, 11, 1, 12), batch: 'T-1', next: new Date(2026, 11, 10, 12) });
+    // a recent dose with a booster coming up soon: becomes the next one
+    await tab.onCommitRow({ key: 'new', name: 'Reforço Teste', date: new Date(2026, 11, 1, 12), batch: 'T-1', next: new Date(2026, 11, 10, 12) });
     await tab.onSave();
     await drain(h);
     await record.onSelectTab('summary');
@@ -130,7 +130,7 @@ describe('ficha do pet (genérico)', () => {
     h.release();
   });
 
-  it('peso: a pesagem nova entra na curva e no cabeçalho do resumo', async () => {
+  it('weight: the new weighing enters the curve and the summary header', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/pets/detail?pfa=30&pfb=weight', server);
     const record = recordOf(h);
@@ -143,7 +143,7 @@ describe('ficha do pet (genérico)', () => {
     await tab.onAdd();
     await drain(h);
     expect(tab.points.some((p) => p.date === '2026-12-03' && p.grams === 12500)).toBe(true);
-    expect(tab.points.filter((p) => p.date === '2026-12-03')).toHaveLength(1); // uma por dia
+    expect(tab.points.filter((p) => p.date === '2026-12-03')).toHaveLength(1); // one per day
     expect(tab.points.length).toBeGreaterThanOrEqual(count);
     expect(tab.newKg).toBe('');
     await record.onSelectTab('summary');
@@ -152,8 +152,8 @@ describe('ficha do pet (genérico)', () => {
     h.release();
   });
 
-  it('genealogia: abrir um parente troca o pet no mesmo place (sem flip), e o endereço segue', async () => {
-    // um pet com pai conhecido
+  it('pedigree: opening a relative switches the pet in the same place (no flip), and the address follows', async () => {
+    // a pet with a known father
     const page = (
       await new PetQuery()
         .species('dog')
@@ -176,13 +176,13 @@ describe('ficha do pet (genérico)', () => {
     expect(record.petId).toBe(child.fatherId);
     expect(record.recordTab).toBe('summary');
     expect(h.history.token).toBe(`/store/pets/detail?pfa=${child.fatherId}`);
-    h.history.navigate(h.history.tokens.at(-2)!); // voltar
+    h.history.navigate(h.history.tokens.at(-2)!); // back
     await drain(h);
     expect(record.petId).toBe(child.id);
     h.release();
   });
 
-  it('resumo: falha ao consultar as vacinas não se passa por "sem vacinas registradas"', async () => {
+  it('summary: a failure querying the vaccines does not pass for "no vaccines recorded"', async () => {
     vi.spyOn(VaccineQuery.prototype, 'run').mockRejectedValue(new Error('rede fora'));
     const h = await startWithApi('/store/pets/detail?pfa=12', server);
     const summary = recordOf(h).tabBody as PetSummaryTabScope;
@@ -191,7 +191,7 @@ describe('ficha do pet (genérico)', () => {
     h.release();
   });
 
-  it('genealogia aberta: o pet renomeado na aba Dados aparece com o nome novo na raiz da árvore', async () => {
+  it('open pedigree: the pet renamed on the Data tab shows with the new name at the root of the tree', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/pets/detail?pfa=12&pfb=pedigree', server);
     const record = recordOf(h);
@@ -210,7 +210,7 @@ describe('ficha do pet (genérico)', () => {
     h.release();
   });
 
-  it('perfil banho e tosa: dados e vacinas só para ler; prontuário sem escrita', async () => {
+  it('groomer profile: data and vaccines read-only; medical notes without write access', async () => {
     const h = await startWithApi('/store/pets/detail?pfa=12&pfb=data', server, 'davi');
     const record = recordOf(h);
     expect((record.tabBody as PetDataTabScope).readOnly).toBe(true);

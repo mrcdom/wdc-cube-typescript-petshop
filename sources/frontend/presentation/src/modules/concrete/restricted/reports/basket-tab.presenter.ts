@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba Comprados juntos dos Relatórios.
+ * Bought together tab of the Reports.
  */
 import { type BasketReport } from 'petshop-shared-api';
 import { Scope } from 'wdc-cube';
@@ -11,9 +11,9 @@ import type { ReportsPresenter } from './reports.presenter';
 import { loadReport } from './report-tab.helpers';
 import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 
-/** Aba Comprados juntos. */
+/** Bought together tab. */
 export class BasketTab extends ReportTabPresenter<BasketReportScope> {
-  /** Produto do centro pedido (no diário). */
+  /** Requested center product (in the journal). */
   private readonly product = Scope.property<number | undefined>(this.scope, undefined);
 
   constructor(owner: ReportsPresenter) {

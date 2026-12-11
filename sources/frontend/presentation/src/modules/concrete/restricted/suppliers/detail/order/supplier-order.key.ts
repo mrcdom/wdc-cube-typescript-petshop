@@ -1,29 +1,29 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/suppliers/detail/order` (Pedido de compra): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/suppliers/detail/order` (Purchase order): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../../domain/index';
 import type { RootPresenter } from '../../../../../root.presenter';
 import { SupplierDetailKeys } from '../supplier-detail.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'fp';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Pedido. */
+  /** Order. */
   order: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/store/suppliers/detail/order`. */
+/** Keys of `/store/suppliers/detail/order`. */
 export class SupplierOrderKeys extends SupplierDetailKeys {
   static override readonly place = SupplierDetailKeys.place.child('order', async (app: RootPresenter) => {
     const { SupplierOrderPresenter } = await import('./supplier-order.presenter');
     return new SupplierOrderPresenter(app);
   });
 
-  /** Pedido: id positivo, ou `undefined`. */
+  /** Order: positive id, or `undefined`. */
   get order(): number | undefined {
     return readId(this._intent.getParameterAsString(P.order));
   }

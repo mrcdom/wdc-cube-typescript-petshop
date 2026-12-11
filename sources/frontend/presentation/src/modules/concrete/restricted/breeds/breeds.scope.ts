@@ -1,50 +1,50 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/breeds` (Raças): a árvore espécie → grupo → raça e a raça em foco.
+ * Scope of `/store/breeds` (Breeds): the tree species → group → breed and the focused breed.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
 
-/** Nó da taxonomia (a mesma árvore desenha a lista e o hiperbólico). */
+/** Taxonomy node (the same tree draws the list and the hyperbolic chart). */
 export interface TaxonNode {
-  /** Id do nó no gráfico (`s:dog`, `g:dog:Companhia`, `b:12`). */
+  /** Node id in the chart (`s:dog`, `g:dog:Companhia`, `b:12`). */
   id: string;
-  /** Código numérico do nó (para widgets que identificam por número): o id da raça, ou 10000+ / 20000+. */
+  /** Numeric code of the node (for widgets that identify by number): the breed id, or 10000+ / 20000+. */
   code: number;
   name: string;
-  /** Pets cadastrados abaixo do nó. */
+  /** Pets registered below the node. */
   pets: number;
-  /** `species`, `group` ou `breed`. */
+  /** `species`, `group` or `breed`. */
   kind: 'species' | 'group' | 'breed';
   children: TaxonNode[];
 }
 
-/** Linha do resumo da raça em foco (chave e valor). */
+/** Summary row of the focused breed (key and value). */
 export type FactRow = readonly [label: string, value: string];
 
-/** Tela raças (`/store/breeds`). */
+/** Breeds screen (`/store/breeds`). */
 @Observable
 export class BreedsScope extends Scope {
   @observe() title = t('breeds.title');
-  /** A raiz da taxonomia (ausente até carregar). */
+  /** The root of the taxonomy (absent until loaded). */
   @observe() tree?: TaxonNode;
-  /** Raça em foco (do endereço). */
+  /** Focused breed (from the address). */
   @observe() breedId?: number;
-  /** Nó a centralizar no gráfico (a raça em foco, ou o escolhido na árvore). */
+  /** Node to center in the chart (the focused breed, or the one chosen in the tree). */
   @observe() centerId = 'raiz';
-  /** Nome da raça em foco. */
+  /** Name of the focused breed. */
   @observe() focusName = '';
-  /** Resumo da raça em foco. */
+  /** Summary of the focused breed. */
   @observe() facts: FactRow[] = [];
   @observe() loading = true;
   @observe() error = '';
-  /** Total para o subtítulo. */
+  /** Total for the subtitle. */
   @observe() summary = '';
 
-  /** Foca a raça (pelo id). */
+  /** Focuses the breed (by id). */
   onFocusBreed = Scope.ASYNC_ACTION_NUMBER;
-  /** Leva o gráfico a um nó qualquer (espécie, grupo ou raça), pelo id do gráfico. */
+  /** Takes the chart to any node (species, group or breed), by the chart id. */
   onFocusNode = Scope.ASYNC_ACTION_STRING;
   onRetry = Scope.ASYNC_ACTION;
 }

@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/products/categories`: o modelo do catálogo (categorias, atributos e relações) em
- * edição, o grafo que o editor de ontologia desenha e o formulário da categoria em foco.
+ * Scope of `/store/products/categories`: the catalog model (categories, attributes and relations) being
+ * edited, the graph the ontology editor draws and the form of the focused category.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatQuantity } from '../catalog-format';
 
-/** Tipos de relação entre categorias (além de "contém", que é a árvore). */
+/** Kinds of relation between categories (besides "contains", which is the tree). */
 export const RELATION_LABELS = {
   get is_a(): string {
     return t('products.categories.relations.is_a');
@@ -18,111 +18,111 @@ export const RELATION_LABELS = {
   },
 };
 
-/** Tipo de relação. */
+/** Relation kind. */
 export type RelationKind = keyof typeof RELATION_LABELS;
 
-/** Uma categoria na árvore. */
+/** A category in the tree. */
 export interface CategoryItem {
   id: number;
   parentId: number | null;
   name: string;
-  /** Produtos da categoria e das descendentes. */
+  /** Products of the category and its descendants. */
   count: number;
-  /** Rótulo da árvore ("Banho (214)"). */
+  /** Tree label ("Banho (214)"). */
   label: string;
 }
 
-/** Um conceito do grafo, com a posição guardada (ou sem, para o layout decidir). */
+/** A graph concept, with the stored position (or without, for the layout to decide). */
 export interface GraphConcept {
   id: string;
   name: string;
-  /** Categoria de primeiro nível (desenhada como palavra-chave). */
+  /** Top-level category (drawn as a keyword). */
   root: boolean;
   x: number;
   y: number;
-  /** Atributos da categoria (propriedades do conceito). */
+  /** Attributes of the category (properties of the concept). */
   attributes: string[];
 }
 
-/** Uma ligação do grafo. */
+/** A graph link. */
 export interface GraphRelation {
   from: string;
   to: string;
   label: string;
 }
 
-/** O grafo que o editor desenha (trocado inteiro quando o modelo muda). */
+/** The graph the editor draws (replaced whole when the model changes). */
 export interface CategoryGraph {
   concepts: GraphConcept[];
   relations: GraphRelation[];
-  /** Há posições guardadas para todos (senão, o editor organiza em árvore). */
+  /** There are stored positions for all (otherwise, the editor arranges them as a tree). */
   positioned: boolean;
 }
 
-/** Uma relação da categoria em foco, para a lista. */
+/** A relation of the focused category, for the list. */
 export interface RelationItem {
   kind: RelationKind;
   targetId: number;
   label: string;
 }
 
-/** O que o grafo mostra. */
+/** What the graph shows. */
 export const GRAPH_VIEWS = ['branch', 'all'] as const;
 
-/** O que o grafo mostra. */
+/** What the graph shows. */
 export type GraphView = (typeof GRAPH_VIEWS)[number];
 
-/** Tela do modelo de categorias. */
+/** Category model screen. */
 @Observable
 export class ProductCategoriesScope extends Scope {
   @observe() loading = false;
   @observe() saving = false;
   @observe() error?: string;
-  /** Aviso da última gravação (fica, mesmo se um flip falhar: regra 18). */
+  /** Notice of the last save (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) notice?: string;
-  /** Há alterações não gravadas. */
+  /** There are unsaved changes. */
   @observe() dirty = false;
 
-  /** A árvore de categorias (do modelo em edição). */
+  /** The category tree (of the model being edited). */
   @observe() items: CategoryItem[] = [];
-  /** Categoria em foco (do endereço). */
+  /** Focused category (from the address). */
   @observe() focus?: number;
-  /** O grafo do editor. */
+  /** The editor's graph. */
   @observe() graph: CategoryGraph = { concepts: [], relations: [], positioned: true };
-  /** Grafo do ramo da categoria em foco ou do catálogo inteiro (preferência do leitor). */
+  /** Graph of the focused category's branch or of the whole catalog (the reader's preference). */
   @observe() graphView: GraphView = 'branch';
 
-  // formulário da categoria em foco (espelhos)
+  // form of the focused category (mirrors)
   @observe() name = '';
   @observe() attributesText = '';
   @observe() parentId: number | null = null;
   @observe() relations: RelationItem[] = [];
-  /** Produtos da categoria em foco. */
+  /** Products of the focused category. */
   @observe() focusCount = 0;
   @observe() focusHasChildren = false;
 
   onSelect = Scope.ASYNC_ACTION_ONE<number | undefined>();
   onSyncName = Scope.SYNC_ACTION_STRING;
   onSyncAttributes = Scope.SYNC_ACTION_STRING;
-  /** Muda a categoria-mãe da em foco (`null` = primeiro nível). */
+  /** Changes the parent category of the focused one (`null` = top level). */
   onPickParent = Scope.ASYNC_ACTION_ONE<number | null>();
   onAddChild = Scope.ASYNC_ACTION;
   onAddRoot = Scope.ASYNC_ACTION;
   onDelete = Scope.ASYNC_ACTION;
   onRemoveRelation = Scope.ASYNC_ACTION_TWO<RelationKind, number>();
-  /** O usuário ligou dois conceitos no grafo: vira "compatível com". */
+  /** The user linked two concepts in the graph: it becomes "compatible with". */
   onConnect = Scope.ASYNC_ACTION_TWO<string, string>();
-  /** O usuário renomeou um conceito no grafo. */
+  /** The user renamed a concept in the graph. */
   onRename = Scope.ASYNC_ACTION_TWO<string, string>();
-  /** Um conceito mudou de lugar (guardado como preferência do leitor). */
+  /** A concept moved (stored as the reader's preference). */
   onMoveConcept = Scope.SYNC_ACTION_THREE<string, number, number>();
-  /** Opção do menu de contexto de um conceito (`focus`, `add_child`, `delete`, `products`). */
+  /** Option of a concept's context menu (`focus`, `add_child`, `delete`, `products`). */
   onMenu = Scope.ASYNC_ACTION_TWO<string, string>();
   onGraphView = Scope.ASYNC_ACTION_ONE<GraphView>();
   onSave = Scope.ASYNC_ACTION;
   onDiscard = Scope.ASYNC_ACTION;
   onBack = Scope.ASYNC_ACTION;
-  /** Vai à lista filtrada pela categoria em foco. */
+  /** Goes to the list filtered by the focused category. */
   onShowProducts = Scope.ASYNC_ACTION;
 
   get hasFocus(): boolean {
@@ -136,7 +136,7 @@ export class ProductCategoriesScope extends Scope {
     return t('products.categories.focusLabel', { name: this.name || t('products.categories.noName'), count });
   }
 
-  /** Só sai do modelo quem não tem produtos nem subcategorias. */
+  /** Only a category with no products and no subcategories leaves the model. */
   get canDelete(): boolean {
     return this.hasFocus && this.focusCount === 0 && !this.focusHasChildren;
   }
@@ -148,7 +148,7 @@ export class ProductCategoriesScope extends Scope {
     return '';
   }
 
-  /** As mães possíveis da categoria em foco (nem ela nem as descendentes), com "primeiro nível". */
+  /** The possible parents of the focused category (neither itself nor its descendants), with "top level". */
   get parentOptions(): { id: number | null; label: string }[] {
     const blocked = new Set<number>();
     if (this.focus !== undefined) {
@@ -173,7 +173,7 @@ export class ProductCategoriesScope extends Scope {
     return this.parentOptions.findIndex((option) => option.id === this.parentId);
   }
 
-  /** Caminho da raiz até a categoria ("Alimentação › Petiscos"). */
+  /** Path from the root to the category ("Alimentação › Petiscos"). */
   pathOf(id: number): string {
     const names: string[] = [];
     let current = this.items.find((item) => item.id === id);

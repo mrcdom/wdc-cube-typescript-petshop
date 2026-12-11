@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `settings`: en-US. As chaves ficam sob `settings.` (ex.: `t('settings.title')`).
+ * Texts of `settings`: en-US. The keys live under `settings.` (e.g. `t('settings.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

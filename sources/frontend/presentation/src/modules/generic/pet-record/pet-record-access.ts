@@ -1,15 +1,15 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Quem faz o quê na ficha do pet (a API confere de novo; aqui é para não oferecer o que vai falhar).
+ * Who does what in the pet record (the API checks again; here it is so as not to offer what will fail).
  */
 import type { Profile } from '../../../domain/index';
 
-/** Altera o cadastro, as vacinas e o peso. */
+/** Changes the registration, the vaccines and the weight. */
 export const canEditPet = (profile: Profile | undefined): boolean => profile === 'manager' || profile === 'receptionist' || profile === 'veterinarian';
 
-/** Escreve no prontuário. */
+/** Writes in the medical notes. */
 export const canWriteNotes = (profile: Profile | undefined): boolean => profile === 'manager' || profile === 'veterinarian';
 
-/** Envia fotos e escolhe a principal. */
+/** Uploads photos and chooses the main one. */
 export const canUploadPhotos = (profile: Profile | undefined): boolean => profile !== undefined && profile !== 'cashier';

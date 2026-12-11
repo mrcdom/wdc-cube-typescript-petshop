@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linhas de leitura do caixa (formas, movimentos, histórico) e o dia de hoje.
+ * Display lines of the cash register (methods, movements, history) and today's date.
  */
 import { formatDate, formatDateTime, formatMoney, PAYMENT_METHODS, type PaymentMethod } from '../../../../domain/index';
 import { I18n, t } from '../../../../i18n/i18n';
@@ -9,37 +9,37 @@ import { Clock } from '../../../../infra/index';
 import { PAYMENT_METHOD_LABELS } from '../sales/sales.vocab';
 import type { CashMovement, CashSummary } from 'petshop-shared-api';
 
-/** Hoje (`AAAA-MM-DD`), pelo relógio da aplicação (o mesmo dia local da API, que roda no navegador). */
+/** Today (`YYYY-MM-DD`), by the application clock (the same local day as the API, which runs in the browser). */
 export function todayIso(): string {
   return Clock.INSTANCE.today();
 }
 
-/** Diferença com sinal ("+ R$ 5,00", "− R$ 12,30", "sem diferença"). */
+/** Signed difference ("+ R$ 5,00", "− R$ 12,30", "sem diferença"). */
 export function differenceLabelOf(cents: number | null): string {
   if (cents === null) return '';
   if (cents === 0) return t('cash.noDifference');
   return `${cents > 0 ? '+' : '−'} ${formatMoney(Math.abs(cents))}`;
 }
 
-/** Situação de um caixa. */
+/** Status of a cash register. */
 export type CashStatus = 'no_register' | 'open' | 'closed';
 
-/** Situação do caixa (ou da falta dele). */
+/** Status of the cash register (or of its absence). */
 export function cashStatusOf(register: CashSummary | undefined): CashStatus {
   if (!register) return 'no_register';
   return register.closing === null ? 'open' : 'closed';
 }
 
-/** Recebido numa forma. */
+/** Received with one method. */
 export interface MethodLine {
   readonly method: PaymentMethod;
   readonly label: string;
-  /** Centavos. */
+  /** Cents. */
   readonly amount: number;
   readonly amountLabel: string;
 }
 
-/** O recebido por forma, na ordem das formas. */
+/** The amount received per method, in the order of the methods. */
 export function methodLinesOf(register: CashSummary): MethodLine[] {
   return PAYMENT_METHODS.map((method) => ({
     method,
@@ -49,19 +49,19 @@ export function methodLinesOf(register: CashSummary): MethodLine[] {
   }));
 }
 
-/** Movimento, para a grade. */
+/** Movement, for the grid. */
 export interface MovementLine {
   readonly key: string;
   readonly at: string;
   readonly atLabel: string;
   readonly kindLabel: string;
-  /** Centavos, com sinal (sangria negativa). */
+  /** Cents, signed (withdrawal negative). */
   readonly amount: number;
   readonly amountLabel: string;
   readonly note: string;
 }
 
-/** Os movimentos, do mais novo ao mais antigo. */
+/** The movements, from newest to oldest. */
 export function movementLinesOf(movements: readonly CashMovement[]): MovementLine[] {
   return movements
     .map((movement, index) => {
@@ -79,14 +79,14 @@ export function movementLinesOf(movements: readonly CashMovement[]): MovementLin
     .reverse();
 }
 
-/** Soma dos movimentos de um tipo, em centavos. */
+/** Sum of the movements of one kind, in cents. */
 export function movementTotal(movements: readonly CashMovement[], kind: CashMovement['kind']): number {
   return movements.filter((movement) => movement.kind === kind).reduce((sum, movement) => sum + movement.amount, 0);
 }
 
-/** Linha do histórico (um caixa por dia). */
+/** History row (one cash register per day). */
 export interface HistoryLine {
-  /** Data ISO (id da linha). */
+  /** ISO date (row id). */
   readonly date: string;
   readonly dateLabel: string;
   readonly statusLabel: string;
@@ -94,18 +94,18 @@ export interface HistoryLine {
   readonly openingLabel: string;
   readonly expectedLabel: string;
   readonly closingLabel: string;
-  /** Centavos, ou `null` se aberto. */
+  /** Cents, or `null` if open. */
   readonly difference: number | null;
   readonly differenceLabel: string;
 }
 
-/** O dia, para leitura ("sex, 04/12/2026"; "Fri, 12/04/2026"): o dia da semana abreviado do idioma, sem o ponto. */
+/** The day, for display ("sex, 04/12/2026"; "Fri, 12/04/2026"): the language's abbreviated weekday, without the period. */
 export function dayLabelOf(iso: string): string {
   const weekday = I18n.INSTANCE.date(iso, { weekday: 'short' }).replace(/\.$/, '');
   return `${weekday}, ${formatDate(iso)}`;
 }
 
-/** A linha do histórico de um caixa. */
+/** The history row of a cash register. */
 export function historyLineOf(register: CashSummary): HistoryLine {
   const status = cashStatusOf(register);
   return {

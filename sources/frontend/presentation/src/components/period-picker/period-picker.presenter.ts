@@ -1,29 +1,29 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seletor de período na forma mínima (padrão 9.4): o período é estado do DONO, que o lê do endereço,
- * publica e chama `show` para o seletor desenhar. A escolha do usuário volta ao dono por `onChange`,
- * dentro da ação do seletor; o dono muda o próprio estado, chama `show` e `updateHistory`.
+ * Period picker in the minimal shape (pattern 9.4): the period is the OWNER's state, which reads it from the address,
+ * publishes it and calls `show` for the picker to draw. The user's choice goes back to the owner through `onChange`,
+ * inside the picker's action; the owner changes its own state, calls `show` and `updateHistory`.
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import type { OwnerHandler } from '../owner-handler';
 import { isPeriod, PERIOD_LABELS, PERIODS, type Period } from './period';
 import { PeriodPickerScope } from './period-picker.scope';
 
-/** Seletor de período. */
+/** Period picker. */
 export class PeriodPickerPresenter extends ChildPresenter<IChildOwner, PeriodPickerScope> {
   /**
-   * @param owner - Quem hospeda: o seletor redesenha no ciclo dele e é liberado com ele.
-   * @param onChange - Avisada com a escolha do usuário (um período aceito e diferente do atual); o dono
-   *   decide. Roda na ação do seletor (`OwnerHandler`).
-   * @param allowed - Os períodos que o dono aceita (por padrão, todos).
+   * @param owner - The host: the picker redraws in its cycle and is released with it.
+   * @param onChange - Notified with the user's choice (an accepted period different from the current one); the owner
+   *   decides. Runs in the picker's action (`OwnerHandler`).
+   * @param allowed - The periods the owner accepts (by default, all of them).
    */
   constructor(
     owner: IChildOwner,
     private readonly onChange: OwnerHandler<[Period]>,
     private readonly allowed: readonly Period[] = PERIODS,
   ) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new PeriodPickerScope()),
@@ -34,7 +34,7 @@ export class PeriodPickerPresenter extends ChildPresenter<IChildOwner, PeriodPic
     });
   }
 
-  /** Mostra o período; o mesmo valor não muda nada (evita redesenho em ciclo). */
+  /** Shows the period; the same value changes nothing (avoids a redraw loop). */
   show(period: string, label: string = isPeriod(period) ? PERIOD_LABELS[period] : period): void {
     if (this.scope.period === period && this.scope.label === label) return;
     this.scope.period = period;

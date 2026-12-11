@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Dados" da ficha do tutor: o formulário do cadastro, salvo no lugar (a ficha continua). A aba É o
- * formulário (`CustomerForm`, filho da ficha), com o salvar e o contrato das abas.
+ * "Data" tab of the customer record: the registration form, saved in place (the record stays). The tab IS the
+ * form (`CustomerForm`, child of the record), with saving and the tabs contract.
  */
 import { ApiError } from '../../../../../domain/index';
 import { CustomerForm } from '../customer-form';
@@ -13,10 +13,10 @@ import type { CustomerTabPresenter } from './customer-tab';
 import { apiSession } from '../../../../../infra/index';
 import { type CustomerRow, CustomerUpdate } from 'petshop-shared-api';
 
-/** Perfis que alteram o cadastro do tutor. */
+/** Profiles that change the customer registration. */
 const WRITERS = ['manager', 'receptionist', 'cashier'];
 
-/** Aba "Dados". */
+/** "Data" tab. */
 export class CustomerDataTabPresenter extends CustomerForm implements CustomerTabPresenter<CustomerFormScope> {
   private row: CustomerRow | undefined;
 
@@ -31,11 +31,11 @@ export class CustomerDataTabPresenter extends CustomerForm implements CustomerTa
   }
 
   publishParameters(_keys: CustomerDetailKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showCustomer(row: CustomerRow): void {
-    // um recarregamento do mesmo tutor não apaga o que está sendo editado
+    // a reload of the same customer does not erase what is being edited
     if (this.row?.id === row.id && this.scope.dirty) return;
     this.row = row;
     this.show(row, this.detail.app.session, row.unitId);
@@ -51,7 +51,7 @@ export class CustomerDataTabPresenter extends CustomerForm implements CustomerTa
       const saved = (await new CustomerUpdate().id(row.id).fields(this.read()).run(apiSession())).customer;
       form.dirty = false;
       this.row = saved;
-      this.detail.showCustomer(saved); // o cabeçalho e as outras abas seguem
+      this.detail.showCustomer(saved); // the header and the other tabs follow
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422 || caught.status === 400)) {
         form.error = caught.message;

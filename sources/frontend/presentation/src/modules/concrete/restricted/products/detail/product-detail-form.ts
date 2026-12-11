@@ -1,24 +1,24 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cálculos puros da ficha do produto: os valores do formulário (do servidor ou vazios), se mudaram,
- * o rascunho a gravar, as linhas de estoque e as opções de categoria e fornecedor. Nada aqui toca
- * no scope; o presenter aplica o que estas funções devolvem.
+ * Pure calculations of the product record: the form values (from the server or empty), whether they changed,
+ * the draft to save, the stock rows and the category and supplier options. Nothing here touches
+ * the scope; the presenter applies what these functions return.
  */
 import { formatDate } from '../../../../../domain/index';
 import { centsToField, fieldToCents, isValidEan, parseTags, STOCK_STATUS_LABELS } from '../catalog-format';
 import type { CategoryRow, ProductDetail, ProductDraft, SupplierOption } from '../products.types';
 import type { ChoiceOption, LevelRow, ProductDetailScope } from './product-detail.scope';
 
-/** Os valores do formulário, para saber se mudou. */
+/** The form values, to know whether they changed. */
 export type FormValues = Pick<ProductDetailScope, 'name' | 'ean' | 'priceText' | 'costText' | 'tagsText' | 'active' | 'categoryId' | 'supplierId'>;
 
-/** O formulário vazio da inclusão. */
+/** The empty form for creation. */
 export function emptyForm(): FormValues {
   return { name: '', ean: '', priceText: '', costText: '', tagsText: '', active: true, categoryId: undefined, supplierId: undefined };
 }
 
-/** O formulário com o produto do servidor. */
+/** The form with the server's product. */
 export function formOf(detail: ProductDetail): FormValues {
   return {
     name: detail.name,
@@ -32,12 +32,12 @@ export function formOf(detail: ProductDetail): FormValues {
   };
 }
 
-/** Algum campo de `current` difere do carregado? */
+/** Does any field of `current` differ from the loaded one? */
 export function formChanged(loaded: FormValues, current: FormValues): boolean {
   return (Object.keys(loaded) as (keyof FormValues)[]).some((field) => current[field] !== loaded[field]);
 }
 
-/** O rascunho a gravar, ou `undefined` se algum campo não vale. */
+/** The draft to save, or `undefined` if some field is not valid. */
 export function draftOf(values: FormValues): ProductDraft | undefined {
   const price = fieldToCents(values.priceText);
   const cost = fieldToCents(values.costText);
@@ -56,7 +56,7 @@ export function draftOf(values: FormValues): ProductDraft | undefined {
   };
 }
 
-/** O estoque de cada unidade, para a tabela. */
+/** The stock of each unit, for the table. */
 export function levelRows(detail: ProductDetail): LevelRow[] {
   return detail.levels.map((level) => ({
     unitId: level.unitId,
@@ -70,7 +70,7 @@ export function levelRows(detail: ProductDetail): LevelRow[] {
   }));
 }
 
-/** Só categorias finais recebem produtos; o rótulo leva o caminho, e a lista vem ordenada por ele. */
+/** Only leaf categories receive products; the label carries the path, and the list comes sorted by it. */
 export function categoryOptions(categories: readonly CategoryRow[], compare: (a: string, b: string) => number): ChoiceOption[] {
   const byId = new Map(categories.map((c) => [c.id, c]));
   const hasChildren = new Set(categories.map((c) => c.parentId).filter((id): id is number => id !== null));
@@ -88,7 +88,7 @@ export function categoryOptions(categories: readonly CategoryRow[], compare: (a:
     .sort((a, b) => compare(a.label, b.label));
 }
 
-/** Os fornecedores, como opções. */
+/** The suppliers, as options. */
 export function supplierOptions(suppliers: readonly SupplierOption[]): ChoiceOption[] {
   return suppliers.map((s) => ({ id: s.id, label: s.name }));
 }

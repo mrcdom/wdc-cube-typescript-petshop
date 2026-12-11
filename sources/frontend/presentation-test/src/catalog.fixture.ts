@@ -1,6 +1,6 @@
 /*
- * Dados de teste do catálogo (lote C): produtos, categorias, tags, fornecedores, estoque, serviços e
- * os dublês das APIs da área.
+ * Catalog test data (batch C): products, categories, tags, suppliers, stock, services and
+ * the test doubles of the area's APIs.
  */
 import {
   CategoryQuery,
@@ -31,12 +31,12 @@ import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, 
 import { expect, vi } from 'vitest';
 import { mockAction } from './harness';
 
-/** A consulta com que a ação foi executada contém os parâmetros dados (`toHaveBeenCalledWith(queried({...}))`). */
+/** The query the action ran with contains the given parameters (`toHaveBeenCalledWith(queried({...}))`). */
 export function queried(params: Record<string, unknown>) {
   return expect.objectContaining({ queryParams: expect.objectContaining(params) });
 }
 
-/** Página e tamanho pedidos na consulta (`page`, `size`). */
+/** Page and size requested in the query (`page`, `size`). */
 function pagingOf(query: Record<string, unknown>): { page: number; size: number } {
   return { page: Number(query['page'] ?? 0), size: Number(query['size'] ?? 25) };
 }
@@ -86,7 +86,7 @@ export function productDetail(id: number): ProductDetail {
   };
 }
 
-/** Página de produtos (`total` fixo; a página pedida volta, com teto na última). */
+/** Page of products (fixed `total`; the requested page comes back, capped at the last one). */
 export function productPage(query: { page: number; size: number }, total = 60): Page<ProductRow> {
   const last = Math.max(0, Math.ceil(total / query.size) - 1);
   const page = Math.min(query.page, last);
@@ -95,8 +95,8 @@ export function productPage(query: { page: number; size: number }, total = 60): 
 }
 
 /**
- * Liga os dublês das ações de produtos. Os fornecedores (a escolha na ficha) só se ninguém os ligou antes
- * (`mockSuppliers` tem a lista completa).
+ * Wires the test doubles of the product actions. The suppliers (the choice in the product record) only if nobody wired them before
+ * (`mockSuppliers` has the full list).
  */
 export function mockProducts(total = 60) {
   const supplied = vi.isMockFunction(SupplierQuery.prototype.run);
@@ -123,8 +123,8 @@ export const SERVICES: Service[] = [
 ];
 
 /**
- * Liga os dublês das ações de serviços. Cada dublê é um `vi.fn` com a assinatura de antes (\`update(id, changes)\`,
- * \`savePrices(list)\`...), chamado pelas ações com os parâmetros que montaram.
+ * Wires the test doubles of the service actions. Each double is a `vi.fn` with the former signature (\`update(id, changes)\`,
+ * \`savePrices(list)\`...), called by the actions with the parameters they built.
  */
 export function mockServices() {
   const api = {

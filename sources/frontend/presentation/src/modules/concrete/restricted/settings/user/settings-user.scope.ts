@@ -1,26 +1,26 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/settings/user` (Usuário): cadastro, perfil, unidades e senha.
+ * Scope of `/store/settings/user` (User): registration, profile, units and password.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
 
-/** Uma unidade marcável. */
+/** A checkable unit. */
 export interface UnitCheck {
   id: number;
   label: string;
   checked: boolean;
 }
 
-/** Diálogo usuário (`/store/settings/user`). */
+/** User dialog (`/store/settings/user`). */
 @Observable
 export class SettingsUserScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('settings.user.titleNew');
-  /** Usuário (do endereço; vazio: novo). */
+  /** User (from the address; empty: new). */
   @observe() user?: number;
-  /** O próprio usuário da sessão (não troca o perfil nem se exclui). */
+  /** The session's own user (does not change their profile nor delete themselves). */
   @observe() isSelf = false;
   @observe() loading = false;
   @observe() name = '';
@@ -28,18 +28,18 @@ export class SettingsUserScope extends Scope {
   @observe() profileOptions: readonly string[] = [];
   @observe() profileIndex = 1;
   @observe() units: UnitCheck[] = [];
-  /** Senha nova (vazia: não troca). */
+  /** New password (empty: does not change). */
   @observe() password = '';
   @observe() saving = false;
   @observe() confirmingDelete = false;
-  /** Aviso; mantido numa falha de navegação (regra 18). */
+  /** Notice; kept on a navigation failure (rule 18). */
   @observe({ kept: true }) message = '';
 
   onSave = Scope.ASYNC_ACTION;
   onAskDelete = Scope.ASYNC_ACTION;
   onCancelDelete = Scope.ASYNC_ACTION;
   onDelete = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta às Configurações). */
+  /** Closes the dialog (back to Settings). */
   onClose = Scope.ASYNC_ACTION;
   onSyncName: (value: string) => void = () => {};
   onSyncLogin: (value: string) => void = () => {};
@@ -51,7 +51,7 @@ export class SettingsUserScope extends Scope {
     return this.user === undefined;
   }
 
-  /** Dica da senha. */
+  /** Password hint. */
   get passwordHint(): string {
     return t(this.isNew ? 'settings.user.passwordNew' : 'settings.user.passwordKeep');
   }

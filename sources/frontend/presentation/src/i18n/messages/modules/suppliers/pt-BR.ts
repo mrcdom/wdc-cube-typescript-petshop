@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `suppliers`: pt-BR (base). As chaves ficam sob `suppliers.` (ex.: `t('suppliers.title')`).
+ * Texts of `suppliers`: pt-BR (base). The keys live under `suppliers.` (e.g. `t('suppliers.title')`).
  */
 export const pt = {
   title: 'Fornecedores',

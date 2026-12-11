@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/campaigns` (Campanhas): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/campaigns` (Campaigns): the place and the names it reads and writes.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -9,29 +9,29 @@ import { RestrictedKeys } from '../restricted.key';
 import { CAMPAIGN_STATUSES, type CampaignStatus } from 'petshop-shared-api';
 import type { CampaignsPresenter } from './campaigns.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cm';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Filtro por situação (sem ele, todas). */
+  /** Filter by status (without it, all). */
   status: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A tela da lista: o editor a avisa depois de gravar (`refresh`). */
+  /** The list screen: the editor notifies it after saving (`refresh`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/campaigns`. */
+/** Keys of `/store/campaigns`. */
 export class CampaignsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('campaigns', async (app: RootPresenter) => {
     const { CampaignsPresenter } = await import('./campaigns.presenter');
     return new CampaignsPresenter(app);
   });
 
-  /** Situação: escolha fechada, ou `undefined` (todas). */
+  /** Status: closed choice, or `undefined` (all). */
   get status(): CampaignStatus | undefined {
     return readChoice(this._intent.getParameterAsString(P.status), CAMPAIGN_STATUSES);
   }
@@ -40,7 +40,7 @@ export class CampaignsKeys extends RestrictedKeys {
     this._intent.setParameter(P.status, value);
   }
 
-  /** A tela da lista (dona dos dados que o editor muda). */
+  /** The list screen (owner of the data the editor changes). */
   get screen(): CampaignsPresenter | undefined {
     return this._intent.attributes.get(A.screen) as CampaignsPresenter | undefined;
   }

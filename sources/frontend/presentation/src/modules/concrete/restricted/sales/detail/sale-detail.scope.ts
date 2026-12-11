@@ -1,21 +1,21 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/sales/detail` (Venda): cabeçalho, itens, pagamentos, recibo e cancelamento.
+ * Scope of `/store/sales/detail` (Sale): header, items, payments, receipt and cancellation.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
 import type { SaleItemLine } from '../sale-lines';
 import type { SaleStatus } from '../sales.vocab';
 
-/** Diálogo da venda (`/store/sales/detail`). */
+/** Sale dialog (`/store/sales/detail`). */
 @Observable
 export class SaleDetailScope extends Scope {
   @observe() title = t('sales.detail.title');
-  /** Número da venda (do endereço). */
+  /** Sale number (from the address). */
   @observe() sale?: number;
   @observe() loading = false;
-  /** Falha da carga ou do cancelamento. */
+  /** Failure loading or cancelling. */
   @observe() error?: string;
 
   @observe() atLabel = '';
@@ -26,31 +26,31 @@ export class SaleDetailScope extends Scope {
   @observe() statusLabel = '';
   @observe() totalLabel = '';
   @observe() items: SaleItemLine[] = [];
-  /** Pagamentos, para leitura. */
+  /** Payments, for display. */
   @observe() payments: string[] = [];
-  /** Quem está pode cancelar esta venda (gerente, venda paga). */
+  /** Whoever is here can cancel this sale (manager, paid sale). */
   @observe() canCancel = false;
   @observe() cancelling = false;
-  /** O recibo em HTML (documento inteiro), quando pedido. */
+  /** The receipt in HTML (whole document), when requested. */
   @observe() receiptHtml?: string;
   @observe() loadingReceipt = false;
 
-  /** Fecha o diálogo (volta à lista como ela estava). */
+  /** Closes the dialog (back to the list as it was). */
   onClose = Scope.ASYNC_ACTION;
-  /** Cancela a venda (a view confirma antes). */
+  /** Cancels the sale (the view confirms first). */
   onCancelSale = Scope.ASYNC_ACTION;
-  /** Mostra o recibo. */
+  /** Shows the receipt. */
   onShowReceipt = Scope.ASYNC_ACTION;
-  /** Volta aos itens. */
+  /** Back to the items. */
   onHideReceipt = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;
 
-  /** Cabeçalho, para leitura ("04/12/2026 10:31 · São Paulo · vendedor Ana"). */
+  /** Header, for display ("04/12/2026 10:31 · São Paulo · vendedor Ana"). */
   get headline(): string {
     return [this.atLabel, this.unitName, this.sellerName && t('sales.detail.seller', { name: this.sellerName })].filter(Boolean).join(' · ');
   }
 
-  /** Cliente, para leitura. */
+  /** Customer, for display. */
   get customerLabel(): string {
     return this.customerName ? t('sales.detail.customer', { name: this.customerName }) : t('sales.detail.noCustomer');
   }

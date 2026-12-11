@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/schedule/visit` (Atendimento): mostra o atendimento (o do cartão clicado na
- * hora, ou buscado pelo id de um link colado), avança a situação pela máquina de situações da API e
- * grava as observações. Quem muda os dados avisa a agenda (`refresh`).
+ * Presenter of `/store/schedule/visit` (Visit): shows the visit (the clicked card's right
+ * away, or fetched by the id of a pasted link), advances the status through the API's status machine and
+ * saves the notes. Whoever changes the data notifies the schedule (`refresh`).
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -20,21 +20,21 @@ import { NEXT_STATUS, STATUS_ACTION_LABELS, VISIT_STATUS_LABELS } from '../sched
 import { ScheduleVisitKeys } from './schedule-visit.key';
 import { NOTES_MAX, ScheduleVisitScope } from './schedule-visit.scope';
 
-/** Perfis que mudam a situação e as observações. */
+/** Profiles that change the status and the notes. */
 const EDITORS: readonly Profile[] = ['manager', 'receptionist', 'veterinarian', 'groomer'];
 
-/** Diálogo atendimento. */
+/** Visit dialog. */
 export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, ScheduleVisitScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SchedulePresenter | undefined;
   private pending = 0;
-  /** Id do atendimento em mãos, pedido e recebido (regra 17). */
+  /** Id of the visit at hand, requested and received (rule 17). */
   private requested = 0;
   private users: User[] | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ScheduleVisitScope()),
@@ -42,20 +42,20 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ScheduleVisitKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1)
+    // on every call: the level above decides the slot (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.screen = keys.screen;
     const id = keys.visit;
     if (id === undefined) {
-      // sem atendimento não há diálogo: volta à agenda com o que o endereço trouxe
+      // without a visit there is no dialog: back to the schedule with what the address brought
       await this.app.flipToIntent(intent.redirect(ScheduleKeys.place));
       return false;
     }
@@ -72,10 +72,10 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     const shown = this.scope.visit;
     this.scope.visit = id;
     this.scope.title = t('schedule.visit.titleId', { id });
-    // a linha em mãos (o cartão clicado) aparece já; a carga traz a linha do tempo atualizada. Só quando
-    // o atendimento muda: passar de novo pelo mesmo não troca o que já veio do servidor pela linha da agenda
+    // the row at hand (the clicked card) shows right away; the load brings the updated timeline. Only when
+    // the visit changes: passing through the same one again does not replace what already came from the server with the schedule row
     const row = keys.row?.id === id ? keys.row : this.screen?.visitInHand(id);
-    // outro atendimento no mesmo diálogo (endereço editado, Voltar): o rascunho do anterior não passa a ele
+    // another visit in the same dialog (edited address, Back): the previous one's draft does not pass to it
     if (shown !== undefined && shown !== id) this.scope.notesDraft = this.scope.notes;
     if (row && shown !== id) this.showRow(row);
     this.dialogSlot(this.scope);
@@ -88,9 +88,9 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     keys.visit = this.scope.visit;
   }
 
-  // :: Ações
+  // :: Actions
 
-  /** Volta à agenda como ela está (de um link colado, a agenda é o pai lógico). */
+  /** Back to the schedule as it is (from a pasted link, the schedule is the logical parent). */
   protected async onClose(): Promise<void> {
     await new ScheduleKeys(this.app).flip();
   }
@@ -137,7 +137,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     this.ensureLoaded(this.scope.visit);
   }
 
-  // :: Carga
+  // :: Loading
 
   private ensureLoaded(id: number): void {
     if (this.requested === id) return;
@@ -190,10 +190,10 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     scope.price = row.price;
     scope.photoUrl = new PetImageGet().id(row.petId).url(apiSession());
     scope.notes = row.notes;
-    // o rascunho segue o gravado, salvo se a pessoa já estava escrevendo
+    // the draft follows what was saved, unless the person was already writing
     if (draftUntouched) scope.notesDraft = row.notes.slice(0, NOTES_MAX);
     const names = new Map((this.users ?? []).map((user) => [user.id, user.name]));
-    // listas refeitas só quando mudam (a view refaz cada linha de um objeto novo)
+    // lists redone only when they change (the view redoes each row of a new object)
     const timeline = [...row.events].reverse().map((event) => ({
       status: event.status,
       statusLabel: VISIT_STATUS_LABELS[event.status],

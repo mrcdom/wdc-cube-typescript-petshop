@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/products` (Produtos): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/products` (Products): the place and the names it reads and writes.
  */
 import {
   PAGE_SIZES,
@@ -26,43 +26,43 @@ import { clampPrice, STOCK_FILTERS, type StockFilter } from './catalog-format';
 import { PRODUCT_SORT_FIELDS } from './products-table';
 import { RestrictedKeys } from '../restricted.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pr';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Busca. */
+  /** Search. */
   search: `${PREFIX}a`,
-  /** Categoria. */
+  /** Category. */
   category: `${PREFIX}b`,
   /** Tags. */
   tags: `${PREFIX}c`,
-  /** Preço. */
+  /** Price. */
   price: `${PREFIX}d`,
-  /** Estoque. */
+  /** Stock. */
   stock: `${PREFIX}e`,
-  /** Página. */
+  /** Page. */
   page: `${PREFIX}f`,
-  /** Por página. */
+  /** Per page. */
   size: `${PREFIX}g`,
-  /** Ordem. */
+  /** Order. */
   sort: `${PREFIX}h`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** O conceito, dono dos parâmetros: as telas de dentro o acham por aqui. */
+  /** The concept, owner of the parameters: the inner screens find it through here. */
   concept: `${PREFIX}i`,
 } as const;
 
-/** Keys de `/store/products`. */
+/** Keys of `/store/products`. */
 export class ProductsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('products', async (app: RootPresenter) => {
     const { ProductsPresenter } = await import('./products.presenter');
     return new ProductsPresenter(app);
   });
 
-  /** Busca: aparado, até 80 caracteres. */
+  /** Search: trimmed, up to 80 characters. */
   get search(): string | undefined {
     return readText(this._intent.getParameterAsString(P.search));
   }
@@ -71,7 +71,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.search, value);
   }
 
-  /** Categoria: id positivo, ou `undefined`. */
+  /** Category: positive id, or `undefined`. */
   get category(): number | undefined {
     return readId(this._intent.getParameterAsString(P.category));
   }
@@ -80,7 +80,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.category, value);
   }
 
-  /** Tags: códigos separados por vírgula, sem repetidos. */
+  /** Tags: comma-separated codes, without repeats. */
   get tags(): string[] {
     return readCodes(this._intent.getParameterAsString(P.tags));
   }
@@ -89,7 +89,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.tags, writeList(value));
   }
 
-  /** Preço: faixa `a..b`, em reais, dentro dos limites do filtro; a faixa inteira fica fora do endereço. */
+  /** Price: range `a..b`, in reais, within the filter limits; the full range stays out of the address. */
   get price(): NumberRange | undefined {
     return clampPrice(readRange(this._intent.getParameterAsString(P.price)));
   }
@@ -98,7 +98,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.price, writeRange(value));
   }
 
-  /** Estoque: escolha fechada ({@link STOCK_FILTERS}). */
+  /** Stock: closed choice ({@link STOCK_FILTERS}). */
   get stock(): StockFilter | undefined {
     return readChoice(this._intent.getParameterAsString(P.stock), STOCK_FILTERS);
   }
@@ -107,7 +107,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.stock, value);
   }
 
-  /** Página: a partir de 1, com teto; o padrão (1) fica fora do endereço. */
+  /** Page: from 1, with a ceiling; the default (1) stays out of the address. */
   get page(): number {
     return readPage(this._intent.getParameterAsString(P.page));
   }
@@ -116,7 +116,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.page, value > 1 ? value : undefined);
   }
 
-  /** Por página: entre as aceitas pela API; o padrão fica fora do endereço. */
+  /** Per page: among those accepted by the API; the default stays out of the address. */
   get size(): PageSize {
     return readPageSize(this._intent.getParameterAsString(P.size));
   }
@@ -125,7 +125,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.size, value !== PAGE_SIZES[0] ? value : undefined);
   }
 
-  /** Ordem: `campo:asc,campo:desc`, só com as colunas que a grade ordena (o resto é descartado). */
+  /** Order: `field:asc,field:desc`, only with the columns the grid sorts (the rest is discarded). */
   get sort(): SortTerm[] {
     return readSort(this._intent.getParameterAsString(P.sort), PRODUCT_SORT_FIELDS);
   }
@@ -134,7 +134,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.sort, writeSort(value));
   }
 
-  /** O conceito (atributo), lido pelas telas de dentro. */
+  /** The concept (attribute), read by the inner screens. */
   get concept(): ProductsPresenter | undefined {
     return this._intent.attributes.get(A.concept) as ProductsPresenter | undefined;
   }

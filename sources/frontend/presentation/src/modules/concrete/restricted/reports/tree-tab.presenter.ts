@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba com árvore dos Relatórios: catálogo, estoque ou pets.
+ * Reports tab with a tree: catalog, stock or pets.
  */
 import { type TreeReport } from 'petshop-shared-api';
 import { formatMoney } from '../../../../domain/index';
@@ -11,7 +11,7 @@ import type { ReportsPresenter } from './reports.presenter';
 import { loadReport, count, chartTree } from './report-tab.helpers';
 import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 
-/** Aba com árvore: catálogo (vendas por produto), estoque (valor imobilizado) ou pets (atendidos por raça). */
+/** Tab with a tree: catalog (sales per product), stock (tied-up value) or pets (served per breed). */
 export class TreeTab extends ReportTabPresenter<TreeReportScope> {
   constructor(
     owner: ReportsPresenter,

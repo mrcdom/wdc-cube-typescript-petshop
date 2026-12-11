@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/schedule/new` (Novo agendamento): assistente tutor → pet → serviços → horário
- * livre → confirmação. Os ids escolhidos e o passo vão ao endereço (o rascunho sobrevive ao F5; o
- * texto das observações, não). Gravar avisa a agenda (`refresh`) e volta a ela no dia agendado; um
- * horário tomado nesse meio-tempo (409) volta ao passo dos horários, recarregados.
+ * Presenter of `/store/schedule/new` (New booking): wizard customer → pet → services → free
+ * time → confirmation. The chosen ids and the step go to the address (the draft survives F5; the
+ * notes text does not). Saving notifies the schedule (`refresh`) and goes back to it on the booked day; a
+ * time taken in the meantime (409) goes back to the times step, reloaded.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -21,25 +21,25 @@ import { writeCustomer, writeProfessionals, writeServices, writeSlots } from './
 import { ScheduleNewData, type NewVisitFetched } from './schedule-new-data';
 import { NewVisitCache } from './schedule-new-cache';
 
-/** Diálogo novo agendamento. */
+/** New booking dialog. */
 export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleNewScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SchedulePresenter | undefined;
   private pending = 0;
   private searches = 0;
   /**
-   * Acesso à API. Quem muda o scope é este presenter: `ScheduleNewData`, `NewVisitCache` e `schedule-new-choices`
-   * devolvem valores; `schedule-new-writer` recebe dele o scope, explicitamente e na vez dele.
+   * Access to the API. Whoever changes the scope is this presenter: `ScheduleNewData`, `NewVisitCache` and `schedule-new-choices`
+   * return values; `schedule-new-writer` receives the scope from it, explicitly and on its turn.
    */
   private readonly api = new ScheduleNewData();
-  /** O que já está em mãos (marcado só na entrega). */
+  /** What is already at hand (marked only on delivery). */
   private readonly cache = new NewVisitCache();
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ScheduleNewScope()),
@@ -47,8 +47,8 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     this.stopWatchingDay();
     super.release();
@@ -56,12 +56,12 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ScheduleNewKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1)
+    // on every call: the level above decides the slot (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.screen = keys.screen;
     const profile = this.app.session?.user.profile;
     if (!profile || !BOOKERS.includes(profile)) {
-      // perfil que não agenda: fica a agenda, com o que o endereço trouxe dela
+      // a profile that does not book: the schedule stays, with what the address brought of it
       await this.app.flipToIntent(intent.redirect(ScheduleKeys.place));
       return false;
     }
@@ -82,10 +82,10 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
         });
       this.scope.onSyncNotes = (text) => untracked(() => (this.scope.notes = text));
       this.scope.findCustomers = (text) => this.findCustomers(text);
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
-    // "hoje" (o limite das datas) é relido a cada passada
+    // "today" (the date limit) is reread on every pass
     this.scope.today = Clock.INSTANCE.today();
     const today = this.scope.today;
     this.scope.customer = keys.customer;
@@ -93,11 +93,11 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.services = keys.services;
     this.scope.start = keys.start && keys.start.slice(0, 10) >= today ? keys.start : undefined;
     this.scope.professional = this.scope.start ? keys.slotProfessional : undefined;
-    // o nome segue o horário do endereço (Voltar do navegador volta a outro horário já escolhido)
+    // the name follows the address's time (browser Back goes back to another time already chosen)
     this.scope.professionalName = this.cache.slotOf(this.scope.start, this.scope.professional)?.professionalName ?? '';
     const date = this.scope.start?.slice(0, 10) ?? keys.slotDate ?? this.defaultDate();
     this.scope.date = date < today ? today : date;
-    // os serviços (e o pet) do endereço podem ter mudado: preços e equipes de novo, antes do passo
+    // the address's services (and pet) may have changed: prices and teams again, before the step
     writeServices(this.scope, this.cache.catalog);
     this.reach(keys.step);
     this.dialogSlot(this.scope);
@@ -113,27 +113,27 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     keys.services = this.scope.services;
     keys.start = this.scope.start;
     keys.slotProfessional = this.scope.professional;
-    // a data dos horários só vai ao endereço quando não é a do horário escolhido nem a da agenda
+    // the date of the times goes to the address only when it is neither the chosen time's nor the schedule's
     keys.slotDate = !this.scope.start && this.scope.date !== this.defaultDate() ? this.scope.date : undefined;
   }
 
   /**
-   * O dia virou com o diálogo aberto: é uma edição, então nada se recarrega sozinho; só o limite das datas
-   * passa ao dia novo (a escolha de data e a confirmação o conferem, e a API recusa horário no passado).
+   * The day turned over with the dialog open: it is an edit, so nothing reloads on its own; only the date limit
+   * moves to the new day (the date choice and the confirmation check it, and the API refuses a time in the past).
    */
   protected async onNewDay(today: string): Promise<void> {
     this.scope.today = today;
   }
 
-  /** A data que a agenda mostra (ou hoje). */
+  /** The date the schedule shows (or today). */
   private defaultDate(): string {
     const date = this.screen?.suggestion.date ?? this.scope.today;
     return date < this.scope.today ? this.scope.today : date;
   }
 
-  // :: Ações
+  // :: Actions
 
-  /** Volta à agenda como ela está; cancelar não muda dados, então não avisa ninguém. */
+  /** Back to the schedule as it is; cancelling does not change data, so it notifies nobody. */
   protected async onClose(): Promise<void> {
     await new ScheduleKeys(this.app).flip();
   }
@@ -171,7 +171,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     if (services.join() === this.scope.services.join()) return;
     this.scope.services = services;
     this.clearSlot();
-    // a regra "uma equipe só" vale já: sem isso, o aviso de antes trava (ou libera) o passo seguinte
+    // the "a single team" rule applies right away: without this, the previous notice locks (or unlocks) the next step
     writeServices(this.scope, this.cache.catalog);
     this.reach(this.scope.step);
     this.follow();
@@ -217,7 +217,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       if (!(caught instanceof ApiError) || caught.status < 400 || caught.status >= 500) throw caught;
       this.scope.error = caught.message;
       if (caught.status === 409) {
-        // o horário foi tomado nesse meio-tempo: de volta aos horários, recarregados
+        // the time was taken in the meantime: back to the times, reloaded
         this.clearSlot();
         this.cache.forgetSlots();
         this.reach(4);
@@ -227,14 +227,14 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     } finally {
       this.scope.saving = false;
     }
-    // quem mudou os dados avisa a dona da lista (regra 17); e volta à agenda no dia agendado
+    // whoever changed the data notifies the list's owner (rule 17); and goes back to the schedule on the booked day
     this.screen?.refresh();
     const keys = new ScheduleKeys(this.app);
     keys.date = start.slice(0, 10) === this.scope.today ? undefined : start.slice(0, 10);
     await keys.flip();
   }
 
-  /** Mesmo place: estado + endereço, sem flip (regra 7); o que falta vem em paralelo. */
+  /** Same place: state + address, no flip (rule 7); what is missing comes in parallel. */
   private follow(): void {
     this.updateHistory();
     this.ensureLoaded();
@@ -246,7 +246,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.professionalName = '';
   }
 
-  /** Recalcula até onde se pode ir e põe o passo no pedido, sem passar dele. */
+  /** Recalculates how far one can go and puts the step at the requested one, without going past it. */
   private reach(step: number): void {
     const { reachable, step: reached } = reachOf(this.scope, step);
     this.scope.reachable = reachable;
@@ -257,7 +257,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     return this.screen?.unit;
   }
 
-  // :: Consultas
+  // :: Queries
 
   private async findCustomers(text: string): Promise<{ id: number; label: string }[]> {
     const search = text.trim();
@@ -266,7 +266,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     try {
       items = await this.api.searchCustomers(search);
     } catch (caught) {
-      // a busca é só uma consulta da combo: falhou, a lista fica vazia e o motivo vai ao aviso
+      // the search is only a query of the combo: if it failed, the list stays empty and the reason goes to the notice
       if (token === this.searches) this.app.unexpected(t('schedule.new.searchFailed'), caught);
       return [];
     }
@@ -274,9 +274,9 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     return items.map(customerOptionOf);
   }
 
-  // :: Carga
+  // :: Loading
 
-  /** Busca o que falta para o que está escolhido; a resposta toma a sua vez (regra 19). */
+  /** Fetches what is missing for what is chosen; the response takes its turn (rule 19). */
   private ensureLoaded(): void {
     const s = this.scope;
     const needs = this.cache.needs({ customer: s.customer, reachable: s.reachable, date: s.date, services: s.services, unitId: this.unitId() });
@@ -321,9 +321,9 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       s.professionalName = chosen?.professionalName ?? '';
     }
     this.reach(s.step);
-    // o que o endereço trouxe e não vale mais sai dele
+    // what the address brought and is no longer valid leaves it
     if ([s.step, s.customer, s.pet, s.services.join(), s.start].join('|') !== before) this.updateHistory();
-    // a escolha recém-validada pode pedir os horários
+    // the just-validated choice may ask for the times
     this.ensureLoaded();
   }
 }

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `components`: os componentes da apresentação (seletores, endereço, período) e a UI comum do renderer
- * (grades, paginação, calendário, editores, partida). it-IT. As chaves ficam sob
- * `components.` (ex.: `t('components.ui.notFound')`).
+ * Texts of `components`: the presentation components (pickers, address, period) and the renderer's common UI
+ * (grids, pagination, calendar, editors, startup). it-IT. The keys live under
+ * `components.` (e.g. `t('components.ui.notFound')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

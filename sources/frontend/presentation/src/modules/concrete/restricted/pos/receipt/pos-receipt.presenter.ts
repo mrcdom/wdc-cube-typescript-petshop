@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/pos/receipt` (Recibo): busca o recibo da venda do endereço; fechar volta ao
- * PDV com o carrinho vazio (a venda paga já saiu dele).
+ * Presenter of `/store/pos/receipt` (Receipt): fetches the receipt of the sale in the address; closing goes back to the
+ * POS with an empty cart (the paid sale has already left it).
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { SaleReceiptGet } from 'petshop-shared-api';
@@ -14,22 +14,22 @@ import { PosKeys } from '../pos.key';
 import { PosReceiptKeys } from './pos-receipt.key';
 import { PosReceiptScope } from './pos-receipt.scope';
 
-/** O recibo da venda, em HTML. */
+/** The sale receipt, in HTML. */
 async function receiptOf(sale: number): Promise<string> {
   const { receipt } = await new SaleReceiptGet().id(sale).run(apiSession());
   return receipt.content.text();
 }
 
-/** Diálogo do recibo. */
+/** Receipt dialog. */
 export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceiptScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private pending = 0;
-  /** O recibo em mãos (no diário: um flip que falha o devolve). */
+  /** The receipt at hand (in the journal: a failed flip gives it back). */
   private readonly loadedSale = Scope.property(this.scope, 0);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new PosReceiptScope()),
@@ -37,15 +37,15 @@ export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceipt
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new PosReceiptKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1)
+    // on every call: the level above decides the slot (rule 1)
     this.dialogSlot = keys.dialogSlot;
     if (initialization) {
       this.scope.onClose = this.action(this.onClose);
@@ -64,7 +64,7 @@ export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceipt
     keys.receiptSale = this.scope.receiptSale;
   }
 
-  /** Volta ao PDV, como ele está (keys a partir do estado). */
+  /** Back to the POS, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
     await new PosKeys(this.app).flip();
   }

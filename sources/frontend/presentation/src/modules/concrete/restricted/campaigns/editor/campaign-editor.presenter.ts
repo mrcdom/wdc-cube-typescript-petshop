@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/campaigns/editor` (Editor de campanha, diálogo-place). A campanha e a aba vão no
- * endereço; o texto meio digitado não (é descartado num F5, como num rascunho de e-mail não salvo). Gravar
- * avisa a lista (`refresh`); cancelar não.
+ * Presenter of `/store/campaigns/editor` (Campaign editor, dialog place). The campaign and the tab go in the
+ * address; half-typed text does not (it is discarded on F5, like an unsaved email draft). Saving
+ * notifies the list (`refresh`); cancelling does not.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import type { Campaign } from '../../../../../domain/index';
@@ -26,24 +26,24 @@ import type { CampaignsPresenter } from '../campaigns.presenter';
 import { CampaignEditorKeys, EDITOR_TABS, type EditorTab } from './campaign-editor.key';
 import { CampaignEditorScope } from './campaign-editor.scope';
 
-/** Corpo de uma campanha nova (no idioma atual). */
+/** Body of a new campaign (in the current language). */
 const newHtml = (): string => t('campaigns.editor.newHtml');
 
-/** Diálogo editor de campanha. */
+/** Campaign editor dialog. */
 export class CampaignEditorPresenter extends CubePresenter<RootPresenter, CampaignEditorScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private listScreen: CampaignsPresenter | undefined;
   private pending = 0;
-  /** Assinatura do que está em mãos: a campanha (no diário). */
+  /** Signature of what is at hand: the campaign (in the journal). */
   private readonly loaded = Scope.property<string>(this.scope, '\u0000');
-  /** Unidades da sessão, na ordem do seletor (índice 0: todas). */
+  /** The session's units, in the picker's order (index 0: all). */
   private unitIds: number[] = [];
-  /** Banner da campanha em mãos: a gravação o devolve como está (o editor não o troca). */
+  /** Banner of the campaign at hand: saving returns it as is (the editor does not change it). */
   private readonly bannerId = Scope.property<number | null>(this.scope, null);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CampaignEditorScope()),
@@ -51,8 +51,8 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     this.pending++;
     super.release();
@@ -60,7 +60,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CampaignEditorKeys(this.app, intent);
-    // em toda chamada: o slot e a lista vêm do nível de cima (regra 1)
+    // on every call: the slot and the list come from the level above (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.listScreen = keys.screen;
     if (initialization) this.bind();
@@ -69,7 +69,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.campaignId = keys.campaign;
     this.dialogSlot(this.scope);
 
-    const signature = String(keys.campaign ?? 'nova');
+    const signature = String(keys.campaign ?? 'new');
     if (signature !== this.loaded()) {
       this.loaded(signature);
       this.scope.message = '';
@@ -110,7 +110,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     scope.onDelete = this.action(this.onDelete);
     scope.onSendTest = this.action(this.onSendTest);
     scope.onClose = this.action(this.onClose);
-    // espelhos da digitação: sem guarda e fora do diário (regra 18)
+    // mirrors of the typing: no guard and outside the journal (rule 18)
     scope.onSyncSubject = (value) => untracked(() => (scope.subject = value));
     scope.onSyncHtml = (value) => untracked(() => (scope.html = value));
     scope.onSyncSpecies = (index) => untracked(() => (scope.speciesIndex = index));
@@ -120,7 +120,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     scope.onSyncTestIds = (ids) => untracked(() => (scope.testIds = [...ids]));
   }
 
-  // :: Carga
+  // :: Loading
 
   private showNew(): void {
     this.scope.title = t('campaigns.editor.newTitle');
@@ -175,7 +175,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.testIds = [];
   }
 
-  /** O filtro escolhido no formulário, no texto da API. */
+  /** The filter chosen in the form, in the API's text. */
   private audienceFilter(): string {
     return writeAudience({
       species: AUDIENCE_SPECIES[this.scope.speciesIndex - 1]?.id,
@@ -190,13 +190,13 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.messageIsError = error;
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectTab(tab: string): Promise<void> {
     const known = EDITOR_TABS.find((value) => value === tab);
     if (!known || known === this.scope.tab) return;
     this.scope.tab = known;
-    this.updateHistory(); // aba é parâmetro: mesmo place, sem flip (regra 7)
+    this.updateHistory(); // the tab is a parameter: same place, no flip (rule 7)
   }
 
   protected async onCalculate(): Promise<void> {
@@ -204,7 +204,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     if (id === undefined) return;
     this.scope.audienceLoading = true;
     try {
-      // dentro de uma ação: a resposta escreve direto (a ação tem o turno)
+      // inside an action: the response writes directly (the action has the turn)
       const { preview } = await new CampaignAudience().id(id).audienceFilter(this.audienceFilter()).run(apiSession());
       this.scope.audienceTotal = preview.total;
       this.scope.recipients = preview.sample.map((c) => ({
@@ -237,7 +237,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
         html: this.scope.html,
         audienceFilter: this.audienceFilter(),
         status,
-        // o editor não troca o banner: `null` o apagaria no servidor
+        // the editor does not change the banner: `null` would erase it on the server
         bannerId: this.bannerId(),
       };
       const campaignId = this.scope.campaignId;
@@ -253,7 +253,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
         status === 'scheduled' ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) }) : t('campaigns.editor.draftSaved'),
       );
       if (created) this.updateHistory(); // a campanha nova ganhou id: a identidade mudou
-      this.listScreen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
+      this.listScreen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
     } catch (caught) {
       this.say(caught instanceof Error ? caught.message : String(caught), true);
     } finally {
@@ -284,11 +284,11 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       this.say(t('campaigns.editor.pickTest'), true);
       return;
     }
-    // simulado: a demonstração não envia e-mails
+    // simulated: the demo does not send emails
     this.say(t('campaigns.editor.testSent', { count }));
   }
 
-  /** Volta à lista, como ela está (keys a partir do estado). */
+  /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
     await new CampaignsKeys(this.app).flip();
   }

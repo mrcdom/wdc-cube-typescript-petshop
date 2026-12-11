@@ -1,36 +1,36 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/customers/detail/delete` (Excluir tutor): a confirmação.
+ * Scope of `/store/customers/detail/delete` (Delete customer): the confirmation.
  */
 import { t } from '../../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { CustomerDetailScope } from '../customer-detail.scope';
 
-/** Diálogo excluir tutor (`/store/customers/detail/delete`). */
+/** Delete customer dialog (`/store/customers/detail/delete`). */
 @Observable
 export class CustomerDeleteScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('customers.delete.title');
-  /** Tutor (do endereço). */
+  /** Customer (from the address). */
   @observe() customer?: number;
   /**
-   * O cabeçalho da ficha por baixo do diálogo: o nome e a contagem de pets são lidos dele, e não
-   * copiados — num link colado, a ficha ainda está carregando quando o diálogo abre.
+   * The header of the record under the dialog: the name and the pet count are read from it, not
+   * copied — on a pasted link, the record is still loading when the dialog opens.
    */
   @observe() card?: CustomerDetailScope;
   @observe() deleting = false;
-  /** O perfil pode excluir. */
+  /** The profile can delete. */
   @observe() allowed = false;
-  /** A exclusão foi recusada (mantida: explica a falha, regra 18). */
+  /** The deletion was refused (kept: explains the failure, rule 18). */
   @observe({ kept: true }) error?: string;
 
-  /** Exclui de vez. */
+  /** Deletes for good. */
   onConfirm = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta à ficha, sem recarregar). */
+  /** Closes the dialog (back to the record, without reloading). */
   onClose = Scope.ASYNC_ACTION;
 
-  /** Nome do tutor. */
+  /** Customer name. */
   get name(): string {
     return this.card?.name ?? '';
   }
@@ -39,7 +39,7 @@ export class CustomerDeleteScope extends Scope {
     return this.card?.petCount ?? 0;
   }
 
-  /** O texto da pergunta. */
+  /** The question text. */
   get question(): string {
     return t('customers.delete.question', { who: this.name || t('customers.delete.thisCustomer'), pets: this.petCount });
   }

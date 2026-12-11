@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/products/list/import` (Importar produtos): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/products/list/import` (Import products): the place and the names it reads and writes.
  */
 import type { RootPresenter } from '../../../../../root.presenter';
 import { ProductListKeys } from '../product-list.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'pi'.
+// No names of its own for now; prefix reserved in the plan: 'pi'.
 
-/** Keys de `/store/products/list/import`. */
+/** Keys of `/store/products/list/import`. */
 export class ProductImportKeys extends ProductListKeys {
   static override readonly place = ProductListKeys.place.child('import', async (app: RootPresenter) => {
     const { ProductImportPresenter } = await import('./product-import.presenter');

@@ -1,50 +1,50 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do seletor de tutor (combo com itens sob demanda; ficha do pet, indicação, agenda/novo, PDV).
+ * Scope of the customer picker (combo with on-demand items; pet record, referral, schedule/new, POS).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../i18n/i18n';
 
-/** Opção do seletor. */
+/** Picker option. */
 export interface CustomerOption {
   /** Id. */
   id: number;
-  /** Texto da opção ("Nome · CPF"). */
+  /** Option text ("Name · CPF"). */
   label: string;
 }
 
-/** Seletor de tutor. */
+/** Customer picker. */
 @Observable
 export class CustomerPickerScope extends Scope {
-  /** Rótulo do campo. */
+  /** Field label. */
   @observe() caption = t('components.customerPicker.caption');
-  /** Texto do campo vazio. */
+  /** Text of the empty field. */
   @observe() emptyText = t('components.customerPicker.empty');
-  /** Texto digitado (espelho da digitação). */
+  /** Typed text (mirror of the typing). */
   @observe() text = '';
-  /** Opções da última busca feita pelo dono (a view padrão busca por {@link find}). */
+  /** Options of the last search made by the owner (the default view searches through {@link find}). */
   @observe() options: CustomerOption[] = [];
-  /** O escolhido. */
+  /** The chosen one. */
   @observe() selectedId?: number;
-  /** Texto do escolhido (o campo mostra antes de qualquer busca). */
+  /** Text of the chosen one (the field shows it before any search). */
   @observe() selectedLabel = '';
   @observe() loading = false;
-  /** Só leitura (perfil sem escrita). */
+  /** Read-only (profile without write access). */
   @observe() readOnly = false;
-  /** Falha a mostrar no campo (ex.: obrigatório). */
+  /** Failure to show in the field (e.g. required). */
   @observe() errorMessage?: string;
 
-  /** Espelho da digitação (sem guarda). */
+  /** Mirror of the typing (no guard). */
   onSyncText = Scope.SYNC_ACTION_STRING;
-  /** Escolha de um tutor da lista. */
+  /** Picking a customer from the list. */
   onPick = Scope.ASYNC_ACTION_NUMBER;
-  /** Limpa a escolha. */
+  /** Clears the choice. */
   onClear = Scope.ASYNC_ACTION;
 
   /**
-   * Consulta (não muda estado nenhum): as opções para o texto digitado. A view a usa como provedor
-   * dos itens sob demanda da combo; com menos de 2 letras, não consulta.
+   * Query (changes no state at all): the options for the typed text. The view uses it as the provider
+   * of the combo's on-demand items; with fewer than 2 letters, it does not query.
    */
   find: (text: string) => Promise<CustomerOption[]> = async () => [];
 }

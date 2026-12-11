@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba Indicações dos Relatórios.
+ * Referrals tab of the Reports.
  */
 import { type ReferralsReport } from 'petshop-shared-api';
 import { t } from '../../../../i18n/i18n';
@@ -10,7 +10,7 @@ import type { ReportsPresenter } from './reports.presenter';
 import { loadReport, count } from './report-tab.helpers';
 import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 
-/** Aba Indicações. */
+/** Referrals tab. */
 export class ReferralsTab extends ReportTabPresenter<ReferralsReportScope> {
   constructor(owner: ReportsPresenter) {
     super(owner, () => new ReferralsReportScope());
@@ -22,8 +22,8 @@ export class ReferralsTab extends ReportTabPresenter<ReferralsReportScope> {
 
   protected fill(data: unknown): void {
     const report = data as ReferralsReport;
-    // o grafo mostra as redes de indicação (3 tutores ou mais), as maiores primeiro, até 70 nós: os pares
-    // soltos se espalham pelas bordas e não dizem nada que a lista ao lado não diga
+    // the graph shows the referral networks (3 customers or more), the largest first, up to 70 nodes: the loose
+    // pairs scatter along the edges and say nothing the list beside it does not say
     const shown = new Set(largestGroups(report, 3, 70));
     this.scope.nodes = report.nodes
       .filter((node) => shown.has(node.id))
@@ -45,7 +45,7 @@ export class ReferralsTab extends ReportTabPresenter<ReferralsReportScope> {
   }
 }
 
-/** Ids dos tutores dos grupos ligados (componentes) com `min` nós ou mais, dos maiores aos menores, até `max`. */
+/** Ids of the customers of the connected groups (components) with `min` nodes or more, from largest to smallest, up to `max`. */
 function largestGroups(report: ReferralsReport, min: number, max: number): number[] {
   const neighbors = new Map<number, number[]>();
   for (const { source, target } of report.links) {

@@ -1,25 +1,25 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O contrato das abas da ficha do tutor (filhos dedicados, padrão 9.1): cada aba estende
- * `ChildPresenter<CustomerDetailPresenter, ...>` e implementa este contrato. A ficha é a dona — cria e
- * guarda cada aba, e lhe delega a parte dela de `applyParameters` e `publishParameters`; a aba é
- * liberada com a ficha (a base cuida disso) ou, quando a ficha a descarta, depois que o flip confirma.
- * Qual aba está ativa é parâmetro da ficha (`cfb`), nunca um place.
+ * The contract of the customer record's tabs (dedicated children, pattern 9.1): each tab extends
+ * `ChildPresenter<CustomerDetailPresenter, ...>` and implements this contract. The record is the owner — it creates and
+ * keeps each tab, and delegates to it its part of `applyParameters` and `publishParameters`; the tab is
+ * released with the record (the base takes care of that) or, when the record discards it, after the flip commits.
+ * Which tab is active is a parameter of the record (`cfb`), never a place.
  */
 import type { Scope } from 'wdc-cube';
 import type { CustomerDetailKeys } from './customer-detail.key';
 import type { CustomerRow } from 'petshop-shared-api';
 
-/** O que uma aba oferece à ficha. */
+/** What a tab offers the record. */
 export interface CustomerTabPresenter<S extends Scope = Scope> {
   readonly scope: S;
-  /** Estabelece (ou restabelece) o estado da aba a partir das keys da ficha. */
+  /** Establishes (or reestablishes) the tab's state from the record's keys. */
   applyParameters(keys: CustomerDetailKeys, initialization: boolean): Promise<void>;
-  /** A identidade mínima da aba (as abas da ficha não têm parâmetro próprio). */
+  /** The tab's minimal identity (the record's tabs have no parameter of their own). */
   publishParameters(keys: CustomerDetailKeys): void;
-  /** O tutor carregado (ou recarregado) pela ficha. */
+  /** The customer loaded (or reloaded) by the record. */
   showCustomer(row: CustomerRow): void;
-  /** Libera o que precisa (timer, pedido) e chama `super.release()`. */
+  /** Releases what it needs to (timer, request) and calls `super.release()`. */
   release(): void;
 }

@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O formulário do tutor, peça da área de tutores usada em dois lugares (o cadastro novo e a aba
- * "Dados" da ficha): o estado do formulário, os componentes de endereço e de indicação, e a leitura
- * do que salvar. Não tem place: quem hospeda decide quando mostrar, salvar e sair. É filho de quem o
- * hospeda e dono dos dois componentes (liberados com ele).
+ * The customer form, a piece of the customers area used in two places (the new registration and the record's
+ * "Data" tab): the form state, the address and referral components, and reading
+ * what to save. It has no place: the host decides when to show, save and leave. It is a child of its
+ * host and owner of the two components (released with it).
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
@@ -16,18 +16,18 @@ import { onlyDigits, phoneDigits } from './customer-rules';
 import { apiSession } from '../../../../infra/index';
 import { type CustomerFields, CustomerGet, type CustomerRow } from 'petshop-shared-api';
 
-/** Formulário do tutor. */
+/** Customer form. */
 export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope> {
   readonly address: AddressFormPresenter;
   readonly referrer: CustomerPickerPresenter;
-  /** O tutor mostrado (para a indicação não oferecer o próprio). */
+  /** The customer shown (so the referral does not offer the customer themselves). */
   private customerId: number | undefined;
   private referredBy: number | null = null;
   private readonly describeReferrer: () => Promise<void>;
 
-  /** @param owner - Quem hospeda (o cadastro novo ou a aba "Dados" da ficha). */
+  /** @param owner - The host (the new registration or the record's "Data" tab). */
   constructor(owner: IChildOwner) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new CustomerFormScope()),
@@ -45,8 +45,8 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
     scope.referrer = this.referrer.scope;
     this.describeReferrer = this.action(async () => this.loadReferrerLabel());
 
-    // espelhos da digitação: imediatos, fora do diário, sem histórico (regra 18)
-    // só uma mudança de fato marca o rascunho (o campo ecoa o valor ao ser ligado)
+    // mirrors of the typing: immediate, outside the journal, no history (rule 18)
+    // only an actual change marks the draft (the field echoes the value when bound)
     const snapshot = () => [scope.name, scope.cpf, scope.phone, scope.phone2, scope.email, scope.marketing, scope.unitId].join('|');
     const mirror = (write: () => void) =>
       untracked(() => {
@@ -63,7 +63,7 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
     scope.onSyncUnit = (index) => mirror(() => (scope.unitId = scope.units[index]?.id ?? scope.unitId));
   }
 
-  /** Mostra um tutor (ou o formulário vazio, com a unidade padrão), e as unidades da sessão. */
+  /** Shows a customer (or the empty form, with the default unit), and the session's units. */
   show(row: CustomerRow | undefined, session: Session | undefined, unitId: number): void {
     const scope = this.scope;
     this.customerId = row?.id;
@@ -81,26 +81,26 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
     this.address.show({ cep: row?.cep ?? '', address: row?.address ?? '' });
     this.referredBy = row?.referredBy ?? null;
     this.referrer.show(this.referredBy ?? undefined, '');
-    // o que falta para ler (cidade do CEP, nome de quem indicou) entra na fila, sem segurar o dono
+    // what is still missing for display (the CEP's city, the referrer's name) enters the queue, without holding the owner
     this.address.complete();
     if (this.referredBy !== null) void this.describeReferrer();
   }
 
-  /** Só leitura (perfil sem escrita). */
+  /** Read-only (profile without write access). */
   setReadOnly(readOnly: boolean): void {
     this.scope.readOnly = readOnly;
     this.address.setReadOnly(readOnly);
     this.referrer.setReadOnly(readOnly);
   }
 
-  /** Marca a tentativa de salvar; devolve se dá para salvar. */
+  /** Marks the save attempt; returns whether saving is possible. */
   submit(): boolean {
     this.scope.submitted = true;
     const addressOk = this.address.submit();
     return this.scope.valid && addressOk;
   }
 
-  /** Os campos a salvar. */
+  /** The fields to save. */
   read(): CustomerFields {
     const scope = this.scope;
     const { cep, address } = this.address.read();

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/customers/list`: a grade de tutores no servidor. Os filtros, a página e a ordem
- * são do conceito (dono dos parâmetros): a lista muda o estado, devolve-o ao conceito com `moveTo` e
- * chama `updateHistory` — não tem `publishParameters` próprio (padrão do conceito).
+ * Presenter of `/store/customers/list`: the customer grid on the server. The filters, the page and the order
+ * belong to the concept (owner of the parameters): the list changes the state, hands it back to the concept with `moveTo` and
+ * calls `updateHistory` — it has no `publishParameters` of its own (concept pattern).
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -18,29 +18,29 @@ import { CustomerNewKeys } from './new/customer-new.key';
 import { CustomerQuery, type CustomerRow } from 'petshop-shared-api';
 import { apiSession } from '../../../../../infra/index';
 
-/** Espera da digitação antes de buscar. */
+/** Wait for the typing before searching. */
 const TYPING_DELAY = 400;
 
-/** Perfis que cadastram tutores. */
+/** Profiles that register customers. */
 const WRITERS = ['manager', 'receptionist'];
 
-/** Assinatura de uma consulta: a mesma assinatura, a mesma lista (regra 17). */
+/** Signature of a query: the same signature, the same list (rule 17). */
 const signatureOf = (where: CustomersWhere) => JSON.stringify([where.search, where.status, where.page, where.sort]);
 
-/** Lista de tutores. */
+/** Customer list. */
 export class CustomerListPresenter extends CubePresenter<RootPresenter, CustomerListScope> {
   private concept: CustomersPresenter | undefined;
-  /** Ficha de pedido: só conta para cima (regra 6). */
+  /** Request ticket: only counts up (rule 6). */
   private pending = 0;
-  /** A consulta da lista em mãos (ou em curso); `undefined` até a primeira resposta, ou depois de uma falha. */
+  /** The query of the list at hand (or in progress); `undefined` until the first response, or after a failure. */
   private loadedFor: string | undefined;
-  /** As linhas cruas da última página (vão como atributo à ficha). */
+  /** The raw rows of the last page (they go as an attribute to the record). */
   private rawRows = new Map<number, CustomerRow>();
   private typingTimer: ReturnType<typeof setTimeout> | undefined;
   private searchNow: () => Promise<void> = async () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CustomerListScope()),
@@ -54,7 +54,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CustomerListKeys(this.app, intent);
-    // em toda chamada: quem decide o conceito (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the concept (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
 
     if (initialization) {
@@ -73,8 +73,8 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     this.show(where);
     keys.parentSlot(this.scope);
 
-    // A mesma consulta da lista em mãos: abrir e fechar o diálogo de cadastro passa por aqui, e
-    // recarregar faria a lista piscar (regra 17).
+    // The same query as the list at hand: opening and closing the registration dialog passes through here, and
+    // reloading would make the list flicker (rule 17).
     if (signatureOf(where) !== this.loadedFor) {
       this.afterCommit(() => {
         const token = this.begin(where);
@@ -88,18 +88,18 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     return true;
   }
 
-  /** Recarrega a página atual (quem mudou os dados avisa; cancelar não avisa). */
+  /** Reloads the current page (whoever changed the data notifies; cancelling does not notify). */
   async refresh(): Promise<void> {
     await this.reload(this.where());
   }
 
-  // :: Ações
+  // :: Actions
 
   protected onSyncSearch(text: string): void {
-    // espelho da digitação: imediato, fora do diário (regra 18), sem histórico
+    // mirror of the typing: immediate, outside the journal (rule 18), no history
     untracked(() => (this.scope.searchText = text));
     if (this.typingTimer) clearTimeout(this.typingTimer);
-    // o timer chama uma ação (regra 19): a busca entra na fila como qualquer pedido de fora
+    // the timer calls an action (rule 19): the search enters the queue like any outside request
     this.typingTimer = setTimeout(() => {
       this.typingTimer = undefined;
       void this.searchNow();
@@ -122,7 +122,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
   protected async onQuery(query: CustomerGridQuery): Promise<void> {
     const sort = query.sort.filter((term) => CUSTOMER_SORT_CODES.includes(term.field as CustomerSortCode)).slice(0, 4);
     const sameSort = JSON.stringify(sort) === JSON.stringify(this.scope.sort);
-    // ordem nova volta à primeira página
+    // a new order goes back to the first page
     const page = sameSort ? Math.max(1, Math.trunc(query.page) || 1) : 1;
     await this.moveTo({ ...this.where(), sort, page });
   }
@@ -140,15 +140,15 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     await new CustomerNewKeys(this.app).flip();
   }
 
-  // :: Estado
+  // :: State
 
-  /** O estado da lista, como o conceito o guarda. */
+  /** The list's state, as the concept keeps it. */
   private where(): CustomersWhere {
     return { search: this.scope.search, status: this.scope.status, page: this.scope.page, sort: this.scope.sort };
   }
 
   private show(where: CustomersWhere): void {
-    // o que vem do endereço (ou do estado) é parte da viagem: no diário (um flip que falha devolve)
+    // what comes from the address (or the state) is part of the trip: in the journal (a failed flip gives it back)
     if (where.search !== this.scope.search || !this.scope.searchText) this.scope.searchText = where.search ?? '';
     this.scope.search = where.search;
     this.scope.status = where.status;
@@ -156,7 +156,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     if (JSON.stringify(where.sort) !== JSON.stringify(this.scope.sort)) this.scope.sort = where.sort;
   }
 
-  /** Mesmo place: estado + devolução ao conceito + `updateHistory` (regra 7), e a nova página. */
+  /** Same place: state + handing back to the concept + `updateHistory` (rule 7), and the new page. */
   private async moveTo(where: CustomersWhere): Promise<void> {
     this.show(where);
     this.concept?.moveTo(where);
@@ -164,7 +164,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     await this.reload(where);
   }
 
-  // :: Carga
+  // :: Loading
 
   private query(where: CustomersWhere): Promise<Page<CustomerRow>> {
     return new CustomerQuery()
@@ -183,7 +183,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     return ++this.pending;
   }
 
-  /** Carga dentro de uma ação: escreve direto (a ação já tem a vez, regra 19). */
+  /** Loading inside an action: writes directly (the action already has the turn, rule 19). */
   private async reload(where: CustomersWhere): Promise<void> {
     const token = this.begin(where);
     try {
@@ -194,11 +194,11 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
   }
 
   private apply(token: number, page: Page<CustomerRow>): void {
-    if (token !== this.pending) return; // perdeu a corrida: fica quieta
+    if (token !== this.pending) return; // lost the race: stays quiet
     this.scope.loading = false;
     this.scope.error = undefined;
     this.scope.total = page.total;
-    // a API pode corrigir a página (acima da última): a lista segue o que veio
+    // the API may correct the page (above the last): the list follows what came
     const served = page.page + 1;
     if (served !== this.scope.page && page.total > 0) {
       this.scope.page = served;
@@ -226,7 +226,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     const scope = reuse ?? new CustomerRowScope();
     const fields = customerRowFields(row);
     scope.identity = fields.id;
-    // todos os campos, sempre (regra 16)
+    // all the fields, always (rule 16)
     scope.name = fields.name;
     scope.cpfLabel = fields.cpfLabel;
     scope.phoneLabel = fields.phoneLabel;
@@ -241,9 +241,9 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     if (!reuse) {
       const id = fields.id;
       scope.onOpen = this.action(async () => {
-        const keys = new CustomerDetailKeys(this.app); // do estado: a lista volta filtrada
+        const keys = new CustomerDetailKeys(this.app); // from the state: the list comes back filtered
         keys.customer = id;
-        keys.row = this.rawRows.get(id); // atributo: não vai ao endereço
+        keys.row = this.rawRows.get(id); // attribute: does not go to the address
         await keys.flip();
       });
       scope.update = this.update;

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/customers/list/new` (Novo tutor): o formulário do tutor num diálogo sobre a
- * lista. Salvar leva à ficha do tutor novo, na aba de pets (o passo seguinte é cadastrar o pet);
- * cancelar volta à lista como estava, sem recarregar (regra 17).
+ * Presenter of `/store/customers/list/new` (New customer): the customer form in a dialog over the
+ * list. Saving leads to the new customer's record, on the pets tab (the next step is registering the pet);
+ * cancelling goes back to the list as it was, without reloading (rule 17).
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
@@ -16,14 +16,14 @@ import { CustomerNewScope } from './customer-new.scope';
 import { apiSession } from '../../../../../../infra/index';
 import { CustomerCreate } from 'petshop-shared-api';
 
-/** Diálogo novo tutor. */
+/** New customer dialog. */
 export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerNewScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private readonly form: CustomerForm;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CustomerNewScope()),
@@ -32,15 +32,15 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CustomerNewKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1)
+    // on every call: the level above decides the slot (rule 1)
     this.dialogSlot = keys.dialogSlot;
     if (initialization) {
       this.scope.onClose = this.action(this.onClose);
@@ -53,7 +53,7 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
     return true;
   }
 
-  /** Volta à lista, como ela está (keys a partir do estado). */
+  /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
     await new CustomerListKeys(this.app).flip();
   }
@@ -69,10 +69,10 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
       const keys = new CustomerDetailKeys(this.app);
       keys.customer = created.id;
       keys.tab = 'pets';
-      keys.row = created; // atributo: a ficha abre sem esperar a rede
+      keys.row = created; // attribute: the record opens without waiting for the network
       await keys.flip();
     } catch (caught) {
-      // conflito (CPF repetido) e campo recusado ficam no formulário; o resto é inesperado
+      // conflict (repeated CPF) and refused field stay in the form; the rest is unexpected
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422 || caught.status === 400)) {
         form.error = caught.message;
       } else {

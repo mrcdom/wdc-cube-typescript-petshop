@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/cash/closing` (Fechamento do caixa). O passo vai no endereço; a contagem é
- * estado transitório guardado no navegador (sessionStorage, por caixa): um F5 no meio da conferência
- * não perde o que foi contado, e o link enviado a outra pessoa não leva a contagem de ninguém.
+ * Presenter of `/store/cash/closing` (Cash register closing). The step goes in the address; the count is
+ * transient state kept in the browser (sessionStorage, per register): an F5 in the middle of the check
+ * does not lose what was counted, and the link sent to another person does not carry anybody's count.
  */
 import { CashRegisterClose, type CashSummary } from 'petshop-shared-api';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -18,25 +18,25 @@ import { registersOf, type CashPresenter } from '../cash.presenter';
 import { CashClosingKeys } from './cash-closing.key';
 import { CashClosingScope, CLOSING_STEP_COUNT, DENOMINATIONS } from './cash-closing.scope';
 
-/** Maior quantidade aceita de uma cédula/moeda. */
+/** Largest accepted quantity of a bill/coin. */
 const MAX_COUNT = 9999;
 
-/** Chave da contagem guardada de um caixa. */
-const countKey = (registerId: number) => `petshop:caixa:contagem:${registerId}`;
+/** Key of a register's stored count. */
+const countKey = (registerId: number) => `petshop:cash:count:${registerId}`;
 
-/** Diálogo de fechamento do caixa. */
+/** Cash register closing dialog. */
 export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosingScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private shell?: RestrictedPresenter;
-  /** A unidade do caixa à mostra: o diálogo é do caixa dela. */
+  /** The unit of the register on show: the dialog belongs to its register. */
   private unitId = 0;
   private cashScreen?: CashPresenter;
-  /** O caixa aberto de hoje, como veio da API. */
+  /** Today's open register, as it came from the API. */
   private register: CashSummary | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CashClosingScope()),
@@ -44,15 +44,15 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CashClosingKeys(this.app, intent);
-    // em toda chamada: o slot, a casca e a tela do caixa vêm do nível de cima (regra 1)
+    // on every call: the slot, the shell and the cash register screen come from the level above (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.shell = keys.owner;
     this.cashScreen = keys.cashScreen;
@@ -68,7 +68,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
       this.afterCommit(() => this.startLoad());
     }
     if ((this.shell?.unitId ?? 0) !== this.unitId) {
-      // a casca trocou a unidade: este caixa é o da outra; volta à tela do caixa, já na unidade nova
+      // the shell switched the unit: this register belongs to the other one; back to the cash register screen, already on the new unit
       await this.app.flipToIntent(intent.redirect(CashKeys.place));
       return false;
     }
@@ -82,9 +82,9 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     keys.step = this.scope.step;
   }
 
-  // :: Ações
+  // :: Actions
 
-  /** Vai ao passo pedido; avançar além da divergência exige reconhecê-la. */
+  /** Goes to the requested step; moving past the discrepancy requires acknowledging it. */
   protected async onGoStep(step: number): Promise<void> {
     const target = Math.min(Math.max(1, Math.trunc(step) || 1), CLOSING_STEP_COUNT);
     if (target === this.scope.step) return;
@@ -97,7 +97,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     }
     this.scope.stepError = '';
     this.scope.step = target;
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   protected async onAcknowledge(value: boolean): Promise<void> {
@@ -126,7 +126,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
-      // vendas em aberto no dia: o servidor pede confirmação ("force"); decide pelo código, não pelo texto
+      // open sales in the day: the server asks for confirmation ("force"); decides by the code, not by the text
       if (CashRegisterClose.Errors.DraftSales.is(caught)) this.scope.draftsWarning = message;
       else this.scope.error = message;
       return;
@@ -134,19 +134,19 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
       this.scope.saving = false;
     }
     writeStored('session', countKey(register.id), undefined);
-    // quem mudou o caixa avisa a tela; depois fecha
+    // whoever changed the register notifies the screen; then closes
     await this.cashScreen?.refresh();
     await new CashKeys(this.app).flip();
   }
 
-  /** Volta ao caixa, como ele está; nada mudou, nada a avisar (a contagem fica guardada). */
+  /** Back to the register, as it is; nothing changed, nothing to notify (the count stays stored). */
   protected async onClose(): Promise<void> {
     await new CashKeys(this.app).flip();
   }
 
-  // :: Contagem e carga
+  // :: Counting and loading
 
-  /** Espelho da digitação de uma quantidade (fora do diário, regra 18), guardado no navegador. */
+  /** Mirror of the typing of a quantity (outside the journal, rule 18), stored in the browser. */
   private setCount(index: number, text: string): void {
     if (index < 0 || index >= DENOMINATIONS.length) return;
     const digits = text.replace(/\D/g, '');
@@ -188,7 +188,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
   }
 }
 
-/** A contagem guardada, conferida (é entrada de fora: o armazenamento pode ter qualquer coisa). */
+/** The stored count, checked (it is outside input: storage may hold anything). */
 function restoredCounts(raw: string | undefined): number[] {
   let parsed: unknown;
   try {

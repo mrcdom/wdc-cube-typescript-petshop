@@ -2,7 +2,7 @@
   "name": "petshop-frontend-presentation",
   "version": "0.0.0",
   "private": true,
-  "description": "Apresentação do pet shop (wdc-cube): places, keys, presenters, scopes, domínio e acesso à API. Sem tecnologia de view.",
+  "description": "Pet shop presentation (wdc-cube): places, keys, presenters, scopes, domain and API access. No view technology.",
   "type": "module",
   "sideEffects": false,
   "exports": {

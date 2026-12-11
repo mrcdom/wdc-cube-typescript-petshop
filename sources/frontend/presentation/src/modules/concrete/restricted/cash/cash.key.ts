@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/cash` (Caixa): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/cash` (Cash register): the place and the names it reads and writes.
  */
 import { readIsoDate } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -9,22 +9,22 @@ import { RestrictedKeys } from '../restricted.key';
 import { todayIso } from './cash-lines';
 import type { CashPresenter } from './cash.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cx';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Data. */
+  /** Date. */
   date: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A tela do caixa: os diálogos leem o caixa em mãos e a avisam depois de mudá-lo (`refresh`). */
+  /** The cash register screen: the dialogs read the register at hand and notify it after changing it (`refresh`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/cash`. */
+/** Keys of `/store/cash`. */
 export class CashKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('cash', async (app: RootPresenter) => {
     const { CashPresenter } = await import('./cash.presenter');
@@ -32,8 +32,8 @@ export class CashKeys extends RestrictedKeys {
   });
 
   /**
-   * Data: data ISO válida, até hoje; sem ela, hoje. O futuro (link editado) vale como hoje: não tem
-   * caixa, e o seletor de datas não chega a ele.
+   * Date: a valid ISO date, up to today; without it, today. The future (edited link) counts as today: it has no
+   * cash register, and the date picker does not reach it.
    */
   get date(): string | undefined {
     const date = readIsoDate(this._intent.getParameterAsString(P.date));
@@ -44,7 +44,7 @@ export class CashKeys extends RestrictedKeys {
     this._intent.setParameter(P.date, value !== undefined && value <= todayIso() ? value : undefined);
   }
 
-  /** A tela do caixa (presente enquanto ela está no caminho). */
+  /** The cash register screen (present while it is on the path). */
   get cashScreen(): CashPresenter | undefined {
     return this._intent.attributes.get(A.screen) as CashPresenter | undefined;
   }

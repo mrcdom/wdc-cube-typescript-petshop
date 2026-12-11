@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O contrato das abas de Relatórios: filhos dedicados (padrão 9.2), uma por relatório. O dono (ReportsPresenter) cria
- * a ativa, solta a que sai, e delega a cada uma a sua parte de `applyParameters`/`publishParameters`. Cada aba
- * carrega o que é seu (com token e `deliver`), e não recarrega se a unidade, o período e os seus parâmetros
- * não mudaram (regra 17). Cada aba fica no seu arquivo (`*-tab.presenter.ts`); `createTab` as cria.
+ * The contract of the Reports tabs: dedicated children (pattern 9.2), one per report. The owner (ReportsPresenter) creates
+ * the active one, drops the one leaving, and delegates to each its part of `applyParameters`/`publishParameters`. Each tab
+ * loads what is its own (with token and `deliver`), and does not reload if the unit, the period and its parameters
+ * did not change (rule 17). Each tab lives in its own file (`*-tab.presenter.ts`); `createTab` creates them.
  */
 import { ChildPresenter, Scope, untracked } from 'wdc-cube';
 import type { Period } from '../../../../components/period-picker/period';
@@ -12,24 +12,24 @@ import { type ReportTabScope } from './report-tab.scope';
 import type { ReportsKeys } from './reports.key';
 import type { ReportsPresenter } from './reports.presenter';
 
-/** Unidade, período e o dia de hoje (de onde os períodos contam): o contexto que o dono passa a toda aba. */
+/** Unit, period and today (from which the periods count): the context the owner passes to every tab. */
 export interface TabContext {
   unit: number;
   period: Period;
   day: string;
 }
 
-/** O contrato da aba com o dono (padrão 9.1). */
+/** The tab's contract with the owner (pattern 9.1). */
 export abstract class ReportTabPresenter<S extends ReportTabScope = ReportTabScope> extends ChildPresenter<ReportsPresenter, S> {
-  /** Token das cargas (regra 6). */
+  /** Load token (rule 6). */
   private pending = 0;
-  /** Assinatura do que está carregado (no diário: um flip que falha a devolve). */
+  /** Signature of what is loaded (in the journal: a failed flip gives it back). */
   private readonly loaded: (value?: string) => string;
-  /** Contexto atual (no diário). */
+  /** Current context (in the journal). */
   protected readonly context: (value?: TabContext) => TabContext;
 
   protected constructor(owner: ReportsPresenter, create: () => S) {
-    // objeto novo: fora do diário do flip (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (NEW_SCOPE_NOTE in modules/links.ts)
     super(owner, untracked(create));
     untracked(() => {
       this.scope.onRetry = this.action(async () => this.reload());
@@ -39,7 +39,7 @@ export abstract class ReportTabPresenter<S extends ReportTabScope = ReportTabSco
     this.context = Scope.property<TabContext>(this.scope, { unit: 0, period: '30d', day: '' });
   }
 
-  /** Estabelece (ou restabelece) o estado da aba a partir do endereço; a carga vai depois do commit. */
+  /** Establishes (or reestablishes) the tab's state from the address; the load goes after the commit. */
   applyParameters(keys: ReportsKeys, context: TabContext): void {
     this.context(context);
     this.readParameters(keys);
@@ -48,34 +48,34 @@ export abstract class ReportTabPresenter<S extends ReportTabScope = ReportTabSco
     this.afterCommit(() => this.load());
   }
 
-  /** Escreve a identidade mínima da aba. */
+  /** Writes the tab's minimal identity. */
   publishParameters(_keys: ReportsKeys): void {}
 
-  /** Nada a soltar além do token: uma resposta de uma aba solta é descartada pelo `deliver`. */
+  /** Nothing to drop besides the token: a response for a dropped tab is discarded by `deliver`. */
   override release(): void {
     this.pending++;
     super.release();
   }
 
-  /** Liga as ações próprias (uma vez, na criação). */
+  /** Binds its own actions (once, on creation). */
   protected bind(_scope: S): void {}
 
-  /** Lê os parâmetros da aba. */
+  /** Reads the tab's parameters. */
   protected readParameters(_keys: ReportsKeys): void {}
 
-  /** O que identifica os dados em mãos (o padrão: unidade, período e dia). */
+  /** What identifies the data at hand (the default: unit, period and day). */
   protected signature(): string {
     const { unit, period, day } = this.context();
     return `${unit}|${period}|${day}`;
   }
 
-  /** Pede os dados. */
+  /** Requests the data. */
   protected abstract fetch(context: TabContext): Promise<unknown>;
 
-  /** Desenha os dados que chegaram. */
+  /** Draws the data that arrived. */
   protected abstract fill(data: unknown): void;
 
-  /** Dentro de uma ação: marca e pede de novo. */
+  /** Inside an action: marks and requests again. */
   protected reload(): void {
     this.markLoading();
     void this.load();

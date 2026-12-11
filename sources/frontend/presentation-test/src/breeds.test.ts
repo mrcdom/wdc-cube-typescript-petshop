@@ -1,5 +1,5 @@
 /*
- * Raças: a taxonomia carregada uma vez, a raça em foco no endereço (estado + updateHistory, sem flip).
+ * Breeds: the taxonomy loaded once, the focused breed in the address (state + updateHistory, no flip).
  */
 import { BreedQuery, SpeciesQuery } from 'petshop-shared-api';
 import { BreedsScope, type Taxonomy } from 'petshop-frontend-presentation/breeds';
@@ -21,7 +21,7 @@ const TAXONOMY: Taxonomy = {
   ],
 };
 
-/** Espécies e raças pelas duas ações; o espião de `SpeciesQuery` conta as cargas (uma por par de pedidos). */
+/** Species and breeds through the two actions; the `SpeciesQuery` spy counts the loads (one per pair of requests). */
 function mockTaxonomy(species: () => Promise<Taxonomy['species']>) {
   mockAction(BreedQuery, () => ({ breeds: TAXONOMY.breeds }));
   return mockAction(SpeciesQuery, async () => ({ species: await species() }));
@@ -33,8 +33,8 @@ async function start(location: string) {
   return { h, load, screen: () => screenOf(h) as BreedsScope };
 }
 
-describe('raças', () => {
-  it('link colado: a raça em foco com o resumo; a árvore espécie → grupo → raça', async () => {
+describe('breeds', () => {
+  it('pasted link: the focused breed with its summary; the tree species → group → breed', async () => {
     const { h, screen } = await start('/store/breeds?rca=1');
     expect(h.history.token).toBe('/store/breeds?rca=1');
     const breeds = screen();
@@ -47,7 +47,7 @@ describe('raças', () => {
     h.release();
   });
 
-  it('focar outra raça muda o endereço sem recarregar; espécie só centraliza', async () => {
+  it('focusing another breed changes the address without reloading; a species only centers', async () => {
     const { h, load, screen } = await start('/store/breeds');
     const breeds = screen();
     await breeds.onFocusNode('b:3');
@@ -65,19 +65,19 @@ describe('raças', () => {
     h.release();
   });
 
-  it('falha: a nova tentativa por uma viagem apaga o erro; depois do "Tentar de novo", a viagem não pede outra vez', async () => {
+  it('failure: the retry for a trip clears the error; after "Try again", the trip does not ask again', async () => {
     let fail = true;
     const load = mockTaxonomy(async () => {
       if (fail) {
         fail = false;
-        throw new Error('fora do ar');
+        throw new Error('server down');
       }
       return TAXONOMY.species;
     });
     const h = await startPetshop('/store/breeds', { session: sessionOf('manager') });
     const breeds = screenOf(h) as BreedsScope;
-    expect(breeds.error).toBe('fora do ar');
-    // trocar a unidade passa pela tela: a taxonomia que falhou é pedida de novo, e o erro some
+    expect(breeds.error).toBe('server down');
+    // switching the unit goes through the screen: the taxonomy that failed is requested again, and the error goes away
     const shell = h.scope.body as RestrictedScope;
     await shell.onSelectUnit(2);
     await h.settle();
@@ -85,11 +85,11 @@ describe('raças', () => {
     expect(breeds.tree).toBeDefined();
     expect(breeds.error).toBe('');
 
-    // falha de novo, o leitor tenta de novo; a viagem seguinte não repete o pedido
+    // fails again, the reader retries; the next trip does not repeat the request
     fail = true;
     await breeds.onRetry();
     await h.settle();
-    expect(breeds.error).toBe('fora do ar');
+    expect(breeds.error).toBe('server down');
     await breeds.onRetry();
     await h.settle();
     expect(breeds.error).toBe('');
@@ -100,7 +100,7 @@ describe('raças', () => {
     h.release();
   });
 
-  it('raça que não existe fica sem foco', async () => {
+  it('a breed that does not exist stays without focus', async () => {
     const { h, screen } = await start('/store/breeds?rca=999');
     expect(screen().focusName).toBe('');
     expect(screen().centerId).toBe('raiz');

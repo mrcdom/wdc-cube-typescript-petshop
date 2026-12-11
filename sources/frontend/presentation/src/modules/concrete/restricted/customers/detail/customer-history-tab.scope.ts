@@ -1,32 +1,32 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da aba "Histórico" da ficha do tutor: atendimentos e compras, mais recentes primeiro.
+ * Scope of the "History" tab of the customer record: visits and purchases, most recent first.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 
-/** Um acontecimento do histórico (atendimento ou compra). */
+/** An event of the history (visit or purchase). */
 @Observable
 export class CustomerEventScope extends Scope {
-  /** Data e hora ISO (para ordenar). */
+  /** ISO date and time (for sorting). */
   @observe() at = '';
   @observe() whenLabel = '';
   @observe() kind: 'visit' | 'purchase' = 'visit';
   @observe() kindLabel = '';
   @observe() description = '';
   @observe() statusLabel = '';
-  /** Centavos. */
+  /** Cents. */
   @observe() amount = 0;
   @observe() amountLabel = '';
 }
 
-/** Aba "Histórico". */
+/** "History" tab. */
 @Observable
 export class CustomerHistoryTabScope extends Scope {
   @observe() events: CustomerEventScope[] = [];
   @observe() loading = false;
   @observe() error?: string;
-  /** Soma das compras pagas, em centavos. */
+  /** Sum of the paid purchases, in cents. */
   @observe() spent = 0;
   @observe() spentLabel = '';
   @observe() visitCount = 0;

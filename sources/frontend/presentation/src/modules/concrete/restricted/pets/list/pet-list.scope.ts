@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/pets/list`: os filtros (do conceito), a página e os pets em cartões ou em grade.
+ * Scope of `/store/pets/list`: the filters (from the concept), the page and the pets as cards or grid.
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -10,15 +10,15 @@ import type { PetCardScope } from '../pet-card.scope';
 import { SIZE_CODES, SIZE_LABELS, SPECIES_IDS, SPECIES_LABELS, type SpeciesId } from '../pet-vocabulary';
 import type { PetListView } from '../pets.key';
 
-/** Pets por página. */
+/** Pets per page. */
 export const PET_PAGE_SIZE = 25 as const;
 
-/** Tela pets (`/store/pets/list`). */
+/** Pets screen (`/store/pets/list`). */
 @Observable
 export class PetListScope extends Scope {
-  /** O que a busca mostra enquanto se digita (espelho da digitação). */
+  /** What the search shows while typing (mirror of the typing). */
   @observe() searchText = '';
-  /** A busca aplicada (do endereço). */
+  /** The applied search (from the address). */
   @observe() search?: string;
   @observe() species?: SpeciesId;
   @observe() size?: AnimalSize;
@@ -28,28 +28,28 @@ export class PetListScope extends Scope {
   @observe() total = 0;
   @observe() loading = false;
   @observe() error?: string;
-  /** O perfil pode cadastrar pets. */
+  /** The profile can register pets. */
   @observe() canCreate = false;
 
-  /** Pets por página. */
+  /** Pets per page. */
   readonly pageSize = PET_PAGE_SIZE;
 
   onSyncSearch = Scope.SYNC_ACTION_STRING;
   onSearch = Scope.ASYNC_ACTION;
-  /** Espécie (`undefined` = todas). */
+  /** Species (`undefined` = all). */
   onSpecies = Scope.ASYNC_ACTION_ONE<SpeciesId | undefined>();
-  /** Porte (`undefined` = todos). */
+  /** Size (`undefined` = all). */
   onSize = Scope.ASYNC_ACTION_ONE<AnimalSize | undefined>();
-  /** Página (a partir de 1). */
+  /** Page (from 1). */
   onPage = Scope.ASYNC_ACTION_NUMBER;
-  /** Cartões ou grade. */
+  /** Cards or grid. */
   onView = Scope.ASYNC_ACTION_ONE<PetListView>();
   onClearFilters = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;
-  /** Cadastra um pet (o tutor é escolhido no cadastro). */
+  /** Registers a pet (the customer is chosen in the registration). */
   onNew = Scope.ASYNC_ACTION;
 
-  /** Escolhas de espécie, com "Todas" na frente. */
+  /** Species choices, with "All" in front. */
   get speciesOptions(): { code: SpeciesId | undefined; label: string }[] {
     return [{ code: undefined, label: t('pets.list.allSpecies') }, ...SPECIES_IDS.map((code) => ({ code, label: SPECIES_LABELS[code] }))];
   }
@@ -58,7 +58,7 @@ export class PetListScope extends Scope {
     return this.species ? SPECIES_IDS.indexOf(this.species) + 1 : 0;
   }
 
-  /** Escolhas de porte, com "Todos" na frente. */
+  /** Size choices, with "All" in front. */
   get sizeOptions(): { code: AnimalSize | undefined; label: string }[] {
     return [{ code: undefined, label: t('pets.list.allSizes') }, ...SIZE_CODES.map((code) => ({ code, label: SIZE_LABELS[code] }))];
   }

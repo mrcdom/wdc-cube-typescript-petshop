@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `tour`: it-IT. As chaves ficam sob `tour.` (ex.: `t('tour.title')`).
+ * Texts of `tour`: it-IT. The keys live under `tour.` (e.g. `t('tour.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

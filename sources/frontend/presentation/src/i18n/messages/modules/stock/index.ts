@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `stock`, um arquivo por idioma.
+ * Texts of `stock`, one file per language.
  */
 export { pt } from './pt-BR';
 export { en } from './en-US';

@@ -1,5 +1,5 @@
 /*
- * O vocabulário comum: guardas do endereço e formatação.
+ * The common vocabulary: address guards and formatting.
  */
 import {
   describeParams,
@@ -21,8 +21,8 @@ import {
 } from 'petshop-frontend-presentation/domain';
 import { describe, expect, it } from 'vitest';
 
-describe('guardas do endereço', () => {
-  it('ids, páginas, datas e listas', () => {
+describe('address guards', () => {
+  it('ids, pages, dates and lists', () => {
     expect([readId('7'), readId('0'), readId('-1'), readId('1e3'), readId(undefined)]).toEqual([7, undefined, undefined, undefined, undefined]);
     expect([readPage(undefined), readPage('0'), readPage('3'), readPage('99999999')]).toEqual([1, 1, 3, 1]);
     expect(readPage('123456')).toBe(10_000);
@@ -32,7 +32,7 @@ describe('guardas do endereço', () => {
     expect([readRange('10..20.5'), readRange('9..1'), readRange('x')]).toEqual([{ min: 10, max: 20.5 }, undefined, undefined]);
   });
 
-  it('ordenação: forma e lista permitida', () => {
+  it('sorting: shape and allowed list', () => {
     expect(readSort('name:asc,price:desc,name:desc,x')).toEqual([
       { field: 'name', desc: false },
       { field: 'price', desc: true },
@@ -42,15 +42,15 @@ describe('guardas do endereço', () => {
     expect(writeSort([{ field: 'name', desc: true }])).toBe('name:desc');
   });
 
-  it('next: só intenções do aplicativo', () => {
+  it('next: only application intents', () => {
     expect(readNext('/store/schedule?aga=2026-12-04')).toBe('/store/schedule?aga=2026-12-04');
     expect(readNext('https://exemplo.com')).toBeUndefined();
     expect(readNext('//exemplo.com/x')).toBeUndefined();
   });
 });
 
-describe('formatação', () => {
-  it('moeda, data, documentos, telefone e idade', () => {
+describe('formatting', () => {
+  it('currency, date, documents, phone and age', () => {
     expect(formatMoney(123450).replace(/\s/g, ' ')).toBe('R$ 1.234,50');
     expect(formatDate('2026-12-04T10:00')).toBe('04/12/2026');
     expect(formatCpf('12345678909')).toBe('123.456.789-09');
@@ -61,7 +61,7 @@ describe('formatação', () => {
     expect(formatAge('2026-11-30', '2026-12-04')).toBe('4 dias');
   });
 
-  it('resumo de parâmetros', () => {
+  it('parameter summary', () => {
     expect(
       describeParams([
         ['Data', '2026-12-04'],

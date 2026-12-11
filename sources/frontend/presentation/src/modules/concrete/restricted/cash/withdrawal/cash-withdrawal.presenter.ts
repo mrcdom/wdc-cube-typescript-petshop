@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/cash/withdrawal` (Sangria ou suprimento): registra o movimento no caixa aberto
- * de hoje e avisa a tela do caixa. Cancelar não avisa.
+ * Presenter of `/store/cash/withdrawal` (Withdrawal or top-up): records the movement in today's open
+ * register and notifies the cash register screen. Cancelling does not notify.
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { CashMovementCreate, type CashSummary } from 'petshop-shared-api';
@@ -16,19 +16,19 @@ import { registersOf, type CashPresenter } from '../cash.presenter';
 import { CashWithdrawalKeys } from './cash-withdrawal.key';
 import { CashWithdrawalScope, MOVEMENT_KINDS, MOVEMENT_NOTE_MAX } from './cash-withdrawal.scope';
 
-/** Diálogo de sangria ou suprimento. */
+/** Withdrawal or top-up dialog. */
 export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWithdrawalScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private shell?: RestrictedPresenter;
-  /** A unidade do caixa à mostra: o diálogo é do caixa dela. */
+  /** The unit of the register on show: the dialog belongs to its register. */
   private unitId = 0;
   private cashScreen?: CashPresenter;
-  /** O caixa aberto de hoje, como veio da API. */
+  /** Today's open register, as it came from the API. */
   private register: CashSummary | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CashWithdrawalScope()),
@@ -36,15 +36,15 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CashWithdrawalKeys(this.app, intent);
-    // em toda chamada: o slot, a casca e a tela do caixa vêm do nível de cima (regra 1)
+    // on every call: the slot, the shell and the cash register screen come from the level above (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.shell = keys.owner;
     this.cashScreen = keys.cashScreen;
@@ -58,7 +58,7 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
       this.afterCommit(() => this.startLoad());
     }
     if ((this.shell?.unitId ?? 0) !== this.unitId) {
-      // a casca trocou a unidade: este caixa é o da outra; volta à tela do caixa, já na unidade nova
+      // the shell switched the unit: this register belongs to the other one; back to the cash register screen, already on the new unit
       await this.app.flipToIntent(intent.redirect(CashKeys.place));
       return false;
     }
@@ -86,17 +86,17 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
     } finally {
       this.scope.saving = false;
     }
-    // quem mudou o caixa avisa a tela; depois fecha
+    // whoever changed the register notifies the screen; then closes
     await this.cashScreen?.refresh();
     await new CashKeys(this.app).flip();
   }
 
-  /** Volta ao caixa, como ele está (keys a partir do estado); nada mudou, nada a avisar. */
+  /** Back to the register, as it is (keys from the state); nothing changed, nothing to notify. */
   protected async onClose(): Promise<void> {
     await new CashKeys(this.app).flip();
   }
 
-  /** O caixa aberto de hoje (o desta unidade), lido pelo próprio diálogo: um link colado chega antes da tela. */
+  /** Today's open register (this unit's), read by the dialog itself: a pasted link arrives before the screen. */
   private startLoad(): void {
     void this.deliver(
       registersOf(this.unitId, todayIso()),

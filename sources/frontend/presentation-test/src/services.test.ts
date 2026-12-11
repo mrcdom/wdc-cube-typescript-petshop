@@ -1,6 +1,6 @@
 /*
- * Serviços (lote C): tabela de preços editada célula a célula (pendências até gravar), categoria no
- * endereço com guarda, reajuste e o diálogo de serviço novo (avisa a tela; cancelar não).
+ * Services (batch C): price table edited cell by cell (pending until saved), category in the
+ * address with a guard, price adjustment and the new service dialog (notifies the screen; cancelling does not).
  */
 import { ServiceNewScope, ServicesScope } from 'petshop-frontend-presentation/services';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,8 +12,8 @@ afterEach(() => vi.restoreAllMocks());
 const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const screen = (h: Harness) => screenOf(h) as ServicesScope;
 
-describe('serviços', () => {
-  it('partida a frio com categoria; categoria desconhecida sai do endereço', async () => {
+describe('services', () => {
+  it('cold start with a category; an unknown category leaves the address', async () => {
     mockServices();
     const h = await start('/store/services?sva=grooming');
     expect(screen(h)).toBeInstanceOf(ServicesScope);
@@ -28,13 +28,13 @@ describe('serviços', () => {
     h2.release();
   });
 
-  it('edita células: fica pendente (destacado), sobrevive à troca de aba e grava num lote', async () => {
+  it('edits cells: stays pending (highlighted), survives the tab switch and saves in one batch', async () => {
     const api = mockServices();
     const h = await start('/store/services');
     const scope = screen(h);
     await scope.onEditCell(1, 'S', 47.5);
     await scope.onEditCell(1, 'minutes', 75);
-    await scope.onEditCell(3, 'XL', 77); // igual ao de antes: não conta
+    await scope.onEditCell(3, 'XL', 77); // same as before: does not count
     await h.settle();
     expect(scope.pendingCount).toBe(2);
     expect(scope.rows[0]!.changed).toEqual(['minutes', 'S']);
@@ -55,7 +55,7 @@ describe('serviços', () => {
     h.release();
   });
 
-  it('reajuste percentual nos serviços da aba, arredondado a R$ 0,10', async () => {
+  it("percentage adjustment on the tab's services, rounded to R$ 0.10", async () => {
     mockServices();
     const h = await start('/store/services?sva=bath');
     const scope = screen(h);
@@ -71,7 +71,7 @@ describe('serviços', () => {
     h.release();
   });
 
-  it('serviço novo: cancelar não recarrega; incluir avisa a tela e volta', async () => {
+  it('new service: cancelling does not reload; adding notifies the screen and goes back', async () => {
     const api = mockServices();
     const h = await start('/store/services');
     await screen(h).onNew();
@@ -100,7 +100,7 @@ describe('serviços', () => {
     h.release();
   });
 
-  it('link colado no diálogo: abre por cima da tela', async () => {
+  it('pasted link to the dialog: opens over the screen', async () => {
     mockServices();
     const h = await start('/store/services/new?sva=bath');
     expect(h.scope.dialog).toBeInstanceOf(ServiceNewScope);

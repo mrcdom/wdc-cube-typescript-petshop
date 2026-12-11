@@ -1,6 +1,6 @@
 /*
- * Estoque (lote C): agrupamento e alertas no endereço, movimento (com o seletor de produto) e
- * inventário; os diálogos avisam a tela depois de mudar o estoque, e abrir e fechar não recarrega.
+ * Stock (batch C): grouping and alerts in the address, movement (with the product picker) and
+ * inventory count; the dialogs notify the screen after changing the stock, and opening and closing does not reload.
  */
 import { ProductPickerScope } from 'petshop-frontend-presentation/components';
 import { CategoryQuery } from 'petshop-shared-api';
@@ -11,14 +11,14 @@ import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './h
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Texto com o espaço fixo da moeda (Intl) como espaço comum. */
+/** Text with the currency's (Intl) fixed space as a regular space. */
 const plain = (text: string) => text.replace(/\u00a0/g, ' ');
 
 const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const screen = (h: Harness) => screenOf(h) as StockScope;
 
 describe('stock', () => {
-  it('partida a frio agrupada e só alertas; os totais são da unidade toda', async () => {
+  it('cold start grouped and alerts only; the totals are for the whole unit', async () => {
     const api = mockStock();
     const h = await start('/store/stock?esa=supplier&esb=1');
     const scope = screen(h);
@@ -37,14 +37,14 @@ describe('stock', () => {
     h.release();
   });
 
-  it('agrupamento desconhecido sai do endereço', async () => {
+  it('an unknown grouping leaves the address', async () => {
     mockStock();
     const h = await start('/store/stock?esa=marca');
     expect(h.history.token).toBe('/store/stock');
     h.release();
   });
 
-  it('movimento: abre com o produto, lança e avisa a tela; fechar não recarrega', async () => {
+  it('movement: opens with the product, posts and notifies the screen; closing does not reload', async () => {
     const stock = mockStock();
     mockProducts();
     const h = await start('/store/stock');
@@ -74,7 +74,7 @@ describe('stock', () => {
     h.release();
   });
 
-  it('movimento: o tipo escolhido vai ao endereço (F5 o mantém)', async () => {
+  it('movement: the chosen kind goes to the address (F5 keeps it)', async () => {
     mockStock();
     mockProducts();
     const h = await start('/store/stock/movement?ema=1');
@@ -89,7 +89,7 @@ describe('stock', () => {
     h.release();
   });
 
-  it('movimento sem produto: escolhe pelo seletor, que busca no servidor', async () => {
+  it('movement without a product: picks through the picker, which searches the server', async () => {
     mockStock();
     const products = mockProducts();
     const h = await start('/store/stock/movement');
@@ -107,7 +107,7 @@ describe('stock', () => {
     h.release();
   });
 
-  it('inventário: categoria no endereço, contagem na grade e ajuste das divergências', async () => {
+  it('inventory count: category in the address, count in the grid and adjustment of the discrepancies', async () => {
     const stock = mockStock();
     mockAction(CategoryQuery, () => ({
       categories: [{ id: 2, parentId: null, name: 'Rações', attributes: [], relations: [], productCount: 3 }],

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seção das Configurações: dados da unidade.
+ * Settings section: unit data.
  */
 import { untracked } from 'wdc-cube';
 import { type Unit } from '../../../../domain/index';
@@ -12,7 +12,7 @@ import { UnitSectionScope } from './section.scope';
 import type { SettingsPresenter } from './settings.presenter';
 import { message, SectionPresenter } from './section.presenter';
 
-/** Dados da unidade. */
+/** Unit data. */
 export class UnitSection extends SectionPresenter<UnitSectionScope> {
   constructor(owner: SettingsPresenter) {
     super(owner, () => new UnitSectionScope());
@@ -58,8 +58,8 @@ export class UnitSection extends SectionPresenter<UnitSectionScope> {
     } finally {
       this.scope.saving = false;
     }
-    // o nome da unidade está na sessão (seletor da casca): ela a relê; uma falha aqui é da sessão, não da
-    // gravação, e vai ao aviso geral (a guarda da ação)
+    // the unit name is in the session (the shell's picker): it rereads it; a failure here is the session's, not the
+    // save's, and goes to the general notice (the action's guard)
     if (saved) await this.owner.sessionChanged();
   }
 }

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `customers` (subcaminho do pacote).
+ * Public surface of the `customers` area (package subpath).
  */
 export { CustomersKeys } from './customers.key';
 export { CustomersPresenter, type CustomersWhere } from './customers.presenter';

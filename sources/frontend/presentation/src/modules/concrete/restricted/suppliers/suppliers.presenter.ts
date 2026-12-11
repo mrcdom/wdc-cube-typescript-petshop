@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter do conceito `/store/suppliers`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
+ * Presenter of the `/store/suppliers` concept: owner of the parameters of the list and the record, siblings (concept pattern). Does not draw.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import type { RootPresenter } from '../../../root.presenter';
@@ -9,17 +9,17 @@ import { SuppliersKeys } from './suppliers.key';
 import { SuppliersScope } from './suppliers.scope';
 import { SupplierListKeys } from './list/supplier-list.key';
 
-/** O que o conceito guarda (e publica). */
+/** What the concept holds (and publishes). */
 export interface SuppliersWhere {
-  /** Busca. */
+  /** Search. */
   search: string | undefined;
-  /** Página. */
+  /** Page. */
   page: number;
 }
 
-/** Conceito fornecedores: guarda, checa a seção e leva à lista quando é o fim do caminho. */
+/** Suppliers concept: guards, checks the section and leads to the list when it is the end of the path. */
 export class SuppliersPresenter extends CubePresenter<RootPresenter, SuppliersScope> {
-  // Num Scope.property: um flip que falha devolve o valor (regra 18).
+  // In a Scope.property: a failed flip gives the value back (rule 18).
   private readonly at = Scope.property<SuppliersWhere>(this.scope, { search: undefined, page: 1 });
 
   constructor(app: RootPresenter) {
@@ -35,7 +35,7 @@ export class SuppliersPresenter extends CubePresenter<RootPresenter, SuppliersSc
     keys.concept = this;
     this.at({ search: keys.search, page: keys.page });
     if (last) {
-      // parar no conceito não é um estado: vai à composição padrão, com a intenção em trânsito
+      // stopping at the concept is not a state: goes to the default composition, with the intent in transit
       await this.app.flipToIntent(intent.redirect(SupplierListKeys.place));
       return false;
     }
@@ -49,12 +49,12 @@ export class SuppliersPresenter extends CubePresenter<RootPresenter, SuppliersSc
     keys.page = at.page;
   }
 
-  /** O que o conceito guarda agora. */
+  /** What the concept holds now. */
   get where(): SuppliersWhere {
     return this.at();
   }
 
-  /** A lista devolve o estado ao dono antes de `updateHistory` (padrão do conceito). */
+  /** The list hands the state back to the owner before `updateHistory` (concept pattern). */
   moveTo(where: SuppliersWhere): void {
     this.at(where);
   }

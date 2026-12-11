@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Histórico" da ficha do tutor: atendimentos dos pets e compras, numa lista só.
+ * "History" tab of the customer record: the pets' visits and the purchases, in a single list.
  */
 import { t } from '../../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -18,7 +18,7 @@ const VISIT_STATUS = ['scheduled', 'confirmed', 'in_progress', 'ready', 'picked_
 const SALE_STATUS = ['draft', 'paid', 'cancelled'] as const;
 const METHODS = ['cash', 'pix', 'debit', 'credit', 'on_account'] as const;
 
-/** Rótulo de um código conhecido (ou o próprio código). */
+/** Label of a known code (or the code itself). */
 function labelOf<C extends string>(codes: readonly C[], code: string, label: (code: C) => string): string {
   return (codes as readonly string[]).includes(code) ? label(code as C) : code;
 }
@@ -26,7 +26,7 @@ const visitStatus = (code: string) => labelOf(VISIT_STATUS, code, (c) => t(`cust
 const saleStatus = (code: string) => labelOf(SALE_STATUS, code, (c) => t(`customers.history.saleStatus.${c}`));
 const method = (code: string) => labelOf(METHODS, code, (c) => t(`customers.history.methods.${c}`));
 
-/** Um item do histórico, antes de virar linha. */
+/** A history item, before becoming a row. */
 interface HistoryItem {
   key: string;
   at: string;
@@ -36,7 +36,7 @@ interface HistoryItem {
   amount: number;
 }
 
-/** Junta atendimentos e compras, mais recentes primeiro. */
+/** Joins visits and purchases, most recent first. */
 export function historyItems(history: CustomerHistory): HistoryItem[] {
   const visits = history.visits.map((v) => ({
     key: `a${v.id}`,
@@ -57,7 +57,7 @@ export function historyItems(history: CustomerHistory): HistoryItem[] {
   return [...visits, ...sales].sort((a, b) => b.at.localeCompare(a.at));
 }
 
-/** Aba "Histórico". */
+/** "History" tab. */
 export class CustomerHistoryTabPresenter
   extends ChildPresenter<CustomerDetailPresenter, CustomerHistoryTabScope>
   implements CustomerTabPresenter<CustomerHistoryTabScope>
@@ -66,7 +66,7 @@ export class CustomerHistoryTabPresenter
   private loadedFor: number | undefined;
 
   constructor(owner: CustomerDetailPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new CustomerHistoryTabScope()),
@@ -91,11 +91,11 @@ export class CustomerHistoryTabPresenter
   }
 
   publishParameters(_keys: CustomerDetailKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showCustomer(_row: CustomerRow): void {
-    // o histórico vem do próprio pedido
+    // the history comes from its own request
   }
 
   override release(): void {
@@ -148,8 +148,8 @@ export class CustomerHistoryTabPresenter
     const paid = history.sales.filter((s) => s.status === 'paid');
     this.scope.spent = paid.reduce((sum, s) => sum + s.total, 0);
     this.scope.spentLabel = formatMoney(this.scope.spent);
-    // só os que já aconteceram (a agenda tem também os marcados para as próximas semanas)
-    const now = Clock.INSTANCE.minute(); // dia e hora LOCAIS, como os da agenda
+    // only those that already happened (the schedule also has those booked for the coming weeks)
+    const now = Clock.INSTANCE.minute(); // LOCAL day and time, like the schedule's
     const done = history.visits.filter((v) => v.status !== 'cancelled' && v.start <= now);
     this.scope.visitCount = done.length;
     this.scope.lastVisitLabel = done[0] ? formatDateTime(done[0].start) : '—';

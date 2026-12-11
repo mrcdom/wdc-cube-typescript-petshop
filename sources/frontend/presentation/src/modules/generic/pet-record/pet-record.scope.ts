@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da ficha do pet (genérico): o cabeçalho do pet e as abas.
+ * Scope of the pet record (generic): the pet header and the tabs.
  */
 import { t } from '../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { PET_RECORD_TABS, type PetRecordTab } from './pet-record.contract';
 
-/** Rótulo de cada aba. */
+/** Label of each tab. */
 export const PET_RECORD_TAB_LABELS: Record<PetRecordTab, string> = {
   get summary() {
     return t('pets.record.tabs.summary');
@@ -32,12 +32,12 @@ export const PET_RECORD_TAB_LABELS: Record<PetRecordTab, string> = {
   },
 };
 
-/** A ficha do pet: resumo, dados, vacinas, prontuário, peso, genealogia e fotos. */
+/** The pet record: summary, data, vaccines, medical notes, weight, pedigree and photos. */
 @Observable
 export class PetRecordScope extends Scope {
-  /** De onde se chegou ("Pets", "Ficha do tutor"). */
+  /** Where one came from ("Pets", "Ficha do tutor"). */
   @observe() origin = '';
-  /** Pet (do endereço); sem ele, o cadastro de um novo. */
+  /** Pet (from the address); without it, the registration of a new one. */
   @observe() petId?: number;
   @observe() name = '';
   /** "Cão · Labrador". */
@@ -47,35 +47,35 @@ export class PetRecordScope extends Scope {
   @observe() photoUrl = '';
   @observe() customerId?: number;
   @observe() customerName = '';
-  /** Dá para abrir a ficha do tutor daqui (a montagem da lista de pets). */
+  /** The customer record can be opened from here (the pet list mount). */
   @observe() canOpenCustomer = false;
   @observe() loading = false;
   @observe() error?: string;
-  /** Aba ativa (do endereço). */
+  /** Active tab (from the address). */
   @observe() recordTab: PetRecordTab = 'summary';
-  /** O scope da aba ativa. */
+  /** The scope of the active tab. */
   @observe() tabBody?: Scope;
 
-  /** Troca de aba (mesmo place: só o endereço muda). */
+  /** Switches tabs (same place: only the address changes). */
   onSelectTab = Scope.ASYNC_ACTION_ONE<PetRecordTab>();
-  /** Volta ao dono da montagem. */
+  /** Goes back to the mount's owner. */
   onBack = Scope.ASYNC_ACTION;
-  /** Abre a ficha do tutor. */
+  /** Opens the customer record. */
   onOpenCustomer = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;
 
-  /** Cadastro de um pet novo. */
+  /** Registration of a new pet. */
   get isNew(): boolean {
     return this.petId === undefined;
   }
 
-  /** As abas da barra: no cadastro novo, só "Dados". */
+  /** The bar's tabs: on a new registration, only "Data". */
   get tabs(): { code: PetRecordTab; label: string }[] {
     const codes: readonly PetRecordTab[] = this.isNew ? ['data'] : PET_RECORD_TABS;
     return codes.map((code) => ({ code, label: PET_RECORD_TAB_LABELS[code] }));
   }
 
-  /** Posição da aba ativa na barra. */
+  /** Position of the active tab in the bar. */
   get tabIndex(): number {
     return Math.max(
       0,
@@ -83,7 +83,7 @@ export class PetRecordScope extends Scope {
     );
   }
 
-  /** Título: o nome, ou "Novo pet". */
+  /** Title: the name, or "Novo pet". */
   get title(): string {
     return this.isNew ? t('pets.record.newPet') : this.name || t('pets.record.pet');
   }

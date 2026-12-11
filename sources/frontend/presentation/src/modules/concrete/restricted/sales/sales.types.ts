@@ -1,32 +1,32 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Formas das respostas do recurso `/sales` (do contrato, reexportadas; o PDV e o caixa também as
- * usam), a consulta da lista e o vendedor.
+ * Shapes of the `/sales` resource responses (from the contract, re-exported; the POS and the cash register also
+ * use them), the list query and the seller.
  */
 import type { PaymentMethod, SortTerm } from 'petshop-shared-api';
 
 export type { SaleDetail, SaleItem, SaleItemDetail, SaleItemInput, SalePayment, SalesExport, SalesPage, SaleSummary, TaskStatus } from 'petshop-shared-api';
 
-/** Consulta à lista de vendas. */
+/** Sales list query. */
 export interface SalesQuery {
-  /** Unidade. */
+  /** Unit. */
   unitId: number;
-  /** Período (código da API). */
+  /** Period (API code). */
   period: string;
-  /** Vendedor. */
+  /** Seller. */
   sellerId?: number | undefined;
-  /** Forma de pagamento. */
+  /** Payment method. */
   method?: PaymentMethod | undefined;
-  /** Página, a partir de 0. */
+  /** Page, from 0. */
   page: number;
-  /** Linhas por página. */
+  /** Rows per page. */
   size: number;
-  /** Ordem. */
+  /** Order. */
   sort: readonly SortTerm[];
 }
 
-/** Usuário que pode aparecer como vendedor. */
+/** User who can show up as seller. */
 export interface Seller {
   id: number;
   name: string;

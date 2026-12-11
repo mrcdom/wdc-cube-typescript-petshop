@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `schedule`: pt-BR (base). As chaves ficam sob `schedule.` (ex.: `t('schedule.title')`).
+ * Texts of `schedule`: pt-BR (base). The keys live under `schedule.` (e.g. `t('schedule.title')`).
  */
 export const pt = {
   title: 'Agenda',

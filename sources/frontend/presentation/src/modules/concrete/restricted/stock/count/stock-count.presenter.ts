@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/stock/count`: conta os produtos de uma categoria (a categoria é
- * parâmetro do endereço; o que foi contado é rascunho, descartado no F5), aplica os ajustes das
- * divergências e avisa a tela de estoque (`refresh`).
+ * Presenter of `/store/stock/count`: counts the products of a category (the category is an
+ * address parameter; what was counted is a draft, discarded on F5), applies the adjustments of the
+ * discrepancies and notifies the stock screen (`refresh`).
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -19,23 +19,23 @@ import type { StockPresenter } from '../stock.presenter';
 import { StockCountKeys } from './stock-count.key';
 import { StockCountScope } from './stock-count.scope';
 
-/** Diálogo de inventário. */
+/** Inventory count dialog. */
 export class StockCountPresenter extends CubePresenter<RootPresenter, StockCountScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: StockPresenter | undefined;
   private shell: RestrictedPresenter | undefined;
   private pending = 0;
   private levels: StockRow[] = [];
-  // a contagem em andamento (rascunho: não vai ao endereço)
+  // the count in progress (draft: does not go to the address)
   private counts = new Map<number, number>();
-  // a categoria das linhas em mãos
+  // the category of the rows at hand
   private loadedFor: number | undefined;
-  /** A unidade da contagem em mãos (a casca pode trocá-la com o diálogo aberto). */
+  /** The unit of the count at hand (the shell may switch it with the dialog open). */
   private loadedUnit: number | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new StockCountScope()),
@@ -43,15 +43,15 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new StockCountKeys(this.app, intent);
-    // em toda chamada: quem decide o slot e os donos é o nível de cima (regra 1)
+    // on every call: the level above decides the slot and the owners (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.screen = keys.screen;
     this.shell = keys.owner;
@@ -81,7 +81,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     const category = this.scope.categories[index]?.id;
     if (category === this.scope.category) return;
     this.scope.category = category;
-    this.updateHistory(); // mesmo place: a categoria é parâmetro
+    this.updateHistory(); // same place: the category is a parameter
     this.load(category);
   }
 
@@ -116,7 +116,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
         .unitId(unitId)
         .counts(divergent.map((row) => ({ productId: row.productId, quantity: row.counted! })))
         .run(apiSession());
-      this.screen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
+      this.screen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
       this.counts = new Map();
       this.loadedFor = undefined;
       this.load(this.scope.category);
@@ -129,7 +129,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     }
   }
 
-  /** Volta ao estoque, como ele está. */
+  /** Back to the stock, as it is. */
   protected async onClose(): Promise<void> {
     await new StockKeys(this.app).flip();
   }
@@ -192,7 +192,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
   }
 }
 
-/** As categorias com produtos, com o caminho no rótulo, em ordem de árvore. */
+/** The categories with products, with the path in the label, in tree order. */
 export function categoryChoices(categories: readonly CategoryRow[]): { id: number; label: string; count: number }[] {
   const children = new Map<number | null, CategoryRow[]>();
   for (const c of categories) children.set(c.parentId, [...(children.get(c.parentId) ?? []), c]);

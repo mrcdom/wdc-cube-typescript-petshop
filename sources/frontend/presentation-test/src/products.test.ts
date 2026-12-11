@@ -1,6 +1,6 @@
 /*
- * Produtos (lote C): lista do servidor no modo controlado (filtros, ordem e página no endereço, do
- * conceito), guarda de leitura (R10), corrida de respostas (R6) e a ficha com abas.
+ * Products (batch C): server list in controlled mode (filters, order and page in the address, from the
+ * concept), read guard (R10), response race (R6) and the record with tabs.
  */
 import { ProductDetailScope, ProductImportScope, ProductListScope } from 'petshop-frontend-presentation/products';
 import { ApiError } from 'petshop-frontend-presentation/domain';
@@ -14,8 +14,8 @@ afterEach(() => vi.restoreAllMocks());
 const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const listOf = (h: Harness) => screenOf(h) as ProductListScope;
 
-describe('lista de produtos', () => {
-  it('partida a frio com filtros: consulta ao servidor e o endereço como veio', async () => {
+describe('product list', () => {
+  it('cold start with filters: query to the server and the address as it came', async () => {
     const api = mockProducts();
     const h = await start('/store/products/list?pra=racao&prb=2&prc=caes,premium&prd=10..80&pre=alert&prf=2&prh=price:desc');
     const list = listOf(h);
@@ -33,7 +33,7 @@ describe('lista de produtos', () => {
     h.release();
   });
 
-  it('ordem inválida, situação desconhecida e tamanho fora da lista saem do endereço (R10)', async () => {
+  it('invalid order, unknown situation and size outside the list leave the address (R10)', async () => {
     const api = mockProducts();
     const h = await start('/store/products/list?prh=bogus:asc,price:desc,name:up&pre=xyz&prg=7');
     expect(h.history.token).toBe('/store/products/list?prh=price:desc');
@@ -41,7 +41,7 @@ describe('lista de produtos', () => {
     h.release();
   });
 
-  it('faixa de preço do endereço fica nos limites do filtro; a inteira sai (R10)', async () => {
+  it('the price range from the address stays within the filter limits; the full range leaves (R10)', async () => {
     const api = mockProducts();
     let h = await start('/store/products/list?prd=0..600');
     expect(h.history.token).toBe('/store/products/list');
@@ -57,7 +57,7 @@ describe('lista de produtos', () => {
     h.release();
   });
 
-  it('abrir e fechar a importação não apaga a busca digitada e ainda não aplicada', async () => {
+  it('opening and closing the import does not erase the typed and not yet applied search', async () => {
     mockProducts();
     const h = await start('/store/products/list?pra=racao');
     const list = listOf(h);
@@ -71,14 +71,14 @@ describe('lista de produtos', () => {
     expect(listOf(h)).toBe(list);
     expect(list.searchText).toBe('osso');
     expect(h.history.token).toBe('/store/products/list?pra=racao');
-    // aplicar e tirar a busca reescrevem o campo
+    // applying and removing the search rewrite the field
     await list.onRemoveFilter('search');
     await h.settle();
     expect(list.searchText).toBe('');
     h.release();
   });
 
-  it('página além da última: o servidor dá a última e o endereço acompanha', async () => {
+  it('page beyond the last: the server gives the last one and the address follows', async () => {
     mockProducts(60);
     const h = await start('/store/products/list?prf=99');
     expect(listOf(h).query.pageIndex).toBe(2);
@@ -86,7 +86,7 @@ describe('lista de produtos', () => {
     h.release();
   });
 
-  it('a grade pede outra ordem: volta à primeira página e o endereço muda, sem flip', async () => {
+  it('the grid asks for another order: back to the first page and the address changes, no flip', async () => {
     const api = mockProducts();
     const h = await start('/store/products/list?prf=2');
     const list = listOf(h);
@@ -108,7 +108,7 @@ describe('lista de produtos', () => {
     h.release();
   });
 
-  it('filtros: categoria, tag, faixa de preço, estoque, busca e limpar', async () => {
+  it('filters: category, tag, price range, stock, search and clear', async () => {
     mockProducts();
     const h = await start('/store/products/list?prf=3');
     const list = listOf(h);
@@ -123,7 +123,7 @@ describe('lista de produtos', () => {
     await h.settle();
     expect(h.history.token).toBe('/store/products/list?pra=osso&prb=3&prc=caes&prd=20..600&pre=out_of_stock');
     expect(list.tags.find((t) => t.tag === 'caes')!.selected).toBe(true);
-    // a faixa inteira tira o filtro
+    // the full range removes the filter
     await list.onPriceRange({ min: 0, max: 600 });
     await list.onRemoveFilter('tag:caes');
     await h.settle();
@@ -134,7 +134,7 @@ describe('lista de produtos', () => {
     h.release();
   });
 
-  it('a resposta de um filtro antigo que chega por último fica quieta (R6)', async () => {
+  it('the response to an old filter that arrives last stays quiet (R6)', async () => {
     mockProducts();
     const h = await start('/store/products/list');
     const list = listOf(h);
@@ -152,7 +152,7 @@ describe('lista de produtos', () => {
     h.release();
   });
 
-  it('abre a ficha com a linha em mãos e volta à lista filtrada', async () => {
+  it('opens the record with the row at hand and goes back to the filtered list', async () => {
     const api = mockProducts();
     const h = await start('/store/products/list?prb=2&prf=2');
     await listOf(h).onOpen(27);
@@ -170,8 +170,8 @@ describe('lista de produtos', () => {
   });
 });
 
-describe('ficha do produto', () => {
-  it('partida a frio na aba de estoque; trocar de aba muda só o endereço', async () => {
+describe('product record', () => {
+  it('cold start on the stock tab; switching tabs changes only the address', async () => {
     mockProducts();
     const h = await start('/store/products/detail?pda=4&pdb=stock');
     const detail = screenOf(h) as ProductDetailScope;
@@ -185,7 +185,7 @@ describe('ficha do produto', () => {
     h.release();
   });
 
-  it('edita e grava; a validação segura o que falta', async () => {
+  it('edits and saves; validation holds what is missing', async () => {
     mockProducts();
     const update = mockAction(ProductUpdate, (action) => ({ product: productDetail(Number(action.pathParams['id'])) }));
     const h = await start('/store/products/detail?pda=4');
@@ -209,7 +209,7 @@ describe('ficha do produto', () => {
     h.release();
   });
 
-  it('inclusão: sem id, formulário vazio; gravar põe o id no endereço', async () => {
+  it('creation: no id, empty form; saving puts the id in the address', async () => {
     mockProducts();
     const create = mockAction(ProductCreate, (action) => ({ product: { ...productDetail(50), ...(action.body as object) } }));
     const h = await start('/store/products/detail');
@@ -228,7 +228,7 @@ describe('ficha do produto', () => {
     h.release();
   });
 
-  it('produto que não existe: aviso na tela, sem erro inesperado', async () => {
+  it('a product that does not exist: notice on screen, no unexpected error', async () => {
     mockProducts();
     mockAction(ProductGet, () => {
       throw new ApiError(404, { code: 'not_found', message: 'Produto não encontrado.', reason: 'catalog.product_not_found' });

@@ -1,51 +1,51 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scopes das seções das Configurações (filhos dedicados).
+ * Scopes of the Settings sections (dedicated children).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatDate } from '../../../../domain/index';
 import { I18n, t } from '../../../../i18n/i18n';
 import { Clock } from '../../../../infra/index';
 
-/** Base das seções: espera, falha e aviso. */
+/** Base of the sections: waiting, failure and notice. */
 @Observable
 export abstract class SettingsSectionScope extends Scope {
   @observe() loading = false;
-  /** Já chegou a primeira carga (as seguintes não refazem o formulário). */
+  /** The first load already arrived (the following ones do not redo the form). */
   @observe() ready = false;
-  /** Falha da carga. */
+  /** Load failure. */
   @observe() error = '';
-  /** Aviso (gravou, não gravou); mantido numa falha de navegação (regra 18). */
+  /** Notice (saved, did not save); kept on a navigation failure (rule 18). */
   @observe({ kept: true }) message = '';
   @observe({ kept: true }) messageIsError = false;
-  /** Gravando. */
+  /** Saving. */
   @observe() saving = false;
 
   onRetry = Scope.ASYNC_ACTION;
 }
 
-/** Dados da unidade. */
+/** Unit data. */
 @Observable
 export class UnitSectionScope extends SettingsSectionScope {
   @observe() unitName = '';
   @observe() city = '';
   @observe() state = '';
-  /** Meta mensal, no formato do campo de dinheiro (`180000.00`). */
+  /** Monthly goal, in the money field format (`180000.00`). */
   @observe() goal = '';
-  /** Endereço do logo gerado. */
+  /** Address of the generated logo. */
   @observe() logoUrl = '';
-  /** Nome do arquivo de logo escolhido (a demonstração não o grava). */
+  /** Name of the chosen logo file (the demo does not save it). */
   @observe() logoFile = '';
 
   onSave = Scope.ASYNC_ACTION;
-  /** Logo escolhido (o nome do arquivo). */
+  /** Logo chosen (the file name). */
   onLogoChosen = Scope.ASYNC_ACTION_STRING;
   onSyncName: (value: string) => void = () => {};
   onSyncGoal: (value: string) => void = () => {};
 }
 
-/** Um dia da semana no horário. */
+/** A weekday in the hours. */
 @Observable
 export class DayRowScope extends Scope {
   @observe() label = '';
@@ -60,30 +60,30 @@ export class DayRowScope extends Scope {
   onSyncEnd: (value: string) => void = () => {};
 }
 
-/** Horários e feriados. */
+/** Hours and holidays. */
 @Observable
 export class HoursSectionScope extends SettingsSectionScope {
   @observe() days: DayRowScope[] = [];
-  /** Feriados (datas ISO, em ordem). */
+  /** Holidays (ISO dates, in order). */
   @observe() holidays: string[] = [];
 
-  /** Marca ou desmarca o feriado (data ISO). */
+  /** Marks or unmarks the holiday (ISO date). */
   onToggleHoliday = Scope.ASYNC_ACTION_STRING;
   onSave = Scope.ASYNC_ACTION;
 
-  /** Feriados para leitura (`25/12/2026`). */
+  /** Holidays for display (`25/12/2026`). */
   get holidayLabels(): string[] {
     return this.holidays.map((iso) => formatDate(iso));
   }
 
-  /** Os próximos feriados (de hoje em diante), para a lista: data ISO e leitura. */
+  /** The upcoming holidays (from today on), for the list: ISO date and display. */
   get upcomingHolidays(): { iso: string; label: string }[] {
     const today = Clock.INSTANCE.today();
     return this.holidays.filter((iso) => iso >= today).map((iso) => ({ iso, label: formatDate(iso) }));
   }
 }
 
-/** Linha da lista de usuários. */
+/** Row of the user list. */
 export interface UserRow {
   id: number;
   name: string;
@@ -92,12 +92,12 @@ export interface UserRow {
   units: string;
 }
 
-/** Usuários e perfis. */
+/** Users and profiles. */
 @Observable
 export class UsersSectionScope extends SettingsSectionScope {
   @observe() rows: UserRow[] = [];
 
-  /** Abre o usuário (pelo id) no diálogo. */
+  /** Opens the user (by id) in the dialog. */
   onOpenUser = Scope.ASYNC_ACTION_NUMBER;
   onNewUser = Scope.ASYNC_ACTION;
 
@@ -106,7 +106,7 @@ export class UsersSectionScope extends SettingsSectionScope {
   }
 }
 
-/** Aparência (preferência local, fora do endereço). */
+/** Appearance (local preference, out of the address). */
 @Observable
 export class AppearanceSectionScope extends SettingsSectionScope {
   @observe() themeIndex = 0;
@@ -114,16 +114,16 @@ export class AppearanceSectionScope extends SettingsSectionScope {
   @observe() fontSizeIndex = 0;
   @observe() fontFamilyIndex = 0;
   @observe() localeIndex = 0;
-  /** Opções de cada seletor. */
+  /** Options of each picker. */
   @observe() themeOptions: readonly string[] = [];
   @observe() densityOptions: readonly string[] = [];
   @observe() fontSizeOptions: readonly string[] = [];
   @observe() fontFamilyOptions: readonly string[] = [];
   @observe() localeOptions: readonly string[] = [];
 
-  /** Guarda e aplica. */
+  /** Stores and applies. */
   onApply = Scope.ASYNC_ACTION;
-  /** Volta ao padrão e aplica. */
+  /** Back to the default and applies. */
   onReset = Scope.ASYNC_ACTION;
   onSyncTheme: (index: number) => void = () => {};
   onSyncDensity: (index: number) => void = () => {};
@@ -132,24 +132,24 @@ export class AppearanceSectionScope extends SettingsSectionScope {
   onSyncLocale: (index: number) => void = () => {};
 }
 
-/** API da demonstração: latência, falhas e restaurar os dados. */
+/** Demo API: latency, failures and restoring the data. */
 @Observable
 export class ApiSectionScope extends SettingsSectionScope {
-  /** Latência mínima e máxima, em ms. */
+  /** Minimum and maximum latency, in ms. */
   @observe() latencyMin = 150;
   @observe() latencyMax = 600;
-  /** Posição da taxa de falha em `failOptions`. */
+  /** Position of the failure rate in `failOptions`. */
   @observe() failIndex = 0;
   @observe() failOptions: readonly string[] = [];
-  /** Data-âncora da base. */
+  /** Anchor date of the database. */
   @observe() anchor = '';
-  /** Registros por coleção, para leitura. */
+  /** Records per collection, for display. */
   @observe() counts: (readonly [string, string])[] = [];
-  /** Alterações guardadas no diário. */
+  /** Changes kept in the journal. */
   @observe() journal = 0;
-  /** Pedido de restaurar, à espera da confirmação. */
+  /** Request to restore, awaiting confirmation. */
   @observe() confirmingRestore = false;
-  /** Restaurando (a view mostra o monitor de progresso). */
+  /** Restoring (the view shows the progress monitor). */
   @observe() restoring = false;
 
   onSaveConfig = Scope.ASYNC_ACTION;

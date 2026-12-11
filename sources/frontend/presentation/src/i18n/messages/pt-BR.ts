@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Catálogo base (português do Brasil). Os outros idiomas são declarados com `satisfies Messages`: o compilador
- * aponta a chave que falta ou sobra. Mensagens em ICU MessageFormat: `{name}`, `{count, plural, =1 {...} other {...}}`
- * e `#` (o número do plural). Aspas simples são escape no ICU: use ’ (tipográfica) no texto.
+ * Base catalog (Brazilian Portuguese). The other languages are declared with `satisfies Messages`: the compiler
+ * points out the missing or extra key. Messages in ICU MessageFormat: `{name}`, `{count, plural, =1 {...} other {...}}`
+ * and `#` (the plural number). Single quotes are an escape in ICU: use ’ (typographic) in the text.
  */
 import type { Shape } from './shape';
 import * as dashboard from './modules/dashboard';
@@ -102,7 +102,7 @@ export const ptBR = {
     themeFamily: 'A do tema',
     px: '{size} px',
   },
-  // por módulo (um arquivo cada, em modules/)
+  // per module (one file each, in modules/)
   dashboard: dashboard.pt,
   reports: reports.pt,
   schedule: schedule.pt,

@@ -1,40 +1,40 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O relógio da aplicação: a fonte única de "agora" e de "hoje". O dia é o LOCAL, o mesmo da API (que
- * roda no service worker, no mesmo navegador). Os testes trocam a fonte com `use()`.
+ * The application clock: the single source of "now" and "today". The day is the LOCAL one, the same as the API's (which
+ * runs in the service worker, in the same browser). The tests swap the source with `use()`.
  *
- * A virada do dia não é observada aqui: quem a percebe é o presenter da aplicação
- * (`RootPresenter.checkDay`), chamado pelo renderer quando a pessoa volta ou age. Assim cada aplicação
- * tem os seus assinantes, e o relógio continua uma função pura do tempo.
+ * The day turnover is not observed here: whoever notices it is the application presenter
+ * (`RootPresenter.checkDay`), called by the renderer when the person comes back or acts. That way each application
+ * has its own subscribers, and the clock remains a pure function of time.
  */
 import { localIsoDate, localIsoMinute } from '../domain/format';
 
 const SYSTEM = (): Date => new Date();
 
-/** Relógio da aplicação. */
+/** Application clock. */
 export class Clock {
-  /** A instância usada pela apresentação (os testes trocam a fonte). */
+  /** The instance used by the presentation (the tests swap the source). */
   static readonly INSTANCE = new Clock();
 
   #source: () => Date = SYSTEM;
 
-  /** Agora. */
+  /** Now. */
   now(): Date {
     return this.#source();
   }
 
-  /** Hoje (`AAAA-MM-DD`, dia local). */
+  /** Today (`YYYY-MM-DD`, local day). */
   today(): string {
     return localIsoDate(this.now());
   }
 
-  /** Agora, no formato das datas e horas da API (`AAAA-MM-DDTHH:MM`, local). */
+  /** Now, in the format of the API's dates and times (`YYYY-MM-DDTHH:MM`, local). */
   minute(): string {
     return localIsoMinute(this.now());
   }
 
-  /** Troca a fonte do tempo (testes); sem argumento, volta ao relógio do sistema. */
+  /** Swaps the time source (tests); without an argument, goes back to the system clock. */
   use(source?: () => Date): void {
     this.#source = source ?? SYSTEM;
   }

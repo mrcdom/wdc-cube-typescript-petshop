@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Internacionalização: o tradutor, os idiomas e os catálogos.
+ * Internationalization: the translator, the languages and the catalogs.
  */
 export { I18n, LOCALE_NAMES, LOCALES, t, type Locale, type MessageKey, type MessageValues } from './i18n';
 export type { Messages } from './messages/pt-BR';

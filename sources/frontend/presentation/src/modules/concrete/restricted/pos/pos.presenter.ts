@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/pos` (PDV). O carrinho é uma venda em rascunho no servidor, criada com o
- * primeiro item; o endereço leva só o número dela (`pva`), e um F5 reabre o carrinho como estava.
- * Cada mudança manda a lista inteira de itens (o preço vem do catálogo, no servidor).
+ * Presenter of `/store/pos` (POS). The cart is a draft sale on the server, created with the
+ * first item; the address carries only its number (`pva`), and an F5 reopens the cart as it was.
+ * Each change sends the whole list of items (the price comes from the catalog, on the server).
  *
- * Divisão: os pedidos à API ficam em `pos-api.ts` e os cálculos (itens, busca, linhas) em
- * `pos-cart.ts`, que só devolvem valores; a busca e os atalhos são do colaborador `PosSearch`, que
- * recebe o scope explicitamente (ver lá). As ações e o carrinho continuam aqui.
+ * Split: the API requests live in `pos-api.ts` and the calculations (items, search, lines) in
+ * `pos-cart.ts`, which only return values; the search and the shortcuts belong to the `PosSearch` collaborator, which
+ * receives the scope explicitly (see there). The actions and the cart remain here.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { SaleUpdate } from 'petshop-shared-api';
@@ -28,19 +28,19 @@ import type { SearchHit } from './pos-lines';
 import { PosSearch } from './pos-search';
 import { PosScope } from './pos.scope';
 
-/** Tela do PDV. */
+/** POS screen. */
 export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   private shell?: RestrictedPresenter;
   private customerPicker?: CustomerPickerPresenter;
-  /** Fichas de pedido (só contam para cima, regra 18). */
+  /** Request tickets (they only count up, rule 18). */
   private pendingSale = 0;
-  /** A venda cujo carrinho está em mãos (no diário: um flip que falha a devolve). */
+  /** The sale whose cart is at hand (in the journal: a failed flip gives it back). */
   private readonly loadedSale = Scope.property(this.scope, 0);
-  /** A busca e os atalhos (colaborador que escreve na parte da busca do scope). */
+  /** The search and the shortcuts (a collaborator that writes to the search part of the scope). */
   private readonly finder = new PosSearch(this, this.scope);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new PosScope()),
@@ -49,7 +49,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new PosKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await keys.owner?.allowEntry('pos', intent))) return false;
     if (initialization) {
@@ -65,7 +65,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       this.scope.onDiscard = this.action(this.onDiscard);
       this.scope.onCheckout = this.action(this.onCheckout);
       this.scope.onRetry = this.action(this.onRetry);
-      // componente na forma mínima: o cliente é estado desta tela; o scope vai uma vez só
+      // component in the minimal shape: the customer is this screen's state; the scope goes only once
       this.customerPicker = new CustomerPickerPresenter(this, {
         onChange: (id) => this.onPickCustomer(id),
         onClear: () => this.onClearCustomer(),
@@ -78,13 +78,13 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
     this.scope.sale = keys.sale;
     if (keys.sale === undefined) {
-      // sem venda no endereço: carrinho vazio (nada no servidor ainda)
+      // no sale in the address: empty cart (nothing on the server yet)
       if (this.loadedSale() !== 0) this.showEmpty();
     }
     if (keys.sale !== undefined && keys.sale !== this.loadedSale()) {
       this.afterCommit(() => this.startLoad());
     } else if (this.scope.loading) {
-      // Voltar no meio da carga de outro carrinho: a resposta dele não vale para este endereço
+      // Back in the middle of loading another cart: its response does not count for this address
       this.afterCommit(() => this.dropLoad());
     }
     return true;
@@ -95,17 +95,17 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     keys.sale = this.scope.sale;
   }
 
-  /** O pagamento avisa que a venda foi paga: o PDV volta a um carrinho vazio. */
+  /** The payment notifies that the sale was paid: the POS goes back to an empty cart. */
   paid(saleId: number): void {
     if (this.scope.sale !== saleId && this.scope.sale !== undefined) return;
-    // F5 no pagamento: a carga do carrinho desta venda, em voo ou já chegada, avisaria "já está paga"
+    // F5 on the payment: the load of this sale's cart, in flight or already arrived, would warn "already paid"
     ++this.pendingSale;
     this.scope.loading = false;
     this.scope.sale = undefined;
     this.showEmpty();
   }
 
-  // :: Busca
+  // :: Search
 
   protected async onSearch(text: string): Promise<void> {
     this.finder.search(text);
@@ -117,9 +117,9 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   }
 
   /**
-   * Enter na busca. O leitor de código de barras digita e tecla Enter antes da pausa que dispara a
-   * busca: sem conferir, entrava no carrinho o primeiro item da busca ANTERIOR. Se o resultado não é
-   * do texto digitado, busca agora (dentro da ação, que já tem a vez) e então põe o primeiro.
+   * Enter in the search. The barcode reader types and hits Enter before the pause that triggers the
+   * search: without checking, the first item of the PREVIOUS search went into the cart. If the result is not
+   * for the typed text, searches now (inside the action, which already has the turn) and then adds the first one.
    */
   protected async onAddFirst(): Promise<void> {
     if (!(await this.finder.ensureFor(this.scope.search.trim()))) return;
@@ -139,16 +139,16 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.finder.resize(size);
   }
 
-  // :: Carrinho
+  // :: Cart
 
-  protected async onEditLine(key: string, quantity: number, discountReais: number): Promise<void> {
+  protected async onEditLine(key: string, quantity: number, discountAmount: number): Promise<void> {
     const line = this.scope.lines.find((candidate) => candidate.key === key);
     if (!line) return;
     const qty = cartQuantity(quantity);
-    const discount = cartDiscount(discountReais);
+    const discount = cartDiscount(discountAmount);
     if (discount > line.price * qty) {
       this.scope.notice = t('pos.discountTooBig', { name: line.name });
-      // devolve à grade o que vale: só a linha editada é trocada (a view a redesenha com o valor aceito)
+      // gives the grid back what counts: only the edited line is replaced (the view redraws it with the accepted value)
       this.scope.lines = this.scope.lines.map((candidate) => (candidate === line ? { ...line } : candidate));
       return;
     }
@@ -165,8 +165,8 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.customerId = customerId;
     const sale = this.scope.sale;
     if (sale === undefined) {
-      // vai com o rascunho, no primeiro item; até lá, o cabeçalho mostra o texto da escolha (sem ele,
-      // dizia "Sem cliente identificado" com o cliente escolhido na combo)
+      // goes with the draft, on the first item; until then, the header shows the text of the choice (without it,
+      // it said "Sem cliente identificado" with the customer chosen in the combo)
       this.scope.customerName = this.customerPicker?.scope.selectedLabel ?? '';
       return;
     }
@@ -198,7 +198,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     }
     this.scope.sale = undefined;
     this.showEmpty();
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   protected async onCheckout(): Promise<void> {
@@ -220,14 +220,14 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     }
   }
 
-  // :: Partes
+  // :: Parts
 
-  /** A unidade da casca. */
+  /** The shell's unit. */
   unitId(): number {
     return this.shell?.unitId ?? 0;
   }
 
-  /** Põe um item: um produto que já está no carrinho soma 1; o serviço também, se no mesmo preço. */
+  /** Adds an item: a product already in the cart adds 1; a service too, if at the same price. */
   private async add(hit: SearchHit): Promise<void> {
     if (!hit.available) {
       this.scope.notice = t('pos.outOfStock', { name: hit.name });
@@ -236,7 +236,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     await this.save(itemsWithHit(this.scope.lines, hit, this.scope.size));
   }
 
-  /** Grava a lista de itens; sem rascunho ainda, cria (e o número entra no endereço). */
+  /** Saves the item list; with no draft yet, creates it (and the number enters the address). */
   private async save(items: SaleItemInput[]): Promise<void> {
     await this.change(async () => {
       let sale = this.scope.sale;
@@ -244,13 +244,13 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
         sale = await createDraft(this.unitId(), this.scope.customerId);
         this.scope.sale = sale;
         this.loadedSale(sale);
-        this.updateHistory(); // o carrinho agora tem identidade: F5 volta a ele
+        this.updateHistory(); // the cart now has an identity: F5 goes back to it
       }
       return sendChange(new SaleUpdate().id(sale).items(items));
     });
   }
 
-  /** Uma mudança no rascunho: mostra o que o servidor devolveu, ou o aviso da falha. */
+  /** A change to the draft: shows what the server returned, or the failure notice. */
   private async change(request: () => Promise<SaleDetail>): Promise<void> {
     this.scope.busy = true;
     this.scope.notice = '';
@@ -285,7 +285,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   private showLoaded(detail: SaleDetail): void {
     this.scope.loading = false;
     if (detail.status !== 'draft') {
-      // link antigo ou outra aba: a venda já saiu do PDV; o endereço perde o número
+      // old link or another tab: the sale has already left the POS; the address loses the number
       this.scope.notice = t('pos.alreadyClosed', { id: String(detail.id), status: SALE_STATUS_LABELS[detail.status].toLowerCase() });
       this.scope.sale = undefined;
       this.showEmpty(true);
@@ -295,8 +295,8 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.total = detail.total;
     this.scope.customerId = detail.customerId ?? undefined;
     this.scope.customerName = detail.customerName;
-    // o texto da combo: o da escolha, se é o mesmo cliente; senão (F5), o nome que veio (sem ele, a
-    // combo ficava vazia com o cliente na venda)
+    // the combo's text: the choice's, if it is the same customer; otherwise (F5), the name that came (without it, the
+    // combo stayed empty with the customer in the sale)
     const picker = this.customerPicker?.scope;
     const id = detail.customerId ?? undefined;
     const sameChoice = picker !== undefined && picker.selectedId === id && picker.selectedLabel !== '';
@@ -304,7 +304,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.loadedSale(detail.id);
   }
 
-  /** Descarta a carga do carrinho em voo (ela era de outro endereço). */
+  /** Discards the cart load in flight (it was for another address). */
   private dropLoad(): void {
     ++this.pendingSale;
     this.scope.loading = false;
@@ -317,7 +317,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.error = message;
   }
 
-  /** Carrinho vazio, sem cliente; o aviso fica se pedido. */
+  /** Empty cart, no customer; the notice stays if requested. */
   private showEmpty(keepNotice = false): void {
     this.scope.lines = [] as SaleItemLine[];
     this.scope.total = 0;

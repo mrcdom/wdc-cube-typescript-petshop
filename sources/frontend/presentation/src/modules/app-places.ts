@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os places que um endereço pode nomear: a declaração da aplicação que o {@link RootPresenter} passa
- * a `setPlaces`. Um place fora da lista não abre por endereço.
+ * The places an address can name: the application's declaration that the {@link RootPresenter} passes
+ * to `setPlaces`. A place outside the list does not open by address.
  */
 import type { Place } from 'wdc-cube';
 import { AccountKeys } from './concrete/account/account.key';
@@ -52,8 +52,8 @@ import { SupplierListKeys } from './concrete/restricted/suppliers/list/supplier-
 import { SuppliersKeys } from './concrete/restricted/suppliers/suppliers.key';
 
 /**
- * Os places da aplicação. Função (não constante): lida no construtor da raiz, quando todos os módulos de
- * keys já carregaram.
+ * The application's places. A function (not a constant): read in the root's constructor, when all the keys
+ * modules have loaded.
  */
 export function appPlaces(): Place[] {
   return [

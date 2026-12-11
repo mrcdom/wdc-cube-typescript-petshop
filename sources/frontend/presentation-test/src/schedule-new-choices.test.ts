@@ -1,6 +1,6 @@
 /*
- * Novo agendamento sem navegação: os cálculos do assistente (hora digitada, até onde se vai, serviços,
- * pets, tutores, horários) e o que falta buscar (`NewVisitCache`).
+ * New booking without navigation: the wizard's calculations (typed time, how far one gets, services,
+ * pets, customers, times) and what is still to fetch (`NewVisitCache`).
  */
 import {
   checkServices,
@@ -20,15 +20,15 @@ import { CATEGORIES, CUSTOMER, DAY, PETS, SERVICES, SLOTS } from './schedule.fix
 const catalog = { services: SERVICES, categories: CATEGORIES };
 const plain = (text: string) => text.replace(/\s/g, ' ');
 
-describe('escolhas do assistente', () => {
-  it('hora digitada', () => {
+describe('wizard choices', () => {
+  it('typed time', () => {
     expect(parseTime('09:30')).toBe(9 * 60 + 30);
     expect(parseTime('930')).toBe(9 * 60 + 30);
     expect(parseTime('12')).toBeUndefined();
     expect(parseTime('25:00')).toBeUndefined();
   });
 
-  it('até onde se vai: cada passo pede o anterior; o passo pedido não passa dele', () => {
+  it('how far one gets: each step needs the previous one; the requested step does not go past it', () => {
     const none = { services: [], servicesError: '' };
     expect(reachOf(none, 3)).toEqual({ reachable: 1, step: 1 });
     expect(reachOf({ ...none, customer: 7, pet: 21 }, 5)).toEqual({ reachable: 3, step: 3 });
@@ -36,7 +36,7 @@ describe('escolhas do assistente', () => {
     expect(reachOf({ customer: 7, pet: 21, services: [1], servicesError: '', start: `${DAY}T09:00`, professional: 11 }, 2)).toEqual({ reachable: 5, step: 2 });
   });
 
-  it('serviços com o preço do porte; uma equipe só; o que não existe sai', () => {
+  it('services with the size price; a single team; what does not exist leaves', () => {
     const choices = serviceChoicesOf(catalog, 'L');
     expect(choices.map((c) => c.price)).toEqual([8000, 2500, 15000]);
     expect(plain(choices[0]!.label)).toBe('Banho tradicional · 1h · R$ 80,00');
@@ -45,13 +45,13 @@ describe('escolhas do assistente', () => {
     expect(checkServices(catalog, [1, 3]).error).toBe('Escolha serviços de uma equipe só (banho e tosa e veterinária): agende os outros separadamente.');
   });
 
-  it('pet e tutor como as listas os mostram', () => {
+  it('pet and customer as the lists show them', () => {
     const mia = petChoiceOf(PETS[1]!, (path) => `/api/${path}`);
-    expect([mia.title, mia.detail, mia.photoUrl]).toEqual(['Mia ♀', 'Gato · Siamês · S', '/api/img/pet/22.svg']);
+    expect([mia.title, mia.detail, mia.photoUrl]).toEqual(['Mia ♀', 'Gato · Siamês · P', '/api/img/pet/22.svg']);
     expect(customerOptionOf(CUSTOMER)).toEqual({ id: 7, label: 'Maria Souza · (11) 91234-5678' });
   });
 
-  it('horários por profissional, com os filtros, e o aviso', () => {
+  it('times per professional, with the filters, and the notice', () => {
     const slots = [...SLOTS, { professionalId: 10, professionalName: 'Carla', start: `${DAY}T10:00`, end: `${DAY}T10:30` }];
     expect(professionalChoicesOf(slots).map((c) => c.id)).toEqual([undefined, 11, 10]);
     const all = slotGroupsOf(slots, undefined, undefined);
@@ -66,10 +66,10 @@ describe('escolhas do assistente', () => {
   });
 });
 
-describe('o que falta buscar', () => {
+describe('what is still to fetch', () => {
   const wants = { customer: 7, reachable: 4, date: DAY, services: [1], unitId: 1 };
 
-  it('pede só o que não está em mãos; 409 esquece os horários', () => {
+  it('asks only for what is not at hand; 409 forgets the times', () => {
     const cache = new NewVisitCache();
     const first = cache.needs(wants)!;
     expect(first.catalog).toBe(true);

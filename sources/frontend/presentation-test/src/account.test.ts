@@ -1,5 +1,5 @@
 /*
- * A porta: o login, o destino guardado e a recuperação de senha.
+ * The door: sign-in, the saved destination and password recovery.
  */
 import { ApiError } from 'petshop-frontend-presentation/domain';
 import { ForgotPasswordScope, SignInScope } from 'petshop-frontend-presentation/account';
@@ -10,15 +10,15 @@ import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('login', () => {
-  it('sem sessão, a raiz leva ao login', async () => {
+describe('sign-in', () => {
+  it('without a session, the root leads to sign-in', async () => {
     const h = await startPetshop('');
     expect(h.history.token).toBe('/account/sign-in');
     expect(h.scope.body).toBeInstanceOf(SignInScope);
     h.release();
   });
 
-  it('um link para dentro da loja, sem sessão, vai ao login levando o destino; entrar volta a ele', async () => {
+  it('a link into the store, without a session, goes to sign-in carrying the destination; signing in returns to it', async () => {
     const h = await startPetshop('/store/schedule?aga=2026-12-04&agb=week');
     const signIn = h.scope.body as SignInScope;
     expect(signIn).toBeInstanceOf(SignInScope);
@@ -40,7 +40,7 @@ describe('login', () => {
     h.release();
   });
 
-  it('credenciais erradas: a mensagem aparece e ninguém sai do lugar', async () => {
+  it('wrong credentials: the message shows and nobody leaves the spot', async () => {
     const h = await startPetshop('/account/sign-in');
     const signIn = h.scope.body as SignInScope;
     mockAction(SessionCreate, () => {
@@ -57,22 +57,22 @@ describe('login', () => {
     h.release();
   });
 
-  it('um next que não é do aplicativo é descartado na leitura', async () => {
+  it('a next that is not from the application is discarded when read', async () => {
     const h = await startPetshop('/account/sign-in?ena=https%3A%2F%2Fexemplo.com');
     expect((h.scope.body as SignInScope).next).toBeUndefined();
     expect(h.history.token).toBe('/account/sign-in');
     h.release();
   });
 
-  it('parar em /conta leva ao login', async () => {
+  it('stopping at /account leads to sign-in', async () => {
     const h = await startPetshop('/account');
     expect(h.history.token).toBe('/account/sign-in');
     h.release();
   });
 });
 
-describe('recuperar a senha', () => {
-  it('leva o login digitado, pede à API, avisa e volta', async () => {
+describe('password recovery', () => {
+  it('carries the typed login, asks the API, notifies and goes back', async () => {
     const h = await startPetshop('/account/sign-in');
     const signIn = h.scope.body as SignInScope;
     signIn.onSyncLogin('bruno');

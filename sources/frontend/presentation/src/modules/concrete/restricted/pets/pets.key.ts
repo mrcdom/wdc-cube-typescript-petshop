@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/pets` (Pets): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/pets` (Pets): the place and the names it reads and writes.
  */
 import { SIZES, readChoice, readPage, readText, type AnimalSize } from '../../../../domain/index';
 import { SPECIES_IDS, type SpeciesId } from './pet-vocabulary';
@@ -9,43 +9,43 @@ import type { RootPresenter } from '../../../root.presenter';
 import type { PetsPresenter } from './pets.presenter';
 import { RestrictedKeys } from '../restricted.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pe';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Busca. */
+  /** Search. */
   search: `${PREFIX}a`,
-  /** Espécie. */
+  /** Species. */
   species: `${PREFIX}b`,
-  /** Porte. */
+  /** Size. */
   size: `${PREFIX}c`,
-  /** Página. */
+  /** Page. */
   page: `${PREFIX}d`,
-  /** Visão. */
+  /** View. */
   view: `${PREFIX}e`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** O conceito, dono dos parâmetros: as telas de dentro o acham por aqui. */
+  /** The concept, owner of the parameters: the inner screens find it through here. */
   concept: `${PREFIX}f`,
 } as const;
 
-/** Valores de `view` (visão). */
+/** Values of `view`. */
 export const PET_VIEWS = ['cards', 'grid'] as const;
 
-/** Visão. */
+/** View. */
 export type PetListView = (typeof PET_VIEWS)[number];
 
-/** Keys de `/store/pets`. */
+/** Keys of `/store/pets`. */
 export class PetsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('pets', async (app: RootPresenter) => {
     const { PetsPresenter } = await import('./pets.presenter');
     return new PetsPresenter(app);
   });
 
-  /** Busca: aparado, até 80 caracteres. */
+  /** Search: trimmed, up to 80 characters. */
   get search(): string | undefined {
     return readText(this._intent.getParameterAsString(P.search));
   }
@@ -54,7 +54,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.search, value);
   }
 
-  /** Espécie: escolha fechada (as espécies atendidas). */
+  /** Species: closed choice (the species served). */
   get species(): SpeciesId | undefined {
     return readChoice(this._intent.getParameterAsString(P.species), SPECIES_IDS);
   }
@@ -63,7 +63,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.species, value);
   }
 
-  /** Porte: escolha fechada (vocabulário do domínio). */
+  /** Size: closed choice (domain vocabulary). */
   get size(): AnimalSize | undefined {
     return readChoice(this._intent.getParameterAsString(P.size), SIZES);
   }
@@ -72,7 +72,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.size, value);
   }
 
-  /** Página: a partir de 1, com teto; o padrão (1) fica fora do endereço. */
+  /** Page: from 1, with a ceiling; the default (1) stays out of the address. */
   get page(): number {
     return readPage(this._intent.getParameterAsString(P.page));
   }
@@ -81,7 +81,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.page, value > 1 ? value : undefined);
   }
 
-  /** Visão: escolha fechada. */
+  /** View: closed choice. */
   get view(): PetListView {
     return readChoice(this._intent.getParameterAsString(P.view), PET_VIEWS) ?? 'cards';
   }
@@ -90,7 +90,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.view, value !== 'cards' ? value : undefined);
   }
 
-  /** O conceito (atributo), lido pelas telas de dentro. */
+  /** The concept (attribute), read by the inner screens. */
   get concept(): PetsPresenter | undefined {
     return this._intent.attributes.get(A.concept) as PetsPresenter | undefined;
   }

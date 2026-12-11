@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/suppliers/list` (Fornecedores): o place. A busca e a página são do conceito.
+ * Keys of `/store/suppliers/list` (Suppliers): the place. The search and the page belong to the concept.
  */
 import type { RootPresenter } from '../../../../root.presenter';
 import { SuppliersKeys } from '../suppliers.key';
 
-// Sem nomes próprios; prefixo reservado no plano: 'fl'.
+// No names of its own; prefix reserved in the plan: 'fl'.
 
-/** Keys de `/store/suppliers/list`. */
+/** Keys of `/store/suppliers/list`. */
 export class SupplierListKeys extends SuppliersKeys {
   static override readonly place = SuppliersKeys.place.child('list', async (app: RootPresenter) => {
     const { SupplierListPresenter } = await import('./supplier-list.presenter');

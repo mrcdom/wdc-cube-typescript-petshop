@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `pos`: pt-BR (base). As chaves ficam sob `pos.` (ex.: `t('pos.title')`).
+ * Texts of `pos`: pt-BR (base). The keys live under `pos.` (e.g. `t('pos.title')`).
  */
 export const pt = {
   items: '{count, plural, =1 {# item} other {# itens}}',

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `schedule` (subcaminho do pacote).
+ * Public surface of the `schedule` area (package subpath).
  */
 export { ScheduleKeys, SCHEDULE_KINDS, SCHEDULE_VIEWS, type ScheduleKind, type ScheduleViewMode } from './schedule.key';
 export { SchedulePresenter } from './schedule.presenter';

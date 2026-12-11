@@ -1,39 +1,39 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Internacionalização da apresentação: quem escreve texto para a tela (presenters, scopes, o domínio e as views)
- * pede ao `I18n` pela chave do catálogo. As mensagens são ICU MessageFormat (plural, select, números), compiladas
- * pelo `@messageformat/core` (MIT); números, moeda e datas vêm do `Intl` no idioma atual.
+ * Internationalization of the presentation: whoever writes text for the screen (presenters, scopes, the domain and the views)
+ * asks `I18n` for it by the catalog key. The messages are ICU MessageFormat (plural, select, numbers), compiled
+ * by `@messageformat/core` (MIT); numbers, currency and dates come from `Intl` in the current language.
  *
- * O idioma é escolhido na partida (o renderer lê a Aparência e chama `use`) e não muda com a aplicação de pé: a
- * troca recarrega a página, e cada presenter escreve seus textos de novo no idioma novo. Assim nenhum scope
- * precisa guardar chave em vez de texto, e os testes da apresentação continuam vendo o texto pronto.
+ * The language is chosen at startup (the renderer reads the Appearance and calls `use`) and does not change with the application
+ * running: switching reloads the page, and each presenter writes its texts again in the new language. That way no scope
+ * needs to keep a key instead of text, and the presentation tests keep seeing the finished text.
  */
 import MessageFormat, { type MessageFunction } from '@messageformat/core';
 import { enUS } from './messages/en-US';
 import { itIT } from './messages/it-IT';
 import { ptBR, type Messages } from './messages/pt-BR';
 
-/** Idiomas da interface, na ordem do seletor (o primeiro é o padrão). */
+/** Interface languages, in the picker's order (the first one is the default). */
 export const LOCALES = ['pt-BR', 'en-US', 'it-IT'] as const;
-/** Idioma da interface. */
+/** Interface language. */
 export type Locale = (typeof LOCALES)[number];
-/** Nome de cada idioma nele mesmo (não se traduz: quem não lê a língua atual acha a sua). */
+/** Name of each language in itself (not translated: whoever cannot read the current language finds their own). */
 export const LOCALE_NAMES: Record<Locale, string> = { 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)', 'it-IT': 'Italiano' };
 
 const CATALOGS: Record<Locale, Messages> = { 'pt-BR': ptBR, 'en-US': enUS, 'it-IT': itIT };
 
-/** Caminhos `a.b.c` das folhas de um catálogo. */
+/** Paths `a.b.c` of the leaves of a catalog. */
 type Paths<T> = { [K in keyof T & string]: T[K] extends string ? K : `${K}.${Paths<T[K]>}` }[keyof T & string];
-/** Chave de mensagem (verificada pelo compilador contra o catálogo base, pt-BR). */
+/** Message key (checked by the compiler against the base catalog, pt-BR). */
 export type MessageKey = Paths<Messages>;
-/** Valores de uma mensagem (`{count}`, `{name}`...). */
+/** Values of a message (`{count}`, `{name}`...). */
 export type MessageValues = Record<string, unknown>;
 
-/** A moeda da loja: os preços são em reais em qualquer idioma; muda só a escrita. */
+/** The store's currency: prices are in reais in any language; only the writing changes. */
 const CURRENCY = 'BRL';
 
-/** O tradutor e os formatadores do idioma atual. */
+/** The translator and the formatters of the current language. */
 export class I18n {
   static readonly INSTANCE = new I18n();
 
@@ -43,12 +43,12 @@ export class I18n {
   #numbers = new Map<string, Intl.NumberFormat>();
   #collator = new Intl.Collator('pt-BR');
 
-  /** O idioma atual. */
+  /** The current language. */
   get locale(): Locale {
     return this.#locale;
   }
 
-  /** Escolhe o idioma (na partida; desconhecido volta ao padrão). */
+  /** Chooses the language (at startup; an unknown one falls back to the default). */
   use(locale: string): void {
     const next = (LOCALES as readonly string[]).includes(locale) ? (locale as Locale) : LOCALES[0];
     if (next === this.#locale) return;
@@ -59,7 +59,7 @@ export class I18n {
     this.#collator = new Intl.Collator(next);
   }
 
-  /** O texto da chave, com os valores; uma chave que falte no idioma cai no pt-BR, e por último na própria chave. */
+  /** The key's text, with the values; a key missing in the language falls back to pt-BR, and lastly to the key itself. */
   t(key: MessageKey, values?: MessageValues): string {
     let fn = this.#compiled.get(key);
     if (!fn) {
@@ -70,7 +70,7 @@ export class I18n {
     return fn(values ?? {});
   }
 
-  /** Número no idioma atual. */
+  /** Number in the current language. */
   number(value: number, options?: Intl.NumberFormatOptions): string {
     const id = options ? JSON.stringify(options) : '';
     let format = this.#numbers.get(id);
@@ -81,21 +81,21 @@ export class I18n {
     return format.format(value);
   }
 
-  /** Centavos como moeda (reais), na escrita do idioma: "R$ 1.234,50", "R$1,234.50", "1.234,50 R$" (o símbolo R$ em todo idioma). */
+  /** Cents as currency (reais), written the language's way: "R$ 1.234,50", "R$1,234.50", "1.234,50 R$" (the R$ symbol in every language). */
   money(cents: number): string {
     return this.number(cents / 100, { style: 'currency', currency: CURRENCY, currencyDisplay: 'narrowSymbol' });
   }
 
-  /** Data ISO (`AAAA-MM-DD...`) por extenso curto do idioma (04/12/2026, 12/04/2026); vazia, ''. */
+  /** ISO date (`YYYY-MM-DD...`) in the language's short form (04/12/2026, 12/04/2026); empty, ''. */
   date(iso: string | null | undefined, options: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }): string {
     const match = iso ? /^(\d{4})-(\d{2})-(\d{2})/.exec(iso) : null;
     if (!match) return '';
-    // meio-dia local: longe das viradas de horário de verão
+    // local noon: far from the daylight saving time switches
     const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
     return new Intl.DateTimeFormat(this.#locale, options).format(date);
   }
 
-  /** Compara textos na ordem do idioma (ordenar listas por nome). */
+  /** Compares texts in the language's order (sorting lists by name). */
   compare(a: string, b: string): number {
     return this.#collator.compare(a, b);
   }
@@ -110,5 +110,5 @@ function lookup(catalog: unknown, key: string): string | undefined {
   return typeof node === 'string' ? node : undefined;
 }
 
-/** Atalho: o texto da chave no idioma atual. */
+/** Shortcut: the key's text in the current language. */
 export const t = (key: MessageKey, values?: MessageValues): string => I18n.INSTANCE.t(key, values);

@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O presenter da aplicação: lista os places, guarda a sessão, oferece os slots do corpo e do
- * diálogo e mostra os avisos.
+ * The application presenter: lists the places, keeps the session, offers the body and
+ * dialog slots and shows the notices.
  *
- * Divisão: a lista de places é declarada em `app-places.ts`, a leitura e o fim da sessão na API em
- * `session-api.ts` e a virada do dia em `day-watch.ts`. A raiz guarda a sessão e muda o scope.
+ * Split: the place list is declared in `app-places.ts`, reading and ending the session on the API in
+ * `session-api.ts` and the day turnover in `day-watch.ts`. The root keeps the session and changes the scope.
  */
 import { ApplicationPresenter, Logger, type AlertSeverity, type FlipIntent, type HistoryManager, type ScopeSlot } from 'wdc-cube';
 import type { Session } from '../domain/index';
@@ -21,7 +21,7 @@ import { closeSession, fetchSession } from './session-api';
 
 const LOG = Logger.get('Petshop.RootPresenter');
 
-/** O presenter da aplicação. */
+/** The application presenter. */
 export class RootPresenter extends ApplicationPresenter<RootScope> {
   private readonly bodySlot: ScopeSlot = (scope) => {
     this.scope.body = scope ?? undefined;
@@ -31,23 +31,23 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     if (this.scope.dialog === scope) return;
     this.scope.dialog = (scope ?? undefined) as IDialogScope | undefined;
     if (this.scope.dialog && typeof this.scope.dialog.onClose !== 'function') {
-      LOG.error(`Diálogo sem onClose: ${this.scope.dialog.constructor.name}`);
+      LOG.error(`Dialog without onClose: ${this.scope.dialog.constructor.name}`);
     }
   };
 
-  /** A sessão aberta (carregada no login e na volta ao aplicativo, regra 15). */
+  /** The open session (loaded at sign-in and when coming back to the application, rule 15). */
   private currentSession: Session | undefined;
   private expired: () => Promise<void> = async () => {};
-  /** A virada do dia: o último dia que `checkDay` viu e quem assinou. */
+  /** The day turnover: the last day `checkDay` saw and who subscribed. */
   private readonly days = new DayWatch(Clock.INSTANCE.today());
 
   constructor(historyManager: HistoryManager) {
     super(historyManager, new RootScope());
-    // Os places que um endereço pode nomear (lidos aqui, no construtor: ver app-places.ts).
+    // The places an address can name (read here, in the constructor: see app-places.ts).
     this.setPlaces(appPlaces());
   }
 
-  /** Parte o aplicativo no endereço atual; devolve a limpeza (para o dono da view). */
+  /** Starts the application at the current address; returns the cleanup (for the view's owner). */
   initialize(): () => void {
     let initialized = false;
     const bootstrap = async () => {
@@ -71,16 +71,16 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     if (initialization) {
       this.expired = this.action(this.onSessionExpired);
       HttpClient.INSTANCE.onUnauthorized = () => void this.expired();
-      // A sessão é o dado de que a navegação precisa para decidir (a guarda): carregada na partida.
+      // The session is the data the navigation needs to decide (the guard): loaded at startup.
       await this.restoreSession();
-      // O kickStart chama a raiz com `last` mesmo quando o endereço é fundo, e viaja depois. A raiz só
-      // relê o endereço (a exceção registrada da regra 8): se o destino não é ela, deixa viajar.
+      // kickStart calls the root with `last` even when the address is deep, and travels afterwards. The root only
+      // rereads the address (the recorded exception to rule 8): if the destination is not the root, it lets it travel.
       const target = this.newIntentFromString(this.historyManager.location);
       if (target.place !== this.rootPlace) return false;
     }
 
     if (last) {
-      // A raiz sozinha não é uma tela: a loja decide (login ou a entrada do perfil).
+      // The root alone is not a screen: the store decides (sign-in or the profile's entry).
       this.bodySlot(undefined);
       await this.flipToIntent(intent.redirect(RestrictedKeys.place));
       return false;
@@ -91,16 +91,16 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     return true;
   }
 
-  // :: Sessão
+  // :: Session
 
-  /** A sessão aberta, ou `undefined`. */
+  /** The open session, or `undefined`. */
   get session(): Session | undefined {
     return this.currentSession;
   }
 
   /**
-   * Relê a sessão do servidor, depois de gravar algo que ela mostra (a unidade, o próprio usuário). Sem
-   * sessão (401), devolve `undefined`: o aviso de sessão vencida já entra na sua vez (`onUnauthorized`).
+   * Rereads the session from the server, after saving something it shows (the unit, the user themselves). Without a
+   * session (401), returns `undefined`: the expired session notice already comes in on its turn (`onUnauthorized`).
    */
   async reloadSession(): Promise<Session | undefined> {
     const session = await fetchSession();
@@ -108,44 +108,44 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     return session;
   }
 
-  /** Guarda a sessão (login) ou a esquece (saída). */
+  /** Keeps the session (sign-in) or forgets it (sign-out). */
   applySession(session: Session | undefined): void {
     this.currentSession = session;
   }
 
   /**
-   * Manda para o login levando o destino recusado. Keys do estado, mesmo no meio de um flip: o que
-   * importa da intenção recusada vai explícito em `next`.
+   * Sends to sign-in carrying the refused destination. Keys from the state, even in the middle of a flip: what
+   * matters of the refused intent goes explicitly in `next`.
    */
   async demandSignIn(refused?: FlipIntent): Promise<void> {
-    // a loja sem nada a mais é o destino padrão do login: não precisa ir em `next`
+    // the store with nothing more is sign-in's default destination: it does not need to go in `next`
     const useful = refused && (refused.place !== RestrictedKeys.place || refused.getQueryString() !== '');
     await new SignInKeys(this).withNext(useful ? refused : undefined).flip();
   }
 
-  /** Depois do login: o destino guardado, ou a entrada da loja. */
+  /** After sign-in: the stored destination, or the store's entry. */
   async enter(next: string | undefined): Promise<void> {
     if (next) {
       try {
         await this.flipToIntentString(next);
         return;
       } catch (caught) {
-        LOG.warn(`Destino guardado inválido: ${next}`, caught);
+        LOG.warn(`Invalid stored destination: ${next}`, caught);
       }
     }
     await new RestrictedKeys(this).flip();
   }
 
   /**
-   * Sai: fecha a sessão e volta ao login. O token local é descartado mesmo se o servidor falhar
-   * (`SessionDelete`); por isso a ida ao login também não depende da resposta — sem ela, a pessoa
-   * ficaria na casca já sem sessão, e cada tela falharia em vez de levar ao login.
+   * Signs out: closes the session and goes back to sign-in. The local token is discarded even if the server fails
+   * (`SessionDelete`); that is why going to sign-in does not depend on the response either — without it, the person
+   * would stay in the shell already without a session, and each screen would fail instead of leading to sign-in.
    */
   async signOut(): Promise<void> {
     try {
       await closeSession();
     } catch (caught) {
-      LOG.warn('Saída: o servidor não confirmou o fim da sessão', caught);
+      LOG.warn('Sign-out: the server did not confirm the end of the session', caught);
     } finally {
       HttpClient.INSTANCE.token = undefined;
       this.applySession(undefined);
@@ -157,12 +157,12 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     try {
       this.applySession(await fetchSession());
     } catch (caught) {
-      // sem a sessão, a guarda manda ao login; a falha fica avisada
+      // without the session, the guard sends to sign-in; the failure stays notified
       this.unexpected(t('root.sessionLost'), caught);
     }
   }
 
-  /** A API respondeu 401 com sessão aberta: a sessão venceu. */
+  /** The API answered 401 with an open session: the session expired. */
   protected async onSessionExpired(): Promise<void> {
     if (!this.currentSession) return;
     this.applySession(undefined);
@@ -170,27 +170,27 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     await this.demandSignIn(this.newFlipIntent(this.lastPlace));
   }
 
-  // :: Virada do dia
+  // :: Day turnover
 
   /**
-   * Assina a virada do dia. O presenter passa uma AÇÃO (`this.action(...)`): o aviso chega de fora e
-   * toma a sua vez (regra 19); a de um presenter já solto é descartada. Devolve o cancelamento, que o
-   * assinante chama no `release`.
+   * Subscribes to the day turnover. The presenter passes an ACTION (`this.action(...)`): the notice comes from outside and
+   * takes its turn (rule 19); one from an already released presenter is discarded. Returns the cancellation, which the
+   * subscriber calls on `release`.
    */
   watchDay(listener: (today: string) => void): () => void {
     return this.days.watch(listener);
   }
 
   /**
-   * Confere se o dia virou desde a última vez e, se virou, avisa quem assinou. O relógio não se observa
-   * sozinho: o renderer chama isto quando a pessoa volta (foco, visibilidade) ou age (toque, tecla), e de
-   * minuto em minuto. Barato: compara duas datas.
+   * Checks whether the day turned over since the last time and, if it did, notifies the subscribers. The clock does not watch
+   * itself: the renderer calls this when the person comes back (focus, visibility) or acts (tap, key), and
+   * minute by minute. Cheap: compares two dates.
    */
   checkDay(): void {
     this.days.check(Clock.INSTANCE.today());
   }
 
-  // :: Avisos
+  // :: Notices
 
   override unexpected(message: string, error: unknown): void {
     super.unexpected(message, error);

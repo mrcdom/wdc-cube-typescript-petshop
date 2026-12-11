@@ -1,23 +1,23 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Formatação para leitura, comum às telas (regra 13: o que outra view escreveria igual sobe para a
- * apresentação). O scope leva o número cru e o texto (getter sobre o cru).
+ * Formatting for display, common to the screens (rule 13: what another view would write the same way moves up to the
+ * presentation). The scope carries the raw number and the text (a getter over the raw one).
  */
 
 import { I18n, t } from '../i18n/i18n';
 
-/** Centavos como moeda, na escrita do idioma ("R$ 1.234,50"). */
+/** Cents as currency, written the language's way ("R$ 1.234,50"). */
 export function formatMoney(cents: number): string {
   return I18n.INSTANCE.money(cents);
 }
 
-/** Data ISO (`AAAA-MM-DD`, ou o começo de uma data e hora) na escrita do idioma (`DD/MM/AAAA` em pt-BR). */
+/** ISO date (`YYYY-MM-DD`, or the start of a date and time) written the language's way (`DD/MM/YYYY` in pt-BR). */
 export function formatDate(iso: string | null | undefined): string {
   return I18n.INSTANCE.date(iso);
 }
 
-/** Data e hora ISO (`AAAA-MM-DDTHH:MM`) como `DD/MM/AAAA HH:MM`. */
+/** ISO date and time (`YYYY-MM-DDTHH:MM`) as `DD/MM/YYYY HH:MM`. */
 export function formatDateTime(iso: string | null | undefined): string {
   const time = iso ? /T(\d{2}:\d{2})/.exec(iso) : null;
   return time ? `${formatDate(iso)} ${time[1]}` : formatDate(iso);
@@ -25,37 +25,37 @@ export function formatDateTime(iso: string | null | undefined): string {
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** Data ISO (`AAAA-MM-DD`) do dia LOCAL de um instante (o "hoje" vem do `Clock`, em `infra`). */
+/** ISO date (`YYYY-MM-DD`) of the LOCAL day of an instant (the "today" comes from the `Clock`, in `infra`). */
 export function localIsoDate(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
-/** Data e hora ISO locais (`AAAA-MM-DDTHH:MM`) de um instante, no formato das datas da API. */
+/** Local ISO date and time (`YYYY-MM-DDTHH:MM`) of an instant, in the format of the API's dates. */
 export function localIsoMinute(date: Date): string {
   return `${localIsoDate(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
 }
 
 const digits = (text: string) => text.replace(/\D/g, '');
 
-/** CPF com pontuação, se tiver 11 dígitos. */
+/** CPF with punctuation, if it has 11 digits. */
 export function formatCpf(cpf: string): string {
   const d = digits(cpf);
   return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : cpf;
 }
 
-/** CNPJ com pontuação, se tiver 14 dígitos. */
+/** CNPJ with punctuation, if it has 14 digits. */
 export function formatCnpj(cnpj: string): string {
   const d = digits(cnpj);
   return d.length === 14 ? `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}` : cnpj;
 }
 
-/** CEP com hífen, se tiver 8 dígitos. */
+/** CEP with a hyphen, if it has 8 digits. */
 export function formatCep(cep: string): string {
   const d = digits(cep);
   return d.length === 8 ? `${d.slice(0, 5)}-${d.slice(5)}` : cep;
 }
 
-/** Telefone com DDD: `(11) 91234-5678` ou `(11) 1234-5678`. */
+/** Phone with area code: `(11) 91234-5678` or `(11) 1234-5678`. */
 export function formatPhone(phone: string): string {
   const d = digits(phone);
   if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
@@ -63,7 +63,7 @@ export function formatPhone(phone: string): string {
   return phone;
 }
 
-/** Idade de quem nasceu em `birth` (ISO) na data `today` (ISO): "3 anos", "5 meses", "12 dias". */
+/** Age of someone born on `birth` (ISO) at the date `today` (ISO): "3 anos", "5 meses", "12 dias". */
 export function formatAge(birth: string | null | undefined, today: string): string {
   if (!birth) return '';
   const [y1, m1, d1] = birth.slice(0, 10).split('-').map(Number) as [number, number, number];
@@ -80,8 +80,8 @@ export function formatAge(birth: string | null | undefined, today: string): stri
 }
 
 /**
- * Resumo legível de parâmetros (`Data: 04/12/2026 · Visão: semana`), sem os vazios. Usado pelos
- * esqueletos da fase 0 para mostrar o estado que veio do endereço.
+ * Readable summary of parameters (`Data: 04/12/2026 · Visão: semana`), without the empty ones. Used by the
+ * phase 0 skeletons to show the state that came from the address.
  */
 export function describeParams(entries: readonly (readonly [string, unknown])[]): string {
   const parts: string[] = [];

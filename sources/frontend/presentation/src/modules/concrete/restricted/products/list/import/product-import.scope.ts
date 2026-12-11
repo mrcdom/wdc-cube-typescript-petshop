@@ -1,22 +1,22 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/products/list/import`: escolher a planilha, acompanhar a tarefa do servidor e
- * ler o resultado (incluídos, alterados e as linhas recusadas).
+ * Scope of `/store/products/list/import`: choosing the spreadsheet, following the server task and
+ * reading the result (created, updated and the refused rows).
  */
 import { t } from '../../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 
-/** Fases da importação. */
+/** Import phases. */
 export type ImportPhase = 'choosing' | 'uploading' | 'done' | 'failed';
 
-/** Uma linha recusada da planilha. */
+/** A refused row of the spreadsheet. */
 export interface ImportErrorRow {
   line: number;
   message: string;
 }
 
-/** As colunas que a planilha aceita, para a explicação. */
+/** The columns the spreadsheet accepts, for the explanation. */
 export const IMPORT_COLUMNS: readonly { name: string; required: boolean; note: string }[] = (
   [
     ['sku', false],
@@ -31,37 +31,37 @@ export const IMPORT_COLUMNS: readonly { name: string; required: boolean; note: s
 ).map(([name, required]) => ({
   name,
   required,
-  // os nomes das colunas são da planilha (não se traduzem); a explicação, sim
+  // the column names belong to the spreadsheet (they are not translated); the explanation is
   get note() {
     return t(`products.import.columns.${name}`);
   },
 }));
 
-/** Diálogo de importação de produtos. */
+/** Product import dialog. */
 @Observable
 export class ProductImportScope extends Scope {
   @observe() title = t('products.import.title');
   @observe() phase: ImportPhase = 'choosing';
   @observe() fileName = '';
-  /** Andamento, de 0 a 100. */
+  /** Progress, from 0 to 100. */
   @observe() progress = 0;
   @observe() created = 0;
   @observe() updated = 0;
   @observe() errors: ImportErrorRow[] = [];
-  /** Motivo da falha (fica, mesmo se um flip falhar: regra 18). */
+  /** Reason for the failure (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) failure?: string;
 
   readonly columns = IMPORT_COLUMNS;
 
-  /** Envia a planilha escolhida (nome e conteúdo). */
+  /** Sends the chosen spreadsheet (name and content). */
   onFile = Scope.ASYNC_ACTION_TWO<string, Blob>();
-  /** Salva a planilha de modelo. */
+  /** Saves the template spreadsheet. */
   onTemplate = Scope.ASYNC_ACTION;
-  /** Parar de acompanhar a tarefa (a importação segue no servidor). */
+  /** Stop following the task (the import goes on on the server). */
   onStopWatching = Scope.ASYNC_ACTION;
-  /** Escolher outra planilha (volta ao começo). */
+  /** Choose another spreadsheet (back to the start). */
   onRestart = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta à lista). */
+  /** Closes the dialog (back to the list). */
   onClose = Scope.ASYNC_ACTION;
 
   get busy(): boolean {

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do formulário do tutor: o mesmo no cadastro novo (diálogo) e na aba "Dados" da ficha.
+ * Scope of the customer form: the same in the new registration (dialog) and in the record's "Data" tab.
  */
 import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -9,37 +9,37 @@ import { AddressFormScope } from '../../../../components/address-form/address-fo
 import { CustomerPickerScope } from '../../../../components/customer-picker/customer-picker.scope';
 import { isValidCpf, isValidEmail, isValidPhone, onlyDigits } from './customer-rules';
 
-/** Uma unidade para escolher. */
+/** A unit to choose. */
 export interface UnitChoice {
   id: number;
   label: string;
 }
 
-/** Formulário do tutor. */
+/** Customer form. */
 @Observable
 export class CustomerFormScope extends Scope {
   @observe() name = '';
-  /** CPF, só dígitos. */
+  /** CPF, digits only. */
   @observe() cpf = '';
-  /** Telefone principal, só dígitos. */
+  /** Main phone, digits only. */
   @observe() phone = '';
-  /** Outro telefone (opcional), só dígitos. */
+  /** Another phone (optional), digits only. */
   @observe() phone2 = '';
   @observe() email = '';
   @observe() marketing = false;
   @observe() unitId = 0;
   @observe() units: UnitChoice[] = [];
-  /** Endereço (componente). */
+  /** Address (component). */
   @observe() address?: AddressFormScope;
-  /** Quem indicou (componente). */
+  /** Who referred (component). */
   @observe() referrer?: CustomerPickerScope;
   @observe() readOnly = false;
-  /** Tentou salvar: os obrigatórios vazios passam a acusar. */
+  /** Tried to save: the empty required fields start flagging. */
   @observe() submitted = false;
   @observe() saving = false;
-  /** Mudou desde o último salvo. */
+  /** Changed since the last save. */
   @observe() dirty = false;
-  /** Falha ao salvar (mantida: explica a falha, regra 18). */
+  /** Failure when saving (kept: explains the failure, rule 18). */
   @observe({ kept: true }) error?: string;
 
   onSyncName = Scope.SYNC_ACTION_STRING;
@@ -48,11 +48,11 @@ export class CustomerFormScope extends Scope {
   onSyncPhone2 = Scope.SYNC_ACTION_STRING;
   onSyncEmail = Scope.SYNC_ACTION_STRING;
   onSyncMarketing = Scope.SYNC_ACTION_BOOLEAN;
-  /** Escolha da unidade (posição em `units`). */
+  /** Choice of the unit (position in `units`). */
   onSyncUnit = Scope.SYNC_ACTION_NUMBER;
-  /** Salva (o dono decide o que vem depois). */
+  /** Saves (the owner decides what comes next). */
   onSave = Scope.ASYNC_ACTION;
-  /** Desiste. */
+  /** Gives up. */
   onCancel = Scope.ASYNC_ACTION;
 
   get nameError(): string | undefined {
@@ -75,17 +75,17 @@ export class CustomerFormScope extends Scope {
     return this.errors(this.submitted).email;
   }
 
-  /** Posição da unidade escolhida. */
+  /** Position of the chosen unit. */
   get unitIndex(): number {
     return this.units.findIndex((unit) => unit.id === this.unitId);
   }
 
-  /** O formulário (sem o endereço) aceita salvar. */
+  /** The form (without the address) accepts saving. */
   get valid(): boolean {
     return Object.values(this.errors(true)).every((message) => !message);
   }
 
-  /** As marcas dos campos; `strict` acusa também os obrigatórios vazios (depois de tentar salvar). */
+  /** The fields' marks; `strict` also flags the empty required ones (after trying to save). */
   private errors(strict: boolean): Record<'name' | 'cpf' | 'phone' | 'phone2' | 'email', string | undefined> {
     const name = this.name.trim();
     return {
@@ -113,7 +113,7 @@ export class CustomerFormScope extends Scope {
     };
   }
 
-  /** Telefones a salvar. */
+  /** Phones to save. */
   get phones(): string[] {
     return [this.phone, this.phone2].map(onlyDigits).filter(Boolean);
   }

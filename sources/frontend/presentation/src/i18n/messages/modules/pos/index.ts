@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `pos`, um arquivo por idioma.
+ * Texts of `pos`, one file per language.
  */
 export { pt } from './pt-BR';
 export { en } from './en-US';

@@ -1,29 +1,29 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/pos/receipt` (Recibo): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/pos/receipt` (Receipt): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { PosKeys } from '../pos.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pz';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Venda. */
+  /** Sale. */
   receiptSale: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/store/pos/receipt`. */
+/** Keys of `/store/pos/receipt`. */
 export class PosReceiptKeys extends PosKeys {
   static override readonly place = PosKeys.place.child('receipt', async (app: RootPresenter) => {
     const { PosReceiptPresenter } = await import('./pos-receipt.presenter');
     return new PosReceiptPresenter(app);
   });
 
-  /** Venda: id positivo, ou `undefined`. */
+  /** Sale: positive id, or `undefined`. */
   get receiptSale(): number | undefined {
     return readId(this._intent.getParameterAsString(P.receiptSale));
   }

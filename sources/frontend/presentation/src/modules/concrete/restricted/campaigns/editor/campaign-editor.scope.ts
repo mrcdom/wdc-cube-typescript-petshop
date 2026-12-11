@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/campaigns/editor` (Editor de campanha): conteúdo (título e e-mail), público (filtro, total
- * e amostra) e prévia.
+ * Scope of `/store/campaigns/editor` (Campaign editor): content (title and email), audience (filter, total
+ * and sample) and preview.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { I18n, t } from '../../../../../i18n/i18n';
 import { CAMPAIGN_STATUS_LABELS } from '../campaigns.scope';
 
-/** Tutor da amostra do público (linha da grade). */
+/** Customer from the audience sample (grid row). */
 export interface RecipientRow {
   id: number;
   name: string;
@@ -18,51 +18,51 @@ export interface RecipientRow {
   petCount: number;
 }
 
-/** Diálogo editor de campanha (`/store/campaigns/editor`). */
+/** Campaign editor dialog (`/store/campaigns/editor`). */
 @Observable
 export class CampaignEditorScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('campaigns.editor.newTitle');
-  /** Campanha em edição (vazio: nova). */
+  /** Campaign being edited (empty: new). */
   @observe() campaignId?: number;
-  /** Aba (do endereço): `content`, `audience` ou `preview`. */
+  /** Tab (from the address): `content`, `audience` or `preview`. */
   @observe() tab = 'content';
   @observe() loading = false;
 
-  // Conteúdo
-  /** Título da campanha (espelho da digitação). */
+  // Content
+  /** Campaign title (mirror of the typing). */
   @observe() subject = '';
-  /** Corpo do e-mail, em HTML (espelho do editor). */
+  /** Email body, in HTML (mirror of the editor). */
   @observe() html = '';
-  /** Situação gravada. */
+  /** Saved status. */
   @observe() status = 'draft';
-  /** Banner da campanha (endereço), ou vazio. */
+  /** Campaign banner (address), or empty. */
   @observe() bannerUrl = '';
 
-  // Público
+  // Audience
   @observe() speciesOptions: readonly string[] = [];
   @observe() speciesIndex = 0;
   @observe() unitOptions: readonly string[] = [];
   @observe() unitIndex = 0;
   @observe() situationOptions: readonly string[] = [];
   @observe() situationIndex = 0;
-  /** Só quem aceita e-mail. */
+  /** Only those who accept email. */
   @observe() marketing = true;
-  /** Público calculado (total). */
+  /** Calculated audience (total). */
   @observe() audienceTotal?: number;
-  /** Amostra do público (até 50). */
+  /** Audience sample (up to 50). */
   @observe() recipients: RecipientRow[] = [];
   @observe() audienceLoading = false;
-  /** Tutores escolhidos para o envio de teste. */
+  /** Customers chosen for the test send. */
   @observe() testIds: number[] = [];
 
-  /** Gravando (os botões esperam). */
+  /** Saving (the buttons wait). */
   @observe() saving = false;
-  /** Pedido de excluir, à espera da confirmação. */
+  /** Request to delete, awaiting confirmation. */
   @observe() confirmingDelete = false;
-  /** Aviso do diálogo (gravou, falhou); mantido numa falha de navegação (regra 18). */
+  /** Dialog notice (saved, failed); kept on a navigation failure (rule 18). */
   @observe({ kept: true }) message = '';
-  /** O aviso é de erro? */
+  /** Is the notice an error? */
   @observe({ kept: true }) messageIsError = false;
 
   onSelectTab = Scope.ASYNC_ACTION_STRING;
@@ -73,10 +73,10 @@ export class CampaignEditorScope extends Scope {
   onCancelDelete = Scope.ASYNC_ACTION;
   onDelete = Scope.ASYNC_ACTION;
   onSendTest = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta à lista). */
+  /** Closes the dialog (back to the list). */
   onClose = Scope.ASYNC_ACTION;
 
-  // Espelhos do que o usuário digita/escolhe (sem guarda, fora do diário).
+  // Mirrors of what the user types/chooses (no guard, outside the journal).
   onSyncSubject: (value: string) => void = () => {};
   onSyncHtml: (value: string) => void = () => {};
   onSyncSpecies: (index: number) => void = () => {};
@@ -85,7 +85,7 @@ export class CampaignEditorScope extends Scope {
   onSyncMarketing: (value: boolean) => void = () => {};
   onSyncTestIds: (ids: readonly number[]) => void = () => {};
 
-  /** Enviada não muda mais. */
+  /** A sent one no longer changes. */
   get readOnly(): boolean {
     return this.status === 'sent';
   }
@@ -94,7 +94,7 @@ export class CampaignEditorScope extends Scope {
     return CAMPAIGN_STATUS_LABELS[this.status] ?? this.status;
   }
 
-  /** Posição da aba (a barra trabalha por posição). */
+  /** Position of the tab (the bar works by position). */
   get tabIndex(): number {
     return ['content', 'audience', 'preview'].indexOf(this.tab);
   }
@@ -106,7 +106,7 @@ export class CampaignEditorScope extends Scope {
     return t('campaigns.editor.audienceTotal', { count: this.audienceTotal, total: I18n.INSTANCE.number(this.audienceTotal) });
   }
 
-  /** Prévia do e-mail: o banner e o corpo (HTML sanitizado pelo visualizador). */
+  /** Email preview: the banner and the body (HTML sanitized by the viewer). */
   get previewHtml(): string {
     const banner = this.bannerUrl ? `<p><img src="${this.bannerUrl}" alt="" style="max-width:100%"></p>` : '';
     return `<div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto">${banner}${this.html}</div>`;

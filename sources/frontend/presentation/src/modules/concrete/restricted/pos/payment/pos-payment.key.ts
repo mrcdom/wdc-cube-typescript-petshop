@@ -1,29 +1,29 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/pos/payment` (Pagamento): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/pos/payment` (Payment): the place and the names it reads and writes.
  */
 import { PAYMENT_METHODS, readChoice, type PaymentMethod } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { PosKeys } from '../pos.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pg';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Forma. */
+  /** Method. */
   method: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/store/pos/payment`. */
+/** Keys of `/store/pos/payment`. */
 export class PosPaymentKeys extends PosKeys {
   static override readonly place = PosKeys.place.child('payment', async (app: RootPresenter) => {
     const { PosPaymentPresenter } = await import('./pos-payment.presenter');
     return new PosPaymentPresenter(app);
   });
 
-  /** Forma: escolha fechada (vocabulário do domínio). */
+  /** Method: closed choice (domain vocabulary). */
   get method(): PaymentMethod | undefined {
     return readChoice(this._intent.getParameterAsString(P.method), PAYMENT_METHODS);
   }

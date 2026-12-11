@@ -55,7 +55,7 @@ export function PosView(props: ViewProps<PosScope>): Element {
           min={1}
           step={1}
           label={t('pos.quantityOf', { name: l.name })}
-          onCommit={(q) => void s.onEditLine(l.key, q, l.discountReais)}
+          onCommit={(q) => void s.onEditLine(l.key, q, l.discountAmount)}
         />
       ),
     },
@@ -67,7 +67,7 @@ export function PosView(props: ViewProps<PosScope>): Element {
       width: '110px',
       cell: (l) => (
         <CellNumber
-          value={l.discountReais}
+          value={l.discountAmount}
           min={0}
           step={0.01}
           label={t('pos.discountOf', { name: l.name })}

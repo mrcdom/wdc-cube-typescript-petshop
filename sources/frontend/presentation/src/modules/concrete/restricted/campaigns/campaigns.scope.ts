@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/campaigns` (Campanhas): o filtro por situação e a lista.
+ * Scope of `/store/campaigns` (Campaigns): the status filter and the list.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { I18n, t } from '../../../../i18n/i18n';
 
-/** Nome de cada situação, para leitura. */
+/** Name of each status, for display. */
 export const CAMPAIGN_STATUS_LABELS: Record<string, string> = {
   get draft() {
     return t('campaigns.status.draft');
@@ -19,17 +19,17 @@ export const CAMPAIGN_STATUS_LABELS: Record<string, string> = {
   },
 };
 
-/** Uma campanha da lista. */
+/** A campaign of the list. */
 @Observable
 export class CampaignRowScope extends Scope {
   @observe() title = '';
-  /** `draft`, `scheduled` ou `sent` (a view escolhe a cor). */
+  /** `draft`, `scheduled` or `sent` (the view picks the color). */
   @observe() status = '';
-  /** Público em palavras. */
+  /** Audience in words. */
   @observe() audience = '';
-  /** Destinatários fixados (agendada/enviada). */
+  /** Recipients fixed (scheduled/sent). */
   @observe() recipientCount = 0;
-  /** Endereço do banner, ou vazio. */
+  /** Banner address, or empty. */
   @observe() bannerUrl = '';
 
   onOpen = Scope.ASYNC_ACTION;
@@ -38,38 +38,38 @@ export class CampaignRowScope extends Scope {
     return CAMPAIGN_STATUS_LABELS[this.status] ?? this.status;
   }
 
-  /** "1.234 destinatários" ou "público calculado ao agendar". */
+  /** "1.234 destinatários" or "público calculado ao agendar". */
   get recipientsLabel(): string {
     if (this.status === 'draft') return t('campaigns.list.pendingAudience');
     return t('campaigns.list.recipients', { count: this.recipientCount, total: I18n.INSTANCE.number(this.recipientCount) });
   }
 }
 
-/** Opção do filtro por situação. */
+/** Status filter option. */
 export interface StatusOption {
-  /** Código (vazio: todas). */
+  /** Code (empty: all). */
   id: string;
   label: string;
 }
 
-/** Tela campanhas (`/store/campaigns`). */
+/** Campaigns screen (`/store/campaigns`). */
 @Observable
 export class CampaignsScope extends Scope {
   @observe() title = t('campaigns.title');
-  /** Opções do filtro. */
+  /** Filter options. */
   @observe() statusOptions: readonly StatusOption[] = [];
-  /** Situação filtrada (do endereço; vazio: todas). */
+  /** Filtered status (from the address; empty: all). */
   @observe() status = '';
   @observe() rows: CampaignRowScope[] = [];
   @observe() loading = false;
   @observe() error = '';
 
-  /** Filtra pela situação (código; vazio: todas). */
+  /** Filters by status (code; empty: all). */
   onFilter = Scope.ASYNC_ACTION_STRING;
   onNew = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;
 
-  /** Posição do filtro (o seletor trabalha por posição). */
+  /** Position of the filter (the picker works by position). */
   get statusIndex(): number {
     return this.statusOptions.findIndex((option) => option.id === this.status);
   }

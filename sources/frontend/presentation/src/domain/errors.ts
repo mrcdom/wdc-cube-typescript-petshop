@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Erro da API: corpo `{ code, message }` com o estado HTTP. É o `RestError` de `petshop-shared-api` (o que as ações lançam);
- * `ApiError` é o nome antigo, mantido enquanto houver assunto não convertido. Código novo: `RestError` e
- * `error.is(Acao.Errors.Xxx)`.
+ * API error: body `{ code, message }` with the HTTP status. It is the `RestError` of `petshop-shared-api` (what the actions throw);
+ * `ApiError` is the old name, kept while there are subjects not yet converted. New code: `RestError` and
+ * `error.is(Action.Errors.Xxx)`.
  */
 export { RestError as ApiError, RestError, RestErrors, type RestErrorBody } from 'petshop-shared-api';

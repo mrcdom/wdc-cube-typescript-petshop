@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter do conceito `/store/pets`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
+ * Presenter of the `/store/pets` concept: owner of the parameters of the list and the record, siblings (concept pattern). Does not draw.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { type AnimalSize } from '../../../../domain/index';
@@ -11,23 +11,23 @@ import type { SpeciesId } from './pet-vocabulary';
 import { PetsScope } from './pets.scope';
 import { PetListKeys } from './list/pet-list.key';
 
-/** O que o conceito guarda (e publica). */
+/** What the concept holds (and publishes). */
 export interface PetsWhere {
-  /** Busca. */
+  /** Search. */
   search: string | undefined;
-  /** Espécie. */
+  /** Species. */
   species: SpeciesId | undefined;
-  /** Porte. */
+  /** Size. */
   size: AnimalSize | undefined;
-  /** Página. */
+  /** Page. */
   page: number;
-  /** Visão. */
+  /** View. */
   view: PetListView;
 }
 
-/** Conceito pets: guarda, checa a seção e leva à lista quando é o fim do caminho. */
+/** Pets concept: guards, checks the section and leads to the list when it is the end of the path. */
 export class PetsPresenter extends CubePresenter<RootPresenter, PetsScope> {
-  // Num Scope.property: um flip que falha devolve o valor (regra 18).
+  // In a Scope.property: a failed flip gives the value back (rule 18).
   private readonly at = Scope.property<PetsWhere>(this.scope, { search: undefined, species: undefined, size: undefined, page: 1, view: 'cards' });
 
   constructor(app: RootPresenter) {
@@ -43,7 +43,7 @@ export class PetsPresenter extends CubePresenter<RootPresenter, PetsScope> {
     keys.concept = this;
     this.at({ search: keys.search, species: keys.species, size: keys.size, page: keys.page, view: keys.view });
     if (last) {
-      // parar no conceito não é um estado: vai à composição padrão, com a intenção em trânsito
+      // stopping at the concept is not a state: goes to the default composition, with the intent in transit
       await this.app.flipToIntent(intent.redirect(PetListKeys.place));
       return false;
     }
@@ -60,12 +60,12 @@ export class PetsPresenter extends CubePresenter<RootPresenter, PetsScope> {
     keys.view = at.view;
   }
 
-  /** O que o conceito guarda agora. */
+  /** What the concept holds now. */
   get where(): PetsWhere {
     return this.at();
   }
 
-  /** A lista devolve o estado ao dono antes de `updateHistory` (padrão do conceito). */
+  /** The list hands the state back to the owner before `updateHistory` (concept pattern). */
   moveTo(where: PetsWhere): void {
     this.at(where);
   }

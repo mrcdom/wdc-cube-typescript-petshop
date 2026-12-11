@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O vocabulário dos pets: espécies (as do catálogo da rede), porte, sexo e a leitura de idade e peso.
- * Os códigos de espécie são os do endereço (`peb`) e os da API.
+ * The pets vocabulary: species (those of the network's catalog), size, sex and the display of age and weight.
+ * The species codes are those of the address (`peb`) and of the API.
  */
 import { I18n, t } from '../../../../i18n/i18n';
 import { formatAge, SIZES, type AnimalSize } from '../../../../domain/index';
 import { Clock } from '../../../../infra/index';
 
-/** Espécies atendidas, na ordem do filtro. */
+/** Species served, in the filter's order. */
 export const SPECIES_IDS = ['dog', 'cat', 'bird', 'rodent', 'reptile', 'fish'] as const;
 
-/** Espécie. */
+/** Species. */
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 
-/** Nome de cada espécie. */
+/** Name of each species. */
 export const SPECIES_LABELS: Record<SpeciesId, string> = {
   get dog() {
     return t('pets.species.dog');
@@ -36,7 +36,7 @@ export const SPECIES_LABELS: Record<SpeciesId, string> = {
   },
 };
 
-/** Nome de cada porte. */
+/** Name of each size. */
 export const SIZE_LABELS: Record<AnimalSize, string> = {
   get S() {
     return t('pets.sizes.S');
@@ -52,10 +52,26 @@ export const SIZE_LABELS: Record<AnimalSize, string> = {
   },
 };
 
-/** Os portes, na ordem. */
+/** Short label of each size, as the screen shows the code ("P", "M", "G", "GG" in pt-BR). */
+export const SIZE_SHORT_LABELS: Record<AnimalSize, string> = {
+  get S() {
+    return t('pets.sizeCodes.S');
+  },
+  get M() {
+    return t('pets.sizeCodes.M');
+  },
+  get L() {
+    return t('pets.sizeCodes.L');
+  },
+  get XL() {
+    return t('pets.sizeCodes.XL');
+  },
+};
+
+/** The sizes, in order. */
 export const SIZE_CODES: readonly AnimalSize[] = SIZES;
 
-/** Nome de cada sexo. */
+/** Name of each sex. */
 export const SEX_LABELS: Record<'M' | 'F', string> = {
   get M() {
     return t('pets.sexes.M');
@@ -65,32 +81,32 @@ export const SEX_LABELS: Record<'M' | 'F', string> = {
   },
 };
 
-/** Sigla de "sem raça definida". */
+/** Abbreviation of "no defined breed". */
 export function srdLabel(): string {
   return t('pets.srd');
 }
 
-/** Nome da espécie (ou o código, se for de fora da lista). */
+/** Name of the species (or the code, if it is from outside the list). */
 export function speciesLabel(id: string): string {
   return (SPECIES_IDS as readonly string[]).includes(id) ? SPECIES_LABELS[id as SpeciesId] : id;
 }
 
-/** Hoje, como data ISO local (`AAAA-MM-DD`), pelo relógio da aplicação. */
+/** Today, as a local ISO date (`YYYY-MM-DD`), by the application clock. */
 export function todayIso(): string {
   return Clock.INSTANCE.today();
 }
 
-/** Idade para leitura ("3 anos"), ou "idade desconhecida". */
+/** Age for display ("3 anos"), or "idade desconhecida". */
 export function ageLabel(birth: string | null, today = todayIso()): string {
   return birth ? formatAge(birth, today) || t('pets.newborn') : t('pets.ageUnknown');
 }
 
-/** Quilos com uma casa ("12,4"), no idioma atual. */
+/** Kilos with one decimal ("12,4"), in the current language. */
 export function kgNumber(kg: number, signed = false): string {
   return I18n.INSTANCE.number(kg, { minimumFractionDigits: 1, maximumFractionDigits: 1, ...(signed ? { signDisplay: 'exceptZero' } : {}) });
 }
 
-/** Peso em gramas como quilos ("12,4 kg"). */
+/** Weight in grams as kilos ("12,4 kg"). */
 export function weightLabel(grams: number | null | undefined): string {
   return grams ? t('pets.kg', { value: kgNumber(grams / 1000) }) : '—';
 }

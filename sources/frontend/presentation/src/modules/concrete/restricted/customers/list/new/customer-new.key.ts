@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/customers/list/new` (Novo tutor): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/customers/list/new` (New customer): the place and the names it reads and writes.
  */
 import type { RootPresenter } from '../../../../../root.presenter';
 import { CustomerListKeys } from '../customer-list.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'cn'.
+// No names of its own for now; prefix reserved in the plan: 'cn'.
 
-/** Keys de `/store/customers/list/new`. */
+/** Keys of `/store/customers/list/new`. */
 export class CustomerNewKeys extends CustomerListKeys {
   static override readonly place = CustomerListKeys.place.child('new', async (app: RootPresenter) => {
     const { CustomerNewPresenter } = await import('./customer-new.presenter');

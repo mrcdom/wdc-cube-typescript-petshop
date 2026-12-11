@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conceito público da conta: fora de `/store`, logo sem guarda (público por construção). Parar nele
- * leva ao login.
+ * Public account concept: outside `/store`, so without a guard (public by construction). Stopping at it
+ * leads to sign-in.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import type { RootPresenter } from '../../root.presenter';
 import { AccountScope } from './account.scope';
 import { SignInKeys } from './sign-in/sign-in.key';
 
-/** Conceito da conta. */
+/** Account concept. */
 export class AccountPresenter extends CubePresenter<RootPresenter, AccountScope> {
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new AccountScope()),

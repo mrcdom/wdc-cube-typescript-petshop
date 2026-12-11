@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da aba "Peso" da ficha do pet: a curva de peso e a pesagem nova.
+ * Scope of the "Weight" tab of the pet record: the weight curve and the new weighing.
  */
 import { I18n, t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { dateOfIso } from './pet-dates';
 
-/** Uma pesagem: o número cru (para o gráfico) e o texto (para a tabela). */
+/** A weighing: the raw number (for the chart) and the text (for the table). */
 export interface WeightPoint {
   /** ISO. */
   date: string;
   grams: number;
-  /** Quilos, para o eixo do gráfico. */
+  /** Kilos, for the chart axis. */
   kg: number;
   dateLabel: string;
   weightLabel: string;
@@ -20,35 +20,35 @@ export interface WeightPoint {
   deltaLabel: string;
 }
 
-/** Aba "Peso". */
+/** "Weight" tab. */
 @Observable
 export class PetWeightTabScope extends Scope {
-  /** Pesagens em ordem de data. */
+  /** Weighings in date order. */
   @observe() points: WeightPoint[] = [];
   @observe() readOnly = false;
-  /** Pesagem nova: data (ISO) e quilos digitados ("12,5"). */
+  /** New weighing: date (ISO) and typed kilos ("12,5"). */
   @observe() newDate = '';
   @observe() newKg = '';
   @observe() submitted = false;
   @observe() saving = false;
-  /** Falha ao salvar (mantida, regra 18). */
+  /** Failure when saving (kept, rule 18). */
   @observe({ kept: true }) error?: string;
 
   onSyncDate = Scope.SYNC_ACTION_ONE<Date | null>();
   onSyncKg = Scope.SYNC_ACTION_STRING;
   /** Registra a pesagem nova. */
   onAdd = Scope.ASYNC_ACTION;
-  /** Tira uma pesagem (pela data ISO). */
+  /** Removes a weighing (by the ISO date). */
   onRemove = Scope.ASYNC_ACTION_STRING;
 
-  /** A data da pesagem nova como `Date` (campo de data). */
+  /** The date of the new weighing as a `Date` (date field). */
   get newDateValue(): Date | null {
     return dateOfIso(this.newDate);
   }
 
-  /** Gramas da pesagem nova, ou `undefined` se o texto não é um peso. */
+  /** Grams of the new weighing, or `undefined` if the text is not a weight. */
   get newGrams(): number | undefined {
-    // separadores do idioma: "12,5" em pt-BR/it-IT, "12.5" em en-US
+    // the language's separators: "12,5" in pt-BR/it-IT, "12.5" in en-US
     const decimal = I18n.INSTANCE.number(1.5).charAt(1);
     const text = decimal === ',' ? this.newKg.replace(/\./g, '').replace(',', '.') : this.newKg.replace(/,/g, '');
     const kg = Number(text);

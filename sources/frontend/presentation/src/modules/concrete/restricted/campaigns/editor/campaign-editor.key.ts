@@ -1,36 +1,36 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/campaigns/editor` (Editor de campanha): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/campaigns/editor` (Campaign editor): the place and the names it reads and writes.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { CampaignsKeys } from '../campaigns.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'ed';
 
-/** Abas do editor. */
+/** Editor tabs. */
 export const EDITOR_TABS = ['content', 'audience', 'preview'] as const;
-/** Aba do editor. */
+/** Editor tab. */
 export type EditorTab = (typeof EDITOR_TABS)[number];
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Campanha (sem ela, uma nova). */
+  /** Campaign (without it, a new one). */
   campaign: `${PREFIX}a`,
-  /** Aba. */
+  /** Tab. */
   tab: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/campaigns/editor`. */
+/** Keys of `/store/campaigns/editor`. */
 export class CampaignEditorKeys extends CampaignsKeys {
   static override readonly place = CampaignsKeys.place.child('editor', async (app: RootPresenter) => {
     const { CampaignEditorPresenter } = await import('./campaign-editor.presenter');
     return new CampaignEditorPresenter(app);
   });
 
-  /** Campanha: id positivo, ou `undefined` (nova). */
+  /** Campaign: positive id, or `undefined` (new). */
   get campaign(): number | undefined {
     return readId(this._intent.getParameterAsString(P.campaign));
   }
@@ -39,7 +39,7 @@ export class CampaignEditorKeys extends CampaignsKeys {
     this._intent.setParameter(P.campaign, value);
   }
 
-  /** Aba: escolha fechada; a padrão (conteúdo) fica fora do endereço. */
+  /** Tab: closed choice; the default (content) stays out of the address. */
   get tab(): EditorTab {
     return readChoice(this._intent.getParameterAsString(P.tab), EDITOR_TABS) ?? 'content';
   }

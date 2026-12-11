@@ -1,29 +1,29 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/account/forgot-password` (recuperar a senha).
+ * Keys of `/account/forgot-password` (password recovery).
  */
 import { readText } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { AccountKeys } from '../account.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'rs';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Login digitado (vem do login). */
+  /** Typed login (comes from sign-in). */
   login: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/account/forgot-password`. */
+/** Keys of `/account/forgot-password`. */
 export class ForgotPasswordKeys extends AccountKeys {
   static override readonly place = AccountKeys.place.child('forgot-password', async (app: RootPresenter) => {
     const { ForgotPasswordPresenter } = await import('./forgot-password.presenter');
     return new ForgotPasswordPresenter(app);
   });
 
-  /** Login: aparado, até 40 caracteres. */
+  /** Login: trimmed, up to 40 characters. */
   get login(): string | undefined {
     return readText(this._intent.getParameterAsString(P.login), 40);
   }

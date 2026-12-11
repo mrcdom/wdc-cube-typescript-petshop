@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Vacinas" da ficha do pet: a carteira em mãos é um rascunho (incluir, alterar, excluir linhas)
- * até "Salvar", que troca a lista no servidor de uma vez (`PUT /pets/:id/vaccines`).
+ * "Vaccines" tab of the pet record: the card at hand is a draft (add, change, delete rows)
+ * until "Save", which replaces the list on the server at once (`PUT /pets/:id/vaccines`).
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -17,15 +17,15 @@ import { PetVaccinesTabScope, VaccineRowScope, type DoseStatus, type VaccineInpu
 import { apiSession } from '../../../../infra/index';
 import { type PetRow, type VaccineFields, VaccineQuery, VaccineReplace } from 'petshop-shared-api';
 
-/** Dias antes da próxima dose em que ela aparece como "próxima". */
+/** Days before the next dose in which it shows as "upcoming". */
 const SOON_DAYS = 30;
 
-/** Um item do rascunho. */
+/** A draft item. */
 interface Draft extends VaccineFields {
   key: string;
 }
 
-/** Situação da próxima dose na data. */
+/** Status of the next dose at the date. */
 export function doseStatus(next: string | null, today: string): DoseStatus {
   if (!next) return 'no_booster';
   if (next < today) return 'overdue';
@@ -36,17 +36,17 @@ export function doseStatus(next: string | null, today: string): DoseStatus {
 
 const statusLabel = (status: DoseStatus) => t(`pets.vaccines.status.${status}`);
 
-/** Aba "Vacinas". */
+/** "Vaccines" tab. */
 export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, PetVaccinesTabScope> implements PetRecordTabPresenter<PetVaccinesTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
-  /** O que está gravado (para desfazer). */
+  /** What is saved (for undoing). */
   private saved: Draft[] = [];
-  /** Linhas novas: `n1`, `n2`... */
+  /** New rows: `n1`, `n2`... */
   private nextKey = 1;
 
   constructor(owner: PetRecordPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new PetVaccinesTabScope()),
@@ -77,11 +77,11 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
   }
 
   publishParameters(_keys: PetRecordKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showPet(_pet: PetRow): void {
-    // as vacinas vêm do próprio pedido
+    // the vaccines come from their own request
   }
 
   override release(): void {
@@ -89,7 +89,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     super.release();
   }
 
-  // :: Rascunho
+  // :: Draft
 
   private drafts(): Draft[] {
     return this.scope.rows.map((row) => ({
@@ -108,7 +108,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     const index = list.findIndex((item) => item.key === input.key);
     const fields = { name: input.name.trim(), date: isoOfDate(input.date!), batch: input.batch.trim(), next: input.next ? isoOfDate(input.next) : null };
     if (index >= 0) list[index] = { ...list[index]!, ...fields };
-    else list.unshift({ key: `n${this.nextKey++}`, ...fields }); // linha incluída pela grade
+    else list.unshift({ key: `n${this.nextKey++}`, ...fields }); // row added by the grid
     this.show(list, true);
   }
 
@@ -159,7 +159,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
           .run(apiSession())
       ).vaccines;
       this.apply(++this.pending, list);
-      this.owner.vaccinesSaved(petId, list); // o resumo mostra a próxima dose
+      this.owner.vaccinesSaved(petId, list); // the summary shows the next dose
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 422 || caught.status === 400 || caught.status === 403)) s.saveError = caught.message;
       else throw caught;
@@ -168,7 +168,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     }
   }
 
-  // :: Carga
+  // :: Loading
 
   private begin(petId: number): number {
     this.loadedFor = petId;

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `settings` (subcaminho do pacote).
+ * Public surface of the `settings` area (package subpath).
  */
 export {
   APPEARANCE_KEY,

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store`: a área restrita (guarda de sessão e casca da loja).
+ * Keys of `/store`: the restricted area (session guard and the store's shell).
  */
 import { readId, readStep } from '../../../domain/index';
 import type { RootPresenter } from '../../root.presenter';
@@ -9,31 +9,31 @@ import { RootKeys } from '../../root.key';
 import type { RestrictedPresenter } from './restricted.presenter';
 import { TOUR_PAGE_COUNT } from './tour/tour.scope';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'lj';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Unidade em que se trabalha (validada contra as unidades da sessão pelo presenter). */
+  /** Unit being worked in (validated against the session's units by the presenter). */
   unit: `${PREFIX}a`,
-  /** Página do tour aberto (diálogo da casca, sobre qualquer tela); ausente = fechado. */
+  /** Page of the open tour (shell dialog, over any screen); absent = closed. */
   tour: `${PREFIX}c`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A casca (guarda): as telas de dentro a acham por aqui para `allowEntry`. */
+  /** The shell (guard): the inner screens find it through here for `allowEntry`. */
   owner: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store`. */
+/** Keys of `/store`. */
 export class RestrictedKeys extends RootKeys {
   static override readonly place = RootKeys.place.child('store', async (app: RootPresenter) => {
     const { RestrictedPresenter } = await import('./restricted.presenter');
     return new RestrictedPresenter(app);
   });
 
-  /** Unidade: id positivo, ou `undefined` (a padrão do usuário fica fora do endereço). */
+  /** Unit: positive id, or `undefined` (the user's default stays out of the address). */
   get unit(): number | undefined {
     return readId(this._intent.getParameterAsString(P.unit));
   }
@@ -42,7 +42,7 @@ export class RestrictedKeys extends RootKeys {
     this._intent.setParameter(P.unit, value);
   }
 
-  /** Página do tour aberto (de 1 ao máximo), ou `undefined` com o tour fechado. */
+  /** Page of the open tour (from 1 to the maximum), or `undefined` with the tour closed. */
   get tour(): number | undefined {
     const raw = this._intent.getParameterAsString(P.tour);
     return raw === undefined ? undefined : readStep(raw, TOUR_PAGE_COUNT);
@@ -52,7 +52,7 @@ export class RestrictedKeys extends RootKeys {
     this._intent.setParameter(P.tour, value);
   }
 
-  /** A casca, dona da sessão na área. */
+  /** The shell, owner of the session in the area. */
   get owner(): RestrictedPresenter | undefined {
     return this._intent.attributes.get(A.owner) as RestrictedPresenter | undefined;
   }

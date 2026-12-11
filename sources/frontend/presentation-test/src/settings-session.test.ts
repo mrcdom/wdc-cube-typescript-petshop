@@ -1,5 +1,5 @@
 /*
- * Configurações: a sessão depois de gravar.
+ * Settings: the session after saving.
  */
 import { SessionGet, UserUpdate } from 'petshop-shared-api';
 import type { Session } from 'petshop-frontend-presentation/domain';
@@ -14,8 +14,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-describe('sessão depois de gravar', () => {
-  /** A sessão que o servidor devolve depois da gravação (a partida usa `sessionOf('manager')`). */
+describe('session after saving', () => {
+  /** The session the server returns after saving (the start uses `sessionOf('manager')`). */
   const sessionAfter = (change: (session: Session) => void): Session => {
     const session = sessionOf('manager');
     change(session);
@@ -23,7 +23,7 @@ describe('sessão depois de gravar', () => {
   };
   const shellOf = (h: { scope: { body?: unknown } }) => h.scope.body as RestrictedScope;
 
-  it('gravar a unidade atualiza o seletor da casca e o nome nas Configurações', async () => {
+  it("saving the unit updates the shell's picker and the name in Settings", async () => {
     const { h, screen } = await start('/store/settings');
     const shell = shellOf(h);
     expect(shell.units[0]!.label).toBe('São Paulo (SP)');
@@ -41,7 +41,7 @@ describe('sessão depois de gravar', () => {
     h.release();
   });
 
-  it('gravar outro usuário não relê a sessão', async () => {
+  it('saving another user does not reread the session', async () => {
     const { h } = await start('/store/settings/user?cga=users&usa=2');
     const current = mockAction(SessionGet, () => ({ session: sessionOf('manager') }));
     const dialog = h.scope.dialog as SettingsUserScope;
@@ -51,7 +51,7 @@ describe('sessão depois de gravar', () => {
     h.release();
   });
 
-  it('o próprio usuário: nome novo no cabeçalho; sem a unidade atual, a casca passa à padrão e avisa', async () => {
+  it('the user themselves: new name in the header; without the current unit, the shell moves to the default one and warns', async () => {
     const { h } = await start('/store/settings/user?lja=2&cga=users&usa=1');
     const shell = shellOf(h);
     expect(shell.unitId).toBe(2);
@@ -76,12 +76,12 @@ describe('sessão depois de gravar', () => {
     expect(shell.unitId).toBe(1);
     expect(h.history.token).toBe('/store/settings/user?cga=users&usa=1');
     expect(h.scope.alert?.title).toBe('Unidade alterada');
-    expect(h.scope.dialog).toBe(dialog); // o diálogo continua aberto, na unidade padrão
-    expect(dialog.units.map((unit) => unit.id)).toEqual([1]); // as caixas seguem a sessão relida
+    expect(h.scope.dialog).toBe(dialog); // the dialog stays open, on the default unit
+    expect(dialog.units.map((unit) => unit.id)).toEqual([1]); // the checkboxes follow the reread session
     h.release();
   });
 
-  it('o próprio perfil mudou: o menu segue o perfil novo e a guarda tira das Configurações', async () => {
+  it("the user's own profile changed: the menu follows the new profile and the guard leaves Settings", async () => {
     const { h } = await start('/store/settings/user?cga=users&usa=1');
     const shell = shellOf(h);
     const menuBefore = shell.menu;
@@ -89,14 +89,14 @@ describe('sessão depois de gravar', () => {
     const changed = sessionAfter((s) => (s.user.profile = 'receptionist'));
     mockAction(SessionGet, () => ({ session: changed }));
     const dialog = h.scope.dialog as SettingsUserScope;
-    dialog.onSyncProfile(1); // recepção
+    dialog.onSyncProfile(1); // receptionist
     await dialog.onSave();
     await h.settle();
     expect(shell.profileLabel).toBe('Recepção');
     expect(shell.menu.map((item) => item.identity)).not.toContain('settings');
-    // os itens que ficam são os mesmos objetos
-    const agenda = shell.menu.find((item) => item.identity === 'schedule');
-    expect(menuBefore).toContain(agenda);
+    // the items that stay are the same objects
+    const schedule = shell.menu.find((item) => item.identity === 'schedule');
+    expect(menuBefore).toContain(schedule);
     expect(h.history.token.startsWith('/store/settings')).toBe(false);
     expect(h.scope.dialog).toBeUndefined();
     h.release();

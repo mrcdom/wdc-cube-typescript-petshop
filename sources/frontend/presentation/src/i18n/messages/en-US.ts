@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Catálogo em inglês dos EUA (mesmas chaves do pt-BR).
+ * US English catalog (same keys as pt-BR).
  */
 import * as dashboard from './modules/dashboard';
 import * as reports from './modules/reports';
@@ -100,7 +100,7 @@ export const enUS = {
     themeFamily: 'Theme default',
     px: '{size} px',
   },
-  // por módulo (um arquivo cada, em modules/)
+  // per module (one file each, in modules/)
   dashboard: dashboard.en,
   reports: reports.en,
   schedule: schedule.en,

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Peso" da ficha do pet: as pesagens vêm no próprio pet; a nova pesagem troca a lista inteira
- * (`PUT /pets/:id` com `weights`).
+ * "Weight" tab of the pet record: the weighings come in the pet itself; a new weighing replaces the whole list
+ * (`PUT /pets/:id` with `weights`).
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -17,7 +17,7 @@ import { PetWeightTabScope, type WeightPoint } from './pet-weight-tab.scope';
 import { apiSession } from '../../../../infra/index';
 import { type PetRow, PetUpdate } from 'petshop-shared-api';
 
-/** As pesagens para leitura, em ordem de data, com a variação de uma para a outra. */
+/** The weighings for display, in date order, with the change from one to the next. */
 export function weightPoints(weights: readonly { date: string; grams: number }[]): WeightPoint[] {
   const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
   return sorted.map((w, i) => {
@@ -33,12 +33,12 @@ export function weightPoints(weights: readonly { date: string; grams: number }[]
   });
 }
 
-/** Aba "Peso". */
+/** "Weight" tab. */
 export class PetWeightTabPresenter extends ChildPresenter<PetRecordPresenter, PetWeightTabScope> implements PetRecordTabPresenter<PetWeightTabScope> {
   private pet: PetRow | undefined;
 
   constructor(owner: PetRecordPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new PetWeightTabScope()),
@@ -56,7 +56,7 @@ export class PetWeightTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
   }
 
   publishParameters(_keys: PetRecordKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showPet(pet: PetRow): void {
@@ -69,7 +69,7 @@ export class PetWeightTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     s.submitted = true;
     const grams = s.newGrams;
     if (!this.pet || s.readOnly || s.saving || grams === undefined || !s.newDate) return;
-    // uma pesagem por dia: a do mesmo dia é trocada
+    // one weighing per day: the one of the same day is replaced
     const weights = [...this.pet.weights.filter((w) => w.date !== s.newDate), { date: s.newDate, grams }];
     if (await this.saveWeights(weights)) {
       s.newKg = '';
@@ -89,7 +89,7 @@ export class PetWeightTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     s.error = undefined;
     try {
       const saved = (await new PetUpdate().id(pet.id).fields({ weights }).run(apiSession())).pet;
-      await this.owner.petChanged(saved); // o cabeçalho, o resumo e esta aba seguem
+      await this.owner.petChanged(saved); // the header, the summary and this tab follow
       return true;
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 422 || caught.status === 400 || caught.status === 403)) {

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cria a seção das Configurações pelo nome (num arquivo à parte: as seções estendem `SectionPresenter`).
+ * Creates the Settings section by name (in a separate file: the sections extend `SectionPresenter`).
  */
 import type { SettingsSection } from './settings.key';
 import type { SettingsPresenter } from './settings.presenter';
@@ -12,7 +12,7 @@ import { HoursSection } from './hours-section.presenter';
 import { UnitSection } from './unit-section.presenter';
 import { UsersSection } from './users-section.presenter';
 
-/** Cria a seção. */
+/** Creates the section. */
 export function createSection(section: SettingsSection, owner: SettingsPresenter): SectionPresenter {
   switch (section) {
     case 'unit':

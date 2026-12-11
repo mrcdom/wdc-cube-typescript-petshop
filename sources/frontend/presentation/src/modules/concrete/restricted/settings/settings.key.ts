@@ -1,41 +1,41 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/settings` (Configurações): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/settings` (Settings): the place and the names it reads and writes.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import type { SettingsPresenter } from './settings.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cg';
 
-/** Seções, na ordem da lista. */
+/** Sections, in the list's order. */
 export const SETTINGS_SECTIONS = ['unit', 'hours', 'users', 'appearance', 'api'] as const;
-/** Seção das Configurações. */
+/** Settings section. */
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Seção. */
+  /** Section. */
   section: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
-  /** A tela: o diálogo de usuário a avisa depois de gravar (`refreshUsers`). */
+  /** The screen: the user dialog notifies it after saving (`refreshUsers`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/settings`. */
+/** Keys of `/store/settings`. */
 export class SettingsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('settings', async (app: RootPresenter) => {
     const { SettingsPresenter } = await import('./settings.presenter');
     return new SettingsPresenter(app);
   });
 
-  /** Seção: escolha fechada; a padrão (unidade) fica fora do endereço. */
+  /** Section: closed choice; the default (unit) stays out of the address. */
   get section(): SettingsSection {
     return readChoice(this._intent.getParameterAsString(P.section), SETTINGS_SECTIONS) ?? 'unit';
   }
@@ -44,7 +44,7 @@ export class SettingsKeys extends RestrictedKeys {
     this._intent.setParameter(P.section, value === 'unit' ? undefined : value);
   }
 
-  /** A tela das Configurações (dona da lista de usuários). */
+  /** The Settings screen (owner of the user list). */
   get screen(): SettingsPresenter | undefined {
     return this._intent.attributes.get(A.screen) as SettingsPresenter | undefined;
   }

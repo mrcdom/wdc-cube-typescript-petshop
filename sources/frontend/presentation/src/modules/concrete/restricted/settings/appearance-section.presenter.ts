@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seção das Configurações: aparência (preferência local, sem servidor).
+ * Settings section: appearance (local preference, no server).
  */
 import { untracked } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
@@ -22,7 +22,7 @@ import { AppearanceSectionScope } from './section.scope';
 import type { SettingsPresenter } from './settings.presenter';
 import { SectionPresenter } from './section.presenter';
 
-/** Aparência: preferência local, sem servidor. */
+/** Appearance: local preference, no server. */
 export class AppearanceSection extends SectionPresenter<AppearanceSectionScope> {
   constructor(owner: SettingsPresenter) {
     super(owner, () => new AppearanceSectionScope());
@@ -48,7 +48,7 @@ export class AppearanceSection extends SectionPresenter<AppearanceSectionScope> 
     });
   }
 
-  /** Nada a pedir ao servidor: a preferência é lida na criação. */
+  /** Nothing to ask the server: the preference is read on creation. */
   override activate(): void {
     this.scope.ready = true;
   }
