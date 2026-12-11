@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `cash_registers`.
+ * Migration 1 (schema): the `cash_registers` table.
  */
 import { seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `cash_registers` (sequência, tabela, índices). */
+/** The statements of the `cash_registers` table (sequence, table, indexes). */
 export const cash_registers: readonly string[] = [
   ...seq('cash_registers'),
   `CREATE TABLE cash_registers (

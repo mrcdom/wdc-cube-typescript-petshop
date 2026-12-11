@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A montagem do `WHERE` e do `ORDER BY` do `SqlRepository`: critérios → condições (com o texto traduzível no idioma
- * do contexto) e a ordem da tabela ou a pedida.
+ * Building the `WHERE` and the `ORDER BY` of `SqlRepository`: criteria → conditions (with translatable text in the
+ * context's language) and the table order or the requested one.
  */
 import {
   customerOrderTerms,
@@ -19,17 +19,17 @@ import { CriterionTranslator, exists, fieldOf, quoteName, select, sql, type Cond
 import { situationExpr } from './customer-situation';
 import { CRITERIA, TABLES, type PetshopTable } from './tables';
 
-/** Os campos traduzíveis próprios de uma coleção (não os dos itens de listas). */
+/** A collection's own translatable fields (not those of list items). */
 const OWN_TRANSLATABLE = Object.fromEntries(
   Object.entries(TRANSLATABLE).map(([name, specs]) => [name, new Set(specs.filter((s) => !s.includes('[]')))]),
 ) as Partial<Record<CollectionName, ReadonlySet<string>>>;
 
 const SUFFIX: Record<Locale, string | undefined> = { 'en-US': undefined, 'pt-BR': 'pt', 'it-IT': 'it' };
 
-/** A coluna (ou a expressão no idioma, para texto traduzível) de um campo. */
+/** The column (or the expression in the language, for translatable text) of a field. */
 export function fieldExpr(name: CollectionName, locale: Locale, t: PetshopTable, field: string): Field<unknown> {
   const spec = TABLES[name].specs.find((s) => s.field === field);
-  if (!spec) throw new Error(`${name}: campo sem coluna: ${field}`);
+  if (!spec) throw new Error(`${name}: field without a column: ${field}`);
   const column = t.cols[spec.column]!;
   const suffix = SUFFIX[locale];
   if (!suffix || !OWN_TRANSLATABLE[name]?.has(field)) return column;
@@ -37,19 +37,19 @@ export function fieldExpr(name: CollectionName, locale: Locale, t: PetshopTable,
   return sql`COALESCE(NULLIF(${own}, ''), ${column})`;
 }
 
-/** As condições de um critério (e dos grupos `anyOf`). Critério ligado sem mapeamento é recusado. */
+/** The conditions of a criteria object (and of the `anyOf` groups). A set criterion without a mapping is rejected. */
 export function conditions(name: CollectionName, locale: Locale, t: PetshopTable, criteria: Criteria): Condition {
   const mapped = CRITERIA[name];
   const parts: (Condition | null)[] = [];
   for (const criterion of criteria.criterions()) {
     if (!criterion.isSet()) continue;
     const target = mapped[criterion.name()];
-    if (target === undefined) throw new Error(`${name}: critério '${criterion.name()}' sem mapeamento`);
+    if (target === undefined) throw new Error(`${name}: criterion '${criterion.name()}' without a mapping`);
     if (target === 'situation:') {
-      // a situação do tutor no dia do critério (ver customer-situation.ts)
+      // the customer's situation on the criterion's day (see customer-situation.ts)
       parts.push(CriterionTranslator.translate(situationExpr(t, (criterion as SituationCriterion<unknown>).day()), criterion as never));
     } else if (target.startsWith('anyItem:')) {
-      // algum item da lista jsonb atende (os itens são números: ids)
+      // some item of the jsonb list matches (the items are numbers: ids)
       const list = t.cols[TABLES[name].specs.find((s) => s.field === target.slice(8))!.column]!;
       const item = fieldOf<number>({ render: () => '(item.value)::bigint' });
       const onItem = CriterionTranslator.translate(item, criterion as never);
@@ -70,8 +70,8 @@ export function conditions(name: CollectionName, locale: Locale, t: PetshopTable
 }
 
 /**
- * A ordem: a da tabela, salvo a pedida aos tutores (`customerOrderTerms`, com o desempate pelo id). Uma ordem
- * pedida e desconhecida é recusada, como na memória.
+ * The order: the table's, except the one requested for customers (`customerOrderTerms`, with the id as
+ * tie-breaker). A requested but unknown order is rejected, as in memory.
  */
 export function ordering(name: CollectionName, t: PetshopTable, criteria: Criteria): SortField[] {
   const orderBy = (criteria as Partial<PetshopCriteria>).orderBy;
@@ -83,7 +83,7 @@ export function ordering(name: CollectionName, t: PetshopTable, criteria: Criter
     });
     return [...fields, t.cols['id']!.asc()];
   }
-  if (orderBy) throw new InvalidRequestException(`${name}: ordem desconhecida: ${orderBy}`);
+  if (orderBy) throw new InvalidRequestException(`${name}: unknown order: ${orderBy}`);
   if (name === 'species') return [fieldOf({ render: () => `${quoteName(t.qualifier)}."pos"` }).asc()];
   return TABLES[name].keys.map((k) => t.cols[k.column]!.asc());
 }

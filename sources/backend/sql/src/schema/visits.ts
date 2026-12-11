@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `visits`.
+ * Migration 1 (schema): the `visits` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `visits` (sequência, tabela, índices). */
+/** The statements of the `visits` table (sequence, table, indexes). */
 export const visits: readonly string[] = [
   ...seq('visits'),
   `CREATE TABLE visits (

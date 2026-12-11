@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A carga da semente nas tabelas, em lote.
+ * Loading the seed into the tables, in batches.
  */
 import type { SeedData } from 'petshop-backend-domain';
 import { quoteName, type SqlExecutor } from 'wdc-framework-sql';
 import { LOAD_ORDER, SQL_TYPE, TABLES } from './tables';
 
-/** Linhas por comando na carga em lote. */
+/** Rows per statement in the batch load. */
 const BATCH = 4000;
 
 /**
- * Carrega a semente nas tabelas (que esvazia antes), na transação corrente do executor: um `INSERT ... SELECT` por
- * lote, com as linhas num único parâmetro JSON (`jsonb_to_recordset`), os gatilhos de alteração calados, e as
- * sequências acertadas para depois do maior id, e as estatísticas das tabelas atualizadas (`ANALYZE`).
+ * Loads the seed into the tables (emptying them first), in the executor's current transaction: one
+ * `INSERT ... SELECT` per batch, with the rows in a single JSON parameter (`jsonb_to_recordset`), the change triggers
+ * silenced, the sequences set past the highest id, and the table statistics updated (`ANALYZE`).
  */
 export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<void> {
   await executor.query(`SELECT set_config('petshop.seeding', 'on', true)`, []);
@@ -28,7 +28,7 @@ export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<v
     for (let start = 0; start < records.length; start += BATCH) {
       const rows = records.slice(start, start + BATCH).map((record) => {
         const row: Record<string, unknown> = {};
-        for (const field of Object.keys(record)) if (!fields.has(field)) throw new Error(`${name}: campo da semente sem coluna: ${field}`);
+        for (const field of Object.keys(record)) if (!fields.has(field)) throw new Error(`${name}: seed field without a column: ${field}`);
         for (const spec of specs) row[spec.column] = record[spec.field] ?? null;
         return row;
       });
@@ -39,7 +39,7 @@ export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<v
     }
   }
   await executor.query(`SELECT set_config('petshop.seeding', 'off', true)`, []);
-  // estatísticas já na carga: sem elas (até o autovacuum passar), o planejador não usa os índices nas subconsultas
-  // por linha (a situação do tutor levava segundos em vez de dezenas de milissegundos)
+  // statistics right at load time: without them (until autovacuum runs), the planner does not use the indexes in
+  // the per-row subqueries (the customer situation took seconds instead of tens of milliseconds)
   await executor.query(`ANALYZE ${LOAD_ORDER.join(', ')}`, []);
 }

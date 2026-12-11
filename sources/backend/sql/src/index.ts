@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Dados do pet shop em SQL (PostgreSQL, wdc-framework-sql): o esquema (migrações), as tabelas tipadas, os
- * repositórios do núcleo, a carga da semente e o backend sobre as transações do wdc-framework-persistence.
+ * Pet shop data in SQL (PostgreSQL, wdc-framework-sql): the schema (migrations), the typed tables, the core
+ * repositories, the seed loading and the backend over the wdc-framework-persistence transactions.
  */
 export type { PetshopApi } from 'petshop-backend-resources';
 export { createSqlApi, SqlBackend, type SqlBackendOptions } from './backend';

@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `medical_notes`.
+ * Migration 1 (schema): the `medical_notes` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `medical_notes` (sequência, tabela, índices). */
+/** The statements of the `medical_notes` table (sequence, table, indexes). */
 export const medical_notes: readonly string[] = [
   ...seq('medical_notes'),
   `CREATE TABLE medical_notes (

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os critérios da coleção `pets` sobre a tabela em memória.
+ * The criteria of the `pets` collection over the in-memory table.
  */
 import type { QueryMapping, Row } from './query-mapping';
 

@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O backend em memória: as tabelas sob o `MemoryTransactionService`, carregadas da semente mais o diário; cada
- * commit vai ao diário (`onCommit`) antes de a transação terminar, então a resposta só sai com a alteração gravada
- * (um F5 logo depois já a vê). Os pedidos são atendidos um de cada vez (`exclusive`): o serviço de transações tem um
- * único fluxo.
+ * The in-memory backend: the tables under the `MemoryTransactionService`, loaded from the seed plus the journal; each
+ * commit goes to the journal (`onCommit`) before the transaction ends, so the response only goes out with the change
+ * stored (an F5 right after already sees it). Requests are served one at a time (`exclusive`): the transaction
+ * service has a single flow.
  */
 import {
   COLLECTION_NAMES,
@@ -28,13 +28,13 @@ import { MemoryJournal, type Change, type Journal, type JournalMeta } from './jo
 import { MemoryRepository } from './repository';
 import { buildQueries, createTables, type Queries, type Tables } from './tables';
 
-/** Opções do backend em memória. */
+/** Options of the in-memory backend. */
 export interface MemoryBackendOptions {
-  /** Onde as alterações ficam (padrão: memória). */
+  /** Where the changes are kept (default: memory). */
   journal?: Journal;
-  /** Data de hoje (`AAAA-MM-DD`) para a 1ª âncora; padrão: o relógio local. */
+  /** Today's date (`YYYY-MM-DD`) for the first anchor; default: the local clock. */
   today?: () => string;
-  /** Configuração inicial (a gravada no diário prevalece). */
+  /** Initial configuration (the one stored in the journal wins). */
   config?: Partial<DemoConfig>;
 }
 
@@ -43,7 +43,7 @@ const localToday = () => {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
 
-/** O backend em memória. */
+/** The in-memory backend. */
 export class MemoryBackend implements PetshopBackend {
   readonly journal: Journal;
   readonly transactions: MemoryTransactionService;
@@ -144,7 +144,7 @@ export class MemoryBackend implements PetshopBackend {
     storage: (): Promise<{ changes: number; blobBytes: number }> => this.journal.size(),
   };
 
-  // :: Carga
+  // :: Loading
 
   async #boot(): Promise<DemoState> {
     const { meta: stored, changes } = await this.journal.load();
@@ -152,7 +152,7 @@ export class MemoryBackend implements PetshopBackend {
     if (stored && stored.seedVersion === SEED_VERSION) {
       meta = stored;
     } else {
-      // 1ª carga, ou geração de outra versão: o diário antigo não vale para a base nova
+      // first load, or a generation of another version: the old journal does not apply to the new base
       if (stored) await this.journal.clear();
       meta = { anchor: this.#today(), seedVersion: SEED_VERSION, config: { ...DEFAULT_CONFIG, ...this.#options.config, ...stored?.config } };
       await this.journal.writeMeta(meta);
@@ -160,7 +160,7 @@ export class MemoryBackend implements PetshopBackend {
     return this.#load(meta, stored?.seedVersion === SEED_VERSION ? changes : []);
   }
 
-  /** Carrega a semente da âncora nas tabelas e aplica as alterações do diário (fora de transação). */
+  /** Loads the anchor's seed into the tables and applies the journal's changes (outside a transaction). */
   #load(meta: JournalMeta, changes: readonly Change[]): DemoState {
     const started = performance.now();
     loadSeed(this.tables, generate(meta.anchor));
@@ -176,17 +176,17 @@ export class MemoryBackend implements PetshopBackend {
   }
 }
 
-/** Carrega a semente nas tabelas (substitui o conteúdo). */
+/** Loads the seed into the tables (replaces the content). */
 export function loadSeed(tables: Tables, seed: SeedData): void {
   for (const name of COLLECTION_NAMES) tables[name].load(seed[name] as never[]);
 }
 
-/** A alteração de um commit, como o diário a guarda (o último valor por coleção e chave; `null` = excluído). */
+/** A commit's change, as the journal keeps it (the last value per collection and key; `null` = deleted). */
 function toChange(change: MemoryChange): Change {
   return { collection: change.table as CollectionName, key: change.key as Change['key'], value: change.op === 'delete' ? null : change.row };
 }
 
-/** A API sobre os dados em memória (o servidor neutro do núcleo + este backend). */
+/** The API over the in-memory data (the core's neutral server + this backend). */
 export function createMemoryApi(options: MemoryBackendOptions & ServerOptions = {}): PetshopApi & { backend: MemoryBackend } {
   const backend = new MemoryBackend(options);
   return { ...createApi(backend, options), backend };

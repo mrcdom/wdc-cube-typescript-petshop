@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `users`.
+ * Migration 1 (schema): the `users` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `users` (sequência, tabela, índices). */
+/** The statements of the `users` table (sequence, table, indexes). */
 export const users: readonly string[] = [
   ...seq('users'),
   `CREATE TABLE users (

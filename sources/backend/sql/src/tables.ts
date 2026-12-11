@@ -1,17 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * As tabelas tipadas (wdc-framework-sql): uma por coleção de `petshop-backend-domain` (`schema.ts`), com uma coluna por campo
- * do registro guardado. O esquema em si (tipos, chaves, índices) está nas migrações (`migrations.ts`); aqui fica o
- * mapeamento campo ↔ coluna que os repositórios e a carga da semente usam, e o dos critérios (`XxxCriteria`) para as
- * colunas.
+ * The typed tables (wdc-framework-sql): one per `petshop-backend-domain` collection (`schema.ts`), with one column
+ * per field of the stored record. The schema itself (types, keys, indexes) is in the migrations (`migrations.ts`);
+ * here lives the field ↔ column mapping that the repositories and the seed loading use, and the mapping of the
+ * criteria (`XxxCriteria`) to the columns.
  *
- * - Nomes: a tabela é o nome da coleção (`customers`); a coluna é o campo em snake_case (`referredBy` → `referred_by`).
- * - Tipos (`ColumnType`): chaves numéricas `bigint`; inteiros (dinheiro em centavos, pesos em gramas) `integer`;
- *   datas `AAAA-MM-DD` em `date` e instantes `AAAA-MM-DDTHH:MM` em `timestamp(0)`, lidos de volta no mesmo texto
- *   (`to_char`); listas e objetos aninhados em `jsonb`.
- * - Textos traduzíveis (`TRANSLATABLE` do núcleo): a coluna do campo (inglês) e as dos idiomas (`name_pt`,
- *   `name_it`). Nos itens das listas em `jsonb` (`events[].note`), as traduções ficam dentro do JSON.
+ * - Names: the table is the collection name (`customers`); the column is the field in snake_case (`referredBy` →
+ *   `referred_by`).
+ * - Types (`ColumnType`): numeric keys `bigint`; integers (money in cents, weights in grams) `integer`; `YYYY-MM-DD`
+ *   dates in `date` and `YYYY-MM-DDTHH:MM` timestamps in `timestamp(0)`, read back in the same text (`to_char`);
+ *   lists and nested objects in `jsonb`.
+ * - Translatable texts (the core's `TRANSLATABLE`): the field's column (English) and the language ones (`name_pt`,
+ *   `name_it`). In the items of `jsonb` lists (`events[].note`), the translations live inside the JSON.
  */
 import { COLLECTION_NAMES, type CollectionName } from 'petshop-backend-domain';
 import { COLLECTIONS } from './collections';
@@ -21,15 +22,15 @@ export { SQL_TYPE, type ColumnSpec, type ColumnType } from './table/column-spec'
 export { PetshopTable } from './table/petshop-table';
 export type { TableMapping } from './table/table-mapping';
 
-/** O mapeamento de todas as coleções. */
+/** The mapping of all collections. */
 export const TABLES = Object.fromEntries(COLLECTION_NAMES.map((name) => [name, mapping(name, COLLECTIONS[name])])) as Record<CollectionName, TableMapping>;
 
-/** Como os critérios de cada coleção chegam às colunas (ver `CollectionDef.criteria`). */
+/** How each collection's criteria reach the columns (see `CollectionDef.criteria`). */
 export const CRITERIA: Record<CollectionName, Readonly<Record<string, string>>> = Object.fromEntries(
   COLLECTION_NAMES.map((name) => [name, COLLECTIONS[name].criteria]),
 ) as Record<CollectionName, Readonly<Record<string, string>>>;
 
-/** A ordem de carga e de esvaziamento (as referenciadas antes das que as referenciam). */
+/** The load and truncation order (referenced tables before the ones referencing them). */
 export const LOAD_ORDER: readonly CollectionName[] = [
   'units',
   'users',

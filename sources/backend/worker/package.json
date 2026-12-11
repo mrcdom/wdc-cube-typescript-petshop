@@ -2,7 +2,7 @@
   "name": "petshop-backend-worker",
   "version": "0.0.0",
   "private": true,
-  "description": "O service worker da distribuição autocontida: a API do pet shop sobre os dados em memória, com o diário no IndexedDB.",
+  "description": "The service worker of the self-contained distribution: the pet shop API over the in-memory data, with the journal in IndexedDB.",
   "type": "module",
   "sideEffects": [
     "./lib/worker.js"

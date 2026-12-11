@@ -2,7 +2,7 @@
   "name": "petshop-backend-memory",
   "version": "0.0.0",
   "private": true,
-  "description": "Dados do pet shop em memória (wdc-framework-memory): os repositórios do domínio sobre MemoryTables, a carga da semente, o diário (interface e versão em memória) e a API pronta sobre eles.",
+  "description": "Pet shop data in memory (wdc-framework-memory): the domain repositories over MemoryTables, the seed loading, the journal (interface and in-memory version) and the ready-made API over them.",
   "type": "module",
   "sideEffects": false,
   "exports": {

@@ -1,16 +1,16 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O repositório em memória, comum às 21 coleções: os critérios e a ordem pela consulta da coleção
- * (`MemoryQuery`, ver `tables.ts`), as linhas pela `MemoryTable` (escritas rastreadas pela transação) e a visão por
- * idioma pelas regras do núcleo (`localize`/`delocalize`). As regras que todo backend cumpre estão em
+ * The in-memory repository, shared by the 21 collections: the criteria and the order through the collection's query
+ * (`MemoryQuery`, see `tables.ts`), the rows through the `MemoryTable` (writes tracked by the transaction) and the
+ * per-language view through the core's rules (`localize`/`delocalize`). The rules every backend follows are in
  * `petshop-backend-domain/src/data/repositories.ts`.
  */
 import { delocalize, keyOf, localize, type CollectionName, type Collections, type Key, type Locale, type PetshopRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';
 import { cloneRow, type MemoryQuery, type MemoryTable } from 'wdc-framework-memory';
 
-/** O que um repositório da coleção `N` usa. */
+/** What a repository of collection `N` uses. */
 export interface RepositorySpec<N extends CollectionName> {
   readonly name: N;
   readonly table: MemoryTable<Collections[N], Key>;
@@ -19,17 +19,17 @@ export interface RepositorySpec<N extends CollectionName> {
 }
 
 /**
- * Repositório de uma coleção. `E` é a entidade como o contexto a vê; `K`, a chave da interface (a da tabela, salvo
- * no estoque: ver `StockLevelRepository`).
+ * Repository of a collection. `E` is the entity as the context sees it; `K`, the interface key (the table's, except
+ * for stock: see `StockLevelRepository`).
  */
 export class MemoryRepository<N extends CollectionName, E extends object, C extends Criteria, K> implements PetshopRepository<E, C, K> {
   constructor(
     protected readonly spec: RepositorySpec<N>,
-    /** Chave da interface → chave da tabela. */
+    /** Interface key → table key. */
     protected readonly tableKey: (key: K) => Key = (key) => key as Key,
   ) {}
 
-  /** A entidade de uma linha guardada: cópia, no idioma do contexto. */
+  /** The entity of a stored row: a copy, in the context's language. */
   protected entity(row: Readonly<Collections[N]>): E {
     return localize(this.spec.name, cloneRow(row as Collections[N]), this.spec.locale) as unknown as E;
   }
@@ -60,12 +60,12 @@ export class MemoryRepository<N extends CollectionName, E extends object, C exte
     return this.spec.query.rows(criteria).map((row) => this.entity(row));
   }
 
-  /** Carimbo de versão: a tabela (comum aos contextos) e a sua versão (muda a cada escrita). */
+  /** Version stamp: the table (shared by the contexts) and its version (changes on every write). */
   version(): { owner: object; version: number } {
     return { owner: this.spec.table, version: this.spec.table.version };
   }
 
-  /** A projeção é a entidade inteira (ver o núcleo): o valor é ignorado. */
+  /** The projection is the whole entity (see the core): the value is ignored. */
   newProjection(): E {
     return {} as E;
   }

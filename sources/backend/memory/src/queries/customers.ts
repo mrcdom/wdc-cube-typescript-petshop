@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os critérios da coleção `customers` sobre a tabela em memória.
+ * The criteria of the `customers` collection over the in-memory table.
  */
 import { customerOrdering, situationCondition } from './customer-situation';
 import type { QueryMapping, Row } from './query-mapping';

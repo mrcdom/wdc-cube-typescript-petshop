@@ -1,5 +1,5 @@
 {
-  // Dados em memória: compilado pelo tsc para lib/. Usa os tipos da Fetch API (biblioteca do DOM).
+  // In-memory data: compiled by tsc into lib/. Uses the Fetch API types (DOM library).
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",

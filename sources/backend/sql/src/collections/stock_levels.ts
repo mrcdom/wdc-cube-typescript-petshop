@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O mapeamento da coleção `stock_levels`: os campos do registro e os critérios.
+ * The mapping of the `stock_levels` collection: the record fields and the criteria.
  */
 import type { CollectionDef } from './collection-def';
 

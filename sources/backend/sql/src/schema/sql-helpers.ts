@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pedaços de SQL comuns às migrações.
+ * SQL snippets shared by the migrations.
  */
 
-/** Texto comparado por código, como a memória. */
+/** Text compared by code point, like memory. */
 export const C = 'COLLATE "C"';
 
-/** Sequência da chave numérica de uma tabela. */
+/** Sequence of a table's numeric key. */
 export const seq = (table: string) => [`CREATE SEQUENCE ${table}_id_seq`];
 export const ownSeq = (table: string) => `ALTER SEQUENCE ${table}_id_seq OWNED BY ${table}.id`;
 export const idColumn = (table: string) => `id bigint NOT NULL DEFAULT nextval('${table}_id_seq') PRIMARY KEY`;

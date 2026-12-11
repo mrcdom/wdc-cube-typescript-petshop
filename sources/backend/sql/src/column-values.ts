@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A conversão entre o valor do campo e o da coluna, e a expressão lida de cada coluna.
+ * The conversion between the field value and the column value, and the read expression of each column.
  */
 import { sql, type Field } from 'wdc-framework-sql';
 import type { ColumnSpec, PetshopTable } from './tables';
 
-/** O valor de uma coluna lida → o do campo. */
+/** The value of a read column → the field's. */
 export function fromColumn(spec: ColumnSpec, value: unknown): unknown {
   if (value === null || value === undefined) return null;
   switch (spec.type) {
@@ -22,13 +22,13 @@ export function fromColumn(spec: ColumnSpec, value: unknown): unknown {
   }
 }
 
-/** O valor de um campo → o parâmetro da coluna. */
+/** A field's value → the column parameter. */
 export function toColumn(spec: ColumnSpec, value: unknown): unknown {
   if (value === undefined || value === null) return null;
   return spec.type === 'json' ? JSON.stringify(value) : value;
 }
 
-/** A expressão lida de uma coluna: datas e instantes voltam no texto do contrato. */
+/** The read expression of a column: dates and timestamps come back in the contract's text. */
 export function readExpr(t: PetshopTable, spec: ColumnSpec): Field<unknown> {
   const column = t.cols[spec.column]!;
   if (spec.type === 'date') return sql`to_char(${column}, 'YYYY-MM-DD')`;

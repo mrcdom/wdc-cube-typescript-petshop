@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `suppliers`.
+ * Migration 1 (schema): the `suppliers` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `suppliers` (sequência, tabela, índices). */
+/** The statements of the `suppliers` table (sequence, table, indexes). */
 export const suppliers: readonly string[] = [
   ...seq('suppliers'),
   `CREATE TABLE suppliers (

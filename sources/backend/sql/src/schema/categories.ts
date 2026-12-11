@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `categories`.
+ * Migration 1 (schema): the `categories` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `categories` (sequência, tabela, índices). */
+/** The statements of the `categories` table (sequence, table, indexes). */
 export const categories: readonly string[] = [
   ...seq('categories'),
   `CREATE TABLE categories (

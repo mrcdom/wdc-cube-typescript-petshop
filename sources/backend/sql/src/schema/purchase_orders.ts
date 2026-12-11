@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `purchase_orders`.
+ * Migration 1 (schema): the `purchase_orders` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `purchase_orders` (sequência, tabela, índices). */
+/** The statements of the `purchase_orders` table (sequence, table, indexes). */
 export const purchase_orders: readonly string[] = [
   ...seq('purchase_orders'),
   `CREATE TABLE purchase_orders (

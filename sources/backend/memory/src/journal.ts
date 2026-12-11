@@ -1,50 +1,50 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O diário de alterações: o que mudou sobre a base gerada, por coleção e chave (a última escrita
- * vale), mais os blobs enviados e a configuração da demo. No worker é o IndexedDB (idb-journal.ts);
- * nos testes, a memória (MemoryJournal), que também simula o "F5" (outra instância da API sobre o
- * mesmo diário).
+ * The change journal: what changed over the generated base, per collection and key (the last write
+ * wins), plus the uploaded blobs and the demo configuration. In the worker it is IndexedDB (idb-journal.ts);
+ * in the tests, memory (MemoryJournal), which also simulates the "F5" (another API instance over the
+ * same journal).
  */
 import type { CollectionName, DemoConfig, Key, StoredBlob } from 'petshop-backend-domain';
 
-/** Uma alteração: o registro novo, ou `null` se foi excluído. */
+/** A change: the new record, or `null` if it was deleted. */
 export interface Change {
   collection: CollectionName;
   key: Key;
   value: unknown;
 }
 
-/** Estado persistido além das alterações. */
+/** State persisted besides the changes. */
 export interface JournalMeta {
-  /** Data-âncora da base (o "hoje" da geração), `AAAA-MM-DD`. */
+  /** Anchor date of the base (the "today" of the generation), `YYYY-MM-DD`. */
   anchor: string;
-  /** Versão da semente que gerou a base (outra versão invalida o diário). */
+  /** Version of the seed that generated the base (another version invalidates the journal). */
   seedVersion: number;
   config: DemoConfig;
 }
 
-/** Onde as alterações ficam guardadas. */
+/** Where the changes are stored. */
 export interface Journal {
-  /** Lê tudo (na partida do worker). */
+  /** Reads everything (at worker startup). */
   load(): Promise<{ meta: JournalMeta | undefined; changes: Change[] }>;
-  /** Grava alterações (numa transação). */
+  /** Writes changes (in one transaction). */
   write(changes: readonly Change[]): Promise<void>;
-  /** Grava o estado da demo. */
+  /** Writes the demo state. */
   writeMeta(meta: JournalMeta): Promise<void>;
-  /** Guarda um blob. */
+  /** Stores a blob. */
   putBlob(blob: StoredBlob): Promise<void>;
-  /** Lê um blob. */
+  /** Reads a blob. */
   getBlob(id: number): Promise<StoredBlob | undefined>;
-  /** Apaga alterações e blobs (o estado da demo fica). */
+  /** Erases changes and blobs (the demo state stays). */
   clear(): Promise<void>;
-  /** Tamanho aproximado do diário (alterações e bytes de blobs). */
+  /** Approximate journal size (changes and blob bytes). */
   size(): Promise<{ changes: number; blobBytes: number }>;
 }
 
 const changeId = (change: { collection: string; key: Key }) => `${change.collection}/${String(change.key)}`;
 
-/** Diário em memória (testes; e reserva quando não há IndexedDB). */
+/** In-memory journal (tests; and fallback when there is no IndexedDB). */
 export class MemoryJournal implements Journal {
   readonly #changes = new Map<string, Change>();
   readonly #blobs = new Map<number, StoredBlob>();

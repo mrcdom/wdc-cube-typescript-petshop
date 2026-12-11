@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `vaccines`.
+ * Migration 1 (schema): the `vaccines` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `vaccines` (sequência, tabela, índices). */
+/** The statements of the `vaccines` table (sequence, table, indexes). */
 export const vaccines: readonly string[] = [
   ...seq('vaccines'),
   `CREATE TABLE vaccines (

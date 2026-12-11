@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `sales`.
+ * Migration 1 (schema): the `sales` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `sales` (sequência, tabela, índices). */
+/** The statements of the `sales` table (sequence, table, indexes). */
 export const sales: readonly string[] = [
   ...seq('sales'),
   `CREATE TABLE sales (

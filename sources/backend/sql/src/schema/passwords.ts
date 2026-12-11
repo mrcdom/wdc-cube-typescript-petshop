@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `passwords`.
+ * Migration 1 (schema): the `passwords` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `passwords` (sequência, tabela, índices). */
+/** The statements of the `passwords` table (sequence, table, indexes). */
 export const passwords: readonly string[] = [
   ...seq('passwords'),
   `CREATE TABLE passwords (

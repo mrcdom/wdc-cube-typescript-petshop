@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O repositório SQL, comum às 21 coleções, sobre o modelo tipado do wdc-framework-sql (`Table`/`Column`, `select`,
- * `insertInto`, `update`, `deleteFrom`) e o `CriterionTranslator`. As regras que todo backend cumpre estão em
- * `petshop-backend-domain/src/data/repositories.ts`; a referência de comportamento é o repositório em memória:
+ * The SQL repository, shared by the 21 collections, over the wdc-framework-sql typed model (`Table`/`Column`,
+ * `select`, `insertInto`, `update`, `deleteFrom`) and the `CriterionTranslator`. The rules every backend follows are
+ * in `petshop-backend-domain/src/data/repositories.ts`; the behavioral reference is the in-memory repository:
  *
- * - **Ordem:** sem `orderBy` (o núcleo não pede nenhuma), a da tabela: `ORDER BY` a chave (a sequência dá ids
- *   crescentes, como a ordem de inclusão da memória); nas espécies, a coluna `pos` (identidade).
- * - **Idioma:** a linha guardada tem as colunas de tradução; a entidade sai no idioma do contexto (`localize`) e a
- *   gravação passa por `delocalize`, como na memória. O critério de texto traduzível compara
- *   `COALESCE(NULLIF(name_pt, ''), name)` (a coluna do idioma, se preenchida; senão a padrão).
- * - **Escrita:** `update` mescla com o guardado e grava a linha inteira; `save` inclui ou substitui pela chave e
- *   relê a linha; `create` pega o próximo valor da sequência da tabela. Campo do registro sem coluna é erro (a
- *   memória guardaria qualquer campo; aqui ele se perderia em silêncio).
+ * - **Order:** without `orderBy` (the core requests none), the table's: `ORDER BY` the key (the sequence yields
+ *   increasing ids, like memory's insertion order); for species, the `pos` column (identity).
+ * - **Language:** the stored row has the translation columns; the entity comes out in the context's language
+ *   (`localize`) and writes go through `delocalize`, as in memory. The translatable-text criterion compares
+ *   `COALESCE(NULLIF(name_pt, ''), name)` (the language column, if filled; otherwise the default one).
+ * - **Writing:** `update` merges with the stored row and writes the whole row; `save` inserts or replaces by key and
+ *   rereads the row; `create` takes the next value of the table's sequence. A record field without a column is an
+ *   error (memory would keep any field; here it would be silently lost).
  */
 import { delocalize, localize, type CollectionName, type Collections, type Locale, type PetshopRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';
@@ -37,8 +37,8 @@ import { TABLES, type PetshopTable, type TableMapping } from './tables';
 const ALIAS = 't';
 
 /**
- * O repositório de uma coleção. `E` é a entidade como o contexto a vê; `K`, a chave da interface (o `id`, salvo no
- * estoque: `{ productId, unitId }`).
+ * A collection's repository. `E` is the entity as the context sees it; `K`, the interface key (the `id`, except for
+ * stock: `{ productId, unitId }`).
  */
 export class SqlRepository<N extends CollectionName, E extends object, C extends Criteria, K> implements PetshopRepository<E, C, K> {
   readonly #map: TableMapping;
@@ -51,9 +51,9 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     this.#map = TABLES[name];
   }
 
-  // :: Leitura
+  // :: Reading
 
-  /** O registro guardado → a entidade no idioma do contexto. */
+  /** The stored record → the entity in the context's language. */
   #entity(stored: Stored): E {
     return localize(this.name, stored as unknown as Collections[N], this.locale) as unknown as E;
   }
@@ -73,7 +73,7 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     return (await query.fetch(this.executor)).map((row) => storedOf(this.#map, row));
   }
 
-  /** A chave da interface como registro: o `id`, ou os campos da chave composta. */
+  /** The interface key as a record: the `id`, or the composite key's fields. */
   #keyRecord(id: K): Record<string, unknown> {
     return typeof id === 'object' && id !== null ? (id as Record<string, unknown>) : { id };
   }
@@ -114,19 +114,19 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     return (await this.#rows(criteria)).map((row) => this.#entity(row));
   }
 
-  /** A projeção é a entidade inteira (ver o núcleo): o valor é ignorado. */
+  /** The projection is the whole entity (see the core): the value is ignored. */
   newProjection(): E {
     return {} as E;
   }
 
-  // :: Escrita
+  // :: Writing
 
   async #insert(record: Record<string, unknown>): Promise<void> {
     checkColumns(this.name, this.#map, record);
     const statement = insertInto(this.#map.table);
     for (const spec of this.#map.specs) {
       const value = record[spec.field];
-      // a chave ausente fica com o padrão da coluna (a sequência)
+      // a missing key gets the column default (the sequence)
       if (spec.key && (value === undefined || value === null)) continue;
       statement.set(this.#map.table.cols[spec.column] as Column<unknown>, toColumn(spec, value));
     }
@@ -183,7 +183,7 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
 
   async create(fields: Omit<E, 'id'>): Promise<E> {
     const sequence = this.#map.sequence;
-    if (!sequence) throw new InvalidRequestException(`${this.name}: sem sequência`);
+    if (!sequence) throw new InvalidRequestException(`${this.name}: no sequence`);
     return this.save({ ...fields, id: await nextval(this.executor, sequence) } as unknown as E);
   }
 }

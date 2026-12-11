@@ -1,21 +1,21 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A classe base das tabelas tipadas e a fábrica da classe de cada coleção.
+ * The base class of the typed tables and the factory of each collection's class.
  */
 import type { CollectionName } from 'petshop-backend-domain';
 import { Table, type Column } from 'wdc-framework-sql';
 import type { ColumnSpec } from './column-spec';
 
-/** A tabela de uma coleção: as colunas pelo nome da coluna. */
+/** A collection's table: the columns by column name. */
 export abstract class PetshopTable extends Table {
   abstract readonly collection: CollectionName;
   abstract readonly specs: readonly ColumnSpec[];
-  /** As colunas, pelo nome da coluna. */
+  /** The columns, by column name. */
   abstract readonly cols: Readonly<Record<string, Column<unknown>>>;
 }
 
-/** A classe da tabela de uma coleção, com as colunas das especificações. */
+/** The table class of a collection, with the columns from the specs. */
 export function tableClass(name: CollectionName, specs: readonly ColumnSpec[]): new (alias?: string) => PetshopTable {
   return class extends PetshopTable {
     readonly collection = name;

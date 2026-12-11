@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `products`.
+ * Migration 1 (schema): the `products` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `products` (sequência, tabela, índices). */
+/** The statements of the `products` table (sequence, table, indexes). */
 export const products: readonly string[] = [
   ...seq('products'),
   `CREATE TABLE products (

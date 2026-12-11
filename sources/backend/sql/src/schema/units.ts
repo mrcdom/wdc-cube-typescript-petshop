@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): a tabela `units`.
+ * Migration 1 (schema): the `units` table.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
-/** Os comandos da tabela `units` (sequência, tabela, índices). */
+/** The statements of the `units` table (sequence, table, indexes). */
 export const units: readonly string[] = [
   ...seq('units'),
   `CREATE TABLE units (
