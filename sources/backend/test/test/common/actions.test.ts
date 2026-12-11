@@ -54,7 +54,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 async function signIn(login = 'ana', locale = 'pt-BR'): Promise<Session> {
-  const { session } = await new SessionCreate().login(login).password(DEMO_PASSWORD).run({ locale, baseUrl: BASE });
+  const { session } = await new SessionCreate({ fields: { login, password: DEMO_PASSWORD } }).run({ locale, baseUrl: BASE });
   return { token: session.token, locale, baseUrl: BASE };
 }
 
@@ -70,7 +70,7 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 
 describe('session via actions', () => {
   it('sign in, reread the token session, sign out', async () => {
-    const created = await new SessionCreate().login(' Ana ').password(DEMO_PASSWORD).run({ baseUrl: BASE });
+    const created = await new SessionCreate({ fields: { login: ' Ana ', password: DEMO_PASSWORD } }).run({ baseUrl: BASE });
     expect(created.status).toBe(200);
     expect(created.elapsedMs).toBeGreaterThanOrEqual(0);
     expect(created.session.user.login).toBe('ana');
@@ -81,16 +81,16 @@ describe('session via actions', () => {
   });
 
   it('structured errors, with the message in the session language', async () => {
-    const wrong = await failureOf(new SessionCreate().login('ana').password('x').run({ baseUrl: BASE, locale: 'pt-BR' }));
+    const wrong = await failureOf(new SessionCreate({ fields: { login: 'ana', password: 'x' } }).run({ baseUrl: BASE, locale: 'pt-BR' }));
     expect(wrong.is(SessionCreate.Errors.CredentialsInvalid)).toBe(true);
-    const english = await failureOf(new SessionCreate().login('ana').password('x').run({ baseUrl: BASE, locale: 'en-US' }));
+    const english = await failureOf(new SessionCreate({ fields: { login: 'ana', password: 'x' } }).run({ baseUrl: BASE, locale: 'en-US' }));
     expect(english.is(SessionCreate.Errors.CredentialsInvalid)).toBe(true);
     expect(english.message).not.toBe(wrong.message);
-    const missing = await failureOf(new SessionCreate().login('ana').run({ baseUrl: BASE }));
+    const missing = await failureOf(new SessionCreate({ fields: { login: 'ana' } as SessionCreate.Fields }).run({ baseUrl: BASE }));
     expect(missing.is(SessionCreate.Errors.CredentialsRequired)).toBe(true);
     const expired = await failureOf(new SessionGet().run({ baseUrl: BASE, token: 'demo.1.x-y' }));
     expect(expired.is(RestErrors.Session)).toBe(true);
-    expect((await new SessionRecover().login('nobody').run({ baseUrl: BASE })).status).toBe(204);
+    expect((await new SessionRecover({ fields: { login: 'nobody' } }).run({ baseUrl: BASE })).status).toBe(204);
     expect((await failureOf(new SessionRecover().run({ baseUrl: BASE }))).is(SessionRecover.Errors.LoginRequired)).toBe(true);
   });
 });
@@ -100,29 +100,29 @@ describe('units via actions', () => {
     const ana = await signIn('ana');
     const { units } = await new UnitQuery().run(ana);
     expect(units.length).toBeGreaterThan(1);
-    const { unit } = await new UnitGet().id(1).run(ana);
-    const { unit: saved } = await new UnitUpdate().id(1).name('Centro').monthlyGoal(123).run(ana);
+    const { unit } = await new UnitGet({ id: 1 }).run(ana);
+    const { unit: saved } = await new UnitUpdate({ id: 1, fields: { name: 'Centro', monthlyGoal: 123 } }).run(ana);
     expect(saved).toMatchObject({ id: 1, name: 'Centro', monthlyGoal: 123, hours: unit.hours });
-    expect((await failureOf(new UnitGet().id(999).run(ana))).is(RestErrors.NotFound)).toBe(true);
-    expect((await failureOf(new UnitUpdate().id(1).hours([]).run(ana))).is(UnitUpdate.Errors.Invalid)).toBe(true);
+    expect((await failureOf(new UnitGet({ id: 999 }).run(ana))).is(RestErrors.NotFound)).toBe(true);
+    expect((await failureOf(new UnitUpdate({ id: 1, fields: { hours: [] } }).run(ana))).is(UnitUpdate.Errors.Invalid)).toBe(true);
     const bruno = await signIn('bruno');
-    expect((await failureOf(new UnitUpdate().id(1).name('X').run(bruno))).is(RestErrors.Forbidden)).toBe(true);
+    expect((await failureOf(new UnitUpdate({ id: 1, fields: { name: 'X' } }).run(bruno))).is(RestErrors.Forbidden)).toBe(true);
   });
 
   it('users: create (201), duplicate login, update, delete (204), not oneself', async () => {
     const ana = await signIn('ana');
     const fields = { name: 'Zeca Tatu', login: 'zz.test', profile: 'receptionist', unitIds: [1] } as const;
-    const created = await new UserCreate().fields({ ...fields, unitIds: [...fields.unitIds] }).run(ana);
+    const created = await new UserCreate({ fields: { ...fields, unitIds: [...fields.unitIds] } }).run(ana);
     expect(created.status).toBe(201);
     expect(created.user).toMatchObject({ login: 'zz.test', initials: 'ZT' });
-    const taken = await failureOf(new UserCreate().fields({ ...fields, unitIds: [1] }).run(ana));
+    const taken = await failureOf(new UserCreate({ fields: { ...fields, unitIds: [1] } }).run(ana));
     expect(taken.is(UserCreate.Errors.LoginTaken)).toBe(true);
-    const { user } = await new UserUpdate().id(created.user.id).fields({ name: 'Zeca Tatu Filho' }).run(ana);
+    const { user } = await new UserUpdate({ id: created.user.id, fields: { name: 'Zeca Tatu Filho' } }).run(ana);
     expect(user.name).toBe('Zeca Tatu Filho');
-    expect((await new UserGet().id(user.id).run(ana)).user.name).toBe('Zeca Tatu Filho');
-    expect((await new UserDelete().id(user.id).run(ana)).status).toBe(204);
+    expect((await new UserGet({ id: user.id }).run(ana)).user.name).toBe('Zeca Tatu Filho');
+    expect((await new UserDelete({ id: user.id }).run(ana)).status).toBe(204);
     expect((await new UserQuery().run(ana)).users.some((u) => u.id === user.id)).toBe(false);
-    const self = await failureOf(new UserDelete().id(1).run(ana));
+    const self = await failureOf(new UserDelete({ id: 1 }).run(ana));
     expect(self.is(UserDelete.Errors.DeleteSelf)).toBe(true);
     expect(self.is(UserDelete.Errors.HasVisits)).toBe(false);
     expect(taken.reason).toBe('users.login_taken');

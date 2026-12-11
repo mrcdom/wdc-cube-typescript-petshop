@@ -94,10 +94,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
   private async load(id: number): Promise<void> {
     const token = ++this.pending;
     await this.deliver(
-      new UserGet()
-        .id(id)
-        .run(apiSession())
-        .then(({ user }) => user),
+      new UserGet({ id }).run(apiSession()).then(({ user }) => user),
       (user) => {
         if (token !== this.pending) return;
         this.show(user);
@@ -151,8 +148,8 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
       const fields = { name, profile, unitIds, ...(scope.password && { password: scope.password }) };
       const { user: saved } =
         scope.user === undefined
-          ? await new UserCreate().fields({ ...fields, login: scope.login }).run(apiSession())
-          : await new UserUpdate().id(scope.user).fields(fields).run(apiSession());
+          ? await new UserCreate({ fields: { ...fields, login: scope.login } }).run(apiSession())
+          : await new UserUpdate({ id: scope.user, fields }).run(apiSession());
       this.screen?.refreshUsers(); // whoever changes the data notifies the list's owner (rule 17)
       scope.message = '';
       if (scope.isNew) {
@@ -182,7 +179,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     this.scope.confirmingDelete = false;
     if (id === undefined) return;
     try {
-      await new UserDelete().id(id).run(apiSession());
+      await new UserDelete({ id }).run(apiSession());
     } catch (caught) {
       this.scope.message = message(caught);
       return;

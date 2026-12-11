@@ -9,6 +9,11 @@ import { msg, type FieldLabel, type MessageValue } from './i18n/i18n';
 
 type Body = Record<string, unknown>;
 
+/** The request body as it came: an object whose fields the validators below check (the action's type is the client's). */
+export function received(body: object): Body {
+  return body as Body;
+}
+
 interface Opts {
   /** Required (default: yes). */
   required?: boolean;

@@ -25,7 +25,7 @@ describe('settings', () => {
   it("default section (unit) out of the address; data loaded from the shell's unit", async () => {
     const { h, unit, screen } = await start('/store/settings');
     expect(h.history.token).toBe('/store/settings');
-    expect(unit).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));
+    expect(unit).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
     const section = screen().unit as UnitSectionScope;
     expect(section).toBeInstanceOf(UnitSectionScope);
     expect(section.goal).toBe('180000.00');
@@ -67,9 +67,7 @@ describe('settings', () => {
     hours.days[1]!.onSyncEnd('19:00');
     await hours.onSave();
     await h.settle();
-    expect(saveUnit).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ holidays: ['2026-11-15', '2026-12-25'] }) }),
-    );
+    expect(saveUnit).toHaveBeenCalledWith(expect.objectContaining({ id: 1, fields: expect.objectContaining({ holidays: ['2026-11-15', '2026-12-25'] }) }));
     h.release();
   });
 
@@ -139,7 +137,7 @@ describe('user (dialog)', () => {
     await dialog.onSave();
     await h.settle();
     expect(updateUser).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 2 }, body: { name: 'Bruno Carvalho', profile: 'receptionist', unitIds: [1, 2], password: 'segura123' } }),
+      expect.objectContaining({ id: 2, fields: { name: 'Bruno Carvalho', profile: 'receptionist', unitIds: [1, 2], password: 'segura123' } }),
     );
     expect(users).toHaveBeenCalledTimes(2);
     await dialog.onClose();
@@ -158,7 +156,7 @@ describe('user (dialog)', () => {
     dialog.onSyncPassword('abcdef');
     await dialog.onSave();
     await h.settle();
-    expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ body: expect.objectContaining({ login: 'zeca', unitIds: [1] }) }));
+    expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ fields: expect.objectContaining({ login: 'zeca', unitIds: [1] }) }));
     expect(h.history.token).toBe('/store/settings/user?cga=users&usa=30');
     h.release();
   });

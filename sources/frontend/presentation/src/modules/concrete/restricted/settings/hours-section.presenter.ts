@@ -43,7 +43,7 @@ export class HoursSection extends SectionPresenter<HoursSectionScope> {
   }
 
   protected async fetch() {
-    return (await new UnitGet().id(this.owner.unitId).run(apiSession())).unit;
+    return (await new UnitGet({ id: this.owner.unitId }).run(apiSession())).unit;
   }
 
   protected fill(data: unknown): void {
@@ -72,7 +72,7 @@ export class HoursSection extends SectionPresenter<HoursSectionScope> {
     }
     this.scope.saving = true;
     try {
-      const { unit } = await new UnitUpdate().id(this.owner.unitId).hours(hours).holidays(this.scope.holidays).run(apiSession());
+      const { unit } = await new UnitUpdate({ id: this.owner.unitId, fields: { hours, holidays: [...this.scope.holidays] } }).run(apiSession());
       this.fill(unit);
       this.say(t('settings.hours.saved'));
     } catch (caught) {

@@ -9,7 +9,7 @@ import { PROFILES, UserUpdate } from 'petshop-shared-api';
 import { initialsOf } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { oneOf, str } from '../../validate';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { passwordHash } from '../session/credentials';
 import { userBeanOf } from '../shared-data';
@@ -26,8 +26,8 @@ export class UserUpdateResource extends UserUpdate {
   override async run(session: ServerSession): Promise<UserUpdate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
-    const id = pathId(this.pathParams['id']);
-    const body = objectBody(this.body);
+    const id = this.id;
+    const body = this.fields;
     const user = await findUser(caller, id);
     const self = user.id === caller.user.id;
     const manager = caller.user.profile === 'manager';

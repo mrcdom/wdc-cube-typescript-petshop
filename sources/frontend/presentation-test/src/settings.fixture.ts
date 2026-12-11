@@ -54,11 +54,11 @@ export const USERS: User[] = [
 export async function start(location: string) {
   const spies = {
     unit: mockAction(UnitGet, () => ({ unit: UNIT })),
-    saveUnit: mockAction(UnitUpdate, (action) => ({ unit: { ...UNIT, ...(action.body as object) } })),
+    saveUnit: mockAction(UnitUpdate, (action) => ({ unit: { ...UNIT, ...action.fields } })),
     users: mockAction(UserQuery, () => ({ users: USERS })),
-    user: mockAction(UserGet, (action) => ({ user: USERS.find((u) => u.id === action.pathParams['id'])! })),
-    createUser: mockAction(UserCreate, (action) => ({ user: { ...USERS[1]!, ...(action.body as object), id: 30 } })),
-    updateUser: mockAction(UserUpdate, (action) => ({ user: { ...USERS[1]!, ...(action.body as object), id: Number(action.pathParams['id']) } })),
+    user: mockAction(UserGet, (action) => ({ user: USERS.find((u) => u.id === action.id)! })),
+    createUser: mockAction(UserCreate, (action) => ({ user: { ...USERS[1]!, ...action.fields, id: 30 } })),
+    updateUser: mockAction(UserUpdate, (action) => ({ user: { ...USERS[1]!, ...action.fields, id: action.id } })),
     demoConfig: mockAction(DemoConfigGet, () => ({ config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, anchor: '2026-12-04', seedVersion: 1 } })),
     demoState: mockAction(DemoStateGet, () => ({
       state: {

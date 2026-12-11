@@ -55,7 +55,7 @@ describe('session after saving', () => {
     const { h } = await start('/store/settings/user?lja=2&cga=users&usa=1');
     const shell = shellOf(h);
     expect(shell.unitId).toBe(2);
-    const updateUser = mockAction(UserUpdate, (action) => ({ user: { ...USERS[0]!, ...(action.body as object), id: 1 } }));
+    const updateUser = mockAction(UserUpdate, (action) => ({ user: { ...USERS[0]!, ...action.fields, id: 1 } }));
     const changed = sessionAfter((s) => {
       s.user.name = 'Ana R. Lima';
       s.user.unitIds = [1];
@@ -68,9 +68,7 @@ describe('session after saving', () => {
     dialog.onSyncUnit(2, false);
     await dialog.onSave();
     await h.settle();
-    expect(updateUser).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ name: 'Ana R. Lima', unitIds: [1] }) }),
-    );
+    expect(updateUser).toHaveBeenCalledWith(expect.objectContaining({ id: 1, fields: expect.objectContaining({ name: 'Ana R. Lima', unitIds: [1] }) }));
     expect(shell.userLabel).toBe('Ana R. Lima · Gerente');
     expect(shell.units.map((unit) => unit.id)).toEqual([1]);
     expect(shell.unitId).toBe(1);
@@ -85,7 +83,7 @@ describe('session after saving', () => {
     const { h } = await start('/store/settings/user?cga=users&usa=1');
     const shell = shellOf(h);
     const menuBefore = shell.menu;
-    mockAction(UserUpdate, (action) => ({ user: { ...USERS[0]!, ...(action.body as object), id: 1 } }));
+    mockAction(UserUpdate, (action) => ({ user: { ...USERS[0]!, ...action.fields, id: 1 } }));
     const changed = sessionAfter((s) => (s.user.profile = 'receptionist'));
     mockAction(SessionGet, () => ({ session: changed }));
     const dialog = h.scope.dialog as SettingsUserScope;

@@ -104,7 +104,7 @@ describe('building the request', () => {
   });
 
   it('body built field by field by the fluent methods', () => {
-    const request = new UnitUpdate().id(3).name('Centro').monthlyGoal(100).request();
+    const request = new UnitUpdate({ id: 3, fields: { name: 'Centro', monthlyGoal: 100 } }).request();
     expect(request).toEqual({ method: 'PUT', path: '/units/3', body: { name: 'Centro', monthlyGoal: 100 }, accept: 'json' });
   });
 
@@ -135,7 +135,7 @@ describe('sending and Outcome', () => {
 
   it('JSON body with Content-Type; no session, no Authorization; default HttpClient base', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify({ token: 't', user: {}, units: [] })));
-    const { session } = await new SessionCreate().login('ana').password('petshop').run({});
+    const { session } = await new SessionCreate({ fields: { login: 'ana', password: 'petshop' } }).run({});
     expect(session.token).toBe('t');
     expect(calls[0]!.url).toBe('/api/session');
     expect(calls[0]!.init.body).toBe('{"login":"ana","password":"petshop"}');
@@ -164,11 +164,7 @@ describe('RestError', () => {
       () =>
         new Response(JSON.stringify({ code: 'credentials', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' }), { status: 401 }),
     );
-    const failure = await new SessionCreate()
-      .login('ana')
-      .password('x')
-      .run({})
-      .catch((caught: unknown) => caught);
+    const failure = await new SessionCreate({ fields: { login: 'ana', password: 'x' } }).run({}).catch((caught: unknown) => caught);
     expect(failure).toBeInstanceOf(RestError);
     const error = failure as RestError;
     expect(error.status).toBe(401);
@@ -208,7 +204,7 @@ describe('RestError', () => {
     const seen: [number, string | undefined][] = [];
     HttpClient.INSTANCE.onFailure = (error, session) => seen.push([error.status, session.token]);
     try {
-      await expect(new UserGet().id(1).run({ token: 'old' })).rejects.toBeInstanceOf(RestError);
+      await expect(new UserGet({ id: 1 }).run({ token: 'old' })).rejects.toBeInstanceOf(RestError);
     } finally {
       HttpClient.INSTANCE.onFailure = undefined;
     }

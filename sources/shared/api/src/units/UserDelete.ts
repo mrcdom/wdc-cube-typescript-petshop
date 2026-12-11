@@ -4,28 +4,22 @@
  * `DELETE /users/:id` — deletes a user without future visits (not oneself). Managers only. 204.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { UnitErrors } from './unit_types';
 
 /** Deletes a user. */
-export class UserDelete extends RestAction<UserDelete.Outcome> {
+export class UserDelete extends RestAction<UserDelete.Outcome, UserDelete> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/users/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<UserDelete.Outcome> = Reply.empty();
 
+  // prettier-ignore
   /** The user. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): UserDelete.Outcome {
-    return this.decoded(reply, {});
-  }
-
-  override encode(outcome: UserDelete.Outcome): RestResponse {
-    return { status: outcome.status };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace UserDelete {

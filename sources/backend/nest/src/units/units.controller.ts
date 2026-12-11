@@ -3,30 +3,28 @@
  *
  * `/units` (subject `units`; see `units.module.ts`).
  */
-import { Body, Controller, Get, Param, Put } from '@nestjs/common';
+import { Controller, Get, Put } from '@nestjs/common';
 import { UnitGet, UnitQuery, UnitUpdate } from 'petshop-shared-api';
 import { UnitGetResource, UnitQueryResource, UnitUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute } from '../actions';
-import { IdPipe } from '../pipes';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('units')
 export class UnitsController {
   @Get()
   @Action(UnitQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new UnitQueryResource(deps), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UnitQueryResource(deps), session, input);
   }
 
   @Get(':id')
   @Action(UnitGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new UnitGetResource(deps).id(id), session);
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UnitGetResource(deps), session, input);
   }
 
   @Put(':id')
   @Action(UnitUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    // the body goes as it came (the Resource checks that it is an object and validates the fields)
-    return execute(new UnitUpdateResource(deps).id(id).changes(body as UnitUpdate.Fields), session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UnitUpdateResource(deps), session, input);
   }
 }

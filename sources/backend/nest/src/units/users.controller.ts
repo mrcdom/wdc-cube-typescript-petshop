@@ -3,7 +3,7 @@
  *
  * `/users` (subject `units`; see `units.module.ts`).
  */
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import { UserCreate, UserDelete, UserGet, UserQuery, UserUpdate } from 'petshop-shared-api';
 import {
   UserCreateResource,
@@ -14,38 +14,37 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute } from '../actions';
-import { IdPipe } from '../pipes';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('users')
 export class UsersController {
   @Get()
   @Action(UserQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new UserQueryResource(deps), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UserQueryResource(deps), session, input);
   }
 
   @Get(':id')
   @Action(UserGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new UserGetResource(deps).id(id), session);
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UserGetResource(deps), session, input);
   }
 
   @Post()
   @Action(UserCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new UserCreateResource(deps).fields(body as UserCreate.Fields), session);
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UserCreateResource(deps), session, input);
   }
 
   @Put(':id')
   @Action(UserUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new UserUpdateResource(deps).id(id).fields(body as UserUpdate.Fields), session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UserUpdateResource(deps), session, input);
   }
 
   @Delete(':id')
   @Action(UserDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new UserDeleteResource(deps).id(id), session);
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UserDeleteResource(deps), session, input);
   }
 }

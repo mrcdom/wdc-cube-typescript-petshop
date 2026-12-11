@@ -6,38 +6,22 @@
  *   const { session } = await new SessionCreate().login('ana').password('petshop').run({ locale: 'pt-BR' });
  */
 import { RestAction } from '../rest_action';
-import { type RestOutcome, type RestProfiles, type RestReply, type RestResponse, type RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { lenient } from '../codecs/index';
+import { type RestOutcome, type RestProfiles, type RestRoute } from '../rest_types';
 import { restError } from '../rest_error';
 import { SessionErrors, type SignInRequest, type UserSession } from './session_types';
 
 /** Log in. */
-export class SessionCreate extends RestAction<SessionCreate.Outcome> {
+export class SessionCreate extends RestAction<SessionCreate.Outcome, SessionCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/session' };
   static override readonly profiles: RestProfiles = 'public';
+  static override readonly reply: Reply<SessionCreate.Outcome> = Reply.body('session');
 
-  /** Both fields at once (replaces the body). */
-  fields(fields: SessionCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  /** Login (the server ignores case and surrounding spaces). */
-  login(login: string): this {
-    return this.bodyField('login', login);
-  }
-
-  /** Password. */
-  password(password: string): this {
-    return this.bodyField('password', password);
-  }
-
-  protected override decode(reply: RestReply): SessionCreate.Outcome {
-    return this.decoded(reply, { session: reply.body as UserSession });
-  }
-
-  override encode(outcome: SessionCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.session };
-  }
+  // prettier-ignore
+  /** Login (case and surrounding spaces ignored) and password. */
+  @body(lenient) fields!: SessionCreate.Fields;
 }
 
 export namespace SessionCreate {

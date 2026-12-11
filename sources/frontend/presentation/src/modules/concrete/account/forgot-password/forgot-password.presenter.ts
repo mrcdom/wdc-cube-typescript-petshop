@@ -42,7 +42,7 @@ export class ForgotPasswordPresenter extends CubePresenter<RootPresenter, Forgot
     if (!this.scope.canSend) return;
     this.scope.busy = true;
     try {
-      await new SessionRecover().login(this.scope.login.trim()).run(apiSession());
+      await new SessionRecover({ fields: { login: this.scope.login.trim() } }).run(apiSession());
       this.scope.message = t('account.sent', { login: this.scope.login.trim() });
     } finally {
       this.scope.busy = false;

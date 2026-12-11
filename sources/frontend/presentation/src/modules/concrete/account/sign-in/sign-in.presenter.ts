@@ -44,7 +44,7 @@ export class SignInPresenter extends CubePresenter<RootPresenter, SignInScope> {
     this.scope.error = undefined;
     this.scope.busy = true;
     try {
-      const { session } = await new SessionCreate().login(this.scope.login.trim()).password(this.scope.password).run(apiSession());
+      const { session } = await new SessionCreate({ fields: { login: this.scope.login.trim(), password: this.scope.password } }).run(apiSession());
       HttpClient.INSTANCE.token = session.token;
       this.scope.password = '';
       this.app.applySession(session);

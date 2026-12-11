@@ -31,7 +31,7 @@ describe('sign-in', () => {
     await signIn.onSignIn();
     await h.settle();
 
-    expect(request).toHaveBeenCalledWith(expect.objectContaining({ body: { login: 'ana', password: 'petshop' } }));
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ fields: { login: 'ana', password: 'petshop' } }));
     expect(h.history.token).toBe('/store/schedule?aga=2026-12-04&agb=week');
     const schedule = screenOf(h) as ScheduleScope;
     expect(schedule).toBeInstanceOf(ScheduleScope);
@@ -86,7 +86,7 @@ describe('password recovery', () => {
     const recover = mockAction(SessionRecover, () => ({}));
     await forgot.onSend();
     await h.settle();
-    expect(recover).toHaveBeenCalledWith(expect.objectContaining({ body: { login: 'bruno' } }));
+    expect(recover).toHaveBeenCalledWith(expect.objectContaining({ fields: { login: 'bruno' } }));
     expect(forgot.message).toContain('bruno');
 
     await forgot.onBack();

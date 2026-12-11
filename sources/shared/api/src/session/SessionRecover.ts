@@ -5,32 +5,21 @@
  * came). Public. 204.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { lenient } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import { SessionErrors } from './session_types';
 
 /** Recover the password. */
-export class SessionRecover extends RestAction<SessionRecover.Outcome> {
+export class SessionRecover extends RestAction<SessionRecover.Outcome, SessionRecover> {
   static override readonly route: RestRoute = { method: 'POST', path: '/session/recover' };
   static override readonly profiles: RestProfiles = 'public';
+  static override readonly reply: Reply<SessionRecover.Outcome> = Reply.empty();
 
+  // prettier-ignore
   /** The login of whoever forgot the password. */
-  login(login: string): this {
-    return this.bodyField('login', login);
-  }
-
-  /** The whole body (replaces whatever is there). */
-  fields(fields: SessionRecover.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): SessionRecover.Outcome {
-    return this.decoded(reply, {});
-  }
-
-  override encode(outcome: SessionRecover.Outcome): RestResponse {
-    return { status: outcome.status };
-  }
+  @body(lenient) fields!: SessionRecover.Fields;
 }
 
 export namespace SessionRecover {

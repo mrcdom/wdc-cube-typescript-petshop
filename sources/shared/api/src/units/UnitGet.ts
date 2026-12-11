@@ -4,26 +4,20 @@
  * `GET /units/:id` — a unit. Nonexistent: `UnitErrors.UnitNotFound` (404).
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import type { Unit } from './unit_types';
 
 /** A unit. */
-export class UnitGet extends RestAction<UnitGet.Outcome> {
+export class UnitGet extends RestAction<UnitGet.Outcome, UnitGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/units/:id' };
+  static override readonly reply: Reply<UnitGet.Outcome> = Reply.body('unit');
 
+  // prettier-ignore
   /** The unit. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): UnitGet.Outcome {
-    return this.decoded(reply, { unit: reply.body as Unit });
-  }
-
-  override encode(outcome: UnitGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.unit };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace UnitGet {

@@ -9,7 +9,7 @@
  */
 import { UnitUpdate } from 'petshop-shared-api';
 import { int, str } from '../../validate';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findUnit, readHolidays, readHours } from './unit_mapping';
 import { unitById } from '../shared-data';
@@ -25,8 +25,8 @@ export class UnitUpdateResource extends UnitUpdate {
 
   override async run(session: ServerSession): Promise<UnitUpdate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const id = pathId(this.pathParams['id']);
-    const body = objectBody(this.body);
+    const id = this.id;
+    const body = this.fields;
     const unit = await findUnit(caller, id);
     if (!caller.user.unitIds.includes(unit.id)) throw fail(UnitUpdate.Errors.NotYourUnit, 'request.notYourUnit');
     // absent fields stay as they are

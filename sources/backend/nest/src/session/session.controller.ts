@@ -6,7 +6,7 @@
  * form and returns the Outcome as the response (`execute`). Profiles and public route come from the action
  * (`@Action`).
  */
-import { Body, Controller, Delete, Get, Module, Post } from '@nestjs/common';
+import { Controller, Delete, Get, Module, Post } from '@nestjs/common';
 import { SessionCreate, SessionDelete, SessionGet, SessionRecover } from 'petshop-shared-api';
 import {
   SessionCreateResource,
@@ -16,33 +16,32 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('session')
 export class SessionController {
   @Post()
   @Action(SessionCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    // the body goes as it came: the Resource reads it leniently (malformed = empty = 422)
-    return execute(new SessionCreateResource(deps).fields(body as SessionCreate.Fields), session);
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SessionCreateResource(deps), session, input);
   }
 
   @Get()
   @Action(SessionGet)
-  current(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new SessionGetResource(deps), session);
+  current(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SessionGetResource(deps), session, input);
   }
 
   @Delete()
   @Action(SessionDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new SessionDeleteResource(deps), session);
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SessionDeleteResource(deps), session, input);
   }
 
   @Post('recover')
   @Action(SessionRecover)
-  recover(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new SessionRecoverResource(deps).fields(body as SessionRecover.Fields), session);
+  recover(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SessionRecoverResource(deps), session, input);
   }
 }
 

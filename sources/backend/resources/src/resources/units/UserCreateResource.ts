@@ -8,8 +8,8 @@ import { PROFILES, UserCreate } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { hueOf, initialsOf } from 'petshop-backend-domain';
-import { oneOf, str } from '../../validate';
-import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
+import { oneOf, received, str } from '../../validate';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { passwordHash } from '../session/credentials';
 import { userBeanOf, userOf } from '../shared-data';
@@ -26,7 +26,7 @@ export class UserCreateResource extends UserCreate {
   override async run(session: ServerSession): Promise<UserCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const name = str(body, 'name', { label: 'name', min: 3, max: 60 });
     const login = str(body, 'login', { label: 'login', min: 3, max: 20, pattern: /^[a-z0-9._-]+$/ }).toLowerCase();
     // prettier-ignore

@@ -5,28 +5,22 @@
  * created user.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { UnitErrors, type User, type UserDraft } from './unit_types';
 
 /** Adds a user. */
-export class UserCreate extends RestAction<UserCreate.Outcome> {
+export class UserCreate extends RestAction<UserCreate.Outcome, UserCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/users' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<UserCreate.Outcome> = Reply.body('user');
 
-  /** The user fields (`login` required here); replaces the body. */
-  fields(fields: UserCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): UserCreate.Outcome {
-    return this.decoded(reply, { user: reply.body as User });
-  }
-
-  override encode(outcome: UserCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.user };
-  }
+  // prettier-ignore
+  /** The user fields (`login` required here). */
+  @body(object) fields!: UserCreate.Fields;
 }
 
 export namespace UserCreate {

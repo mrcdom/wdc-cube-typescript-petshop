@@ -7,7 +7,7 @@
  */
 import { SessionCreate } from 'petshop-shared-api';
 import { fetchOne, UserCriteria } from 'petshop-backend-domain';
-import { fail, lenientBody, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { checkPassword, newToken } from './credentials';
 import { sessionOf } from './session_mapping';
@@ -21,7 +21,7 @@ export class SessionCreateResource extends SessionCreate {
   override async run(_session: ServerSession): Promise<SessionCreate.Outcome> {
     const { repo } = this.deps;
     // the action's own validation: both fields, as text
-    const input = lenientBody(this.body);
+    const input = this.fields;
     if (typeof input['login'] !== 'string' || typeof input['password'] !== 'string') {
       throw fail(SessionCreate.Errors.CredentialsRequired, 'session.credentialsRequired');
     }

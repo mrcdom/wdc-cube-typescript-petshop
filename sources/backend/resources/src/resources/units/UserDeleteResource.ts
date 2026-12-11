@@ -8,7 +8,7 @@ import { UserDelete } from 'petshop-shared-api';
 import { fetchAll, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { absMinutes } from 'petshop-backend-domain/util/dates';
-import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findUser } from './unit_mapping';
 
@@ -22,7 +22,7 @@ export class UserDeleteResource extends UserDelete {
   override async run(session: ServerSession): Promise<UserDelete.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
-    const user = await findUser(caller, pathId(this.pathParams['id']));
+    const user = await findUser(caller, this.id);
     if (user.id === caller.user.id) throw fail(UserDelete.Errors.DeleteSelf, 'units.deleteSelf');
     const now = absMinutes(repo.context.now());
     // prettier-ignore

@@ -5,32 +5,23 @@
  * only themselves (name and password). Nobody changes their own profile. Returns the saved user.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { UnitErrors, type User, type UserDraft } from './unit_types';
 
 /** Changes a user. */
-export class UserUpdate extends RestAction<UserUpdate.Outcome> {
+export class UserUpdate extends RestAction<UserUpdate.Outcome, UserUpdate> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/users/:id' };
+  static override readonly reply: Reply<UserUpdate.Outcome> = Reply.body('user');
 
+  // prettier-ignore
   /** The user. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The fields to save (absent ones stay as they are; `login` is ignored); replaces the body. */
-  fields(fields: UserUpdate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): UserUpdate.Outcome {
-    return this.decoded(reply, { user: reply.body as User });
-  }
-
-  override encode(outcome: UserUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.user };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The fields to save (absent ones stay as they are; `login` is ignored). */
+  @body(object)   fields!: UserUpdate.Fields;
 }
 
 export namespace UserUpdate {

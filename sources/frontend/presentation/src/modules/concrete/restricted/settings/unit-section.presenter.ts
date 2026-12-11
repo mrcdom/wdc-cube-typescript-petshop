@@ -29,7 +29,7 @@ export class UnitSection extends SectionPresenter<UnitSectionScope> {
   }
 
   protected async fetch() {
-    return (await new UnitGet().id(this.owner.unitId).run(apiSession())).unit;
+    return (await new UnitGet({ id: this.owner.unitId }).run(apiSession())).unit;
   }
 
   protected fill(data: unknown): void {
@@ -49,7 +49,7 @@ export class UnitSection extends SectionPresenter<UnitSectionScope> {
     this.scope.saving = true;
     let saved = false;
     try {
-      const { unit } = await new UnitUpdate().id(this.owner.unitId).name(name).monthlyGoal(goal).run(apiSession());
+      const { unit } = await new UnitUpdate({ id: this.owner.unitId, fields: { name, monthlyGoal: goal } }).run(apiSession());
       this.fill(unit);
       this.say(t('settings.unit.saved'));
       saved = true;
