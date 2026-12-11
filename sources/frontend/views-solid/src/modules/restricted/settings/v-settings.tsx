@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Configurações: a lista de seções à esquerda e a seção ativa à direita. As seções já visitadas ficam montadas
  * (escondidas), como o deck da apresentação: voltar a uma seção encontra o que foi digitado. Seções: dados da

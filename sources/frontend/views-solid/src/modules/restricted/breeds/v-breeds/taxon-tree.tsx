@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { createSignal, For, Show, type Element } from 'solid-js';
 import { type TaxonNode } from 'petshop-frontend-presentation/breeds';

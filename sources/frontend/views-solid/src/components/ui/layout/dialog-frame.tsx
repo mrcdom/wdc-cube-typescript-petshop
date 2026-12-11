@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Quadro de diálogo.
+ * Dialog frame.
  */
 import { Dialog as KDialog } from '@kobalte/core/dialog';
 import { Show, type Element } from 'solid-js';
@@ -10,7 +10,7 @@ import { Icon } from '../icon/icon';
 
 export type DialogFrameProps = {
   title: string;
-  /** Pedido de fechar (Esc, clique fora, "X"). Quem fecha de fato é o presenter, limpando o slot. */
+  /** Close request (Esc, click outside, "X"). Who actually closes is the presenter, clearing the slot. */
   onClose: () => void;
   size?: 'sm' | 'md' | 'lg';
   footer?: Element;
@@ -19,8 +19,8 @@ export type DialogFrameProps = {
 };
 
 /**
- * Quadro de diálogo: sempre aberto enquanto existe. O diálogo é o espelho de um slot — aparece quando o scope é
- * publicado e some quando o slot é limpo —, então aqui não há estado de aberto/fechado.
+ * Dialog frame: always open while it exists. The dialog mirrors a slot — it appears when the scope is
+ * published and goes away when the slot is cleared —, so there is no open/closed state here.
  */
 export function DialogFrame(props: DialogFrameProps): Element {
   return (

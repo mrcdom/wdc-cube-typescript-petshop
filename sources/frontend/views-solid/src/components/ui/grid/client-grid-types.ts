@@ -1,24 +1,24 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Tipos da grade com os dados no cliente.
+ * Types of the grid with client-side data.
  */
 import { type Element } from 'solid-js';
 
 export type ClientColumn<T> = {
   id: string;
   header: string;
-  /** O valor cru da célula: filtra, ordena, agrupa e soma. */
+  /** The raw cell value: filters, sorts, groups and sums. */
   value: (row: T) => string | number;
-  /** O desenho da célula (padrão: o valor formatado). */
+  /** The cell rendering (default: the formatted value). */
   cell?: (row: T) => Element;
-  /** Formata um número (célula, grupo e total). */
+  /** Formats a number (cell, group and total). */
   format?: (value: number) => string;
   align?: 'left' | 'right' | 'center';
   width?: string;
-  /** Sem filtro nem ordem (coluna de ações). */
+  /** No filter or sorting (actions column). */
   plain?: boolean;
-  /** Soma nos grupos e no rodapé. */
+  /** Sum in the groups and the footer. */
   sum?: boolean;
 };
 
@@ -26,7 +26,7 @@ export type ClientGridProps<T> = {
   columns: readonly ClientColumn<T>[];
   rows: readonly T[];
   rowKey: (row: T) => string | number;
-  /** Id da coluna que agrupa (vazio: lista plana). */
+  /** Id of the grouping column (empty: flat list). */
   groupBy?: string | undefined;
   loading?: boolean;
   error?: string | undefined;
@@ -35,7 +35,7 @@ export type ClientGridProps<T> = {
   rowClass?: (row: T) => string | undefined;
   class?: string;
   ariaLabel?: string;
-  /** Altura de cada linha, em px (a rolagem virtual precisa dela fixa). */
+  /** Height of each row, in px (virtual scrolling needs it fixed). */
   rowHeight?: number;
 };
 

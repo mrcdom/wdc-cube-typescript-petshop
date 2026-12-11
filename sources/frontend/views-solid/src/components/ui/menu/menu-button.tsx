@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Menu de ações (botão que abre uma lista).
+ * Action menu (button that opens a list).
  */
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { For, type Element } from 'solid-js';
 
 export type MenuAction = { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean };
 
-/** Botão de menu ("Ações ▾") com as ações. */
+/** Menu button ("Actions ▾") with the actions. */
 export function MenuButton(props: { label: string; actions: readonly MenuAction[]; ariaLabel?: string; class?: string }): Element {
   return (
     <DropdownMenu gutter={4} placement="bottom-end">

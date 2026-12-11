@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cabeçalho de página.
+ * Page header.
  */
 import { Show, type Element } from 'solid-js';
 
-/** Cabeçalho de página: título, subtítulo e ações à direita. */
+/** Page header: title, subtitle and actions on the right. */
 export function PageHeader(props: { title: string; subtitle?: string | undefined; actions?: Element; children?: Element }): Element {
   return (
     <header class="page-header">

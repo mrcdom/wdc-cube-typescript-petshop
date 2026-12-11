@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Fornecedores: lista paginada, ficha (dados, contatos, pedidos) e o pedido de compra (diálogo).
  */

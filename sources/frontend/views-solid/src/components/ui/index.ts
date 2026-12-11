@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Componentes de interface próprios (sobre o Kobalte). Cada componente tem o seu CSS ao lado; aqui eles entram
- * numa ordem só, a da cascata (regras de um podem depender de outro vir antes).
+ * Our own interface components (on top of Kobalte). Each component has its CSS next to it; here they come in
+ * a single order, the cascade's (rules of one may depend on another coming first).
  */
 import './icon/icon.css';
 import './form/button.css';

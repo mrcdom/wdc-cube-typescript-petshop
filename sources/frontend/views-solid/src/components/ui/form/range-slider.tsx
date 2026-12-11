@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Faixa com duas alças.
+ * Range with two thumbs.
  */
 import { Slider as KSlider } from '@kobalte/core/slider';
 import { createSignal, Show, type Element } from 'solid-js';
@@ -12,16 +12,16 @@ export type RangeSliderProps = {
   min: number;
   max: number;
   step?: number;
-  /** A faixa em uso. */
+  /** The range in use. */
   value: { min: number; max: number };
-  /** Texto da faixa (vem do scope, igual ao do chip do filtro). */
+  /** Range text (comes from the scope, the same as the filter chip's). */
   valueLabel?: string;
-  /** Faixa escolhida, ao soltar o controle. */
+  /** Picked range, when the control is released. */
   onCommit: (range: { min: number; max: number }) => void;
   class?: string;
 };
 
-/** Faixa com duas alças. Enquanto arrasta, só a view muda; ao soltar, pede a faixa nova. */
+/** Range with two thumbs. While dragging, only the view changes; on release, it asks for the new range. */
 export function RangeSlider(props: RangeSliderProps): Element {
   const [dragging, setDragging] = createSignal<number[] | undefined>();
   const shown = () => dragging() ?? [props.value.min, props.value.max];

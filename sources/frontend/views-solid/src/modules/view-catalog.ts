@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O catálogo de views: chama o `registerViews` de cada módulo. Scope sem view registrada cai na
  * reserva visível do Slot ("Não abriu") — é o mapa do que falta portar.

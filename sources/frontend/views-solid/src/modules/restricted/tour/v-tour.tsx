@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Boas-vindas: o conteúdo do diálogo (o quadro e o título são da raiz). Páginas com ícone, título e parágrafos,
  * e a navegação entre elas.

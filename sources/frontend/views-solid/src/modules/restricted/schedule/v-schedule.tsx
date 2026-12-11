@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Agenda: navegação de datas, Dia/Semana, filtros, minicalendário, legendas, faixa de hospedagem, colunas
  * (profissionais no dia, dias na semana) com os cartões posicionados pelo horário; arrastar um cartão para

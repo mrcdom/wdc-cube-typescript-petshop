@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Caixa: o dia escolhido, os passos do dia (abrir → receber → fechar) como passos verticais, os quadros de
  * valores, sangrias e suprimentos, os últimos dias; os diálogos de sangria/suprimento e do fechamento

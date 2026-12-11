@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Views dos componentes da apresentação usados por várias telas: endereço com CEP, seletor de tutor e o cartão
- * de pet.
+ * Views of the presentation components used by several screens: address with CEP, customer picker and the pet
+ * card.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { AddressFormScope, CustomerPickerScope, PeriodPickerScope, ProductPickerScope } from 'petshop-frontend-presentation/components';
@@ -20,7 +20,7 @@ export { ProductPickerView } from './v-shared/v-product-picker';
 export { PeriodPickerView } from './v-shared/v-period-picker';
 export { PetCardView } from './v-shared/v-pet-card';
 
-/** Registra as views dos componentes compartilhados. */
+/** Registers the views of the shared components. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(AddressFormScope, AddressFormView);
   rv(CustomerPickerScope, CustomerPickerView);

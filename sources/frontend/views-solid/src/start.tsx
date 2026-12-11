@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Partida do pet shop, comum aos aplicativos: instrumentação dos scopes, serviços da plataforma, catálogo de
  * views e a raiz do wdc-cube. Onde a API mora é do aplicativo: o autocontido a sobe num service worker, o SPA fala

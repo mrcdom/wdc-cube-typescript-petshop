@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Campanhas: filtro por situação e os cartões com banner; o editor (diálogo) com as abas Conteúdo (título e
  * e-mail no editor rico), Público (filtros, total, amostra e quem recebe o teste) e Prévia.

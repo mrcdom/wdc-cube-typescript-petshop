@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Paginação das listas paginadas no servidor.
+ * Pagination of the server-paginated lists.
  */
 import { type Element } from 'solid-js';
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
@@ -15,7 +15,7 @@ export type PaginationProps = {
   disabled?: boolean;
 };
 
-/** Paginação: "1–25 de 2.400" e primeira / anterior / página x de y / próxima / última. */
+/** Pagination: "1–25 of 2,400" and first / previous / page x of y / next / last. */
 export function Pagination(props: PaginationProps): Element {
   const pages = () => Math.max(1, Math.ceil(props.total / props.pageSize));
   const from = () => (props.total === 0 ? 0 : (props.page - 1) * props.pageSize + 1);

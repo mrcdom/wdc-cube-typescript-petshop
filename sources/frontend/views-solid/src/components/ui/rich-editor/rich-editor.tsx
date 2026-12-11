@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Editor de texto rico (Tiptap), carregado sob demanda: o Tiptap e o ProseMirror só são baixados na primeira vez
- * que uma tela abre o editor (prontuário, campanha).
+ * Rich text editor (Tiptap), loaded on demand: Tiptap and ProseMirror are only downloaded the first time
+ * a screen opens the editor (medical note, campaign).
  */
 import { lazy, Loading, type Element } from 'solid-js';
 
@@ -16,7 +16,7 @@ export type RichEditorProps = {
 
 const RichEditorImpl = lazy(() => import('./rich-editor-impl'));
 
-/** O editor; enquanto o Tiptap chega (só na primeira vez), um espaço reservado. */
+/** The editor; while Tiptap arrives (only the first time), a placeholder. */
 export function RichEditor(props: RichEditorProps): Element {
   return (
     <Loading fallback={<div class="rich lazy-loading" aria-busy="true" />}>

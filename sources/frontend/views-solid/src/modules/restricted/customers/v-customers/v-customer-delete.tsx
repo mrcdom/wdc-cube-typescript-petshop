@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Match, Show, Switch, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';

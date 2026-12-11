@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A porta da loja: entrar e recuperar a senha. Um cartão central sobre o fundo da marca.
  */

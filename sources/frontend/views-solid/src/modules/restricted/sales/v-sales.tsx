@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vendas: filtros (período, vendedor, forma de pagamento), grade paginada no servidor, exportação CSV e o detalhe
  * da venda em diálogo, com o recibo.

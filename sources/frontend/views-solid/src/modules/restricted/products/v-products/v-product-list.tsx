@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Collapsible } from '@kobalte/core/collapsible';
 import { For, Show, type Element } from 'solid-js';

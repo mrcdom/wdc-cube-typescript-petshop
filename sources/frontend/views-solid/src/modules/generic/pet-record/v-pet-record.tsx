@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Ficha do pet (genérica: aberta em Pets e dentro da ficha do tutor). O cabeçalho e as abas; cada aba é um scope
  * próprio, desenhado abaixo.

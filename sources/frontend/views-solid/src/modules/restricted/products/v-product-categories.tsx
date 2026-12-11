@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Modelo de categorias: a árvore à esquerda, o editor de grafo (Cytoscape.js) no meio (ramo da categoria em foco ou catálogo
  * inteiro; arrastar de um conceito a outro relaciona, duplo clique renomeia, botão direito abre o menu,

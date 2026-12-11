@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type ChartNode } from 'petshop-frontend-presentation/reports';
 import { cssVar } from '../../../../components/ui';

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Painel: seletor de período e a pilha de cartões reordenáveis (↑ ↓ ✕). Cada tipo de cartão é um scope com a sua
  * view; a moldura (título e as ações de arrumar) é comum. Ocupação em mostrador, meta em anel, faturamento em

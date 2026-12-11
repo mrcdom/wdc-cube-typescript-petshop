@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * PDV: busca de item (F2), porte, atalhos de serviço, carrinho com quantidade e desconto editáveis, totais;
  * os diálogos de pagamento (com a janela de autorização) e de recibo (com impressão).

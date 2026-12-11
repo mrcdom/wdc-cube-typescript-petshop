@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Produtos: a lista (árvore de categorias, nuvem de tags, busca, filtros avançados com faixa de preço e
  * estoque, chips dos filtros em uso, grade paginada no servidor), a ficha do produto (dados e estoque por

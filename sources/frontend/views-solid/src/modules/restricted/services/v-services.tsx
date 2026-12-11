@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Serviços: abas por categoria, reajuste percentual, tabela de duração e preços por porte editada célula a
  * célula (duplo clique), com as alterações pendentes destacadas até gravar; e o diálogo de serviço novo.

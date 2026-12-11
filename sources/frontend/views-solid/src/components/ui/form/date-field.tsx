@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campo de data.
+ * Date field.
  */
 import { Show, type Element } from 'solid-js';
 
 export type DateFieldProps = {
   label?: string;
-  /** Data ISO (`aaaa-mm-dd`) ou vazio. */
+  /** ISO date (`yyyy-mm-dd`) or empty. */
   value: string;
   onChange: (date: Date | null) => void;
   max?: string;
@@ -17,7 +17,7 @@ export type DateFieldProps = {
   class?: string;
 };
 
-/** Data: o seletor nativo do navegador (acessível e localizado), devolvendo `Date` ao meio-dia local. */
+/** Date: the browser's native picker (accessible and localized), returning a `Date` at local noon. */
 export function DateField(props: DateFieldProps): Element {
   return (
     <label class={['field', props.class]} data-invalid={props.error ? '' : undefined}>

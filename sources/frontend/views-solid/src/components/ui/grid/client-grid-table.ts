@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * As peças do TanStack Table que a `ClientGrid` usa: as funcionalidades ligadas, o filtro de coluna e a ordem.
+ * The TanStack Table pieces the `ClientGrid` uses: the enabled features, the column filter and the sort order.
  */
 import {
   aggregationFn_sum,
@@ -19,13 +19,13 @@ import {
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings';
 import { I18n } from 'petshop-frontend-presentation/i18n';
 
-/** Texto sem acento e sem caixa, para o filtro. */
+/** Text without accents and case, for the filter. */
 function plainText(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 /**
- * Filtro de coluna: texto contém; nas numéricas aceita também `>10`, `<=3`, `=0`.
+ * Column filter: text contains; numeric ones also accept `>10`, `<=3`, `=0`.
  */
 export function matcher(filter: string): (value: string | number) => boolean {
   const text = filter.trim();
@@ -56,6 +56,6 @@ export const features = tableFeatures({
   aggregationFns: { sum: aggregationFn_sum },
 });
 
-/** Ordem: números pelo valor, textos pelo português. */
+/** Sort order: numbers by value, text by Portuguese collation. */
 export const compare = (x: unknown, y: unknown) =>
   typeof x === 'number' && typeof y === 'number' ? x - y : I18n.INSTANCE.compare(String(x ?? ''), String(y ?? ''));

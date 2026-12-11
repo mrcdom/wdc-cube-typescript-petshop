@@ -3,20 +3,20 @@ import { defineConfig, searchForWorkspaceRoot } from 'vite';
 
 export default defineConfig(({ mode }) => ({
   plugins: [solid()],
-  // os arquivos públicos (mapa, ícone) são das views, comuns aos dois aplicativos
+  // the public files (map, icon) belong to the views, shared by both applications
   publicDir: '../views-solid/public',
-  // GitHub Pages serve o projeto em `/<repo>/`; em desenvolvimento, na raiz.
+  // GitHub Pages serves the project at `/<repo>/`; in development, at the root.
   base: process.env.PUBLIC_BASE_PATH ?? '/',
-  // O Logger do wdc-cube liga debug/info com NODE_ENV === 'development'.
+  // The wdc-cube Logger turns debug/info on when NODE_ENV === 'development'.
   define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
   server: {
     host: '127.0.0.1',
     port: 5181,
     strictPort: true,
-    // O service worker de desenvolvimento é /src/sw.ts, servido como módulo; o cabeçalho deixa o
-    // escopo dele ser a raiz do site, e não /src/.
+    // The development service worker is /src/sw.ts, served as a module; the header lets its
+    // scope be the site root, and not /src/.
     headers: { 'Service-Worker-Allowed': '/' },
-    // o framework de persistência (wdc-framework-*) vem por link local, de fora deste repositório
+    // the persistence framework (wdc-framework-*) comes through a local link, from outside this repository
     fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../../../../wdc-cube-typescript/libs'] },
   },
   build: { outDir: 'build', sourcemap: true },

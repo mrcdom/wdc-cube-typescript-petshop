@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Estoque: indicadores, agrupamento e "só com alerta"; grade no cliente com filtros por coluna, grupos com
  * soma, totais e ações por linha. Diálogos de movimento (entrada, saída, ajuste) e de inventário.

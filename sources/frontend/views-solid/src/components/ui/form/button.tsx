@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Botão sobre o Kobalte. A ação é do scope.
+ * Button on top of Kobalte. The action belongs to the scope.
  */
 import { Button as KButton } from '@kobalte/core/button';
 import { Show, type Element } from 'solid-js';
@@ -21,7 +21,7 @@ export type ButtonProps = {
   children?: Element;
 };
 
-/** Botão. A ação é do scope (`onClick={() => void scope.onX()}`). */
+/** Button. The action belongs to the scope (`onClick={() => void scope.onX()}`). */
 export function Button(props: ButtonProps): Element {
   return (
     <KButton

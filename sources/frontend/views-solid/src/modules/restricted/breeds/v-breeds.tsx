@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Raças: a árvore espécie → grupo → raça (com contagens), a árvore radial centrada no nó escolhido (clicar num
  * nó o traz ao centro; o caminho acima volta) e o painel da raça em foco.

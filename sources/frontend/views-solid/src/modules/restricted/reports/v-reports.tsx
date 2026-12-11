@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Relatórios: abas (cada uma um scope filho) e o seletor de período. Vendas (linhas por unidade, pizza de
  * formas de pagamento, barras de vendedores), Unidades (mapa do Brasil por estado, malha do IBGE, + tabela),

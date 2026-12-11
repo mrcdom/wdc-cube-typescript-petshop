@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
-// O service worker do build: um arquivo clássico (IIFE), `sw.js` na raiz do `base`, ao lado do
-// index.html (o worker em módulo ainda não vale em todos os navegadores).
+// The build's service worker: a classic file (IIFE), `sw.js` at the root of `base`, next to
+// index.html (module workers are not yet supported in every browser).
 export default defineConfig(({ mode }) => ({
   define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
   build: {

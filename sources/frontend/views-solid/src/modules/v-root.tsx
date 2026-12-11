@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A raiz: o corpo (a porta ou a casca) e as camadas modais — o diálogo-place e, por cima, o aviso.
  */

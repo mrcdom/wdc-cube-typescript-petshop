@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O slot com uma reserva visível: um scope sem view registrada diz na tela o que falta, em vez de
- * deixar a área em branco.
+ * The slot with a visible fallback: a scope with no registered view says on screen what is missing, instead of
+ * leaving the area blank.
  */
 import type { Element } from 'solid-js';
 import type { Scope } from 'wdc-cube';
@@ -21,7 +21,7 @@ function MissingView(props: { scope: Scope }): Element {
   );
 }
 
-/** Desenha a view do scope (ou a reserva visível, se não houver view). */
+/** Renders the scope's view (or the visible fallback, if there is no view). */
 export function Slot(props: { scope?: Scope | null | undefined }): Element {
   return <ViewSlot scope={props.scope ?? null} fallback={props.scope ? <MissingView scope={props.scope} /> : null} />;
 }

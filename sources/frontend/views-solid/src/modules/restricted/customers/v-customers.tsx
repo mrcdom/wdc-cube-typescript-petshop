@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Tutores: lista paginada no servidor, ficha com abas (dados, pets, histórico), novo tutor e exclusão.
  */

@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Grupo de opções (rádio).
+ * Option group (radio).
  */
 import { RadioGroup as KRadioGroup } from '@kobalte/core/radio-group';
 import { For, Show, type Element } from 'solid-js';
 
 export type ChoiceOption = { value: string; label: string };
 
-/** Grupo de rádios em linha. */
+/** Inline radio group. */
 export function RadioGroup(props: {
   label?: string;
   options: readonly ChoiceOption[];

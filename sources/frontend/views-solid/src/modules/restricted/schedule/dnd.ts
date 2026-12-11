@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Arrastar um atendimento para outra coluna ou outro horário, com o `@atlaskit/pragmatic-drag-and-drop`
  * (Apache-2.0): agnóstico de framework, liga-se aos elementos do DOM e avisa por callbacks — o mesmo padrão do

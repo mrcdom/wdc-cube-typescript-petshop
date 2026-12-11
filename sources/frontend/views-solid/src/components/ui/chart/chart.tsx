@@ -1,19 +1,19 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Gráfico (Apache ECharts), carregado sob demanda: o ECharts só é baixado na primeira vez que uma tela desenha um
- * gráfico (ou carrega um mapa). Aqui ficam as peças leves — cores, tokens do tema e os tipos —, que não puxam o
- * ECharts para o pacote principal.
+ * Chart (Apache ECharts), loaded on demand: ECharts is only downloaded the first time a screen draws a
+ * chart (or loads a map). Here live the light pieces — colors, theme tokens and the types —, which do not pull
+ * ECharts into the main bundle.
  */
 import type { EChartsCoreOption } from 'echarts/core';
 import { lazy, Loading, type Element } from 'solid-js';
 
 export type ChartOption = EChartsCoreOption;
 
-/** Cores da marca para as séries (o tema do ECharts fica de fora: cada gráfico diz as suas). */
+/** Brand colors for the series (the ECharts theme stays out: each chart states its own). */
 export const CHART_COLORS = ['#13706a', '#e0a33a', '#3b6fb0', '#c2474b', '#8257c9', '#26a69a', '#d9609b', '#6f9a2f'];
 
-/** Lê um token do tema (variável CSS) para usar no gráfico. */
+/** Reads a theme token (CSS variable) for use in the chart. */
 export function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
@@ -23,13 +23,13 @@ export type ChartProps = {
   height?: number | string;
   class?: string;
   ariaLabel?: string;
-  /** Clique num ponto/fatia (dados do ECharts). */
+  /** Click on a point/slice (ECharts data). */
   onClick?: (params: { name: string; dataIndex: number; data: unknown }) => void;
 };
 
 const ChartImpl = lazy(() => import('./chart-impl'));
 
-/** O gráfico; enquanto o ECharts chega (só na primeira vez), um espaço reservado da mesma altura. */
+/** The chart; while ECharts arrives (only the first time), a placeholder of the same height. */
 export function Chart(props: ChartProps): Element {
   const height = () => (typeof props.height === 'number' ? `${props.height}px` : (props.height ?? '280px'));
   return (
@@ -39,7 +39,7 @@ export function Chart(props: ChartProps): Element {
   );
 }
 
-/** Carrega e registra um mapa (GeoJSON em `public/`), uma vez por nome; traz o ECharts junto, se ainda não veio. */
+/** Loads and registers a map (GeoJSON in `public/`), once per name; brings ECharts along, if it has not come yet. */
 export async function loadMap(name: string, url: string): Promise<void> {
   return (await import('./chart-impl')).loadMap(name, url);
 }

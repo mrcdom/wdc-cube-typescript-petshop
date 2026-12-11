@@ -1,6 +1,6 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
-/* ---------- formulário ---------- */
+/* ---------- form ---------- */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

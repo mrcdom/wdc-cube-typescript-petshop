@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
 import { CustomerPickerScope } from 'petshop-frontend-presentation/components';
 import { Autocomplete } from '../../ui';
 
-/** Seletor de tutor (busca por nome, CPF ou telefone). */
+/** Customer picker (search by name, CPF or phone). */
 export function CustomerPickerView(props: ViewProps<CustomerPickerScope>): Element {
   const s = props.scope;
   return (

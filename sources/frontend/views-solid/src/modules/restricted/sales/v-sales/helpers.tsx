@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { SalesScope } from 'petshop-frontend-presentation/sales';
 import { t } from 'petshop-frontend-presentation/i18n';

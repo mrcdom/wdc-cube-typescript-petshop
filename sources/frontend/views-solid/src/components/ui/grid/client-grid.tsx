@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Grade com os dados no cliente, sobre o TanStack Table (`@tanstack/table-core`, MIT): ordenação, linha de filtros
- * por coluna, agrupamento (recolhível) com soma, rodapé de totais e rolagem virtual pelo `@tanstack/virtual-core`
- * (MIT): só as linhas à vista existem no DOM — o estoque tem milhares. O TanStack faz o pipeline filtrar → agrupar/somar → ordenar → expandir; a grade
- * guarda os gestos do leitor e desenha.
+ * Grid with client-side data, on top of TanStack Table (`@tanstack/table-core`, MIT): sorting, a row of filters
+ * per column, (collapsible) grouping with sums, a totals footer and virtual scrolling through `@tanstack/virtual-core`
+ * (MIT): only the visible rows exist in the DOM — the stock has thousands. TanStack runs the pipeline filter → group/sum → sort → expand; the grid
+ * keeps the reader's gestures and draws.
  *
- * O que a grade guarda (filtros, ordem, grupos recolhidos) é estado de leitura desta tela, não do endereço:
- * os dados e o agrupamento vêm do scope.
+ * What the grid keeps (filters, sorting, collapsed groups) is reading state of this screen, not of the address:
+ * the data and the grouping come from the scope.
  */
 import { constructTable, type ColumnDef, type RowData } from '@tanstack/table-core';
 import { elementScroll, observeElementOffset, observeElementRect, Virtualizer } from '@tanstack/virtual-core';
@@ -18,10 +18,10 @@ import { compare, features, matcher } from './client-grid-table';
 import { type ClientColumn, type ClientGridProps, type Item } from './client-grid-types';
 import { GroupRow } from './group-row';
 
-/** Linhas a mais desenhadas acima e abaixo da área visível (o `overscan` do Virtualizer). */
+/** Extra rows drawn above and below the visible area (the Virtualizer's `overscan`). */
 const OVERSCAN = 8;
 
-/** A grade. */
+/** The grid. */
 export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Element {
   const rowHeight = () => props.rowHeight ?? 38;
   const [filters, setFilters] = createSignal<Record<string, string>>({});
@@ -45,14 +45,14 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
     })),
   );
 
-  /** Valores de grupo (para o estado de expansão: abertos são todos menos os recolhidos pelo leitor). */
+  /** Group values (for the expansion state: open are all except the ones the reader collapsed). */
   const groupIds = createMemo(() => {
     const group = props.groupBy ? columnOf(props.groupBy) : undefined;
     if (!group) return [];
     return [...new Set(props.rows.map((row) => String(group.value(row))))].map((value) => `${group.id}:${value}`);
   });
 
-  /** Agrupado, os grupos saem na ordem em que aparecem: os dados chegam já em ordem alfabética do grupo. */
+  /** When grouped, the groups come out in the order they appear: the data already arrive in alphabetical order of the group. */
   const data = createMemo(() => {
     const group = props.groupBy ? columnOf(props.groupBy) : undefined;
     if (!group) return props.rows as T[];
@@ -84,7 +84,7 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
     }),
   );
 
-  /** As linhas que passam nos filtros (sem grupos), para o rodapé. */
+  /** The rows that pass the filters (without groups), for the footer. */
   const filtered = createMemo(() =>
     table()
       .getFilteredRowModel()
@@ -106,7 +106,7 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
       }),
   );
 
-  // rolagem virtual: o Virtualizer do TanStack diz quais linhas estão à vista; `onChange` vira um sinal do Solid
+  // virtual scrolling: TanStack's Virtualizer says which rows are visible; `onChange` becomes a Solid signal
   let scrollEl: HTMLDivElement | undefined;
   let bodyEl: HTMLDivElement | undefined;
   const [tick, setTick] = createSignal(0);
@@ -118,12 +118,12 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
     observeElementRect,
     observeElementOffset,
     scrollToFn: elementScroll,
-    // o Virtualizer avisa também de dentro do cálculo da janela (ao receber opções novas): o aviso vira sinal na
-    // sequência, fora dele, porque o Solid 2 não aceita escrever estado no meio de um cálculo
+    // the Virtualizer also notifies from inside the window computation (when it gets new options): the notice becomes a signal
+    // right after, outside of it, because Solid 2 does not allow writing state in the middle of a computation
     onChange: () => queueMicrotask(() => setTick((n) => n + 1)),
   });
   onSettled(() => virtualizer._didMount());
-  /** A janela à vista. As opções que mudam (número de linhas, onde o corpo começa) vão ao Virtualizer aqui mesmo. */
+  /** The visible window. The options that change (row count, where the body starts) go to the Virtualizer right here. */
   const range = createMemo(() => {
     tick();
     const all = items();

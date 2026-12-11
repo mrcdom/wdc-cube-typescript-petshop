@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pet shop autocontido: a API (regras, dados em memória e o diário no IndexedDB) roda num service worker da própria
- * página; não há servidor.
+ * Self-contained pet shop: the API (rules, in-memory data and the journal in IndexedDB) runs in a service worker of the
+ * page itself; there is no server.
  */
 import { t } from 'petshop-frontend-presentation/i18n';
 import { startPetshop } from 'petshop-frontend-views-solid/start';
@@ -10,8 +10,8 @@ import { startPetshop } from 'petshop-frontend-views-solid/start';
 const RELOAD_KEY = 'petshop:sw-reload';
 
 /**
- * Registra o service worker da API e espera ele controlar a página. A 1ª visita fica controlada pelo
- * `clients.claim()` do worker; um Shift+F5 vem sem controle, e uma recarga comum resolve (uma vez).
+ * Registers the API service worker and waits for it to control the page. The 1st visit is controlled through the
+ * worker's `clients.claim()`; a Shift+F5 comes without control, and a regular reload fixes it (once).
  */
 async function startApi(base: string): Promise<boolean> {
   if (!('serviceWorker' in navigator)) throw new Error(t('components.start.noServiceWorker'));

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { createMemo, createSignal, For, Show, type Element } from 'solid-js';
 import { I18n, t } from 'petshop-frontend-presentation/i18n';

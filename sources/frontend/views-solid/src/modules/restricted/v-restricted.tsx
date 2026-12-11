@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A casca da loja: barra da marca (menu, unidade, tour, usuário, sair), menu de seções e o corpo da seção.
  */
