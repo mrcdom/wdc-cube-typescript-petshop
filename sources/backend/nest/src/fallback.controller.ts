@@ -8,7 +8,7 @@
  */
 import { All, Controller, Module, Req, Res } from '@nestjs/common';
 import type { Request } from 'express';
-import { compile, failure, ROUTES } from 'petshop-backend-business';
+import { compile, failure, ROUTES } from 'petshop-backend-resources';
 import { RequestContext } from './request-context';
 import { NoSimulation, Public } from './tokens';
 

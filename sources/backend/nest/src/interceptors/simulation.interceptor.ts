@@ -6,7 +6,7 @@
 import { Inject, Injectable, type CallHandler, type ExecutionContext, type NestInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { type PetshopBackend } from 'petshop-backend-domain';
-import { HttpError, msg, type ServerOptions } from 'petshop-backend-business';
+import { HttpError, msg, type ServerOptions } from 'petshop-backend-resources';
 import { type Observable } from 'rxjs';
 import { ACTION } from '../actions';
 import { BACKEND, NO_SIMULATION, SERVER_OPTIONS } from '../tokens';

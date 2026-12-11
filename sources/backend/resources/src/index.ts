@@ -1,9 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The pet shop business: the server actions (Resources), the server session, the neutral router (Request →
- * Response), the API messages and `createApi`, which the hosts use to assemble the application over a storage
- * adapter's backend. The data (context, repositories) and the business rules that are not actions live in
+ * The pet shop server resources: the actions (Resources), the server session, the neutral router (Request →
+ * Response) and the API messages. The data (context, repositories) and the business rules live in
  * petshop-backend-domain; the demo data in petshop-backend-seed.
  */
 export { createApi, ROUTES, type HandleOptions, type PetshopApi } from './router';

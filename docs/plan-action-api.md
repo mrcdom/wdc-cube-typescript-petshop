@@ -118,12 +118,12 @@ export class ProductUpdate extends RestAction<ProductUpdate.Outcome, ProductUpda
 
 ## Server: `XxxVerbResource`
 
-In `sources/backend/business/src/resources/<subject>/XxxVerbResource.ts`:
+In `sources/backend/resources/src/resources/<subject>/XxxVerbResource.ts`:
 `class CustomerUpdateResource extends CustomerUpdate`, with the dependencies in the constructor (`PetshopRepo` and
 whatever else it needs) and `run(session: ServerSession)` which validates the input, maps the action's own values,
 checks what depends on the data (the user's unit, status...), acts on the repositories and returns the `Outcome`.
 Mappings of common types live in a common place of the subject
-(`sources/backend/business/src/resources/<subject>/<subject>_mapping.ts`).
+(`sources/backend/resources/src/resources/<subject>/<subject>_mapping.ts`).
 
 - **Worker:** the core router builds the table from the action classes (`route`, `profiles`), creates the `Resource`,
   fills its fields from the request and calls `run`. Today's `{ run(ctx) }` route table goes away.
@@ -171,7 +171,7 @@ messages).
 
 ### Common helpers (after the subjects were merged)
 
-- **Lists and unit on the server:** `sources/backend/business/src/rest/params.ts` — `listPage(this, rows, sortable,
+- **Lists and unit on the server:** `sources/backend/resources/src/rest/params.ts` — `listPage(this, rows, sortable,
 defaults)` (the action's `sort`, `size` and `page` fields) and `requestedUnit`/`assertUnit`. A nonexistent unit, or
   one belonging to another user, answers with the common errors `RestErrors.UnitMissing` (`request.unit_missing`) and
   `RestErrors.NotYourUnit` (`request.not_your_unit`). The sortable fields of each list are in the contract
@@ -191,11 +191,11 @@ defaults)` (the action's `sort`, `size` and `page` fields) and `requestedUnit`/`
   `http/fetch-client.ts`) and the `session` and `units` subjects converted first, as a reference. (`contract/`
   re-exported from `sources/shared/api/` whatever was going there until the end; the user session is `UserSession`,
   which the presentation calls `Session` in `domain/`.)
-- Core: `sources/backend/business/src/rest/server-session.ts` (`ServerSession`),
-  `sources/backend/business/src/rest/resource.ts` (`ResourceDeps`, `ResourceClass`, `fail`,
+- Core: `sources/backend/resources/src/rest/server-session.ts` (`ServerSession`),
+  `sources/backend/resources/src/rest/resource.ts` (`ResourceDeps`, `ResourceClass`, `fail`,
   `responseOf`, `actionRoute`; later `fillFromRequest`, which fills the fields) and the Resources in
-  `sources/backend/business/src/resources/session/` and `sources/backend/business/src/resources/units/`. Gone are
-  `sources/backend/business/src/services/*` and the `{ run(ctx) }` routes of these two subjects. Later, `files` too
+  `sources/backend/resources/src/resources/session/` and `sources/backend/resources/src/resources/units/`. Gone are
+  `sources/backend/resources/src/services/*` and the `{ run(ctx) }` routes of these two subjects. Later, `files` too
   (reference for multipart and for an address action).
 - Nest: `sources/backend/nest/src/actions.ts` (`@Action`, `@CurrentSession`, `@Deps`, `@Input`, `execute`); the guard
   reads the action's profiles; the filter handles `RestError`; no pipes (the fields' codecs validate).
@@ -246,7 +246,7 @@ The walkthrough the conversion followed (the mentions of `contract/` and of the 
 longer exist). For a new action, steps 1 to 3, 5, 7 and 8 apply.
 
 Example: `units` (already converted; copy from it). For each route of the subject in
-`sources/backend/business/src/resources/<file>.ts`:
+`sources/backend/resources/src/resources/<file>.ts`:
 
 1. **Subject types** — create `sources/shared/api/src/<subject>/<subject>_types.ts` with the subject's entities and
    write types (move them from `contract/src/*.ts`) and the subject's errors. **Every declared subject or action error
@@ -258,7 +258,7 @@ Example: `units` (already converted; copy from it). For each route of the subjec
    and `reply`, the parameters as typed fields with their decorators (one per path/query parameter, `fields` for the
    JSON body, `files` for uploads; aligned by hand: the action files are out of the formatter, `.prettierignore`), and the `namespace` with `Fields`,
    `Outcome` and `Errors`. Export it in the subject's `index.ts` and in `sources/shared/api/src/index.ts`.
-3. **Resources** — `sources/backend/business/src/resources/<subject>/<Action>Resource.ts`: `extends` the action,
+3. **Resources** — `sources/backend/resources/src/resources/<subject>/<Action>Resource.ts`: `extends` the action,
    `constructor(private readonly deps: ResourceDeps)`, `override async run(session: ServerSession)`. Bring over the
    body of the old `run(ctx)` function: `ctx.repo` → `this.deps.repo`, `ctx.user` → `session.currentUser`,
    `ctx.server` → `this.deps.server`, `ctx.i18n` → `session.i18n`, and every parameter → its field (`this.id`,
@@ -270,9 +270,9 @@ Example: `units` (already converted; copy from it). For each route of the subjec
    not simulated; the client uses `url(session)`); see `FileGet`. File upload: a `files` field (`@part('file', files)`);
    see `FileCreate`. Reads common to several actions of the subject: in
    `<subject>_mapping.ts`. List the Resources in `<SUBJECT>_RESOURCES` in the folder's `index.ts`.
-4. **Worker** — in `sources/backend/business/src/router.ts`, replace `...xxxRoutes` with
+4. **Worker** — in `sources/backend/resources/src/router.ts`, replace `...xxxRoutes` with
    `...XXX_RESOURCES.map(actionRoute)` (same position: the lookup order matters) and delete the old routes file.
-   Export the folder in `sources/backend/business/src/index.ts`.
+   Export the folder in `sources/backend/resources/src/index.ts`.
 5. **Nest** — `sources/backend/nest/src/<subject>/<subject>.controller.ts`: one `@Controller` per path prefix; each
    method with `@Get/@Post...`, `@Action(Action)`, `@CurrentSession()`, `@Deps()`, `@Input()` and
    `return execute(new ActionResource(deps), session, input)` (the fields are filled from the request as in the
@@ -324,7 +324,7 @@ Server, before (route + service):
 { method: 'PUT', path: '/unidades/:id', profiles: ['gerente'], run: async (ctx) => units.updateUnit(ctx, idParam(ctx), await bodyOf(ctx)) }
 ```
 
-after (`sources/backend/business/src/resources/units/UnitUpdateResource.ts`):
+after (`sources/backend/resources/src/resources/units/UnitUpdateResource.ts`):
 
 ```ts
 export class UnitUpdateResource extends UnitUpdate {
@@ -388,4 +388,4 @@ Presentation test, before:
 
 `files` is already converted (reference for multipart and for `RestUrlAction`). The `{ run(ctx) }` routes that store
 uploads (`POST /pets/:id/fotos`) use `saveUploads(ctx)`; when converting, switch to
-`storeUploads(caller, this.files)` from `sources/backend/business/src/resources/files/uploads.ts`.
+`storeUploads(caller, this.files)` from `sources/backend/resources/src/resources/files/uploads.ts`.

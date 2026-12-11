@@ -19,7 +19,7 @@
 import { createParamDecorator, Res, SetMetadata, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 import type { RestActionClass } from 'petshop-shared-api';
-import { fillFromRequest, readsTextBody, responseOf, ServerSession, type ActionInput, type Resource, type ResourceDeps } from 'petshop-backend-business';
+import { fillFromRequest, readsTextBody, responseOf, ServerSession, type ActionInput, type Resource, type ResourceDeps } from 'petshop-backend-resources';
 import { RequestContext } from './request-context';
 import type { PetshopRequest } from './request-context.middleware';
 

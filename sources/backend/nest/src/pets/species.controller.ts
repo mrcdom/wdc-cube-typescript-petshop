@@ -5,7 +5,7 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { SpeciesQuery } from 'petshop-shared-api';
-import { SpeciesQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
+import { SpeciesQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('species')

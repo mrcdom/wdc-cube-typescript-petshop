@@ -21,16 +21,9 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   rules and reference data that are not actions (customer situation, campaign audience, opening hours...), one folder
   per subject (`customer/`: criteria, repository and its rules); it knows nothing of HTTP, session, actions or demo
   data. `backend/seed` is the demo data (the deterministic generation and its vocabulary); it depends on the domain,
-  never the other way around. `backend/business` are the server actions (`XxxVerbResource`), the router, validation
-  and the API messages, plus `createApi(backend, options)`, which assembles the application over any `PetshopBackend`;
-  it depends on the domain (and on the seed only for the demo's fake services: CEP lookup, drawings), never the other
-  way around.
-- `backend/sql` and `backend/memory` are storage adapters, named after their technology (a future `mongo` or
-  `elastic` would be siblings): they implement the domain's repositories and open a `PetshopRepo` (`SqlBackend`,
-  `MemoryBackend`). They depend only on the domain (and the seed, to load the demo data), never on `business`.
-- The application is assembled where it is hosted: `backend/nest`, `backend/worker`, the test suites
-  (`backend/test`, `frontend/presentation-test`) combine an adapter's backend with the business package
-  (`createApi(new MemoryBackend({ journal }), options)`; Nest wires its controllers over the `SqlBackend`).
+  never the other way around. `backend/resources` are the server actions (`XxxVerbResource`), the router, validation
+  and the API messages; it depends on the domain (and on the seed only for the demo's fake services: CEP lookup,
+  drawings), never the other way around.
 
 ## Mappings
 

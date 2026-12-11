@@ -847,7 +847,7 @@ the level and the movement only.
 - `backend/memory`: `base/` (`MemoryRepositoryBase`, which adds the database to `QueryAmbient`; `tableIndex`); per
   subject `xxx_repository_impl.ts` and the
   mappings; `tables.ts` (`MemoryDb`, child tables), `journal.ts`, `backend.ts` (with the seed load).
-- `backend/business`: `shared-data/` (per subject: projections, bean ↔ DTO, shared lookups; `memo`);
+- `backend/resources`: `shared-data/` (per subject: projections, bean ↔ DTO, shared lookups; `memo`);
   `reports/` (the scope, the aggregates' merge in the scope's order, the reports and the dashboard).
 - `backend/test/test/repositories`: the conformance suite (one file per subject, plus the aggregates).
 

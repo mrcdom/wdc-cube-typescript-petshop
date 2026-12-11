@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "petshop-backend-memory": "workspace:*",
-    "petshop-backend-business": "workspace:*",
+    "petshop-backend-resources": "workspace:*",
     "petshop-frontend-presentation": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "wdc-cube": "^1.6.1",

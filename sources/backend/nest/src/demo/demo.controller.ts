@@ -12,7 +12,7 @@ import {
   DemoStateGetResource,
   type ResourceDeps,
   type ServerSession,
-} from 'petshop-backend-business';
+} from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('_demo')

@@ -23,7 +23,7 @@
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
     "petshop-backend-domain": "workspace:*",
-    "petshop-backend-business": "workspace:*",
+    "petshop-backend-resources": "workspace:*",
     "petshop-backend-sql": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "pg": "^8.23.1",

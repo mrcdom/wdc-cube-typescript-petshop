@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOCALES, type PetshopRepo } from 'petshop-backend-domain';
 import { generate } from 'petshop-backend-seed';
-import { sharedData as neo } from 'petshop-backend-business';
+import { sharedData as neo } from 'petshop-backend-resources';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 
 const TODAY = '2026-12-04';

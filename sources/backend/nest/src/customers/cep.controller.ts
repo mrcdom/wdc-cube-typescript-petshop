@@ -5,7 +5,7 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { CepGet } from 'petshop-shared-api';
-import { CepGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
+import { CepGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('cep')

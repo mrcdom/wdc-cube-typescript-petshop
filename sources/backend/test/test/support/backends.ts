@@ -17,7 +17,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import type { PetshopBackend } from 'petshop-backend-domain';
-import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-business';
+import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { MemoryBackend, MemoryJournal } from 'petshop-backend-memory';
 import { SqlBackend } from 'petshop-backend-sql';
 import { afterAll, afterEach, expect } from 'vitest';

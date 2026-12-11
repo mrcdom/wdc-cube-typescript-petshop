@@ -3,7 +3,7 @@
  * and no latency.
  */
 import { DEMO_PASSWORD, type UserSession } from 'petshop-shared-api';
-import type { PetshopApi } from 'petshop-backend-business';
+import type { PetshopApi } from 'petshop-backend-resources';
 import { apiOn, newStore, type Store, type TestOptions } from './backends';
 
 export { BACKEND, newStore, TODAY, type Store } from './backends';
