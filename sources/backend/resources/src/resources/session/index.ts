@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `session` no servidor: os Resources (a tabela que o roteador do worker usa) e as regras comuns.
+ * The `session` subject on the server: the Resources (the table the worker router uses) and the common rules.
  */
 import type { ResourceClass } from '../../rest/resource';
 import { SessionCreateResource } from './SessionCreateResource';
@@ -13,5 +13,5 @@ export { checkPassword, newToken, passwordHash, userIdOfToken } from './credenti
 export { sessionOf } from './session_mapping';
 export { SessionCreateResource, SessionDeleteResource, SessionGetResource, SessionRecoverResource };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const SESSION_RESOURCES: readonly ResourceClass[] = [SessionCreateResource, SessionGetResource, SessionDeleteResource, SessionRecoverResource];

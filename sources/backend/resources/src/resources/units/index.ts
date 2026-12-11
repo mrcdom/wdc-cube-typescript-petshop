@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `units` no servidor: os Resources de unidades e usuários (a tabela que o roteador do worker usa).
+ * The `units` subject on the server: the unit and user Resources (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { UnitGetResource } from './UnitGetResource';
@@ -24,7 +24,7 @@ export {
   UserUpdateResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const UNIT_RESOURCES: readonly ResourceClass[] = [
   UnitQueryResource,
   UnitGetResource,

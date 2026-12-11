@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `reports` no servidor: os Resources do painel e dos relatórios (a tabela que o roteador do worker usa).
+ * The `reports` subject on the server: the dashboard and report Resources (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { DashboardGetResource } from './DashboardGetResource';
@@ -10,5 +10,5 @@ import { ReportQueryResource } from './ReportQueryResource';
 
 export { DashboardGetResource, ReportGetResource, ReportQueryResource };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const REPORT_RESOURCES: readonly ResourceClass[] = [DashboardGetResource, ReportQueryResource, ReportGetResource];

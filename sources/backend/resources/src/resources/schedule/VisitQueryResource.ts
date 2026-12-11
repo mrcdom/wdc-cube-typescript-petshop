@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /visits` no servidor.
+ * `GET /visits` on the server.
  */
 import { VisitQuery } from 'petshop-shared-api';
 import { VisitCriteria } from 'petshop-backend-domain';
@@ -11,7 +11,7 @@ import { addDays, dayNumber } from 'petshop-backend-domain/util/dates';
 import { visitRow } from '../shared-data';
 import { queryDate, queryId, queryText, queryUnit } from '../../rest/params';
 
-/** Maior intervalo de uma consulta à agenda (dias). */
+/** Largest interval of a schedule query (days). */
 const MAX_RANGE_DAYS = 62;
 
 export class VisitQueryResource extends VisitQuery {
@@ -28,7 +28,7 @@ export class VisitQueryResource extends VisitQuery {
     const to = queryDate(q, 'to') ?? from;
     if (to < from) throw fail(VisitQuery.Errors.RangeOrder, 'schedule.rangeOrder');
     if (dayNumber(to) - dayNumber(from) > MAX_RANGE_DAYS) throw fail(VisitQuery.Errors.RangeMax, 'schedule.rangeMax', { days: MAX_RANGE_DAYS });
-    // banho e tosa vê a própria agenda
+    // the groomer sees their own schedule
     const professionalId = user.profile === 'groomer' ? user.id : queryId(q, 'professional');
     const category = queryText(q, 'kind');
     const statuses = queryText(q, 'status')?.split(',').filter(Boolean);

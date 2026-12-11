@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /suppliers/:id/purchase-orders` no servidor: pedido em rascunho para uma unidade do usuário. 201.
+ * `POST /suppliers/:id/purchase-orders` on the server: a draft purchase order for one of the user's units. 201.
  */
 import { PurchaseOrderCreate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
@@ -19,7 +19,7 @@ export class PurchaseOrderCreateResource extends PurchaseOrderCreate {
     const caller = { data: this.deps.data, user: session.currentUser };
     const supplier = await findSupplier(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
-    const unitId = int(body, 'unitId', { label: 'Unidade' });
+    const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const items = await readOrderItems(caller, body, supplier.id);
     const order = await caller.data.purchaseOrders.create({ supplierId: supplier.id, unitId, status: 'draft', items, createdAt: caller.data.context.now() });

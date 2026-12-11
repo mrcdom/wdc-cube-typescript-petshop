@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras e mapeamentos comuns do assunto `customers`, usados por mais de um Resource: achar o tutor (404), ler os
- * campos do cadastro (422/409 com as mensagens de sempre), o dia de hoje e a consulta das ações de lista. O que é
- * de uma ação só fica no Resource dela.
+ * Common reads and mappings of the `customers` subject, used by more than one Resource: finding the customer (404),
+ * reading the record fields (422/409 with the usual messages), today's date and the query of the list actions. What
+ * belongs to a single action stays in its Resource.
  */
 import { CustomerErrors, type Customer, type QueryValue } from 'petshop-shared-api';
 import { CustomerCriteria } from 'petshop-backend-domain';
@@ -13,23 +13,23 @@ import { fail } from '../../rest/resource';
 import { isValidCpf, onlyDigits } from 'petshop-backend-domain/util/text';
 import { bool, int, str } from '../../validate';
 
-/** O tutor; senão, 404. */
+/** The customer; otherwise, 404. */
 export async function findCustomer(caller: Pick<Caller, 'data'>, id: number): Promise<Customer> {
   const customer = await caller.data.customers.fetchById(id);
   if (!customer) throw fail(CustomerErrors.NotFound, 'notFound.customer');
   return customer;
 }
 
-/** O dia de hoje (ISO) no relógio dos dados. */
+/** Today's date (ISO) by the data clock. */
 export const today = (caller: Pick<Caller, 'data'>): string => caller.data.context.now().slice(0, 10);
 
-/** Valida os campos do tutor; com `current`, os ausentes ficam como estão. */
+/** Validates the customer fields; with `current`, absent ones stay as they are. */
 export async function readCustomer(caller: Caller, body: Record<string, unknown>, current?: Customer): Promise<Omit<Customer, 'id' | 'createdAt' | 'balance'>> {
   const partial = current !== undefined;
-  const name = str(body, 'name', { label: 'Nome', min: 3, max: 80, required: !partial }) ?? current!.name;
+  const name = str(body, 'name', { label: 'name', min: 3, max: 80, required: !partial }) ?? current!.name;
   let cpf = current?.cpf ?? '';
   if (body['cpf'] !== undefined || !partial) {
-    cpf = onlyDigits(str(body, 'cpf', { label: 'CPF' }));
+    cpf = onlyDigits(str(body, 'cpf', { label: 'cpf' }));
     if (!isValidCpf(cpf)) throw invalid('customers.cpfInvalid');
     const same = new CustomerCriteria().cpf().eq(cpf);
     if (current) same.customerId().ne(current.id);
@@ -44,20 +44,20 @@ export async function readCustomer(caller: Caller, body: Record<string, unknown>
       return digits;
     });
   }
-  const email = str(body, 'email', { label: 'E-mail', required: false, max: 120, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ }) ?? current?.email ?? '';
+  const email = str(body, 'email', { label: 'email', required: false, max: 120, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ }) ?? current?.email ?? '';
   let cep = current?.cep ?? '';
   if (body['cep'] !== undefined) {
-    cep = onlyDigits(str(body, 'cep', { label: 'CEP', required: false }) ?? '');
+    cep = onlyDigits(str(body, 'cep', { label: 'cep', required: false }) ?? '');
     if (cep && cep.length !== 8) throw invalid('customers.cepLength');
   }
-  const address = str(body, 'address', { label: 'Endereço', required: false, max: 200 }) ?? current?.address ?? '';
+  const address = str(body, 'address', { label: 'address', required: false, max: 200 }) ?? current?.address ?? '';
   let referredBy = current?.referredBy ?? null;
   if (body['referredBy'] !== undefined) {
-    referredBy = body['referredBy'] === null ? null : int(body, 'referredBy', { label: 'Indicado por' });
+    referredBy = body['referredBy'] === null ? null : int(body, 'referredBy', { label: 'referredBy' });
     if (referredBy !== null && (!(await caller.data.customers.fetchById(referredBy)) || referredBy === current?.id)) throw invalid('customers.referrerMissing');
   }
-  const marketing = bool(body, 'marketing', { label: 'Aceita marketing', required: false }) ?? current?.marketing ?? false;
-  const unitId = int(body, 'unitId', { label: 'Unidade', required: false }) ?? current?.unitId ?? caller.user.unitIds[0]!;
+  const marketing = bool(body, 'marketing', { label: 'acceptsMarketing', required: false }) ?? current?.marketing ?? false;
+  const unitId = int(body, 'unitId', { label: 'unit', required: false }) ?? current?.unitId ?? caller.user.unitIds[0]!;
   if (!(await caller.data.units.fetchById(unitId))) throw invalid('customers.unitMissing');
   return { name, cpf, phones, email, cep, address, referredBy, marketing, unitId };
 }

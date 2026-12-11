@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/unit/:file` no servidor: o logo pelo id e o nome da unidade.
+ * `GET /img/unit/:file` on the server: the logo from the unit's id and name.
  */
 import { UnitLogoGet } from 'petshop-shared-api';
 import { unitLogoSvg } from '../../images/svg';

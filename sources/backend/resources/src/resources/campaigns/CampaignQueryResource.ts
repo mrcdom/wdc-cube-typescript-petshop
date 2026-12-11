@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /campaigns` no servidor: a lista (com o tamanho do público e o endereço do banner), filtrada pela situação.
+ * `GET /campaigns` on the server: the list (with the audience size and the banner URL), filtered by status.
  */
 import { CAMPAIGN_STATUSES, CampaignQuery } from 'petshop-shared-api';
 import { CampaignCriteria } from 'petshop-backend-domain';

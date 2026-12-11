@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/product/:file` no servidor: o desenho pela categoria raiz e a marca.
+ * `GET /img/product/:file` on the server: the drawing by root category and brand.
  */
 import { ProductImageGet } from 'petshop-shared-api';
 import { productSvg } from '../../images/svg';
@@ -19,7 +19,7 @@ export class ProductImageGetResource extends ProductImageGet {
     const { data } = this.deps;
     const product = await data.products.fetchById(svgId(this.pathParams['file']));
     if (!product) throw fail(ProductImageGet.Errors.NotFound, 'notFound.product');
-    // o desenho é escolhido pela categoria raiz em português (o mesmo em todo idioma); a marca não se traduz
+    // the drawing is chosen by the root category in Portuguese (the same in every language); the brand is not translated
     const brand = BRANDS.find((b) => product.name.includes(b)) ?? product.name.split(' ')[0]!;
     const root = (await categoryPath(data.withLocale('pt-BR'), product.categoryId))[0] ?? '';
     return this.outcome({ image: svgBinary(productSvg({ id: product.id, name: product.name, root, brand })) });

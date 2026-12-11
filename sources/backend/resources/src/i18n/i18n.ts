@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Idioma das respostas da API. O cliente pede pelo cabeçalho `Accept-Language`; a API responde em
- * pt-BR (base), en-US ou it-IT. Catálogo próprio (a API não depende da apresentação para isso).
+ * Language of the API responses. The client asks through the `Accept-Language` header; the API answers in
+ * pt-BR (base), en-US or it-IT. Its own catalog (the API does not depend on the presentation for this).
  *
- * Os erros carregam uma {@link Msg} (chave + valores), não o texto: o servidor traduz ao montar a
- * resposta, no idioma do pedido. Assim os ajudantes que não recebem o contexto (validação, consulta)
- * continuam sem ele.
+ * Errors carry a {@link Msg} (key + values), not the text: the server translates it when building the
+ * response, in the request language. This way the helpers that do not receive the context (validation, query)
+ * can keep doing without it.
  */
 import MessageFormat, { type MessageFunction } from '@messageformat/core';
 import { enUS } from './messages/en-US';
@@ -15,46 +15,46 @@ import { ptBR, type Messages } from './messages/pt-BR';
 
 import { LOCALES, type Locale } from 'petshop-backend-domain';
 
-/** Idiomas atendidos (a lista é a dos dados, em petshop-backend-domain); o primeiro é o padrão. */
+/** Supported languages (the list is the data's, in petshop-backend-domain); the first is the default. */
 export { LOCALES, type Locale };
 
 const CATALOGS: Record<Locale, Messages> = { 'pt-BR': ptBR, 'en-US': enUS, 'it-IT': itIT };
 
-/** Chaves com ponto até as folhas de texto. */
+/** Dotted keys down to the text leaves. */
 type Leaves<T, P extends string = ''> = {
   [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
 }[keyof T & string];
 
-/** Chave de mensagem (`sales.noItems`). */
+/** Message key (`sales.noItems`). */
 export type MessageKey = Leaves<Messages>;
 
-/** Nome de campo das mensagens de validação (o nome em pt-BR). */
+/** Field name for the validation messages (a key of the `fields` catalog). */
 export type FieldLabel = keyof Messages['fields'];
 
-/** Valor de uma mensagem: uma mensagem dentro de outra (nome do campo) é traduzida antes. */
+/** A message value: a message inside another (the field name) is translated first. */
 export type MessageValue = string | number | Msg | Money;
 
-/** Uma mensagem a traduzir. */
+/** A message to translate. */
 export interface Msg {
   readonly key: MessageKey;
   readonly values?: Readonly<Record<string, MessageValue>> | undefined;
 }
 
-/** Centavos a escrever como moeda no idioma da resposta. */
+/** Cents to write as currency in the response language. */
 export interface Money {
   readonly cents: number;
 }
 
-/** Monta uma mensagem. */
+/** Builds a message. */
 export const msg = (key: MessageKey, values?: Record<string, MessageValue>): Msg => ({ key, values });
 
-/** Centavos como valor de mensagem. */
+/** Cents as a message value. */
 export const money = (cents: number): Money => ({ cents });
 
 /**
- * O idioma do cabeçalho `Accept-Language`, pela ordem de preferência (e peso `q`) e pelo idioma
- * principal: `en`, `en-GB` → en-US; `it` → it-IT; `pt`, `pt-PT` → pt-BR. Ausente ou desconhecido: en-US
- * (o público da demonstração é internacional; é também o idioma das colunas padrão dos dados).
+ * The language from the `Accept-Language` header, by order of preference (and `q` weight) and by primary
+ * language: `en`, `en-GB` → en-US; `it` → it-IT; `pt`, `pt-PT` → pt-BR. Absent or unknown: en-US
+ * (the demo's audience is international; it is also the language of the data's default columns).
  */
 export function negotiate(header: string | null | undefined): Locale {
   const ranges = (header ?? '')
@@ -76,11 +76,11 @@ export function negotiate(header: string | null | undefined): Locale {
   return 'en-US';
 }
 
-/** Tradutor de um idioma (um por idioma, guardado). */
+/** Translator for a language (one per language, cached). */
 export class Translator {
   static readonly #all = new Map<Locale, Translator>();
 
-  /** O tradutor do idioma. */
+  /** The language's translator. */
   static of(locale: Locale): Translator {
     let found = Translator.#all.get(locale);
     if (!found) Translator.#all.set(locale, (found = new Translator(locale)));
@@ -96,7 +96,7 @@ export class Translator {
     this.#money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'BRL', currencyDisplay: 'narrowSymbol' });
   }
 
-  /** O texto da mensagem (ou da chave, com os valores). */
+  /** The text of the message (or of the key, with the values). */
   t(message: Msg | MessageKey, values?: Record<string, MessageValue>): string {
     const { key, values: given } = typeof message === 'string' ? { key: message, values } : message;
     let fn = this.#compiled.get(key);
@@ -109,17 +109,17 @@ export class Translator {
     return fn(plain);
   }
 
-  /** Nome do campo no idioma. */
+  /** The field name in the language. */
   field(label: FieldLabel): string {
     return this.t(`fields.${label}`);
   }
 
-  /** Centavos como moeda (reais) na escrita do idioma: "R$ 1.234,50", "R$1,234.50". */
+  /** Cents as currency (reais) in the language's notation: "R$ 1.234,50", "R$1,234.50". */
   money(cents: number): string {
     return this.#money.format(cents / 100);
   }
 
-  /** Data e hora ISO (`AAAA-MM-DDTHH:MM`) na escrita do idioma (`04/12/2026 11:30`, `12/04/2026 11:30`). */
+  /** ISO date and time (`YYYY-MM-DDTHH:MM`) in the language's notation (`04/12/2026 11:30`, `12/04/2026 11:30`). */
   dateTime(iso: string): string {
     const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/.exec(iso);
     if (!match) return iso;
@@ -129,7 +129,7 @@ export class Translator {
     return match[4] ? `${date} ${match[4]}` : date;
   }
 
-  /** Só a data. */
+  /** Just the date. */
   date(iso: string): string {
     return this.dateTime(iso.slice(0, 10));
   }
@@ -142,7 +142,7 @@ export class Translator {
 }
 
 function lookup(catalog: unknown, key: string): string | undefined {
-  // o 1º segmento é o grupo; em `fields`, o resto é o nome do campo inteiro
+  // the 1st segment is the group; in `fields`, the rest is the whole field name
   const [group, ...rest] = key.split('.');
   let node = (catalog as Record<string, unknown>)[group!];
   const path = group === 'fields' ? [rest.join('.')] : rest;

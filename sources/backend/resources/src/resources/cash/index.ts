@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `cash` no servidor: os Resources do caixa do dia (a tabela que o roteador do worker usa).
+ * The `cash` subject on the server: the Resources for the day's cash register (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { CashMovementCreateResource } from './CashMovementCreateResource';
@@ -12,7 +12,7 @@ import { CashRegisterQueryResource } from './CashRegisterQueryResource';
 
 export { CashMovementCreateResource, CashRegisterCloseResource, CashRegisterCreateResource, CashRegisterGetResource, CashRegisterQueryResource };
 
-/** Os Resources do assunto, na ordem de busca do roteador (a mesma das rotas de antes). */
+/** The subject's Resources, in the router's lookup order (the same as the old routes). */
 export const CASH_RESOURCES: readonly ResourceClass[] = [
   CashRegisterQueryResource,
   CashRegisterGetResource,

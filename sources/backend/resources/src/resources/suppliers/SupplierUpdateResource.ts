@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /suppliers/:id` no servidor: os campos ausentes ficam como estão.
+ * `PUT /suppliers/:id` on the server: absent fields stay as they are.
  */
 import { SupplierUpdate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';

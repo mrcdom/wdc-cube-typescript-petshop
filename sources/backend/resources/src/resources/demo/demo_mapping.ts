@@ -1,23 +1,23 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras comuns às imagens geradas: o id do arquivo `<id>.svg`, o SVG como `RestBinary` e o caminho de categorias.
+ * Reads shared by the generated images: the id of the `<id>.svg` file, the SVG as a `RestBinary` and the category path.
  */
 import { DemoErrors, type RestBinary } from 'petshop-shared-api';
 import type { PetshopData } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 
-/** Id do arquivo `<id>.svg`; senão, 404. */
+/** Id of the `<id>.svg` file; otherwise, 404. */
 export function svgId(file: string | number | undefined): number {
   const match = /^(\d{1,9})\.svg$/.exec(String(file ?? ''));
   if (!match) throw fail(DemoErrors.BadImageName, 'notFound.image');
   return Number(match[1]);
 }
 
-/** O SVG como arquivo exibido no lugar, em cache. */
+/** The SVG as an inline-displayed file, cached. */
 export const svgBinary = (body: string): RestBinary => ({ bytes: body, contentType: 'image/svg+xml', cache: true });
 
-/** Caminho de categorias até a raiz, pelos repositórios. */
+/** Category path up to the root, through the repositories. */
 export async function categoryPath(data: PetshopData, categoryId: number): Promise<string[]> {
   const names: string[] = [];
   let current = await data.categories.fetchById(categoryId);

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /files` no servidor: o corpo chega como `FormData` (worker e Nest) e os arquivos do campo `file` são
- * guardados. 201 com os registros.
+ * `POST /files` on the server: the body arrives as `FormData` (worker and Nest) and the files in the `file`
+ * field are stored. 201 with the records.
  */
 import { FileCreate } from 'petshop-shared-api';
 import { formBody, type ResourceDeps } from '../../rest/resource';

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /sales` no servidor: abre o rascunho na unidade (do usuário), com quem vende e o cliente opcional.
+ * `POST /sales` on the server: opens the draft in the (user's) unit, with the seller and the optional customer.
  */
 import { SaleCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';
@@ -19,7 +19,7 @@ export class SaleCreateResource extends SaleCreate {
     const caller = { data: this.deps.data, user: session.currentUser };
     const { data, user } = caller;
     const body = objectBody(this.body);
-    const unitId = int(body, 'unitId', { label: 'Unidade' });
+    const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const customerId = await readCustomerId(caller, body);
     const sale = await data.sales.create({

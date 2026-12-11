@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `stock` no servidor: os Resources de estoque, movimentos e inventário (a tabela que o roteador do worker usa).
+ * The `stock` subject on the server: the Resources for stock, movements and inventory (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { InventoryCreateResource } from './InventoryCreateResource';
@@ -12,7 +12,7 @@ import { StockQueryResource } from './StockQueryResource';
 
 export { InventoryCreateResource, StockLevelUpdateResource, StockMovementCreateResource, StockMovementQueryResource, StockQueryResource };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const STOCK_RESOURCES: readonly ResourceClass[] = [
   StockQueryResource,
   StockMovementQueryResource,

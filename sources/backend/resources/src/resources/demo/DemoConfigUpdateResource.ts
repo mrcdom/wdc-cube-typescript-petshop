@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /_demo/config` no servidor: cada campo na sua faixa (400 `demo.out_of_range`) e a máxima não abaixo da mínima.
+ * `PUT /_demo/config` on the server: each field within its range (400 `demo.out_of_range`) and the maximum not below the minimum.
  */
 import { DemoConfigUpdate } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /suppliers` no servidor: busca no nome, CNPJ e contatos; linhas com as contagens; ordem e página.
+ * `GET /suppliers` on the server: search in name, CNPJ and contacts; rows with the counts; order and page.
  */
 import { SupplierQuery, type Supplier, type SupplierRow } from 'petshop-shared-api';
 import { SupplierCriteria } from 'petshop-backend-domain';

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /services` no servidor.
+ * `GET /services` on the server.
  */
 import { ServiceQuery } from 'petshop-shared-api';
 import { ServiceCriteria } from 'petshop-backend-domain';

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /products/:id` no servidor: os campos ausentes ficam como estão. Ordem: id (404), produto existe (404),
- * corpo (400), campos (422/409).
+ * `PUT /products/:id` on the server: absent fields stay as they are. Order: id (404), product exists (404),
+ * body (400), fields (422/409).
  */
 import { ProductUpdate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';

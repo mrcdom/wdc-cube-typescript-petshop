@@ -2,7 +2,7 @@
   "name": "petshop-backend-resources",
   "version": "0.0.0",
   "private": true,
-  "description": "Recursos do servidor do pet shop: as ações (Resources, uma por ação de petshop-shared-api), a sessão do servidor, o roteador neutro (Request → Response), validação e as mensagens da API. Sem DOM nem APIs do Node.",
+  "description": "Pet shop server resources: the actions (Resources, one per petshop-shared-api action), the server session, the neutral router (Request → Response), validation and the API messages. No DOM and no Node APIs.",
   "type": "module",
   "sideEffects": false,
   "exports": {

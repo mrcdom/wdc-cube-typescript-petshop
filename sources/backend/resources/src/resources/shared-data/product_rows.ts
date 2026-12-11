@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linhas de produto: caminho de categorias, estoque e situação do estoque.
+ * Product rows: category path, stock and stock status.
  */
 import type { Product, ProductRow, StockLevel, StockStatus } from 'petshop-shared-api';
 import { CategoryCriteria, StockLevelCriteria, SupplierCriteria } from 'petshop-backend-domain';
 import type { PetshopData } from 'petshop-backend-domain';
 
-/** Caminho de categorias até a raiz ("Alimentação › Ração para cães › ..."). */
+/** Category path up to the root ("Alimentação › Ração para cães › ..."). */
 export async function categoryPath(data: PetshopData, categoryId: number): Promise<string[]> {
   const names: string[] = [];
   let current = await data.categories.fetchById(categoryId);
@@ -18,7 +18,7 @@ export async function categoryPath(data: PetshopData, categoryId: number): Promi
   return names;
 }
 
-/** Ids da categoria e de todas as descendentes. */
+/** Ids of the category and all its descendants. */
 export async function categoryAndDescendants(data: PetshopData, categoryId: number): Promise<Set<number>> {
   const ids = new Set([categoryId]);
   const all = await data.categories.list(new CategoryCriteria());
@@ -29,12 +29,12 @@ export async function categoryAndDescendants(data: PetshopData, categoryId: numb
   return ids;
 }
 
-/** Situação de um nível de estoque (puro; o mesmo de `shared.ts`). */
+/** Status of a stock level (pure; the same as in `shared.ts`). */
 export function stockStatus(level: Pick<StockLevel, 'quantity' | 'minimum'>): StockStatus {
   return level.quantity <= 0 ? 'out_of_stock' : level.quantity < level.minimum ? 'low' : 'ok';
 }
 
-/** Estoque de um produto numa unidade, ou somado nas unidades. */
+/** A product's stock in one unit, or summed over the units. */
 export async function stockOf(data: PetshopData, product: Product, unitId?: number): Promise<{ quantity: number; minimum: number }> {
   const criteria = new StockLevelCriteria().productId().eq(product.id);
   if (unitId !== undefined) criteria.unitId().eq(unitId);
@@ -42,7 +42,7 @@ export async function stockOf(data: PetshopData, product: Product, unitId?: numb
   return { quantity: levels.reduce((s, l) => s + l.quantity, 0), minimum: levels.reduce((s, l) => s + l.minimum, 0) };
 }
 
-/** Linha de produto (estoque da unidade, ou de todas). */
+/** Product row (stock of the unit, or of all units). */
 export async function productRow(data: PetshopData, product: Product, unitId?: number): Promise<ProductRow> {
   const path = await categoryPath(data, product.categoryId);
   const stock = await stockOf(data, product, unitId);
@@ -59,8 +59,8 @@ export async function productRow(data: PetshopData, product: Product, unitId?: n
 }
 
 /**
- * Linhas de vários produtos (estoque da unidade, ou de todas): as mesmas de `productRow`, lendo categorias,
- * fornecedores e estoque uma vez só (em vez de algumas leituras por produto).
+ * Rows for several products (stock of the unit, or of all units): the same as `productRow`, reading categories,
+ * suppliers and stock just once (instead of a few reads per product).
  */
 export async function productRowsOf(data: PetshopData, products: readonly Product[], unitId?: number): Promise<ProductRow[]> {
   const categories = new Map((await data.categories.list(new CategoryCriteria())).map((c) => [c.id, c]));

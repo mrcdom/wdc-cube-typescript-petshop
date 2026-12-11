@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /_demo/config` no servidor.
+ * `GET /_demo/config` on the server.
  */
 import { DemoConfigGet } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /suppliers/:id` no servidor: só sem produtos e sem pedidos. 204.
+ * `DELETE /suppliers/:id` on the server: only without products and without purchase orders. 204.
  */
 import { SupplierDelete } from 'petshop-shared-api';
 import { ProductCriteria, PurchaseOrderCriteria, SupplierCriteria } from 'petshop-backend-domain';

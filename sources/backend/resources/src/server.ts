@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O servidor neutro: atende os pedidos pelas rotas sobre um backend (`PetshopBackend`), simula latência e falhas e
- * guarda as tarefas lentas (importação, autorização de pagamento). Não sabe onde os dados moram.
+ * The neutral server: handles requests through the routes over a backend (`PetshopBackend`), simulates latency and
+ * failures and keeps the slow tasks (import, payment authorization). It does not know where the data lives.
  *
- * Transação por pedido: o `dispatch` roda cada rota que não é GET dentro de `data.transactions.required(...)`. As
- * escritas de um pedido são atômicas: um erro no meio (inclusive um `HttpError` de validação) desfaz tudo o que o
- * pedido gravou; o commit grava no armazenamento do backend (o diário, na memória) antes de a resposta sair. GET não
- * abre transação (só lê).
+ * One transaction per request: `dispatch` runs every non-GET route inside `data.transactions.required(...)`. A
+ * request's writes are atomic: an error midway (including a validation `HttpError`) undoes everything the request
+ * wrote; the commit writes to the backend's storage (the journal, in memory) before the response goes out. GET does
+ * not open a transaction (it only reads).
  */
 import type { User } from 'petshop-shared-api';
 import type { DataContext } from 'petshop-backend-domain';
@@ -18,33 +18,33 @@ import type { CompiledRoute, Ctx } from './route';
 import { userIdOfToken } from './resources/session/credentials';
 import { localNow } from 'petshop-backend-domain/util/dates';
 
-/** Tarefa lenta, acompanhada por `GET /tasks/:id`. */
+/** Slow task, tracked through `GET /tasks/:id`. */
 export interface Task {
   id: number;
   kind: string;
-  /** Instante de início (ms). */
+  /** Start instant (ms). */
   startedAt: number;
-  /** Duração simulada (ms). */
+  /** Simulated duration (ms). */
   duration: number;
-  /** Resultado entregue ao fim. */
+  /** Result delivered at the end. */
   result: unknown;
-  /** Mensagem de falha (a tarefa termina com erro), traduzida no idioma de quem consulta. */
+  /** Failure message (the task ends with an error), translated into the language of whoever asks. */
   error?: Msg;
 }
 
-/** Opções do servidor. */
+/** Server options. */
 export interface ServerOptions {
-  /** Data de hoje (`AAAA-MM-DD`); padrão: o relógio local. */
+  /** Today's date (`YYYY-MM-DD`); default: the local clock. */
   today?: () => string;
-  /** Agora (`AAAA-MM-DDTHH:MM`) para registros novos; padrão: o relógio local. */
+  /** Now (`YYYY-MM-DDTHH:MM`) for new records; default: the local clock. */
   now?: () => string;
-  /** Espera (ms); os testes trocam por uma espera nula. */
+  /** Wait (ms); tests replace it with a no-op wait. */
   sleep?: (ms: number) => Promise<void>;
-  /** Relógio em ms (tarefas). */
+  /** Clock in ms (tasks). */
   clock?: () => number;
 }
 
-/** O servidor. */
+/** The server. */
 export class Server {
   readonly tasks = new Map<number, Task>();
   #taskSeq = 0;
@@ -58,41 +58,41 @@ export class Server {
     this.#options = options;
   }
 
-  /** Instala as rotas (o roteador faz isso). */
+  /** Installs the routes (the router does this). */
   setRoutes(routes: CompiledRoute[]): void {
     this.#routes = routes;
   }
 
-  /** Data de hoje. */
+  /** Today's date. */
   today(): string {
     return this.#options.today?.() ?? localNow().slice(0, 10);
   }
 
-  /** Agora, para registros novos. */
+  /** Now, for new records. */
   now(): string {
     return this.#options.now?.() ?? localNow();
   }
 
-  /** Relógio em ms. */
+  /** Clock in ms. */
   clock(): number {
     return this.#options.clock?.() ?? Date.now();
   }
 
-  /** Cria uma tarefa lenta. */
+  /** Creates a slow task. */
   startTask(kind: string, duration: number, result: unknown, error?: Msg): Task {
     const task: Task = { id: ++this.#taskSeq, kind, startedAt: this.clock(), duration, result, ...(error !== undefined && { error }) };
     this.tasks.set(task.id, task);
     return task;
   }
 
-  /** O contexto de dados de um pedido. */
+  /** The data context of a request. */
   context(i18n: Translator, user: User | null): DataContext {
     return { locale: i18n.locale, today: () => this.today(), now: () => this.now(), user };
   }
 
-  /** Atende um pedido cujo caminho já é relativo à base da API (`/customers?...`). */
+  /** Handles a request whose path is already relative to the API base (`/customers?...`). */
   async dispatch(request: Request, path: string): Promise<Response> {
-    // o idioma das mensagens e documentos: o pedido escolhe pelo `Accept-Language`
+    // the language of messages and documents: the request chooses it through `Accept-Language`
     const i18n = Translator.of(negotiate(request.headers.get('Accept-Language')));
     const route = this.#find(request.method, path);
     if (route === 'method') return failure(405, 'method_not_allowed', i18n.t('server.method', { method: request.method, path }));
@@ -100,7 +100,7 @@ export class Server {
     const [compiled, match] = route;
     await this.backend.ready();
     if (compiled.simulate !== false) {
-      // a espera fica fora da vez de atender: pedidos simultâneos esperam juntos, como na rede
+      // the wait stays outside the serving turn: concurrent requests wait together, as over the network
       const { config } = await this.backend.demo.state();
       const { latencyMin, latencyMax } = config;
       const delay = latencyMin + Math.random() * Math.max(0, latencyMax - latencyMin);
@@ -145,7 +145,7 @@ export class Server {
   }
 }
 
-/** O usuário do token (`demo.<id>.<aleatório>`), se existir na base. */
+/** The token's user (`demo.<id>.<random>`), if it exists in the database. */
 export async function userOfToken(data: PetshopData, request: Request): Promise<User | null> {
   const id = userIdOfToken(request.headers.get('Authorization'));
   return id === null ? null : data.users.fetchById(id);

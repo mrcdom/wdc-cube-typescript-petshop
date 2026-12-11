@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras e mapeamentos comuns do assunto `units`, usados por mais de um Resource: achar a unidade e o usuário
- * (404), ler horário, feriados, unidades e senha do corpo (422 com as mensagens de sempre). O que é de uma ação só
- * fica no Resource dela.
+ * Common reads and mappings of the `units` subject, used by more than one Resource: finding the unit and the user
+ * (404), reading hours, holidays, units and password from the body (422 with the usual messages). What belongs to a
+ * single action stays in its Resource.
  */
 import { UnitErrors, type Unit, type User } from 'petshop-shared-api';
 import { invalid } from '../../http';
@@ -13,21 +13,21 @@ import { fail } from '../../rest/resource';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** A unidade; senão, 404. */
+/** The unit; otherwise, 404. */
 export async function findUnit(caller: Caller, id: number): Promise<Unit> {
   const unit = await caller.data.units.fetchById(id);
   if (!unit) throw fail(UnitErrors.UnitNotFound, 'notFound.unit');
   return unit;
 }
 
-/** O usuário; senão, 404. */
+/** The user; otherwise, 404. */
 export async function findUser(caller: Caller, id: number): Promise<User> {
   const user = await caller.data.users.fetchById(id);
   if (!user) throw fail(UnitErrors.UserNotFound, 'notFound.user');
   return user;
 }
 
-/** Horário da semana: 7 dias, cada um `null` (fechado) ou `[início, fim]` com início antes do fim. */
+/** Weekly hours: 7 days, each `null` (closed) or `[start, end]` with start before end. */
 export function readHours(value: unknown): Unit['hours'] {
   if (!Array.isArray(value) || value.length !== 7) throw invalid('units.hoursWeek');
   return value.map((day, i) => {
@@ -39,20 +39,20 @@ export function readHours(value: unknown): Unit['hours'] {
   });
 }
 
-/** Feriados: datas ISO, sem repetição, em ordem. */
+/** Holidays: ISO dates, without repetition, in order. */
 export function readHolidays(value: unknown): string[] {
   if (!Array.isArray(value)) throw invalid('units.holidaysList');
-  return [...new Set(value.map((h: unknown) => isoDate({ h }, 'h', { label: 'Feriado' })))].sort();
+  return [...new Set(value.map((h: unknown) => isoDate({ h }, 'h', { label: 'holiday' })))].sort();
 }
 
-/** As unidades do usuário: ao menos uma, todas existentes, sem repetição. */
+/** The user's units: at least one, all existing, without repetition. */
 export async function readUnitIds(caller: Caller, body: Record<string, unknown>): Promise<number[]> {
-  const unitIds = [...new Set(ints(body, 'unitIds', { label: 'Unidades', min: 1 }))];
+  const unitIds = [...new Set(ints(body, 'unitIds', { label: 'units', min: 1 }))];
   for (const id of unitIds) if (!(await caller.data.units.fetchById(id))) throw invalid('units.unitMissing', { id });
   return unitIds;
 }
 
-/** Senha opcional (6 a 64 letras). */
+/** Optional password (6 to 64 characters). */
 export function readPassword(body: Record<string, unknown>): string | undefined {
-  return str(body, 'password', { label: 'Senha', required: false, min: 6, max: 64 });
+  return str(body, 'password', { label: 'password', required: false, min: 6, max: 64 });
 }

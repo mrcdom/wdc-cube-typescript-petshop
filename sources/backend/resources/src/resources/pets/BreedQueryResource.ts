@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /breeds` no servidor: as raças (da espécie, se pedida) com a contagem de pets.
+ * `GET /breeds` on the server: the breeds (of the species, if requested) with the pet count.
  */
 import { BreedQuery } from 'petshop-shared-api';
 import { BreedCriteria, PetCriteria } from 'petshop-backend-domain';

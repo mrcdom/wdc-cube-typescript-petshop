@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /services/categories` no servidor.
+ * `GET /services/categories` on the server.
  */
 import { ServiceCategoryQuery } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';

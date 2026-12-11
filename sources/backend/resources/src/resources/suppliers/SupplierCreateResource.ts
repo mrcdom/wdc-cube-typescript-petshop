@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /suppliers` no servidor. 201 com a linha do fornecedor.
+ * `POST /suppliers` on the server. 201 with the supplier row.
  */
 import { SupplierCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';

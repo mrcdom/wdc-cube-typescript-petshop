@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `sales` no servidor: os Resources de vendas, PDV, pagamento e recibo (a tabela que o roteador do worker
- * usa).
+ * The `sales` subject on the server: the Resources for sales, POS, payment and receipt (the table the worker router
+ * uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { PaymentAuthorizeResource } from './PaymentAuthorizeResource';
@@ -15,7 +15,7 @@ import { SaleUpdateResource } from './SaleUpdateResource';
 
 export { PaymentAuthorizeResource, SaleCreateResource, SaleExportResource, SaleGetResource, SaleQueryResource, SaleReceiptGetResource, SaleUpdateResource };
 
-/** Os Resources do assunto, na ordem de busca do roteador (a mesma das rotas de antes). */
+/** The subject's Resources, in the router's lookup order (the same as the old routes). */
 export const SALE_RESOURCES: readonly ResourceClass[] = [
   SaleQueryResource,
   SaleExportResource,

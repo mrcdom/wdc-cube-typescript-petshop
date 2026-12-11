@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /tags` no servidor: as tags em uso, com o nome no idioma do pedido e a contagem (em cache até os produtos
- * mudarem), da mais usada à menos usada.
+ * `GET /tags` on the server: the tags in use, with the name in the request language and the count (cached until
+ * the products change), from most to least used.
  */
 import { TagQuery } from 'petshop-shared-api';
 import { ProductCriteria } from 'petshop-backend-domain';

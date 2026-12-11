@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /visits` no servidor: unidade do usuário, pet, serviços, profissional e início conferidos; nasce
- * `scheduled`, com o primeiro evento na linha do tempo.
+ * `POST /visits` on the server: the user's unit, pet, services, professional and start checked; it is born
+ * `scheduled`, with the first event on the timeline.
  */
 import { VisitCreate } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
@@ -21,14 +21,14 @@ export class VisitCreateResource extends VisitCreate {
     const { data } = this.deps;
     const user = session.currentUser;
     const body = objectBody(this.body);
-    const unitId = int(body, 'unitId', { label: 'Unidade' });
+    const unitId = int(body, 'unitId', { label: 'unit' });
     if (!user.unitIds.includes(unitId)) throw fail(VisitCreate.Errors.NotYourUnit, 'schedule.notYourUnit');
-    const pet = await data.pets.fetchById(int(body, 'petId', { label: 'Pet' }));
+    const pet = await data.pets.fetchById(int(body, 'petId', { label: 'pet' }));
     if (!pet) throw fail(VisitCreate.Errors.PetMissing, 'schedule.petMissing');
-    const services = await readServices(data, ints(body, 'serviceIds', { label: 'Serviços', min: 1 }));
-    const professional = await data.users.fetchById(int(body, 'professionalId', { label: 'Profissional' }));
+    const services = await readServices(data, ints(body, 'serviceIds', { label: 'services', min: 1 }));
+    const professional = await data.users.fetchById(int(body, 'professionalId', { label: 'professional' }));
     if (!professional) throw fail(VisitCreate.Errors.ProfessionalMissing, 'schedule.professionalMissing');
-    const start = isoDate(body, 'start', { label: 'Início', time: true });
+    const start = isoDate(body, 'start', { label: 'start', time: true });
     if (absMinutes(start) < absMinutes(data.context.now()) - 15) throw fail(VisitCreate.Errors.Past, 'schedule.past');
     const end = await checkSlot(data, session.i18n, unitId, services, professional, start);
     const visit = await data.visits.create({
@@ -39,7 +39,7 @@ export class VisitCreateResource extends VisitCreate {
       start,
       end,
       status: 'scheduled',
-      notes: str(body, 'notes', { label: 'Observações', required: false, max: 500 }) ?? '',
+      notes: str(body, 'notes', { label: 'remarks', required: false, max: 500 }) ?? '',
       events: [{ at: data.context.now(), status: 'scheduled', userId: user.id, note: '' }],
     });
     return this.outcome({ visit: await visitRow(data, visit) }, 201);

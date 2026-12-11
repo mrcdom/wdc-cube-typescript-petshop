@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /session` no servidor: confere login e senha e abre a sessão com um token novo.
+ * `POST /session` on the server: checks login and password and opens the session with a new token.
  *
- * O corpo é lido com tolerância (JSON malformado ou não-objeto conta como vazio → 422), como sempre foi.
+ * The body is read leniently (malformed JSON or a non-object counts as empty → 422), as it always was.
  */
 import { SessionCreate } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';
@@ -19,12 +19,12 @@ export class SessionCreateResource extends SessionCreate {
 
   override async run(_session: ServerSession): Promise<SessionCreate.Outcome> {
     const { data } = this.deps;
-    // validação própria da ação: os dois campos, como texto
+    // the action's own validation: both fields, as text
     const input = lenientBody(this.body);
     if (typeof input['login'] !== 'string' || typeof input['password'] !== 'string') {
       throw fail(SessionCreate.Errors.CredentialsRequired, 'session.credentialsRequired');
     }
-    // o que depende dos dados: o usuário existe e a senha confere
+    // what depends on the data: the user exists and the password matches
     const login = input['login'].trim().toLowerCase();
     const [user] = await data.users.fetch(new UserCriteria().login().eq(login), 0, 1);
     if (!user || !(await checkPassword(data, user, input['password']))) {

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `schedule` no servidor: os Resources da agenda e dos serviços (a tabela que o roteador do worker usa).
+ * The `schedule` subject on the server: the schedule and service Resources (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { FreeSlotQueryResource } from './FreeSlotQueryResource';
@@ -30,7 +30,7 @@ export {
   VisitUpdateResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador (`/visits/free-slots` antes de `/visits/:id`). */
+/** The subject's Resources, in the router's lookup order (`/visits/free-slots` before `/visits/:id`). */
 export const SCHEDULE_RESOURCES: readonly ResourceClass[] = [
   VisitQueryResource,
   FreeSlotQueryResource,

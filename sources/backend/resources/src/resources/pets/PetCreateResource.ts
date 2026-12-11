@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /pets` no servidor: valida os campos (tutor, espécie, raça, pais) e cadastra. 201.
+ * `POST /pets` on the server: validates the fields (customer, species, breed, parents) and registers. 201.
  */
 import { PetCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';

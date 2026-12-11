@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id/pedigree` no servidor: o pet com três gerações acima e os filhos.
+ * `GET /pets/:id/pedigree` on the server: the pet with three generations above and the offspring.
  */
 import { PedigreeGet } from 'petshop-shared-api';
 import type { PedigreeNode } from 'petshop-shared-api';

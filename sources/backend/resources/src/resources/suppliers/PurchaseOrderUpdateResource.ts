@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /suppliers/:id/purchase-orders/:orderId` no servidor: a situação só anda para a frente; os itens só mudam no
- * rascunho; ao passar a "recebido", dá entrada dos itens no estoque da unidade do pedido.
+ * `PUT /suppliers/:id/purchase-orders/:orderId` on the server: the status only moves forward; the items only change in
+ * the draft; on becoming "received", the items are put into the stock of the order's unit.
  */
 import { PurchaseOrderUpdate } from 'petshop-shared-api';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
@@ -24,7 +24,7 @@ export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
     const order = await caller.data.purchaseOrders.fetchById(pathId(this.pathParams['orderId']));
     if (!order || order.supplierId !== supplier.id) throw fail(PurchaseOrderUpdate.Errors.OrderNotFound, 'notFound.order');
     const body = objectBody(this.body);
-    const status = oneOf(body, 'status', STATUSES, { label: 'Situação', required: false }) ?? order.status;
+    const status = oneOf(body, 'status', STATUSES, { label: 'status', required: false }) ?? order.status;
     if (STATUSES.indexOf(status) < STATUSES.indexOf(order.status)) throw fail(PurchaseOrderUpdate.Errors.OrderBack, 'catalog.orderBack');
     if (order.status !== 'draft' && body['items'] !== undefined) throw fail(PurchaseOrderUpdate.Errors.OrderItems, 'catalog.orderItems');
     const items = body['items'] !== undefined ? await readOrderItems(caller, body, supplier.id) : order.items;

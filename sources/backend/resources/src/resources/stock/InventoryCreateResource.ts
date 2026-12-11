@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /stock/counts` no servidor: para cada contagem que diverge do estoque da unidade, um movimento de
- * ajuste. Devolve quantos foram ajustados.
+ * `POST /stock/counts` on the server: for each count that differs from the unit's stock, an adjustment
+ * movement. Returns how many were adjusted.
  */
 import { InventoryCreate } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
@@ -19,12 +19,12 @@ export class InventoryCreateResource extends InventoryCreate {
   override async run(session: ServerSession): Promise<InventoryCreate.Outcome> {
     const caller = { data: this.deps.data, user: session.currentUser };
     const body = objectBody(this.body);
-    const unitId = int(body, 'unitId', { label: 'Unidade' });
+    const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     let adjusted = 0;
-    for (const count of objects(body, 'counts', { label: 'Contagens' })) {
-      const productId = int(count, 'productId', { label: 'Produto' });
-      const quantity = int(count, 'quantity', { label: 'Quantidade contada', min: 0 });
+    for (const count of objects(body, 'counts', { label: 'counts' })) {
+      const productId = int(count, 'productId', { label: 'product' });
+      const quantity = int(count, 'quantity', { label: 'countedQuantity', min: 0 });
       const level = await caller.data.stock.fetchById({ productId, unitId });
       if (!level) throw fail(InventoryCreate.Errors.NoStock, 'catalog.noStock', { id: productId });
       if (level.quantity === quantity) continue;

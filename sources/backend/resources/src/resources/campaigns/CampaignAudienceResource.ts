@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /campaigns/:id/audience` no servidor: o público do filtro do corpo (ou, sem ele, o da campanha), com o
- * total e as primeiras 50 linhas de tutor. O corpo é tolerante: o que não for objeto conta como vazio.
+ * `POST /campaigns/:id/audience` on the server: the audience of the body's filter (or, without it, the campaign's), with the
+ * total and the first 50 customer rows. The body is lenient: anything that is not an object counts as empty.
  */
 import { CampaignAudience } from 'petshop-shared-api';
 import { lenientBody, pathId, type ResourceDeps } from '../../rest/resource';

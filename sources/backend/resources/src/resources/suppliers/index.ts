@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `suppliers` no servidor: os Resources de fornecedores e pedidos de compra (a tabela que o roteador do worker usa).
+ * The `suppliers` subject on the server: the supplier and purchase order Resources (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { PurchaseOrderCreateResource } from './PurchaseOrderCreateResource';
@@ -24,7 +24,7 @@ export {
   SupplierUpdateResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const SUPPLIER_RESOURCES: readonly ResourceClass[] = [
   SupplierQueryResource,
   SupplierGetResource,

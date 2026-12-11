@@ -1,51 +1,51 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A rota do roteador neutro e o contexto do pedido. Toda rota vem de um Resource (`actionRoute`, em
- * rest/resource.ts); as que não são GET rodam dentro de uma transação (`required`) aberta pelo servidor.
+ * The neutral router's route and the request context. Every route comes from a Resource (`actionRoute`, in
+ * rest/resource.ts); the non-GET ones run inside a transaction (`required`) opened by the server.
  */
 import type { Profile, User } from 'petshop-shared-api';
 import type { Translator } from './i18n/i18n';
 import type { PetshopData } from 'petshop-backend-domain';
 import type { Server } from './server';
 
-/** O contexto de um pedido. */
+/** The context of a request. */
 export interface Ctx {
   request: Request;
   url: URL;
-  /** Parâmetros do caminho (`:id`). */
+  /** Path parameters (`:id`). */
   params: Record<string, string>;
   query: URLSearchParams;
-  /** Os dados no contexto do pedido (idioma, relógio, usuário): repositórios, transações e arquivos. */
+  /** The data in the request context (language, clock, user): repositories, transactions and files. */
   data: PetshopData;
   server: Server;
-  /** Usuário do token (sempre presente nas rotas autenticadas). */
+  /** The token's user (always present on authenticated routes). */
   user: User;
-  /** Idioma do pedido (`Accept-Language`): mensagens e documentos gerados para a pessoa. */
+  /** The request language (`Accept-Language`): messages and documents generated for the person. */
   i18n: Translator;
 }
 
-/** Uma rota. */
+/** A route. */
 export interface Route {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  /** Caminho com parâmetros: `/customers/:id/pets`. */
+  /** Path with parameters: `/customers/:id/pets`. */
   path: string;
-  /** Exige sessão (padrão: sim). */
+  /** Requires a session (default: yes). */
   auth?: boolean;
-  /** Perfis com acesso (padrão: todos). */
+  /** Profiles with access (default: all). */
   profiles?: readonly Profile[];
-  /** Sofre latência e falhas simuladas (padrão: sim). */
+  /** Subject to simulated latency and failures (default: yes). */
   simulate?: boolean;
   run(ctx: Ctx): unknown;
 }
 
-/** Rota compilada. */
+/** Compiled route. */
 export interface CompiledRoute extends Route {
   regex: RegExp;
   names: string[];
 }
 
-/** Compila o caminho da rota numa expressão. */
+/** Compiles the route path into a regular expression. */
 export function compile(route: Route): CompiledRoute {
   const names: string[] = [];
   const pattern = route.path.replace(/[.+*?^$()[\]{}|\\]/g, '\\$&').replace(/:([a-zA-Z]+)/g, (_, name: string) => {

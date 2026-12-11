@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /pets/:id` no servidor: só sem atendimentos; vacinas e prontuário vão junto. 204.
+ * `DELETE /pets/:id` on the server: only without visits; vaccines and medical notes go along. 204.
  */
 import { PetDelete } from 'petshop-shared-api';
 import { VisitCriteria } from 'petshop-backend-domain';

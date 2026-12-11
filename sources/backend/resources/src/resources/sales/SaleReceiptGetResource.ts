@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /sales/:id/receipt` no servidor: o recibo em HTML, no idioma do pedido (os dados — unidade, itens, pessoas —
- * ficam como estão). O documento sai como `RestBinary` (`text/html`, exibido no lugar); o Outcome leva o mesmo
- * documento como `RestFile`, a forma do cliente.
+ * `GET /sales/:id/receipt` on the server: the receipt in HTML, in the request language (the data — unit, items, people —
+ * stay as they are). The document goes out as a `RestBinary` (`text/html`, displayed inline); the Outcome carries the
+ * same document as a `RestFile`, the client's shape.
  */
 import { SaleReceiptGet, type RestBinary, type RestResponse, type Sale } from 'petshop-shared-api';
 import { money, type Translator } from '../../i18n/i18n';
@@ -17,7 +17,7 @@ import { findSale } from './sale_mapping';
 const HTML = 'text/html';
 
 export class SaleReceiptGetResource extends SaleReceiptGet {
-  /** O documento montado em `run`, que `encode` entrega. */
+  /** The document built in `run`, which `encode` delivers. */
   #document: RestBinary | undefined;
 
   constructor(private readonly deps: ResourceDeps) {
@@ -36,7 +36,7 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
   }
 }
 
-/** O recibo em HTML. */
+/** The receipt in HTML. */
 async function receiptHtml(caller: Caller, i18n: Translator, sale: Sale): Promise<string> {
   const { data } = caller;
   const formatMoney = (cents: number) => i18n.money(cents);

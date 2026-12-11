@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PATCH /sales/:id` no servidor: cancela (o estorno de venda paga, só o gerente, devolve o estoque e o fiado) ou
- * altera itens e cliente do rascunho.
+ * `PATCH /sales/:id` on the server: cancels (the reversal of a paid sale, manager only, returns the stock and the
+ * on-account amount) or changes the draft's items and customer.
  */
 import { SaleUpdate } from 'petshop-shared-api';
 import { totalOf } from 'petshop-backend-domain';
@@ -21,7 +21,7 @@ export class SaleUpdateResource extends SaleUpdate {
     const { data, user } = caller;
     const sale = await findSale(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
-    const status = oneOf(body, 'status', ['cancelled'] as const, { label: 'Situação', required: false });
+    const status = oneOf(body, 'status', ['cancelled'] as const, { label: 'status', required: false });
     if (status === 'cancelled') {
       if (sale.status === 'cancelled') throw fail(SaleUpdate.Errors.AlreadyCancelled, 'sales.alreadyCancelled');
       if (sale.status === 'paid') {
@@ -31,9 +31,9 @@ export class SaleUpdateResource extends SaleUpdate {
           const level = await data.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
           if (level) await data.stock.save({ ...level, quantity: level.quantity + item.quantity });
         }
-        const fiado = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
+        const onAccount = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
         const customer = sale.customerId ? await data.customers.fetchById(sale.customerId) : null;
-        if (fiado && customer) await data.customers.save({ ...customer, balance: customer.balance + fiado });
+        if (onAccount && customer) await data.customers.save({ ...customer, balance: customer.balance + onAccount });
       }
       return this.outcome({ sale: await saleDetail(caller, await data.sales.save({ ...sale, status: 'cancelled' })) });
     }

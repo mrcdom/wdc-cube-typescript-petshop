@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `files` no servidor: os Resources e a regra de guardar envios.
+ * The `files` subject on the server: the Resources and the rule for storing uploads.
  */
 import type { ResourceClass } from '../../rest/resource';
 import { FileCreateResource } from './FileCreateResource';
@@ -10,5 +10,5 @@ import { FileGetResource } from './FileGetResource';
 export { ALLOWED_TYPES, MAX_FILE_BYTES, storeUploads } from './uploads';
 export { FileCreateResource, FileGetResource };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const FILE_RESOURCES: readonly ResourceClass[] = [FileCreateResource, FileGetResource];

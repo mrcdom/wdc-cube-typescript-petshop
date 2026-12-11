@@ -1,23 +1,23 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Ordenação e busca no servidor (para o modo controlado do TDataGrid): `sort=campo:asc,campo2:desc` só com os
- * campos da lista do recurso, `q` sem acento e sem caixa. A paginação pela consulta da ação é `queryPage`
+ * Server-side sorting and search (for the TDataGrid controlled mode): `sort=field:asc,field2:desc` only with the
+ * fields in the resource's list, `q` accent- and case-insensitive. Paging by the action's query is `queryPage`
  * (rest/params.ts).
  */
 import type { SortTerm } from 'petshop-shared-api';
 import { badRequest } from './http';
 import { normalize } from 'petshop-backend-domain/util/text';
 
-/** Valor ordenável. */
+/** Sortable value. */
 export type SortValue = string | number | boolean | null | undefined;
 
-/** Campos ordenáveis de um recurso: nome na API → leitura do valor. */
+/** Sortable fields of a resource: name in the API → value getter. */
 export type Sortable<T> = Record<string, (record: T) => SortValue>;
 
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
 
-/** Lê `sort`; campo fora da lista ou forma errada = 400. */
+/** Reads `sort`; a field outside the list or a wrong shape = 400. */
 export function readSortParam(raw: string | null, allowed: readonly string[]): SortTerm[] {
   if (!raw) return [];
   const terms: SortTerm[] = [];
@@ -30,7 +30,7 @@ export function readSortParam(raw: string | null, allowed: readonly string[]): S
   return terms;
 }
 
-/** Compara dois valores (nulos por último, texto pela ordem do português). */
+/** Compares two values (nulls last, text in Portuguese collation order). */
 export function compareValues(a: SortValue, b: SortValue): number {
   const an = a === null || a === undefined || a === '';
   const bn = b === null || b === undefined || b === '';
@@ -39,11 +39,11 @@ export function compareValues(a: SortValue, b: SortValue): number {
   return Number(a) - Number(b);
 }
 
-/** Ordena (cópia) pelos termos, com desempate pelo `id`. */
+/** Sorts (a copy) by the terms, breaking ties by `id`. */
 export function sortBy<T>(items: readonly T[], terms: readonly SortTerm[], sortable: Sortable<T>): T[] {
   const getters = terms.map((t) => ({ get: sortable[t.field]!, sign: t.desc ? -1 : 1 }));
   const id = (r: T) => (r as { id?: number }).id ?? 0;
-  // pré-calcula as chaves: a comparação de texto com Intl é o custo dominante
+  // precompute the keys: text comparison with Intl is the dominant cost
   const keyed = items.map((record) => ({ record, keys: getters.map((g) => g.get(record)) }));
   keyed.sort((x, y) => {
     for (let i = 0; i < getters.length; i++) {
@@ -57,14 +57,14 @@ export function sortBy<T>(items: readonly T[], terms: readonly SortTerm[], sorta
 
 const searchCache = new WeakMap<object, string>();
 
-/** Texto de busca normalizado de um registro (em cache enquanto o registro não muda). */
+/** Normalized search text of a record (cached while the record does not change). */
 export function searchTextOf<T extends object>(record: T, build: (record: T) => string): string {
   let text = searchCache.get(record);
   if (text === undefined) searchCache.set(record, (text = normalize(build(record))));
   return text;
 }
 
-/** Filtro de busca: todas as palavras de `q` aparecem no texto. `undefined` = sem filtro. */
+/** Search filter: every word of `q` appears in the text. `undefined` = no filter. */
 export function textFilter<T extends object>(q: string | null | undefined, build: (record: T) => string): ((record: T) => boolean) | undefined {
   const words = q ? normalize(q).split(' ').filter(Boolean) : [];
   if (!words.length) return undefined;

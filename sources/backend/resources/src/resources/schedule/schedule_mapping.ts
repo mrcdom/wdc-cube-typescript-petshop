@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras e regras comuns do assunto `schedule`, usadas por mais de um Resource: achar o atendimento (404), ler os
- * serviços pedidos, conferir profissional, horário de funcionamento e conflito, ler a tabela de preços e o serviço
- * do corpo, e os parâmetros de consulta (texto) com as respostas de sempre. O que é de uma ação só fica no Resource
- * dela.
+ * Common reads and rules of the `schedule` subject, used by more than one Resource: finding the visit (404), reading
+ * the requested services, checking the professional, opening hours and conflicts, reading the price table and the
+ * service from the body, and the query parameters (text) with the usual responses. What belongs to a single action
+ * stays in its Resource.
  */
 import { ScheduleErrors, SIZES, type AnimalSize, type Service, type User, type Visit } from 'petshop-shared-api';
 import { badRequest } from '../../http';
@@ -19,16 +19,16 @@ import { CATEGORY_PROFILE, SERVICE_CATEGORIES, workUnitOf } from 'petshop-backen
 import { absMinutes, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
 import { int, oneOf, str } from '../../validate';
 
-// :: Atendimentos
+// :: Visits
 
 const blocks = async (data: PetshopData, visit: Pick<Visit, 'serviceIds'>) => (await data.services.fetchById(visit.serviceIds[0]!))?.category !== 'boarding';
 
-/** Atendimentos não cancelados do profissional (base de `overlapping`). */
+/** The professional's non-cancelled visits (the basis of `overlapping`). */
 export function activeVisitsOf(data: PetshopData, professionalId: number): Promise<Visit[]> {
   return data.visits.list(new VisitCriteria().professionalId().eq(professionalId).status().ne('cancelled'));
 }
 
-/** Atendimento do mesmo profissional que se sobrepõe ao intervalo, se houver (`visits`: os de `activeVisitsOf`). */
+/** A visit of the same professional that overlaps the interval, if any (`visits`: those from `activeVisitsOf`). */
 export async function overlapping(data: PetshopData, visits: Visit[], start: number, end: number, ignoreId?: number): Promise<Visit | undefined> {
   for (const v of visits) {
     if (v.id !== ignoreId && absMinutes(v.start) < end && absMinutes(v.end) > start && (await blocks(data, v))) return v;
@@ -36,14 +36,14 @@ export async function overlapping(data: PetshopData, visits: Visit[], start: num
   return undefined;
 }
 
-/** O atendimento do caminho; senão, 404. */
+/** The visit from the path; otherwise, 404. */
 export async function findVisit(data: PetshopData, id: string | number | undefined): Promise<Visit> {
   const visit = await data.visits.fetchById(pathId(id));
   if (!visit) throw fail(ScheduleErrors.VisitNotFound, 'notFound.visit');
   return visit;
 }
 
-/** Os serviços pedidos: ao menos um, todos existentes e do mesmo perfil de profissional (422). */
+/** The requested services: at least one, all existing and of the same professional profile (422). */
 export async function readServices(data: PetshopData, ids: number[]): Promise<Service[]> {
   if (!ids.length) throw fail(ScheduleErrors.ServiceRequired, 'schedule.serviceRequired');
   const services = await Promise.all(ids.map((id) => data.services.fetchById(id)));
@@ -54,7 +54,7 @@ export async function readServices(data: PetshopData, ids: number[]): Promise<Se
   return list;
 }
 
-/** Confere profissional, horário de funcionamento e conflito; devolve o fim. */
+/** Checks the professional, opening hours and conflicts; returns the end. */
 export async function checkSlot(
   data: PetshopData,
   i18n: Translator,
@@ -88,17 +88,17 @@ export async function checkSlot(
   return dateTimeOfAbs(end);
 }
 
-// :: Serviços
+// :: Services
 
-/** A tabela de preços por porte (422 por campo). */
+/** The price table by size (422 per field). */
 export function readPrices(value: unknown): Record<AnimalSize, number> {
   const o = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
   const prices = {} as Record<AnimalSize, number>;
-  for (const size of SIZES) prices[size] = int(o, size, { label: `Preço ${size}` as const, min: 0, max: 10_000_000 });
+  for (const size of SIZES) prices[size] = int(o, size, { label: `price${size}` as const, min: 0, max: 10_000_000 });
   return prices;
 }
 
-/** Os campos do serviço (na alteração, `current`: os ausentes ficam como estão). */
+/** The service fields (on update, `current`: absent ones stay as they are). */
 export function readService(body: Record<string, unknown>, current?: Service): Omit<Service, 'id'> {
   const partial = current !== undefined;
   const category =
@@ -106,15 +106,15 @@ export function readService(body: Record<string, unknown>, current?: Service): O
       body,
       'category',
       SERVICE_CATEGORIES.map((c) => c.id),
-      { label: 'Categoria', required: !partial },
+      { label: 'category', required: !partial },
     ) ?? current!.category;
   return {
     category,
-    name: str(body, 'name', { label: 'Nome', max: 60, required: !partial }) ?? current!.name,
-    minutes: int(body, 'minutes', { label: 'Duração', min: 5, max: 720, required: !partial }) ?? current!.minutes,
+    name: str(body, 'name', { label: 'name', max: 60, required: !partial }) ?? current!.name,
+    minutes: int(body, 'minutes', { label: 'duration', min: 5, max: 720, required: !partial }) ?? current!.minutes,
     prices: body['prices'] !== undefined || !partial ? readPrices(body['prices']) : current!.prices,
     color:
-      str(body, 'color', { label: 'Cor', required: false, pattern: /^#[0-9a-fA-F]{6}$/ }) ??
+      str(body, 'color', { label: 'color', required: false, pattern: /^#[0-9a-fA-F]{6}$/ }) ??
       current?.color ??
       SERVICE_CATEGORIES.find((c) => c.id === category)!.color,
   };

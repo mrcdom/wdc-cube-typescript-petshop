@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /users` no servidor: inclui um usuário (login único; senha opcional, senão a da demonstração). As
- * iniciais e a cor do avatar saem do nome e do id.
+ * `POST /users` on the server: adds a user (unique login; optional password, otherwise the demo one). The
+ * avatar's initials and color come from the name and the id.
  */
 import { PROFILES, UserCreate } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';
@@ -22,10 +22,10 @@ export class UserCreateResource extends UserCreate {
     const caller = { data: this.deps.data, user: session.currentUser };
     const { data } = caller;
     const body = objectBody(this.body);
-    const name = str(body, 'name', { label: 'Nome', min: 3, max: 60 });
-    const login = str(body, 'login', { label: 'Login', min: 3, max: 20, pattern: /^[a-z0-9._-]+$/ }).toLowerCase();
+    const name = str(body, 'name', { label: 'name', min: 3, max: 60 });
+    const login = str(body, 'login', { label: 'login', min: 3, max: 20, pattern: /^[a-z0-9._-]+$/ }).toLowerCase();
     if ((await data.users.count(new UserCriteria().login().eq(login))) > 0) throw fail(UserCreate.Errors.LoginTaken, 'units.loginTaken', { login });
-    const profile = oneOf(body, 'profile', PROFILES, { label: 'Perfil' });
+    const profile = oneOf(body, 'profile', PROFILES, { label: 'profile' });
     const unitIds = await readUnitIds(caller, body);
     const password = readPassword(body);
     const draft = await data.users.create({ name, login, profile, unitIds, initials: initialsOf(name), hue: 0 });

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /products/:id` no servidor: a linha do produto e o estoque de cada unidade.
+ * `GET /products/:id` on the server: the product row and the stock of each unit.
  */
 import { ProductGet, type ProductLevel } from 'petshop-shared-api';
 import { StockLevelCriteria } from 'petshop-backend-domain';

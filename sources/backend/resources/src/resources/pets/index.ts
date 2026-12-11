@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `pets` no servidor: os Resources de pets, vacinas, prontuário, fotos, genealogia, espécies e raças.
+ * The `pets` subject on the server: the Resources for pets, vaccines, medical notes, photos, pedigree, species and breeds.
  */
 import type { ResourceClass } from '../../rest/resource';
 import { BreedQueryResource } from './BreedQueryResource';
@@ -34,7 +34,7 @@ export {
   VaccineReplaceResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const PET_RESOURCES: readonly ResourceClass[] = [
   PetQueryResource,
   PetGetResource,

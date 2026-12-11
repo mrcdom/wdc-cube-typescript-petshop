@@ -1,20 +1,20 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linhas de pet e o endereço da foto.
+ * Pet rows and the photo URL.
  */
 import type { Pet, PetRow } from 'petshop-shared-api';
 import { BreedCriteria, CustomerCriteria, SpeciesCriteria } from 'petshop-backend-domain';
 import type { PetshopData } from 'petshop-backend-domain';
 
 /**
- * Linhas de pet em lote (listagens): tutores, espécies e raças lidos uma vez, em vez de até três leituras por pet.
- * Mesmo resultado de `petRow`.
+ * Pet rows in bulk (listings): customers, species and breeds read once, instead of up to three reads per pet.
+ * Same result as `petRow`.
  */
 export async function petRows(data: PetshopData, pets: readonly Pet[]): Promise<PetRow[]> {
   if (pets.length === 0) return [];
   const customerIds = [...new Set(pets.map((p) => p.customerId))];
-  // poucos pets (os de um tutor): leitura por id; muitos: a tabela inteira de uma vez
+  // few pets (one customer's): read by id; many: the whole table at once
   const customers =
     customerIds.length <= 20
       ? (await Promise.all(customerIds.map((id) => data.customers.fetchById(id)))).filter((c) => c !== null)
@@ -32,12 +32,12 @@ export async function petRows(data: PetshopData, pets: readonly Pet[]): Promise<
   }));
 }
 
-/** Endereço da foto principal (enviada) ou do retrato gerado. */
+/** URL of the main (uploaded) photo or of the generated portrait. */
 export function petPhotoUrl(pet: Pet): string {
   return pet.mainPhotoId ? `files/${pet.mainPhotoId}` : `img/pet/${pet.id}.svg`;
 }
 
-/** Linha de pet. */
+/** Pet row. */
 export async function petRow(data: PetshopData, pet: Pet): Promise<PetRow> {
   return {
     ...pet,

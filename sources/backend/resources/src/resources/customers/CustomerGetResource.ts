@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /customers/:id` no servidor: a linha do tutor.
+ * `GET /customers/:id` on the server: the customer row.
  */
 import { CustomerGet } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';

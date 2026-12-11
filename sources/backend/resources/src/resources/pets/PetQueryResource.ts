@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets` no servidor: espécie, porte, tutor e busca; ordenação e página (padrão: nome).
+ * `GET /pets` on the server: species, size, customer and search; sorting and page (default: name).
  */
 import { PetQuery } from 'petshop-shared-api';
 import { SIZES, type PetRow } from 'petshop-shared-api';

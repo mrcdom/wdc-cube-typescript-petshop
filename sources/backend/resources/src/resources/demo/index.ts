@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `demo` no servidor: imagens geradas, andamento das tarefas lentas e controles da demonstração.
+ * The `demo` subject on the server: generated images, progress of the slow tasks and the demo controls.
  */
 import type { ResourceClass } from '../../rest/resource';
 import { AvatarImageGetResource } from './AvatarImageGetResource';
@@ -30,7 +30,7 @@ export {
   UnitLogoGetResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const DEMO_RESOURCES: readonly ResourceClass[] = [
   PetImageGetResource,
   ProductImageGetResource,

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /cash-registers` no servidor: abre o caixa de hoje (um por unidade e dia).
+ * `POST /cash-registers` on the server: opens today's cash register (one per unit and day).
  */
 import { CashRegisterCreate } from 'petshop-shared-api';
 import { CashRegisterCriteria } from 'petshop-backend-domain';
@@ -20,13 +20,13 @@ export class CashRegisterCreateResource extends CashRegisterCreate {
     const caller = { data: this.deps.data, user: session.currentUser };
     const { data } = caller;
     const body = objectBody(this.body);
-    const unitId = int(body, 'unitId', { label: 'Unidade' });
+    const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const date = data.context.now().slice(0, 10);
     if ((await data.cashRegisters.count(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date))) > 0) {
       throw fail(CashRegisterCreate.Errors.AlreadyOpen, 'sales.registerAlreadyOpen');
     }
-    const opening = int(body, 'opening', { label: 'Abertura', min: 0, max: 10_000_000 });
+    const opening = int(body, 'opening', { label: 'opening', min: 0, max: 10_000_000 });
     const register = await data.cashRegisters.create({ unitId, date, opening, movements: [], closing: null, difference: null });
     return this.outcome({ register: await cashRow(caller, register) }, 201);
   }
