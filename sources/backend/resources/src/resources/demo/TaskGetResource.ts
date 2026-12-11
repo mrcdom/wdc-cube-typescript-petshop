@@ -14,7 +14,7 @@ export class TaskGetResource extends TaskGet {
 
   override async run(session: ServerSession): Promise<TaskGet.Outcome> {
     const { server } = this.deps;
-    const task = server.tasks.get(Number(this.pathParams['id']));
+    const task = server.tasks.get(this.id);
     if (!task) throw fail(TaskGet.Errors.NotFound, 'notFound.task');
     const progress = Math.min(1, (server.clock() - task.startedAt) / Math.max(1, task.duration));
     const done = progress >= 1;

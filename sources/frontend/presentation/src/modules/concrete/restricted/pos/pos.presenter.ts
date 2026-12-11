@@ -170,7 +170,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       this.scope.customerName = this.customerPicker?.scope.selectedLabel ?? '';
       return;
     }
-    await this.change(() => sendChange(new SaleUpdate().id(sale).customer(customerId)));
+    await this.change(() => sendChange(new SaleUpdate({ id: sale, fields: { customerId } })));
   }
 
   protected async onClearCustomer(): Promise<void> {
@@ -178,7 +178,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.scope.customerId = undefined;
     this.scope.customerName = '';
     const sale = this.scope.sale;
-    if (sale !== undefined) await this.change(() => sendChange(new SaleUpdate().id(sale).customer(null)));
+    if (sale !== undefined) await this.change(() => sendChange(new SaleUpdate({ id: sale, fields: { customerId: null } })));
   }
 
   protected async onDiscard(): Promise<void> {
@@ -246,7 +246,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
         this.loadedSale(sale);
         this.updateHistory(); // the cart now has an identity: F5 goes back to it
       }
-      return sendChange(new SaleUpdate().id(sale).items(items));
+      return sendChange(new SaleUpdate({ id: sale, fields: { items } }));
     });
   }
 

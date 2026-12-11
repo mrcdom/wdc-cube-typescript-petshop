@@ -40,7 +40,7 @@ describe('sales: the detail', () => {
 
     await detail.onCancelSale();
     await h.settle();
-    expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { status: 'cancelled' } }));
+    expect(cancel).toHaveBeenCalledWith(expect.objectContaining({ id: 1, fields: { status: 'cancelled' } }));
     expect(detail.statusLabel).toBe('Cancelada');
     expect(detail.canCancel).toBe(false);
     expect(list).toHaveBeenCalledTimes(2);

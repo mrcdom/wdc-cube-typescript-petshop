@@ -8,9 +8,9 @@
  */
 import { PAYMENT_METHODS, PaymentAuthorize } from 'petshop-shared-api';
 import { money, msg } from '../../i18n/i18n';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { int, objects, oneOf } from '../../validate';
+import { int, objects, oneOf, received } from '../../validate';
 import { openRegister } from '../cash/cash_mapping';
 import { saleItemName, saleItemsNamedProjection, saleOf } from '../shared-data';
 
@@ -43,7 +43,7 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     const { Errors } = PaymentAuthorize;
     // the record's fields (the payments, the keys of the relations), with the items' names
     // prettier-ignore
-    const bean = await findSale(caller, pathId(this.pathParams['id']), {
+    const bean = await findSale(caller, this.id, {
       id:           PV.i64,
       unit:         { id: PV.i64 },
       cashRegister: { id: PV.i64 },
@@ -58,7 +58,7 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     const sale = saleOf(bean);
     if (sale.status !== 'draft') throw fail(Errors.AlreadyClosed, 'sales.alreadyClosed');
     if (!sale.items.length) throw fail(Errors.NoItems, 'sales.noItems');
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const payments = objects(body, 'payments', { label: 'payments' }).map((o) => {
       const method = oneOf(o, 'method', PAYMENT_METHODS, { label: 'paymentMethod' });
       const amount = int(o, 'amount', { label: 'amount', min: 1 });

@@ -96,10 +96,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     let failure: string | undefined;
     try {
       const installments = method === 'credit' ? this.scope.installments : 1;
-      const { taskId } = await new PaymentAuthorize()
-        .id(sale)
-        .payments([{ method, amount: this.scope.total, installments }])
-        .run(apiSession());
+      const { taskId } = await new PaymentAuthorize({ id: sale, fields: { payments: [{ method, amount: this.scope.total, installments }] } }).run(apiSession());
       // the action holds the turn while authorizing; the progress goes to its scope (rule 19)
       const status = await waitTask(taskId, (progress) => (this.scope.progress = progress));
       failure = status.error;
@@ -139,10 +136,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     this.scope.loading = true;
     this.scope.error = '';
     void this.deliver(
-      new SaleGet()
-        .id(sale)
-        .run(apiSession())
-        .then(({ sale: detail }) => detail),
+      new SaleGet({ id: sale }).run(apiSession()).then(({ sale: detail }) => detail),
       async (detail) => {
         if (token === this.pending) await this.show(detail);
       },

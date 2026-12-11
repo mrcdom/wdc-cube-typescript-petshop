@@ -56,7 +56,7 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 /** Follows the task until it finishes. */
 async function finished(session: Session, taskId: number): Promise<TaskStatus> {
   for (;;) {
-    const { task } = await new TaskGet().id(taskId).run(session);
+    const { task } = await new TaskGet({ id: taskId }).run(session);
     if (task.done) return task;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
@@ -65,49 +65,36 @@ async function finished(session: Session, taskId: number): Promise<TaskStatus> {
 describe('sales via actions', () => {
   it('draft → items → payment (task) → receipt (file); list and export', async () => {
     const session = await signIn();
-    const created = await new SaleCreate().unit(1).customer(null).run(session);
+    const created = await new SaleCreate({ fields: { unitId: 1, customerId: null } }).run(session);
     expect(created.status).toBe(201);
     expect(created.sale).toMatchObject({ unitId: 1, status: 'draft', items: [] });
     const id = created.sale.id;
 
-    const { sale: cart } = await new SaleGet().id(id).run(session);
+    const { sale: cart } = await new SaleGet({ id }).run(session);
     expect(cart.id).toBe(id);
     const services = (await (await fetch(`${BASE}/services`, { headers: { Authorization: `Bearer ${session.token}` } })).json()) as { id: number }[];
-    const { sale: filled } = await new SaleUpdate()
-      .id(id)
-      .items([{ kind: 'service', refId: services[0]!.id, quantity: 1, discount: 0 }])
-      .run(session);
+    const { sale: filled } = await new SaleUpdate({ id, fields: { items: [{ kind: 'service', refId: services[0]!.id, quantity: 1, discount: 0 }] } }).run(
+      session,
+    );
     expect(filled.items).toHaveLength(1);
 
-    const paid = await new PaymentAuthorize()
-      .id(id)
-      .payments([{ method: 'pix', amount: filled.total, installments: 1 }])
-      .run(session);
+    const paid = await new PaymentAuthorize({ id, fields: { payments: [{ method: 'pix', amount: filled.total, installments: 1 }] } }).run(session);
     expect(paid.status).toBe(202);
     const task = await finished(session, paid.taskId);
     expect(task).toMatchObject({ kind: 'payment', done: true, result: { saleId: id, status: 'paid' } });
     expect(task.error).toBeUndefined();
 
-    const again = await failureOf(
-      new PaymentAuthorize()
-        .id(id)
-        .payments([{ method: 'pix', amount: filled.total, installments: 1 }])
-        .run(session),
-    );
+    const again = await failureOf(new PaymentAuthorize({ id, fields: { payments: [{ method: 'pix', amount: filled.total, installments: 1 }] } }).run(session));
     expect(again.is(PaymentAuthorize.Errors.AlreadyClosed)).toBe(true);
     expect(again.reason).toBe('sales.already_closed');
 
-    const { receipt } = await new SaleReceiptGet().id(id).run(session);
+    const { receipt } = await new SaleReceiptGet({ id }).run(session);
     expect(receipt.contentType).toContain('text/html');
     expect(await receipt.content.text()).toContain('Pix:');
 
-    const { page } = await new SaleQuery().unit(1).period('30d').page(0, 25).run(session);
+    const { page } = await new SaleQuery({ unit: 1, period: '30d', page: 0, size: 25 }).run(session);
     expect(page.size).toBe(25);
-    const { rows } = await new SaleExport()
-      .unit(1)
-      .period('30d')
-      .sort([{ field: 'total', desc: true }])
-      .run(session);
+    const { rows } = await new SaleExport({ unit: 1, period: '30d', sort: [{ field: 'total', desc: true }] }).run(session);
     expect(rows.total).toBe(page.total);
     expect(rows.sum).toBe(page.sum);
     for (let i = 1; i < rows.items.length; i++) expect(rows.items[i - 1]!.total).toBeGreaterThanOrEqual(rows.items[i]!.total);
@@ -115,28 +102,23 @@ describe('sales via actions', () => {
 
   it('structured errors with reason, in the session language', async () => {
     const session = await signIn();
-    const missing = await failureOf(new SaleGet().id(999_999).run(session));
+    const missing = await failureOf(new SaleGet({ id: 999_999 }).run(session));
     expect(missing.is(SaleGet.Errors.NotFound)).toBe(true);
     expect(missing.toBody()).toMatchObject({ code: 'not_found', reason: 'sales.not_found' });
 
-    const { sale } = await new SaleCreate().unit(1).run(session);
-    const customer = await failureOf(new SaleUpdate().id(sale.id).customer(999_999).run(session));
+    const { sale } = await new SaleCreate({ fields: { unitId: 1 } }).run(session);
+    const customer = await failureOf(new SaleUpdate({ id: sale.id, fields: { customerId: 999_999 } }).run(session));
     expect(customer.is(SaleUpdate.Errors.CustomerMissing)).toBe(true);
-    const english = await failureOf(
-      new SaleUpdate()
-        .id(sale.id)
-        .customer(999_999)
-        .run({ ...session, locale: 'en-US' }),
-    );
+    const english = await failureOf(new SaleUpdate({ id: sale.id, fields: { customerId: 999_999 } }).run({ ...session, locale: 'en-US' }));
     expect(english.is(SaleUpdate.Errors.CustomerMissing)).toBe(true);
     expect(english.message).not.toBe(customer.message);
 
-    const empty = await failureOf(new PaymentAuthorize().id(sale.id).payments([]).run(session));
+    const empty = await failureOf(new PaymentAuthorize({ id: sale.id, fields: { payments: [] } }).run(session));
     expect(empty.is(PaymentAuthorize.Errors.NoItems)).toBe(true);
 
-    const { sale: cancelled } = await new SaleUpdate().id(sale.id).cancel().run(session);
+    const { sale: cancelled } = await new SaleUpdate({ id: sale.id, fields: { status: 'cancelled' } }).run(session);
     expect(cancelled.status).toBe('cancelled');
-    const twice = await failureOf(new SaleUpdate().id(sale.id).cancel().run(session));
+    const twice = await failureOf(new SaleUpdate({ id: sale.id, fields: { status: 'cancelled' } }).run(session));
     expect(twice.is(SaleUpdate.Errors.AlreadyCancelled)).toBe(true);
     expect(twice.is(SaleUpdate.Errors.DraftOnly)).toBe(false); // same status and code, another reason
   });
@@ -163,7 +145,7 @@ describe('cash via actions', () => {
     expect(supply.status).toBe(201);
     expect(supply.register.expected).toBe(register.expected + 1000);
 
-    await new SaleCreate().unit(1).run(session); // a draft on the day
+    await new SaleCreate({ fields: { unitId: 1 } }).run(session); // a draft on the day
     const drafts = await failureOf(new CashRegisterClose({ id: open.id, fields: { counted: supply.register.expected } }).run(session));
     expect(drafts.is(CashRegisterClose.Errors.DraftSales)).toBe(true);
     expect(drafts.toBody()).toMatchObject({ code: 'draft_sales', reason: 'cash.drafts_pending' });

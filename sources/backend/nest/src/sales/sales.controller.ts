@@ -4,7 +4,7 @@
  * `/sales` (subject `sales`): list, export, POS draft, payment (task) and receipt (file). Each method instantiates
  * the core Resource, passes path, query and body through the action and returns the Outcome (`execute`).
  */
-import { Body, Controller, Get, Module, Param, Patch, Post, Query } from '@nestjs/common';
+import { Controller, Get, Module, Patch, Post } from '@nestjs/common';
 import { PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate } from 'petshop-shared-api';
 import {
   PaymentAuthorizeResource,
@@ -17,51 +17,50 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
-import { IdPipe } from '../pipes';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('sales')
 export class SalesController {
   @Get()
   @Action(SaleQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
-    return execute(withQuery(new SaleQueryResource(deps), query), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SaleQueryResource(deps), session, input);
   }
 
   @Get('export')
   @Action(SaleExport)
-  exportRows(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
-    return execute(withQuery(new SaleExportResource(deps), query), session);
+  exportRows(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SaleExportResource(deps), session, input);
   }
 
   @Post()
   @Action(SaleCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new SaleCreateResource(deps).fields(body as SaleCreate.Fields), session);
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SaleCreateResource(deps), session, input);
   }
 
   @Get(':id')
   @Action(SaleGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new SaleGetResource(deps).id(id), session);
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SaleGetResource(deps), session, input);
   }
 
   @Patch(':id')
   @Action(SaleUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new SaleUpdateResource(deps).id(id).changes(body as SaleUpdate.Fields), session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SaleUpdateResource(deps), session, input);
   }
 
   @Post(':id/payments')
   @Action(PaymentAuthorize)
-  pay(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new PaymentAuthorizeResource(deps).id(id).fields(body as PaymentAuthorize.Fields), session);
+  pay(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new PaymentAuthorizeResource(deps), session, input);
   }
 
   @Get(':id/receipt')
   @Action(SaleReceiptGet)
-  receipt(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new SaleReceiptGetResource(deps).id(id), session);
+  receipt(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SaleReceiptGetResource(deps), session, input);
   }
 }
 

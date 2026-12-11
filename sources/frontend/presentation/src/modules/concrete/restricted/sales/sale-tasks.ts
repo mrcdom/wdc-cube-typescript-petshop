@@ -27,7 +27,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
  */
 export async function waitTask(id: number, onProgress: (progress: number) => void, interval = TASK_POLL_MS): Promise<TaskStatus> {
   for (;;) {
-    const { task } = await new TaskGet().id(id).run(apiSession());
+    const { task } = await new TaskGet({ id }).run(apiSession());
     onProgress(task.progress);
     if (task.done) return task;
     await wait(interval);

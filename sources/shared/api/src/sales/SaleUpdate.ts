@@ -8,49 +8,25 @@
  *   await new SaleUpdate().id(7).cancel().run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { SaleErrors, type SaleDetail, type SaleItemInput } from './sale_types';
 
 /** Replaces the items and/or the customer of the draft. */
-export class SaleUpdate extends RestAction<SaleUpdate.Outcome> {
+export class SaleUpdate extends RestAction<SaleUpdate.Outcome, SaleUpdate> {
   static override readonly route: RestRoute = { method: 'PATCH', path: '/sales/:id' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
+  static override readonly reply: Reply<SaleUpdate.Outcome> = Reply.body('sale');
 
+  // prettier-ignore
   /** The sale. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The items (the whole list). */
-  items(items: readonly SaleItemInput[]): this {
-    return this.bodyField('items', items);
-  }
-
-  /** The customer (`null`: removes the customer). */
-  customer(customerId: number | null): this {
-    return this.bodyField('customerId', customerId);
-  }
-
-  /** Cancels (or refunds) the sale. */
-  cancel(): this {
-    return this.bodyField('status', 'cancelled');
-  }
-
-  /** The whole body; replaces the body. */
-  changes(changes: SaleUpdate.Fields): this {
-    this.body = changes;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): SaleUpdate.Outcome {
-    return this.decoded(reply, { sale: reply.body as SaleDetail });
-  }
-
-  override encode(outcome: SaleUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.sale };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The changes: the items (the whole list), the customer (`null`: none), `status: 'cancelled'`. */
+  @body(object)   fields!: SaleUpdate.Fields;
 }
 
 export namespace SaleUpdate {

@@ -44,16 +44,15 @@ interface ListQuery {
 }
 
 export function queryOf(action: SaleQuery | SaleExport): ListQuery {
-  const q = action.queryParams;
-  const sort = typeof q['sort'] === 'string' ? q['sort'].split(',').map((term) => ({ field: term.split(':')[0]!, desc: term.endsWith(':desc') })) : [];
   return {
-    unitId: q['unit'] as number,
-    period: q['period'] as string,
-    sellerId: q['seller'] as number | undefined,
-    method: q['method'] as string | undefined,
-    page: q['page'] as number,
-    size: q['size'] as number,
-    sort,
+    unitId: action.unit!,
+    period: action.period!,
+    sellerId: action.seller,
+    method: action.method,
+    // the export has no page
+    page: (action as SaleQuery).page!,
+    size: (action as SaleQuery).size!,
+    sort: [...action.sort],
   };
 }
 

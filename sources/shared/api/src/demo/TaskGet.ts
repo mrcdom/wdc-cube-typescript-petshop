@@ -7,27 +7,21 @@
  *   const { task } = await new TaskGet().id(8).run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute, TaskStatus } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { num } from '../codecs/index';
+import type { RestOutcome, RestRoute, TaskStatus } from '../rest_types';
 import { DemoErrors } from './demo_types';
 
 /** The progress of a task. */
-export class TaskGet<T = unknown> extends RestAction<TaskGet.Outcome<T>> {
+export class TaskGet<T = unknown> extends RestAction<TaskGet.Outcome<T>, TaskGet<T>> {
   static override readonly route: RestRoute = { method: 'GET', path: '/tasks/:id' };
   static override readonly simulated: boolean = false;
+  static override readonly reply: Reply<TaskGet.Outcome> = Reply.body('task');
 
-  /** The task. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): TaskGet.Outcome<T> {
-    return this.decoded(reply, { task: reply.body as TaskStatus<T> });
-  }
-
-  override encode(outcome: TaskGet.Outcome<T>): RestResponse {
-    return { status: outcome.status, body: outcome.task };
-  }
+  // prettier-ignore
+  /** The task (anything that is not one of them, on the server: 404 `demo.task_not_found`). */
+  @path('id', num) id!: number;
 }
 
 export namespace TaskGet {

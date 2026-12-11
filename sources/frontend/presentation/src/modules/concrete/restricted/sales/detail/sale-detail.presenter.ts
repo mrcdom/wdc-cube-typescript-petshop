@@ -82,7 +82,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     this.scope.cancelling = true;
     this.scope.error = undefined;
     try {
-      this.show((await new SaleUpdate().id(id).cancel().run(apiSession())).sale);
+      this.show((await new SaleUpdate({ id, fields: { status: 'cancelled' } }).run(apiSession())).sale);
       this.scope.receiptHtml = undefined;
     } catch (caught) {
       const message = apiFailureMessage(caught);
@@ -101,7 +101,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     if (id === undefined) return;
     this.scope.loadingReceipt = true;
     try {
-      const { receipt } = await new SaleReceiptGet().id(id).run(apiSession());
+      const { receipt } = await new SaleReceiptGet({ id }).run(apiSession());
       this.scope.receiptHtml = await receipt.content.text();
     } catch (caught) {
       const message = apiFailureMessage(caught);
@@ -123,7 +123,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     this.scope.loading = true;
     this.scope.error = undefined;
     try {
-      const { sale } = await new SaleGet().id(id).run(apiSession());
+      const { sale } = await new SaleGet({ id }).run(apiSession());
       if (token === this.pending) this.show(sale);
     } catch (caught) {
       if (token === this.pending) this.fail(caught);
@@ -138,10 +138,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     this.scope.error = undefined;
     this.scope.receiptHtml = undefined;
     void this.deliver(
-      new SaleGet()
-        .id(id)
-        .run(apiSession())
-        .then(({ sale }) => sale),
+      new SaleGet({ id }).run(apiSession()).then(({ sale }) => sale),
       (sale) => {
         if (token === this.pending) this.show(sale);
       },

@@ -4,10 +4,10 @@
  * `POST /sales` on the server: opens the draft in the (user's) unit, with the seller and the optional customer.
  */
 import { SaleCreate } from 'petshop-shared-api';
-import { objectBody, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
-import { int } from '../../validate';
+import { int, received } from '../../validate';
 import { Sale } from 'petshop-backend-domain';
 import { readCustomerId, saleDetailById } from './sale_mapping';
 
@@ -19,7 +19,7 @@ export class SaleCreateResource extends SaleCreate {
   override async run(session: ServerSession): Promise<SaleCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo, user } = caller;
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const customerId = await readCustomerId(caller, body);

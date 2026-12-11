@@ -6,9 +6,9 @@
  */
 import { SaleUpdate } from 'petshop-shared-api';
 import { totalOf } from 'petshop-backend-domain';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { oneOf } from '../../validate';
+import { oneOf, received } from '../../validate';
 import { findSale, readCustomerId, readItems, saleDetailById } from './sale_mapping';
 import { saleOf } from '../shared-data';
 import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
@@ -38,9 +38,9 @@ export class SaleUpdateResource extends SaleUpdate {
   override async run(session: ServerSession): Promise<SaleUpdate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo, user } = caller;
-    const bean = await findSale(caller, pathId(this.pathParams['id']));
+    const bean = await findSale(caller, this.id);
     const sale = saleOf(bean);
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const status = oneOf(body, 'status', ['cancelled'] as const, { label: 'status', required: false });
     if (status === 'cancelled') {
       if (sale.status === 'cancelled') throw fail(SaleUpdate.Errors.AlreadyCancelled, 'sales.alreadyCancelled');

@@ -6,11 +6,12 @@
  * belongs to a single action stays in its Resource.
  */
 import {
-  PAYMENT_METHODS,
   SALE_PERIODS,
+  SALE_SORT_FIELDS,
   SaleErrors,
-  type QueryValue,
+  type RestOutcome,
   type SaleDetail,
+  type SaleFilters,
   type SaleItem,
   type SalePeriod,
   type SaleSummary,
@@ -18,9 +19,9 @@ import {
 import { SIZES } from 'petshop-shared-api';
 import { SaleCriteria, type Sale } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
-import type { Sortable } from '../../query';
+import type { SortableFields } from '../../query';
 import { textFilter } from '../../query';
-import { assertUnit, queryChoice, queryDate, queryId, queryText, type Caller, type QueryParams } from '../../rest/params';
+import { assertUnit, type Caller } from '../../rest/params';
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { int, objects, oneOf } from '../../validate';
 import { saleDetailProjection, saleItemName, saleItemOf, saleRowOf, saleRowsOf, serviceById } from '../shared-data';
@@ -31,7 +32,7 @@ const PV = ProjectionValues.INSTANCE;
 export { SALE_PERIODS };
 
 /** Sortable fields of the list and the export. */
-export const SALE_SORT: Sortable<SaleSummary> = {
+export const SALE_SORT: SortableFields<SaleSummary, typeof SALE_SORT_FIELDS> = {
   id: (r) => r.id,
   at: (r) => r.at,
   total: (r) => r.total,
@@ -129,22 +130,22 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
 }
 
 /**
- * Sales of the query (`unit`, `period` or `from`/`to`, `seller`, `method`, `status`, `customer`) and the `q` search;
- * `sum` is the total of the paid ones, before the search.
+ * Sales of the action's filters (`unit`, `period` or `from`/`to`, `seller`, `method`, `status`, `customer`) and the
+ * search; `sum` is the total of the paid ones, before the search.
  */
-export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{ rows: SaleSummary[]; sum: number }> {
-  const unitId = queryId(ctx, 'unit');
+export async function filteredSales(caller: Caller, filters: SaleFilters<RestOutcome, unknown>): Promise<{ rows: SaleSummary[]; sum: number }> {
+  const unitId = filters.unit;
   if (unitId !== undefined) await assertUnit(caller, unitId);
   const units = unitId === undefined ? caller.user.unitIds : [unitId];
   const today = caller.repo.context.now().slice(0, 10);
-  const period = queryChoice(ctx, 'period', SALE_PERIODS);
-  const from = queryDate(ctx, 'from') ?? (period ? periodStart(period, today) : undefined);
-  const to = queryDate(ctx, 'to');
+  const period = filters.period;
+  const from = filters.from ?? (period ? periodStart(period, today) : undefined);
+  const to = filters.to;
   const toNext = to ? addDays(to, 1) : undefined;
-  const sellerId = queryId(ctx, 'seller');
-  const method = queryChoice(ctx, 'method', PAYMENT_METHODS);
-  const status = queryChoice(ctx, 'status', ['draft', 'paid', 'cancelled'] as const);
-  const customerId = queryId(ctx, 'customer');
+  const sellerId = filters.seller;
+  const method = filters.method;
+  const status = filters.status;
+  const customerId = filters.customer;
   // one query per unit, in unit order (the same as before, which breaks sorting ties); the rows with their names
   const rows: SaleSummary[] = [];
   for (const u of units) {
@@ -156,7 +157,7 @@ export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{
     if (method) criteria.paymentMethod().eq(method);
     rows.push(...(await saleRowsOf(caller.repo, criteria)));
   }
-  const search = textFilter<SaleSummary>(queryText(ctx, 'q') ?? null, (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
+  const search = textFilter<SaleSummary>(filters.search, (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
   const sum = rows.reduce((acc, r) => acc + (r.status === 'paid' ? r.total : 0), 0);
   return { rows: search ? rows.filter(search) : rows, sum };
 }

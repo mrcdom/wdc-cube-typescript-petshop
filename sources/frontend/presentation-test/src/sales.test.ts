@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RestrictedScope } from 'petshop-frontend-presentation/restricted';
 import { holdAction, mockAction, screenOf } from './harness';
 import { summary, pageOf, mockList, start } from './sales.fixture';
+import { queried } from './catalog.fixture';
 
 afterEach(() => vi.restoreAllMocks());
 describe('sales: the list', () => {
@@ -169,7 +170,7 @@ describe('sales: CSV export', () => {
     const sales = screenOf(h) as SalesScope;
     await sales.onExportCsv();
     await h.settle();
-    expect(rows).toHaveBeenCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ period: 'today', method: 'pix', sort: 'total:asc' }) }));
+    expect(rows).toHaveBeenCalledWith(queried({ period: 'today', method: 'pix', sort: 'total:asc' }));
     expect(saved).toHaveLength(1);
     expect(saved[0]!.name).toBe('vendas-today.csv');
     expect(saved[0]!.content.type).toBe('text/csv;charset=utf-8');

@@ -7,39 +7,25 @@
  *   const { taskId } = await new PaymentAuthorize().id(7).payments([{ method: 'pix', amount: 5000, installments: 1 }]).run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute, TaskStarted } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { SaleErrors, type SalePayment } from './sale_types';
 
 /** Pays the draft. */
-export class PaymentAuthorize extends RestAction<PaymentAuthorize.Outcome> {
+export class PaymentAuthorize extends RestAction<PaymentAuthorize.Outcome, PaymentAuthorize> {
   static override readonly route: RestRoute = { method: 'POST', path: '/sales/:id/payments' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
+  static override readonly reply: Reply<PaymentAuthorize.Outcome> = Reply.task('taskId');
 
+  // prettier-ignore
   /** The sale. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
+  @path('id', id) id!: number;
+  // prettier-ignore
   /** The payments (the sum matches the sale total). */
-  payments(payments: readonly SalePayment[]): this {
-    return this.bodyField('payments', payments);
-  }
-
-  /** The whole body; replaces the body. */
-  fields(fields: PaymentAuthorize.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): PaymentAuthorize.Outcome {
-    return this.decoded(reply, { taskId: (reply.body as TaskStarted).taskId });
-  }
-
-  override encode(outcome: PaymentAuthorize.Outcome): RestResponse {
-    return { status: outcome.status, body: { taskId: outcome.taskId } satisfies TaskStarted };
-  }
+  @body(object)   fields!: PaymentAuthorize.Fields;
 }
 
 export namespace PaymentAuthorize {

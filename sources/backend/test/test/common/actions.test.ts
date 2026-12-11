@@ -215,10 +215,10 @@ describe('demo via actions (images by url, tasks and controls)', () => {
 
   it('missing task: 404 with reason; requires a session', async () => {
     const ana = await signIn('ana', 'en-US');
-    const missing = await failureOf(new TaskGet().id(999999).run(ana));
+    const missing = await failureOf(new TaskGet({ id: 999999 }).run(ana));
     expect(missing.is(TaskGet.Errors.NotFound)).toBe(true);
     expect(missing.status).toBe(404);
-    expect((await failureOf(new TaskGet().id(1).run({ baseUrl: BASE }))).is(RestErrors.Session)).toBe(true);
+    expect((await failureOf(new TaskGet({ id: 1 }).run({ baseUrl: BASE }))).is(RestErrors.Session)).toBe(true);
   });
 
   it('configuration, state and restore; range errors with reason', async () => {

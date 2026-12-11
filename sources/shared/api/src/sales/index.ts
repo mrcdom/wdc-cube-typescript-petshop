@@ -9,5 +9,6 @@ export { SaleCreate } from './SaleCreate';
 export { SaleExport } from './SaleExport';
 export { SaleGet } from './SaleGet';
 export { SaleQuery } from './SaleQuery';
+export { SaleFilters } from './sale_filters';
 export { SaleReceiptGet } from './SaleReceiptGet';
 export { SaleUpdate } from './SaleUpdate';

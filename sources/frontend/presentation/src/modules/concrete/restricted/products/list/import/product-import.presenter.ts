@@ -116,10 +116,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
   /** Queries the progress until it finishes; each response arrives through the queue (`deliver`, rule 19). */
   private watch(taskId: number, token: number): void {
     void this.deliver(
-      new TaskGet<ImportResult>()
-        .id(taskId)
-        .run(apiSession())
-        .then((o) => o.task),
+      new TaskGet<ImportResult>({ id: taskId }).run(apiSession()).then((o) => o.task),
       (task) => {
         if (token !== this.pending) return;
         this.scope.progress = Math.round(task.progress * 100);

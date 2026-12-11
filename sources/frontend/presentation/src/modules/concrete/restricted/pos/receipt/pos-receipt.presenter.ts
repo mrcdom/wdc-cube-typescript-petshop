@@ -16,7 +16,7 @@ import { PosReceiptScope } from './pos-receipt.scope';
 
 /** The sale receipt, in HTML. */
 async function receiptOf(sale: number): Promise<string> {
-  const { receipt } = await new SaleReceiptGet().id(sale).run(apiSession());
+  const { receipt } = await new SaleReceiptGet({ id: sale }).run(apiSession());
   return receipt.content.text();
 }
 

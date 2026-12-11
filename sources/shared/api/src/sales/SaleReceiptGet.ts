@@ -6,19 +6,19 @@
  * delivers a `RestBinary` (see `SaleReceiptGetResource`).
  */
 import { RestAction } from '../rest_action';
+import { path } from '../rest_fields';
+import { id } from '../codecs/index';
 import type { RestAccept, RestFile, RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
 import { SaleErrors } from './sale_types';
 
 /** A sale's receipt. */
-export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome> {
+export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome, SaleReceiptGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/sales/:id/receipt' };
   static override readonly accept: RestAccept = 'binary';
 
+  // prettier-ignore
   /** The sale. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
+  @path('id', id) id!: number;
 
   protected override decode(reply: RestReply): SaleReceiptGet.Outcome {
     return this.decoded(reply, { receipt: reply.body as RestFile });

@@ -20,15 +20,12 @@ export function searchProducts(unitId: number, text: string): Promise<Page<PosPr
 
 /** The sale (the cart) as it is on the server. */
 export async function fetchSale(id: number): Promise<SaleDetail> {
-  return (await new SaleGet().id(id).run(apiSession())).sale;
+  return (await new SaleGet({ id }).run(apiSession())).sale;
 }
 
 /** Creates the sale draft; returns its number. */
 export async function createDraft(unitId: number, customerId: number | undefined): Promise<number> {
-  const { sale } = await new SaleCreate()
-    .unit(unitId)
-    .customer(customerId ?? null)
-    .run(apiSession());
+  const { sale } = await new SaleCreate({ fields: { unitId, customerId: customerId ?? null } }).run(apiSession());
   return sale.id;
 }
 
@@ -39,7 +36,7 @@ export async function sendChange(action: SaleUpdate): Promise<SaleDetail> {
 
 /** Cancels the draft. */
 export async function cancelSale(id: number): Promise<void> {
-  await new SaleUpdate().id(id).cancel().run(apiSession());
+  await new SaleUpdate({ id, fields: { status: 'cancelled' } }).run(apiSession());
 }
 
 /** The service catalog. */

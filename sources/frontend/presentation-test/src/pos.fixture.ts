@@ -87,18 +87,18 @@ export function buildServer(initial?: SaleDetail) {
   const task = vi.fn(async (id: number): Promise<TaskStatus> => ({ id, kind: 'payment', progress: 1, done: true, result: { saleId: 15, status: 'paid' } }));
   const receipt = vi.fn(async (_id: number) => '<html></html>');
   // the POS actions, with each one's parameters passed to the functions above (which the tests check)
-  const idOf = (action: { pathParams: Record<string, unknown> }) => action.pathParams['id'] as number;
+  const idOf = (action: { id: number }) => action.id;
   mockAction(SaleGet, async (action) => ({ sale: await get(idOf(action)) }));
   mockAction(SaleCreate, async (action) => {
-    const body = action.body as SaleCreate.Fields;
+    const body = action.fields;
     return { sale: await create(body.unitId, body.customerId ?? undefined) };
   });
   mockAction(SaleUpdate, async (action) => {
-    const body = action.body as SaleUpdate.Fields;
+    const body = action.fields;
     if (body.status === 'cancelled') return { sale: await cancel(idOf(action)) };
     return { sale: await update(idOf(action), body) };
   });
-  mockAction(PaymentAuthorize, async (action) => pay(idOf(action), (action.body as PaymentAuthorize.Fields).payments));
+  mockAction(PaymentAuthorize, async (action) => pay(idOf(action), action.fields.payments));
   mockAction(TaskGet, async (action) => ({ task: await task(idOf(action)) }));
   mockAction(SaleReceiptGet, async (action) => ({ receipt: { content: new Blob([await receipt(idOf(action))]), contentType: 'text/html' } }));
   return { get, create, update, cancel, pay, task, receipt, sale: () => current, setSale: (sale: SaleDetail) => (current = sale) };

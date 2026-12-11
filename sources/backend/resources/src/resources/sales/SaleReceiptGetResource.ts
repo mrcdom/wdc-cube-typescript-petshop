@@ -9,7 +9,7 @@ import { SaleReceiptGet, type RestBinary, type RestResponse } from 'petshop-shar
 import type { Sale } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { money, type Translator } from '../../i18n/i18n';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import type { Caller } from '../../rest/params';
 import { escapeXml } from 'petshop-backend-domain/util/text';
@@ -31,7 +31,7 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     // the detail, with the unit's name and address
     // prettier-ignore
-    const sale = await findSale(caller, pathId(this.pathParams['id']), {
+    const sale = await findSale(caller, this.id, {
       ...saleDetailProjection(),
       unit: { id: PV.i64, name: PV.str, city: PV.str, state: PV.str },
     });
