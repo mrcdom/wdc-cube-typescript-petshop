@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /pets/:id/vaccines` on the server: valida a lista inteira (ids do pet, datas, próxima dose) antes de gravar; as que faltam são excluídas.
+ * `PUT /pets/:id/vaccines` on the server: validates the whole list (the pet's ids, dates, next dose) before saving; the missing ones are deleted.
  */
 import { VaccineReplace } from 'petshop-shared-api';
 import type { Vaccine } from 'petshop-shared-api';

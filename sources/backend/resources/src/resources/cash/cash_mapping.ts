@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras comuns do assunto `cash`: achar o caixa (404), o caixa aberto do dia (o pagamento de uma venda também
- * usa) e o caixa com os totais do dia.
+ * Common reads of the `cash` subject: finding the cash register (404), the day's open cash register (a sale's
+ * payment uses it too) and the cash register with the day's totals.
  */
 import { CashErrors, PAYMENT_METHODS, type CashRegister, type CashSummary, type PaymentMethod } from 'petshop-shared-api';
 import { CashRegisterCriteria, SaleCriteria } from 'petshop-backend-domain';
@@ -10,20 +10,20 @@ import { fail } from '../../rest/resource';
 import type { Caller } from '../../rest/params';
 import { cashOf, expectedCash } from 'petshop-backend-domain';
 
-/** O caixa de uma unidade do usuário; senão, 404. */
+/** The cash register of one of the user's units; otherwise, 404. */
 export async function findRegister(caller: Caller, id: number): Promise<CashRegister> {
   const register = await caller.data.cashRegisters.fetchById(id);
   if (!register || !caller.user.unitIds.includes(register.unitId)) throw fail(CashErrors.NotFound, 'notFound.register');
   return register;
 }
 
-/** Caixa aberto da unidade no dia. */
+/** The unit's open cash register on the day. */
 export async function openRegister(caller: Caller, unitId: number, date: string): Promise<CashRegister | undefined> {
   const registers = await caller.data.cashRegisters.list(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date));
   return registers.find((r) => r.closing === null);
 }
 
-/** Caixa com os totais do dia. */
+/** Cash register with the day's totals. */
 export async function cashRow(caller: Caller, register: CashRegister): Promise<CashSummary> {
   const { data } = caller;
   const sales = await data.sales.list(new SaleCriteria().cashId().eq(register.id).status().eq('paid'));

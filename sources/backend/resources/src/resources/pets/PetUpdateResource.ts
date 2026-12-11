@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /pets/:id` on the server: o pet (404), o corpo (400) e os campos presentes (422).
+ * `PUT /pets/:id` on the server: the pet (404), the body (400) and the present fields (422).
  */
 import { PetUpdate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /visits/:id/events` on the server: a máquina de situações.
+ * `POST /visits/:id/events` on the server: the status machine.
  */
 import { VISIT_STATUSES, VisitEventCreate, type VisitStatus } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
@@ -10,7 +10,7 @@ import { oneOf, str } from '../../validate';
 import { visitRow } from '../shared-data';
 import { findVisit } from './schedule_mapping';
 
-/** Próximas situações aceitas a partir de cada uma. */
+/** Next statuses accepted from each one. */
 const NEXT_STATUS: Record<VisitStatus, readonly VisitStatus[]> = {
   scheduled: ['confirmed', 'in_progress', 'cancelled'],
   confirmed: ['in_progress', 'cancelled'],

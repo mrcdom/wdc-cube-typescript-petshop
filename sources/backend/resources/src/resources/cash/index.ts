@@ -12,7 +12,7 @@ import { CashRegisterQueryResource } from './CashRegisterQueryResource';
 
 export { CashMovementCreateResource, CashRegisterCloseResource, CashRegisterCreateResource, CashRegisterGetResource, CashRegisterQueryResource };
 
-/** Os Resources do assunto, na ordem de busca do roteador (a mesma das rotas de antes). */
+/** The subject's Resources, in the router's lookup order (the same as the old routes). */
 export const CASH_RESOURCES: readonly ResourceClass[] = [
   CashRegisterQueryResource,
   CashRegisterGetResource,

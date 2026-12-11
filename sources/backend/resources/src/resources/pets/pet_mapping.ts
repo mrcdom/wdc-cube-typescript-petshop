@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras e mapeamentos comuns do assunto `pets`, usados por mais de um Resource (também pela exclusão do tutor):
- * achar o pet (404), ler os campos do cadastro (422 com as mensagens de sempre), os pets de um tutor, os filhos, as
- * vacinas e a exclusão com o que vai junto. O que é de uma ação só fica no Resource dela.
+ * Common reads and mappings of the `pets` subject, used by more than one Resource (also by the customer deletion):
+ * finding the pet (404), reading the record fields (422 with the usual messages), a customer's pets, the offspring,
+ * the vaccines and the deletion with what goes along. What belongs to a single action stays in its Resource.
  */
 import { PetErrors, SIZES, type Pet } from 'petshop-shared-api';
 import { MedicalNoteCriteria, PetCriteria, VaccineCriteria } from 'petshop-backend-domain';
@@ -14,39 +14,39 @@ import { bool, int, ints, isoDate, oneOf, str } from '../../validate';
 
 type Data = Pick<Caller, 'data'>;
 
-/** O pet; senão, 404. */
+/** The pet; otherwise, 404. */
 export async function findPet(caller: Data, id: number): Promise<Pet> {
   const pet = await caller.data.pets.fetchById(id);
   if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
   return pet;
 }
 
-/** O corpo como lista JSON; senão, 400 (`request.badJson` se malformado ou vazio, `request.notList` se outro valor). */
+/** The body as a JSON list; otherwise, 400 (`request.badJson` if malformed or empty, `request.notList` for another value). */
 export function listBody(body: unknown): unknown[] {
   if (body === undefined || body === BAD_JSON) throw badRequest('request.badJson');
   if (!Array.isArray(body)) throw badRequest('request.notList');
   return body;
 }
 
-/** Mapeia em sequência (em paralelo, os `memo` de cada linha recalculariam juntos). */
+/** Maps sequentially (in parallel, each row's `memo` would recompute at the same time). */
 export async function all<T, R>(items: readonly T[], f: (item: T) => Promise<R>): Promise<R[]> {
   const out: R[] = [];
   for (const item of items) out.push(await f(item));
   return out;
 }
 
-/** Filhos do pet (ele é o pai ou a mãe), na ordem da tabela. */
+/** The pet's offspring (it is the father or the mother), in table order. */
 export const childrenOf = (caller: Data, petId: number) =>
   caller.data.pets.list(new PetCriteria().withAnyOf(new PetCriteria().fatherId().eq(petId), new PetCriteria().motherId().eq(petId)));
 
-/** Os pets do tutor. */
+/** The customer's pets. */
 export const petsOf = (caller: Data, customerId: number) => caller.data.pets.list(new PetCriteria().customerId().eq(customerId));
 
-/** As vacinas do pet, mais recentes primeiro. */
+/** The pet's vaccines, most recent first. */
 export const vaccinesOf = async (caller: Data, petId: number) =>
   (await caller.data.vaccines.list(new VaccineCriteria().petId().eq(petId))).sort((a, b) => b.date.localeCompare(a.date));
 
-/** Exclui o pet com as vacinas e o prontuário; os filhos perdem o pai ou a mãe. */
+/** Deletes the pet with its vaccines and medical notes; the offspring lose their father or mother. */
 export async function removePet(caller: Data, pet: Pet): Promise<void> {
   await caller.data.vaccines.delete(new VaccineCriteria().petId().eq(pet.id));
   await caller.data.medicalNotes.delete(new MedicalNoteCriteria().petId().eq(pet.id));
@@ -78,7 +78,7 @@ async function readParent(
   return id;
 }
 
-/** Valida os campos do pet; com `current`, os ausentes ficam como estão. */
+/** Validates the pet fields; with `current`, absent ones stay as they are. */
 export async function readPet(caller: Data, body: Record<string, unknown>, current?: Pet): Promise<Omit<Pet, 'id'>> {
   const { data } = caller;
   const partial = current !== undefined;

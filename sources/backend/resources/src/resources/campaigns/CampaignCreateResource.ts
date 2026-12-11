@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /campaigns` on the server: valida e grava; 201.
+ * `POST /campaigns` on the server: validates and saves; 201.
  */
 import { CampaignCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';

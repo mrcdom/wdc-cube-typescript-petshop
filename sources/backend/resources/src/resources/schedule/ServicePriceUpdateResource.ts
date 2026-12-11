@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PATCH /services/prices` on the server: confere a lista toda antes de gravar.
+ * `PATCH /services/prices` on the server: checks the whole list before saving.
  */
 import { ServicePriceUpdate, type Service } from 'petshop-shared-api';
 import { badRequest } from '../../http';

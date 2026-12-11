@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /cash-registers/:id/closing` on the server: grava o valor contado e a diferença para o esperado. Com vendas em
- * rascunho no dia, só fecha com `force` (senão, 409 `draft_sales`, `cash.drafts_pending`).
+ * `POST /cash-registers/:id/closing` on the server: saves the counted amount and the difference from the expected one. With draft
+ * sales on the day, it only closes with `force` (otherwise, 409 `draft_sales`, `cash.drafts_pending`).
  */
 import { CashRegisterClose } from 'petshop-shared-api';
 import { SaleCriteria } from 'petshop-backend-domain';
@@ -28,7 +28,7 @@ export class CashRegisterCloseResource extends CashRegisterClose {
     const drafts = await data.sales.count(
       new SaleCriteria().unitId().eq(register.unitId).status().eq('draft').at().ge(register.date).at().lt(addDays(register.date, 1)),
     );
-    // código próprio: o cliente pede a confirmação ("force") por ele, sem ler o texto, que vem no idioma de quem pede
+    // its own code: the client asks for confirmation ("force") based on it, without reading the text, which comes in the requester's language
     if (drafts && body['force'] !== true) throw fail(Errors.DraftSales, 'sales.draftsPending', { count: drafts });
     const expected = (await cashRow(caller, register)).expected;
     const saved = await data.cashRegisters.save({ ...register, closing: counted, difference: counted - expected });
