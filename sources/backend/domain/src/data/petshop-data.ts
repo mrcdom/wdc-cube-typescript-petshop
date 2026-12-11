@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que os serviços recebem (`ctx.data`): os repositórios no contexto do pedido, as transações e os arquivos. E o
- * que um backend entrega ao roteador (`PetshopBackend`): os dados por contexto, a vez de atender e os controles da
- * demonstração.
+ * What the services receive (`ctx.data`): the repositories in the request's context, the transactions and the
+ * files. And what a backend hands to the router (`PetshopBackend`): the data per context, the turn to serve and the
+ * demo controls.
  */
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from '../locale';
@@ -33,20 +33,20 @@ import type {
 } from './repositories';
 import type { CollectionName } from './schema';
 
-/** Conteúdo de um arquivo enviado. */
+/** Content of an uploaded file. */
 export interface StoredBlob {
   id: number;
   type: string;
   data: ArrayBuffer;
 }
 
-/** Onde ficam os conteúdos dos arquivos (fotos, anexos, logos); o registro vai ao `fileRecords`. */
+/** Where file contents live (photos, attachments, logos); the record goes to `fileRecords`. */
 export interface FileStore {
   put(blob: StoredBlob): Promise<void>;
   get(id: number): Promise<StoredBlob | undefined>;
 }
 
-/** Os dados de um pedido. */
+/** The data of a request. */
 export interface PetshopData {
   readonly context: DataContext;
   readonly transactions: TransactionService;
@@ -74,55 +74,55 @@ export interface PetshopData {
   readonly campaigns: CampaignRepository;
   readonly fileRecords: FileRecordRepository;
 
-  /** Os mesmos dados vistos noutro idioma (conteúdo gerado num idioma fixo, como o desenho do produto). */
+  /** The same data seen in another language (content generated in a fixed language, like the product drawing). */
   withLocale(locale: Locale): PetshopData;
 }
 
-/** Configuração da demonstração (persistida pelo backend). */
+/** Demo configuration (persisted by the backend). */
 export interface DemoConfig {
-  /** Latência mínima, em ms. */
+  /** Minimum latency, in ms. */
   latencyMin: number;
-  /** Latência máxima, em ms. */
+  /** Maximum latency, in ms. */
   latencyMax: number;
-  /** Taxa de falha simulada (0 a 1). */
+  /** Simulated failure rate (0 to 1). */
   failRate: number;
 }
 
-/** Configuração padrão da demo: 150 a 600 ms, sem falhas. */
+/** Default demo configuration: 150 to 600 ms, no failures. */
 export const DEFAULT_CONFIG: DemoConfig = { latencyMin: 150, latencyMax: 600, failRate: 0 };
 
-/** Estado da base da demonstração. */
+/** State of the demo database. */
 export interface DemoState {
-  /** Data-âncora da semente. */
+  /** The seed's anchor date. */
   anchor: string;
   seedVersion: number;
-  /** Tempo da última geração (ms). */
+  /** Duration of the last generation (ms). */
   seedMs: number;
   config: DemoConfig;
 }
 
-/** Os controles da demonstração (`/_demo`). */
+/** The demo controls (`/_demo`). */
 export interface DemoControl {
   state(): Promise<DemoState>;
   setConfig(config: DemoConfig): Promise<void>;
-  /** Restaura a base: apaga as alterações e os arquivos e gera de novo com a âncora de hoje. */
+  /** Restores the database: erases the changes and the files and generates again with today's anchor. */
   restore(): Promise<DemoState>;
-  /** Registros por coleção. */
+  /** Records per collection. */
   counts(): Promise<Record<CollectionName, number>>;
-  /** Tamanho do que foi gravado além da semente. */
+  /** Size of what was written beyond the seed. */
   storage(): Promise<{ changes: number; blobBytes: number }>;
 }
 
-/** Um backend: o que o roteador neutro precisa. */
+/** A backend: what the neutral router needs. */
 export interface PetshopBackend {
-  /** Prepara a base (gera ou carrega na 1ª vez). */
+  /** Prepares the database (generates or loads it the first time). */
   ready(): Promise<void>;
   /**
-   * Atende um pedido. Na memória, dentro de `exclusive()` (um pedido de cada vez: o serviço de transações tem um
-   * único fluxo); num servidor, direto.
+   * Serves a request. In memory, inside `exclusive()` (one request at a time: the transaction service has a single
+   * flow); on a server, directly.
    */
   serve<T>(work: () => Promise<T>): Promise<T>;
-  /** Os dados no contexto de um pedido. */
+  /** The data in a request's context. */
   open(context: DataContext): PetshopData;
   readonly demo: DemoControl;
 }
