@@ -5,10 +5,10 @@
  */
 import { CashRegisterCreate } from 'petshop-shared-api';
 import { CashRegister, CashRegisterCriteria } from 'petshop-backend-domain';
-import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
-import { int } from '../../validate';
+import { int, received } from '../../validate';
 import { cashRowById } from './cash_mapping';
 
 export class CashRegisterCreateResource extends CashRegisterCreate {
@@ -19,7 +19,7 @@ export class CashRegisterCreateResource extends CashRegisterCreate {
   override async run(session: ServerSession): Promise<CashRegisterCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const date = repo.context.now().slice(0, 10);

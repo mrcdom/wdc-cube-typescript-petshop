@@ -4,26 +4,20 @@
  * `GET /cash-registers/:id` — a cash register, with the totals.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { CashErrors, type CashSummary } from './cash_types';
 
 /** A cash register, with the totals. */
-export class CashRegisterGet extends RestAction<CashRegisterGet.Outcome> {
+export class CashRegisterGet extends RestAction<CashRegisterGet.Outcome, CashRegisterGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/cash-registers/:id' };
+  static override readonly reply: Reply<CashRegisterGet.Outcome> = Reply.body('register');
 
+  // prettier-ignore
   /** The cash register. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CashRegisterGet.Outcome {
-    return this.decoded(reply, { register: reply.body as CashSummary });
-  }
-
-  override encode(outcome: CashRegisterGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.register };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace CashRegisterGet {

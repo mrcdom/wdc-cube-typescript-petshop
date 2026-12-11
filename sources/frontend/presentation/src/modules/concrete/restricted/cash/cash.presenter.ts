@@ -21,7 +21,7 @@ import { CashWithdrawalKeys } from './withdrawal/cash-withdrawal.key';
 
 /** The unit's cash registers: those of the last 30 days, or only the one of the date. */
 export async function registersOf(unitId: number, date?: string): Promise<CashSummary[]> {
-  return (await new CashRegisterQuery().unit(unitId).date(date).run(apiSession())).registers;
+  return (await new CashRegisterQuery({ unit: unitId, date }).run(apiSession())).registers;
 }
 /** Profiles that operate the cash register (the API refuses the others). */
 const OPERATORS = ['manager', 'cashier'];
@@ -133,7 +133,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     this.scope.openError = '';
     this.scope.openingBusy = true;
     try {
-      await new CashRegisterCreate().unit(this.unitId()).opening(opening).run(apiSession());
+      await new CashRegisterCreate({ fields: { unitId: this.unitId(), opening } }).run(apiSession());
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;

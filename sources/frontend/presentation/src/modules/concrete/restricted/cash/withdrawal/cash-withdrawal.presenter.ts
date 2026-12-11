@@ -77,7 +77,9 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
     this.scope.saving = true;
     this.scope.error = '';
     try {
-      await new CashMovementCreate().id(register.id).kind(MOVEMENT_KINDS[this.scope.kindIndex]!).amount(amount).note(this.scope.note.trim()).run(apiSession());
+      await new CashMovementCreate({ id: register.id, fields: { kind: MOVEMENT_KINDS[this.scope.kindIndex]!, amount, note: this.scope.note.trim() } }).run(
+        apiSession(),
+      );
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;

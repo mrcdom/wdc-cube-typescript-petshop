@@ -6,49 +6,25 @@
  *   const { register } = await new CashMovementCreate().id(3).kind('withdrawal').amount(5000).note('bank').run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CashErrors, type CashMovementKind, type CashSummary } from './cash_types';
 
 /** Records a withdrawal or a deposit in the open cash register. */
-export class CashMovementCreate extends RestAction<CashMovementCreate.Outcome> {
+export class CashMovementCreate extends RestAction<CashMovementCreate.Outcome, CashMovementCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers/:id/movements' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
+  static override readonly reply: Reply<CashMovementCreate.Outcome> = Reply.body('register');
 
+  // prettier-ignore
   /** The cash register. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** Withdrawal or deposit. */
-  kind(kind: CashMovementKind): this {
-    return this.bodyField('kind', kind);
-  }
-
-  /** The amount, in cents. */
-  amount(amount: number): this {
-    return this.bodyField('amount', amount);
-  }
-
-  /** Note (up to 200 characters). */
-  note(note: string): this {
-    return this.bodyField('note', note);
-  }
-
-  /** The whole body; replaces the body. */
-  fields(fields: CashMovementCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CashMovementCreate.Outcome {
-    return this.decoded(reply, { register: reply.body as CashSummary });
-  }
-
-  override encode(outcome: CashMovementCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.register };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The movement: kind, amount (cents) and note. */
+  @body(object)   fields!: CashMovementCreate.Fields;
 }
 
 export namespace CashMovementCreate {

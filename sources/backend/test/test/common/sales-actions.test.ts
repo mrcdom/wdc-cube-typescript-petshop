@@ -145,37 +145,31 @@ describe('sales via actions', () => {
 describe('cash via actions', () => {
   it('cash registers: list, read, repeated opening, withdrawal too high, closing with a draft (draft_sales) and force', async () => {
     const session = await signIn();
-    const { registers } = await new CashRegisterQuery().unit(1).run(session);
+    const { registers } = await new CashRegisterQuery({ unit: 1 }).run(session);
     const open = registers.find((r) => r.closing === null)!;
     expect(open).toBeDefined();
-    const { register } = await new CashRegisterGet().id(open.id).run(session);
+    const { register } = await new CashRegisterGet({ id: open.id }).run(session);
     expect(register).toMatchObject({ id: open.id, unitId: 1 });
-    const { registers: ofDay } = await new CashRegisterQuery().unit(1).date(open.date).run(session);
+    const { registers: ofDay } = await new CashRegisterQuery({ unit: 1, date: open.date }).run(session);
     expect(ofDay.map((r) => r.id)).toEqual([open.id]);
 
-    const repeated = await failureOf(new CashRegisterCreate().unit(1).opening(1000).run(session));
+    const repeated = await failureOf(new CashRegisterCreate({ fields: { unitId: 1, opening: 1000 } }).run(session));
     expect(repeated.is(CashRegisterCreate.Errors.AlreadyOpen)).toBe(true);
     expect(repeated.reason).toBe('cash.already_open');
 
-    const high = await failureOf(
-      new CashMovementCreate()
-        .id(open.id)
-        .kind('withdrawal')
-        .amount(register.expected + 1)
-        .run(session),
-    );
+    const high = await failureOf(new CashMovementCreate({ id: open.id, fields: { kind: 'withdrawal', amount: register.expected + 1 } }).run(session));
     expect(high.is(CashMovementCreate.Errors.WithdrawalTooHigh)).toBe(true);
-    const supply = await new CashMovementCreate().id(open.id).kind('top_up').amount(1000).note('change').run(session);
+    const supply = await new CashMovementCreate({ id: open.id, fields: { kind: 'top_up', amount: 1000, note: 'change' } }).run(session);
     expect(supply.status).toBe(201);
     expect(supply.register.expected).toBe(register.expected + 1000);
 
     await new SaleCreate().unit(1).run(session); // a draft on the day
-    const drafts = await failureOf(new CashRegisterClose().id(open.id).counted(supply.register.expected).run(session));
+    const drafts = await failureOf(new CashRegisterClose({ id: open.id, fields: { counted: supply.register.expected } }).run(session));
     expect(drafts.is(CashRegisterClose.Errors.DraftSales)).toBe(true);
     expect(drafts.toBody()).toMatchObject({ code: 'draft_sales', reason: 'cash.drafts_pending' });
-    const closed = await new CashRegisterClose().id(open.id).counted(supply.register.expected).force(true).run(session);
+    const closed = await new CashRegisterClose({ id: open.id, fields: { counted: supply.register.expected, force: true } }).run(session);
     expect(closed.register).toMatchObject({ closing: supply.register.expected, difference: 0 });
-    const twice = await failureOf(new CashRegisterClose().id(open.id).counted(0).force(true).run(session));
+    const twice = await failureOf(new CashRegisterClose({ id: open.id, fields: { counted: 0, force: true } }).run(session));
     expect(twice.is(CashRegisterClose.Errors.AlreadyClosed)).toBe(true);
   });
 });

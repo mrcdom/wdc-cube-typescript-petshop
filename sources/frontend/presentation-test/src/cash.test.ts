@@ -56,7 +56,7 @@ function register(extra: Partial<CashSummary> = {}): CashSummary {
 function mockList(day: CashSummary | null = register(), history: CashSummary[] = day ? [day] : []) {
   const list = vi.fn(async (_unit: number, date?: string): Promise<CashSummary[]> => (date ? (day && day.date === date ? [day] : []) : history));
   mockAction(CashRegisterQuery, async (action) => ({
-    registers: await list(action.queryParams['unit'] as number, action.queryParams['date'] as string | undefined),
+    registers: await list(action.unit!, action.date),
   }));
   return list;
 }
@@ -126,7 +126,7 @@ describe('cash register: the day', () => {
     list.mockImplementation(async () => [register({ opening: 15000, movements: [] })]);
     await cash.onOpenRegister();
     await h.settle();
-    expect(open).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, opening: 15000 } }));
+    expect(open).toHaveBeenCalledWith(expect.objectContaining({ fields: { unitId: 1, opening: 15000 } }));
     expect(cash.status).toBe('open');
     expect(cash.openingLabel).toBe('R$ 150,00');
     h.release();
@@ -158,9 +158,7 @@ describe('cash register: withdrawal and top-up', () => {
     const before = list.mock.calls.length;
     await dialog.onSave();
     await h.settle();
-    expect(move).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 40 }, body: { kind: 'withdrawal', amount: 10000, note: 'Depósito no banco' } }),
-    );
+    expect(move).toHaveBeenCalledWith(expect.objectContaining({ id: 40, fields: { kind: 'withdrawal', amount: 10000, note: 'Depósito no banco' } }));
     expect(list.mock.calls.length).toBeGreaterThan(before); // the screen was notified
     expect(h.history.token).toBe('/store/cash');
     expect(h.scope.dialog).toBeUndefined();
@@ -227,8 +225,8 @@ describe('cash register: closing', () => {
       )
       .mockResolvedValueOnce(register({ closing: 45000, difference: 0 }));
     mockAction(CashRegisterClose, async (action) => {
-      const body = action.body as CashRegisterClose.Fields;
-      return { register: await close(action.pathParams['id'], body.counted, body.force) };
+      const body = action.fields;
+      return { register: await close(action.id, body.counted, body.force) };
     });
     const h = await start('/store/cash/closing?cza=4');
     const closing = h.scope.dialog as CashClosingScope;

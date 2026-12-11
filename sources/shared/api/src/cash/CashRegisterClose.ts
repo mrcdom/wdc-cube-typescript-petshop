@@ -7,44 +7,25 @@
  *   const { register } = await new CashRegisterClose().id(3).counted(45_000).force(true).run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CashErrors, type CashSummary } from './cash_types';
 
 /** Closes the cash register with the counted amount. */
-export class CashRegisterClose extends RestAction<CashRegisterClose.Outcome> {
+export class CashRegisterClose extends RestAction<CashRegisterClose.Outcome, CashRegisterClose> {
   static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers/:id/closing' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
+  static override readonly reply: Reply<CashRegisterClose.Outcome> = Reply.body('register');
 
+  // prettier-ignore
   /** The cash register. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The cash counted in the drawer, in cents. */
-  counted(counted: number): this {
-    return this.bodyField('counted', counted);
-  }
-
-  /** Closes even with draft sales on the day. */
-  force(force: boolean): this {
-    return this.bodyField('force', force);
-  }
-
-  /** The whole body; replaces the body. */
-  fields(fields: CashRegisterClose.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CashRegisterClose.Outcome {
-    return this.decoded(reply, { register: reply.body as CashSummary });
-  }
-
-  override encode(outcome: CashRegisterClose.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.register };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The closing: the cash counted (cents) and whether to force it. */
+  @body(object)   fields!: CashRegisterClose.Fields;
 }
 
 export namespace CashRegisterClose {

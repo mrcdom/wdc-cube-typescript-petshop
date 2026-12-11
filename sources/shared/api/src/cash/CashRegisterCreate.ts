@@ -6,38 +6,22 @@
  *   const { register } = await new CashRegisterCreate().unit(1).opening(20_000).run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CashErrors, type CashSummary } from './cash_types';
 
 /** Opens today's cash register in one of the user's units, with the opening amount. */
-export class CashRegisterCreate extends RestAction<CashRegisterCreate.Outcome> {
+export class CashRegisterCreate extends RestAction<CashRegisterCreate.Outcome, CashRegisterCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
+  static override readonly reply: Reply<CashRegisterCreate.Outcome> = Reply.body('register');
 
-  /** The unit. */
-  unit(unitId: number): this {
-    return this.bodyField('unitId', unitId);
-  }
-
-  /** The cash in the drawer at opening, in cents. */
-  opening(opening: number): this {
-    return this.bodyField('opening', opening);
-  }
-
-  /** The whole body; replaces the body. */
-  fields(fields: CashRegisterCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CashRegisterCreate.Outcome {
-    return this.decoded(reply, { register: reply.body as CashSummary });
-  }
-
-  override encode(outcome: CashRegisterCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.register };
-  }
+  // prettier-ignore
+  /** The opening: the unit and the cash in the drawer (cents). */
+  @body(object) fields!: CashRegisterCreate.Fields;
 }
 
 export namespace CashRegisterCreate {

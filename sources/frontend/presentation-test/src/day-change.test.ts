@@ -116,7 +116,7 @@ describe('cashier', () => {
     expect(cash.today).toBe('2026-12-05');
     expect(cash.day).toBe('2026-12-05');
     expect(cash.isToday).toBe(true);
-    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: { unit: 1, date: '2026-12-05' } }));
+    expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 1, date: '2026-12-05' }));
     expect(h.history.token).toBe('/store/cash');
     h.release();
   });

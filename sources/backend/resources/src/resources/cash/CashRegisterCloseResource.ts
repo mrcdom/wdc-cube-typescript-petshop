@@ -7,10 +7,10 @@
 import { CashRegisterClose } from 'petshop-shared-api';
 import { SaleCriteria, type CashRegister } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { addDays } from 'petshop-backend-domain/util/dates';
-import { int } from '../../validate';
+import { int, received } from '../../validate';
 import { cashRowById, cashRowOf, findRegister } from './cash_mapping';
 
 /** What closing writes. */
@@ -25,10 +25,10 @@ export class CashRegisterCloseResource extends CashRegisterClose {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
     const { Errors } = CashRegisterClose;
-    const bean = await findRegister(caller, pathId(this.pathParams['id']));
+    const bean = await findRegister(caller, this.id);
     const register = cashRowOf(bean);
     if (register.closing !== null) throw fail(Errors.AlreadyClosed, 'sales.registerAlreadyClosed');
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const counted = int(body, 'counted', { label: 'countedAmount', min: 0, max: 100_000_000 });
     // prettier-ignore
     const drafts = await repo.sales.count(new SaleCriteria()

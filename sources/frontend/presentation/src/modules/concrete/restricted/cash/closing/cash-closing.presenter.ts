@@ -122,7 +122,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     this.scope.saving = true;
     this.scope.error = '';
     try {
-      await new CashRegisterClose().id(register.id).counted(this.scope.counted).force(this.scope.force).run(apiSession());
+      await new CashRegisterClose({ id: register.id, fields: { counted: this.scope.counted, force: this.scope.force } }).run(apiSession());
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
