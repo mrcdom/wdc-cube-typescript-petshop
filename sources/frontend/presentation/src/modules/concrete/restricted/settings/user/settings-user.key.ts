@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/settings/user` (Usuário): the place and the names it reads and writes.
+ * Keys of `/store/settings/user` (User): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -12,7 +12,7 @@ const PREFIX = 'us';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Usuário. */
+  /** User. */
   user: `${PREFIX}a`,
 } as const;
 
@@ -23,7 +23,7 @@ export class SettingsUserKeys extends SettingsKeys {
     return new SettingsUserPresenter(app);
   });
 
-  /** Usuário: id positivo, ou `undefined`. */
+  /** User: positive id, or `undefined`. */
   get user(): number | undefined {
     return readId(this._intent.getParameterAsString(P.user));
   }

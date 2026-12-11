@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/suppliers/detail`: o cadastro do fornecedor (inclusão, alteração, exclusão) e
- * os pedidos de compra. O diálogo de pedido avisa a ficha (`refreshOrders`) depois de gravar.
+ * Presenter of `/store/suppliers/detail`: the supplier registration (creation, update, deletion) and
+ * the purchase orders. The order dialog notifies the record (`refreshOrders`) after saving.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { ApiError } from '../../../../../domain/index';
@@ -17,10 +17,10 @@ import { SupplierOrderKeys } from './order/supplier-order.key';
 import { SupplierDetailKeys } from './supplier-detail.key';
 import { SupplierDetailScope, type ContactField, type ContactRow } from './supplier-detail.scope';
 
-/** Os valores do formulário, para saber se mudou. */
+/** The form values, to know whether they changed. */
 type FormValues = Pick<SupplierDetailScope, 'name' | 'cnpj' | 'leadDaysText' | 'contacts'>;
 
-/** Ficha do fornecedor. */
+/** Supplier record. */
 export class SupplierDetailPresenter extends CubePresenter<RootPresenter, SupplierDetailScope> {
   private pending = 0;
   private ordersPending = 0;
@@ -44,7 +44,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     const wanted = keys.supplier ?? 'new';
     if (wanted !== this.loadedId) this.scope.loading = true;
     keys.parentSlot(this.scope);
-    // abrir e fechar o pedido passa por aqui: o cadastro em mãos vale (regra 17)
+    // opening and closing the order passes through here: the registration at hand is valid (rule 17)
     if (wanted !== this.loadedId) this.afterCommit(() => this.load(keys.supplier));
     return true;
   }
@@ -54,7 +54,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     keys.supplier = this.scope.supplier;
   }
 
-  /** Quem gravou um pedido avisa: recarrega os pedidos. */
+  /** Whoever saved an order notifies: reloads the orders. */
   refreshOrders(): void {
     if (this.scope.supplier !== undefined) this.loadOrders(this.scope.supplier);
   }
@@ -121,7 +121,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
       this.showSupplier(saved);
       scope.notice = wasNew ? t('suppliers.detail.created') : t('suppliers.detail.saved');
       if (wasNew) {
-        this.updateHistory(); // a ficha agora tem id: o endereço acompanha
+        this.updateHistory(); // the record now has an id: the address follows
         this.loadOrders(saved.id);
       }
     } catch (caught) {

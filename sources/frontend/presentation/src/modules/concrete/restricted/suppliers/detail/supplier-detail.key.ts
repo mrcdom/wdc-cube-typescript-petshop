@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/suppliers/detail` (Ficha do fornecedor): the place and the names it reads and writes.
- * Sem fornecedor, a ficha é de inclusão.
+ * Keys of `/store/suppliers/detail` (Supplier record): the place and the names it reads and writes.
+ * Without a supplier, the record is for creation.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -20,7 +20,7 @@ const P = {
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A ficha: o diálogo de pedido a avisa depois de gravar (`refreshOrders`). */
+  /** The record: the order dialog notifies it after saving (`refreshOrders`). */
   screen: `${PREFIX}b`,
 } as const;
 
@@ -31,7 +31,7 @@ export class SupplierDetailKeys extends SuppliersKeys {
     return new SupplierDetailPresenter(app);
   });
 
-  /** Fornecedor: id positivo, ou `undefined` (inclusão). */
+  /** Supplier: positive id, or `undefined` (creation). */
   get supplier(): number | undefined {
     return readId(this._intent.getParameterAsString(P.supplier));
   }
@@ -40,7 +40,7 @@ export class SupplierDetailKeys extends SuppliersKeys {
     this._intent.setParameter(P.supplier, value);
   }
 
-  /** A ficha (atributo), lida pelo diálogo de pedido. */
+  /** The record (attribute), read by the order dialog. */
   get screen(): SupplierDetailPresenter | undefined {
     return this._intent.attributes.get(A.screen) as SupplierDetailPresenter | undefined;
   }

@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/settings/user` (Usuário, diálogo-place): o usuário vai no endereço (sem ele, um
- * novo); a senha digitada não (é descartada). Gravar ou excluir avisa a lista das Configurações.
+ * Presenter of `/store/settings/user` (User, dialog place): the user goes in the address (without it, a
+ * new one); the typed password does not (it is discarded). Saving or deleting notifies the Settings list.
  */
 import { UserCreate, UserDelete, UserGet, UserUpdate } from 'petshop-shared-api';
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -17,13 +17,13 @@ import { SettingsUserScope } from './settings-user.scope';
 
 const message = (caught: unknown) => (caught instanceof Error ? caught.message : String(caught));
 
-/** Diálogo usuário. */
+/** User dialog. */
 export class SettingsUserPresenter extends CubePresenter<RootPresenter, SettingsUserScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SettingsPresenter | undefined;
   private pending = 0;
-  /** O usuário em mãos (no diário). */
+  /** The user at hand (in the journal). */
   private readonly loaded = Scope.property(this.scope, '\u0000');
 
   constructor(app: RootPresenter) {
@@ -44,7 +44,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SettingsUserKeys(this.app, intent);
-    // em toda chamada: o slot e a tela de baixo vêm do nível de cima (regra 1)
+    // on every call: the slot and the screen below come from the level above (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.screen = keys.screen;
     if (initialization) this.bind();
@@ -83,7 +83,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     });
     scope.onDelete = this.action(this.onDelete);
     scope.onClose = this.action(this.onClose);
-    // espelhos da digitação: sem guarda e fora do diário (regra 18)
+    // mirrors of the typing: no guard and outside the journal (rule 18)
     scope.onSyncName = (value) => untracked(() => (scope.name = value));
     scope.onSyncLogin = (value) => untracked(() => (scope.login = value.toLowerCase()));
     scope.onSyncProfile = (index) => untracked(() => (scope.profileIndex = index));
@@ -120,7 +120,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     this.scope.name = user?.name ?? '';
     this.scope.login = user?.login ?? '';
     this.scope.profileIndex = PROFILES.indexOf(user?.profile ?? 'receptionist');
-    // as caixas que não mudaram ficam os mesmos objetos (regra 16: a view não refaz as linhas a cada gravação)
+    // the checkboxes that did not change stay the same objects (rule 16: the view does not redo the rows on every save)
     const previous = this.scope.units;
     const next = units.map((unit) => {
       const checked = user ? user.unitIds.includes(unit.id) : unit.id === units[0]?.id;
@@ -169,11 +169,11 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     } finally {
       scope.saving = false;
     }
-    // o próprio usuário (nome, unidades, perfil) está na sessão: a casca a relê, por último, porque pode
-    // viajar (unidade perdida, perfil que não vê mais as Configurações)
+    // the user themselves (name, units, profile) is in the session: the shell rereads it, last, because it may
+    // travel (lost unit, profile that no longer sees Settings)
     if (!savedSelf) return;
     await this.screen?.sessionChanged();
-    // as caixas de unidade vêm da sessão: com ela relida, o diálogo (se continua aberto) as mostra de novo
+    // the unit checkboxes come from the session: with it reread, the dialog (if it stays open) shows them again
     if (this.app.scope.dialog === this.scope) this.show(savedSelf);
   }
 
@@ -191,7 +191,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     await this.onClose();
   }
 
-  /** Volta às Configurações, como estão (keys a partir do estado). */
+  /** Back to Settings, as they are (keys from the state). */
   protected async onClose(): Promise<void> {
     await new SettingsKeys(this.app).flip();
   }

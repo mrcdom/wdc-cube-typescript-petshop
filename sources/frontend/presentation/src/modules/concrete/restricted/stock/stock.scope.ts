@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/stock`: o estoque da unidade, agrupado por categoria ou fornecedor (com a soma do
- * valor imobilizado), os alertas e os totais.
+ * Scope of `/store/stock`: the unit's stock, grouped by category or supplier (with the sum of the
+ * tied-up value), the alerts and the totals.
  */
 import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -12,7 +12,7 @@ import type { MovementKind } from './movement/stock-movement.key';
 import { STOCK_GROUPINGS, type StockGrouping } from './stock.key';
 import type { StockGridRow } from './stock-table';
 
-/** Nome de cada agrupamento. */
+/** Name of each grouping. */
 export const GROUPING_LABELS: Record<StockGrouping, string> = {
   get category() {
     return t('stock.groupings.category');
@@ -22,34 +22,34 @@ export const GROUPING_LABELS: Record<StockGrouping, string> = {
   },
 };
 
-/** Tela do estoque. */
+/** Stock screen. */
 @Observable
 export class StockScope extends Scope {
   @observe() loading = false;
   @observe() error?: string;
-  /** Agrupar por (do endereço); sem ele, lista plana. */
+  /** Group by (from the address); without it, a flat list. */
   @observe() groupBy?: StockGrouping;
-  /** Só os produtos abaixo do mínimo ou zerados (do endereço). */
+  /** Only the products below the minimum or zeroed (from the address). */
   @observe() alertsOnly = false;
   @observe() rows: StockGridRow[] = [];
   @observe() unitName = '';
-  /** Valor total imobilizado (centavos), da unidade inteira. */
+  /** Total tied-up value (cents), of the whole unit. */
   @observe() totalValue = 0;
-  /** Produtos com alerta (baixo ou zerado), da unidade inteira. */
+  /** Products with an alert (low or zeroed), of the whole unit. */
   @observe() alertCount = 0;
-  /** Produtos zerados, da unidade inteira. */
+  /** Zeroed products, of the whole unit. */
   @observe() zeroCount = 0;
-  /** Produtos da unidade. */
+  /** The unit's products. */
   @observe() productCount = 0;
 
-  /** Rótulos da escolha de agrupamento (o primeiro é "sem agrupar"). */
+  /** Labels of the grouping choice (the first is "no grouping"). */
   readonly groupingLabels = [t('stock.noGrouping'), ...STOCK_GROUPINGS.map((g) => GROUPING_LABELS[g])];
 
   onGroupBy = Scope.ASYNC_ACTION_ONE<StockGrouping | undefined>();
   onAlertsOnly = Scope.ASYNC_ACTION_BOOLEAN;
-  /** Lançar um movimento (produto e tipo). */
+  /** Post a movement (product and kind). */
   onMove = Scope.ASYNC_ACTION_TWO<number, MovementKind>();
-  /** Movimento sem produto escolhido (o diálogo pede o produto). */
+  /** Movement without a chosen product (the dialog asks for the product). */
   onNewMovement = Scope.ASYNC_ACTION;
   onCount = Scope.ASYNC_ACTION;
   onOpenProduct = Scope.ASYNC_ACTION_NUMBER;
@@ -59,7 +59,7 @@ export class StockScope extends Scope {
     return this.groupBy ? STOCK_GROUPINGS.indexOf(this.groupBy) + 1 : 0;
   }
 
-  /** As colunas de agrupamento da grade (o campo da linha). */
+  /** The grid's grouping columns (the row field). */
   get grouping(): string[] {
     return this.groupBy === 'category' ? ['categoryName'] : this.groupBy === 'supplier' ? ['supplierName'] : [];
   }

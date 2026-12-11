@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seção das Configurações: horários e feriados.
+ * Settings section: hours and holidays.
  */
 import { untracked } from 'wdc-cube';
 import { type Unit } from '../../../../domain/index';
@@ -12,11 +12,11 @@ import { DayRowScope, HoursSectionScope } from './section.scope';
 import type { SettingsPresenter } from './settings.presenter';
 import { message, SectionPresenter } from './section.presenter';
 
-/** Dias da semana (0 = domingo), no idioma atual. */
+/** Weekdays (0 = Sunday), in the current language. */
 const weekdays = (): string[] => [0, 1, 2, 3, 4, 5, 6].map((day) => t(`settings.hours.weekdays.d${day}` as 'settings.hours.weekdays.d0'));
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Horários e feriados. */
+/** Hours and holidays. */
 export class HoursSection extends SectionPresenter<HoursSectionScope> {
   constructor(owner: SettingsPresenter) {
     super(owner, () => new HoursSectionScope());

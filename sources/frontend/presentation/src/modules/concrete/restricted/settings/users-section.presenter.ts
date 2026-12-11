@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seção das Configurações: usuários e perfis.
+ * Settings section: users and profiles.
  */
 import { profileLabel, type User } from '../../../../domain/index';
 import { UserQuery } from 'petshop-shared-api';
@@ -12,7 +12,7 @@ import type { SettingsPresenter } from './settings.presenter';
 import { SettingsUserKeys } from './user/settings-user.key';
 import { SectionPresenter } from './section.presenter';
 
-/** Usuários e perfis. */
+/** Users and profiles. */
 export class UsersSection extends SectionPresenter<UsersSectionScope> {
   constructor(owner: SettingsPresenter) {
     super(owner, () => new UsersSectionScope());
@@ -29,9 +29,9 @@ export class UsersSection extends SectionPresenter<UsersSectionScope> {
     });
   }
 
-  /** A lista não depende da unidade. */
+  /** The list does not depend on the unit. */
   protected override signature(): string {
-    return 'todos';
+    return 'all';
   }
 
   protected async fetch() {

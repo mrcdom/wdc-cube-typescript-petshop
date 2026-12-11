@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/suppliers/detail/order`: monta o pedido de compra (produtos do fornecedor,
- * pelo seletor de produto), grava o rascunho, envia e recebe (a entrada no estoque é do servidor).
- * Depois de gravar, avisa a ficha (`refreshOrders`); fechar sem gravar não avisa ninguém.
+ * Presenter of `/store/suppliers/detail/order`: builds the purchase order (the supplier's products,
+ * through the product picker), saves the draft, sends and receives (the stock inflow is the server's).
+ * After saving, notifies the record (`refreshOrders`); closing without saving notifies nobody.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError, formatDate } from '../../../../../../domain/index';
@@ -20,13 +20,13 @@ import type { SupplierDetailPresenter } from '../supplier-detail.presenter';
 import { SupplierOrderKeys } from './supplier-order.key';
 import { SupplierOrderScope, type OrderItem } from './supplier-order.scope';
 
-/** Diálogo do pedido de compra. */
+/** Purchase order dialog. */
 export class SupplierOrderPresenter extends CubePresenter<RootPresenter, SupplierOrderScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SupplierDetailPresenter | undefined;
   private shell: RestrictedPresenter | undefined;
-  // do endereço (o fornecedor da ficha): no diário, um flip que falha o devolve (regra 18)
+  // from the address (the record's supplier): in the journal, a failed flip gives it back (rule 18)
   private readonly supplier = Scope.property<number | undefined>(this.scope, undefined);
   private pending = 0;
   private loadedFor: string | undefined;
@@ -59,13 +59,13 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     this.shell = keys.owner;
     this.supplier(keys.supplier);
     if (keys.supplier === undefined) {
-      // pedido sem fornecedor não existe: vai à lista (com a intenção em trânsito, regra 11)
+      // an order without a supplier does not exist: goes to the list (with the intent in transit, rule 11)
       await this.app.flipToIntent(intent.redirect(SupplierListKeys.place));
       return false;
     }
     if (initialization) {
       const scope = this.scope;
-      scope.picker = this.picker.scope; // o scope do componente, uma vez só
+      scope.picker = this.picker.scope; // the component's scope, only once
       this.picker.scope.caption = t('suppliers.order.pickerCaption');
       scope.onSyncQuantity = (text) => untracked(() => (scope.quantityText = text));
       scope.onAddItem = this.action(this.onAddItem);
@@ -139,12 +139,12 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     await this.advance('received', t('suppliers.order.received'));
   }
 
-  /** Volta à ficha, como ela está. */
+  /** Back to the record, as it is. */
   protected async onClose(): Promise<void> {
     await new SupplierDetailKeys(this.app).flip();
   }
 
-  /** Grava o rascunho (cria ou troca os itens); devolve se deu certo. */
+  /** Saves the draft (creates or replaces the items); returns whether it worked. */
   private async save(): Promise<boolean> {
     const scope = this.scope;
     const unitId = this.shell?.unitId;
@@ -160,7 +160,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
         scope.order = order.id;
         scope.createdAt = formatDate(order.createdAt);
         this.loadedFor = `${supplierId}:${order.id}`;
-        this.updateHistory(); // o pedido agora tem número: o endereço acompanha
+        this.updateHistory(); // the order now has a number: the address follows
       } else {
         await new PurchaseOrderUpdate().supplier(supplierId).order(scope.order!).items(items).run(apiSession());
       }

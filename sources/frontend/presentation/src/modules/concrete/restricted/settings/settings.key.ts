@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/settings` (Configurações): the place and the names it reads and writes.
+ * Keys of `/store/settings` (Settings): the place and the names it reads and writes.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -11,20 +11,20 @@ import type { SettingsPresenter } from './settings.presenter';
 /** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cg';
 
-/** Seções, na ordem da lista. */
+/** Sections, in the list's order. */
 export const SETTINGS_SECTIONS = ['unit', 'hours', 'users', 'appearance', 'api'] as const;
-/** Seção das Configurações. */
+/** Settings section. */
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Seção. */
+  /** Section. */
   section: `${PREFIX}a`,
 } as const;
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A tela: o diálogo de usuário a avisa depois de gravar (`refreshUsers`). */
+  /** The screen: the user dialog notifies it after saving (`refreshUsers`). */
   screen: `${PREFIX}b`,
 } as const;
 
@@ -35,7 +35,7 @@ export class SettingsKeys extends RestrictedKeys {
     return new SettingsPresenter(app);
   });
 
-  /** Seção: escolha fechada; a padrão (unidade) fica fora do endereço. */
+  /** Section: closed choice; the default (unit) stays out of the address. */
   get section(): SettingsSection {
     return readChoice(this._intent.getParameterAsString(P.section), SETTINGS_SECTIONS) ?? 'unit';
   }
@@ -44,7 +44,7 @@ export class SettingsKeys extends RestrictedKeys {
     this._intent.setParameter(P.section, value === 'unit' ? undefined : value);
   }
 
-  /** A tela das Configurações (dona da lista de usuários). */
+  /** The Settings screen (owner of the user list). */
   get screen(): SettingsPresenter | undefined {
     return this._intent.attributes.get(A.screen) as SettingsPresenter | undefined;
   }

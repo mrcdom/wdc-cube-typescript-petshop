@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/stock/movement`: lança entrada, saída ou ajuste de um produto na unidade e
- * avisa a tela de estoque (`refresh`). O produto vem do endereço ou é escolhido aqui, pelo seletor de
- * produto (componente, forma mínima: o escolhido é estado deste presenter).
+ * Presenter of `/store/stock/movement`: posts an inflow, outflow or adjustment of a product in the unit and
+ * notifies the stock screen (`refresh`). The product comes from the address or is chosen here, through the product
+ * picker (component, minimal shape: the chosen one is this presenter's state).
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -18,14 +18,14 @@ import type { StockPresenter } from '../stock.presenter';
 import { MOVEMENT_KINDS, StockMovementKeys } from './stock-movement.key';
 import { MOVEMENT_LABELS, StockMovementScope } from './stock-movement.scope';
 
-/** Diálogo de movimento de estoque. */
+/** Stock movement dialog. */
 export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMovementScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: StockPresenter | undefined;
   private shell: RestrictedPresenter | undefined;
   private pending = 0;
-  /** A unidade do saldo em mãos (no diário: um flip que falha a devolve). */
+  /** The unit of the balance at hand (in the journal: a failed flip gives it back). */
   private readonly loadedUnit = Scope.property<number | undefined>(this.scope, undefined);
   private readonly picker = new ProductPickerPresenter(
     this,
@@ -56,7 +56,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     this.shell = keys.owner;
     if (initialization) {
       const scope = this.scope;
-      scope.picker = this.picker.scope; // o scope do componente, uma vez só
+      scope.picker = this.picker.scope; // the component's scope, only once
       scope.onPickKind = this.action(this.onPickKind);
       scope.onSyncQuantity = (text) => untracked(() => (scope.quantityText = text));
       scope.onChangeProduct = this.action(this.onChangeProduct);
@@ -68,7 +68,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     this.scope.unitName = this.app.session?.units.find((unit) => unit.id === this.shell?.unitId)?.name ?? '';
     const unitId = this.shell?.unitId;
     if (product !== this.scope.product || unitId !== this.loadedUnit()) {
-      // produto novo, ou a casca trocou a unidade: o saldo e os movimentos são da unidade
+      // a new product, or the shell switched the unit: the balance and the movements belong to the unit
       this.loadedUnit(unitId);
       this.scope.product = product;
       this.picker.show(product);
@@ -84,7 +84,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     keys.kind = this.scope.kind;
   }
 
-  /** O tipo é parâmetro (`emb`): muda o estado e o endereço, sem flip (regra 7). */
+  /** The kind is a parameter (`emb`): changes the state and the address, no flip (rule 7). */
   protected async onPickKind(index: number): Promise<void> {
     const kind = MOVEMENT_KINDS[index];
     if (kind === undefined || kind === this.scope.kind) return;
@@ -123,17 +123,17 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     }
   }
 
-  /** Volta ao estoque, como ele está (cancelar não avisa ninguém). */
+  /** Back to the stock, as it is (cancelling notifies nobody). */
   protected async onClose(): Promise<void> {
     await new StockKeys(this.app).flip();
   }
 
-  /** O usuário escolheu um produto no seletor. */
+  /** The user picked a product in the picker. */
   protected async onPickProduct(id: number): Promise<void> {
     if (id === this.scope.product) return;
     this.scope.product = id;
     this.picker.show(id);
-    this.updateHistory(); // mesmo place: o produto é parâmetro
+    this.updateHistory(); // same place: the product is a parameter
     this.load(id);
   }
 

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/stock/movement` (Movimento de estoque): the place and the names it reads and writes.
+ * Keys of `/store/stock/movement` (Stock movement): the place and the names it reads and writes.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -18,7 +18,7 @@ const P = {
   kind: `${PREFIX}b`,
 } as const;
 
-/** Valores de `kind` (tipo); o primeiro é o padrão. */
+/** Values of `kind`; the first is the default. */
 export const MOVEMENT_KINDS = ['in', 'out', 'adjustment'] as const;
 
 /** Kind. */
@@ -31,7 +31,7 @@ export class StockMovementKeys extends StockKeys {
     return new StockMovementPresenter(app);
   });
 
-  /** Produto: id positivo, ou `undefined`. */
+  /** Product: positive id, or `undefined`. */
   get product(): number | undefined {
     return readId(this._intent.getParameterAsString(P.product));
   }
@@ -40,7 +40,7 @@ export class StockMovementKeys extends StockKeys {
     this._intent.setParameter(P.product, value);
   }
 
-  /** Tipo: escolha fechada; o padrão (`in`) fica fora do endereço. */
+  /** Kind: closed choice; the default (`in`) stays out of the address. */
   get kind(): MovementKind {
     return readChoice(this._intent.getParameterAsString(P.kind), MOVEMENT_KINDS) ?? MOVEMENT_KINDS[0];
   }

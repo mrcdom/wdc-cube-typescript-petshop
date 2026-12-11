@@ -15,17 +15,17 @@ const PREFIX = 'es';
 const P = {
   /** Agrupar por. */
   groupBy: `${PREFIX}a`,
-  /** Só alertas. */
+  /** Alerts only. */
   alertsOnly: `${PREFIX}b`,
 } as const;
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A tela de estoque: os diálogos de cima a avisam depois de mudar o estoque (`refresh`). */
+  /** The stock screen: the dialogs above notify it after changing the stock (`refresh`). */
   screen: `${PREFIX}c`,
 } as const;
 
-/** Valores de `groupBy` (agrupar por). */
+/** Values of `groupBy`. */
 export const STOCK_GROUPINGS = ['category', 'supplier'] as const;
 
 /** Agrupar por. */
@@ -47,7 +47,7 @@ export class StockKeys extends RestrictedKeys {
     this._intent.setParameter(P.groupBy, value);
   }
 
-  /** Só alertas: marca lógica; desligada fica fora do endereço. */
+  /** Alerts only: a logical flag; off stays out of the address. */
   get alertsOnly(): boolean {
     return readFlag(this._intent.getParameterAsString(P.alertsOnly));
   }
@@ -56,7 +56,7 @@ export class StockKeys extends RestrictedKeys {
     this._intent.setParameter(P.alertsOnly, value ? 1 : undefined);
   }
 
-  /** A tela de estoque (atributo), lida pelos diálogos de dentro. */
+  /** The stock screen (attribute), read by the inner dialogs. */
   get screen(): StockPresenter | undefined {
     return this._intent.attributes.get(A.screen) as StockPresenter | undefined;
   }

@@ -1,29 +1,29 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/suppliers/detail`: o cadastro (nome, CNPJ, prazo, contatos) e os pedidos de
- * compra do fornecedor.
+ * Scope of `/store/suppliers/detail`: the registration (name, CNPJ, lead time, contacts) and the supplier's purchase
+ * orders.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
 import { isValidCnpj, type OrderGridRow } from '../supplier-format';
 
-/** Um contato, como a grade o edita. */
+/** A contact, as the grid edits it. */
 export interface ContactRow {
-  /** Identidade da linha na grade. */
+  /** Identity of the row in the grid. */
   key: string;
   name: string;
   phone: string;
   email: string;
 }
 
-/** Campo de contato editável. */
+/** Editable contact field. */
 export type ContactField = 'name' | 'phone' | 'email';
 
-/** Tela da ficha do fornecedor. */
+/** Supplier record screen. */
 @Observable
 export class SupplierDetailScope extends Scope {
-  /** Id do fornecedor; `undefined` na inclusão. */
+  /** Supplier id; `undefined` on creation. */
   @observe() supplier?: number;
   @observe() loading = false;
   @observe() saving = false;
@@ -35,7 +35,7 @@ export class SupplierDetailScope extends Scope {
 
   @observe() title = '';
   @observe() name = '';
-  /** Só os dígitos (o campo tem máscara). */
+  /** Digits only (the field has a mask). */
   @observe() cnpj = '';
   @observe() leadDaysText = '';
   @observe() contacts: ContactRow[] = [];
@@ -46,7 +46,7 @@ export class SupplierDetailScope extends Scope {
   onSyncName = Scope.SYNC_ACTION_STRING;
   onSyncCnpj = Scope.SYNC_ACTION_STRING;
   onSyncLead = Scope.SYNC_ACTION_STRING;
-  /** Um contato editado: chave da linha, campo e valor. */
+  /** An edited contact: row key, field and value. */
   onEditContact = Scope.ASYNC_ACTION_THREE<string, ContactField, string>();
   onAddContact = Scope.ASYNC_ACTION;
   onRemoveContact = Scope.ASYNC_ACTION_STRING;

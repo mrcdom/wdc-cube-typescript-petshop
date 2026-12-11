@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/suppliers/detail/order` (Pedido de compra): the place and the names it reads and writes.
+ * Keys of `/store/suppliers/detail/order` (Purchase order): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../../domain/index';
 import type { RootPresenter } from '../../../../../root.presenter';
@@ -23,7 +23,7 @@ export class SupplierOrderKeys extends SupplierDetailKeys {
     return new SupplierOrderPresenter(app);
   });
 
-  /** Pedido: id positivo, ou `undefined`. */
+  /** Order: positive id, or `undefined`. */
   get order(): number | undefined {
     return readId(this._intent.getParameterAsString(P.order));
   }

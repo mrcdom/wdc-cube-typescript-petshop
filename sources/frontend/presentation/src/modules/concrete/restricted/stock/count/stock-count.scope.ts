@@ -1,58 +1,58 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/stock/count`: a contagem de uma categoria (com as descendentes), editada na
- * grade célula a célula, a divergência de cada produto e o resumo antes de aplicar os ajustes.
+ * Scope of `/store/stock/count`: the count of a category (with its descendants), edited in the
+ * grid cell by cell, the discrepancy of each product and the summary before applying the adjustments.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatQuantity } from '../../products/catalog-format';
 
-/** Uma linha da contagem. */
+/** A row of the count. */
 export interface CountRow {
   productId: number;
   sku: string;
   productName: string;
   categoryName: string;
-  /** Quantidade no sistema. */
+  /** Quantity in the system. */
   expected: number;
-  /** Quantidade contada (`null` = ainda não contado). */
+  /** Counted quantity (`null` = not yet counted). */
   counted: number | null;
-  /** Contado − sistema (`null` sem contagem). */
+  /** Counted − system (`null` without a count). */
   diff: number | null;
-  /** A diferença para leitura ("+3", "-2", vazio sem contagem). */
+  /** The difference for display ("+3", "-2", empty without a count). */
   diffText: string;
 }
 
-/** Uma categoria para a escolha. */
+/** A category to choose. */
 export interface CountCategory {
   id: number;
   label: string;
   count: number;
 }
 
-/** Diálogo de inventário. */
+/** Inventory count dialog. */
 @Observable
 export class StockCountScope extends Scope {
   @observe() title = t('stock.count');
-  /** Categoria contada (do endereço). */
+  /** Counted category (from the address). */
   @observe() category?: number;
   @observe() categories: CountCategory[] = [];
   @observe() rows: CountRow[] = [];
   @observe() unitName = '';
   @observe() loading = false;
   @observe() saving = false;
-  /** Falha ou resultado da aplicação (fica, mesmo se um flip falhar: regra 18). */
+  /** Failure or result of applying (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) notice?: string;
 
   onPickCategory = Scope.ASYNC_ACTION_NUMBER;
-  /** Contagem de um produto (`null` apaga). */
+  /** Count of a product (`null` clears). */
   onCount = Scope.ASYNC_ACTION_TWO<number, number | null>();
-  /** Marca como contados, com a quantidade do sistema, os que faltam. */
+  /** Marks the missing ones as counted, with the system quantity. */
   onFillExpected = Scope.ASYNC_ACTION;
   onClear = Scope.ASYNC_ACTION;
   onApply = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta ao estoque). */
+  /** Closes the dialog (back to the stock). */
   onClose = Scope.ASYNC_ACTION;
 
   get categoryIndex(): number {

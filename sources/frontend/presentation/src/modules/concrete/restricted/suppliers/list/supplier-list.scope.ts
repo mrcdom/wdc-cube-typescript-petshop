@@ -1,18 +1,18 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/suppliers/list`: a busca e a grade de fornecedores do servidor (página do
- * endereço, modo controlado).
+ * Scope of `/store/suppliers/list`: the search and the server's supplier grid (page from the
+ * address, controlled mode).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
 import { gridQueryOf, type GridQuery } from '../../products/catalog-format';
 import type { SupplierGridRow } from '../supplier-format';
 
-/** Fornecedores por página. */
+/** Suppliers per page. */
 export const SUPPLIER_PAGE_SIZE = 25;
 
-/** Tela da lista de fornecedores. */
+/** Supplier list screen. */
 @Observable
 export class SupplierListScope extends Scope {
   @observe() loading = false;

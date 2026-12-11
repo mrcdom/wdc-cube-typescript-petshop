@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/suppliers/detail/order`: um pedido de compra (itens, quantidades, total) e o
- * avanço da situação (rascunho → enviado → recebido, que dá entrada no estoque).
+ * Scope of `/store/suppliers/detail/order`: a purchase order (items, quantities, total) and the
+ * status progression (draft → sent → received, which posts the stock inflow).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../../i18n/i18n';
@@ -12,21 +12,21 @@ import { fieldToInt } from '../../../products/catalog-format';
 import { ORDER_STATUS_LABELS } from '../../supplier-format';
 import type { OrderStatus } from '../../suppliers.types';
 
-/** Um item do pedido, pronto para a grade. */
+/** An order item, ready for the grid. */
 export interface OrderItem {
   productId: number;
   sku: string;
   productName: string;
   quantity: number;
-  /** Custo unitário, em centavos. */
+  /** Unit cost, in cents. */
   cost: number;
 }
 
-/** Diálogo do pedido de compra. */
+/** Purchase order dialog. */
 @Observable
 export class SupplierOrderScope extends Scope {
   @observe() title = t('suppliers.order.title');
-  /** Pedido (do endereço); `undefined` = novo. */
+  /** Order (from the address); `undefined` = new. */
   @observe() order?: number;
   @observe() supplierName = '';
   @observe() status: OrderStatus = 'draft';
@@ -36,13 +36,13 @@ export class SupplierOrderScope extends Scope {
   @observe() dirty = false;
   @observe() loading = false;
   @observe() saving = false;
-  /** Falha ou resultado da última ação (fica, mesmo se um flip falhar: regra 18). */
+  /** Failure or result of the last action (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) notice?: string;
-  /** Quantidade do item a acrescentar. */
+  /** Quantity of the item to add. */
   @observe() quantityText = '1';
-  /** Produto escolhido para acrescentar. */
+  /** Product chosen to add. */
   @observe() pickedId?: number;
-  /** O seletor de produto (só os deste fornecedor). */
+  /** The product picker (only this supplier's). */
   @observe() picker?: ProductPickerScope;
 
   onSyncQuantity = Scope.SYNC_ACTION_STRING;
@@ -52,14 +52,14 @@ export class SupplierOrderScope extends Scope {
   onSave = Scope.ASYNC_ACTION;
   onSend = Scope.ASYNC_ACTION;
   onReceive = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta à ficha). */
+  /** Closes the dialog (back to the record). */
   onClose = Scope.ASYNC_ACTION;
 
   get isNew(): boolean {
     return this.order === undefined;
   }
 
-  /** Só o rascunho muda de itens. */
+  /** Only the draft changes items. */
   get editable(): boolean {
     return this.status === 'draft' && !this.saving;
   }

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/stock/count` (Inventário): the place and the names it reads and writes.
+ * Keys of `/store/stock/count` (Inventory count): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -23,7 +23,7 @@ export class StockCountKeys extends StockKeys {
     return new StockCountPresenter(app);
   });
 
-  /** Categoria: id positivo, ou `undefined`. */
+  /** Category: positive id, or `undefined`. */
   get category(): number | undefined {
     return readId(this._intent.getParameterAsString(P.category));
   }

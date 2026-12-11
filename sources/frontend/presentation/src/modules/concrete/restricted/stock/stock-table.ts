@@ -1,15 +1,15 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A tabela do estoque: linhas prontas para a grade (números crus para somar e agrupar, textos para
- * ler) e os totais.
+ * The stock table: rows ready for the grid (raw numbers for adding up and grouping, texts for
+ * reading) and the totals.
  */
 import { formatDate } from '../../../../domain/index';
 import { STOCK_STATUS_LABELS } from '../products/catalog-format';
 import type { StockStatus } from '../products/products.types';
 import type { StockRow } from './stock.types';
 
-/** Linha da grade de estoque. */
+/** Stock grid row. */
 export interface StockGridRow {
   productId: number;
   sku: string;
@@ -18,19 +18,19 @@ export interface StockGridRow {
   supplierName: string;
   quantity: number;
   minimum: number;
-  /** Quanto falta para o mínimo (0 se em dia). */
+  /** How much is missing to reach the minimum (0 if up to date). */
   shortage: number;
   status: StockStatus;
   statusLabel: string;
-  /** Valor imobilizado em reais (a grade soma e formata como moeda). */
+  /** Tied-up value in reais (the grid adds it up and formats it as currency). */
   value: number;
-  /** Custo unitário em reais. */
+  /** Unit cost in reais. */
   cost: number;
   batch: string;
   expires: string;
 }
 
-/** A linha da grade para um nível de estoque. */
+/** The grid row for a stock level. */
 export function stockGridRow(row: StockRow): StockGridRow {
   return {
     productId: row.productId,
