@@ -16,12 +16,18 @@ export class SpeciesQueryResource extends SpeciesQuery {
 
   override async run(_session: ServerSession): Promise<SpeciesQuery.Outcome> {
     const { repo } = this.deps;
+    // prettier-ignore
+    const species = await fetchAll(repo.species, new SpeciesCriteria());
     return this.outcome({
-      species: await all(await fetchAll(repo.species, new SpeciesCriteria()), async (s) => ({
+      species: await all(species, async (s) => ({
         id: s.id!,
         name: s.name ?? '',
-        breedCount: await repo.breeds.count(new BreedCriteria().speciesId().eq(s.id!)),
-        petCount: await repo.pets.count(new PetCriteria().speciesId().eq(s.id!)),
+        // prettier-ignore
+        breedCount: await repo.breeds.count(new BreedCriteria()
+          .speciesId().eq(s.id!)),
+        // prettier-ignore
+        petCount: await repo.pets.count(new PetCriteria()
+          .speciesId().eq(s.id!)),
       })),
     });
   }

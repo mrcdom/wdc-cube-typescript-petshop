@@ -79,23 +79,22 @@ export class DashboardGetResource extends DashboardGet {
     for (const [id, sums] of await productSums(ctx, scope, paidSales(scope))) top.set(id, { quantity: sums.quantity, revenue: sums.revenue });
     const alerts = await memo(repo, `alerts:${scope.units.join(',')}:${today}`, [repo.stock], async () => {
       // counted by the repository: the alerts (status not ok) and the levels expiring within 30 days
-      const ofScope = () => new StockLevelCriteria().unitId().in(scope.units);
-      const lowStock = await repo.stock.count(ofScope().alert().eq(true));
-      const expiring = await repo.stock.count(ofScope().expires().le(addDays(today, 30)));
+      // prettier-ignore
+      const lowStock = await repo.stock.count(new StockLevelCriteria()
+        .unitId().in(scope.units)
+        .alert().eq(true));
+      // prettier-ignore
+      const expiring = await repo.stock.count(new StockLevelCriteria()
+        .unitId().in(scope.units)
+        .expires().le(addDays(today, 30)));
       return { lowStock, expiring };
     });
     const best = [...top].sort((a, b) => b[1].quantity - a[1].quantity).slice(0, 20);
     // the best sellers' names and lines in one query (a deleted product: the fallback name)
-    const named =
-      best.length === 0
-        ? []
-        : await fetchAll(
-            repo.products,
-            new ProductCriteria()
-              .productId()
-              .in(best.map(([id]) => id))
-              .withProjection({ id: PV.i64, name: PV.str, line: PV.str }),
-          );
+    // prettier-ignore
+    const named = best.length === 0 ? [] : await fetchAll(repo.products, new ProductCriteria()
+      .productId().in(best.map(([id]) => id))
+      .withProjection({ id: PV.i64, name: PV.str, line: PV.str }));
     const byId = new Map(named.map((p) => [p.id!, p]));
     const deleted = Translator.of(repo.context.locale).t('fallback.deletedProduct');
     const topProducts = best.map(([id, t]) => {
@@ -103,34 +102,20 @@ export class DashboardGetResource extends DashboardGet {
       const name = product?.name ?? deleted;
       return { id, name, shortName: product?.line ?? name, ...t };
     });
-    const campaigns = (
-      await fetchAll(
-        repo.campaigns,
-        new CampaignCriteria()
-          .status()
-          .ne('draft')
-          .withProjection({ id: PV.i64, title: PV.str, banner: { id: PV.i64 } }),
-      )
-    )
-      .filter((c) => c.banner?.id)
-      .map((c) => ({ id: c.id!, title: c.title ?? '', bannerUrl: `img/banner/${c.banner!.id}.svg` }));
+    // prettier-ignore
+    const published = await fetchAll(repo.campaigns, new CampaignCriteria()
+      .status().ne('draft')
+      .withProjection({ id: PV.i64, title: PV.str, banner: { id: PV.i64 } }));
+    const campaigns = published.filter((c) => c.banner?.id).map((c) => ({ id: c.id!, title: c.title ?? '', bannerUrl: `img/banner/${c.banner!.id}.svg` }));
     // after today = from the next day on (starts have minutes; no text sentinel, which SQL rejects): the upcoming
     // ones only, with just what the choice reads, unit by unit in key order (the order the ties keep)
-    const upcoming = await Promise.all(
-      scope.units.map((u) =>
-        fetchAll(
-          repo.visits,
-          new VisitCriteria()
-            .unitId()
-            .eq(u)
-            .start()
-            .ge(addDays(today, 1))
-            .status()
-            .in(['scheduled', 'confirmed'])
-            .withProjection({ id: PV.i64, start: PV.str, status: 'scheduled' }),
-        ),
-      ),
-    );
+    // prettier-ignore
+    const upcoming = await Promise.all(scope.units.map((u) => fetchAll(repo.visits, new VisitCriteria()
+      .unitId().eq(u)
+      .start().ge(addDays(today, 1))
+      .status().in(['scheduled', 'confirmed'])
+      .withProjection({ id: PV.i64, start: PV.str, status: 'scheduled' }))));
+
     const later = upcoming.flat().map((v) => ({ id: v.id!, start: v.start!, status: v.status! }));
     const next = await visitRowsOf(
       repo,

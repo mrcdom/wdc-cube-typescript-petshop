@@ -25,7 +25,9 @@ export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
   override async run(session: ServerSession): Promise<PurchaseOrderUpdate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const supplier = await findSupplier(caller, pathId(this.pathParams['id']));
+    // prettier-ignore
     const found = await caller.repo.purchaseOrders.fetchById(pathId(this.pathParams['orderId']), purchaseOrderRecordProjection());
+
     const order = found && purchaseOrderOf(found);
     if (!order || order.supplierId !== supplier.id) throw fail(PurchaseOrderUpdate.Errors.OrderNotFound, 'notFound.order');
     const body = objectBody(this.body);

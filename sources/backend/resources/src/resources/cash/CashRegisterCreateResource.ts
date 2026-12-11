@@ -23,9 +23,12 @@ export class CashRegisterCreateResource extends CashRegisterCreate {
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const date = repo.context.now().slice(0, 10);
-    if ((await repo.cashRegisters.count(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date))) > 0) {
-      throw fail(CashRegisterCreate.Errors.AlreadyOpen, 'sales.registerAlreadyOpen');
-    }
+    // prettier-ignore
+    const open = await repo.cashRegisters.count(new CashRegisterCriteria()
+      .unitId().eq(unitId)
+      .date().eq(date));
+    if (open > 0) throw fail(CashRegisterCreate.Errors.AlreadyOpen, 'sales.registerAlreadyOpen');
+
     const opening = int(body, 'opening', { label: 'opening', min: 0, max: 10_000_000 });
     const register = new CashRegister();
     register.unit = { id: unitId };

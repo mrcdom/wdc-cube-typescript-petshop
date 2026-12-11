@@ -18,7 +18,9 @@ export class CustomerImageGetResource extends CustomerImageGet {
   }
 
   override async run(_session: ServerSession): Promise<CustomerImageGet.Outcome> {
+    // prettier-ignore
     const customer = await this.deps.repo.customers.fetchById(svgId(this.pathParams['file']), { id: PV.i64, name: PV.str });
+
     if (!customer) throw fail(CustomerImageGet.Errors.NotFound, 'notFound.customer');
     const name = customer.name ?? '';
     const parts = name.split(' ');

@@ -22,6 +22,7 @@ export type ProductFields = Omit<Product, 'id' | 'sku'>;
 
 /** The product; otherwise, 404. */
 export async function findProduct(caller: Pick<Caller, 'repo'>, id: number): Promise<Product> {
+  // prettier-ignore
   const product = await caller.repo.products.fetchById(id, productRecordProjection());
   if (!product) throw fail(CatalogErrors.ProductNotFound, 'notFound.product');
   return productOf(product);
@@ -32,15 +33,26 @@ export async function readProduct(caller: Pick<Caller, 'repo'>, body: Record<str
   const { repo: data } = caller;
   const partial = current !== undefined;
   const categoryId = int(body, 'categoryId', { label: 'category', required: !partial }) ?? current!.categoryId;
+  // prettier-ignore
   const category = await data.categories.fetchById(categoryId, { id: PV.i64 });
   if (!category) throw fail(CatalogErrors.CategoryMissing, 'catalog.categoryMissing');
-  if ((await data.categories.count(new CategoryCriteria().parentId().eq(categoryId))) > 0) throw fail(CatalogErrors.CategoryNotLeaf, 'catalog.categoryLeaf');
+  // prettier-ignore
+  const children = await data.categories.count(new CategoryCriteria()
+    .parentId().eq(categoryId));
+  if (children > 0) throw fail(CatalogErrors.CategoryNotLeaf, 'catalog.categoryLeaf');
   const ean = str(body, 'ean', { label: 'ean', required: false }) ?? current?.ean ?? '';
   if (ean && !isValidEan(ean)) throw fail(CatalogErrors.EanInvalid, 'catalog.eanInvalid');
-  if (ean && (await fetchAll(data.products, new ProductCriteria().ean().eq(ean).withProjection({ id: PV.i64 }))).some((p) => p.id !== current?.id))
-    throw fail(CatalogErrors.EanTaken, 'catalog.eanTaken');
+  if (ean) {
+    // prettier-ignore
+    const same = await fetchAll(data.products, new ProductCriteria()
+      .ean().eq(ean)
+      .withProjection({ id: PV.i64 }));
+    if (same.some((p) => p.id !== current?.id)) throw fail(CatalogErrors.EanTaken, 'catalog.eanTaken');
+  }
   const supplierId = int(body, 'supplierId', { label: 'supplier', required: !partial }) ?? current!.supplierId;
+  // prettier-ignore
   if (!(await data.suppliers.fetchById(supplierId))) throw fail(CatalogErrors.SupplierMissing, 'catalog.supplierMissing');
+
   const tags = strs(body, 'tags', { label: 'tags', required: false }) ?? current?.tags ?? [];
   for (const tag of tags) if (!/^[a-z0-9][a-z0-9_-]{0,31}$/.test(tag)) throw fail(CatalogErrors.TagInvalid, 'catalog.tagInvalid', { tag });
   const price = int(body, 'price', { label: 'price', min: 0, required: !partial }) ?? current!.price;

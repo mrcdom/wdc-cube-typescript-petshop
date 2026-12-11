@@ -78,7 +78,10 @@ export class ProductImportResource extends ProductImport {
       if (col(required) < 0) throw fail(ProductImport.Errors.ColumnMissing, 'catalog.columnMissing', { column: required });
     const money = (text: string) => Math.round(Number(text.replace(/\./g, '').replace(',', '.')) * 100);
     const result: ImportResult = { created: 0, updated: 0, errors: [] };
-    const all = await fetchAll(caller.repo.products, new ProductCriteria().withProjection(productRecordProjection()));
+    // prettier-ignore
+    const all = await fetchAll(caller.repo.products, new ProductCriteria()
+      .withProjection(productRecordProjection()));
+
     const bySku = new Map(all.map((p) => [p.sku ?? '', productOf(p)]));
     for (const [index, line] of lines.slice(1).entries()) {
       const cells = csvCells(line, sep);

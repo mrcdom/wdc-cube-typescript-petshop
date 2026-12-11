@@ -4,7 +4,7 @@
  * `GET /img/banner/:file` on the server: by the banner or campaign id; without a campaign, the store name.
  */
 import { BannerImageGet } from 'petshop-shared-api';
-import { CampaignCriteria } from 'petshop-backend-domain';
+import { CampaignCriteria, fetchOne } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { bannerSvg } from '../../images/svg';
 import type { ResourceDeps } from '../../rest/resource';
@@ -21,9 +21,13 @@ export class BannerImageGetResource extends BannerImageGet {
   override async run(_session: ServerSession): Promise<BannerImageGet.Outcome> {
     const { repo } = this.deps;
     const id = svgId(this.pathParams['file']);
-    const projection = { id: PV.i64, title: PV.str };
-    const [byBanner] = await repo.campaigns.fetch(new CampaignCriteria().bannerId().eq(id).withProjection(projection), 0, 1);
-    const campaign = byBanner ?? (await repo.campaigns.fetchById(id, projection));
+    // prettier-ignore
+    const byBanner = await fetchOne(repo.campaigns, new CampaignCriteria()
+      .bannerId().eq(id)
+      .withProjection({ id: PV.i64, title: PV.str }));
+    // prettier-ignore
+    const campaign = byBanner ?? (await repo.campaigns.fetchById(id, { id: PV.i64, title: PV.str }));
+
     const body = bannerSvg(id, campaign?.title ?? 'Patas & Cia');
     // `?w=` gives the display size (the drawing is the same): the TBanner shows the image at its natural size
     const width = Number(this.queryParams['w']);

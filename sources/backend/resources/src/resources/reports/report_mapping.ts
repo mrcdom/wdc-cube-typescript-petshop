@@ -9,7 +9,7 @@
  */
 import { ReportErrors, type QueryValue, type ReportTree } from 'petshop-shared-api';
 import type { User, Visit } from 'petshop-shared-api';
-import { fetchAll, SaleCriteria, VisitCriteria, type Visit as VisitBean } from 'petshop-backend-domain';
+import { fetchAll, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest } from '../../http';
@@ -92,24 +92,23 @@ export type ReportVisit = Pick<Visit, 'id' | 'petId' | 'serviceIds' | 'start' | 
 
 const PV = ProjectionValues.INSTANCE;
 
-/** The projection of `ReportVisit` (the keys of the pet and of the services). */
-const reportVisitProjection = (): VisitBean => ({
-  id: PV.i64,
-  pet: { id: PV.i64 },
-  services: PV.singletonList({ service: { id: PV.i64 } }),
-  start: PV.str,
-  end: PV.str,
-  status: 'scheduled',
-});
-
 /** Visits starting between `from` and the end of `to`, unit by unit. */
 export async function visitsBetween(ctx: ReportContext, units: number[], from: string, to?: string): Promise<ReportVisit[]> {
-  const perUnit = await Promise.all(
-    units.map((u) => {
-      const criteria = new VisitCriteria().unitId().eq(u).start().ge(from);
-      return fetchAll(ctx.repo.visits, (to === undefined ? criteria : criteria.start().lt(to)).withProjection(reportVisitProjection()));
-    }),
-  );
+  // the fields of `ReportVisit` (the keys of the pet and of the services)
+  // prettier-ignore
+  const perUnit = await Promise.all(units.map((u) => fetchAll(ctx.repo.visits, new VisitCriteria()
+    .unitId().eq(u)
+    .start().ge(from)
+    .start().lt(to)
+    .withProjection({
+      id:       PV.i64,
+      pet:      { id: PV.i64 },
+      services: PV.singletonList({ service: { id: PV.i64 } }),
+      start:    PV.str,
+      end:      PV.str,
+      status:   'scheduled',
+    }))));
+
   return perUnit.flat().map((v) => ({
     id: v.id!,
     petId: v.pet?.id ?? 0,

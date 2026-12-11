@@ -29,7 +29,9 @@ export class MedicalNoteCreateResource extends MedicalNoteCreate {
     const body = objectBody(this.body);
     const html = sanitizeHtml(str(body, 'html', { label: 'note', max: 50_000 }));
     const attachmentIds = ints(body, 'attachmentIds', { label: 'attachments', required: false }) ?? [];
+    // prettier-ignore
     for (const id of attachmentIds) if (!(await repo.fileRecords.fetchById(id, { id: PV.i64 }))) throw invalid('customers.attachmentMissing', { id });
+
     const note: MedicalNote = { pet: { id: pet.id }, date: repo.context.now(), vet: { id: user.id }, html, attachmentIds };
     await repo.medicalNotes.insert(note);
     return this.outcome({ note: { ...medicalNoteOf(note), vetName: user.name } }, 201);

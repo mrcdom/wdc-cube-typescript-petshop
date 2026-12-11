@@ -14,6 +14,7 @@ export class HealthController {
   @Public()
   @NoSimulation()
   async check(): Promise<{ status: 'ok'; units: number }> {
+    // prettier-ignore
     return { status: 'ok', units: await RequestContext.current().repo.units.count(new UnitCriteria()) };
   }
 }

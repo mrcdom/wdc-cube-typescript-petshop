@@ -71,20 +71,20 @@ export class CustomerQueryResource extends CustomerQuery {
     const order = terms.length ? terms : DEFAULT_ORDER;
     const { size, requested } = queryPaging(query);
     const day = today({ repo });
-    const criteria = () => {
-      const c = new CustomerCriteria().on(day);
-      if (unitId !== undefined) c.unitId().eq(unitId);
-      if (situation) c.situation().eq(situation);
-      return c;
-    };
+    // prettier-ignore
+    const criteria = () => new CustomerCriteria()
+      .on(day)
+      .unitId().eq(unitId)
+      .situation().eq(situation);
 
     if (!search && order.every((t) => (CUSTOMER_ORDER_FIELDS as readonly string[]).includes(t.field))) {
+      // prettier-ignore
       const total = await repo.customers.count(criteria());
       const page = pageWithin(requested, total, size);
-      const customers =
-        total === 0
-          ? []
-          : await repo.customers.fetch(criteria().withOrderBy(customerOrderBy(order)).withProjection(customerRowProjection()), page * size, size);
+      // prettier-ignore
+      const customers = total === 0 ? [] : await repo.customers.fetch(criteria()
+        .withOrderBy(customerOrderBy(order))
+        .withProjection(customerRowProjection()), page * size, size);
       return this.outcome({ page: { items: customers.map(customerRowOf), total, page, size } });
     }
 
@@ -96,7 +96,10 @@ export class CustomerQueryResource extends CustomerQuery {
     const searched = search ? ['name', 'cpf', 'email', ...(words.some((w) => /^\d+$/.test(w)) ? ['phones'] : [])] : [];
     const fields = [...order.map((t) => t.field), ...searched];
     const projection: Customer = Object.assign({ id: PV.i64 }, ...fields.map((f) => FIELD_PROJECTION[f] ?? {}));
-    const customers = await fetchAll(repo.customers, criteria().withProjection(projection));
+    // prettier-ignore
+    const customers = await fetchAll(repo.customers, criteria()
+      .withProjection(projection));
+
     const rows: SortRow[] = customers.map((c) => ({
       id: c.id!,
       name: c.name,

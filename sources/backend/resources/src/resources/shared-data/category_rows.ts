@@ -12,15 +12,16 @@ import { ProjectionValues } from 'wdc-framework-domain';
 const PV = ProjectionValues.INSTANCE;
 
 /** The record's fields (with the attributes and the relations): what the API's `Category` has. */
+// prettier-ignore
 export function categoryRecordProjection(): Category {
   return {
-    id: PV.i64,
-    parent: { id: PV.i64 },
-    name: PV.str,
+    id:         PV.i64,
+    parent:     { id: PV.i64 },
+    name:       PV.str,
     attributes: PV.singletonList({ name: PV.str }),
-    relations: PV.singletonList({ kind: 'is_a', target: { id: PV.i64 } }),
+    relations:  PV.singletonList({ kind: 'is_a', target: { id: PV.i64 } }),
   };
-}
+};
 
 /** The API's record of a category bean (fetched with `categoryRecordProjection`). */
 export function categoryOf(category: Category): CategoryDto {
@@ -46,7 +47,10 @@ export function categoryBeanOf(category: CategoryDto): Category {
 
 /** The tree: each category's name and parent, by id (one query). */
 export async function readCategoryTree(repo: PetshopRepo): Promise<Map<number, { name: string; parentId: number | null }>> {
-  const all = await fetchAll(repo.categories, new CategoryCriteria().withProjection({ id: PV.i64, name: PV.str, parent: { id: PV.i64 } }));
+  // prettier-ignore
+  const all = await fetchAll(repo.categories, new CategoryCriteria()
+    .withProjection({ id: PV.i64, name: PV.str, parent: { id: PV.i64 } }));
+
   return new Map(all.map((c) => [c.id!, { name: c.name ?? '', parentId: c.parent?.id ?? null }]));
 }
 

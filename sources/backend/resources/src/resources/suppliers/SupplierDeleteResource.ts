@@ -17,12 +17,14 @@ export class SupplierDeleteResource extends SupplierDelete {
   override async run(_session: ServerSession): Promise<SupplierDelete.Outcome> {
     const { repo } = this.deps;
     const supplier = await findSupplier(this.deps, pathId(this.pathParams['id']));
-    if (
-      (await repo.products.count(new ProductCriteria().supplierId().eq(supplier.id))) > 0 ||
-      (await repo.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id))) > 0
-    ) {
-      throw fail(SupplierDelete.Errors.InUse, 'catalog.supplierInUse');
-    }
+    // prettier-ignore
+    const products = await repo.products.count(new ProductCriteria()
+      .supplierId().eq(supplier.id));
+    // prettier-ignore
+    const orders = await repo.purchaseOrders.count(new PurchaseOrderCriteria()
+      .supplierId().eq(supplier.id));
+    if (products > 0 || orders > 0) throw fail(SupplierDelete.Errors.InUse, 'catalog.supplierInUse');
+
     await repo.suppliers.delete(new SupplierCriteria().supplierId().eq(supplier.id));
     return this.outcome({}, 204);
   }

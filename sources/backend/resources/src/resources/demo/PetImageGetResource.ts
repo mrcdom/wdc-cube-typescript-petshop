@@ -20,13 +20,15 @@ export class PetImageGetResource extends PetImageGet {
 
   override async run(_session: ServerSession): Promise<PetImageGet.Outcome> {
     const { repo } = this.deps;
+    // prettier-ignore
     const pet = await repo.pets.fetchById(svgId(this.pathParams['file']), {
-      id: PV.i64,
-      name: PV.str,
+      id:      PV.i64,
+      name:    PV.str,
       species: { id: PV.str },
-      coat: PV.str,
-      breed: { id: PV.i64, group: PV.str },
+      coat:    PV.str,
+      breed:   { id: PV.i64, group: PV.str },
     });
+
     if (!pet) throw fail(PetImageGet.Errors.NotFound, 'notFound.pet');
     const variant = Number(this.queryParams['v'] ?? 0) || 0;
     const svg = petSvg({

@@ -21,7 +21,9 @@ export class ProductImageGetResource extends ProductImageGet {
 
   override async run(_session: ServerSession): Promise<ProductImageGet.Outcome> {
     const { repo } = this.deps;
+    // prettier-ignore
     const found = await repo.products.fetchById(svgId(this.pathParams['file']), { id: PV.i64, name: PV.str, category: { id: PV.i64 } });
+
     if (!found) throw fail(ProductImageGet.Errors.NotFound, 'notFound.product');
     const product = { id: found.id!, name: found.name ?? '', categoryId: found.category?.id ?? 0 };
     // the drawing is chosen by the root category in Portuguese (the same in every language); the brand is not translated

@@ -23,7 +23,10 @@ export class VaccineReplaceResource extends VaccineReplace {
     const pet = await findPet(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
     const petId = pet.id!;
     const list = listBody(this.body);
-    const current = await fetchAll(repo.vaccines, new VaccineCriteria().petId().eq(petId));
+    // prettier-ignore
+    const current = await fetchAll(repo.vaccines, new VaccineCriteria()
+      .petId().eq(petId));
+
     const items = list.map((raw) => {
       const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
       const id = int(o, 'id', { label: 'vaccineId', required: false });

@@ -51,7 +51,9 @@ export class PedigreeGetResource extends PedigreeGet {
 
   override async run(_session: ServerSession): Promise<PedigreeGet.Outcome> {
     const caller = { repo: this.deps.repo };
+    // prettier-ignore
     const pet = await caller.repo.pets.fetchById(pathId(this.pathParams['id']), ancestry(3));
+
     if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
     const children = (await childrenOf(caller, pet.id!, { id: PV.i64, name: PV.str, sex: 'M', birth: PV.str, mainPhoto: { id: PV.i64 } })).map((p) => ({
       id: p.id!,

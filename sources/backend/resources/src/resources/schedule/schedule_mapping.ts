@@ -32,13 +32,17 @@ export interface BusyVisit {
 
 /** The professional's non-cancelled visits (the basis of `overlapping`): one query, with the first service's category. */
 export async function activeVisitsOf(repo: PetshopRepo, professionalId: number): Promise<BusyVisit[]> {
-  const criteria = new VisitCriteria()
-    .professionalId()
-    .eq(professionalId)
-    .status()
-    .ne('cancelled')
-    .withProjection({ id: PV.i64, start: PV.str, end: PV.str, services: PV.singletonList({ service: { id: PV.i64, category: PV.str } }) });
-  return (await fetchAll(repo.visits, criteria)).map((v) => ({
+  // prettier-ignore
+  const visits = await fetchAll(repo.visits, new VisitCriteria()
+    .professionalId().eq(professionalId)
+    .status().ne('cancelled')
+    .withProjection({
+      id:       PV.i64,
+      start:    PV.str,
+      end:      PV.str,
+      services: PV.singletonList({ service: { id: PV.i64, category: PV.str } }),
+    }));
+  return visits.map((v) => ({
     id: v.id!,
     start: v.start!,
     end: v.end!,
@@ -53,7 +57,9 @@ export function overlapping(visits: readonly BusyVisit[], start: number, end: nu
 
 /** The visit from the path (the bean with the record's projection, the old bean of an update); otherwise, 404. */
 export async function findVisit(repo: PetshopRepo, id: string | number | undefined): Promise<Visit> {
+  // prettier-ignore
   const visit = await repo.visits.fetchById(pathId(id), visitRecordProjection());
+
   if (!visit) throw fail(ScheduleErrors.VisitNotFound, 'notFound.visit');
   return visit;
 }

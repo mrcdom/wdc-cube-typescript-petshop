@@ -1,18 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The medical note as the API sees it: the projection (with the author's name) and the bean → DTO conversion.
+ * The medical note as the API sees it: the bean → DTO conversion.
  */
 import type { MedicalNote as MedicalNoteDto } from 'petshop-shared-api';
 import type { MedicalNote } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
-
-const PV = ProjectionValues.INSTANCE;
-
-/** The record's fields and the author's name. */
-export function medicalNoteProjection(): MedicalNote {
-  return { id: PV.i64, pet: { id: PV.i64 }, date: PV.str, vet: { id: PV.i64, name: PV.str }, html: PV.str, attachmentIds: [] };
-}
 
 /** The API's record of a medical note bean. */
 export function medicalNoteOf(note: MedicalNote): MedicalNoteDto {

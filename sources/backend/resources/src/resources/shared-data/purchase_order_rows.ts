@@ -12,24 +12,17 @@ import { ProjectionValues } from 'wdc-framework-domain';
 const PV = ProjectionValues.INSTANCE;
 
 /** The record's fields (with the items): what the API's `PurchaseOrder` has. */
+// prettier-ignore
 export function purchaseOrderRecordProjection(): PurchaseOrder {
   return {
-    id: PV.i64,
-    supplier: { id: PV.i64 },
-    unit: { id: PV.i64 },
-    status: 'draft',
-    items: PV.singletonList({ product: { id: PV.i64 }, quantity: PV.i32, cost: PV.i32 }),
+    id:        PV.i64,
+    supplier:  { id: PV.i64 },
+    unit:      { id: PV.i64 },
+    status:    'draft',
+    items:     PV.singletonList({ product: { id: PV.i64 }, quantity: PV.i32, cost: PV.i32 }),
     createdAt: PV.str,
   };
-}
-
-/** The list row: the record with the items' product name and SKU. */
-export function purchaseOrderRowProjection(): PurchaseOrder {
-  return {
-    ...purchaseOrderRecordProjection(),
-    items: PV.singletonList({ product: { id: PV.i64, name: PV.str, sku: PV.str }, quantity: PV.i32, cost: PV.i32 }),
-  };
-}
+};
 
 /** An item as the API stores it. */
 function itemOf(item: PurchaseOrderItem): PurchaseOrderDto['items'][number] {
@@ -48,7 +41,7 @@ export function purchaseOrderOf(order: PurchaseOrder): PurchaseOrderDto {
   };
 }
 
-/** The API's row of a purchase order bean (fetched with `purchaseOrderRowProjection`): with the total. */
+/** The API's row of a purchase order bean (the record with the items' product name and SKU): with the total. */
 export function purchaseOrderRowOf(order: PurchaseOrder): OrderRow {
   const items = (order.items ?? []).map((i) => ({ ...itemOf(i), productName: i.product?.name ?? '', sku: i.product?.sku ?? '' }));
   return { ...purchaseOrderOf(order), total: items.reduce((s, i) => s + i.cost * i.quantity, 0), items };

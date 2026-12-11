@@ -23,11 +23,15 @@ export function unitOf(unit: Unit): UnitDto {
 
 /** Every unit (the API's), by id. */
 export async function unitsById(repo: PetshopRepo): Promise<Map<number, UnitDto>> {
-  return new Map((await fetchAll(repo.units, new UnitCriteria())).map((u) => [u.id!, unitOf(u)]));
+  // prettier-ignore
+  const units = await fetchAll(repo.units, new UnitCriteria());
+  return new Map(units.map((u) => [u.id!, unitOf(u)]));
 }
 
 /** A unit (the API's), or `null`. */
 export async function unitById(repo: PetshopRepo, id: number): Promise<UnitDto | null> {
+  // prettier-ignore
   const unit = await repo.units.fetchById(id);
+
   return unit ? unitOf(unit) : null;
 }

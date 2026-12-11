@@ -27,8 +27,10 @@ export class CategoryQueryResource extends CategoryQuery {
   override async run(_session: ServerSession): Promise<CategoryQuery.Outcome> {
     const d = this.deps.repo;
     const categories = await memo(d, 'categories', [d.products, d.categories], async () => {
-      const projection = { ...categoryRecordProjection(), productCount: ProjectionValues.INSTANCE.i32 };
-      const all = await fetchAll(d.categories, new CategoryCriteria().withProjection(projection));
+      // prettier-ignore
+      const all = await fetchAll(d.categories, new CategoryCriteria()
+        .withProjection({ ...categoryRecordProjection(), productCount: ProjectionValues.INSTANCE.i32 }));
+
       const parents = new Map(all.map((c) => [c.id!, c.parent?.id ?? null]));
       const counts = new Map<number, number>();
       for (const c of all) for (const id of ancestors(parents, c.id!)) counts.set(id, (counts.get(id) ?? 0) + (c.productCount ?? 0));

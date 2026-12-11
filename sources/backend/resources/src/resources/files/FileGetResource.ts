@@ -18,7 +18,9 @@ export class FileGetResource extends FileGet {
   override async run(_session: ServerSession): Promise<FileGet.Outcome> {
     const { repo } = this.deps;
     const id = pathId(this.pathParams['id']);
+    // prettier-ignore
     const record = await repo.fileRecords.fetchById(id, { id: PV.i64, name: PV.str, type: PV.str });
+
     const blob = record && (await repo.files.get(id));
     if (!record || !blob) throw fail(FileGet.Errors.NotFound, 'notFound.file');
     return this.outcome({ content: { bytes: new Uint8Array(blob.data), contentType: record.type! }, name: record.name! });

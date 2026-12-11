@@ -29,7 +29,11 @@ export class UserCreateResource extends UserCreate {
     const body = objectBody(this.body);
     const name = str(body, 'name', { label: 'name', min: 3, max: 60 });
     const login = str(body, 'login', { label: 'login', min: 3, max: 20, pattern: /^[a-z0-9._-]+$/ }).toLowerCase();
-    if ((await repo.users.count(new UserCriteria().login().eq(login))) > 0) throw fail(UserCreate.Errors.LoginTaken, 'units.loginTaken', { login });
+    // prettier-ignore
+    const same = await repo.users.count(new UserCriteria()
+      .login().eq(login));
+    if (same > 0) throw fail(UserCreate.Errors.LoginTaken, 'units.loginTaken', { login });
+
     const profile = oneOf(body, 'profile', PROFILES, { label: 'profile' });
     const unitIds = await readUnitIds(caller, body);
     const password = readPassword(body);

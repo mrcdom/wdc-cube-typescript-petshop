@@ -54,9 +54,10 @@ export class ProductQueryResource extends ProductQuery {
     const supplierId = queryId(query, 'supplier');
     const search = textFilter<ProductRow>(queryText(query, 'q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
     // cached until the catalog or the stock changes
+    // prettier-ignore
     const all = await memo(d, `products:${unitId ?? 'all'}`, [d.products, d.stock, d.categories, d.suppliers], async () =>
-      productRows(d, new ProductCriteria(), unitId),
-    );
+      productRows(d, new ProductCriteria(), unitId));
+
     const rows = all.filter(
       (r) =>
         (!inCategory || inCategory.has(r.categoryId)) &&

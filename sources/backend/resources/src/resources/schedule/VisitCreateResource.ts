@@ -28,7 +28,9 @@ export class VisitCreateResource extends VisitCreate {
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     if (!user.unitIds.includes(unitId)) throw fail(VisitCreate.Errors.NotYourUnit, 'schedule.notYourUnit');
+    // prettier-ignore
     const pet = await repo.pets.fetchById(int(body, 'petId', { label: 'pet' }), { id: PV.i64 });
+
     if (!pet) throw fail(VisitCreate.Errors.PetMissing, 'schedule.petMissing');
     const services = await readServices(repo, ints(body, 'serviceIds', { label: 'services', min: 1 }));
     const professional = await userById(repo, int(body, 'professionalId', { label: 'professional' }));

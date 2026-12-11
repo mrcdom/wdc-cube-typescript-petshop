@@ -18,7 +18,9 @@ export class AvatarImageGetResource extends AvatarImageGet {
   }
 
   override async run(_session: ServerSession): Promise<AvatarImageGet.Outcome> {
+    // prettier-ignore
     const user = await this.deps.repo.users.fetchById(svgId(this.pathParams['file']), { id: PV.i64, name: PV.str, initials: PV.str, hue: PV.i32 });
+
     if (!user) throw fail(AvatarImageGet.Errors.NotFound, 'notFound.user');
     return this.outcome({ image: svgBinary(avatarSvg(user.initials ?? '', user.hue ?? 0, user.name ?? '')) });
   }

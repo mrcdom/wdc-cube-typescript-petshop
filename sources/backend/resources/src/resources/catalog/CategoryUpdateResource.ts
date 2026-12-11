@@ -6,7 +6,7 @@
  * and saves the rest.
  */
 import { CategoryUpdate, type Category } from 'petshop-shared-api';
-import { CategoryCriteria, fetchAll, ProductCriteria } from 'petshop-backend-domain';
+import { CategoryCriteria, fetchAll, fetchOne, ProductCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { badRequest } from '../../http';
 import { BAD_JSON, fail, type ResourceDeps } from '../../rest/resource';
@@ -32,7 +32,10 @@ export class CategoryUpdateResource extends CategoryUpdate {
     const { repo } = this.deps;
     const categories = await this.#read(listBody(this.body));
     const ids = new Set(categories.map((c) => c.id));
-    const stored = new Map((await fetchAll(repo.categories, new CategoryCriteria().withProjection(categoryRecordProjection()))).map((c) => [c.id!, c]));
+    // prettier-ignore
+    const before = await fetchAll(repo.categories, new CategoryCriteria()
+      .withProjection(categoryRecordProjection()));
+    const stored = new Map(before.map((c) => [c.id!, c]));
     for (const id of stored.keys()) {
       if (!ids.has(id)) await repo.categories.delete(new CategoryCriteria().categoryId().eq(id));
     }
@@ -42,11 +45,11 @@ export class CategoryUpdateResource extends CategoryUpdate {
       else await repo.categories.insert(categoryBeanOf(c));
     }
     // the model as stored, in the body's order
-    const saved = new CategoryCriteria()
-      .categoryId()
-      .in([...ids])
-      .withProjection(categoryRecordProjection());
-    const byId = new Map((await fetchAll(repo.categories, saved)).map((c) => [c.id!, categoryOf(c)]));
+    // prettier-ignore
+    const saved = await fetchAll(repo.categories, new CategoryCriteria()
+      .categoryId().in([...ids])
+      .withProjection(categoryRecordProjection()));
+    const byId = new Map(saved.map((c) => [c.id!, categoryOf(c)]));
     return this.outcome({ categories: categories.map((c) => byId.get(c.id)!) });
   }
 
@@ -74,16 +77,18 @@ export class CategoryUpdateResource extends CategoryUpdate {
       }
     }
     // the first product (by key) of a category the model removes
-    const used = new CategoryCriteria().withProjection({ id: PV.i64, productCount: PV.i32 });
-    const removed = (await fetchAll(this.deps.repo.categories, used)).filter((c) => !ids.has(c.id!) && (c.productCount ?? 0) > 0).map((c) => c.id!);
+    // prettier-ignore
+    const used = await fetchAll(this.deps.repo.categories, new CategoryCriteria()
+      .withProjection({ id: PV.i64, productCount: PV.i32 }));
+    const removed = used.filter((c) => !ids.has(c.id!) && (c.productCount ?? 0) > 0).map((c) => c.id!);
     if (removed.length > 0) {
-      const products = new ProductCriteria()
-        .categoryId()
-        .in(removed)
-        .withProjection({ id: PV.i64, category: { id: PV.i64 } });
-      const [product] = await this.deps.repo.products.fetch(products, 0, 1);
+      // prettier-ignore
+      const product = await fetchOne(this.deps.repo.products, new ProductCriteria()
+        .categoryId().in(removed)
+        .withProjection({ id: PV.i64, category: { id: PV.i64 } }));
       if (product) throw fail(CategoryUpdate.Errors.CategoryInUse, 'catalog.categoryInUse', { id: product.category!.id! });
     }
+
     return categories;
   }
 }

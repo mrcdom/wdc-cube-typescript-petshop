@@ -10,7 +10,7 @@
  */
 import { PetQuery } from 'petshop-shared-api';
 import { SIZES, type PetRow } from 'petshop-shared-api';
-import { BreedCriteria, fetchAll, PetCriteria, SpeciesCriteria, type Pet } from 'petshop-backend-domain';
+import { BreedCriteria, fetchAll, PetCriteria, SpeciesCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { readSortParam, sortBy, textFilter, type Sortable } from '../../query';
 import { pageWithin, queryChoice, queryId, queryPaging, queryText } from '../../rest/params';
@@ -33,9 +33,6 @@ const PET_SORT: Sortable<SortRow> = {
   size: (r) => SIZES.indexOf(r.size),
 };
 
-/** The fields of `SortRow` (the relations by key: their names are read apart). */
-const SORT_PROJECTION: Pet = { id: PV.i64, name: PV.str, size: 'M', birth: PV.str, customer: { id: PV.i64 }, species: { id: PV.str }, breed: { id: PV.i64 } };
-
 export class PetQueryResource extends PetQuery {
   constructor(private readonly deps: ResourceDeps) {
     super();
@@ -47,20 +44,35 @@ export class PetQueryResource extends PetQuery {
     const speciesId = queryText(query, 'species');
     const size = queryChoice(query, 'animalSize', SIZES);
     const customerId = queryId(query, 'customer');
-    const criteria = new PetCriteria();
-    if (speciesId) criteria.speciesId().eq(speciesId);
-    if (size) criteria.size().eq(size);
-    if (customerId !== undefined) criteria.customerId().eq(customerId);
     const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(PET_SORT));
     const { size: pageSize, requested } = queryPaging(query);
-    const pets = await fetchAll(repo.pets, criteria.withProjection(SORT_PROJECTION));
+    // the fields of `SortRow` (the relations by key: their names are read apart)
+    // prettier-ignore
+    const pets = await fetchAll(repo.pets, new PetCriteria()
+      .speciesId().eq(speciesId)
+      .size().eq(size)
+      .customerId().eq(customerId)
+      .withProjection({
+        id:       PV.i64,
+        name:     PV.str,
+        size:     'M',
+        birth:    PV.str,
+        customer: { id: PV.i64 },
+        species:  { id: PV.str },
+        breed:    { id: PV.i64 },
+      }));
+
     // the names of the relations, only when the search or the order reads them
     const q = queryText(query, 'q');
     const reads = (field: keyof SortRow) => !!q || terms.some((t) => t.field === field);
     const [customerName, species, breeds] = await Promise.all([
       reads('customerName') ? customerNames(repo, [...new Set(pets.map((p) => p.customer!.id!))]) : new Map<number, string>(),
-      reads('speciesName') ? fetchAll(repo.species, new SpeciesCriteria().withProjection({ id: PV.str, name: PV.str })) : [],
-      reads('breedName') ? fetchAll(repo.breeds, new BreedCriteria().withProjection({ id: PV.i64, name: PV.str })) : [],
+      // prettier-ignore
+      reads('speciesName') ? fetchAll(repo.species, new SpeciesCriteria()
+        .withProjection({ id: PV.str, name: PV.str })) : [],
+      // prettier-ignore
+      reads('breedName') ? fetchAll(repo.breeds, new BreedCriteria()
+        .withProjection({ id: PV.i64, name: PV.str })) : [],
     ]);
     const speciesName = new Map(species.map((s) => [s.id!, s.name ?? '']));
     const breedName = new Map(breeds.map((b) => [b.id!, b.name ?? '']));

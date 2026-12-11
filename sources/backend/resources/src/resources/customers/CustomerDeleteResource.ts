@@ -22,8 +22,13 @@ export class CustomerDeleteResource extends CustomerDelete {
     const customer = await findCustomer(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
     const customerId = customer.id!;
     const pets = await petIdsOf(caller, customerId);
-    const visits = pets.length > 0 && (await repo.visits.count(new VisitCriteria().petId().in(pets))) > 0;
-    const sales = (await repo.sales.count(new SaleCriteria().customerId().eq(customerId))) > 0;
+    // prettier-ignore
+    const visits = pets.length > 0 && (await repo.visits.count(new VisitCriteria()
+      .petId().in(pets))) > 0;
+    // prettier-ignore
+    const sales = (await repo.sales.count(new SaleCriteria()
+      .customerId().eq(customerId))) > 0;
+
     if (visits || sales) throw fail(CustomerDelete.Errors.InUse, 'customers.customerInUse');
     for (const petId of pets) await removePet(caller, petId);
     await repo.customers.delete(new CustomerCriteria().customerId().eq(customerId));

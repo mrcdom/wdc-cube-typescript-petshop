@@ -86,7 +86,9 @@ export function queryPage<T, R = T>(
 
 /** Does the unit exist and belong to the user? Otherwise, 400 (`request.unit_missing`) or 403 (`request.not_your_unit`). */
 export async function assertUnit(caller: Caller, unitId: number): Promise<void> {
+  // prettier-ignore
   if (!(await caller.repo.units.fetchById(unitId))) throw fail(RestErrors.UnitMissing, 'request.unitMissing');
+
   if (!caller.user.unitIds.includes(unitId)) throw fail(RestErrors.NotYourUnit, 'request.notYourUnit');
 }
 

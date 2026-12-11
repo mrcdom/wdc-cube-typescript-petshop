@@ -11,17 +11,18 @@ import { ProjectionValues } from 'wdc-framework-domain';
 const PV = ProjectionValues.INSTANCE;
 
 /** The record's fields, with the keys of the units in order: what the API's `User` has. */
+// prettier-ignore
 export function userRecordProjection(): User {
   return {
-    id: PV.i64,
-    name: PV.str,
-    login: PV.str,
-    profile: 'manager',
-    units: PV.singletonList({ position: PV.i32, unit: { id: PV.i64 } }),
+    id:       PV.i64,
+    name:     PV.str,
+    login:    PV.str,
+    profile:  'manager',
+    units:    PV.singletonList({ position: PV.i32, unit: { id: PV.i64 } }),
     initials: PV.str,
-    hue: PV.i32,
+    hue:      PV.i32,
   };
-}
+};
 
 /** The API's record of a user bean (fetched with `userRecordProjection`). */
 export function userOf(user: User): UserDto {
@@ -51,11 +52,15 @@ export function userBeanOf(user: Omit<UserDto, 'id'> & { id?: number }): User {
 
 /** A user (the API's record), or `null` (one query, with the units). */
 export async function userById(repo: PetshopRepo, id: number): Promise<UserDto | null> {
+  // prettier-ignore
   const user = await repo.users.fetchById(id, userRecordProjection());
   return user ? userOf(user) : null;
 }
 
 /** The users (the API's records) that match, by key (one query per `RowCap` page, with the units). */
 export async function usersOf(repo: PetshopRepo, criteria: UserCriteria): Promise<UserDto[]> {
-  return (await fetchAll(repo.users, criteria.withProjection(userRecordProjection()))).map(userOf);
+  // prettier-ignore
+  const users = await fetchAll(repo.users, criteria
+    .withProjection(userRecordProjection()));
+  return users.map(userOf);
 }

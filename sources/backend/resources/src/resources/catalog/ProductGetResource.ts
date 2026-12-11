@@ -5,7 +5,6 @@
  * with the levels and their units' names).
  */
 import { CatalogErrors, ProductGet, type ProductLevel } from 'petshop-shared-api';
-import { ProductCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { fail, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
@@ -20,11 +19,13 @@ export class ProductGetResource extends ProductGet {
 
   override async run(_session: ServerSession): Promise<ProductGet.Outcome> {
     const { repo } = this.deps;
-    const projection = {
+    // the row, with every unit's level (its unit's name, batch and expiry)
+    // prettier-ignore
+    const product = await repo.products.fetchById(pathId(this.pathParams['id']), {
       ...productRowProjection(),
       stockLevels: PV.singletonList({ unit: { id: PV.i64, name: PV.str }, quantity: PV.i32, minimum: PV.i32, batch: PV.str, expires: PV.str }),
-    };
-    const [product] = await repo.products.fetch(new ProductCriteria().productId().eq(pathId(this.pathParams['id'])).withProjection(projection), 0, 1);
+    });
+
     if (!product) throw fail(CatalogErrors.ProductNotFound, 'notFound.product');
     const levels: ProductLevel[] = (product.stockLevels ?? []).map((l) => {
       const level = {

@@ -49,7 +49,9 @@ export function readHolidays(value: unknown): string[] {
 /** The user's units: at least one, all existing, without repetition. */
 export async function readUnitIds(caller: Caller, body: Record<string, unknown>): Promise<number[]> {
   const unitIds = [...new Set(ints(body, 'unitIds', { label: 'units', min: 1 }))];
+  // prettier-ignore
   for (const id of unitIds) if (!(await caller.repo.units.fetchById(id))) throw invalid('units.unitMissing', { id });
+
   return unitIds;
 }
 

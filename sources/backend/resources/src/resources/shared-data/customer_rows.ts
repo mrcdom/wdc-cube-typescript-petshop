@@ -13,27 +13,34 @@ import { ProjectionValues } from 'wdc-framework-domain';
 const PV = ProjectionValues.INSTANCE;
 
 /** The record's fields (with the phones and the keys of the unit and the referrer): what the API's `Customer` has. */
+// prettier-ignore
 export function customerRecordProjection(): Customer {
   return {
-    id: PV.i64,
-    name: PV.str,
-    cpf: PV.str,
-    phones: PV.singletonList({ phone: PV.str }),
-    email: PV.str,
-    cep: PV.str,
-    address: PV.str,
+    id:         PV.i64,
+    name:       PV.str,
+    cpf:        PV.str,
+    phones:     PV.singletonList({ phone: PV.str }),
+    email:      PV.str,
+    cep:        PV.str,
+    address:    PV.str,
     referredBy: { id: PV.i64 },
-    marketing: PV.bool,
-    balance: PV.i32,
-    createdAt: PV.str,
-    unit: { id: PV.i64 },
+    marketing:  PV.bool,
+    balance:    PV.i32,
+    createdAt:  PV.str,
+    unit:       { id: PV.i64 },
   };
-}
+};
 
 /** The list row: the record plus the unit's name, the pet count and the situation (on the criteria's reference day). */
+// prettier-ignore
 export function customerRowProjection(): Customer {
-  return { ...customerRecordProjection(), unit: { id: PV.i64, name: PV.str }, petCount: PV.i32, situation: 'active' };
-}
+  return {
+    ...customerRecordProjection(),
+    unit:      { id: PV.i64, name: PV.str },
+    petCount:  PV.i32,
+    situation: 'active',
+  };
+};
 
 /** The API's record of a customer bean (fetched with `customerRecordProjection`). */
 export function customerOf(customer: Customer): CustomerDto {
@@ -79,14 +86,11 @@ export function customerBeanOf(customer: Omit<CustomerDto, 'id'> & { id?: number
 /** The rows of the customers with these ids, in the order of the ids (one query; situation on `today`). */
 export async function customerRowsOf(repo: PetshopRepo, ids: readonly number[], today: string): Promise<CustomerRow[]> {
   if (ids.length === 0) return [];
-  const found = await fetchAll(
-    repo.customers,
-    new CustomerCriteria()
-      .on(today)
-      .customerId()
-      .in([...ids])
-      .withProjection(customerRowProjection()),
-  );
+  // prettier-ignore
+  const found = await fetchAll(repo.customers, new CustomerCriteria()
+    .on(today)
+    .customerId().in([...ids])
+    .withProjection(customerRowProjection()));
   const byId = new Map(found.map((c) => [c.id!, customerRowOf(c)]));
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
@@ -100,12 +104,10 @@ export async function customerRow(repo: PetshopRepo, id: number, today: string):
 /** The names of the customers with these ids (one query; absent ids are left out). */
 export async function customerNames(repo: PetshopRepo, ids: readonly number[]): Promise<Map<number, string>> {
   if (ids.length === 0) return new Map();
-  const found = await fetchAll(
-    repo.customers,
-    new CustomerCriteria()
-      .customerId()
-      .in([...ids])
-      .withProjection({ id: PV.i64, name: PV.str }),
-  );
+  // prettier-ignore
+  const found = await fetchAll(repo.customers, new CustomerCriteria()
+    .customerId().in([...ids])
+    .withProjection({ id: PV.i64, name: PV.str }));
+
   return new Map(found.map((c) => [c.id!, c.name ?? '']));
 }

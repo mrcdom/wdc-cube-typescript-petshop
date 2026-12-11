@@ -12,7 +12,8 @@ import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf } from '../../validate';
 import { openRegister } from '../cash/cash_mapping';
-import { saleItemName, saleItemsNamedProjection, saleOf, saleRecordProjection } from '../shared-data';
+import { saleItemName, saleItemsNamedProjection, saleOf } from '../shared-data';
+
 import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
 import { findSale } from './sale_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
@@ -40,7 +41,20 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
     const { Errors } = PaymentAuthorize;
-    const bean = await findSale(caller, pathId(this.pathParams['id']), { ...saleRecordProjection(), items: saleItemsNamedProjection() });
+    // the record's fields (the payments, the keys of the relations), with the items' names
+    // prettier-ignore
+    const bean = await findSale(caller, pathId(this.pathParams['id']), {
+      id:           PV.i64,
+      unit:         { id: PV.i64 },
+      cashRegister: { id: PV.i64 },
+      seller:       { id: PV.i64 },
+      customer:     { id: PV.i64 },
+      status:       'draft',
+      items:        saleItemsNamedProjection(),
+      payments:     PV.singletonList({ method: 'cash' as const, amount: PV.i32, installments: PV.i32 }),
+      total:        PV.i32,
+      at:           PV.str,
+    });
     const sale = saleOf(bean);
     if (sale.status !== 'draft') throw fail(Errors.AlreadyClosed, 'sales.alreadyClosed');
     if (!sale.items.length) throw fail(Errors.NoItems, 'sales.noItems');
@@ -55,7 +69,9 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     if (!payments.length) throw fail(Errors.PaymentRequired, 'sales.paymentRequired');
     const paid = payments.reduce((s, p) => s + p.amount, 0);
     if (paid !== sale.total) throw fail(Errors.PaymentSum, 'sales.paymentSum', { paid: money(paid), total: money(sale.total) });
+    // prettier-ignore
     const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId, BALANCE) : null;
+
     if (payments.some((p) => p.method === 'on_account') && !customer) throw fail(Errors.CreditNeedsCustomer, 'sales.creditNeedsCustomer');
     const today = repo.context.now().slice(0, 10);
     const register = await openRegister(caller, sale.unitId, today);

@@ -30,9 +30,13 @@ export class CashRegisterCloseResource extends CashRegisterClose {
     if (register.closing !== null) throw fail(Errors.AlreadyClosed, 'sales.registerAlreadyClosed');
     const body = objectBody(this.body);
     const counted = int(body, 'counted', { label: 'countedAmount', min: 0, max: 100_000_000 });
-    const drafts = await repo.sales.count(
-      new SaleCriteria().unitId().eq(register.unitId).status().eq('draft').at().ge(register.date).at().lt(addDays(register.date, 1)),
-    );
+    // prettier-ignore
+    const drafts = await repo.sales.count(new SaleCriteria()
+      .unitId().eq(register.unitId)
+      .status().eq('draft')
+      .at().ge(register.date)
+      .at().lt(addDays(register.date, 1)));
+
     // its own code: the client asks for confirmation ("force") based on it, without reading the text, which comes in the requester's language
     if (drafts && body['force'] !== true) throw fail(Errors.DraftSales, 'sales.draftsPending', { count: drafts });
     await repo.cashRegisters.update({ id: register.id, closing: counted, difference: counted - register.expected }, bean, CLOSING);

@@ -9,7 +9,7 @@
  */
 import { ReportErrors } from 'petshop-shared-api';
 import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-shared-api';
-import { CustomerCriteria, ProductCriteria, SpeciesCriteria, StockLevelCriteria, fetchAll } from 'petshop-backend-domain';
+import { CustomerCriteria, fetchAll, fetchOne, ProductCriteria, SpeciesCriteria, StockLevelCriteria } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
@@ -80,9 +80,15 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     // the customers counted per unit; the states in the order of their first customer (by key)
     const perUnit = await Promise.all(
       scope.units.map(async (unitId) => {
-        const ofUnit = () => new CustomerCriteria().unitId().eq(unitId);
-        const [count, first] = await Promise.all([ctx.repo.customers.count(ofUnit()), ctx.repo.customers.fetch(ofUnit().withProjection({ id: PV.i64 }), 0, 1)]);
-        return { unitId, count, firstId: first[0]?.id ?? 0 };
+        // prettier-ignore
+        const [count, first] = await Promise.all([
+          ctx.repo.customers.count(new CustomerCriteria()
+            .unitId().eq(unitId)),
+          fetchOne(ctx.repo.customers, new CustomerCriteria()
+            .unitId().eq(unitId)
+            .withProjection({ id: PV.i64 })),
+        ]);
+        return { unitId, count, firstId: first?.id ?? 0 };
       }),
     );
     for (const { unitId, count } of perUnit.filter((u) => u.count > 0).sort((a, b) => a.firstId - b.firstId)) {
@@ -107,8 +113,10 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     // the catalog's names and categories, cached per version in memory: the whole list read once costs less than an
     // IN of the keys sold, now indexed in memory too (≈2 000 of 2 243 products sold); in SQL both cost the same
     const products = await memo(ctx.repo, 'reports:productCategories', [ctx.repo.products], async () => {
-      const all = new ProductCriteria().withProjection({ id: PV.i64, name: PV.str, category: { id: PV.i64 } });
-      return new Map((await fetchAll(ctx.repo.products, all)).map((p) => [p.id!, { name: p.name ?? '', categoryId: p.category?.id }]));
+      // prettier-ignore
+      const all = await fetchAll(ctx.repo.products, new ProductCriteria()
+        .withProjection({ id: PV.i64, name: PV.str, category: { id: PV.i64 } }));
+      return new Map(all.map((p) => [p.id!, { name: p.name ?? '', categoryId: p.category?.id }]));
     });
     const byCategory = new Map<number, { id: number; value: number }[]>();
     for (const [id, value] of byProduct) {
@@ -129,15 +137,18 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   },
   async referrals(ctx) {
     const scope = await scopeOf(ctx);
-    const referred = new CustomerCriteria().unitId().in(scope.units).referredBy().isNotNull();
-    const customers = await fetchAll(ctx.repo.customers, referred.withProjection({ id: PV.i64, referredBy: { id: PV.i64 } }));
+    // prettier-ignore
+    const customers = await fetchAll(ctx.repo.customers, new CustomerCriteria()
+      .unitId().in(scope.units)
+      .referredBy().isNotNull()
+      .withProjection({ id: PV.i64, referredBy: { id: PV.i64 } }));
     const links = customers.map((c) => ({ source: c.referredBy!.id!, target: c.id! }));
     const ids = new Set(links.flatMap((l) => [l.source, l.target]));
-    const named = new CustomerCriteria()
-      .customerId()
-      .in([...ids])
-      .withProjection({ id: PV.i64, name: PV.str, unit: { id: PV.i64 } });
-    const byId = new Map((await fetchAll(ctx.repo.customers, named)).map((c) => [c.id!, c]));
+    // prettier-ignore
+    const named = await fetchAll(ctx.repo.customers, new CustomerCriteria()
+      .customerId().in([...ids])
+      .withProjection({ id: PV.i64, name: PV.str, unit: { id: PV.i64 } }));
+    const byId = new Map(named.map((c) => [c.id!, c]));
     const nodes = [...ids].map((id) => {
       const c = byId.get(id)!;
       return { id, name: c.name ?? '', unitId: c.unit?.id ?? 0, referrals: links.filter((l) => l.source === id).length };
@@ -147,8 +158,10 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   async 'stock-value'(ctx) {
     const scope = await scopeOf(ctx);
     const values = new Map<number, number>();
-    const costs = new ProductCriteria().withProjection({ id: PV.i64, category: { id: PV.i64 }, cost: PV.i32 });
-    const products = new Map((await fetchAll(ctx.repo.products, costs)).map((p) => [p.id!, { categoryId: p.category!.id!, cost: p.cost ?? 0 }]));
+    // prettier-ignore
+    const costs = await fetchAll(ctx.repo.products, new ProductCriteria()
+      .withProjection({ id: PV.i64, category: { id: PV.i64 }, cost: PV.i32 }));
+    const products = new Map(costs.map((p) => [p.id!, { categoryId: p.category?.id as number, cost: p.cost ?? 0 }]));
     // the stock that holds value, summed per product over the units (Σ max(0, quantity) × cost per category)
     for (const totals of await ctx.repo.stock.totalsByProduct(new StockLevelCriteria().unitId().in(scope.units))) {
       const p = products.get(totals.productId);
@@ -196,8 +209,14 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const visited = await ctx.repo.visits.visitedPetsByBreed(scopeVisits(scope).status().ne('cancelled'));
     const counts = new Map(visited.map((b) => [b.breedId, b.pets]));
     // the species with their breeds: one query (the breeds are a collection of the species' projection)
-    const withBreeds = new SpeciesCriteria().withProjection({ id: PV.str, name: PV.str, breeds: PV.singletonList({ id: PV.i64, name: PV.str }) });
-    const children = (await fetchAll(ctx.repo.species, withBreeds)).map((sp) => ({
+    // prettier-ignore
+    const withBreeds = await fetchAll(ctx.repo.species, new SpeciesCriteria()
+      .withProjection({
+        id:     PV.str,
+        name:   PV.str,
+        breeds: PV.singletonList({ id: PV.i64, name: PV.str }),
+      }));
+    const children = withBreeds.map((sp) => ({
       id: sp.id!,
       name: sp.name ?? '',
       value: 0,
@@ -235,6 +254,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       const counts = await productSums(ctx, scope, paidSales(scope));
       productId = [...counts].sort((a, b) => b[1].lines - a[1].lines)[0]?.[0];
     }
+    // prettier-ignore
     const found = productId === undefined ? null : await ctx.repo.products.fetchById(productId, { id: PV.i64, name: PV.str });
     const center = found && { id: found.id!, name: found.name ?? '' };
     if (!center) throw fail(ReportErrors.ProductNotFound, 'notFound.product');
@@ -252,7 +272,9 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     };
   },
   async weight(ctx) {
+    // prettier-ignore
     const pet = await ctx.repo.pets.fetchById(queryId(ctx.query, 'pet') ?? 0, { id: PV.i64, weights: PV.singletonList({ date: PV.str, grams: PV.i32 }) });
+
     if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
     return {
       columns: [

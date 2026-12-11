@@ -11,9 +11,17 @@ import { ProjectionValues } from 'wdc-framework-domain';
 const PV = ProjectionValues.INSTANCE;
 
 /** The record's fields: what the API's `Service` has. */
+// prettier-ignore
 export function serviceProjection(): Service {
-  return { id: PV.i64, category: PV.str, name: PV.str, minutes: PV.i32, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: PV.str };
-}
+  return {
+    id:       PV.i64,
+    category: PV.str,
+    name:     PV.str,
+    minutes:  PV.i32,
+    prices:   { S: 1, M: 1, L: 1, XL: 1 },
+    color:    PV.str,
+  };
+};
 
 /** The API's service of a bean (fetched with `serviceProjection`). */
 export function serviceOf(service: Service): ServiceDto {
@@ -41,11 +49,16 @@ export function serviceBeanOf(service: Omit<ServiceDto, 'id'> & { id?: number })
 
 /** The services (the API's) that match, in key order (every one, page by page: an internal read). */
 export async function serviceList(repo: PetshopRepo, criteria: ServiceCriteria = new ServiceCriteria()): Promise<ServiceDto[]> {
-  return (await fetchAll(repo.services, criteria.withProjection(serviceProjection()))).map(serviceOf);
+  // prettier-ignore
+  const services = await fetchAll(repo.services, criteria
+    .withProjection(serviceProjection()));
+  return services.map(serviceOf);
 }
 
 /** A service (the API's), or `null`. */
 export async function serviceById(repo: PetshopRepo, id: number): Promise<ServiceDto | null> {
+  // prettier-ignore
   const service = await repo.services.fetchById(id, serviceProjection());
+
   return service ? serviceOf(service) : null;
 }

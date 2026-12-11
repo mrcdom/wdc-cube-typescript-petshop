@@ -25,8 +25,12 @@ export class UserDeleteResource extends UserDelete {
     const user = await findUser(caller, pathId(this.pathParams['id']));
     if (user.id === caller.user.id) throw fail(UserDelete.Errors.DeleteSelf, 'units.deleteSelf');
     const now = absMinutes(repo.context.now());
-    const active = new VisitCriteria().professionalId().eq(user.id).status().ne('cancelled').withProjection({ id: PV.i64, start: PV.str });
-    const visits = await fetchAll(repo.visits, active);
+    // prettier-ignore
+    const visits = await fetchAll(repo.visits, new VisitCriteria()
+      .professionalId().eq(user.id)
+      .status().ne('cancelled')
+      .withProjection({ id: PV.i64, start: PV.str }));
+
     if (visits.some((v) => absMinutes(v.start!) > now)) throw fail(UserDelete.Errors.HasVisits, 'units.userHasVisits');
     await repo.users.delete(new UserCriteria().userId().eq(user.id));
     return this.outcome({}, 204);

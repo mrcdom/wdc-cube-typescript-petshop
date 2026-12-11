@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The campaign as the API sees it: the projections the resources fetch with, and the bean → DTO conversion (the
+ * The campaign as the API sees it: the projections shared by the resources, and the bean → DTO conversion (the
  * record, `Campaign`, with the recipients' ids; the list row, `CampaignSummary`, with the recipient count, which is a
  * field of the projection: the list does not read the recipients).
  */
@@ -12,31 +12,33 @@ import { ProjectionValues } from 'wdc-framework-domain';
 const PV = ProjectionValues.INSTANCE;
 
 /** The fields of both the record and the row: the scalars and the banner's key. */
-function campaignFields(): Campaign {
-  return { id: PV.i64, title: PV.str, html: PV.str, banner: { id: PV.i64 }, audienceFilter: PV.str, status: 'draft' };
-}
+// prettier-ignore
+export function campaignFields(): Campaign {
+  return {
+    id:             PV.i64,
+    title:          PV.str,
+    html:           PV.str,
+    banner:         { id: PV.i64 },
+    audienceFilter: PV.str,
+    status:         'draft',
+  };
+};
 
 /** The record's fields, with the recipients' customers (keys): what the API's `Campaign` has; the writes' projection. */
+// prettier-ignore
 export function campaignRecordProjection(): Campaign {
-  return { ...campaignFields(), recipients: PV.singletonList({ customer: { id: PV.i64 } }) };
-}
-
-/** The record to read: the recipients' keys as one flat list (`recipientIds`), not an object per recipient. */
-export function campaignReadProjection(): Campaign {
-  return { ...campaignFields(), recipientIds: [PV.i64] };
-}
-
-/** The list row: the record's scalars and the recipient count. */
-export function campaignSummaryProjection(): Campaign {
-  return { ...campaignFields(), recipientCount: PV.i32 };
-}
+  return {
+    ...campaignFields(),
+    recipients: PV.singletonList({ customer: { id: PV.i64 } }),
+  };
+};
 
 /** The banner's URL (the drawing by the banner id). */
 export function bannerUrlOf(bannerId: number | null | undefined): string | null {
   return bannerId ? `img/banner/${bannerId}.svg` : null;
 }
 
-/** The API's record of a campaign bean (fetched with `campaignReadProjection`, or built for a write). */
+/** The API's record of a campaign bean (fetched with the recipients' keys, `recipientIds`, or built for a write). */
 export function campaignOf(campaign: Campaign): CampaignDto {
   return {
     id: campaign.id!,
@@ -49,7 +51,8 @@ export function campaignOf(campaign: Campaign): CampaignDto {
   };
 }
 
-/** The API's list row of a campaign bean (fetched with `campaignSummaryProjection`). */
+/** The API's list row of a campaign bean (fetched with the recipient count). */
+
 export function campaignSummaryOf(campaign: Campaign): CampaignSummary {
   const bannerId = campaign.banner?.id ?? null;
   return {

@@ -7,7 +7,7 @@
  * (`CashRegister.unit`, `movements`, `sales`), the totals computed from them here (bean → DTO).
  */
 import { CashErrors, PAYMENT_METHODS, type CashRegister as CashRegisterDto, type CashSummary, type PaymentMethod } from 'petshop-shared-api';
-import { CashRegisterCriteria, SaleCriteria, type CashRegister } from 'petshop-backend-domain';
+import { CashRegisterCriteria, fetchOne, SaleCriteria, type CashRegister } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { fail } from '../../rest/resource';
 import type { Caller } from '../../rest/params';
@@ -19,21 +19,20 @@ const PV = ProjectionValues.INSTANCE;
 export const movementsProjection = () => PV.singletonList({ kind: 'withdrawal' as const, amount: PV.i32, at: PV.str, note: PV.str });
 
 /** The row: the record (with the movements), the unit's name and the paid sales' payments (the day's totals). */
+// prettier-ignore
 export function cashRowProjection(): CashRegister {
   return {
-    id: PV.i64,
-    unit: { id: PV.i64, name: PV.str },
-    date: PV.str,
-    opening: PV.i32,
-    movements: movementsProjection(),
-    closing: PV.i32,
+    id:         PV.i64,
+    unit:       { id: PV.i64, name: PV.str },
+    date:       PV.str,
+    opening:    PV.i32,
+    movements:  movementsProjection(),
+    closing:    PV.i32,
     difference: PV.i32,
-    sales: PV.singletonList(
-      { id: PV.i64, status: 'paid', payments: PV.singletonList({ method: 'cash' as const, amount: PV.i32 }) },
-      new SaleCriteria().status().eq('paid'),
-    ),
+    sales:      PV.singletonList({ id: PV.i64, status: 'paid', payments: PV.singletonList({ method: 'cash' as const, amount: PV.i32 }) }, new SaleCriteria().status().eq('paid')),
+
   };
-}
+};
 
 /** The API's record of a cash register bean (fetched with `cashRowProjection`). */
 export function cashRegisterOf(register: CashRegister): CashRegisterDto {
@@ -65,6 +64,7 @@ export function cashRowOf(bean: CashRegister): CashSummary {
 
 /** The cash register of one of the user's units (the bean, with the row's projection); otherwise, 404. */
 export async function findRegister(caller: Caller, id: number): Promise<CashRegister> {
+  // prettier-ignore
   const register = await caller.repo.cashRegisters.fetchById(id, cashRowProjection());
   if (!register || !caller.user.unitIds.includes(register.unit?.id ?? -1)) throw fail(CashErrors.NotFound, 'notFound.register');
   return register;
@@ -72,12 +72,17 @@ export async function findRegister(caller: Caller, id: number): Promise<CashRegi
 
 /** The row of the cash register with this id (after a write: read again in one query). */
 export async function cashRowById(caller: Caller, id: number): Promise<CashSummary> {
-  return cashRowOf((await caller.repo.cashRegisters.fetchById(id, cashRowProjection()))!);
+  // prettier-ignore
+  const register = await caller.repo.cashRegisters.fetchById(id, cashRowProjection());
+  return cashRowOf(register!);
 }
 
 /** The unit's open cash register on the day (its key). */
-export async function openRegister(caller: Caller, unitId: number, date: string): Promise<CashRegister | undefined> {
-  const criteria = new CashRegisterCriteria().unitId().eq(unitId).date().eq(date).open().eq(true).withProjection({ id: PV.i64 });
-  const [register] = await caller.repo.cashRegisters.fetch(criteria, 0, 1);
-  return register;
+export async function openRegister(caller: Caller, unitId: number, date: string): Promise<CashRegister | null> {
+  // prettier-ignore
+  return fetchOne(caller.repo.cashRegisters, new CashRegisterCriteria()
+    .unitId().eq(unitId)
+    .date().eq(date)
+    .open().eq(true)
+    .withProjection({ id: PV.i64 }));
 }

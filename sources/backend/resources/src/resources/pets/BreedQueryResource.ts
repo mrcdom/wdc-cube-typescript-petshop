@@ -21,17 +21,21 @@ export class BreedQueryResource extends BreedQuery {
   override async run(_session: ServerSession): Promise<BreedQuery.Outcome> {
     const { repo } = this.deps;
     const speciesId = queryText(this.queryParams, 'species');
-    const criteria = new BreedCriteria();
-    if (speciesId) criteria.speciesId().eq(speciesId);
+    // prettier-ignore
+    const breeds = await fetchAll(repo.breeds, new BreedCriteria()
+      .speciesId().eq(speciesId)
+      .withProjection({ ...BreedRepository.newProjection(), size: PV.str }));
     return this.outcome({
-      breeds: await all(await fetchAll(repo.breeds, criteria.withProjection({ ...BreedRepository.newProjection(), size: PV.str })), async (b) => ({
+      breeds: await all(breeds, async (b) => ({
         id: b.id!,
         speciesId: b.species?.id ?? '',
         group: b.group ?? '',
         name: b.name ?? '',
         // the typical size, as the record has it (not in the API's `Breed`, but the row has always carried it)
         ...(b.size !== undefined && { size: b.size }),
-        petCount: await repo.pets.count(new PetCriteria().breedId().eq(b.id!)),
+        // prettier-ignore
+        petCount: await repo.pets.count(new PetCriteria()
+          .breedId().eq(b.id!)),
       })),
     });
   }

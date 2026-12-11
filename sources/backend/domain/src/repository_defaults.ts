@@ -34,3 +34,9 @@ export async function fetchAll<E, C extends Criteria>(repository: Pick<ReadOnlyR
     if (page.length < RowCap.MAX_ROWS) return out;
   }
 }
+
+/** The first row the criteria select (in their order; by key when none), or `null`: `fetch(criteria, 0, 1)`. */
+export async function fetchOne<E, C extends Criteria>(repository: Pick<ReadOnlyRepository<E, C, unknown>, 'fetch'>, criteria: C): Promise<E | null> {
+  const [first] = await repository.fetch(criteria, 0, 1);
+  return first ?? null;
+}

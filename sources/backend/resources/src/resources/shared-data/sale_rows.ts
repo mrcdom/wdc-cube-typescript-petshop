@@ -14,65 +14,53 @@ import { ProjectionValues } from 'wdc-framework-domain';
 
 const PV = ProjectionValues.INSTANCE;
 
-/** The payments' fields. */
-const paymentsProjection = () => PV.singletonList({ method: 'cash' as const, amount: PV.i32, installments: PV.i32 });
-
 /** The items with the names of their product or service (the relations by kind). */
+// prettier-ignore
 export function saleItemsNamedProjection(): SaleItem[] {
   return PV.singletonList({
-    kind: 'product' as const,
-    refId: PV.i64,
+    kind:     'product' as const,
+    refId:    PV.i64,
     quantity: PV.i32,
-    price: PV.i32,
+    price:    PV.i32,
     discount: PV.i32,
-    product: { id: PV.i64, name: PV.str },
-    service: { id: PV.i64, name: PV.str },
+    product:  { id: PV.i64, name: PV.str },
+    service:  { id: PV.i64, name: PV.str },
   });
-}
-
-/** The record's fields (with the items, the payments and the keys of the relations): what the API's `Sale` has. */
-export function saleRecordProjection(): Sale {
-  return {
-    id: PV.i64,
-    unit: { id: PV.i64 },
-    cashRegister: { id: PV.i64 },
-    seller: { id: PV.i64 },
-    customer: { id: PV.i64 },
-    status: 'draft',
-    items: PV.singletonList({ kind: 'product' as const, refId: PV.i64, quantity: PV.i32, price: PV.i32, discount: PV.i32 }),
-    payments: paymentsProjection(),
-    total: PV.i32,
-    at: PV.str,
-  };
-}
+};
 
 /** The list row: the record without the items, plus the names of the seller, the customer and the unit and the item count. */
+// prettier-ignore
 export function saleRowProjection(): Sale {
   return {
-    id: PV.i64,
-    unit: { id: PV.i64, name: PV.str },
+    id:           PV.i64,
+    unit:         { id: PV.i64, name: PV.str },
     cashRegister: { id: PV.i64 },
-    seller: { id: PV.i64, name: PV.str },
-    customer: { id: PV.i64, name: PV.str },
-    status: 'draft',
-    payments: paymentsProjection(),
-    total: PV.i32,
-    at: PV.str,
-    itemCount: PV.i32,
+    seller:       { id: PV.i64, name: PV.str },
+    customer:     { id: PV.i64, name: PV.str },
+    status:       'draft',
+    payments:     PV.singletonList({ method: 'cash' as const, amount: PV.i32, installments: PV.i32 }),
+    total:        PV.i32,
+    at:           PV.str,
+    itemCount:    PV.i32,
   };
-}
+};
 
 /** The detail: the row with the items. */
+// prettier-ignore
 export function saleDetailProjection(): Sale {
-  return { ...saleRowProjection(), items: saleItemsNamedProjection() };
-}
+  return {
+    ...saleRowProjection(),
+    items: saleItemsNamedProjection(),
+  };
+};
 
 /** The API's item of a bean. */
 export function saleItemOf(item: SaleItem): SaleItemDto {
   return { kind: item.kind ?? 'product', refId: item.refId ?? 0, quantity: item.quantity ?? 0, price: item.price ?? 0, discount: item.discount ?? 0 };
 }
 
-/** The API's record of a sale bean (fetched with `saleRecordProjection`). */
+/** The API's record of a sale bean (the record's fields: the items, the payments and the keys of the relations). */
+
 export function saleOf(sale: Sale): SaleDto {
   return {
     id: sale.id!,
@@ -103,7 +91,10 @@ export function saleRowOf(sale: Sale): SaleSummary {
 
 /** The rows of the sales of the criteria, in its order (every page: for the services that sort and filter the rows). */
 export async function saleRowsOf(repo: PetshopRepo, criteria: SaleCriteria): Promise<SaleSummary[]> {
-  return (await fetchAll(repo.sales, criteria.withProjection(saleRowProjection()))).map(saleRowOf);
+  // prettier-ignore
+  const sales = await fetchAll(repo.sales, criteria
+    .withProjection(saleRowProjection()));
+  return sales.map(saleRowOf);
 }
 
 /** Name of a sale item fetched with `saleItemsNamedProjection` (product or service; a deleted one, the fallback). */

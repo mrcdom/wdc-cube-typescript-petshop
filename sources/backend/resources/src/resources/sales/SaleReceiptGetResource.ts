@@ -19,9 +19,6 @@ import { findSale } from './sale_mapping';
 const HTML = 'text/html';
 const PV = ProjectionValues.INSTANCE;
 
-/** The detail, with the unit's place. */
-const receiptProjection = (): Sale => ({ ...saleDetailProjection(), unit: { id: PV.i64, name: PV.str, city: PV.str, state: PV.str } });
-
 export class SaleReceiptGetResource extends SaleReceiptGet {
   /** The document built in `run`, which `encode` delivers. */
   #document: RestBinary | undefined;
@@ -32,7 +29,13 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
 
   override async run(session: ServerSession): Promise<SaleReceiptGet.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const html = await receiptHtml(caller, session.i18n, await findSale(caller, pathId(this.pathParams['id']), receiptProjection()));
+    // the detail, with the unit's name and address
+    // prettier-ignore
+    const sale = await findSale(caller, pathId(this.pathParams['id']), {
+      ...saleDetailProjection(),
+      unit: { id: PV.i64, name: PV.str, city: PV.str, state: PV.str },
+    });
+    const html = await receiptHtml(caller, session.i18n, sale);
     this.#document = { bytes: html, contentType: HTML };
     return this.outcome({ receipt: { content: new Blob([html], { type: HTML }), contentType: HTML } });
   }

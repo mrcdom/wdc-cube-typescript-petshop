@@ -65,6 +65,7 @@ export function periodStart(period: SalePeriod, today: string): string {
 
 /** A sale of one of the user's units (the bean, with the detail's projection unless another is given); otherwise, 404. */
 export async function findSale(caller: Caller, id: number, projection: Sale = saleDetailProjection()): Promise<Sale> {
+  // prettier-ignore
   const sale = await caller.repo.sales.fetchById(id, { ...projection, unit: { ...projection.unit, id: PV.i64 } });
   if (!sale || !caller.user.unitIds.includes(sale.unit?.id ?? -1)) throw fail(SaleErrors.NotFound, 'notFound.sale');
   return sale;
@@ -81,14 +82,16 @@ export async function saleDetail(caller: Caller, sale: Sale): Promise<SaleDetail
 
 /** The detail of the sale with this id (after a write: read again in one query). */
 export async function saleDetailById(caller: Caller, id: number): Promise<SaleDetail> {
-  return saleDetail(caller, (await caller.repo.sales.fetchById(id, saleDetailProjection()))!);
+  // prettier-ignore
+  const sale = await caller.repo.sales.fetchById(id, saleDetailProjection());
+  return saleDetail(caller, sale!);
 }
 
 /** The customer from the body (`customerId`): `null` without a customer; nonexistent, 422. */
 export async function readCustomerId(caller: Caller, body: Record<string, unknown>): Promise<number | null> {
   const customerId = body['customerId'] === undefined || body['customerId'] === null ? null : int(body, 'customerId', { label: 'buyer' });
-  if (customerId !== null && !(await caller.repo.customers.fetchById(customerId, { id: PV.i64 })))
-    throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
+  // prettier-ignore
+  if (customerId !== null && !(await caller.repo.customers.fetchById(customerId, { id: PV.i64 }))) throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
   return customerId;
 }
 
@@ -105,7 +108,9 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
     const quantity = int(o, 'quantity', { label: 'quantity', min: 1, max: 999 });
     let price: number;
     if (kind === 'product') {
+      // prettier-ignore
       const product = await caller.repo.products.fetchById(refId, { id: PV.i64, price: PV.i32, active: PV.bool });
+
       if (!product || !product.active) throw fail(SaleErrors.ProductMissing, 'sales.productMissing');
       price = product.price ?? 0;
     } else {

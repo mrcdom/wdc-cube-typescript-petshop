@@ -19,9 +19,13 @@ export class StockMovementQueryResource extends StockMovementQuery {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const unitId = await queryUnit(caller, this.queryParams);
     const productId = queryId(this.queryParams, 'product');
-    const criteria = new StockMovementCriteria().unitId().eq(unitId).withOrderBy(StockMovementOrderBy.MOST_RECENT_FIRST);
-    if (productId !== undefined) criteria.productId().eq(productId);
-    const movements = await caller.repo.stockMovements.fetch(criteria.withProjection(caller.repo.stockMovements.newProjection()), 0, 200);
+    // prettier-ignore
+    const movements = await caller.repo.stockMovements.fetch(new StockMovementCriteria()
+      .unitId().eq(unitId)
+      .productId().eq(productId)
+      .withOrderBy(StockMovementOrderBy.MOST_RECENT_FIRST)
+      .withProjection(caller.repo.stockMovements.newProjection()), 0, 200);
+
     return this.outcome({ movements: movements.map(stockMovementOf) });
   }
 }

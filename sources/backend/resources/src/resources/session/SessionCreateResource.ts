@@ -6,7 +6,7 @@
  * The body is read leniently (malformed JSON or a non-object counts as empty → 422), as it always was.
  */
 import { SessionCreate } from 'petshop-shared-api';
-import { UserCriteria } from 'petshop-backend-domain';
+import { fetchOne, UserCriteria } from 'petshop-backend-domain';
 import { fail, lenientBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { checkPassword, newToken } from './credentials';
@@ -27,7 +27,11 @@ export class SessionCreateResource extends SessionCreate {
     }
     // what depends on the data: the user exists and the password matches
     const login = input['login'].trim().toLowerCase();
-    const [found] = await repo.users.fetch(new UserCriteria().login().eq(login).withProjection(userRecordProjection()), 0, 1);
+    // prettier-ignore
+    const found = await fetchOne(repo.users, new UserCriteria()
+      .login().eq(login)
+      .withProjection(userRecordProjection()));
+
     const user = found && userOf(found);
     if (!user || !(await checkPassword(repo, user, input['password']))) {
       throw fail(SessionCreate.Errors.CredentialsInvalid, 'session.credentialsInvalid');

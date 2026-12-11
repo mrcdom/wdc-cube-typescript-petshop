@@ -25,11 +25,15 @@ export class CashRegisterQueryResource extends CashRegisterQuery {
     await assertUnit(caller, unitId);
     const date = queryDate(ctx, 'date');
     const since = addDays(repo.context.now().slice(0, 10), -30);
-    const criteria = new CashRegisterCriteria().unitId().eq(unitId);
-    if (date) criteria.date().eq(date);
-    else criteria.date().ge(since);
-    // most recent day first, in one query (the row's projection)
-    const registers = await fetchAll(repo.cashRegisters, criteria.withOrderBy(CashRegisterOrderBy.MOST_RECENT_FIRST).withProjection(cashRowProjection()));
+    // the day asked for, otherwise the last 30 days; most recent day first, in one query (the row's projection)
+    // prettier-ignore
+    const registers = await fetchAll(repo.cashRegisters, new CashRegisterCriteria()
+      .unitId().eq(unitId)
+      .date().eq(date)
+      .date().ge(date === undefined ? since : undefined)
+      .withOrderBy(CashRegisterOrderBy.MOST_RECENT_FIRST)
+      .withProjection(cashRowProjection()));
+
     return this.outcome({ registers: registers.map(cashRowOf) });
   }
 }

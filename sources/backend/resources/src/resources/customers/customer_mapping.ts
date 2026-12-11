@@ -16,6 +16,7 @@ import { customerRecordProjection } from '../shared-data';
 
 /** The customer, with the projection (default: the API record's fields); otherwise, 404. */
 export async function findCustomer(caller: Pick<Caller, 'repo'>, id: number, projection: CustomerBean = customerRecordProjection()): Promise<CustomerBean> {
+  // prettier-ignore
   const customer = await caller.repo.customers.fetchById(id, projection);
   if (!customer) throw fail(CustomerErrors.NotFound, 'notFound.customer');
   return customer;
@@ -32,9 +33,11 @@ export async function readCustomer(caller: Caller, body: Record<string, unknown>
   if (body['cpf'] !== undefined || !partial) {
     cpf = onlyDigits(str(body, 'cpf', { label: 'cpf' }));
     if (!isValidCpf(cpf)) throw invalid('customers.cpfInvalid');
-    const same = new CustomerCriteria().cpf().eq(cpf);
-    if (current) same.customerId().ne(current.id);
-    if ((await caller.repo.customers.count(same)) > 0) throw fail(CustomerErrors.CpfTaken, 'customers.cpfTaken');
+    // prettier-ignore
+    const same = await caller.repo.customers.count(new CustomerCriteria()
+      .cpf().eq(cpf)
+      .customerId().ne(current?.id));
+    if (same > 0) throw fail(CustomerErrors.CpfTaken, 'customers.cpfTaken');
   }
   let phones = current?.phones ?? [];
   if (body['phones'] !== undefined || !partial) {
@@ -55,10 +58,13 @@ export async function readCustomer(caller: Caller, body: Record<string, unknown>
   let referredBy = current?.referredBy ?? null;
   if (body['referredBy'] !== undefined) {
     referredBy = body['referredBy'] === null ? null : int(body, 'referredBy', { label: 'referredBy' });
+    // prettier-ignore
     if (referredBy !== null && (!(await caller.repo.customers.fetchById(referredBy)) || referredBy === current?.id)) throw invalid('customers.referrerMissing');
   }
   const marketing = bool(body, 'marketing', { label: 'acceptsMarketing', required: false }) ?? current?.marketing ?? false;
   const unitId = int(body, 'unitId', { label: 'unit', required: false }) ?? current?.unitId ?? caller.user.unitIds[0]!;
+  // prettier-ignore
   if (!(await caller.repo.units.fetchById(unitId))) throw invalid('customers.unitMissing');
+
   return { name, cpf, phones, email, cep, address, referredBy, marketing, unitId };
 }

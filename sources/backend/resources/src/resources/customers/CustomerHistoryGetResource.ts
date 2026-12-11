@@ -31,8 +31,13 @@ export class CustomerHistoryGetResource extends CustomerHistoryGet {
         : (await visitRows(repo, new VisitCriteria().petId().in(pets)))
             .sort((a, b) => b.start.localeCompare(a.start) || petOrder.get(a.petId)! - petOrder.get(b.petId)! || a.id - b.id)
             .slice(0, 100);
-    const recent = new SaleCriteria().customerId().eq(customerId).withOrderBy(SaleOrderBy.MOST_RECENT_FIRST).withProjection(saleRowProjection());
-    const sales = (await repo.sales.fetch(recent, 0, 100)).map(saleRowOf);
+    // prettier-ignore
+    const recent = await repo.sales.fetch(new SaleCriteria()
+      .customerId().eq(customerId)
+      .withOrderBy(SaleOrderBy.MOST_RECENT_FIRST)
+      .withProjection(saleRowProjection()), 0, 100);
+    const sales = recent.map(saleRowOf);
+
     return this.outcome({ history: { visits, sales } });
   }
 }

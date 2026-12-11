@@ -40,6 +40,20 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
 - Column getters, conditions and orderings read the request through the query's ambient values (`ctx.ambient`: the
   language, the reference day, the memory database), never through a global.
 
+## Reading from a repository
+
+- Each read (`fetch`, `fetchAll`, `fetchOne`, `fetchPage`, `fetchById`, `count`) is one statement preceded by
+  `// prettier-ignore` (that statement only).
+- The criteria as a chain, one criterion per line (`.unitId().eq(unitId)`), then `.withOrderBy(...)` and
+  `.withProjection(...)`; the projection inline in the call, one field per line when it does not fit on one, the values
+  aligned in columns.
+- No `if` around a criterion: `eq`/`ne`/`gt`/`le`/`in`... with `null`/`undefined` add nothing. Keep the `if` only where
+  the meaning differs (`in([])` matches nothing).
+- By key: `fetchById(id, projection)`; the first row: `fetchOne(repository, criteria)` (next to `fetchAll`), not
+  `const [x] = await r.fetch(c, 0, 1)`.
+- A named projection (`xxxProjection()`) only when two or more reads share it; it keeps the same aligned layout, one
+  field per line, under `// prettier-ignore`.
+
 ## One unit per file
 
 - Each class, component, entity or action has its own file, named after it. A subject with several units becomes a

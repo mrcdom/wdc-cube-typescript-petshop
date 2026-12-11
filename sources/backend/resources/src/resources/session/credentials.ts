@@ -17,7 +17,9 @@ export function passwordHash(password: string): string {
 
 /** Does the password match the user's? */
 export async function checkPassword(repo: PetshopRepo, user: User, password: string): Promise<boolean> {
+  // prettier-ignore
   const stored = await repo.passwords.fetchById(user.id);
+
   return stored ? stored.hash === passwordHash(password) : password === DEMO_PASSWORD;
 }
 

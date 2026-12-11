@@ -52,7 +52,9 @@ export class SaleUpdateResource extends SaleUpdate {
           if (level) await setStockQuantity(repo, level, level.quantity + item.quantity);
         }
         const onAccount = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
+        // prettier-ignore
         const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId, BALANCE) : null;
+
         if (onAccount && customer) await repo.customers.update({ id: customer.id, balance: customer.balance! + onAccount }, customer, BALANCE);
       }
       await repo.sales.update({ id: sale.id, status: 'cancelled' }, bean, CANCEL);

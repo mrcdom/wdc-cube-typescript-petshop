@@ -20,6 +20,7 @@ const PV = ProjectionValues.INSTANCE;
 
 /** The pet, with the projection (default: the API record's fields); otherwise, 404. */
 export async function findPet(caller: Repo, id: number, projection: PetBean = petRecordProjection()): Promise<PetBean> {
+  // prettier-ignore
   const pet = await caller.repo.pets.fetchById(id, projection);
   if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
   return pet;
@@ -40,15 +41,20 @@ export async function all<T, R>(items: readonly T[], f: (item: T) => Promise<R>)
 }
 
 /** The offspring of a pet (it is the father or the mother), in table order, with the projection (default: the keys). */
+// prettier-ignore
 export const childrenOf = (caller: Repo, petId: number, projection: PetBean = { id: PV.i64, father: { id: PV.i64 }, mother: { id: PV.i64 } }) =>
-  fetchAll(
-    caller.repo.pets,
-    new PetCriteria().withAnyOf(new PetCriteria().fatherId().eq(petId), new PetCriteria().motherId().eq(petId)).withProjection(projection),
-  );
+  fetchAll(caller.repo.pets, new PetCriteria()
+    .withAnyOf(new PetCriteria().fatherId().eq(petId), new PetCriteria().motherId().eq(petId))
+    .withProjection(projection));
 
 /** The ids of the customer's pets, in table order. */
-export const petIdsOf = async (caller: Repo, customerId: number): Promise<number[]> =>
-  (await fetchAll(caller.repo.pets, new PetCriteria().customerId().eq(customerId).withProjection({ id: PV.i64 }))).map((p) => p.id!);
+export async function petIdsOf(caller: Repo, customerId: number): Promise<number[]> {
+  // prettier-ignore
+  const pets = await fetchAll(caller.repo.pets, new PetCriteria()
+    .customerId().eq(customerId)
+    .withProjection({ id: PV.i64 }));
+  return pets.map((p) => p.id!);
+}
 
 /** The vaccine of the API from a bean. */
 export function vaccineOf(vaccine: Vaccine): VaccineDto {
@@ -63,8 +69,13 @@ export function vaccineOf(vaccine: Vaccine): VaccineDto {
 }
 
 /** The pet's vaccines, most recent first (the repository's ordering). */
-export const vaccinesOf = async (caller: Repo, petId: number): Promise<VaccineDto[]> =>
-  (await fetchAll(caller.repo.vaccines, new VaccineCriteria().petId().eq(petId).withOrderBy(VaccineOrderBy.MOST_RECENT_FIRST))).map(vaccineOf);
+export async function vaccinesOf(caller: Repo, petId: number): Promise<VaccineDto[]> {
+  // prettier-ignore
+  const vaccines = await fetchAll(caller.repo.vaccines, new VaccineCriteria()
+    .petId().eq(petId)
+    .withOrderBy(VaccineOrderBy.MOST_RECENT_FIRST));
+  return vaccines.map(vaccineOf);
+}
 
 /** Deletes the pet with its vaccines and medical notes (the weighings and photos go with it); the offspring lose their father or mother. */
 export async function removePet(caller: Repo, petId: number): Promise<void> {
@@ -91,6 +102,7 @@ async function readParent(
   if (body[field] === undefined) return current?.[field] ?? null;
   if (body[field] === null) return null;
   const id = int(body, field, { label: field === 'fatherId' ? 'father' : 'mother' });
+  // prettier-ignore
   const parent = await caller.repo.pets.fetchById(id, { id: PV.i64, species: { id: PV.str }, sex: 'M' });
   const sex = field === 'fatherId' ? 'M' : 'F';
   if (!parent || parent.id === current?.id || parent.species?.id !== speciesId || parent.sex !== sex) {
@@ -104,13 +116,17 @@ export async function readPet(caller: Repo, body: Record<string, unknown>, curre
   const { repo: data } = caller;
   const partial = current !== undefined;
   const customerId = int(body, 'customerId', { label: 'customer', required: !partial }) ?? current!.customerId;
+  // prettier-ignore
   if (!(await data.customers.fetchById(customerId, { id: PV.i64 }))) throw invalid('customers.customerMissing');
   const name = str(body, 'name', { label: 'name', max: 40, required: !partial }) ?? current!.name;
   const speciesId = str(body, 'speciesId', { label: 'species', required: !partial }) ?? current!.speciesId;
+  // prettier-ignore
   if (!(await data.species.fetchById(speciesId, { id: PV.str }))) throw invalid('customers.speciesMissing');
   let breedId = current?.breedId ?? null;
   if (body['breedId'] !== undefined) breedId = body['breedId'] === null ? null : int(body, 'breedId', { label: 'breed' });
+  // prettier-ignore
   if (breedId !== null && (await data.breeds.fetchById(breedId, { id: PV.i64, species: { id: PV.str } }))?.species?.id !== speciesId) {
+
     throw invalid('customers.breedSpecies');
   }
   const size = oneOf(body, 'size', SIZES, { label: 'size', required: !partial }) ?? current!.size;

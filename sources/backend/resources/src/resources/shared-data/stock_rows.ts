@@ -20,17 +20,17 @@ export function stockStatus(level: Pick<StockLevelDto, 'quantity' | 'minimum'>):
 }
 
 /** The level's fields (with the keys of the product and the unit): what the API's `StockLevel` has. */
+// prettier-ignore
 export function stockLevelProjection(): StockLevel {
-  return { product: { id: PV.i64 }, unit: { id: PV.i64 }, quantity: PV.i32, minimum: PV.i32, batch: PV.str, expires: PV.str };
-}
-
-/** The unit's stock row: the level plus the product's data and the keys of its category and supplier. */
-export function stockRowProjection(): StockLevel {
   return {
-    ...stockLevelProjection(),
-    product: { id: PV.i64, sku: PV.str, name: PV.str, cost: PV.i32, price: PV.i32, category: { id: PV.i64 }, supplier: { id: PV.i64 } },
+    product:  { id: PV.i64 },
+    unit:     { id: PV.i64 },
+    quantity: PV.i32,
+    minimum:  PV.i32,
+    batch:    PV.str,
+    expires:  PV.str,
   };
-}
+};
 
 /** The API's level of a bean (fetched with `stockLevelProjection`). */
 export function stockLevelOf(level: StockLevel): StockLevelDto {
@@ -44,7 +44,8 @@ export function stockLevelOf(level: StockLevel): StockLevelDto {
   };
 }
 
-/** The API's stock row of a bean (fetched with `stockRowProjection`), with the names of the categories and suppliers. */
+/** The API's stock row of a bean (the level with its product's data), with the names of the categories and suppliers. */
+
 export function stockRowOf(level: StockLevel, categoryName: ReadonlyMap<number, string>, supplierName: ReadonlyMap<number, string>): StockRow {
   const record = stockLevelOf(level);
   const product = level.product ?? {};
@@ -107,7 +108,9 @@ export function stockMovementBeanOf(movement: Omit<StockMovementDto, 'id'>): Sto
 
 /** The API's level of a product in a unit, or `null` when there is none. */
 export async function stockLevelAt(repo: PetshopRepo, productId: number, unitId: number): Promise<StockLevelDto | null> {
+  // prettier-ignore
   const level = await repo.stock.fetchById({ productId, unitId }, stockLevelProjection());
+
   return level ? stockLevelOf(level) : null;
 }
 

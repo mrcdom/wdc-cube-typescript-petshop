@@ -22,7 +22,10 @@ export class TagQueryResource extends TagQuery {
     const d = this.deps.repo;
     const counts = await memo(d, 'tags', [d.products], async () => {
       const map = new Map<string, number>();
-      const products = await fetchAll(d.products, new ProductCriteria().withProjection({ id: ProjectionValues.INSTANCE.i64, tags: [] }));
+      // prettier-ignore
+      const products = await fetchAll(d.products, new ProductCriteria()
+        .withProjection({ id: ProjectionValues.INSTANCE.i64, tags: [] }));
+
       for (const p of products) for (const t of p.tags ?? []) map.set(t, (map.get(t) ?? 0) + 1);
       return map;
     });

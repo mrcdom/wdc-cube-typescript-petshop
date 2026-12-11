@@ -12,36 +12,38 @@ import { ProjectionValues } from 'wdc-framework-domain';
 const PV = ProjectionValues.INSTANCE;
 
 /** The record's fields (with the weighings, the photos and the keys of the relations): what the API's `Pet` has. */
+// prettier-ignore
 export function petRecordProjection(): Pet {
   return {
-    id: PV.i64,
-    customer: { id: PV.i64 },
-    name: PV.str,
-    species: { id: PV.str },
-    breed: { id: PV.i64 },
-    size: 'M',
-    sex: 'M',
-    coat: PV.str,
-    birth: PV.str,
-    neutered: PV.bool,
-    weights: PV.singletonList({ date: PV.str, grams: PV.i32 }),
-    photos: PV.singletonList({ file: { id: PV.i64 } }),
+    id:        PV.i64,
+    customer:  { id: PV.i64 },
+    name:      PV.str,
+    species:   { id: PV.str },
+    breed:     { id: PV.i64 },
+    size:      'M',
+    sex:       'M',
+    coat:      PV.str,
+    birth:     PV.str,
+    neutered:  PV.bool,
+    weights:   PV.singletonList({ date: PV.str, grams: PV.i32 }),
+    photos:    PV.singletonList({ file: { id: PV.i64 } }),
     mainPhoto: { id: PV.i64 },
-    father: { id: PV.i64 },
-    mother: { id: PV.i64 },
+    father:    { id: PV.i64 },
+    mother:    { id: PV.i64 },
     allergies: PV.str,
   };
-}
+};
 
 /** The list row: the record plus the names of the customer, the species and the breed. */
+// prettier-ignore
 export function petRowProjection(): Pet {
   return {
     ...petRecordProjection(),
     customer: { id: PV.i64, name: PV.str },
-    species: { id: PV.str, name: PV.str },
-    breed: { id: PV.i64, name: PV.str },
+    species:  { id: PV.str, name: PV.str },
+    breed:    { id: PV.i64, name: PV.str },
   };
-}
+};
 
 /** The API's record of a pet bean (fetched with `petRecordProjection`). */
 export function petOf(pet: Pet): PetDto {
@@ -106,25 +108,27 @@ export function petPhotoUrl(pet: { id: number; mainPhotoId: number | null }): st
 
 /** The rows of the pets that match (every one, page by page: an internal read). */
 export async function petRows(repo: PetshopRepo, criteria: PetCriteria): Promise<PetRow[]> {
-  return (await fetchAll(repo.pets, criteria.withProjection(petRowProjection()))).map(petRowOf);
+  // prettier-ignore
+  const pets = await fetchAll(repo.pets, criteria
+    .withProjection(petRowProjection()));
+  return pets.map(petRowOf);
 }
 
 /** The rows of the pets with these ids, in the order of the ids (one query). */
 export async function petRowsOf(repo: PetshopRepo, ids: readonly number[]): Promise<PetRow[]> {
   if (ids.length === 0) return [];
-  const found = await fetchAll(
-    repo.pets,
-    new PetCriteria()
-      .petId()
-      .in([...ids])
-      .withProjection(petRowProjection()),
-  );
+  // prettier-ignore
+  const found = await fetchAll(repo.pets, new PetCriteria()
+    .petId().in([...ids])
+    .withProjection(petRowProjection()));
   const byId = new Map(found.map((p) => [p.id!, petRowOf(p)]));
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
 /** A pet's row, or `null` when there is none. */
 export async function petRow(repo: PetshopRepo, id: number): Promise<PetRow | null> {
+  // prettier-ignore
   const pet = await repo.pets.fetchById(id, petRowProjection());
+
   return pet ? petRowOf(pet) : null;
 }

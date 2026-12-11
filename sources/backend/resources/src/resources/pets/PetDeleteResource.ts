@@ -18,7 +18,11 @@ export class PetDeleteResource extends PetDelete {
   override async run(_session: ServerSession): Promise<PetDelete.Outcome> {
     const caller = { repo: this.deps.repo };
     const pet = await findPet(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
-    if ((await caller.repo.visits.count(new VisitCriteria().petId().eq(pet.id!))) > 0) throw fail(PetDelete.Errors.InUse, 'customers.petInUse');
+    // prettier-ignore
+    const visits = await caller.repo.visits.count(new VisitCriteria()
+      .petId().eq(pet.id!));
+    if (visits > 0) throw fail(PetDelete.Errors.InUse, 'customers.petInUse');
+
     await removePet(caller, pet.id!);
     return this.outcome({}, 204);
   }

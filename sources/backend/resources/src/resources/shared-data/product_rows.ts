@@ -15,31 +15,33 @@ import { stockStatus } from './stock_rows';
 const PV = ProjectionValues.INSTANCE;
 
 /** The record's fields (with the keys of the category and the supplier): what the API's `Product` has. */
+// prettier-ignore
 export function productRecordProjection(): Product {
   return {
-    id: PV.i64,
-    sku: PV.str,
-    ean: PV.str,
-    name: PV.str,
-    line: PV.str,
+    id:       PV.i64,
+    sku:      PV.str,
+    ean:      PV.str,
+    name:     PV.str,
+    line:     PV.str,
     category: { id: PV.i64 },
-    tags: [],
-    price: PV.i32,
-    cost: PV.i32,
+    tags:     [],
+    price:    PV.i32,
+    cost:     PV.i32,
     supplier: { id: PV.i64 },
-    active: PV.bool,
+    active:   PV.bool,
   };
-}
+};
 
 /** The list row: the record plus the supplier's name and the stock levels (of the unit, or of every unit). */
+// prettier-ignore
 export function productRowProjection(unitId?: number): Product {
   const levels = unitId === undefined ? null : new StockLevelCriteria().unitId().eq(unitId);
   return {
     ...productRecordProjection(),
-    supplier: { id: PV.i64, name: PV.str },
+    supplier:    { id: PV.i64, name: PV.str },
     stockLevels: PV.singletonList({ quantity: PV.i32, minimum: PV.i32 }, levels),
   };
-}
+};
 
 /** The API's record of a product bean (fetched with `productRecordProjection`). */
 export function productOf(product: Product): ProductDto {
@@ -94,20 +96,27 @@ export function productRowOf(product: Product, path: string[]): ProductRow {
 /** The rows of the products that match (stock of the unit, or of all units): one query, plus the category tree. */
 export async function productRows(repo: PetshopRepo, criteria: ProductCriteria, unitId?: number): Promise<ProductRow[]> {
   const tree = await readCategoryTree(repo);
-  const products = await fetchAll(repo.products, criteria.withProjection(productRowProjection(unitId)));
+  // prettier-ignore
+  const products = await fetchAll(repo.products, criteria
+    .withProjection(productRowProjection(unitId)));
   return products.map((product) => productRowOf(product, pathIn(tree, product.category?.id ?? 0)));
 }
 
 /** A product's row (stock of the unit, or of all units), or `null` when there is none. */
 export async function productRow(repo: PetshopRepo, id: number, unitId?: number): Promise<ProductRow | null> {
-  const [row] = await productRows(repo, new ProductCriteria().productId().eq(id), unitId);
-  return row ?? null;
+  // prettier-ignore
+  const product = await repo.products.fetchById(id, productRowProjection(unitId));
+  return product ? productRowOf(product, pathIn(await readCategoryTree(repo), product.category?.id ?? 0)) : null;
 }
 
 /** The names of the products with these ids (one query; absent ids are left out). */
 export async function productNames(repo: PetshopRepo, ids: Iterable<number>): Promise<Map<number, string>> {
   const wanted = [...new Set(ids)];
   if (wanted.length === 0) return new Map();
-  const found = await fetchAll(repo.products, new ProductCriteria().productId().in(wanted).withProjection({ id: PV.i64, name: PV.str }));
+  // prettier-ignore
+  const found = await fetchAll(repo.products, new ProductCriteria()
+    .productId().in(wanted)
+    .withProjection({ id: PV.i64, name: PV.str }));
+
   return new Map(found.map((p) => [p.id!, p.name ?? '']));
 }

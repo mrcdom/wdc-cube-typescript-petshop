@@ -28,7 +28,10 @@ export class SupplierQueryResource extends SupplierQuery {
 
   override async run(_session: ServerSession): Promise<SupplierQuery.Outcome> {
     const search = textFilter<SupplierRow>(queryText(this.queryParams, 'q'), (s) => `${s.name} ${s.cnpj} ${s.contacts.map((c) => c.name).join(' ')}`);
-    const suppliers = await fetchAll(this.deps.repo.suppliers, new SupplierCriteria().withProjection(supplierRowProjection()));
+    // prettier-ignore
+    const suppliers = await fetchAll(this.deps.repo.suppliers, new SupplierCriteria()
+      .withProjection(supplierRowProjection()));
+
     const rows = suppliers.map(supplierRowOf).filter((s) => !search || search(s));
     return this.outcome({ page: queryPage(this.queryParams, rows, SUPPLIER_SORT, [{ field: 'name', desc: false }]) });
   }

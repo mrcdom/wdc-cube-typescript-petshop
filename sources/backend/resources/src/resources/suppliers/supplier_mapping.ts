@@ -26,6 +26,7 @@ export async function supplierRow(caller: Repo, id: number): Promise<SupplierRow
 
 /** The supplier; otherwise, 404. */
 export async function findSupplier(caller: Repo, id: number): Promise<Supplier> {
+  // prettier-ignore
   const supplier = await caller.repo.suppliers.fetchById(id, supplierRecordProjection());
   if (!supplier) throw fail(SupplierErrors.NotFound, 'notFound.supplier');
   return supplierOf(supplier);
@@ -38,7 +39,10 @@ export async function readSupplier(caller: Repo, body: Record<string, unknown>, 
   if (body['cnpj'] !== undefined || !partial) {
     cnpj = onlyDigits(str(body, 'cnpj', { label: 'cnpj' }));
     if (!isValidCnpj(cnpj)) throw fail(SupplierErrors.CnpjInvalid, 'catalog.cnpjInvalid');
-    const same = await fetchAll(caller.repo.suppliers, new SupplierCriteria().cnpj().eq(cnpj).withProjection({ id: PV.i64 }));
+    // prettier-ignore
+    const same = await fetchAll(caller.repo.suppliers, new SupplierCriteria()
+      .cnpj().eq(cnpj)
+      .withProjection({ id: PV.i64 }));
     if (same.some((s) => s.id !== current?.id)) throw fail(SupplierErrors.CnpjTaken, 'catalog.cnpjTaken');
   }
   const contacts =
@@ -62,12 +66,14 @@ export async function readOrderItems(caller: Repo, body: Record<string, unknown>
   const items: PurchaseOrder['items'] = [];
   for (const o of objects(body, 'items', { label: 'items' })) {
     const PV = ProjectionValues.INSTANCE;
+    // prettier-ignore
     const product = await caller.repo.products.fetchById(int(o, 'productId', { label: 'product' }), {
-      id: PV.i64,
-      name: PV.str,
-      cost: PV.i32,
+      id:       PV.i64,
+      name:     PV.str,
+      cost:     PV.i32,
       supplier: { id: PV.i64 },
     });
+
     if (!product) throw fail(SupplierErrors.ProductMissing, 'catalog.productMissing');
     if (product.supplier?.id !== supplierId) throw fail(SupplierErrors.ProductNotOfSupplier, 'catalog.productNotOfSupplier', { name: product.name ?? '' });
     items.push({

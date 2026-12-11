@@ -18,8 +18,10 @@ export class ProductDeleteResource extends ProductDelete {
   override async run(_session: ServerSession): Promise<ProductDelete.Outcome> {
     const { repo } = this.deps;
     const product = await findProduct(this.deps, pathId(this.pathParams['id']));
-    const sold = (await repo.sales.count(new SaleCriteria().productId().eq(product.id))) > 0;
-    if (sold) {
+    // prettier-ignore
+    const sales = await repo.sales.count(new SaleCriteria()
+      .productId().eq(product.id));
+    if (sales > 0) {
       // with a sales history, the product is only deactivated
       await updateProduct(this.deps, product, { ...product, active: false });
       return this.outcome({ deactivated: true });
