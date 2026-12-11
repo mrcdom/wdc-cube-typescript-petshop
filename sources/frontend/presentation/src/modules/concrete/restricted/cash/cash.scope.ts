@@ -1,20 +1,20 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/cash` (Caixa): o caixa do dia escolhido, os passos do dia e o histórico.
+ * Scope of `/store/cash` (Cash register): the register of the chosen day, the day's steps and the history.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
 import { dayLabelOf, differenceLabelOf, type CashStatus, type HistoryLine, type MethodLine, type MovementLine } from './cash-lines';
 
-/** Um passo do dia do caixa: título e o que se faz nele. */
+/** A step of the cash register's day: title and what is done in it. */
 export interface CashDayStep {
   readonly caption: string;
   readonly description: string;
 }
 
-/** Os passos do dia do caixa (o painel de passos), no idioma atual. */
+/** The steps of the cash register's day (the steps panel), in the current language. */
 export function cashDaySteps(): CashDayStep[] {
   return [
     { caption: t('cash.steps.openCaption'), description: t('cash.steps.openText') },
@@ -23,20 +23,20 @@ export function cashDaySteps(): CashDayStep[] {
   ];
 }
 
-/** Tela do caixa (`/store/cash`). */
+/** Cash register screen (`/store/cash`). */
 @Observable
 export class CashScope extends Scope {
   @observe() title = t('sections.cash');
-  /** Data (do endereço); sem ela, hoje. */
+  /** Date (from the address); without it, today. */
   @observe() date?: string;
   /** Hoje (`AAAA-MM-DD`). */
   @observe() today = '';
   @observe() loading = false;
   @observe() error?: string;
 
-  /** Situação do caixa do dia. */
+  /** Status of the day's register. */
   @observe() status: CashStatus = 'no_register';
-  /** Id do caixa do dia (0 sem caixa). */
+  /** Id of the day's register (0 without a register). */
   @observe() registerId = 0;
   /** Cents. */
   @observe() opening = 0;
@@ -51,12 +51,12 @@ export class CashScope extends Scope {
   @observe() movements: MovementLine[] = [];
   @observe() history: HistoryLine[] = [];
 
-  /** Quem está pode abrir, movimentar e fechar o caixa (gerente e caixa). */
+  /** Whoever is here can open, move and close the register (manager and cashier). */
   @observe() canOperate = false;
-  /** Valor de abertura digitado (espelho). */
+  /** Typed opening amount (mirror). */
   @observe() openingText = '200.00';
   @observe() openingBusy = false;
-  /** Falha ao abrir o caixa. */
+  /** Failure opening the register. */
   @observe() openError = '';
 
   onSelectDate = Scope.ASYNC_ACTION_STRING;
@@ -72,46 +72,46 @@ export class CashScope extends Scope {
     return this.date ?? this.today;
   }
 
-  /** O dia mostrado é hoje. */
+  /** The day shown is today. */
   get isToday(): boolean {
     return this.day === this.today;
   }
 
-  /** O dia, para leitura. */
+  /** The day, for display. */
   get dayLabel(): string {
     if (!this.day) return '';
     const day = dayLabelOf(this.day);
     return this.isToday ? t('cash.today', { day }) : day;
   }
 
-  /** O passo do dia: 0 sem caixa, 1 aberto, 2 fechado. */
+  /** The day's step: 0 without a register, 1 open, 2 closed. */
   get stepIndex(): number {
     return this.status === 'no_register' ? 0 : this.status === 'open' ? 1 : 2;
   }
 
-  /** O que se faz no passo atual. */
+  /** What is done in the current step. */
   get stepDescription(): string {
     return this.daySteps[this.stepIndex]?.description ?? '';
   }
 
-  /** Os passos do dia, para o painel. */
+  /** The day's steps, for the panel. */
   get daySteps(): CashDayStep[] {
     return cashDaySteps();
   }
 
-  /** Situação, para leitura. */
+  /** Status, for display. */
   get statusLabel(): string {
     if (this.status === 'open') return t('cash.status.open');
     if (this.status === 'closed') return t('cash.status.closed');
     return this.isToday ? t('cash.status.notOpenToday') : t('cash.status.noneThisDay');
   }
 
-  /** Pode movimentar (sangria/suprimento) e fechar: caixa aberto de hoje. */
+  /** Can move (withdrawal/top-up) and close: today's open register. */
   get canMove(): boolean {
     return this.canOperate && this.isToday && this.status === 'open';
   }
 
-  /** Pode abrir: hoje, sem caixa. */
+  /** Can open: today, without a register. */
   get canOpen(): boolean {
     return this.canOperate && this.isToday && this.status === 'no_register' && !this.loading && !this.error;
   }
@@ -144,7 +144,7 @@ export class CashScope extends Scope {
     return this.difference === null ? '—' : differenceLabelOf(this.difference);
   }
 
-  /** Total recebido no dia (todas as formas), em centavos. */
+  /** Total received in the day (all methods), in cents. */
   get received(): number {
     return this.methods.reduce((sum, line) => sum + line.amount, 0);
   }
@@ -153,7 +153,7 @@ export class CashScope extends Scope {
     return formatMoney(this.received);
   }
 
-  /** Vendas do dia, para leitura ("3 vendas"). */
+  /** Sales of the day, for display ("3 vendas"). */
   get saleCountLabel(): string {
     return t('cash.sales', { count: this.saleCount });
   }

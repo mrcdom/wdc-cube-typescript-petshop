@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/customers` (Tutores): the place and the names it reads and writes.
+ * Keys of `/store/customers` (Customers): the place and the names it reads and writes.
  */
 import { readChoice, readPage, readSort, readText, writeSort, type SortTerm } from '../../../../domain/index';
 import { CUSTOMER_SORT_CODES, CUSTOMER_STATUS_CODES, type CustomerStatus } from './customers-table';
@@ -20,7 +20,7 @@ const P = {
   page: `${PREFIX}b`,
   /** Order. */
   sort: `${PREFIX}c`,
-  /** Situação. */
+  /** Situation. */
   status: `${PREFIX}d`,
 } as const;
 
@@ -55,7 +55,7 @@ export class CustomersKeys extends RestrictedKeys {
     this._intent.setParameter(P.page, value > 1 ? value : undefined);
   }
 
-  /** Ordem: `coluna:asc,coluna:desc`, só com as colunas que a tabela ordena (customers-table). */
+  /** Order: `column:asc,column:desc`, only with the columns the table sorts (customers-table). */
   get sort(): SortTerm[] {
     return readSort(this._intent.getParameterAsString(P.sort), CUSTOMER_SORT_CODES);
   }
@@ -64,7 +64,7 @@ export class CustomersKeys extends RestrictedKeys {
     this._intent.setParameter(P.sort, writeSort(value));
   }
 
-  /** Situação: escolha fechada (ativos, inativos, devedores); sem ela, todos. */
+  /** Situation: closed choice (active, inactive, debtors); without it, all. */
   get status(): CustomerStatus | undefined {
     return readChoice(this._intent.getParameterAsString(P.status), CUSTOMER_STATUS_CODES);
   }

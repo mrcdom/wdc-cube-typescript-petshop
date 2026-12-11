@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Filtro de público das campanhas: o texto que a API entende (`species=dog;unit=1;marketing=1;situation=active`)
- * e as escolhas do formulário.
+ * Campaign audience filter: the text the API understands (`species=dog;unit=1;marketing=1;situation=active`)
+ * and the form's choices.
  */
 import { I18n, t } from '../../../../i18n/i18n';
 
-/** Espécies que o filtro aceita (as da API), com o nome. */
+/** Species the filter accepts (the API's), with the name. */
 export const AUDIENCE_SPECIES: readonly { id: string; label: string }[] = [
   {
     id: 'dog',
@@ -46,7 +46,7 @@ export const AUDIENCE_SPECIES: readonly { id: string; label: string }[] = [
   },
 ];
 
-/** Situações de tutor que o filtro aceita. */
+/** Customer situations the filter accepts. */
 export const AUDIENCE_SITUATIONS: readonly { id: string; label: string }[] = [
   {
     id: 'active',
@@ -68,7 +68,7 @@ export const AUDIENCE_SITUATIONS: readonly { id: string; label: string }[] = [
   },
 ];
 
-/** Filtro de público lido. */
+/** Audience filter, parsed. */
 export interface Audience {
   species?: string | undefined;
   unitId?: number | undefined;
@@ -76,7 +76,7 @@ export interface Audience {
   situation?: string | undefined;
 }
 
-/** Lê o texto do filtro; chaves e valores desconhecidos são ignorados. */
+/** Reads the filter text; unknown keys and values are ignored. */
 export function parseAudience(filter: string): Audience {
   const audience: Audience = { marketing: false };
   for (const part of filter.split(';')) {
@@ -90,7 +90,7 @@ export function parseAudience(filter: string): Audience {
   return audience;
 }
 
-/** Escreve o filtro no texto da API. */
+/** Writes the filter in the API's text. */
 export function writeAudience(audience: Audience): string {
   const parts: string[] = [];
   if (audience.species) parts.push(`species=${audience.species}`);
@@ -100,7 +100,7 @@ export function writeAudience(audience: Audience): string {
   return parts.join(';');
 }
 
-/** O filtro em palavras ("Gatos · só quem aceita e-mail"), para a lista. */
+/** The filter in words ("Gatos · só quem aceita e-mail"), for the list. */
 export function describeAudience(audience: Audience, unitName: (id: number) => string | undefined): string {
   const parts: string[] = [];
   parts.push(AUDIENCE_SPECIES.find((s) => s.id === audience.species)?.label ?? t('campaigns.audience.allOwners'));

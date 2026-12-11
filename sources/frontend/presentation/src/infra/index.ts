@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A fronteira com o mundo de fora: relógio, HTTP (a conexão com a API e a sessão das ações), armazenamento do
- * navegador e salvar arquivo.
+ * The border with the outside world: clock, HTTP (the connection to the API and the actions' session), browser
+ * storage and saving files.
  */
 export { Clock } from './clock';
 export { FileSaver, type SaveFile } from './files';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Login: abre a sessão e leva ao destino que a guarda recusou (ou à entrada da loja).
+ * Sign-in: opens the session and leads to the destination the guard refused (or to the store's entry).
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { RestError, SessionCreate } from 'petshop-shared-api';
@@ -11,7 +11,7 @@ import { ForgotPasswordKeys } from '../forgot-password/forgot-password.key';
 import { SignInKeys } from './sign-in.key';
 import { SignInScope } from './sign-in.scope';
 
-/** Tela de login. */
+/** Sign-in screen. */
 export class SignInPresenter extends CubePresenter<RootPresenter, SignInScope> {
   constructor(app: RootPresenter) {
     // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
@@ -26,7 +26,7 @@ export class SignInPresenter extends CubePresenter<RootPresenter, SignInScope> {
     if (initialization) {
       this.scope.onSignIn = this.action(this.onSignIn);
       this.scope.onForgot = this.action(this.onForgot);
-      // espelhos da digitação: sem guarda (não criam histórico) e fora do diário (regra 18)
+      // mirrors of the typing: no guard (they create no history) and outside the journal (rule 18)
       this.scope.onSyncLogin = (value) => untracked(() => (this.scope.login = value));
       this.scope.onSyncPassword = (value) => untracked(() => (this.scope.password = value));
     }

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do login.
+ * Scope of sign-in.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
@@ -12,14 +12,14 @@ import { DEMO_PASSWORD, DEMO_USERS, profileLabel } from '../../../../domain/inde
 export class SignInScope extends Scope {
   @observe() login = '';
   @observe() password = '';
-  /** Entrando (o botão espera). */
+  /** Signing in (the button waits). */
   @observe() busy = false;
-  /** Mantido: explica uma falha, e um flip que falha não o leva junto (regra 18). */
+  /** Kept: explains a failure, and a failed flip does not take it along (rule 18). */
   @observe({ kept: true }) error?: string;
-  /** Destino depois de entrar (do endereço). */
+  /** Destination after signing in (from the address). */
   @observe() next?: string;
 
-  /** Espelho da digitação (sem guarda, sem histórico). */
+  /** Mirror of the typing (no guard, no history). */
   onSyncLogin = Scope.SYNC_ACTION_STRING;
   onSyncPassword = Scope.SYNC_ACTION_STRING;
   onSignIn = Scope.ASYNC_ACTION;
@@ -30,7 +30,7 @@ export class SignInScope extends Scope {
     return !this.busy && this.login.trim() !== '' && this.password !== '';
   }
 
-  /** A dica da demonstração: a senha e um usuário de cada perfil. */
+  /** The demo hint: the password and one user of each profile. */
   get demoHint(): string {
     const users = DEMO_USERS.map((user) => `${user.login} (${profileLabel(user.profile).toLowerCase()})`).join(', ');
     return t('account.demoHint', { password: DEMO_PASSWORD, users });

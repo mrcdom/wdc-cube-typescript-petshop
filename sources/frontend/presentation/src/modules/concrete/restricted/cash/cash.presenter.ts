@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/cash` (Caixa): o caixa do dia (abrir, movimentar, fechar) e o histórico dos
- * últimos 30 dias. Os diálogos de sangria e de fechamento leem o caixa daqui e avisam (`refresh`).
+ * Presenter of `/store/cash` (Cash register): the day's register (open, move, close) and the history of the
+ * last 30 days. The withdrawal and closing dialogs read the register from here and notify (`refresh`).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { CashRegisterCreate, CashRegisterQuery, type CashSummary } from 'petshop-shared-api';
@@ -19,20 +19,20 @@ import { CashScope } from './cash.scope';
 import { CashClosingKeys } from './closing/cash-closing.key';
 import { CashWithdrawalKeys } from './withdrawal/cash-withdrawal.key';
 
-/** Os caixas da unidade: os dos últimos 30 dias, ou só o da data. */
+/** The unit's cash registers: those of the last 30 days, or only the one of the date. */
 export async function registersOf(unitId: number, date?: string): Promise<CashSummary[]> {
   return (await new CashRegisterQuery().unit(unitId).date(date).run(apiSession())).registers;
 }
-/** Perfis que operam o caixa (a API recusa os outros). */
+/** Profiles that operate the cash register (the API refuses the others). */
 const OPERATORS = ['manager', 'cashier'];
 
-/** Tela do caixa. */
+/** Cash register screen. */
 export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   private shell?: RestrictedPresenter;
   private pending = 0;
-  /** Unidade e dia do caixa em mãos (no diário: um flip que falha o devolve). */
+  /** Unit and day of the register at hand (in the journal: a failed flip gives it back). */
   private readonly loadedFor = Scope.property(this.scope, '');
-  /** O caixa do dia mostrado, como veio da API. */
+  /** The register of the day shown, as it came from the API. */
   private shown: CashSummary | undefined;
   /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
@@ -67,9 +67,9 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
 
     this.scope.today = todayIso();
     this.scope.date = keys.date;
-    // o mesmo dia (voltando de um diálogo): nada a buscar (regra 17)
+    // the same day (coming back from a dialog): nothing to fetch (rule 17)
     if (this.loadedFor() !== this.signature()) this.afterCommit(() => this.startLoad());
-    else if (this.scope.loading) this.afterCommit(() => this.dropLoad()); // Voltar no meio de outra carga
+    else if (this.scope.loading) this.afterCommit(() => this.dropLoad()); // Back in the middle of another load
     return true;
   }
 
@@ -83,12 +83,12 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     super.release();
   }
 
-  /** O caixa de hoje, se é o mostrado e está aberto (os diálogos operam nele). */
+  /** Today's register, if it is the one shown and it is open (the dialogs operate on it). */
   get openRegister(): CashSummary | undefined {
     return this.scope.isToday && this.shown?.closing === null ? this.shown : undefined;
   }
 
-  /** Quem mudou o caixa (sangria, fechamento) avisa: busca de novo. */
+  /** Whoever changed the register (withdrawal, closing) notifies: fetches again. */
   async refresh(): Promise<void> {
     await this.reload();
   }
@@ -106,14 +106,14 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   }
 
   /**
-   * O dia virou com o caixa aberto na tela: "hoje" passa ao dia novo, e a tela sem data no endereço mostra
-   * o caixa dele. Com um diálogo por cima (sangria, fechamento), nada muda agora: a volta relê o relógio.
+   * The day turned over with the register open on screen: "today" moves to the new day, and the screen with no date in the address shows
+   * that day's register. With a dialog on top (withdrawal, closing), nothing changes now: coming back rereads the clock.
    */
   protected async onNewDay(today: string): Promise<void> {
     if (this.app.lastPlace !== CashKeys.place || today === this.scope.today) return;
     this.scope.today = today;
     if (this.scope.date === today) {
-      this.scope.date = undefined; // a data escolhida virou hoje: sai do endereço
+      this.scope.date = undefined; // the chosen date became today: leaves the address
       this.updateHistory();
     }
     if (this.loadedFor() !== this.signature()) await this.reload();
@@ -167,7 +167,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     return `${this.unitId()}:${this.scope.day}`;
   }
 
-  /** O caixa do dia e o histórico (o dia pode ser mais antigo que o histórico). */
+  /** The day's register and the history (the day may be older than the history). */
   private async fetch(): Promise<{ day: CashSummary | undefined; history: CashSummary[] }> {
     const unitId = this.unitId();
     const day = this.scope.day;
@@ -221,7 +221,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     this.loadedFor(signature);
   }
 
-  /** Descarta a carga em voo (ela era de outro endereço). */
+  /** Discards the load in flight (it was for another address). */
   private dropLoad(): void {
     ++this.pending;
     this.scope.loading = false;

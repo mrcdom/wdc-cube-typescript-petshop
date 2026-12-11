@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/account`: o conceito público da conta (entrar, recuperar a senha).
+ * Keys of `/account`: the public account concept (sign in, recover the password).
  */
 import type { RootPresenter } from '../../root.presenter';
 import { RootKeys } from '../../root.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'co'.
+// No names of its own for now; prefix reserved in the plan: 'co'.
 
 /** Keys of `/account`. */
 export class AccountKeys extends RootKeys {

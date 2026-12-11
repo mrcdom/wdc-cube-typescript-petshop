@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/customers/detail/delete` (Excluir tutor): confirma e exclui. Tutor com
- * atendimentos ou compras não sai (409): a recusa fica no diálogo.
+ * Presenter of `/store/customers/detail/delete` (Delete customer): confirms and deletes. A customer with
+ * visits or purchases does not go (409): the refusal stays in the dialog.
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
@@ -14,10 +14,10 @@ import { CustomerDeleteScope } from './customer-delete.scope';
 import { apiSession } from '../../../../../../infra/index';
 import { CustomerDelete } from 'petshop-shared-api';
 
-/** Perfis que excluem tutores. */
+/** Profiles that delete customers. */
 const DELETERS = ['manager', 'receptionist'];
 
-/** Diálogo excluir tutor. */
+/** Delete customer dialog. */
 export class CustomerDeletePresenter extends CubePresenter<RootPresenter, CustomerDeleteScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
@@ -39,7 +39,7 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CustomerDeleteKeys(this.app, intent);
-    // em toda chamada: quem decide o slot e a ficha é o nível de cima (regra 1)
+    // on every call: the level above decides the slot and the record (rule 1)
     this.dialogSlot = keys.dialogSlot;
     const detail = keys.detail;
     if (initialization) {
@@ -48,13 +48,13 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
       this.scope.allowed = DELETERS.includes(this.app.session?.user.profile ?? '');
     }
     this.scope.customer = keys.customer;
-    // o nome e a contagem de pets vêm da ficha, que já os tem (ou terá: o diálogo lê o que ela mostra)
+    // the name and the pet count come from the record, which already has them (or will: the dialog reads what it shows)
     this.scope.card = detail?.scope;
     this.dialogSlot(this.scope);
     return true;
   }
 
-  /** Volta à ficha, como ela está (keys a partir do estado): cancelar não recarrega nada. */
+  /** Back to the record, as it is (keys from the state): cancelling reloads nothing. */
   protected async onClose(): Promise<void> {
     await new CustomerDetailKeys(this.app).flip();
   }
@@ -66,7 +66,7 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
     this.scope.error = undefined;
     try {
       await new CustomerDelete().id(id).run(apiSession());
-      // a lista do conceito volta com os filtros dela e busca de novo (é outro presenter)
+      // the concept's list comes back with its filters and fetches again (it is another presenter)
       await new CustomerListKeys(this.app).flip();
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 403 || caught.status === 404)) {

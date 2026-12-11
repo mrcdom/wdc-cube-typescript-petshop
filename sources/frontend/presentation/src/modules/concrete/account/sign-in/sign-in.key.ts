@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/account/sign-in` (login).
+ * Keys of `/account/sign-in` (sign-in).
  */
 import type { FlipIntent } from 'wdc-cube';
 import { readNext } from '../../../../domain/index';
@@ -13,7 +13,7 @@ const PREFIX = 'en';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Para onde ir depois de entrar: a intenção recusada pela guarda. */
+  /** Where to go after signing in: the intent refused by the guard. */
   next: `${PREFIX}a`,
 } as const;
 
@@ -24,7 +24,7 @@ export class SignInKeys extends AccountKeys {
     return new SignInPresenter(app);
   });
 
-  /** Destino depois do login: a forma de uma intenção do aplicativo, nunca um endereço de fora. */
+  /** Destination after sign-in: the shape of an application intent, never an outside address. */
   get next(): string | undefined {
     return readNext(this._intent.getParameterAsString(P.next));
   }
@@ -33,7 +33,7 @@ export class SignInKeys extends AccountKeys {
     this._intent.setParameter(P.next, value);
   }
 
-  /** Leva o destino recusado (a intenção inteira, com os parâmetros dela). */
+  /** Carries the refused destination (the whole intent, with its parameters). */
   withNext(refused: FlipIntent | undefined): this {
     if (refused && refused.place !== SignInKeys.place) this.next = readNext(refused.toString());
     return this;

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/cash/closing` (Fechamento do caixa): the place and the names it reads and writes.
+ * Keys of `/store/cash/closing` (Cash register closing): the place and the names it reads and writes.
  */
 import { readStep } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -23,7 +23,7 @@ export class CashClosingKeys extends CashKeys {
     return new CashClosingPresenter(app);
   });
 
-  /** Passo: passo de 1 ao máximo; o padrão (1) fica fora do endereço. */
+  /** Step: from 1 to the maximum; the default (1) stays out of the address. */
   get step(): number {
     return readStep(this._intent.getParameterAsString(P.step), 4);
   }

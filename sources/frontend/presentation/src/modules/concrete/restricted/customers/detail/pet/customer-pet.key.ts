@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/customers/detail/pet`: montagem do genérico pet-record sob a ficha do tutor.
+ * Keys of `/store/customers/detail/pet`: mount of the generic pet-record under the customer record.
  */
 import { readChoice, readId } from '../../../../../../domain/index';
 import { PET_RECORD_TABS, type PetRecordKeys, type PetRecordTab } from '../../../../../generic/pet-record/pet-record.contract';
@@ -16,17 +16,17 @@ const PREFIX = 'cp';
 const P = {
   /** Pet. */
   petId: `${PREFIX}a`,
-  /** Aba da ficha do pet. */
+  /** Tab of the pet record. */
   recordTab: `${PREFIX}b`,
 } as const;
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A linha do pet já em mãos (quem abriu a ficha a passa). */
+  /** The pet row already at hand (whoever opened the record passes it). */
   pet: `${PREFIX}c`,
 } as const;
 
-/** Keys de `/store/customers/detail/pet` (prova o contrato do genérico com `implements`). */
+/** Keys of `/store/customers/detail/pet` (proves the generic contract with `implements`). */
 export class CustomerPetKeys extends CustomerDetailKeys implements PetRecordKeys {
   static override readonly place = CustomerDetailKeys.place.child('pet', async (app: RootPresenter) => {
     const { CustomerPetPresenter } = await import('./customer-pet.presenter');
@@ -42,7 +42,7 @@ export class CustomerPetKeys extends CustomerDetailKeys implements PetRecordKeys
     this._intent.setParameter(P.petId, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`summary`) fica fora do endereço. */
+  /** Tab: closed choice; the default (`summary`) stays out of the address. */
   get recordTab(): PetRecordTab {
     return readChoice(this._intent.getParameterAsString(P.recordTab), PET_RECORD_TABS) ?? PET_RECORD_TABS[0];
   }
@@ -51,7 +51,7 @@ export class CustomerPetKeys extends CustomerDetailKeys implements PetRecordKeys
     this._intent.setParameter(P.recordTab, value !== PET_RECORD_TABS[0] ? value : undefined);
   }
 
-  /** A linha do pet (atributo), quando quem abriu a ficha já a tinha. */
+  /** The pet row (attribute), when whoever opened the record already had it. */
   get pet(): PetRow | undefined {
     return this._intent.attributes.get(A.pet) as PetRow | undefined;
   }

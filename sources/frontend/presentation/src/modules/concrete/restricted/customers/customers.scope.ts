@@ -1,10 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do conceito `/store/customers`: vazio (o conceito não desenha).
+ * Scope of the `/store/customers` concept: empty (the concept does not draw).
  */
 import { Observable, Scope } from 'wdc-cube';
 
-/** Scope do conceito tutores: não é publicado em slot nenhum. */
+/** Scope of the customers concept: not published in any slot. */
 @Observable
 export class CustomersScope extends Scope {}

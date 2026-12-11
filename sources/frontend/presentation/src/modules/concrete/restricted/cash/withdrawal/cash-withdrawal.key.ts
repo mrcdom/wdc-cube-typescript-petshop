@@ -6,7 +6,7 @@
 import type { RootPresenter } from '../../../../root.presenter';
 import { CashKeys } from '../cash.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'cy'.
+// No names of its own for now; prefix reserved in the plan: 'cy'.
 
 /** Keys of `/store/cash/withdrawal`. */
 export class CashWithdrawalKeys extends CashKeys {

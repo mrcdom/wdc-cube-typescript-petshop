@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A tabela de tutores: colunas ordenáveis (o código no endereço e o campo da API, nascidos juntos),
- * o vocabulário da situação e a montagem das linhas (formatação, fora do presenter).
+ * The customers table: sortable columns (the code in the address and the API field, born together),
+ * the situation vocabulary and the assembly of the rows (formatting, outside the presenter).
  */
 import { t } from '../../../../i18n/i18n';
 import { formatCpf, formatDate, formatMoney, formatPhone, type SortTerm } from '../../../../domain/index';
 import type { CustomerRow, CustomerSituation } from 'petshop-shared-api';
 
-/** Colunas que a tabela ordena de fato: código no endereço → campo da API. */
+/** Columns the table actually sorts: code in the address → API field. */
 export const CUSTOMER_SORTS = {
   name: 'name',
   cpf: 'cpf',
@@ -19,10 +19,10 @@ export const CUSTOMER_SORTS = {
   situation: 'situation',
 } as const satisfies Record<string, string>;
 
-/** Código de coluna ordenável (o do endereço e o id da coluna na grade). */
+/** Sortable column code (the address's one and the column id in the grid). */
 export type CustomerSortCode = keyof typeof CUSTOMER_SORTS;
 
-/** A lista permitida de ordenação, que as keys apresentam à guarda. */
+/** The allowed sort list, which the keys present to the guard. */
 export const CUSTOMER_SORT_CODES = Object.keys(CUSTOMER_SORTS) as CustomerSortCode[];
 
 /** Customer situation filter: the URL code is the API situation. */
@@ -31,7 +31,7 @@ export type CustomerStatus = CustomerSituation;
 /** The situation codes, in the filter order. */
 export const CUSTOMER_STATUS_CODES: CustomerStatus[] = ['active', 'inactive', 'debtor'];
 
-/** Rótulo de cada filtro de situação. */
+/** Label of each situation filter. */
 export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
   get active() {
     return t('customers.statuses.active');
@@ -44,7 +44,7 @@ export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
   },
 };
 
-/** Rótulo de cada situação de um tutor. */
+/** Label of each customer situation. */
 export const SITUATION_LABELS: Record<CustomerSituation, string> = {
   get active() {
     return t('customers.situations.active');
@@ -57,15 +57,15 @@ export const SITUATION_LABELS: Record<CustomerSituation, string> = {
   },
 };
 
-/** Linhas por página da lista de tutores. */
+/** Rows per page of the customer list. */
 export const CUSTOMER_PAGE_SIZE = 25 as const;
 
-/** Ordem do endereço → ordem da API (os códigos já passaram pela guarda das keys). */
+/** Order from the address → API order (the codes have already passed the keys' guard). */
 export function customerSortToApi(sort: readonly SortTerm[]): SortTerm[] {
   return sort.map((term) => ({ field: CUSTOMER_SORTS[term.field as CustomerSortCode] ?? term.field, desc: term.desc }));
 }
 
-/** O que a linha mostra, já pronto para leitura. */
+/** What the row shows, already ready for display. */
 export interface CustomerRowFields {
   id: number;
   name: string;
@@ -76,13 +76,13 @@ export interface CustomerRowFields {
   petCount: number;
   situation: CustomerSituation;
   situationLabel: string;
-  /** Centavos (o fiado é negativo). */
+  /** Cents (on-account debt is negative). */
   balance: number;
   balanceLabel: string;
   sinceLabel: string;
 }
 
-/** Campos de leitura de uma linha da API. */
+/** Display fields of an API row. */
 export function customerRowFields(row: CustomerRow): CustomerRowFields {
   return {
     id: row.id,

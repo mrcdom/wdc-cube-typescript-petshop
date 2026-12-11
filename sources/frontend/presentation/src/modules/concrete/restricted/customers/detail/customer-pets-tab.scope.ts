@@ -1,13 +1,13 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da aba "Pets" da ficha do tutor: a faixa de cartões dos pets.
+ * Scope of the "Pets" tab of the customer record: the strip of pet cards.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { PetCardScope } from '../../pets/pet-card.scope';
 
-/** Aba "Pets". */
+/** "Pets" tab. */
 @Observable
 export class CustomerPetsTabScope extends Scope {
   @observe() pets: PetCardScope[] = [];
@@ -16,9 +16,9 @@ export class CustomerPetsTabScope extends Scope {
   /** O perfil pode cadastrar pets. */
   @observe() canCreate = false;
 
-  /** Cadastra um pet para o tutor. */
+  /** Registers a pet for the customer. */
   onNew = Scope.ASYNC_ACTION;
-  /** Tenta de novo, depois de uma falha. */
+  /** Tries again, after a failure. */
   onRetry = Scope.ASYNC_ACTION;
 
   /** "3 pets". */

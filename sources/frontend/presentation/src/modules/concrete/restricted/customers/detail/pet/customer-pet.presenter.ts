@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Montagem do pet-record sob a ficha do tutor: desenha-se no slot que a ficha oferece, cadastra pets
- * já com o tutor da ficha e avisa a ficha quando salva (ela recarrega a aba de pets).
+ * Mount of the pet-record under the customer record: draws itself in the slot the record offers, registers pets
+ * already with the record's customer and notifies the record when it saves (it reloads the pets tab).
  */
 import { t } from '../../../../../../i18n/i18n';
 import { PetRecordPresenter } from '../../../../../generic/pet-record/pet-record.presenter';
@@ -16,17 +16,17 @@ const MOUNT: PetRecordMount = {
   },
   keys: (app, intent) => new CustomerPetKeys(app, intent),
   back: async (app) => {
-    // de volta à ficha do tutor, na aba de pets (de onde se abre um pet)
+    // back to the customer record, on the pets tab (where a pet is opened from)
     const keys = new CustomerDetailKeys(app);
     keys.tab = 'pets';
     await keys.flip();
   },
   customerOf: (app, intent) => new CustomerPetKeys(app, intent).customer,
   hostOf: (app, intent) => new CustomerPetKeys(app, intent).detail,
-  openCustomer: undefined, // a ficha do tutor já está em volta
+  openCustomer: undefined, // the customer record is already around
 };
 
-/** Ficha do pet aberta da ficha do tutor. */
+/** Pet record opened from the customer record. */
 export class CustomerPetPresenter extends PetRecordPresenter {
   protected override get mount(): PetRecordMount {
     return MOUNT;

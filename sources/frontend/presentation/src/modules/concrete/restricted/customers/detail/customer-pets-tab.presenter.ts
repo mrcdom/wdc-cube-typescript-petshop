@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Pets" da ficha do tutor: os pets em cartões; abrir um leva à ficha do pet DENTRO da ficha do
- * tutor (`ficha/pet`, montagem do genérico). Quem salva um pet avisa a ficha (`refresh`), que avisa
- * esta aba; voltar sem salvar não recarrega (regra 17).
+ * "Pets" tab of the customer record: the pets as cards; opening one leads to the pet record INSIDE the
+ * customer record (`detail/pet`, mount of the generic one). Whoever saves a pet notifies the record (`refresh`), which notifies
+ * this tab; going back without saving does not reload (rule 17).
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -17,17 +17,17 @@ import { CustomerPetKeys } from './pet/customer-pet.key';
 import { apiSession } from '../../../../../infra/index';
 import { CustomerPetQuery, type CustomerRow, type PetRow } from 'petshop-shared-api';
 
-/** Perfis que cadastram pets. */
+/** Profiles that register pets. */
 const WRITERS = ['manager', 'receptionist', 'veterinarian'];
 
-/** Aba "Pets". */
+/** "Pets" tab. */
 export class CustomerPetsTabPresenter
   extends ChildPresenter<CustomerDetailPresenter, CustomerPetsTabScope>
   implements CustomerTabPresenter<CustomerPetsTabScope>
 {
   /** Request ticket: only counts up (rule 6). */
   private pending = 0;
-  /** De qual tutor são os cartões em mãos (ou em curso). */
+  /** Which customer the cards at hand (or in progress) belong to. */
   private loadedFor: number | undefined;
 
   constructor(owner: CustomerDetailPresenter) {
@@ -43,7 +43,7 @@ export class CustomerPetsTabPresenter
   async applyParameters(keys: CustomerDetailKeys, initialization: boolean): Promise<void> {
     if (initialization) this.scope.canCreate = WRITERS.includes(this.owner.app.session?.user.profile ?? '');
     const customerId = keys.customer;
-    if (customerId === undefined || customerId === this.loadedFor) return; // o mesmo tutor: nada a buscar
+    if (customerId === undefined || customerId === this.loadedFor) return; // the same customer: nothing to fetch
     this.afterCommit(() => {
       const token = this.begin(customerId);
       return this.deliver(
@@ -62,10 +62,10 @@ export class CustomerPetsTabPresenter
   }
 
   showCustomer(_row: CustomerRow): void {
-    // os pets vêm do próprio pedido
+    // the pets come from their own request
   }
 
-  /** Recarrega os pets (chamado de dentro de uma ação: escreve direto, regra 19). */
+  /** Reloads the pets (called from inside an action: writes directly, rule 19). */
   async refresh(): Promise<void> {
     const customerId = this.loadedFor ?? this.owner.customerId;
     if (customerId === undefined) return;
@@ -78,7 +78,7 @@ export class CustomerPetsTabPresenter
   }
 
   override release(): void {
-    this.pending++; // a resposta de um pedido em curso fica quieta
+    this.pending++; // the response of a request in progress stays quiet
     super.release();
   }
 
@@ -117,7 +117,7 @@ export class CustomerPetsTabPresenter
 
   private async onNew(): Promise<void> {
     const keys = new CustomerPetKeys(this.owner.app);
-    keys.petId = undefined; // sem pet: o cadastro de um novo, já com o tutor da ficha
+    keys.petId = undefined; // no pet: registering a new one, already with the record's customer
     keys.recordTab = undefined;
     await keys.flip();
   }

@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/customers/list` (Tutores): the place and the names it reads and writes.
+ * Keys of `/store/customers/list` (Customers): the place and the names it reads and writes.
  */
 import type { RootPresenter } from '../../../../root.presenter';
 import { CustomersKeys } from '../customers.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'cq'.
+// No names of its own for now; prefix reserved in the plan: 'cq'.
 
 /** Keys of `/store/customers/list`. */
 export class CustomerListKeys extends CustomersKeys {

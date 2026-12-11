@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Recuperar a senha: pede à API (que sempre aceita, na demonstração) e avisa.
+ * Password recovery: asks the API (which always accepts, in the demo) and notifies.
  */
 import { t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -12,7 +12,7 @@ import { SignInKeys } from '../sign-in/sign-in.key';
 import { ForgotPasswordKeys } from './forgot-password.key';
 import { ForgotPasswordScope } from './forgot-password.scope';
 
-/** Tela de recuperação de senha. */
+/** Password recovery screen. */
 export class ForgotPasswordPresenter extends CubePresenter<RootPresenter, ForgotPasswordScope> {
   constructor(app: RootPresenter) {
     // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts

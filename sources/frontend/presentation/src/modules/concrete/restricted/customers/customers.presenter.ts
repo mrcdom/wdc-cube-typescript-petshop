@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter do conceito `/store/customers`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
+ * Presenter of the `/store/customers` concept: owner of the parameters of the list and the record, siblings (concept pattern). Does not draw.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { type SortTerm } from '../../../../domain/index';
@@ -19,11 +19,11 @@ export interface CustomersWhere {
   page: number;
   /** Order. */
   sort: SortTerm[];
-  /** Situação. */
+  /** Situation. */
   status: CustomerStatus | undefined;
 }
 
-/** Conceito tutores: guarda, checa a seção e leva à lista quando é o fim do caminho. */
+/** Customers concept: guards, checks the section and leads to the list when it is the end of the path. */
 export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersScope> {
   // In a Scope.property: a failed flip gives the value back (rule 18).
   private readonly at = Scope.property<CustomersWhere>(this.scope, { search: undefined, page: 1, sort: [], status: undefined });

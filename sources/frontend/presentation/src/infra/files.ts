@@ -1,28 +1,28 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Salvar arquivo: o conteúdo é montado pela apresentação (testável sem navegador); salvar é da
- * plataforma, instalado pelo renderer na partida (regra 14).
+ * Saving a file: the content is built by the presentation (testable without a browser); saving belongs to the
+ * platform, installed by the renderer at startup (rule 14).
  */
 
-/** Função que entrega o arquivo ao usuário. */
+/** Function that hands the file to the user. */
 export type SaveFile = (name: string, content: Blob) => void;
 
-/** Serviço "salvar arquivo". */
+/** "Save file" service. */
 export class FileSaver {
-  /** A instância usada pelos presenters. */
+  /** The instance used by the presenters. */
   static readonly INSTANCE = new FileSaver();
 
   #save: SaveFile | undefined;
 
-  /** Instala a função da plataforma (o renderer, na partida; o teste, um dublê). */
+  /** Installs the platform function (the renderer, at startup; the test, a test double). */
   install(save: SaveFile): void {
     this.#save = save;
   }
 
-  /** Entrega o arquivo. Sem função instalada, falha. */
+  /** Hands over the file. With no function installed, fails. */
   save(name: string, content: Blob): void {
-    if (!this.#save) throw new Error('Nenhum serviço de salvar arquivo instalado.');
+    if (!this.#save) throw new Error('No save-file service installed.');
     this.#save(name, content);
   }
 }

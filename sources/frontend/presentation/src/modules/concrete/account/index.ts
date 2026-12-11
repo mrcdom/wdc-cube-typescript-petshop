@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da conta (login e recuperação de senha).
+ * Public surface of the account (sign-in and password recovery).
  */
 export { AccountKeys } from './account.key';
 export { AccountPresenter } from './account.presenter';

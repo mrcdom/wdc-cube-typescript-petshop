@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da recuperação de senha.
+ * Scope of password recovery.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 
@@ -10,7 +10,7 @@ import { Observable, observe, Scope } from 'wdc-cube';
 export class ForgotPasswordScope extends Scope {
   @observe() login = '';
   @observe() busy = false;
-  /** Mantido: o aviso de envio sobrevive a um flip que falhe. */
+  /** Kept: the sent notice survives a failed flip. */
   @observe({ kept: true }) message?: string;
 
   onSyncLogin = Scope.SYNC_ACTION_STRING;
