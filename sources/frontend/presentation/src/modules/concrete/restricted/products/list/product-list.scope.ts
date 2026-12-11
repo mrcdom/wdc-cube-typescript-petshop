@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/products/list`: filtros (árvore de categorias, tags, faixa de preço, estoque,
- * busca) e a grade de produtos do servidor, no modo controlado (a consulta é do presenter).
+ * Scope of `/store/products/list`: filters (category tree, tags, price range, stock,
+ * search) and the server's product grid, in controlled mode (the query belongs to the presenter).
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -19,67 +19,67 @@ import {
 } from '../catalog-format';
 import type { ProductGridRow } from '../products-table';
 
-/** Uma categoria na árvore de filtro. */
+/** A category in the filter tree. */
 export interface CategoryOption {
   id: number;
   parentId: number | null;
   name: string;
-  /** Produtos da categoria e das descendentes. */
+  /** Products of the category and its descendants. */
   count: number;
 }
 
-/** Uma tag na nuvem de filtro. */
+/** A tag in the filter cloud. */
 export interface TagOption {
   tag: string;
   label: string;
   count: number;
-  /** Está no filtro. */
+  /** Is in the filter. */
   selected: boolean;
 }
 
-/** Um filtro em uso (o "chip" que se tira com um clique). */
+/** A filter in use (the "chip" removed with a click). */
 export interface ActiveFilter {
-  /** `search`, `category`, `price`, `stock` ou `tag:<código>`. */
+  /** `search`, `category`, `price`, `stock` or `tag:<code>`. */
   id: string;
   label: string;
 }
 
-/** Tela da lista de produtos. */
+/** Product list screen. */
 @Observable
 export class ProductListScope extends Scope {
-  /** Carregando a página da grade. */
+  /** Loading the grid page. */
   @observe() loading = false;
-  /** Falha da última carga (a grade fica com o que tinha). */
+  /** Failure of the last load (the grid keeps what it had). */
   @observe() error?: string;
-  /** As linhas da página. */
+  /** The rows of the page. */
   @observe() rows: ProductGridRow[] = [];
-  /** Total de produtos que atendem aos filtros. */
+  /** Total of products matching the filters. */
   @observe() total = 0;
-  /** A consulta da grade (ordem e página), do endereço. */
+  /** The grid query (order and page), from the address. */
   @observe() query: GridQuery = gridQueryOf(1, 25, []);
 
-  /** Texto digitado na busca (espelho da digitação). */
+  /** Text typed in the search (mirror of the typing). */
   @observe() searchText = '';
-  /** Busca aplicada (do endereço). */
+  /** Applied search (from the address). */
   @observe() search?: string;
-  /** Categoria escolhida (do endereço). */
+  /** Chosen category (from the address). */
   @observe() category?: number;
-  /** As categorias, para a árvore. */
+  /** The categories, for the tree. */
   @observe() categories: CategoryOption[] = [];
-  /** As tags, para a nuvem. */
+  /** The tags, for the cloud. */
   @observe() tags: TagOption[] = [];
-  /** Tags escolhidas (do endereço). */
+  /** Chosen tags (from the address). */
   @observe() selectedTags: string[] = [];
-  /** Faixa de preço (do endereço), em reais. */
+  /** Price range (from the address), in reais. */
   @observe() price?: NumberRange;
-  /** Situação do estoque (do endereço). */
+  /** Stock status (from the address). */
   @observe() stock?: StockFilter;
-  /** Nome da unidade cujo estoque a grade mostra. */
+  /** Name of the unit whose stock the grid shows. */
   @observe() unitName = '';
 
-  /** Os filtros de estoque, na ordem da escolha. */
+  /** The stock filters, in the choice's order. */
   readonly stockChoices = STOCK_FILTERS;
-  /** Limites da faixa de preço. */
+  /** Limits of the price range. */
   readonly priceBounds = PRICE_BOUNDS;
 
   onSyncSearch = Scope.SYNC_ACTION_STRING;
@@ -87,15 +87,15 @@ export class ProductListScope extends Scope {
   onSearch = Scope.ASYNC_ACTION;
   onSelectCategory = Scope.ASYNC_ACTION_ONE<number | undefined>();
   onToggleTag = Scope.ASYNC_ACTION_STRING;
-  /** Faixa de preço; a faixa inteira (ou `undefined`) tira o filtro. */
+  /** Price range; the full range (or `undefined`) removes the filter. */
   onPriceRange = Scope.ASYNC_ACTION_ONE<NumberRange | undefined>();
   onStockFilter = Scope.ASYNC_ACTION_ONE<StockFilter | undefined>();
-  /** Tira um filtro em uso (`ActiveFilter.id`). */
+  /** Removes a filter in use (`ActiveFilter.id`). */
   onRemoveFilter = Scope.ASYNC_ACTION_STRING;
   onClearFilters = Scope.ASYNC_ACTION;
-  /** Pedido da grade (ordem, página, linhas por página). */
+  /** Grid request (order, page, rows per page). */
   onQuery = Scope.ASYNC_ACTION_ONE<GridQuery>();
-  /** Abre a ficha do produto. */
+  /** Opens the product record. */
   onOpen = Scope.ASYNC_ACTION_NUMBER;
   onNew = Scope.ASYNC_ACTION;
   onImport = Scope.ASYNC_ACTION;
@@ -107,7 +107,7 @@ export class ProductListScope extends Scope {
     return t('products.count', { count: this.total, qty: formatQuantity(this.total) });
   }
 
-  /** Nome da categoria escolhida, com o caminho. */
+  /** Name of the chosen category, with the path. */
   get categoryLabel(): string {
     const names: string[] = [];
     let current = this.categories.find((c) => c.id === this.category);
@@ -119,7 +119,7 @@ export class ProductListScope extends Scope {
     return names.join(' › ');
   }
 
-  /** Os filtros em uso, para os chips. */
+  /** The filters in use, for the chips. */
   get activeFilters(): ActiveFilter[] {
     const list: ActiveFilter[] = [];
     if (this.search) list.push({ id: 'search', label: `“${this.search}”` });
@@ -133,27 +133,27 @@ export class ProductListScope extends Scope {
     return list;
   }
 
-  /** Há filtro avançado (preço ou estoque): o painel deles começa aberto. */
+  /** There is an advanced filter (price or stock): their panel starts open. */
   get hasAdvancedFilters(): boolean {
     return !!this.price || !!this.stock;
   }
 
-  /** Posição do filtro de estoque na escolha (0 = todos). */
+  /** Position of the stock filter in the choice (0 = all). */
   get stockIndex(): number {
     return this.stock ? STOCK_FILTERS.indexOf(this.stock) + 1 : 0;
   }
 
-  /** Rótulos da escolha de estoque (o primeiro é "todos"). */
+  /** Labels of the stock choice (the first one is "all"). */
   get stockLabels(): string[] {
     return [t('products.list.all'), ...STOCK_FILTERS.map((filter) => STOCK_FILTER_LABELS[filter])];
   }
 
-  /** A faixa mostrada (a escolhida ou a inteira). */
+  /** The range shown (the chosen one or the full one). */
   get priceShown(): NumberRange {
     return this.price ?? PRICE_BOUNDS;
   }
 
-  /** A faixa mostrada para leitura, escrita como no chip do filtro ("R$ 10,00 a R$ 80,00"). */
+  /** The range shown for display, written as in the filter chip ("R$ 10,00 a R$ 80,00"). */
   get priceShownLabel(): string {
     return formatPriceRange(this.priceShown);
   }

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Auxiliares das abas de Relatórios: a carga do relatório e a formatação (percentual, contagem, dia e árvore).
+ * Helpers of the Reports tabs: loading the report and the formatting (percentage, count, day and tree).
  */
 import { ReportGet, type ReportName, type ReportTree } from 'petshop-shared-api';
 import type { Period } from '../../../../components/period-picker/period';
@@ -10,8 +10,8 @@ import { apiSession } from '../../../../infra/index';
 import { type ChartNode } from './report-tab.scope';
 
 /**
- * O relatório `name` da unidade no período (`unit` nulo: todas as unidades do usuário, a rede); `product`: o centro
- * de `bought-together`. A forma `T` vem do nome.
+ * The report `name` of the unit in the period (`unit` null: all the user's units, the network); `product`: the center
+ * of `bought-together`. The shape `T` comes from the name.
  */
 export async function loadReport<T>(name: ReportName, unit: number | null, period: Period, product?: number): Promise<T> {
   const action = new ReportGet().name(name).unit(unit).period(period);
@@ -19,12 +19,12 @@ export async function loadReport<T>(name: ReportName, unit: number | null, perio
   return (await action.run(apiSession())).report as T;
 }
 export const percent = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : '0%');
-/** Contagem com o substantivo no plural do idioma. */
+/** Count with the noun in the language's plural. */
 export const count = (n: number, what: 'sales' | 'pets' | 'referrals' | 'owners' | 'people') => t(`reports.count.${what}`, { count: n });
-/** Dia e mês curtos do idioma (`04/12`, `12/04`). */
+/** The language's short day and month (`04/12`, `12/04`). */
 export const dayMonth = (iso: string) => I18n.INSTANCE.date(iso, { day: '2-digit', month: '2-digit' });
 
-/** Converte a árvore da API, com a dica de cada nó (`format` escreve o valor). */
+/** Converts the API tree, with each node's tooltip (`format` writes the value). */
 export function chartTree(node: ReportTree, format: (value: number) => string, total = node.value): ChartNode {
   return {
     id: node.id,

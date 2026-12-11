@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba Vendas dos Relatórios.
+ * Sales tab of the Reports.
  */
 import { type TableReport } from 'petshop-shared-api';
 import { formatMoney } from '../../../../domain/index';
@@ -12,7 +12,7 @@ import { SALES_METRICS } from './tabs';
 import { loadReport, percent, count, dayMonth } from './report-tab.helpers';
 import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 
-/** Aba Vendas. */
+/** Sales tab. */
 export class SalesTab extends ReportTabPresenter<SalesReportScope> {
   constructor(owner: ReportsPresenter) {
     super(owner, () => new SalesReportScope());
@@ -22,7 +22,7 @@ export class SalesTab extends ReportTabPresenter<SalesReportScope> {
     scope.onMetric = this.action(async (metric: string) => {
       const known = SALES_METRICS.find((m) => m === metric);
       if (!known || known === this.scope.metric) return;
-      this.scope.metric = known; // os dois valores já estão em mãos: só a escolha muda
+      this.scope.metric = known; // both values are already at hand: only the choice changes
       this.refillSellers();
       this.updateHistory();
     });
@@ -42,7 +42,7 @@ export class SalesTab extends ReportTabPresenter<SalesReportScope> {
 
   protected async fetch({ unit, period }: TabContext) {
     return Promise.all([
-      // a comparação entre unidades é da rede toda
+      // the comparison between units is network-wide
       loadReport<TableReport>('sales-by-unit', null, period),
       loadReport<TableReport<{ label: string; value: number }>>('sales-by-method', unit, period),
       loadReport<TableReport<{ seller: string; value: number; count: number }>>('sales-by-seller', unit, period),
@@ -55,7 +55,7 @@ export class SalesTab extends ReportTabPresenter<SalesReportScope> {
     this.scope.series = series;
     this.scope.rows = byUnit.rows.map((row) => {
       const line: Record<string, number | string> = { label: dayMonth(String(row['date'])) };
-      for (const s of series) line[s.key] = Number(row[s.key]) / 100; // em reais
+      for (const s of series) line[s.key] = Number(row[s.key]) / 100; // in reais
       return line;
     });
     const total = byMethod.rows.reduce((sum, row) => sum + row.value, 0);

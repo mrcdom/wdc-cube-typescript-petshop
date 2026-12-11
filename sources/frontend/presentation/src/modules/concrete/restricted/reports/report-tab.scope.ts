@@ -1,80 +1,80 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scopes das abas de Relatórios (filhos dedicados). Os números chegam crus (para os gráficos fazerem as
- * contas) e, ao lado, o texto de leitura já formatado (dicas, totais).
+ * Scopes of the Reports tabs (dedicated children). The numbers arrive raw (for the charts to do the
+ * math) and, alongside, the display text already formatted (tooltips, totals).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
 import type { MapMetric, SalesMetric } from './tabs';
 
-/** Base das abas: espera e falha da carga. */
+/** Base of the tabs: waiting and load failure. */
 @Observable
 export abstract class ReportTabScope extends Scope {
   /** Esperando o servidor. */
   @observe() loading = true;
-  /** Já chegou a primeira carga (as seguintes não apagam o gráfico: o dado novo entra no lugar). */
+  /** The first load already arrived (the following ones do not erase the chart: the new data takes its place). */
   @observe() ready = false;
-  /** Falha da última carga. */
+  /** Failure of the last load. */
   @observe() error = '';
 
   onRetry = Scope.ASYNC_ACTION;
 }
 
-/** Nó de árvore pronto para o gráfico: valor cru e a dica de leitura. */
+/** Tree node ready for the chart: raw value and the display tooltip. */
 export interface ChartNode {
   id: string;
   name: string;
-  /** Centavos ou contagem, conforme a aba. */
+  /** Cents or count, depending on the tab. */
   value: number;
-  /** O valor para leitura ("R$ 12.345,00" ou "1.234 pets"). */
+  /** The value for display ("R$ 12.345,00" or "1.234 pets"). */
   valueLabel: string;
-  /** A participação no total ("18%"). */
+  /** The share of the total ("18%"). */
   shareLabel: string;
   /** "Rações: R$ 12.345,00 (18%)". */
   hint: string;
   children: ChartNode[];
 }
 
-/** Uma série de linha (unidade). */
+/** A line series (unit). */
 export interface ChartSeries {
-  /** Campo na linha. */
+  /** Field in the row. */
   key: string;
-  /** Nome na legenda. */
+  /** Name in the legend. */
   name: string;
 }
 
-/** Uma fatia/barra com valor cru e texto. */
+/** A slice/bar with raw value and text. */
 export interface ChartSlice {
   label: string;
-  /** Valor cru (centavos ou contagem). */
+  /** Raw value (cents or count). */
   value: number;
-  /** Texto de leitura do valor. */
+  /** Display text of the value. */
   valueLabel: string;
 }
 
-/** Aba Vendas: por unidade no tempo, por forma de pagamento, por vendedor. */
+/** Sales tab: per unit over time, per payment method, per seller. */
 @Observable
 export class SalesReportScope extends ReportTabScope {
-  /** Séries (uma por unidade). */
+  /** Series (one per unit). */
   @observe() series: ChartSeries[] = [];
-  /** Linhas do gráfico: `label` (dia) e, por série, o valor em reais. */
+  /** Chart rows: `label` (day) and, per series, the value in reais. */
   @observe() rows: Record<string, number | string>[] = [];
-  /** Formas de pagamento. */
+  /** Payment methods. */
   @observe() methods: ChartSlice[] = [];
-  /** Vendedores (o valor segue a métrica). */
+  /** Sellers (the value follows the metric). */
   @observe() sellers: ChartSlice[] = [];
-  /** Métrica do ranking de vendedores (do endereço). */
+  /** Metric of the sellers ranking (from the address). */
   @observe() metric: SalesMetric = 'revenue';
-  /** Total do período, para leitura. */
+  /** Total of the period, for display. */
   @observe() totalLabel = '';
 
   onMetric = Scope.ASYNC_ACTION_STRING;
 }
 
-/** Um estado do mapa. */
+/** A state of the map. */
 export interface StateRow {
-  /** Id do mapa (`BR-SP`). */
+  /** Map id (`BR-SP`). */
   id: string;
   state: string;
   customers: number;
@@ -83,7 +83,7 @@ export interface StateRow {
   revenueLabel: string;
 }
 
-/** Aba Unidades: tutores e faturamento por estado, no mapa do Brasil. */
+/** Units tab: customers and revenue per state, on the map of Brazil. */
 @Observable
 export class UnitsReportScope extends ReportTabScope {
   @observe() states: StateRow[] = [];
@@ -91,33 +91,33 @@ export class UnitsReportScope extends ReportTabScope {
 
   onMetric = Scope.ASYNC_ACTION_STRING;
 
-  /** Nome da métrica, para a legenda. */
+  /** Name of the metric, for the legend. */
   get metricLabel(): string {
     return this.metric === 'customers' ? t('reports.units.customers') : t('reports.units.revenueInPeriod');
   }
 }
 
-/** Aba com uma árvore (catálogo, estoque, pets). */
+/** Tab with a tree (catalog, stock, pets). */
 @Observable
 export class TreeReportScope extends ReportTabScope {
   @observe() tree?: ChartNode;
-  /** Total da raiz, para leitura. */
+  /** Total of the root, for display. */
   @observe() totalLabel = '';
-  /** Explicação do gráfico. */
+  /** Explanation of the chart. */
   @observe() caption = '';
-  /** Qual gráfico (a view escolhe o widget). */
+  /** Which chart (the view picks the widget). */
   @observe() kind: 'catalog' | 'stock' | 'pets' = 'catalog';
 }
 
-/** Uma semana dos atendimentos por categoria. */
+/** A week of visits per category. */
 export interface WeekRow {
-  /** Rótulo (`DD/MM`, a segunda-feira). */
+  /** Label (`DD/MM`, the Monday). */
   label: string;
-  /** Contagem por categoria, na ordem de `categories`. */
+  /** Count per category, in the order of `categories`. */
   values: number[];
 }
 
-/** Aba Serviços: receita categoria → serviço → porte e atendimentos por semana. */
+/** Services tab: revenue category → service → size and visits per week. */
 @Observable
 export class ServicesReportScope extends ReportTabScope {
   @observe() revenue?: ChartNode;
@@ -126,7 +126,7 @@ export class ServicesReportScope extends ReportTabScope {
   @observe() totalLabel = '';
 }
 
-/** Nó do grafo de indicações. */
+/** Node of the referrals graph. */
 export interface ReferralNode {
   id: number;
   name: string;
@@ -135,33 +135,33 @@ export interface ReferralNode {
   targets: number[];
 }
 
-/** Aba Indicações: quem indicou quem. */
+/** Referrals tab: who referred whom. */
 @Observable
 export class ReferralsReportScope extends ReportTabScope {
   @observe() nodes: ReferralNode[] = [];
-  /** Os que mais indicaram, para leitura ("Ana Souza: 4"). */
+  /** Those who referred the most, for display ("Ana Souza: 4"). */
   @observe() top: string[] = [];
   @observe() summary = '';
 }
 
-/** Nó do grafo de "comprados juntos". */
+/** Node of the "bought together" graph. */
 export interface BasketNode {
   id: number;
   name: string;
-  /** Nome curto (até quatro palavras), para o rótulo no grafo. */
+  /** Short name (up to four words), for the label in the graph. */
   shortName: string;
   center: boolean;
-  /** Vendas em que saiu junto com o do centro (0 no centro). */
+  /** Sales in which it went together with the center one (0 at the center). */
   weight: number;
 }
 
-/** Aba Comprados juntos: o produto do centro e os que saem com ele. */
+/** Bought together tab: the center product and those that go with it. */
 @Observable
 export class BasketReportScope extends ReportTabScope {
   @observe() nodes: BasketNode[] = [];
-  /** Nome do produto do centro. */
+  /** Name of the center product. */
   @observe() centerName = '';
 
-  /** Põe outro produto (pelo id) no centro. */
+  /** Puts another product (by id) at the center. */
   onCenter = Scope.ASYNC_ACTION_NUMBER;
 }

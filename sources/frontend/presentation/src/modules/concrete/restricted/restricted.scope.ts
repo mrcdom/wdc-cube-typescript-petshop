@@ -1,61 +1,61 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scopes da casca da loja: cabeçalho (usuário, unidade), menu de seções e o corpo.
+ * Scopes of the store's shell: header (user, unit), sections menu and the body.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 
-/** Item do menu de seções. */
+/** Item of the sections menu. */
 @Observable
 export class NavItemScope extends Scope {
   @observe() label = '';
-  /** Nome do ícone (o renderer desenha). */
+  /** Icon name (the renderer draws it). */
   @observe() icon = '';
-  /** A seção à mostra. */
+  /** The section on show. */
   @observe() current = false;
 
   onSelect = Scope.ASYNC_ACTION;
 }
 
-/** Opção do seletor de unidade. */
+/** Option of the unit picker. */
 export interface UnitOption {
-  /** Id da unidade. */
+  /** Unit id. */
   id: number;
-  /** Rótulo ("São Paulo (SP)"). */
+  /** Label ("São Paulo (SP)"). */
   label: string;
 }
 
-/** A casca da loja. */
+/** The store's shell. */
 @Observable
 export class RestrictedScope extends Scope {
   @observe() userName = '';
   @observe() userInitials = '';
-  /** Matiz do avatar (0–359). */
+  /** Avatar hue (0–359). */
   @observe() userHue = 0;
   @observe() profileLabel = '';
-  /** Unidades do usuário. */
+  /** The user's units. */
   @observe() units: UnitOption[] = [];
-  /** Unidade em que se trabalha. */
+  /** Unit being worked in. */
   @observe() unitId = 0;
-  /** Menu de seções (só as do perfil). */
+  /** Sections menu (only the profile's). */
   @observe() menu: NavItemScope[] = [];
-  /** A tela da seção. */
+  /** The section's screen. */
   @observe() body?: Scope;
-  /** Menu de seções aberto (ícones e nomes) ou recolhido (só ícones); preferência guardada no navegador. */
+  /** Sections menu open (icons and names) or collapsed (icons only); a preference stored in the browser. */
   @observe() menuExpanded = true;
 
   onSelectUnit = Scope.ASYNC_ACTION_NUMBER;
   onSignOut = Scope.ASYNC_ACTION;
   onOpenTour = Scope.ASYNC_ACTION;
-  /** Abre ou recolhe o menu de seções. */
+  /** Opens or collapses the sections menu. */
   onToggleMenu = Scope.ASYNC_ACTION;
 
-  /** Quem está, para leitura ("Ana Ribeiro · Gerente"). */
+  /** Who is here, for display ("Ana Ribeiro · Gerente"). */
   get userLabel(): string {
     return `${this.userName} · ${this.profileLabel}`;
   }
 
-  /** Posição da unidade atual em `units` (o seletor trabalha por posição). */
+  /** Position of the current unit in `units` (the picker works by position). */
   get unitIndex(): number {
     return this.units.findIndex((unit) => unit.id === this.unitId);
   }

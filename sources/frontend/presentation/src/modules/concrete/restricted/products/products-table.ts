@@ -1,17 +1,17 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A tabela de produtos: as colunas que o servidor ordena (a lista permitida do endereço nasce aqui,
- * junto das colunas) e a montagem das linhas da grade.
+ * The products table: the columns the server sorts (the address's allowed list is born here,
+ * together with the columns) and the assembly of the grid rows.
  */
 import { formatMoney } from '../../../../domain/index';
 import { formatQuantity, STOCK_STATUS_LABELS } from './catalog-format';
 import type { ProductRow, StockStatus } from './products.types';
 
-/** Campos que a grade de produtos ordena (os mesmos nomes da API). */
+/** Fields the product grid sorts (the same names as the API). */
 export const PRODUCT_SORT_FIELDS = ['sku', 'name', 'categoryName', 'price', 'cost', 'stock', 'supplierName', 'active'] as const;
 
-/** Linha da grade de produtos: dados crus (para ordenar e somar) e textos prontos. */
+/** Product grid row: raw data (for sorting and adding up) and ready texts. */
 export interface ProductGridRow {
   id: number;
   sku: string;
@@ -34,7 +34,7 @@ export interface ProductGridRow {
   tags: string;
 }
 
-/** A linha da grade para um produto. */
+/** The grid row for a product. */
 export function productGridRow(item: ProductRow, imageUrl: string): ProductGridRow {
   return {
     id: item.id,

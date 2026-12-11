@@ -1,18 +1,18 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * As abas de Relatórios (o vocabulário do endereço) e as escolhas fechadas de cada uma.
+ * The Reports tabs (the address vocabulary) and the closed choices of each one.
  */
 import { t } from '../../../../i18n/i18n';
 import type { Period } from '../../../../components/period-picker/period';
 
-/** Ids das abas, na ordem da barra. */
+/** Tab ids, in the bar's order. */
 export const REPORT_TABS = ['sales', 'units', 'services', 'pets', 'catalog', 'stock', 'referrals', 'basket'] as const;
 
-/** Aba de relatório. */
+/** Report tab. */
 export type ReportTab = (typeof REPORT_TABS)[number];
 
-/** Nome de cada aba. */
+/** Name of each tab. */
 export const REPORT_TAB_LABELS: Record<ReportTab, string> = {
   get sales() {
     return t('reports.tabs.sales');
@@ -40,18 +40,18 @@ export const REPORT_TAB_LABELS: Record<ReportTab, string> = {
   },
 };
 
-/** Aba de quem não escolheu. */
+/** Tab for whoever did not choose. */
 export const DEFAULT_TAB: ReportTab = 'sales';
 
-/** Período de quem não escolheu. */
+/** Period for whoever did not choose. */
 export const DEFAULT_REPORT_PERIOD: Period = '30d';
 
-/** Métrica do ranking de vendedores (aba Vendas). */
+/** Metric of the sellers ranking (Sales tab). */
 export const SALES_METRICS = ['revenue', 'sales'] as const;
-/** Métrica do ranking de vendedores. */
+/** Metric of the sellers ranking. */
 export type SalesMetric = (typeof SALES_METRICS)[number];
 
-/** Métrica do mapa (aba Unidades). */
+/** Map metric (Units tab). */
 export const MAP_METRICS = ['revenue', 'customers'] as const;
-/** Métrica do mapa. */
+/** Map metric. */
 export type MapMetric = (typeof MAP_METRICS)[number];

@@ -37,13 +37,13 @@ const P = {
   category: `${PREFIX}b`,
   /** Tags. */
   tags: `${PREFIX}c`,
-  /** Preço. */
+  /** Price. */
   price: `${PREFIX}d`,
   /** Estoque. */
   stock: `${PREFIX}e`,
   /** Page. */
   page: `${PREFIX}f`,
-  /** Por página. */
+  /** Per page. */
   size: `${PREFIX}g`,
   /** Order. */
   sort: `${PREFIX}h`,
@@ -71,7 +71,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.search, value);
   }
 
-  /** Categoria: id positivo, ou `undefined`. */
+  /** Category: positive id, or `undefined`. */
   get category(): number | undefined {
     return readId(this._intent.getParameterAsString(P.category));
   }
@@ -80,7 +80,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.category, value);
   }
 
-  /** Tags: códigos separados por vírgula, sem repetidos. */
+  /** Tags: comma-separated codes, without repeats. */
   get tags(): string[] {
     return readCodes(this._intent.getParameterAsString(P.tags));
   }
@@ -89,7 +89,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.tags, writeList(value));
   }
 
-  /** Preço: faixa `a..b`, em reais, dentro dos limites do filtro; a faixa inteira fica fora do endereço. */
+  /** Price: range `a..b`, in reais, within the filter limits; the full range stays out of the address. */
   get price(): NumberRange | undefined {
     return clampPrice(readRange(this._intent.getParameterAsString(P.price)));
   }
@@ -116,7 +116,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.page, value > 1 ? value : undefined);
   }
 
-  /** Por página: entre as aceitas pela API; o padrão fica fora do endereço. */
+  /** Per page: among those accepted by the API; the default stays out of the address. */
   get size(): PageSize {
     return readPageSize(this._intent.getParameterAsString(P.size));
   }
@@ -125,7 +125,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.size, value !== PAGE_SIZES[0] ? value : undefined);
   }
 
-  /** Ordem: `campo:asc,campo:desc`, só com as colunas que a grade ordena (o resto é descartado). */
+  /** Order: `field:asc,field:desc`, only with the columns the grid sorts (the rest is discarded). */
   get sort(): SortTerm[] {
     return readSort(this._intent.getParameterAsString(P.sort), PRODUCT_SORT_FIELDS);
   }

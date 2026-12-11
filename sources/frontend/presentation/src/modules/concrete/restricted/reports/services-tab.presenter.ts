@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba Serviços dos Relatórios.
+ * Services tab of the Reports.
  */
 import { type TableReport, type TreeReport } from 'petshop-shared-api';
 import { formatMoney } from '../../../../domain/index';
@@ -10,7 +10,7 @@ import type { ReportsPresenter } from './reports.presenter';
 import { loadReport, dayMonth, chartTree } from './report-tab.helpers';
 import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 
-/** Aba Serviços. */
+/** Services tab. */
 export class ServicesTab extends ReportTabPresenter<ServicesReportScope> {
   constructor(owner: ReportsPresenter) {
     super(owner, () => new ServicesReportScope());

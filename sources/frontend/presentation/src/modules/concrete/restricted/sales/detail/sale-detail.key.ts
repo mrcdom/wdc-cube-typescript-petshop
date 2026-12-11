@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/sales/detail` (Venda): the place and the names it reads and writes.
+ * Keys of `/store/sales/detail` (Sale): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -12,7 +12,7 @@ const PREFIX = 'vt';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Venda. */
+  /** Sale. */
   sale: `${PREFIX}a`,
 } as const;
 
@@ -23,7 +23,7 @@ export class SaleDetailKeys extends SalesKeys {
     return new SaleDetailPresenter(app);
   });
 
-  /** Venda: id positivo, ou `undefined`. */
+  /** Sale: positive id, or `undefined`. */
   get sale(): number | undefined {
     return readId(this._intent.getParameterAsString(P.sale));
   }

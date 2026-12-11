@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cria a aba de Relatórios pelo nome (num arquivo à parte: as abas estendem `ReportTabPresenter`).
+ * Creates the Reports tab by name (in a separate file: the tabs extend `ReportTabPresenter`).
  */
 import type { ReportsPresenter } from './reports.presenter';
 import { type ReportTab } from './tabs';
@@ -13,7 +13,7 @@ import { ServicesTab } from './services-tab.presenter';
 import { TreeTab } from './tree-tab.presenter';
 import { UnitsTab } from './units-tab.presenter';
 
-/** Cria a aba. */
+/** Creates the tab. */
 export function createTab(tab: ReportTab, owner: ReportsPresenter): ReportTabPresenter {
   switch (tab) {
     case 'sales':
