@@ -61,13 +61,13 @@ export interface StockLevelChanges {
 /** Erros do assunto (os de validação de campo são o genérico `RestErrors.Validation`). */
 export const StockErrors = {
   /** O produto não tem estoque na unidade. */
-  NotFound: restError(404, 'nao_encontrado', 'stock.not_found', 'sem estoque do produto na unidade'),
+  NotFound: restError(404, 'not_found', 'stock.not_found', 'sem estoque do produto na unidade'),
   /** A saída deixaria o estoque negativo. */
-  Short: restError(409, 'conflito', 'stock.short', 'estoque insuficiente'),
+  Short: restError(409, 'conflict', 'stock.short', 'estoque insuficiente'),
   /** Movimento de quantidade zero. */
-  QuantityZero: restError(422, 'validacao', 'stock.quantity_zero', 'quantidade zero'),
+  QuantityZero: restError(422, 'validation', 'stock.quantity_zero', 'quantidade zero'),
   /** Contagem de inventário de um produto sem estoque na unidade. */
-  NoStock: restError(422, 'validacao', 'stock.no_stock', 'produto sem estoque na unidade'),
+  NoStock: restError(422, 'validation', 'stock.no_stock', 'produto sem estoque na unidade'),
   /** Campo inválido: genérico. */
   Invalid: RestErrors.Validation,
 } as const;

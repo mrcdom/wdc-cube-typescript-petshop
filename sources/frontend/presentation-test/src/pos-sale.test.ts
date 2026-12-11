@@ -83,7 +83,7 @@ describe('PDV: vender', () => {
 
   it('dinheiro: troco calculado; sem caixa aberto, o servidor recusa e o aviso aparece', async () => {
     fakeServer(draft(15, [RACAO]));
-    lastServer.pay.mockRejectedValue(new ApiError(409, { code: 'conflito', message: 'Não há caixa aberto hoje nesta unidade.' }));
+    lastServer.pay.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Não há caixa aberto hoje nesta unidade.' }));
     const h = await start('/loja/pdv/pagamento?pva=15&pga=cash');
     const payment = h.scope.dialog as PosPaymentScope;
     payment.onSyncReceived('200.00');

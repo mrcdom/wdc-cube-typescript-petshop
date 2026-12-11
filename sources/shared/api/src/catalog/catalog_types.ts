@@ -97,37 +97,37 @@ export interface ImportResult {
 /** Erros do assunto (os de validação genérica de campo são `RestErrors.Validation`). */
 export const CatalogErrors = {
   /** O produto não existe. */
-  ProductNotFound: restError(404, 'nao_encontrado', 'catalog.product_not_found', 'produto inexistente'),
+  ProductNotFound: restError(404, 'not_found', 'catalog.product_not_found', 'produto inexistente'),
   /** Faixa de preço malformada (`a..b`, com a ≤ b). */
-  PriceRange: restError(400, 'pedido', 'catalog.price_range', 'faixa de preço malformada'),
+  PriceRange: restError(400, 'bad_request', 'catalog.price_range', 'faixa de preço malformada'),
   /** A categoria do produto não existe. */
-  CategoryMissing: restError(422, 'validacao', 'catalog.category_missing', 'categoria inexistente'),
+  CategoryMissing: restError(422, 'validation', 'catalog.category_missing', 'categoria inexistente'),
   /** A categoria do produto tem subcategorias (produto só em folha). */
-  CategoryNotLeaf: restError(422, 'validacao', 'catalog.category_not_leaf', 'categoria não é folha'),
+  CategoryNotLeaf: restError(422, 'validation', 'catalog.category_not_leaf', 'categoria não é folha'),
   /** EAN com dígito verificador errado. */
-  EanInvalid: restError(422, 'validacao', 'catalog.ean_invalid', 'EAN inválido'),
+  EanInvalid: restError(422, 'validation', 'catalog.ean_invalid', 'EAN inválido'),
   /** O EAN já é de outro produto. */
-  EanTaken: restError(409, 'conflito', 'catalog.ean_taken', 'EAN de outro produto'),
+  EanTaken: restError(409, 'conflict', 'catalog.ean_taken', 'EAN de outro produto'),
   /** O fornecedor do produto não existe. */
-  SupplierMissing: restError(422, 'validacao', 'catalog.supplier_missing', 'fornecedor inexistente'),
+  SupplierMissing: restError(422, 'validation', 'catalog.supplier_missing', 'fornecedor inexistente'),
   /** Tag fora do formato (minúsculas, dígitos, `-` e `_`). */
-  TagInvalid: restError(422, 'validacao', 'catalog.tag_invalid', 'tag inválida'),
+  TagInvalid: restError(422, 'validation', 'catalog.tag_invalid', 'tag inválida'),
   /** O envio da importação não tem o arquivo no campo `file`. */
-  FileField: restError(400, 'pedido', 'catalog.file_field', 'sem arquivo no campo file'),
+  FileField: restError(400, 'bad_request', 'catalog.file_field', 'sem arquivo no campo file'),
   /** A planilha está vazia. */
-  FileEmpty: restError(422, 'validacao', 'catalog.file_empty', 'planilha vazia'),
+  FileEmpty: restError(422, 'validation', 'catalog.file_empty', 'planilha vazia'),
   /** Falta uma coluna obrigatória no cabeçalho da planilha. */
-  ColumnMissing: restError(422, 'validacao', 'catalog.column_missing', 'coluna obrigatória ausente'),
+  ColumnMissing: restError(422, 'validation', 'catalog.column_missing', 'coluna obrigatória ausente'),
   /** Ids de categoria repetidos no modelo. */
-  CategoryIdsRepeated: restError(422, 'validacao', 'catalog.category_ids_repeated', 'ids de categoria repetidos'),
+  CategoryIdsRepeated: restError(422, 'validation', 'catalog.category_ids_repeated', 'ids de categoria repetidos'),
   /** A categoria pai não está no modelo. */
-  ParentMissing: restError(422, 'validacao', 'catalog.parent_missing', 'categoria pai ausente'),
+  ParentMissing: restError(422, 'validation', 'catalog.parent_missing', 'categoria pai ausente'),
   /** O destino de uma relação não está no modelo. */
-  RelationMissing: restError(422, 'validacao', 'catalog.relation_missing', 'destino de relação ausente'),
+  RelationMissing: restError(422, 'validation', 'catalog.relation_missing', 'destino de relação ausente'),
   /** Ciclo na árvore de categorias. */
-  Cycle: restError(422, 'validacao', 'catalog.cycle', 'ciclo na árvore'),
+  Cycle: restError(422, 'validation', 'catalog.cycle', 'ciclo na árvore'),
   /** O modelo tira uma categoria que tem produtos. */
-  CategoryInUse: restError(409, 'conflito', 'catalog.category_in_use', 'categoria com produtos'),
+  CategoryInUse: restError(409, 'conflict', 'catalog.category_in_use', 'categoria com produtos'),
   /** Campo inválido: genérico. */
   Invalid: RestErrors.Validation,
 } as const;

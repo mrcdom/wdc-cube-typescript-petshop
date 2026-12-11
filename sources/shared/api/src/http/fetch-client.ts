@@ -4,7 +4,7 @@
  * O transporte padrão do `HttpClient`, sobre `fetch`: a sessão vira cabeçalhos (`Authorization`,
  * `Accept-Language`), o corpo vira JSON (ou vai como `FormData`), e a resposta volta lida conforme a ação pede
  * (JSON, texto ou arquivo). Resposta fora de 2xx vira `RestError` com o `{ code, message }` do servidor; sem
- * resposta, `RestError` de estado 0 e código `rede`.
+ * resposta, `RestError` de estado 0 e código `network`.
  */
 import { type RestFile, type RestReply, type RestRequest, type Session } from '../rest_types';
 import { RestError, RestErrors, type RestErrorBody } from '../rest_error';

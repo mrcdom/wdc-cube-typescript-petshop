@@ -70,12 +70,12 @@ export function createApi(backend: PetshopBackend, options: ServerOptions = {}):
       const base = (handleOptions.base ?? '/api').replace(/\/$/, '');
       const { pathname } = new URL(request.url);
       const i18n = Translator.of(negotiate(request.headers.get('Accept-Language')));
-      if (!pathname.startsWith(`${base}/`)) return failure(404, 'nao_encontrado', i18n.t('server.notFound'));
+      if (!pathname.startsWith(`${base}/`)) return failure(404, 'not_found', i18n.t('server.notFound'));
       try {
         return await server.dispatch(request, pathname.slice(base.length));
       } catch (caught) {
         console.error('[petshop-shared-api]', caught);
-        return failure(500, 'interno', i18n.t('server.internal', { error: String(caught) }));
+        return failure(500, 'internal', i18n.t('server.internal', { error: String(caught) }));
       }
     },
   };

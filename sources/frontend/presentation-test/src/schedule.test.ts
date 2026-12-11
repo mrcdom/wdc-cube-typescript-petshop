@@ -162,7 +162,7 @@ describe('reagendar arrastando', () => {
   it('conflito (409): o cartão volta e o motivo aparece', async () => {
     const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
-    server.move.mockRejectedValue(new ApiError(409, { code: 'conflito', message: 'Conflito: Davi já tem atendimento das 09:00 às 10:00.' }));
+    server.move.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Conflito: Davi já tem atendimento das 09:00 às 10:00.' }));
     const card = scope.columns[1]!.cards.find((c) => c.id === 2)!;
     await scope.columns[1]!.onDropVisit(2, 9 * 60);
     await h.settle();

@@ -24,7 +24,7 @@ export class SimulationInterceptor implements NestInterceptor {
       const { latencyMin, latencyMax, failRate } = (await this.backend.demo.state()).config;
       const delay = latencyMin + Math.random() * Math.max(0, latencyMax - latencyMin);
       if (delay > 0) await (this.options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))))(delay);
-      if (failRate > 0 && Math.random() < failRate) throw new HttpError(500, 'falha_simulada', msg('server.simulated'));
+      if (failRate > 0 && Math.random() < failRate) throw new HttpError(500, 'simulated_failure', msg('server.simulated'));
     }
     return next.handle();
   }

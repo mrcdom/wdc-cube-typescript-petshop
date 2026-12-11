@@ -59,7 +59,7 @@ export function buildServer(initial?: SaleDetail) {
   let current = initial;
   mockAction(ServiceQuery, () => ({ services: SERVICES }));
   const get = vi.fn(async (id: number): Promise<SaleDetail> => {
-    if (!current || current.id !== id) throw new ApiError(404, { code: 'nao_encontrado', message: 'Venda não encontrada.' });
+    if (!current || current.id !== id) throw new ApiError(404, { code: 'not_found', message: 'Venda não encontrada.' });
     return current;
   });
   const create = vi.fn(async (_unitId: number, _customerId: number | undefined): Promise<SaleDetail> => (current = draft(99)));

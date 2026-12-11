@@ -53,7 +53,7 @@ export class RequestContextMiddleware implements NestMiddleware {
     req.on('data', (chunk: Buffer) => {
       size += chunk.length;
       if (size > MAX_BODY) {
-        res.status(413).json({ code: 'pedido', message: 'payload too large' });
+        res.status(413).json({ code: 'bad_request', message: 'payload too large' });
         req.destroy();
         return;
       }

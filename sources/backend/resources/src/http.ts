@@ -55,19 +55,19 @@ export class HttpError extends Error {
 export type Entity = keyof Messages['notFound'];
 
 /** 404 do recurso. */
-export const notFound = (what: Entity = 'resource'): HttpError => new HttpError(404, 'nao_encontrado', msg(`notFound.${what}`));
+export const notFound = (what: Entity = 'resource'): HttpError => new HttpError(404, 'not_found', msg(`notFound.${what}`));
 
 /** 422 de validação. */
-export const invalid = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(422, 'validacao', msg(key, values));
+export const invalid = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(422, 'validation', msg(key, values));
 
 /** 400 de pedido malformado. */
-export const badRequest = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(400, 'pedido', msg(key, values));
+export const badRequest = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(400, 'bad_request', msg(key, values));
 
 /** 409 de conflito. */
-export const conflict = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(409, 'conflito', msg(key, values));
+export const conflict = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(409, 'conflict', msg(key, values));
 
 /** 403 de perfil sem acesso. */
-export const forbidden = (key: MessageKey = 'server.forbidden'): HttpError => new HttpError(403, 'acesso', msg(key));
+export const forbidden = (key: MessageKey = 'server.forbidden'): HttpError => new HttpError(403, 'forbidden', msg(key));
 
 /** Lê o corpo JSON do pedido, ou `undefined` se não for JSON. */
 export async function readJson(request: Request): Promise<unknown> {

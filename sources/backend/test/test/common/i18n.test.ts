@@ -44,22 +44,22 @@ describe('Accept-Language', () => {
   it('sem cabeçalho, responde em en-US', async () => {
     expect(await login(undefined)).toEqual({
       status: 401,
-      body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
+      body: { code: 'credentials', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
     });
     expect(await login('pt-BR')).toEqual({
       status: 401,
-      body: { code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' },
+      body: { code: 'credentials', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' },
     });
   });
 
   it('responde em en-US e it-IT com o mesmo código', async () => {
     expect(await login('en-US')).toEqual({
       status: 401,
-      body: { code: 'credenciais', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
+      body: { code: 'credentials', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
     });
     expect(await login('it-IT,it;q=0.9')).toEqual({
       status: 401,
-      body: { code: 'credenciais', message: 'Utente o password non validi.', reason: 'session.credentials_invalid' },
+      body: { code: 'credentials', message: 'Utente o password non validi.', reason: 'session.credentials_invalid' },
     });
     expect((await login('en', DEMO_PASSWORD)).status).toBe(200);
   });
@@ -68,9 +68,9 @@ describe('Accept-Language', () => {
     const client = await signedIn();
     const create = async (language: string) =>
       (await (await client.call('POST', '/customers', {}, { headers: { 'Accept-Language': language } })).json()) as { code: string; message: string };
-    expect(await create('pt-BR')).toEqual({ code: 'validacao', message: 'Informe Nome.' });
-    expect(await create('en-US')).toEqual({ code: 'validacao', message: 'Name is required.' });
-    expect(await create('it-IT')).toEqual({ code: 'validacao', message: 'Campo obbligatorio: Nome.' });
+    expect(await create('pt-BR')).toEqual({ code: 'validation', message: 'Informe Nome.' });
+    expect(await create('en-US')).toEqual({ code: 'validation', message: 'Name is required.' });
+    expect(await create('it-IT')).toEqual({ code: 'validation', message: 'Campo obbligatorio: Nome.' });
   });
 
   it('traduz o "não encontrado" e as falhas fora das rotas', async () => {

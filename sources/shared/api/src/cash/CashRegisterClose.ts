@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * `POST /cash-registers/:id/closing` — fecha o caixa com o valor contado. Com vendas em rascunho no dia, responde 409
- * `vendas_em_rascunho` (`CashRegisterClose.Errors.DraftSales`) se não vier `force`. Devolve o caixa.
+ * `draft_sales` (`CashRegisterClose.Errors.DraftSales`) se não vier `force`. Devolve o caixa.
  *
  *   const { register } = await new CashRegisterClose().id(3).counted(45_000).force(true).run(session);
  */

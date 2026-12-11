@@ -7,7 +7,7 @@
 
 /** Corpo de erro devolvido pela API: `{ code, message, reason? }` com o estado HTTP. */
 export interface RestErrorBody {
-  /** Código estável e genérico (`credenciais`, `conflito`...). */
+  /** Código estável e genérico (`credentials`, `conflict`...). */
   code: string;
   /** Mensagem para a pessoa, no idioma do pedido. */
   message: string;
@@ -56,7 +56,7 @@ export function restError(status: number, code: string, reason?: string, descrip
 
 /**
  * Falha de uma ação, lançada por `run`: de negócio (o servidor respondeu 4xx/5xx com `{ code, message }`) ou de
- * rede (estado 0, código `rede`). A mensagem já está no idioma da sessão e serve para mostrar à pessoa.
+ * rede (estado 0, código `network`). A mensagem já está no idioma da sessão e serve para mostrar à pessoa.
  */
 export class RestError extends Error {
   /** Estado HTTP (0: sem resposta). */
@@ -91,27 +91,27 @@ export class RestError extends Error {
 /** Os erros comuns a toda a API (os que qualquer ação pode receber). */
 export const RestErrors = {
   /** Pedido malformado: JSON inválido, parâmetro fora do formato. */
-  BadRequest: restError(400, 'pedido', undefined, 'pedido malformado (JSON, parâmetro)'),
+  BadRequest: restError(400, 'bad_request', undefined, 'pedido malformado (JSON, parâmetro)'),
   /** Sem sessão, ou sessão vencida. */
-  Session: restError(401, 'sessao', undefined, 'sem sessão ou sessão vencida'),
+  Session: restError(401, 'session', undefined, 'sem sessão ou sessão vencida'),
   /** O perfil não tem acesso, ou a unidade não é do usuário. */
-  Forbidden: restError(403, 'acesso', undefined, 'perfil sem acesso ou unidade de outro usuário'),
+  Forbidden: restError(403, 'forbidden', undefined, 'perfil sem acesso ou unidade de outro usuário'),
   /** O recurso (ou a rota) não existe. */
-  NotFound: restError(404, 'nao_encontrado', undefined, 'recurso ou rota inexistente'),
+  NotFound: restError(404, 'not_found', undefined, 'recurso ou rota inexistente'),
   /** A rota existe com outro método. */
-  Method: restError(405, 'metodo', undefined, 'rota existe com outro método'),
+  Method: restError(405, 'method_not_allowed', undefined, 'rota existe com outro método'),
   /** Conflito com o estado dos dados (duplicado, situação que não permite). */
-  Conflict: restError(409, 'conflito', undefined, 'conflito com o estado dos dados'),
+  Conflict: restError(409, 'conflict', undefined, 'conflito com o estado dos dados'),
   /** Campo inválido. */
-  Validation: restError(422, 'validacao', undefined, 'campo inválido'),
+  Validation: restError(422, 'validation', undefined, 'campo inválido'),
   /** Falha inesperada do servidor. */
-  Internal: restError(500, 'interno', undefined, 'falha inesperada do servidor'),
+  Internal: restError(500, 'internal', undefined, 'falha inesperada do servidor'),
   /** Falha simulada da demonstração (`/_demo/config`). */
-  Simulated: restError(500, 'falha_simulada', undefined, 'falha simulada da demonstração'),
+  Simulated: restError(500, 'simulated_failure', undefined, 'falha simulada da demonstração'),
   /** A unidade pedida não existe. */
-  UnitMissing: restError(400, 'pedido', 'request.unit_missing', 'unidade inexistente'),
+  UnitMissing: restError(400, 'bad_request', 'request.unit_missing', 'unidade inexistente'),
   /** A unidade pedida não é do usuário. */
-  NotYourUnit: restError(403, 'acesso', 'request.not_your_unit', 'unidade de outro usuário'),
+  NotYourUnit: restError(403, 'forbidden', 'request.not_your_unit', 'unidade de outro usuário'),
   /** Sem resposta do servidor (rede). Só o cliente produz. */
-  Network: restError(0, 'rede', undefined, 'sem resposta do servidor'),
+  Network: restError(0, 'network', undefined, 'sem resposta do servidor'),
 } as const;

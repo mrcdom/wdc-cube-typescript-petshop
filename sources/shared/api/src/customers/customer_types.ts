@@ -74,13 +74,13 @@ export interface CustomerFields {
  */
 export const CustomerErrors = {
   /** O tutor não existe. */
-  NotFound: restError(404, 'nao_encontrado', 'customers.customer_not_found', 'tutor inexistente'),
+  NotFound: restError(404, 'not_found', 'customers.customer_not_found', 'tutor inexistente'),
   /** O CPF já é de outro tutor. */
-  CpfTaken: restError(409, 'conflito', 'customers.cpf_taken', 'CPF já cadastrado'),
+  CpfTaken: restError(409, 'conflict', 'customers.cpf_taken', 'CPF já cadastrado'),
   /** O tutor tem atendimentos ou compras e não pode ser excluído. */
-  InUse: restError(409, 'conflito', 'customers.customer_in_use', 'tutor com atendimentos ou compras'),
+  InUse: restError(409, 'conflict', 'customers.customer_in_use', 'tutor com atendimentos ou compras'),
   /** CEP fora das faixas conhecidas. */
-  CepNotFound: restError(404, 'nao_encontrado', 'customers.cep_not_found', 'CEP desconhecido'),
+  CepNotFound: restError(404, 'not_found', 'customers.cep_not_found', 'CEP desconhecido'),
   /** Campo inválido (nome, CPF, telefones, e-mail, CEP, indicação, unidade): genérico. */
   Invalid: RestErrors.Validation,
 } as const;

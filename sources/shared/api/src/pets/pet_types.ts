@@ -142,11 +142,11 @@ export interface VaccineFields {
  */
 export const PetErrors = {
   /** O pet não existe. */
-  NotFound: restError(404, 'nao_encontrado', 'pets.pet_not_found', 'pet inexistente'),
+  NotFound: restError(404, 'not_found', 'pets.pet_not_found', 'pet inexistente'),
   /** O pet tem atendimentos e não pode ser excluído. */
-  InUse: restError(409, 'conflito', 'pets.pet_in_use', 'pet com atendimentos'),
+  InUse: restError(409, 'conflict', 'pets.pet_in_use', 'pet com atendimentos'),
   /** Só veterinário ou gerente escreve no prontuário. */
-  RecordVetOnly: restError(403, 'acesso', 'pets.record_vet_only', 'prontuário só para veterinário ou gerente'),
+  RecordVetOnly: restError(403, 'forbidden', 'pets.record_vet_only', 'prontuário só para veterinário ou gerente'),
   /** Campo inválido (tutor, espécie, raça, pais, datas, pesos, fotos, vacinas, anexos): genérico. */
   Invalid: RestErrors.Validation,
 } as const;

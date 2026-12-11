@@ -231,7 +231,7 @@ describe('ficha do produto', () => {
   it('produto que não existe: aviso na tela, sem erro inesperado', async () => {
     mockProducts();
     mockAction(ProductGet, () => {
-      throw new ApiError(404, { code: 'nao_encontrado', message: 'Produto não encontrado.', reason: 'catalog.product_not_found' });
+      throw new ApiError(404, { code: 'not_found', message: 'Produto não encontrado.', reason: 'catalog.product_not_found' });
     });
     const h = await start('/loja/produtos/ficha?pda=999');
     expect((screenOf(h) as ProductDetailScope).error).toBe('O produto 999 não existe (ou foi excluído).');

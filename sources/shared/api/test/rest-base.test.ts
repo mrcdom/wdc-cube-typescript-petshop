@@ -58,7 +58,7 @@ namespace ThingQuery {
     /** Vem no cabeçalho `X-Total-Count`. */
     total: number;
   }
-  export const Errors = { Gone: restError(410, 'sumiu') } as const;
+  export const Errors = { Gone: restError(410, 'gone') } as const;
 }
 
 /** Uma ação que baixa um arquivo. */
@@ -162,7 +162,7 @@ describe('RestError', () => {
   it('resposta de erro vira RestError com código, estado, mensagem e is() pela definição', async () => {
     stubFetch(
       () =>
-        new Response(JSON.stringify({ code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' }), { status: 401 }),
+        new Response(JSON.stringify({ code: 'credentials', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' }), { status: 401 }),
     );
     const failure = await new SessionCreate()
       .login('ana')
@@ -172,12 +172,12 @@ describe('RestError', () => {
     expect(failure).toBeInstanceOf(RestError);
     const error = failure as RestError;
     expect(error.status).toBe(401);
-    expect(error.code).toBe('credenciais');
+    expect(error.code).toBe('credentials');
     expect(error.message).toBe('Usuário ou senha inválidos.');
     expect(error.is(SessionCreate.Errors.CredentialsInvalid)).toBe(true);
     expect(SessionCreate.Errors.CredentialsInvalid.is(error)).toBe(true);
     expect(error.is(RestErrors.Session)).toBe(false);
-    expect(error.toBody()).toEqual({ code: 'credenciais', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' });
+    expect(error.toBody()).toEqual({ code: 'credentials', message: 'Usuário ou senha inválidos.', reason: 'session.credentials_invalid' });
   });
 
   it('corpo de erro fora do formato: código http e mensagem no idioma da sessão', async () => {
@@ -204,7 +204,7 @@ describe('RestError', () => {
   });
 
   it('o HttpClient avisa as falhas (a apresentação trata a sessão vencida assim)', async () => {
-    stubFetch(() => new Response(JSON.stringify({ code: 'sessao', message: 'Sessão encerrada.' }), { status: 401 }));
+    stubFetch(() => new Response(JSON.stringify({ code: 'session', message: 'Sessão encerrada.' }), { status: 401 }));
     const seen: [number, string | undefined][] = [];
     HttpClient.INSTANCE.onFailure = (error, session) => seen.push([error.status, session.token]);
     try {
@@ -258,14 +258,14 @@ describe('multipart', () => {
 
 describe('reason', () => {
   it('is() compara pela reason quando a definição tem; os genéricos, por estado e código', () => {
-    const taken = new RestError(409, { code: 'conflito', message: 'x', reason: 'users.login_taken' });
+    const taken = new RestError(409, { code: 'conflict', message: 'x', reason: 'users.login_taken' });
     expect(taken.is(UnitErrors.LoginTaken)).toBe(true);
     expect(taken.is(UnitErrors.DeleteSelf)).toBe(false);
     expect(taken.is(RestErrors.Conflict)).toBe(true);
-    const old = new RestError(409, { code: 'conflito', message: 'x' });
+    const old = new RestError(409, { code: 'conflict', message: 'x' });
     expect(old.is(UnitErrors.LoginTaken)).toBe(false);
     expect(old.is(RestErrors.Conflict)).toBe(true);
-    expect(taken.toBody()).toEqual({ code: 'conflito', message: 'x', reason: 'users.login_taken' });
+    expect(taken.toBody()).toEqual({ code: 'conflict', message: 'x', reason: 'users.login_taken' });
     expect(UnitErrors.LoginTaken.error('y').reason).toBe('users.login_taken');
   });
 });

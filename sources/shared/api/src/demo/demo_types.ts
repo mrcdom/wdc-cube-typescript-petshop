@@ -47,21 +47,21 @@ export interface DemoRestored {
 /** Erros do assunto. */
 export const DemoErrors = {
   /** O arquivo pedido não tem a forma `<id>.svg`. */
-  BadImageName: restError(404, 'nao_encontrado', 'demo.bad_image_name', 'nome de imagem fora da forma <id>.svg'),
+  BadImageName: restError(404, 'not_found', 'demo.bad_image_name', 'nome de imagem fora da forma <id>.svg'),
   /** O pet da foto não existe. */
-  PetNotFound: restError(404, 'nao_encontrado', 'demo.pet_not_found', 'pet inexistente'),
+  PetNotFound: restError(404, 'not_found', 'demo.pet_not_found', 'pet inexistente'),
   /** O produto da imagem não existe. */
-  ProductNotFound: restError(404, 'nao_encontrado', 'demo.product_not_found', 'produto inexistente'),
+  ProductNotFound: restError(404, 'not_found', 'demo.product_not_found', 'produto inexistente'),
   /** O usuário do avatar não existe. */
-  UserNotFound: restError(404, 'nao_encontrado', 'demo.user_not_found', 'usuário inexistente'),
+  UserNotFound: restError(404, 'not_found', 'demo.user_not_found', 'usuário inexistente'),
   /** O tutor do avatar não existe. */
-  CustomerNotFound: restError(404, 'nao_encontrado', 'demo.customer_not_found', 'tutor inexistente'),
+  CustomerNotFound: restError(404, 'not_found', 'demo.customer_not_found', 'tutor inexistente'),
   /** A unidade do logo não existe. */
-  UnitNotFound: restError(404, 'nao_encontrado', 'demo.unit_not_found', 'unidade inexistente'),
+  UnitNotFound: restError(404, 'not_found', 'demo.unit_not_found', 'unidade inexistente'),
   /** A tarefa não existe (ou a base foi restaurada). */
-  TaskNotFound: restError(404, 'nao_encontrado', 'demo.task_not_found', 'tarefa inexistente'),
+  TaskNotFound: restError(404, 'not_found', 'demo.task_not_found', 'tarefa inexistente'),
   /** Um campo da configuração fora da faixa. */
-  OutOfRange: restError(400, 'pedido', 'demo.out_of_range', 'campo fora da faixa'),
+  OutOfRange: restError(400, 'bad_request', 'demo.out_of_range', 'campo fora da faixa'),
   /** Latência máxima menor que a mínima. */
-  LatencyInverted: restError(400, 'pedido', 'demo.latency_inverted', 'latencyMax menor que latencyMin'),
+  LatencyInverted: restError(400, 'bad_request', 'demo.latency_inverted', 'latencyMax menor que latencyMin'),
 } as const;

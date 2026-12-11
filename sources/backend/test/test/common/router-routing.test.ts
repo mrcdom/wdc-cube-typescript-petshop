@@ -9,7 +9,7 @@ describe('roteamento', () => {
     const client = await signedIn();
     const response = await client.call('GET', '/nada');
     expect(response.status).toBe(404);
-    expect(((await response.json()) as { code: string }).code).toBe('nao_encontrado');
+    expect(((await response.json()) as { code: string }).code).toBe('not_found');
     expect((await client.call('DELETE', '/units')).status).toBe(405);
   });
 

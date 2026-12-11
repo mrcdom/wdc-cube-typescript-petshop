@@ -22,7 +22,7 @@ describe('latência e falhas simuladas', () => {
     await client.json('PUT', '/_demo/config', { latencyMin: 0, latencyMax: 0, failRate: 1 });
     const failed = await client.call('GET', '/units');
     expect(failed.status).toBe(500);
-    expect(((await failed.json()) as { code: string }).code).toBe('falha_simulada');
+    expect(((await failed.json()) as { code: string }).code).toBe('simulated_failure');
     expect((await client.json<{ failRate: number }>('GET', '/_demo/config')).failRate).toBe(1);
   });
 });

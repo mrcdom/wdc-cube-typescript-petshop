@@ -28,7 +28,7 @@ describe('agenda', () => {
     const other = dayList.find((v) => v.id !== visit.id && v.status !== 'cancelled' && v.category !== 'boarding')!;
     const move = await client.call('PATCH', `/visits/${visit.id}`, { start: other.start });
     expect(move.status).toBe(409);
-    expect(((await move.json()) as { code: string }).code).toBe('conflito');
+    expect(((await move.json()) as { code: string }).code).toBe('conflict');
 
     expect((await client.call('POST', `/visits/${visit.id}/events`, { status: 'picked_up' })).status).toBe(409);
     const confirmed = await client.json<{ status: string; events: { status: string }[] }>('POST', `/visits/${visit.id}/events`, { status: 'confirmed' }, 201);

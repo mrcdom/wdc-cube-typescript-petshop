@@ -220,7 +220,7 @@ describe('caixa: fechamento', () => {
       .fn<(id: unknown, counted: unknown, force: unknown) => Promise<CashSummary>>()
       .mockRejectedValueOnce(
         new ApiError(409, {
-          code: 'vendas_em_rascunho',
+          code: 'draft_sales',
           reason: 'cash.drafts_pending',
           message: 'Há 1 venda(s) em rascunho; finalize-as ou envie "force": true.',
         }),

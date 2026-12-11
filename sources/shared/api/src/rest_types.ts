@@ -19,7 +19,7 @@ export interface RestRoute {
 
 /**
  * Quem pode chamar uma ação: uma lista de perfis, ou `'public'` (sem sessão). Ausente: qualquer sessão aberta.
- * O cliente não usa; o worker e o Nest aplicam (401 `sessao`, 403 `acesso`).
+ * O cliente não usa; o worker e o Nest aplicam (401 `session`, 403 `forbidden`).
  */
 export type RestProfiles = readonly string[] | 'public';
 

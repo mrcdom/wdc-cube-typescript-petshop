@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Leitura validada de campos do corpo. Cada leitor lança 422 (`validacao`) com uma mensagem que
+ * Leitura validada de campos do corpo. Cada leitor lança 422 (`validation`) com uma mensagem que
  * nomeia o campo (traduzida no idioma do pedido); `undefined` só quando o campo é opcional e não veio.
  */
 import { invalid } from './http';

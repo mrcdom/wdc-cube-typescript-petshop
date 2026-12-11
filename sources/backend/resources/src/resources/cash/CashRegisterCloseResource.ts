@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * `POST /cash-registers/:id/closing` no servidor: grava o valor contado e a diferença para o esperado. Com vendas em
- * rascunho no dia, só fecha com `force` (senão, 409 `vendas_em_rascunho`, `cash.drafts_pending`).
+ * rascunho no dia, só fecha com `force` (senão, 409 `draft_sales`, `cash.drafts_pending`).
  */
 import { CashRegisterClose } from 'petshop-shared-api';
 import { SaleCriteria } from 'petshop-backend-domain';

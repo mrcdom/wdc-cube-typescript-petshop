@@ -60,23 +60,23 @@ export interface OrderRow extends Omit<PurchaseOrder, 'items'> {
 /** Erros do assunto (os de validação genérica de campo são `RestErrors.Validation`). */
 export const SupplierErrors = {
   /** O fornecedor não existe. */
-  NotFound: restError(404, 'nao_encontrado', 'suppliers.not_found', 'fornecedor inexistente'),
+  NotFound: restError(404, 'not_found', 'suppliers.not_found', 'fornecedor inexistente'),
   /** CNPJ com dígitos verificadores errados. */
-  CnpjInvalid: restError(422, 'validacao', 'suppliers.cnpj_invalid', 'CNPJ inválido'),
+  CnpjInvalid: restError(422, 'validation', 'suppliers.cnpj_invalid', 'CNPJ inválido'),
   /** O CNPJ já é de outro fornecedor. */
-  CnpjTaken: restError(409, 'conflito', 'suppliers.cnpj_taken', 'CNPJ de outro fornecedor'),
+  CnpjTaken: restError(409, 'conflict', 'suppliers.cnpj_taken', 'CNPJ de outro fornecedor'),
   /** O fornecedor tem produtos ou pedidos. */
-  InUse: restError(409, 'conflito', 'suppliers.in_use', 'fornecedor com produtos ou pedidos'),
+  InUse: restError(409, 'conflict', 'suppliers.in_use', 'fornecedor com produtos ou pedidos'),
   /** O pedido não existe (ou é de outro fornecedor). */
-  OrderNotFound: restError(404, 'nao_encontrado', 'suppliers.order_not_found', 'pedido inexistente'),
+  OrderNotFound: restError(404, 'not_found', 'suppliers.order_not_found', 'pedido inexistente'),
   /** Item de pedido com produto inexistente. */
-  ProductMissing: restError(422, 'validacao', 'suppliers.product_missing', 'produto inexistente'),
+  ProductMissing: restError(422, 'validation', 'suppliers.product_missing', 'produto inexistente'),
   /** Item de pedido com produto de outro fornecedor. */
-  ProductNotOfSupplier: restError(422, 'validacao', 'suppliers.product_not_of_supplier', 'produto de outro fornecedor'),
+  ProductNotOfSupplier: restError(422, 'validation', 'suppliers.product_not_of_supplier', 'produto de outro fornecedor'),
   /** A situação do pedido só anda para a frente. */
-  OrderBack: restError(409, 'conflito', 'suppliers.order_back', 'situação voltando'),
+  OrderBack: restError(409, 'conflict', 'suppliers.order_back', 'situação voltando'),
   /** Os itens só mudam no rascunho. */
-  OrderItems: restError(409, 'conflito', 'suppliers.order_items', 'itens fora do rascunho'),
+  OrderItems: restError(409, 'conflict', 'suppliers.order_items', 'itens fora do rascunho'),
   /** Campo inválido: genérico. */
   Invalid: RestErrors.Validation,
 } as const;

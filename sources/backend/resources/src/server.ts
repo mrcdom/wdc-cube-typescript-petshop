@@ -95,8 +95,8 @@ export class Server {
     // o idioma das mensagens e documentos: o pedido escolhe pelo `Accept-Language`
     const i18n = Translator.of(negotiate(request.headers.get('Accept-Language')));
     const route = this.#find(request.method, path);
-    if (route === 'method') return failure(405, 'metodo', i18n.t('server.method', { method: request.method, path }));
-    if (!route) return failure(404, 'nao_encontrado', i18n.t('server.routeNotFound', { method: request.method, path }));
+    if (route === 'method') return failure(405, 'method_not_allowed', i18n.t('server.method', { method: request.method, path }));
+    if (!route) return failure(404, 'not_found', i18n.t('server.routeNotFound', { method: request.method, path }));
     const [compiled, match] = route;
     await this.backend.ready();
     if (compiled.simulate !== false) {
@@ -106,7 +106,7 @@ export class Server {
       const delay = latencyMin + Math.random() * Math.max(0, latencyMax - latencyMin);
       if (delay > 0) await (this.#options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms))))(delay);
       if (config.failRate > 0 && Math.random() < config.failRate) {
-        return failure(500, 'falha_simulada', i18n.t('server.simulated'));
+        return failure(500, 'simulated_failure', i18n.t('server.simulated'));
       }
     }
     return this.backend.serve(async () => {
@@ -116,8 +116,8 @@ export class Server {
       let user: User | null = null;
       if (compiled.auth !== false) {
         user = await userOfToken(this.backend.open(this.context(i18n, null)), request);
-        if (!user) return failure(401, 'sessao', i18n.t('server.session'));
-        if (compiled.profiles && !compiled.profiles.includes(user.profile)) return failure(403, 'acesso', i18n.t('server.forbidden'));
+        if (!user) return failure(401, 'session', i18n.t('server.session'));
+        if (compiled.profiles && !compiled.profiles.includes(user.profile)) return failure(403, 'forbidden', i18n.t('server.forbidden'));
       }
       const data = this.backend.open(this.context(i18n, user));
       const ctx: Ctx = { request, url, params, query: url.searchParams, data, server: this, user: user!, i18n };

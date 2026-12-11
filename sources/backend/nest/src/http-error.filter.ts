@@ -4,7 +4,7 @@
  * Filtro de exceções: o mesmo `{ code, message }` e os mesmos estados do roteador neutro. `HttpError` do núcleo
  * (validação, conflito, sessão, perfil...) vira a sua resposta, com a mensagem no idioma do pedido; `RestError`
  * (erro estruturado de uma ação, com a mensagem já pronta), também; rota que o Nest
- * não conhece, 404 `nao_encontrado`; qualquer outro erro, 500 `interno` (e vai para o registro).
+ * não conhece, 404 `not_found`; qualquer outro erro, 500 `internal` (e vai para o registro).
  */
 import { Catch, HttpException, Logger, NotFoundException, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import type { Request, Response } from 'express';
@@ -31,14 +31,14 @@ export class HttpErrorFilter implements ExceptionFilter {
       body = caught.toBody();
     } else if (caught instanceof NotFoundException) {
       status = 404;
-      body = { code: 'nao_encontrado', message: i18n.t('server.notFound') };
+      body = { code: 'not_found', message: i18n.t('server.notFound') };
     } else if (caught instanceof HttpException && caught.getStatus() < 500) {
       status = caught.getStatus();
-      body = { code: 'pedido', message: caught.message };
+      body = { code: 'bad_request', message: caught.message };
     } else {
       this.#logger.error(caught instanceof Error ? (caught.stack ?? caught.message) : String(caught));
       status = 500;
-      body = { code: 'interno', message: i18n.t('server.internal', { error: String(caught) }) };
+      body = { code: 'internal', message: i18n.t('server.internal', { error: String(caught) }) };
     }
     if (res.headersSent) return;
     res.status(status).json(body);

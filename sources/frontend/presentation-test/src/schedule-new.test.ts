@@ -147,7 +147,7 @@ describe('novo agendamento (assistente)', () => {
     const h = await startPetshop(`/loja/agenda/novo?aga=${DAY}&ana=5&anb=7&anc=21&and=1&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
     const wizard = h.scope.dialog as ScheduleNewScope;
     const frees = server.free.mock.calls.length;
-    server.create.mockRejectedValue(new ApiError(409, { code: 'conflito', message: 'Conflito: Davi já tem atendimento das 09:00 às 10:00.' }));
+    server.create.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Conflito: Davi já tem atendimento das 09:00 às 10:00.' }));
     await wizard.onConfirm();
     await h.settle();
     expect(wizard.step).toBe(4);

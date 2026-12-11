@@ -90,7 +90,7 @@ describe('campaigns por ações', () => {
     const { campaign } = await new CampaignCreate().fields({ title: 'Enviada', status: 'sent' }).run(ana);
     const readOnly = await failureOf(new CampaignUpdate().id(campaign.id).title('Outra').run(ana));
     expect(readOnly.is(CampaignUpdate.Errors.SentReadOnly)).toBe(true);
-    expect([readOnly.status, readOnly.code, readOnly.reason]).toEqual([409, 'conflito', 'campaigns.sent_read_only']);
+    expect([readOnly.status, readOnly.code, readOnly.reason]).toEqual([409, 'conflict', 'campaigns.sent_read_only']);
     const del = await failureOf(new CampaignDelete().id(campaign.id).run(ana));
     expect(del.is(CampaignDelete.Errors.SentDelete)).toBe(true);
     expect(del.is(CampaignUpdate.Errors.SentReadOnly)).toBe(false);
@@ -127,6 +127,6 @@ describe('reports por ações', () => {
     expect(pet.is(ReportGet.Errors.PetNotFound)).toBe(true);
     const unit = await failureOf(new DashboardGet().unit(999).run(ana));
     expect(unit.is(DashboardGet.Errors.UnitMissing)).toBe(true);
-    expect([unit.status, unit.code, unit.reason]).toEqual([400, 'pedido', 'request.unit_missing']);
+    expect([unit.status, unit.code, unit.reason]).toEqual([400, 'bad_request', 'request.unit_missing']);
   });
 });

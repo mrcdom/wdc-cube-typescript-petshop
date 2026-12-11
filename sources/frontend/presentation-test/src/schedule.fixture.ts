@@ -134,7 +134,7 @@ export function serve(visits: VisitRow[]) {
     ),
     get: vi.fn(async (id: number): Promise<VisitRow> => {
       const found = visits.find((v) => v.id === id);
-      if (!found) throw new ApiError(404, { code: 'nao_encontrado', message: 'Atendimento não encontrado.' });
+      if (!found) throw new ApiError(404, { code: 'not_found', message: 'Atendimento não encontrado.' });
       return found;
     }),
     move: vi.fn(async (id: number, start: string, professionalId: number): Promise<VisitRow> => ({
@@ -187,7 +187,7 @@ export function serve(visits: VisitRow[]) {
     api,
     ...api,
     customer: mockAction(CustomerGet, (action) => {
-      if (Number(action.pathParams['id']) !== CUSTOMER.id) throw new ApiError(404, { code: 'nao_encontrado', message: 'Tutor não encontrado.' });
+      if (Number(action.pathParams['id']) !== CUSTOMER.id) throw new ApiError(404, { code: 'not_found', message: 'Tutor não encontrado.' });
       return { customer: CUSTOMER as CustomerRow };
     }),
     petsOf: mockAction(CustomerPetQuery, () => ({ pets: PETS as PetRow[] })),

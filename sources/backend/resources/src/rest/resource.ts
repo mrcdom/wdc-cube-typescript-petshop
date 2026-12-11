@@ -81,7 +81,7 @@ export function lenientBody(body: unknown): Record<string, unknown> {
 /** Id numérico do caminho; senão, 404 (o recurso não existe). */
 export function pathId(value: string | number | undefined): number {
   const raw = String(value ?? '');
-  if (!/^\d{1,9}$/.test(raw)) throw new HttpError(404, 'nao_encontrado', msg('server.notFound'));
+  if (!/^\d{1,9}$/.test(raw)) throw new HttpError(404, 'not_found', msg('server.notFound'));
   return Number(raw);
 }
 

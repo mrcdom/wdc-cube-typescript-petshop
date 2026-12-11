@@ -102,37 +102,37 @@ export interface SaleItemInput {
  */
 export const SaleErrors = {
   /** A venda não existe ou é de unidade de outro usuário. */
-  NotFound: restError(404, 'nao_encontrado', 'sales.not_found', 'venda inexistente'),
+  NotFound: restError(404, 'not_found', 'sales.not_found', 'venda inexistente'),
   /** O cliente indicado não existe. */
-  CustomerMissing: restError(422, 'validacao', 'sales.customer_missing', 'cliente inexistente'),
+  CustomerMissing: restError(422, 'validation', 'sales.customer_missing', 'cliente inexistente'),
   /** Produto inexistente ou inativo num item. */
-  ProductMissing: restError(422, 'validacao', 'sales.product_missing', 'produto inexistente ou inativo'),
+  ProductMissing: restError(422, 'validation', 'sales.product_missing', 'produto inexistente ou inativo'),
   /** Serviço inexistente num item. */
-  ServiceMissing: restError(422, 'validacao', 'sales.service_missing', 'serviço inexistente'),
+  ServiceMissing: restError(422, 'validation', 'sales.service_missing', 'serviço inexistente'),
   /** Desconto maior que o valor do item. */
-  DiscountTooHigh: restError(422, 'validacao', 'sales.discount_too_high', 'desconto maior que o item'),
+  DiscountTooHigh: restError(422, 'validation', 'sales.discount_too_high', 'desconto maior que o item'),
   /** A venda já está cancelada. */
-  AlreadyCancelled: restError(409, 'conflito', 'sales.already_cancelled', 'venda já cancelada'),
+  AlreadyCancelled: restError(409, 'conflict', 'sales.already_cancelled', 'venda já cancelada'),
   /** Só o gerente estorna uma venda paga. */
-  CancelManagerOnly: restError(403, 'acesso', 'sales.cancel_manager_only', 'estorno sem ser gerente'),
+  CancelManagerOnly: restError(403, 'forbidden', 'sales.cancel_manager_only', 'estorno sem ser gerente'),
   /** Só o rascunho se altera. */
-  DraftOnly: restError(409, 'conflito', 'sales.draft_only', 'alterar venda que não é rascunho'),
+  DraftOnly: restError(409, 'conflict', 'sales.draft_only', 'alterar venda que não é rascunho'),
   /** A venda já foi fechada (paga ou cancelada). */
-  AlreadyClosed: restError(409, 'conflito', 'sales.already_closed', 'pagar venda que não é rascunho'),
+  AlreadyClosed: restError(409, 'conflict', 'sales.already_closed', 'pagar venda que não é rascunho'),
   /** Venda sem itens. */
-  NoItems: restError(422, 'validacao', 'sales.no_items', 'pagar venda sem itens'),
+  NoItems: restError(422, 'validation', 'sales.no_items', 'pagar venda sem itens'),
   /** Parcelas só no crédito. */
-  InstallmentsCredit: restError(422, 'validacao', 'sales.installments_credit', 'parcelas fora do crédito'),
+  InstallmentsCredit: restError(422, 'validation', 'sales.installments_credit', 'parcelas fora do crédito'),
   /** Nenhum pagamento. */
-  PaymentRequired: restError(422, 'validacao', 'sales.payment_required', 'nenhum pagamento'),
+  PaymentRequired: restError(422, 'validation', 'sales.payment_required', 'nenhum pagamento'),
   /** A soma dos pagamentos não fecha com o total. */
-  PaymentSum: restError(422, 'validacao', 'sales.payment_sum', 'pagamentos diferentes do total'),
+  PaymentSum: restError(422, 'validation', 'sales.payment_sum', 'pagamentos diferentes do total'),
   /** Fiado sem cliente na venda. */
-  CreditNeedsCustomer: restError(422, 'validacao', 'sales.credit_needs_customer', 'fiado sem cliente'),
+  CreditNeedsCustomer: restError(422, 'validation', 'sales.credit_needs_customer', 'fiado sem cliente'),
   /** Sem caixa aberto na unidade hoje. */
-  RegisterClosed: restError(409, 'conflito', 'sales.register_closed', 'sem caixa aberto'),
+  RegisterClosed: restError(409, 'conflict', 'sales.register_closed', 'sem caixa aberto'),
   /** Estoque insuficiente de um produto. */
-  StockShort: restError(409, 'conflito', 'sales.stock_short', 'estoque insuficiente'),
+  StockShort: restError(409, 'conflict', 'sales.stock_short', 'estoque insuficiente'),
   /** Campo inválido: genérico. */
   Invalid: RestErrors.Validation,
 } as const;

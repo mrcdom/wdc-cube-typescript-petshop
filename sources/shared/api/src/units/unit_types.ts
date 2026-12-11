@@ -54,21 +54,21 @@ export interface UserDraft {
  */
 export const UnitErrors = {
   /** A unidade não existe. */
-  UnitNotFound: restError(404, 'nao_encontrado', 'units.unit_not_found', 'unidade inexistente'),
+  UnitNotFound: restError(404, 'not_found', 'units.unit_not_found', 'unidade inexistente'),
   /** A unidade não é do usuário. */
-  NotYourUnit: restError(403, 'acesso', 'units.not_your_unit', 'unidade de outro usuário'),
+  NotYourUnit: restError(403, 'forbidden', 'units.not_your_unit', 'unidade de outro usuário'),
   /** O usuário não existe. */
-  UserNotFound: restError(404, 'nao_encontrado', 'users.user_not_found', 'usuário inexistente'),
+  UserNotFound: restError(404, 'not_found', 'users.user_not_found', 'usuário inexistente'),
   /** Quem não é gerente quis alterar outro usuário. */
-  NotYourself: restError(403, 'acesso', 'users.not_yourself', 'alterar outro usuário sem ser gerente'),
+  NotYourself: restError(403, 'forbidden', 'users.not_yourself', 'alterar outro usuário sem ser gerente'),
   /** Ninguém muda o próprio perfil. */
-  OwnProfile: restError(422, 'validacao', 'users.own_profile', 'mudar o próprio perfil'),
+  OwnProfile: restError(422, 'validation', 'users.own_profile', 'mudar o próprio perfil'),
   /** O login já é de outro usuário. */
-  LoginTaken: restError(409, 'conflito', 'users.login_taken', 'login já usado'),
+  LoginTaken: restError(409, 'conflict', 'users.login_taken', 'login já usado'),
   /** Excluir a si mesmo. */
-  DeleteSelf: restError(409, 'conflito', 'users.delete_self', 'excluir a si mesmo'),
+  DeleteSelf: restError(409, 'conflict', 'users.delete_self', 'excluir a si mesmo'),
   /** O usuário tem atendimentos futuros. */
-  HasVisits: restError(409, 'conflito', 'users.has_visits', 'usuário com atendimentos futuros'),
+  HasVisits: restError(409, 'conflict', 'users.has_visits', 'usuário com atendimentos futuros'),
   /** Campo inválido (nome, horário, feriado, meta, perfil, unidades, senha): genérico. */
   Invalid: RestErrors.Validation,
 } as const;

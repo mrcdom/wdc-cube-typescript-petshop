@@ -81,11 +81,11 @@ export interface DashboardData {
 /** Erros do assunto (parâmetro de consulta fora do formato: o genérico `RestErrors.BadRequest`). */
 export const ReportErrors = {
   /** O relatório não existe. */
-  ReportNotFound: restError(404, 'nao_encontrado', 'reports.not_found', 'relatório inexistente'),
+  ReportNotFound: restError(404, 'not_found', 'reports.not_found', 'relatório inexistente'),
   /** O produto do centro (`bought-together`) não existe, ou não houve venda de produto no período. */
-  ProductNotFound: restError(404, 'nao_encontrado', 'reports.product_not_found', 'produto inexistente'),
+  ProductNotFound: restError(404, 'not_found', 'reports.product_not_found', 'produto inexistente'),
   /** O pet (`weight`) não existe. */
-  PetNotFound: restError(404, 'nao_encontrado', 'reports.pet_not_found', 'pet inexistente'),
+  PetNotFound: restError(404, 'not_found', 'reports.pet_not_found', 'pet inexistente'),
   /** A unidade pedida não existe (o erro comum). */
   UnitMissing: RestErrors.UnitMissing,
   /** A unidade pedida não é do usuário (o erro comum). */

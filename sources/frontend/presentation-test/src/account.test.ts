@@ -44,7 +44,7 @@ describe('login', () => {
     const h = await startPetshop('/conta/entrar');
     const signIn = h.scope.body as SignInScope;
     mockAction(SessionCreate, () => {
-      throw new ApiError(401, { code: 'credenciais', message: 'Usuário ou senha inválidos.' });
+      throw new ApiError(401, { code: 'credentials', message: 'Usuário ou senha inválidos.' });
     });
     signIn.onSyncLogin('ana');
     signIn.onSyncPassword('errada');

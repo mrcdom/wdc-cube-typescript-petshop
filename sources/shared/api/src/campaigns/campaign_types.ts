@@ -39,11 +39,11 @@ export type CampaignDraft = Pick<Campaign, 'title' | 'html' | 'audienceFilter' |
 /** Erros do assunto (os de validação de campo são o genérico `RestErrors.Validation`). */
 export const CampaignErrors = {
   /** A campanha não existe. */
-  NotFound: restError(404, 'nao_encontrado', 'campaigns.not_found', 'campanha inexistente'),
+  NotFound: restError(404, 'not_found', 'campaigns.not_found', 'campanha inexistente'),
   /** Campanha enviada não se altera. */
-  SentReadOnly: restError(409, 'conflito', 'campaigns.sent_read_only', 'alterar campanha enviada'),
+  SentReadOnly: restError(409, 'conflict', 'campaigns.sent_read_only', 'alterar campanha enviada'),
   /** Campanha enviada não se exclui. */
-  SentDelete: restError(409, 'conflito', 'campaigns.sent_delete', 'excluir campanha enviada'),
+  SentDelete: restError(409, 'conflict', 'campaigns.sent_delete', 'excluir campanha enviada'),
   /** Campo inválido (título, conteúdo, público, banner, situação): genérico. */
   Invalid: RestErrors.Validation,
 } as const;

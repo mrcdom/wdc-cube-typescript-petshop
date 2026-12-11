@@ -41,18 +41,18 @@ export interface CashSummary extends CashRegister {
 /** Erros do assunto. */
 export const CashErrors = {
   /** O caixa não existe ou é de unidade de outro usuário. */
-  NotFound: restError(404, 'nao_encontrado', 'cash.not_found', 'caixa inexistente'),
+  NotFound: restError(404, 'not_found', 'cash.not_found', 'caixa inexistente'),
   /** Já há caixa hoje na unidade. */
-  AlreadyOpen: restError(409, 'conflito', 'cash.already_open', 'caixa do dia já aberto'),
+  AlreadyOpen: restError(409, 'conflict', 'cash.already_open', 'caixa do dia já aberto'),
   /** O caixa já foi fechado. */
-  AlreadyClosed: restError(409, 'conflito', 'cash.already_closed', 'caixa já fechado'),
+  AlreadyClosed: restError(409, 'conflict', 'cash.already_closed', 'caixa já fechado'),
   /** Sangria maior que o dinheiro esperado na gaveta. */
-  WithdrawalTooHigh: restError(409, 'conflito', 'cash.withdrawal_too_high', 'sangria maior que o esperado'),
+  WithdrawalTooHigh: restError(409, 'conflict', 'cash.withdrawal_too_high', 'sangria maior que o esperado'),
   /**
    * Há vendas em rascunho no dia: o fechamento pede confirmação (`force`). Código próprio, para o cliente decidir
    * sem ler o texto (que vem no idioma de quem pede).
    */
-  DraftSales: restError(409, 'vendas_em_rascunho', 'cash.drafts_pending', 'vendas em rascunho no dia'),
+  DraftSales: restError(409, 'draft_sales', 'cash.drafts_pending', 'vendas em rascunho no dia'),
   /** Campo inválido: genérico. */
   Invalid: RestErrors.Validation,
 } as const;

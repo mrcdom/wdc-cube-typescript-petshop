@@ -145,7 +145,7 @@ describe('files por ações (multipart e url)', () => {
     expect(await response.text()).toBe('exame');
     const missing = await fetch(new FileGet().id(999999).url({ baseUrl: BASE }));
     expect(missing.status).toBe(404);
-    expect(await missing.json()).toMatchObject({ code: 'nao_encontrado', reason: 'files.not_found' });
+    expect(await missing.json()).toMatchObject({ code: 'not_found', reason: 'files.not_found' });
     const badType = await failureOf(new FileCreate().file(new Blob(['x'], { type: 'application/x-msdownload' }), 'a.exe').run(ana));
     expect(badType.is(FileCreate.Errors.BadType)).toBe(true);
     const noFile = await failureOf(new FileCreate().form(new FormData()).run(ana));
@@ -160,7 +160,7 @@ describe('files por ações (multipart e url)', () => {
       body: '{}',
     });
     expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({ code: 'pedido', reason: 'files.not_multipart' });
+    expect(await response.json()).toMatchObject({ code: 'bad_request', reason: 'files.not_multipart' });
   });
 });
 
@@ -205,10 +205,10 @@ describe('demo por ações (imagens por url, tarefas e controles)', () => {
     expect(await (await fetch(urls[5]!)).text()).toContain('width="320" height="96"');
     const missing = await fetch(new PetImageGet().id(99999).url({ baseUrl: BASE }));
     expect(missing.status).toBe(404);
-    expect(await missing.json()).toMatchObject({ code: 'nao_encontrado', reason: 'demo.pet_not_found' });
+    expect(await missing.json()).toMatchObject({ code: 'not_found', reason: 'demo.pet_not_found' });
     const badName = await fetch(new PetImageGet().file('abc.svg').url({ baseUrl: BASE }));
     expect(badName.status).toBe(404);
-    expect(await badName.json()).toMatchObject({ code: 'nao_encontrado', reason: 'demo.bad_image_name' });
+    expect(await badName.json()).toMatchObject({ code: 'not_found', reason: 'demo.bad_image_name' });
   });
 
   it('tarefa inexistente: 404 com reason; pede sessão', async () => {

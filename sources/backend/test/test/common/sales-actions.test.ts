@@ -117,7 +117,7 @@ describe('sales por ações', () => {
     const session = await signIn();
     const missing = await failureOf(new SaleGet().id(999_999).run(session));
     expect(missing.is(SaleGet.Errors.NotFound)).toBe(true);
-    expect(missing.toBody()).toMatchObject({ code: 'nao_encontrado', reason: 'sales.not_found' });
+    expect(missing.toBody()).toMatchObject({ code: 'not_found', reason: 'sales.not_found' });
 
     const { sale } = await new SaleCreate().unit(1).run(session);
     const customer = await failureOf(new SaleUpdate().id(sale.id).customer(999_999).run(session));
@@ -172,7 +172,7 @@ describe('cash por ações', () => {
     await new SaleCreate().unit(1).run(session); // um rascunho no dia
     const drafts = await failureOf(new CashRegisterClose().id(open.id).counted(supply.register.expected).run(session));
     expect(drafts.is(CashRegisterClose.Errors.DraftSales)).toBe(true);
-    expect(drafts.toBody()).toMatchObject({ code: 'vendas_em_rascunho', reason: 'cash.drafts_pending' });
+    expect(drafts.toBody()).toMatchObject({ code: 'draft_sales', reason: 'cash.drafts_pending' });
     const closed = await new CashRegisterClose().id(open.id).counted(supply.register.expected).force(true).run(session);
     expect(closed.register).toMatchObject({ closing: supply.register.expected, difference: 0 });
     const twice = await failureOf(new CashRegisterClose().id(open.id).counted(0).force(true).run(session));

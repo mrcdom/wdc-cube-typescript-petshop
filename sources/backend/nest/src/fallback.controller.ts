@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * O que nenhum controlador atende: 405 `metodo` se o caminho existe com outro método, senão 404 `nao_encontrado`,
+ * O que nenhum controlador atende: 405 `method_not_allowed` se o caminho existe com outro método, senão 404 `not_found`,
  * com as mensagens do roteador neutro (que procura a rota antes de autenticar: aqui também não pede sessão).
  * Registrado por último; os caminhos vêm das mesmas ações que os controladores atendem (`ROUTES` do núcleo).
  */
@@ -21,8 +21,8 @@ export class FallbackController {
   handle(@Req() req: Request, @Res() _res: unknown): Response {
     const { i18n } = RequestContext.current();
     const path = new URL(req.originalUrl, 'http://localhost').pathname.replace(/^\/api(?=\/)/, '');
-    if (COMPILED.some((route) => route.regex.test(path))) return failure(405, 'metodo', i18n.t('server.method', { method: req.method, path }));
-    return failure(404, 'nao_encontrado', i18n.t('server.routeNotFound', { method: req.method, path }));
+    if (COMPILED.some((route) => route.regex.test(path))) return failure(405, 'method_not_allowed', i18n.t('server.method', { method: req.method, path }));
+    return failure(404, 'not_found', i18n.t('server.routeNotFound', { method: req.method, path }));
   }
 }
 
