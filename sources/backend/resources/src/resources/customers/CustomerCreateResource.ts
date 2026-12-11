@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /customers` on the server: valida os campos (CPF válido e único) e cadastra com saldo zero. 201.
+ * `POST /customers` on the server: validates the fields (valid and unique CPF) and registers with a zero balance. 201.
  */
 import { CustomerCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';

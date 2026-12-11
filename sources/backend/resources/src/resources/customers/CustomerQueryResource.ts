@@ -1,18 +1,18 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /customers` on the server: busca, situação e unidade; ordenação e página (padrão: nome).
+ * `GET /customers` on the server: search, situation and unit; sorting and page (default: name).
  *
- * A situação (ativo, inativo, devedor) é critério do repositório (`CustomerCriteria.situation`, no dia de hoje): o
- * backend filtra e ordena por ela na consulta (o SQL numa expressão; a memória com a última atividade guardada), em vez
- * de o serviço calcular a de todos os tutores.
+ * The situation (active, inactive, debtor) is a repository criterion (`CustomerCriteria.situation`, as of today): the
+ * backend filters and sorts by it in the query (SQL in an expression; memory with the stored last activity), instead
+ * of the service computing it for every customer.
  *
- * - **Sem busca e com uma ordem que o repositório reproduz** (`CUSTOMER_ORDER_FIELDS`: id, situação, saldo,
- *   cadastro): o repositório conta e entrega só a página.
- * - **Senão** (busca sem acento, nome/CPF pela ordem do português, contagem de pets, unidade): os tutores filtrados
- *   (unidade e situação no repositório) são ordenados e paginados aqui, como antes.
+ * - **No search and an order the repository reproduces** (`CUSTOMER_ORDER_FIELDS`: id, situation, balance,
+ *   registration): the repository counts and delivers only the page.
+ * - **Otherwise** (accent-insensitive search, name/CPF in Portuguese order, pet count, unit): the filtered customers
+ *   (unit and situation in the repository) are sorted and paged here, as before.
  *
- * Em ambos, as linhas da página levam a situação de uma consulta só (os ativos entre eles; devedor é o saldo).
+ * In both, the page rows get the situation from a single query (the active ones among them; debtor is the balance).
  */
 import { CustomerQuery } from 'petshop-shared-api';
 import type { Customer, CustomerRow, CustomerSituation, SortTerm } from 'petshop-shared-api';
@@ -38,7 +38,7 @@ const CUSTOMER_SORT: Sortable<CustomerRow> = {
 
 const DEFAULT_ORDER: readonly SortTerm[] = [{ field: 'name', desc: false }];
 
-/** Os campos que pedem a linha inteira (contagem de pets, unidade) para ordenar. */
+/** The fields that need the whole row (pet count, unit) to sort. */
 const ROW_FIELDS = new Set(['petCount', 'unitName']);
 
 export class CustomerQueryResource extends CustomerQuery {
@@ -62,7 +62,7 @@ export class CustomerQueryResource extends CustomerQuery {
       if (situation) c.situation().eq(situation);
       return c;
     };
-    // a situação de tutores conhecidos: a do filtro, ou devedor pelo saldo e ativo/inativo pelos ativos entre eles
+    // the situation of known customers: the filter's, or debtor by the balance and active/inactive by the active ones among them
     const situations = async (ids: readonly number[] | undefined): Promise<(c: Customer) => CustomerSituation> => {
       if (situation) return () => situation;
       const active = ids ? new CustomerCriteria().on(day).customerId().in(ids) : criteria();
@@ -82,7 +82,7 @@ export class CustomerQueryResource extends CustomerQuery {
     const customers = (await data.customers.list(criteria())).filter((c) => !search || search(c));
     const page = pageWithin(requested, customers.length, size);
     if (order.some((t) => ROW_FIELDS.has(t.field))) {
-      // ordena pelas linhas: todas montadas (com a situação de todos, se não houver filtro)
+      // sort by the rows: all of them built (with everyone's situation, if there is no filter)
       const rows = await customerRowsWith(data, customers, await situations(undefined));
       const sorted = sortBy(rows, order, CUSTOMER_SORT);
       return this.outcome({ page: { items: sorted.slice(page * size, page * size + size), total: sorted.length, page, size } });

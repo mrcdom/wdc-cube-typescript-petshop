@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /cep/:cep` on the server: o endereço das faixas conhecidas; senão, 404.
+ * `GET /cep/:cep` on the server: the address from the known ranges; otherwise, 404.
  */
 import { CepGet } from 'petshop-shared-api';
 import { fail, type ResourceDeps } from '../../rest/resource';

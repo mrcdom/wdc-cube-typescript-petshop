@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/banner/:file` on the server: pelo id do banner ou da campanha; sem campanha, o nome da loja.
+ * `GET /img/banner/:file` on the server: by the banner or campaign id; without a campaign, the store name.
  */
 import { BannerImageGet } from 'petshop-shared-api';
 import { CampaignCriteria } from 'petshop-backend-domain';
@@ -21,7 +21,7 @@ export class BannerImageGetResource extends BannerImageGet {
     const [byBanner] = await data.campaigns.fetch(new CampaignCriteria().bannerId().eq(id), 0, 1);
     const campaign = byBanner ?? (await data.campaigns.fetchById(id));
     const body = bannerSvg(id, campaign?.title ?? 'Patas & Cia');
-    // `?w=` dá o tamanho de exibição (o desenho é o mesmo): o TBanner mostra a imagem no tamanho natural
+    // `?w=` gives the display size (the drawing is the same): the TBanner shows the image at its natural size
     const width = Number(this.queryParams['w']);
     if (!Number.isInteger(width) || width < 160 || width > 800) return this.outcome({ image: svgBinary(body) });
     const sized = body.replace('width="800" height="240"', `width="${width}" height="${Math.round((width * 240) / 800)}"`);

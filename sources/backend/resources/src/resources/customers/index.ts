@@ -35,5 +35,5 @@ export const CUSTOMER_RESOURCES: readonly ResourceClass[] = [
   CustomerHistoryGetResource,
 ];
 
-/** O CEP (no fim da tabela, como antes). */
+/** The CEP (at the end of the table, as before). */
 export const CEP_RESOURCES: readonly ResourceClass[] = [CepGetResource];

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /customers/:id` on the server: o tutor (404), o corpo (400) e os campos presentes (422/409).
+ * `PUT /customers/:id` on the server: the customer (404), the body (400) and the present fields (422/409).
  */
 import { CustomerUpdate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';

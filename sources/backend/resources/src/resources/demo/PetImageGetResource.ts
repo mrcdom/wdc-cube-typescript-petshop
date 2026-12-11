@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/pet/:file` on the server: o desenho pela espécie, a cor da pelagem e o grupo da raça.
+ * `GET /img/pet/:file` on the server: the drawing by species, coat color and breed group.
  */
 import { PetImageGet } from 'petshop-shared-api';
 import { petSvg } from '../../images/svg';

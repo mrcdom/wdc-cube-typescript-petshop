@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/avatar/:file` on the server: as iniciais e a cor do usuário.
+ * `GET /img/avatar/:file` on the server: the user's initials and color.
  */
 import { AvatarImageGet } from 'petshop-shared-api';
 import { avatarSvg } from '../../images/svg';
