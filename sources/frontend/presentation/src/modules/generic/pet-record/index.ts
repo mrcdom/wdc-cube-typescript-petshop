@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública do genérico pet-record.
+ * Public surface of the generic pet-record.
  */
 export { PET_RECORD_TABS, type PetRecordHost, type PetRecordKeys, type PetRecordMount, type PetRecordTab } from './pet-record.contract';
 export { PetRecordPresenter } from './pet-record.presenter';

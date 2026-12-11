@@ -1,62 +1,62 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope da aba "Prontuário" da ficha do pet: as anotações clínicas e a nova anotação (com anexos).
+ * Scope of the "Medical notes" tab of the pet record: the clinical notes and the new note (with attachments).
  */
 import { t } from '../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 
-/** Um anexo (exame em PDF ou imagem). */
+/** An attachment (exam in PDF or image). */
 export interface AttachmentItem {
   id: number;
   name: string;
-  /** Endereço absoluto para abrir. */
+  /** Absolute address to open. */
   url: string;
 }
 
-/** Uma anotação do prontuário. */
+/** A medical note. */
 @Observable
 export class MedicalNoteScope extends Scope {
   @observe() whenLabel = '';
   @observe() vetName = '';
-  /** HTML sanitizado pelo servidor (a view sanitiza de novo ao mostrar). */
+  /** HTML sanitized by the server (the view sanitizes again when showing it). */
   @observe() html = '';
   @observe() attachments: AttachmentItem[] = [];
 }
 
-/** Aba "Prontuário". */
+/** "Medical notes" tab. */
 @Observable
 export class PetNotesTabScope extends Scope {
   @observe() notes: MedicalNoteScope[] = [];
   @observe() loading = false;
   @observe() error?: string;
-  /** O perfil escreve no prontuário (veterinário, gerente). */
+  /** The profile writes in the medical notes (veterinarian, manager). */
   @observe() canWrite = false;
-  /** A anotação em edição (HTML do editor). */
+  /** The note being edited (the editor's HTML). */
   @observe() draft = '';
-  /** Anexos já enviados da anotação em edição. */
+  /** Attachments already uploaded for the note being edited. */
   @observe() draftAttachments: AttachmentItem[] = [];
   @observe() saving = false;
   /** Failure when saving (kept, rule 18). */
   @observe({ kept: true }) saveError?: string;
 
-  /** Espelho do editor (sem guarda). */
+  /** Mirror of the editor (no guard). */
   onSyncDraft = Scope.SYNC_ACTION_STRING;
-  /** Grava a anotação. */
+  /** Saves the note. */
   onSave = Scope.ASYNC_ACTION;
-  /** Descarta a anotação em edição. */
+  /** Discards the note being edited. */
   onDiscard = Scope.ASYNC_ACTION;
-  /** Tira um anexo da anotação em edição. */
+  /** Removes an attachment from the note being edited. */
   onRemoveAttachment = Scope.ASYNC_ACTION_NUMBER;
   onRetry = Scope.ASYNC_ACTION;
 
   /**
-   * Envia um anexo (serviço para a zona de arquivos): devolve o que o servidor respondeu, ou falha;
-   * o anexo aceito entra na anotação em edição.
+   * Uploads an attachment (a service for the file zone): returns what the server answered, or fails;
+   * the accepted attachment enters the note being edited.
    */
   uploadAttachment: (file: Blob, name: string) => Promise<unknown> = async () => undefined;
 
-  /** A anotação tem texto (o editor vazio deixa só marcas). */
+  /** The note has text (the empty editor leaves only markup). */
   get hasDraft(): boolean {
     return (
       this.draft

@@ -1,25 +1,25 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O contrato das abas da ficha do pet (filhos dedicados, padrão 9.1): cada aba estende
- * `ChildPresenter<PetRecordPresenter, ...>` e implementa este contrato. A ficha é a dona — cria e
- * guarda cada aba, e lhe delega a parte dela de `applyParameters` e `publishParameters`; a aba é
- * liberada com a ficha (a base cuida disso) ou, quando a ficha a descarta, depois que o flip confirma.
- * Qual aba está ativa é parâmetro da montagem (`pfb`/`cpb`), nunca um place.
+ * The contract of the pet record's tabs (dedicated children, pattern 9.1): each tab extends
+ * `ChildPresenter<PetRecordPresenter, ...>` and implements this contract. The record is the owner — it creates and
+ * keeps each tab, and delegates to it its part of `applyParameters` and `publishParameters`; the tab is
+ * released with the record (the base takes care of that) or, when the record discards it, after the flip commits.
+ * Which tab is active is a parameter of the mount (`pfb`/`cpb`), never a place.
  */
 import type { Scope } from 'wdc-cube';
 import type { PetRecordKeys } from './pet-record.contract';
 import type { PetRow } from 'petshop-shared-api';
 
-/** O que uma aba oferece à ficha. */
+/** What a tab offers the record. */
 export interface PetRecordTabPresenter<S extends Scope = Scope> {
   readonly scope: S;
-  /** Estabelece (ou restabelece) o estado da aba a partir das keys da montagem. */
+  /** Establishes (or reestablishes) the tab's state from the mount's keys. */
   applyParameters(keys: PetRecordKeys, initialization: boolean): Promise<void>;
-  /** A identidade mínima da aba (as abas não têm parâmetro próprio). */
+  /** The tab's minimal identity (the tabs have no parameter of their own). */
   publishParameters(keys: PetRecordKeys): void;
-  /** O pet carregado (ou recarregado, ou salvo) pela ficha. */
+  /** The pet loaded (or reloaded, or saved) by the record. */
   showPet(pet: PetRow): void;
-  /** Libera o que precisa (timer, pedido) e chama `super.release()`. */
+  /** Releases what it needs to (timer, request) and calls `super.release()`. */
   release(): void;
 }

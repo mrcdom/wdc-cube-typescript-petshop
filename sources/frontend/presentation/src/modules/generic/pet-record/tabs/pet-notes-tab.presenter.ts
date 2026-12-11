@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Prontuário" da ficha do pet: as anotações, mais recentes primeiro, e a nova anotação com
- * anexos (só veterinário ou gerente escrevem).
+ * "Medical notes" tab of the pet record: the notes, most recent first, and the new note with
+ * attachments (only a veterinarian or a manager writes).
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -15,10 +15,10 @@ import { MedicalNoteScope, PetNotesTabScope, type AttachmentItem } from './pet-n
 import { apiSession } from '../../../../infra/index';
 import { FileCreate, FileGet, MedicalNoteCreate, MedicalNoteQuery, type MedicalNoteRow, type PetRow } from 'petshop-shared-api';
 
-/** Limite do texto da anotação (o servidor aceita até 50 mil). */
+/** Limit of the note text (the server accepts up to 50 thousand). */
 const DRAFT_MAX = 50_000;
 
-/** Aba "Prontuário". */
+/** "Medical notes" tab. */
 export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, PetNotesTabScope> implements PetRecordTabPresenter<PetNotesTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
@@ -38,7 +38,7 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
       s.draftAttachments = s.draftAttachments.filter((item) => item.id !== id);
     });
     s.onRetry = this.action(() => this.reload());
-    // o anexo aceito entra na anotação por uma ação: a resposta da rede não escreve solta (regra 19)
+    // the accepted attachment enters the note through an action: the network response does not write loose (rule 19)
     this.attached = this.action(async (file: AttachmentItem) => {
       s.draftAttachments = [...s.draftAttachments, file];
     });
@@ -46,7 +46,7 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
       const {
         files: [uploaded],
       } = await new FileCreate().file(file, name).run(apiSession());
-      if (!uploaded) throw new Error('O servidor não devolveu o arquivo.');
+      if (!uploaded) throw new Error('The server did not return the file.');
       void this.attached({ id: uploaded.id, name: uploaded.name, url: new FileGet().id(uploaded.id).url(apiSession()) });
       return uploaded;
     };
@@ -74,7 +74,7 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
   }
 
   showPet(_pet: PetRow): void {
-    // o prontuário vem do próprio pedido
+    // the medical notes come from their own request
   }
 
   override release(): void {

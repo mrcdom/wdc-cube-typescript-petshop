@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Acesso da raiz à sessão na API: ler a do token guardado e fechá-la. O token local é da
- * infraestrutura (`HttpClient`); quem guarda a sessão aberta é o {@link RootPresenter}.
+ * Access of the root to the session on the API: reading the one of the stored token and closing it. The local token belongs to the
+ * infrastructure (`HttpClient`); whoever keeps the open session is the {@link RootPresenter}.
  */
 import { RestErrors, SessionDelete, SessionGet } from 'petshop-shared-api';
 import type { Session } from '../domain/index';
 import { apiSession, HttpClient } from '../infra/index';
 
-/** A sessão do token guardado, ou `undefined` (sem token, ou vencido: então o token é esquecido). */
+/** The session of the stored token, or `undefined` (no token, or expired: then the token is forgotten). */
 export async function fetchSession(): Promise<Session | undefined> {
   const session = apiSession();
   if (!session.token) return undefined;
@@ -21,7 +21,7 @@ export async function fetchSession(): Promise<Session | undefined> {
   }
 }
 
-/** Fecha a sessão no servidor, se há token (a falha chega a quem chamou). */
+/** Closes the session on the server, if there is a token (the failure reaches the caller). */
 export async function closeSession(): Promise<void> {
   const session = apiSession();
   if (session.token) await new SessionDelete().run(session);

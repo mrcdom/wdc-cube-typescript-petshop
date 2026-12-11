@@ -1,13 +1,13 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * As keys da raiz e a base de todas as keys do pet shop.
+ * The root keys and the base of all the pet shop keys.
  *
- * Cada keys declara o próprio place a partir do place das keys que estende
- * (`static readonly place = Pai.place.child('segmento', fábrica)`): as classes são a árvore de places.
- * Os NOMES de parâmetros e atributos vivem em cada arquivo de keys, numa tabela local (`P`, `A`), e
- * todo nome começa com o PREFIXO de duas letras do arquivo, único no aplicativo (regra 9). O teste
- * `key-names.test.ts` garante a regra.
+ * Each keys class declares its own place from the place of the keys it extends
+ * (`static readonly place = Parent.place.child('segment', factory)`): the classes are the tree of places.
+ * The NAMES of parameters and attributes live in each keys file, in a local table (`P`, `A`), and
+ * every name starts with the file's two-letter PREFIX, unique in the application (rule 9). The
+ * `key-names.test.ts` test enforces the rule.
  */
 import { CubeKeys, Place, type ScopeSlot } from 'wdc-cube';
 import type { RootPresenter } from './root.presenter';
@@ -16,22 +16,22 @@ import type { RootPresenter } from './root.presenter';
 const PREFIX = 'rt';
 
 /**
- * Os slots de composição: o único nome repetido de propósito. Cada nível do caminho assume a
- * paternidade visual e reescreve o MESMO nome para o nível seguinte se encaixar onde ele decidir —
- * por isso cada presenter lê o slot em toda chamada.
+ * The composition slots: the only name repeated on purpose. Each level of the path takes on the
+ * visual parenthood and rewrites the SAME name for the next level to fit where it decides —
+ * that is why each presenter reads the slot on every call.
  */
 const A = {
-  /** Onde o nível de baixo publica o scope (o corpo do nível de cima). */
+  /** Where the level below publishes the scope (the body of the level above). */
   parentSlot: `${PREFIX}a`,
-  /** Onde um diálogo-place publica o scope (a camada modal da raiz). */
+  /** Where a dialog place publishes the scope (the root's modal layer). */
   dialogSlot: `${PREFIX}b`,
 } as const;
 
-/** Keys da raiz: o place raiz e os slots. */
+/** Root keys: the root place and the slots. */
 export class RootKeys extends CubeKeys<RootPresenter> {
   static readonly place = Place.ROOT;
 
-  /** Slot do corpo, oferecido pelo nível de cima. */
+  /** Body slot, offered by the level above. */
   get parentSlot(): ScopeSlot {
     return this._intent.getScopeSlot(A.parentSlot);
   }
@@ -40,7 +40,7 @@ export class RootKeys extends CubeKeys<RootPresenter> {
     this._intent.setScopeSlot(A.parentSlot, value);
   }
 
-  /** Slot dos diálogos (camada modal), oferecido pela raiz. */
+  /** Dialogs slot (modal layer), offered by the root. */
   get dialogSlot(): ScopeSlot {
     return this._intent.getScopeSlot(A.dialogSlot);
   }

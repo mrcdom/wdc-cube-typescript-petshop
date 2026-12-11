@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Resumo" da ficha do pet: os dados para ler de relance e a próxima vacina.
+ * "Summary" tab of the pet record: the data to read at a glance and the next vaccine.
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -14,15 +14,15 @@ import { PetSummaryTabScope } from './pet-summary-tab.scope';
 import { apiSession, apiUrl } from '../../../../infra/index';
 import { type PetRow, VaccineQuery } from 'petshop-shared-api';
 
-/** A próxima dose: a mais próxima ainda por dar (vencida ou não). */
+/** The next dose: the nearest one still to be given (overdue or not). */
 export function nextDose(vaccines: readonly Vaccine[]): Vaccine | undefined {
-  // a dose de cada vacina que vale é a da aplicação mais recente
+  // each vaccine's dose that counts is the one of the most recent application
   const latest = new Map<string, Vaccine>();
   for (const v of vaccines) if (!latest.has(v.name) || latest.get(v.name)!.date < v.date) latest.set(v.name, v);
   return [...latest.values()].filter((v) => v.next).sort((a, b) => a.next!.localeCompare(b.next!))[0];
 }
 
-/** Aba "Resumo". */
+/** "Summary" tab. */
 export class PetSummaryTabPresenter extends ChildPresenter<PetRecordPresenter, PetSummaryTabScope> implements PetRecordTabPresenter<PetSummaryTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
@@ -48,7 +48,7 @@ export class PetSummaryTabPresenter extends ChildPresenter<PetRecordPresenter, P
           .then((o) => o.vaccines),
         (list) => this.showVaccines(token, list),
         () => {
-          // a falha não é "sem vacinas": diz que não deu para consultar (voltar à aba tenta de novo)
+          // the failure is not "no vaccines": it says the query was not possible (going back to the tab tries again)
           if (token !== this.pending) return;
           this.loadedFor = undefined;
           this.scope.nextVaccineLabel = t('pets.summary.vaccinesFailed');
@@ -88,7 +88,7 @@ export class PetSummaryTabPresenter extends ChildPresenter<PetRecordPresenter, P
     super.release();
   }
 
-  /** A carteira foi salva na aba "Vacinas" (de dentro da ação dela): a próxima dose segue, sem nova carga. */
+  /** The card was saved on the "Vaccines" tab (from inside its action): the next dose follows, with no new load. */
   vaccinesChanged(petId: number, list: Vaccine[]): void {
     this.loadedFor = petId;
     this.showVaccines(++this.pending, list);

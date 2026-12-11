@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aba "Dados" da ficha do pet: o cadastro de um pet novo (com o tutor fixo da montagem, ou escolhido
- * no seletor) ou a alteração do pet em mãos.
+ * "Data" tab of the pet record: the registration of a new pet (with the mount's fixed customer, or chosen
+ * in the picker) or the update of the pet at hand.
  */
 import { I18n, t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';
@@ -19,11 +19,11 @@ import { BreedQuery, CustomerGet, PetCreate, type PetFields, type PetRow, PetUpd
 
 const isoOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-/** Aba "Dados". */
+/** "Data" tab. */
 export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetDataTabScope> implements PetRecordTabPresenter<PetDataTabScope> {
   private readonly picker: CustomerPickerPresenter;
   private pet: PetRow | undefined;
-  /** Ficha do pedido das raças (regra 6). */
+  /** Ticket of the breeds request (rule 6). */
   private breedsPending = 0;
   private readonly loadBreeds: () => Promise<void>;
   private readonly describeCustomer: () => Promise<void>;
@@ -45,8 +45,8 @@ export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetD
     s.onSave = this.action(() => this.onSave());
     s.onCancel = this.action(async () => this.onCancel());
 
-    // espelhos da digitação: imediatos, fora do diário (regra 18)
-    // só uma mudança de fato marca o rascunho (o campo ecoa o valor ao ser ligado)
+    // mirrors of the typing: immediate, outside the journal (rule 18)
+    // only an actual change marks the draft (the field echoes the value when bound)
     const snapshot = () => [s.name, s.speciesId, s.breedId, s.size, s.sex, s.coat, s.birth, s.neutered, s.allergies].join('|');
     const mirror = (write: () => void) =>
       untracked(() => {
@@ -79,7 +79,7 @@ export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetD
     const s = this.scope;
     s.readOnly = !canEditPet(this.owner.app.session?.user.profile);
     if (keys.petId === undefined) {
-      // cadastro novo: o tutor é o da montagem, ou escolhido aqui
+      // new registration: the customer is the mount's, or chosen here
       s.isNew = true;
       this.clear();
       const fixed = this.owner.fixedCustomerId;
@@ -94,7 +94,7 @@ export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetD
   }
 
   showPet(pet: PetRow): void {
-    // um recarregamento do mesmo pet não apaga o que está sendo editado
+    // a reload of the same pet does not erase what is being edited
     if (this.pet?.id === pet.id && this.scope.dirty) return;
     this.pet = pet;
     const s = this.scope;

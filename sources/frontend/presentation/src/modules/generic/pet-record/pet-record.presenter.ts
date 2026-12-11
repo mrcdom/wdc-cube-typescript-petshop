@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter genérico da ficha do pet. Não importa montagem nenhuma: cada montagem estende esta
- * classe e devolve o descritor no getter `mount`. As abas são filhos dedicados (padrão 9.2): a aba
- * ativa é parâmetro da montagem, e todas as abas abertas ficam vivas enquanto o pet é o mesmo.
+ * Generic presenter of the pet record. It does not import any mount: each mount extends this
+ * class and returns the descriptor in the `mount` getter. The tabs are dedicated children (pattern 9.2): the active
+ * tab is a parameter of the mount, and all open tabs stay alive while the pet is the same.
  */
 import { I18n, t } from '../../../i18n/i18n';
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
@@ -23,21 +23,21 @@ import { PetWeightTabPresenter } from './tabs/pet-weight-tab.presenter';
 import { apiSession, apiUrl } from '../../../infra/index';
 import { PetGet, type PetRow } from 'petshop-shared-api';
 
-/** O que a montagem diz a cada viagem (lido em toda chamada, regra 1). */
+/** What the mount says on each trip (read on every call, rule 1). */
 interface MountContext {
-  /** Tutor fixo do cadastro novo. */
+  /** Fixed customer of the new registration. */
   customerId: number | undefined;
-  /** Quem quer saber dos pets salvos. */
+  /** Whoever wants to know about the saved pets. */
   host: PetRecordHost | undefined;
 }
 
-/** Ficha do pet, montada em mais de um place. */
+/** Pet record, mounted in more than one place. */
 export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, PetRecordScope> {
-  // Estado que um flip muda fica no diário (regra 18): Scope.property, trocado e nunca mudado no lugar.
-  // As abas são ChildPresenter: saem com a ficha sem laço no release.
+  // State a flip changes stays in the journal (rule 18): Scope.property, replaced and never changed in place.
+  // The tabs are ChildPresenter: they leave with the record without a loop in release.
   private readonly tabs = Scope.property(this.scope, new Map<PetRecordTab, PetRecordTabPresenter>());
   private readonly pet = Scope.property<PetRow | undefined>(this.scope, undefined);
-  /** De qual pet é a ficha (`new` no cadastro); `null` antes da primeira viagem. */
+  /** Which pet the record belongs to (`new` on registration); `null` before the first trip. */
   private readonly shownFor = Scope.property<number | 'new' | null>(this.scope, null);
   private readonly context = Scope.property<MountContext>(this.scope, { customerId: undefined, host: undefined });
   /** Request ticket: only counts up (rule 6). */
@@ -51,14 +51,14 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     );
   }
 
-  /** A montagem: um GETTER, nunca campo (um campo da subclasse não existe no construtor da base). */
+  /** The mount: a GETTER, never a field (a subclass field does not exist in the base constructor). */
   protected abstract get mount(): PetRecordMount;
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const mount = this.mount;
     const keys = mount.keys(this.app, intent);
-    // em toda chamada: o slot e o contexto vêm do nível de cima (regra 1); o slot numa local, porque a aba ativa
-    // recebe as mesmas keys
+    // on every call: the slot and the context come from the level above (rule 1); the slot in a local, because the active tab
+    // receives the same keys
     const parentSlot = keys.parentSlot;
     this.context({ customerId: mount.customerOf(this.app, intent), host: mount.hostOf(this.app, intent) });
     if (initialization) {
@@ -108,41 +108,41 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     this.tabs().get(this.scope.recordTab)?.publishParameters(keys);
   }
 
-  // :: O que as abas pedem à ficha (de dentro das ações delas: escrevem direto, regra 19)
+  // :: What the tabs ask the record (from inside their actions: they write directly, rule 19)
 
-  /** O tutor fixo do cadastro novo (a ficha do tutor), se houver. */
+  /** The fixed customer of the new registration (the customer record), if any. */
   get fixedCustomerId(): number | undefined {
     return this.context().customerId;
   }
 
-  /** O pet em mãos. */
+  /** The pet at hand. */
   get currentPet(): PetRow | undefined {
     return this.pet();
   }
 
-  /** Um pet novo foi cadastrado: a ficha passa a ser dele, na aba de fotos (o passo seguinte). */
+  /** A new pet was registered: the record becomes its record, on the photos tab (the next step). */
   async petCreated(row: PetRow): Promise<void> {
     this.shownFor(row.id);
     this.scope.petId = row.id;
     this.showPet(row);
     await this.context().host?.petSaved(row);
     await this.activate('photos', this.stateKeys());
-    this.updateHistory(); // a identidade mudou: o pet entrou no endereço (regra 7)
+    this.updateHistory(); // the identity changed: the pet entered the address (rule 7)
   }
 
-  /** O pet foi alterado (dados, peso, fotos): o cabeçalho e as abas seguem, e o dono é avisado. */
+  /** The pet was changed (data, weight, photos): the header and the tabs follow, and the owner is notified. */
   async petChanged(row: PetRow): Promise<void> {
     this.showPet(row);
     await this.context().host?.petSaved(row);
   }
 
-  /** A carteira de vacinas foi salva: o resumo (próxima dose, aviso de vencida) segue. */
+  /** The vaccination card was saved: the summary (next dose, overdue notice) follows. */
   vaccinesSaved(petId: number, list: Vaccine[]): void {
     const summary = this.tabs().get('summary');
     if (summary instanceof PetSummaryTabPresenter) summary.vaccinesChanged(petId, list);
   }
 
-  /** Abre outro pet na mesma ficha (genealogia): mesmo place, outro estado (sem flip, regra 7). */
+  /** Opens another pet in the same record (pedigree): same place, another state (no flip, rule 7). */
   async openPet(petId: number): Promise<void> {
     if (petId === this.scope.petId) return;
     this.resetTabs();
@@ -159,7 +159,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
 
   protected async onSelectTab(tab: PetRecordTab): Promise<void> {
     if (this.scope.isNew || tab === this.scope.recordTab) return;
-    await this.activate(tab, this.stateKeys()); // mesmo place: sem flip
+    await this.activate(tab, this.stateKeys()); // same place: no flip
     this.updateHistory(); // a identidade mudou (regra 7)
   }
 
@@ -178,7 +178,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
 
   // :: Abas
 
-  /** As keys da montagem, a partir do estado (para delegar às abas fora de um flip). */
+  /** The mount's keys, from the state (to delegate to the tabs outside a flip). */
   private stateKeys(): PetRecordKeys {
     return this.mount.keys(this.app, this.app.newFlipIntent(this.app.lastPlace));
   }
@@ -225,7 +225,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     }
   }
 
-  // :: Carga do pet
+  // :: Loading the pet
 
   private begin(): number {
     this.scope.loading = true;

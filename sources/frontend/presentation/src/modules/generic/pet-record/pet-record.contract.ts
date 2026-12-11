@@ -1,50 +1,50 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Contrato do genérico pet-record (a ficha do pet), montado em mais de um ponto do cubo: em
- * `/store/pets/detail` e em `/store/customers/detail/pet`. Exclusivos entre si (nenhum é ancestral do
- * outro), então os dois publicam os mesmos nomes sem criar dois donos (padrão do genérico).
+ * Contract of the generic pet-record (the pet record), mounted at more than one point of the cube: at
+ * `/store/pets/detail` and at `/store/customers/detail/pet`. Mutually exclusive (neither is an ancestor of the
+ * other), so both publish the same names without creating two owners (generic pattern).
  */
 import type { FlipIntent, ScopeSlot } from 'wdc-cube';
 import type { RootPresenter } from '../../root.presenter';
 import type { PetRow } from 'petshop-shared-api';
 
-/** Abas da ficha do pet, na ordem da barra (a primeira é a padrão). */
+/** Tabs of the pet record, in the bar's order (the first is the default). */
 export const PET_RECORD_TABS = ['summary', 'data', 'vaccines', 'medical_notes', 'weight', 'pedigree', 'photos'] as const;
 
-/** Aba da ficha do pet. */
+/** Tab of the pet record. */
 export type PetRecordTab = (typeof PET_RECORD_TABS)[number];
 
-/** Quem hospeda a ficha e quer saber quando um pet é salvo (a ficha do tutor, para recarregar os pets). */
+/** Whoever hosts the record and wants to know when a pet is saved (the customer record, to reload the pets). */
 export interface PetRecordHost {
-  /** Um pet foi salvo (cadastro ou alteração), de dentro de uma ação da ficha: recarregar direto. */
+  /** A pet was saved (registration or update), from inside an action of the record: reload directly. */
   petSaved(pet: PetRow): Promise<void>;
 }
 
-/** O que cada montagem dá ao genérico: as keys dela provam o contrato com `implements`. */
+/** What each mount gives the generic one: its keys prove the contract with `implements`. */
 export interface PetRecordKeys {
-  /** O pet; sem ele, a ficha é o cadastro de um pet novo. */
+  /** The pet; without it, the record is the registration of a new pet. */
   petId: number | undefined;
-  /** A aba da ficha (escolha fechada; a padrão fica fora do endereço). */
+  /** The record's tab (closed choice; the default stays out of the address). */
   recordTab: PetRecordTab;
-  /** A linha do pet já em mãos (atributo: quem abriu a ficha a passa, e a ficha não espera a rede). */
+  /** The pet row already at hand (attribute: whoever opened the record passes it, and the record does not wait for the network). */
   pet: PetRow | undefined;
-  /** Onde a ficha se desenha. */
+  /** Where the record draws itself. */
   readonly parentSlot: ScopeSlot;
 }
 
-/** Descritor de uma montagem: devolvido por um GETTER abstrato (existe antes do construtor da base). */
+/** Descriptor of a mount: returned by an abstract GETTER (it exists before the base constructor). */
 export interface PetRecordMount {
-  /** De onde se chegou ("Pets", "Ficha do tutor"), para leitura. */
+  /** Where one came from ("Pets", "Ficha do tutor"), for display. */
   readonly origin: string;
-  /** As keys da montagem sobre a intenção. */
+  /** The mount's keys over the intent. */
   keys(app: RootPresenter, intent: FlipIntent): PetRecordKeys;
-  /** Volta ao dono da montagem. */
+  /** Goes back to the mount's owner. */
   back(app: RootPresenter): Promise<void>;
-  /** O tutor fixo do cadastro de um pet novo (a ficha do tutor), ou `undefined` (escolhe-se no cadastro). */
+  /** The fixed customer of a new pet's registration (the customer record), or `undefined` (chosen in the registration). */
   customerOf(app: RootPresenter, intent: FlipIntent): number | undefined;
-  /** Quem quer saber dos pets salvos, se houver. */
+  /** Whoever wants to know about the saved pets, if anyone. */
   hostOf(app: RootPresenter, intent: FlipIntent): PetRecordHost | undefined;
-  /** Leva à ficha do tutor do pet (ou `undefined`, se a montagem já está nela). */
+  /** Leads to the pet's customer record (or `undefined`, if the mount is already in it). */
   readonly openCustomer: ((app: RootPresenter, customerId: number) => Promise<void>) | undefined;
 }
