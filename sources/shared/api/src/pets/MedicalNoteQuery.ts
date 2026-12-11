@@ -18,7 +18,6 @@ export class MedicalNoteQuery extends RestAction<MedicalNoteQuery.Outcome, Medic
   };
   static override readonly reply: Reply<MedicalNoteQuery.Outcome> = Reply.body('notes');
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id) id!: number;
 }

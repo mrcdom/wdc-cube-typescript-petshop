@@ -16,10 +16,8 @@ export class VisitEventCreate extends RestAction<VisitEventCreate.Outcome, Visit
   static override readonly route: RestRoute = { method: 'POST', path: '/visits/:id/events' };
   static override readonly reply: Reply<VisitEventCreate.Outcome> = Reply.body('visit');
 
-  // prettier-ignore
   /** The visit. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The event: the new status and a note. */
   @body(object)   fields!: VisitEventCreate.Fields;
 }

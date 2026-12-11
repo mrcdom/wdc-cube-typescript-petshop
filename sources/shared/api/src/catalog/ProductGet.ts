@@ -16,7 +16,6 @@ export class ProductGet extends RestAction<ProductGet.Outcome, ProductGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/products/:id' };
   static override readonly reply: Reply<ProductGet.Outcome> = Reply.body('product');
 
-  // prettier-ignore
   /** The product. */
   @path('id', id) id!: number;
 }

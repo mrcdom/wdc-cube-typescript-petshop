@@ -15,7 +15,6 @@ export class CashRegisterGet extends RestAction<CashRegisterGet.Outcome, CashReg
   static override readonly route: RestRoute = { method: 'GET', path: '/cash-registers/:id' };
   static override readonly reply: Reply<CashRegisterGet.Outcome> = Reply.body('register');
 
-  // prettier-ignore
   /** The cash register. */
   @path('id', id) id!: number;
 }

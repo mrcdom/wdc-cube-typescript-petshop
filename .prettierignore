@@ -6,3 +6,12 @@ vendor
 pnpm-lock.yaml
 .playwright-mcp
 sources/frontend/views-solid/public/maps
+
+# the actions (one file per action, named after it, in a subject folder): their decorated fields are aligned by hand,
+# in a column (CLAUDE.md, "Actions"). Prettier's ignore globs are case-insensitive, so the other files are re-included.
+sources/shared/api/src/*/*.ts
+!sources/shared/api/src/*/index.ts
+!sources/shared/api/src/*/*_*.ts
+!sources/shared/api/src/codecs/**
+!sources/shared/api/src/http/**
+sources/shared/api/src/sales/sale_filters.ts

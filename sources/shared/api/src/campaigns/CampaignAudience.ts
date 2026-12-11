@@ -16,10 +16,8 @@ export class CampaignAudience extends RestAction<CampaignAudience.Outcome, Campa
   static override readonly route: RestRoute = { method: 'POST', path: '/campaigns/:id/audience' };
   static override readonly reply: Reply<CampaignAudience.Outcome> = Reply.body('preview');
 
-  // prettier-ignore
   /** The campaign. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The body: the filter to evaluate (absent: the campaign's). */
   @body(lenient)  fields!: CampaignAudience.Fields;
 }

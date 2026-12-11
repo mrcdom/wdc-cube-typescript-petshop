@@ -75,10 +75,8 @@ export class ProductQuery extends RestAction<ProductQuery.Outcome, ProductQuery>
   static override readonly route: RestRoute = { method: 'GET', path: '/products' };
   static override readonly reply: Reply<ProductQuery.Outcome> = Reply.body('page');
 
-  // prettier-ignore
   /** Price range, in cents (`10..50`, in reais, in the URL). */
-  @query('price', priceRange)               price?: MoneyRange;
-  // prettier-ignore
+  @query('price', priceRange) price?: MoneyRange;
   /** Order; empty = by name. */
   @query('sort', sort(PRODUCT_SORT_FIELDS)) sort: readonly SortTerm[] = [];
   // ...
@@ -88,12 +86,10 @@ export class ProductUpdate extends RestAction<ProductUpdate.Outcome, ProductUpda
   static override readonly route: RestRoute = { method: 'PUT', path: '/products/:id' };
   static override readonly reply: Reply<ProductUpdate.Outcome> = Reply.body('product');
 
-  // prettier-ignore
   /** The product. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to save (absent ones stay as they are). */
-  @body(object)   fields!: ProductUpdate.Fields;
+  @body(object) fields!: ProductUpdate.Fields;
 }
 ```
 
@@ -260,7 +256,7 @@ Example: `units` (already converted; copy from it). For each route of the subjec
    `export type { ... } from 'petshop-shared-api'`.
 2. **Actions** — one file per route, `sources/shared/api/src/<subject>/<Resource><Verb>.ts`: static route, profiles
    and `reply`, the parameters as typed fields with their decorators (one per path/query parameter, `fields` for the
-   JSON body, `files` for uploads; each one under `// prettier-ignore`, aligned), and the `namespace` with `Fields`,
+   JSON body, `files` for uploads; aligned by hand: the action files are out of the formatter, `.prettierignore`), and the `namespace` with `Fields`,
    `Outcome` and `Errors`. Export it in the subject's `index.ts` and in `sources/shared/api/src/index.ts`.
 3. **Resources** — `sources/backend/resources/src/resources/<subject>/<Action>Resource.ts`: `extends` the action,
    `constructor(private readonly deps: ResourceDeps)`, `override async run(session: ServerSession)`. Bring over the
@@ -308,12 +304,10 @@ export class UnitUpdate extends RestAction<UnitUpdate.Outcome, UnitUpdate> {
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<UnitUpdate.Outcome> = Reply.body('unit');
 
-  // prettier-ignore
   /** The unit. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The changes: name, monthly goal (cents), hours, holidays. */
-  @body(object)   fields!: UnitChanges;
+  @body(object) fields!: UnitChanges;
 }
 export namespace UnitUpdate {
   export type Fields = UnitChanges;

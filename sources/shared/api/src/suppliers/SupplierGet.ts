@@ -15,7 +15,6 @@ export class SupplierGet extends RestAction<SupplierGet.Outcome, SupplierGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/suppliers/:id' };
   static override readonly reply: Reply<SupplierGet.Outcome> = Reply.body('supplier');
 
-  // prettier-ignore
   /** The supplier. */
   @path('id', id) id!: number;
 }

@@ -14,7 +14,6 @@ import { SvgImageAction, type ImageOutcome } from './images';
 export class BannerImageGet extends SvgImageAction<BannerImageGet.Outcome, BannerImageGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/banner/:file' };
 
-  // prettier-ignore
   /** Display width (`?w=`, 160 to 800; otherwise, the natural size). */
   @query('w', num) width?: number;
 }

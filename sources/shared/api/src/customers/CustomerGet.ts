@@ -18,7 +18,6 @@ export class CustomerGet extends RestAction<CustomerGet.Outcome, CustomerGet> {
   };
   static override readonly reply: Reply<CustomerGet.Outcome> = Reply.body('customer');
 
-  // prettier-ignore
   /** The customer. */
   @path('id', id) id!: number;
 }

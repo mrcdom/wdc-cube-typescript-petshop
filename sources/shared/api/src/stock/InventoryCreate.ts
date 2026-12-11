@@ -18,7 +18,6 @@ export class InventoryCreate extends RestAction<InventoryCreate.Outcome, Invento
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<InventoryCreate.Outcome> = Reply.fields('adjusted');
 
-  // prettier-ignore
   /** The unit (one of the user's) and the counted quantities. */
   @body(object) fields!: InventoryCreate.Fields;
 }

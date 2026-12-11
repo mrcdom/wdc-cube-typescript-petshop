@@ -20,10 +20,8 @@ export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome, CustomerU
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<CustomerUpdate.Outcome> = Reply.body('customer');
 
-  // prettier-ignore
   /** The customer. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to change. */
   @body(object)   fields!: CustomerUpdate.Fields;
 }

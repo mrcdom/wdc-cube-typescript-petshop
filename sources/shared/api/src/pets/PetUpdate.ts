@@ -20,10 +20,8 @@ export class PetUpdate extends RestAction<PetUpdate.Outcome, PetUpdate> {
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
   static override readonly reply: Reply<PetUpdate.Outcome> = Reply.body('pet');
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to change. */
   @body(object)   fields!: PetUpdate.Fields;
 }

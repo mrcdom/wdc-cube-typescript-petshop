@@ -18,19 +18,14 @@ export class ReportGet extends RestAction<ReportGet.Outcome, ReportGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/reports/:name' };
   static override readonly reply: Reply<ReportGet.Outcome> = Reply.body('report');
 
-  // prettier-ignore
   /** The report. */
   @path('name', text)                      name!: ReportName;
-  // prettier-ignore
   /** The unit; absent: all of the user's (the chain). */
   @query('unit', id)                       unit?: number;
-  // prettier-ignore
   /** The period. */
   @query('period', choice(REPORT_PERIODS)) period?: ReportPeriod;
-  // prettier-ignore
   /** `bought-together`: the center product (absent: the best seller). */
   @query('product', id)                    product?: number;
-  // prettier-ignore
   /** `weight`: the pet. */
   @query('pet', id)                        pet?: number;
 }

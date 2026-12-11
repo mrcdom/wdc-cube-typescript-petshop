@@ -19,7 +19,6 @@ export class SaleCreate extends RestAction<SaleCreate.Outcome, SaleCreate> {
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<SaleCreate.Outcome> = Reply.body('sale');
 
-  // prettier-ignore
   /** The unit and the customer (`null`: no customer). */
   @body(object) fields!: SaleCreate.Fields;
 }

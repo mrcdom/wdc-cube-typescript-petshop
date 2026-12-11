@@ -17,7 +17,6 @@ export class ServiceCreate extends RestAction<ServiceCreate.Outcome, ServiceCrea
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<ServiceCreate.Outcome> = Reply.body('service');
 
-  // prettier-ignore
   /** The service fields. */
   @body(object) fields!: ServiceCreate.Fields;
 }

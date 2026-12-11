@@ -16,10 +16,8 @@ export class VisitUpdate extends RestAction<VisitUpdate.Outcome, VisitUpdate> {
   static override readonly route: RestRoute = { method: 'PATCH', path: '/visits/:id' };
   static override readonly reply: Reply<VisitUpdate.Outcome> = Reply.body('visit');
 
-  // prettier-ignore
   /** The visit. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to save: start, professional, services, notes. */
   @body(object)   fields!: VisitUpdate.Fields;
 }

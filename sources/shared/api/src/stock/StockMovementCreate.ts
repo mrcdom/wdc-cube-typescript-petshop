@@ -21,7 +21,6 @@ export class StockMovementCreate extends RestAction<StockMovementCreate.Outcome,
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<StockMovementCreate.Outcome> = Reply.body('level');
 
-  // prettier-ignore
   /** The movement: unit (one of the user's), product, kind and quantity. */
   @body(object) fields!: StockMovementCreate.Fields;
 }

@@ -22,10 +22,8 @@ export class ProductImport extends RestAction<ProductImport.Outcome, ProductImpo
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<ProductImport.Outcome> = Reply.task('taskId');
 
-  // prettier-ignore
   /** The spreadsheet (`multipart/form-data`, field `file`). */
   @part('file', file) file?: Upload;
-  // prettier-ignore
   /** Or the CSV text as the body (no form). */
   @body(rawText)      csv?: string;
 }

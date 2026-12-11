@@ -17,10 +17,8 @@ export class DashboardGet extends RestAction<DashboardGet.Outcome, DashboardGet>
   static override readonly route: RestRoute = { method: 'GET', path: '/dashboard' };
   static override readonly reply: Reply<DashboardGet.Outcome> = Reply.body('dashboard');
 
-  // prettier-ignore
   /** The unit; absent: all of the user's. */
   @query('unit', id)                       unit?: number;
-  // prettier-ignore
   /** The period. */
   @query('period', choice(REPORT_PERIODS)) period?: ReportPeriod;
 }

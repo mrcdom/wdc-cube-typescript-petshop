@@ -18,7 +18,6 @@ export class CampaignCreate extends RestAction<CampaignCreate.Outcome, CampaignC
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<CampaignCreate.Outcome> = Reply.body('campaign');
 
-  // prettier-ignore
   /** The campaign fields. */
   @body(object) fields!: CampaignCreate.Fields;
 }

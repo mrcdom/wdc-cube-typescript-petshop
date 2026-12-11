@@ -15,7 +15,6 @@ export class CampaignQuery extends RestAction<CampaignQuery.Outcome, CampaignQue
   static override readonly route: RestRoute = { method: 'GET', path: '/campaigns' };
   static override readonly reply: Reply<CampaignQuery.Outcome> = Reply.body('campaigns');
 
-  // prettier-ignore
   /** Only those with the status (absent: all). */
   @query('status', choice(CAMPAIGN_STATUSES)) status?: CampaignStatus;
 }

@@ -18,7 +18,6 @@ export class CustomerHistoryGet extends RestAction<CustomerHistoryGet.Outcome, C
   };
   static override readonly reply: Reply<CustomerHistoryGet.Outcome> = Reply.body('history');
 
-  // prettier-ignore
   /** The customer. */
   @path('id', id) id!: number;
 }

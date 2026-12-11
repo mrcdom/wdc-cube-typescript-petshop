@@ -19,7 +19,6 @@ export class TaskGet<T = unknown> extends RestAction<TaskGet.Outcome<T>, TaskGet
   static override readonly simulated: boolean = false;
   static override readonly reply: Reply<TaskGet.Outcome> = Reply.body('task');
 
-  // prettier-ignore
   /** The task (anything that is not one of them, on the server: 404 `demo.task_not_found`). */
   @path('id', num) id!: number;
 }

@@ -17,7 +17,6 @@ export class UserDelete extends RestAction<UserDelete.Outcome, UserDelete> {
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<UserDelete.Outcome> = Reply.empty();
 
-  // prettier-ignore
   /** The user. */
   @path('id', id) id!: number;
 }

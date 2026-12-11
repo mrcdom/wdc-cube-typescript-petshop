@@ -17,7 +17,6 @@ export class SupplierCreate extends RestAction<SupplierCreate.Outcome, SupplierC
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<SupplierCreate.Outcome> = Reply.body('supplier');
 
-  // prettier-ignore
   /** The supplier fields. */
   @body(object) fields!: SupplierCreate.Fields;
 }

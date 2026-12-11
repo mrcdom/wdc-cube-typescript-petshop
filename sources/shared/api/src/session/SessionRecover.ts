@@ -17,7 +17,6 @@ export class SessionRecover extends RestAction<SessionRecover.Outcome, SessionRe
   static override readonly profiles: RestProfiles = 'public';
   static override readonly reply: Reply<SessionRecover.Outcome> = Reply.empty();
 
-  // prettier-ignore
   /** The login of whoever forgot the password. */
   @body(lenient) fields!: SessionRecover.Fields;
 }

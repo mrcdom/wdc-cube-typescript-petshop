@@ -18,7 +18,6 @@ export class PedigreeGet extends RestAction<PedigreeGet.Outcome, PedigreeGet> {
   };
   static override readonly reply: Reply<PedigreeGet.Outcome> = Reply.body('pedigree');
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id) id!: number;
 }

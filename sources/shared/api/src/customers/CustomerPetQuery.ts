@@ -19,7 +19,6 @@ export class CustomerPetQuery extends RestAction<CustomerPetQuery.Outcome, Custo
   };
   static override readonly reply: Reply<CustomerPetQuery.Outcome> = Reply.body('pets');
 
-  // prettier-ignore
   /** The customer. */
   @path('id', id) id!: number;
 }

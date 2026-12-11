@@ -21,22 +21,16 @@ export class CustomerQuery extends RestAction<CustomerQuery.Outcome, CustomerQue
   };
   static override readonly reply: Reply<CustomerQuery.Outcome> = Reply.body('page');
 
-  // prettier-ignore
   /** Search: all the words in the name, CPF, e-mail or phones. */
   @query('q', text)                                search?: string;
-  // prettier-ignore
   /** Only those in the situation. */
   @query('situation', choice(CUSTOMER_SITUATIONS)) situation?: CustomerSituation;
-  // prettier-ignore
   /** Only those of the unit. */
   @query('unit', id)                               unit?: number;
-  // prettier-ignore
   /** Page, starting at 0 (beyond the last, the last). */
   @query('page', page)                             page?: number;
-  // prettier-ignore
   /** Rows per page (25, 50 or 100). */
   @query('size', size(PAGE_SIZES))                 size?: PageSize;
-  // prettier-ignore
   /** Sorting (list fields); empty, by name. */
   @query('sort', sort(CUSTOMER_SORT_FIELDS))       sort: readonly SortTerm[] = [];
 }

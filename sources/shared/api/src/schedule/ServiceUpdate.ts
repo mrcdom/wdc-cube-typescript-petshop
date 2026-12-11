@@ -17,10 +17,8 @@ export class ServiceUpdate extends RestAction<ServiceUpdate.Outcome, ServiceUpda
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<ServiceUpdate.Outcome> = Reply.body('service');
 
-  // prettier-ignore
   /** The service. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to save. */
   @body(object)   fields!: ServiceUpdate.Fields;
 }

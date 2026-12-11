@@ -18,10 +18,8 @@ export class CampaignUpdate extends RestAction<CampaignUpdate.Outcome, CampaignU
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<CampaignUpdate.Outcome> = Reply.body('campaign');
 
-  // prettier-ignore
   /** The campaign. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to save (absent ones stay as they are). */
   @body(object)   fields!: CampaignUpdate.Fields;
 }

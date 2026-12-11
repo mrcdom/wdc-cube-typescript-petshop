@@ -17,10 +17,8 @@ export class SupplierUpdate extends RestAction<SupplierUpdate.Outcome, SupplierU
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<SupplierUpdate.Outcome> = Reply.body('supplier');
 
-  // prettier-ignore
   /** The supplier. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to save. */
   @body(object)   fields!: SupplierUpdate.Fields;
 }

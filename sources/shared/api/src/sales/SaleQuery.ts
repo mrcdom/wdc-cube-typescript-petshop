@@ -17,10 +17,8 @@ export class SaleQuery extends SaleFilters<SaleQuery.Outcome, SaleQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/sales' };
   static override readonly reply: Reply<SaleQuery.Outcome> = Reply.body('page');
 
-  // prettier-ignore
   /** Page, starting at 0 (beyond the last, the last). */
   @query('page', page)             page?: number;
-  // prettier-ignore
   /** Rows per page (25, 50 or 100). */
   @query('size', size(PAGE_SIZES)) size?: PageSize;
 }

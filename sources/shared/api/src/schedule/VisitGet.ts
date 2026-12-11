@@ -15,7 +15,6 @@ export class VisitGet extends RestAction<VisitGet.Outcome, VisitGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/visits/:id' };
   static override readonly reply: Reply<VisitGet.Outcome> = Reply.body('visit');
 
-  // prettier-ignore
   /** The visit. */
   @path('id', id) id!: number;
 }

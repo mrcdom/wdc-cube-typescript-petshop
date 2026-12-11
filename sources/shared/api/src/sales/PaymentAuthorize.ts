@@ -20,10 +20,8 @@ export class PaymentAuthorize extends RestAction<PaymentAuthorize.Outcome, Payme
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<PaymentAuthorize.Outcome> = Reply.task('taskId');
 
-  // prettier-ignore
   /** The sale. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The payments (the sum matches the sale total). */
   @body(object)   fields!: PaymentAuthorize.Fields;
 }

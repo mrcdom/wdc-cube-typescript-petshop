@@ -16,7 +16,6 @@ export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome, SaleRecei
   static override readonly route: RestRoute = { method: 'GET', path: '/sales/:id/receipt' };
   static override readonly accept: RestAccept = 'binary';
 
-  // prettier-ignore
   /** The sale. */
   @path('id', id) id!: number;
 

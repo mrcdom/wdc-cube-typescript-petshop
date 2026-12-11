@@ -18,10 +18,8 @@ export class PurchaseOrderCreate extends RestAction<PurchaseOrderCreate.Outcome,
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<PurchaseOrderCreate.Outcome> = Reply.body('order');
 
-  // prettier-ignore
   /** The supplier. */
   @path('id', id) supplier!: number;
-  // prettier-ignore
   /** The receiving unit (one of the user's) and the items. */
   @body(object)   fields!: PurchaseOrderCreate.Fields;
 }

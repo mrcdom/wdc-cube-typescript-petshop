@@ -18,7 +18,6 @@ export class VaccineQuery extends RestAction<VaccineQuery.Outcome, VaccineQuery>
   };
   static override readonly reply: Reply<VaccineQuery.Outcome> = Reply.body('vaccines');
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id) id!: number;
 }

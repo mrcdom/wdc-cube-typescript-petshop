@@ -16,10 +16,8 @@ export class StockMovementQuery extends RestAction<StockMovementQuery.Outcome, S
   static override readonly route: RestRoute = { method: 'GET', path: '/stock/movements' };
   static override readonly reply: Reply<StockMovementQuery.Outcome> = Reply.body('movements');
 
-  // prettier-ignore
   /** The unit (one of the user's; default: the first). */
   @query('unit', id)    unit?: number;
-  // prettier-ignore
   /** Only this product's movements. */
   @query('product', id) product?: number;
 }

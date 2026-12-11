@@ -19,13 +19,10 @@ export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome,
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<PurchaseOrderUpdate.Outcome> = Reply.body('order');
 
-  // prettier-ignore
   /** The supplier. */
   @path('id', id)      supplier!: number;
-  // prettier-ignore
   /** The order. */
   @path('orderId', id) order!: number;
-  // prettier-ignore
   /** The changes: the new status, the items (only in a draft). */
   @body(object)        fields!: PurchaseOrderUpdate.Fields;
 }

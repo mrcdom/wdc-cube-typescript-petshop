@@ -16,10 +16,8 @@ export class UserUpdate extends RestAction<UserUpdate.Outcome, UserUpdate> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/users/:id' };
   static override readonly reply: Reply<UserUpdate.Outcome> = Reply.body('user');
 
-  // prettier-ignore
   /** The user. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to save (absent ones stay as they are; `login` is ignored). */
   @body(object)   fields!: UserUpdate.Fields;
 }

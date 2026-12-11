@@ -20,7 +20,6 @@ export class PetDelete extends RestAction<PetDelete.Outcome, PetDelete> {
   static override readonly profiles: RestProfiles = ['manager', 'receptionist'] satisfies Profile[];
   static override readonly reply: Reply<PetDelete.Outcome> = Reply.empty();
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id) id!: number;
 }

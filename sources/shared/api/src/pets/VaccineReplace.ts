@@ -20,10 +20,8 @@ export class VaccineReplace extends RestAction<VaccineReplace.Outcome, VaccineRe
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
   static override readonly reply: Reply<VaccineReplace.Outcome> = Reply.body('vaccines');
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The whole list. */
   @body(array)    vaccines!: VaccineReplace.Fields;
 }

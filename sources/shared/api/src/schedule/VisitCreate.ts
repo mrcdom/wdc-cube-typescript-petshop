@@ -18,7 +18,6 @@ export class VisitCreate extends RestAction<VisitCreate.Outcome, VisitCreate> {
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
   static override readonly reply: Reply<VisitCreate.Outcome> = Reply.body('visit');
 
-  // prettier-ignore
   /** The scheduling request. */
   @body(object) fields!: VisitCreate.Fields;
 }

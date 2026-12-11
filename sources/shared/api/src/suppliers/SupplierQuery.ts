@@ -16,16 +16,12 @@ export class SupplierQuery extends RestAction<SupplierQuery.Outcome, SupplierQue
   static override readonly route: RestRoute = { method: 'GET', path: '/suppliers' };
   static override readonly reply: Reply<SupplierQuery.Outcome> = Reply.body('page');
 
-  // prettier-ignore
   /** Search (accent- and case-insensitive). */
   @query('q', text)                          search?: string;
-  // prettier-ignore
   /** Page, starting at 0 (beyond the last, the last). */
   @query('page', page)                       page?: number;
-  // prettier-ignore
   /** Rows per page (25, 50 or 100). */
   @query('size', size(PAGE_SIZES))           size?: PageSize;
-  // prettier-ignore
   /** Order (`id`, `name`, `cnpj`, `leadDays`, `productCount`, `openOrders`); empty = by name. */
   @query('sort', sort(SUPPLIER_SORT_FIELDS)) sort: readonly SortTerm[] = [];
 }

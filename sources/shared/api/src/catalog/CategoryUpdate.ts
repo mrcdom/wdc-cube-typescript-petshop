@@ -18,7 +18,6 @@ export class CategoryUpdate extends RestAction<CategoryUpdate.Outcome, CategoryU
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<CategoryUpdate.Outcome> = Reply.body('categories');
 
-  // prettier-ignore
   /** The whole model. */
   @body(array) categories!: CategoryUpdate.Fields;
 }

@@ -15,7 +15,6 @@ import { FileErrors } from './file_types';
 export class FileGet extends RestUrlAction<FileGet.Outcome, FileGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/files/:id' };
 
-  // prettier-ignore
   /** The file. */
   @path('id', id) id!: number;
 

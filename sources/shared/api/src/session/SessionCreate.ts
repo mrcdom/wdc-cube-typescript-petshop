@@ -19,7 +19,6 @@ export class SessionCreate extends RestAction<SessionCreate.Outcome, SessionCrea
   static override readonly profiles: RestProfiles = 'public';
   static override readonly reply: Reply<SessionCreate.Outcome> = Reply.body('session');
 
-  // prettier-ignore
   /** Login (case and surrounding spaces ignored) and password. */
   @body(lenient) fields!: SessionCreate.Fields;
 }

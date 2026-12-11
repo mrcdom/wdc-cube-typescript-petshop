@@ -15,7 +15,6 @@ export class UserGet extends RestAction<UserGet.Outcome, UserGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/users/:id' };
   static override readonly reply: Reply<UserGet.Outcome> = Reply.body('user');
 
-  // prettier-ignore
   /** The user. */
   @path('id', id) id!: number;
 }

@@ -20,10 +20,8 @@ export class CashRegisterClose extends RestAction<CashRegisterClose.Outcome, Cas
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<CashRegisterClose.Outcome> = Reply.body('register');
 
-  // prettier-ignore
   /** The cash register. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The closing: the cash counted (cents) and whether to force it. */
   @body(object)   fields!: CashRegisterClose.Fields;
 }

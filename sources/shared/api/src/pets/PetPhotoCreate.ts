@@ -24,10 +24,8 @@ export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome, PetPhotoC
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian', 'groomer'] satisfies Profile[];
   static override readonly reply: Reply<PetPhotoCreate.Outcome> = Reply.fields('files', 'pet');
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id)      id!: number;
-  // prettier-ignore
   /** The photos (`multipart/form-data`, field `file`). */
   @part('file', files) files: readonly Upload[] = [];
 }

@@ -20,7 +20,6 @@ export class DemoConfigUpdate extends RestAction<DemoConfigUpdate.Outcome, DemoC
   static override readonly simulated: boolean = false;
   static override readonly reply: Reply<DemoConfigUpdate.Outcome> = Reply.body('config');
 
-  // prettier-ignore
   /** The changes: latency (ms, 0 to 10,000) and failure rate (0 to 1). */
   @body(object) fields!: DemoConfigUpdate.Fields;
 }

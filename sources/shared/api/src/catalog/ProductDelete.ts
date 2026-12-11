@@ -16,7 +16,6 @@ export class ProductDelete extends RestAction<ProductDelete.Outcome, ProductDele
   static override readonly route: RestRoute = { method: 'DELETE', path: '/products/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
-  // prettier-ignore
   /** The product. */
   @path('id', id) id!: number;
 

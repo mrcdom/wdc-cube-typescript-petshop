@@ -17,7 +17,6 @@ export class CampaignDelete extends RestAction<CampaignDelete.Outcome, CampaignD
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<CampaignDelete.Outcome> = Reply.empty();
 
-  // prettier-ignore
   /** The campaign. */
   @path('id', id) id!: number;
 }

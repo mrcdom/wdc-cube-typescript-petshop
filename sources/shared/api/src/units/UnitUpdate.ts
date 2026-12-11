@@ -20,10 +20,8 @@ export class UnitUpdate extends RestAction<UnitUpdate.Outcome, UnitUpdate> {
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<UnitUpdate.Outcome> = Reply.body('unit');
 
-  // prettier-ignore
   /** The unit. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The changes: name (up to 40 characters), monthly goal (cents), hours (7 days, Sunday first; `null` = closed), holidays (ISO). */
   @body(object)   fields!: UnitChanges;
 }

@@ -20,7 +20,6 @@ export class CustomerDelete extends RestAction<CustomerDelete.Outcome, CustomerD
   static override readonly profiles: RestProfiles = ['manager', 'receptionist'] satisfies Profile[];
   static override readonly reply: Reply<CustomerDelete.Outcome> = Reply.empty();
 
-  // prettier-ignore
   /** The customer. */
   @path('id', id) id!: number;
 }

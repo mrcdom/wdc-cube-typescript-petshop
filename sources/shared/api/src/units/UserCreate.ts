@@ -18,7 +18,6 @@ export class UserCreate extends RestAction<UserCreate.Outcome, UserCreate> {
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<UserCreate.Outcome> = Reply.body('user');
 
-  // prettier-ignore
   /** The user fields (`login` required here). */
   @body(object) fields!: UserCreate.Fields;
 }

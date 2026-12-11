@@ -25,7 +25,6 @@ export class ServicePriceUpdate extends RestAction<ServicePriceUpdate.Outcome, S
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<ServicePriceUpdate.Outcome> = Reply.body('services');
 
-  // prettier-ignore
   /** The prices of each service. */
   @body(priceList) prices!: ServicePriceUpdate.Fields;
 }

@@ -18,10 +18,8 @@ export class MedicalNoteCreate extends RestAction<MedicalNoteCreate.Outcome, Med
   };
   static override readonly reply: Reply<MedicalNoteCreate.Outcome> = Reply.body('note');
 
-  // prettier-ignore
   /** The pet. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The note (HTML) and its attachments (ids from `/files`). */
   @body(object)   fields!: MedicalNoteCreate.Fields;
 }

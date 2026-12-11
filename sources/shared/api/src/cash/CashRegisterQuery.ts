@@ -17,10 +17,8 @@ export class CashRegisterQuery extends RestAction<CashRegisterQuery.Outcome, Cas
   static override readonly route: RestRoute = { method: 'GET', path: '/cash-registers' };
   static override readonly reply: Reply<CashRegisterQuery.Outcome> = Reply.body('registers');
 
-  // prettier-ignore
   /** The unit; absent: the user's first. */
   @query('unit', id)  unit?: number;
-  // prettier-ignore
   /** Only the register of the date (ISO). */
   @query('date', day) date?: string;
 }

@@ -16,7 +16,6 @@ export class PurchaseOrderQuery extends RestAction<PurchaseOrderQuery.Outcome, P
   static override readonly route: RestRoute = { method: 'GET', path: '/suppliers/:id/purchase-orders' };
   static override readonly reply: Reply<PurchaseOrderQuery.Outcome> = Reply.body('orders');
 
-  // prettier-ignore
   /** The supplier. */
   @path('id', id) supplier!: number;
 }

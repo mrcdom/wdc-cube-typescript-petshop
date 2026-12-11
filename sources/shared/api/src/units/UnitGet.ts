@@ -15,7 +15,6 @@ export class UnitGet extends RestAction<UnitGet.Outcome, UnitGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/units/:id' };
   static override readonly reply: Reply<UnitGet.Outcome> = Reply.body('unit');
 
-  // prettier-ignore
   /** The unit. */
   @path('id', id) id!: number;
 }

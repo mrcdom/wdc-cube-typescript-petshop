@@ -16,13 +16,10 @@ export class StockQuery extends RestAction<StockQuery.Outcome, StockQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/stock' };
   static override readonly reply: Reply<StockQuery.Outcome> = Reply.body('rows');
 
-  // prettier-ignore
   /** The unit (one of the user's; default: the first). */
   @query('unit', id)      unit?: number;
-  // prettier-ignore
   /** Only the low and zero ones. */
   @query('alert', flagOn) alertsOnly?: boolean;
-  // prettier-ignore
   /** Only the category and its descendants. */
   @query('category', id)  category?: number;
 }

@@ -18,7 +18,6 @@ export class CepGet extends RestAction<CepGet.Outcome, CepGet> {
   };
   static override readonly reply: Reply<CepGet.Outcome> = Reply.body('address');
 
-  // prettier-ignore
   /** The CEP (8 digits). */
   @path('cep', text) cep!: string;
 }

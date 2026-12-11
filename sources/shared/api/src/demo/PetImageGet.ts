@@ -13,7 +13,6 @@ import { SvgImageAction, type ImageOutcome } from './images';
 export class PetImageGet extends SvgImageAction<PetImageGet.Outcome, PetImageGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/pet/:file' };
 
-  // prettier-ignore
   /** Drawing variant (`?v=`; on the server, anything that is not a number is the first). */
   @query('v', num) variant?: number;
 }

@@ -20,7 +20,6 @@ export interface ImageOutcome extends RestOutcome {
 export abstract class SvgImageAction<O extends ImageOutcome = ImageOutcome, A = unknown> extends RestUrlAction<O, A> {
   static override readonly reply: Reply<ImageOutcome> = Reply.body('image');
 
-  // prettier-ignore
   /** The image's record (`1.svg` in the path; another name, 404 on the server). */
   @path('file', svgFile) id!: number;
 }

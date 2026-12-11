@@ -19,7 +19,6 @@ export class CashRegisterCreate extends RestAction<CashRegisterCreate.Outcome, C
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<CashRegisterCreate.Outcome> = Reply.body('register');
 
-  // prettier-ignore
   /** The opening: the unit and the cash in the drawer (cents). */
   @body(object) fields!: CashRegisterCreate.Fields;
 }

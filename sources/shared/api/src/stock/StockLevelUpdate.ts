@@ -18,13 +18,10 @@ export class StockLevelUpdate extends RestAction<StockLevelUpdate.Outcome, Stock
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<StockLevelUpdate.Outcome> = Reply.body('level');
 
-  // prettier-ignore
   /** The product. */
   @path('productId', id) product!: number;
-  // prettier-ignore
   /** The unit (one of the user's). */
   @path('unitId', id)    unit!: number;
-  // prettier-ignore
   /** The changes. */
   @body(object)          fields!: StockLevelUpdate.Fields;
 }

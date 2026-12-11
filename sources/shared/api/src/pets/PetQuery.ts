@@ -18,25 +18,18 @@ export class PetQuery extends RestAction<PetQuery.Outcome, PetQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/pets' };
   static override readonly reply: Reply<PetQuery.Outcome> = Reply.body('page');
 
-  // prettier-ignore
   /** Search: all the words in the name, customer, breed or species. */
   @query('q', text)                     search?: string;
-  // prettier-ignore
   /** Only those of the species. */
   @query('species', text)               species?: string;
-  // prettier-ignore
   /** Only those of the animal size (`size` is the page size). */
   @query('animalSize', choice(SIZES))   animalSize?: AnimalSize;
-  // prettier-ignore
   /** Only the customer's. */
   @query('customer', id)                customer?: number;
-  // prettier-ignore
   /** Page, starting at 0 (beyond the last, the last). */
   @query('page', page)                  page?: number;
-  // prettier-ignore
   /** Rows per page (25, 50 or 100). */
   @query('size', size(PAGE_SIZES))      size?: PageSize;
-  // prettier-ignore
   /** Sorting (list fields); empty, by name. */
   @query('sort', sort(PET_SORT_FIELDS)) sort: readonly SortTerm[] = [];
 }

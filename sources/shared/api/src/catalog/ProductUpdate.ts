@@ -18,10 +18,8 @@ export class ProductUpdate extends RestAction<ProductUpdate.Outcome, ProductUpda
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<ProductUpdate.Outcome> = Reply.body('product');
 
-  // prettier-ignore
   /** The product. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The fields to save (absent ones stay as they are). */
   @body(object)   fields!: ProductUpdate.Fields;
 }

@@ -15,7 +15,6 @@ export class SaleGet extends RestAction<SaleGet.Outcome, SaleGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/sales/:id' };
   static override readonly reply: Reply<SaleGet.Outcome> = Reply.body('sale');
 
-  // prettier-ignore
   /** The sale. */
   @path('id', id) id!: number;
 }

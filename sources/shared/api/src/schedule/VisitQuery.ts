@@ -16,22 +16,16 @@ export class VisitQuery extends RestAction<VisitQuery.Outcome, VisitQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/visits' };
   static override readonly reply: Reply<VisitQuery.Outcome> = Reply.body('visits');
 
-  // prettier-ignore
   /** The unit (default: the user's first). */
   @query('unit', id)             unit?: number;
-  // prettier-ignore
   /** First day (default: today). */
   @query('from', day)            from?: string;
-  // prettier-ignore
   /** Last day (default: the first). */
   @query('to', day)              to?: string;
-  // prettier-ignore
   /** Only of one professional. */
   @query('professional', id)     professional?: number;
-  // prettier-ignore
   /** Only of one service category (the "type"). */
   @query('kind', text)           category?: string;
-  // prettier-ignore
   /** Only in these statuses. */
   @query('status', list(asText)) statuses?: readonly VisitStatus[];
 }

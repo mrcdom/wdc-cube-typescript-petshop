@@ -15,7 +15,6 @@ export class BreedQuery extends RestAction<BreedQuery.Outcome, BreedQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/breeds' };
   static override readonly reply: Reply<BreedQuery.Outcome> = Reply.body('breeds');
 
-  // prettier-ignore
   /** Only those of the species. */
   @query('species', text) species?: string;
 }

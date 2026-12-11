@@ -18,7 +18,6 @@ export class FileCreate extends RestAction<FileCreate.Outcome, FileCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/files' };
   static override readonly reply: Reply<FileCreate.Outcome> = Reply.body('files');
 
-  // prettier-ignore
   /** The files (`multipart/form-data`, field `file`). */
   @part('file', files) files: readonly Upload[] = [];
 }

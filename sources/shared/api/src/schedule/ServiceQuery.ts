@@ -15,7 +15,6 @@ export class ServiceQuery extends RestAction<ServiceQuery.Outcome, ServiceQuery>
   static override readonly route: RestRoute = { method: 'GET', path: '/services' };
   static override readonly reply: Reply<ServiceQuery.Outcome> = Reply.body('services');
 
-  // prettier-ignore
   /** Only of one category. */
   @query('category', text) category?: string;
 }

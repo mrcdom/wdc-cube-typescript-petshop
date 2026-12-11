@@ -16,16 +16,12 @@ export class FreeSlotQuery extends RestAction<FreeSlotQuery.Outcome, FreeSlotQue
   static override readonly route: RestRoute = { method: 'GET', path: '/visits/free-slots' };
   static override readonly reply: Reply<FreeSlotQuery.Outcome> = Reply.body('slots');
 
-  // prettier-ignore
   /** The unit (default: the user's first). */
   @query('unit', id)                                  unit?: number;
-  // prettier-ignore
   /** The date (default: today). */
   @query('date', day)                                 date?: string;
-  // prettier-ignore
   /** The visit's services. */
   @query('services', list(asNumber, { empty: true })) services: readonly number[] = [];
-  // prettier-ignore
   /** Only of one professional. */
   @query('professional', id)                          professional?: number;
 }

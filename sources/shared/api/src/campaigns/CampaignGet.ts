@@ -15,7 +15,6 @@ export class CampaignGet extends RestAction<CampaignGet.Outcome, CampaignGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/campaigns/:id' };
   static override readonly reply: Reply<CampaignGet.Outcome> = Reply.body('campaign');
 
-  // prettier-ignore
   /** The campaign. */
   @path('id', id) id!: number;
 }

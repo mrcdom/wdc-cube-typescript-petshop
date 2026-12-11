@@ -17,7 +17,6 @@ export class SupplierDelete extends RestAction<SupplierDelete.Outcome, SupplierD
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<SupplierDelete.Outcome> = Reply.empty();
 
-  // prettier-ignore
   /** The supplier. */
   @path('id', id) id!: number;
 }

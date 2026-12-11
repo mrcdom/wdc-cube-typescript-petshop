@@ -17,7 +17,6 @@ export class PetCreate extends RestAction<PetCreate.Outcome, PetCreate> {
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
   static override readonly reply: Reply<PetCreate.Outcome> = Reply.body('pet');
 
-  // prettier-ignore
   /** The fields. */
   @body(object) fields!: PetCreate.Fields;
 }

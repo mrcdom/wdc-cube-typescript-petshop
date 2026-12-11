@@ -20,7 +20,6 @@ export class CustomerCreate extends RestAction<CustomerCreate.Outcome, CustomerC
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<CustomerCreate.Outcome> = Reply.body('customer');
 
-  // prettier-ignore
   /** The fields. */
   @body(object) fields!: CustomerCreate.Fields;
 }

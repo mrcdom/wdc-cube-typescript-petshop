@@ -18,7 +18,6 @@ export class ProductCreate extends RestAction<ProductCreate.Outcome, ProductCrea
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
   static override readonly reply: Reply<ProductCreate.Outcome> = Reply.body('product');
 
-  // prettier-ignore
   /** The product fields. */
   @body(object) fields!: ProductCreate.Fields;
 }

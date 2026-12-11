@@ -58,8 +58,8 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
 
 - An action's parameters are typed fields of its class, each with a decorator saying how it travels and its codec
   (`codecs/`): `@path('id', id)`, `@query('q', text)`, `@body(object)` (the whole JSON body, field `fields`),
-  `@part('file', files)` (uploads). Each field under its own `// prettier-ignore` (Prettier ignores one member at a
-  time), its JSDoc just above it, the declarations aligned in a column. The response shape is `static reply`
+  `@part('file', files)` (uploads). The action files are out of the formatter (`.prettierignore`): the fields aligned
+  by hand in a column, each one's JSDoc just above it. The response shape is `static reply`
   (`Reply.body('page')`, `Reply.empty()`, `Reply.task('taskId')`); override `decode`/`encode` only for another shape.
 - The class passes itself as the second type parameter (`extends RestAction<X.Outcome, X>`), so the caller gives the
   fields in the constructor: `new ProductQuery({ search, unit: 1, size: 50 }).run(session)` (no setters).

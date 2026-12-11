@@ -21,10 +21,8 @@ export class SaleUpdate extends RestAction<SaleUpdate.Outcome, SaleUpdate> {
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<SaleUpdate.Outcome> = Reply.body('sale');
 
-  // prettier-ignore
   /** The sale. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The changes: the items (the whole list), the customer (`null`: none), `status: 'cancelled'`. */
   @body(object)   fields!: SaleUpdate.Fields;
 }

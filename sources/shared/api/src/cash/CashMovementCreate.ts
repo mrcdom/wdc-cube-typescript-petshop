@@ -19,10 +19,8 @@ export class CashMovementCreate extends RestAction<CashMovementCreate.Outcome, C
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
   static override readonly reply: Reply<CashMovementCreate.Outcome> = Reply.body('register');
 
-  // prettier-ignore
   /** The cash register. */
   @path('id', id) id!: number;
-  // prettier-ignore
   /** The movement: kind, amount (cents) and note. */
   @body(object)   fields!: CashMovementCreate.Fields;
 }
