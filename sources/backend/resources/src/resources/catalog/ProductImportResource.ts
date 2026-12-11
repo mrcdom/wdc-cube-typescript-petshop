@@ -5,7 +5,7 @@
  * or the body text) and imports right away; the task only simulates the time (the progress the screen shows) and
  * carries the result. 202.
  *
- * The CSV has a header: `sku;nome;categoria;preco;custo;fornecedor;ean;tags` (price and cost in reais, with a comma or
+ * The CSV has a header: `sku;name;category;price;cost;supplier;ean;tags` (price and cost in reais, with a comma or
  * a dot; category and supplier by id; tags separated by `|`). With an existing `sku`, it updates; without `sku`, it
  * adds. A line's errors do not stop the import: they go into the result, in the request language.
  */

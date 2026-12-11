@@ -68,7 +68,7 @@ export class DashboardGetResource extends DashboardGet {
         top.set(i.refId, t);
       }
     }
-    const alerts = await memo(data, `alertas:${scope.units.join(',')}:${today}`, [data.stock], async () => {
+    const alerts = await memo(data, `alerts:${scope.units.join(',')}:${today}`, [data.stock], async () => {
       let lowStock = 0;
       let expiring = 0;
       const limit = addDays(today, 30);

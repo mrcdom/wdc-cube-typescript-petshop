@@ -24,7 +24,7 @@ export class CategoryQueryResource extends CategoryQuery {
 
   override async run(_session: ServerSession): Promise<CategoryQuery.Outcome> {
     const d = this.deps.data;
-    const counts = await memo(d, 'categories:contagem', [d.products, d.categories], async () => {
+    const counts = await memo(d, 'categories:counts', [d.products, d.categories], async () => {
       const parents = new Map((await d.categories.list(new CategoryCriteria())).map((c) => [c.id, c.parentId]));
       const map = new Map<number, number>();
       for (const p of await d.products.list(new ProductCriteria())) for (const id of ancestors(parents, p.categoryId)) map.set(id, (map.get(id) ?? 0) + 1);

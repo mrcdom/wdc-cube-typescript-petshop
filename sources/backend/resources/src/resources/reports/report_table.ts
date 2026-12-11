@@ -56,7 +56,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       rows: rows.sort((a, b) => b.value - a.value),
     };
   },
-  async estados(ctx) {
+  async states(ctx) {
     const scope = await scopeOf(ctx);
     const byState = new Map<string, { customers: number; revenue: number }>();
     const states = new Map<number, string>();
@@ -100,7 +100,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       ),
     };
   },
-  async indicacoes(ctx) {
+  async referrals(ctx) {
     const scope = await scopeOf(ctx);
     const customers = await ctx.data.customers.list(new CustomerCriteria().unitId().in(scope.units).referredBy().isNotNull());
     const links = customers.map((c) => ({ source: c.referredBy!, target: c.id }));

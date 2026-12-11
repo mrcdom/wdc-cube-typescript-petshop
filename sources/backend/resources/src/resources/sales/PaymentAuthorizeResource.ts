@@ -63,8 +63,8 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
       const level = (await data.stock.fetchById({ productId: item.refId, unitId: sale.unitId }))!;
       await data.stock.save({ ...level, quantity: level.quantity - item.quantity });
     }
-    const fiado = payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
-    if (fiado && customer) await data.customers.save({ ...customer, balance: customer.balance - fiado });
+    const onAccount = payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
+    if (onAccount && customer) await data.customers.save({ ...customer, balance: customer.balance - onAccount });
     await data.sales.save({ ...sale, status: 'paid', payments, cashId: register.id, at: data.context.now() });
     // the task saves nothing when it completes (it only keeps the result): the sale is already paid in this transaction
     const task = this.deps.server.startTask('payment', duration, { saleId: sale.id, status: 'paid' });

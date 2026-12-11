@@ -31,9 +31,9 @@ export class SaleUpdateResource extends SaleUpdate {
           const level = await data.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
           if (level) await data.stock.save({ ...level, quantity: level.quantity + item.quantity });
         }
-        const fiado = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
+        const onAccount = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
         const customer = sale.customerId ? await data.customers.fetchById(sale.customerId) : null;
-        if (fiado && customer) await data.customers.save({ ...customer, balance: customer.balance + fiado });
+        if (onAccount && customer) await data.customers.save({ ...customer, balance: customer.balance + onAccount });
       }
       return this.outcome({ sale: await saleDetail(caller, await data.sales.save({ ...sale, status: 'cancelled' })) });
     }
