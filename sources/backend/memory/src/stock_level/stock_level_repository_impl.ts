@@ -4,7 +4,15 @@
  * The stock levels in memory: key product × unit (the table stores by `stockKey(productId, unitId)`); no owned child
  * table.
  */
-import { stockKey, StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey, type VersionStamp } from 'petshop-backend-domain';
+import {
+  stockKey,
+  StockLevel,
+  StockLevelCriteria,
+  StockLevelRepository,
+  type StockLevelKey,
+  type StockTotals,
+  type VersionStamp,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
@@ -107,6 +115,18 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
   async fetch(criteria: StockLevelCriteria, offset = 0, limit = 0): Promise<StockLevel[]> {
     const projection = criteria?.projection ?? this.newProjection();
     return this.inScope(() => StockLevelRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+  }
+
+  async totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]> {
+    const totals = new Map<number, StockTotals>();
+    for (const row of this.inScope(() => StockLevelRepositoryImpl.QUERY.rows(criteria))) {
+      let sum = totals.get(row.productId);
+      if (!sum) totals.set(row.productId, (sum = { productId: row.productId, quantity: 0, minimum: 0, positive: 0 }));
+      sum.quantity += row.quantity;
+      sum.minimum += row.minimum;
+      sum.positive += Math.max(0, row.quantity);
+    }
+    return [...totals.values()].sort((a, b) => a.productId - b.productId);
   }
 
   async insert(level: StockLevel): Promise<boolean> {

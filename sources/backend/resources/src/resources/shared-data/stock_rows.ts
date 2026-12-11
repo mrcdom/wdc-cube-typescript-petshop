@@ -9,7 +9,7 @@
  * once (their names in the projection cost a subselect per row: twice the query's time on PGlite).
  */
 import type { StockLevel as StockLevelDto, StockMovement as StockMovementDto, StockRow, StockStatus } from 'petshop-shared-api';
-import { fetchAll, StockLevel, StockLevelCriteria, StockMovement, type PetshopRepo } from 'petshop-backend-domain';
+import { StockLevel, StockMovement, type PetshopRepo } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 
 const PV = ProjectionValues.INSTANCE;
@@ -109,12 +109,6 @@ export function stockMovementBeanOf(movement: Omit<StockMovementDto, 'id'>): Sto
 export async function stockLevelAt(repo: PetshopRepo, productId: number, unitId: number): Promise<StockLevelDto | null> {
   const level = await repo.stock.fetchById({ productId, unitId }, stockLevelProjection());
   return level ? stockLevelOf(level) : null;
-}
-
-/** The product, quantity and minimum of the levels that match (a product's, a unit's), by product and unit. */
-export async function stockQuantities(repo: PetshopRepo, criteria: StockLevelCriteria): Promise<{ productId: number; quantity: number; minimum: number }[]> {
-  const levels = await fetchAll(repo.stock, criteria.withProjection({ product: { id: PV.i64 }, quantity: PV.i32, minimum: PV.i32 }));
-  return levels.map((l) => ({ productId: l.product?.id ?? 0, quantity: l.quantity ?? 0, minimum: l.minimum ?? 0 }));
 }
 
 /** Writes a level's new quantity (only that column); returns the level with it. */

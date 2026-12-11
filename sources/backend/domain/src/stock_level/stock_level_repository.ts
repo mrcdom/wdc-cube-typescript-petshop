@@ -6,6 +6,7 @@ import { fetchByKey } from '../repository_defaults';
 import type { StockLevel } from './stock_level';
 import { StockLevelCriteria } from './stock_level_criteria';
 import type { StockLevelKey } from './stock_level_key';
+import type { StockTotals } from './stock_totals';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -25,7 +26,14 @@ const PV = ProjectionValues.INSTANCE;
  *   projection)` the projected fields that changed (`expires` absent clears it). No owned child table.
  * - `delete` refuses criteria without any criterion.
  */
-export interface StockLevelRepository extends Repository<StockLevel, StockLevelCriteria, StockLevelKey> {}
+export interface StockLevelRepository extends Repository<StockLevel, StockLevelCriteria, StockLevelKey> {
+  /**
+   * INTERNAL read, for the catalog's rows and the stock value report: the sums of the levels that match, one entry
+   * per product, by product. Without the `RowCap` (one entry per product, the catalog's size): paging the levels
+   * themselves took two and a half times one query on PGlite. The criteria's projection and order are ignored.
+   */
+  totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]>;
+}
 
 /** The defaults of `StockLevelRepository` (the Java interface's default methods): the implementations delegate to them. */
 export const StockLevelRepository = {

@@ -3,7 +3,7 @@
  *
  * The stock levels over SQL: key product × unit (a composite primary key); no owned child table.
  */
-import { StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey } from 'petshop-backend-domain';
+import { StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey, type StockTotals } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
 import {
   condition,
@@ -16,10 +16,13 @@ import {
   select,
   selectOne,
   sql,
+  Statement,
   update,
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
+  type RenderContext,
+  type Select,
   type SortField,
 } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
@@ -138,6 +141,26 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     return RowCap.fetched(limit, rows);
   }
 
+  async totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]> {
+    const t = EN_STOCK_LEVEL.as('sl');
+    const sums = select(
+      t.PRODUCT_ID,
+      sql`sum(${t.QUANTITY})`.as('quantity'),
+      sql`sum(${t.MINIMUM})`.as('minimum'),
+      sql`sum(greatest(${t.QUANTITY}, 0))`.as('positive'),
+    )
+      .from(t)
+      .where(StockLevelRepositoryImpl.conditions(t, criteria));
+    const statement = this.render(() => new GroupedByProduct(sums, t));
+    const { rows } = await this.executor.query(statement.sql, statement.params);
+    return rows.map((row) => ({
+      productId: Number(row['product_id']),
+      quantity: Number(row['quantity']),
+      minimum: Number(row['minimum']),
+      positive: Number(row['positive']),
+    }));
+  }
+
   async insert(level: StockLevel): Promise<boolean> {
     const key = StockLevelRepositoryImpl.keyOf(level, 'insert of StockLevel');
     const step = insertInto(EN_STOCK_LEVEL).set(EN_STOCK_LEVEL.PRODUCT_ID, key.productId).set(EN_STOCK_LEVEL.UNIT_ID, key.unitId);
@@ -187,6 +210,24 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
       productId: SqlRepositoryBase.requireKey(level?.product?.id, what),
       unitId: SqlRepositoryBase.requireKey(level?.unit?.id, what),
     };
+  }
+}
+
+/**
+ * A select grouped and ordered by the product: the framework's `Select` has no `GROUP BY` (a gap), so the clause is
+ * appended to the rendered select (which has no order of its own).
+ */
+class GroupedByProduct extends Statement {
+  constructor(
+    readonly sums: Select,
+    readonly t: EnStockLevel,
+  ) {
+    super();
+  }
+
+  render(ctx: RenderContext): string {
+    const product = this.t.PRODUCT_ID.render();
+    return `${this.sums.render(ctx)} GROUP BY ${product} ORDER BY ${product}`;
   }
 }
 

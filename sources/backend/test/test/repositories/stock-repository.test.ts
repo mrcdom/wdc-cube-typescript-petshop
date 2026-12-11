@@ -104,9 +104,27 @@ describe('StockLevelRepository', () => {
     expect(page.items.map((l) => l.product!.id)).toEqual(all.slice(20, 30).map((l) => l.product!.id));
   });
 
-  it('a collection of levels filtered by their conditions: the units with their levels of a product', async () => {
+  it('totals by product: the sums of the levels that match, by product, without the RowCap', async () => {
     const { repo } = await openRepo();
-    // the levels are no collection of the unit: the conditions are reused by the count instead
+    const ofUnits = () => new StockLevelCriteria().unitId().in([1, 3]);
+    const levels = await fetchAll(repo.stock, ofUnits());
+    const expected = new Map<number, { productId: number; quantity: number; minimum: number; positive: number }>();
+    for (const l of levels) {
+      const sum = expected.get(l.product!.id!) ?? { productId: l.product!.id!, quantity: 0, minimum: 0, positive: 0 };
+      sum.quantity += l.quantity!;
+      sum.minimum += l.minimum!;
+      sum.positive += Math.max(0, l.quantity!);
+      expected.set(sum.productId, sum);
+    }
+    const totals = await repo.stock.totalsByProduct(ofUnits());
+    expect(totals.length).toBeGreaterThan(RowCap.MAX_ROWS);
+    expect(totals).toEqual([...expected.values()].sort((a, b) => a.productId - b.productId));
+    expect(await repo.stock.totalsByProduct(new StockLevelCriteria().productId().eq(-1))).toEqual([]);
+  });
+
+  it('every product has a level in every unit (the seed): count with the same conditions', async () => {
+    const { repo } = await openRepo();
+    // no mapping has a collection of levels yet (Product.stockLevels comes with the catalog subject)
     const units = await fetchAll(repo.units, new UnitCriteria());
     for (const unit of units) expect(await repo.stock.count(new StockLevelCriteria().unitId().eq(unit.id!).productId().eq(7))).toBe(1);
   });

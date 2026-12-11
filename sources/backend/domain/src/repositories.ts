@@ -23,6 +23,7 @@
 export type { PetshopRepository, VersionStamp } from './petshop_repository';
 export type { SequencedRepository } from './sequenced_repository';
 export type { StockLevelKey } from './stock_level/stock_level_key';
+export type { StockTotals } from './stock_level/stock_totals';
 export { UnitRepository } from './unit/unit_repository';
 export { UserRepository } from './user/user_repository';
 export { PasswordRepository } from './password/password_repository';
