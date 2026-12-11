@@ -16,9 +16,6 @@ import { fieldsInOrder, keepInit } from './rest_fields';
 import type { OutcomeFields, Reply } from './rest_reply';
 import type { RestAccept, RestOutcome, RestProfiles, RestReply, RestRequest, RestResponse, RestRoute, Session } from './rest_types';
 
-/** Value of a query parameter (`undefined` is not sent; a list repeats the name). */
-export type QueryValue = string | number | boolean | undefined | readonly (string | number)[];
-
 /**
  * The constructor object of an action `A`: its parameter fields (the data members it declares beyond the base's),
  * all optional. `undefined` keeps the field's initial value.
@@ -59,13 +56,6 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
   /** The shape of the success response (`Reply.body('page')`...); absent: the action overrides `decode` and `encode`. */
   static readonly reply: Reply<any> | undefined = undefined;
 
-  /** Path parameters (`:id`). */
-  readonly pathParams: Record<string, string | number | undefined> = {};
-  /** Query parameters (`?q=...`). */
-  readonly queryParams: Record<string, QueryValue> = {};
-  /** Request body (JSON or `FormData`). */
-  body: unknown = undefined;
-
   /** When the action was created: on the server, the start of the execution (the Outcome's `elapsedMs`). */
   readonly #started = clock();
 
@@ -83,7 +73,6 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
   request(): RestRequest {
     const { route, accept, name } = this.definition;
     const fields = fieldsInOrder(this);
-    if (!fields.length) return this.#legacyRequest();
     const values = this as unknown as Record<string, unknown>;
     const path = route.path.replace(/:([a-zA-Z]+)/g, (_, param: string) => {
       const spec = fields.find((f) => f.location === 'path' && f.name === param);
@@ -112,26 +101,6 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
       method: route.method,
       path: query.length ? `${path}?${query.join('&')}` : path,
       ...(body !== undefined && { body }),
-      accept,
-    };
-  }
-
-  #legacyRequest(): RestRequest {
-    const { route, accept, name } = this.definition;
-    const path = route.path.replace(/:([a-zA-Z]+)/g, (_, param: string) => {
-      const value = this.pathParams[param];
-      if (value === undefined || value === '') throw new Error(`${name}: missing path parameter "${param}"`);
-      return encodeURIComponent(String(value));
-    });
-    const query: string[] = [];
-    for (const [key, value] of Object.entries(this.queryParams)) {
-      if (value === undefined) continue;
-      for (const item of Array.isArray(value) ? value : [value]) query.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(item))}`);
-    }
-    return {
-      method: route.method,
-      path: query.length ? `${path}?${query.join('&')}` : path,
-      ...(this.body !== undefined && { body: this.body }),
       accept,
     };
   }
@@ -170,30 +139,6 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
   }
 
   // :: Helpers for the actions
-
-  /** Fills a field of the JSON body (for the fluent methods that build the body field by field). */
-  protected bodyField(name: string, value: unknown): this {
-    if (typeof this.body !== 'object' || this.body === null) this.body = {};
-    (this.body as Record<string, unknown>)[name] = value;
-    return this;
-  }
-
-  /**
-   * Attaches a file to the `multipart/form-data` body (the body becomes `FormData`; the `HttpClient` sends it as is). On the
-   * server, the Resource receives the same `FormData` in `body`, in the worker and in Nest (`formBody`).
-   */
-  protected fileField(name: string, content: Blob, fileName?: string): this {
-    if (!(this.body instanceof FormData)) this.body = new FormData();
-    (this.body as FormData).append(name, content, fileName);
-    return this;
-  }
-
-  /** A text field in the `multipart/form-data` body. */
-  protected formField(name: string, value: string): this {
-    if (!(this.body instanceof FormData)) this.body = new FormData();
-    (this.body as FormData).append(name, value);
-    return this;
-  }
 
   /** Client: the Outcome with the given fields and the response's status and time. */
   protected decoded(reply: RestReply, fields: OutcomeFields<O>): O {

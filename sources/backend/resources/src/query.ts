@@ -1,12 +1,11 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Server-side sorting and search (for the TDataGrid controlled mode): `sort=field:asc,field2:desc` only with the
- * fields in the resource's list, `q` accent- and case-insensitive. Paging by the action's query is `queryPage`
+ * Server-side sorting and search (for the TDataGrid controlled mode): the terms of the action's `sort` field (the codec
+ * accepts only the action's fields), `q` accent- and case-insensitive. Paging by the action's fields is `listPage`
  * (rest/params.ts).
  */
 import type { SortTerm } from 'petshop-shared-api';
-import { badRequest } from './http';
 import { normalize } from 'petshop-backend-domain/util/text';
 
 /** Sortable value. */
@@ -19,19 +18,6 @@ export type Sortable<T> = Record<string, (record: T) => SortValue>;
 export type SortableFields<T, F extends readonly string[]> = Record<F[number], (record: T) => SortValue>;
 
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
-
-/** Reads `sort`; a field outside the list or a wrong shape = 400. */
-export function readSortParam(raw: string | null, allowed: readonly string[]): SortTerm[] {
-  if (!raw) return [];
-  const terms: SortTerm[] = [];
-  for (const part of raw.split(',')) {
-    const match = /^([a-zA-Z][a-zA-Z0-9]{0,31}):(asc|desc)$/.exec(part);
-    if (!match) throw badRequest('request.sortInvalid', { part });
-    if (!allowed.includes(match[1]!)) throw badRequest('request.sortField', { field: match[1]!, allowed: allowed.join(', ') });
-    if (!terms.some((t) => t.field === match[1])) terms.push({ field: match[1]!, desc: match[2] === 'desc' });
-  }
-  return terms;
-}
 
 /** Compares two values (nulls last, text in Portuguese collation order). */
 export function compareValues(a: SortValue, b: SortValue): number {

@@ -12,8 +12,8 @@ import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '..
 export class CategoriesController {
   @Get()
   @Action(CategoryQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new CategoryQueryResource(deps), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CategoryQueryResource(deps), session, input);
   }
 
   @Put()

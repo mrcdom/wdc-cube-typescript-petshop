@@ -1,6 +1,7 @@
 /*
- * The base of the action API, without a server: building the request from the fluent parameters, the Outcome (status,
+ * The base of the action API, without a server: building the request from the typed fields, the Outcome (status,
  * time and fields coming from headers), the structured RestError, the file (`RestFile`) and the replaceable `HttpClient`.
+ * The fields, codecs and `Reply` themselves are in `rest-fields.test.ts`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -10,8 +11,10 @@ import {
   RestError,
   RestErrors,
   restError,
+  CepGet,
   FileCreate,
   FileGet,
+  ProductQuery,
   RestUrlAction,
   SessionCreate,
   UnitErrors,
@@ -24,24 +27,9 @@ import {
   type RestRoute,
 } from '../lib/index.js';
 
-/** A sample action with a query, a field coming from a header and its own error. */
+/** A sample action with a field coming from a header and its own error (its own `decode`/`encode`). */
 class ThingQuery extends RestAction<ThingQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/things/:kind' };
-
-  kind(kind: string): this {
-    this.pathParams['kind'] = kind;
-    return this;
-  }
-
-  search(text: string | undefined): this {
-    this.queryParams['q'] = text;
-    return this;
-  }
-
-  tags(...tags: string[]): this {
-    this.queryParams['tag'] = tags;
-    return this;
-  }
+  static override readonly route: RestRoute = { method: 'GET', path: '/things' };
 
   protected override decode(reply: RestReply): ThingQuery.Outcome {
     return this.decoded(reply, { items: reply.body as string[], total: Number(reply.headers['x-total-count'] ?? 0) });
@@ -98,12 +86,13 @@ function stubFetch(response: () => Response) {
 }
 
 describe('building the request', () => {
-  it('path filled and encoded, query without the absent ones, lists repeated', () => {
-    const request = new ThingQuery().kind('a b').search(undefined).tags('x', 'y').request();
-    expect(request).toEqual({ method: 'GET', path: '/things/a%20b?tag=x&tag=y', accept: 'json' });
+  it('path filled and encoded, query in the order of the constructor object, without the absent ones', () => {
+    expect(new CepGet({ cep: 'a b' }).request()).toEqual({ method: 'GET', path: '/cep/a%20b', accept: 'json' });
+    const request = new ProductQuery({ size: 50, search: 'ração', category: undefined, tags: ['a', 'b'], unit: 1 }).request();
+    expect(request).toEqual({ method: 'GET', path: '/products?size=50&q=ra%C3%A7%C3%A3o&tags=a%2Cb&unit=1', accept: 'json' });
   });
 
-  it('body built field by field by the fluent methods', () => {
+  it('the body is the body field as it was given', () => {
     const request = new UnitUpdate({ id: 3, fields: { name: 'Centro', monthlyGoal: 100 } }).request();
     expect(request).toEqual({ method: 'PUT', path: '/units/3', body: { name: 'Centro', monthlyGoal: 100 }, accept: 'json' });
   });
@@ -124,8 +113,8 @@ describe('building the request', () => {
 describe('sending and Outcome', () => {
   it('the session becomes headers; the Outcome brings status, time and the field that came in a header', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify(['a', 'b']), { status: 200, headers: { 'X-Total-Count': '42' } }));
-    const outcome = await new ThingQuery().kind('k').search('ana').run({ token: 'tok', locale: 'it-IT', baseUrl: 'http://x/api' });
-    expect(calls[0]!.url).toBe('http://x/api/things/k?q=ana');
+    const outcome = await new ThingQuery().run({ token: 'tok', locale: 'it-IT', baseUrl: 'http://x/api' });
+    expect(calls[0]!.url).toBe('http://x/api/things');
     expect(calls[0]!.init.headers).toMatchObject({ Authorization: 'Bearer tok', 'Accept-Language': 'it-IT', Accept: 'application/json' });
     expect(outcome.items).toEqual(['a', 'b']);
     expect(outcome.total).toBe(42);
@@ -152,8 +141,8 @@ describe('sending and Outcome', () => {
 
   it('the HttpClient is replaceable (another transport)', async () => {
     HttpClient.INSTANCE = new HttpClient(async (request) => ({ status: 200, headers: { 'x-total-count': '1' }, body: [request.path] }));
-    const outcome = await new ThingQuery().kind('z').run({});
-    expect(outcome.items).toEqual(['/things/z']);
+    const outcome = await new ThingQuery().run({});
+    expect(outcome.items).toEqual(['/things']);
     expect(outcome.total).toBe(1);
   });
 });
@@ -178,10 +167,7 @@ describe('RestError', () => {
 
   it('error body out of format: http code and message in the session language', async () => {
     stubFetch(() => new Response('<html>', { status: 502 }));
-    const error = (await new ThingQuery()
-      .kind('k')
-      .run({ locale: 'en-US' })
-      .catch((caught: unknown) => caught)) as RestError;
+    const error = (await new ThingQuery().run({ locale: 'en-US' }).catch((caught: unknown) => caught)) as RestError;
     expect(error.status).toBe(502);
     expect(error.code).toBe('http');
     expect(error.message).toBe('Failure 502.');
@@ -191,10 +177,7 @@ describe('RestError', () => {
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('failed to fetch');
     });
-    const error = (await new ThingQuery()
-      .kind('k')
-      .run({ locale: 'pt-BR' })
-      .catch((caught: unknown) => caught)) as RestError;
+    const error = (await new ThingQuery().run({ locale: 'pt-BR' }).catch((caught: unknown) => caught)) as RestError;
     expect(error.is(RestErrors.Network)).toBe(true);
     expect(error.message).toContain('Sem resposta do servidor');
   });
@@ -240,7 +223,7 @@ describe('address action (RestUrlAction)', () => {
 });
 
 describe('multipart', () => {
-  it('file() builds FormData and fetch receives it without a hand-set Content-Type', async () => {
+  it('the files field builds FormData and fetch receives it without a hand-set Content-Type', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify([{ id: 1, name: 'a.txt', type: 'text/plain', size: 2 }]), { status: 201 }));
     const { files, status } = await new FileCreate({ files: [{ content: new Blob(['hi'], { type: 'text/plain' }), name: 'a.txt' }] }).run({ token: 't' });
     expect(status).toBe(201);
