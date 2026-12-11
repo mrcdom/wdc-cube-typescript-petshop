@@ -6,14 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { COLLECTION_NAMES, fetchAll, SpeciesCriteria, type Locale, type PetshopRepo, type Service, type Visit, type VisitEvent } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { sharedData } from 'petshop-backend-resources';
-import { SQL_TYPE, SqlBackend, TABLES } from 'petshop-backend-sql';
+import { SQL_TYPE, PersistenceBackend, TABLES } from 'petshop-backend-persistence';
 import { backendOn, newStore, SqlStore, TODAY } from '../support/backends';
 
 const PV = ProjectionValues.INSTANCE;
 
 async function open() {
   const store = newStore() as SqlStore;
-  const backend = backendOn(store) as SqlBackend;
+  const backend = backendOn(store) as PersistenceBackend;
   await backend.ready();
   const as = (locale: Locale): PetshopRepo => backend.open({ locale, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
   const query = async (text: string, params: unknown[] = []) => (await backend.connections.query(text, params)).rows as Record<string, unknown>[];
@@ -61,7 +61,7 @@ describe('schema', () => {
     expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4]);
     const repo = as('pt-BR');
     await repo.transactions.required(async () => repo.pets.update({ id: 1, name: 'Kept' }));
-    const again = new SqlBackend({ pool: store.pool, today: () => '2027-01-01' });
+    const again = new PersistenceBackend({ pool: store.pool, today: () => '2027-01-01' });
     await again.ready();
     expect((await again.demo.state()).anchor).toBe(TODAY);
     expect((await again.open({ locale: 'pt-BR', today: () => TODAY, now: () => `${TODAY}T11:30`, user: null }).pets.fetchById(1))?.name).toBe('Kept');

@@ -18,7 +18,7 @@ with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cub
 > (`petshop-core`) was split into `sources/backend/domain` (`petshop-backend-domain`: data, criteria, repositories,
 > seed) and `sources/backend/resources` (`petshop-backend-resources`: Resources, router, session, i18n); `data-memory`
 > is `sources/backend/memory`, without the service worker, which went to `sources/backend/worker`; `data-sql` is
-> `sources/backend/sql`; `backend-nest` is `sources/backend/nest`; `api-test` is `sources/backend/test`. Later the
+> `sources/backend/persistence`; `backend-nest` is `sources/backend/nest`; `api-test` is `sources/backend/test`. Later the
 > seed left the domain: the business rules and reference data it held (customer situation, campaign audience, service
 > categories, opening hours, sale and cash totals, tag labels, user avatar) went to the domain (each one
 > now in its subject's folder, e.g. `sources/backend/domain/src/customer/customer_situation.ts`), and the demo data generation became `sources/backend/seed` (`petshop-backend-seed`, depends on the domain; memory,
@@ -37,7 +37,7 @@ with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cub
 | `presentation`, `views-solid`, `app-standalone`, `app-spa` | as today                                                                                                                                                                                                                                                                                                             | api                                       |
 | `core` (`petshop-core`)                                    | persistent entities, `XxxCriteria` and `XxxRepository` per entity; services (the rules of today's resources, asynchronous, in a transaction); input validation; API messages (en/pt/it); seed generation; the Resources (one per action of `petshop-shared-api`) and the `Request → Response` router                 | api, wdc-framework-domain                 |
 | `sources/backend/memory`                                   | repositories on `wdc-framework-memory`, journal (IndexedDB and memory), the service worker                                                                                                                                                                                                                           | core, wdc-framework-memory                |
-| `sources/backend/sql`                                      | SQL schema (migrations), typed tables, repositories on `wdc-framework-sql`, seed loading                                                                                                                                                                                                                             | core, wdc-framework-sql                   |
+| `sources/backend/persistence`                              | SQL schema (migrations), typed tables, repositories on `wdc-framework-sql`, seed loading                                                                                                                                                                                                                             | core, wdc-framework-sql                   |
 | `sources/backend/nest`                                     | NestJS application: per-area controllers that call the `core` services, session and role guard, language (`Accept-Language`), exception filter → `{ code, message }`; transactions through `wdc-framework-persistence` (`pg`); `Dockerfile` and `compose.yaml` (postgres:19 + backend + nginx serving the `app-spa`) | core, data-sql, wdc-framework-persistence |
 
 The `sources/shared/api/` of that time (the in-memory server) ceased to exist: what was a rule went to `core`, the
@@ -64,7 +64,7 @@ in-memory storage to `sources/backend/memory`. Today `sources/shared/api/` is a 
 
 1. ✅ `core` + `sources/backend/memory` with the worker: the self-contained distribution works the same again, now on
    top of the framework (today's HTTP suite passes without changing results).
-2. ✅ `sources/backend/sql` (schema, repositories) + HTTP suite on PGlite.
+2. ✅ `sources/backend/persistence` (schema, repositories) + HTTP suite on PGlite.
 3. ✅ `sources/backend/nest` + Docker compose + `app-spa`; HTTP suite against Nest on PostgreSQL 19; browser test. The
    typed services and per-area controllers came with the action-based API (`docs/plan-action-api.md`): one controller
    per subject, and the generic adapter went away.
@@ -180,9 +180,9 @@ And `POST /usuarios`: `ctx.db.c('usuarios').all().some((u) => u.login === login)
 
 ## Status of phase 2 (data-sql)
 
-`sources/backend/sql/` (petshop-backend-sql): `migrations.ts` (schema in versioned migrations, `migrate(executor)`),
+`sources/backend/persistence/` (petshop-backend-persistence): `migrations.ts` (schema in versioned migrations, `migrate(executor)`),
 `tables.ts` (wdc-framework-sql typed tables, field ↔ column mapping and criteria), `repository.ts` (`SqlRepository`,
-the same behavior as the in-memory repository), `backend.ts` (`SqlBackend`: transactions from
+the same behavior as the in-memory repository), `backend.ts` (`PersistenceBackend`: transactions from
 `TransactionServiceImpl`, executor from `TransactionAwareConnectionProvider` with `DataGuard`, seed loading, demo,
 `bytea` files).
 
@@ -209,7 +209,7 @@ Adjustments to the core (assumptions only the memory sustained):
 
 ```
 sources/backend/nest/  petshop-backend-nest
-  src/create-app.ts                 createPetshopApp({ pool, ... }): SqlBackend + core Server + AppModule
+  src/create-app.ts                 createPetshopApp({ pool, ... }): PersistenceBackend + core Server + AppModule
   src/main.ts / seed.ts             startup (pg.Pool from DATABASE_URL, waits for the database, migrates/seeds) / seed again
   src/app.module.ts                 global providers, middleware, guard, interceptors and filter; areas in order
   src/request-context.ts            AsyncLocalStorage: language, clock, user → RepoContext → PetshopRepo
@@ -285,7 +285,7 @@ The other GET routes stayed below 0.1 s. Solved later:
 - **Concurrent queries on the same connection.** pg warned (`DeprecationWarning`: "client.query() when the client is
   already executing a query", refused in pg 9) because of `Promise.all` of core reads inside transactions (login,
   customer rows, reports...): all use the transaction's connection, which runs only one query at a time. The
-  `SqlBackend` executor now queues the queries of each connection (`sources/backend/sql/src/serial-executor.ts`): the
+  `PersistenceBackend` executor now queues the queries of each connection (`sources/backend/persistence/src/serial-executor.ts`): the
   core stays neutral (outside a transaction the parallelism through the pool is real), and the time does not change
   (the connection was already sequential; pg queued by itself). The natural place would be the `PgConnection` of
   `wdc-framework-persistence`. The suite on PostgreSQL fails if pg receives a query with another in the queue

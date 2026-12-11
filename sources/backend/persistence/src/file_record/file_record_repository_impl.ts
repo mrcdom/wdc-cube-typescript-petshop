@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The records of the uploaded files over SQL (the contents are in `file_contents`, see `SqlBackend.files`).
+ * The records of the uploaded files over SQL (the contents are in `file_contents`, see `PersistenceBackend.files`).
  */
 import { FileRecord, FileRecordCriteria, FileRecordRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';

@@ -118,7 +118,7 @@ sources/
     memory/              petshop-backend-memory — in-memory repositories (wdc-framework-memory: MemoryRepositoryBase,
                          one XxxRepositoryImpl per entity with its static QUERY), the tables and child tables,
                          journal (interface and in-memory version), the ready API on top of them
-    sql/                 petshop-backend-sql — PostgreSQL schema (migrations, child tables), typed tables and
+    persistence/         petshop-backend-persistence — PostgreSQL schema (migrations, child tables), typed tables and
                          repositories on wdc-framework-sql (SqlRepositoryBase, one XxxRepositoryImpl per entity
                          with its static QUERY), seed loading, backend on wdc-framework-persistence
     worker/              petshop-backend-worker — the service worker of the self-contained distribution (journal in

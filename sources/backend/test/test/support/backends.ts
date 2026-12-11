@@ -2,9 +2,9 @@
  * The suite's backends: the same suite runs over each one (the Vitest project picks by `PETSHOP_BACKEND`).
  *
  * - `memory`: the `MemoryBackend` over an in-memory journal (`MemoryJournal`).
- * - `pglite`: the `SqlBackend` over a PGlite. The seed is loaded once per test file into a template database;
+ * - `pglite`: the `PersistenceBackend` over a PGlite. The seed is loaded once per test file into a template database;
  *   each new store is a copy of it (`dumpDataDir` → `loadDataDir`).
- * - `pg`: the `SqlBackend` over a real PostgreSQL (`PETSHOP_PG_URL`). The template is a database seeded once per
+ * - `pg`: the `PersistenceBackend` over a real PostgreSQL (`PETSHOP_PG_URL`). The template is a database seeded once per
  *   file; each new store is a `CREATE DATABASE ... TEMPLATE` of it.
  *
  * - `nest-pglite` / `nest-pg`: the same SQL databases, but the API is the NestJS application (`petshop-backend-nest`)
@@ -19,7 +19,7 @@ import pg from 'pg';
 import type { PetshopBackend } from 'petshop-backend-domain';
 import type { PetshopApi, ServerOptions } from 'petshop-backend-resources';
 import { createMemoryApi, MemoryBackend, MemoryJournal } from 'petshop-backend-memory';
-import { createSqlApi, SqlBackend } from 'petshop-backend-sql';
+import { createPersistenceApi, PersistenceBackend } from 'petshop-backend-persistence';
 import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-framework-persistence';
 import { PgConnectionPool } from 'wdc-framework-persistence/pg';
@@ -85,7 +85,7 @@ let pgliteTemplate: Promise<File | Blob> | undefined;
 function pgliteModel(): Promise<File | Blob> {
   pgliteTemplate ??= (async () => {
     const db = await PGlite.create();
-    await new SqlBackend({ pool: new PglitePool(db), today: () => TODAY, config: CONFIG }).ready();
+    await new PersistenceBackend({ pool: new PglitePool(db), today: () => TODAY, config: CONFIG }).ready();
     const dump = await db.dumpDataDir('none');
     await db.close();
     return dump;
@@ -126,7 +126,7 @@ function pgModel(): Promise<string> {
     await admin().query(`CREATE DATABASE ${name}`);
     const pool = new pg.Pool({ connectionString: urlOf(name), max: 4 });
     try {
-      await new SqlBackend({ pool: new PgConnectionPool(pool), today: () => TODAY, config: CONFIG }).ready();
+      await new PersistenceBackend({ pool: new PgConnectionPool(pool), today: () => TODAY, config: CONFIG }).ready();
     } finally {
       await pool.end();
     }
@@ -181,14 +181,14 @@ export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep'>;
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra };
   if (store instanceof MemoryJournal) return createMemoryApi({ journal: store, ...options });
-  return BACKEND.startsWith('nest-') ? nestApi(store, options) : createSqlApi({ pool: store.pool, ...options });
+  return BACKEND.startsWith('nest-') ? nestApi(store, options) : createPersistenceApi({ pool: store.pool, ...options });
 }
 
 /** The backend over a store (for the repository tests). */
 export function backendOn(store: Store): PetshopBackend {
   return store instanceof MemoryJournal
     ? new MemoryBackend({ journal: store, today: () => TODAY, config: CONFIG })
-    : new SqlBackend({ pool: store.pool, today: () => TODAY, config: CONFIG });
+    : new PersistenceBackend({ pool: store.pool, today: () => TODAY, config: CONFIG });
 }
 
 // :: Nest

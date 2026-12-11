@@ -620,8 +620,8 @@ after the rename (preferences reset once); no reader for the old key.
 | `docs/plano-api-acoes.md`                                                        | `docs/plan-action-api.md`                            |
 | `docs/plano-backends.md`                                                         | `docs/plan-backends.md`                              |
 | `sources/backend/memory/src/queries/<pt-collection>.ts` (21)                     | `…/queries/<en-collection>.ts`, names from section 5 |
-| `sources/backend/sql/src/collections/<pt-collection>.ts` (21)                    | `…/collections/<en-collection>.ts`                   |
-| `sources/backend/sql/src/schema/<pt-collection>.ts` (21)                         | `…/schema/<en-collection>.ts`                        |
+| `sources/backend/persistence/src/collections/<pt-collection>.ts` (21)            | `…/collections/<en-collection>.ts`                   |
+| `sources/backend/persistence/src/schema/<pt-collection>.ts` (21)                 | `…/schema/<en-collection>.ts`                        |
 | `sources/shared/api/src/stock/InventoryCreate.ts` + `InventoryCreateResource.ts` | optional `StockCountCreate*` (identifier pass)       |
 
 The 21 collection files per folder are: `arquivos atendimentos caixas campanhas categorias especies estoque

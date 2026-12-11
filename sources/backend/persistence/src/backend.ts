@@ -52,7 +52,7 @@ import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
 
 /** Options of the SQL backend. */
-export interface SqlBackendOptions {
+export interface PersistenceBackendOptions {
   /** The connections (a `PgConnectionPool` over a `pg.Pool`; in the tests, a pool over PGlite). */
   pool: ConnectionPoolSource;
   /** Today's date (`YYYY-MM-DD`) for the seed anchor; default: the local clock. */
@@ -67,7 +67,7 @@ const localToday = () => {
 };
 
 /** The SQL backend. */
-export class SqlBackend implements PetshopBackend {
+export class PersistenceBackend implements PetshopBackend {
   readonly transactions: TransactionServiceImpl;
   readonly connections: TransactionAwareConnectionProvider;
   /**
@@ -75,10 +75,10 @@ export class SqlBackend implements PetshopBackend {
    * with each connection's queries queued (`serial-executor.ts`).
    */
   readonly executor: SqlExecutor;
-  readonly #options: SqlBackendOptions;
+  readonly #options: PersistenceBackendOptions;
   #state: Promise<DemoState> | undefined;
 
-  constructor(options: SqlBackendOptions) {
+  constructor(options: PersistenceBackendOptions) {
     this.#options = options;
     this.transactions = new TransactionServiceImpl(options.pool);
     this.connections = new TransactionAwareConnectionProvider(options.pool);
@@ -222,7 +222,7 @@ export class SqlBackend implements PetshopBackend {
 }
 
 /** The API over SQL (the core's neutral server + this backend). */
-export function createSqlApi(options: SqlBackendOptions & ServerOptions): PetshopApi & { backend: SqlBackend } {
-  const backend = new SqlBackend(options);
+export function createPersistenceApi(options: PersistenceBackendOptions & ServerOptions): PetshopApi & { backend: PersistenceBackend } {
+  const backend = new PersistenceBackend(options);
   return { ...createApi(backend, options), backend };
 }

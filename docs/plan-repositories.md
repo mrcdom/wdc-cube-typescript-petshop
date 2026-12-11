@@ -16,7 +16,7 @@ repository per backend, driven by field lists; entities are the flat API types; 
    `newProjection()`, `insert`, `update(newBean, oldBean, projection)`, `insertOrUpdate`, `delete(criteria)`. The
    criteria carry the projection (`withProjection`), as in Java. Our `list`/`save`/`create` go away; reading beyond
    `RowCap` is done by paging, or by a specific, documented repository method when a report needs it.
-3. **One implementation per entity, per backend:** `XxxRepositoryImpl` in `backend/sql` (extends `SqlRepositoryBase`,
+3. **One implementation per entity, per backend:** `XxxRepositoryImpl` in `backend/persistence` (extends `SqlRepositoryBase`,
    static `QUERY` built with `JsonQueryBuilder`) and in `backend/memory` (extends `MemoryRepositoryBase`, static
    `QUERY` built with `MemoryQueryBuilder`). The mapping reads top to bottom: fields (`addI64`, `addStr`...), then
    `lazy(qb => ...)` with the relations (`addBeanField` for FKs with `RelationKey`, `addBeanListField` for
@@ -64,7 +64,7 @@ on memory, PGlite and PostgreSQL.
   `withProjection`, `orderBy`, `anyOf`); every `XxxRepository extends Repository<Xxx, XxxCriteria, K>` with its
   namesake defaults object (`newProjection`, `fetchById`: the Java interface's default methods). `fetchByKey` and
   `fetchAll` (`repository_defaults.ts`). `CHILD_LISTS` (`child_lists.ts`) declares the child tables.
-- **Bases:** `SqlRepositoryBase` (`sources/backend/sql/src/base`) and `MemoryRepositoryBase`
+- **Bases:** `SqlRepositoryBase` (`sources/backend/persistence/src/base`) and `MemoryRepositoryBase`
   (`sources/backend/memory/src/base`): the request's executor/tables and context, running a statement in the request's
   scope (`QueryScope` / `MemoryScope`: the language and the reference day the static mappings read), the slice of a
   fetch over the key (`slice`), `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`, the date and JSON column
@@ -94,7 +94,7 @@ The subjects not converted yet keep the generic repository, over the **new** sch
 `jsonb_agg` over the child table, written by delete-and-insert) and `MemoryRepository` (`memory/src/repository.ts`
 over `AssembledSource`, the records with their lists gathered back from the child tables, cached by the tables'
 versions). `PetshopRepo` types them as before (`SequencedRepository<ApiType, XxxCriteria>`), under the comment
-`// TEMPORARY: subject not converted yet`; so do `SqlBackend.open`, `MemoryBackend.open`, the memory `MAPPINGS`
+`// TEMPORARY: subject not converted yet`; so do `PersistenceBackend.open`, `MemoryBackend.open`, the memory `MAPPINGS`
 (`BridgedName`) and the bridge's files. Converting a subject removes it from those places.
 
 ### Measurements (MacBook, PostgreSQL 19 in Colima, Nest built, pt-BR, median of 10)
@@ -211,7 +211,7 @@ export const CustomerRepository = {
 } as const;
 ```
 
-### 2. SQL (`sources/backend/sql/src/<entity>/`)
+### 2. SQL (`sources/backend/persistence/src/<entity>/`)
 
 - **Typed tables**: `en_customer.ts` (`class EnCustomer extends Table`, `EN_CUSTOMER`, `SQ_CUSTOMER`; columns in
   upper case, names as in the DDL) and one per child table (`en_customer_phone.ts`, with `POS`).
@@ -273,7 +273,7 @@ The same class shape over `MemoryRepositoryBase`, with `MemoryQueryBuilder`:
 
 ### 4. Wiring
 
-`SqlBackend.open` and `MemoryBackend.open` create `new XxxRepositoryImpl(executor | db, context)`; `PetshopRepo` types
+`PersistenceBackend.open` and `MemoryBackend.open` create `new XxxRepositoryImpl(executor | db, context)`; `PetshopRepo` types
 the field with the new interface (out of the `TEMPORARY` block); export the classes from each package's `index.ts`.
 
 ### 5. Resources
@@ -840,7 +840,7 @@ the level and the movement only.
   pieces: `petshop_criteria.ts`, `repository_defaults.ts` (`fetchByKey`, `fetchAll`), `child_lists.ts`,
   `localized.ts` (`TRANSLATABLE`, `columnOf`, `localizedValue`), `version_stamp.ts`, `petshop-repo.ts`,
   `query_ambient.ts` (the `QueryAmbient` of both backends), `column_values.ts` (the enumerated columns' values).
-- `backend/sql`: `base/` (`SqlRepositoryBase`); per subject the typed tables
+- `backend/persistence`: `base/` (`SqlRepositoryBase`); per subject the typed tables
   (`en_*.ts`), `xxx_repository_impl.ts` and the owned lists' mappings; `collections/` + `tables.ts` + `table/` (the
   layouts the bulk seed load writes and the schema test checks); `migrations.ts` + `schema/`; `load-seed.ts`;
   `backend.ts`.

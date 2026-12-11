@@ -1,5 +1,5 @@
 {
-  "name": "petshop-backend-sql",
+  "name": "petshop-backend-persistence",
   "version": "0.0.0",
   "private": true,
   "description": "Pet shop data in SQL (PostgreSQL, wdc-framework-sql): the schema (migrations), the typed tables, the core repositories, the seed loading and the backend over the wdc-framework-persistence transaction service.",

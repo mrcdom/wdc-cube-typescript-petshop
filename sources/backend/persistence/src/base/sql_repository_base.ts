@@ -5,7 +5,7 @@
  * Java `BaseRepositoryImpl` offers and what TypeScript needs besides:
  *
  * - **The executor and the request's context**: each repository instance belongs to one request
- *   (`SqlBackend.open`): the current transaction's connection (`executor`) and the language and today of the context.
+ *   (`PersistenceBackend.open`): the current transaction's connection (`executor`) and the language and today of the context.
  *   The mapping (`static QUERY`) is shared by every request; the request reaches it as the query's ambient values
  *   (`QueryAmbient`: the language of the translatable columns, the reference day), passed with every query.
  * - **Running a query**: `fetchWhere` (filtered, ordered and sliced by the library, which cuts the slice over the key
