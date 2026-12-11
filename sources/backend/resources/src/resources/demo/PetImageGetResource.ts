@@ -8,7 +8,7 @@ import { petSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { COAT_COLORS, groupInPortuguese } from 'petshop-backend-seed';
-import { svgBinary, svgId } from './demo_mapping';
+import { svgBinary } from './demo_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
 
 const PV = ProjectionValues.INSTANCE;
@@ -21,7 +21,7 @@ export class PetImageGetResource extends PetImageGet {
   override async run(_session: ServerSession): Promise<PetImageGet.Outcome> {
     const { repo } = this.deps;
     // prettier-ignore
-    const pet = await repo.pets.fetchById(svgId(this.pathParams['file']), {
+    const pet = await repo.pets.fetchById(this.id, {
       id:      PV.i64,
       name:    PV.str,
       species: { id: PV.str },
@@ -30,7 +30,7 @@ export class PetImageGetResource extends PetImageGet {
     });
 
     if (!pet) throw fail(PetImageGet.Errors.NotFound, 'notFound.pet');
-    const variant = Number(this.queryParams['v'] ?? 0) || 0;
+    const variant = this.variant || 0;
     const svg = petSvg({
       id: pet.id!,
       name: pet.name ?? '',

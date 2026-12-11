@@ -10,7 +10,7 @@ import type { ServerSession } from '../../rest/server-session';
 import { BRANDS } from 'petshop-backend-seed';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { categoryPath } from '../shared-data';
-import { svgBinary, svgId } from './demo_mapping';
+import { svgBinary } from './demo_mapping';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -22,7 +22,7 @@ export class ProductImageGetResource extends ProductImageGet {
   override async run(_session: ServerSession): Promise<ProductImageGet.Outcome> {
     const { repo } = this.deps;
     // prettier-ignore
-    const found = await repo.products.fetchById(svgId(this.pathParams['file']), { id: PV.i64, name: PV.str, category: { id: PV.i64 } });
+    const found = await repo.products.fetchById(this.id, { id: PV.i64, name: PV.str, category: { id: PV.i64 } });
 
     if (!found) throw fail(ProductImageGet.Errors.NotFound, 'notFound.product');
     const product = { id: found.id!, name: found.name ?? '', categoryId: found.category?.id ?? 0 };

@@ -182,7 +182,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     scope.status = row.status;
     scope.color = row.color;
     scope.price = row.price;
-    scope.photoUrl = new PetImageGet().id(row.petId).url(apiSession());
+    scope.photoUrl = new PetImageGet({ id: row.petId }).url(apiSession());
     scope.notes = row.notes;
     // the draft follows what was saved, unless the person was already writing
     if (draftUntouched) scope.notesDraft = row.notes.slice(0, NOTES_MAX);

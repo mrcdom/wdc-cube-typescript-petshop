@@ -8,7 +8,7 @@ import { ProjectionValues } from 'wdc-framework-domain';
 import { avatarSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { svgBinary, svgId } from './demo_mapping';
+import { svgBinary } from './demo_mapping';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -19,7 +19,7 @@ export class AvatarImageGetResource extends AvatarImageGet {
 
   override async run(_session: ServerSession): Promise<AvatarImageGet.Outcome> {
     // prettier-ignore
-    const user = await this.deps.repo.users.fetchById(svgId(this.pathParams['file']), { id: PV.i64, name: PV.str, initials: PV.str, hue: PV.i32 });
+    const user = await this.deps.repo.users.fetchById(this.id, { id: PV.i64, name: PV.str, initials: PV.str, hue: PV.i32 });
 
     if (!user) throw fail(AvatarImageGet.Errors.NotFound, 'notFound.user');
     return this.outcome({ image: svgBinary(avatarSvg(user.initials ?? '', user.hue ?? 0, user.name ?? '')) });

@@ -7,7 +7,7 @@ import { CustomerImageGet } from 'petshop-shared-api';
 import { avatarSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { svgBinary, svgId } from './demo_mapping';
+import { svgBinary } from './demo_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
 
 const PV = ProjectionValues.INSTANCE;
@@ -19,7 +19,7 @@ export class CustomerImageGetResource extends CustomerImageGet {
 
   override async run(_session: ServerSession): Promise<CustomerImageGet.Outcome> {
     // prettier-ignore
-    const customer = await this.deps.repo.customers.fetchById(svgId(this.pathParams['file']), { id: PV.i64, name: PV.str });
+    const customer = await this.deps.repo.customers.fetchById(this.id, { id: PV.i64, name: PV.str });
 
     if (!customer) throw fail(CustomerImageGet.Errors.NotFound, 'notFound.customer');
     const name = customer.name ?? '';

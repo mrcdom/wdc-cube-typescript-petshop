@@ -8,7 +8,7 @@ import { DemoErrors } from './demo_types';
 import { SvgImageAction, type ImageOutcome } from './images';
 
 /** A unit's generated logo. */
-export class UnitLogoGet extends SvgImageAction<UnitLogoGet.Outcome> {
+export class UnitLogoGet extends SvgImageAction<UnitLogoGet.Outcome, UnitLogoGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/unit/:file' };
 }
 

@@ -35,7 +35,7 @@ describe('spreadsheet import', () => {
     const send = mockAction(ProductImport, () => ({ taskId: 77 }));
     let polls = 0;
     mockAction(TaskGet, (action) => {
-      const id = Number(action.pathParams['id']);
+      const id = action.id;
       polls++;
       return {
         task:

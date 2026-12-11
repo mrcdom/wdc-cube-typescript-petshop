@@ -51,7 +51,7 @@ export class ScheduleData {
 
   /** Address of the pet's photo. */
   photoUrl(petId: number): string {
-    return new PetImageGet().id(petId).url(apiSession());
+    return new PetImageGet({ id: petId }).url(apiSession());
   }
 
   private references(): Promise<ScheduleReferences> {

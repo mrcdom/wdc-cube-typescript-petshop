@@ -30,9 +30,9 @@ type FieldsOf<A> = A extends RestAction<infer O> ? (O extends RestOutcome ? Outc
 
 /**
  * Replaces the server of an action: each `run` (of any instance of the class) calls `result` with the action, already with
- * the parameters filled in (`pathParams`, `queryParams`, `body`), and returns the Outcome with the given fields (status
+ * its fields filled in (the constructor object), and returns the Outcome with the given fields (status
  * 200, time 0). To fail, `result` throws (`new ApiError(409, {...})`). Returns a `vi.fn` called with the action on
- * each execution: `expect(get).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }))`.
+ * each execution: `expect(get).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }))`.
  */
 export function mockAction<A extends RestAction<any>>(Action: { prototype: A }, result: (action: A) => FieldsOf<A> | Promise<FieldsOf<A>>) {
   const received = vi.fn<(action: A) => void>();

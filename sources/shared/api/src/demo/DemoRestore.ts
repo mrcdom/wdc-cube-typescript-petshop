@@ -5,7 +5,8 @@
  * simulation.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { Reply } from '../rest_reply';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { DemoRestored } from './demo_types';
 
 /** Restores the demo database. */
@@ -13,14 +14,7 @@ export class DemoRestore extends RestAction<DemoRestore.Outcome> {
   static override readonly route: RestRoute = { method: 'POST', path: '/_demo/restore' };
   static override readonly profiles: RestProfiles = 'public';
   static override readonly simulated: boolean = false;
-
-  protected override decode(reply: RestReply): DemoRestore.Outcome {
-    return this.decoded(reply, { restored: reply.body as DemoRestored });
-  }
-
-  override encode(outcome: DemoRestore.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.restored };
-  }
+  static override readonly reply: Reply<DemoRestore.Outcome> = Reply.body('restored');
 }
 
 export namespace DemoRestore {

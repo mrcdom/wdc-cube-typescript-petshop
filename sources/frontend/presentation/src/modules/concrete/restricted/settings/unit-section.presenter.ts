@@ -38,7 +38,7 @@ export class UnitSection extends SectionPresenter<UnitSectionScope> {
     this.scope.city = unit.city;
     this.scope.state = unit.state;
     this.scope.goal = (unit.monthlyGoal / 100).toFixed(2);
-    this.scope.logoUrl = new UnitLogoGet().id(unit.id).url(apiSession());
+    this.scope.logoUrl = new UnitLogoGet({ id: unit.id }).url(apiSession());
   }
 
   private async save(): Promise<void> {

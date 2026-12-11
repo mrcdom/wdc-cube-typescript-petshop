@@ -3,7 +3,7 @@
  *
  * `/_demo` (subject `demo`; see `demo.module.ts`).
  */
-import { Body, Controller, Get, Post, Put } from '@nestjs/common';
+import { Controller, Get, Post, Put } from '@nestjs/common';
 import { DemoConfigGet, DemoConfigUpdate, DemoRestore, DemoStateGet } from 'petshop-shared-api';
 import {
   DemoConfigGetResource,
@@ -13,31 +13,31 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('_demo')
 export class DemoController {
   @Get('config')
   @Action(DemoConfigGet)
-  config(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new DemoConfigGetResource(deps), session);
+  config(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new DemoConfigGetResource(deps), session, input);
   }
 
   @Put('config')
   @Action(DemoConfigUpdate)
-  updateConfig(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new DemoConfigUpdateResource(deps).fields(body as DemoConfigUpdate.Fields), session);
+  updateConfig(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new DemoConfigUpdateResource(deps), session, input);
   }
 
   @Post('restore')
   @Action(DemoRestore)
-  restore(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new DemoRestoreResource(deps), session);
+  restore(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new DemoRestoreResource(deps), session, input);
   }
 
   @Get('state')
   @Action(DemoStateGet)
-  state(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
-    return execute(new DemoStateGetResource(deps), session);
+  state(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new DemoStateGetResource(deps), session, input);
   }
 }

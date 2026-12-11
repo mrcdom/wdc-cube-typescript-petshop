@@ -8,7 +8,7 @@ import { DemoErrors } from './demo_types';
 import { SvgImageAction, type ImageOutcome } from './images';
 
 /** A customer's generated avatar. */
-export class CustomerImageGet extends SvgImageAction<CustomerImageGet.Outcome> {
+export class CustomerImageGet extends SvgImageAction<CustomerImageGet.Outcome, CustomerImageGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/img/customer/:file' };
 }
 

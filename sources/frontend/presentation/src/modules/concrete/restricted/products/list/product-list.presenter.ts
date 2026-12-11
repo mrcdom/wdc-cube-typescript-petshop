@@ -223,7 +223,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
       (page) => {
         if (token !== this.pending) return; // lost the race: stays quiet
         this.lastPage = page;
-        this.scope.rows = page.items.map((item) => productGridRow(item, new ProductImageGet().id(item.id).url(apiSession())));
+        this.scope.rows = page.items.map((item) => productGridRow(item, new ProductImageGet({ id: item.id }).url(apiSession())));
         this.scope.total = page.total;
         this.scope.error = undefined;
         this.scope.loading = false;

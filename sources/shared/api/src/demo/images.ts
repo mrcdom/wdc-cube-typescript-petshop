@@ -5,7 +5,10 @@
  * simulated latency. The Outcome is the SVG as a cacheable `RestBinary`.
  */
 import { RestUrlAction } from '../rest_action';
-import type { RestBinary, RestOutcome, RestResponse } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { svgFile } from '../codecs/index';
+import type { RestBinary, RestOutcome } from '../rest_types';
 
 /** The Outcome of every generated image. */
 export interface ImageOutcome extends RestOutcome {
@@ -14,19 +17,10 @@ export interface ImageOutcome extends RestOutcome {
 }
 
 /** Generated image of a record, by id. */
-export abstract class SvgImageAction<O extends ImageOutcome = ImageOutcome> extends RestUrlAction<O> {
-  /** The image's record. */
-  id(id: number): this {
-    return this.file(`${id}.svg`);
-  }
+export abstract class SvgImageAction<O extends ImageOutcome = ImageOutcome, A = unknown> extends RestUrlAction<O, A> {
+  static override readonly reply: Reply<ImageOutcome> = Reply.body('image');
 
-  /** The file name as it came in the path (`1.svg`; the server checks it). */
-  file(name: string): this {
-    this.pathParams['file'] = name;
-    return this;
-  }
-
-  override encode(outcome: O): RestResponse {
-    return { status: outcome.status, body: outcome.image };
-  }
+  // prettier-ignore
+  /** The image's record (`1.svg` in the path; another name, 404 on the server). */
+  @path('file', svgFile) id!: number;
 }

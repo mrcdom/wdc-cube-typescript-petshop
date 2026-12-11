@@ -52,7 +52,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     this.pet = pet;
     this.scope.photos = pet.photoIds.map((id) => ({ id, url: new FileGet({ id }).url(apiSession()) }));
     this.scope.mainPhotoId = pet.mainPhotoId ?? undefined;
-    this.scope.portraitUrl = new PetImageGet().id(pet.id).url(apiSession());
+    this.scope.portraitUrl = new PetImageGet({ id: pet.id }).url(apiSession());
   }
 
   private async remove(id: number): Promise<void> {

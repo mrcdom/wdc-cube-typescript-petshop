@@ -157,7 +157,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.html = campaign.html;
     this.scope.status = campaign.status;
     this.bannerId(campaign.bannerId);
-    this.scope.bannerUrl = campaign.bannerId ? new BannerImageGet().id(campaign.bannerId).width(640).url(apiSession()) : '';
+    this.scope.bannerUrl = campaign.bannerId ? new BannerImageGet({ id: campaign.bannerId, width: 640 }).url(apiSession()) : '';
     this.showAudience(campaign.audienceFilter);
   }
 

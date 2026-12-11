@@ -4,8 +4,9 @@
  * `PUT /_demo/config` on the server: each field within its range (400 `demo.out_of_range`) and the maximum not below the minimum.
  */
 import { DemoConfigUpdate } from 'petshop-shared-api';
-import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
+import { received } from '../../validate';
 
 export class DemoConfigUpdateResource extends DemoConfigUpdate {
   constructor(private readonly deps: ResourceDeps) {
@@ -15,7 +16,7 @@ export class DemoConfigUpdateResource extends DemoConfigUpdate {
   override async run(_session: ServerSession): Promise<DemoConfigUpdate.Outcome> {
     const { demo } = this.deps.server.backend;
     const meta = await demo.state();
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const num = (field: string, min: number, max: number, fallback: number) => {
       const value = body[field];
       if (value === undefined) return fallback;

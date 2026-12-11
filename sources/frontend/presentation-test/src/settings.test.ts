@@ -108,7 +108,7 @@ describe('settings', () => {
     api.onSyncFail(0);
     await api.onSaveConfig();
     await h.settle();
-    expect(saveDemoConfig).toHaveBeenCalledWith(expect.objectContaining({ body: { latencyMin: 0, latencyMax: 2000, failRate: 0 } }));
+    expect(saveDemoConfig).toHaveBeenCalledWith(expect.objectContaining({ fields: { latencyMin: 0, latencyMax: 2000, failRate: 0 } }));
     await api.onAskRestore();
     await h.settle();
     expect(api.confirmingRestore).toBe(true);

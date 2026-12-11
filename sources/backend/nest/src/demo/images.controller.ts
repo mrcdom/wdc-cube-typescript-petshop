@@ -3,7 +3,7 @@
  *
  * `/img` (subject `demo`; see `demo.module.ts`).
  */
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { AvatarImageGet, BannerImageGet, CustomerImageGet, PetImageGet, ProductImageGet, UnitLogoGet } from 'petshop-shared-api';
 import {
   AvatarImageGetResource,
@@ -15,48 +15,43 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('img')
 export class ImagesController {
   @Get('pet/:file')
   @Action(PetImageGet)
-  pet(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string, @Query('v') variant?: string): Promise<Response> {
-    const resource = new PetImageGetResource(deps).file(file);
-    if (variant !== undefined) resource.queryParams['v'] = variant;
-    return execute(resource, session);
+  pet(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new PetImageGetResource(deps), session, input);
   }
 
   @Get('product/:file')
   @Action(ProductImageGet)
-  product(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string): Promise<Response> {
-    return execute(new ProductImageGetResource(deps).file(file), session);
+  product(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new ProductImageGetResource(deps), session, input);
   }
 
   @Get('avatar/:file')
   @Action(AvatarImageGet)
-  avatar(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string): Promise<Response> {
-    return execute(new AvatarImageGetResource(deps).file(file), session);
+  avatar(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new AvatarImageGetResource(deps), session, input);
   }
 
   @Get('customer/:file')
   @Action(CustomerImageGet)
-  customer(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string): Promise<Response> {
-    return execute(new CustomerImageGetResource(deps).file(file), session);
+  customer(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerImageGetResource(deps), session, input);
   }
 
   @Get('banner/:file')
   @Action(BannerImageGet)
-  banner(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string, @Query('w') width?: string): Promise<Response> {
-    // the width goes as it came (text): the Resource ignores anything that is not an integer in range
-    const resource = new BannerImageGetResource(deps).file(file);
-    if (width !== undefined) resource.queryParams['w'] = width;
-    return execute(resource, session);
+  banner(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new BannerImageGetResource(deps), session, input);
   }
 
   @Get('unit/:file')
   @Action(UnitLogoGet)
-  unit(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string): Promise<Response> {
-    return execute(new UnitLogoGetResource(deps).file(file), session);
+  unit(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new UnitLogoGetResource(deps), session, input);
   }
 }

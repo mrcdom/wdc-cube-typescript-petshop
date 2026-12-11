@@ -72,10 +72,13 @@ export class ApiSection extends SectionPresenter<ApiSectionScope> {
   private async saveConfig(): Promise<void> {
     this.scope.saving = true;
     try {
-      const { config } = await new DemoConfigUpdate()
-        .latency(this.scope.latencyMin, Math.max(this.scope.latencyMin, this.scope.latencyMax))
-        .failRate(FAIL_RATES[this.scope.failIndex] ?? 0)
-        .run(apiSession());
+      const { config } = await new DemoConfigUpdate({
+        fields: {
+          latencyMin: this.scope.latencyMin,
+          latencyMax: Math.max(this.scope.latencyMin, this.scope.latencyMax),
+          failRate: FAIL_RATES[this.scope.failIndex] ?? 0,
+        },
+      }).run(apiSession());
       this.scope.latencyMin = config.latencyMin;
       this.scope.latencyMax = config.latencyMax;
       this.say(t('settings.api.saved'));

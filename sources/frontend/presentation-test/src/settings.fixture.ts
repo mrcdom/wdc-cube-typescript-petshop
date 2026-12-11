@@ -71,7 +71,7 @@ export async function start(location: string) {
       },
     })),
     saveDemoConfig: mockAction(DemoConfigUpdate, (action) => ({
-      config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, ...(action.body as object), anchor: '2026-12-04', seedVersion: 1 },
+      config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, ...action.fields, anchor: '2026-12-04', seedVersion: 1 },
     })),
     restore: mockAction(DemoRestore, () => ({ restored: { anchor: '2026-12-04', seedMs: 250, counts: { customers: 2400 } } })),
   };

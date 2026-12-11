@@ -26,5 +26,5 @@ export async function deleteProduct(id: number): Promise<{ deactivated: boolean 
 
 /** The product image address. */
 export function productImageUrl(id: number): string {
-  return new ProductImageGet().id(id).url(apiSession());
+  return new ProductImageGet({ id }).url(apiSession());
 }

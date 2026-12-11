@@ -234,6 +234,6 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     s.balanceLabel = fields && fields.balance !== 0 ? fields.balanceLabel : '';
     s.petCount = fields?.petCount ?? 0;
     s.marketing = row?.marketing ?? false;
-    s.avatarUrl = row ? new CustomerImageGet().id(row.id).url(apiSession()) : '';
+    s.avatarUrl = row ? new CustomerImageGet({ id: row.id }).url(apiSession()) : '';
   }
 }

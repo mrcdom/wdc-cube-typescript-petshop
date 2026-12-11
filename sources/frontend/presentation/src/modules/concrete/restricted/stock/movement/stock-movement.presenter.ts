@@ -150,7 +150,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
         const scope = this.scope;
         scope.productName = detail.name;
         scope.sku = detail.sku;
-        scope.imageUrl = new ProductImageGet().id(detail.id).url(apiSession());
+        scope.imageUrl = new ProductImageGet({ id: detail.id }).url(apiSession());
         scope.current = level?.quantity ?? 0;
         scope.minimum = level?.minimum ?? 0;
         scope.recent = movements.slice(0, 6).map((m) => ({
