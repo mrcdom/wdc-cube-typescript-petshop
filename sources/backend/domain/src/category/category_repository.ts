@@ -18,10 +18,11 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- * - The attributes and relations are owned lists (`category_attributes`, `category_relations`).
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - The attributes and relations are owned lists (`category_attributes`, `category_relations`): inserted with the
+ *   category, rewritten by `update` when projected and changed, deleted with it. The attributes are a translatable
+ *   list: a write changes the request language's list (on insert, also the default one) and keeps the others.
+ * - `delete` refuses empty criteria and categories that still have products.
+ * - `productCount` is derived (the category's own products), read-only.
  */
 export interface CategoryRepository extends Repository<Category, CategoryCriteria, number> {}
 

@@ -22,8 +22,7 @@ describe('memo', () => {
     const compute = async () => ++runs;
     expect(await neo.memo(repo, 'k', [repo.products], compute)).toBe(1);
     expect(await neo.memo(repo, 'k', [repo.products], compute)).toBe(1);
-    const product = (await repo.products.fetchById(1))!;
-    await repo.products.save({ ...product, name: 'Other' });
+    await repo.products.update({ id: 1, name: 'Other' }, { id: 1 }, { id: 1, name: '' });
     expect(await neo.memo(repo, 'k', [repo.products], compute)).toBe(2);
   });
 

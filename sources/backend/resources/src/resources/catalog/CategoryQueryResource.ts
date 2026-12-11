@@ -1,14 +1,16 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /categories` on the server: the categories with the product count (its own and its descendants'), the count
- * cached until the products or the categories change.
+ * `GET /categories` on the server: the categories with the product count (its own and its descendants'), cached
+ * until the products or the categories change. One query: each category's own count is a field of the projection
+ * (`Category.productCount`), summed here over the ancestors.
  */
 import { CategoryQuery } from 'petshop-shared-api';
-import { CategoryCriteria, ProductCriteria } from 'petshop-backend-domain';
+import { CategoryCriteria, fetchAll } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { memo } from '../shared-data';
+import { categoryOf, categoryRecordProjection, memo } from '../shared-data';
 
 /** Ids of the category and its ancestors (up to 10 levels), through the id → parent map. */
 function ancestors(parents: Map<number, number | null>, categoryId: number): number[] {
@@ -24,12 +26,14 @@ export class CategoryQueryResource extends CategoryQuery {
 
   override async run(_session: ServerSession): Promise<CategoryQuery.Outcome> {
     const d = this.deps.repo;
-    const counts = await memo(d, 'categories:counts', [d.products, d.categories], async () => {
-      const parents = new Map((await d.categories.list(new CategoryCriteria())).map((c) => [c.id, c.parentId]));
-      const map = new Map<number, number>();
-      for (const p of await d.products.list(new ProductCriteria())) for (const id of ancestors(parents, p.categoryId)) map.set(id, (map.get(id) ?? 0) + 1);
-      return map;
+    const categories = await memo(d, 'categories', [d.products, d.categories], async () => {
+      const projection = { ...categoryRecordProjection(), productCount: ProjectionValues.INSTANCE.i32 };
+      const all = await fetchAll(d.categories, new CategoryCriteria().withProjection(projection));
+      const parents = new Map(all.map((c) => [c.id!, c.parent?.id ?? null]));
+      const counts = new Map<number, number>();
+      for (const c of all) for (const id of ancestors(parents, c.id!)) counts.set(id, (counts.get(id) ?? 0) + (c.productCount ?? 0));
+      return all.map((c) => ({ ...categoryOf(c), productCount: counts.get(c.id!) ?? 0 }));
     });
-    return this.outcome({ categories: (await d.categories.list(new CategoryCriteria())).map((c) => ({ ...c, productCount: counts.get(c.id) ?? 0 })) });
+    return this.outcome({ categories });
   }
 }

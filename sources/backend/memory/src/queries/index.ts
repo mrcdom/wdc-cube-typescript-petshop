@@ -11,9 +11,7 @@ import { users } from './users';
 import { passwords } from './passwords';
 import { services } from './services';
 import { visits } from './visits';
-import { categories } from './categories';
 import { suppliers } from './suppliers';
-import { products } from './products';
 import { stock_levels } from './stock_levels';
 import { stock_movements } from './stock_movements';
 import { purchase_orders } from './purchase_orders';
@@ -23,7 +21,10 @@ import { campaigns } from './campaigns';
 import type { QueryMapping } from './query-mapping';
 
 /** The collections still served by the generic repository. */
-export type BridgedName = Exclude<CollectionName, 'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files'>;
+export type BridgedName = Exclude<
+  CollectionName,
+  'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files' | 'categories' | 'products'
+>;
 
 /** The mapping of each collection served by the generic repository. */
 export const MAPPINGS: { [N in BridgedName]: QueryMapping<N> } = {
@@ -31,9 +32,7 @@ export const MAPPINGS: { [N in BridgedName]: QueryMapping<N> } = {
   passwords,
   services,
   visits,
-  categories,
   suppliers,
-  products,
   stock_levels,
   stock_movements,
   purchase_orders,

@@ -16,6 +16,7 @@ export class ProductCreateResource extends ProductCreate {
 
   override async run(_session: ServerSession): Promise<ProductCreate.Outcome> {
     const fields = await readProduct(this.deps, objectBody(this.body));
-    return this.outcome({ product: await productRow(this.deps.repo, await insertProduct(this.deps, fields)) }, 201);
+    const id = await insertProduct(this.deps, fields);
+    return this.outcome({ product: (await productRow(this.deps.repo, id))! }, 201);
   }
 }

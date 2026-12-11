@@ -8,8 +8,6 @@
 import type {
   Campaign as CampaignRecord,
   CashRegister as CashRegisterRecord,
-  Category as CategoryRecord,
-  Product as ProductRecord,
   PurchaseOrder as PurchaseOrderRecord,
   Sale as SaleRecord,
   Service as ServiceRecord,
@@ -24,19 +22,19 @@ import type { Locale } from './locale';
 import type { RepoContext } from './context';
 import type { PetshopRepository, SequencedRepository } from './repositories';
 import type { BreedRepository } from './breed/breed_repository';
+import type { CategoryRepository } from './category/category_repository';
 import type { CustomerRepository } from './customer/customer_repository';
 import type { FileRecordRepository } from './file_record/file_record_repository';
 import type { MedicalNoteRepository } from './medical_note/medical_note_repository';
 import type { PetRepository } from './pet/pet_repository';
+import type { ProductRepository } from './product/product_repository';
 import type { SpeciesRepository } from './species/species_repository';
 import type { UnitRepository } from './unit/unit_repository';
 import type { VaccineRepository } from './vaccine/vaccine_repository';
 import type { CampaignCriteria } from './campaign/campaign_criteria';
 import type { CashRegisterCriteria } from './cash_register/cash_register_criteria';
-import type { CategoryCriteria } from './category/category_criteria';
 import type { PasswordCriteria } from './password/password_criteria';
 import type { PasswordRecord } from './password/password_record';
-import type { ProductCriteria } from './product/product_criteria';
 import type { PurchaseOrderCriteria } from './purchase_order/purchase_order_criteria';
 import type { SaleCriteria } from './sale/sale_criteria';
 import type { ServiceCriteria } from './service/service_criteria';
@@ -79,15 +77,15 @@ export interface PetshopRepo {
   readonly vaccines: VaccineRepository;
   readonly medicalNotes: MedicalNoteRepository;
   readonly fileRecords: FileRecordRepository;
+  readonly categories: CategoryRepository;
+  readonly products: ProductRepository;
 
   // TEMPORARY: subject not converted yet (the generic repository over the API types; phase 2 converts each one)
   readonly users: SequencedRepository<UserRecord, UserCriteria>;
   readonly passwords: PetshopRepository<PasswordRecord, PasswordCriteria, number>;
   readonly services: SequencedRepository<ServiceRecord, ServiceCriteria>;
   readonly visits: SequencedRepository<VisitRecord, VisitCriteria>;
-  readonly categories: SequencedRepository<CategoryRecord, CategoryCriteria>;
   readonly suppliers: SequencedRepository<SupplierRecord, SupplierCriteria>;
-  readonly products: SequencedRepository<ProductRecord, ProductCriteria>;
   readonly stock: PetshopRepository<StockLevelRecord, StockLevelCriteria, StockLevelKey>;
   readonly stockMovements: SequencedRepository<StockMovementRecord, StockMovementCriteria>;
   readonly purchaseOrders: SequencedRepository<PurchaseOrderRecord, PurchaseOrderCriteria>;

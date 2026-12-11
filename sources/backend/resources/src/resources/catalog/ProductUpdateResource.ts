@@ -8,7 +8,7 @@ import { ProductUpdate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { productRow } from '../shared-data';
-import { findProduct, readProduct } from './catalog_mapping';
+import { findProduct, readProduct, updateProduct } from './catalog_mapping';
 
 export class ProductUpdateResource extends ProductUpdate {
   constructor(private readonly deps: ResourceDeps) {
@@ -18,6 +18,7 @@ export class ProductUpdateResource extends ProductUpdate {
   override async run(_session: ServerSession): Promise<ProductUpdate.Outcome> {
     const current = await findProduct(this.deps, pathId(this.pathParams['id']));
     const fields = await readProduct(this.deps, objectBody(this.body), current);
-    return this.outcome({ product: await productRow(this.deps.repo, await this.deps.repo.products.save({ ...current, ...fields })) });
+    await updateProduct(this.deps, current, { ...current, ...fields });
+    return this.outcome({ product: (await productRow(this.deps.repo, current.id))! });
   }
 }
