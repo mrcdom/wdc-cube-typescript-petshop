@@ -281,7 +281,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     if (JSON.stringify(graph) !== JSON.stringify(this.scope.graph)) this.scope.graph = graph;
   }
 
-  // ------------------------------------------------------------ apoio
+  // ------------------------------------------------------------ support
 
   private focusOn(id: number | undefined): void {
     this.scope.focus = id;

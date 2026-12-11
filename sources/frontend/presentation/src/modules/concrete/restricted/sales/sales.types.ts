@@ -10,11 +10,11 @@ export type { SaleDetail, SaleItem, SaleItemDetail, SaleItemInput, SalePayment, 
 
 /** Sales list query. */
 export interface SalesQuery {
-  /** Unidade. */
+  /** Unit. */
   unitId: number;
   /** Period (API code). */
   period: string;
-  /** Vendedor. */
+  /** Seller. */
   sellerId?: number | undefined;
   /** Payment method. */
   method?: PaymentMethod | undefined;

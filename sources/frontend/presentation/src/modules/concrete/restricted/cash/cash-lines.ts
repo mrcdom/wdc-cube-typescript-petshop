@@ -30,7 +30,7 @@ export function cashStatusOf(register: CashSummary | undefined): CashStatus {
   return register.closing === null ? 'open' : 'closed';
 }
 
-/** Recebido numa forma. */
+/** Received with one method. */
 export interface MethodLine {
   readonly method: PaymentMethod;
   readonly label: string;

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/pos/receipt` (Recibo): the place and the names it reads and writes.
+ * Keys of `/store/pos/receipt` (Receipt): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';

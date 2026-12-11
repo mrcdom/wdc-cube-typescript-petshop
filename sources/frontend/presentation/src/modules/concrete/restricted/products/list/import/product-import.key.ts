@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/products/list/import` (Importar produtos): the place and the names it reads and writes.
+ * Keys of `/store/products/list/import` (Import products): the place and the names it reads and writes.
  */
 import type { RootPresenter } from '../../../../../root.presenter';
 import { ProductListKeys } from '../product-list.key';

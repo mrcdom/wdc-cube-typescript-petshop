@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/campaigns` (Campanhas): the place and the names it reads and writes.
+ * Keys of `/store/campaigns` (Campaigns): the place and the names it reads and writes.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';

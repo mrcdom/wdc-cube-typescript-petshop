@@ -81,7 +81,7 @@ export class ScheduleNewData {
     };
   }
 
-  /** Grava o agendamento. */
+  /** Saves the booking. */
   async create(fields: NewVisit): Promise<void> {
     await new VisitCreate().fields(fields).run(apiSession());
   }

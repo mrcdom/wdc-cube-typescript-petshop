@@ -31,7 +31,7 @@ export class DashboardScope extends Scope {
   @observe() hidden: CardOption[] = [];
   /** Is the stack the default one? (the "Restore" button goes away). */
   @observe() isDefault = true;
-  /** Esperando o servidor. */
+  /** Waiting for the server. */
   @observe() loading = false;
   /** Failure of the last load (the dashboard shows it and offers to try again). */
   @observe() error = '';

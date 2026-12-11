@@ -23,7 +23,7 @@ afterEach(() => {
 const listOf = (h: Harness) => screenOf(h) as PetListScope;
 const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
 describe('register pet', () => {
-  it('from the customer record: new pet with the record\'s customer; saving notifies the record (rule 17) and moves on to the photos', async () => {
+  it("from the customer record: new pet with the record's customer; saving notifies the record (rule 17) and moves on to the photos", async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/customers/detail?cfa=7&cfb=pets', server);
     const detail = screenOf(h) as CustomerDetailScope;

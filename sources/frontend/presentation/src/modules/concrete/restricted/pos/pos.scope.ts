@@ -22,7 +22,7 @@ export class PosScope extends Scope {
   @observe() error?: string;
   /** Notice to the cashier (sale from the address already finished, failure changing the cart). */
   @observe() notice = '';
-  /** Gravando o carrinho. */
+  /** Saving the cart. */
   @observe() busy = false;
 
   /** Customer picker (component; the customer is this screen's state). */

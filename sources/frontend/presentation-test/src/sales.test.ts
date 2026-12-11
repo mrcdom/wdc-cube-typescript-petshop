@@ -106,7 +106,7 @@ describe('sales: the seller filter', () => {
     h.release();
   });
 
-  it('the shell switches the unit: the old unit\'s seller leaves the filter', async () => {
+  it("the shell switches the unit: the old unit's seller leaves the filter", async () => {
     const list = mockList();
     const h = await start('/store/sales?vdb=2');
     await (h.scope.body as RestrictedScope).onSelectUnit(2);
@@ -121,7 +121,7 @@ describe('sales: the seller filter', () => {
 });
 
 describe('sales: Back in the middle of the load', () => {
-  it('the response of the abandoned load does not cover the address\'s list', async () => {
+  it("the response of the abandoned load does not cover the address's list", async () => {
     mockList((query) => pageOf([summary(query.period === '30d' ? 30 : 7)]));
     const h = await start('/store/sales');
     const sales = screenOf(h) as SalesScope;

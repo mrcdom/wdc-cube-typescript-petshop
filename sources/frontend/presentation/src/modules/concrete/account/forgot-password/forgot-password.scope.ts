@@ -17,7 +17,7 @@ export class ForgotPasswordScope extends Scope {
   onSend = Scope.ASYNC_ACTION;
   onBack = Scope.ASYNC_ACTION;
 
-  /** Pode pedir. */
+  /** Can request. */
   get canSend(): boolean {
     return !this.busy && this.login.trim() !== '';
   }

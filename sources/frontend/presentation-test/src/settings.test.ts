@@ -22,7 +22,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('settings', () => {
-  it('default section (unit) out of the address; data loaded from the shell\'s unit', async () => {
+  it("default section (unit) out of the address; data loaded from the shell's unit", async () => {
     const { h, unit, screen } = await start('/store/settings');
     expect(h.history.token).toBe('/store/settings');
     expect(unit).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));

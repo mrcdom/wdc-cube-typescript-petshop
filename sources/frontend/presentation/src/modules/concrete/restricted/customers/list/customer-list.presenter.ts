@@ -140,7 +140,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     await new CustomerNewKeys(this.app).flip();
   }
 
-  // :: Estado
+  // :: State
 
   /** The list's state, as the concept keeps it. */
   private where(): CustomersWhere {

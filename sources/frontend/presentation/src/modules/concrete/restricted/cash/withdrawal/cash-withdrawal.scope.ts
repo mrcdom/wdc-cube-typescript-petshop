@@ -18,7 +18,7 @@ export const MOVEMENT_NOTE_MAX = 200;
 @Observable
 export class CashWithdrawalScope extends Scope {
   @observe() title = t('cash.withdrawal.title');
-  /** 0 sangria, 1 suprimento. */
+  /** 0 withdrawal, 1 top-up. */
   @observe() kindIndex = 0;
   /** Typed amount (mirror). */
   @observe() amountText = '';

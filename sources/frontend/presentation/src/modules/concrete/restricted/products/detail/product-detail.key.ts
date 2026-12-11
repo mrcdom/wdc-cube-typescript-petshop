@@ -14,7 +14,7 @@ const PREFIX = 'pd';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Produto. */
+  /** Product. */
   product: `${PREFIX}a`,
   /** Tab. */
   tab: `${PREFIX}b`,

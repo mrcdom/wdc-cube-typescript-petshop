@@ -13,11 +13,11 @@ const PREFIX = 'ag';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Data. */
+  /** Date. */
   date: `${PREFIX}a`,
   /** View. */
   view: `${PREFIX}b`,
-  /** Profissional. */
+  /** Professional. */
   professional: `${PREFIX}c`,
   /** Kind. */
   kind: `${PREFIX}d`,

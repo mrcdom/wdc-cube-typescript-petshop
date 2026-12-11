@@ -14,7 +14,7 @@ const PREFIX = 'ff';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Fornecedor. */
+  /** Supplier. */
   supplier: `${PREFIX}a`,
 } as const;
 

@@ -17,9 +17,9 @@ const PREFIX = 'vd';
 const P = {
   /** Period. */
   period: `${PREFIX}a`,
-  /** Vendedor. */
+  /** Seller. */
   seller: `${PREFIX}b`,
-  /** Forma. */
+  /** Method. */
   method: `${PREFIX}c`,
   /** Page. */
   page: `${PREFIX}d`,

@@ -29,7 +29,7 @@ describe('in', () => {
     h.release();
   });
 
-  it('the shell shows the user and only the profile\'s sections, with the current one marked', async () => {
+  it("the shell shows the user and only the profile's sections, with the current one marked", async () => {
     const h = await startPetshop('/store/schedule', { session: sessionOf('receptionist') });
     const shell = h.scope.body as RestrictedScope;
     expect(shell.userName).toBe('Ana Ribeiro');
@@ -39,7 +39,7 @@ describe('in', () => {
     h.release();
   });
 
-  it('a section outside the profile redirects to the profile\'s entry, without its parameter', async () => {
+  it("a section outside the profile redirects to the profile's entry, without its parameter", async () => {
     const h = await startPetshop('/store/settings?cga=users', { session: sessionOf('receptionist') });
     expect(h.history.token).toBe('/store/schedule');
     expect(screenOf(h)).toBeInstanceOf(ScheduleScope);
@@ -59,7 +59,7 @@ describe('in', () => {
 });
 
 describe('unit', () => {
-  it('only one of the user\'s units is valid; the default one stays out of the address', async () => {
+  it("only one of the user's units is valid; the default one stays out of the address", async () => {
     let h = await startPetshop('/store/schedule?lja=2', { session: sessionOf() });
     expect(h.history.token).toBe('/store/schedule?lja=2');
     expect((h.scope.body as RestrictedScope).unitId).toBe(2);
@@ -100,7 +100,7 @@ describe('sign-out', () => {
   it('signing out with the server down: the local session is already gone, so it goes to sign-in anyway', async () => {
     const h = await startPetshop('/store/dashboard', { session: sessionOf() });
     mockAction(SessionDelete, () => {
-      throw new Error('fora do ar');
+      throw new Error('server down');
     });
     await (h.scope.body as RestrictedScope).onSignOut();
     await h.settle();

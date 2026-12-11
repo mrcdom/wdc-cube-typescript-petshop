@@ -257,7 +257,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     return this.screen?.unit;
   }
 
-  // :: Consultas
+  // :: Queries
 
   private async findCustomers(text: string): Promise<{ id: number; label: string }[]> {
     const search = text.trim();

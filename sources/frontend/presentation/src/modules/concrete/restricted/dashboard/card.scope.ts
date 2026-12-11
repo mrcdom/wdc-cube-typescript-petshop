@@ -68,7 +68,7 @@ export class ScheduleCardScope extends DashCardScope {
 
 /** A day of revenue (raw, for the chart). */
 export interface DailyRevenue {
-  /** Data ISO. */
+  /** ISO date. */
   date: string;
   /** Cents. */
   revenue: number;
@@ -85,7 +85,7 @@ export interface DailyRevenue {
 /** Revenue: today and the period's daily series. */
 @Observable
 export class SalesCardScope extends DashCardScope {
-  /** Centavos, hoje. */
+  /** Cents, today. */
   @observe() revenue = 0;
   /** Today's average ticket, in cents. */
   @observe() ticket = 0;

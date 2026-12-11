@@ -14,7 +14,7 @@ const PREFIX = 'cx';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Data. */
+  /** Date. */
   date: `${PREFIX}a`,
 } as const;
 

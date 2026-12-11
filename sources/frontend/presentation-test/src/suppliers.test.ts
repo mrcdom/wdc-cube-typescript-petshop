@@ -92,7 +92,7 @@ describe('supplier record', () => {
 });
 
 describe('purchase order', () => {
-  it('new order: the supplier\'s products through the picker, saves, sends and notifies the record', async () => {
+  it("new order: the supplier's products through the picker, saves, sends and notifies the record", async () => {
     const api = mockSuppliers();
     const products = mockProducts();
     const h = await start('/store/suppliers/detail/order?ffa=7');

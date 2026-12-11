@@ -143,7 +143,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
     await keys.flip();
   }
 
-  // :: Estado
+  // :: State
 
   private where(): PetsWhere {
     const s = this.scope;

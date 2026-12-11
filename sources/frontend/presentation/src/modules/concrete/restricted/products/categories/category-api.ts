@@ -13,7 +13,7 @@ export async function fetchCategories(): Promise<CategoryRow[]> {
   return (await new CategoryQuery().run(apiSession())).categories;
 }
 
-/** Grava o modelo inteiro. */
+/** Saves the whole model. */
 export async function saveCategories(model: Category[]): Promise<void> {
   await new CategoryUpdate().categories(model).run(apiSession());
 }

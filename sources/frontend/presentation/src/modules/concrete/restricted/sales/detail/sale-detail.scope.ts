@@ -39,7 +39,7 @@ export class SaleDetailScope extends Scope {
   onClose = Scope.ASYNC_ACTION;
   /** Cancels the sale (the view confirms first). */
   onCancelSale = Scope.ASYNC_ACTION;
-  /** Mostra o recibo. */
+  /** Shows the receipt. */
   onShowReceipt = Scope.ASYNC_ACTION;
   /** Back to the items. */
   onHideReceipt = Scope.ASYNC_ACTION;

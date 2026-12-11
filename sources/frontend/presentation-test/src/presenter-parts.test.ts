@@ -139,7 +139,7 @@ describe('Sales: query (sales-query)', () => {
     expect([clampSalesPage(0, 5), clampSalesPage(9, 5), clampSalesPage(2.9, 5), clampSalesPage(Number.NaN, 5)]).toEqual([1, 5, 2, 1]);
   });
 
-  it('sellers: only the unit\'s selling profiles, ordered by name', () => {
+  it("sellers: only the unit's selling profiles, ordered by name", () => {
     const users = [
       { id: 1, name: 'Zé', profile: 'cashier', unitIds: [4] },
       { id: 2, name: 'Ana', profile: 'manager', unitIds: [4, 5] },

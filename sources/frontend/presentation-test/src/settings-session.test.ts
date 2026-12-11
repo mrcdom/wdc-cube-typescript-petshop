@@ -23,7 +23,7 @@ describe('session after saving', () => {
   };
   const shellOf = (h: { scope: { body?: unknown } }) => h.scope.body as RestrictedScope;
 
-  it('saving the unit updates the shell\'s picker and the name in Settings', async () => {
+  it("saving the unit updates the shell's picker and the name in Settings", async () => {
     const { h, screen } = await start('/store/settings');
     const shell = shellOf(h);
     expect(shell.units[0]!.label).toBe('São Paulo (SP)');
@@ -81,7 +81,7 @@ describe('session after saving', () => {
     h.release();
   });
 
-  it('the user\'s own profile changed: the menu follows the new profile and the guard leaves Settings', async () => {
+  it("the user's own profile changed: the menu follows the new profile and the guard leaves Settings", async () => {
     const { h } = await start('/store/settings/user?cga=users&usa=1');
     const shell = shellOf(h);
     const menuBefore = shell.menu;

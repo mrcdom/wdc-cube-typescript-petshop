@@ -173,11 +173,11 @@ describe('reports', () => {
 
   it('a load failure stays in the tab, no global notice; try again', async () => {
     const { h, load, screen } = await start('/store/reports?rea=pets');
-    load.mockRejectedValueOnce(new Error('Falha simulada.'));
+    load.mockRejectedValueOnce(new Error('Simulated failure.'));
     await screen().periodPicker!.onPick('today');
     await h.settle();
     const tab = screen().body as TreeReportScope;
-    expect(tab.error).toBe('Falha simulada.');
+    expect(tab.error).toBe('Simulated failure.');
     expect(h.scope.alert).toBeUndefined();
     await tab.onRetry();
     await h.settle();

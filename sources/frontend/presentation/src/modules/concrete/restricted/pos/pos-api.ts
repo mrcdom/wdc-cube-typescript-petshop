@@ -43,7 +43,7 @@ export async function sendChange(action: SaleUpdate): Promise<SaleDetail> {
   return (await action.run(apiSession())).sale;
 }
 
-/** Cancela o rascunho. */
+/** Cancels the draft. */
 export async function cancelSale(id: number): Promise<void> {
   await new SaleUpdate().id(id).cancel().run(apiSession());
 }

@@ -19,7 +19,7 @@ export abstract class SettingsSectionScope extends Scope {
   /** Notice (saved, did not save); kept on a navigation failure (rule 18). */
   @observe({ kept: true }) message = '';
   @observe({ kept: true }) messageIsError = false;
-  /** Gravando. */
+  /** Saving. */
   @observe() saving = false;
 
   onRetry = Scope.ASYNC_ACTION;

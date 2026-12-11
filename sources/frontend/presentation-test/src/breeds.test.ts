@@ -70,13 +70,13 @@ describe('breeds', () => {
     const load = mockTaxonomy(async () => {
       if (fail) {
         fail = false;
-        throw new Error('fora do ar');
+        throw new Error('server down');
       }
       return TAXONOMY.species;
     });
     const h = await startPetshop('/store/breeds', { session: sessionOf('manager') });
     const breeds = screenOf(h) as BreedsScope;
-    expect(breeds.error).toBe('fora do ar');
+    expect(breeds.error).toBe('server down');
     // switching the unit goes through the screen: the taxonomy that failed is requested again, and the error goes away
     const shell = h.scope.body as RestrictedScope;
     await shell.onSelectUnit(2);
@@ -89,7 +89,7 @@ describe('breeds', () => {
     fail = true;
     await breeds.onRetry();
     await h.settle();
-    expect(breeds.error).toBe('fora do ar');
+    expect(breeds.error).toBe('server down');
     await breeds.onRetry();
     await h.settle();
     expect(breeds.error).toBe('');

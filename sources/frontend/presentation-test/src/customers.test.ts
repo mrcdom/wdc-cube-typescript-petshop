@@ -186,7 +186,7 @@ describe('customer registration', () => {
     h.release();
   });
 
-  it('a complete CEP looks up the address; saving leads to the new customer\'s record, on the pets tab', async () => {
+  it("a complete CEP looks up the address; saving leads to the new customer's record, on the pets tab", async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/customers/list/new', server);
     const form = (h.scope.dialog as CustomerNewScope).form!;
@@ -215,7 +215,7 @@ describe('customer registration', () => {
     h.release();
   });
 
-  it('CPF already registered: the server\'s refusal stays in the form, no alert', async () => {
+  it("CPF already registered: the server's refusal stays in the form, no alert", async () => {
     const existing = (await new CustomerQuery().page(0).size(25).run(apiSession())).page.items[0]!;
     const h = await startWithApi('/store/customers/list/new', server);
     const form = (h.scope.dialog as CustomerNewScope).form!;

@@ -53,7 +53,7 @@ export function isCounterService(service: Service): boolean {
   return !COUNTER_CATEGORIES_EXCLUDED.includes(service.category) && service.prices.M > 0;
 }
 
-/** O produto encontrado, como linha. */
+/** The product found, as a row. */
 export function productHitOf(product: PosProductHit): SearchHit {
   const available = product.active && product.stock > 0;
   return {

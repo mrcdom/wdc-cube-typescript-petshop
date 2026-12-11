@@ -22,7 +22,7 @@ export class PetPhotosTabScope extends Scope {
   @observe() portraitUrl = '';
   @observe() canUpload = false;
   @observe() saving = false;
-  /** Falha (mantida, regra 18). */
+  /** Failure (kept, rule 18). */
   @observe({ kept: true }) error?: string;
 
   /** Escolhe a foto principal. */

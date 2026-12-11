@@ -1,13 +1,13 @@
 {
-  // Apresentação: compilada pelo tsc para lib/ (o Vite do renderer não transforma decoradores).
+  // Presentation: compiled by tsc to lib/ (the renderer's Vite does not transform decorators).
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",
-    // Os scopes do wdc-cube usam decoradores legados (@Observable, @observe).
+    // wdc-cube scopes use legacy decorators (@Observable, @observe).
     "experimentalDecorators": true,
-    // Sem isso, o inicializador de um campo sombreia o acessor de @observe (ver a skill, framework §2).
+    // Without this, a field initializer shadows the @observe accessor (see the skill, framework §2).
     "useDefineForClassFields": false,
-    // Campos opcionais de scope recebem `undefined` (limpar o slot, tirar o aviso).
+    // Optional scope fields receive `undefined` (clearing the slot, removing the notice).
     "exactOptionalPropertyTypes": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -20,6 +20,6 @@
     "types": []
   },
   "include": ["src"],
-  // O contrato é construído antes (tsc -b segue a referência).
+  // The contract is built first (tsc -b follows the reference).
   "references": [{ "path": "../../shared/api" }]
 }

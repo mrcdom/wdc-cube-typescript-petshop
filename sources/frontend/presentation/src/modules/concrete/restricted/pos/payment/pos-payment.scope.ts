@@ -115,7 +115,7 @@ export class PosPaymentScope extends Scope {
     return '';
   }
 
-  /** Pode confirmar. */
+  /** Can confirm. */
   get canConfirm(): boolean {
     return !this.loading && !this.authorizing && this.total > 0 && !!this.method && !this.blocker;
   }

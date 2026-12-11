@@ -28,7 +28,7 @@ export class PetListScope extends Scope {
   @observe() total = 0;
   @observe() loading = false;
   @observe() error?: string;
-  /** O perfil pode cadastrar pets. */
+  /** The profile can register pets. */
   @observe() canCreate = false;
 
   /** Pets per page. */

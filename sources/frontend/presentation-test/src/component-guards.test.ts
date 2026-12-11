@@ -29,7 +29,7 @@ async function expectReported(h: Harness, run: () => Promise<unknown>, boom: Err
   expect(errors.map((e) => e.error)).toEqual([boom]);
 }
 
-describe('guard of the owner\'s functions in components', () => {
+describe("guard of the owner's functions in components", () => {
   it('period picker (dashboard): the failure of onPeriod is reported', async () => {
     mockAction(DashboardGet, () => new Promise(() => {})); // the data does not matter here
     const h = await startPetshop('/store/dashboard', { session: sessionOf('manager') });

@@ -12,7 +12,7 @@ const PREFIX = 'em';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Produto. */
+  /** Product. */
   product: `${PREFIX}a`,
   /** Kind. */
   kind: `${PREFIX}b`,

@@ -105,7 +105,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.showEmpty();
   }
 
-  // :: Busca
+  // :: Search
 
   protected async onSearch(text: string): Promise<void> {
     this.finder.search(text);
@@ -139,7 +139,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     this.finder.resize(size);
   }
 
-  // :: Carrinho
+  // :: Cart
 
   protected async onEditLine(key: string, quantity: number, discountAmount: number): Promise<void> {
     const line = this.scope.lines.find((candidate) => candidate.key === key);
@@ -220,7 +220,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     }
   }
 
-  // :: Partes
+  // :: Parts
 
   /** The shell's unit. */
   unitId(): number {

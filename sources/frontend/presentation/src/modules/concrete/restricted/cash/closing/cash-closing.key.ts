@@ -12,7 +12,7 @@ const PREFIX = 'cz';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Passo. */
+  /** Step. */
   step: `${PREFIX}a`,
 } as const;
 

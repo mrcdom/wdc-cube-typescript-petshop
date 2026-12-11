@@ -42,7 +42,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
   private loadedFor: number | undefined;
   /** What is saved (for undoing). */
   private saved: Draft[] = [];
-  /** Linhas novas: `n1`, `n2`... */
+  /** New rows: `n1`, `n2`... */
   private nextKey = 1;
 
   constructor(owner: PetRecordPresenter) {
@@ -89,7 +89,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     super.release();
   }
 
-  // :: Rascunho
+  // :: Draft
 
   private drafts(): Draft[] {
     return this.scope.rows.map((row) => ({

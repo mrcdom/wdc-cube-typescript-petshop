@@ -14,7 +14,7 @@ export class DayWatch {
   /** `day`: the day the application is in at startup. */
   constructor(private day: string) {}
 
-  /** Assina; devolve o cancelamento. */
+  /** Subscribes; returns the cancellation. */
   watch(listener: (today: string) => void): () => void {
     this.watchers.add(listener);
     return () => this.watchers.delete(listener);

@@ -14,7 +14,7 @@ import { durationLabel, longDateLabel, rangeLabel, VISIT_STATUS_LABELS, weekLabe
 export interface ScheduleOption<T> {
   /** The value (`undefined` = all). */
   value: T | undefined;
-  /** Texto. */
+  /** Text. */
   label: string;
   /** Color (kinds legend). */
   color?: string;

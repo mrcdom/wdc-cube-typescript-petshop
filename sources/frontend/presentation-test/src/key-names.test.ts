@@ -52,7 +52,7 @@ describe('key names', () => {
     expect(files.length).toBe(46);
   });
 
-  it.each(files)('$path: every name comes from the file\'s own tables', (file) => {
+  it.each(files)("$path: every name comes from the file's own tables", (file) => {
     expect(file.loose, 'names written outside the P/A tables').toEqual([]);
     expect(file.malformed, 'entries outside the `${PREFIX}x` shape').toEqual([]);
     if (file.codes.length > 0) expect(file.prefix, 'whoever declares names needs a PREFIX').toMatch(/^[a-z]{2}$/);

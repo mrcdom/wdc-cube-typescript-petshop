@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/schedule/new` (Novo agendamento): the place and the names it reads and writes.
+ * Keys of `/store/schedule/new` (New booking): the place and the names it reads and writes.
  */
 import { readId, readIds, readIsoDate, readIsoDateTime, readStep, writeList } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -12,7 +12,7 @@ const PREFIX = 'an';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Passo. */
+  /** Step. */
   step: `${PREFIX}a`,
   /** Customer. */
   customer: `${PREFIX}b`,

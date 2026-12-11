@@ -29,7 +29,7 @@ export class CashScope extends Scope {
   @observe() title = t('sections.cash');
   /** Date (from the address); without it, today. */
   @observe() date?: string;
-  /** Hoje (`AAAA-MM-DD`). */
+  /** Today (`AAAA-MM-DD`). */
   @observe() today = '';
   @observe() loading = false;
   @observe() error?: string;
@@ -67,7 +67,7 @@ export class CashScope extends Scope {
   onCloseRegister = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;
 
-  /** O dia mostrado (`AAAA-MM-DD`). */
+  /** The day shown (`AAAA-MM-DD`). */
   get day(): string {
     return this.date ?? this.today;
   }

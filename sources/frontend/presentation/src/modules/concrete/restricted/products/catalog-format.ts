@@ -139,7 +139,7 @@ export function sortOfGrid(sorting: readonly GridSort[], allowed: readonly strin
   return terms;
 }
 
-/** Duas ordens iguais? */
+/** Two equal orders? */
 export function sameSort(a: readonly SortTerm[], b: readonly SortTerm[]): boolean {
   return a.length === b.length && a.every((term, i) => term.field === b[i]!.field && term.desc === b[i]!.desc);
 }

@@ -52,7 +52,7 @@ export class CustomerFormScope extends Scope {
   onSyncUnit = Scope.SYNC_ACTION_NUMBER;
   /** Saves (the owner decides what comes next). */
   onSave = Scope.ASYNC_ACTION;
-  /** Desiste. */
+  /** Gives up. */
   onCancel = Scope.ASYNC_ACTION;
 
   get nameError(): string | undefined {

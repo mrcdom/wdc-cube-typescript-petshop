@@ -2,7 +2,7 @@
   "name": "petshop-frontend-presentation-test",
   "version": "0.0.0",
   "private": true,
-  "description": "Testes da apresentação do pet shop sem DOM (wdc-cube-test).",
+  "description": "DOM-free tests of the pet shop presentation (wdc-cube-test).",
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

@@ -53,7 +53,7 @@ export function pedigreeItem(node: PedigreeNode | null, path: string[], sex: 'M'
   };
 }
 
-/** Quantos ascendentes conhecidos. */
+/** How many known ancestors. */
 function countKnown(item: PedigreeItem): number {
   return item.parents.reduce((sum, parent) => sum + (parent.petId !== undefined ? 1 : 0) + countKnown(parent), 0);
 }

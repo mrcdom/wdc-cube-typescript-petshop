@@ -176,7 +176,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     await this.reload();
   }
 
-  // :: Abas
+  // :: Tabs
 
   /** The mount's keys, from the state (to delegate to the tabs outside a flip). */
   private stateKeys(): PetRecordKeys {

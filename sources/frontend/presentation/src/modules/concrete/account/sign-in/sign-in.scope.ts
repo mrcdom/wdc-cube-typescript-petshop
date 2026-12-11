@@ -7,7 +7,7 @@ import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
 import { DEMO_PASSWORD, DEMO_USERS, profileLabel } from '../../../../domain/index';
 
-/** O login. */
+/** Sign-in. */
 @Observable
 export class SignInScope extends Scope {
   @observe() login = '';
@@ -25,7 +25,7 @@ export class SignInScope extends Scope {
   onSignIn = Scope.ASYNC_ACTION;
   onForgot = Scope.ASYNC_ACTION;
 
-  /** Pode tentar entrar. */
+  /** Can try to sign in. */
   get canSubmit(): boolean {
     return !this.busy && this.login.trim() !== '' && this.password !== '';
   }

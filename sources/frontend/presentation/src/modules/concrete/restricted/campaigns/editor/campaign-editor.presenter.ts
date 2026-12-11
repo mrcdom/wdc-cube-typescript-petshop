@@ -69,7 +69,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.campaignId = keys.campaign;
     this.dialogSlot(this.scope);
 
-    const signature = String(keys.campaign ?? 'nova');
+    const signature = String(keys.campaign ?? 'new');
     if (signature !== this.loaded()) {
       this.loaded(signature);
       this.scope.message = '';

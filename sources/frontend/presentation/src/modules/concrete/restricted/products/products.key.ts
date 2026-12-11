@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/products` (Produtos): the place and the names it reads and writes.
+ * Keys of `/store/products` (Products): the place and the names it reads and writes.
  */
 import {
   PAGE_SIZES,
@@ -39,7 +39,7 @@ const P = {
   tags: `${PREFIX}c`,
   /** Price. */
   price: `${PREFIX}d`,
-  /** Estoque. */
+  /** Stock. */
   stock: `${PREFIX}e`,
   /** Page. */
   page: `${PREFIX}f`,
@@ -98,7 +98,7 @@ export class ProductsKeys extends RestrictedKeys {
     this._intent.setParameter(P.price, writeRange(value));
   }
 
-  /** Estoque: escolha fechada ({@link STOCK_FILTERS}). */
+  /** Stock: closed choice ({@link STOCK_FILTERS}). */
   get stock(): StockFilter | undefined {
     return readChoice(this._intent.getParameterAsString(P.stock), STOCK_FILTERS);
   }

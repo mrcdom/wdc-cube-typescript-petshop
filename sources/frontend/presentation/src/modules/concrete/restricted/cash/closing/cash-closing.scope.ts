@@ -49,7 +49,7 @@ export function closingSteps(): string[] {
   return [t('cash.closing.stepCount'), t('cash.closing.stepCheck'), t('cash.closing.stepDifference'), t('cash.closing.stepConfirm')];
 }
 
-/** Quantos passos o assistente tem. */
+/** How many steps the wizard has. */
 export const CLOSING_STEP_COUNT = 4;
 
 /** Closing dialog (`/store/cash/closing`). */

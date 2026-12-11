@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/suppliers` (Fornecedores): the place and the names it reads and writes.
+ * Keys of `/store/suppliers` (Suppliers): the place and the names it reads and writes.
  */
 import { readPage, readText } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';

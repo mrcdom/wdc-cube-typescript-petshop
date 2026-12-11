@@ -35,7 +35,7 @@ export class CustomerDetailScope extends Scope {
   @observe() sinceLabel = '';
   @observe() situation?: CustomerSituation;
   @observe() situationLabel = '';
-  /** Centavos (negativo: fiado). */
+  /** Cents (negative: on account). */
   @observe() balance = 0;
   @observe() balanceLabel = '';
   @observe() petCount = 0;

@@ -13,7 +13,7 @@ export class CustomerPetsTabScope extends Scope {
   @observe() pets: PetCardScope[] = [];
   @observe() loading = false;
   @observe() error?: string;
-  /** O perfil pode cadastrar pets. */
+  /** The profile can register pets. */
   @observe() canCreate = false;
 
   /** Registers a pet for the customer. */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/dashboard` (Painel): the place and the names it reads and writes.
+ * Keys of `/store/dashboard` (Dashboard): the place and the names it reads and writes.
  */
 import { readPeriod, type Period } from '../../../../components/period-picker/period';
 import { readCodes, writeList } from '../../../../domain/index';
@@ -38,7 +38,7 @@ export class DashboardKeys extends RestrictedKeys {
 
   /**
    * Cards: only the known ones, without repeats, in the requested order. Without the parameter, the defaults; with it empty
-   * (`pnb=-`), nenhum.
+   * (`pnb=-`), none.
    */
   get cards(): CardId[] {
     const raw = this._intent.getParameterAsString(P.cards);

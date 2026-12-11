@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/stock` (Estoque): the place and the names it reads and writes.
+ * Keys of `/store/stock` (Stock): the place and the names it reads and writes.
  */
 import { readChoice, readFlag } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -13,7 +13,7 @@ const PREFIX = 'es';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Agrupar por. */
+  /** Group by. */
   groupBy: `${PREFIX}a`,
   /** Alerts only. */
   alertsOnly: `${PREFIX}b`,
@@ -28,7 +28,7 @@ const A = {
 /** Values of `groupBy`. */
 export const STOCK_GROUPINGS = ['category', 'supplier'] as const;
 
-/** Agrupar por. */
+/** Group by. */
 export type StockGrouping = (typeof STOCK_GROUPINGS)[number];
 
 /** Keys of `/store/stock`. */
@@ -38,7 +38,7 @@ export class StockKeys extends RestrictedKeys {
     return new StockPresenter(app);
   });
 
-  /** Agrupar por: escolha fechada. */
+  /** Group by: closed choice. */
   get groupBy(): StockGrouping | undefined {
     return readChoice(this._intent.getParameterAsString(P.groupBy), STOCK_GROUPINGS);
   }

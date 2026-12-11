@@ -168,7 +168,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     }
   }
 
-  // :: Abas
+  // :: Tabs
 
   private async activate(tab: CustomerTab, keys: CustomerDetailKeys): Promise<void> {
     let presenter = this.tabs().get(tab);

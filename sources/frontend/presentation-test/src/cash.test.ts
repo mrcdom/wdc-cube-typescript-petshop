@@ -66,7 +66,7 @@ async function start(location: string): Promise<Harness> {
 }
 
 describe('cash register: the day', () => {
-  it('cold start: today\'s open register, with the totals and the day\'s step', async () => {
+  it("cold start: today's open register, with the totals and the day's step", async () => {
     mockList();
     const h = await start('/store/cash');
     const cash = screenOf(h) as CashScope;
@@ -265,7 +265,7 @@ describe('cash register: closing', () => {
 });
 
 describe('cash register: unit switch', () => {
-  it('the screen reloads the new unit\'s register; the open closing returns to the screen', async () => {
+  it("the screen reloads the new unit's register; the open closing returns to the screen", async () => {
     const list = mockList();
     const h = await start('/store/cash/closing?cza=2');
     expect(h.scope.dialog).toBeInstanceOf(CashClosingScope);

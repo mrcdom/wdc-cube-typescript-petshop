@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/cash/withdrawal` (Sangria): the place and the names it reads and writes.
+ * Keys of `/store/cash/withdrawal` (Withdrawal): the place and the names it reads and writes.
  */
 import type { RootPresenter } from '../../../../root.presenter';
 import { CashKeys } from '../cash.key';

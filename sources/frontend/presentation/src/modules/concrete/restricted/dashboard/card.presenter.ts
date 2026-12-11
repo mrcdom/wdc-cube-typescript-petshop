@@ -112,7 +112,7 @@ class ScheduleCard extends DashboardCard<ScheduleCardScope> {
   }
 }
 
-/** Faturamento. */
+/** Revenue. */
 class SalesCard extends DashboardCard<SalesCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'sales', () => new SalesCardScope());

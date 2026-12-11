@@ -20,7 +20,7 @@ export class CustomerDeleteScope extends Scope {
    */
   @observe() card?: CustomerDetailScope;
   @observe() deleting = false;
-  /** O perfil pode excluir. */
+  /** The profile can delete. */
   @observe() allowed = false;
   /** The deletion was refused (kept: explains the failure, rule 18). */
   @observe({ kept: true }) error?: string;

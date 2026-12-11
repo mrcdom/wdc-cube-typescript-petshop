@@ -11,7 +11,7 @@ import type { MapMetric, SalesMetric } from './tabs';
 /** Base of the tabs: waiting and load failure. */
 @Observable
 export abstract class ReportTabScope extends Scope {
-  /** Esperando o servidor. */
+  /** Waiting for the server. */
   @observe() loading = true;
   /** The first load already arrived (the following ones do not erase the chart: the new data takes its place). */
   @observe() ready = false;
@@ -131,7 +131,7 @@ export interface ReferralNode {
   id: number;
   name: string;
   referrals: number;
-  /** Indicados por ele. */
+  /** Referred by them. */
   targets: number[];
 }
 

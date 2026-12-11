@@ -89,7 +89,7 @@ describe('schedule', () => {
     h.release();
   });
 
-  it('crossing responses: the last request\'s wins (rule 6)', async () => {
+  it("crossing responses: the last request's wins (rule 6)", async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const held = holdCalls(server.api, 'list');
@@ -132,7 +132,7 @@ describe('schedule', () => {
 });
 
 describe('rescheduling by dragging', () => {
-  it('the card goes right away to the new spot and keeps the server\'s response', async () => {
+  it("the card goes right away to the new spot and keeps the server's response", async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     let finish = (_row: VisitRow) => {};

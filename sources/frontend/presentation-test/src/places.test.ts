@@ -189,7 +189,7 @@ describe('the address is outside input', () => {
     h.release();
   });
 
-  it('stopping at a concept leads to the list, with the concept\'s parameters', async () => {
+  it("stopping at a concept leads to the list, with the concept's parameters", async () => {
     const h = await start('/store/customers?cla=ana');
     expect(h.history.token).toBe('/store/customers/list?cla=ana');
     expect((screenOf(h) as CustomerListScope).search).toBe('ana');

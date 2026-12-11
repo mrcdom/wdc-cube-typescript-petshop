@@ -12,7 +12,7 @@ const PREFIX = 'fp';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Pedido. */
+  /** Order. */
   order: `${PREFIX}a`,
 } as const;
 

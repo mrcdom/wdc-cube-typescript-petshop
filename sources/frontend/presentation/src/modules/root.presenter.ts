@@ -190,7 +190,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     this.days.check(Clock.INSTANCE.today());
   }
 
-  // :: Avisos
+  // :: Notices
 
   override unexpected(message: string, error: unknown): void {
     super.unexpected(message, error);

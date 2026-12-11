@@ -105,7 +105,7 @@ describe('schedule', () => {
 });
 
 describe('cashier', () => {
-  it('today\'s register moves to the new day\'s', async () => {
+  it("today's register moves to the new day's", async () => {
     const list = mockAction(CashRegisterQuery, () => ({ registers: [] }));
     const h = await startPetshop('/store/cash', { session: sessionOf('cashier') });
     const cash = screenOf(h) as CashScope;

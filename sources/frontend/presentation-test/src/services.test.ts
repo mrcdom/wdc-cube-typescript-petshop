@@ -55,7 +55,7 @@ describe('services', () => {
     h.release();
   });
 
-  it('percentage adjustment on the tab\'s services, rounded to R$ 0.10', async () => {
+  it("percentage adjustment on the tab's services, rounded to R$ 0.10", async () => {
     mockServices();
     const h = await start('/store/services?sva=bath');
     const scope = screen(h);

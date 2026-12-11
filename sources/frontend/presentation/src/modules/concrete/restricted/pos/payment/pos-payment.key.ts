@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/pos/payment` (Pagamento): the place and the names it reads and writes.
+ * Keys of `/store/pos/payment` (Payment): the place and the names it reads and writes.
  */
 import { PAYMENT_METHODS, readChoice, type PaymentMethod } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -12,7 +12,7 @@ const PREFIX = 'pg';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Forma. */
+  /** Method. */
   method: `${PREFIX}a`,
 } as const;
 
