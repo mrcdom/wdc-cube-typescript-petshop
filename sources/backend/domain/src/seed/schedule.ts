@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Serviços (40) e a agenda (~25 mil atendimentos: 6 meses atrás e 1 à frente), com a linha do tempo de
- * cada atendimento e as anotações de prontuário das consultas já feitas.
+ * Services (40) and the schedule (~25 thousand visits: 6 months back and 1 ahead), with the timeline of
+ * each visit and the medical notes of the consultations already done.
  */
 import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus } from 'petshop-shared-api';
 import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber, minutesOf, weekday } from '../util/dates';
@@ -12,7 +12,7 @@ import type { Collections } from '../data/schema';
 import type { SeedContext } from './context';
 import { columns, compose, type Text, tx } from './text';
 
-/** Categorias de serviço (o "tipo" da agenda), com a cor na agenda. */
+/** Service categories (the schedule's "type"), with their color on the schedule. */
 export const SERVICE_CATEGORIES: readonly { id: string; name: Text; color: string }[] = [
   { id: 'bath', name: tx('Bath', 'Banho', 'Bagno'), color: '#4f9bd9' },
   { id: 'grooming', name: tx('Grooming', 'Tosa', 'Toelettatura'), color: '#8c6bc8' },
@@ -25,12 +25,12 @@ export const SERVICE_CATEGORIES: readonly { id: string; name: Text; color: strin
 
 const LANG: Record<Locale, keyof Text> = { 'en-US': 'en', 'pt-BR': 'pt', 'it-IT': 'it' };
 
-/** As categorias de serviço com o nome no idioma do pedido. */
+/** The service categories with the name in the request's language. */
 export function serviceCategories(locale: Locale): { id: string; name: string; color: string }[] {
   return SERVICE_CATEGORIES.map((c) => ({ id: c.id, name: c.name[LANG[locale]], color: c.color }));
 }
 
-/** Perfil que atende cada categoria. */
+/** Profile that handles each category. */
 export const CATEGORY_PROFILE: Record<string, User['profile']> = {
   bath: 'groomer',
   grooming: 'groomer',
@@ -85,7 +85,7 @@ const SERVICE_DEFS: readonly ServiceDef[] = [
   ['boarding', tx('Day pass with playtime', 'Day use com recreação', 'Day use con attività ricreative'), 360, 5500, 1.25],
 ];
 
-/** Gera os serviços (ids 1 a 40). */
+/** Generates the services (ids 1 to 40). */
 export function generateServices(): Collections['services'][] {
   return SERVICE_DEFS.map(([category, name, minutes, priceS, factor], index) => {
     const prices = {} as Record<AnimalSize, number>;
@@ -94,12 +94,12 @@ export function generateServices(): Collections['services'][] {
   });
 }
 
-/** Unidade em que o profissional trabalha num dia (quem tem duas alterna). */
+/** Unit where the professional works on a given day (those with two alternate). */
 export function workUnitOf(user: User, date: string): number {
   return user.unitIds[dayNumber(date) % user.unitIds.length]!;
 }
 
-/** O dia está aberto na unidade? Devolve o horário em minutos, ou `undefined`. */
+/** Is the unit open on that day? Returns the opening hours in minutes, or `undefined`. */
 export function openHours(unit: Unit, date: string): [number, number] | undefined {
   if (unit.holidays.includes(date)) return undefined;
   const hours = unit.hours[weekday(date)];
@@ -124,7 +124,7 @@ const NOTES: readonly Text[] = [
 
 const CANCELLED_BY_OWNER = tx('Cancelled by the owner.', 'Cancelado pelo tutor.', 'Annullato dal proprietario.');
 
-/** Gera os atendimentos e as anotações de prontuário das consultas feitas. */
+/** Generates the visits and the medical notes of the consultations done. */
 export function generateVisits(
   ctx: SeedContext,
   units: readonly Unit[],
@@ -137,7 +137,7 @@ export function generateVisits(
   const byCategory = new Map<string, Service[]>();
   for (const s of services) byCategory.set(s.category, [...(byCategory.get(s.category) ?? []), s]);
   const unitOfCustomer = new Map(customers.map((c) => [c.id, c.unitId]));
-  // pets por unidade (do tutor), separados para quem atende: banho e tosa só cães e gatos
+  // pets per unit (the customer's), split by who serves them: bath and grooming only dogs and cats
   const petsByUnit = new Map<number, { groom: Pet[]; any: Pet[] }>();
   for (const unit of units) petsByUnit.set(unit.id, { groom: [], any: [] });
   for (const pet of pets) {
@@ -194,7 +194,7 @@ export function generateVisits(
   for (let day = dayNumber(ctx.first); day <= dayNumber(ctx.last); day++) {
     const date = addDays(ctx.anchor, day - anchorDay);
     const distance = day - anchorDay;
-    // passado cheio; futuro rareia com a distância
+    // past is full; the future thins out with distance
     const fill = distance <= 0 ? 0.93 : Math.max(0.2, 0.85 - distance * 0.02);
     for (const unit of units) {
       const hours = openHours(unit, date);
@@ -233,7 +233,7 @@ export function generateVisits(
           }
         }
       }
-      // hospedagem e creche: o dia todo, a cargo da recepção (não ocupam agenda de profissional)
+      // boarding and daycare: all day, handled by the receptionist (they do not take up a professional's schedule)
       const desk = reception(unit.id);
       const boarders = rng.int(distance <= 0 ? 1 : 0, distance <= 0 ? 7 : 3);
       for (let i = 0; i < boarders; i++) {
@@ -291,7 +291,7 @@ function noteOf(rng: Rng, id: number, visit: Visit, pet: Pet): Collections['medi
   const weight = pet.weights.at(-1);
   const celsius = 37.8 + rng.next() * 1.6;
   const conduct = rng.pick(CONDUCTS);
-  // decimal com vírgula em pt e it; com ponto em inglês
+  // decimal comma in pt and it; decimal point in English
   const num = (l: keyof Text, n: number) => (l === 'en' ? n.toFixed(1) : n.toFixed(1).replace('.', ','));
   const L = NOTE_LABELS;
   const html = compose(
@@ -303,7 +303,7 @@ function noteOf(rng: Rng, id: number, visit: Visit, pet: Pet): Collections['medi
   return { id, petId: pet.id, date: visit.start, vetId: visit.professionalId, ...columns('html', html), attachmentIds: [] };
 }
 
-/** Atendimento acaba depois do horário? (Usado pela agenda ao mover.) */
+/** End of a visit from its start and duration. (Used by the schedule when moving.) */
 export function endOf(start: string, minutes: number): string {
   return dateTimeOfAbs(absMinutes(start) + minutes);
 }

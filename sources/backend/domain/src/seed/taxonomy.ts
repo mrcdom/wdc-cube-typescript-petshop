@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Espécies e raças (taxonomia espécie → grupo → raça): 6 espécies, 126 raças.
+ * Species and breeds (species → group → breed taxonomy): 6 species, 126 breeds.
  */
 import type { AnimalSize, Breed, Species } from 'petshop-shared-api';
 import { columns, same, tx, type Text } from './text';
 
-/** As pelagens (chave: nome em português, como na semente antiga). */
+/** The coats (key: the Portuguese name, as in the old seed). */
 const COATS: Record<string, Text & { color: string }> = {
   Caramelo: { ...tx('Fawn', 'Caramelo', 'Fulvo'), color: '#c98b4a' },
   Preto: { ...tx('Black', 'Preto', 'Nero'), color: '#2b2b2b' },
@@ -34,7 +34,7 @@ const COATS: Record<string, Text & { color: string }> = {
 };
 const coats = (...names: string[]): Text[] => names.map((n) => COATS[n]!);
 
-/** As espécies, com a participação nos pets gerados e as pelagens. */
+/** The species, with their share of the generated pets and their coats. */
 export const SPECIES: readonly (Pick<Species, 'id'> & { name: Text; share: number; coats: Text[] })[] = [
   {
     id: 'dog',
@@ -59,10 +59,10 @@ export const SPECIES: readonly (Pick<Species, 'id'> & { name: Text; share: numbe
   { id: 'fish', name: tx('Fish', 'Peixe', 'Pesce'), share: 1, coats: coats('Laranja', 'Azul', 'Vermelho', 'Prata', 'Dourado') },
 ];
 
-/** As espécies como registros (`name`, `name_pt`, `name_it`). */
+/** The species as records (`name`, `name_pt`, `name_it`). */
 export const SPECIES_RECORDS = (): Species[] => SPECIES.map(({ id, name }) => ({ id, ...columns('name', name) }) as Species);
 
-/** Cor de cada pelagem (para o SVG), pelo nome em qualquer idioma. */
+/** Color of each coat (for the SVG), by its name in any language. */
 export const COAT_COLORS: Record<string, string> = Object.fromEntries(
   Object.values(COATS).flatMap((c) => [
     [c.en, c.color],
@@ -73,12 +73,12 @@ export const COAT_COLORS: Record<string, string> = Object.fromEntries(
 
 type BreedDef = readonly [name: Text, size: AnimalSize];
 type GroupDef = readonly [group: Text, breeds: readonly BreedDef[]];
-/** Raça cujo nome é o mesmo nos três idiomas. */
+/** Breed whose name is the same in the three languages. */
 const b = (name: string, size: AnimalSize): BreedDef => [same(name), size];
-/** Raça com nome em cada idioma. */
+/** Breed with a name in each language. */
 const t = (en: string, pt: string, it: string, size: AnimalSize): BreedDef => [tx(en, pt, it), size];
 
-/** O grupo "sem raça definida" (comparado pela geração). */
+/** The "mixed breed" group (compared by the generation). */
 export const SRD_GROUP = tx('Mixed breed', 'Sem raça definida', 'Meticcio');
 
 const B: Record<string, readonly GroupDef[]> = {
@@ -300,10 +300,10 @@ const B: Record<string, readonly GroupDef[]> = {
   ],
 };
 
-/** Raça com o porte típico; nome e grupo nos três idiomas. */
+/** Breed with its typical size; name and group in the three languages. */
 export type BreedSeed = Omit<Breed, 'name' | 'group'> & { group: Text; name: Text; size: AnimalSize };
 
-/** As raças (ids a partir de 1, na ordem da tabela). */
+/** The breeds (ids starting at 1, in table order). */
 export const BREEDS: readonly BreedSeed[] = (() => {
   const list: BreedSeed[] = [];
   for (const species of SPECIES) {
@@ -314,11 +314,11 @@ export const BREEDS: readonly BreedSeed[] = (() => {
   return list;
 })();
 
-/** As raças como registros (colunas por idioma, na ordem da semente). */
+/** The breeds as records (columns per language, in seed order). */
 export const BREED_RECORDS = (): Breed[] =>
   BREEDS.map(({ id, speciesId, group, name, size }) => ({ id, speciesId, ...columns('group', group), ...columns('name', name), size }) as unknown as Breed);
 
-/** O nome em português de um grupo de raça dado em qualquer idioma (o desenho do pet compara em português). */
+/** The Portuguese name of a breed group given in any language (the pet drawing compares in Portuguese). */
 const GROUP_PT = new Map<string, string>(
   Object.values(B).flatMap((groups) =>
     groups.flatMap(
