@@ -154,18 +154,20 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     }));
   }
 
+  /** Plain columns grouped by `Select.groupBy` (a join and a distinct count: as fast as the hand-written statement). */
   async visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
-    const p = EN_PET.as('visited_pet');
-    const rows = await VisitRepositoryImpl.QUERY.aggregate(
-      {
-        groupBy: { breedId: { over: () => p.BREED_ID, kind: 'i64' } },
-        measures: { pets: Measure.countDistinct(() => p.ID) },
-        where: (t, q, ctx) => q.join(p, p.ID.eq(t.PET_ID)).where(p.BREED_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria, ctx)),
-      },
-      this.options(),
-    );
-    return rows.map((row) => ({ breedId: Number(row.breedId), pets: Number(row.pets) }));
+    const t = EN_VISIT.as('v');
+    const p = EN_PET.as('p');
+    const rows = await select(p.BREED_ID, sql`count(DISTINCT ${p.ID})`.as('pets'))
+      .from(t)
+      .join(p, p.ID.eq(t.PET_ID))
+      .where(p.BREED_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria, this.queryContext()))
+      .groupBy(p.BREED_ID)
+      .orderBy(p.BREED_ID.asc())
+      .fetch(this.executor);
+    return rows.map((row) => ({ breedId: Number(row['breed_id']), pets: Number(row['pets']) }));
   }
+
 
   async insert(visit: Visit): Promise<boolean> {
     visit.id ??= await nextval(this.executor, SQ_VISIT);
