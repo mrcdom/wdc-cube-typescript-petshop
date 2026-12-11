@@ -9,10 +9,13 @@ import {
   condition,
   CriterionTranslator,
   deleteFrom,
+  exists,
   insertInto,
   JsonQueryBuilder,
   noCondition,
   select,
+  selectOne,
+  sql,
   update,
   type Condition,
   type JsonChildQueryBuilder,
@@ -20,6 +23,7 @@ import {
   type SortField,
 } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
+import { EN_PRODUCT } from '../product/en_product';
 import { ProductMapping } from '../product/product_mapping';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { EN_STOCK_LEVEL, type EnStockLevel } from './en_stock_level';
@@ -191,11 +195,23 @@ class ApplyConditions {
 
   apply(criteria: StockLevelCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();
+    const { t } = this;
     return CriterionTranslator.and([
-      CriterionTranslator.translate(this.t.PRODUCT_ID, criteria.productId()),
-      CriterionTranslator.translate(this.t.UNIT_ID, criteria.unitId()),
-      CriterionTranslator.translate(this.t.QUANTITY, criteria.quantity()),
+      CriterionTranslator.translate(t.PRODUCT_ID, criteria.productId()),
+      CriterionTranslator.translate(t.UNIT_ID, criteria.unitId()),
+      CriterionTranslator.translate(t.QUANTITY, criteria.quantity()),
+      CriterionTranslator.translate(t.EXPIRES, criteria.expires()),
+      CriterionTranslator.translate(sql<boolean>`(${t.QUANTITY} <= 0 OR ${t.QUANTITY} < ${t.MINIMUM})`, criteria.alert()),
+      this.ofCategory(criteria),
       CriterionTranslator.anyOf(criteria.anyOf() as StockLevelCriteria[], (group) => this.apply(group)),
     ]);
+  }
+
+  /** The product's category: the products are another table, with an alias of its own (no query context makes one). */
+  private ofCategory(criteria: StockLevelCriteria): Condition | null {
+    if (!criteria.categoryId().isSet()) return null;
+    const p = EN_PRODUCT.as('product_of_stock_level');
+    const onCategory = CriterionTranslator.translate(p.CATEGORY_ID, criteria.categoryId());
+    return onCategory === null ? null : exists(selectOne().from(p).where(p.ID.eq(this.t.PRODUCT_ID), onCategory));
   }
 }

@@ -4,8 +4,9 @@
  * The stock as the API sees it: the projections the resources fetch with, the bean → DTO conversion (the level,
  * `StockLevel`; the unit's row, `StockRow`; the movement, `StockMovement`) and the reads and writes the other subjects
  * share (a level by key, the levels of a product or a unit, the quantity of a level). The row comes from a single
- * query: the product's data, its category's and supplier's names are fields of the projection
- * (`StockLevel.product.category.name`...), not reads joined here.
+ * query of the levels: the product's data and the keys of its category and supplier are fields of the projection
+ * (`StockLevel.product.category.id`...); the category's and the supplier's names come from those short lists, read
+ * once (their names in the projection cost a subselect per row: twice the query's time on PGlite).
  */
 import type { StockLevel as StockLevelDto, StockMovement as StockMovementDto, StockRow, StockStatus } from 'petshop-shared-api';
 import { fetchAll, StockLevel, StockLevelCriteria, StockMovement, type PetshopRepo } from 'petshop-backend-domain';
@@ -23,11 +24,11 @@ export function stockLevelProjection(): StockLevel {
   return { product: { id: PV.i64 }, unit: { id: PV.i64 }, quantity: PV.i32, minimum: PV.i32, batch: PV.str, expires: PV.str };
 }
 
-/** The unit's stock row: the level plus the product's data and the names of its category and supplier. */
+/** The unit's stock row: the level plus the product's data and the keys of its category and supplier. */
 export function stockRowProjection(): StockLevel {
   return {
     ...stockLevelProjection(),
-    product: { id: PV.i64, sku: PV.str, name: PV.str, cost: PV.i32, price: PV.i32, category: { id: PV.i64, name: PV.str }, supplier: { id: PV.i64, name: PV.str } },
+    product: { id: PV.i64, sku: PV.str, name: PV.str, cost: PV.i32, price: PV.i32, category: { id: PV.i64 }, supplier: { id: PV.i64 } },
   };
 }
 
@@ -43,19 +44,21 @@ export function stockLevelOf(level: StockLevel): StockLevelDto {
   };
 }
 
-/** The API's stock row of a bean (fetched with `stockRowProjection`). */
-export function stockRowOf(level: StockLevel): StockRow {
+/** The API's stock row of a bean (fetched with `stockRowProjection`), with the names of the categories and suppliers. */
+export function stockRowOf(level: StockLevel, categoryName: ReadonlyMap<number, string>, supplierName: ReadonlyMap<number, string>): StockRow {
   const record = stockLevelOf(level);
   const product = level.product ?? {};
   const cost = product.cost ?? 0;
+  const categoryId = product.category?.id ?? 0;
+  const supplierId = product.supplier?.id ?? 0;
   return {
     ...record,
     sku: product.sku ?? '',
     productName: product.name ?? '',
-    categoryId: product.category?.id ?? 0,
-    categoryName: product.category?.name ?? '',
-    supplierId: product.supplier?.id ?? 0,
-    supplierName: product.supplier?.name ?? '',
+    categoryId,
+    categoryName: categoryName.get(categoryId) ?? '',
+    supplierId,
+    supplierName: supplierName.get(supplierId) ?? '',
     cost,
     price: product.price ?? 0,
     value: Math.max(0, record.quantity) * cost,
@@ -108,9 +111,10 @@ export async function stockLevelAt(repo: PetshopRepo, productId: number, unitId:
   return level ? stockLevelOf(level) : null;
 }
 
-/** The API's levels that match (a product's, a unit's), by product and unit. */
-export async function stockLevelsWhere(repo: PetshopRepo, criteria: StockLevelCriteria): Promise<StockLevelDto[]> {
-  return (await fetchAll(repo.stock, criteria.withProjection(stockLevelProjection()))).map(stockLevelOf);
+/** The product, quantity and minimum of the levels that match (a product's, a unit's), by product and unit. */
+export async function stockQuantities(repo: PetshopRepo, criteria: StockLevelCriteria): Promise<{ productId: number; quantity: number; minimum: number }[]> {
+  const levels = await fetchAll(repo.stock, criteria.withProjection({ product: { id: PV.i64 }, quantity: PV.i32, minimum: PV.i32 }));
+  return levels.map((l) => ({ productId: l.product?.id ?? 0, quantity: l.quantity ?? 0, minimum: l.minimum ?? 0 }));
 }
 
 /** Writes a level's new quantity (only that column); returns the level with it. */

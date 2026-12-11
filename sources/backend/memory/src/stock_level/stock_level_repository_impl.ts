@@ -82,7 +82,11 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
   static applyConditions(qb: MemoryQueryBuilder<StockLevel, LevelRow>): void {
     qb.addCriterion('productId', (r) => r.productId)
       .addCriterion('unitId', (r) => r.unitId)
-      .addCriterion('quantity', (r) => r.quantity);
+      .addCriterion('quantity', (r) => r.quantity)
+      .addCriterion('expires', (r) => r.expires)
+      .addCriterion('alert', (r) => r.quantity <= 0 || r.quantity < r.minimum)
+      // the product's category: the products are another table
+      .addCriterion('categoryId', (r) => MemoryScope.current().db.tables.products.get(r.productId)?.categoryId);
   }
 
   // :: StockLevelRepository

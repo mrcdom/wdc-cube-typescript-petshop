@@ -5,7 +5,7 @@
  * category and its descendants.
  */
 import { StockQuery, type StockRow } from 'petshop-shared-api';
-import { fetchAll, StockLevelCriteria } from 'petshop-backend-domain';
+import { CategoryCriteria, fetchAll, StockLevelCriteria, SupplierCriteria } from 'petshop-backend-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { categoryAndDescendants, stockRowOf, stockRowProjection } from '../shared-data';
@@ -24,16 +24,19 @@ export class StockQueryResource extends StockQuery {
     const alert = queryText(query, 'alert') === '1' || queryText(query, 'alert') === 'true';
     const categoryId = queryId(query, 'category');
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
-    // one query: the unit's levels with the product, its category's and supplier's names (the row projection)
-    const levels = await fetchAll(d.stock, new StockLevelCriteria().unitId().eq(unitId).withProjection(stockRowProjection()));
-    const rows: StockRow[] = [];
-    for (const level of levels) {
-      if (level.product?.sku == null) continue;
-      const row = stockRowOf(level);
-      if (alert && row.status === 'ok') continue;
-      if (inCategory && !inCategory.has(row.categoryId)) continue;
-      rows.push(row);
-    }
+    // one query: the unit's levels (only the alerts, only the category's) with the product's data (the row
+    // projection); the categories' and suppliers' names from their short lists
+    const criteria = new StockLevelCriteria().unitId().eq(unitId);
+    if (alert) criteria.alert().eq(true);
+    if (inCategory) criteria.categoryId().in([...inCategory]);
+    const [levels, categories, suppliers] = await Promise.all([
+      fetchAll(d.stock, criteria.withProjection(stockRowProjection())),
+      d.categories.list(new CategoryCriteria()),
+      d.suppliers.list(new SupplierCriteria()),
+    ]);
+    const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+    const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
+    const rows: StockRow[] = levels.filter((level) => level.product?.sku != null).map((level) => stockRowOf(level, categoryName, supplierName));
     return this.outcome({ rows });
   }
 }

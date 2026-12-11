@@ -5,7 +5,7 @@
  */
 import type { Product, ProductRow } from 'petshop-shared-api';
 import { CategoryCriteria, StockLevelCriteria, SupplierCriteria } from 'petshop-backend-domain';
-import { stockLevelsWhere, stockStatus } from './stock_rows';
+import { stockQuantities, stockStatus } from './stock_rows';
 import type { PetshopRepo } from 'petshop-backend-domain';
 
 /** Category path up to the root ("Alimentação › Ração para cães › ..."). */
@@ -34,7 +34,7 @@ export async function categoryAndDescendants(repo: PetshopRepo, categoryId: numb
 export async function stockOf(repo: PetshopRepo, product: Product, unitId?: number): Promise<{ quantity: number; minimum: number }> {
   const criteria = new StockLevelCriteria().productId().eq(product.id);
   if (unitId !== undefined) criteria.unitId().eq(unitId);
-  const levels = await stockLevelsWhere(repo, criteria);
+  const levels = await stockQuantities(repo, criteria);
   return { quantity: levels.reduce((s, l) => s + l.quantity, 0), minimum: levels.reduce((s, l) => s + l.minimum, 0) };
 }
 
@@ -61,7 +61,7 @@ export async function productRow(repo: PetshopRepo, product: Product, unitId?: n
 export async function productRowsOf(repo: PetshopRepo, products: readonly Product[], unitId?: number): Promise<ProductRow[]> {
   const categories = new Map((await repo.categories.list(new CategoryCriteria())).map((c) => [c.id, c]));
   const suppliers = new Map((await repo.suppliers.list(new SupplierCriteria())).map((s) => [s.id, s.name]));
-  const levels = await stockLevelsWhere(repo, unitId === undefined ? new StockLevelCriteria() : new StockLevelCriteria().unitId().eq(unitId));
+  const levels = await stockQuantities(repo, unitId === undefined ? new StockLevelCriteria() : new StockLevelCriteria().unitId().eq(unitId));
   const stock = new Map<number, { quantity: number; minimum: number }>();
   for (const level of levels) {
     const sum = stock.get(level.productId) ?? { quantity: 0, minimum: 0 };
