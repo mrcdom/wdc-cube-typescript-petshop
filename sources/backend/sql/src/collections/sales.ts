@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The mapping of the `sales` collection: the record fields and the criteria.
+ * The mapping of the `sales` collection: the record fields (the seed loading's layout).
  */
 import type { CollectionDef } from './collection-def';
 
@@ -11,6 +11,4 @@ export const sales: CollectionDef = {
     items: ['kind:text', 'refId:ref', 'quantity:int', 'price:int', 'discount:int'],
     payments: ['method:text', 'amount:int', 'installments:int'],
   },
-  // converted (XxxRepositoryImpl): the layout only feeds the seed loading
-  criteria: {},
 };

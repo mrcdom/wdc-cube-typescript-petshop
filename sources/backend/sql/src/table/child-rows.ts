@@ -2,10 +2,9 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Writing the rows of a child table in bulk: one `INSERT ... SELECT` with the rows in a single JSON parameter
- * (`jsonb_to_recordset`). Used by the seed load and by the generic repository when it rewrites a record's lists.
+ * (`jsonb_to_recordset`). Used by the seed load.
  */
-import type { ChildRow } from 'petshop-backend-domain';
-import { quoteName, type SqlExecutor } from 'wdc-framework-sql';
+import { quoteName } from 'wdc-framework-sql';
 import { SQL_TYPE, type ChildMapping, type ColumnSpec } from './column-spec';
 
 /** The columns of a child table: the parent key, the position and the item's. */
@@ -27,11 +26,4 @@ export function bulkRows(specs: readonly ColumnSpec[], rows: readonly Record<str
     for (const spec of specs) out[spec.column] = row[spec.field] ?? null;
     return out;
   });
-}
-
-/** Inserts child rows (nothing when there are none). */
-export async function insertChildRows(executor: SqlExecutor, child: ChildMapping, rows: readonly ChildRow[]): Promise<void> {
-  if (rows.length === 0) return;
-  const specs = childColumns(child);
-  await executor.query(bulkInsertText(child.list.table, specs), [JSON.stringify(bulkRows(specs, rows))]);
 }

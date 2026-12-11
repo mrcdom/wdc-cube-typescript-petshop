@@ -32,7 +32,7 @@ export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<v
     }
   };
   for (const name of LOAD_ORDER) {
-    const { specs, fields, children, sequence } = TABLES[name];
+    const { specs, fields, children, sequenced } = TABLES[name];
     const records = seed[name] as unknown as Record<string, unknown>[];
     for (const record of records) {
       for (const field of Object.keys(record)) if (!fields.has(field)) throw new Error(`${name}: seed field without a column: ${field}`);
@@ -47,7 +47,7 @@ export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<v
       for (const record of records) rows.push(...childRowsOf(child.list, record['id'], record));
       await batches(child.list.table, childColumns(child), rows);
     }
-    if (sequence) {
+    if (sequenced) {
       await executor.query(`SELECT setval('${name}_id_seq', coalesce((SELECT max(id) FROM ${name}), 0) + 1, false)`, []);
     }
   }

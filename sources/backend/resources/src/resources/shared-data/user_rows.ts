@@ -59,9 +59,3 @@ export async function userById(repo: PetshopRepo, id: number): Promise<UserDto |
 export async function usersOf(repo: PetshopRepo, criteria: UserCriteria): Promise<UserDto[]> {
   return (await fetchAll(repo.users, criteria.withProjection(userRecordProjection()))).map(userOf);
 }
-
-/** Every user's name, by id. */
-export async function userNames(repo: PetshopRepo): Promise<Map<number, string>> {
-  const users = await fetchAll(repo.users, new UserCriteria().withProjection({ id: PV.i64, name: PV.str }));
-  return new Map(users.map((u) => [u.id!, u.name ?? '']));
-}

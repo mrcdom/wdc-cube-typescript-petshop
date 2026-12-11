@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The declared layout of every collection's table (and of its child tables), as the seed loading and the generic
- * repository of the subjects not converted yet use it: one column per field of the stored record. The schema itself
- * (types, keys, indexes) is in the migrations (`migrations.ts`); the converted subjects declare their typed tables
+ * The declared layout of every collection's table (and of its child tables), as the seed loading writes it and the
+ * schema test checks it: one column per field of the stored record. The schema itself
+ * (types, keys, indexes) is in the migrations (`migrations.ts`); the repositories declare their typed tables
  * (`EnCustomer`...) and mappings (`XxxRepositoryImpl.QUERY`) in their own folders.
  *
  * - Names: the table is the collection name (`customers`); the column is the field in snake_case (`referredBy` →
@@ -19,16 +19,10 @@ import { COLLECTIONS } from './collections';
 import { mapping, type TableMapping } from './table/table-mapping';
 
 export { SQL_TYPE, type ColumnSpec, type ColumnType } from './table/column-spec';
-export { PetshopTable } from './table/petshop-table';
 export type { TableMapping } from './table/table-mapping';
 
 /** The mapping of all collections. */
 export const TABLES = Object.fromEntries(COLLECTION_NAMES.map((name) => [name, mapping(name, COLLECTIONS[name])])) as Record<CollectionName, TableMapping>;
-
-/** How each collection's criteria reach the columns (see `CollectionDef.criteria`). */
-export const CRITERIA: Record<CollectionName, Readonly<Record<string, string>>> = Object.fromEntries(
-  COLLECTION_NAMES.map((name) => [name, COLLECTIONS[name].criteria]),
-) as Record<CollectionName, Readonly<Record<string, string>>>;
 
 /** The load and truncation order (referenced tables before the ones referencing them). */
 export const LOAD_ORDER: readonly CollectionName[] = [

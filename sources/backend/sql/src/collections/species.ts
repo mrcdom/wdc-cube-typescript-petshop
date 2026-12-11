@@ -7,6 +7,4 @@ import type { CollectionDef } from './collection-def';
 
 export const species: CollectionDef = {
   fields: ['id:key', 'name:text'],
-  // converted (XxxRepositoryImpl): the layout only feeds the seed loading
-  criteria: {},
 };

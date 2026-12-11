@@ -25,6 +25,4 @@ export const pets: CollectionDef = {
     'allergies:text',
   ],
   children: { weights: ['date:date', 'grams:int'], photoIds: ['fileId:ref'] },
-  // converted (XxxRepositoryImpl): the layout only feeds the seed loading
-  criteria: {},
 };

@@ -28,7 +28,7 @@ export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collection
 export { CHILD_LISTS, CHILD_TABLES, childRowsOf, listOf, type ChildList, type ChildRow } from './child_lists';
 export type { StoredFile } from './file_record/stored_file';
 export type { PasswordRecord } from './password/password_record';
-export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './localized';
+export { columnOf, localizedValue, TRANSLATABLE, type WithTranslations } from './localized';
 
 // :: Business rules and reference data
 export { CUSTOMER_SITUATIONS, INACTIVE_AFTER_DAYS, situationFrom } from './customer/customer_situation';

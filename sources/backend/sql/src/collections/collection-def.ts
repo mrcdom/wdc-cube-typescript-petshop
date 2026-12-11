@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * What is declared for each collection for the SQL mapping (see `tables.ts`).
+ * The declared layout of each collection's table (see `tables.ts`): what the seed loading and the schema check read.
  */
 
 /** The declared mapping of a collection. */
@@ -15,11 +15,4 @@ export interface CollectionDef {
   readonly children?: Readonly<Record<string, readonly string[]>>;
   /** The key: `id`, except for stock (product × unit). */
   readonly keys?: readonly string[];
-  /**
-   * How the collection's criteria (the core's `XxxCriteria`) reach the columns: the criterion name → the record
-   * field (its column). `anyItem:<field>` = some item of the child list matches (`users.unitId`: `unitIds` contains
-   * the unit). Translatable text is compared in
-   * the context's language (see `repository.ts`).
-   */
-  readonly criteria: Readonly<Record<string, string>>;
 }

@@ -8,8 +8,7 @@ export type { PetshopApi } from 'petshop-backend-resources';
 export { createSqlApi, SqlBackend, type SqlBackendOptions } from './backend';
 export { loadSeed } from './load-seed';
 export { migrate, MIGRATIONS, SCHEMA_LOCK, type Migration } from './migrations';
-export { SqlRepository } from './repository';
-export { CRITERIA, LOAD_ORDER, PetshopTable, SQL_TYPE, TABLE_NAMES, TABLES, type ColumnSpec, type ColumnType, type TableMapping } from './tables';
+export { LOAD_ORDER, SQL_TYPE, TABLE_NAMES, TABLES, type ColumnSpec, type ColumnType, type TableMapping } from './tables';
 
 // :: The framework pattern (plan-repositories): the base and the converted subjects' repositories
 export { SqlRepositoryBase, type ChildTable, type TranslatedColumns } from './base/sql_repository_base';

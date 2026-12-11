@@ -21,6 +21,4 @@ export const customers: CollectionDef = {
     'unitId:ref',
   ],
   children: { phones: ['phone:text'] },
-  // converted (XxxRepositoryImpl): the layout only feeds the seed loading
-  criteria: {},
 };
