@@ -103,7 +103,8 @@ docker stop petshop-pg
 sources/
   shared/
     api/                 petshop-shared-api — the action-based REST API: one class per route (client and server
-                         base), types and errors of each subject, HttpClient
+                         base) with its parameters as typed fields declared by decorators (path, query, body,
+                         part) and their codecs, types and errors of each subject, HttpClient
   backend/
     domain/              petshop-backend-domain — the data, without HTTP: data context, the beans (entities with
                          their relations), criteria (with the projection) and repositories (the framework's

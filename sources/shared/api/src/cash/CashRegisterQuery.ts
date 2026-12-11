@@ -3,7 +3,7 @@
  *
  * `GET /cash-registers` — the unit's cash registers: those of the last 30 days, or only the given date's. Newest first.
  *
- *   const { registers } = await new CashRegisterQuery().unit(1).date('2026-12-10').run(session);
+ *   const { registers } = await new CashRegisterQuery({ unit: 1, date: '2026-12-10' }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { query } from '../rest_fields';

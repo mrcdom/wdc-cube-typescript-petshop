@@ -4,7 +4,7 @@
  * `POST /sales/:id/payments` — pays the draft. Authorization is slow: 202 with the task that tracks it
  * (`TaskGet`); the task finishes with an error if the card is declined.
  *
- *   const { taskId } = await new PaymentAuthorize().id(7).payments([{ method: 'pix', amount: 5000, installments: 1 }]).run(session);
+ *   const { taskId } = await new PaymentAuthorize({ id: 7, fields: { payments: [{ method: 'pix', amount: 5000, installments: 1 }] } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body, path } from '../rest_fields';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/customer/:file` — a customer's generated avatar. Address action: `new CustomerImageGet().id(1).url(session)`.
+ * `GET /img/customer/:file` — a customer's generated avatar. Address action: `new CustomerImageGet({ id: 1 }).url(session)`.
  */
 import type { RestRoute } from '../rest_types';
 import { DemoErrors } from './demo_types';

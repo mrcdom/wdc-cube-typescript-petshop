@@ -4,7 +4,7 @@
  * Opens the request context (`RequestContext`) and reads the body. Nest's body parser is turned off: the body is
  * read here, whole, so the same rule as the neutral router applies — the JSON is read by the route that asks for it,
  * without looking at `Content-Type`, and a malformed JSON is only an error (400 `request.badJson`) if the route
- * requires an object (the Resource decides: `objectBody` or `lenientBody`). `req.body` holds the parsed value
+ * requires an object (the action's body field decides: its codec, `object` or `lenient`). `req.body` holds the parsed value
  * (`FormData` for multipart, or `BAD_FORM`), `BAD_JSON` (from the core) or `undefined` (empty); `req.rawBody`
  * holds the bytes (the import CSV spreadsheet, read as it came).
  */

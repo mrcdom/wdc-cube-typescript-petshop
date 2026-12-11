@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /files/:id` — the content of an uploaded file. Address action: the client does not run it, it only builds the
- * `src` of the `<img>` or the link (`new FileGet().id(9).url(session)`). Public and without simulated latency. Images are
+ * `src` of the `<img>` or the link (`new FileGet({ id: 9 }).url(session)`). Public and without simulated latency. Images are
  * served to display inline; other types, to download with the original name.
  */
 import { RestUrlAction } from '../rest_action';

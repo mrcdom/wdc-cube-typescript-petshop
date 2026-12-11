@@ -4,7 +4,7 @@
  * `GET /tasks/:id` — the progress of a slow task (payment, import, export). Any session; no
  * simulated latency (the query is repeated).
  *
- *   const { task } = await new TaskGet().id(8).run(session);
+ *   const { task } = await new TaskGet({ id: 8 }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { path } from '../rest_fields';

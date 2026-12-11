@@ -2,9 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `/session` (subject `session`): sign in, the token's session, sign out and password recovery. Each method
- * instantiates the core Resource with the dependencies, passes what came in the request through the action's fluent
- * form and returns the Outcome as the response (`execute`). Profiles and public route come from the action
- * (`@Action`).
+ * instantiates the core Resource with the dependencies, fills its fields from what came in the request (`@Input`)
+ * and returns the Outcome as the response (`execute`). Profiles and public route come from the action (`@Action`).
  */
 import { Controller, Delete, Get, Module, Post } from '@nestjs/common';
 import { SessionCreate, SessionDelete, SessionGet, SessionRecover } from 'petshop-shared-api';

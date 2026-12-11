@@ -3,7 +3,7 @@
  *
  * `POST /cash-registers/:id/movements` — records a withdrawal or a deposit in the open cash register. 201 with the register.
  *
- *   const { register } = await new CashMovementCreate().id(3).kind('withdrawal').amount(5000).note('bank').run(session);
+ *   const { register } = await new CashMovementCreate({ id: 3, fields: { kind: 'withdrawal', amount: 5000, note: 'bank' } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body, path } from '../rest_fields';

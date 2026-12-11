@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/product/:file` — a product's generated image. Address action: `new ProductImageGet().id(1).url(session)`.
+ * `GET /img/product/:file` — a product's generated image. Address action: `new ProductImageGet({ id: 1 }).url(session)`.
  */
 import type { RestRoute } from '../rest_types';
 import { DemoErrors } from './demo_types';

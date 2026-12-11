@@ -3,7 +3,7 @@
  *
  * `POST /sales` — opens a draft (the POS cart) in one of the user's units. 201 with the sale.
  *
- *   const { sale } = await new SaleCreate().unit(1).customer(null).run(session);
+ *   const { sale } = await new SaleCreate({ fields: { unitId: 1, customerId: null } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body } from '../rest_fields';

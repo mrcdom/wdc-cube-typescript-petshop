@@ -3,7 +3,7 @@
  *
  * `GET /pets` — a page of pets, with search (name, customer, breed, species), species, size and customer.
  *
- *   const { page } = await new PetQuery().species('cat').size(25).sort([{ field: 'name', desc: false }]).run(session);
+ *   const { page } = await new PetQuery({ species: 'cat', size: 25, sort: [{ field: 'name', desc: false }] }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { query } from '../rest_fields';

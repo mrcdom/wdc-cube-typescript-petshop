@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Products, categories and tags (subject `catalog`). One controller per prefix; each method instantiates the core
- * Resource, passes path, query and body through the action and returns the Outcome as the response (`execute`).
+ * Resource, fills its fields from the request (`@Input`) and returns the Outcome as the response (`execute`).
  */
 import { Module } from '@nestjs/common';
 import { ProductsController } from './products.controller';

@@ -54,6 +54,20 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
 - A named projection (`xxxProjection()`) only when two or more reads share it; it keeps the same aligned layout, one
   field per line, under `// prettier-ignore`.
 
+## Actions
+
+- An action's parameters are typed fields of its class, each with a decorator saying how it travels and its codec
+  (`codecs/`): `@path('id', id)`, `@query('q', text)`, `@body(object)` (the whole JSON body, field `fields`),
+  `@part('file', files)` (uploads). Each field under its own `// prettier-ignore` (Prettier ignores one member at a
+  time), its JSDoc just above it, the declarations aligned in a column. The response shape is `static reply`
+  (`Reply.body('page')`, `Reply.empty()`, `Reply.task('taskId')`); override `decode`/`encode` only for another shape.
+- The class passes itself as the second type parameter (`extends RestAction<X.Outcome, X>`), so the caller gives the
+  fields in the constructor: `new ProductQuery({ search, unit: 1, size: 50 }).run(session)` (no setters).
+- The Resource (`XxxVerbResource extends XxxVerb`, constructor `(deps)`) reads only `this.<field>`: the conversion and
+  the validation of the request live in the codecs (a field that does not decode fails when it is read). The JSON body
+  is validated through `received(this.fields)`. The worker and Nest (`@Input()` + `execute`) fill the fields.
+- A list's allowed values and sortable fields live in the contract (`PRODUCT_SORT_FIELDS`, `SALE_STATUSES`...).
+
 ## One unit per file
 
 - Each class, component, entity or action has its own file, named after it. A subject with several units becomes a

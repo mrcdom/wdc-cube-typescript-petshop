@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `/sales` (subject `sales`): list, export, POS draft, payment (task) and receipt (file). Each method instantiates
- * the core Resource, passes path, query and body through the action and returns the Outcome (`execute`).
+ * the core Resource, fills its fields from the request (`@Input`) and returns the Outcome (`execute`).
  */
 import { Controller, Get, Module, Patch, Post } from '@nestjs/common';
 import { PaymentAuthorize, SaleCreate, SaleExport, SaleGet, SaleQuery, SaleReceiptGet, SaleUpdate } from 'petshop-shared-api';

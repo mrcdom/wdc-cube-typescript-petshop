@@ -2,7 +2,7 @@
   "name": "petshop-shared-api",
   "version": "0.0.0",
   "private": true,
-  "description": "The pet shop REST API as actions: one class per action (route, profiles, fluent parameters, Outcome and structured errors). The same class is the client (presentation) and the server base (core Resources, worker and Nest). No DOM, no Node.",
+  "description": "The pet shop REST API as actions: one class per action (route, profiles, parameters as typed fields declared by decorators, Outcome and structured errors). The same class is the client (presentation) and the server base (core Resources, worker and Nest). No DOM, no Node.",
   "type": "module",
   "sideEffects": false,
   "exports": {

@@ -3,7 +3,7 @@
  *
  * `POST /files` — uploads one or more files (`multipart/form-data`, field `file`). 201 with the records.
  *
- *   const { files: [file] } = await new FileCreate().file(blob, 'exam.pdf').run(session);
+ *   const { files: [file] } = await new FileCreate({ files: [{ content: blob, name: 'exam.pdf' }] }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { part } from '../rest_fields';

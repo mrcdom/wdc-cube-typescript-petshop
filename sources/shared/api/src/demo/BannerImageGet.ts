@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /img/banner/:file` — a campaign's generated banner (by the banner's or the campaign's id). Address action:
- * `new BannerImageGet().id(1).url(session)`.
+ * `new BannerImageGet({ id: 1, width: 320 }).url(session)`.
  */
 import { query } from '../rest_fields';
 import { num } from '../codecs/index';

@@ -4,7 +4,7 @@
  * `POST /cash-registers/:id/closing` — closes the cash register with the counted amount. With draft sales on the day, answers 409
  * `draft_sales` (`CashRegisterClose.Errors.DraftSales`) unless `force` is sent. Returns the register.
  *
- *   const { register } = await new CashRegisterClose().id(3).counted(45_000).force(true).run(session);
+ *   const { register } = await new CashRegisterClose({ id: 3, fields: { counted: 45_000, force: true } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body, path } from '../rest_fields';

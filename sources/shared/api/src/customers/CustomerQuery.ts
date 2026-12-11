@@ -3,7 +3,7 @@
  *
  * `GET /customers` — a page of customers, with search (name, CPF, e-mail, phone), situation and unit.
  *
- *   const { page } = await new CustomerQuery().search('silva').size(25).sort([{ field: 'name', desc: false }]).run(session);
+ *   const { page } = await new CustomerQuery({ search: 'silva', size: 25, sort: [{ field: 'name', desc: false }] }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { query } from '../rest_fields';

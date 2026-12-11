@@ -3,7 +3,7 @@
  *
  * `POST /pets/:id/photos` — uploads photos of the pet (`multipart/form-data`, field `file`; PNG, JPEG, GIF or WebP). The first becomes the main one if there is none. 201 with the files and the pet.
  *
- *   const { files, pet } = await new PetPhotoCreate().id(12).file(blob, 'rex.jpg').run(session);
+ *   const { files, pet } = await new PetPhotoCreate({ id: 12, files: [{ content: blob, name: 'rex.jpg' }] }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { part, path } from '../rest_fields';

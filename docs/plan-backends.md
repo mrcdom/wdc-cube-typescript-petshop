@@ -217,7 +217,7 @@ sources/backend/nest/  petshop-backend-nest
   src/session.guard.ts              token `Bearer demo.<id>.<x>`, profiles (the action's in `@Action`, or `@Public`/`@Profiles`)
   src/interceptors.ts               Outcome's Response → Express; simulated latency/failure; `required` transaction
   src/http-error.filter.ts          `{ code, message }` with the neutral router's statuses
-  src/pipes.ts                      IdPipe (404), ObjectBodyPipe (400 badJson/notObject), LenientBodyPipe
+  src/actions.ts                    @Action, @CurrentSession, @Deps, @Input; execute fills the action's fields (no pipes)
   src/session/, src/units/          typed controllers (@Get/@Post/@Put/@Delete, @Param, @Body, @Headers)
   src/health.controller.ts          GET /api/saude (compose healthcheck)
   src/<subject>/                    one controller per subject (@Action, @CurrentSession, @Deps → core Resource)

@@ -3,7 +3,7 @@
  *
  * `GET /sales` — a page of the query's sales, with the sum of the paid ones (before the search).
  *
- *   const { page } = await new SaleQuery().unit(1).period('30d').page(0, 25).run(session);
+ *   const { page } = await new SaleQuery({ unit: 1, period: '30d', page: 0, size: 25 }).run(session);
  */
 import { query } from '../rest_fields';
 import { Reply } from '../rest_reply';

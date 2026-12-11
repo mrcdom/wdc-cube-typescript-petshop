@@ -3,7 +3,7 @@
  *
  * `POST /session` — log in with login and password. Public. Returns the session with a new token.
  *
- *   const { session } = await new SessionCreate().login('ana').password('petshop').run({ locale: 'pt-BR' });
+ *   const { session } = await new SessionCreate({ fields: { login: 'ana', password: 'petshop' } }).run({ locale: 'pt-BR' });
  */
 import { RestAction } from '../rest_action';
 import { body } from '../rest_fields';

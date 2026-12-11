@@ -4,7 +4,7 @@
  * `GET /reports/:name` — a report of the unit (or of the chain) in the period. The shape (table, tree or graph)
  * depends on the report.
  *
- *   const { report } = await new ReportGet().name('catalog').unit(1).period('30d').run(session);
+ *   const { report } = await new ReportGet({ name: 'catalog', unit: 1, period: '30d' }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { path, query } from '../rest_fields';

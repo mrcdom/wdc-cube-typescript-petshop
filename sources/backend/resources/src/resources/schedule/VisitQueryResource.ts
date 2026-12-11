@@ -3,7 +3,7 @@
  *
  * `GET /visits` on the server.
  */
-import { VisitQuery, type VisitStatus } from 'petshop-shared-api';
+import { VisitQuery } from 'petshop-shared-api';
 import { VisitCriteria, VisitOrderBy } from 'petshop-backend-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

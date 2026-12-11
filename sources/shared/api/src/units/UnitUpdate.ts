@@ -4,7 +4,7 @@
  * `PUT /units/:id` — changes the name, monthly goal, opening hours and holidays of one of the user's units. Managers only.
  * Absent fields stay as they are. Returns the saved unit.
  *
- *   const { unit } = await new UnitUpdate().id(1).name('São Paulo Centro').monthlyGoal(20_000_000).run(session);
+ *   const { unit } = await new UnitUpdate({ id: 1, fields: { name: 'São Paulo Centro', monthlyGoal: 20_000_000 } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body, path } from '../rest_fields';

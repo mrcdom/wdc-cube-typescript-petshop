@@ -3,7 +3,7 @@
  *
  * `GET /dashboard` — the day's indicators, the goal and the period's aggregates (default `30d`), in a single request.
  *
- *   const { dashboard } = await new DashboardGet().unit(1).period('7d').run(session);
+ *   const { dashboard } = await new DashboardGet({ unit: 1, period: '7d' }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { query } from '../rest_fields';

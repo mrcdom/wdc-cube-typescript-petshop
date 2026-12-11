@@ -8,7 +8,6 @@ import { CAMPAIGN_STATUSES, CampaignErrors, type Campaign } from 'petshop-shared
 import { CustomerCriteria, fetchAll, PetCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
-import { badRequest } from '../../http';
 import { fail } from '../../rest/resource';
 import { inAudience, parseAudience } from 'petshop-backend-domain';
 import { sanitizeHtml } from 'petshop-backend-domain/util/text';

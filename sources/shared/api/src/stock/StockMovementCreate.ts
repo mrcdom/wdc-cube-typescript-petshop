@@ -4,7 +4,7 @@
  * `POST /stock/movements` — posts a movement (in, out or adjustment; the adjustment may be negative) of a
  * product in one of the user's units. 201 with the stock level as it now stands.
  *
- *   const { level } = await new StockMovementCreate().unitId(1).productId(7).kind('in').quantity(10).run(session);
+ *   const { level } = await new StockMovementCreate({ fields: { unitId: 1, productId: 7, kind: 'in', quantity: 10 } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body } from '../rest_fields';

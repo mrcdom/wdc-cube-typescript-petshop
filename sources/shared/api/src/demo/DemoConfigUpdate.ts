@@ -4,7 +4,7 @@
  * `PUT /_demo/config` — changes the latency and the simulated failure rate (absent fields stay as they are). Public,
  * no simulation. Returns the whole configuration.
  *
- *   const { config } = await new DemoConfigUpdate().latency(100, 300).run(session);
+ *   const { config } = await new DemoConfigUpdate({ fields: { latencyMin: 100, latencyMax: 300 } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body } from '../rest_fields';

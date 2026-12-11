@@ -3,7 +3,7 @@
  *
  * `POST /cash-registers` — opens today's cash register in one of the user's units, with the opening amount. 201 with the register.
  *
- *   const { register } = await new CashRegisterCreate().unit(1).opening(20_000).run(session);
+ *   const { register } = await new CashRegisterCreate({ fields: { unitId: 1, opening: 20_000 } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body } from '../rest_fields';

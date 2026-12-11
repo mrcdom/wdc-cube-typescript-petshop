@@ -4,8 +4,8 @@
  * `PATCH /sales/:id` — replaces the items and/or the customer of the draft (the item list goes whole), or cancels the sale
  * (`status: 'cancelled'`: a discarded draft, or a paid sale refunded by the manager). Returns the sale.
  *
- *   const { sale } = await new SaleUpdate().id(7).items(items).run(session);
- *   await new SaleUpdate().id(7).cancel().run(session);
+ *   const { sale } = await new SaleUpdate({ id: 7, fields: { items } }).run(session);
+ *   await new SaleUpdate({ id: 7, fields: { status: 'cancelled' } }).run(session);
  */
 import { RestAction } from '../rest_action';
 import { body, path } from '../rest_fields';
