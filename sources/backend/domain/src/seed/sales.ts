@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vendas (~20 mil, ~60 mil itens) e caixas (1 por unidade por dia aberto), dos 6 meses até a
  * data-âncora. O saldo (fiado) dos tutores sai das vendas fiado recentes.

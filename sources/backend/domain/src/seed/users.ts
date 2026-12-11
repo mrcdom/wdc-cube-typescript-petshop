@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Os 24 usuários da demonstração: os 5 da tela de login (`DEMO_USERS`, ids 1 a 5) e mais 19, para
  * cada unidade ter gerente, recepção, caixa, veterinário e banho e tosa.

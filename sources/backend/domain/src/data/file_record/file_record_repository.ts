@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { FileRecord } from './file_record';
 import type { FileRecordCriteria } from './file_record_criteria';

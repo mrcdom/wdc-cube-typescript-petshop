@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Breed } from 'petshop-shared-api';
 import type { BreedCriteria } from './breed_criteria';

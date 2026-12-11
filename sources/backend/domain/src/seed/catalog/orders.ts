@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Product, PurchaseOrder, StockMovement, Supplier, Unit, User } from 'petshop-shared-api';
 import { addDays, at, dayNumber } from '../../util/dates';

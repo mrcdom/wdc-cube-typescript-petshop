@@ -1,14 +1,15 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { CustomerSituation } from 'petshop-shared-api';
 import { Criterion } from 'wdc-framework-domain';
 
 /**
- * A situação do tutor (`active`, `inactive`, `debtor`) no dia de referência dos critérios (`CustomerCriteria.on`):
- * devedor se o saldo é negativo; senão ativo se a última atividade (atendimento não cancelado de um pet dele ou venda
- * paga, até o dia) ou o cadastro tem no máximo `INACTIVE_AFTER_DAYS` dias; senão inativo (`situationFrom`). Os
- * backends a calculam na consulta (o SQL numa expressão; a memória com a última atividade guardada por versão).
+ * The customer's situation (`active`, `inactive`, `debtor`) on the criteria's reference day (`CustomerCriteria.on`):
+ * debtor if the balance is negative; otherwise active if the last activity (a non-cancelled visit of one of their
+ * pets or a paid sale, up to that day) or the registration is at most `INACTIVE_AFTER_DAYS` days old; otherwise
+ * inactive (`situationFrom`). The backends compute it in the query (SQL in an expression; memory with the last
+ * activity cached per version).
  */
 export class SituationCriterion<C> extends Criterion<C, CustomerSituation> {
   readonly #dayOf: () => string | undefined;
@@ -18,14 +19,14 @@ export class SituationCriterion<C> extends Criterion<C, CustomerSituation> {
     this.#dayOf = dayOf;
   }
 
-  /** O dia de referência (`AAAA-MM-DD`). */
+  /** The reference day (`YYYY-MM-DD`). */
   day(): string {
     return customerSituationDay(this.#dayOf());
   }
 }
 
-/** O dia de referência da situação, obrigatório para filtrar ou ordenar por ela. */
+/** The situation's reference day, required to filter or sort by it. */
 export function customerSituationDay(day: string | undefined): string {
-  if (!day) throw new Error('customers: situação sem o dia de referência (CustomerCriteria.on)');
+  if (!day) throw new Error('customers: situation without the reference day (CustomerCriteria.on)');
   return day;
 }

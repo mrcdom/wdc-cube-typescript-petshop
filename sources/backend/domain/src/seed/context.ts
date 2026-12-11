@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O que todos os geradores recebem: a data-âncora (o "hoje" da base), o período gerado e um gerador
  * aleatório por domínio.

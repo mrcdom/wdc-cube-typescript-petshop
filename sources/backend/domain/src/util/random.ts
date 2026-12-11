@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Números pseudoaleatórios determinísticos (mulberry32). Cada domínio da semente tem o próprio
  * gerador, derivado do nome: mudar a geração de um domínio não desloca os outros.

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 /**
- * Chave do estoque: produto × unidade (um nível por produto em cada unidade). Na memória a tabela guarda pela chave
- * numérica `stockKey(productId, unitId)` (a do diário, compatível com o de antes); no SQL, chave primária composta.
+ * Stock key: product × unit (one level per product in each unit). In memory the table stores by the numeric key
+ * `stockKey(productId, unitId)` (the journal's, compatible with the previous one); in SQL, a composite primary key.
  */
 export interface StockLevelKey {
   productId: number;

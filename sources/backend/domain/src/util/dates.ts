@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Datas da API, sempre em texto ISO local, sem fuso: `AAAA-MM-DD` e `AAAA-MM-DDTHH:MM`. A aritmética
  * de dias é feita em UTC sobre a data, para não sofrer com horário de verão.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vocabulário da geração: nomes de pessoas e de pets, ruas, bairros e marcas (todas fictícias).
  */

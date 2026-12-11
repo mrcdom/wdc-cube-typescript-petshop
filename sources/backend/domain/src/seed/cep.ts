@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Tabela de CEP gerada: dentro das faixas das quatro cidades, cada CEP tem rua e bairro fixos
  * (calculados do número). Fora delas, não há endereço (`GET /cep/:cep` responde 404).

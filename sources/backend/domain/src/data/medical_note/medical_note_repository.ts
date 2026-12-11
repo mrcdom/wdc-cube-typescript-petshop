@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { MedicalNote } from 'petshop-shared-api';
 import type { MedicalNoteCriteria } from './medical_note_criteria';

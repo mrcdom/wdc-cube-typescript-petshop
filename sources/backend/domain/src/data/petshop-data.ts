@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O que os serviços recebem (`ctx.data`): os repositórios no contexto do pedido, as transações e os arquivos. E o
  * que um backend entrega ao roteador (`PetshopBackend`): os dados por contexto, a vez de atender e os controles da

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Texto: normalização para busca (sem acento e sem caixa, como os filtros do TDataGrid), documentos
  * brasileiros (CPF, CNPJ, EAN-13) e um sanitizador de HTML por lista de permissão (o worker não tem

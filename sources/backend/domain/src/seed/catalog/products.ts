@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Category, Product } from 'petshop-shared-api';
 import type { WithTranslations } from '../../data/localized';

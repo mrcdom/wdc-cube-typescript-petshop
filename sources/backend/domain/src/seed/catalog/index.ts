@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Catálogo: categorias (60, em 3 níveis, com o modelo da ontologia), fornecedores (80), produtos
  * (5.000), estoque por unidade, pedidos de compra e movimentos de estoque.

@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { PetshopCriteria } from '../petshop_criteria';
 import { SituationCriterion } from './customer_situation_criterion';
 
 export class CustomerCriteria extends PetshopCriteria {
-  /** Dia de referência (`AAAA-MM-DD`) da situação, para o critério e a ordem `situation`. */
+  /** Reference day (`YYYY-MM-DD`) of the situation, for the `situation` criterion and ordering. */
   situationDay?: string | undefined;
   readonly #customerId = this.comparable<number>('customerId');
   readonly #unitId = this.comparable<number>('unitId');
@@ -44,11 +44,11 @@ export class CustomerCriteria extends PetshopCriteria {
   balance() {
     return this.#balance;
   }
-  /** A situação no dia de `on(dia)`. */
+  /** The situation on the day given by `on(day)`. */
   situation() {
     return this.#situation;
   }
-  /** O dia de referência da situação. */
+  /** The situation's reference day. */
   on(day: string): this {
     this.situationDay = day;
     return this;

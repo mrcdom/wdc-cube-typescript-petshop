@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Serviços (40) e a agenda (~25 mil atendimentos: 6 meses atrás e 1 à frente), com a linha do tempo de
  * cada atendimento e as anotações de prontuário das consultas já feitas.

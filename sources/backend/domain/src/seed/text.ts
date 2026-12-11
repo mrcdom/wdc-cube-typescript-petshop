@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Texto da semente nos três idiomas. O vocabulário da geração é escrito como `tx(en, pt, it)`, e o registro recebe
  * a coluna padrão (inglês) e as de tradução (`name`, `name_pt`, `name_it`: ver `data/localized.ts`).

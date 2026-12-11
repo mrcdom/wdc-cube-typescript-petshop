@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { PasswordCriteria } from './password_criteria';
 import type { PasswordRecord } from './password_record';
 import type { PetshopRepository } from '../petshop_repository';
 
-/** Senhas trocadas (chave = id do usuário; sem registro vale a senha da demonstração). */
+/** Changed passwords (key = user id; with no record the demo password applies). */
 export type PasswordRepository = PetshopRepository<PasswordRecord, PasswordCriteria, number>;

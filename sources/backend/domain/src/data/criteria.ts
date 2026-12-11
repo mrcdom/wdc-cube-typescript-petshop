@@ -1,15 +1,16 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os critérios de busca de cada entidade (`XxxCriteria implements Criteria`, do wdc-framework-domain). Cada método
- * devolve o critério do campo, fluente: `new VisitCriteria().unitId().eq(1).start().between(de, ate)`.
+ * The search criteria of each entity (`XxxCriteria implements Criteria`, from wdc-framework-domain). Each method
+ * returns the field's criterion, fluently: `new VisitCriteria().unitId().eq(1).start().between(from, to)`.
  *
- * Os nomes dos critérios (`unitId`, `status`...) são os que os repositórios mapeiam: na memória, pelo
- * `MemoryQueryBuilder.addCriterion(nome, coluna)`; no SQL, pelo `JsonQueryBuilder`. Critério ligado sem mapeamento é
- * recusado (nunca ignorado). Texto traduzível (`name` de raça, produto...) é comparado no idioma do contexto.
+ * The criterion names (`unitId`, `status`...) are the ones the repositories map: in memory, through
+ * `MemoryQueryBuilder.addCriterion(name, column)`; in SQL, through the `JsonQueryBuilder`. A criterion that is set
+ * but not mapped is rejected (never ignored). Translatable text (breed `name`, product...) is compared in the
+ * context's language.
  *
- * Os campos aqui são os que os recursos filtram hoje; ao migrar uma área, acrescente o que faltar (e o mapeamento
- * nos repositórios dos backends).
+ * The fields here are the ones the resources filter on today; when migrating an area, add what is missing (and the
+ * mapping in the backends' repositories).
  */
 
 export { PetshopCriteria } from './petshop_criteria';

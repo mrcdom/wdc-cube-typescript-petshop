@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * As quatro unidades da rede "Patas & Cia" (fictícia), com feriados nacionais e municipais.
  */

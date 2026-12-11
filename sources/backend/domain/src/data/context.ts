@@ -1,21 +1,21 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O contexto de dados de um pedido: o idioma em que os repositórios entregam e gravam os textos traduzíveis, o
- * relógio da demonstração (hoje e agora) e o usuário. O roteador monta um por pedido (`PetshopBackend.open`); no
- * worker os pedidos são atendidos um de cada vez, no Nest ele viaja num `AsyncLocalStorage`.
+ * The data context of a request: the language in which the repositories deliver and store translatable texts, the
+ * demo clock (today and now) and the user. The router builds one per request (`PetshopBackend.open`); in the worker
+ * requests are served one at a time, in Nest it travels in an `AsyncLocalStorage`.
  */
 import type { User } from 'petshop-shared-api';
 import type { Locale } from '../locale';
 
-/** Contexto de dados de um pedido. */
+/** Data context of a request. */
 export interface DataContext {
-  /** Idioma do pedido (`Accept-Language`): os textos traduzíveis chegam e são gravados nele. */
+  /** Request language (`Accept-Language`): translatable texts arrive and are stored in it. */
   readonly locale: Locale;
-  /** Hoje, `AAAA-MM-DD` (relógio da demonstração; os testes o fixam). */
+  /** Today, `YYYY-MM-DD` (demo clock; the tests pin it). */
   today(): string;
-  /** Agora, `AAAA-MM-DDTHH:MM`, para registros novos. */
+  /** Now, `YYYY-MM-DDTHH:MM`, for new records. */
   now(): string;
-  /** Usuário do token; `null` nas rotas públicas e antes da autenticação. */
+  /** The token's user; `null` on public routes and before authentication. */
   readonly user: User | null;
 }

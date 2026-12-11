@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { ComparableCriterion, Criterion, TextCriterion, type Criteria } from 'wdc-framework-domain';
 
 type AnyCriterion = Criterion<unknown, unknown>;
 
-/** Base dos critérios do pet shop: guarda os critérios criados, os grupos `anyOf` e a ordenação pedida. */
+/** Base of the pet shop criteria: keeps the criteria created, the `anyOf` groups and the requested ordering. */
 export abstract class PetshopCriteria implements Criteria {
-  /** Ordenação pedida (cada entidade declara as suas); ausente = a ordem da tabela (a de inclusão). */
+  /** Requested ordering (each entity declares its own); absent = the table order (insertion order). */
   orderBy?: string | undefined;
   readonly #all: AnyCriterion[] = [];
   #anyOf: Criteria[] = [];
@@ -18,7 +18,7 @@ export abstract class PetshopCriteria implements Criteria {
     return criterion;
   }
 
-  /** Registra um critério de classe própria (ver `SituationCriterion`). */
+  /** Registers a criterion of its own class (see `SituationCriterion`). */
   protected own<T extends AnyCriterion>(criterion: T): T {
     this.#all.push(criterion);
     return criterion;
@@ -30,7 +30,7 @@ export abstract class PetshopCriteria implements Criteria {
     return criterion;
   }
 
-  /** Grupos alternativos: a linha atende se atender a qualquer um (`OR` entre grupos, `AND` com os demais critérios). */
+  /** Alternative groups: a row matches if it matches any of them (`OR` between groups, `AND` with the other criteria). */
   withAnyOf(...groups: this[]): this {
     this.#anyOf = [...groups];
     return this;

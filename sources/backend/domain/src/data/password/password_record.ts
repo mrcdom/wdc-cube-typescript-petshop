@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-/** Senha trocada de um usuário (sem registro: vale a senha da demonstração). */
+/** A user's changed password (no record: the demo password applies). */
 export interface PasswordRecord {
-  /** Id do usuário. */
+  /** User id. */
   id: number;
   hash: string;
 }

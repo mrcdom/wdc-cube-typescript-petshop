@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A base inteira, gerada de forma determinística a partir da semente e da data-âncora: mesma âncora,
  * mesmos dados.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Espécies e raças (taxonomia espécie → grupo → raça): 6 espécies, 126 raças.
  */

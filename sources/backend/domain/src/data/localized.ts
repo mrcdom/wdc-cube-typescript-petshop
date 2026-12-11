@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Dados traduzíveis: os campos de texto de catálogo (nomes de produto, serviço, raça, categoria, campanha...) têm uma
  * coluna por idioma. A coluna do campo (`name`) é o inglês, o padrão; ao lado ficam as dos outros idiomas

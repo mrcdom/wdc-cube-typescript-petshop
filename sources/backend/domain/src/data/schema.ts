@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * As coleções da base (plano, seção 4.3). Os registros são os tipos da API
- * (`petshop-shared-api`); as poucas coleções só da API (senhas, arquivos) estão em `password/` e
+ * The database collections (plan, section 4.3). The records are the API types
+ * (`petshop-shared-api`); the few API-only collections (passwords, files) are in `password/` and
  * `file_record/`.
  */
 import type {
@@ -31,7 +31,7 @@ import type { FileRecord } from './file_record/file_record';
 import type { WithTranslations } from './localized';
 import type { PasswordRecord } from './password/password_record';
 
-/** As coleções e o tipo dos registros (com as colunas de tradução dos campos traduzíveis: ver `localized.ts`). */
+/** The collections and their record types (with the translation columns of translatable fields: see `localized.ts`). */
 export interface Collections {
   units: Unit;
   users: User;
@@ -56,13 +56,13 @@ export interface Collections {
   files: FileRecord;
 }
 
-/** Nome de coleção. */
+/** Collection name. */
 export type CollectionName = keyof Collections;
 
-/** Chave de um registro. */
+/** A record's key. */
 export type Key = number | string;
 
-/** Chave de cada coleção: `id`, exceto o estoque (produto × unidade). */
+/** Key of each collection: `id`, except stock (product × unit). */
 export function keyOf<N extends CollectionName>(name: N, record: Collections[N]): Key {
   if (name === 'stock_levels') {
     const level = record as StockLevel;
@@ -71,12 +71,12 @@ export function keyOf<N extends CollectionName>(name: N, record: Collections[N])
   return (record as { id: Key }).id;
 }
 
-/** Chave do estoque de um produto numa unidade. */
+/** Stock key of a product in a unit. */
 export function stockKey(productId: number, unitId: number): number {
   return productId * 10 + unitId;
 }
 
-/** Todas as coleções, na ordem de geração. */
+/** All collections, in generation order. */
 export const COLLECTION_NAMES: readonly CollectionName[] = [
   'units',
   'users',
@@ -101,5 +101,5 @@ export const COLLECTION_NAMES: readonly CollectionName[] = [
   'files',
 ];
 
-/** Base gerada: os registros de cada coleção. */
+/** Generated database: the records of each collection. */
 export type SeedData = { [N in CollectionName]: Collections[N][] };

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Campanhas (12) e o filtro de público. O filtro é texto `chave=valor;chave=valor` com as chaves
  * `species` (dog, cat...), `unit` (id), `marketing` (1 = só quem aceita) e `situation`
