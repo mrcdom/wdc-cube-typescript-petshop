@@ -1,22 +1,22 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aparência: preferência do LEITOR (tema claro/escuro, densidade, fonte, idioma da interface). Não vai ao endereço — um link
- * mandado a um colega abre com a preferência dele —, fica no `localStorage` e vale também depois do F5.
+ * Appearance: the READER's preference (light/dark theme, density, font, interface language). It does not go to the address — a link
+ * sent to a colleague opens with their preference —, it stays in `localStorage` and also holds after F5.
  *
- * A apresentação decide e guarda; aplicar é da plataforma: o renderer instala `AppearanceService.apply` (que
- * troca as variáveis do tema) e lê a preferência guardada na partida (`readAppearance`).
+ * The presentation decides and stores; applying belongs to the platform: the renderer installs `AppearanceService.apply` (which
+ * swaps the theme variables) and reads the stored preference at startup (`readAppearance`).
  */
 import { LOCALE_NAMES, LOCALES, t } from '../../../../i18n/i18n';
 import { readStored, writeStored } from '../../../../infra/index';
 
-/** Temas: claro, escuro ou o do sistema operacional (o renderer acompanha `prefers-color-scheme`). */
+/** Themes: light, dark or the operating system's (the renderer follows `prefers-color-scheme`). */
 export const THEMES = ['light', 'dark', 'system'] as const;
-/** Densidade dos controles e das grades. */
+/** Density of the controls and the grids. */
 export const DENSITIES = ['comfortable', 'compact'] as const;
-/** Tamanhos de fonte da interface, em px; 0 (o padrão) não muda o tamanho do tema. */
+/** Interface font sizes, in px; 0 (the default) does not change the theme size. */
 export const FONT_SIZES = [0, 12, 13, 14, 15, 16] as const;
-/** Famílias de fonte da interface (a primeira é o padrão: não muda a fonte do tema). */
+/** Interface font families (the first is the default: does not change the theme font). */
 export const FONT_FAMILIES = [
   "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   'Arial, Helvetica, sans-serif',
@@ -24,10 +24,10 @@ export const FONT_FAMILIES = [
   'Georgia, serif',
   '"Trebuchet MS", sans-serif',
 ] as const;
-/** Idiomas da interface (os do `i18n`). */
+/** Interface languages (those of `i18n`). */
 export { LOCALES };
 
-/** Nomes, para os seletores (na ordem das listas acima), no idioma atual. */
+/** Names, for the pickers (in the order of the lists above), in the current language. */
 export function appearanceLabels() {
   return {
     theme: THEMES.map((theme) => t(`appearance.theme.${theme}`)),
@@ -38,7 +38,7 @@ export function appearanceLabels() {
   };
 }
 
-/** A preferência de aparência. */
+/** The appearance preference. */
 export interface Appearance {
   theme: (typeof THEMES)[number];
   density: (typeof DENSITIES)[number];
@@ -47,12 +47,12 @@ export interface Appearance {
   locale: (typeof LOCALES)[number];
 }
 
-/** Idiomas preferidos de quem usa (os do navegador, que o renderer passa ao instalar o serviço). */
+/** Preferred languages of the user (the browser's, which the renderer passes when installing the service). */
 let preferredLanguages: readonly string[] = [];
 
 /**
- * O idioma de quem nunca escolheu: o primeiro idioma preferido que a interface fala (pelo idioma principal:
- * `it-CH` → italiano, `pt-PT` → português); nenhum, inglês — o público da demonstração é internacional.
+ * The language of whoever never chose: the first preferred language the interface speaks (by the main language:
+ * `it-CH` → Italian, `pt-PT` → Portuguese); none, English — the demo's audience is international.
  */
 export function preferredLocale(): Appearance['locale'] {
   for (const tag of preferredLanguages) {
@@ -64,11 +64,11 @@ export function preferredLocale(): Appearance['locale'] {
   return 'en-US';
 }
 
-/** A de quem não escolheu (o idioma vem do navegador: `preferredLocale`). */
+/** The one for whoever did not choose (the language comes from the browser: `preferredLocale`). */
 export const DEFAULT_APPEARANCE: Appearance = {
   theme: 'light',
   density: 'comfortable',
-  // o padrão não muda a fonte do tema (família e tamanho)
+  // the default does not change the theme font (family and size)
   fontSize: 0,
   fontFamily: FONT_FAMILIES[0],
   get locale() {
@@ -76,18 +76,18 @@ export const DEFAULT_APPEARANCE: Appearance = {
   },
 };
 
-/** Chave no `localStorage`. */
+/** Key in `localStorage`. */
 export const APPEARANCE_KEY = 'petshop:appearance';
 
 const pick = <T>(list: readonly T[], value: unknown, fallback: T): T => (list.includes(value as T) ? (value as T) : fallback);
 
-/** A preferência guardada (valores desconhecidos voltam ao padrão: o armazenamento também é entrada de fora). */
+/** The stored preference (unknown values fall back to the default: storage is outside input too). */
 export function readAppearance(): Appearance {
   let raw: Record<string, unknown> = {};
   try {
     raw = JSON.parse(readStored('local', APPEARANCE_KEY) ?? '{}') as Record<string, unknown>;
   } catch {
-    // guardado quebrado: o padrão
+    // broken stored value: the default
   }
   const d = DEFAULT_APPEARANCE;
   return {
@@ -99,26 +99,26 @@ export function readAppearance(): Appearance {
   };
 }
 
-/** Guarda a preferência (a padrão apaga a chave). */
+/** Stores the preference (the default deletes the key). */
 export function writeAppearance(appearance: Appearance): void {
   const same = (Object.keys(DEFAULT_APPEARANCE) as (keyof Appearance)[]).every((key) => appearance[key] === DEFAULT_APPEARANCE[key]);
   writeStored('local', APPEARANCE_KEY, same ? undefined : JSON.stringify(appearance));
 }
 
-/** Aplica a aparência: serviço da plataforma, instalado pelo renderer. */
+/** Applies the appearance: a platform service, installed by the renderer. */
 export class AppearanceService {
-  /** A instância usada pelo presenter. */
+  /** The instance used by the presenter. */
   static readonly INSTANCE = new AppearanceService();
 
   #apply: ((appearance: Appearance) => void) | undefined;
 
-  /** Instala a função da plataforma (o renderer, na partida; o teste, um dublê) e os idiomas preferidos de quem usa. */
+  /** Installs the platform function (the renderer, at startup; the test, a test double) and the user's preferred languages. */
   install(apply: (appearance: Appearance) => void, languages: readonly string[] = []): void {
     this.#apply = apply;
     preferredLanguages = languages;
   }
 
-  /** Aplica; sem função instalada, não faz nada (a preferência fica guardada para a próxima partida). */
+  /** Applies; with no function installed, does nothing (the preference stays stored for the next startup). */
   apply(appearance: Appearance): void {
     this.#apply?.(appearance);
   }

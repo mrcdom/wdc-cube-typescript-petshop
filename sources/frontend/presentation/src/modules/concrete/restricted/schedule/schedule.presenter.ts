@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/schedule` (Agenda): dia ou semana, filtros no endereço, cartões arrastáveis com
- * remarcação otimista (volta se o servidor recusar), menu de situações e lembretes. Os diálogos
- * filhos (novo agendamento, atendimento) avisam `refresh()` depois de mudar os dados.
+ * Presenter of `/store/schedule` (Schedule): day or week, filters in the address, draggable cards with
+ * optimistic rescheduling (reverts if the server refuses), statuses menu and reminders. The child
+ * dialogs (new booking, visit) call `refresh()` after changing the data.
  */
 import { t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -22,21 +22,21 @@ import { ScheduleData, type ScheduleLoaded } from './schedule-data';
 import { ScheduleNewKeys } from './new/schedule-new.key';
 import { ScheduleVisitKeys } from './visit/schedule-visit.key';
 
-/** Tela agenda. */
+/** Schedule screen. */
 export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScope> {
   private shell: RestrictedPresenter | undefined;
-  /** Ficha de pedido: só conta para cima e nunca volta (regra 18). */
+  /** Request ticket: only counts up and never comes back (rule 18). */
   private pending = 0;
-  /** Assinatura da última carga pedida e da que está em mãos (regra 17: passar não é recarregar). */
+  /** Signature of the last requested load and of the one at hand (rule 17: passing through is not reloading). */
   private requested = '';
   private loadedFor = '';
   /**
-   * Acesso à API (cache das referências). Quem muda o scope é este presenter: os colaboradores devolvem
-   * valores (`ScheduleData`, `schedule-board`, `schedule-layout`) ou recebem dele, explicitamente e na vez
+   * Access to the API (references cache). Whoever changes the scope is this presenter: the collaborators return
+   * values (`ScheduleData`, `schedule-board`, `schedule-layout`) or receive it from it, explicitly and on its turn
    * dele, o objeto a escrever (`schedule-board-writer`, `schedule-card`).
    */
   private readonly api = new ScheduleData();
-  /** Dados em mãos, mudados só por entregas e ações. */
+  /** Data at hand, changed only by deliveries and actions. */
   private data: ScheduleLoaded | undefined;
   /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
@@ -71,15 +71,15 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
       this.scope.canCreate = !!profile && BOOKERS.includes(profile);
       this.scope.canFilterProfessional = profile !== 'groomer';
     }
-    // "hoje" é relido a cada passada: depois da meia-noite, a tela segue o dia novo na próxima viagem
+    // "today" is reread on every pass: after midnight, the screen follows the new day on the next trip
     this.scope.today = Clock.INSTANCE.today();
     this.scope.date = keys.date;
     this.scope.view = keys.view;
     this.scope.professional = keys.professional;
     this.scope.kind = keys.kind;
     keys.parentSlot(this.scope);
-    // a carga espera o commit e corre em paralelo; voltar de um diálogo não recarrega (regra 17), mas a
-    // unidade trocada pela casca (viagem ao próprio endereço) muda a assinatura e recarrega
+    // the load waits for the commit and runs in parallel; coming back from a dialog does not reload (rule 17), but the
+    // unit switched by the shell (a trip to its own address) changes the signature and reloads
     this.afterCommit(() => this.ensureLoaded());
     return true;
   }
@@ -97,7 +97,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     super.release();
   }
 
-  /** Um diálogo filho mudou os dados: recarrega o que está na tela (sem esperar). */
+  /** A child dialog changed the data: reloads what is on screen (without waiting). */
   refresh(): void {
     this.startLoad(this.queryOf());
   }
@@ -151,21 +151,21 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   }
 
   /**
-   * O dia virou com a agenda aberta: "hoje" passa a ser o dia novo (a tela sem data no endereço o segue,
-   * e os lembretes também). Com um diálogo por cima, nada muda agora: a volta a esta tela relê o relógio.
+   * The day turned over with the schedule open: "today" becomes the new day (the screen with no date in the address follows it,
+   * and so do the reminders). With a dialog on top, nothing changes now: coming back to this screen rereads the clock.
    */
   protected async onNewDay(today: string): Promise<void> {
     if (this.app.lastPlace !== ScheduleKeys.place || today === this.scope.today) return;
     this.scope.today = today;
     if (this.scope.date === today) {
-      // a data escolhida virou hoje: sai do endereço, como quando se escolhe hoje
+      // the chosen date became today: leaves the address, as when choosing today
       this.scope.date = undefined;
       this.updateHistory();
     }
     this.ensureLoaded();
   }
 
-  /** Mesmo place: estado + endereço, sem flip (regra 7); a carga vem em paralelo. */
+  /** Same place: state + address, no flip (rule 7); the load comes in parallel. */
   private followState(): void {
     this.updateHistory();
     this.ensureLoaded();
@@ -184,7 +184,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     this.startLoad(query);
   }
 
-  /** Começa uma carga; a resposta toma a sua vez pelo `deliver` (regra 19). Nunca esperada. */
+  /** Starts a load; the response takes its turn through `deliver` (rule 19). Never awaited. */
   private startLoad(query: ScheduleQuery): void {
     if (!query.unitId) return;
     const token = ++this.pending;
@@ -193,7 +193,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     void this.deliver(
       this.api.load(query, this.scope.today),
       (loaded) => {
-        if (token !== this.pending) return; // perdeu a corrida: fica quieta (regra 6)
+        if (token !== this.pending) return; // lost the race: stays quiet (rule 6)
         this.data = loaded;
         this.loadedFor = this.signatureOf(query);
         this.scope.loading = false;
@@ -213,9 +213,9 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     return loadSignatureOf(query, this.scope.today);
   }
 
-  // :: O que a tela mostra
+  // :: What the screen shows
 
-  /** Monta a tela com os dados em mãos (depois de uma carga, de uma remarcação ou de uma mudança). */
+  /** Builds the screen with the data at hand (after a load, a rescheduling or a change). */
   private show(): void {
     const loaded = this.data;
     if (!loaded) return;
@@ -245,11 +245,11 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     return card;
   }
 
-  // :: Mudanças
+  // :: Changes
 
   /**
-   * Remarca: o cartão vai na hora para o lugar novo (otimista) e volta se o servidor recusar
-   * (409, horário ocupado; 422, fora do horário da unidade).
+   * Reschedules: the card goes right away to the new spot (optimistic) and goes back if the server refuses
+   * (409, time taken; 422, outside the unit's hours).
    */
   private async move(id: number, day: string, minute: number, professionalId: number | undefined): Promise<void> {
     const loaded = this.data;
@@ -289,12 +289,12 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   private async open(id: number): Promise<void> {
     const keys = new ScheduleVisitKeys(this.app);
     keys.visit = id;
-    // a linha em mãos viaja como atributo (não vai ao endereço); o diálogo a mostra sem esperar
+    // the row at hand travels as an attribute (it does not go to the address); the dialog shows it without waiting
     keys.row = this.data?.visits.find((v) => v.id === id) ?? this.data?.reminders.find((v) => v.id === id);
     await keys.flip();
   }
 
-  /** Troca um atendimento nos dados em mãos e redesenha. */
+  /** Replaces a visit in the data at hand and redraws. */
   private replace(visit: VisitRow): void {
     const loaded = this.data;
     if (!loaded) return;
@@ -302,17 +302,17 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     this.show();
   }
 
-  /** O atendimento em mãos, se estiver na tela (o diálogo usa sem ir ao servidor). */
+  /** The visit at hand, if it is on screen (the dialog uses it without going to the server). */
   visitInHand(id: number): VisitRow | undefined {
     return this.data?.visits.find((v) => v.id === id);
   }
 
-  /** A unidade em que se trabalha (da casca). */
+  /** The unit being worked in (the shell's). */
   get unit(): number | undefined {
     return this.shell?.unitId;
   }
 
-  /** Data e profissional sugeridos para um agendamento novo (o que a tela mostra). */
+  /** Date and professional suggested for a new booking (what the screen shows). */
   get suggestion(): { date: string; professionalId: number | undefined } {
     return { date: this.scope.shownDate, professionalId: this.scope.professional };
   }

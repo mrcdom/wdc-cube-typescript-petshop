@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/schedule/visit` (Atendimento): the place and the names it reads and writes.
+ * Keys of `/store/schedule/visit` (Visit): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -13,13 +13,13 @@ const PREFIX = 'at';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Atendimento. */
+  /** Visit. */
   visit: `${PREFIX}a`,
 } as const;
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** O atendimento já em mãos (o cartão clicado); de um link colado, o diálogo busca pelo id. */
+  /** The visit already at hand (the clicked card); from a pasted link, the dialog fetches by id. */
   row: `${PREFIX}b`,
 } as const;
 
@@ -30,7 +30,7 @@ export class ScheduleVisitKeys extends ScheduleKeys {
     return new ScheduleVisitPresenter(app);
   });
 
-  /** Atendimento: id positivo, ou `undefined`. */
+  /** Visit: positive id, or `undefined`. */
   get visit(): number | undefined {
     return readId(this._intent.getParameterAsString(P.visit));
   }
@@ -39,7 +39,7 @@ export class ScheduleVisitKeys extends ScheduleKeys {
     this._intent.setParameter(P.visit, value);
   }
 
-  /** O atendimento em mãos, se veio de um clique. */
+  /** The visit at hand, if it came from a click. */
   get row(): VisitRow | undefined {
     return this._intent.attributes.get(A.row) as VisitRow | undefined;
   }

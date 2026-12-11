@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/schedule/visit` (Atendimento): o atendimento, a linha do tempo, as próximas
- * situações e as observações.
+ * Scope of `/store/schedule/visit` (Visit): the visit, the timeline, the next
+ * statuses and the notes.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -10,29 +10,29 @@ import { formatMoney, type VisitStatus } from '../../../../../domain/index';
 import type { StatusStep } from '../schedule.scope';
 import { durationLabel, longDateLabel, minutesOf, rangeLabel, VISIT_STATUS_LABELS } from '../schedule-time';
 
-/** Máximo das observações (o mesmo da API). */
+/** Maximum of the notes (the same as the API's). */
 export const NOTES_MAX = 500;
 
-/** Um evento da linha do tempo, pronto para leitura. */
+/** A timeline event, ready for display. */
 export interface TimelineItem {
-  /** Situação a que o evento levou. */
+  /** Status the event led to. */
   status: VisitStatus;
   statusLabel: string;
   /** "04/12 09:12". */
   when: string;
-  /** Quem registrou. */
+  /** Who recorded it. */
   who: string;
   note: string;
 }
 
-/** Diálogo atendimento (`/store/schedule/visit`). */
+/** Visit dialog (`/store/schedule/visit`). */
 @Observable
 export class ScheduleVisitScope extends Scope {
   @observe() title = t('schedule.visit.title');
   @observe() loading = false;
-  /** Falha da carga (o atendimento não existe, sem rede). */
+  /** Load failure (the visit does not exist, no network). */
   @observe({ kept: true }) failure = '';
-  /** Atendimento (do endereço). */
+  /** Visit (from the address). */
   @observe() visit?: number;
   @observe() petId = 0;
   @observe() petName = '';
@@ -43,23 +43,23 @@ export class ScheduleVisitScope extends Scope {
   @observe() end = '';
   @observe() status: VisitStatus = 'scheduled';
   @observe() color = '#888888';
-  /** Valor em centavos. */
+  /** Amount in cents. */
   @observe() price = 0;
   @observe() photoUrl = '';
-  /** Observações gravadas, e o rascunho (espelho da digitação). */
+  /** Saved notes, and the draft (mirror of the typing). */
   @observe() notes = '';
   @observe() notesDraft = '';
   @observe() timeline: TimelineItem[] = [];
   @observe() steps: StatusStep[] = [];
-  /** Quem vê pode mudar a situação e as observações. */
+  /** Whoever sees it can change the status and the notes. */
   @observe() canEdit = false;
   @observe() saving = false;
 
-  /** Fecha o diálogo (volta ao place de cima). */
+  /** Closes the dialog (back to the place above). */
   onClose = Scope.ASYNC_ACTION;
   onAdvance = Scope.ASYNC_ACTION_ONE<VisitStatus>();
   onSaveNotes = Scope.ASYNC_ACTION;
-  /** Espelho da digitação (sem guarda, fora do diário). */
+  /** Mirror of the typing (no guard, outside the journal). */
   onSyncNotes = Scope.SYNC_ACTION_STRING;
   onOpenPet = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;

@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/services/new`: inclui um serviço e avisa a tela de serviços (`refresh`);
- * cancelar só fecha.
+ * Presenter of `/store/services/new`: creates a service and notifies the services screen (`refresh`);
+ * cancelling only closes.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -16,7 +16,7 @@ import type { ServicesPresenter } from '../services.presenter';
 import { ServiceNewKeys } from './service-new.key';
 import { ServiceNewScope } from './service-new.scope';
 
-/** Diálogo de serviço novo. */
+/** New service dialog. */
 export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNewScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
@@ -39,7 +39,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ServiceNewKeys(this.app, intent);
-    // em toda chamada: quem decide o slot e a tela de baixo é o nível de cima (regra 1)
+    // on every call: the level above decides the slot and the screen below (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.services = keys.screen;
     if (initialization) {
@@ -85,7 +85,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
     }
   }
 
-  /** Volta à tela de serviços, como ela está (cancelar não avisa ninguém). */
+  /** Back to the services screen, as it is (cancelling notifies nobody). */
   protected async onClose(): Promise<void> {
     await new ServicesKeys(this.app).flip();
   }

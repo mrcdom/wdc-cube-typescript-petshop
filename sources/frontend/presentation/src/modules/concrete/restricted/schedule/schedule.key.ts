@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/schedule` (Agenda): the place and the names it reads and writes.
+ * Keys of `/store/schedule` (Schedule): the place and the names it reads and writes.
  */
 import { readChoice, readId, readIsoDate } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -25,17 +25,17 @@ const P = {
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A tela da agenda: os diálogos filhos a avisam (`refresh`) depois de mudar os dados. */
+  /** The schedule screen: the child dialogs notify it (`refresh`) after changing the data. */
   screen: `${PREFIX}e`,
 } as const;
 
-/** Valores de `view` (visão). */
+/** Values of `view`. */
 export const SCHEDULE_VIEWS = ['day', 'week'] as const;
 
-/** Valores de `kind` (tipo): as categorias de serviço da agenda. */
+/** Values of `kind`: the schedule's service categories. */
 export const SCHEDULE_KINDS = ['bath', 'grooming', 'bath_grooming', 'beauty_care', 'consultation', 'vaccination', 'boarding'] as const;
 
-/** Tipo de atendimento (categoria do serviço). */
+/** Visit kind (service category). */
 export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 
 /** View. */
@@ -48,7 +48,7 @@ export class ScheduleKeys extends RestrictedKeys {
     return new SchedulePresenter(app);
   });
 
-  /** Data: data ISO válida. */
+  /** Date: a valid ISO date. */
   get date(): string | undefined {
     return readIsoDate(this._intent.getParameterAsString(P.date));
   }
@@ -57,7 +57,7 @@ export class ScheduleKeys extends RestrictedKeys {
     this._intent.setParameter(P.date, value);
   }
 
-  /** Visão: escolha fechada. */
+  /** View: closed choice. */
   get view(): ScheduleViewMode {
     return readChoice(this._intent.getParameterAsString(P.view), SCHEDULE_VIEWS) ?? 'day';
   }
@@ -66,7 +66,7 @@ export class ScheduleKeys extends RestrictedKeys {
     this._intent.setParameter(P.view, value !== 'day' ? value : undefined);
   }
 
-  /** Profissional: id positivo, ou `undefined`. */
+  /** Professional: positive id, or `undefined`. */
   get professional(): number | undefined {
     return readId(this._intent.getParameterAsString(P.professional));
   }
@@ -75,7 +75,7 @@ export class ScheduleKeys extends RestrictedKeys {
     this._intent.setParameter(P.professional, value);
   }
 
-  /** Tipo: escolha fechada entre as categorias de serviço. */
+  /** Kind: closed choice among the service categories. */
   get kind(): ScheduleKind | undefined {
     return readChoice(this._intent.getParameterAsString(P.kind), SCHEDULE_KINDS);
   }
@@ -84,7 +84,7 @@ export class ScheduleKeys extends RestrictedKeys {
     this._intent.setParameter(P.kind, value);
   }
 
-  /** A tela da agenda, para os diálogos filhos. */
+  /** The schedule screen, for the child dialogs. */
   get screen(): SchedulePresenter | undefined {
     return this._intent.attributes.get(A.screen) as SchedulePresenter | undefined;
   }

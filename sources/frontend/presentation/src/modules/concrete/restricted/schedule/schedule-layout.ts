@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A montagem da grade com os dados em mãos, em forma de valor: a faixa de horas, os totais, as colunas
- * (um dia por coluna na semana; um profissional por coluna no dia) com os seus atendimentos, a faixa da
- * hospedagem e os lembretes. Puro: o presenter reconcilia cada coluna e cartão com os do scope (regra 16).
+ * The assembly of the grid with the data at hand, as a value: the hour range, the totals, the columns
+ * (one day per column in the week; one professional per column in the day) with their visits, the boarding
+ * strip and the reminders. Pure: the presenter reconciles each column and card with the scope's (rule 16).
  */
 import { t } from '../../../../i18n/i18n';
 import { profileLabel, type User } from '../../../../domain/index';
@@ -13,9 +13,9 @@ import { shortDayLabel } from './schedule-time';
 import { daysOf, gridRangeOf, hoursOf, staffOf } from './schedule-board';
 import type { ScheduleLoaded } from './schedule-data';
 
-/** Uma coluna da grade, antes de virar scope. */
+/** A grid column, before becoming a scope. */
 export interface ColumnLayout {
-  /** `d<dia>` na semana, `p<id>` no dia: a identidade que reconcilia a coluna. */
+  /** `d<day>` in the week, `p<id>` in the day: the identity that reconciles the column. */
   identity: string;
   title: string;
   subtitle: string;
@@ -23,7 +23,7 @@ export interface ColumnLayout {
   closed: boolean;
   day: string;
   professionalId: number | undefined;
-  /** Os atendimentos com hora da coluna (sem ordem; os cartões ordenam). */
+  /** The column's timed visits (unordered; the cards sort them). */
   visits: VisitRow[];
 }
 
@@ -34,21 +34,21 @@ export interface BoardLayout {
   total: number;
   cancelled: number;
   columns: ColumnLayout[];
-  /** Hospedagem do dia, por início (vazia na semana: lá vira contagem no subtítulo). */
+  /** Boarding of the day, by start (empty in the week: there it becomes a count in the subtitle). */
   lodging: VisitRow[];
-  /** Lembretes ainda agendados, por início. */
+  /** Reminders still scheduled, by start. */
   reminders: VisitRow[];
 }
 
 const byStart = (a: VisitRow, b: VisitRow) => a.start.localeCompare(b.start);
 
-/** Monta a grade da visão com os dados em mãos; `me` decide as colunas de banho e tosa. */
+/** Assembles the view's grid with the data at hand; `me` decides the groomer columns. */
 export function boardOf(loaded: ScheduleLoaded, view: ScheduleViewMode | undefined, today: string, me: User | undefined): BoardLayout {
   const { query, refs, visits } = loaded;
   const unit = refs.units.find((u) => u.id === query.unitId);
   const days = daysOf(query.from, view);
   const shown = visits.filter((v) => v.status !== 'cancelled');
-  // a hospedagem ocupa o dia todo: vai numa faixa própria, fora da grade de horários
+  // boarding takes the whole day: it goes in a strip of its own, outside the time grid
   const timed = shown.filter((v) => v.category !== 'boarding');
   const lodging = shown.filter((v) => v.category === 'boarding');
 

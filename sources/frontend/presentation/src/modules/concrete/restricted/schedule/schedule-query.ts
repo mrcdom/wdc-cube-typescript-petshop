@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os tipos que as telas da agenda leem de outros assuntos (tutor e pet) e a consulta à agenda em forma de filtro
+ * The types the schedule screens read from other subjects (customer and pet) and the schedule query in the form of a filter
  * (`VisitQuery`).
  */
 import { VisitQuery, type FreeSlot, type NewVisit, type ServiceCategory, type VisitRow } from 'petshop-shared-api';
@@ -10,24 +10,24 @@ import { apiSession } from '../../../../infra/index';
 
 export type { FreeSlot, NewVisit, ServiceCategory, VisitRow };
 
-/** Tutor encontrado na busca (o que a agenda lê da linha de tutor). */
+/** Customer found in the search (what the schedule reads from the customer row). */
 export type CustomerHit = Pick<CustomerRow, 'id' | 'name' | 'cpf' | 'phones' | 'petCount'>;
 
-/** Pet de um tutor (o que a agenda lê da linha de pet). */
+/** A customer's pet (what the schedule reads from the pet row). */
 export type PetHit = Pick<PetRow, 'id' | 'name' | 'customerId' | 'speciesName' | 'breedName' | 'size' | 'sex' | 'birth' | 'photoUrl'>;
 
-/** Filtros da consulta à agenda. */
+/** Filters of the schedule query. */
 export interface ScheduleQuery {
   unitId: number;
   from: string;
   to: string;
   professionalId?: number | undefined;
   kind?: string | undefined;
-  /** Situações, separadas por vírgula. */
+  /** Statuses, comma-separated. */
   statuses?: string | undefined;
 }
 
-/** Atendimentos da unidade no intervalo (datas inclusivas), pela ação `VisitQuery`. */
+/** The unit's visits in the range (inclusive dates), through the `VisitQuery` action. */
 export async function queryVisits(q: ScheduleQuery): Promise<VisitRow[]> {
   const action = new VisitQuery().unit(q.unitId).from(q.from).to(q.to).professional(q.professionalId).category(q.kind).statuses(q.statuses);
   return (await action.run(apiSession())).visits;

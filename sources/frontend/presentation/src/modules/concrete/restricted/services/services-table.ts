@@ -1,25 +1,25 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A tabela de preços dos serviços: as categorias (vocabulário fechado do endereço), as colunas
- * editáveis e a montagem das linhas (valores em reais, como a grade os edita).
+ * The services price table: the categories (closed address vocabulary), the editable
+ * columns and the assembly of the rows (amounts in reais, as the grid edits them).
  */
 import { t } from '../../../../i18n/i18n';
 import { SIZES, type AnimalSize, type Service } from '../../../../domain/index';
 
-/** Categorias de serviço que o endereço aceita (as mesmas da API). */
+/** Service categories the address accepts (the same as the API's). */
 export const SERVICE_CATEGORY_IDS = ['bath', 'grooming', 'bath_grooming', 'beauty_care', 'consultation', 'vaccination', 'boarding'] as const;
 
-/** Categoria de serviço. */
+/** Service category. */
 export type ServiceCategoryId = (typeof SERVICE_CATEGORY_IDS)[number];
 
-/** Campos que a tabela edita: a duração e o preço de cada porte. */
+/** Fields the table edits: the duration and the price of each size. */
 export const EDITABLE_FIELDS = ['minutes', ...SIZES] as const;
 
-/** Campo editável da tabela. */
+/** Editable field of the table. */
 export type ServiceField = (typeof EDITABLE_FIELDS)[number];
 
-/** Nome de cada porte, para o título da coluna. */
+/** Name of each size, for the column title. */
 export const SIZE_LABELS: Record<AnimalSize, string> = {
   get S() {
     return t('services.sizes.S');
@@ -35,13 +35,13 @@ export const SIZE_LABELS: Record<AnimalSize, string> = {
   },
 };
 
-/** Uma alteração ainda não gravada. */
+/** A change not yet saved. */
 export interface ServiceEdit {
   minutes?: number;
   prices?: Partial<Record<AnimalSize, number>>;
 }
 
-/** Linha da tabela: preços em reais (como a grade edita) e as células alteradas. */
+/** Table row: prices in reais (as the grid edits them) and the changed cells. */
 export interface ServiceGridRow {
   id: number;
   name: string;
@@ -53,11 +53,11 @@ export interface ServiceGridRow {
   M: number;
   L: number;
   XL: number;
-  /** Campos com alteração não gravada (a grade os destaca). */
+  /** Fields with an unsaved change (the grid highlights them). */
   changed: ServiceField[];
 }
 
-/** A linha de um serviço, com as alterações pendentes por cima. */
+/** The row of a service, with the pending changes on top. */
 export function serviceGridRow(service: Service, categoryName: string, edit: ServiceEdit | undefined): ServiceGridRow {
   const changed: ServiceField[] = [];
   const price = (size: AnimalSize) => {
@@ -82,7 +82,7 @@ export function serviceGridRow(service: Service, categoryName: string, edit: Ser
   };
 }
 
-/** Duração para leitura ("1h 30min", "45 min"). */
+/** Duration for display ("1h 30min", "45 min"). */
 export function formatMinutes(minutes: number): string {
   if (minutes < 60) return t('services.minutes', { minutes });
   const hours = Math.floor(minutes / 60);

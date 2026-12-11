@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/services/new`: o formulário do serviço novo (nome, categoria, duração e preço por
- * porte), com a validação como getters.
+ * Scope of `/store/services/new`: the new service form (name, category, duration and price per
+ * size), with validation as getters.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -10,26 +10,26 @@ import { SIZES, type AnimalSize } from '../../../../../domain/index';
 import { fieldToCents, fieldToInt } from '../../products/catalog-format';
 import { SIZE_LABELS } from '../services-table';
 
-/** Uma categoria para a escolha. */
+/** A category to choose. */
 export interface CategoryChoice {
   id: string;
   label: string;
   color: string;
 }
 
-/** Diálogo de serviço novo. */
+/** New service dialog. */
 @Observable
 export class ServiceNewScope extends Scope {
   @observe() title = t('services.newService');
   @observe() name = '';
   @observe() categoryId?: string;
   @observe() minutesText = '60';
-  /** Preço de cada porte (valor do campo de dinheiro). */
+  /** Price of each size (value of the money field). */
   @observe() prices: Record<AnimalSize, string> = { S: '', M: '', L: '', XL: '' };
   @observe() categories: CategoryChoice[] = [];
   @observe() saving = false;
   @observe() submitted = false;
-  /** Falha da gravação (fica, mesmo se um flip falhar: regra 18). */
+  /** Save failure (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) failure?: string;
 
   readonly sizes = SIZES;
@@ -40,7 +40,7 @@ export class ServiceNewScope extends Scope {
   onSyncPrice = Scope.SYNC_ACTION_TWO<AnimalSize, string>();
   onPickCategory = Scope.SYNC_ACTION_NUMBER;
   onSave = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta aos serviços). */
+  /** Closes the dialog (back to the services). */
   onClose = Scope.ASYNC_ACTION;
 
   get categoryIndex(): number {

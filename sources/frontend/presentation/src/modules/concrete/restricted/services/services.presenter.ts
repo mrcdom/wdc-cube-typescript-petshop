@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/services`: a tabela de preços por porte (e a duração), editada célula a célula.
- * As alterações ficam pendentes (destacadas) até "Gravar", que manda a tabela de preços num lote só.
- * A categoria à mostra é parâmetro do endereço; trocar de aba não perde as pendências.
+ * Presenter of `/store/services`: the price table per size (and the duration), edited cell by cell.
+ * The changes stay pending (highlighted) until "Save", which sends the price table in a single batch.
+ * The category on show is an address parameter; switching tabs does not lose the pending changes.
  */
 import { I18n, t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -16,13 +16,13 @@ import { ServicesKeys } from './services.key';
 import { ServicesScope } from './services.scope';
 import { serviceGridRow, type ServiceCategoryId, type ServiceEdit, type ServiceField } from './services-table';
 
-/** Tela de serviços. */
+/** Services screen. */
 export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScope> {
   private pending = 0;
   private services: Service[] = [];
   private categories: ServiceCategory[] = [];
   private loaded = false;
-  // alterações não gravadas, por serviço (sobrevivem à troca de aba)
+  // unsaved changes, per service (they survive the tab switch)
   private edits = new Map<number, ServiceEdit>();
 
   constructor(app: RootPresenter) {
@@ -51,7 +51,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
     if (this.loaded) this.showRows();
     else this.scope.loading = true;
     keys.parentSlot(this.scope);
-    // abrir e fechar o diálogo de serviço novo passa por aqui: a tabela em mãos vale (regra 17)
+    // opening and closing the new service dialog passes through here: the table at hand is valid (rule 17)
     if (!this.loaded) this.afterCommit(() => this.load());
     return true;
   }
@@ -61,7 +61,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
     keys.category = this.scope.category;
   }
 
-  /** Quem incluiu um serviço avisa: recarrega (as pendências continuam). */
+  /** Whoever created a service notifies: reloads (the pending changes remain). */
   refresh(): void {
     this.load();
   }
@@ -70,7 +70,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
     if (category === this.scope.category) return;
     this.scope.category = category;
     this.showRows();
-    this.updateHistory(); // mesmo place: a categoria é parâmetro
+    this.updateHistory(); // same place: the category is a parameter
   }
 
   protected async onEditCell(id: number, field: ServiceField, value: number): Promise<void> {
@@ -110,7 +110,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
       const prices = { ...edit.prices };
       for (const size of SIZES) {
         const base = prices[size] ?? service.prices[size];
-        // arredonda para R$ 0,10, como numa tabela de balcão
+        // rounds to R$ 0.10, like a counter price table
         prices[size] = Math.round((base * (1 + percent / 100)) / 10) * 10;
       }
       edit.prices = prices;
@@ -185,7 +185,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
     );
   }
 
-  /** As categorias conhecidas (para o diálogo de serviço novo). */
+  /** The known categories (for the new service dialog). */
   get serviceCategories(): readonly ServiceCategory[] {
     return this.categories;
   }

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seções da loja: o menu da casca e quem pode entrar em cada uma (guarda por seção, `allowEntry`).
+ * The store's sections: the shell's menu and who can enter each one (guard per section, `allowEntry`).
  */
 import type { Place } from 'wdc-cube';
 import { t } from '../../../i18n/i18n';
@@ -22,7 +22,7 @@ import { StockKeys } from './stock/stock.key';
 import { SuppliersKeys } from './suppliers/suppliers.key';
 import { ScheduleKeys } from './schedule/schedule.key';
 
-/** Ids das seções, na ordem do menu. */
+/** Section ids, in the menu's order. */
 export const SECTION_IDS = [
   'dashboard',
   'schedule',
@@ -41,24 +41,24 @@ export const SECTION_IDS = [
   'settings',
 ] as const;
 
-/** Seção da loja. */
+/** Store section. */
 export type SectionId = (typeof SECTION_IDS)[number];
 
-/** Uma seção: rótulo, ícone, quem entra e o place de entrada. */
+/** A section: label, icon, who enters and the entry place. */
 export interface Section {
   /** Id. */
   id: SectionId;
-  /** Rótulo no menu (no idioma atual). */
+  /** Label in the menu (in the current language). */
   readonly label: string;
-  /** Nome do ícone (o renderer desenha). */
+  /** Icon name (the renderer draws it). */
   icon: string;
-  /** Perfis que entram. */
+  /** Profiles that enter. */
   profiles: readonly Profile[];
-  /** O place da seção (as telas de dentro estão sob ele). */
+  /** The section's place (the inner screens are under it). */
   place: Place;
 }
 
-/** As seções, na ordem do menu (plano, seção 1: perfis e o que acessam). */
+/** The sections, in the menu's order (plan, section 1: profiles and what they access). */
 const SECTION_LIST: readonly Omit<Section, 'label'>[] = [
   { id: 'dashboard', icon: 'dashboard', profiles: ['manager'], place: DashboardKeys.place },
   { id: 'schedule', icon: 'schedule', profiles: ['manager', 'receptionist', 'veterinarian', 'groomer'], place: ScheduleKeys.place },
@@ -84,7 +84,7 @@ export const SECTIONS: readonly Section[] = SECTION_LIST.map((section) => ({
   },
 }));
 
-/** As seções em que o perfil entra, na ordem do menu. */
+/** The sections the profile enters, in the menu's order. */
 export function sectionsFor(profile: Profile): Section[] {
   return SECTIONS.filter((section) => section.profiles.includes(profile));
 }

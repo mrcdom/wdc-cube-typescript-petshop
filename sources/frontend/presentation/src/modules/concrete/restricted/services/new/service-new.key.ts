@@ -1,13 +1,13 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/services/new` (Novo serviço): o place. Sem nomes próprios; a tela de baixo vem pelo
- * atributo das keys de serviços (`screen`).
+ * Keys of `/store/services/new` (New service): the place. No names of its own; the screen below comes through the
+ * attribute of the services keys (`screen`).
  */
 import type { RootPresenter } from '../../../../root.presenter';
 import { ServicesKeys } from '../services.key';
 
-// Sem nomes próprios; prefixo reservado no plano: 'sn'.
+// No names of its own; prefix reserved in the plan: 'sn'.
 
 /** Keys of `/store/services/new`. */
 export class ServiceNewKeys extends ServicesKeys {

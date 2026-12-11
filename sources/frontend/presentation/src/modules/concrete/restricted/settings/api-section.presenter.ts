@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seção das Configurações: a API da demonstração.
+ * Settings section: the demo API.
  */
 import { untracked } from 'wdc-cube';
 import { DemoConfigGet, DemoConfigUpdate, DemoRestore, DemoStateGet } from 'petshop-shared-api';
@@ -11,10 +11,10 @@ import { ApiSectionScope } from './section.scope';
 import type { SettingsPresenter } from './settings.presenter';
 import { message, SectionPresenter } from './section.presenter';
 
-/** Taxas de falha oferecidas. */
+/** Failure rates offered. */
 const FAIL_RATES = [0, 0.05, 0.1, 0.25, 0.5];
 
-/** API da demonstração. */
+/** Demo API. */
 export class ApiSection extends SectionPresenter<ApiSectionScope> {
   constructor(owner: SettingsPresenter) {
     super(owner, () => new ApiSectionScope());
