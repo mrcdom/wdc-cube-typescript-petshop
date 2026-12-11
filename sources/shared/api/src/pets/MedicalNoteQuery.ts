@@ -4,29 +4,23 @@
  * `GET /pets/:id/medical-notes` — the pet's medical notes, most recent first.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { PetErrors, type MedicalNoteRow } from './pet_types';
 
 /** The pet's medical notes. */
-export class MedicalNoteQuery extends RestAction<MedicalNoteQuery.Outcome> {
+export class MedicalNoteQuery extends RestAction<MedicalNoteQuery.Outcome, MedicalNoteQuery> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/pets/:id/medical-notes',
   };
+  static override readonly reply: Reply<MedicalNoteQuery.Outcome> = Reply.body('notes');
 
+  // prettier-ignore
   /** The pet. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): MedicalNoteQuery.Outcome {
-    return this.decoded(reply, { notes: reply.body as MedicalNoteRow[] });
-  }
-
-  override encode(outcome: MedicalNoteQuery.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.notes };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace MedicalNoteQuery {

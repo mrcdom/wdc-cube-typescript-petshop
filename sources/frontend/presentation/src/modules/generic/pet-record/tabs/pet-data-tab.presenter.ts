@@ -145,7 +145,7 @@ export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetD
     const token = ++this.breedsPending;
     this.scope.loadingBreeds = true;
     try {
-      const list = (await new BreedQuery().species(species).run(apiSession())).breeds;
+      const list = (await new BreedQuery({ species }).run(apiSession())).breeds;
       if (token !== this.breedsPending) return;
       this.scope.breeds = list.map((breed) => ({ id: breed.id, label: breed.name })).sort((a, b) => I18n.INSTANCE.compare(a.label, b.label));
     } finally {
@@ -189,12 +189,12 @@ export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetD
     s.error = undefined;
     try {
       if (s.isNew) {
-        const created = (await new PetCreate().fields(this.read()).run(apiSession())).pet;
+        const created = (await new PetCreate({ fields: this.read() }).run(apiSession())).pet;
         s.dirty = false;
         this.pet = created;
         await this.owner.petCreated(created);
       } else if (this.pet) {
-        const saved = (await new PetUpdate().id(this.pet.id).fields(this.read()).run(apiSession())).pet;
+        const saved = (await new PetUpdate({ id: this.pet.id, fields: this.read() }).run(apiSession())).pet;
         s.dirty = false;
         this.pet = saved;
         await this.owner.petChanged(saved);

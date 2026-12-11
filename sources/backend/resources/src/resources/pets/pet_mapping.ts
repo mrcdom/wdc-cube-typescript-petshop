@@ -8,9 +8,9 @@
 import { PetErrors, SIZES, type Pet, type Vaccine as VaccineDto } from 'petshop-shared-api';
 import { fetchAll, MedicalNoteCriteria, PetCriteria, VaccineCriteria, VaccineOrderBy, type Pet as PetBean, type Vaccine } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { badRequest, invalid } from '../../http';
+import { invalid } from '../../http';
 import type { Caller } from '../../rest/params';
-import { BAD_JSON, fail } from '../../rest/resource';
+import { fail } from '../../rest/resource';
 import { bool, int, ints, isoDate, oneOf, str } from '../../validate';
 import { petRecordProjection } from '../shared-data';
 
@@ -24,13 +24,6 @@ export async function findPet(caller: Repo, id: number, projection: PetBean = pe
   const pet = await caller.repo.pets.fetchById(id, projection);
   if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
   return pet;
-}
-
-/** The body as a JSON list; otherwise, 400 (`request.badJson` if malformed or empty, `request.notList` for another value). */
-export function listBody(body: unknown): unknown[] {
-  if (body === undefined || body === BAD_JSON) throw badRequest('request.badJson');
-  if (!Array.isArray(body)) throw badRequest('request.notList');
-  return body;
 }
 
 /** Maps sequentially (in parallel, each row's `memo` would recompute at the same time). */

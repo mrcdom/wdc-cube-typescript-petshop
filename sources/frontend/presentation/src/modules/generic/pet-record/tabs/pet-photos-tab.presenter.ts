@@ -34,7 +34,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     s.uploadPhoto = async (file, name) => {
       const pet = this.pet;
       if (!pet) throw new Error(t('pets.photos.notLoaded'));
-      const result = await new PetPhotoCreate().id(pet.id).file(file, name).run(apiSession());
+      const result = await new PetPhotoCreate({ id: pet.id, files: [{ content: file, name }] }).run(apiSession());
       void this.uploaded(result.pet);
       return result;
     };
@@ -70,7 +70,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     s.saving = true;
     s.error = undefined;
     try {
-      await this.owner.petChanged((await new PetUpdate().id(pet.id).fields(fields).run(apiSession())).pet);
+      await this.owner.petChanged((await new PetUpdate({ id: pet.id, fields }).run(apiSession())).pet);
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 422 || caught.status === 400 || caught.status === 403)) s.error = caught.message;
       else throw caught;

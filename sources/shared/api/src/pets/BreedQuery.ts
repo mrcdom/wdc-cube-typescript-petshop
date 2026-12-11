@@ -4,26 +4,20 @@
  * `GET /breeds` — the breeds (of one species, or all), with the pet count.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { query } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { text } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import type { BreedRow } from './pet_types';
 
 /** The breeds. */
-export class BreedQuery extends RestAction<BreedQuery.Outcome> {
+export class BreedQuery extends RestAction<BreedQuery.Outcome, BreedQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/breeds' };
+  static override readonly reply: Reply<BreedQuery.Outcome> = Reply.body('breeds');
 
+  // prettier-ignore
   /** Only those of the species. */
-  species(species: string | undefined): this {
-    this.queryParams['species'] = species;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): BreedQuery.Outcome {
-    return this.decoded(reply, { breeds: reply.body as BreedRow[] });
-  }
-
-  override encode(outcome: BreedQuery.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.breeds };
-  }
+  @query('species', text) species?: string;
 }
 
 export namespace BreedQuery {

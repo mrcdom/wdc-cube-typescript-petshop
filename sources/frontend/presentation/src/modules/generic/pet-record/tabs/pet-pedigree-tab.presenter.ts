@@ -80,10 +80,7 @@ export class PetPedigreeTabPresenter extends ChildPresenter<PetRecordPresenter, 
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        new PedigreeGet()
-          .id(petId)
-          .run(apiSession())
-          .then((o) => o.pedigree),
+        new PedigreeGet({ id: petId }).run(apiSession()).then((o) => o.pedigree),
         (pedigree) => this.apply(token, pedigree),
         (caught) => this.fail(token, caught),
       );
@@ -121,7 +118,7 @@ export class PetPedigreeTabPresenter extends ChildPresenter<PetRecordPresenter, 
     if (petId === undefined) return;
     const token = this.begin(petId);
     try {
-      this.apply(token, (await new PedigreeGet().id(petId).run(apiSession())).pedigree);
+      this.apply(token, (await new PedigreeGet({ id: petId }).run(apiSession())).pedigree);
     } catch (caught) {
       this.fail(token, caught);
     }

@@ -5,7 +5,7 @@
  * fields that changed (the weighings and photos rewritten only when they did).
  */
 import { PetUpdate } from 'petshop-shared-api';
-import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import { petBeanOf, petOf, petRecordProjection, petRow } from '../shared-data';
 import { findPet, readPet } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
@@ -17,9 +17,9 @@ export class PetUpdateResource extends PetUpdate {
 
   override async run(_session: ServerSession): Promise<PetUpdate.Outcome> {
     const caller = { repo: this.deps.repo };
-    const current = await findPet(caller, pathId(this.pathParams['id']));
+    const current = await findPet(caller, this.id);
     const record = petOf(current);
-    const fields = await readPet(caller, objectBody(this.body), record);
+    const fields = await readPet(caller, this.fields, record);
     await caller.repo.pets.update(petBeanOf({ ...record, ...fields }), current, petRecordProjection());
     return this.outcome({ pet: (await petRow(caller.repo, record.id))! });
   }

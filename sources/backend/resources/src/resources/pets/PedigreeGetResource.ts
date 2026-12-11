@@ -8,7 +8,7 @@ import { PedigreeGet, PetErrors } from 'petshop-shared-api';
 import type { PedigreeNode } from 'petshop-shared-api';
 import type { Pet } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import { petPhotoUrl } from '../shared-data';
 import { childrenOf } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
@@ -52,7 +52,7 @@ export class PedigreeGetResource extends PedigreeGet {
   override async run(_session: ServerSession): Promise<PedigreeGet.Outcome> {
     const caller = { repo: this.deps.repo };
     // prettier-ignore
-    const pet = await caller.repo.pets.fetchById(pathId(this.pathParams['id']), ancestry(3));
+    const pet = await caller.repo.pets.fetchById(this.id, ancestry(3));
 
     if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
     const children = (await childrenOf(caller, pet.id!, { id: PV.i64, name: PV.str, sex: 'M', birth: PV.str, mainPhoto: { id: PV.i64 } })).map((p) => ({

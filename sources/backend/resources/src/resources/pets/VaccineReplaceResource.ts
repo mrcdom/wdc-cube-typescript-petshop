@@ -7,9 +7,9 @@ import { VaccineReplace } from 'petshop-shared-api';
 import { fetchAll, VaccineCriteria, VaccineRepository, type Vaccine } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { invalid } from '../../http';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import { int, isoDate, str } from '../../validate';
-import { findPet, listBody, vaccinesOf } from './pet_mapping';
+import { findPet, vaccinesOf } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
 
 export class VaccineReplaceResource extends VaccineReplace {
@@ -20,9 +20,9 @@ export class VaccineReplaceResource extends VaccineReplace {
   override async run(_session: ServerSession): Promise<VaccineReplace.Outcome> {
     const caller = { repo: this.deps.repo };
     const { repo } = caller;
-    const pet = await findPet(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
+    const pet = await findPet(caller, this.id, { id: ProjectionValues.INSTANCE.i64 });
     const petId = pet.id!;
-    const list = listBody(this.body);
+    const list = this.vaccines;
     // prettier-ignore
     const current = await fetchAll(repo.vaccines, new VaccineCriteria()
       .petId().eq(petId));

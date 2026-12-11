@@ -6,7 +6,7 @@
  */
 import { MedicalNoteQuery } from 'petshop-shared-api';
 import { fetchAll, MedicalNoteCriteria, MedicalNoteOrderBy } from 'petshop-backend-domain';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import { medicalNoteOf } from './medical_note_mapping';
 
 import { findPet } from './pet_mapping';
@@ -22,7 +22,7 @@ export class MedicalNoteQueryResource extends MedicalNoteQuery {
 
   override async run(_session: ServerSession): Promise<MedicalNoteQuery.Outcome> {
     const caller = { repo: this.deps.repo };
-    const pet = await findPet(caller, pathId(this.pathParams['id']), { id: PV.i64 });
+    const pet = await findPet(caller, this.id, { id: PV.i64 });
     // the record's fields and the author's name
     // prettier-ignore
     const notes = await fetchAll(caller.repo.medicalNotes, new MedicalNoteCriteria()

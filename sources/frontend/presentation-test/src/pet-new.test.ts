@@ -62,7 +62,7 @@ describe('register pet', () => {
     expect(petsTab.pets).toHaveLength(count + 1);
     expect(detail.petCount).toBe(petCount + 1);
     for (const card of cards) expect(petsTab.pets).toContain(card);
-    const stored = (await new PetGet().id(id).run(apiSession())).pet;
+    const stored = (await new PetGet({ id }).run(apiSession())).pet;
     expect(stored).toMatchObject({
       customerId: 7,
       name: 'Paçoca',

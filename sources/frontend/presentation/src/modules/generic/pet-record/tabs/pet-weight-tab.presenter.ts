@@ -88,7 +88,7 @@ export class PetWeightTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     s.saving = true;
     s.error = undefined;
     try {
-      const saved = (await new PetUpdate().id(pet.id).fields({ weights }).run(apiSession())).pet;
+      const saved = (await new PetUpdate({ id: pet.id, fields: { weights } }).run(apiSession())).pet;
       await this.owner.petChanged(saved); // the header, the summary and this tab follow
       return true;
     } catch (caught) {

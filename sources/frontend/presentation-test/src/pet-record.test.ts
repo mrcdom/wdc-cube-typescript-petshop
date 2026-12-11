@@ -37,7 +37,7 @@ describe('pet record (generic)', () => {
     ['/store/pets/detail?pfa=12&pfb=vaccines', 'Pets'],
     ['/store/customers/detail/pet?cfa=CUSTOMER&cpa=12&cpb=vaccines', 'Ficha do tutor'],
   ])('the same record in both mounts: %s', async (address, origin) => {
-    const getPet = async () => (await new PetGet().id(12).run(apiSession())).pet;
+    const getPet = async () => (await new PetGet({ id: 12 }).run(apiSession())).pet;
     const pet = await getPet().catch(async () => {
       await server.signIn();
       return getPet();
@@ -104,7 +104,7 @@ describe('pet record (generic)', () => {
     await tab.onSave();
     await drain(h);
     expect(tab.dirty).toBe(false);
-    const stored = (await new VaccineQuery().id(20).run(apiSession())).vaccines;
+    const stored = (await new VaccineQuery({ id: 20 }).run(apiSession())).vaccines;
     expect(stored.some((v) => v.name === 'Antirrábica' && v.batch === 'L-77' && v.next === '2027-11-20')).toBe(true);
     expect(stored).toHaveLength(before === 0 ? 1 : before);
     h.release();
@@ -154,14 +154,7 @@ describe('pet record (generic)', () => {
 
   it('pedigree: opening a relative switches the pet in the same place (no flip), and the address follows', async () => {
     // a pet with a known father
-    const page = (
-      await new PetQuery()
-        .species('dog')
-        .page(0)
-        .size(100)
-        .sort([{ field: 'name', desc: false }])
-        .run(apiSession())
-    ).page;
+    const page = (await new PetQuery({ species: 'dog', page: 0, size: 100, sort: [{ field: 'name', desc: false }] }).run(apiSession())).page;
     const child = page.items.find((pet) => pet.fatherId !== null)!;
     expect(child).toBeDefined();
     const h = await startWithApi(`/store/pets/detail?pfa=${child.id}&pfb=pedigree`, server);

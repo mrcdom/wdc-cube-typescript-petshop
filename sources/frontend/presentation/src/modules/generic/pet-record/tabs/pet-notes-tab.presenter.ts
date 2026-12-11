@@ -59,10 +59,7 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        new MedicalNoteQuery()
-          .id(petId)
-          .run(apiSession())
-          .then((o) => o.notes),
+        new MedicalNoteQuery({ id: petId }).run(apiSession()).then((o) => o.notes),
         (list) => this.apply(token, list),
         (caught) => this.fail(token, caught),
       );
@@ -95,16 +92,11 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
     s.saving = true;
     s.saveError = undefined;
     try {
-      (
-        await new MedicalNoteCreate()
-          .id(petId)
-          .html(s.draft)
-          .attachmentIds(s.draftAttachments.map((item) => item.id))
-          .run(apiSession())
-      ).note;
+      (await new MedicalNoteCreate({ id: petId, fields: { html: s.draft, attachmentIds: [...s.draftAttachments.map((item) => item.id)] } }).run(apiSession()))
+        .note;
       this.discard();
       const token = this.begin(petId);
-      this.apply(token, (await new MedicalNoteQuery().id(petId).run(apiSession())).notes);
+      this.apply(token, (await new MedicalNoteQuery({ id: petId }).run(apiSession())).notes);
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 403 || caught.status === 422 || caught.status === 400)) s.saveError = caught.message;
       else throw caught;
@@ -124,7 +116,7 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
     if (petId === undefined) return;
     const token = this.begin(petId);
     try {
-      this.apply(token, (await new MedicalNoteQuery().id(petId).run(apiSession())).notes);
+      this.apply(token, (await new MedicalNoteQuery({ id: petId }).run(apiSession())).notes);
     } catch (caught) {
       this.fail(token, caught);
     }

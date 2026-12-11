@@ -4,37 +4,28 @@
  * `PUT /pets/:id` — changes a pet (absent fields stay as they are).
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { PetErrors, type PetFields, type PetRow } from './pet_types';
 
 /** Changes a pet. */
-export class PetUpdate extends RestAction<PetUpdate.Outcome> {
+export class PetUpdate extends RestAction<PetUpdate.Outcome, PetUpdate> {
   static override readonly route: RestRoute = {
     method: 'PUT',
     path: '/pets/:id',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
+  static override readonly reply: Reply<PetUpdate.Outcome> = Reply.body('pet');
 
+  // prettier-ignore
   /** The pet. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The fields to change (replaces the body). */
-  fields(fields: PetUpdate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): PetUpdate.Outcome {
-    return this.decoded(reply, { pet: reply.body as PetRow });
-  }
-
-  override encode(outcome: PetUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.pet };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The fields to change. */
+  @body(object)   fields!: PetUpdate.Fields;
 }
 
 export namespace PetUpdate {

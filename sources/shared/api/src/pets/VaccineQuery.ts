@@ -4,29 +4,23 @@
  * `GET /pets/:id/vaccines` — the pet's vaccines, most recent first.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { PetErrors, type Vaccine } from './pet_types';
 
 /** The pet's vaccines. */
-export class VaccineQuery extends RestAction<VaccineQuery.Outcome> {
+export class VaccineQuery extends RestAction<VaccineQuery.Outcome, VaccineQuery> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/pets/:id/vaccines',
   };
+  static override readonly reply: Reply<VaccineQuery.Outcome> = Reply.body('vaccines');
 
+  // prettier-ignore
   /** The pet. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): VaccineQuery.Outcome {
-    return this.decoded(reply, { vaccines: reply.body as Vaccine[] });
-  }
-
-  override encode(outcome: VaccineQuery.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.vaccines };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace VaccineQuery {

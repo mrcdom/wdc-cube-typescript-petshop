@@ -170,13 +170,14 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
   // :: Loading
 
   private query(where: PetsWhere): Promise<Page<PetRow>> {
-    return new PetQuery()
-      .search(where.search || undefined)
-      .species(where.species || undefined)
-      .animalSize(where.size || undefined)
-      .page(Math.max(0, where.page - 1))
-      .size(PET_PAGE_SIZE)
-      .sort([{ field: 'name', desc: false }])
+    return new PetQuery({
+      search: where.search || undefined,
+      species: where.species || undefined,
+      animalSize: where.size || undefined,
+      page: Math.max(0, where.page - 1),
+      size: PET_PAGE_SIZE,
+      sort: [{ field: 'name', desc: false }],
+    })
       .run(apiSession())
       .then((o) => o.page);
   }

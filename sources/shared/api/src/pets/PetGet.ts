@@ -4,29 +4,23 @@
  * `GET /pets/:id` — a pet (the row, with customer, species, breed and photo).
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { PetErrors, type PetRow } from './pet_types';
 
 /** A pet. */
-export class PetGet extends RestAction<PetGet.Outcome> {
+export class PetGet extends RestAction<PetGet.Outcome, PetGet> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/pets/:id',
   };
+  static override readonly reply: Reply<PetGet.Outcome> = Reply.body('pet');
 
+  // prettier-ignore
   /** The pet. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): PetGet.Outcome {
-    return this.decoded(reply, { pet: reply.body as PetRow });
-  }
-
-  override encode(outcome: PetGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.pet };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace PetGet {

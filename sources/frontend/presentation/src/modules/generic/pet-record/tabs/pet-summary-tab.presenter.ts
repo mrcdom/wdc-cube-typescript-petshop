@@ -42,10 +42,7 @@ export class PetSummaryTabPresenter extends ChildPresenter<PetRecordPresenter, P
       this.loadedFor = petId;
       const token = ++this.pending;
       return this.deliver(
-        new VaccineQuery()
-          .id(petId)
-          .run(apiSession())
-          .then((o) => o.vaccines),
+        new VaccineQuery({ id: petId }).run(apiSession()).then((o) => o.vaccines),
         (list) => this.showVaccines(token, list),
         () => {
           // the failure is not "no vaccines": it says the query was not possible (going back to the tab tries again)

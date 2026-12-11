@@ -4,28 +4,22 @@
  * `POST /pets` — registers a pet. 201 with the pet row.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { PetErrors, type PetFields, type PetRow } from './pet_types';
 
 /** Registers a pet. */
-export class PetCreate extends RestAction<PetCreate.Outcome> {
+export class PetCreate extends RestAction<PetCreate.Outcome, PetCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/pets' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
+  static override readonly reply: Reply<PetCreate.Outcome> = Reply.body('pet');
 
-  /** The fields (replaces the body). */
-  fields(fields: PetCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): PetCreate.Outcome {
-    return this.decoded(reply, { pet: reply.body as PetRow });
-  }
-
-  override encode(outcome: PetCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.pet };
-  }
+  // prettier-ignore
+  /** The fields. */
+  @body(object) fields!: PetCreate.Fields;
 }
 
 export namespace PetCreate {

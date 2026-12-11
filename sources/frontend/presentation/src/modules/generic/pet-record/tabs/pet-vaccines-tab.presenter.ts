@@ -66,10 +66,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     this.afterCommit(() => {
       const token = this.begin(petId);
       return this.deliver(
-        new VaccineQuery()
-          .id(petId)
-          .run(apiSession())
-          .then((o) => o.vaccines),
+        new VaccineQuery({ id: petId }).run(apiSession()).then((o) => o.vaccines),
         (list) => this.apply(token, list),
         (caught) => this.fail(token, caught),
       );
@@ -152,12 +149,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     s.saving = true;
     s.saveError = undefined;
     try {
-      const list = (
-        await new VaccineReplace()
-          .id(petId)
-          .vaccines(this.drafts().map(({ key: _key, ...fields }) => fields))
-          .run(apiSession())
-      ).vaccines;
+      const list = (await new VaccineReplace({ id: petId, vaccines: this.drafts().map(({ key: _key, ...fields }) => fields) }).run(apiSession())).vaccines;
       this.apply(++this.pending, list);
       this.owner.vaccinesSaved(petId, list); // the summary shows the next dose
     } catch (caught) {
@@ -181,7 +173,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     if (petId === undefined) return;
     const token = this.begin(petId);
     try {
-      this.apply(token, (await new VaccineQuery().id(petId).run(apiSession())).vaccines);
+      this.apply(token, (await new VaccineQuery({ id: petId }).run(apiSession())).vaccines);
     } catch (caught) {
       this.fail(token, caught);
     }

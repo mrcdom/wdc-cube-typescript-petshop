@@ -8,12 +8,12 @@
  * the customer, the species and the breed, whose names come in one read each, instead of a subquery per pet), and
  * the page's rows come in one more query with the row projection.
  */
-import { PetQuery } from 'petshop-shared-api';
+import { PAGE_SIZES, PET_SORT_FIELDS, PetQuery } from 'petshop-shared-api';
 import { SIZES, type PetRow } from 'petshop-shared-api';
 import { BreedCriteria, fetchAll, PetCriteria, SpeciesCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { readSortParam, sortBy, textFilter, type Sortable } from '../../query';
-import { pageWithin, queryChoice, queryId, queryPaging, queryText } from '../../rest/params';
+import { sortBy, textFilter, type SortableFields } from '../../query';
+import { pageWithin } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';
 import { customerNames, petRowsOf } from '../shared-data';
 import type { ServerSession } from '../../rest/server-session';
@@ -23,7 +23,7 @@ const PV = ProjectionValues.INSTANCE;
 /** What the search and the order read of a pet. */
 type SortRow = Pick<PetRow, 'id' | 'name' | 'customerName' | 'speciesName' | 'breedName' | 'birth' | 'size'>;
 
-const PET_SORT: Sortable<SortRow> = {
+const PET_SORT: SortableFields<SortRow, typeof PET_SORT_FIELDS> = {
   id: (r) => r.id,
   name: (r) => r.name,
   customerName: (r) => r.customerName,
@@ -40,12 +40,12 @@ export class PetQueryResource extends PetQuery {
 
   override async run(_session: ServerSession): Promise<PetQuery.Outcome> {
     const { repo } = this.deps;
-    const query = this.queryParams;
-    const speciesId = queryText(query, 'species');
-    const size = queryChoice(query, 'animalSize', SIZES);
-    const customerId = queryId(query, 'customer');
-    const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(PET_SORT));
-    const { size: pageSize, requested } = queryPaging(query);
+    const speciesId = this.species;
+    const size = this.animalSize;
+    const customerId = this.customer;
+    const terms = this.sort;
+    const pageSize = this.size ?? PAGE_SIZES[0];
+    const requested = this.page ?? 0;
     // the fields of `SortRow` (the relations by key: their names are read apart)
     // prettier-ignore
     const pets = await fetchAll(repo.pets, new PetCriteria()
@@ -63,7 +63,7 @@ export class PetQueryResource extends PetQuery {
       }));
 
     // the names of the relations, only when the search or the order reads them
-    const q = queryText(query, 'q');
+    const q = this.search;
     const reads = (field: keyof SortRow) => !!q || terms.some((t) => t.field === field);
     const [customerName, species, breeds] = await Promise.all([
       reads('customerName') ? customerNames(repo, [...new Set(pets.map((p) => p.customer!.id!))]) : new Map<number, string>(),

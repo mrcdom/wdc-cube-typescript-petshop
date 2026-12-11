@@ -6,7 +6,7 @@
 import { PetDelete } from 'petshop-shared-api';
 import { VisitCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import { findPet, removePet } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
 
@@ -17,7 +17,7 @@ export class PetDeleteResource extends PetDelete {
 
   override async run(_session: ServerSession): Promise<PetDelete.Outcome> {
     const caller = { repo: this.deps.repo };
-    const pet = await findPet(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
+    const pet = await findPet(caller, this.id, { id: ProjectionValues.INSTANCE.i64 });
     // prettier-ignore
     const visits = await caller.repo.visits.count(new VisitCriteria()
       .petId().eq(pet.id!));

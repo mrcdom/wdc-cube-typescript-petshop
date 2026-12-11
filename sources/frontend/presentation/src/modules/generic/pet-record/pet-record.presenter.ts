@@ -83,10 +83,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
         this.afterCommit(() => {
           const token = this.begin();
           return this.deliver(
-            new PetGet()
-              .id(petId)
-              .run(apiSession())
-              .then((o) => o.pet),
+            new PetGet({ id: petId }).run(apiSession()).then((o) => o.pet),
             (loaded) => this.apply(token, loaded),
             (caught) => this.fail(token, caught),
           );
@@ -237,7 +234,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     if (petId === undefined) return;
     const token = this.begin();
     try {
-      this.apply(token, (await new PetGet().id(petId).run(apiSession())).pet);
+      this.apply(token, (await new PetGet({ id: petId }).run(apiSession())).pet);
     } catch (caught) {
       this.fail(token, caught);
     }

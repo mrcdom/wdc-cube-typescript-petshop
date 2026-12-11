@@ -7,7 +7,7 @@ import { MedicalNoteCreate } from 'petshop-shared-api';
 import type { MedicalNote } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { invalid } from '../../http';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import { sanitizeHtml } from 'petshop-backend-domain/util/text';
 import { ints, str } from '../../validate';
 import { medicalNoteOf } from './medical_note_mapping';
@@ -25,8 +25,8 @@ export class MedicalNoteCreateResource extends MedicalNoteCreate {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo, user } = caller;
     if (user.profile !== 'veterinarian' && user.profile !== 'manager') throw fail(MedicalNoteCreate.Errors.VetOnly, 'customers.recordVetOnly');
-    const pet = await findPet(caller, pathId(this.pathParams['id']), { id: PV.i64 });
-    const body = objectBody(this.body);
+    const pet = await findPet(caller, this.id, { id: PV.i64 });
+    const body = this.fields;
     const html = sanitizeHtml(str(body, 'html', { label: 'note', max: 50_000 }));
     const attachmentIds = ints(body, 'attachmentIds', { label: 'attachments', required: false }) ?? [];
     // prettier-ignore

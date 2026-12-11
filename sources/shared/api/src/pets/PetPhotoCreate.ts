@@ -6,47 +6,30 @@
  *   const { files, pet } = await new PetPhotoCreate().id(12).file(blob, 'rex.jpg').run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { part, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, files } from '../codecs/index';
+import type { Upload } from '../rest_codec';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { PetErrors, type PetRow } from './pet_types';
 import { FileErrors, type UploadedFile } from '../files/file_types';
 
 /** Uploads photos of the pet. */
-export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome> {
+export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome, PetPhotoCreate> {
   static override readonly route: RestRoute = {
     method: 'POST',
     path: '/pets/:id/photos',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian', 'groomer'] satisfies Profile[];
+  static override readonly reply: Reply<PetPhotoCreate.Outcome> = Reply.fields('files', 'pet');
 
+  // prettier-ignore
   /** The pet. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** One photo (may be called more than once). */
-  file(content: Blob, fileName: string): this {
-    return this.fileField('file', content, fileName);
-  }
-
-  /** The whole form (replaces the body; the server passes what it received through here). */
-  form(form: FormData): this {
-    this.body = form;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): PetPhotoCreate.Outcome {
-    const { files, pet } = reply.body as { files: UploadedFile[]; pet: PetRow };
-    return this.decoded(reply, { files, pet });
-  }
-
-  override encode(outcome: PetPhotoCreate.Outcome): RestResponse {
-    return {
-      status: outcome.status,
-      body: { files: outcome.files, pet: outcome.pet },
-    };
-  }
+  @path('id', id)      id!: number;
+  // prettier-ignore
+  /** The photos (`multipart/form-data`, field `file`). */
+  @part('file', files) files: readonly Upload[] = [];
 }
 
 export namespace PetPhotoCreate {
