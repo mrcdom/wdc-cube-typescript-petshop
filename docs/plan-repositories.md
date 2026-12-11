@@ -608,7 +608,8 @@ one `count` and the page's rows.
   category's name in the language), `price`, `cost`, `stock` (the sum), `supplierName`, `active`, each ascending or
   descending, ties by ascending id; an empty text last ascending (first descending), as the service's `sortBy`.
 - **Derived fields** `Product.stock` and `Product.minimum`: SQL a per-product subquery over the levels (the key's
-  index); memory the sums per product and unit, cached per version of the levels.
+  index) for the projected rows, the levels' sums joined once where they filter or order (below); memory the sums per
+  product and unit, cached per version of the levels.
 
   ```ts
   // derived, read-only: the sums of the stock levels (of the criteria's unit, the query's ambient)
@@ -657,10 +658,101 @@ Measurements (MacBook; ana, pt-BR; median of 21 after 3 warm-ups; Nest in proces
 | `/products/7`                           |        0.1 ms |       0.1 ms |               1.7 ms |              1.7 ms |                   2.5 ms |                  2.4 ms |
 
 - The stock filters and the orderings by `stock` and `categoryName` cost one subquery per product (the levels'
-  sums, the category's key) over the 5000 products, in the count and in the page's slice.
+  sums, the category's key) over the 5000 products, in the count and in the page's slice (done next: by join).
 - Memory `stock=alert&sort=stock:desc` went 0.2 → 0.6 ms: the list was cached whole per version (the filter ran over
   the cached rows); now the repository scans the table twice (the count and the page, ≈0.2 ms each: the floor of a
   memory scan of 5000 rows, the same for `active` or `price`).
+
+### The stock sums and the category/supplier sort keys by join (done)
+
+The stock filters (`stock=ok|low|out_of_stock|alert`) and the orderings by `stock`, `categoryName` and `supplierName`
+evaluated a correlated subquery per product over the 5000 products, in the count and in the slice. They now read the
+other side once, and only in the statements that ask for it, through **joins on demand**, added to the framework
+(`wdc-framework-sql`):
+
+- `new JsonJoin(name, (t, ctx, alias) => ({ table, on }))` declares a table joined to the mapping's row; a column
+  getter, condition or ordering asks for it with `ctx.join(t, JOIN)`, and the library joins it (`LEFT JOIN … ON …`)
+  to the select that reads that table — the slice's, the count's, an aggregate's, a collection's — once however many
+  times it is asked. A statement built by hand takes the joins with `ctx.attachJoins(select, table)` (the products'
+  `delete`, whose keys' select may filter by the stock); a fetch or count refuses a join no select of it reads.
+- Why on demand, not a join declared on the mapping: the same mapping serves the page's projection (50 rows, where the
+  correlated sums are cheaper: 0.3 ms against 2 ms for the join), the count (no ordering) and the slice (filter and
+  order over every row); only the callbacks know which expression a statement needs, and the joined table depends on
+  the request (the ambient's unit).
+- **The root slice joins its keys** (framework): the page is `FROM (SELECT id AS _k1, <sort> AS _o1 … ORDER BY _o1
+LIMIT …) k JOIN products ON id = k._k1 ORDER BY k._o1`, ordered by the values the slice ordered by, instead of
+  `WHERE id IN (…)` ordered by the ordering's expressions again: a joined or summed sort value is not computed again
+  for the page (the stock join there cost another 2 ms).
+
+```ts
+// product_stock_sql.ts: the levels' sums of the criteria's unit, aggregated once
+export const STOCK_SUMS = new JsonJoin('stock', (t: EnProduct, ctx, alias) => {
+  const l = EN_STOCK_LEVEL.as(`${alias}_sl`);
+  const unitId = ctx.ambient.stockUnitId;
+  const sums = new StockSums(
+    select(l.PRODUCT_ID.as('product_id'), sql`sum(${l.QUANTITY})`.as('quantity'), sql`sum(${l.MINIMUM})`.as('minimum'))
+      .from(l)
+      .where(unitId === undefined ? null : l.UNIT_ID.eq(unitId))
+      .groupBy(l.PRODUCT_ID),
+    alias,
+  );
+  return { table: sums, on: sums.PRODUCT_ID.eq(t.ID) };
+});
+
+// product_repository_impl.ts: the orderings
+case 'categoryName': return translatedOf(categorySortOf(ctx.join(t, CATEGORY)), ctx);
+case 'supplierName': return ctx.join(t, SUPPLIER).NAME_SORT;
+case 'stock':        return stockQuantityJoined(t, ctx); // coalesce(pr2_stock.quantity, 0)
+```
+
+`?stock=alert&sort=stock:desc`, the slice (the count has the same join and condition):
+
+```sql
+-- before: two subqueries per product (the status, the sum), and the sum again for the page
+SELECT … FROM products pr1 … WHERE pr1.id IN (
+  SELECT pr2.id FROM products pr2
+  WHERE ((SELECT CASE … sum(quantity) … END FROM stock_levels WHERE product_id = pr2.id) <> 'ok') = $1
+  ORDER BY (SELECT coalesce(sum(quantity), 0) FROM stock_levels WHERE product_id = pr2.id) DESC, pr2.id LIMIT $2)
+ORDER BY (SELECT coalesce(sum(quantity), 0) FROM stock_levels WHERE product_id = pr1.id) DESC, pr1.id
+-- after: the levels aggregated once; the page ordered by the slice's values
+SELECT … FROM (
+  SELECT pr2.id AS _k1, coalesce(pr2_stock.quantity, 0) AS _o1, pr2.id AS _o2 FROM products pr2
+  LEFT JOIN (SELECT product_id, sum(quantity) quantity, sum(minimum) minimum FROM stock_levels GROUP BY product_id)
+    pr2_stock ON pr2_stock.product_id = pr2.id
+  WHERE (CASE WHEN coalesce(pr2_stock.quantity, 0) <= 0 THEN 'out_of_stock'
+              WHEN pr2_stock.quantity < pr2_stock.minimum THEN 'low' ELSE 'ok' END <> 'ok') = $1
+  ORDER BY _o1 DESC, _o2 ASC LIMIT $2) k3
+JOIN products pr1 ON pr1.id = k3._k1 … ORDER BY k3._o1 DESC, k3._o2 ASC
+```
+
+Responses identical: the 1 438 responses of the previous step, byte for byte, on memory, PGlite and PostgreSQL 19. New
+tests: the framework's `JsonJoin.test.ts` (ordering a slice by a joined table, a derived aggregate in a filter, an
+ordering and a count, joined once; absent when not asked; inside a collection, sliced or not; a statement built by
+hand) and the products' delete by the derived stock (`product-list-repository.test.ts`).
+
+Measurements (MacBook; ana, pt-BR; median of 21 after 3 warm-ups; Nest in process):
+
+| Route                                   | Nest + PGlite before | Nest + PGlite after | Nest + PostgreSQL before | Nest + PostgreSQL after |
+| --------------------------------------- | -------------------: | ------------------: | -----------------------: | ----------------------: |
+| `/products`                             |               4.0 ms |              3.5 ms |                   4.6 ms |                  3.7 ms |
+| `/products?unit=1`                      |               4.1 ms |              3.5 ms |                   4.5 ms |                  4.0 ms |
+| `/products?q=ração`                     |               5.4 ms |              4.9 ms |                   4.8 ms |                  4.7 ms |
+| `/products?category=1`                  |               3.4 ms |              3.0 ms |                   3.6 ms |                  3.6 ms |
+| `/products?stock=alert&sort=stock:desc` |              16.6 ms |             10.8 ms |                   9.7 ms |                  7.6 ms |
+| `/products?stock=low`                   |              15.6 ms |             10.7 ms |                   9.6 ms |                  7.5 ms |
+| `/products?sort=stock:asc`              |               9.5 ms |              6.7 ms |                   6.4 ms |                  5.2 ms |
+| `/products?sort=categoryName:asc`       |              17.2 ms |              3.6 ms |                  12.2 ms |                  3.5 ms |
+| `/products?sort=supplierName:desc`      |              20.1 ms |              3.4 ms |                  14.3 ms |                  3.4 ms |
+| `/products?unit=1&stock=alert`          |              12.9 ms |              7.4 ms |                   8.7 ms |                  6.2 ms |
+| `/products?page=50`                     |               3.8 ms |              3.8 ms |                   3.7 ms |                  3.8 ms |
+
+- The stock filters stay above the other routes: the 20 000 levels are aggregated once per statement (≈2 ms on
+  PostgreSQL 19, hash or sorted, with or without a covering index), and a filtered page has two statements (the count
+  and the slice). Going lower needs the sums stored (a column kept by the writes of the levels) or the count and the
+  page in one statement; neither was done.
+- Memory (unchanged, 0.6 ms for `stock=alert&sort=stock:desc`): the count and the page each scan the 5000 products
+  over the cached sums; caching the filtered list per criteria and version would bring back the 0.2 ms at the cost of
+  a cache keyed by every criterion, for 0.4 ms. Left as is.
 
 ## Final structure
 
