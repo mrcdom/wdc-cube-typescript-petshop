@@ -12,8 +12,8 @@ import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canWriteNotes } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { MedicalNoteScope, PetNotesTabScope, type AttachmentItem } from './pet-notes-tab.scope';
-import { apiSession } from '../../../../infra/index';
-import { FileCreate, FileGet, MedicalNoteCreate, MedicalNoteQuery, type MedicalNoteRow, type PetRow } from 'petshop-shared-api';
+import { apiSession, apiUrl } from '../../../../infra/index';
+import { FileCreate, MedicalNoteCreate, MedicalNoteQuery, type MedicalNoteRow, type PetRow } from 'petshop-shared-api';
 
 /** Limit of the note text (the server accepts up to 50 thousand). */
 const DRAFT_MAX = 50_000;
@@ -47,7 +47,8 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
         files: [uploaded],
       } = await new FileCreate({ files: [{ content: file, name }] }).run(apiSession());
       if (!uploaded) throw new Error('The server did not return the file.');
-      void this.attached({ id: uploaded.id, name: uploaded.name, url: new FileGet({ id: uploaded.id }).url(apiSession()) });
+      // the address the server signed (the client never builds a file's)
+      void this.attached({ id: uploaded.id, name: uploaded.name, url: apiUrl(uploaded.url) });
       return uploaded;
     };
   }
@@ -136,10 +137,10 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
         row.whenLabel = formatDateTime(note.date);
         row.vetName = note.vetName;
         row.html = note.html;
-        row.attachments = note.attachmentIds.map((id, index) => ({
-          id,
+        row.attachments = note.attachments.map((file, index) => ({
+          id: file.id,
           name: t('pets.notes.attachment', { n: index + 1 }),
-          url: new FileGet({ id }).url(apiSession()),
+          url: apiUrl(file.url),
         }));
         row.update = this.update;
         return row;

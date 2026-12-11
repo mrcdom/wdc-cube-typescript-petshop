@@ -30,6 +30,7 @@ export class PetPhotoCreateResource extends PetPhotoCreate {
       mainPhoto: pet.mainPhoto ?? { id: files[0]!.id },
     };
     await caller.repo.pets.update(added, pet, photos);
-    return this.outcome({ files, pet: (await petRow(caller.repo, pet.id!))! }, 201);
+    const urls = this.deps.server.fileUrls;
+    return this.outcome({ files: files.map((file) => urls.withUrl(file)), pet: (await petRow(caller.repo, pet.id!, urls))! }, 201);
   }
 }

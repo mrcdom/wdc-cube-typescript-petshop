@@ -37,22 +37,24 @@ describe('persistence (journal)', () => {
     expect((await client.call('POST', '/customers', { name: 'Other', cpf: '111.111.111-11', phones: ['11988887777'] })).status).toBe(422);
   });
 
-  it('an uploaded photo stays in the journal and is served', async () => {
+  it('an uploaded photo stays in the journal and is served (its signed address too, with the same secret)', async () => {
     const store = newStore();
-    const client = await signedIn(testApi(store));
+    const secret = 'the-journal-test-server-secret';
+    const client = await signedIn(testApi(store, { secret }));
     const form = new FormData();
     const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
     form.append('file', new File([png], 'photo.png', { type: 'image/png' }));
-    const result = await client.json<{ files: { id: number }[]; pet: { photoIds: number[]; mainPhotoId: number; photoUrl: string } }>(
+    const result = await client.json<{ files: { id: number; url: string }[]; pet: { photoIds: number[]; mainPhotoId: number; photoUrl: string } }>(
       'POST',
       '/pets/5/photos',
       form,
       201,
     );
     const id = result.files[0]!.id;
-    expect(result.pet).toMatchObject({ photoIds: [id], mainPhotoId: id, photoUrl: `files/${id}` });
-    const again = new Client(testApi(store));
-    const file = await again.call('GET', `/files/${id}`);
+    expect(result.pet).toMatchObject({ photoIds: [id], mainPhotoId: id, photoUrl: result.files[0]!.url });
+    expect(result.files[0]!.url).toMatch(new RegExp(`^files/${id}\\?exp=\\d+&sig=[A-Za-z0-9_-]{43}$`));
+    const again = new Client(testApi(store, { secret }));
+    const file = await again.call('GET', `/${result.files[0]!.url}`);
     expect(file.status).toBe(200);
     expect(file.headers.get('Content-Type')).toBe('image/png');
     expect(new Uint8Array(await file.arrayBuffer())).toEqual(png);

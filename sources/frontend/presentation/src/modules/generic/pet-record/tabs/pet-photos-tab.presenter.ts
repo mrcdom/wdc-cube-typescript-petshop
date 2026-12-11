@@ -12,8 +12,8 @@ import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canUploadPhotos } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
 import { PetPhotosTabScope } from './pet-photos-tab.scope';
-import { apiSession } from '../../../../infra/index';
-import { FileGet, PetImageGet, PetPhotoCreate, type PetRow, PetUpdate } from 'petshop-shared-api';
+import { apiSession, apiUrl } from '../../../../infra/index';
+import { PetImageGet, PetPhotoCreate, type PetRow, PetUpdate } from 'petshop-shared-api';
 
 /** "Photos" tab. */
 export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, PetPhotosTabScope> implements PetRecordTabPresenter<PetPhotosTabScope> {
@@ -50,7 +50,8 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
 
   showPet(pet: PetRow): void {
     this.pet = pet;
-    this.scope.photos = pet.photoIds.map((id) => ({ id, url: new FileGet({ id }).url(apiSession()) }));
+    // the addresses the server signed (the client never builds a file's)
+    this.scope.photos = pet.photos.map((photo) => ({ id: photo.id, url: apiUrl(photo.url) }));
     this.scope.mainPhotoId = pet.mainPhotoId ?? undefined;
     this.scope.portraitUrl = new PetImageGet({ id: pet.id }).url(apiSession());
   }

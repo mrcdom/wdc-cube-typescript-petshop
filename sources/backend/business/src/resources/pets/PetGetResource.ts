@@ -14,7 +14,7 @@ export class PetGetResource extends PetGet {
   }
 
   override async run(_session: ServerSession): Promise<PetGet.Outcome> {
-    const pet = await petRow(this.deps.repo, this.id);
+    const pet = await petRow(this.deps.repo, this.id, this.deps.server.fileUrls);
     if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
     return this.outcome({ pet });
   }

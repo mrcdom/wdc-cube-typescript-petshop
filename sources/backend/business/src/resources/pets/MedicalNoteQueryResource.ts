@@ -7,7 +7,7 @@
 import { MedicalNoteQuery } from 'petshop-shared-api';
 import { fetchAll, MedicalNoteCriteria, MedicalNoteOrderBy } from 'petshop-backend-domain';
 import { type ResourceDeps } from '../../rest/resource';
-import { medicalNoteOf } from './medical_note_mapping';
+import { medicalNoteRowOf } from './medical_note_mapping';
 
 import { findPet } from './pet_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
@@ -36,6 +36,6 @@ export class MedicalNoteQueryResource extends MedicalNoteQuery {
         html:          PV.str,
         attachmentIds: [],
       }));
-    return this.outcome({ notes: notes.map((n) => ({ ...medicalNoteOf(n), vetName: n.vet?.name ?? '' })) });
+    return this.outcome({ notes: notes.map((n) => medicalNoteRowOf(n, n.vet?.name ?? '', this.deps.server.fileUrls)) });
   }
 }

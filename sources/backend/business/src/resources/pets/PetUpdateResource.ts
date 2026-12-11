@@ -21,6 +21,6 @@ export class PetUpdateResource extends PetUpdate {
     const record = petOf(current);
     const fields = await readPet(caller, this.fields, record);
     await caller.repo.pets.update(petBeanOf({ ...record, ...fields }), current, petRecordProjection());
-    return this.outcome({ pet: (await petRow(caller.repo, record.id))! });
+    return this.outcome({ pet: (await petRow(caller.repo, record.id, this.deps.server.fileUrls))! });
   }
 }

@@ -89,6 +89,6 @@ export class PetQueryResource extends PetQuery {
     const sorted = sortBy(search ? rows.filter(search) : rows, terms.length ? terms : [{ field: 'name', desc: false }], PET_SORT);
     const page = pageWithin(requested, sorted.length, pageSize);
     const ids = sorted.slice(page * pageSize, page * pageSize + pageSize).map((r) => r.id);
-    return this.outcome({ page: { items: await petRowsOf(repo, ids), total: sorted.length, page, size: pageSize } });
+    return this.outcome({ page: { items: await petRowsOf(repo, ids, this.deps.server.fileUrls), total: sorted.length, page, size: pageSize } });
   }
 }

@@ -11,6 +11,7 @@ import { ProjectionValues } from 'wdc-framework-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import { petPhotoUrl } from '../shared-data';
 import { childrenOf } from './pet_mapping';
+import type { FileUrls } from '../files/file_urls';
 import type { ServerSession } from '../../rest/server-session';
 
 const PV = ProjectionValues.INSTANCE;
@@ -29,7 +30,7 @@ function ancestry(depth: number): Pet {
 }
 
 /** The pedigree node of a fetched pet (`null` when absent); the parents only `depth` levels above. */
-function nodeOf(pet: Pet | undefined, depth: number): PedigreeNode | null {
+function nodeOf(pet: Pet | undefined, depth: number, urls: FileUrls): PedigreeNode | null {
   if (pet?.id == null) return null;
   const record = { id: pet.id, mainPhotoId: pet.mainPhoto?.id ?? null };
   return {
@@ -38,9 +39,9 @@ function nodeOf(pet: Pet | undefined, depth: number): PedigreeNode | null {
     sex: pet.sex ?? 'M',
     breedName: pet.breed?.name ?? '',
     birth: pet.birth ?? null,
-    photoUrl: petPhotoUrl(record),
-    father: depth > 0 ? nodeOf(pet.father, depth - 1) : null,
-    mother: depth > 0 ? nodeOf(pet.mother, depth - 1) : null,
+    photoUrl: petPhotoUrl(record, urls),
+    father: depth > 0 ? nodeOf(pet.father, depth - 1, urls) : null,
+    mother: depth > 0 ? nodeOf(pet.mother, depth - 1, urls) : null,
   };
 }
 
@@ -51,6 +52,7 @@ export class PedigreeGetResource extends PedigreeGet {
 
   override async run(_session: ServerSession): Promise<PedigreeGet.Outcome> {
     const caller = { repo: this.deps.repo };
+    const urls = this.deps.server.fileUrls;
     // prettier-ignore
     const pet = await caller.repo.pets.fetchById(this.id, ancestry(3));
 
@@ -60,8 +62,8 @@ export class PedigreeGetResource extends PedigreeGet {
       name: p.name ?? '',
       sex: p.sex ?? 'M',
       birth: p.birth ?? null,
-      photoUrl: petPhotoUrl({ id: p.id!, mainPhotoId: p.mainPhoto?.id ?? null }),
+      photoUrl: petPhotoUrl({ id: p.id!, mainPhotoId: p.mainPhoto?.id ?? null }, urls),
     }));
-    return this.outcome({ pedigree: { ...nodeOf(pet, 3)!, children } });
+    return this.outcome({ pedigree: { ...nodeOf(pet, 3, urls)!, children } });
   }
 }

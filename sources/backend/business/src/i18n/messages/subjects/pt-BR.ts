@@ -89,6 +89,7 @@ export const subjectsPtBR = {
     noFile: 'Nenhum arquivo no campo "{field}".',
     type: 'Tipo de arquivo não aceito: {type}.',
     size: '"{name}" passa de 5 MB.',
+    forbidden: 'Endereço de arquivo inválido ou expirado: abra o arquivo de novo pela aplicação.',
   },
   catalog: {
     priceRange: 'Faixa de preço inválida: use "a..b" em reais.',

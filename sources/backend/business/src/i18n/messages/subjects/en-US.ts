@@ -89,6 +89,7 @@ export const subjectsEnUS = {
     noFile: 'No file in the "{field}" field.',
     type: 'File type not accepted: {type}.',
     size: '"{name}" exceeds 5 MB.',
+    forbidden: 'Invalid or expired file address: open the file again from the application.',
   },
   catalog: {
     priceRange: 'Invalid price range: use "a..b" in reais.',

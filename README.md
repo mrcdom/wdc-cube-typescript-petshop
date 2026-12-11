@@ -113,6 +113,17 @@ would:
   address without an envelope (an old bookmark) opens as before. Before sign-in there is no key: a sealed deep link
   goes through the sign-in and opens the place in its default state. Sealing is not authorization: the presenters
   still validate what they read.
+- **Uploaded files through signed addresses.** `GET /files/:id` has to be public (an `<img>` sends no token), so the
+  server only serves addresses it signed:
+  `files/<id>?exp=<epoch seconds>&sig=<base64url HMAC-SHA256(secret, "<id>.<exp>")>`, valid for an hour (`exp` rounded
+  up to 10 minutes, so a file keeps the same address — and the browser cache — within that window). A missing,
+  tampered or expired signature answers 403 (`files.forbidden`). The API responses carry the addresses (uploads, pet
+  photos, note attachments, the pedigree); the client never builds one.
+- **The server secret** signs both: `PETSHOP_URL_SECRET` in Nest/Docker; in the self-contained build the service
+  worker draws one and keeps it in its IndexedDB; elsewhere (tests, a quick run) a random one per process. It never
+  reaches the client.
+- **Out of scope:** the demo's generated drawings (`/img/pet/…`, `/img/banner/…`, the unit logos) stay public: they are
+  pictures derived from the seed, not uploaded content.
 
 ## Structure
 

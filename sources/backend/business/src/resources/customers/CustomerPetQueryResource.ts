@@ -18,6 +18,6 @@ export class CustomerPetQueryResource extends CustomerPetQuery {
   override async run(_session: ServerSession): Promise<CustomerPetQuery.Outcome> {
     const caller = { repo: this.deps.repo };
     const customer = await findCustomer(caller, this.id);
-    return this.outcome({ pets: await petRows(caller.repo, new PetCriteria().customerId().eq(customer.id!)) });
+    return this.outcome({ pets: await petRows(caller.repo, new PetCriteria().customerId().eq(customer.id!), this.deps.server.fileUrls) });
   }
 }

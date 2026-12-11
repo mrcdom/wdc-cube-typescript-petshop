@@ -137,15 +137,20 @@ describe('files via actions (multipart and url)', () => {
     expect(status).toBe(201);
     expect(files).toHaveLength(1);
     expect(files[0]).toMatchObject({ name: 'exam.txt', type: 'text/plain', size: 4 });
-    // the browser would fetch the url on its own, without a token
-    const response = await fetch(new FileGet({ id: files[0]!.id }).url({ baseUrl: BASE }));
+    // the browser would fetch the signed url on its own, without a token
+    const response = await fetch(`${BASE}/${files[0]!.url}`);
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Disposition')).toBe("attachment; filename*=UTF-8''exam.txt");
     expect(response.headers.get('Content-Security-Policy')).toContain('sandbox');
     expect(await response.text()).toBe('exam');
-    const missing = await fetch(new FileGet({ id: 999999 }).url({ baseUrl: BASE }));
-    expect(missing.status).toBe(404);
-    expect(await missing.json()).toMatchObject({ code: 'not_found', reason: 'files.not_found' });
+    // the action builds the same address from the signed fields (exp, sig as query fields)
+    const signed = new URL(files[0]!.url, 'http://x/');
+    const { exp, sig } = { exp: Number(signed.searchParams.get('exp')), sig: signed.searchParams.get('sig')! };
+    expect((await fetch(new FileGet({ id: files[0]!.id, exp, sig }).url({ baseUrl: BASE }))).status).toBe(200);
+    // unsigned: refused before the file is even looked up
+    const unsigned = await fetch(new FileGet({ id: 999999 }).url({ baseUrl: BASE }));
+    expect(unsigned.status).toBe(403);
+    expect(await unsigned.json()).toMatchObject({ code: 'forbidden', reason: 'files.forbidden' });
     const badType = await failureOf(new FileCreate({ files: [{ content: new Blob(['x'], { type: 'application/x-msdownload' }), name: 'a.exe' }] }).run(ana));
     expect(badType.is(FileCreate.Errors.BadType)).toBe(true);
     // a form without files (the action sends a form only when given a file): the request by hand

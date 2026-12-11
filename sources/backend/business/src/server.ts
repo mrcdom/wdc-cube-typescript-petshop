@@ -19,6 +19,7 @@ import { userIdOfToken } from './resources/session/credentials';
 import { userById } from './resources/shared-data/user_rows';
 import { localNow } from 'petshop-backend-domain/util/dates';
 import { ServerSecret, type SecretSource } from './rest/server-secret';
+import { FileUrls } from './resources/files/file_urls';
 
 /** Slow task, tracked through `GET /tasks/:id`. */
 export interface Task {
@@ -59,6 +60,8 @@ export class Server {
   #routes: CompiledRoute[] = [];
   /** The secret of what the server signs (see `ServerSecret`). */
   readonly secret: ServerSecret;
+  /** The signed file addresses (see `FileUrls`). */
+  readonly fileUrls: FileUrls;
 
   constructor(
     readonly backend: PetshopBackend,
@@ -66,6 +69,7 @@ export class Server {
   ) {
     this.#options = options;
     this.secret = new ServerSecret(options.secret);
+    this.fileUrls = new FileUrls(this.secret, () => this.clock());
   }
 
   /** The data and the secret ready: awaited before the first request. */

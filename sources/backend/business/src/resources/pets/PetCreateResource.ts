@@ -19,6 +19,6 @@ export class PetCreateResource extends PetCreate {
     const caller = { repo: this.deps.repo };
     const pet = petBeanOf(await readPet(caller, received(this.fields)));
     await caller.repo.pets.insert(pet);
-    return this.outcome({ pet: (await petRow(caller.repo, pet.id!))! }, 201);
+    return this.outcome({ pet: (await petRow(caller.repo, pet.id!, this.deps.server.fileUrls))! }, 201);
   }
 }

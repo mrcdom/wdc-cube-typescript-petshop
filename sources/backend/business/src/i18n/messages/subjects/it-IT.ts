@@ -89,6 +89,7 @@ export const subjectsItIT = {
     noFile: 'Nessun file nel campo "{field}".',
     type: 'Tipo di file non accettato: {type}.',
     size: '"{name}" supera 5 MB.',
+    forbidden: "Indirizzo del file non valido o scaduto: riapri il file dall'applicazione.",
   },
   catalog: {
     priceRange: 'Fascia di prezzo non valida: usa "a..b" in reais.',

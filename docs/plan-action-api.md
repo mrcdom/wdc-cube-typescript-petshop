@@ -236,7 +236,10 @@ defaults)` (the action's `sort`, `size` and `page` fields) and `requestedUnit`/`
   (`simulated = false`), because the `<img>` sends neither the token nor headers — same as today: `/img/*` and
   `/arquivos/:id` require no session. On the server the Resource returns `RestBinary`, and `encode` may add headers
   (`Content-Disposition`, `Cache-Control`, CSP). Example: `FileGet`. `static simulated` also applies to the other
-  actions (the worker and Nest read it).
+  actions (the worker and Nest read it). Uploaded files are the exception to "the client builds the address": `FileGet`
+  serves only addresses the server signed (`files/<id>?exp=…&sig=…`, 403 `files.forbidden` otherwise), and they reach
+  the client in the API responses (`url`, `photoUrl`, `photos`, `attachments`); the generated drawings (`/img/*`) stay
+  public.
 - **The client's own messages** (no network, error out of format) come out in pt/en/it according to
   `session.locale`.
 

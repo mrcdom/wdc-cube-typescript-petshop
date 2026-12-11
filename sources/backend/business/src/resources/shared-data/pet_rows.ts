@@ -8,6 +8,7 @@
 import type { Pet as PetDto, PetRow } from 'petshop-shared-api';
 import { Pet, PetCriteria, fetchAll, type PetshopRepo } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
+import type { FileUrls } from '../files/file_urls';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -67,15 +68,16 @@ export function petOf(pet: Pet): PetDto {
   };
 }
 
-/** The API's row of a pet bean (fetched with `petRowProjection`). */
-export function petRowOf(pet: Pet): PetRow {
+/** The API's row of a pet bean (fetched with `petRowProjection`), with the photos' signed addresses. */
+export function petRowOf(pet: Pet, urls: FileUrls): PetRow {
   const record = petOf(pet);
   return {
     ...record,
     customerName: pet.customer?.name ?? '',
     speciesName: pet.species?.name ?? '',
     breedName: record.breedId ? (pet.breed?.name ?? '') : '',
-    photoUrl: petPhotoUrl(record),
+    photoUrl: petPhotoUrl(record, urls),
+    photos: record.photoIds.map((id) => urls.link(id)),
   };
 }
 
@@ -101,34 +103,34 @@ export function petBeanOf(pet: Omit<PetDto, 'id'> & { id?: number }): Pet {
   return bean;
 }
 
-/** URL of the main (uploaded) photo or of the generated portrait. */
-export function petPhotoUrl(pet: { id: number; mainPhotoId: number | null }): string {
-  return pet.mainPhotoId ? `files/${pet.mainPhotoId}` : `img/pet/${pet.id}.svg`;
+/** Address of the main (uploaded) photo, signed, or of the generated portrait (public, a drawing). */
+export function petPhotoUrl(pet: { id: number; mainPhotoId: number | null }, urls: FileUrls): string {
+  return pet.mainPhotoId ? urls.url(pet.mainPhotoId) : `img/pet/${pet.id}.svg`;
 }
 
 /** The rows of the pets that match (every one, page by page: an internal read). */
-export async function petRows(repo: PetshopRepo, criteria: PetCriteria): Promise<PetRow[]> {
+export async function petRows(repo: PetshopRepo, criteria: PetCriteria, urls: FileUrls): Promise<PetRow[]> {
   // prettier-ignore
   const pets = await fetchAll(repo.pets, criteria
     .withProjection(petRowProjection()));
-  return pets.map(petRowOf);
+  return pets.map((pet) => petRowOf(pet, urls));
 }
 
 /** The rows of the pets with these ids, in the order of the ids (one query). */
-export async function petRowsOf(repo: PetshopRepo, ids: readonly number[]): Promise<PetRow[]> {
+export async function petRowsOf(repo: PetshopRepo, ids: readonly number[], urls: FileUrls): Promise<PetRow[]> {
   if (ids.length === 0) return [];
   // prettier-ignore
   const found = await fetchAll(repo.pets, new PetCriteria()
     .petId().in([...ids])
     .withProjection(petRowProjection()));
-  const byId = new Map(found.map((p) => [p.id!, petRowOf(p)]));
+  const byId = new Map(found.map((p) => [p.id!, petRowOf(p, urls)]));
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
 /** A pet's row, or `null` when there is none. */
-export async function petRow(repo: PetshopRepo, id: number): Promise<PetRow | null> {
+export async function petRow(repo: PetshopRepo, id: number, urls: FileUrls): Promise<PetRow | null> {
   // prettier-ignore
   const pet = await repo.pets.fetchById(id, petRowProjection());
 
-  return pet ? petRowOf(pet) : null;
+  return pet ? petRowOf(pet, urls) : null;
 }

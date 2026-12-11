@@ -5,7 +5,8 @@
  *
  * The presenters call `new XxxVerb()....run(apiSession())`: the actions' session (token and language) comes from here, and
  * sending belongs to the `HttpClient` of `petshop-shared-api` (the base is the same). Images: the address action (`PetImageGet().url`)
- * when the client builds the path; `apiUrl` only for the paths the API itself returns (`photoUrl`).
+ * for the public generated drawings; `apiUrl` for the paths the API itself returns (`photoUrl`, and every uploaded file: the
+ * server signs those addresses, the client never builds one).
  */
 import { HttpClient as RestClient, type Session as RestSession } from 'petshop-shared-api';
 import { I18n } from '../i18n/i18n';

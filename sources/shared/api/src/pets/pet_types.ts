@@ -5,6 +5,7 @@
  * the entities, the API rows, what gets saved and the errors common to the subject's actions.
  */
 import { restError, RestErrors } from '../rest_error';
+import type { FileLink } from '../files/file_types';
 
 /** Animal size (also the key of the price table). */
 export const SIZES = ['S', 'M', 'L', 'XL'] as const;
@@ -70,16 +71,19 @@ export interface MedicalNote {
   attachmentIds: number[];
 }
 
-/** The API's pet row: the record with the names of the customer, species and breed, and the photo. */
+/** The API's pet row: the record with the names of the customer, species and breed, and the photos' addresses. */
 export type PetRow = Pet & {
   customerName: string;
   speciesName: string;
   breedName: string;
+  /** The main photo (signed, `files/…`) or the generated portrait (`img/pet/…`), relative to the API base. */
   photoUrl: string;
+  /** The uploaded photos, in the order of `photoIds`, with their signed addresses. */
+  photos: FileLink[];
 };
 
-/** Medical note with the name of its author. */
-export type MedicalNoteRow = MedicalNote & { vetName: string };
+/** Medical note with the name of its author and the attachments' signed addresses (in the order of `attachmentIds`). */
+export type MedicalNoteRow = MedicalNote & { vetName: string; attachments: FileLink[] };
 
 /** Species with the counts (`/species`). */
 export type SpeciesRow = Species & { breedCount: number; petCount: number };
@@ -94,6 +98,7 @@ export interface PedigreeNode {
   sex: 'M' | 'F';
   breedName: string;
   birth: string | null;
+  /** The main photo (signed) or the generated portrait, relative to the API base. */
   photoUrl: string;
   father: PedigreeNode | null;
   mother: PedigreeNode | null;

@@ -10,7 +10,7 @@ import { invalid } from '../../http';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import { sanitizeHtml } from 'petshop-backend-domain/util/text';
 import { ints, str } from '../../validate';
-import { medicalNoteOf } from './medical_note_mapping';
+import { medicalNoteRowOf } from './medical_note_mapping';
 import { findPet } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
 
@@ -34,6 +34,6 @@ export class MedicalNoteCreateResource extends MedicalNoteCreate {
 
     const note: MedicalNote = { pet: { id: pet.id }, date: repo.context.now(), vet: { id: user.id }, html, attachmentIds };
     await repo.medicalNotes.insert(note);
-    return this.outcome({ note: { ...medicalNoteOf(note), vetName: user.name } }, 201);
+    return this.outcome({ note: medicalNoteRowOf(note, user.name, this.deps.server.fileUrls) }, 201);
   }
 }

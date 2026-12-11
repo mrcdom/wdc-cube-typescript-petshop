@@ -12,6 +12,9 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   (HMAC of the token under the server secret), the client keeps it in `sessionStorage` next to the token and the root
   installs `createHistoryCodec(key)` before `kickStart`; sign-out removes it. Another key or a tampered envelope opens
   the place in its default state; a plain address still opens.
+- Security: uploaded files are served only through addresses the server signs (`files/<id>?exp=…&sig=…`, `FileUrls`
+  over the server secret; 403 otherwise). The API responses carry them (`url`, `photoUrl`, `photos`, `attachments`);
+  the client never builds a file's address. The generated drawings (`/img/...`) stay public.
 - Before finishing: `pnpm format && pnpm typecheck && pnpm test`. Formatting only through the project's Prettier
   (`.prettierrc.json` at the root); never `npx prettier` without it.
 
