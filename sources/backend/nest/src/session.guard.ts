@@ -12,7 +12,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import type { RestActionClass } from 'petshop-shared-api';
 import type { Profile } from 'petshop-shared-api';
-import { HttpError, msg, userIdOfToken } from 'petshop-backend-resources';
+import { HttpError, msg, sharedData, userIdOfToken } from 'petshop-backend-resources';
 import { ACTION } from './actions';
 import { RequestContext } from './request-context';
 import { PROFILES, PUBLIC } from './tokens';
@@ -36,7 +36,7 @@ export class SessionGuard implements CanActivate {
     if (open) return true;
     const state = RequestContext.current();
     const id = userIdOfToken(context.switchToHttp().getRequest<Request>().headers.authorization);
-    const user = id === null ? null : await state.repo.users.fetchById(id);
+    const user = id === null ? null : await sharedData.userById(state.repo, id);
     if (!user) throw new HttpError(401, 'session', msg('server.session'));
     if (profiles && !profiles.includes(user.profile)) throw new HttpError(403, 'forbidden', msg('server.forbidden'));
     state.authenticate(user);

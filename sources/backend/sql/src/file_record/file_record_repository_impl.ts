@@ -19,7 +19,7 @@ import {
   type SortField,
 } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
-import { UserMapping } from '../user/user_mapping';
+import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_FILE_RECORD, SQ_FILE_RECORD, type EnFileRecord } from './en_file_record';
 
 const changed = Repository.changed;
@@ -66,8 +66,8 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
         'user',
         (b) => b.user,
         (b, v) => (b.user = v),
-        UserMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().USER_ID), UserMapping.applyConditions(cq)),
+        UserRepositoryImpl.QUERY,
+        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().USER_ID), UserRepositoryImpl.applyConditions(cq)),
         (key) => key.addI64('id', (t) => t.USER_ID),
       );
     })

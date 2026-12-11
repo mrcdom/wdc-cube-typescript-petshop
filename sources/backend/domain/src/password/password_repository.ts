@@ -18,10 +18,7 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- * - Key: the user's id.
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - Key: the user's id (`user.id`); `insert` and `update` need it, `delete` only by key (`userId`).
  */
 export interface PasswordRepository extends Repository<Password, PasswordCriteria, number> {}
 

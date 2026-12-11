@@ -5,11 +5,11 @@
  */
 import { Translator } from '../../i18n/i18n';
 import type { Sale, SaleSummary } from 'petshop-shared-api';
-import { UserCriteria } from 'petshop-backend-domain';
 import { customerNames } from './customer_rows';
 import { unitById, unitsById } from './unit_rows';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { userName } from './user_name';
+import { userNames } from './user_rows';
 
 /** Sale row (without the items). */
 export async function saleRow(repo: PetshopRepo, sale: Sale): Promise<SaleSummary> {
@@ -31,8 +31,7 @@ export async function saleRow(repo: PetshopRepo, sale: Sale): Promise<SaleSummar
 export async function saleRows(repo: PetshopRepo, sales: readonly Sale[]): Promise<SaleSummary[]> {
   if (sales.length === 0) return [];
   const customerIds = [...new Set(sales.flatMap((s) => (s.customerId ? [s.customerId] : [])))];
-  const [users, units, customerName] = await Promise.all([repo.users.list(new UserCriteria()), unitsById(repo), customerNames(repo, customerIds)]);
-  const userName = new Map(users.map((u) => [u.id, u.name]));
+  const [userName, units, customerName] = await Promise.all([userNames(repo), unitsById(repo), customerNames(repo, customerIds)]);
   const unitName = new Map([...units.values()].map((u) => [u.id, u.name]));
   return sales.map((sale) => {
     const { items, ...rest } = sale;

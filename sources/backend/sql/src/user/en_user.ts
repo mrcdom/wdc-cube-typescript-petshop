@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Table } from 'wdc-framework-sql';
+import { Sequence, Table } from 'wdc-framework-sql';
 
-/** The `users` table (read by the relations of the converted subjects; the users subject converts in phase 2). */
+/** The `users` table. */
 export class EnUser extends Table {
   static readonly EN_USER = new EnUser();
 
@@ -21,3 +21,6 @@ export class EnUser extends Table {
 
 /** The table, without alias (writes). */
 export const EN_USER = EnUser.EN_USER;
+
+/** The key's sequence. */
+export const SQ_USER = new Sequence('users_id_seq');

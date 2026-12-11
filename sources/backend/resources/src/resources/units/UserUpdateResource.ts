@@ -7,11 +7,16 @@
  */
 import { PROFILES, UserUpdate } from 'petshop-shared-api';
 import { initialsOf } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { oneOf, str } from '../../validate';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { passwordHash } from '../session/credentials';
+import { userBeanOf } from '../shared-data';
+import { savePassword } from './password_write';
 import { findUser, readPassword, readUnitIds } from './unit_mapping';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class UserUpdateResource extends UserUpdate {
   constructor(private readonly deps: ResourceDeps) {
@@ -32,8 +37,14 @@ export class UserUpdateResource extends UserUpdate {
     if (self && profile !== user.profile) throw fail(UserUpdate.Errors.OwnProfile, 'units.ownProfile');
     const unitIds = manager && body['unitIds'] !== undefined ? await readUnitIds(caller, body) : user.unitIds;
     const password = readPassword(body);
-    if (password) await repo.passwords.save({ id: user.id, hash: passwordHash(password) });
-    const saved = await repo.users.save({ ...user, name, profile, unitIds, initials: initialsOf(name) });
+    if (password) await savePassword(repo, user.id, passwordHash(password));
+    const saved = { ...user, name, profile, unitIds, initials: initialsOf(name) };
+    await repo.users.update(userBeanOf(saved), userBeanOf(user), {
+      name: PV.str,
+      profile: 'manager',
+      units: PV.singletonList({ unit: { id: PV.i64 } }),
+      initials: PV.str,
+    });
     return this.outcome({ user: saved });
   }
 }

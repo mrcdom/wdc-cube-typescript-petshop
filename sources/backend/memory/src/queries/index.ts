@@ -4,11 +4,9 @@
  * The criteria mapping of each collection served by the generic repository.
  *
  * TEMPORARY: the subjects not converted yet; the converted ones (units, species, breeds, customers, pets, vaccines,
- * medical notes, files) have their `XxxRepositoryImpl` and leave this list.
+ * medical notes, files, users, passwords) have their `XxxRepositoryImpl` and leave this list.
  */
 import type { CollectionName } from 'petshop-backend-domain';
-import { users } from './users';
-import { passwords } from './passwords';
 import { services } from './services';
 import { visits } from './visits';
 import { categories } from './categories';
@@ -23,12 +21,13 @@ import { campaigns } from './campaigns';
 import type { QueryMapping } from './query-mapping';
 
 /** The collections still served by the generic repository. */
-export type BridgedName = Exclude<CollectionName, 'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files'>;
+export type BridgedName = Exclude<
+  CollectionName,
+  'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files' | 'users' | 'passwords'
+>;
 
 /** The mapping of each collection served by the generic repository. */
 export const MAPPINGS: { [N in BridgedName]: QueryMapping<N> } = {
-  users,
-  passwords,
   services,
   visits,
   categories,

@@ -10,6 +10,7 @@ import type { ServerSession } from '../../rest/server-session';
 import { absMinutes } from 'petshop-backend-domain/util/dates';
 import { int, ints, isoDate, str } from '../../validate';
 import { visitRow } from '../shared-data';
+import { userById } from '../shared-data/user_rows';
 import { checkSlot, readServices } from './schedule_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
 
@@ -29,7 +30,7 @@ export class VisitCreateResource extends VisitCreate {
     const pet = await repo.pets.fetchById(int(body, 'petId', { label: 'pet' }), { id: PV.i64 });
     if (!pet) throw fail(VisitCreate.Errors.PetMissing, 'schedule.petMissing');
     const services = await readServices(repo, ints(body, 'serviceIds', { label: 'services', min: 1 }));
-    const professional = await repo.users.fetchById(int(body, 'professionalId', { label: 'professional' }));
+    const professional = await userById(repo, int(body, 'professionalId', { label: 'professional' }));
     if (!professional) throw fail(VisitCreate.Errors.ProfessionalMissing, 'schedule.professionalMissing');
     const start = isoDate(body, 'start', { label: 'start', time: true });
     if (absMinutes(start) < absMinutes(repo.context.now()) - 15) throw fail(VisitCreate.Errors.Past, 'schedule.past');

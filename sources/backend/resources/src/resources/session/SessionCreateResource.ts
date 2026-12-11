@@ -11,6 +11,7 @@ import { fail, lenientBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { checkPassword, newToken } from './credentials';
 import { sessionOf } from './session_mapping';
+import { userOf, userRecordProjection } from '../shared-data';
 
 export class SessionCreateResource extends SessionCreate {
   constructor(private readonly deps: ResourceDeps) {
@@ -26,7 +27,8 @@ export class SessionCreateResource extends SessionCreate {
     }
     // what depends on the data: the user exists and the password matches
     const login = input['login'].trim().toLowerCase();
-    const [user] = await repo.users.fetch(new UserCriteria().login().eq(login), 0, 1);
+    const [found] = await repo.users.fetch(new UserCriteria().login().eq(login).withProjection(userRecordProjection()), 0, 1);
+    const user = found && userOf(found);
     if (!user || !(await checkPassword(repo, user, input['password']))) {
       throw fail(SessionCreate.Errors.CredentialsInvalid, 'session.credentialsInvalid');
     }
