@@ -9,6 +9,7 @@
  * a sort key or a search text (a product's name and SKU, a category's and a supplier's name).
  */
 import { describe, expect, it } from 'vitest';
+import { InvalidRequestException } from 'wdc-framework-domain';
 import {
   fetchAll,
   PRODUCT_ORDER_FIELDS,
@@ -236,5 +237,28 @@ describe('ProductRepository: the list', () => {
     expect(await ids(repo, new ProductCriteria().withOrderBy('categoryName:asc'))).toEqual(sorted(all, 'categoryName', false));
     expect(await ids(repo, new ProductCriteria().withOrderBy('supplierName:desc'))).toEqual(sorted(all, 'supplierName', true));
     expect(await ids(repo, new ProductCriteria().search().words('primeira'))).toEqual(all.filter((r) => r.categoryName === '000 Primeira').map((r) => r.id));
+  });
+
+  it('delete by the derived stock: a product without levels is out of stock; one with levels stays', async () => {
+    const { repo } = await openRepo();
+    const product = Object.assign(new Product(), {
+      sku: 'ZZ-8',
+      ean: '',
+      name: 'Sem estoque',
+      category: { id: 3 },
+      tags: [],
+      price: 1,
+      cost: 1,
+      supplier: { id: 1 },
+      active: true,
+    });
+    await repo.transactions.required(() => repo.products.insert(product));
+    const byStatus = (id: number) => new ProductCriteria().productId().eq(id).stockStatus().in(['ok', 'low', 'out_of_stock']);
+    await expect(repo.transactions.required(() => repo.products.delete(byStatus(1)))).rejects.toThrow(InvalidRequestException);
+    expect(await repo.transactions.required(() => repo.products.delete(new ProductCriteria().productId().eq(product.id!).alert().eq(false)))).toBe(0);
+    expect(
+      await repo.transactions.required(() => repo.products.delete(new ProductCriteria().productId().eq(product.id!).stockStatus().eq('out_of_stock'))),
+    ).toBe(1);
+    expect(await repo.products.count(new ProductCriteria().productId().eq(product.id!))).toBe(0);
   });
 });
