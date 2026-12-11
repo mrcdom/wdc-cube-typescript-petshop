@@ -20,7 +20,7 @@ const STEP_KEYS = ['customer', 'pet', 'services', 'time', 'confirm'] as const;
 /** New booking wizard (dialog). */
 export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
   const s = props.scope;
-  const [tutorText, setTutorText] = createSignal('');
+  const [customerText, setCustomerText] = createSignal('');
   const toggleService = (id: number, on: boolean) => {
     const next = on ? [...s.services, id] : s.services.filter((other) => other !== id);
     // in the order of the offered list
@@ -65,13 +65,13 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
           <Autocomplete
             label={t('schedule.new.customer')}
             placeholder={t('schedule.new.customerPlaceholder')}
-            text={tutorText()}
-            onText={setTutorText}
+            text={customerText()}
+            onText={setCustomerText}
             selectedId={s.customer}
             selectedLabel={s.customerLabel}
             find={(text) => s.findCustomers(text)}
             onPick={(id) => void s.onPickCustomer(id)}
-            onClear={() => setTutorText('')}
+            onClear={() => setCustomerText('')}
           />
         </Show>
 

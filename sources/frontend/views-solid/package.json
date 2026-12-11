@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Views do pet shop em Solid 2 + Kobalte e a partida comum (startPetshop). Biblioteca em código-fonte: cada aplicativo a compila com o próprio Vite.",
+  "description": "Pet shop views in Solid 2 + Kobalte and the shared startup (startPetshop). A source-code library: each application compiles it with its own Vite.",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },

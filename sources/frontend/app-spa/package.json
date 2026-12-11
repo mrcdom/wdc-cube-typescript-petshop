@@ -1,6 +1,6 @@
 {
   "name": "petshop-frontend-app-spa",
-  "description": "Pet shop como SPA comum: views que falam com o backend NestJS + PostgreSQL.",
+  "description": "Pet shop as a regular SPA: views that talk to the NestJS + PostgreSQL backend.",
   "version": "0.0.0",
   "private": true,
   "type": "module",

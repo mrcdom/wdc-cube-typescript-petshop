@@ -44,7 +44,7 @@ export function loadMap(name: string, url: string): Promise<void> {
   if (!loading) {
     loading = fetch(url)
       .then((response) => {
-        if (!response.ok) throw new Error(`Mapa ${name}: HTTP ${response.status}`);
+        if (!response.ok) throw new Error(`Map ${name}: HTTP ${response.status}`);
         return response.json();
       })
       .then((geo) => echarts.registerMap(name, geo));

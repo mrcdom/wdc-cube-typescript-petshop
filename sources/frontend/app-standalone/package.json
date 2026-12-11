@@ -1,6 +1,6 @@
 {
   "name": "petshop-frontend-app-standalone",
-  "description": "Pet shop autocontido: views + API num service worker (dados em memória, diário no IndexedDB). Publicável como site estático.",
+  "description": "Self-contained pet shop: views + API in a service worker (in-memory data, journal in IndexedDB). Publishable as a static site.",
   "version": "0.0.0",
   "private": true,
   "type": "module",
