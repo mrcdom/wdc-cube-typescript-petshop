@@ -27,7 +27,7 @@ export class ImagesController {
     return execute(resource, session);
   }
 
-  @Get('produto/:file')
+  @Get('product/:file')
   @Action(ProductImageGet)
   product(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string): Promise<Response> {
     return execute(new ProductImageGetResource(deps).file(file), session);
@@ -39,7 +39,7 @@ export class ImagesController {
     return execute(new AvatarImageGetResource(deps).file(file), session);
   }
 
-  @Get('tutor/:file')
+  @Get('customer/:file')
   @Action(CustomerImageGet)
   customer(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string): Promise<Response> {
     return execute(new CustomerImageGetResource(deps).file(file), session);
@@ -54,7 +54,7 @@ export class ImagesController {
     return execute(resource, session);
   }
 
-  @Get('unidade/:file')
+  @Get('unit/:file')
   @Action(UnitLogoGet)
   unit(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string): Promise<Response> {
     return execute(new UnitLogoGetResource(deps).file(file), session);

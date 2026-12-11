@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Formas das respostas do recurso `/vendas` (do contrato, reexportadas; o PDV e o caixa também as
+ * Formas das respostas do recurso `/sales` (do contrato, reexportadas; o PDV e o caixa também as
  * usam), a consulta da lista e o vendedor.
  */
 import type { PaymentMethod, SortTerm } from 'petshop-shared-api';

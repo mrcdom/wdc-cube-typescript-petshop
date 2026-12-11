@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /produtos` no servidor: as linhas de todos os produtos para a unidade (ou todas), em cache até o catálogo ou
+ * `GET /products` no servidor: as linhas de todos os produtos para a unidade (ou todas), em cache até o catálogo ou
  * o estoque mudar, filtradas, ordenadas e paginadas.
  */
 import { CatalogErrors, ProductQuery, type ProductRow } from 'petshop-shared-api';
@@ -43,15 +43,15 @@ export class ProductQueryResource extends ProductQuery {
     const caller = { data: this.deps.data, user: session.currentUser };
     const d = caller.data;
     const query = this.queryParams;
-    const unitId = queryId(query, 'unidade');
+    const unitId = queryId(query, 'unit');
     if (unitId !== undefined) await assertUnit(caller, unitId);
-    const categoryId = queryId(query, 'categoria');
+    const categoryId = queryId(query, 'category');
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const tags = (queryText(query, 'tags') ?? '').split(',').filter(Boolean);
-    const range = readPriceRange(queryText(query, 'preco'));
-    const stock = queryChoice(query, 'estoque', STOCK_FILTERS);
+    const range = readPriceRange(queryText(query, 'price'));
+    const stock = queryChoice(query, 'stock', STOCK_FILTERS);
     const active = queryText(query, 'active');
-    const supplierId = queryId(query, 'fornecedor');
+    const supplierId = queryId(query, 'supplier');
     const search = textFilter<ProductRow>(queryText(query, 'q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
     // em cache até o catálogo ou o estoque mudar
     const all = await memo(d, `produtos:${unitId ?? 'todas'}`, [d.products, d.stock, d.categories, d.suppliers], async () =>

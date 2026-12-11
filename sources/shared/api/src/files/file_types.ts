@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `files` (recurso `/arquivos`): fotos, anexos e logos enviados. O conteúdo é público pelo id (o `<img>`
+ * Assunto `files` (recurso `/files`): fotos, anexos e logos enviados. O conteúdo é público pelo id (o `<img>`
  * não leva o token); enviar pede sessão.
  */
 import { restError } from '../rest_error';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /usuarios` no servidor.
+ * `GET /users` no servidor.
  */
 import { UserQuery } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';

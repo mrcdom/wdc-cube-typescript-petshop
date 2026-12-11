@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /pets/:id/vacinas` — as vacinas do pet, mais recentes primeiro.
+ * `GET /pets/:id/vaccines` — as vacinas do pet, mais recentes primeiro.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -11,7 +11,7 @@ import { PetErrors, type Vaccine } from './pet_types';
 export class VaccineQuery extends RestAction<VaccineQuery.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
-    path: '/pets/:id/vacinas',
+    path: '/pets/:id/vaccines',
   };
 
   /** O pet. */

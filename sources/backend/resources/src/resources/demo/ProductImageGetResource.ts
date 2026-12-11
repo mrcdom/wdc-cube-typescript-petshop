@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /img/produto/:file` no servidor: o desenho pela categoria raiz e a marca.
+ * `GET /img/product/:file` no servidor: o desenho pela categoria raiz e a marca.
  */
 import { ProductImageGet } from 'petshop-shared-api';
 import { productSvg } from '../../images/svg';

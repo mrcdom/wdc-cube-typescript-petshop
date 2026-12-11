@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /tutores/:id/historico` no servidor: até 100 atendimentos (dos pets) e 100 compras, mais recentes primeiro.
+ * `GET /customers/:id/history` no servidor: até 100 atendimentos (dos pets) e 100 compras, mais recentes primeiro.
  */
 import { CustomerHistoryGet } from 'petshop-shared-api';
 import { SaleCriteria, VisitCriteria } from 'petshop-backend-domain';

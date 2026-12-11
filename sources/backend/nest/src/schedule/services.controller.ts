@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/servicos` (assunto `schedule`; ver `schedule.module.ts`).
+ * `/services` (assunto `schedule`; ver `schedule.module.ts`).
  */
 import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate, type QueryValue } from 'petshop-shared-api';
@@ -17,9 +17,9 @@ import {
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('servicos')
+@Controller('services')
 export class ServicesController {
-  @Get('categorias')
+  @Get('categories')
   @Action(ServiceCategoryQuery)
   categories(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
     return execute(new ServiceCategoryQueryResource(deps), session);
@@ -27,8 +27,8 @@ export class ServicesController {
 
   @Get()
   @Action(ServiceQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query('categoria') categoria: QueryValue): Promise<Response> {
-    return execute(withQuery(new ServiceQueryResource(deps), { categoria }), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query('category') category: QueryValue): Promise<Response> {
+    return execute(withQuery(new ServiceQueryResource(deps), { category }), session);
   }
 
   @Post()
@@ -37,7 +37,7 @@ export class ServicesController {
     return execute(new ServiceCreateResource(deps).fields(body as ServiceCreate.Fields), session);
   }
 
-  @Patch('precos')
+  @Patch('prices')
   @Action(ServicePriceUpdate)
   prices(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
     // o corpo vai como veio (o Resource confere que é uma lista)

@@ -101,7 +101,7 @@ describe('pedido de compra', () => {
     expect(order.isNew).toBe(true);
     const picker = order.picker as ProductPickerScope;
     await picker.onSearch('');
-    expect(products.list).toHaveBeenLastCalledWith(queried({ fornecedor: 7 }));
+    expect(products.list).toHaveBeenLastCalledWith(queried({ supplier: 7 }));
     await picker.onPick(2);
     order.onSyncQuantity('3');
     await order.onAddItem();
@@ -116,7 +116,7 @@ describe('pedido de compra', () => {
     expect(api.createOrder).toHaveBeenCalledWith(
       expect.objectContaining({ pathParams: { id: 7 }, body: { unitId: 1, items: [{ productId: 2, quantity: 5, cost: 1200 }] } }),
     );
-    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, pedido: 9 }, body: { status: 'sent' } }));
+    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, orderId: 9 }, body: { status: 'sent' } }));
     expect(h.history.token).toBe('/loja/fornecedores/ficha/pedido?ffa=7&fpa=9');
     expect(order.status).toBe('sent');
     expect(order.editable).toBe(false);
@@ -136,7 +136,7 @@ describe('pedido de compra', () => {
     await order.onSave();
     await h.settle();
     expect(api.updateOrder).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 7, pedido: 5 }, body: { items: [{ productId: 1, quantity: 10, cost: 600 }] } }),
+      expect.objectContaining({ pathParams: { id: 7, orderId: 5 }, body: { items: [{ productId: 1, quantity: 10, cost: 600 }] } }),
     );
     await order.onClose();
     await h.settle();

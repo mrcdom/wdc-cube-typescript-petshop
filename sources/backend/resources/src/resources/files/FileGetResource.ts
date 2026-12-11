@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /arquivos/:id` no servidor: o conteúdo como `RestBinary` (o `encode` da ação põe os cabeçalhos de exibição).
+ * `GET /files/:id` no servidor: o conteúdo como `RestBinary` (o `encode` da ação põe os cabeçalhos de exibição).
  */
 import { FileGet } from 'petshop-shared-api';
 import { fail, pathId, type ResourceDeps } from '../../rest/resource';

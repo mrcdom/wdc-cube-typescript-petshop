@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /vendas` — abre um rascunho (o carrinho do PDV) numa unidade do usuário. 201 com a venda.
+ * `POST /sales` — abre um rascunho (o carrinho do PDV) numa unidade do usuário. 201 com a venda.
  *
  *   const { sale } = await new SaleCreate().unit(1).customer(null).run(session);
  */
@@ -12,7 +12,7 @@ import { SaleErrors, type SaleDetail } from './sale_types';
 
 /** Abre um rascunho. */
 export class SaleCreate extends RestAction<SaleCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/vendas' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/sales' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** A unidade. */

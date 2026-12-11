@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/caixas` (assunto `cash`): o caixa do dia — abrir, movimentos (sangria, suprimento) e fechamento.
+ * `/cash-registers` (assunto `cash`): o caixa do dia — abrir, movimentos (sangria, suprimento) e fechamento.
  */
 import { Body, Controller, Get, Module, Param, Post, Query } from '@nestjs/common';
 import { CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterGet, CashRegisterQuery } from 'petshop-shared-api';
@@ -17,7 +17,7 @@ import {
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('caixas')
+@Controller('cash-registers')
 export class CashController {
   @Get()
   @Action(CashRegisterQuery)
@@ -37,13 +37,13 @@ export class CashController {
     return execute(new CashRegisterCreateResource(deps).fields(body as CashRegisterCreate.Fields), session);
   }
 
-  @Post(':id/movimentos')
+  @Post(':id/movements')
   @Action(CashMovementCreate)
   move(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
     return execute(new CashMovementCreateResource(deps).id(id).fields(body as CashMovementCreate.Fields), session);
   }
 
-  @Post(':id/fechamento')
+  @Post(':id/closing')
   @Action(CashRegisterClose)
   close(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
     return execute(new CashRegisterCloseResource(deps).id(id).fields(body as CashRegisterClose.Fields), session);

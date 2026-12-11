@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `pets` (recursos `/pets` — vacinas, prontuário, fotos, genealogia — e a taxonomia `/especies`, `/racas`):
+ * Assunto `pets` (recursos `/pets` — vacinas, prontuário, fotos, genealogia — e a taxonomia `/species`, `/breeds`):
  * as entidades, as linhas da API, o que se grava e os erros comuns às ações do assunto.
  */
 import { restError, RestErrors } from '../rest_error';
@@ -78,10 +78,10 @@ export type PetRow = Pet & {
 /** Anotação do prontuário com o nome de quem escreveu. */
 export type MedicalNoteRow = MedicalNote & { vetName: string };
 
-/** Espécie com as contagens (`/especies`). */
+/** Espécie com as contagens (`/species`). */
 export type SpeciesRow = Species & { breedCount: number; petCount: number };
 
-/** Raça com a contagem de pets (`/racas`). */
+/** Raça com a contagem de pets (`/breeds`). */
 export type BreedRow = Breed & { petCount: number };
 
 /** Nó da genealogia (até 3 gerações acima). */

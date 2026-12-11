@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /tarefas/:id` no servidor: o andamento pelo relógio do servidor; ao terminar, o resultado ou o erro (traduzido).
+ * `GET /tasks/:id` no servidor: o andamento pelo relógio do servidor; ao terminar, o resultado ou o erro (traduzido).
  */
 import { TaskGet, type TaskStatus } from 'petshop-shared-api';
 import { fail, type ResourceDeps } from '../../rest/resource';

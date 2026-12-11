@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /agenda/:id` no servidor.
+ * `GET /visits/:id` no servidor.
  */
 import { VisitGet } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';

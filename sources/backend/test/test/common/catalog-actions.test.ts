@@ -148,7 +148,7 @@ describe('catalog por ações', () => {
     const csv = 'nome;categoria;preco\nPetisco importado;999999;10,00\n';
     const { status, taskId } = await new ProductImport().file(new Blob([csv], { type: 'text/csv' }), 'produtos.csv').run(ana);
     expect(status).toBe(202);
-    const response = await fetch(`${BASE}/tarefas/${taskId}`, { headers: { Authorization: `Bearer ${ana.token}` } });
+    const response = await fetch(`${BASE}/tasks/${taskId}`, { headers: { Authorization: `Bearer ${ana.token}` } });
     const task = (await response.json()) as TaskStatus<ImportResult>;
     expect(task.kind).toBe('product_import');
     const empty = await failureOf(new ProductImport().file(new Blob([''], { type: 'text/csv' }), 'vazio.csv').run(ana));
@@ -163,7 +163,7 @@ describe('catalog por ações', () => {
     const ana = await signIn();
     const csv = 'nome;categoria;preco\nPetisco cru;999999;10,00\n';
     for (const type of [undefined, 'application/octet-stream', 'application/json']) {
-      const response = await fetch(`${BASE}/produtos/importar`, {
+      const response = await fetch(`${BASE}/products/import`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${ana.token}`, ...(type && { 'Content-Type': type }) },
         body: new TextEncoder().encode(csv),

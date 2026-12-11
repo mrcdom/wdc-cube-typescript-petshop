@@ -30,7 +30,7 @@ export {
   VisitUpdateResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador (`/agenda/livres` antes de `/agenda/:id`). */
+/** Os Resources do assunto, na ordem de busca do roteador (`/visits/free-slots` antes de `/visits/:id`). */
 export const SCHEDULE_RESOURCES: readonly ResourceClass[] = [
   VisitQueryResource,
   FreeSlotQueryResource,

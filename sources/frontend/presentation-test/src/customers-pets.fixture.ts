@@ -43,9 +43,9 @@ class MemoryStorage {
 /** A API em processo, com a contagem das chamadas por caminho (sem a consulta). */
 export interface InProcessApi {
   readonly api: PetshopApi;
-  /** Chamadas feitas: `GET /tutores`, `PUT /pets/12`... */
+  /** Chamadas feitas: `GET /customers`, `PUT /pets/12`... */
   readonly calls: string[];
-  /** Quantas chamadas com este começo (`GET /tutores?`, `GET /tutores/7/pets`). */
+  /** Quantas chamadas com este começo (`GET /customers?`, `GET /customers/7/pets`). */
   count(prefix: string): number;
   /** Login de verdade na API; devolve a sessão (com o token já guardado no cliente). */
   signIn(login?: string): Promise<Session>;
@@ -84,7 +84,7 @@ export function useInProcessApi(fresh = false): InProcessApi {
     count: (prefix) => calls.filter((call) => call.startsWith(prefix)).length,
     async signIn(login = 'ana') {
       const response = await api.handle(
-        new Request(`${BASE}/sessao`, {
+        new Request(`${BASE}/session`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ login, password: DEMO_PASSWORD }),

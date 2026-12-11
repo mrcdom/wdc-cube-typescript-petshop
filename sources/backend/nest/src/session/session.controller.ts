@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/sessao` (assunto `session`): entrar, a sessão do token, sair e recuperar a senha. Cada método instancia o
+ * `/session` (assunto `session`): entrar, a sessão do token, sair e recuperar a senha. Cada método instancia o
  * Resource do núcleo com as dependências, passa o que veio no pedido pela forma fluente da ação e devolve o Outcome
  * como resposta (`execute`). Perfis e rota pública vêm da ação (`@Action`).
  */
@@ -17,7 +17,7 @@ import {
 } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute } from '../actions';
 
-@Controller('sessao')
+@Controller('session')
 export class SessionController {
   @Post()
   @Action(SessionCreate)
@@ -38,7 +38,7 @@ export class SessionController {
     return execute(new SessionDeleteResource(deps), session);
   }
 
-  @Post('recuperar')
+  @Post('recover')
   @Action(SessionRecover)
   recover(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
     return execute(new SessionRecoverResource(deps).fields(body as SessionRecover.Fields), session);

@@ -18,7 +18,7 @@ import type { CompiledRoute, Ctx } from './route';
 import { userIdOfToken } from './resources/session/credentials';
 import { localNow } from 'petshop-backend-domain/util/dates';
 
-/** Tarefa lenta, acompanhada por `GET /tarefas/:id`. */
+/** Tarefa lenta, acompanhada por `GET /tasks/:id`. */
 export interface Task {
   id: number;
   kind: string;
@@ -90,7 +90,7 @@ export class Server {
     return { locale: i18n.locale, today: () => this.today(), now: () => this.now(), user };
   }
 
-  /** Atende um pedido cujo caminho já é relativo à base da API (`/tutores?...`). */
+  /** Atende um pedido cujo caminho já é relativo à base da API (`/customers?...`). */
   async dispatch(request: Request, path: string): Promise<Response> {
     // o idioma das mensagens e documentos: o pedido escolhe pelo `Accept-Language`
     const i18n = Translator.of(negotiate(request.headers.get('Accept-Language')));

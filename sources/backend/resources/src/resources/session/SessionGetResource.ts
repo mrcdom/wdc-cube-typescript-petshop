@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /sessao` no servidor: a sessão do token (o usuário já foi validado pelo roteador ou pela guarda).
+ * `GET /session` no servidor: a sessão do token (o usuário já foi validado pelo roteador ou pela guarda).
  */
 import { SessionGet } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';

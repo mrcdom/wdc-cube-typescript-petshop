@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /tutores/:id/historico` — atendimentos e compras do tutor (até 100 de cada, mais recentes primeiro).
+ * `GET /customers/:id/history` — atendimentos e compras do tutor (até 100 de cada, mais recentes primeiro).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -11,7 +11,7 @@ import { CustomerErrors, type CustomerHistory } from './customer_types';
 export class CustomerHistoryGet extends RestAction<CustomerHistoryGet.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
-    path: '/tutores/:id/historico',
+    path: '/customers/:id/history',
   };
 
   /** O tutor. */

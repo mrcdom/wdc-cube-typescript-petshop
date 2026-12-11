@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /fornecedores/:id/pedidos` — os pedidos de compra do fornecedor, do mais novo ao mais antigo, com os nomes
+ * `GET /suppliers/:id/purchase-orders` — os pedidos de compra do fornecedor, do mais novo ao mais antigo, com os nomes
  * dos produtos e o total.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import { SupplierErrors, type OrderRow } from './supplier_types';
 
 /** Os pedidos de um fornecedor. */
 export class PurchaseOrderQuery extends RestAction<PurchaseOrderQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/fornecedores/:id/pedidos' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/suppliers/:id/purchase-orders' };
 
   /** O fornecedor. */
   supplier(id: number): this {

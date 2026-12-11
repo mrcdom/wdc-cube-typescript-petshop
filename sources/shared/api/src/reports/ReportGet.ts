@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /relatorios/:nome` — um relatório da unidade (ou da rede) no período. A forma (tabela, árvore ou grafo)
+ * `GET /reports/:name` — um relatório da unidade (ou da rede) no período. A forma (tabela, árvore ou grafo)
  * depende do relatório.
  *
  *   const { report } = await new ReportGet().name('catalog').unit(1).period('30d').run(session);
@@ -12,23 +12,23 @@ import { ReportErrors, type ReportData, type ReportName, type ReportPeriod } fro
 
 /** Um relatório. */
 export class ReportGet extends RestAction<ReportGet.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/relatorios/:nome' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/reports/:name' };
 
   /** O relatório. */
   name(name: ReportName): this {
-    this.pathParams['nome'] = name;
+    this.pathParams['name'] = name;
     return this;
   }
 
   /** A unidade (`null`: todas as do usuário, a rede). */
   unit(unitId: number | null): this {
-    this.queryParams['unidade'] = unitId ?? undefined;
+    this.queryParams['unit'] = unitId ?? undefined;
     return this;
   }
 
   /** O período. */
   period(period: ReportPeriod): this {
-    this.queryParams['periodo'] = period;
+    this.queryParams['period'] = period;
     return this;
   }
 

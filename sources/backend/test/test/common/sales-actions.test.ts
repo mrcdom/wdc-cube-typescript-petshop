@@ -72,7 +72,7 @@ describe('sales por ações', () => {
 
     const { sale: cart } = await new SaleGet().id(id).run(session);
     expect(cart.id).toBe(id);
-    const services = (await (await fetch(`${BASE}/servicos`, { headers: { Authorization: `Bearer ${session.token}` } })).json()) as { id: number }[];
+    const services = (await (await fetch(`${BASE}/services`, { headers: { Authorization: `Bearer ${session.token}` } })).json()) as { id: number }[];
     const { sale: filled } = await new SaleUpdate()
       .id(id)
       .items([{ kind: 'service', refId: services[0]!.id, quantity: 1, discount: 0 }])

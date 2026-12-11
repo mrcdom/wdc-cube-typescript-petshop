@@ -23,7 +23,7 @@
  * - **Índices** nos campos que os critérios filtram.
  * - **Arquivos:** o registro em `arquivos`, o conteúdo em `arquivos_conteudo` (`bytea`).
  * - **Controle da demonstração:** `demo_meta` (âncora, versão da semente, configuração) e `demo_change` (as linhas
- *   alteradas depois da carga, por coleção e chave: o "tamanho do diário" de `/_demo/estado`), mantida por gatilhos
+ *   alteradas depois da carga, por coleção e chave: o "tamanho do diário" de `/_demo/state`), mantida por gatilhos
  *   de comando (com tabelas de transição) que se calam durante a carga (`petshop.seeding = on`).
  */
 import type { SqlExecutor } from 'wdc-framework-sql';

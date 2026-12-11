@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PATCH /agenda/:id` — remarca (início, profissional, serviços: só agendado ou confirmado; a remarcação entra na
+ * `PATCH /visits/:id` — remarca (início, profissional, serviços: só agendado ou confirmado; a remarcação entra na
  * linha do tempo) e grava as observações. Só os campos dados.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import { ScheduleErrors, type VisitRow } from './schedule_types';
 
 /** Remarca um atendimento ou grava as observações. */
 export class VisitUpdate extends RestAction<VisitUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PATCH', path: '/agenda/:id' };
+  static override readonly route: RestRoute = { method: 'PATCH', path: '/visits/:id' };
 
   /** O atendimento. */
   id(id: number): this {

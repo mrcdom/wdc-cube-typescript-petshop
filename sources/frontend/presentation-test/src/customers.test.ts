@@ -135,7 +135,7 @@ describe('lista de tutores', () => {
     const h = await startWithApi('/loja/tutores/lista?cla=lima', server);
     const list = listOf(h);
     const rows = list.rows;
-    const loads = server.count('GET /tutores?');
+    const loads = server.count('GET /customers?');
     await list.onNew();
     await drain(h);
     expect(h.history.token).toBe('/loja/tutores/lista/novo?cla=lima');
@@ -144,7 +144,7 @@ describe('lista de tutores', () => {
     await drain(h);
     expect(h.history.token).toBe('/loja/tutores/lista?cla=lima');
     expect(h.scope.dialog).toBeUndefined();
-    expect(server.count('GET /tutores?')).toBe(loads);
+    expect(server.count('GET /customers?')).toBe(loads);
     expect(listOf(h)).toBe(list);
     expect(list.rows).toBe(rows);
     h.release();

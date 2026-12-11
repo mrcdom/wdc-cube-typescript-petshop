@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/tarefas` (assunto `demo`; ver `demo.module.ts`).
+ * `/tasks` (assunto `demo`; ver `demo.module.ts`).
  */
 import { Controller, Get, Param } from '@nestjs/common';
 import { TaskGet } from 'petshop-shared-api';
 import { TaskGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute } from '../actions';
 
-@Controller('tarefas')
+@Controller('tasks')
 export class TasksController {
   @Get(':id')
   @Action(TaskGet)

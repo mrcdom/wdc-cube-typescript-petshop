@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /fornecedores` — inclui um fornecedor (CNPJ válido e único). Só gerentes. 201 com a linha do fornecedor.
+ * `POST /suppliers` — inclui um fornecedor (CNPJ válido e único). Só gerentes. 201 com a linha do fornecedor.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -10,7 +10,7 @@ import { SupplierErrors, type SupplierDraft, type SupplierRow } from './supplier
 
 /** Inclui um fornecedor. */
 export class SupplierCreate extends RestAction<SupplierCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/fornecedores' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/suppliers' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos do fornecedor (substitui o corpo). */

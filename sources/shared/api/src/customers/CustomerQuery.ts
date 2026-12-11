@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /tutores` — página de tutores, com busca (nome, CPF, e-mail, telefone), situação e unidade.
+ * `GET /customers` — página de tutores, com busca (nome, CPF, e-mail, telefone), situação e unidade.
  *
  *   const { page } = await new CustomerQuery().search('silva').size(25).sort([{ field: 'name', desc: false }]).run(session);
  */
@@ -15,7 +15,7 @@ import { sortQuery } from './sort_query';
 export class CustomerQuery extends RestAction<CustomerQuery.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
-    path: '/tutores',
+    path: '/customers',
   };
 
   /** Busca: todas as palavras no nome, CPF, e-mail ou telefones. */
@@ -26,13 +26,13 @@ export class CustomerQuery extends RestAction<CustomerQuery.Outcome> {
 
   /** Só os da situação. */
   situation(situation: CustomerSituation | undefined): this {
-    this.queryParams['situacao'] = situation;
+    this.queryParams['situation'] = situation;
     return this;
   }
 
   /** Só os da unidade. */
   unit(unit: number | undefined): this {
-    this.queryParams['unidade'] = unit;
+    this.queryParams['unit'] = unit;
     return this;
   }
 

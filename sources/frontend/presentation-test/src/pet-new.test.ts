@@ -84,12 +84,12 @@ describe('cadastrar pet', () => {
     expect(record.photoUrl).toBe(photos.photos[0]!.url);
 
     // voltar à ficha do tutor: sem recarregar os pets (já avisada)
-    const loads = server.count('GET /tutores/7/pets');
+    const loads = server.count('GET /customers/7/pets');
     await record.onBack();
     await drain(h);
     expect(h.history.token).toBe('/loja/tutores/ficha?cfa=7&cfb=pets');
     expect(detail.child).toBeUndefined();
-    expect(server.count('GET /tutores/7/pets')).toBe(loads);
+    expect(server.count('GET /customers/7/pets')).toBe(loads);
     h.release();
   });
 

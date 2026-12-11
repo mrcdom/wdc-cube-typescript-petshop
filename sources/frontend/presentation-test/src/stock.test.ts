@@ -23,7 +23,7 @@ describe('estoque', () => {
     const h = await start('/loja/estoque?esa=fornecedor&esb=1');
     const scope = screen(h);
     expect(scope).toBeInstanceOf(StockScope);
-    expect(api.levels).toHaveBeenCalledWith(queried({ unidade: 1 }));
+    expect(api.levels).toHaveBeenCalledWith(queried({ unit: 1 }));
     expect(scope.grouping).toEqual(['supplierName']);
     expect(scope.rows.map((r) => r.productId)).toEqual([2, 3]);
     expect(scope.productCount).toBe(3);
@@ -97,7 +97,7 @@ describe('estoque', () => {
     expect(dialog.product).toBeUndefined();
     const picker = dialog.picker as ProductPickerScope;
     await picker.onSearch('product');
-    expect(products.list).toHaveBeenLastCalledWith(queried({ q: 'product', page: 0, size: 25, unidade: 1 }));
+    expect(products.list).toHaveBeenLastCalledWith(queried({ q: 'product', page: 0, size: 25, unit: 1 }));
     expect(plain(picker.options[0]!.label)).toBe('PC-00001 · Produto 1 · R$ 10,00 · 10 un.');
     await picker.onPick(1);
     await h.settle();
@@ -115,7 +115,7 @@ describe('estoque', () => {
     const h = await start('/loja/estoque/inventario?eia=2');
     const dialog = h.scope.dialog as StockCountScope;
     expect(dialog.categories.map((c) => c.label)).toEqual(['Rações (3)']);
-    expect(stock.levels).toHaveBeenCalledWith(queried({ unidade: 1, categoria: 2 }));
+    expect(stock.levels).toHaveBeenCalledWith(queried({ unit: 1, category: 2 }));
     expect(dialog.summary).toBe('0 de 3 contados · 0 divergências');
     await dialog.onCount(2, 5);
     await dialog.onFillExpected();

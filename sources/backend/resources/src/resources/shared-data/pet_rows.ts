@@ -34,7 +34,7 @@ export async function petRows(data: PetshopData, pets: readonly Pet[]): Promise<
 
 /** Endereço da foto principal (enviada) ou do retrato gerado. */
 export function petPhotoUrl(pet: Pet): string {
-  return pet.mainPhotoId ? `arquivos/${pet.mainPhotoId}` : `img/pet/${pet.id}.svg`;
+  return pet.mainPhotoId ? `files/${pet.mainPhotoId}` : `img/pet/${pet.id}.svg`;
 }
 
 /** Linha de pet. */

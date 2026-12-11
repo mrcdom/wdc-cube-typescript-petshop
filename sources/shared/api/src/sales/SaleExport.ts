@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /vendas/exportacao` — todas as vendas da consulta (até o teto da API), ordenadas, para a apresentação montar o
+ * `GET /sales/export` — todas as vendas da consulta (até o teto da API), ordenadas, para a apresentação montar o
  * CSV. Mesmos filtros e ordem da lista, sem página. Responde JSON (como antes): o CSV é montado no cliente.
  */
 import { RestAction } from '../rest_action';
@@ -10,48 +10,48 @@ import { SaleErrors, type PaymentMethod, type SalePeriod, type SaleStatus, type 
 
 /** Todas as vendas da consulta. */
 export class SaleExport extends RestAction<SaleExport.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/vendas/exportacao' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/sales/export' };
 
   /** Unidade (`unidade`); ausente: todas as do usuário. */
   unit(unitId: number | undefined): this {
-    this.queryParams['unidade'] = unitId;
+    this.queryParams['unit'] = unitId;
     return this;
   }
 
   /** Período terminando hoje (`periodo`). */
   period(period: SalePeriod | undefined): this {
-    this.queryParams['periodo'] = period;
+    this.queryParams['period'] = period;
     return this;
   }
 
   /** Intervalo de datas (`de`/`ate`, inclusive); `de` prevalece sobre o período. */
   between(from: string | undefined, to: string | undefined): this {
-    this.queryParams['de'] = from;
-    this.queryParams['ate'] = to;
+    this.queryParams['from'] = from;
+    this.queryParams['to'] = to;
     return this;
   }
 
   /** Vendedor (`vendedor`). */
   seller(sellerId: number | undefined): this {
-    this.queryParams['vendedor'] = sellerId;
+    this.queryParams['seller'] = sellerId;
     return this;
   }
 
   /** Forma de pagamento (`forma`). */
   method(method: PaymentMethod | undefined): this {
-    this.queryParams['forma'] = method;
+    this.queryParams['method'] = method;
     return this;
   }
 
   /** Situação (`situacao`); ausente: todas menos os rascunhos. */
   saleStatus(status: SaleStatus | undefined): this {
-    this.queryParams['situacao'] = status;
+    this.queryParams['status'] = status;
     return this;
   }
 
   /** Cliente (`tutor`). */
   customer(customerId: number | undefined): this {
-    this.queryParams['tutor'] = customerId;
+    this.queryParams['customer'] = customerId;
     return this;
   }
 

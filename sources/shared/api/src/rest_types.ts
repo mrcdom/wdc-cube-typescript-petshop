@@ -11,7 +11,7 @@
 /** Métodos HTTP usados pela API. */
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-/** Rota de uma ação: método e caminho com parâmetros (`/usuarios/:id`), relativo à base da API. */
+/** Rota de uma ação: método e caminho com parâmetros (`/users/:id`), relativo à base da API. */
 export interface RestRoute {
   readonly method: HttpMethod;
   readonly path: string;
@@ -43,7 +43,7 @@ export interface Session {
 /** O pedido montado por uma ação, pronto para o `HttpClient`. */
 export interface RestRequest {
   readonly method: HttpMethod;
-  /** Caminho já preenchido e com a consulta (`/usuarios/7`, `/tutores?busca=ana`). */
+  /** Caminho já preenchido e com a consulta (`/users/7`, `/customers?q=ana`). */
   readonly path: string;
   /** Corpo: JSON (qualquer valor) ou `FormData` (envio de arquivos). */
   readonly body?: unknown;
@@ -135,7 +135,7 @@ export interface Page<T> {
 
 // :: Tarefas lentas
 
-/** Andamento de uma tarefa lenta do servidor (`/tarefas/:id`). */
+/** Andamento de uma tarefa lenta do servidor (`/tasks/:id`). */
 export interface TaskStatus<T = unknown> {
   id: number;
   kind: string;

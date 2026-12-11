@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /estoque/movimentos` — os últimos 200 movimentos de uma unidade do usuário (de um produto, ou todos), do mais
+ * `GET /stock/movements` — os últimos 200 movimentos de uma unidade do usuário (de um produto, ou todos), do mais
  * novo ao mais antigo.
  */
 import { RestAction } from '../rest_action';
@@ -10,11 +10,11 @@ import { type StockMovement } from './stock_types';
 
 /** Os últimos movimentos de estoque. */
 export class StockMovementQuery extends RestAction<StockMovementQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/estoque/movimentos' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/stock/movements' };
 
   /** A unidade (do usuário). */
   unit(unit: number | undefined): this {
-    this.queryParams['unidade'] = unit;
+    this.queryParams['unit'] = unit;
     return this;
   }
 

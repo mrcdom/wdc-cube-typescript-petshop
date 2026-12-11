@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `session` (recurso `/sessao`): quem entrou, com que perfil e em quais unidades, e os erros comuns às
+ * Assunto `session` (recurso `/session`): quem entrou, com que perfil e em quais unidades, e os erros comuns às
  * ações do assunto. Carregada no login e na volta ao aplicativo (F5), pelo presenter da aplicação (regra 15).
  *
  * Não confundir `UserSession` (o que a API devolve ao entrar: token, usuário, unidades) com `Session` de

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /usuarios/:id` no servidor.
+ * `GET /users/:id` no servidor.
  */
 import { UserGet } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';

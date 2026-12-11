@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /pets/:id/fotos` no servidor: o pet (404), as imagens do campo `file` guardadas como em `/arquivos`; a primeira vira a principal se não houver. 201.
+ * `POST /pets/:id/photos` no servidor: o pet (404), as imagens do campo `file` guardadas como em `/files`; a primeira vira a principal se não houver. 201.
  */
 import { PetPhotoCreate } from 'petshop-shared-api';
 import { formBody, pathId, type ResourceDeps } from '../../rest/resource';

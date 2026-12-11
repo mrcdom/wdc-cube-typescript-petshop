@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /servicos/:id` no servidor.
+ * `PUT /services/:id` no servidor.
  */
 import { ServiceUpdate } from 'petshop-shared-api';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';

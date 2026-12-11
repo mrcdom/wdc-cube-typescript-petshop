@@ -10,7 +10,7 @@ describe('latência e falhas simuladas', () => {
     const client = await signedIn(testApi(newStore(), { sleep }));
     await client.json('PUT', '/_demo/config', { latencyMin: 100, latencyMax: 300 });
     sleep.mockClear();
-    await client.json('GET', '/unidades');
+    await client.json('GET', '/units');
     expect(sleep).toHaveBeenCalledTimes(1);
     expect(sleep.mock.calls[0]![0]).toBeGreaterThanOrEqual(100);
     expect(sleep.mock.calls[0]![0]).toBeLessThanOrEqual(300);
@@ -20,7 +20,7 @@ describe('latência e falhas simuladas', () => {
     expect((await client.call('PUT', '/_demo/config', { latencyMax: 50 })).status).toBe(400);
 
     await client.json('PUT', '/_demo/config', { latencyMin: 0, latencyMax: 0, failRate: 1 });
-    const failed = await client.call('GET', '/unidades');
+    const failed = await client.call('GET', '/units');
     expect(failed.status).toBe(500);
     expect(((await failed.json()) as { code: string }).code).toBe('falha_simulada');
     expect((await client.json<{ failRate: number }>('GET', '/_demo/config')).failRate).toBe(1);

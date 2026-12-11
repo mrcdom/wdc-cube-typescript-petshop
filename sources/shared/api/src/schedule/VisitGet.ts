@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /agenda/:id` — um atendimento.
+ * `GET /visits/:id` — um atendimento.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -9,7 +9,7 @@ import { ScheduleErrors, type VisitRow } from './schedule_types';
 
 /** Um atendimento. */
 export class VisitGet extends RestAction<VisitGet.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/agenda/:id' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/visits/:id' };
 
   /** O atendimento. */
   id(id: number): this {

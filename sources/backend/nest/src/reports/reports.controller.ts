@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/relatorios` (assunto `reports`; ver `reports.module.ts`).
+ * `/reports` (assunto `reports`; ver `reports.module.ts`).
  */
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ReportGet, ReportQuery, type QueryValue, type ReportName } from 'petshop-shared-api';
@@ -10,7 +10,7 @@ import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 
 type RawQuery = Record<string, QueryValue>;
 
-@Controller('relatorios')
+@Controller('reports')
 export class ReportsController {
   @Get()
   @Action(ReportQuery)
@@ -18,9 +18,9 @@ export class ReportsController {
     return execute(new ReportQueryResource(), session);
   }
 
-  @Get(':nome')
+  @Get(':name')
   @Action(ReportGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('nome') name: string, @Query() query: RawQuery): Promise<Response> {
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('name') name: string, @Query() query: RawQuery): Promise<Response> {
     return execute(withQuery(new ReportGetResource(deps).name(name as ReportName), query), session);
   }
 }

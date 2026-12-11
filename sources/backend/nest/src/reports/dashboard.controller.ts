@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/painel` (assunto `reports`; ver `reports.module.ts`).
+ * `/dashboard` (assunto `reports`; ver `reports.module.ts`).
  */
 import { Controller, Get, Query } from '@nestjs/common';
 import { DashboardGet, type QueryValue } from 'petshop-shared-api';
@@ -10,7 +10,7 @@ import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 
 type RawQuery = Record<string, QueryValue>;
 
-@Controller('painel')
+@Controller('dashboard')
 export class DashboardController {
   @Get()
   @Action(DashboardGet)

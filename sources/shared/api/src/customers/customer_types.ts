@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `customers` (recursos `/tutores` e `/cep`): o tutor, a linha da lista, o histórico, o endereço de um CEP,
+ * Assunto `customers` (recursos `/customers` e `/cep`): o tutor, a linha da lista, o histórico, o endereço de um CEP,
  * os campos do cadastro e os erros comuns às ações do assunto.
  */
 import { restError, RestErrors } from '../rest_error';
@@ -36,7 +36,7 @@ export type CustomerRow = Customer & {
 };
 
 /**
- * Histórico do tutor (`/tutores/:id/historico`): atendimentos e compras, mais recentes primeiro (as linhas dos
+ * Histórico do tutor (`/customers/:id/history`): atendimentos e compras, mais recentes primeiro (as linhas dos
  * assuntos `schedule` e `sales`).
  */
 export interface CustomerHistory {

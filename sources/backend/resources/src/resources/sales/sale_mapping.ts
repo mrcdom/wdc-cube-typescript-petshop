@@ -108,18 +108,18 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
  * `sum` é o total das pagas, antes da busca.
  */
 export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{ rows: SaleSummary[]; sum: number }> {
-  const unitId = queryId(ctx, 'unidade');
+  const unitId = queryId(ctx, 'unit');
   if (unitId !== undefined) await assertUnit(caller, unitId);
   const units = unitId === undefined ? caller.user.unitIds : [unitId];
   const today = caller.data.context.now().slice(0, 10);
-  const period = queryChoice(ctx, 'periodo', SALE_PERIODS);
-  const from = queryDate(ctx, 'de') ?? (period ? periodStart(period, today) : undefined);
-  const to = queryDate(ctx, 'ate');
+  const period = queryChoice(ctx, 'period', SALE_PERIODS);
+  const from = queryDate(ctx, 'from') ?? (period ? periodStart(period, today) : undefined);
+  const to = queryDate(ctx, 'to');
   const toNext = to ? addDays(to, 1) : undefined;
-  const sellerId = queryId(ctx, 'vendedor');
-  const method = queryChoice(ctx, 'forma', PAYMENT_METHODS);
-  const status = queryChoice(ctx, 'situacao', ['draft', 'paid', 'cancelled'] as const);
-  const customerId = queryId(ctx, 'tutor');
+  const sellerId = queryId(ctx, 'seller');
+  const method = queryChoice(ctx, 'method', PAYMENT_METHODS);
+  const status = queryChoice(ctx, 'status', ['draft', 'paid', 'cancelled'] as const);
+  const customerId = queryId(ctx, 'customer');
   // uma consulta por unidade, na ordem das unidades (a mesma de antes, que desempata a ordenação)
   const filtered: Sale[] = [];
   for (const u of units) {

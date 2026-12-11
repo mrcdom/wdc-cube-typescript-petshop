@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /usuarios/:id` — altera um usuário. O gerente altera qualquer um (nome, perfil, unidades, senha); os demais,
+ * `PUT /users/:id` — altera um usuário. O gerente altera qualquer um (nome, perfil, unidades, senha); os demais,
  * só a si mesmos (nome e senha). Ninguém muda o próprio perfil. Devolve o usuário gravado.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import { UnitErrors, type User, type UserDraft } from './unit_types';
 
 /** Altera um usuário. */
 export class UserUpdate extends RestAction<UserUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PUT', path: '/usuarios/:id' };
+  static override readonly route: RestRoute = { method: 'PUT', path: '/users/:id' };
 
   /** O usuário. */
   id(id: number): this {

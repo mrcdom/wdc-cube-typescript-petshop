@@ -1,5 +1,5 @@
 /*
- * A situação do tutor como critério do repositório (`CustomerCriteria.situation` e a ordem por ela) e o `GET /tutores`
+ * A situação do tutor como critério do repositório (`CustomerCriteria.situation` e a ordem por ela) e o `GET /customers`
  * que a usa, conferidos contra a referência: a situação calculada no serviço (`customerRows`, com `lastActivity`)
  * para todos os tutores, filtrada, ordenada (`sortBy`: português, nulos por último, desempate pelo id) e paginada.
  */
@@ -118,33 +118,33 @@ describe('GET /tutores com a situação na consulta', () => {
     const client = await signedIn(testApi(store));
     const cases: { query: string; filter?: (r: CustomerRow) => boolean; sort?: string }[] = [
       { query: '' },
-      { query: 'situacao=debtor', filter: (r) => r.situation === 'debtor' },
-      { query: 'situacao=inactive&sort=name:asc&page=2', filter: (r) => r.situation === 'inactive' },
-      { query: 'situacao=active&unidade=2&sort=balance:asc', filter: (r) => r.situation === 'active' && r.unitId === 2, sort: 'balance:asc' },
+      { query: 'situation=debtor', filter: (r) => r.situation === 'debtor' },
+      { query: 'situation=inactive&sort=name:asc&page=2', filter: (r) => r.situation === 'inactive' },
+      { query: 'situation=active&unit=2&sort=balance:asc', filter: (r) => r.situation === 'active' && r.unitId === 2, sort: 'balance:asc' },
       { query: 'sort=situation:asc', sort: 'situation:asc' },
       { query: 'sort=situation:desc&page=3&size=50', sort: 'situation:desc' },
       { query: 'sort=situation:asc,name:desc&page=5', sort: 'situation:asc,name:desc' },
       { query: 'sort=createdAt:desc,situation:asc&size=100&page=7', sort: 'createdAt:desc,situation:asc' },
       { query: 'sort=petCount:desc,situation:asc&page=1', sort: 'petCount:desc,situation:asc' },
-      { query: 'situacao=active&sort=unitName:asc,cpf:desc', filter: (r) => r.situation === 'active', sort: 'unitName:asc,cpf:desc' },
+      { query: 'situation=active&sort=unitName:asc,cpf:desc', filter: (r) => r.situation === 'active', sort: 'unitName:asc,cpf:desc' },
       {
         query: 'q=silva&sort=situation:desc',
         filter: (r) => text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'),
         sort: 'situation:desc',
       },
       {
-        query: 'q=silva&situacao=inactive',
+        query: 'q=silva&situation=inactive',
         filter: (r) => r.situation === 'inactive' && text.normalize(`${r.name} ${r.cpf} ${r.email} ${r.phones.join(' ')}`).includes('silva'),
       },
-      { query: 'situacao=debtor&sort=balance:asc&page=999', filter: (r) => r.situation === 'debtor', sort: 'balance:asc' },
-      { query: 'situacao=debtor&unidade=4&sort=id:asc', filter: (r) => r.situation === 'debtor' && r.unitId === 4, sort: 'id:asc' },
+      { query: 'situation=debtor&sort=balance:asc&page=999', filter: (r) => r.situation === 'debtor', sort: 'balance:asc' },
+      { query: 'situation=debtor&unit=4&sort=id:asc', filter: (r) => r.situation === 'debtor' && r.unitId === 4, sort: 'id:asc' },
     ];
     for (const { query, filter, sort } of cases) {
       const params = new URLSearchParams(query);
       const size = Number(params.get('size') ?? 25);
       const all = sorted(filter ? rows.filter(filter) : rows, sort ?? 'name:asc');
       const page = Math.min(Number(params.get('page') ?? 0), Math.max(0, Math.ceil(all.length / size) - 1));
-      const got = await client.json<Page<CustomerRow>>('GET', `/tutores?${query}`);
+      const got = await client.json<Page<CustomerRow>>('GET', `/customers?${query}`);
       expect({ total: got.total, page: got.page, size: got.size }, query).toEqual({ total: all.length, page, size });
       expect(got.items, query).toEqual(all.slice(page * size, page * size + size));
     }

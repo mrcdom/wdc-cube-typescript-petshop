@@ -28,7 +28,7 @@ export interface Ctx {
 /** Uma rota. */
 export interface Route {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  /** Caminho com parâmetros: `/tutores/:id/pets`. */
+  /** Caminho com parâmetros: `/customers/:id/pets`. */
   path: string;
   /** Exige sessão (padrão: sim). */
   auth?: boolean;

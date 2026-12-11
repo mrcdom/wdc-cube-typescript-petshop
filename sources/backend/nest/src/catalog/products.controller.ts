@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/produtos` (assunto `catalog`; ver `catalog.module.ts`).
+ * `/products` (assunto `catalog`; ver `catalog.module.ts`).
  */
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate } from 'petshop-shared-api';
@@ -19,7 +19,7 @@ import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 import type { PetshopRequest } from '../request-context.middleware';
 
-@Controller('produtos')
+@Controller('products')
 export class ProductsController {
   @Get()
   @Action(ProductQuery)
@@ -27,7 +27,7 @@ export class ProductsController {
     return execute(withQuery(new ProductQueryResource(deps), query), session);
   }
 
-  @Post('importar')
+  @Post('import')
   @Action(ProductImport)
   import(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown, @Req() req: PetshopRequest): Promise<Response> {
     const resource = new ProductImportResource(deps);

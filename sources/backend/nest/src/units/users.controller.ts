@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/usuarios` (assunto `units`; ver `units.module.ts`).
+ * `/users` (assunto `units`; ver `units.module.ts`).
  */
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { UserCreate, UserDelete, UserGet, UserQuery, UserUpdate } from 'petshop-shared-api';
@@ -17,7 +17,7 @@ import {
 import { Action, CurrentSession, Deps, execute } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('usuarios')
+@Controller('users')
 export class UsersController {
   @Get()
   @Action(UserQuery)

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `DELETE /usuarios/:id` no servidor: exclui um usuário sem atendimentos futuros, nunca a si mesmo; a senha
+ * `DELETE /users/:id` no servidor: exclui um usuário sem atendimentos futuros, nunca a si mesmo; a senha
  * trocada vai junto.
  */
 import { UserDelete } from 'petshop-shared-api';

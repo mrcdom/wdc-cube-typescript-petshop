@@ -28,7 +28,7 @@ const full = (id: number, status: Campaign['status'] = 'draft'): Campaign => {
 
 async function start(location: string) {
   const list = mockAction(CampaignQuery, (action) => {
-    const status = action.queryParams['situacao'];
+    const status = action.queryParams['status'];
     return { campaigns: [summary(1), summary(2, 'sent')].filter((c) => !status || c.status === status) };
   });
   const get = mockAction(CampaignGet, (action) => {
@@ -72,7 +72,7 @@ describe('campanhas', () => {
   it('lista: filtro no endereço, linhas com público em palavras', async () => {
     const { h, list, screen } = await start('/loja/campanhas?cma=sent');
     expect(h.history.token).toBe('/loja/campanhas?cma=sent');
-    expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { situacao: 'sent' } }));
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { status: 'sent' } }));
     const row = screen().rows[0]!;
     expect(row.title).toBe('Campanha 2');
     expect(row.audience).toBe('Gatos · só quem aceita e-mail');

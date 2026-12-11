@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /tutores` — cadastra um tutor (CPF válido e único, ao menos um telefone). 201 com a linha do tutor.
+ * `POST /customers` — cadastra um tutor (CPF válido e único, ao menos um telefone). 201 com a linha do tutor.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -12,7 +12,7 @@ import { CustomerErrors, type CustomerFields, type CustomerRow } from './custome
 export class CustomerCreate extends RestAction<CustomerCreate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'POST',
-    path: '/tutores',
+    path: '/customers',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 

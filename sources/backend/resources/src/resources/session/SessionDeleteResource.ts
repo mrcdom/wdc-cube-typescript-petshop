@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `DELETE /sessao` no servidor: o token é sem estado, então não há o que apagar; só confirma (204).
+ * `DELETE /session` no servidor: o token é sem estado, então não há o que apagar; só confirma (204).
  */
 import { SessionDelete } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';

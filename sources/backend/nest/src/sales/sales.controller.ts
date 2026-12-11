@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/vendas` (assunto `sales`): lista, exportação, rascunho do PDV, pagamento (tarefa) e recibo (arquivo). Cada método
+ * `/sales` (assunto `sales`): lista, exportação, rascunho do PDV, pagamento (tarefa) e recibo (arquivo). Cada método
  * instancia o Resource do núcleo, passa caminho, consulta e corpo pela ação e devolve o Outcome (`execute`).
  */
 import { Body, Controller, Get, Module, Param, Patch, Post, Query } from '@nestjs/common';
@@ -20,7 +20,7 @@ import {
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('vendas')
+@Controller('sales')
 export class SalesController {
   @Get()
   @Action(SaleQuery)
@@ -28,7 +28,7 @@ export class SalesController {
     return execute(withQuery(new SaleQueryResource(deps), query), session);
   }
 
-  @Get('exportacao')
+  @Get('export')
   @Action(SaleExport)
   exportRows(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
     return execute(withQuery(new SaleExportResource(deps), query), session);
@@ -52,13 +52,13 @@ export class SalesController {
     return execute(new SaleUpdateResource(deps).id(id).changes(body as SaleUpdate.Fields), session);
   }
 
-  @Post(':id/pagamentos')
+  @Post(':id/payments')
   @Action(PaymentAuthorize)
   pay(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
     return execute(new PaymentAuthorizeResource(deps).id(id).fields(body as PaymentAuthorize.Fields), session);
   }
 
-  @Get(':id/recibo')
+  @Get(':id/receipt')
   @Action(SaleReceiptGet)
   receipt(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
     return execute(new SaleReceiptGetResource(deps).id(id), session);

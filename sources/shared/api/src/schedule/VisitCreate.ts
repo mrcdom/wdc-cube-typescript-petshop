@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /agenda` — agenda um atendimento (profissional, horário de funcionamento e conflito conferidos). Gerente,
+ * `POST /visits` — agenda um atendimento (profissional, horário de funcionamento e conflito conferidos). Gerente,
  * recepção e veterinário. 201 com a linha do atendimento.
  */
 import { RestAction } from '../rest_action';
@@ -11,7 +11,7 @@ import { ScheduleErrors, type NewVisit, type VisitRow } from './schedule_types';
 
 /** Agenda um atendimento. */
 export class VisitCreate extends RestAction<VisitCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/agenda' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/visits' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 
   /** O pedido de agendamento; substitui o corpo. */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /usuarios/:id` no servidor: o gerente altera qualquer um (nome, perfil, unidades, senha); os demais, só a si
+ * `PUT /users/:id` no servidor: o gerente altera qualquer um (nome, perfil, unidades, senha); os demais, só a si
  * mesmos (nome e senha). A regra de quem altera quem depende dos dados (o alvo), então fica aqui, não nos perfis
  * da ação.
  */

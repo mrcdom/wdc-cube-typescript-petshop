@@ -20,11 +20,11 @@ import {
 import { Action, CurrentSession, Deps, execute } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('campanhas')
+@Controller('campaigns')
 export class CampaignsController {
   @Get()
   @Action(CampaignQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query('situacao') status: string | undefined): Promise<Response> {
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query('status') status: string | undefined): Promise<Response> {
     // a situação vai como veio (o Resource confere a escolha)
     return execute(new CampaignQueryResource(deps).status(status as CampaignStatus | undefined), session);
   }
@@ -53,7 +53,7 @@ export class CampaignsController {
     return execute(new CampaignDeleteResource(deps).id(id), session);
   }
 
-  @Post(':id/publico')
+  @Post(':id/audience')
   @Action(CampaignAudience)
   audience(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
     return execute(new CampaignAudienceResource(deps).id(id).fields(body as CampaignAudience.Fields), session);

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /vendas/:id` no servidor.
+ * `GET /sales/:id` no servidor.
  */
 import { SaleGet } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';

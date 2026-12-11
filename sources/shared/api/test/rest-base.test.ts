@@ -34,7 +34,7 @@ class ThingQuery extends RestAction<ThingQuery.Outcome> {
   }
 
   search(text: string | undefined): this {
-    this.queryParams['busca'] = text;
+    this.queryParams['q'] = text;
     return this;
   }
 
@@ -105,11 +105,11 @@ describe('montagem do pedido', () => {
 
   it('corpo montado campo a campo pelos métodos fluentes', () => {
     const request = new UnitUpdate().id(3).name('Centro').monthlyGoal(100).request();
-    expect(request).toEqual({ method: 'PUT', path: '/unidades/3', body: { name: 'Centro', monthlyGoal: 100 }, accept: 'json' });
+    expect(request).toEqual({ method: 'PUT', path: '/units/3', body: { name: 'Centro', monthlyGoal: 100 }, accept: 'json' });
   });
 
   it('rota e perfis são estáticos da ação', () => {
-    expect(UnitUpdate.route).toEqual({ method: 'PUT', path: '/unidades/:id' });
+    expect(UnitUpdate.route).toEqual({ method: 'PUT', path: '/units/:id' });
     expect(UnitUpdate.profiles).toEqual(['manager']);
     expect(SessionCreate.profiles).toBe('public');
     expect(UserGet.profiles).toBeUndefined();
@@ -125,7 +125,7 @@ describe('envio e Outcome', () => {
   it('a sessão vira cabeçalhos; o Outcome traz estado, tempo e o campo que veio em cabeçalho', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify(['a', 'b']), { status: 200, headers: { 'X-Total-Count': '42' } }));
     const outcome = await new ThingQuery().kind('k').search('ana').run({ token: 'tok', locale: 'it-IT', baseUrl: 'http://x/api' });
-    expect(calls[0]!.url).toBe('http://x/api/coisas/k?busca=ana');
+    expect(calls[0]!.url).toBe('http://x/api/coisas/k?q=ana');
     expect(calls[0]!.init.headers).toMatchObject({ Authorization: 'Bearer tok', 'Accept-Language': 'it-IT', Accept: 'application/json' });
     expect(outcome.items).toEqual(['a', 'b']);
     expect(outcome.total).toBe(42);
@@ -137,7 +137,7 @@ describe('envio e Outcome', () => {
     const calls = stubFetch(() => new Response(JSON.stringify({ token: 't', user: {}, units: [] })));
     const { session } = await new SessionCreate().login('ana').password('petshop').run({});
     expect(session.token).toBe('t');
-    expect(calls[0]!.url).toBe('/api/sessao');
+    expect(calls[0]!.url).toBe('/api/session');
     expect(calls[0]!.init.body).toBe('{"login":"ana","password":"petshop"}');
     expect(calls[0]!.init.headers).toEqual({ Accept: 'application/json', 'Content-Type': 'application/json' });
   });
@@ -234,8 +234,8 @@ describe('RestBinary', () => {
 
 describe('ação de endereço (RestUrlAction)', () => {
   it('url() monta o endereço com a base da sessão ou do HttpClient, sem token; run não existe no cliente', async () => {
-    expect(new FileGet().id(9).url({ baseUrl: 'https://x/api', token: 'segredo' })).toBe('https://x/api/arquivos/9');
-    expect(new FileGet().id(9).url({})).toBe('/api/arquivos/9');
+    expect(new FileGet().id(9).url({ baseUrl: 'https://x/api', token: 'segredo' })).toBe('https://x/api/files/9');
+    expect(new FileGet().id(9).url({})).toBe('/api/files/9');
     expect(FileGet.prototype).toBeInstanceOf(RestUrlAction);
     expect(FileGet.profiles).toBe('public');
     expect(FileGet.simulated).toBe(false);

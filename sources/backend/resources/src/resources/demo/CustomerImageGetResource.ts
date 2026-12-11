@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /img/tutor/:file` no servidor: as iniciais do nome e uma cor pelo id.
+ * `GET /img/customer/:file` no servidor: as iniciais do nome e uma cor pelo id.
  */
 import { CustomerImageGet } from 'petshop-shared-api';
 import { avatarSvg } from '../../images/svg';

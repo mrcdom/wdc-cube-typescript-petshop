@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `campaigns` (recurso `/campanhas`): a campanha de e-mail marketing, a linha da lista, a prévia do
+ * Assunto `campaigns` (recurso `/campaigns`): a campanha de e-mail marketing, a linha da lista, a prévia do
  * público, o que se grava e os erros do assunto.
  */
 import type { CustomerRow } from '../customers/customer_types';
@@ -26,7 +26,7 @@ export interface Campaign {
 /** Linha da lista. */
 export type CampaignSummary = Omit<Campaign, 'recipientIds'> & { recipientCount: number; bannerUrl: string | null };
 
-/** Prévia do público de um filtro (`POST /campanhas/:id/publico`): o total e uma amostra de tutores (a linha da lista). */
+/** Prévia do público de um filtro (`POST /campaigns/:id/audience`): o total e uma amostra de tutores (a linha da lista). */
 export interface AudiencePreview {
   audienceFilter: string;
   total: number;

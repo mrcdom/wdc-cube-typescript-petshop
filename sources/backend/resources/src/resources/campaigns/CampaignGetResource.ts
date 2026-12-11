@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /campanhas/:id` no servidor.
+ * `GET /campaigns/:id` no servidor.
  */
 import { CampaignGet } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';

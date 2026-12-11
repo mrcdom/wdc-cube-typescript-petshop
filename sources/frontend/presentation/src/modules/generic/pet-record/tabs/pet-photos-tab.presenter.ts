@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Aba "Fotos" da ficha do pet: enviar fotos (`POST /pets/:id/fotos`) e escolher a principal, que é a
+ * Aba "Fotos" da ficha do pet: enviar fotos (`POST /pets/:id/photos`) e escolher a principal, que é a
  * do cabeçalho, dos cartões e da agenda.
  */
 import { t } from '../../../../i18n/i18n';

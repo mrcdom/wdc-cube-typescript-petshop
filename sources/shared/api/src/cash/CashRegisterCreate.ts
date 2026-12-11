@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /caixas` — abre o caixa de hoje numa unidade do usuário, com o valor de abertura. 201 com o caixa.
+ * `POST /cash-registers` — abre o caixa de hoje numa unidade do usuário, com o valor de abertura. 201 com o caixa.
  *
  *   const { register } = await new CashRegisterCreate().unit(1).opening(20_000).run(session);
  */
@@ -12,7 +12,7 @@ import { CashErrors, type CashSummary } from './cash_types';
 
 /** Abre o caixa de hoje numa unidade do usuário, com o valor de abertura. */
 export class CashRegisterCreate extends RestAction<CashRegisterCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/caixas' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
   /** A unidade. */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PATCH /vendas/:id` — troca os itens e/ou o cliente do rascunho (a lista de itens vai inteira), ou cancela a venda
+ * `PATCH /sales/:id` — troca os itens e/ou o cliente do rascunho (a lista de itens vai inteira), ou cancela a venda
  * (`status: 'cancelled'`: rascunho descartado, ou venda paga estornada pelo gerente). Devolve a venda.
  *
  *   const { sale } = await new SaleUpdate().id(7).items(items).run(session);
@@ -14,7 +14,7 @@ import { SaleErrors, type SaleDetail, type SaleItemInput } from './sale_types';
 
 /** Troca os itens e/ou o cliente do rascunho. */
 export class SaleUpdate extends RestAction<SaleUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PATCH', path: '/vendas/:id' };
+  static override readonly route: RestRoute = { method: 'PATCH', path: '/sales/:id' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** A venda. */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /campanhas/:id` — grava uma campanha ainda não enviada (os campos ausentes ficam como estão). Só gerentes.
+ * `PUT /campaigns/:id` — grava uma campanha ainda não enviada (os campos ausentes ficam como estão). Só gerentes.
  * Devolve a campanha gravada.
  */
 import { RestAction } from '../rest_action';
@@ -11,7 +11,7 @@ import { CampaignErrors, type Campaign, type CampaignDraft, type CampaignStatus 
 
 /** Grava uma campanha. */
 export class CampaignUpdate extends RestAction<CampaignUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PUT', path: '/campanhas/:id' };
+  static override readonly route: RestRoute = { method: 'PUT', path: '/campaigns/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** A campanha. */

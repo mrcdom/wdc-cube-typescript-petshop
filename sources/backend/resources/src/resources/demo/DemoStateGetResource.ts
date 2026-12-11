@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /_demo/estado` no servidor.
+ * `GET /_demo/state` no servidor.
  */
 import { DemoStateGet } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';

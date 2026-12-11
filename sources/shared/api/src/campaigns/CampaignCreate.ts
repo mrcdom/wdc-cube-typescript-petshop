@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /campanhas` — cria uma campanha (sem situação: rascunho; ao agendar ou enviar, o público fica fixado). Só
+ * `POST /campaigns` — cria uma campanha (sem situação: rascunho; ao agendar ou enviar, o público fica fixado). Só
  * gerentes. 201 com a campanha criada.
  */
 import { RestAction } from '../rest_action';
@@ -11,7 +11,7 @@ import { CampaignErrors, type Campaign, type CampaignDraft, type CampaignStatus 
 
 /** Cria uma campanha. */
 export class CampaignCreate extends RestAction<CampaignCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/campanhas' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/campaigns' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos da campanha; substitui o corpo. */

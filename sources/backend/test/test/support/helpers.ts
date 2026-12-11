@@ -38,7 +38,7 @@ export class Client {
   }
 
   async signIn(login = 'ana'): Promise<UserSession> {
-    const session = await this.json<UserSession>('POST', '/sessao', { login, password: DEMO_PASSWORD });
+    const session = await this.json<UserSession>('POST', '/session', { login, password: DEMO_PASSWORD });
     this.token = session.token;
     return session;
   }

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `sales` (recurso `/vendas`: lista, exportação, rascunho do PDV, pagamento, recibo): a venda, as formas
+ * Assunto `sales` (recurso `/sales`: lista, exportação, rascunho do PDV, pagamento, recibo): a venda, as formas
  * de pagamento, os períodos da consulta, as linhas e os detalhes que a API devolve, o que o PDV manda e os erros comuns
  * às ações do assunto.
  */

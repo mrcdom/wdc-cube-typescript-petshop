@@ -30,9 +30,9 @@ export class PetQueryResource extends PetQuery {
   override async run(_session: ServerSession): Promise<PetQuery.Outcome> {
     const { data } = this.deps;
     const query = this.queryParams;
-    const speciesId = queryText(query, 'especie');
-    const size = queryChoice(query, 'porte', SIZES);
-    const customerId = queryId(query, 'tutor');
+    const speciesId = queryText(query, 'species');
+    const size = queryChoice(query, 'animalSize', SIZES);
+    const customerId = queryId(query, 'customer');
     const criteria = new PetCriteria();
     if (speciesId) criteria.speciesId().eq(speciesId);
     if (size) criteria.size().eq(size);

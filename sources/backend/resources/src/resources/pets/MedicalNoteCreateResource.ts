@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /pets/:id/prontuario` no servidor: só veterinário ou gerente (403 antes de tudo), o pet (404), o HTML sanitizado e os anexos existentes (422). 201.
+ * `POST /pets/:id/medical-notes` no servidor: só veterinário ou gerente (403 antes de tudo), o pet (404), o HTML sanitizado e os anexos existentes (422). 201.
  */
 import { MedicalNoteCreate } from 'petshop-shared-api';
 import { invalid } from '../../http';

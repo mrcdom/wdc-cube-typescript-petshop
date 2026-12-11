@@ -47,10 +47,10 @@ export function queryOf(action: SaleQuery | SaleExport): ListQuery {
   const q = action.queryParams;
   const sort = typeof q['sort'] === 'string' ? q['sort'].split(',').map((term) => ({ field: term.split(':')[0]!, desc: term.endsWith(':desc') })) : [];
   return {
-    unitId: q['unidade'] as number,
-    period: q['periodo'] as string,
-    sellerId: q['vendedor'] as number | undefined,
-    method: q['forma'] as string | undefined,
+    unitId: q['unit'] as number,
+    period: q['period'] as string,
+    sellerId: q['seller'] as number | undefined,
+    method: q['method'] as string | undefined,
     page: q['page'] as number,
     size: q['size'] as number,
     sort,

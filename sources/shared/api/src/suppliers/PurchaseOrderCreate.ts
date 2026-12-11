@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /fornecedores/:id/pedidos` — cria um pedido em rascunho para uma unidade do usuário, com produtos do
+ * `POST /suppliers/:id/purchase-orders` — cria um pedido em rascunho para uma unidade do usuário, com produtos do
  * fornecedor (sem custo, vale o do produto). Só gerentes. 201 com o pedido.
  */
 import { RestAction } from '../rest_action';
@@ -11,7 +11,7 @@ import { SupplierErrors, type OrderItemDraft, type PurchaseOrder } from './suppl
 
 /** Cria um pedido de compra. */
 export class PurchaseOrderCreate extends RestAction<PurchaseOrderCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/fornecedores/:id/pedidos' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/suppliers/:id/purchase-orders' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O fornecedor. */

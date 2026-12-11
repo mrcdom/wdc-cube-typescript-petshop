@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `units` (recursos `/unidades` e `/usuarios`, a seção Configurações): a unidade da rede, o usuário, o que
+ * Assunto `units` (recursos `/units` e `/users`, a seção Configurações): a unidade da rede, o usuário, o que
  * se grava de cada um e os erros comuns às ações do assunto.
  */
 import { restError, RestErrors } from '../rest_error';

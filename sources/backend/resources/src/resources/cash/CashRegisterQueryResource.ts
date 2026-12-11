@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /caixas` no servidor: os caixas da unidade (a primeira do usuário, se não vier), dos últimos 30 dias ou da
+ * `GET /cash-registers` no servidor: os caixas da unidade (a primeira do usuário, se não vier), dos últimos 30 dias ou da
  * data.
  */
 import { CashRegisterQuery } from 'petshop-shared-api';
@@ -21,9 +21,9 @@ export class CashRegisterQueryResource extends CashRegisterQuery {
     const caller = { data: this.deps.data, user: session.currentUser };
     const { data, user } = caller;
     const ctx = this.queryParams;
-    const unitId = queryId(ctx, 'unidade') ?? user.unitIds[0]!;
+    const unitId = queryId(ctx, 'unit') ?? user.unitIds[0]!;
     await assertUnit(caller, unitId);
-    const date = queryDate(ctx, 'data');
+    const date = queryDate(ctx, 'date');
     const since = addDays(data.context.now().slice(0, 10), -30);
     const criteria = new CashRegisterCriteria().unitId().eq(unitId);
     if (date) criteria.date().eq(date);

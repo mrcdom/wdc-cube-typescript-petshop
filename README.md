@@ -38,11 +38,11 @@ Abra <http://localhost:8080/>. Na primeira partida a API cria o esquema e carreg
 ficam no volume `petshop_pgdata` (sobrevivem a `docker compose down`; `down -v` apaga). `pnpm docker:up` faz os dois
 passos.
 
-| Serviço | Imagem                                                                                                              | Porta no hospedeiro                  |
-| ------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `db`    | `postgres:19`, volume `pgdata`, healthcheck `pg_isready`                                                            | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
-| `api`   | `sources/backend/nest/Dockerfile`: Node 24 alpine + `dist/` (servidor num arquivo só), healthcheck `GET /api/saude` | — (só na rede do compose)            |
-| `web`   | `sources/frontend/app-spa/Dockerfile`: nginx com o build do SPA; `/api/` → `api:3000`                               | `8080` (`PETSHOP_WEB_PORT`)          |
+| Serviço | Imagem                                                                                                               | Porta no hospedeiro                  |
+| ------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `db`    | `postgres:19`, volume `pgdata`, healthcheck `pg_isready`                                                             | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
+| `api`   | `sources/backend/nest/Dockerfile`: Node 24 alpine + `dist/` (servidor num arquivo só), healthcheck `GET /api/health` | — (só na rede do compose)            |
+| `web`   | `sources/frontend/app-spa/Dockerfile`: nginx com o build do SPA; `/api/` → `api:3000`                                | `8080` (`PETSHOP_WEB_PORT`)          |
 
 Variáveis da API (`sources/backend/nest/src/main.ts`): `DATABASE_URL` (padrão
 `postgres://postgres:petshop@127.0.0.1:5432/petshop`), `PG_POOL_MAX` (10), `PORT` (3000), `HOST` (0.0.0.0), `TZ` (o

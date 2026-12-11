@@ -29,7 +29,7 @@ export interface ProductFilters {
   supplierId?: number | undefined;
 }
 
-/** A ação `GET /produtos` para os filtros dados. */
+/** A ação `GET /products` para os filtros dados. */
 export function productQuery(filters: ProductFilters): ProductQuery {
   const action = new ProductQuery()
     .search(filters.search)

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /estoque/:produto/:unidade` — altera o mínimo, o lote e a validade do estoque de um produto numa unidade do
+ * `PUT /stock/:productId/:unitId` — altera o mínimo, o lote e a validade do estoque de um produto numa unidade do
  * usuário (os campos ausentes ficam como estão). Só gerentes. Devolve o estoque gravado.
  */
 import { RestAction } from '../rest_action';
@@ -11,18 +11,18 @@ import { StockErrors, type StockLevel, type StockLevelChanges } from './stock_ty
 
 /** Altera mínimo, lote e validade do estoque. */
 export class StockLevelUpdate extends RestAction<StockLevelUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PUT', path: '/estoque/:produto/:unidade' };
+  static override readonly route: RestRoute = { method: 'PUT', path: '/stock/:productId/:unitId' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O produto. */
   product(id: number): this {
-    this.pathParams['produto'] = id;
+    this.pathParams['productId'] = id;
     return this;
   }
 
   /** A unidade (do usuário). */
   unit(id: number): this {
-    this.pathParams['unidade'] = id;
+    this.pathParams['unitId'] = id;
     return this;
   }
 

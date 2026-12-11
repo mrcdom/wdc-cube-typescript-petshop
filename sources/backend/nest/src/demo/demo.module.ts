@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `demo`: imagens geradas (`/img`), andamento das tarefas lentas (`/tarefas`) e os controles da
+ * Assunto `demo`: imagens geradas (`/img`), andamento das tarefas lentas (`/tasks`) e os controles da
  * demonstração (`/_demo`). Rota pública e simulação vêm da ação (`@Action`); a validação, do Resource.
  */
 import { Module } from '@nestjs/common';

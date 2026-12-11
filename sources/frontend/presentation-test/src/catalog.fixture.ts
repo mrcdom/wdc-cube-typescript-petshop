@@ -71,7 +71,7 @@ export function productRow(id: number, extra: Partial<ProductRow> = {}): Product
     stock: 10,
     minimum: 2,
     stockStatus: 'ok',
-    imageUrl: `img/produto/${id}.svg`,
+    imageUrl: `img/product/${id}.svg`,
     ...extra,
   };
 }
@@ -135,7 +135,7 @@ export function mockServices() {
     create: vi.fn(async (draft: ServiceCreate.Fields): Promise<Service> => ({ id: 99, color: '', ...draft })),
   };
   mockAction(ServiceQuery, async (action) => ({
-    services: await (action.queryParams['categoria'] === undefined ? api.list() : api.list(String(action.queryParams['categoria']))),
+    services: await (action.queryParams['category'] === undefined ? api.list() : api.list(String(action.queryParams['category']))),
   }));
   mockAction(ServiceCategoryQuery, async () => ({ categories: await api.categories() }));
   mockAction(ServicePriceUpdate, async (action) => ({ services: await api.savePrices(action.body as ServicePriceUpdate.Fields) }));
@@ -231,7 +231,7 @@ export function mockSuppliers(total = 80) {
     updateOrder: mockAction(PurchaseOrderUpdate, (action) => {
       const body = action.body as { status?: OrderStatus };
       const order = {
-        id: Number(action.pathParams['pedido']),
+        id: Number(action.pathParams['orderId']),
         supplierId: Number(action.pathParams['id']),
         unitId: 1,
         items: [],

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /agenda/livres` no servidor: de 15 em 15 minutos, dentro do horário da unidade, sem conflito (a
+ * `GET /visits/free-slots` no servidor: de 15 em 15 minutos, dentro do horário da unidade, sem conflito (a
  * recepção não tem conflito) e depois de agora.
  */
 import { FreeSlotQuery, type FreeSlot } from 'petshop-shared-api';
@@ -23,13 +23,13 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
     const { data } = this.deps;
     const q = this.queryParams;
     const unitId = await queryUnit({ data, user: session.currentUser }, q);
-    const date = queryDate(q, 'data') ?? data.context.now().slice(0, 10);
-    const ids = (queryText(q, 'servicos') ?? '').split(',').filter(Boolean).map(Number);
+    const date = queryDate(q, 'date') ?? data.context.now().slice(0, 10);
+    const ids = (queryText(q, 'services') ?? '').split(',').filter(Boolean).map(Number);
     if (ids.some((id) => !Number.isInteger(id))) throw fail(FreeSlotQuery.Errors.ServicesParam, 'schedule.servicesParam');
     const services = await readServices(data, ids);
     const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
     const profile = CATEGORY_PROFILE[services[0]!.category];
-    const onlyId = queryId(q, 'profissional');
+    const onlyId = queryId(q, 'professional');
     const unit = (await data.units.fetchById(unitId))!;
     const hours = openHours(unit, date);
     if (!hours) return this.outcome({ slots: [] });

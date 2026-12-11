@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `reports` (recursos `/relatorios` e `/painel`): agregados prontos para gráfico, em três formas — tabela
+ * Assunto `reports` (recursos `/reports` e `/dashboard`): agregados prontos para gráfico, em três formas — tabela
  * (`columns`/`rows`), árvore (`tree`) e grafo (`nodes`/`links`) —, os indicadores do painel e os erros do assunto.
  */
 import { restError, RestErrors } from '../rest_error';
@@ -61,7 +61,7 @@ export type BasketReport = GraphReport<{ id: number; name: string; center: boole
 /** Um relatório, em qualquer das três formas (a forma vem do nome). */
 export type ReportData = TableReport | TreeReport | ReferralsReport | BasketReport;
 
-/** Resposta de `/painel`. Dinheiro em centavos; razões de 0 a 1. Os próximos atendimentos são linhas da agenda. */
+/** Resposta de `/dashboard`. Dinheiro em centavos; razões de 0 a 1. Os próximos atendimentos são linhas da agenda. */
 export interface DashboardData {
   date: string;
   units: number[];

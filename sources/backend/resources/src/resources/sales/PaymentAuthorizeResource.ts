@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /vendas/:id/pagamentos` no servidor: confere os pagamentos, o caixa aberto e o estoque; aplica já (baixa o
+ * `POST /sales/:id/payments` no servidor: confere os pagamentos, o caixa aberto e o estoque; aplica já (baixa o
  * estoque, lança o fiado, marca a venda paga) e inicia a tarefa que simula a espera da autorização. Cartão com valor
  * terminado em 13 centavos é recusado: nada se grava e a tarefa termina com erro.
  */

@@ -11,7 +11,7 @@ async function login(language: string | undefined, password = 'errada') {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (language !== undefined) headers['Accept-Language'] = language;
   const response = await testApi().handle(
-    new Request('http://localhost/api/sessao', { method: 'POST', headers, body: JSON.stringify({ login: 'ana', password }) }),
+    new Request('http://localhost/api/session', { method: 'POST', headers, body: JSON.stringify({ login: 'ana', password }) }),
   );
   return { status: response.status, body: (await response.json()) as { code: string; message: string } };
 }
@@ -67,7 +67,7 @@ describe('Accept-Language', () => {
   it('traduz as mensagens de validação com o nome do campo', async () => {
     const client = await signedIn();
     const create = async (language: string) =>
-      (await (await client.call('POST', '/tutores', {}, { headers: { 'Accept-Language': language } })).json()) as { code: string; message: string };
+      (await (await client.call('POST', '/customers', {}, { headers: { 'Accept-Language': language } })).json()) as { code: string; message: string };
     expect(await create('pt-BR')).toEqual({ code: 'validacao', message: 'Informe Nome.' });
     expect(await create('en-US')).toEqual({ code: 'validacao', message: 'Name is required.' });
     expect(await create('it-IT')).toEqual({ code: 'validacao', message: 'Campo obbligatorio: Nome.' });
@@ -77,17 +77,17 @@ describe('Accept-Language', () => {
     const client = await signedIn();
     const get = async (path: string, language: string) =>
       (await (await client.call('GET', path, undefined, { headers: { 'Accept-Language': language } })).json()) as { message: string };
-    expect((await get('/tutores/999999', 'pt-BR')).message).toBe('Tutor não encontrado.');
-    expect((await get('/tutores/999999', 'en')).message).toBe('Owner not found.');
-    expect((await get('/tutores/999999', 'it')).message).toBe('Proprietario non trovato.');
+    expect((await get('/customers/999999', 'pt-BR')).message).toBe('Tutor não encontrado.');
+    expect((await get('/customers/999999', 'en')).message).toBe('Owner not found.');
+    expect((await get('/customers/999999', 'it')).message).toBe('Proprietario non trovato.');
     expect((await get('/nada', 'en')).message).toBe('Resource not found: GET /nada.');
   });
 
   it('o recibo segue o idioma; os dados ficam como estão', async () => {
     const client = await signedIn();
-    const { items } = await client.json<{ items: { id: number }[] }>('GET', '/vendas?situacao=paid');
+    const { items } = await client.json<{ items: { id: number }[] }>('GET', '/sales?status=paid');
     const receipt = async (language?: string) =>
-      (await client.call('GET', `/vendas/${items[0]!.id}/recibo`, undefined, { headers: language ? { 'Accept-Language': language } : {} })).text();
+      (await client.call('GET', `/sales/${items[0]!.id}/receipt`, undefined, { headers: language ? { 'Accept-Language': language } : {} })).text();
     const pt = await receipt();
     expect(pt).toContain('<html lang="pt-BR">');
     expect(pt).toContain(`Recibo nº ${items[0]!.id}`);

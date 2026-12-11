@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /estoque` no servidor: o estoque da unidade (do usuário) com os dados do produto, só os alertas ou de uma
+ * `GET /stock` no servidor: o estoque da unidade (do usuário) com os dados do produto, só os alertas ou de uma
  * categoria e descendentes.
  */
 import { StockQuery, type StockRow } from 'petshop-shared-api';
@@ -22,7 +22,7 @@ export class StockQueryResource extends StockQuery {
     const query = this.queryParams;
     const unitId = await queryUnit(caller, query);
     const alert = queryText(query, 'alert') === '1' || queryText(query, 'alert') === 'true';
-    const categoryId = queryId(query, 'categoria');
+    const categoryId = queryId(query, 'category');
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const rows: StockRow[] = [];
     // produtos, categorias e fornecedores lidos uma vez (antes, até três leituras por nível de estoque)

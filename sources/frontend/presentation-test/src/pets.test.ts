@@ -30,7 +30,7 @@ describe('lista de pets', () => {
     expect(list.error).toBeUndefined();
     expect(list.pets.length).toBeGreaterThan(0);
     expect(list.pets.every((pet) => pet.speciesId === 'cat' && pet.size === 'S')).toBe(true);
-    expect(list.pets[0]!.photoUrl).toMatch(/^http:\/\/petshop\.test\/api\/(img\/pet\/\d+\.svg|arquivos\/\d+)$/);
+    expect(list.pets[0]!.photoUrl).toMatch(/^http:\/\/petshop\.test\/api\/(img\/pet\/\d+\.svg|files\/\d+)$/);
     h.release();
 
     h = await startWithApi('/loja/pets/lista?peb=dragao&pec=XXL&pee=lista', server);

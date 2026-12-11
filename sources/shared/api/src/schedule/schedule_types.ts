@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `schedule` (recursos `/agenda` e `/servicos`): o atendimento e a sua linha do tempo, o serviço do catálogo
+ * Assunto `schedule` (recursos `/visits` e `/services`): o atendimento e a sua linha do tempo, o serviço do catálogo
  * e a tabela de preços por porte, os horários livres, as categorias de serviço, os pedidos de agendamento e de
  * serviço e os erros do assunto.
  */

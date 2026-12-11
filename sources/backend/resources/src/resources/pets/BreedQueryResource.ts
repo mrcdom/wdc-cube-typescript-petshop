@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /racas` no servidor: as raças (da espécie, se pedida) com a contagem de pets.
+ * `GET /breeds` no servidor: as raças (da espécie, se pedida) com a contagem de pets.
  */
 import { BreedQuery } from 'petshop-shared-api';
 import { BreedCriteria, PetCriteria } from 'petshop-backend-domain';
@@ -17,7 +17,7 @@ export class BreedQueryResource extends BreedQuery {
 
   override async run(_session: ServerSession): Promise<BreedQuery.Outcome> {
     const { data } = this.deps;
-    const speciesId = queryText(this.queryParams, 'especie');
+    const speciesId = queryText(this.queryParams, 'species');
     const criteria = new BreedCriteria();
     if (speciesId) criteria.speciesId().eq(speciesId);
     return this.outcome({

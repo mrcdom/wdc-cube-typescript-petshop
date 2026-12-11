@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /produtos/:id` — altera um produto (os campos ausentes ficam como estão). Só gerentes. Devolve a linha do
+ * `PUT /products/:id` — altera um produto (os campos ausentes ficam como estão). Só gerentes. Devolve a linha do
  * produto.
  */
 import { RestAction } from '../rest_action';
@@ -11,7 +11,7 @@ import { CatalogErrors, type ProductDraft, type ProductRow } from './catalog_typ
 
 /** Altera um produto. */
 export class ProductUpdate extends RestAction<ProductUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PUT', path: '/produtos/:id' };
+  static override readonly route: RestRoute = { method: 'PUT', path: '/products/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O produto. */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/arquivos` (assunto `files`): enviar (multipart) e o conteúdo. O corpo multipart chega em `@Body()` já como
+ * `/files` (assunto `files`): enviar (multipart) e o conteúdo. O corpo multipart chega em `@Body()` já como
  * `FormData` (o middleware o lê dos bytes), a mesma forma que o Resource recebe no worker.
  */
 import { Body, Controller, Get, Module, Param, Post } from '@nestjs/common';
@@ -10,7 +10,7 @@ import { FileCreateResource, FileGetResource, type ResourceDeps, type ServerSess
 import { Action, CurrentSession, Deps, execute } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('arquivos')
+@Controller('files')
 export class FilesController {
   @Post()
   @Action(FileCreate)

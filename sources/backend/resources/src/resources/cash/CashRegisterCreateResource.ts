@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /caixas` no servidor: abre o caixa de hoje (um por unidade e dia).
+ * `POST /cash-registers` no servidor: abre o caixa de hoje (um por unidade e dia).
  */
 import { CashRegisterCreate } from 'petshop-shared-api';
 import { CashRegisterCriteria } from 'petshop-backend-domain';

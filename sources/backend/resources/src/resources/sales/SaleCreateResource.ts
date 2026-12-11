@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /vendas` no servidor: abre o rascunho na unidade (do usuário), com quem vende e o cliente opcional.
+ * `POST /sales` no servidor: abre o rascunho na unidade (do usuário), com quem vende e o cliente opcional.
  */
 import { SaleCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';

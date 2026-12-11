@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /sessao` — a sessão do token (a volta ao aplicativo, F5; reler depois de mudar a unidade ou o usuário).
+ * `GET /session` — a sessão do token (a volta ao aplicativo, F5; reler depois de mudar a unidade ou o usuário).
  * Token ausente ou vencido: `RestErrors.Session` (401).
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import type { UserSession } from './session_types';
 
 /** A sessão do token. */
 export class SessionGet extends RestAction<SessionGet.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/sessao' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/session' };
 
   protected override decode(reply: RestReply): SessionGet.Outcome {
     return this.decoded(reply, { session: reply.body as UserSession });

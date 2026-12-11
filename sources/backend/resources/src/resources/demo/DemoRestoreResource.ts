@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /_demo/restaurar` no servidor: as tarefas lentas somem e a base volta à da semente.
+ * `POST /_demo/restore` no servidor: as tarefas lentas somem e a base volta à da semente.
  */
 import { DemoRestore } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';

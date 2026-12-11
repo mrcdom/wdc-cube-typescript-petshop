@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /estoque` — o estoque de uma unidade do usuário (sem ela, a primeira), só os alertas ou de uma categoria e
+ * `GET /stock` — o estoque de uma unidade do usuário (sem ela, a primeira), só os alertas ou de uma categoria e
  * descendentes.
  */
 import { RestAction } from '../rest_action';
@@ -10,11 +10,11 @@ import { type StockRow } from './stock_types';
 
 /** O estoque de uma unidade. */
 export class StockQuery extends RestAction<StockQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/estoque' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/stock' };
 
   /** A unidade (do usuário). */
   unit(unit: number | undefined): this {
-    this.queryParams['unidade'] = unit;
+    this.queryParams['unit'] = unit;
     return this;
   }
 
@@ -26,7 +26,7 @@ export class StockQuery extends RestAction<StockQuery.Outcome> {
 
   /** Só a categoria e as descendentes. */
   category(category: number | undefined): this {
-    this.queryParams['categoria'] = category;
+    this.queryParams['category'] = category;
     return this;
   }
 

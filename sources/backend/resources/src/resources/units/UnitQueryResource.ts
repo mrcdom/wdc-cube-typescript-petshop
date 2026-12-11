@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /unidades` no servidor.
+ * `GET /units` no servidor.
  */
 import { UnitQuery } from 'petshop-shared-api';
 import { UnitCriteria } from 'petshop-backend-domain';

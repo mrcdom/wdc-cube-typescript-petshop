@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /fornecedores` — uma página de fornecedores (busca no nome, CNPJ e contatos), com a contagem de produtos e
+ * `GET /suppliers` — uma página de fornecedores (busca no nome, CNPJ e contatos), com a contagem de produtos e
  * de pedidos em aberto.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import { type SupplierRow } from './supplier_types';
 
 /** Uma página de fornecedores. */
 export class SupplierQuery extends RestAction<SupplierQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/fornecedores' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/suppliers' };
 
   /** Busca (sem acento e sem caixa). */
   search(search: string | undefined): this {

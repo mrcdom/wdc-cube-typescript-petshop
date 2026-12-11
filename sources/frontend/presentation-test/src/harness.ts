@@ -84,7 +84,7 @@ export type StartOptions = {
  * teste onde o flip foi pedido.
  */
 export async function startPetshop(location = '', options: StartOptions = {}): Promise<Harness> {
-  // a sessão na volta ao aplicativo: o token guardado e a resposta de `GET /sessao`
+  // a sessão na volta ao aplicativo: o token guardado e a resposta de `GET /session`
   const { session } = options;
   if (session) {
     if (!HttpClient.INSTANCE.token) {

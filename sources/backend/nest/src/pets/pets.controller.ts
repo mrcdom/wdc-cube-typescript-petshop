@@ -67,13 +67,13 @@ export class PetsController {
     return execute(new PetDeleteResource(deps).id(id), session);
   }
 
-  @Get(':id/vacinas')
+  @Get(':id/vaccines')
   @Action(VaccineQuery)
   vaccines(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
     return execute(new VaccineQueryResource(deps).id(id), session);
   }
 
-  @Put(':id/vacinas')
+  @Put(':id/vaccines')
   @Action(VaccineReplace)
   saveVaccines(
     @CurrentSession() session: ServerSession,
@@ -84,13 +84,13 @@ export class PetsController {
     return execute(new VaccineReplaceResource(deps).id(id).vaccines(body as VaccineReplace.Fields), session);
   }
 
-  @Get(':id/prontuario')
+  @Get(':id/medical-notes')
   @Action(MedicalNoteQuery)
   notes(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
     return execute(new MedicalNoteQueryResource(deps).id(id), session);
   }
 
-  @Post(':id/prontuario')
+  @Post(':id/medical-notes')
   @Action(MedicalNoteCreate)
   addNote(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id') id: string, @Body() body: unknown): Promise<Response> {
     // o id vai como veio e o Resource o confere: o perfil (403) vem antes do pet (404), como sempre foi
@@ -99,13 +99,13 @@ export class PetsController {
     return execute(resource, session);
   }
 
-  @Post(':id/fotos')
+  @Post(':id/photos')
   @Action(PetPhotoCreate)
   photos(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
     return execute(new PetPhotoCreateResource(deps).id(id).form(body as FormData), session);
   }
 
-  @Get(':id/genealogia')
+  @Get(':id/pedigree')
   @Action(PedigreeGet)
   pedigree(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
     return execute(new PedigreeGetResource(deps).id(id), session);

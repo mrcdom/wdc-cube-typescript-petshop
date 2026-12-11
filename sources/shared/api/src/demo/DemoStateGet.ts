@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /_demo/estado` — a origem da base, a configuração, os registros por coleção e o diário. Pública, sem
+ * `GET /_demo/state` — a origem da base, a configuração, os registros por coleção e o diário. Pública, sem
  * simulação.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import type { DemoState } from './demo_types';
 
 /** O estado da base da demonstração. */
 export class DemoStateGet extends RestAction<DemoStateGet.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/_demo/estado' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/_demo/state' };
   static override readonly profiles: RestProfiles = 'public';
   static override readonly simulated: boolean = false;
 

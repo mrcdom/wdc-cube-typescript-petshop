@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /fornecedores/:id/pedidos/:pedido` no servidor: a situação só anda para a frente; os itens só mudam no
+ * `PUT /suppliers/:id/purchase-orders/:orderId` no servidor: a situação só anda para a frente; os itens só mudam no
  * rascunho; ao passar a "recebido", dá entrada dos itens no estoque da unidade do pedido.
  */
 import { PurchaseOrderUpdate } from 'petshop-shared-api';
@@ -21,7 +21,7 @@ export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
   override async run(session: ServerSession): Promise<PurchaseOrderUpdate.Outcome> {
     const caller = { data: this.deps.data, user: session.currentUser };
     const supplier = await findSupplier(caller, pathId(this.pathParams['id']));
-    const order = await caller.data.purchaseOrders.fetchById(pathId(this.pathParams['pedido']));
+    const order = await caller.data.purchaseOrders.fetchById(pathId(this.pathParams['orderId']));
     if (!order || order.supplierId !== supplier.id) throw fail(PurchaseOrderUpdate.Errors.OrderNotFound, 'notFound.order');
     const body = objectBody(this.body);
     const status = oneOf(body, 'status', STATUSES, { label: 'Situação', required: false }) ?? order.status;

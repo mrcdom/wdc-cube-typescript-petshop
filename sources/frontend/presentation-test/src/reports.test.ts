@@ -63,11 +63,11 @@ const reportsApi = {
 async function start(location: string) {
   const load = vi.spyOn(reportsApi, 'load');
   vi.spyOn(ReportGet.prototype, 'run').mockImplementation(async function (this: ReportGet) {
-    const unit = this.queryParams['unidade'];
+    const unit = this.queryParams['unit'];
     const args: [ReportName, number | null, string] = [
-      this.pathParams['nome'] as ReportName,
+      this.pathParams['name'] as ReportName,
       unit === undefined ? null : Number(unit),
-      String(this.queryParams['periodo']),
+      String(this.queryParams['period']),
     ];
     const product = this.queryParams['product'];
     const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { product: Number(product) }));

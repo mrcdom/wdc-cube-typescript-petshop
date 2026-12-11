@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `DELETE /tutores/:id` — exclui um tutor sem atendimentos nem compras (os pets, as vacinas e o prontuário vão junto). 204.
+ * `DELETE /customers/:id` — exclui um tutor sem atendimentos nem compras (os pets, as vacinas e o prontuário vão junto). 204.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -12,7 +12,7 @@ import { CustomerErrors } from './customer_types';
 export class CustomerDelete extends RestAction<CustomerDelete.Outcome> {
   static override readonly route: RestRoute = {
     method: 'DELETE',
-    path: '/tutores/:id',
+    path: '/customers/:id',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist'] satisfies Profile[];
 

@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /produtos/importar` — importa produtos de uma planilha CSV (`multipart/form-data`, campo `file`; ou o texto
+ * `POST /products/import` — importa produtos de uma planilha CSV (`multipart/form-data`, campo `file`; ou o texto
  * do CSV como corpo). A importação é aplicada já; a tarefa (202 com o id) só simula o tempo, e o resultado
- * (`ImportResult`) sai no andamento dela (`/tarefas/:id`). Só gerentes.
+ * (`ImportResult`) sai no andamento dela (`/tasks/:id`). Só gerentes.
  *
  *   const { taskId } = await new ProductImport().file(blob, 'produtos.csv').run(session);
  */
@@ -14,7 +14,7 @@ import { CatalogErrors } from './catalog_types';
 
 /** Importa a planilha de produtos. */
 export class ProductImport extends RestAction<ProductImport.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/produtos/importar' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/products/import' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** A planilha (`multipart/form-data`, campo `file`). */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /agenda/livres` — os horários livres para os serviços na data (de 15 em 15 minutos), de um profissional ou
+ * `GET /visits/free-slots` — os horários livres para os serviços na data (de 15 em 15 minutos), de um profissional ou
  * de todos os do perfil que presta os serviços.
  */
 import { RestAction } from '../rest_action';
@@ -10,29 +10,29 @@ import { ScheduleErrors, type FreeSlot } from './schedule_types';
 
 /** Os horários livres. */
 export class FreeSlotQuery extends RestAction<FreeSlotQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/agenda/livres' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/visits/free-slots' };
 
   /** A unidade (padrão: a primeira do usuário). */
   unit(unitId: number | undefined): this {
-    this.queryParams['unidade'] = unitId;
+    this.queryParams['unit'] = unitId;
     return this;
   }
 
   /** A data (padrão: hoje). */
   date(date: string | undefined): this {
-    this.queryParams['data'] = date;
+    this.queryParams['date'] = date;
     return this;
   }
 
   /** Os serviços do atendimento. */
   services(serviceIds: readonly number[]): this {
-    this.queryParams['servicos'] = serviceIds.join(',');
+    this.queryParams['services'] = serviceIds.join(',');
     return this;
   }
 
   /** Só de um profissional. */
   professional(professionalId: number | undefined): this {
-    this.queryParams['profissional'] = professionalId;
+    this.queryParams['professional'] = professionalId;
     return this;
   }
 

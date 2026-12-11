@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /estoque/movimentos` — lança um movimento (entrada, saída ou ajuste; o ajuste pode ser negativo) de um
+ * `POST /stock/movements` — lança um movimento (entrada, saída ou ajuste; o ajuste pode ser negativo) de um
  * produto numa unidade do usuário. 201 com o estoque como ficou.
  *
  *   const { level } = await new StockMovementCreate().unitId(1).productId(7).kind('in').quantity(10).run(session);
@@ -14,7 +14,7 @@ import { StockErrors, type MovementKind, type StockLevel } from './stock_types';
 
 /** Lança um movimento de estoque. */
 export class StockMovementCreate extends RestAction<StockMovementCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/estoque/movimentos' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/stock/movements' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** Todos os campos (substitui o corpo). */

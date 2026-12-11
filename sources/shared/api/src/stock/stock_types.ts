@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `stock` (recurso `/estoque`): o estoque de cada produto em cada unidade, os movimentos (entrada, saída,
+ * Assunto `stock` (recurso `/stock`): o estoque de cada produto em cada unidade, os movimentos (entrada, saída,
  * ajuste), o inventário e os erros do assunto.
  */
 import { restError, RestErrors } from '../rest_error';

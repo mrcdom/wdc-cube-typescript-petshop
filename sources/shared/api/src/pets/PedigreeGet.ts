@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /pets/:id/genealogia` — o pet, os ascendentes (3 gerações) e os filhos.
+ * `GET /pets/:id/pedigree` — o pet, os ascendentes (3 gerações) e os filhos.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -11,7 +11,7 @@ import { PetErrors, type Pedigree } from './pet_types';
 export class PedigreeGet extends RestAction<PedigreeGet.Outcome> {
   static override readonly route: RestRoute = {
     method: 'GET',
-    path: '/pets/:id/genealogia',
+    path: '/pets/:id/pedigree',
   };
 
   /** O pet. */

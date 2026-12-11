@@ -153,10 +153,10 @@ export function serve(visits: VisitRow[]) {
   };
   mockAction(VisitQuery, async (action) => {
     const q = action.queryParams;
-    const query: ScheduleQuery = { unitId: Number(q['unidade']), from: text(q['de'])!, to: text(q['ate'])! };
-    if (q['profissional'] !== undefined) query.professionalId = Number(q['profissional']);
-    if (q['tipo'] !== undefined) query.kind = text(q['tipo']);
-    if (q['situacao'] !== undefined) query.statuses = text(q['situacao']);
+    const query: ScheduleQuery = { unitId: Number(q['unit']), from: text(q['from'])!, to: text(q['to'])! };
+    if (q['professional'] !== undefined) query.professionalId = Number(q['professional']);
+    if (q['kind'] !== undefined) query.kind = text(q['kind']);
+    if (q['status'] !== undefined) query.statuses = text(q['status']);
     return { visits: await api.list(query) };
   });
   mockAction(VisitGet, async (action) => ({ visit: await api.get(Number(action.pathParams['id'])) }));
@@ -172,12 +172,12 @@ export function serve(visits: VisitRow[]) {
   mockAction(VisitCreate, async (action) => ({ visit: await api.create(action.body as VisitCreate.Fields) }));
   mockAction(FreeSlotQuery, async (action) => {
     const q = action.queryParams;
-    const ids = String(q['servicos'] ?? '')
+    const ids = String(q['services'] ?? '')
       .split(',')
       .filter(Boolean)
       .map(Number);
-    const args: [number, string, number[]] = [Number(q['unidade']), text(q['data'])!, ids];
-    return { slots: await (q['profissional'] === undefined ? api.free(...args) : api.free(...args, Number(q['profissional']))) };
+    const args: [number, string, number[]] = [Number(q['unit']), text(q['date'])!, ids];
+    return { slots: await (q['professional'] === undefined ? api.free(...args) : api.free(...args, Number(q['professional']))) };
   });
   mockAction(UnitQuery, async () => ({ units: await api.units() }));
   mockAction(UserQuery, async () => ({ users: await api.users() }));

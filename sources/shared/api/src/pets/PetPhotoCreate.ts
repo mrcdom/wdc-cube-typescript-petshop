@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /pets/:id/fotos` — envia fotos do pet (`multipart/form-data`, campo `file`; PNG, JPEG, GIF ou WebP). A primeira vira a principal se não houver. 201 com os arquivos e o pet.
+ * `POST /pets/:id/photos` — envia fotos do pet (`multipart/form-data`, campo `file`; PNG, JPEG, GIF ou WebP). A primeira vira a principal se não houver. 201 com os arquivos e o pet.
  *
  *   const { files, pet } = await new PetPhotoCreate().id(12).file(blob, 'rex.jpg').run(session);
  */
@@ -15,7 +15,7 @@ import { FileErrors, type UploadedFile } from '../files/file_types';
 export class PetPhotoCreate extends RestAction<PetPhotoCreate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'POST',
-    path: '/pets/:id/fotos',
+    path: '/pets/:id/photos',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian', 'groomer'] satisfies Profile[];
 

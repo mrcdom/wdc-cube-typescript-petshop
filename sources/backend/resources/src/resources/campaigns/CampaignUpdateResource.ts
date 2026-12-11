@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /campanhas/:id` no servidor: a campanha enviada não se altera (409); os campos ausentes ficam como estão.
+ * `PUT /campaigns/:id` no servidor: a campanha enviada não se altera (409); os campos ausentes ficam como estão.
  */
 import { CampaignUpdate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';

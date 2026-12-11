@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /pets/:id/vacinas` — troca a lista de vacinas do pet (as sem id são novas; as que faltam, excluídas). Devolve a lista gravada.
+ * `PUT /pets/:id/vaccines` — troca a lista de vacinas do pet (as sem id são novas; as que faltam, excluídas). Devolve a lista gravada.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -12,7 +12,7 @@ import { PetErrors, type Vaccine, type VaccineFields } from './pet_types';
 export class VaccineReplace extends RestAction<VaccineReplace.Outcome> {
   static override readonly route: RestRoute = {
     method: 'PUT',
-    path: '/pets/:id/vacinas',
+    path: '/pets/:id/vaccines',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'veterinarian'] satisfies Profile[];
 

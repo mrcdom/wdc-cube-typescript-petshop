@@ -32,10 +32,10 @@ export interface Scope {
 }
 
 export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PERIODS)[number] = '30d'): Promise<Scope> {
-  const unitId = queryId(ctx.query, 'unidade');
+  const unitId = queryId(ctx.query, 'unit');
   if (unitId !== undefined) await assertUnit(ctx, unitId);
   const today = ctx.data.context.now().slice(0, 10);
-  const period = queryChoice(ctx.query, 'periodo', SALE_PERIODS) ?? defaultPeriod;
+  const period = queryChoice(ctx.query, 'period', SALE_PERIODS) ?? defaultPeriod;
   return { units: unitId === undefined ? ctx.user.unitIds : [unitId], from: periodStart(period, today), to: today, today };
 }
 

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /caixas` — os caixas da unidade: os dos últimos 30 dias, ou só o da data dada. Mais novo primeiro.
+ * `GET /cash-registers` — os caixas da unidade: os dos últimos 30 dias, ou só o da data dada. Mais novo primeiro.
  *
  *   const { registers } = await new CashRegisterQuery().unit(1).date('2026-12-10').run(session);
  */
@@ -11,17 +11,17 @@ import type { CashSummary } from './cash_types';
 
 /** Os caixas da unidade. */
 export class CashRegisterQuery extends RestAction<CashRegisterQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/caixas' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/cash-registers' };
 
   /** A unidade (`unidade`); ausente: a primeira do usuário. */
   unit(unitId: number | undefined): this {
-    this.queryParams['unidade'] = unitId;
+    this.queryParams['unit'] = unitId;
     return this;
   }
 
   /** Só o caixa da data (`data`, ISO). */
   date(date: string | undefined): this {
-    this.queryParams['data'] = date || undefined;
+    this.queryParams['date'] = date || undefined;
     return this;
   }
 

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /categorias` no servidor: o corpo é o modelo inteiro (lista). Valida os campos, ids únicos, pais e destinos de
+ * `PUT /categories` no servidor: o corpo é o modelo inteiro (lista). Valida os campos, ids únicos, pais e destinos de
  * relação no modelo, sem ciclos e sem tirar categoria com produtos; apaga as que saíram e grava as demais.
  */
 import { CategoryUpdate, type Category } from 'petshop-shared-api';

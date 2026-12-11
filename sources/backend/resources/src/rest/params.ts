@@ -91,7 +91,7 @@ export async function assertUnit(caller: Caller, unitId: number): Promise<void> 
 }
 
 /** A unidade pedida (padrão: a primeira do usuário), conferida (`assertUnit`). */
-export async function queryUnit(caller: Caller, query: QueryParams, name = 'unidade'): Promise<number> {
+export async function queryUnit(caller: Caller, query: QueryParams, name = 'unit'): Promise<number> {
   const unitId = queryId(query, name) ?? caller.user.unitIds[0]!;
   await assertUnit(caller, unitId);
   return unitId;

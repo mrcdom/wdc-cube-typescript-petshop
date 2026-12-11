@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /fornecedores/:id/pedidos/:pedido` — altera os itens (só no rascunho) e/ou a situação (só para a frente;
+ * `PUT /suppliers/:id/purchase-orders/:orderId` — altera os itens (só no rascunho) e/ou a situação (só para a frente;
  * "recebido" dá entrada no estoque da unidade). Só gerentes. Devolve o pedido gravado.
  */
 import { RestAction } from '../rest_action';
@@ -12,7 +12,7 @@ import { SupplierErrors, type OrderItemDraft, type OrderStatus, type PurchaseOrd
 
 /** Altera um pedido de compra. */
 export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PUT', path: '/fornecedores/:id/pedidos/:pedido' };
+  static override readonly route: RestRoute = { method: 'PUT', path: '/suppliers/:id/purchase-orders/:orderId' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O fornecedor. */
@@ -23,7 +23,7 @@ export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome>
 
   /** O pedido. */
   order(id: number): this {
-    this.pathParams['pedido'] = id;
+    this.pathParams['orderId'] = id;
     return this;
   }
 

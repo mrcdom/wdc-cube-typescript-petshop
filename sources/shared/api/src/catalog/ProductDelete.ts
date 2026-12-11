@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `DELETE /produtos/:id` — exclui um produto sem vendas (204); com vendas, só o desativa (200 com
+ * `DELETE /products/:id` — exclui um produto sem vendas (204); com vendas, só o desativa (200 com
  * `{ deactivated: true }`). Só gerentes.
  */
 import { RestAction } from '../rest_action';
@@ -11,7 +11,7 @@ import { CatalogErrors } from './catalog_types';
 
 /** Exclui (ou desativa) um produto. */
 export class ProductDelete extends RestAction<ProductDelete.Outcome> {
-  static override readonly route: RestRoute = { method: 'DELETE', path: '/produtos/:id' };
+  static override readonly route: RestRoute = { method: 'DELETE', path: '/products/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O produto. */

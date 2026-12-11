@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /tutores/:id` — altera um tutor (os campos ausentes ficam como estão).
+ * `PUT /customers/:id` — altera um tutor (os campos ausentes ficam como estão).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -12,7 +12,7 @@ import { CustomerErrors, type CustomerFields, type CustomerRow } from './custome
 export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'PUT',
-    path: '/tutores/:id',
+    path: '/customers/:id',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 

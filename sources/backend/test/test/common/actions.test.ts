@@ -154,7 +154,7 @@ describe('files por ações (multipart e url)', () => {
 
   it('corpo que não é multipart: 400 com reason files.not_multipart', async () => {
     const ana = await signIn('ana');
-    const response = await fetch(`${BASE}/arquivos`, {
+    const response = await fetch(`${BASE}/files`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${ana.token}`, 'Content-Type': 'application/json' },
       body: '{}',

@@ -46,12 +46,12 @@ describe('ficha do tutor', () => {
     expect(history).toBeInstanceOf(CustomerHistoryTabScope);
     expect(history.loading).toBe(false);
     // voltar à aba de dados: a aba viva é a mesma (todas ficam), sem nova carga do tutor
-    const gets = server.count('GET /tutores/7');
+    const gets = server.count('GET /customers/7');
     await detail.onSelectTab('dados');
     await h.settle();
     expect(detail.tabBody).toBe(form);
     expect(h.history.token).toBe('/loja/tutores/ficha?cfa=7');
-    expect(server.count('GET /tutores/7')).toBe(gets);
+    expect(server.count('GET /customers/7')).toBe(gets);
     h.release();
   });
 
@@ -89,11 +89,11 @@ describe('ficha do tutor', () => {
     await dialog.onConfirm();
     await drain(h);
     expect(dialog.error).toMatch(/não pode ser excluído/);
-    const gets = server.count('GET /tutores/7');
+    const gets = server.count('GET /customers/7');
     await dialog.onClose();
     await drain(h);
     expect(h.history.token).toBe('/loja/tutores/ficha?cfa=7');
-    expect(server.count('GET /tutores/7')).toBe(gets);
+    expect(server.count('GET /customers/7')).toBe(gets);
     h.release();
   });
 

@@ -62,7 +62,7 @@ export function apiSession(): RestSession {
 }
 
 /**
- * Endereço absoluto de um caminho que a API devolve relativo (`img/pet/12.svg`, `arquivos/7`), para `<img src>` e
+ * Endereço absoluto de um caminho que a API devolve relativo (`img/pet/12.svg`, `files/7`), para `<img src>` e
  * links: a base da API + o caminho.
  */
 export function apiUrl(relative: string): string {

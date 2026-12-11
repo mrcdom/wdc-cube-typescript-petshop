@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /sessao` no servidor: confere login e senha e abre a sessão com um token novo.
+ * `POST /session` no servidor: confere login e senha e abre a sessão com um token novo.
  *
  * O corpo é lido com tolerância (JSON malformado ou não-objeto conta como vazio → 422), como sempre foi.
  */

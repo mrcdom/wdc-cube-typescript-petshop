@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /vendas/:id/recibo` — o recibo da venda, em HTML (documento inteiro), no idioma da sessão. Arquivo que
+ * `GET /sales/:id/receipt` — o recibo da venda, em HTML (documento inteiro), no idioma da sessão. Arquivo que
  * desce: no cliente, um `RestFile` (`(await action.run(session)).receipt.content.text()`); no servidor, o Resource
  * entrega um `RestBinary` (ver `SaleReceiptGetResource`).
  */
@@ -11,7 +11,7 @@ import { SaleErrors } from './sale_types';
 
 /** O recibo de uma venda. */
 export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/vendas/:id/recibo' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/sales/:id/receipt' };
   static override readonly accept: RestAccept = 'binary';
 
   /** A venda. */

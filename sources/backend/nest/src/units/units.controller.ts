@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/unidades` (assunto `units`; ver `units.module.ts`).
+ * `/units` (assunto `units`; ver `units.module.ts`).
  */
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 import { UnitGet, UnitQuery, UnitUpdate } from 'petshop-shared-api';
@@ -9,7 +9,7 @@ import { UnitGetResource, UnitQueryResource, UnitUpdateResource, type ResourceDe
 import { Action, CurrentSession, Deps, execute } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('unidades')
+@Controller('units')
 export class UnitsController {
   @Get()
   @Action(UnitQuery)

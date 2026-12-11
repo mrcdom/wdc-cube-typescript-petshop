@@ -36,7 +36,7 @@ const clock = (): number => (globalThis as { performance?: { now(): number } }).
 
 /** Base de toda ação. `O` é o Outcome da ação. */
 export abstract class RestAction<O extends RestOutcome = RestOutcome> {
-  /** Método e caminho (`/usuarios/:id`). Toda ação declara a sua. */
+  /** Método e caminho (`/users/:id`). Toda ação declara a sua. */
   declare static readonly route: RestRoute;
   /** Quem pode chamar: perfis, `'public'` (sem sessão) ou ausente (qualquer sessão). */
   static readonly profiles: RestProfiles | undefined = undefined;
@@ -50,7 +50,7 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
 
   /** Parâmetros do caminho (`:id`). */
   readonly pathParams: Record<string, string | number | undefined> = {};
-  /** Parâmetros da consulta (`?busca=...`). */
+  /** Parâmetros da consulta (`?q=...`). */
   readonly queryParams: Record<string, QueryValue> = {};
   /** Corpo do pedido (JSON ou `FormData`). */
   body: unknown = undefined;

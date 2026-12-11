@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /unidades/:id` — altera nome, meta mensal, horário e feriados de uma unidade do usuário. Só gerentes. Os
+ * `PUT /units/:id` — altera nome, meta mensal, horário e feriados de uma unidade do usuário. Só gerentes. Os
  * campos ausentes ficam como estão. Devolve a unidade gravada.
  *
  *   const { unit } = await new UnitUpdate().id(1).name('São Paulo Centro').monthlyGoal(20_000_000).run(session);
@@ -13,7 +13,7 @@ import { UnitErrors, type Unit, type UnitChanges } from './unit_types';
 
 /** Altera uma unidade. */
 export class UnitUpdate extends RestAction<UnitUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PUT', path: '/unidades/:id' };
+  static override readonly route: RestRoute = { method: 'PUT', path: '/units/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** A unidade. */

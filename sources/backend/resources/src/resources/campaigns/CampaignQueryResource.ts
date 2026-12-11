@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /campanhas` no servidor: a lista (com o tamanho do público e o endereço do banner), filtrada pela situação.
+ * `GET /campaigns` no servidor: a lista (com o tamanho do público e o endereço do banner), filtrada pela situação.
  */
 import { CAMPAIGN_STATUSES, CampaignQuery } from 'petshop-shared-api';
 import { CampaignCriteria } from 'petshop-backend-domain';
@@ -15,7 +15,7 @@ export class CampaignQueryResource extends CampaignQuery {
   }
 
   override async run(_session: ServerSession): Promise<CampaignQuery.Outcome> {
-    const status = queryChoice(this.queryParams, 'situacao', CAMPAIGN_STATUSES);
+    const status = queryChoice(this.queryParams, 'status', CAMPAIGN_STATUSES);
     const criteria = new CampaignCriteria();
     if (status) criteria.status().eq(status);
     const campaigns = (await this.deps.data.campaigns.list(criteria)).map(({ recipientIds, ...c }) => ({

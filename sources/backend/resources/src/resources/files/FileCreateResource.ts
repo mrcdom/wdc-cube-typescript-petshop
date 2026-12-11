@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /arquivos` no servidor: o corpo chega como `FormData` (worker e Nest) e os arquivos do campo `file` são
+ * `POST /files` no servidor: o corpo chega como `FormData` (worker e Nest) e os arquivos do campo `file` são
  * guardados. 201 com os registros.
  */
 import { FileCreate } from 'petshop-shared-api';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/tutores` (assunto `customers`; ver `customers.module.ts`).
+ * `/customers` (assunto `customers`; ver `customers.module.ts`).
  */
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate } from 'petshop-shared-api';
@@ -19,7 +19,7 @@ import {
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('tutores')
+@Controller('customers')
 export class CustomersController {
   @Get()
   @Action(CustomerQuery)
@@ -57,7 +57,7 @@ export class CustomersController {
     return execute(new CustomerPetQueryResource(deps).id(id), session);
   }
 
-  @Get(':id/historico')
+  @Get(':id/history')
   @Action(CustomerHistoryGet)
   history(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
     return execute(new CustomerHistoryGetResource(deps).id(id), session);

@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/racas` (assunto `pets`; ver `pets.module.ts`).
+ * `/breeds` (assunto `pets`; ver `pets.module.ts`).
  */
 import { Controller, Get, Query } from '@nestjs/common';
 import { BreedQuery } from 'petshop-shared-api';
 import { BreedQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 
-@Controller('racas')
+@Controller('breeds')
 export class BreedsController {
   @Get()
   @Action(BreedQuery)

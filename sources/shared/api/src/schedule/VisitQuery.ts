@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /agenda` — os atendimentos da unidade num intervalo de datas (inclusivo; até 62 dias). Banho e tosa vê a
+ * `GET /visits` — os atendimentos da unidade num intervalo de datas (inclusivo; até 62 dias). Banho e tosa vê a
  * própria agenda.
  */
 import { RestAction } from '../rest_action';
@@ -10,42 +10,42 @@ import { ScheduleErrors, type VisitRow, type VisitStatus } from './schedule_type
 
 /** Os atendimentos da unidade no intervalo. */
 export class VisitQuery extends RestAction<VisitQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/agenda' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/visits' };
 
   /** A unidade (padrão: a primeira do usuário). */
   unit(unitId: number | undefined): this {
-    this.queryParams['unidade'] = unitId;
+    this.queryParams['unit'] = unitId;
     return this;
   }
 
   /** Primeiro dia (padrão: hoje). */
   from(date: string | undefined): this {
-    this.queryParams['de'] = date;
+    this.queryParams['from'] = date;
     return this;
   }
 
   /** Último dia (padrão: o primeiro). */
   to(date: string | undefined): this {
-    this.queryParams['ate'] = date;
+    this.queryParams['to'] = date;
     return this;
   }
 
   /** Só de um profissional. */
   professional(professionalId: number | undefined): this {
-    this.queryParams['profissional'] = professionalId;
+    this.queryParams['professional'] = professionalId;
     return this;
   }
 
   /** Só de uma categoria de serviço (o "tipo"). */
   category(category: string | undefined): this {
-    this.queryParams['tipo'] = category || undefined;
+    this.queryParams['kind'] = category || undefined;
     return this;
   }
 
   /** Só nestas situações (lista ou texto separado por vírgula). */
   statuses(statuses: readonly VisitStatus[] | string | undefined): this {
     const text = typeof statuses === 'string' ? statuses : statuses?.join(',');
-    this.queryParams['situacao'] = text || undefined;
+    this.queryParams['status'] = text || undefined;
     return this;
   }
 

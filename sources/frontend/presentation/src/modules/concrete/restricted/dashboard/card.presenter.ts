@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Os cartões do painel: filhos dedicados (padrão 9.3), um por tipo. O painel (dono) os cria, arruma e
- * libera; os dados vêm de um pedido só do dono (`/painel`), que os entrega a cada cartão por `show`. Os
+ * libera; os dados vêm de um pedido só do dono (`/dashboard`), que os entrega a cada cartão por `show`. Os
  * cartões não têm parâmetros próprios: a identidade da pilha (quais e em que ordem) é do dono.
  */
 import { ChildPresenter, untracked } from 'wdc-cube';

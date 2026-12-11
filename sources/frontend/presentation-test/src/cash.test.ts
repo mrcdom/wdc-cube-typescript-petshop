@@ -56,7 +56,7 @@ function register(extra: Partial<CashSummary> = {}): CashSummary {
 function mockList(day: CashSummary | null = register(), history: CashSummary[] = day ? [day] : []) {
   const list = vi.fn(async (_unit: number, date?: string): Promise<CashSummary[]> => (date ? (day && day.date === date ? [day] : []) : history));
   mockAction(CashRegisterQuery, async (action) => ({
-    registers: await list(action.queryParams['unidade'] as number, action.queryParams['data'] as string | undefined),
+    registers: await list(action.queryParams['unit'] as number, action.queryParams['date'] as string | undefined),
   }));
   return list;
 }

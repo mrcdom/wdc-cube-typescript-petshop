@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /agenda` no servidor.
+ * `GET /visits` no servidor.
  */
 import { VisitQuery } from 'petshop-shared-api';
 import { VisitCriteria } from 'petshop-backend-domain';
@@ -24,14 +24,14 @@ export class VisitQueryResource extends VisitQuery {
     const user = session.currentUser;
     const q = this.queryParams;
     const unitId = await queryUnit({ data, user }, q);
-    const from = queryDate(q, 'de') ?? data.context.now().slice(0, 10);
-    const to = queryDate(q, 'ate') ?? from;
+    const from = queryDate(q, 'from') ?? data.context.now().slice(0, 10);
+    const to = queryDate(q, 'to') ?? from;
     if (to < from) throw fail(VisitQuery.Errors.RangeOrder, 'schedule.rangeOrder');
     if (dayNumber(to) - dayNumber(from) > MAX_RANGE_DAYS) throw fail(VisitQuery.Errors.RangeMax, 'schedule.rangeMax', { days: MAX_RANGE_DAYS });
     // banho e tosa vê a própria agenda
-    const professionalId = user.profile === 'groomer' ? user.id : queryId(q, 'profissional');
-    const category = queryText(q, 'tipo');
-    const statuses = queryText(q, 'situacao')?.split(',').filter(Boolean);
+    const professionalId = user.profile === 'groomer' ? user.id : queryId(q, 'professional');
+    const category = queryText(q, 'kind');
+    const statuses = queryText(q, 'status')?.split(',').filter(Boolean);
     const last = addDays(to, 1);
     const criteria = new VisitCriteria().unitId().eq(unitId).start().ge(from).start().lt(last);
     if (professionalId !== undefined) criteria.professionalId().eq(professionalId);

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/estoque` (assunto `stock`): o estoque da unidade, os movimentos, o inventário e o mínimo/lote/validade.
+ * `/stock` (assunto `stock`): o estoque da unidade, os movimentos, o inventário e o mínimo/lote/validade.
  */
 import { Body, Controller, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
 import { InventoryCreate, StockLevelUpdate, StockMovementCreate, StockMovementQuery, StockQuery } from 'petshop-shared-api';
@@ -16,7 +16,7 @@ import {
 } from 'petshop-backend-resources';
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 
-@Controller('estoque')
+@Controller('stock')
 export class StockController {
   @Get()
   @Action(StockQuery)
@@ -24,36 +24,36 @@ export class StockController {
     return execute(withQuery(new StockQueryResource(deps), query), session);
   }
 
-  @Get('movimentos')
+  @Get('movements')
   @Action(StockMovementQuery)
   movements(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
     return execute(withQuery(new StockMovementQueryResource(deps), query), session);
   }
 
-  @Post('movimentos')
+  @Post('movements')
   @Action(StockMovementCreate)
   move(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
     return execute(new StockMovementCreateResource(deps).fields(body as StockMovementCreate.Fields), session);
   }
 
-  @Post('inventario')
+  @Post('counts')
   @Action(InventoryCreate)
   count(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
     return execute(new InventoryCreateResource(deps).fields(body as InventoryCreate.Fields), session);
   }
 
-  @Put(':produto/:unidade')
+  @Put(':productId/:unitId')
   @Action(StockLevelUpdate)
   update(
     @CurrentSession() session: ServerSession,
     @Deps() deps: ResourceDeps,
-    @Param('produto') product: string,
-    @Param('unidade') unit: string,
+    @Param('productId') product: string,
+    @Param('unitId') unit: string,
     @Body() body: unknown,
   ): Promise<Response> {
     // os ids vão como vieram: o Resource confere a unidade (403) antes do produto (404), como no worker
     const resource = new StockLevelUpdateResource(deps).fields(body as StockLevelUpdate.Fields);
-    Object.assign(resource.pathParams, { produto: product, unidade: unit });
+    Object.assign(resource.pathParams, { productId: product, unitId: unit });
     return execute(resource, session);
   }
 }

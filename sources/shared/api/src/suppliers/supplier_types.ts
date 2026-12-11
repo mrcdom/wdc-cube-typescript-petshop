@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `suppliers` (recurso `/fornecedores`): o fornecedor, os pedidos de compra, as linhas que a API devolve,
+ * Assunto `suppliers` (recurso `/suppliers`): o fornecedor, os pedidos de compra, as linhas que a API devolve,
  * o que se grava e os erros do assunto.
  */
 import { restError, RestErrors } from '../rest_error';

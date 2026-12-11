@@ -29,13 +29,13 @@ export class DemoController {
     return execute(new DemoConfigUpdateResource(deps).fields(body as DemoConfigUpdate.Fields), session);
   }
 
-  @Post('restaurar')
+  @Post('restore')
   @Action(DemoRestore)
   restore(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
     return execute(new DemoRestoreResource(deps), session);
   }
 
-  @Get('estado')
+  @Get('state')
   @Action(DemoStateGet)
   state(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps): Promise<Response> {
     return execute(new DemoStateGetResource(deps), session);

@@ -23,19 +23,19 @@ export class PetQuery extends RestAction<PetQuery.Outcome> {
 
   /** Só os da espécie. */
   species(species: string | undefined): this {
-    this.queryParams['especie'] = species;
+    this.queryParams['species'] = species;
     return this;
   }
 
   /** Só os do porte (`porte`; `size` é o tamanho da página). */
   animalSize(animalSize: AnimalSize | undefined): this {
-    this.queryParams['porte'] = animalSize;
+    this.queryParams['animalSize'] = animalSize;
     return this;
   }
 
   /** Só os do tutor. */
   customer(customer: number | undefined): this {
-    this.queryParams['tutor'] = customer;
+    this.queryParams['customer'] = customer;
     return this;
   }
 

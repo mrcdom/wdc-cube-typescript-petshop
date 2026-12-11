@@ -22,7 +22,7 @@ describe('lista de produtos', () => {
     expect(list).toBeInstanceOf(ProductListScope);
     expect(h.history.token).toBe('/loja/produtos/lista?pra=racao&prb=2&prc=caes,premium&prd=10..80&pre=alert&prf=2&prh=price:desc');
     expect(api.list).toHaveBeenCalledWith(
-      queried({ q: 'racao', categoria: 2, tags: 'caes,premium', preco: '10..80', estoque: 'alert', page: 1, size: 25, sort: 'price:desc', unidade: 1 }),
+      queried({ q: 'racao', category: 2, tags: 'caes,premium', price: '10..80', stock: 'alert', page: 1, size: 25, sort: 'price:desc', unit: 1 }),
     );
     expect(list.total).toBe(60);
     expect(list.rows).toHaveLength(25);
@@ -37,7 +37,7 @@ describe('lista de produtos', () => {
     const api = mockProducts();
     const h = await start('/loja/produtos/lista?prh=bogus:asc,price:desc,name:up&pre=xyz&prg=7');
     expect(h.history.token).toBe('/loja/produtos/lista?prh=price:desc');
-    expect(api.list).toHaveBeenLastCalledWith(queried({ sort: 'price:desc', estoque: undefined, size: 25 }));
+    expect(api.list).toHaveBeenLastCalledWith(queried({ sort: 'price:desc', stock: undefined, size: 25 }));
     h.release();
   });
 
@@ -49,7 +49,7 @@ describe('lista de produtos', () => {
     h.release();
     h = await start('/loja/produtos/lista?prd=500..900');
     expect(h.history.token).toBe('/loja/produtos/lista?prd=500..600');
-    expect(api.list).toHaveBeenLastCalledWith(queried({ preco: '500..600' }));
+    expect(api.list).toHaveBeenLastCalledWith(queried({ price: '500..600' }));
     expect(listOf(h).priceShownLabel.replace(/\u00a0/g, ' ')).toBe('R$ 500,00 a R$ 600,00');
     h.release();
     h = await start('/loja/produtos/lista?prd=700..900');
@@ -165,7 +165,7 @@ describe('lista de produtos', () => {
     await detail.onBack();
     await h.settle();
     expect(h.history.token).toBe('/loja/produtos/lista?prb=2&prf=2');
-    expect(api.list).toHaveBeenLastCalledWith(queried({ categoria: 2, page: 1 }));
+    expect(api.list).toHaveBeenLastCalledWith(queried({ category: 2, page: 1 }));
     h.release();
   });
 });

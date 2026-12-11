@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /servicos` — inclui um serviço (sem cor, a da categoria). Só gerentes. 201 com o serviço.
+ * `POST /services` — inclui um serviço (sem cor, a da categoria). Só gerentes. 201 com o serviço.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -10,7 +10,7 @@ import { ScheduleErrors, type Service, type ServiceDraft } from './schedule_type
 
 /** Inclui um serviço. */
 export class ServiceCreate extends RestAction<ServiceCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/servicos' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/services' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os campos do serviço; substitui o corpo. */

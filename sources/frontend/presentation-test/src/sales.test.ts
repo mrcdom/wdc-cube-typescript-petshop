@@ -169,7 +169,7 @@ describe('vendas: exportação CSV', () => {
     const sales = screenOf(h) as SalesScope;
     await sales.onExportCsv();
     await h.settle();
-    expect(rows).toHaveBeenCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ periodo: 'today', forma: 'pix', sort: 'total:asc' }) }));
+    expect(rows).toHaveBeenCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ period: 'today', method: 'pix', sort: 'total:asc' }) }));
     expect(saved).toHaveLength(1);
     expect(saved[0]!.name).toBe('vendas-today.csv');
     expect(saved[0]!.content.type).toBe('text/csv;charset=utf-8');

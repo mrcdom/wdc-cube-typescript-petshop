@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /arquivos/:id` — o conteúdo de um arquivo enviado. Ação de endereço: o cliente não a executa, só monta o
+ * `GET /files/:id` — o conteúdo de um arquivo enviado. Ação de endereço: o cliente não a executa, só monta o
  * `src` do `<img>` ou o link (`new FileGet().id(9).url(session)`). Pública e sem latência simulada. Imagens saem
  * para exibir no lugar; os demais tipos, para baixar com o nome original.
  */
@@ -11,7 +11,7 @@ import { FileErrors } from './file_types';
 
 /** O conteúdo de um arquivo. */
 export class FileGet extends RestUrlAction<FileGet.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/arquivos/:id' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/files/:id' };
 
   /** O arquivo. */
   id(id: number): this {

@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Aba "Vacinas" da ficha do pet: a carteira em mãos é um rascunho (incluir, alterar, excluir linhas)
- * até "Salvar", que troca a lista no servidor de uma vez (`PUT /pets/:id/vacinas`).
+ * até "Salvar", que troca a lista no servidor de uma vez (`PUT /pets/:id/vaccines`).
  */
 import { t } from '../../../../i18n/i18n';
 import { ChildPresenter, untracked } from 'wdc-cube';

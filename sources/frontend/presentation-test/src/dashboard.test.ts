@@ -12,7 +12,7 @@ import { holdCalls, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Resposta de `/painel` de teste; `revenue` distingue uma carga da outra. */
+/** Resposta de `/dashboard` de teste; `revenue` distingue uma carga da outra. */
 function dataOf(revenue = 123_456): DashboardData {
   return {
     date: '2026-12-04',
@@ -63,7 +63,7 @@ const dashboardApi = { load: async (_unit: number, _period: string): Promise<Das
 async function start(location: string) {
   const load = vi.spyOn(dashboardApi, 'load').mockResolvedValue(dataOf());
   vi.spyOn(DashboardGet.prototype, 'run').mockImplementation(async function (this: DashboardGet) {
-    const dashboard = await dashboardApi.load(Number(this.queryParams['unidade']), String(this.queryParams['periodo']));
+    const dashboard = await dashboardApi.load(Number(this.queryParams['unit']), String(this.queryParams['period']));
     return { status: 200, elapsedMs: 0, dashboard };
   });
   const h = await startPetshop(location, { session: sessionOf('manager') });

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PATCH /vendas/:id` no servidor: cancela (o estorno de venda paga, só o gerente, devolve o estoque e o fiado) ou
+ * `PATCH /sales/:id` no servidor: cancela (o estorno de venda paga, só o gerente, devolve o estoque e o fiado) ou
  * altera itens e cliente do rascunho.
  */
 import { SaleUpdate } from 'petshop-shared-api';

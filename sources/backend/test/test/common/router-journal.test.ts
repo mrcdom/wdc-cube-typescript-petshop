@@ -11,7 +11,7 @@ describe('persistência (diário)', () => {
     const client = await signedIn(testApi(store));
     const created = await client.json<{ id: number }>(
       'POST',
-      '/tutores',
+      '/customers',
       { name: 'Tutora Nova', cpf: '529.982.247-25', phones: ['(11) 98888-7777'], unitId: 1 },
       201,
     );
@@ -19,22 +19,22 @@ describe('persistência (diário)', () => {
     await client.json('PUT', '/pets/1', { name: 'Renomeado' });
 
     const again = await signedIn(testApi(store));
-    expect((await again.json<{ name: string }>('GET', '/tutores/2401')).name).toBe('Tutora Nova');
+    expect((await again.json<{ name: string }>('GET', '/customers/2401')).name).toBe('Tutora Nova');
     expect((await again.json<{ name: string }>('GET', '/pets/1')).name).toBe('Renomeado');
-    expect((await again.json<{ counts: { tutores: number }; journal: { changes: number } }>('GET', '/_demo/estado')).journal.changes).toBe(2);
+    expect((await again.json<{ counts: { tutores: number }; journal: { changes: number } }>('GET', '/_demo/state')).journal.changes).toBe(2);
 
-    const restored = await again.json<{ counts: { tutores: number } }>('POST', '/_demo/restaurar');
+    const restored = await again.json<{ counts: { tutores: number } }>('POST', '/_demo/restore');
     expect(restored.counts.tutores).toBe(2400);
-    expect((await again.call('GET', '/tutores/2401')).status).toBe(404);
+    expect((await again.call('GET', '/customers/2401')).status).toBe(404);
     const third = await signedIn(testApi(store));
     expect((await third.json<{ name: string }>('GET', '/pets/1')).name).not.toBe('Renomeado');
   });
 
   it('CPF repetido: 409; inválido: 422', async () => {
     const client = await signedIn();
-    const existing = await client.json<{ cpf: string }>('GET', '/tutores/1');
-    expect((await client.call('POST', '/tutores', { name: 'Outro', cpf: existing.cpf, phones: ['11988887777'] })).status).toBe(409);
-    expect((await client.call('POST', '/tutores', { name: 'Outro', cpf: '111.111.111-11', phones: ['11988887777'] })).status).toBe(422);
+    const existing = await client.json<{ cpf: string }>('GET', '/customers/1');
+    expect((await client.call('POST', '/customers', { name: 'Outro', cpf: existing.cpf, phones: ['11988887777'] })).status).toBe(409);
+    expect((await client.call('POST', '/customers', { name: 'Outro', cpf: '111.111.111-11', phones: ['11988887777'] })).status).toBe(422);
   });
 
   it('foto enviada fica no diário e é servida', async () => {
@@ -45,14 +45,14 @@ describe('persistência (diário)', () => {
     form.append('file', new File([png], 'foto.png', { type: 'image/png' }));
     const result = await client.json<{ files: { id: number }[]; pet: { photoIds: number[]; mainPhotoId: number; photoUrl: string } }>(
       'POST',
-      '/pets/5/fotos',
+      '/pets/5/photos',
       form,
       201,
     );
     const id = result.files[0]!.id;
-    expect(result.pet).toMatchObject({ photoIds: [id], mainPhotoId: id, photoUrl: `arquivos/${id}` });
+    expect(result.pet).toMatchObject({ photoIds: [id], mainPhotoId: id, photoUrl: `files/${id}` });
     const again = new Client(testApi(store));
-    const file = await again.call('GET', `/arquivos/${id}`);
+    const file = await again.call('GET', `/files/${id}`);
     expect(file.status).toBe(200);
     expect(file.headers.get('Content-Type')).toBe('image/png');
     expect(new Uint8Array(await file.arrayBuffer())).toEqual(png);

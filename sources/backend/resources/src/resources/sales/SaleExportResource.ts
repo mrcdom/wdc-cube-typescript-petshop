@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /vendas/exportacao` no servidor: todas as linhas da consulta, ordenadas, até o teto.
+ * `GET /sales/export` no servidor: todas as linhas da consulta, ordenadas, até o teto.
  */
 import { SaleExport } from 'petshop-shared-api';
 import { readSortParam, sortBy } from '../../query';

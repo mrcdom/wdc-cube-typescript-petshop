@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /pets/:id/prontuario` — escreve no prontuário (só veterinário ou gerente; o HTML é sanitizado). 201 com a anotação.
+ * `POST /pets/:id/medical-notes` — escreve no prontuário (só veterinário ou gerente; o HTML é sanitizado). 201 com a anotação.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -11,7 +11,7 @@ import { PetErrors, type MedicalNoteRow } from './pet_types';
 export class MedicalNoteCreate extends RestAction<MedicalNoteCreate.Outcome> {
   static override readonly route: RestRoute = {
     method: 'POST',
-    path: '/pets/:id/prontuario',
+    path: '/pets/:id/medical-notes',
   };
 
   /** O pet. */
@@ -31,7 +31,7 @@ export class MedicalNoteCreate extends RestAction<MedicalNoteCreate.Outcome> {
     return this.bodyField('html', html);
   }
 
-  /** Os anexos (ids de `/arquivos`). */
+  /** Os anexos (ids de `/files`). */
   attachmentIds(ids: readonly number[]): this {
     return this.bodyField('attachmentIds', [...ids]);
   }

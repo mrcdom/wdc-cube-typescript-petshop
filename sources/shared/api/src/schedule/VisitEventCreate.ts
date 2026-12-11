@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /agenda/:id/eventos` — avança a situação do atendimento (a máquina de situações) e registra o evento na
+ * `POST /visits/:id/events` — avança a situação do atendimento (a máquina de situações) e registra o evento na
  * linha do tempo. 201 com a linha do atendimento.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import { ScheduleErrors, type VisitRow, type VisitStatus } from './schedule_type
 
 /** Avança a situação de um atendimento. */
 export class VisitEventCreate extends RestAction<VisitEventCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/agenda/:id/eventos' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/visits/:id/events' };
 
   /** O atendimento. */
   id(id: number): this {

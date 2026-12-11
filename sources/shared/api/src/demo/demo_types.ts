@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `demo`: as imagens geradas (`/img/...`), o andamento das tarefas lentas (`/tarefas/:id`) e os controles
+ * Assunto `demo`: as imagens geradas (`/img/...`), o andamento das tarefas lentas (`/tasks/:id`) e os controles
  * da demonstração (`/_demo`: latência, falhas simuladas, estado e restauração da base). Imagens e `/_demo` são
  * públicos e não sofrem a latência simulada.
  */
@@ -24,7 +24,7 @@ export interface DemoConfig {
 /** O que se pode mudar na configuração (os campos ausentes ficam como estão). */
 export type DemoConfigChanges = Partial<Pick<DemoConfig, 'latencyMin' | 'latencyMax' | 'failRate'>>;
 
-/** Estado da base da demonstração (`/_demo/estado`). */
+/** Estado da base da demonstração (`/_demo/state`). */
 export interface DemoState {
   anchor: string;
   seedVersion: number;
@@ -37,7 +37,7 @@ export interface DemoState {
   journal: { changes: number; blobBytes: number };
 }
 
-/** Resposta de `/_demo/restaurar`: a base volta à gerada pela semente. */
+/** Resposta de `/_demo/restore`: a base volta à gerada pela semente. */
 export interface DemoRestored {
   anchor: string;
   seedMs: number;

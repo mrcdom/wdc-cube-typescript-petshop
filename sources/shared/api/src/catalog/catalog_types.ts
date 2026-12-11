@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Assunto `catalog` (recursos `/produtos`, `/categorias` e `/tags`): o produto, as linhas e a ficha que a API
+ * Assunto `catalog` (recursos `/products`, `/categories` e `/tags`): o produto, as linhas e a ficha que a API
  * devolve, o que se grava, as categorias (a ontologia), as tags, o resultado da importação e os erros do assunto.
  */
 import { restError, RestErrors } from '../rest_error';
@@ -43,7 +43,7 @@ export interface ProductRow extends Product {
   stock: number;
   minimum: number;
   stockStatus: StockStatus;
-  /** Imagem gerada, relativa à base da API (`img/produto/1.svg`). */
+  /** Imagem gerada, relativa à base da API (`img/product/1.svg`). */
   imageUrl: string;
 }
 

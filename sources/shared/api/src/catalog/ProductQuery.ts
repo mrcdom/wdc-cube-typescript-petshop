@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /produtos` — uma página de produtos, com filtros (busca, categoria com as descendentes, tags, faixa de
+ * `GET /products` — uma página de produtos, com filtros (busca, categoria com as descendentes, tags, faixa de
  * preço, situação do estoque, ativo, fornecedor) e o estoque de uma unidade (ou somado).
  *
  *   const { page } = await new ProductQuery().search('ração').unit(1).size(50).run(session);
@@ -12,7 +12,7 @@ import { CatalogErrors, type ProductRow, type StockFilter } from './catalog_type
 
 /** Uma página de produtos. */
 export class ProductQuery extends RestAction<ProductQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/produtos' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/products' };
 
   /** Busca (sem acento e sem caixa) no nome, SKU, EAN e categoria. */
   search(search: string | undefined): this {
@@ -22,7 +22,7 @@ export class ProductQuery extends RestAction<ProductQuery.Outcome> {
 
   /** Só a categoria e as descendentes. */
   category(category: number | undefined): this {
-    this.queryParams['categoria'] = category;
+    this.queryParams['category'] = category;
     return this;
   }
 
@@ -34,13 +34,13 @@ export class ProductQuery extends RestAction<ProductQuery.Outcome> {
 
   /** Faixa de preço, em reais. */
   price(min: number, max: number): this {
-    this.queryParams['preco'] = `${min}..${max}`;
+    this.queryParams['price'] = `${min}..${max}`;
     return this;
   }
 
   /** Situação do estoque (`alert` = baixo ou zerado). */
   stock(stock: StockFilter | undefined): this {
-    this.queryParams['estoque'] = stock;
+    this.queryParams['stock'] = stock;
     return this;
   }
 
@@ -52,13 +52,13 @@ export class ProductQuery extends RestAction<ProductQuery.Outcome> {
 
   /** Unidade do estoque mostrado; sem ela, somado nas unidades. */
   unit(unit: number | undefined): this {
-    this.queryParams['unidade'] = unit;
+    this.queryParams['unit'] = unit;
     return this;
   }
 
   /** Só os produtos deste fornecedor. */
   supplier(supplier: number | undefined): this {
-    this.queryParams['fornecedor'] = supplier;
+    this.queryParams['supplier'] = supplier;
     return this;
   }
 

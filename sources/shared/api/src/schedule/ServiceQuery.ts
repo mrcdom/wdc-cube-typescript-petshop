@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /servicos` — o catálogo de serviços (todos, ou de uma categoria).
+ * `GET /services` — o catálogo de serviços (todos, ou de uma categoria).
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -9,11 +9,11 @@ import type { Service } from './schedule_types';
 
 /** Os serviços. */
 export class ServiceQuery extends RestAction<ServiceQuery.Outcome> {
-  static override readonly route: RestRoute = { method: 'GET', path: '/servicos' };
+  static override readonly route: RestRoute = { method: 'GET', path: '/services' };
 
   /** Só de uma categoria. */
   category(category: string | undefined): this {
-    this.queryParams['categoria'] = category || undefined;
+    this.queryParams['category'] = category || undefined;
     return this;
   }
 

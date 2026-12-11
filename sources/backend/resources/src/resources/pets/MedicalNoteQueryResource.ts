@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /pets/:id/prontuario` no servidor: as anotações com o nome de quem escreveu, mais recentes primeiro.
+ * `GET /pets/:id/medical-notes` no servidor: as anotações com o nome de quem escreveu, mais recentes primeiro.
  */
 import { MedicalNoteQuery } from 'petshop-shared-api';
 import { MedicalNoteCriteria } from 'petshop-backend-domain';

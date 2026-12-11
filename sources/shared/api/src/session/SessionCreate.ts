@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /sessao` — entrar com login e senha. Pública. Devolve a sessão com um token novo.
+ * `POST /session` — entrar com login e senha. Pública. Devolve a sessão com um token novo.
  *
  *   const { session } = await new SessionCreate().login('ana').password('petshop').run({ locale: 'pt-BR' });
  */
@@ -12,7 +12,7 @@ import { SessionErrors, type SignInRequest, type UserSession } from './session_t
 
 /** Entrar. */
 export class SessionCreate extends RestAction<SessionCreate.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/sessao' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/session' };
   static override readonly profiles: RestProfiles = 'public';
 
   /** Os dois campos de uma vez (substitui o corpo). */

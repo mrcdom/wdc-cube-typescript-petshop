@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/agenda` (assunto `schedule`; ver `schedule.module.ts`).
+ * `/visits` (assunto `schedule`; ver `schedule.module.ts`).
  */
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { FreeSlotQuery, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate, type QueryValue } from 'petshop-shared-api';
@@ -18,34 +18,34 @@ import {
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('agenda')
+@Controller('visits')
 export class VisitsController {
   @Get()
   @Action(VisitQuery)
   list(
     @CurrentSession() session: ServerSession,
     @Deps() deps: ResourceDeps,
-    @Query('unidade') unidade: QueryValue,
-    @Query('de') de: QueryValue,
-    @Query('ate') ate: QueryValue,
-    @Query('profissional') profissional: QueryValue,
-    @Query('tipo') tipo: QueryValue,
-    @Query('situacao') situacao: QueryValue,
+    @Query('unit') unit: QueryValue,
+    @Query('from') from: QueryValue,
+    @Query('to') to: QueryValue,
+    @Query('professional') professional: QueryValue,
+    @Query('kind') kind: QueryValue,
+    @Query('status') status: QueryValue,
   ): Promise<Response> {
-    return execute(withQuery(new VisitQueryResource(deps), { unidade, de, ate, profissional, tipo, situacao }), session);
+    return execute(withQuery(new VisitQueryResource(deps), { unit, from, to, professional, kind, status }), session);
   }
 
-  @Get('livres')
+  @Get('free-slots')
   @Action(FreeSlotQuery)
   free(
     @CurrentSession() session: ServerSession,
     @Deps() deps: ResourceDeps,
-    @Query('unidade') unidade: QueryValue,
-    @Query('data') data: QueryValue,
-    @Query('servicos') servicos: QueryValue,
-    @Query('profissional') profissional: QueryValue,
+    @Query('unit') unit: QueryValue,
+    @Query('date') date: QueryValue,
+    @Query('services') services: QueryValue,
+    @Query('professional') professional: QueryValue,
   ): Promise<Response> {
-    return execute(withQuery(new FreeSlotQueryResource(deps), { unidade, data, servicos, profissional }), session);
+    return execute(withQuery(new FreeSlotQueryResource(deps), { unit, date, services, professional }), session);
   }
 
   @Get(':id')
@@ -66,7 +66,7 @@ export class VisitsController {
     return execute(new VisitUpdateResource(deps).id(id).fields(body as VisitUpdate.Fields), session);
   }
 
-  @Post(':id/eventos')
+  @Post(':id/events')
   @Action(VisitEventCreate)
   advance(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
     return execute(new VisitEventCreateResource(deps).id(id).fields(body as VisitEventCreate.Fields), session);

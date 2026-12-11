@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /sessao/recuperar` no servidor: a demonstração só confere que veio um login (204).
+ * `POST /session/recover` no servidor: a demonstração só confere que veio um login (204).
  */
 import { SessionRecover } from 'petshop-shared-api';
 import { fail, lenientBody, type ResourceDeps } from '../../rest/resource';

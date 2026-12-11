@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Os relatórios de `GET /relatorios/:nome`, por nome: agregados prontos para gráfico, calculados no servidor.
+ * Os relatórios de `GET /reports/:name`, por nome: agregados prontos para gráfico, calculados no servidor.
  */
 import { ReportErrors } from 'petshop-shared-api';
 import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-shared-api';

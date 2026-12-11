@@ -54,7 +54,7 @@ export async function productRow(data: PetshopData, product: Product, unitId?: n
     stock: stock.quantity,
     minimum: stock.minimum,
     stockStatus: stockStatus(stock),
-    imageUrl: `img/produto/${product.id}.svg`,
+    imageUrl: `img/product/${product.id}.svg`,
   };
 }
 
@@ -93,7 +93,7 @@ export async function productRowsOf(data: PetshopData, products: readonly Produc
       stock: level.quantity,
       minimum: level.minimum,
       stockStatus: stockStatus(level),
-      imageUrl: `img/produto/${product.id}.svg`,
+      imageUrl: `img/product/${product.id}.svg`,
     };
   });
 }

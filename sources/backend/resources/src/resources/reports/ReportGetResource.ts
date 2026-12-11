@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /relatorios/:nome` no servidor: o relatório da tabela pelo nome (404 se não houver).
+ * `GET /reports/:name` no servidor: o relatório da tabela pelo nome (404 se não houver).
  */
 import { ReportGet, type ReportData } from 'petshop-shared-api';
 import { fail, type ResourceDeps } from '../../rest/resource';
@@ -14,7 +14,7 @@ export class ReportGetResource extends ReportGet {
   }
 
   override async run(session: ServerSession): Promise<ReportGet.Outcome> {
-    const name = String(this.pathParams['nome'] ?? '');
+    const name = String(this.pathParams['name'] ?? '');
     const report = Object.hasOwn(REPORTS, name) ? REPORTS[name] : undefined;
     if (!report) throw fail(ReportGet.Errors.NotFound, 'notFound.report');
     const ctx = { data: this.deps.data, user: session.currentUser, i18n: session.i18n, query: this.queryParams };

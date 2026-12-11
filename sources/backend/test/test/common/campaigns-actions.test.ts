@@ -103,7 +103,7 @@ describe('campaigns por ações', () => {
     const bruno = await signIn('bruno');
     expect((await failureOf(new CampaignCreate().title('X').run(bruno))).is(RestErrors.Forbidden)).toBe(true);
     const query = new CampaignQuery();
-    query.queryParams['situacao'] = 'xis';
+    query.queryParams['status'] = 'xis';
     const badChoice = await failureOf(query.run(ana));
     expect(badChoice.is(RestErrors.BadRequest)).toBe(true);
   });

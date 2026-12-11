@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PATCH /servicos/precos` — grava a tabela de preços de vários serviços de uma vez (o corpo é a lista). Só
+ * `PATCH /services/prices` — grava a tabela de preços de vários serviços de uma vez (o corpo é a lista). Só
  * gerentes.
  */
 import { RestAction } from '../rest_action';
@@ -11,7 +11,7 @@ import { ScheduleErrors, type Service, type ServicePrices } from './schedule_typ
 
 /** Grava a tabela de preços. */
 export class ServicePriceUpdate extends RestAction<ServicePriceUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PATCH', path: '/servicos/precos' };
+  static override readonly route: RestRoute = { method: 'PATCH', path: '/services/prices' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** Os preços de cada serviço; substitui o corpo. */

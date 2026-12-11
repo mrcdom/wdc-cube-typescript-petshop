@@ -127,7 +127,7 @@ describe('PDV: o carrinho', () => {
     pos.onSyncSearch('7898');
     await pos.onAddFirst();
     await h.settle();
-    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ unidade: 1, q: '7898' }) }));
+    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ unit: 1, q: '7898' }) }));
     expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'product', refId: 8, quantity: 1, discount: 0 }] });
     expect(pos.results.map((hit) => hit.name)).toEqual(['Ração Filhotes']);
     h.release();

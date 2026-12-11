@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `/fornecedores` (assunto `suppliers`): fornecedores e os seus pedidos de compra.
+ * `/suppliers` (assunto `suppliers`): fornecedores e os seus pedidos de compra.
  */
 import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
 import {
@@ -29,7 +29,7 @@ import {
 import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
 import { IdPipe } from '../pipes';
 
-@Controller('fornecedores')
+@Controller('suppliers')
 export class SuppliersController {
   @Get()
   @Action(SupplierQuery)
@@ -61,30 +61,30 @@ export class SuppliersController {
     return execute(new SupplierDeleteResource(deps).id(id), session);
   }
 
-  @Get(':id/pedidos')
+  @Get(':id/purchase-orders')
   @Action(PurchaseOrderQuery)
   orders(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
     return execute(new PurchaseOrderQueryResource(deps).supplier(id), session);
   }
 
-  @Post(':id/pedidos')
+  @Post(':id/purchase-orders')
   @Action(PurchaseOrderCreate)
   createOrder(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
     return execute(new PurchaseOrderCreateResource(deps).supplier(id).fields(body as PurchaseOrderCreate.Fields), session);
   }
 
-  @Put(':id/pedidos/:pedido')
+  @Put(':id/purchase-orders/:orderId')
   @Action(PurchaseOrderUpdate)
   updateOrder(
     @CurrentSession() session: ServerSession,
     @Deps() deps: ResourceDeps,
     @Param('id', IdPipe) id: number,
-    @Param('pedido') order: string,
+    @Param('orderId') order: string,
     @Body() body: unknown,
   ): Promise<Response> {
     // o pedido vai como veio: o Resource confere o fornecedor (404) antes do pedido, como no worker
     const resource = new PurchaseOrderUpdateResource(deps).supplier(id).fields(body as PurchaseOrderUpdate.Fields);
-    resource.pathParams['pedido'] = order;
+    resource.pathParams['orderId'] = order;
     return execute(resource, session);
   }
 }

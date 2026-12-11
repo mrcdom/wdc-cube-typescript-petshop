@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /fornecedores/:id` — altera um fornecedor (os campos ausentes ficam como estão). Só gerentes.
+ * `PUT /suppliers/:id` — altera um fornecedor (os campos ausentes ficam como estão). Só gerentes.
  */
 import { RestAction } from '../rest_action';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
@@ -10,7 +10,7 @@ import { SupplierErrors, type SupplierDraft, type SupplierRow } from './supplier
 
 /** Altera um fornecedor. */
 export class SupplierUpdate extends RestAction<SupplierUpdate.Outcome> {
-  static override readonly route: RestRoute = { method: 'PUT', path: '/fornecedores/:id' };
+  static override readonly route: RestRoute = { method: 'PUT', path: '/suppliers/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
   /** O fornecedor. */

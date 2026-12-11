@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /sessao/recuperar` — pedir a recuperação da senha (simulada: a demonstração só confere que veio um
+ * `POST /session/recover` — pedir a recuperação da senha (simulada: a demonstração só confere que veio um
  * login). Pública. 204.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import { SessionErrors } from './session_types';
 
 /** Recuperar a senha. */
 export class SessionRecover extends RestAction<SessionRecover.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/sessao/recuperar' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/session/recover' };
   static override readonly profiles: RestProfiles = 'public';
 
   /** O login de quem esqueceu a senha. */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `PUT /estoque/:produto/:unidade` no servidor: mínimo, lote e validade (`null` tira) do estoque de um produto numa
+ * `PUT /stock/:productId/:unitId` no servidor: mínimo, lote e validade (`null` tira) do estoque de um produto numa
  * unidade do usuário; os campos ausentes ficam como estão.
  */
 import { StockLevelUpdate } from 'petshop-shared-api';
@@ -17,9 +17,9 @@ export class StockLevelUpdateResource extends StockLevelUpdate {
 
   override async run(session: ServerSession): Promise<StockLevelUpdate.Outcome> {
     const caller = { data: this.deps.data, user: session.currentUser };
-    const unitId = pathId(this.pathParams['unidade']);
+    const unitId = pathId(this.pathParams['unitId']);
     await assertUnit(caller, unitId);
-    const level = await caller.data.stock.fetchById({ productId: pathId(this.pathParams['produto']), unitId });
+    const level = await caller.data.stock.fetchById({ productId: pathId(this.pathParams['productId']), unitId });
     if (!level) throw fail(StockLevelUpdate.Errors.NotFound, 'notFound.stock');
     const body = objectBody(this.body);
     const saved = await caller.data.stock.save({

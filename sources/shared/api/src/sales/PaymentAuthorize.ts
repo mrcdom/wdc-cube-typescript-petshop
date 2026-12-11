@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /vendas/:id/pagamentos` — paga o rascunho. A autorização é lenta: 202 com a tarefa que a acompanha
+ * `POST /sales/:id/payments` — paga o rascunho. A autorização é lenta: 202 com a tarefa que a acompanha
  * (`TaskGet`); a tarefa termina com erro se o cartão for recusado.
  *
  *   const { taskId } = await new PaymentAuthorize().id(7).payments([{ method: 'pix', amount: 5000, installments: 1 }]).run(session);
@@ -13,7 +13,7 @@ import { SaleErrors, type SalePayment } from './sale_types';
 
 /** Paga o rascunho. */
 export class PaymentAuthorize extends RestAction<PaymentAuthorize.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/vendas/:id/pagamentos' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/sales/:id/payments' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
 
   /** A venda. */

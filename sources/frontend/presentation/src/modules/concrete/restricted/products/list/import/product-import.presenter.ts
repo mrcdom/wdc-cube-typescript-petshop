@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Presenter de `/loja/produtos/lista/importar`: envia a planilha, acompanha a tarefa do servidor
- * (`/tarefas/:id`) e mostra o resultado; ao terminar, avisa a lista (`refresh`). A planilha de modelo
+ * (`/tasks/:id`) e mostra o resultado; ao terminar, avisa a lista (`refresh`). A planilha de modelo
  * é montada aqui (testável sem navegador) e entregue ao serviço de salvar arquivo (regra 14).
  */
 import { t } from '../../../../../../i18n/i18n';

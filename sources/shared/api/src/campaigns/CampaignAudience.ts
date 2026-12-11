@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /campanhas/:id/publico` — o público de um filtro (o total e uma amostra de até 50 tutores), calculado no
+ * `POST /campaigns/:id/audience` — o público de um filtro (o total e uma amostra de até 50 tutores), calculado no
  * servidor. Sem filtro, vale o da campanha.
  */
 import { RestAction } from '../rest_action';
@@ -10,7 +10,7 @@ import { CampaignErrors, type AudiencePreview } from './campaign_types';
 
 /** A prévia do público. */
 export class CampaignAudience extends RestAction<CampaignAudience.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/campanhas/:id/publico' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/campaigns/:id/audience' };
 
   /** A campanha. */
   id(id: number): this {

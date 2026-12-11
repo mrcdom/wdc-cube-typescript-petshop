@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /tutores` no servidor: busca, situação e unidade; ordenação e página (padrão: nome).
+ * `GET /customers` no servidor: busca, situação e unidade; ordenação e página (padrão: nome).
  *
  * A situação (ativo, inativo, devedor) é critério do repositório (`CustomerCriteria.situation`, no dia de hoje): o
  * backend filtra e ordena por ela na consulta (o SQL numa expressão; a memória com a última atividade guardada), em vez
@@ -49,8 +49,8 @@ export class CustomerQueryResource extends CustomerQuery {
   override async run(_session: ServerSession): Promise<CustomerQuery.Outcome> {
     const { data } = this.deps;
     const query = this.queryParams;
-    const situation = queryChoice(query, 'situacao', CUSTOMER_SITUATIONS);
-    const unitId = queryId(query, 'unidade');
+    const situation = queryChoice(query, 'situation', CUSTOMER_SITUATIONS);
+    const unitId = queryId(query, 'unit');
     const search = textFilter<Customer>(queryText(query, 'q'), (c) => `${c.name} ${c.cpf} ${c.email} ${c.phones.join(' ')}`);
     const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(CUSTOMER_SORT));
     const order = terms.length ? terms : DEFAULT_ORDER;

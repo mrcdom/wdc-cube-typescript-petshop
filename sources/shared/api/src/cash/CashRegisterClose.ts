@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `POST /caixas/:id/fechamento` — fecha o caixa com o valor contado. Com vendas em rascunho no dia, responde 409
+ * `POST /cash-registers/:id/closing` — fecha o caixa com o valor contado. Com vendas em rascunho no dia, responde 409
  * `vendas_em_rascunho` (`CashRegisterClose.Errors.DraftSales`) se não vier `force`. Devolve o caixa.
  *
  *   const { register } = await new CashRegisterClose().id(3).counted(45_000).force(true).run(session);
@@ -13,7 +13,7 @@ import { CashErrors, type CashSummary } from './cash_types';
 
 /** Fecha o caixa com o valor contado. */
 export class CashRegisterClose extends RestAction<CashRegisterClose.Outcome> {
-  static override readonly route: RestRoute = { method: 'POST', path: '/caixas/:id/fechamento' };
+  static override readonly route: RestRoute = { method: 'POST', path: '/cash-registers/:id/closing' };
   static override readonly profiles: RestProfiles = ['manager', 'cashier'] satisfies Profile[];
 
   /** O caixa. */

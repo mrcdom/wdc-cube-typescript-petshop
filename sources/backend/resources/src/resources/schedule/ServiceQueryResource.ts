@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * `GET /servicos` no servidor.
+ * `GET /services` no servidor.
  */
 import { ServiceQuery } from 'petshop-shared-api';
 import { ServiceCriteria } from 'petshop-backend-domain';
@@ -15,7 +15,7 @@ export class ServiceQueryResource extends ServiceQuery {
   }
 
   override async run(_session: ServerSession): Promise<ServiceQuery.Outcome> {
-    const category = queryText(this.queryParams, 'categoria');
+    const category = queryText(this.queryParams, 'category');
     const criteria = new ServiceCriteria();
     if (category) criteria.category().eq(category);
     return this.outcome({ services: await this.deps.data.services.list(criteria) });
