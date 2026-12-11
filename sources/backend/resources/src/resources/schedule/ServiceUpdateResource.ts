@@ -4,7 +4,7 @@
  * `PUT /services/:id` on the server.
  */
 import { ServiceUpdate } from 'petshop-shared-api';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { serviceBeanOf, serviceById, serviceProjection } from '../shared-data';
 import { readService } from './schedule_mapping';
@@ -16,9 +16,9 @@ export class ServiceUpdateResource extends ServiceUpdate {
 
   override async run(_session: ServerSession): Promise<ServiceUpdate.Outcome> {
     const { repo } = this.deps;
-    const current = await serviceById(repo, pathId(this.pathParams['id']));
+    const current = await serviceById(repo, this.id);
     if (!current) throw fail(ServiceUpdate.Errors.NotFound, 'notFound.service');
-    const changed = { ...current, ...readService(objectBody(this.body), current) };
+    const changed = { ...current, ...readService(this.fields, current) };
     await repo.services.update(serviceBeanOf(changed), serviceBeanOf(current), serviceProjection());
     return this.outcome({ service: (await serviceById(repo, current.id))! });
   }

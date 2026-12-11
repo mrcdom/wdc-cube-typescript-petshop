@@ -6,10 +6,10 @@
  */
 import { VisitCreate } from 'petshop-shared-api';
 import { Visit } from 'petshop-backend-domain';
-import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { absMinutes } from 'petshop-backend-domain/util/dates';
-import { int, ints, isoDate, str } from '../../validate';
+import { int, ints, isoDate, received, str } from '../../validate';
 import { visitRow } from '../shared-data';
 import { userById } from '../shared-data/user_rows';
 import { checkSlot, readServices } from './schedule_mapping';
@@ -25,7 +25,7 @@ export class VisitCreateResource extends VisitCreate {
   override async run(session: ServerSession): Promise<VisitCreate.Outcome> {
     const { repo } = this.deps;
     const user = session.currentUser;
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const unitId = int(body, 'unitId', { label: 'unit' });
     if (!user.unitIds.includes(unitId)) throw fail(VisitCreate.Errors.NotYourUnit, 'schedule.notYourUnit');
     // prettier-ignore

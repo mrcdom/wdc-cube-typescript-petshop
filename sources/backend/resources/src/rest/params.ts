@@ -93,6 +93,13 @@ export async function assertUnit(caller: Caller, unitId: number): Promise<void> 
 }
 
 /** The requested unit (default: the user's first), checked (`assertUnit`). */
+export async function requestedUnit(caller: Caller, unitId: number | undefined): Promise<number> {
+  const id = unitId ?? caller.user.unitIds[0]!;
+  await assertUnit(caller, id);
+  return id;
+}
+
+/** The requested unit (default: the user's first), checked (`assertUnit`). */
 export async function queryUnit(caller: Caller, query: QueryParams, name = 'unit'): Promise<number> {
   const unitId = queryId(query, name) ?? caller.user.unitIds[0]!;
   await assertUnit(caller, unitId);

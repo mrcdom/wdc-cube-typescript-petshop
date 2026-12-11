@@ -10,7 +10,7 @@ import { ScheduleErrors, SIZES, type AnimalSize, type Service, type User } from 
 import { fetchAll, ServiceCriteria, VisitCriteria, type Visit } from 'petshop-backend-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import type { Translator } from '../../i18n/i18n';
-import { fail, pathId } from '../../rest/resource';
+import { fail } from '../../rest/resource';
 import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, SERVICE_CATEGORIES, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
@@ -55,10 +55,10 @@ export function overlapping(visits: readonly BusyVisit[], start: number, end: nu
   return visits.find((v) => v.id !== ignoreId && absMinutes(v.start) < end && absMinutes(v.end) > start && v.blocks);
 }
 
-/** The visit from the path (the bean with the record's projection, the old bean of an update); otherwise, 404. */
-export async function findVisit(repo: PetshopRepo, id: string | number | undefined): Promise<Visit> {
+/** The visit (the bean with the record's projection, the old bean of an update); otherwise, 404. */
+export async function findVisit(repo: PetshopRepo, id: number): Promise<Visit> {
   // prettier-ignore
-  const visit = await repo.visits.fetchById(pathId(id), visitRecordProjection());
+  const visit = await repo.visits.fetchById(id, visitRecordProjection());
 
   if (!visit) throw fail(ScheduleErrors.VisitNotFound, 'notFound.visit');
   return visit;

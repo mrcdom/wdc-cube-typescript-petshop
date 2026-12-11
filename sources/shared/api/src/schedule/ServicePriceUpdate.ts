@@ -5,28 +5,29 @@
  * only.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { array } from '../codecs/index';
+import type { BodyCodec } from '../rest_codec';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { ScheduleErrors, type Service, type ServicePrices } from './schedule_types';
 
+/** The list of prices: only each service's id and prices travel (a row may carry more); read as a list. */
+const priceList: BodyCodec<ServicePriceUpdate.Fields> = {
+  encode: (list) => list.map((item) => ({ id: item.id, prices: item.prices })),
+  decode: (value) => array.decode(value) as ServicePriceUpdate.Fields | undefined,
+};
+
 /** Saves the price table. */
-export class ServicePriceUpdate extends RestAction<ServicePriceUpdate.Outcome> {
+export class ServicePriceUpdate extends RestAction<ServicePriceUpdate.Outcome, ServicePriceUpdate> {
   static override readonly route: RestRoute = { method: 'PATCH', path: '/services/prices' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<ServicePriceUpdate.Outcome> = Reply.body('services');
 
-  /** The prices of each service; replaces the body. */
-  prices(list: ServicePriceUpdate.Fields): this {
-    this.body = list.map((item) => ({ id: item.id, prices: item.prices }));
-    return this;
-  }
-
-  protected override decode(reply: RestReply): ServicePriceUpdate.Outcome {
-    return this.decoded(reply, { services: reply.body as Service[] });
-  }
-
-  override encode(outcome: ServicePriceUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.services };
-  }
+  // prettier-ignore
+  /** The prices of each service. */
+  @body(priceList) prices!: ServicePriceUpdate.Fields;
 }
 
 export namespace ServicePriceUpdate {

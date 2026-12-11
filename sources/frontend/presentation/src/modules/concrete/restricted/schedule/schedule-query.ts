@@ -4,7 +4,7 @@
  * The types the schedule screens read from other subjects (customer and pet) and the schedule query in the form of a filter
  * (`VisitQuery`).
  */
-import { VisitQuery, type FreeSlot, type NewVisit, type ServiceCategory, type VisitRow } from 'petshop-shared-api';
+import { VisitQuery, type FreeSlot, type NewVisit, type ServiceCategory, type VisitRow, type VisitStatus } from 'petshop-shared-api';
 import type { CustomerRow, PetRow } from 'petshop-shared-api';
 import { apiSession } from '../../../../infra/index';
 
@@ -29,6 +29,7 @@ export interface ScheduleQuery {
 
 /** The unit's visits in the range (inclusive dates), through the `VisitQuery` action. */
 export async function queryVisits(q: ScheduleQuery): Promise<VisitRow[]> {
-  const action = new VisitQuery().unit(q.unitId).from(q.from).to(q.to).professional(q.professionalId).category(q.kind).statuses(q.statuses);
+  const statuses = q.statuses ? (q.statuses.split(',') as VisitStatus[]) : undefined;
+  const action = new VisitQuery({ unit: q.unitId, from: q.from, to: q.to, professional: q.professionalId, category: q.kind, statuses });
   return (await action.run(apiSession())).visits;
 }

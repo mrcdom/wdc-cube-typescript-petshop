@@ -146,12 +146,12 @@ export function mockServices() {
     create: vi.fn(async (draft: ServiceCreate.Fields): Promise<Service> => ({ id: 99, color: '', ...draft })),
   };
   mockAction(ServiceQuery, async (action) => ({
-    services: await (action.queryParams['category'] === undefined ? api.list() : api.list(String(action.queryParams['category']))),
+    services: await (action.category === undefined ? api.list() : api.list(action.category)),
   }));
   mockAction(ServiceCategoryQuery, async () => ({ categories: await api.categories() }));
-  mockAction(ServicePriceUpdate, async (action) => ({ services: await api.savePrices(action.body as ServicePriceUpdate.Fields) }));
-  mockAction(ServiceUpdate, async (action) => ({ service: await api.update(Number(action.pathParams['id']), action.body as ServiceUpdate.Fields) }));
-  mockAction(ServiceCreate, async (action) => ({ service: await api.create(action.body as ServiceCreate.Fields) }));
+  mockAction(ServicePriceUpdate, async (action) => ({ services: await api.savePrices(action.request().body as ServicePriceUpdate.Fields) }));
+  mockAction(ServiceUpdate, async (action) => ({ service: await api.update(action.id, action.fields) }));
+  mockAction(ServiceCreate, async (action) => ({ service: await api.create(action.fields) }));
   return api;
 }
 

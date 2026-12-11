@@ -58,12 +58,7 @@ export class ScheduleNewData {
             .catch(() => [] as PetHit[])
         : undefined,
       slotsFor
-        ? new FreeSlotQuery()
-            .unit(slotsFor.unitId)
-            .date(slotsFor.date)
-            .services(slotsFor.services)
-            .run(apiSession())
-            .then((o) => o.slots)
+        ? new FreeSlotQuery({ unit: slotsFor.unitId, date: slotsFor.date, services: slotsFor.services }).run(apiSession()).then((o) => o.slots)
         : undefined,
     ]);
     return {
@@ -75,6 +70,6 @@ export class ScheduleNewData {
 
   /** Saves the booking. */
   async create(fields: NewVisit): Promise<void> {
-    await new VisitCreate().fields(fields).run(apiSession());
+    await new VisitCreate({ fields }).run(apiSession());
   }
 }

@@ -4,26 +4,20 @@
  * `GET /visits/:id` — a visit.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { ScheduleErrors, type VisitRow } from './schedule_types';
 
 /** A visit. */
-export class VisitGet extends RestAction<VisitGet.Outcome> {
+export class VisitGet extends RestAction<VisitGet.Outcome, VisitGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/visits/:id' };
+  static override readonly reply: Reply<VisitGet.Outcome> = Reply.body('visit');
 
+  // prettier-ignore
   /** The visit. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): VisitGet.Outcome {
-    return this.decoded(reply, { visit: reply.body as VisitRow });
-  }
-
-  override encode(outcome: VisitGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.visit };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace VisitGet {

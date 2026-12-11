@@ -100,7 +100,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     if (!id || !NEXT_STATUS[this.scope.status].includes(status)) return;
     this.scope.saving = true;
     try {
-      this.showRow((await new VisitEventCreate().id(id).status(status).note('').run(apiSession())).visit);
+      this.showRow((await new VisitEventCreate({ id, fields: { status, note: '' } }).run(apiSession())).visit);
       this.screen?.refresh();
     } catch (caught) {
       if (!(caught instanceof ApiError) || caught.status !== 409) throw caught;
@@ -117,7 +117,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     if (!id || !this.scope.notesChanged || this.scope.notesTooLong) return;
     this.scope.saving = true;
     try {
-      this.showRow((await new VisitUpdate().id(id).notes(this.scope.notesDraft.trim()).run(apiSession())).visit);
+      this.showRow((await new VisitUpdate({ id, fields: { notes: this.scope.notesDraft.trim() } }).run(apiSession())).visit);
       this.screen?.refresh();
     } finally {
       this.scope.saving = false;
@@ -145,13 +145,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      Promise.all([
-        new VisitGet()
-          .id(id)
-          .run(apiSession())
-          .then(({ visit }) => visit),
-        this.usersOnce(),
-      ]),
+      Promise.all([new VisitGet({ id }).run(apiSession()).then(({ visit }) => visit), this.usersOnce()]),
       ([row]) => {
         if (token !== this.pending) return;
         this.scope.loading = false;

@@ -12,7 +12,7 @@ import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, at, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
 import { activeVisitsOf, overlapping, readServices } from './schedule_mapping';
-import { queryDate, queryId, queryText, queryUnit } from '../../rest/params';
+import { requestedUnit } from '../../rest/params';
 import { unitById } from '../shared-data';
 import { usersOf } from '../shared-data/user_rows';
 
@@ -23,15 +23,14 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
 
   override async run(session: ServerSession): Promise<FreeSlotQuery.Outcome> {
     const { repo } = this.deps;
-    const q = this.queryParams;
-    const unitId = await queryUnit({ repo, user: session.currentUser }, q);
-    const date = queryDate(q, 'date') ?? repo.context.now().slice(0, 10);
-    const ids = (queryText(q, 'services') ?? '').split(',').filter(Boolean).map(Number);
+    const unitId = await requestedUnit({ repo, user: session.currentUser }, this.unit);
+    const date = this.date ?? repo.context.now().slice(0, 10);
+    const ids = [...this.services];
     if (ids.some((id) => !Number.isInteger(id))) throw fail(FreeSlotQuery.Errors.ServicesParam, 'schedule.servicesParam');
     const services = await readServices(repo, ids);
     const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
     const profile = CATEGORY_PROFILE[services[0]!.category];
-    const onlyId = queryId(q, 'professional');
+    const onlyId = this.professional;
     const unit = (await unitById(repo, unitId))!;
     const hours = openHours(unit, date);
     if (!hours) return this.outcome({ slots: [] });

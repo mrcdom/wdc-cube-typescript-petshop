@@ -116,9 +116,6 @@ export const SLOTS: FreeSlot[] = [
   { professionalId: 11, professionalName: 'Davi', start: `${DAY}T14:00`, end: `${DAY}T15:00` },
 ];
 
-/** The query parameters as text (what the action built). */
-const text = (value: unknown): string | undefined => (value === undefined ? undefined : String(value));
-
 /**
  * The fake server: the schedule is a mutable list per test. Each double is a `vi.fn` with the former signature
  * (\`list(query)\`, \`move(id, start, professionalId)\`...); the actions (\`mockAction\`) call it with the parameters they
@@ -152,32 +149,25 @@ export function serve(visits: VisitRow[]) {
     services: vi.fn(async (): Promise<Service[]> => SERVICES),
   };
   mockAction(VisitQuery, async (action) => {
-    const q = action.queryParams;
-    const query: ScheduleQuery = { unitId: Number(q['unit']), from: text(q['from'])!, to: text(q['to'])! };
-    if (q['professional'] !== undefined) query.professionalId = Number(q['professional']);
-    if (q['kind'] !== undefined) query.kind = text(q['kind']);
-    if (q['status'] !== undefined) query.statuses = text(q['status']);
+    const query: ScheduleQuery = { unitId: action.unit!, from: action.from!, to: action.to! };
+    if (action.professional !== undefined) query.professionalId = action.professional;
+    if (action.category !== undefined) query.kind = action.category;
+    if (action.statuses !== undefined) query.statuses = action.statuses.join(',');
     return { visits: await api.list(query) };
   });
-  mockAction(VisitGet, async (action) => ({ visit: await api.get(Number(action.pathParams['id'])) }));
+  mockAction(VisitGet, async (action) => ({ visit: await api.get(action.id) }));
   mockAction(VisitUpdate, async (action) => {
-    const id = Number(action.pathParams['id']);
-    const body = action.body as VisitUpdate.Fields;
-    return { visit: body.notes !== undefined ? await api.saveNotes(id, body.notes) : await api.move(id, body.start!, body.professionalId!) };
+    const body = action.fields;
+    return { visit: body.notes !== undefined ? await api.saveNotes(action.id, body.notes) : await api.move(action.id, body.start!, body.professionalId!) };
   });
   mockAction(VisitEventCreate, async (action) => {
-    const body = action.body as VisitEventCreate.Fields;
-    return { visit: await api.advance(Number(action.pathParams['id']), body.status, body.note ?? '') };
+    const body = action.fields;
+    return { visit: await api.advance(action.id, body.status, body.note ?? '') };
   });
-  mockAction(VisitCreate, async (action) => ({ visit: await api.create(action.body as VisitCreate.Fields) }));
+  mockAction(VisitCreate, async (action) => ({ visit: await api.create(action.fields) }));
   mockAction(FreeSlotQuery, async (action) => {
-    const q = action.queryParams;
-    const ids = String(q['services'] ?? '')
-      .split(',')
-      .filter(Boolean)
-      .map(Number);
-    const args: [number, string, number[]] = [Number(q['unit']), text(q['date'])!, ids];
-    return { slots: await (q['professional'] === undefined ? api.free(...args) : api.free(...args, Number(q['professional']))) };
+    const args: [number, string, number[]] = [action.unit!, action.date!, [...action.services]];
+    return { slots: await (action.professional === undefined ? api.free(...args) : api.free(...args, action.professional)) };
   });
   mockAction(UnitQuery, async () => ({ units: await api.units() }));
   mockAction(UserQuery, async () => ({ users: await api.users() }));

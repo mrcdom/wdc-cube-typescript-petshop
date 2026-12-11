@@ -5,57 +5,35 @@
  * own schedule.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { query } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { text, id, day, list, asText } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { ScheduleErrors, type VisitRow, type VisitStatus } from './schedule_types';
 
 /** The unit's visits in the range. */
-export class VisitQuery extends RestAction<VisitQuery.Outcome> {
+export class VisitQuery extends RestAction<VisitQuery.Outcome, VisitQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/visits' };
+  static override readonly reply: Reply<VisitQuery.Outcome> = Reply.body('visits');
 
+  // prettier-ignore
   /** The unit (default: the user's first). */
-  unit(unitId: number | undefined): this {
-    this.queryParams['unit'] = unitId;
-    return this;
-  }
-
+  @query('unit', id)             unit?: number;
+  // prettier-ignore
   /** First day (default: today). */
-  from(date: string | undefined): this {
-    this.queryParams['from'] = date;
-    return this;
-  }
-
+  @query('from', day)            from?: string;
+  // prettier-ignore
   /** Last day (default: the first). */
-  to(date: string | undefined): this {
-    this.queryParams['to'] = date;
-    return this;
-  }
-
+  @query('to', day)              to?: string;
+  // prettier-ignore
   /** Only of one professional. */
-  professional(professionalId: number | undefined): this {
-    this.queryParams['professional'] = professionalId;
-    return this;
-  }
-
+  @query('professional', id)     professional?: number;
+  // prettier-ignore
   /** Only of one service category (the "type"). */
-  category(category: string | undefined): this {
-    this.queryParams['kind'] = category || undefined;
-    return this;
-  }
-
-  /** Only in these statuses (a list or comma-separated text). */
-  statuses(statuses: readonly VisitStatus[] | string | undefined): this {
-    const text = typeof statuses === 'string' ? statuses : statuses?.join(',');
-    this.queryParams['status'] = text || undefined;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): VisitQuery.Outcome {
-    return this.decoded(reply, { visits: reply.body as VisitRow[] });
-  }
-
-  override encode(outcome: VisitQuery.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.visits };
-  }
+  @query('kind', text)           category?: string;
+  // prettier-ignore
+  /** Only in these statuses. */
+  @query('status', list(asText)) statuses?: readonly VisitStatus[];
 }
 
 export namespace VisitQuery {

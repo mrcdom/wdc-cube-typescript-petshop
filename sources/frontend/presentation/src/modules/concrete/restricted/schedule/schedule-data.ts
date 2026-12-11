@@ -41,12 +41,12 @@ export class ScheduleData {
 
   /** Reschedules; returns the visit as the server saved it. */
   async move(id: number, start: string, professionalId: number): Promise<VisitRow> {
-    return (await new VisitUpdate().id(id).start(start).professional(professionalId).run(apiSession())).visit;
+    return (await new VisitUpdate({ id, fields: { start, professionalId } }).run(apiSession())).visit;
   }
 
   /** Advances the status; returns the visit as the server saved it. */
   async advance(id: number, status: VisitStatus): Promise<VisitRow> {
-    return (await new VisitEventCreate().id(id).status(status).note('').run(apiSession())).visit;
+    return (await new VisitEventCreate({ id, fields: { status, note: '' } }).run(apiSession())).visit;
   }
 
   /** Address of the pet's photo. */

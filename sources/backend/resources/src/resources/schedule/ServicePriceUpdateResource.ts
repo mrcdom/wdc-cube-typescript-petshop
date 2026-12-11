@@ -4,8 +4,7 @@
  * `PATCH /services/prices` on the server: checks the whole list before saving.
  */
 import { ServicePriceUpdate, type Service } from 'petshop-shared-api';
-import { badRequest } from '../../http';
-import { BAD_JSON, fail, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects } from '../../validate';
 import { serviceBeanOf, serviceById } from '../shared-data';
@@ -18,9 +17,7 @@ export class ServicePriceUpdateResource extends ServicePriceUpdate {
 
   override async run(_session: ServerSession): Promise<ServicePriceUpdate.Outcome> {
     const { repo } = this.deps;
-    if (this.body === undefined || this.body === BAD_JSON) throw badRequest('request.badJson');
-    if (!Array.isArray(this.body)) throw badRequest('request.notList');
-    const list = objects({ list: this.body }, 'list', { label: 'prices' });
+    const list = objects({ list: this.prices }, 'list', { label: 'prices' });
     const updates: { before: Service; after: Service }[] = [];
     for (const o of list) {
       const service = await serviceById(repo, int(o, 'id', { label: 'service' }));

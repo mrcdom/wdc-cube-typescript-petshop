@@ -7,7 +7,7 @@
 import { VisitUpdate } from 'petshop-shared-api';
 import type { Text, VisitEvent } from 'petshop-backend-domain';
 import { Translator } from '../../i18n/i18n';
-import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { int, ints, isoDate, str } from '../../validate';
 import { visitOf, visitRecordProjection, visitRow } from '../shared-data';
@@ -29,9 +29,9 @@ export class VisitUpdateResource extends VisitUpdate {
   override async run(session: ServerSession): Promise<VisitUpdate.Outcome> {
     const { repo } = this.deps;
     const user = session.currentUser;
-    const stored = await findVisit(repo, this.pathParams['id']);
+    const stored = await findVisit(repo, this.id);
     const visit = visitOf(stored);
-    const body = objectBody(this.body);
+    const body = this.fields;
     const moving = body['start'] !== undefined || body['professionalId'] !== undefined || body['serviceIds'] !== undefined;
     let { start, end, professionalId, serviceIds } = visit;
     if (moving) {

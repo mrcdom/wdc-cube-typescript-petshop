@@ -127,10 +127,10 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
       const prices: { id: number; prices: Record<AnimalSize, number> }[] = [];
       for (const [id, edit] of this.edits) {
         const service = this.services.find((s) => s.id === id)!;
-        if (edit.minutes !== undefined) await new ServiceUpdate().id(id).minutes(edit.minutes).run(apiSession());
+        if (edit.minutes !== undefined) await new ServiceUpdate({ id, fields: { minutes: edit.minutes } }).run(apiSession());
         if (edit.prices) prices.push({ id, prices: { ...service.prices, ...edit.prices } });
       }
-      if (prices.length) await new ServicePriceUpdate().prices(prices).run(apiSession());
+      if (prices.length) await new ServicePriceUpdate({ prices }).run(apiSession());
       const count = this.edits.size;
       this.edits = new Map();
       this.services = (await new ServiceQuery().run(apiSession())).services;

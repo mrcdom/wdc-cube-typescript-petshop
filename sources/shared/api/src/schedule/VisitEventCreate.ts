@@ -5,42 +5,23 @@
  * timeline. 201 with the visit row.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { ScheduleErrors, type VisitRow, type VisitStatus } from './schedule_types';
 
 /** Advances a visit's status. */
-export class VisitEventCreate extends RestAction<VisitEventCreate.Outcome> {
+export class VisitEventCreate extends RestAction<VisitEventCreate.Outcome, VisitEventCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/visits/:id/events' };
+  static override readonly reply: Reply<VisitEventCreate.Outcome> = Reply.body('visit');
 
+  // prettier-ignore
   /** The visit. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The new status. */
-  status(status: VisitStatus): this {
-    return this.bodyField('status', status);
-  }
-
-  /** Note of the event. */
-  note(note: string): this {
-    return this.bodyField('note', note);
-  }
-
-  /** The event fields; replaces the body. */
-  fields(fields: VisitEventCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): VisitEventCreate.Outcome {
-    return this.decoded(reply, { visit: reply.body as VisitRow });
-  }
-
-  override encode(outcome: VisitEventCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.visit };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The event: the new status and a note. */
+  @body(object)   fields!: VisitEventCreate.Fields;
 }
 
 export namespace VisitEventCreate {

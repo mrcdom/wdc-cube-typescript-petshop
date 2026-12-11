@@ -3,8 +3,8 @@
  *
  * `/visits` (subject `schedule`; see `schedule.module.ts`).
  */
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { FreeSlotQuery, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate, type QueryValue } from 'petshop-shared-api';
+import { Controller, Get, Patch, Post } from '@nestjs/common';
+import { FreeSlotQuery, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate } from 'petshop-shared-api';
 import {
   FreeSlotQueryResource,
   VisitCreateResource,
@@ -15,60 +15,43 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
-import { IdPipe } from '../pipes';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('visits')
 export class VisitsController {
   @Get()
   @Action(VisitQuery)
-  list(
-    @CurrentSession() session: ServerSession,
-    @Deps() deps: ResourceDeps,
-    @Query('unit') unit: QueryValue,
-    @Query('from') from: QueryValue,
-    @Query('to') to: QueryValue,
-    @Query('professional') professional: QueryValue,
-    @Query('kind') kind: QueryValue,
-    @Query('status') status: QueryValue,
-  ): Promise<Response> {
-    return execute(withQuery(new VisitQueryResource(deps), { unit, from, to, professional, kind, status }), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new VisitQueryResource(deps), session, input);
   }
 
   @Get('free-slots')
   @Action(FreeSlotQuery)
-  free(
-    @CurrentSession() session: ServerSession,
-    @Deps() deps: ResourceDeps,
-    @Query('unit') unit: QueryValue,
-    @Query('date') date: QueryValue,
-    @Query('services') services: QueryValue,
-    @Query('professional') professional: QueryValue,
-  ): Promise<Response> {
-    return execute(withQuery(new FreeSlotQueryResource(deps), { unit, date, services, professional }), session);
+  free(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new FreeSlotQueryResource(deps), session, input);
   }
 
   @Get(':id')
   @Action(VisitGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new VisitGetResource(deps).id(id), session);
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new VisitGetResource(deps), session, input);
   }
 
   @Post()
   @Action(VisitCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new VisitCreateResource(deps).fields(body as VisitCreate.Fields), session);
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new VisitCreateResource(deps), session, input);
   }
 
   @Patch(':id')
   @Action(VisitUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new VisitUpdateResource(deps).id(id).fields(body as VisitUpdate.Fields), session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new VisitUpdateResource(deps), session, input);
   }
 
   @Post(':id/events')
   @Action(VisitEventCreate)
-  advance(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new VisitEventCreateResource(deps).id(id).fields(body as VisitEventCreate.Fields), session);
+  advance(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new VisitEventCreateResource(deps), session, input);
   }
 }
