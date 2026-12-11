@@ -112,17 +112,21 @@ describe('UserRepository', () => {
     expect(await repo.users.count(new UserCriteria().login().eq('lost'))).toBe(0);
   });
 
-  it('delete: only by key, taking the units along', async () => {
+  it('delete: only by key, taking the units and the changed password along', async () => {
     const { repo } = await openRepo();
     await expect(repo.users.delete(new UserCriteria())).rejects.toThrow(InvalidRequestException);
     await expect(repo.users.delete(new UserCriteria().login().eq('ana'))).rejects.toThrow(InvalidRequestException);
     const created: User = { name: 'To delete', login: 'todelete', profile: 'receptionist', units: [{ unit: { id: 1 } }], initials: 'TD', hue: 0 };
     await repo.transactions.required(() => repo.users.insert(created));
+    await repo.transactions.required(() => repo.passwords.insert({ user: { id: created.id! }, hash: 'changed' }));
     expect(await repo.transactions.required(() => repo.users.delete(new UserCriteria().userId().eq(created.id!)))).toBe(1);
     expect(await repo.users.fetchById(created.id!)).toBeNull();
-    // the same key again: no unit left behind by the deleted user
+    // the password goes with the user, in both backends
+    expect(await repo.passwords.fetchById(created.id!)).toBeNull();
+    // the same key again: no unit left behind by the deleted user, nor a password
     await repo.transactions.required(() => repo.users.insert({ ...created, units: [] }));
     expect((await repo.users.fetchById(created.id!, { id: PV.i64, units }))!.units).toEqual([]);
+    expect(await repo.passwords.fetchById(created.id!)).toBeNull();
   });
 
   it("projection check: the units of a user do not bring the user's units again", async () => {

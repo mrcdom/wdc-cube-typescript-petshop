@@ -2,10 +2,10 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `DELETE /users/:id` on the server: deletes a user without future visits, never oneself; the changed
- * password goes along.
+ * password goes along (the repository's delete takes it).
  */
 import { UserDelete } from 'petshop-shared-api';
-import { fetchAll, PasswordCriteria, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
+import { fetchAll, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { absMinutes } from 'petshop-backend-domain/util/dates';
 import { fail, pathId, type ResourceDeps } from '../../rest/resource';
@@ -29,7 +29,6 @@ export class UserDeleteResource extends UserDelete {
     const visits = await fetchAll(repo.visits, active);
     if (visits.some((v) => absMinutes(v.start!) > now)) throw fail(UserDelete.Errors.HasVisits, 'units.userHasVisits');
     await repo.users.delete(new UserCriteria().userId().eq(user.id));
-    await repo.passwords.delete(new PasswordCriteria().userId().eq(user.id));
     return this.outcome({}, 204);
   }
 }

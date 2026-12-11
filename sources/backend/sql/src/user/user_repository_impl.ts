@@ -198,6 +198,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
       (t) => t.USER_ID,
       () => select(EN_USER.ID).from(EN_USER).where(where()),
     );
+    // the changed password goes with the user: `passwords` references it `ON DELETE CASCADE`
     return this.execute(() => deleteFrom(EN_USER).where(where()));
   }
 }

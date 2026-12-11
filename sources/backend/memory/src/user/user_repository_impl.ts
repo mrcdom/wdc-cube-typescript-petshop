@@ -163,7 +163,11 @@ export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria,
     if (criteria == null || !criteria.userId().isSet()) throw new InvalidRequestException('delete of User without the key (userId)');
     const ids = this.inScope(() => UserRepositoryImpl.QUERY.rows(criteria).map((r) => r.id));
     this.deleteChildren(this.db.child('user_units'), 'userId', ids);
-    for (const id of ids) this.db.tables.users.delete(id);
+    // the changed password goes with the user (SQL: `ON DELETE CASCADE`)
+    for (const id of ids) {
+      this.db.tables.passwords.delete(id);
+      this.db.tables.users.delete(id);
+    }
     return ids.length;
   }
 }
