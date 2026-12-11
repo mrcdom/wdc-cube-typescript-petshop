@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Product, StockLevel, Unit } from 'petshop-shared-api';
 import { addDays } from '../../util/dates';
 import type { SeedContext } from '../context';
 import type { CategorySeed } from './categories';
 
-/** Gera o estoque de cada produto em cada unidade. */
+/** Generates the stock of each product in each unit. */
 export function generateStock(
   ctx: SeedContext,
   units: readonly Unit[],

@@ -2,7 +2,7 @@
   "name": "petshop-backend-domain",
   "version": "0.0.0",
   "private": true,
-  "description": "Domínio dos backends do pet shop: o contexto de dados, entidades persistentes, critérios e repositórios (interfaces), a interface do backend e a semente determinística. Sem HTTP, sem DOM nem APIs do Node.",
+  "description": "Domain of the pet shop backends: the data context, persistent entities, criteria and repositories (interfaces), the backend interface and the deterministic seed. No HTTP, no DOM, no Node APIs.",
   "type": "module",
   "sideEffects": false,
   "exports": {

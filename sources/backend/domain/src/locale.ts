@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os idiomas dos dados: em que idioma os repositórios entregam e gravam os textos traduzíveis. As mensagens da API
- * (petshop-backend-resources, i18n) usam a mesma lista.
+ * The data languages: the language in which the repositories deliver and store translatable texts. The API messages
+ * (petshop-backend-resources, i18n) use the same list.
  */
 
-/** Idiomas atendidos; o primeiro é o padrão. */
+/** Supported languages; the first one is the default. */
 export const LOCALES = ['pt-BR', 'en-US', 'it-IT'] as const;
 export type Locale = (typeof LOCALES)[number];

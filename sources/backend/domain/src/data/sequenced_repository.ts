@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Criteria } from 'wdc-framework-domain';
 import type { PetshopRepository } from './petshop_repository';
 
-/** Repositório de chave numérica gerada (a sequência da tabela). */
+/** Repository with a generated numeric key (the table's sequence). */
 export interface SequencedRepository<E extends { id: number }, C extends Criteria> extends PetshopRepository<E, C, number> {
-  /** Inclui com o próximo id da sequência; devolve a entidade como o contexto a vê. */
+  /** Inserts with the sequence's next id; returns the entity as the context sees it. */
   create(fields: Omit<E, 'id'>): Promise<E>;
 }

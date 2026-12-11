@@ -1,5 +1,5 @@
 {
-  // Domínio: compilado pelo tsc para lib/. Descreve e guarda os dados; sem HTTP.
+  // Domain: compiled by tsc into lib/. Describes and stores the data; no HTTP.
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",

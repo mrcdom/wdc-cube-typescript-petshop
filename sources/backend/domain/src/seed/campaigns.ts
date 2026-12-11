@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campanhas (12) e o filtro de público. O filtro é texto `chave=valor;chave=valor` com as chaves
- * `species` (dog, cat...), `unit` (id), `marketing` (1 = só quem aceita) e `situation`
+ * Campaigns (12) and the audience filter. The filter is `key=value;key=value` text with the keys
+ * `species` (dog, cat...), `unit` (id), `marketing` (1 = only those who opt in) and `situation`
  * (active, inactive, debtor).
  */
 import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-shared-api';
 import type { Collections } from '../data/schema';
 import { columns, compose, type Text, tx } from './text';
 
-/** Situações, na ordem de leitura. */
+/** Situations, in reading order. */
 export const CUSTOMER_SITUATIONS: readonly CustomerSituation[] = ['active', 'inactive', 'debtor'];
 
-/** Filtro de público lido. */
+/** Parsed audience filter. */
 export interface Audience {
   species?: string;
   unitId?: number;
@@ -20,7 +20,7 @@ export interface Audience {
   situation?: CustomerSituation;
 }
 
-/** Lê o filtro de público; chaves desconhecidas são ignoradas. */
+/** Parses the audience filter; unknown keys are ignored. */
 export function parseAudience(filter: string): Audience {
   const audience: Audience = {};
   for (const part of filter.split(';')) {
@@ -34,7 +34,7 @@ export function parseAudience(filter: string): Audience {
   return audience;
 }
 
-/** O tutor está no público? */
+/** Is the customer in the audience? */
 export function inAudience(audience: Audience, customer: Customer, pets: readonly Pet[], situation: () => CustomerSituation): boolean {
   if (audience.unitId !== undefined && customer.unitId !== audience.unitId) return false;
   if (audience.marketing && !customer.marketing) return false;
@@ -150,7 +150,7 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
     'draft',
     tx(
       'This Saturday, adoption fair with partner rescue groups at all our stores.',
-      'Neste sábado, feira de adoção com ONGs parceiras em todas as units.',
+      'Neste sábado, feira de adoção com ONGs parceiras em todas as unidades.',
       'Questo sabato, giornata delle adozioni con le associazioni partner in tutti i negozi.',
     ),
   ],
@@ -172,7 +172,7 @@ const NEAR_YOU = tx(
   'Patas &amp; Cia — vicino a te, a São Paulo, Campinas, Curitiba e Belo Horizonte.',
 );
 
-/** Gera as campanhas; as enviadas e agendadas levam os destinatários calculados. */
+/** Generates the campaigns; sent and scheduled ones carry the computed recipients. */
 export function generateCampaigns(
   customers: readonly Customer[],
   petsOf: (customerId: number) => readonly Pet[],

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 
-/** Relações da ontologia entre categorias (pelos nomes). */
+/** Ontology relations between categories (by their names). */
 export const RELATIONS: readonly (readonly [string, 'is_a' | 'compatible_with', string])[] = [
   ['Alimento úmido para cães', 'compatible_with', 'Comedouros e bebedouros'],
   ['Ração para cães filhotes', 'compatible_with', 'Vermífugos'],

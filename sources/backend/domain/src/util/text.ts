@@ -1,18 +1,18 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Texto: normalização para busca (sem acento e sem caixa, como os filtros do TDataGrid), documentos
- * brasileiros (CPF, CNPJ, EAN-13) e um sanitizador de HTML por lista de permissão (o worker não tem
- * DOM, então não há DOMPurify aqui; a view sanitiza de novo ao mostrar).
+ * Text: normalization for search (accent- and case-insensitive, like the TDataGrid filters), Brazilian
+ * documents (CPF, CNPJ, EAN-13) and an allow-list HTML sanitizer (the worker has no
+ * DOM, so there is no DOMPurify here; the view sanitizes again when displaying).
  */
 import type { Rng } from './random';
 
-/** Texto sem acentos, em minúsculas e com espaços simples. */
+/** Text without accents, in lowercase and with single spaces. */
 export function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-/** Só os dígitos. */
+/** Only the digits. */
 export function onlyDigits(text: string): string {
   return text.replace(/\D/g, '');
 }
@@ -28,13 +28,13 @@ function cpfCheck(base: string): string {
   return digits;
 }
 
-/** CPF válido (11 dígitos, sem todos iguais, dígitos verificadores certos). */
+/** Valid CPF (11 digits, not all the same, correct check digits). */
 export function isValidCpf(cpf: string): boolean {
   const d = onlyDigits(cpf);
   return d.length === 11 && !/^(\d)\1{10}$/.test(d) && cpfCheck(d.slice(0, 9)) === d;
 }
 
-/** Gera um CPF válido (só dígitos). */
+/** Generates a valid CPF (digits only). */
 export function randomCpf(rng: Rng): string {
   for (;;) {
     const cpf = cpfCheck(rng.digits(9));
@@ -56,35 +56,35 @@ function cnpjCheck(base: string): string {
   return digits;
 }
 
-/** CNPJ válido. */
+/** Valid CNPJ. */
 export function isValidCnpj(cnpj: string): boolean {
   const d = onlyDigits(cnpj);
   return d.length === 14 && !/^(\d)\1{13}$/.test(d) && cnpjCheck(d.slice(0, 12)) === d;
 }
 
-/** Gera um CNPJ válido (matriz `0001`). */
+/** Generates a valid CNPJ (head office `0001`). */
 export function randomCnpj(rng: Rng): string {
   return cnpjCheck(`${rng.digits(8)}0001`);
 }
 
-/** Dígito verificador do EAN-13 para os 12 primeiros dígitos. */
+/** EAN-13 check digit for the first 12 digits. */
 function eanCheck(base: string): string {
   let sum = 0;
   for (let i = 0; i < 12; i++) sum += Number(base[i]) * (i % 2 === 0 ? 1 : 3);
   return base + String((10 - (sum % 10)) % 10);
 }
 
-/** EAN-13 válido. */
+/** Valid EAN-13. */
 export function isValidEan(ean: string): boolean {
   return /^\d{13}$/.test(ean) && eanCheck(ean.slice(0, 12)) === ean;
 }
 
-/** Gera um EAN-13 válido com o prefixo do Brasil (789). */
+/** Generates a valid EAN-13 with Brazil's prefix (789). */
 export function randomEan(rng: Rng): string {
   return eanCheck(`789${rng.digits(9)}`);
 }
 
-/** Escapa texto para HTML/SVG. */
+/** Escapes text for HTML/SVG. */
 export function escapeXml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
@@ -138,8 +138,8 @@ function safeStyle(value: string): boolean {
 }
 
 /**
- * Sanitiza HTML por lista de permissão: tira tags fora da lista (mantendo o texto), elimina
- * `script`/`style`/... com o conteúdo, tira atributos `on*`, URLs perigosas e estilos com `url()`.
+ * Sanitizes HTML by allow list: removes tags not on the list (keeping the text), drops
+ * `script`/`style`/... with their content, removes `on*` attributes, dangerous URLs and styles with `url()`.
  */
 export function sanitizeHtml(html: string): string {
   let out = '';

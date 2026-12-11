@@ -1,22 +1,22 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Text } from '../text';
 
-/** A definição dos produtos de uma categoria folha. */
+/** The definition of a leaf category's products. */
 export interface Leaf {
   nouns: Text[];
   variants: Text[];
   sizes: Text[];
-  /** Preço em centavos (mín., máx.). */
+  /** Price in cents (min., max.). */
   price: [number, number];
   tags: string[];
   perishable?: boolean;
-  /** Peso na distribuição dos 5.000 produtos. */
+  /** Weight in the distribution of the 5,000 products. */
   weight?: number;
 }
 
-/** Um nó da árvore de categorias. */
+/** A node of the category tree. */
 export interface Node {
   name: Text;
   attributes?: Text[];

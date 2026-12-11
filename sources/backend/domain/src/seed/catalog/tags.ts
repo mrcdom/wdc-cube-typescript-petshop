@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { same, tx, type Text } from '../text';
 
-/** As tags (códigos, como o endereço as leva) e o nome de cada uma. */
+/** The tags (codes, as the address carries them) and the name of each one. */
 export const TAG_LABELS: Record<string, Text> = {
   caes: tx('Dogs', 'Cães', 'Cani'),
   gatos: tx('Cats', 'Gatos', 'Gatti'),

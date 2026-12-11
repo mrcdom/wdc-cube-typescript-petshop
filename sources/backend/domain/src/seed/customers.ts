@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Tutores (2.400), pets (3.600, com genealogia) e vacinas.
+ * Customers (2,400), pets (3,600, with pedigree) and vaccines.
  */
 import type { AnimalSize, Customer, Pet, Vaccine } from 'petshop-shared-api';
 import { addDays, dayNumber } from '../util/dates';
@@ -13,7 +13,7 @@ import { CEP_RANGES, FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES, PET_NAMES_F, PET_
 import { BREEDS, SPECIES, SRD_GROUP, type BreedSeed } from './taxonomy';
 import { columns, compose, tx, type Text } from './text';
 
-/** Contagens da escala média. */
+/** Counts for the medium scale. */
 export const CUSTOMER_COUNT = 2400;
 export const PET_COUNT = 3600;
 
@@ -28,7 +28,7 @@ function phone(rng: Rng, ddd: string, mobile: boolean): string {
   return mobile ? `${ddd}9${rng.int(6, 9)}${rng.digits(7)}` : `${ddd}3${rng.digits(7)}`;
 }
 
-/** Gera os tutores. */
+/** Generates the customers. */
 export function generateCustomers(ctx: SeedContext): Customer[] {
   const rng = ctx.rng('tutores');
   const cpfs = new Set<string>();
@@ -61,7 +61,7 @@ export function generateCustomers(ctx: SeedContext): Customer[] {
       referredBy: peers.length > 20 && rng.chance(0.12) ? rng.pick(peers) : null,
       marketing: rng.chance(0.62),
       balance: 0,
-      // criados em ordem: o id mais alto é o mais recente
+      // created in order: the highest id is the most recent
       createdAt:
         addDays(ctx.anchor, -Math.round(1100 * (1 - id / CUSTOMER_COUNT) ** 1.3) - rng.int(0, 3)) +
         `T${String(rng.int(8, 17)).padStart(2, '0')}:${String(rng.int(0, 59)).padStart(2, '0')}`,
@@ -84,10 +84,10 @@ const ALLERGIES: readonly Text[] = [
   tx('Penicillin', 'Penicilina', 'Penicillina'),
 ];
 
-/** As alergias sorteadas, em texto por idioma. */
+/** The drawn allergies, as text per language. */
 const allergies = (list: readonly Text[]): Text => compose((l) => list.map((a) => a[l]).join(', '));
 
-/** Peso típico em gramas por espécie e porte. */
+/** Typical weight in grams by species and size. */
 function typicalWeight(speciesId: string, size: AnimalSize, breed: BreedSeed | undefined): number {
   if (speciesId === 'dog') return { S: 5500, M: 14000, L: 30000, XL: 52000 }[size];
   if (speciesId === 'cat') return size === 'M' ? 6500 : 4300;
@@ -106,7 +106,7 @@ const AGE_DAYS: Record<string, [number, number]> = {
   fish: [60, 900],
 };
 
-/** Gera os pets (ids em ordem de nascimento: os pais vêm antes dos filhos). */
+/** Generates the pets (ids in birth order: parents come before their offspring). */
 export function generatePets(ctx: SeedContext, customers: readonly Customer[]): Pet[] {
   const rng = ctx.rng('pets');
   const owners: number[] = customers.map((c) => c.id);
@@ -119,7 +119,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
     const speciesId = rng.weighted(shares);
     const species = SPECIES.find((s) => s.id === speciesId)!;
     const breeds = breedsOf.get(speciesId)!;
-    // SRD é comum entre cães e gatos
+    // mixed breed (SRD) is common among dogs and cats
     const srd = (speciesId === 'dog' || speciesId === 'cat') && rng.chance(speciesId === 'dog' ? 0.28 : 0.55);
     const breed = srd ? rng.pick(breeds.filter((b) => b.group === SRD_GROUP)) : rng.pick(breeds.filter((b) => b.group !== SRD_GROUP));
     const sex = rng.chance(0.5) ? 'M' : 'F';
@@ -158,7 +158,7 @@ export function generatePets(ctx: SeedContext, customers: readonly Customer[]): 
   });
   drafts.sort((a, b) => dayNumber(a.birth!) - dayNumber(b.birth!) || a.order - b.order);
 
-  // genealogia: pais de raça, do mesmo plantel (já gerados), ao menos 1 ano mais velhos
+  // pedigree: purebred parents, from the same stock (already generated), at least 1 year older
   const byBreed = new Map<number, Pet[]>();
   const pets: Pet[] = drafts.map(({ order: _order, ...draft }, index) => {
     const pet: Pet = { ...draft, id: index + 1 };
@@ -194,7 +194,7 @@ const VACCINES: Record<string, readonly (readonly [Text, number])[]> = {
   ],
 };
 
-/** Gera as vacinas de cães e gatos (último ano). */
+/** Generates the vaccines of dogs and cats (last year). */
 export function generateVaccines(ctx: SeedContext, pets: readonly Pet[]): Vaccine[] {
   const rng = ctx.rng('vacinas');
   const vaccines: Vaccine[] = [];

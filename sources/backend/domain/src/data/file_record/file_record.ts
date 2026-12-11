@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-/** Arquivo enviado (foto, anexo, logo); o conteúdo fica no armazenamento de blobs. */
+/** Uploaded file (photo, attachment, logo); the content lives in the blob storage. */
 export interface FileRecord {
   id: number;
   name: string;

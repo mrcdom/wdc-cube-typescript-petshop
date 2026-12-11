@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Product, PurchaseOrder, StockMovement, Supplier, Unit, User } from 'petshop-shared-api';
 import { addDays, at, dayNumber } from '../../util/dates';
 import type { SeedContext } from '../context';
 
-/** Gera os pedidos de compra e os movimentos de estoque (entradas dos pedidos recebidos e ajustes). */
+/** Generates the purchase orders and the stock movements (receipts from received orders and adjustments). */
 export function generateOrders(
   ctx: SeedContext,
   units: readonly Unit[],
@@ -58,7 +58,7 @@ export function generateOrders(
       });
     }
   }
-  // ajustes de inventário esparsos
+  // sparse inventory adjustments
   for (let i = 0; i < 300; i++) {
     const product = rng.pick(products);
     const unit = rng.pick(units);

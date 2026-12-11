@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Vocabulário da geração: nomes de pessoas e de pets, ruas, bairros e marcas (todas fictícias).
+ * Generation vocabulary: names of people and pets, streets, districts and brands (all fictional).
  */
 
 export const FIRST_NAMES_F = [
@@ -292,7 +292,7 @@ export const STREETS = [
   'Rua Esmeralda',
 ];
 
-/** Bairros por unidade (fictícios ou genéricos). */
+/** Districts per unit (fictional or generic). */
 export const DISTRICTS: Record<number, string[]> = {
   1: ['Vila Mariana', 'Pinheiros', 'Moema', 'Perdizes', 'Tatuapé', 'Santana', 'Butantã', 'Ipiranga', 'Lapa', 'Saúde'],
   2: ['Cambuí', 'Taquaral', 'Barão Geraldo', 'Castelo', 'Guanabara', 'Bonfim', 'Botafogo', 'Nova Campinas'],
@@ -300,7 +300,7 @@ export const DISTRICTS: Record<number, string[]> = {
   4: ['Savassi', 'Funcionários', 'Lourdes', 'Pampulha', 'Buritis', 'Sion', 'Santo Antônio', 'Floresta', 'Gutierrez'],
 };
 
-/** Faixa de CEP e DDD por unidade. */
+/** CEP range and area code (DDD) per unit. */
 export const CEP_RANGES: Record<number, { from: number; to: number; ddd: string; city: string; state: string }> = {
   1: { from: 1000, to: 5999, ddd: '11', city: 'São Paulo', state: 'SP' },
   2: { from: 13000, to: 13139, ddd: '19', city: 'Campinas', state: 'SP' },
@@ -308,7 +308,7 @@ export const CEP_RANGES: Record<number, { from: number; to: number; ddd: string;
   4: { from: 30000, to: 31999, ddd: '31', city: 'Belo Horizonte', state: 'MG' },
 };
 
-/** Marcas fictícias. */
+/** Fictional brands. */
 export const BRANDS = [
   'Patanobre',
   'Focinho Feliz',
@@ -337,7 +337,7 @@ export const BRANDS = [
   'Pena Leve',
 ];
 
-/** Prefixos e sufixos de nomes de fornecedores. */
+/** Prefixes and suffixes of supplier names. */
 export const SUPPLIER_PREFIXES = ['Distribuidora', 'Comercial', 'Atacado', 'Indústria', 'Importadora', 'Laboratório', 'Agropecuária', 'Casa'];
 export const SUPPLIER_CORES = [
   'Pantanal',

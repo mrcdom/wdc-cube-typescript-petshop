@@ -1,25 +1,25 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os repositórios de cada entidade (interfaces; os backends implementam). A entidade é o tipo do contrato
- * (`petshop-shared-api`), tal como o pedido a vê: os textos traduzíveis no idioma do contexto, sem as colunas de
- * tradução (ver `localized.ts`).
+ * The repositories of each entity (interfaces; the backends implement them). The entity is the contract type
+ * (`petshop-shared-api`), as the request sees it: translatable texts in the context's language, without the
+ * translation columns (see `localized.ts`).
  *
- * Regras comuns a todos (o que um backend precisa cumprir):
+ * Rules common to all of them (what a backend must honor):
  *
- * - **Projeção:** a entidade inteira. A demonstração não recorta campos; `newProjection()` existe pelo contrato do
- *   framework e o seu resultado é ignorado.
- * - **Ordem:** sem `orderBy`, a ordem da tabela (a de inclusão; no SQL, a chave).
- * - **Teto:** `fetch` segue o `RowCap` (sem `limit`, mais de 1000 linhas é erro). `list` NÃO tem teto: é leitura
- *   interna do servidor (estoque, vendas, relatórios varrem a coleção); nunca devolva o resultado dele direto ao
- *   cliente sem paginar.
- * - **Idioma:** leitura no idioma do contexto (a coluna do idioma, se preenchida; senão a padrão, em inglês);
- *   gravação na coluna do idioma, com as regras de `delocalize`: registro novo vale também para a padrão; texto que
- *   já chega com as colunas (`name_pt`...) é gravado como veio.
- * - **Escrita:** `update` grava a entidade inteira: o que o `newBean` traz substitui; o que não traz fica como estava.
- *   `save` inclui ou substitui (pela chave) e devolve a entidade como o contexto a vê. `create` dá o próximo id da
- *   sequência. `delete` remove as linhas que atendem ao critério.
- * - Escritas acontecem dentro de `transactions.required(...)` (o roteador abre uma por pedido que escreve).
+ * - **Projection:** the whole entity. The demo does not trim fields; `newProjection()` exists because of the
+ *   framework's contract and its result is ignored.
+ * - **Order:** without `orderBy`, the table order (insertion order; in SQL, the key).
+ * - **Ceiling:** `fetch` follows the `RowCap` (without `limit`, more than 1000 rows is an error). `list` has NO
+ *   ceiling: it is an internal server read (stock, sales, reports scan the collection); never return its result
+ *   straight to the client without paging.
+ * - **Language:** reads in the context's language (the language column, if filled; otherwise the default, in
+ *   English); writes to the language column, with the `delocalize` rules: a new record also counts for the default;
+ *   text that already arrives with the columns (`name_pt`...) is stored as it came.
+ * - **Writes:** `update` stores the whole entity: what the `newBean` brings replaces; what it does not bring stays as
+ *   it was. `save` inserts or replaces (by key) and returns the entity as the context sees it. `create` gives the
+ *   sequence's next id. `delete` removes the rows that match the criteria.
+ * - Writes happen inside `transactions.required(...)` (the router opens one per request that writes).
  */
 
 export type { PetshopRepository, VersionStamp } from './petshop_repository';

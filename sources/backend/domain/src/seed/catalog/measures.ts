@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { same, tx, type Text } from '../text';
 
-/** Medidas e contagens: o número segue a escrita de cada idioma (`2,5 kg` → `2.5 kg`; `7 un.` → `7 ct` / `7 pz`). */
+/** Measures and counts: the number follows each language's notation (`2,5 kg` → `2.5 kg`; `7 un.` → `7 ct` / `7 pz`). */
 export function measure(pt: string): Text {
   const words: [RegExp, string, string][] = [
     [/^até /, 'up to ', 'fino a '],
@@ -23,7 +23,7 @@ export function measure(pt: string): Text {
 }
 export const measures = (list: string[]): Text[] => list.map(measure);
 
-/** Tamanhos P/M/G (e os de roupa). */
+/** S/M/L sizes (and clothing sizes). */
 const SIZE: Record<string, Text> = {
   PP: tx('XS', 'PP', 'XS'),
   P: tx('S', 'P', 'S'),

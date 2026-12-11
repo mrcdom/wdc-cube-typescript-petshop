@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Category, Product } from 'petshop-shared-api';
 import type { WithTranslations } from '../../data/localized';
@@ -9,10 +9,10 @@ import { BRANDS } from '../names';
 import { columns, compose, type Text } from '../text';
 import type { CategorySeed } from './categories';
 
-/** Contagem da escala média. */
+/** Count for the medium scale. */
 export const PRODUCT_COUNT = 5000;
 
-/** Gera os produtos nas categorias folha. */
+/** Generates the products in the leaf categories. */
 export function generateProducts(ctx: SeedContext, categories: readonly CategorySeed[], specialties: Map<number, number[]>): Product[] {
   const rng = ctx.rng('produtos');
   const leaves = categories.filter((c) => c.leaf);
@@ -33,7 +33,7 @@ export function generateProducts(ctx: SeedContext, categories: readonly Category
     let name: Text;
     let line: Text;
     let tries = 0;
-    // a marca (nome próprio) é a mesma em todo idioma; em inglês ela vem antes ("Vitalis Puppy Food")
+    // the brand (a proper name) is the same in every language; in English it comes first ("Vitalis Puppy Food")
     do {
       const noun = rng.pick(leaf.nouns);
       const brand = rng.pick(BRANDS);
@@ -84,7 +84,7 @@ export function generateProducts(ctx: SeedContext, categories: readonly Category
   return products;
 }
 
-/** Popularidade (0 a 1) de cada produto: poucos vendem muito. */
+/** Popularity (0 to 1) of each product: a few sell a lot. */
 export function popularity(ctx: SeedContext, products: readonly Product[]): Float64Array {
   const rng = ctx.rng('popularidade');
   const values = new Float64Array(products.length + 1);

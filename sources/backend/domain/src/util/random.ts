@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Números pseudoaleatórios determinísticos (mulberry32). Cada domínio da semente tem o próprio
- * gerador, derivado do nome: mudar a geração de um domínio não desloca os outros.
+ * Deterministic pseudo-random numbers (mulberry32). Each seed domain has its own
+ * generator, derived from its name: changing the generation of one domain does not shift the others.
  */
 
-/** Hash de 32 bits de um texto (FNV-1a). */
+/** 32-bit hash of a text (FNV-1a). */
 export function hashText(text: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -15,7 +15,7 @@ export function hashText(text: string): number {
   return hash >>> 0;
 }
 
-/** Gerador determinístico. */
+/** Deterministic generator. */
 export class Rng {
   #state: number;
 
@@ -23,7 +23,7 @@ export class Rng {
     this.#state = typeof seed === 'number' ? seed >>> 0 : hashText(seed);
   }
 
-  /** Número em [0, 1). */
+  /** Number in [0, 1). */
   next(): number {
     let t = (this.#state = (this.#state + 0x6d2b79f5) >>> 0);
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -31,22 +31,22 @@ export class Rng {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
-  /** Inteiro em [min, max]. */
+  /** Integer in [min, max]. */
   int(min: number, max: number): number {
     return min + Math.floor(this.next() * (max - min + 1));
   }
 
-  /** Verdadeiro com probabilidade `p`. */
+  /** True with probability `p`. */
   chance(p: number): boolean {
     return this.next() < p;
   }
 
-  /** Um item da lista. */
+  /** One item of the list. */
   pick<T>(items: readonly T[]): T {
     return items[Math.floor(this.next() * items.length)]!;
   }
 
-  /** Um item, com pesos. */
+  /** One item, weighted. */
   weighted<T>(items: readonly (readonly [T, number])[]): T {
     let total = 0;
     for (const [, weight] of items) total += weight;
@@ -58,7 +58,7 @@ export class Rng {
     return items[items.length - 1]![0];
   }
 
-  /** `count` itens distintos da lista (ou todos, se forem menos). */
+  /** `count` distinct items of the list (or all of them, if there are fewer). */
   sample<T>(items: readonly T[], count: number): T[] {
     const copy = [...items];
     const n = Math.min(count, copy.length);
@@ -69,7 +69,7 @@ export class Rng {
     return copy.slice(0, n);
   }
 
-  /** Dígitos aleatórios. */
+  /** Random digits. */
   digits(count: number): string {
     let text = '';
     for (let i = 0; i < count; i++) text += String(Math.floor(this.next() * 10));

@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O domínio dos backends do pet shop: o que descreve e guarda os dados, sem HTTP. O contexto de dados, os critérios
- * e repositórios (interfaces), as linhas guardadas e a visão por idioma, a interface do backend e a semente
- * determinística.
+ * The domain of the pet shop backends: what describes and stores the data, without HTTP. The data context, the
+ * criteria and repositories (interfaces), the stored rows and the per-language view, the backend interface and the
+ * deterministic seed.
  */
 
-// :: Dados
+// :: Data
 export { LOCALES, type Locale } from './locale';
 export type { DataContext } from './data/context';
 export * from './data/criteria';
@@ -26,14 +26,14 @@ export type { FileRecord } from './data/file_record/file_record';
 export type { PasswordRecord } from './data/password/password_record';
 export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './data/localized';
 
-// :: Semente
+// :: Seed
 export { generate, INACTIVE_AFTER_DAYS, SEED, SEED_VERSION, situationFrom } from './seed/index';
 export { UNITS } from './seed/units';
 export { USERS } from './seed/users';
 export { cashOf, expectedCash, totalOf } from './seed/sales';
 export { openHours } from './seed/schedule';
 
-// :: Utilitários (também para os recursos e a suíte de testes)
+// :: Utilities (also for the resources and the test suite)
 export * as dates from './util/dates';
 export * as random from './util/random';
 export * as text from './util/text';
