@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys of `/store/products/categories` (Categorias de produtos): the place and the names it reads and writes.
+ * Keys of `/store/products/categories` (Product categories): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -12,7 +12,7 @@ const PREFIX = 'pc';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Categoria em foco. */
+  /** Focused category. */
   focus: `${PREFIX}a`,
 } as const;
 
@@ -23,7 +23,7 @@ export class ProductCategoriesKeys extends ProductsKeys {
     return new ProductCategoriesPresenter(app);
   });
 
-  /** Categoria em foco: id positivo, ou `undefined`. */
+  /** Focused category: positive id, or `undefined`. */
   get focus(): number | undefined {
     return readId(this._intent.getParameterAsString(P.focus));
   }

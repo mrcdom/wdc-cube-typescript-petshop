@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/products/list/import`: envia a planilha, acompanha a tarefa do servidor
- * (`/tasks/:id`) e mostra o resultado; ao terminar, avisa a lista (`refresh`). A planilha de modelo
- * é montada aqui (testável sem navegador) e entregue ao serviço de salvar arquivo (regra 14).
+ * Presenter of `/store/products/list/import`: sends the spreadsheet, follows the server task
+ * (`/tasks/:id`) and shows the result; when it finishes, notifies the list (`refresh`). The template spreadsheet
+ * is built here (testable without a browser) and handed to the save-file service (rule 14).
  */
 import { t } from '../../../../../../i18n/i18n';
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
@@ -17,17 +17,17 @@ import type { ProductListPresenter } from '../product-list.presenter';
 import { ProductImportKeys } from './product-import.key';
 import { ProductImportScope } from './product-import.scope';
 
-/** Intervalo da consulta do andamento. */
+/** Interval of the progress query. */
 export const IMPORT_POLL_MS = 400;
 
-/** A planilha de modelo: cabeçalho e duas linhas de exemplo (uma inclusão e uma alteração). */
+/** The template spreadsheet: header and two example rows (one creation and one update). */
 export function importTemplateCsv(): string {
   return ['sku;name;category;price;cost;supplier;ean;tags', ';Ração Exemplo Adultos Frango 3 kg;5;89,90;54,00;1;;caes|adulto', 'PC-00001;;;45,90;;;;'].join(
     '\r\n',
   );
 }
 
-/** Diálogo de importação de produtos. */
+/** Product import dialog. */
 export class ProductImportPresenter extends CubePresenter<RootPresenter, ProductImportScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
@@ -45,7 +45,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
 
   override release(): void {
     clearTimeout(this.timer);
-    ++this.pending; // uma consulta em voo não escreve mais
+    ++this.pending; // a query in flight no longer writes
     // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
     // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
@@ -54,7 +54,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ProductImportKeys(this.app, intent);
-    // em toda chamada: quem decide o slot e a lista é o nível de cima (regra 1)
+    // on every call: the level above decides the slot and the list (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.list = keys.list;
     if (initialization) {
@@ -94,7 +94,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
   protected async onStopWatching(): Promise<void> {
     if (!this.scope.busy) return;
     clearTimeout(this.timer);
-    ++this.pending; // a consulta em voo não escreve mais
+    ++this.pending; // the query in flight no longer writes
     this.scope.phase = 'failed';
     this.scope.failure = t('products.import.stopped');
     this.list?.refresh();
@@ -113,7 +113,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     await new ProductListKeys(this.app).flip();
   }
 
-  /** Consulta o andamento até terminar; cada resposta chega pela fila (`deliver`, regra 19). */
+  /** Queries the progress until it finishes; each response arrives through the queue (`deliver`, rule 19). */
   private watch(taskId: number, token: number): void {
     void this.deliver(
       new TaskGet<ImportResult>()
@@ -136,7 +136,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
         this.scope.updated = task.result.updated;
         this.scope.errors = task.result.errors.slice(0, 200);
         this.scope.phase = 'done';
-        // quem mudou o catálogo avisa a lista (regra 17)
+        // whoever changed the catalog notifies the list (rule 17)
         if (task.result.created + task.result.updated > 0) this.list?.refresh();
       },
       (caught) => {

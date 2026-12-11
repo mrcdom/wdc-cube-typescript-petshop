@@ -6,7 +6,7 @@
 import type { RootPresenter } from '../../../../../root.presenter';
 import { ProductListKeys } from '../product-list.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'pi'.
+// No names of its own for now; prefix reserved in the plan: 'pi'.
 
 /** Keys of `/store/products/list/import`. */
 export class ProductImportKeys extends ProductListKeys {

@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/products/list` (Produtos): o place e os nomes que ele lê e escreve. Os filtros são
- * do conceito (herdados); a lista só oferece a si mesma aos diálogos de cima.
+ * Keys of `/store/products/list` (Products): the place and the names it reads and writes. The filters belong
+ * to the concept (inherited); the list only offers itself to the dialogs above.
  */
 import type { RootPresenter } from '../../../../root.presenter';
 import { ProductsKeys } from '../products.key';
@@ -13,7 +13,7 @@ const PREFIX = 'pa';
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A lista: o diálogo de importação a avisa quando muda o catálogo (`refresh`). */
+  /** The list: the import dialog notifies it when it changes the catalog (`refresh`). */
   list: `${PREFIX}a`,
 } as const;
 
@@ -24,7 +24,7 @@ export class ProductListKeys extends ProductsKeys {
     return new ProductListPresenter(app);
   });
 
-  /** A lista (atributo), lida pelos diálogos de dentro. */
+  /** The list (attribute), read by the inner dialogs. */
   get list(): ProductListPresenter | undefined {
     return this._intent.attributes.get(A.list) as ProductListPresenter | undefined;
   }

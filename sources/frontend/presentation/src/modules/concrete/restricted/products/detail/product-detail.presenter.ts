@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/products/detail`: abre o produto (da linha clicada, na hora; do servidor, pelo
- * id do endereço), edita, grava, exclui (ou desativa, se já foi vendido) e mostra o estoque de cada
- * unidade. A aba é parâmetro do dono (não é place).
+ * Presenter of `/store/products/detail`: opens the product (from the clicked row, right away; from the server, by the
+ * address id), edits, saves, deletes (or deactivates, if it was already sold) and shows the stock of each
+ * unit. The tab is a parameter of the owner (not a place).
  *
- * Divisão: os cálculos do formulário, do estoque e das opções (`product-detail-form`) e a API
- * (`product-detail-api`) DEVOLVEM valores; só este presenter escreve no scope.
+ * Split: the calculations of the form, the stock and the options (`product-detail-form`) and the API
+ * (`product-detail-api`) RETURN values; only this presenter writes to the scope.
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -22,13 +22,13 @@ import { categoryOptions, draftOf, emptyForm, formChanged, formOf, levelRows, su
 import { ProductDetailKeys, type ProductTab } from './product-detail.key';
 import { ProductDetailScope } from './product-detail.scope';
 
-/** Ficha do produto. */
+/** Product record. */
 export class ProductDetailPresenter extends CubePresenter<RootPresenter, ProductDetailScope> {
   private concept: ProductsPresenter | undefined;
   private pending = 0;
-  // o que veio do servidor (ou o vazio da inclusão): `dirty` compara com ele
+  // what came from the server (or the empty one for creation): `dirty` compares against it
   private loaded: FormValues | undefined;
-  // id do produto em mãos (o que o formulário mostra)
+  // id of the product at hand (the one the form shows)
   private loadedId: number | 'new' | undefined;
 
   constructor(app: RootPresenter) {
@@ -51,7 +51,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     const row = keys.row;
     const wanted = keys.product ?? 'new';
     if (wanted !== this.loadedId) {
-      // outro produto: o cabeçalho da linha clicada aparece já; o resto vem do servidor
+      // another product: the header of the clicked row shows right away; the rest comes from the server
       if (row && row.id === keys.product) this.showHeader(row);
       this.scope.loading = true;
       keys.parentSlot(this.scope);
@@ -96,7 +96,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   protected async onSelectTab(tab: ProductTab): Promise<void> {
     if (tab === this.scope.tab) return;
     this.scope.tab = tab;
-    this.updateHistory(); // mesmo place: a aba é parâmetro, não flip
+    this.updateHistory(); // same place: the tab is a parameter, not a flip
   }
 
   protected async onSave(): Promise<void> {
@@ -111,14 +111,14 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     scope.notice = undefined;
     try {
       const saved = await saveProduct(scope.isNew ? undefined : scope.product!, draft);
-      this.concept?.forget(); // tags e contagens das categorias mudaram
+      this.concept?.forget(); // the categories' tags and counts changed
       const detail = await fetchProduct(saved.id);
       const wasNew = scope.isNew;
       scope.product = saved.id;
       this.loadedId = saved.id;
       this.showDetail(detail);
       scope.notice = wasNew ? t('products.detail.created', { sku: saved.sku }) : t('products.detail.saved');
-      if (wasNew) this.updateHistory(); // a ficha agora tem id: o endereço acompanha
+      if (wasNew) this.updateHistory(); // the record now has an id: the address follows
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 422 || caught.status === 409 || caught.status === 400)) {
         scope.notice = caught.message;
@@ -140,7 +140,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     const { deactivated } = await deleteProduct(id);
     this.concept?.forget();
     if (deactivated) {
-      // com vendas, o produto só sai de linha
+      // with sales, the product is only discontinued
       this.scope.active = false;
       if (this.loaded) this.loaded = { ...this.loaded, active: false };
       this.scope.dirty = this.changed();
@@ -161,7 +161,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     await keys.flip();
   }
 
-  /** Carrega o produto (ou só as tabelas de apoio, na inclusão); a resposta chega pela fila. */
+  /** Loads the product (or only the support tables, on creation); the response arrives through the queue. */
   private load(id: number | undefined): void {
     const token = ++this.pending;
     const concept = this.concept!;

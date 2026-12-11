@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/products/detail`: cabeçalho, abas (dados e estoque por unidade) e o formulário,
- * com a validação como getters (o que outra view escreveria igual fica aqui, regra 13).
+ * Scope of `/store/products/detail`: header, tabs (data and stock per unit) and the form,
+ * with validation as getters (what another view would write the same way lives here, rule 13).
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -10,13 +10,13 @@ import { fieldToCents, formatMargin, isValidEan } from '../catalog-format';
 import type { StockStatus } from '../products.types';
 import { PRODUCT_TABS, type ProductTab } from './product-detail.key';
 
-/** Uma opção de escolha (categoria, fornecedor). */
+/** A choice option (category, supplier). */
 export interface ChoiceOption {
   id: number;
   label: string;
 }
 
-/** Estoque de uma unidade, pronto para leitura. */
+/** Stock of a unit, ready for display. */
 export interface LevelRow {
   unitId: number;
   unitName: string;
@@ -28,7 +28,7 @@ export interface LevelRow {
   expires: string;
 }
 
-/** Nome de cada aba. */
+/** Name of each tab. */
 export const PRODUCT_TAB_LABELS: Record<ProductTab, string> = {
   get data() {
     return t('products.detail.tabs.data');
@@ -38,27 +38,27 @@ export const PRODUCT_TAB_LABELS: Record<ProductTab, string> = {
   },
 };
 
-/** Tela da ficha do produto. */
+/** Product record screen. */
 @Observable
 export class ProductDetailScope extends Scope {
-  /** Id do produto; `undefined` na inclusão. */
+  /** Product id; `undefined` on creation. */
   @observe() product?: number;
   @observe() tab: ProductTab = 'data';
   @observe() loading = false;
   @observe() saving = false;
-  /** Aviso sobre a última gravação (fica, mesmo se um flip falhar: regra 18). */
+  /** Notice about the last save (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) notice?: string;
-  /** Falha ao abrir o produto. */
+  /** Failure opening the product. */
   @observe() error?: string;
 
-  // cabeçalho
+  // header
   @observe() sku = '';
   @observe() title = '';
   @observe() categoryPath = '';
   @observe() imageUrl = '';
   @observe() stockSummary = '';
 
-  // formulário (espelhos da digitação)
+  // form (mirrors of the typing)
   @observe() name = '';
   @observe() ean = '';
   @observe() priceText = '';
@@ -67,16 +67,16 @@ export class ProductDetailScope extends Scope {
   @observe() active = true;
   @observe() categoryId?: number;
   @observe() supplierId?: number;
-  /** Houve mudança desde a carga. */
+  /** There was a change since the load. */
   @observe() dirty = false;
-  /** Já se tentou gravar (as mensagens de erro aparecem a partir daí). */
+  /** Saving was already attempted (the error messages show from then on). */
   @observe() submitted = false;
 
   @observe() categoryOptions: ChoiceOption[] = [];
   @observe() supplierOptions: ChoiceOption[] = [];
   @observe() levels: LevelRow[] = [];
 
-  /** As abas, na ordem. */
+  /** The tabs, in order. */
   readonly tabs = PRODUCT_TABS;
   readonly tabLabels = PRODUCT_TABS.map((tab) => PRODUCT_TAB_LABELS[tab]);
 
@@ -93,7 +93,7 @@ export class ProductDetailScope extends Scope {
   onDiscard = Scope.ASYNC_ACTION;
   onDelete = Scope.ASYNC_ACTION;
   onBack = Scope.ASYNC_ACTION;
-  /** Movimentar o estoque deste produto (vai ao estoque). */
+  /** Move this product's stock (goes to the stock). */
   onMoveStock = Scope.ASYNC_ACTION;
 
   get isNew(): boolean {
@@ -134,7 +134,7 @@ export class ProductDetailScope extends Scope {
     return this.submitted && this.supplierId === undefined ? t('products.detail.supplierRequired') : null;
   }
 
-  /** Margem sobre o preço, com o que está digitado. */
+  /** Margin over the price, with what is typed. */
   get marginLabel(): string {
     const price = fieldToCents(this.priceText);
     const cost = fieldToCents(this.costText);

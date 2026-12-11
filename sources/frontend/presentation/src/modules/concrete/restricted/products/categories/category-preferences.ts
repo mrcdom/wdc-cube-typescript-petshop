@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Preferências do leitor no editor de categorias (armazenamento local, fora do endereço): a vista
- * do grafo e as posições dos conceitos no catálogo inteiro.
+ * The reader's preferences in the category editor (local storage, out of the address): the graph
+ * view and the positions of the concepts in the whole catalog.
  */
 import { readStored, writeStored } from '../../../../../infra/index';
 import type { ConceptPosition } from './category-graph';
@@ -11,7 +11,7 @@ import { GRAPH_VIEWS, type GraphView } from './product-categories.scope';
 const POSITIONS_KEY = 'petshop:categories:positions';
 const VIEW_KEY = 'petshop:categories:graph';
 
-/** A vista guardada, ou `branch` (o armazenamento pode faltar ou trazer lixo). */
+/** The stored view, or `branch` (storage may be missing or bring garbage). */
 export function readGraphView(): GraphView {
   return parseGraphView(readStored('local', VIEW_KEY));
 }
@@ -20,7 +20,7 @@ export function writeGraphView(view: GraphView): void {
   writeStored('local', VIEW_KEY, view);
 }
 
-/** As posições guardadas (o armazenamento pode faltar ou trazer lixo). */
+/** The stored positions (storage may be missing or bring garbage). */
 export function readPositions(): Map<string, ConceptPosition> {
   return parsePositions(readStored('local', POSITIONS_KEY));
 }
@@ -29,12 +29,12 @@ export function writePositions(positions: ReadonlyMap<string, ConceptPosition>):
   writeStored('local', POSITIONS_KEY, JSON.stringify([...positions]));
 }
 
-/** O texto guardado vira a vista; o que não for uma vista conhecida vira `branch`. */
+/** The stored text becomes the view; whatever is not a known view becomes `branch`. */
 export function parseGraphView(text: string | null | undefined): GraphView {
   return (GRAPH_VIEWS as readonly string[]).includes(text ?? '') ? (text as GraphView) : 'branch';
 }
 
-/** O texto guardado vira o mapa; entradas inválidas (ou JSON inválido) ficam de fora. */
+/** The stored text becomes the map; invalid entries (or invalid JSON) are left out. */
 export function parsePositions(text: string | null | undefined): Map<string, ConceptPosition> {
   try {
     const list = JSON.parse(text ?? '[]') as unknown;

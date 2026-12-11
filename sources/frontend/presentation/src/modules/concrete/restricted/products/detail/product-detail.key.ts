@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/products/detail` (Ficha do produto): o place e os nomes que ele lê e escreve. Sem
- * produto, a ficha é de inclusão.
+ * Keys of `/store/products/detail` (Product record): the place and the names it reads and writes. Without a
+ * product, the record is for creation.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -22,14 +22,14 @@ const P = {
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A linha clicada na lista (dado em mãos: a ficha abre sem esperar a rede). */
+  /** The row clicked in the list (data at hand: the record opens without waiting for the network). */
   row: `${PREFIX}c`,
 } as const;
 
-/** Abas da ficha (a primeira é a padrão). */
+/** Tabs of the record (the first is the default). */
 export const PRODUCT_TABS = ['data', 'stock'] as const;
 
-/** Aba da ficha. */
+/** Tab of the record. */
 export type ProductTab = (typeof PRODUCT_TABS)[number];
 
 /** Keys of `/store/products/detail`. */
@@ -39,7 +39,7 @@ export class ProductDetailKeys extends ProductsKeys {
     return new ProductDetailPresenter(app);
   });
 
-  /** Produto: id positivo, ou `undefined` (inclusão). */
+  /** Product: positive id, or `undefined` (creation). */
   get product(): number | undefined {
     return readId(this._intent.getParameterAsString(P.product));
   }
@@ -48,7 +48,7 @@ export class ProductDetailKeys extends ProductsKeys {
     this._intent.setParameter(P.product, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`data`) fica fora do endereço. */
+  /** Tab: closed choice; the default (`data`) stays out of the address. */
   get tab(): ProductTab {
     return readChoice(this._intent.getParameterAsString(P.tab), PRODUCT_TABS) ?? PRODUCT_TABS[0];
   }
@@ -57,7 +57,7 @@ export class ProductDetailKeys extends ProductsKeys {
     this._intent.setParameter(P.tab, value === PRODUCT_TABS[0] ? undefined : value);
   }
 
-  /** A linha clicada na lista (atributo), se veio de lá. */
+  /** The row clicked in the list (attribute), if it came from there. */
   get row(): ProductRow | undefined {
     return this._intent.attributes.get(A.row) as ProductRow | undefined;
   }

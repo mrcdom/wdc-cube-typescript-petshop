@@ -12,7 +12,7 @@ const PREFIX = 'pz';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Venda. */
+  /** Sale. */
   receiptSale: `${PREFIX}a`,
 } as const;
 
@@ -23,7 +23,7 @@ export class PosReceiptKeys extends PosKeys {
     return new PosReceiptPresenter(app);
   });
 
-  /** Venda: id positivo, ou `undefined`. */
+  /** Sale: positive id, or `undefined`. */
   get receiptSale(): number | undefined {
     return readId(this._intent.getParameterAsString(P.receiptSale));
   }

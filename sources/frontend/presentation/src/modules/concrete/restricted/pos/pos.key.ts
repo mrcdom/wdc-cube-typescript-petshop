@@ -13,13 +13,13 @@ const PREFIX = 'pv';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Venda em rascunho (o carrinho vive no servidor: o número basta para reabri-lo). */
+  /** Draft sale (the cart lives on the server: the number is enough to reopen it). */
   sale: `${PREFIX}a`,
 } as const;
 
 /** Attributes: do not go to the address. */
 const A = {
-  /** A tela do PDV: o pagamento a avisa quando a venda é paga (`paid`). */
+  /** The POS screen: the payment notifies it when the sale is paid (`paid`). */
   screen: `${PREFIX}b`,
 } as const;
 
@@ -30,7 +30,7 @@ export class PosKeys extends RestrictedKeys {
     return new PosPresenter(app);
   });
 
-  /** Venda em rascunho: id positivo, ou `undefined`. */
+  /** Draft sale: positive id, or `undefined`. */
   get sale(): number | undefined {
     return readId(this._intent.getParameterAsString(P.sale));
   }
@@ -39,7 +39,7 @@ export class PosKeys extends RestrictedKeys {
     this._intent.setParameter(P.sale, value);
   }
 
-  /** A tela do PDV (presente enquanto ela está no caminho). */
+  /** The POS screen (present while it is on the path). */
   get posScreen(): PosPresenter | undefined {
     return this._intent.attributes.get(A.screen) as PosPresenter | undefined;
   }
