@@ -19,9 +19,9 @@ import type { PetshopTable } from './tables';
 export function situationExpr(t: PetshopTable, day: string): Field<string> {
   const id = t.cols['id']!;
   const next = sql`(${day}::date + 1)`;
-  const lastVisit = sql`(SELECT max(v.start)::date FROM atendimentos v JOIN pets p ON p.id = v.pet_id
+  const lastVisit = sql`(SELECT max(v.start)::date FROM visits v JOIN pets p ON p.id = v.pet_id
     WHERE p.customer_id = ${id} AND v.status <> 'cancelled' AND v.start < ${next})`;
-  const lastSale = sql`(SELECT max(s.at)::date FROM vendas s WHERE s.customer_id = ${id} AND s.status = 'paid' AND s.at < ${next})`;
+  const lastSale = sql`(SELECT max(s.at)::date FROM sales s WHERE s.customer_id = ${id} AND s.status = 'paid' AND s.at < ${next})`;
   return sql<string>`(CASE WHEN ${t.cols['balance']!} < 0 THEN 'debtor'
     WHEN GREATEST(${t.cols['created_at']!}::date, ${lastVisit}, ${lastSale}) >= ${day}::date - ${inline(String(INACTIVE_AFTER_DAYS))} THEN 'active'
     ELSE 'inactive' END)`;

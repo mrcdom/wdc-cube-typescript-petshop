@@ -43,7 +43,7 @@ export const subjectsPtBR = {
     overlap: 'Conflito: {professional} já tem atendimento das {start} às {end}.',
     rangeOrder: '"ate" antes de "de".',
     rangeMax: 'Intervalo máximo de {days} dias.',
-    servicesParam: 'Parâmetro "servicos" inválido.',
+    servicesParam: 'Parâmetro "services" inválido.',
     notYourUnit: 'Você não trabalha nesta unidade.',
     petMissing: 'Pet inexistente.',
     professionalMissing: 'Profissional inexistente.',

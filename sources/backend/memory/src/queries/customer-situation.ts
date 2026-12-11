@@ -18,7 +18,7 @@ const activityCache = new WeakMap<Tables, { key: string; last: Map<number, numbe
  * paga. A mesma conta de `lastActivity` do núcleo, sobre as linhas guardadas (os campos lidos não são traduzíveis).
  */
 function lastActivityOf(tables: Tables, day: string): Map<number, number> {
-  const key = `${day}|${tables.atendimentos.version}|${tables.vendas.version}|${tables.pets.version}`;
+  const key = `${day}|${tables.visits.version}|${tables.sales.version}|${tables.pets.version}`;
   const hit = activityCache.get(tables);
   if (hit?.key === key) return hit.last;
   const todayDay = dates.dayNumber(day);
@@ -29,14 +29,14 @@ function lastActivityOf(tables: Tables, day: string): Map<number, number> {
     const d = dates.dayNumber(at);
     if (customerId !== undefined && d <= todayDay && d > (last.get(customerId) ?? -Infinity)) last.set(customerId, d);
   };
-  for (const v of tables.atendimentos.rows()) if (v.status !== 'cancelled') touch(owner.get(v.petId), v.start);
-  for (const s of tables.vendas.rows()) if (s.status === 'paid' && s.customerId) touch(s.customerId, s.at);
+  for (const v of tables.visits.rows()) if (v.status !== 'cancelled') touch(owner.get(v.petId), v.start);
+  for (const s of tables.sales.rows()) if (s.status === 'paid' && s.customerId) touch(s.customerId, s.at);
   activityCache.set(tables, { key, last });
   return last;
 }
 
 /** A situação de cada tutor no dia (a de `situationFrom`). */
-function situationIn(tables: Tables, day: string): (row: Row<'tutores'>) => CustomerSituation {
+function situationIn(tables: Tables, day: string): (row: Row<'customers'>) => CustomerSituation {
   const last = lastActivityOf(tables, day);
   const todayDay = dates.dayNumber(day);
   return (r) => situationFrom(r.balance, last.get(r.id), todayDay, dates.dayNumber(r.createdAt));
@@ -44,7 +44,7 @@ function situationIn(tables: Tables, day: string): (row: Row<'tutores'>) => Cust
 
 /** A ordem pedida aos tutores (`orderBy`), com o desempate pelo id; sem pedido, a da tabela. */
 export function customerOrdering(tables: Tables) {
-  return (criteria: unknown): SortKey<Row<'tutores'>>[] | null => {
+  return (criteria: unknown): SortKey<Row<'customers'>>[] | null => {
     const { orderBy, situationDay } = criteria as CustomerCriteria;
     if (!orderBy) return null;
     const keys = customerOrderTerms(orderBy).map(({ field, desc }) => {
@@ -52,13 +52,13 @@ export function customerOrdering(tables: Tables) {
         field === 'situation'
           ? situationIn(tables, customerSituationDay(situationDay))
           : field === 'id'
-            ? (r: Row<'tutores'>) => r.id
+            ? (r: Row<'customers'>) => r.id
             : field === 'balance'
-              ? (r: Row<'tutores'>) => r.balance
-              : (r: Row<'tutores'>) => r.createdAt;
+              ? (r: Row<'customers'>) => r.balance
+              : (r: Row<'customers'>) => r.createdAt;
       return desc ? MemoryOrder.desc(get, 'last') : MemoryOrder.asc(get, 'last');
     });
-    return [...keys, MemoryOrder.asc((r: Row<'tutores'>) => r.id)];
+    return [...keys, MemoryOrder.asc((r: Row<'customers'>) => r.id)];
   };
 }
 
@@ -69,6 +69,6 @@ export function situationCondition(tables: Tables) {
     const onValue = MemoryCriterionTranslator.translate((item: { value: CustomerSituation }) => item.value, criterion as Criterion<unknown, CustomerSituation>);
     if (!onValue) return null;
     const situation = situationIn(tables, day);
-    return (row: Row<'tutores'>) => onValue({ value: situation(row) });
+    return (row: Row<'customers'>) => onValue({ value: situation(row) });
   };
 }

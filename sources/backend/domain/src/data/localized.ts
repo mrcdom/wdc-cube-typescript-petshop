@@ -15,17 +15,17 @@ import type { CollectionName } from './schema';
 
 /** Os campos traduzíveis de cada coleção (texto, ou lista de textos); `lista[].campo` é o campo de cada item. */
 export const TRANSLATABLE: Partial<Record<CollectionName, readonly string[]>> = {
-  especies: ['name'],
-  racas: ['name', 'group'],
+  species: ['name'],
+  breeds: ['name', 'group'],
   pets: ['coat', 'allergies'],
-  vacinas: ['name'],
-  prontuario: ['html'],
-  servicos: ['name'],
-  atendimentos: ['notes', 'events[].note'],
-  categorias: ['name', 'attributes'],
-  produtos: ['name', 'line'],
-  campanhas: ['title', 'html'],
-  caixas: ['movements[].note'],
+  vaccines: ['name'],
+  medical_notes: ['html'],
+  services: ['name'],
+  visits: ['notes', 'events[].note'],
+  categories: ['name', 'attributes'],
+  products: ['name', 'line'],
+  campaigns: ['title', 'html'],
+  cash_registers: ['movements[].note'],
 };
 
 /** O idioma das colunas padrão. */

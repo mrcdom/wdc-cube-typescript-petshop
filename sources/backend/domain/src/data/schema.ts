@@ -33,27 +33,27 @@ import type { PasswordRecord } from './password/password_record';
 
 /** As coleções e o tipo dos registros (com as colunas de tradução dos campos traduzíveis: ver `localized.ts`). */
 export interface Collections {
-  unidades: Unit;
-  usuarios: User;
-  senhas: PasswordRecord;
-  especies: WithTranslations<Species, 'name'>;
-  racas: WithTranslations<Breed, 'name' | 'group'>;
-  tutores: Customer;
+  units: Unit;
+  users: User;
+  passwords: PasswordRecord;
+  species: WithTranslations<Species, 'name'>;
+  breeds: WithTranslations<Breed, 'name' | 'group'>;
+  customers: Customer;
   pets: WithTranslations<Pet, 'coat' | 'allergies'>;
-  vacinas: WithTranslations<Vaccine, 'name'>;
-  prontuario: WithTranslations<MedicalNote, 'html'>;
-  servicos: WithTranslations<Service, 'name'>;
-  atendimentos: WithTranslations<Omit<Visit, 'events'>, 'notes'> & { events: WithTranslations<VisitEvent, 'note'>[] };
-  categorias: WithTranslations<Category, 'name' | 'attributes'>;
-  fornecedores: Supplier;
-  produtos: WithTranslations<Product, 'name' | 'line'>;
-  estoque: StockLevel;
-  movimentos: StockMovement;
-  pedidos: PurchaseOrder;
-  vendas: Sale;
-  caixas: Omit<CashRegister, 'movements'> & { movements: WithTranslations<CashRegister['movements'][number], 'note'>[] };
-  campanhas: WithTranslations<Campaign, 'title' | 'html'>;
-  arquivos: FileRecord;
+  vaccines: WithTranslations<Vaccine, 'name'>;
+  medical_notes: WithTranslations<MedicalNote, 'html'>;
+  services: WithTranslations<Service, 'name'>;
+  visits: WithTranslations<Omit<Visit, 'events'>, 'notes'> & { events: WithTranslations<VisitEvent, 'note'>[] };
+  categories: WithTranslations<Category, 'name' | 'attributes'>;
+  suppliers: Supplier;
+  products: WithTranslations<Product, 'name' | 'line'>;
+  stock_levels: StockLevel;
+  stock_movements: StockMovement;
+  purchase_orders: PurchaseOrder;
+  sales: Sale;
+  cash_registers: Omit<CashRegister, 'movements'> & { movements: WithTranslations<CashRegister['movements'][number], 'note'>[] };
+  campaigns: WithTranslations<Campaign, 'title' | 'html'>;
+  files: FileRecord;
 }
 
 /** Nome de coleção. */
@@ -64,7 +64,7 @@ export type Key = number | string;
 
 /** Chave de cada coleção: `id`, exceto o estoque (produto × unidade). */
 export function keyOf<N extends CollectionName>(name: N, record: Collections[N]): Key {
-  if (name === 'estoque') {
+  if (name === 'stock_levels') {
     const level = record as StockLevel;
     return stockKey(level.productId, level.unitId);
   }
@@ -78,27 +78,27 @@ export function stockKey(productId: number, unitId: number): number {
 
 /** Todas as coleções, na ordem de geração. */
 export const COLLECTION_NAMES: readonly CollectionName[] = [
-  'unidades',
-  'usuarios',
-  'senhas',
-  'especies',
-  'racas',
-  'tutores',
+  'units',
+  'users',
+  'passwords',
+  'species',
+  'breeds',
+  'customers',
   'pets',
-  'vacinas',
-  'prontuario',
-  'servicos',
-  'atendimentos',
-  'categorias',
-  'fornecedores',
-  'produtos',
-  'estoque',
-  'movimentos',
-  'pedidos',
-  'vendas',
-  'caixas',
-  'campanhas',
-  'arquivos',
+  'vaccines',
+  'medical_notes',
+  'services',
+  'visits',
+  'categories',
+  'suppliers',
+  'products',
+  'stock_levels',
+  'stock_movements',
+  'purchase_orders',
+  'sales',
+  'cash_registers',
+  'campaigns',
+  'files',
 ];
 
 /** Base gerada: os registros de cada coleção. */

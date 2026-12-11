@@ -232,9 +232,9 @@ describe('demo por ações (imagens por url, tarefas e controles)', () => {
     expect(inverted.is(DemoConfigUpdate.Errors.LatencyInverted)).toBe(true);
     const { state } = await new DemoStateGet().run(session);
     expect(state.config).toEqual({ latencyMin: 0, latencyMax: 0, failRate: 0 });
-    expect(state.counts['tutores']).toBeGreaterThan(0);
+    expect(state.counts['customers']).toBeGreaterThan(0);
     const { restored } = await new DemoRestore().run(session);
     expect(restored.anchor).toBe(config.anchor);
-    expect(restored.counts['tutores']).toBe(state.counts['tutores']);
+    expect(restored.counts['customers']).toBe(state.counts['customers']);
   });
 });

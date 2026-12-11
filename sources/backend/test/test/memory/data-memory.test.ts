@@ -20,6 +20,6 @@ describe('diário em memória', () => {
     expect((await journal.size()).changes).toBe(0);
     await data.transactions.required(() => data.units.save({ ...before, name: 'Confirmado' }));
     const { changes } = await journal.load();
-    expect(changes).toEqual([{ collection: 'unidades', key: 1, value: expect.objectContaining({ name: 'Confirmado' }) }]);
+    expect(changes).toEqual([{ collection: 'units', key: 1, value: expect.objectContaining({ name: 'Confirmado' }) }]);
   });
 });

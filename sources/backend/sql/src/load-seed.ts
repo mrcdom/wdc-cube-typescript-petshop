@@ -17,7 +17,7 @@ const BATCH = 4000;
  */
 export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<void> {
   await executor.query(`SELECT set_config('petshop.seeding', 'on', true)`, []);
-  await executor.query(`TRUNCATE ${[...LOAD_ORDER, 'arquivos_conteudo', 'demo_change'].join(', ')} RESTART IDENTITY CASCADE`, []);
+  await executor.query(`TRUNCATE ${[...LOAD_ORDER, 'file_contents', 'demo_change'].join(', ')} RESTART IDENTITY CASCADE`, []);
   for (const name of LOAD_ORDER) {
     const { specs, sequence } = TABLES[name];
     const fields = new Set(specs.map((s) => s.field));

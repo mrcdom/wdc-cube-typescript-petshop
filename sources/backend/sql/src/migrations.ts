@@ -21,7 +21,7 @@
  *   memória deixa a referência órfã (usuário apagado com atendimentos passados, produto apagado com movimentos,
  *   indicação de um tutor apagado), não há chave estrangeira. A senha cai junto com o usuário (`ON DELETE CASCADE`).
  * - **Índices** nos campos que os critérios filtram.
- * - **Arquivos:** o registro em `arquivos`, o conteúdo em `arquivos_conteudo` (`bytea`).
+ * - **Arquivos:** o registro em `files`, o conteúdo em `file_contents` (`bytea`).
  * - **Controle da demonstração:** `demo_meta` (âncora, versão da semente, configuração) e `demo_change` (as linhas
  *   alteradas depois da carga, por coleção e chave: o "tamanho do diário" de `/_demo/state`), mantida por gatilhos
  *   de comando (com tabelas de transição) que se calam durante a carga (`petshop.seeding = on`).

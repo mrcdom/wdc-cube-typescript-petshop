@@ -25,7 +25,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 
 /** Base própria: só os pedidos das ações vão à API em processo (o Nest em teste usa o `fetch` de verdade). */
-const BASE = 'http://campanhas.teste/api';
+const BASE = 'http://campaigns.teste/api';
 
 let api: ReturnType<typeof testApi> | undefined;
 
@@ -34,7 +34,7 @@ beforeEach(() => {
   api = undefined;
   const realFetch = globalThis.fetch;
   vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
-    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://campanhas.teste', 'http://localhost'), init)) : realFetch(url, init),
+    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://campaigns.teste', 'http://localhost'), init)) : realFetch(url, init),
   );
 });
 afterEach(() => vi.unstubAllGlobals());

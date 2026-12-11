@@ -75,7 +75,7 @@ export function conditions(name: CollectionName, locale: Locale, t: PetshopTable
  */
 export function ordering(name: CollectionName, t: PetshopTable, criteria: Criteria): SortField[] {
   const orderBy = (criteria as Partial<PetshopCriteria>).orderBy;
-  if (orderBy && name === 'tutores') {
+  if (orderBy && name === 'customers') {
     const day = (criteria as CustomerCriteria).situationDay;
     const fields = customerOrderTerms(orderBy).map(({ field, desc }) => {
       const expr: Field<unknown> = field === 'situation' ? situationExpr(t, customerSituationDay(day)) : t.cols[field === 'createdAt' ? 'created_at' : field]!;
@@ -84,6 +84,6 @@ export function ordering(name: CollectionName, t: PetshopTable, criteria: Criter
     return [...fields, t.cols['id']!.asc()];
   }
   if (orderBy) throw new InvalidRequestException(`${name}: ordem desconhecida: ${orderBy}`);
-  if (name === 'especies') return [fieldOf({ render: () => `${quoteName(t.qualifier)}."pos"` }).asc()];
+  if (name === 'species') return [fieldOf({ render: () => `${quoteName(t.qualifier)}."pos"` }).asc()];
   return TABLES[name].keys.map((k) => t.cols[k.column]!.asc());
 }

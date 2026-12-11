@@ -11,7 +11,7 @@ import { Rng } from '../util/random';
 export const SEED = 'patas-e-cia';
 
 /** Versão da geração: mudou a forma dos dados, muda o número (o diário antigo é descartado). */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 /** Contexto da geração. */
 export interface SeedContext {

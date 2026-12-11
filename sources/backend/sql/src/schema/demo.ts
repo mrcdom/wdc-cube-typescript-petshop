@@ -8,7 +8,7 @@ import { LOAD_ORDER } from '../tables';
 import { C } from './sql-helpers';
 
 /** A expressão da chave de uma linha (texto) na tabela de alterações. */
-const KEY_TEXT: Partial<Record<CollectionName, string>> = { estoque: `product_id::text || '/' || unit_id::text` };
+const KEY_TEXT: Partial<Record<CollectionName, string>> = { stock_levels: `product_id::text || '/' || unit_id::text` };
 
 export const DEMO: string[] = [
   `CREATE TABLE demo_meta (

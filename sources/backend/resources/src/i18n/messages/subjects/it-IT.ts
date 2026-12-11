@@ -43,7 +43,7 @@ export const subjectsItIT = {
     overlap: 'Conflitto: {professional} ha già un appuntamento dalle {start} alle {end}.',
     rangeOrder: '"ate" prima di "de".',
     rangeMax: 'Intervallo massimo di {days} giorni.',
-    servicesParam: 'Parametro "servicos" non valido.',
+    servicesParam: 'Parametro "services" non valido.',
     notYourUnit: 'Non lavori in questo negozio.',
     petMissing: 'Animale inesistente.',
     professionalMissing: 'Professionista inesistente.',

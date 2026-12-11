@@ -6,7 +6,7 @@
  * mapeamento campo ↔ coluna que os repositórios e a carga da semente usam, e o dos critérios (`XxxCriteria`) para as
  * colunas.
  *
- * - Nomes: a tabela é o nome da coleção (`tutores`); a coluna é o campo em snake_case (`referredBy` → `referred_by`).
+ * - Nomes: a tabela é o nome da coleção (`customers`); a coluna é o campo em snake_case (`referredBy` → `referred_by`).
  * - Tipos (`ColumnType`): chaves numéricas `bigint`; inteiros (dinheiro em centavos, pesos em gramas) `integer`;
  *   datas `AAAA-MM-DD` em `date` e instantes `AAAA-MM-DDTHH:MM` em `timestamp(0)`, lidos de volta no mesmo texto
  *   (`to_char`); listas e objetos aninhados em `jsonb`.
@@ -31,25 +31,25 @@ export const CRITERIA: Record<CollectionName, Readonly<Record<string, string>>> 
 
 /** A ordem de carga e de esvaziamento (as referenciadas antes das que as referenciam). */
 export const LOAD_ORDER: readonly CollectionName[] = [
-  'unidades',
-  'usuarios',
-  'senhas',
-  'especies',
-  'racas',
-  'tutores',
+  'units',
+  'users',
+  'passwords',
+  'species',
+  'breeds',
+  'customers',
   'pets',
-  'vacinas',
-  'prontuario',
-  'servicos',
-  'atendimentos',
-  'categorias',
-  'fornecedores',
-  'produtos',
-  'estoque',
-  'movimentos',
-  'pedidos',
-  'caixas',
-  'vendas',
-  'campanhas',
-  'arquivos',
+  'vaccines',
+  'medical_notes',
+  'services',
+  'visits',
+  'categories',
+  'suppliers',
+  'products',
+  'stock_levels',
+  'stock_movements',
+  'purchase_orders',
+  'cash_registers',
+  'sales',
+  'campaigns',
+  'files',
 ];

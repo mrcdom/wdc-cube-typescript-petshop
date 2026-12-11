@@ -111,7 +111,7 @@ describe('situação do tutor no repositório', () => {
   });
 });
 
-describe('GET /tutores com a situação na consulta', () => {
+describe('GET /customers com a situação na consulta', () => {
   it('as mesmas páginas da situação calculada no serviço', async () => {
     const { store, data } = await open();
     const rows = await reference(data);

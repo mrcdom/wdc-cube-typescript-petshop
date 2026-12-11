@@ -150,7 +150,7 @@ const DEFS: readonly (readonly [title: Text, filter: string, status: Campaign['s
     'draft',
     tx(
       'This Saturday, adoption fair with partner rescue groups at all our stores.',
-      'Neste sábado, feira de adoção com ONGs parceiras em todas as unidades.',
+      'Neste sábado, feira de adoção com ONGs parceiras em todas as units.',
       'Questo sabato, giornata delle adozioni con le associazioni partner in tutti i negozi.',
     ),
   ],
@@ -177,7 +177,7 @@ export function generateCampaigns(
   customers: readonly Customer[],
   petsOf: (customerId: number) => readonly Pet[],
   situationOf: (customer: Customer) => CustomerSituation,
-): Collections['campanhas'][] {
+): Collections['campaigns'][] {
   return DEFS.map(([title, filter, status, lead], index) => {
     const audience = parseAudience(filter);
     const recipientIds = status === 'draft' ? [] : customers.filter((c) => inAudience(audience, c, petsOf(c.id), () => situationOf(c))).map((c) => c.id);

@@ -4,50 +4,50 @@
  * O mapeamento dos critérios de cada coleção.
  */
 import type { CollectionName } from 'petshop-backend-domain';
-import { unidades } from './unidades';
-import { usuarios } from './usuarios';
-import { senhas } from './senhas';
-import { especies } from './especies';
-import { racas } from './racas';
-import { tutores } from './tutores';
+import { units } from './units';
+import { users } from './users';
+import { passwords } from './passwords';
+import { species } from './species';
+import { breeds } from './breeds';
+import { customers } from './customers';
 import { pets } from './pets';
-import { vacinas } from './vacinas';
-import { prontuario } from './prontuario';
-import { servicos } from './servicos';
-import { atendimentos } from './atendimentos';
-import { categorias } from './categorias';
-import { fornecedores } from './fornecedores';
-import { produtos } from './produtos';
-import { estoque } from './estoque';
-import { movimentos } from './movimentos';
-import { pedidos } from './pedidos';
-import { vendas } from './vendas';
-import { caixas } from './caixas';
-import { campanhas } from './campanhas';
-import { arquivos } from './arquivos';
+import { vaccines } from './vaccines';
+import { medical_notes } from './medical_notes';
+import { services } from './services';
+import { visits } from './visits';
+import { categories } from './categories';
+import { suppliers } from './suppliers';
+import { products } from './products';
+import { stock_levels } from './stock_levels';
+import { stock_movements } from './stock_movements';
+import { purchase_orders } from './purchase_orders';
+import { sales } from './sales';
+import { cash_registers } from './cash_registers';
+import { campaigns } from './campaigns';
+import { files } from './files';
 import type { QueryMapping } from './query-mapping';
 
 /** O mapeamento de cada coleção. */
 export const MAPPINGS: { [N in CollectionName]: QueryMapping<N> } = {
-  unidades,
-  usuarios,
-  senhas,
-  especies,
-  racas,
-  tutores,
+  units,
+  users,
+  passwords,
+  species,
+  breeds,
+  customers,
   pets,
-  vacinas,
-  prontuario,
-  servicos,
-  atendimentos,
-  categorias,
-  fornecedores,
-  produtos,
-  estoque,
-  movimentos,
-  pedidos,
-  vendas,
-  caixas,
-  campanhas,
-  arquivos,
+  vaccines,
+  medical_notes,
+  services,
+  visits,
+  categories,
+  suppliers,
+  products,
+  stock_levels,
+  stock_movements,
+  purchase_orders,
+  sales,
+  cash_registers,
+  campaigns,
+  files,
 };

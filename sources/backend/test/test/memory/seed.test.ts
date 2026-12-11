@@ -14,59 +14,59 @@ const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(valu
 
 describe('semente', () => {
   it('tem as contagens da escala média', () => {
-    expect(data.unidades).toHaveLength(4);
-    expect(data.usuarios).toHaveLength(24);
-    expect(data.tutores).toHaveLength(2400);
+    expect(data.units).toHaveLength(4);
+    expect(data.users).toHaveLength(24);
+    expect(data.customers).toHaveLength(2400);
     expect(data.pets).toHaveLength(3600);
-    expect(data.especies).toHaveLength(6);
-    expect(data.racas.length).toBeGreaterThanOrEqual(115);
-    expect(data.racas.length).toBeLessThanOrEqual(130);
-    expect(data.servicos).toHaveLength(40);
-    expect(data.categorias).toHaveLength(60);
-    expect(data.fornecedores).toHaveLength(80);
-    expect(data.produtos).toHaveLength(5000);
-    expect(data.estoque).toHaveLength(20_000);
-    expect(data.campanhas).toHaveLength(12);
-    expect(data.atendimentos.length).toBeGreaterThan(22_000);
-    expect(data.atendimentos.length).toBeLessThan(28_000);
-    expect(data.vendas.length).toBeGreaterThan(18_000);
-    expect(data.vendas.length).toBeLessThan(22_000);
-    const items = data.vendas.reduce((sum, s) => sum + s.items.length, 0);
+    expect(data.species).toHaveLength(6);
+    expect(data.breeds.length).toBeGreaterThanOrEqual(115);
+    expect(data.breeds.length).toBeLessThanOrEqual(130);
+    expect(data.services).toHaveLength(40);
+    expect(data.categories).toHaveLength(60);
+    expect(data.suppliers).toHaveLength(80);
+    expect(data.products).toHaveLength(5000);
+    expect(data.stock_levels).toHaveLength(20_000);
+    expect(data.campaigns).toHaveLength(12);
+    expect(data.visits.length).toBeGreaterThan(22_000);
+    expect(data.visits.length).toBeLessThan(28_000);
+    expect(data.sales.length).toBeGreaterThan(18_000);
+    expect(data.sales.length).toBeLessThan(22_000);
+    const items = data.sales.reduce((sum, s) => sum + s.items.length, 0);
     expect(items).toBeGreaterThan(55_000);
     expect(items).toBeLessThan(66_000);
     // 1 caixa por unidade por dia aberto
-    const days = new Set(data.caixas.map((c) => `${c.unitId}:${c.date}`));
-    expect(days.size).toBe(data.caixas.length);
+    const days = new Set(data.cash_registers.map((c) => `${c.unitId}:${c.date}`));
+    expect(days.size).toBe(data.cash_registers.length);
   });
 
   it('categorias em 3 níveis; 6 espécies; usuários de todos os perfis em todas as unidades', () => {
     const depth = (id: number): number => {
-      const c = data.categorias.find((x) => x.id === id)!;
+      const c = data.categories.find((x) => x.id === id)!;
       return c.parentId === null ? 1 : 1 + depth(c.parentId);
     };
-    expect(Math.max(...data.categorias.map((c) => depth(c.id)))).toBe(3);
-    for (const unit of data.unidades) {
-      const profiles = new Set(data.usuarios.filter((u) => u.unitIds.includes(unit.id)).map((u) => u.profile));
+    expect(Math.max(...data.categories.map((c) => depth(c.id)))).toBe(3);
+    for (const unit of data.units) {
+      const profiles = new Set(data.users.filter((u) => u.unitIds.includes(unit.id)).map((u) => u.profile));
       expect([...profiles].sort()).toEqual(['cashier', 'groomer', 'manager', 'receptionist', 'veterinarian']);
     }
-    expect(data.usuarios.slice(0, 5).map((u) => u.login)).toEqual(['ana', 'bruno', 'carla', 'davi', 'elisa']);
-    expect(new Set(data.usuarios.map((u) => u.login)).size).toBe(24);
+    expect(data.users.slice(0, 5).map((u) => u.login)).toEqual(['ana', 'bruno', 'carla', 'davi', 'elisa']);
+    expect(new Set(data.users.map((u) => u.login)).size).toBe(24);
   });
 
   it('mesma semente e âncora = mesmos dados; outra âncora desloca as datas', () => {
     expect(hash(generate(TODAY))).toBe(hash(data));
     const other = generate('2027-03-10');
-    expect(other.tutores.map((c) => c.cpf)).toEqual(data.tutores.map((c) => c.cpf));
-    expect(other.atendimentos.some((v) => v.start.startsWith('2027-03-10'))).toBe(true);
-    expect(data.atendimentos.some((v) => v.start.startsWith(TODAY))).toBe(true);
+    expect(other.customers.map((c) => c.cpf)).toEqual(data.customers.map((c) => c.cpf));
+    expect(other.visits.some((v) => v.start.startsWith('2027-03-10'))).toBe(true);
+    expect(data.visits.some((v) => v.start.startsWith(TODAY))).toBe(true);
   });
 
   it('documentos válidos e únicos', () => {
-    expect(data.tutores.every((c) => isValidCpf(c.cpf))).toBe(true);
-    expect(new Set(data.tutores.map((c) => c.cpf)).size).toBe(2400);
-    expect(data.produtos.every((p) => isValidEan(p.ean))).toBe(true);
-    expect(data.fornecedores.every((s) => isValidCnpj(s.cnpj))).toBe(true);
-    expect(new Set(data.produtos.map((p) => p.sku)).size).toBe(5000);
+    expect(data.customers.every((c) => isValidCpf(c.cpf))).toBe(true);
+    expect(new Set(data.customers.map((c) => c.cpf)).size).toBe(2400);
+    expect(data.products.every((p) => isValidEan(p.ean))).toBe(true);
+    expect(data.suppliers.every((s) => isValidCnpj(s.cnpj))).toBe(true);
+    expect(new Set(data.products.map((p) => p.sku)).size).toBe(5000);
   });
 
   it('genealogia: pais existem, são da mesma espécie, do sexo certo e mais velhos', () => {
@@ -89,10 +89,10 @@ describe('semente', () => {
   });
 
   it('agenda: sem sobreposição por profissional e dentro do horário', () => {
-    const hospedagem = new Set(data.servicos.filter((s) => s.category === 'boarding').map((s) => s.id));
-    const byPro = new Map<number, typeof data.atendimentos>();
-    for (const v of data.atendimentos) {
-      const unit = data.unidades[v.unitId - 1]!;
+    const hospedagem = new Set(data.services.filter((s) => s.category === 'boarding').map((s) => s.id));
+    const byPro = new Map<number, typeof data.visits>();
+    for (const v of data.visits) {
+      const unit = data.units[v.unitId - 1]!;
       const hours = openHours(unit, v.start.slice(0, 10))!;
       expect(hours).toBeDefined();
       expect(absMinutes(v.start) % 1440).toBeGreaterThanOrEqual(hours[0]);
@@ -107,13 +107,13 @@ describe('semente', () => {
   });
 
   it('vendas fecham com os itens e os pagamentos; caixas com a divergência certa', () => {
-    for (const sale of data.vendas) {
+    for (const sale of data.sales) {
       expect(sale.total).toBe(totalOf(sale.items));
       expect(sale.payments.reduce((s, p) => s + p.amount, 0)).toBe(sale.total);
     }
     const cashIn = new Map<number, number>();
-    for (const sale of data.vendas) if (sale.cashId) cashIn.set(sale.cashId, (cashIn.get(sale.cashId) ?? 0) + cashOf(sale));
-    for (const register of data.caixas) {
+    for (const sale of data.sales) if (sale.cashId) cashIn.set(sale.cashId, (cashIn.get(sale.cashId) ?? 0) + cashOf(sale));
+    for (const register of data.cash_registers) {
       if (register.date === TODAY) {
         expect(register.closing).toBeNull();
         continue;

@@ -21,10 +21,10 @@ describe('persistência (diário)', () => {
     const again = await signedIn(testApi(store));
     expect((await again.json<{ name: string }>('GET', '/customers/2401')).name).toBe('Tutora Nova');
     expect((await again.json<{ name: string }>('GET', '/pets/1')).name).toBe('Renomeado');
-    expect((await again.json<{ counts: { tutores: number }; journal: { changes: number } }>('GET', '/_demo/state')).journal.changes).toBe(2);
+    expect((await again.json<{ counts: { customers: number }; journal: { changes: number } }>('GET', '/_demo/state')).journal.changes).toBe(2);
 
-    const restored = await again.json<{ counts: { tutores: number } }>('POST', '/_demo/restore');
-    expect(restored.counts.tutores).toBe(2400);
+    const restored = await again.json<{ counts: { customers: number } }>('POST', '/_demo/restore');
+    expect(restored.counts.customers).toBe(2400);
     expect((await again.call('GET', '/customers/2401')).status).toBe(404);
     const third = await signedIn(testApi(store));
     expect((await third.json<{ name: string }>('GET', '/pets/1')).name).not.toBe('Renomeado');

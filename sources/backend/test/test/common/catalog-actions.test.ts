@@ -146,7 +146,7 @@ describe('catalog por ações', () => {
   it('importação: tarefa (202) com o resultado; planilha vazia com reason', async () => {
     const ana = await signIn();
     const csv = 'nome;categoria;preco\nPetisco importado;999999;10,00\n';
-    const { status, taskId } = await new ProductImport().file(new Blob([csv], { type: 'text/csv' }), 'produtos.csv').run(ana);
+    const { status, taskId } = await new ProductImport().file(new Blob([csv], { type: 'text/csv' }), 'products.csv').run(ana);
     expect(status).toBe(202);
     const response = await fetch(`${BASE}/tasks/${taskId}`, { headers: { Authorization: `Bearer ${ana.token}` } });
     const task = (await response.json()) as TaskStatus<ImportResult>;

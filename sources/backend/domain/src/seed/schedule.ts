@@ -86,7 +86,7 @@ const SERVICE_DEFS: readonly ServiceDef[] = [
 ];
 
 /** Gera os serviços (ids 1 a 40). */
-export function generateServices(): Collections['servicos'][] {
+export function generateServices(): Collections['services'][] {
   return SERVICE_DEFS.map(([category, name, minutes, priceS, factor], index) => {
     const prices = {} as Record<AnimalSize, number>;
     (['S', 'M', 'L', 'XL'] as const).forEach((size, i) => (prices[size] = Math.round((priceS * factor ** i) / 100) * 100));
@@ -132,7 +132,7 @@ export function generateVisits(
   services: readonly Service[],
   customers: readonly Customer[],
   pets: readonly Pet[],
-): { visits: Collections['atendimentos'][]; notes: Collections['prontuario'][] } {
+): { visits: Collections['visits'][]; notes: Collections['medical_notes'][] } {
   const rng = ctx.rng('agenda');
   const byCategory = new Map<string, Service[]>();
   for (const s of services) byCategory.set(s.category, [...(byCategory.get(s.category) ?? []), s]);
@@ -148,15 +148,15 @@ export function generateVisits(
   const reception = (unitId: number) => users.find((u) => u.profile === 'receptionist' && u.unitIds.includes(unitId)) ?? users[0]!;
   const nowAbs = absMinutes(ctx.now);
   const anchorDay = dayNumber(ctx.anchor);
-  const visits: Collections['atendimentos'][] = [];
-  const notes: Collections['prontuario'][] = [];
+  const visits: Collections['visits'][] = [];
+  const notes: Collections['medical_notes'][] = [];
 
   const push = (unit: Unit, pet: Pet, chosen: Service[], professional: User, start: number, end: number) => {
     const startIso = dateTimeOfAbs(start);
     const endIso = dateTimeOfAbs(end);
     const desk = reception(unit.id);
     const status = statusOf(rng, start, end, nowAbs);
-    const events: Collections['atendimentos']['events'] = [];
+    const events: Collections['visits']['events'] = [];
     const booked = start - rng.int(1, 20) * 1440 - rng.int(0, 600);
     events.push({ at: dateTimeOfAbs(Math.min(booked, nowAbs - 60)), status: 'scheduled', userId: desk.id, ...columns('note', EMPTY) });
     if (status === 'cancelled') {
@@ -175,7 +175,7 @@ export function generateVisits(
         events.push({ at: dateTimeOfAbs(Math.min(times[i]!, nowAbs)), status: flow[i]!, userId: who, ...columns('note', EMPTY) });
       }
     }
-    const visit: Collections['atendimentos'] = {
+    const visit: Collections['visits'] = {
       id: visits.length + 1,
       unitId: unit.id,
       petId: pet.id,
@@ -286,7 +286,7 @@ const NOTE_LABELS = {
   conduct: tx('Plan', 'Conduta', 'Terapia'),
 };
 
-function noteOf(rng: Rng, id: number, visit: Visit, pet: Pet): Collections['prontuario'] {
+function noteOf(rng: Rng, id: number, visit: Visit, pet: Pet): Collections['medical_notes'] {
   const complaint = rng.pick(COMPLAINTS);
   const weight = pet.weights.at(-1);
   const celsius = 37.8 + rng.next() * 1.6;

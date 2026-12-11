@@ -43,7 +43,7 @@ export const subjectsEnUS = {
     overlap: 'Conflict: {professional} already has an appointment from {start} to {end}.',
     rangeOrder: '"ate" is before "de".',
     rangeMax: 'Maximum range of {days} days.',
-    servicesParam: 'Invalid "servicos" parameter.',
+    servicesParam: 'Invalid "services" parameter.',
     notYourUnit: 'You do not work at this store.',
     petMissing: 'Pet does not exist.',
     professionalMissing: 'Professional does not exist.',

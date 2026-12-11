@@ -95,41 +95,41 @@ export class SqlBackend implements PetshopBackend {
       context,
       transactions: this.transactions,
       files: this.files,
-      units: new SqlRepository('unidades', executor, locale),
-      users: new SqlRepository('usuarios', executor, locale),
-      passwords: new SqlRepository('senhas', executor, locale),
-      species: new SqlRepository('especies', executor, locale),
-      breeds: new SqlRepository('racas', executor, locale),
-      customers: new SqlRepository('tutores', executor, locale),
+      units: new SqlRepository('units', executor, locale),
+      users: new SqlRepository('users', executor, locale),
+      passwords: new SqlRepository('passwords', executor, locale),
+      species: new SqlRepository('species', executor, locale),
+      breeds: new SqlRepository('breeds', executor, locale),
+      customers: new SqlRepository('customers', executor, locale),
       pets: new SqlRepository('pets', executor, locale),
-      vaccines: new SqlRepository('vacinas', executor, locale),
-      medicalNotes: new SqlRepository('prontuario', executor, locale),
-      services: new SqlRepository('servicos', executor, locale),
-      visits: new SqlRepository('atendimentos', executor, locale),
-      categories: new SqlRepository('categorias', executor, locale),
-      suppliers: new SqlRepository('fornecedores', executor, locale),
-      products: new SqlRepository('produtos', executor, locale),
-      stock: new SqlRepository('estoque', executor, locale),
-      stockMovements: new SqlRepository('movimentos', executor, locale),
-      purchaseOrders: new SqlRepository('pedidos', executor, locale),
-      sales: new SqlRepository('vendas', executor, locale),
-      cashRegisters: new SqlRepository('caixas', executor, locale),
-      campaigns: new SqlRepository('campanhas', executor, locale),
-      fileRecords: new SqlRepository('arquivos', executor, locale),
+      vaccines: new SqlRepository('vaccines', executor, locale),
+      medicalNotes: new SqlRepository('medical_notes', executor, locale),
+      services: new SqlRepository('services', executor, locale),
+      visits: new SqlRepository('visits', executor, locale),
+      categories: new SqlRepository('categories', executor, locale),
+      suppliers: new SqlRepository('suppliers', executor, locale),
+      products: new SqlRepository('products', executor, locale),
+      stock: new SqlRepository('stock_levels', executor, locale),
+      stockMovements: new SqlRepository('stock_movements', executor, locale),
+      purchaseOrders: new SqlRepository('purchase_orders', executor, locale),
+      sales: new SqlRepository('sales', executor, locale),
+      cashRegisters: new SqlRepository('cash_registers', executor, locale),
+      campaigns: new SqlRepository('campaigns', executor, locale),
+      fileRecords: new SqlRepository('files', executor, locale),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
   }
 
-  /** Conteúdo dos arquivos: `arquivos_conteudo` (`bytea`). */
+  /** Conteúdo dos arquivos: `file_contents` (`bytea`). */
   readonly files: FileStore = {
     put: async (blob: StoredBlob): Promise<void> => {
       await this.executor.query(
-        `INSERT INTO arquivos_conteudo (id, type, data) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET type = excluded.type, data = excluded.data`,
+        `INSERT INTO file_contents (id, type, data) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET type = excluded.type, data = excluded.data`,
         [blob.id, blob.type, new Uint8Array(blob.data)],
       );
     },
     get: async (id: number): Promise<StoredBlob | undefined> => {
-      const { rows } = await this.executor.query(`SELECT type, data FROM arquivos_conteudo WHERE id = $1`, [id]);
+      const { rows } = await this.executor.query(`SELECT type, data FROM file_contents WHERE id = $1`, [id]);
       const row = rows[0];
       if (!row) return undefined;
       const bytes = row['data'] as Uint8Array;
@@ -160,7 +160,7 @@ export class SqlBackend implements PetshopBackend {
     storage: async (): Promise<{ changes: number; blobBytes: number }> => {
       await this.#ready();
       const { rows } = await this.executor.query(
-        `SELECT (SELECT count(*) FROM demo_change) AS changes, (SELECT coalesce(sum(octet_length(data)), 0) FROM arquivos_conteudo) AS bytes`,
+        `SELECT (SELECT count(*) FROM demo_change) AS changes, (SELECT coalesce(sum(octet_length(data)), 0) FROM file_contents) AS bytes`,
         [],
       );
       return { changes: Number(rows[0]?.['changes'] ?? 0), blobBytes: Number(rows[0]?.['bytes'] ?? 0) };

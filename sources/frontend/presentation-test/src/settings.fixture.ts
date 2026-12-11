@@ -66,14 +66,14 @@ export async function start(location: string) {
         seedVersion: 1,
         seedMs: 300,
         config: { latencyMin: 150, latencyMax: 600, failRate: 0.05 },
-        counts: { tutores: 2400, pets: 3600 },
+        counts: { customers: 2400, pets: 3600 },
         journal: { changes: 7, blobBytes: 0 },
       },
     })),
     saveDemoConfig: mockAction(DemoConfigUpdate, (action) => ({
       config: { latencyMin: 150, latencyMax: 600, failRate: 0.05, ...(action.body as object), anchor: '2026-12-04', seedVersion: 1 },
     })),
-    restore: mockAction(DemoRestore, () => ({ restored: { anchor: '2026-12-04', seedMs: 250, counts: { tutores: 2400 } } })),
+    restore: mockAction(DemoRestore, () => ({ restored: { anchor: '2026-12-04', seedMs: 250, counts: { customers: 2400 } } })),
   };
   const h = await startPetshop(location, { session: sessionOf('manager') });
   return { h, ...spies, screen: () => screenOf(h) as SettingsScope };

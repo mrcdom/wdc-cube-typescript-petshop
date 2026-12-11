@@ -12,7 +12,7 @@ const seed = () => {
   const data = generate('2026-12-04');
   loadSeed(backend.tables, {
     ...data,
-    especies: [
+    species: [
       { id: 'dog', name: 'Dog', name_pt: 'Cão', name_it: 'Cane' },
       { id: 'cat', name: 'Cat', name_pt: 'Gato' },
     ],
@@ -38,14 +38,14 @@ describe('dados traduzíveis', () => {
   it('gravar num idioma muda só a coluna dele', async () => {
     const { as, stored } = seed();
     await as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' });
-    expect(stored('especies', 'dog')).toEqual({ id: 'dog', name: 'Dog', name_pt: 'Cachorro', name_it: 'Cane' });
+    expect(stored('species', 'dog')).toEqual({ id: 'dog', name: 'Dog', name_pt: 'Cachorro', name_it: 'Cane' });
     // em inglês, a coluna padrão
     await as('en-US').species.update({ id: 'dog', name: 'Doggo' });
-    expect(stored('especies', 'dog')).toEqual({ id: 'dog', name: 'Doggo', name_pt: 'Cachorro', name_it: 'Cane' });
+    expect(stored('species', 'dog')).toEqual({ id: 'dog', name: 'Doggo', name_pt: 'Cachorro', name_it: 'Cane' });
     // regravar sem mudar o texto não copia a reserva para a coluna do idioma
     const italian = as('it-IT').species;
     await italian.save({ ...(await italian.fetchById('cat'))! });
-    expect(stored('especies', 'cat')).toEqual({ id: 'cat', name: 'Cat', name_pt: 'Gato' });
+    expect(stored('species', 'cat')).toEqual({ id: 'cat', name: 'Cat', name_pt: 'Gato' });
   });
 
   it('registro novo vale para o idioma de quem criou e para o padrão', async () => {
@@ -58,7 +58,7 @@ describe('dados traduzíveis', () => {
       color: '#000000',
     });
     expect(created.name).toBe('Bagno al cioccolato');
-    const row = stored('servicos', created.id)!;
+    const row = stored('services', created.id)!;
     expect(row.name).toBe('Bagno al cioccolato');
     expect(row.name_it).toBe('Bagno al cioccolato');
     expect(row.name_pt).toBeUndefined();
@@ -67,7 +67,7 @@ describe('dados traduzíveis', () => {
   it('texto gerado pela API com as colunas é gravado como veio', async () => {
     const { as, stored } = seed();
     await as('pt-BR').species.save({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' } as never);
-    expect(stored('especies', 'bird')).toEqual({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' });
+    expect(stored('species', 'bird')).toEqual({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' });
     expect((await as('pt-BR').species.fetchById('bird'))?.name).toBe('Ave');
   });
 

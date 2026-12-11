@@ -10,10 +10,10 @@ export const pets: readonly string[] = [
   ...seq('pets'),
   `CREATE TABLE pets (
     ${idColumn('pets')},
-    customer_id bigint NOT NULL REFERENCES tutores (id),
+    customer_id bigint NOT NULL REFERENCES customers (id),
     name text ${C} NOT NULL,
-    species_id text ${C} NOT NULL REFERENCES especies (id),
-    breed_id bigint REFERENCES racas (id),
+    species_id text ${C} NOT NULL REFERENCES species (id),
+    breed_id bigint REFERENCES breeds (id),
     size text ${C} NOT NULL,
     sex text ${C} NOT NULL,
     coat text ${C} NOT NULL,

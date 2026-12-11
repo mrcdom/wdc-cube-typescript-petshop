@@ -38,6 +38,11 @@ Abra <http://localhost:8080/>. Na primeira partida a API cria o esquema e carreg
 ficam no volume `petshop_pgdata` (sobrevivem a `docker compose down`; `down -v` apaga). `pnpm docker:up` faz os dois
 passos.
 
+> **Schema changes.** The schema is created once per volume (migration 1). After a change to the tables (such as the
+> rename of the tables to English), recreate the volume: `docker compose down -v && docker compose up -d --build`.
+> The in-browser demo regenerates on its own when the seed version changes; any other PostgreSQL database created
+> with the old schema must be dropped and recreated by hand.
+
 | Serviço | Imagem                                                                                                               | Porta no hospedeiro                  |
 | ------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `db`    | `postgres:19`, volume `pgdata`, healthcheck `pg_isready`                                                             | `127.0.0.1:5433` (`PETSHOP_DB_PORT`) |
