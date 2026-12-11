@@ -19,8 +19,6 @@ import {
   type PetshopBackend,
   type PetshopRepo,
   type SeedData,
-  type StockLevelKey,
-  stockKey,
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
@@ -33,6 +31,8 @@ import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repositor
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { MemoryRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
+import { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
+import { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
 import { buildQueries, buildSources, type Queries, type Sources } from './queries/build-queries';
@@ -127,6 +127,8 @@ export class MemoryBackend implements PetshopBackend {
       vaccines: new VaccineRepositoryImpl(this.db, context),
       medicalNotes: new MedicalNoteRepositoryImpl(this.db, context),
       fileRecords: new FileRecordRepositoryImpl(this.db, context),
+      stock: new StockLevelRepositoryImpl(this.db, context),
+      stockMovements: new StockMovementRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       users: new MemoryRepository(repo('users')),
       passwords: new MemoryRepository(repo('passwords')),
@@ -135,8 +137,6 @@ export class MemoryBackend implements PetshopBackend {
       categories: new MemoryRepository(repo('categories')),
       suppliers: new MemoryRepository(repo('suppliers')),
       products: new MemoryRepository(repo('products')),
-      stock: new MemoryRepository(repo('stock_levels'), (key: StockLevelKey) => stockKey(key.productId, key.unitId)),
-      stockMovements: new MemoryRepository(repo('stock_movements')),
       purchaseOrders: new MemoryRepository(repo('purchase_orders')),
       sales: new MemoryRepository(repo('sales')),
       cashRegisters: new MemoryRepository(repo('cash_registers')),

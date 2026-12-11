@@ -26,3 +26,8 @@ export { PetPhotoMapping } from './pet/pet_photo_mapping';
 export { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
 export { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 export { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
+export { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
+export { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
+export { ProductMapping } from './product/product_mapping';
+export { CategoryMapping } from './category/category_mapping';
+export { SupplierMapping } from './supplier/supplier_mapping';

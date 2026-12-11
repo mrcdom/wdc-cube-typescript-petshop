@@ -13,6 +13,7 @@ import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf } from '../../validate';
 import { openRegister } from '../cash/cash_mapping';
 import { itemName } from '../shared-data';
+import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
 import { findSale } from './sale_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
 
@@ -49,7 +50,7 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     if (!register) throw fail(Errors.RegisterClosed, 'sales.registerClosed');
     for (const item of sale.items) {
       if (item.kind !== 'product') continue;
-      const level = await repo.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
+      const level = await stockLevelAt(repo, item.refId, sale.unitId);
       if (!level || level.quantity < item.quantity)
         throw fail(Errors.StockShort, 'sales.stockShort', { item: await itemName(repo, item), quantity: level?.quantity ?? 0 });
     }
@@ -64,8 +65,8 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     // apply right away (F5 midway does not lose the sale); the task only simulates waiting for the authorization
     for (const item of sale.items) {
       if (item.kind !== 'product') continue;
-      const level = (await repo.stock.fetchById({ productId: item.refId, unitId: sale.unitId }))!;
-      await repo.stock.save({ ...level, quantity: level.quantity - item.quantity });
+      const level = (await stockLevelAt(repo, item.refId, sale.unitId))!;
+      await setStockQuantity(repo, level, level.quantity - item.quantity);
     }
     const onAccount = payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
     if (onAccount && customer) await repo.customers.update({ id: customer.id, balance: customer.balance! - onAccount }, customer, BALANCE);

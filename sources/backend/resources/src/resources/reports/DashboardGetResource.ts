@@ -12,6 +12,7 @@ import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
 import { itemName, memo, stockStatus, unitsById, visitRow } from '../shared-data';
+import { stockLevelsWhere } from '../shared-data/stock_rows';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 
 export class DashboardGetResource extends DashboardGet {
@@ -74,7 +75,7 @@ export class DashboardGetResource extends DashboardGet {
       let expiring = 0;
       const limit = addDays(today, 30);
       for (const u of scope.units) {
-        for (const l of await repo.stock.list(new StockLevelCriteria().unitId().eq(u))) {
+        for (const l of await stockLevelsWhere(repo, new StockLevelCriteria().unitId().eq(u))) {
           if (stockStatus(l) !== 'ok') lowStock++;
           if (l.expires && l.expires <= limit) expiring++;
         }

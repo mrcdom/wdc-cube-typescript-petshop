@@ -10,6 +10,7 @@ import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource
 import type { ServerSession } from '../../rest/server-session';
 import { oneOf } from '../../validate';
 import { findSale, readCustomerId, readItems, saleDetail } from './sale_mapping';
+import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
 import { ProjectionValues } from 'wdc-framework-domain';
 
 /** The customer's balance: what cancelling an on-account payment reads and writes. */
@@ -32,8 +33,8 @@ export class SaleUpdateResource extends SaleUpdate {
         if (user.profile !== 'manager') throw fail(SaleUpdate.Errors.CancelManagerOnly, 'sales.cancelManagerOnly');
         for (const item of sale.items) {
           if (item.kind !== 'product') continue;
-          const level = await repo.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
-          if (level) await repo.stock.save({ ...level, quantity: level.quantity + item.quantity });
+          const level = await stockLevelAt(repo, item.refId, sale.unitId);
+          if (level) await setStockQuantity(repo, level, level.quantity + item.quantity);
         }
         const onAccount = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
         const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId, BALANCE) : null;

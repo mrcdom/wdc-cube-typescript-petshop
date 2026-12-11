@@ -12,6 +12,7 @@ import { isValidEan } from 'petshop-backend-domain/util/text';
 import { bool, int, str, strs } from '../../validate';
 import { fail } from '../../rest/resource';
 import { unitsById } from '../shared-data';
+import { saveStockLevel } from '../shared-data/stock_rows';
 
 /** The saved fields of a product (without id and SKU). */
 export type ProductFields = Omit<Product, 'id' | 'sku'>;
@@ -59,7 +60,7 @@ export async function insertProduct(caller: Pick<Caller, 'repo'>, fields: Produc
   const draft = await data.products.create({ ...fields, sku: '' });
   const product = await data.products.save({ ...draft, sku: `PC-${String(draft.id).padStart(5, '0')}` });
   for (const unit of (await unitsById(data)).values()) {
-    await data.stock.save({ productId: product.id, unitId: unit.id, quantity: 0, minimum: 2, batch: '', expires: null });
+    await saveStockLevel(data, { productId: product.id, unitId: unit.id, quantity: 0, minimum: 2, batch: '', expires: null }, null);
   }
   return product;
 }

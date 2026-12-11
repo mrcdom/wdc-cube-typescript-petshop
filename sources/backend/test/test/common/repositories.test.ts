@@ -45,13 +45,13 @@ describe('repositories', () => {
 
   it('stock: product × unit key', async () => {
     const { repo } = await open();
-    const level = await repo.stock.fetchById({ productId: 7, unitId: 2 });
-    expect(level).toMatchObject({ productId: 7, unitId: 2 });
+    const level = (await repo.stock.fetchById({ productId: 7, unitId: 2 }))!;
+    expect(level).toMatchObject({ product: { id: 7 }, unit: { id: 2 } });
     const [same] = await repo.stock.fetch(new StockLevelCriteria().productId().eq(7).unitId().eq(2), 0, 1);
     expect(same).toEqual(level);
     const other = await repo.stock.fetchById({ productId: 7, unitId: 1 });
-    await repo.transactions.required(() => repo.stock.save({ ...level!, quantity: level!.quantity + 3 }));
-    expect((await repo.stock.fetchById({ productId: 7, unitId: 2 }))?.quantity).toBe(level!.quantity + 3);
+    await repo.transactions.required(() => repo.stock.update({ ...level, quantity: level.quantity! + 3 }, level));
+    expect((await repo.stock.fetchById({ productId: 7, unitId: 2 }))?.quantity).toBe(level.quantity! + 3);
     expect(await repo.stock.fetchById({ productId: 7, unitId: 1 })).toEqual(other);
   });
 

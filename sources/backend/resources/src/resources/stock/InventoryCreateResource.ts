@@ -9,6 +9,7 @@ import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { int, objects } from '../../validate';
+import { stockLevelAt } from '../shared-data';
 import { moveStock } from './stock_mapping';
 
 export class InventoryCreateResource extends InventoryCreate {
@@ -25,7 +26,7 @@ export class InventoryCreateResource extends InventoryCreate {
     for (const count of objects(body, 'counts', { label: 'counts' })) {
       const productId = int(count, 'productId', { label: 'product' });
       const quantity = int(count, 'quantity', { label: 'countedQuantity', min: 0 });
-      const level = await caller.repo.stock.fetchById({ productId, unitId });
+      const level = await stockLevelAt(caller.repo, productId, unitId);
       if (!level) throw fail(InventoryCreate.Errors.NoStock, 'catalog.noStock', { id: productId });
       if (level.quantity === quantity) continue;
       await moveStock(caller, productId, unitId, 'adjustment', quantity - level.quantity);

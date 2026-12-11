@@ -10,6 +10,7 @@ import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
 import { unitsById, userName } from '../shared-data';
+import { stockLevelsWhere } from '../shared-data/stock_rows';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { categoryTree, paidSales, prune, scopeOf, visitsIn, type ReportContext } from './report_mapping';
 import { queryId } from '../../rest/params';
@@ -132,7 +133,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const values = new Map<number, number>();
     const products = new Map((await ctx.repo.products.list(new ProductCriteria())).map((p) => [p.id, p]));
     for (const u of scope.units) {
-      for (const level of await ctx.repo.stock.list(new StockLevelCriteria().unitId().eq(u))) {
+      for (const level of await stockLevelsWhere(ctx.repo, new StockLevelCriteria().unitId().eq(u))) {
         const p = products.get(level.productId);
         if (p) values.set(p.categoryId, (values.get(p.categoryId) ?? 0) + Math.max(0, level.quantity) * p.cost);
       }

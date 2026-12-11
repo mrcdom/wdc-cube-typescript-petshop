@@ -19,10 +19,11 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- * - Key: product × unit (`StockLevelKey`).
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - Key: product × unit (`StockLevelKey`): the bean's `product.id` and `unit.id`, both required by `insert` and
+ *   `update`; without an order, by product, then unit.
+ * - Writes: `insert` writes every column (quantity and minimum 0, batch empty when absent); `update(new, old,
+ *   projection)` the projected fields that changed (`expires` absent clears it). No owned child table.
+ * - `delete` refuses criteria without any criterion.
  */
 export interface StockLevelRepository extends Repository<StockLevel, StockLevelCriteria, StockLevelKey> {}
 
