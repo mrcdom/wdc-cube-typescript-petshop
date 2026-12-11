@@ -5,7 +5,7 @@
  * its own; read through the register's projection, written by `CashRegisterRepositoryImpl` in cascade). The note is
  * translatable.
  */
-import { CashMovement } from 'petshop-backend-domain';
+import { CASH_MOVEMENT_KINDS, CashMovement } from 'petshop-backend-domain';
 import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from './cash_register_repository_impl';

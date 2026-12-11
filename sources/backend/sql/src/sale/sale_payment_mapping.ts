@@ -4,7 +4,7 @@
  * The mapping of a sale's payments (child table `sale_payments`, owned by the sale: no repository of its own; read
  * through the sale's projection, written by `SaleRepositoryImpl` in cascade).
  */
-import { SalePayment } from 'petshop-backend-domain';
+import { PAYMENT_METHOD_VALUES, SalePayment } from 'petshop-backend-domain';
 import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
 import { EN_SALE_PAYMENT, type EnSalePayment } from './en_sale_payment';
 import { SaleRepositoryImpl } from './sale_repository_impl';

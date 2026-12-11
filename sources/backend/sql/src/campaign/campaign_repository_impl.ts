@@ -4,25 +4,9 @@
  * The campaigns over SQL: translatable title and content, the banner (a file), the recipients (child table, in
  * cascade, each one a customer) and the derived recipient count.
  */
-import { Campaign, CampaignCriteria, CampaignRepository, type CampaignRecipient } from 'petshop-backend-domain';
+import { CAMPAIGN_STATUS_VALUES, Campaign, CampaignCriteria, CampaignRepository, type CampaignRecipient } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  sql,
-  update,
-  type Condition,
-  type Field,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { CampaignRecipientMapping } from './campaign_recipient_mapping';
@@ -32,25 +16,19 @@ import { EN_CAMPAIGN_RECIPIENT, type EnCampaignRecipient } from './en_campaign_r
 type CampaignStatus = NonNullable<Campaign['status']>;
 
 const changed = Repository.changed;
-const { json, translated } = SqlRepositoryBase;
+const { translated } = SqlRepositoryBase;
 const titleOf = (t: EnCampaign): TranslatedColumns => [t.TITLE, t.TITLE_PT, t.TITLE_IT];
 const htmlOf = (t: EnCampaign): TranslatedColumns => [t.HTML, t.HTML_PT, t.HTML_IT];
 
 /** The recipients as values (what `update` compares to decide whether to rewrite them). */
 const recipientsOf = (c: Campaign) => c.recipients?.map((r) => r.customer?.id);
 
-/** A status read from the column (an unknown text: none). */
-const parseStatus = (text: string): CampaignStatus | null => (text === 'draft' || text === 'scheduled' || text === 'sent' ? text : null);
 
 /** How many recipients the campaign in row `t` has (the child table's key starts with the campaign). */
 function recipientCountExpr(t: EnCampaign): Field<number> {
   return sql<number>`(SELECT count(*) FROM campaign_recipients recipient_count_r WHERE recipient_count_r.campaign_id = ${t.ID})`;
 }
 
-/** The customer keys of the recipients of the campaign in row `t`, in order, as JSON text (`[]` when none). */
-function recipientIdsExpr(t: EnCampaign): Field<string> {
-  return sql<string>`(SELECT COALESCE(json_agg(recipient_ids_r.customer_id ORDER BY recipient_ids_r.pos), '[]')::text FROM campaign_recipients recipient_ids_r WHERE recipient_ids_r.campaign_id = ${t.ID})`;
-}
 
 export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, CampaignCriteria, number> implements CampaignRepository {
   // prettier-ignore
@@ -58,7 +36,7 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
     .setAlias('cam')
     .setBeanFactory(() => new Campaign())
     .setTableFactory((alias) => EN_CAMPAIGN.as(alias))
-    .setOrdering((t, criteria) => CampaignRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => CampaignRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => CampaignRepositoryImpl.checkProjection(projection))
     .addI64('id',             (t) => t.ID)
     .addStr('title',          (t, ctx) => translated(titleOf(t), ctx))
@@ -67,8 +45,8 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
     .addEnm('status',         CAMPAIGN_STATUS_VALUES, (t) => t.STATUS)
     // derived, read-only: the size of the recipient list
     .addI32('recipientCount', (t) => recipientCountExpr(t))
-    // derived, read-only: the recipients' keys in order, as one JSON array
-    .addStr('recipientIds',   (b) => (b.recipientIds == null ? undefined : '[]'), (b, v) => (b.recipientIds = json(v)), (t) => recipientIdsExpr(t))
+    // derived, read-only: the recipients' keys in order (a value list over the child table)
+    .addValueListField('recipientIds', { table: EN_CAMPAIGN_RECIPIENT, value: (r) => r.CUSTOMER_ID, kind: 'i64', where: (cq) => cq.child.CAMPAIGN_ID.eq(cq.parent.ID), orderBy: (r) => r.POS })
     .lazy((qb) => qb
       .addBeanField    ('banner',     FileRecordRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.BANNER_ID), (k) => k.addI64('id', (t) => t.BANNER_ID))
       .addBeanListField('recipients', CampaignRecipientMapping, (cq) => cq.child.CAMPAIGN_ID.eq(cq.parent.ID)))
@@ -87,18 +65,18 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
   }
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnCampaign, _criteria: unknown): SortField[] {
+  static orderingOf(t: EnCampaign, _criteria: unknown, ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 
   // :: Conditions (also for the mappings that filter a collection of campaigns)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnCampaign>): Condition {
-    return cq.criteria instanceof CampaignCriteria ? CampaignRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof CampaignCriteria ? CampaignRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnCampaign, criteria: CampaignCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnCampaign, criteria: CampaignCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: CampaignRepository
@@ -112,24 +90,19 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
   }
 
   count(criteria: CampaignCriteria): Promise<number> {
-    return this.countWhere(EN_CAMPAIGN, (t) => CampaignRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(CampaignRepositoryImpl.QUERY, (t, ctx) => CampaignRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: CampaignCriteria, offset = 0, limit = 0): Promise<Campaign[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: CampaignCriteria, offset = 0, limit = 0): Promise<Campaign[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(CampaignRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => CampaignRepositoryImpl.conditions(x, criteria),
-        (x) => CampaignRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      CampaignRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => CampaignRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => CampaignRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(campaign: Campaign): Promise<boolean> {
@@ -185,7 +158,7 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
   async delete(criteria: CampaignCriteria): Promise<number> {
     // campaigns go by any of their fields, but not by none: empty criteria would delete every campaign
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Campaign without any criterion');
-    const where = () => CampaignRepositoryImpl.conditions(EN_CAMPAIGN, criteria);
+    const where = () => CampaignRepositoryImpl.conditions(EN_CAMPAIGN, criteria, this.queryContext());
     await this.deleteChildrenWhere(
       EN_CAMPAIGN_RECIPIENT,
       (t) => t.CAMPAIGN_ID,
@@ -196,13 +169,16 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
 }
 
 /** A recipient's columns. */
-function setRecipient(step: InsertRow, t: EnCampaignRecipient, recipient: CampaignRecipient): void {
+function setRecipient(step: ColumnSetter, t: EnCampaignRecipient, recipient: CampaignRecipient): void {
   step.set(t.CUSTOMER_ID, SqlRepositoryBase.requireKey(recipient.customer?.id, 'recipient of Campaign'));
 }
 
 /** The campaigns' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnCampaign) {}
+  constructor(
+    readonly t: EnCampaign,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: CampaignCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

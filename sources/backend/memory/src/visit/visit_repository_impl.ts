@@ -4,8 +4,7 @@
  * The visits of the schedule in memory, with their services and their timeline (child tables, in cascade);
  * translatable notes (the visit's and each event's).
  */
-import {
-  Visit,
+import { VISIT_STATUS_VALUES, Visit,
   VisitCriteria,
   VisitOrderBy,
   VisitRepository,
@@ -14,8 +13,7 @@ import {
   type VisitedBreed,
   type VisitEvent,
   type VisitService,
-  type VisitServiceLines,
-} from 'petshop-backend-domain';
+  type VisitServiceLines, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';

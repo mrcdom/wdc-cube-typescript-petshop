@@ -5,21 +5,7 @@
  */
 import { Supplier, SupplierCriteria, SupplierRepository, type SupplierContact } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  update,
-  type Condition,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from '../purchase_order/purchase_order_repository_impl';
@@ -39,7 +25,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     .setAlias('sp')
     .setBeanFactory(() => new Supplier())
     .setTableFactory((alias) => EN_SUPPLIER.as(alias))
-    .setOrdering((t, criteria) => SupplierRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => SupplierRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => SupplierRepositoryImpl.checkProjection(projection))
     .addI64('id',             (t) => t.ID)
     .addStr('name',           (t) => t.NAME)
@@ -69,7 +55,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
   }
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnSupplier, criteria: unknown): SortField[] {
+  static orderingOf(t: EnSupplier, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof SupplierCriteria && criteria.orderBy) throw new InvalidRequestException(`suppliers: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }
@@ -77,11 +63,11 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
   // :: Conditions (also for the mappings that filter a collection of suppliers)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnSupplier>): Condition {
-    return cq.criteria instanceof SupplierCriteria ? SupplierRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof SupplierCriteria ? SupplierRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnSupplier, criteria: SupplierCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnSupplier, criteria: SupplierCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: SupplierRepository
@@ -95,24 +81,19 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
   }
 
   count(criteria: SupplierCriteria): Promise<number> {
-    return this.countWhere(EN_SUPPLIER, (t) => SupplierRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(SupplierRepositoryImpl.QUERY, (t, ctx) => SupplierRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: SupplierCriteria, offset = 0, limit = 0): Promise<Supplier[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: SupplierCriteria, offset = 0, limit = 0): Promise<Supplier[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(SupplierRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => SupplierRepositoryImpl.conditions(x, criteria),
-        (x) => SupplierRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      SupplierRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => SupplierRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => SupplierRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(supplier: Supplier): Promise<boolean> {
@@ -158,7 +139,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
   async delete(criteria: SupplierCriteria): Promise<number> {
     // suppliers go by any of their fields, but not by none: empty criteria would delete every supplier
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Supplier without any criterion');
-    const where = () => SupplierRepositoryImpl.conditions(EN_SUPPLIER, criteria);
+    const where = () => SupplierRepositoryImpl.conditions(EN_SUPPLIER, criteria, this.queryContext());
     await this.deleteChildrenWhere(
       EN_SUPPLIER_CONTACT,
       (t) => t.SUPPLIER_ID,
@@ -169,7 +150,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
 }
 
 /** A contact's columns. */
-function setContact(step: InsertRow, t: EnSupplierContact, contact: SupplierContact): void {
+function setContact(step: ColumnSetter, t: EnSupplierContact, contact: SupplierContact): void {
   step
     .set(t.NAME, contact.name ?? '')
     .set(t.PHONE, contact.phone ?? '')
@@ -178,7 +159,10 @@ function setContact(step: InsertRow, t: EnSupplierContact, contact: SupplierCont
 
 /** The suppliers' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnSupplier) {}
+  constructor(
+    readonly t: EnSupplier,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: SupplierCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

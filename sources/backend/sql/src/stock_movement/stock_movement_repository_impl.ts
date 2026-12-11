@@ -16,8 +16,7 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -35,7 +34,7 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
     .setAlias('sm')
     .setBeanFactory(() => new StockMovement())
     .setTableFactory((alias) => EN_STOCK_MOVEMENT.as(alias))
-    .setOrdering((t, criteria) => StockMovementRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => StockMovementRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',       (t) => t.ID)
     .addStr('kind',     (b) => b.kind, (b, v) => (b.kind = v as Kind), (t) => t.KIND)
     .addI32('quantity', (t) => t.QUANTITY)
@@ -47,7 +46,7 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
     .build();
 
   /** `MOST_RECENT_FIRST`: by date and time, most recent first; none: by key. Ties by key. */
-  static orderingOf(t: EnStockMovement, criteria: unknown): SortField[] {
+  static orderingOf(t: EnStockMovement, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof StockMovementCriteria && criteria.orderBy === StockMovementOrderBy.MOST_RECENT_FIRST) return [t.AT.desc(), t.ID.asc()];
     if (criteria instanceof StockMovementCriteria && criteria.orderBy) throw new InvalidRequestException(`stock movements: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
@@ -56,11 +55,11 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
   // :: Conditions (also for the mappings that filter a collection of movements)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnStockMovement>): Condition {
-    return cq.criteria instanceof StockMovementCriteria ? StockMovementRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof StockMovementCriteria ? StockMovementRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnStockMovement, criteria: StockMovementCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnStockMovement, criteria: StockMovementCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: StockMovementRepository
@@ -74,24 +73,19 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
   }
 
   count(criteria: StockMovementCriteria): Promise<number> {
-    return this.countWhere(EN_STOCK_MOVEMENT, (t) => StockMovementRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(StockMovementRepositoryImpl.QUERY, (t, ctx) => StockMovementRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: StockMovementCriteria, offset = 0, limit = 0): Promise<StockMovement[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: StockMovementCriteria, offset = 0, limit = 0): Promise<StockMovement[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(StockMovementRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => StockMovementRepositoryImpl.conditions(x, criteria),
-        (x) => StockMovementRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      StockMovementRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => StockMovementRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => StockMovementRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(movement: StockMovement): Promise<boolean> {
@@ -144,13 +138,16 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
 
   async delete(criteria: StockMovementCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of StockMovement without any criterion');
-    return this.execute(deleteFrom(EN_STOCK_MOVEMENT).where(StockMovementRepositoryImpl.conditions(EN_STOCK_MOVEMENT, criteria)));
+    return this.execute(deleteFrom(EN_STOCK_MOVEMENT).where(StockMovementRepositoryImpl.conditions(EN_STOCK_MOVEMENT, criteria, this.queryContext())));
   }
 }
 
 /** The stock movements' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnStockMovement) {}
+  constructor(
+    readonly t: EnStockMovement,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: StockMovementCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

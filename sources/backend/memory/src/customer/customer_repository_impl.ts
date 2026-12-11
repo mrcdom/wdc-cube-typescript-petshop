@@ -3,15 +3,13 @@
  *
  * The customers in memory, with their phones (child table, in cascade) and the derived situation and pet count.
  */
-import {
-  Customer,
+import { CUSTOMER_SITUATION_VALUES, Customer,
   CustomerCriteria,
   CustomerRepository,
   customerOrderTerms,
   customerSituationDay,
   type CustomerPhone,
-  type SituationCriterion,
-} from 'petshop-backend-domain';
+  type SituationCriterion, } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
 import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
 import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';

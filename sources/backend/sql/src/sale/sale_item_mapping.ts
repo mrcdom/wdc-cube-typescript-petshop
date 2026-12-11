@@ -4,7 +4,7 @@
  * The mapping of a sale's items (child table `sale_items`, owned by the sale: no repository of its own; read through
  * the sale's projection, written by `SaleRepositoryImpl` in cascade).
  */
-import { SaleItem } from 'petshop-backend-domain';
+import { SALE_ITEM_KINDS, SaleItem } from 'petshop-backend-domain';
 import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
 import { EN_SALE_ITEM, type EnSaleItem } from './en_sale_item';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';

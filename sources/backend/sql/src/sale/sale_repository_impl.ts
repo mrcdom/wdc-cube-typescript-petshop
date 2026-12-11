@@ -3,8 +3,7 @@
  *
  * The sales over SQL, with their items and payments (child tables, in cascade) and the derived item count.
  */
-import {
-  Sale,
+import { SALE_STATUSES, Sale,
   SaleCriteria,
   SaleOrderBy,
   SaleRepository,
@@ -12,28 +11,9 @@ import {
   type SaleItem,
   type SalePayment,
   type SalePaymentTotals,
-  type SaleProductTotals,
-} from 'petshop-backend-domain';
+  type SaleProductTotals, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  exists,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  selectOne,
-  sql,
-  update,
-  type Condition,
-  type Field,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, exists, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
@@ -47,6 +27,9 @@ import { SalePaymentMapping } from './sale_payment_mapping';
 
 const changed = Repository.changed;
 const { isoDate, isoMinute } = SqlRepositoryBase;
+
+/** `productTotals`' first line as one number: sale key × `LINE_SPAN` + position (a sale has fewer lines). */
+const LINE_SPAN = 1_000_000;
 
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
 const itemsOf = (s: Sale) => s.items?.map((i) => [i.kind, i.refId, i.quantity, i.price, i.discount]);
@@ -65,7 +48,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     .setAlias('s')
     .setBeanFactory(() => new Sale())
     .setTableFactory((alias) => EN_SALE.as(alias))
-    .setOrdering((t, criteria) => SaleRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => SaleRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',        (t) => t.ID)
     .addEnm('status',    SALE_STATUSES, (t) => t.STATUS)
     .addI32('total',     (t) => t.TOTAL)
@@ -82,7 +65,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     .build();
 
   /** The provisioned ordering (`SaleOrderBy`), with the key as tie-breaker; none: by key. */
-  static orderingOf(t: EnSale, criteria: unknown): SortField[] {
+  static orderingOf(t: EnSale, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof SaleCriteria) || !criteria.orderBy) return [t.ID.asc()];
     if (criteria.orderBy === SaleOrderBy.MOST_RECENT_FIRST) return [t.AT.desc(), t.ID.asc()];
     throw new InvalidRequestException(`sales: unknown order: ${criteria.orderBy}`);
@@ -91,11 +74,11 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
   // :: Conditions (also for the mappings that filter a collection of sales: a cash register's)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnSale>): Condition {
-    return cq.criteria instanceof SaleCriteria ? SaleRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof SaleCriteria ? SaleRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnSale, criteria: SaleCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnSale, criteria: SaleCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: SaleRepository
@@ -109,96 +92,80 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
   }
 
   count(criteria: SaleCriteria): Promise<number> {
-    return this.countWhere(EN_SALE, (t) => SaleRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(SaleRepositoryImpl.QUERY, (t, ctx) => SaleRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: SaleCriteria, offset = 0, limit = 0): Promise<Sale[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: SaleCriteria, offset = 0, limit = 0): Promise<Sale[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(SaleRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => SaleRepositoryImpl.conditions(x, criteria),
-        (x) => SaleRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      SaleRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => SaleRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => SaleRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   // :: Aggregates (the reports and the dashboard)
 
   async totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
-    const t = EN_SALE.as('s');
-    const rows = await this.aggregate(
-      () =>
-        select(
-          isoDate(t.AT).as('day'),
-          t.UNIT_ID,
-          sql`COALESCE(${t.SELLER_ID}, 0)`.as('seller_id'),
-          sql`count(*)`.as('count'),
-          sql`COALESCE(sum(${t.TOTAL}), 0)`.as('total'),
-          sql`min(${t.ID})`.as('first_sale_id'),
-        )
-          .from(t)
-          .where(SaleRepositoryImpl.conditions(t, criteria)),
-      [1, 2, 3],
-      ['1', '2', '3'],
+    const rows = await SaleRepositoryImpl.QUERY.aggregate(
+      {
+        groupBy: { day: (t) => isoDate(t.AT), unitId: (t) => t.UNIT_ID, sellerId: (t) => sql`COALESCE(${t.SELLER_ID}, 0)` },
+        measures: { count: Measure.count(), total: Measure.sum('total'), firstSaleId: Measure.min('id') },
+        where: (t, q, ctx) => q.where(SaleRepositoryImpl.conditions(t, criteria, ctx)),
+      },
+      this.options(),
     );
     return rows.map((row) => ({
-      day: String(row['day']),
-      unitId: Number(row['unit_id']),
-      sellerId: Number(row['seller_id']),
-      count: Number(row['count']),
-      total: Number(row['total']),
-      firstSaleId: Number(row['first_sale_id']),
+      day: String(row.day),
+      unitId: Number(row.unitId),
+      sellerId: Number(row.sellerId),
+      count: Number(row.count),
+      total: Number(row.total ?? 0),
+      firstSaleId: Number(row.firstSaleId),
     }));
   }
 
   async paymentTotals(criteria: SaleCriteria): Promise<SalePaymentTotals[]> {
-    const t = EN_SALE.as('s');
-    const p = EN_SALE_PAYMENT.as('p');
-    const rows = await this.aggregate(
-      () =>
-        select(p.METHOD, sql`COALESCE(sum(${p.AMOUNT}), 0)`.as('amount'))
-          .from(p, t)
-          .where(p.SALE_ID.eq(t.ID), SaleRepositoryImpl.conditions(t, criteria)),
-      [1],
-      ['1'],
+    const s = EN_SALE.as('payment_sale');
+    const rows = await SalePaymentMapping.QUERY.aggregate(
+      {
+        groupBy: { method: 'method' },
+        measures: { amount: Measure.sum('amount') },
+        where: (p, q, ctx) => q.join(s, p.SALE_ID.eq(s.ID)).where(SaleRepositoryImpl.conditions(s, criteria, ctx)),
+      },
+      this.options(),
     );
-    return rows.map((row) => ({ method: String(row['method']) as SalePaymentTotals['method'], amount: Number(row['amount']) }));
+    return rows.map((row) => ({ method: String(row.method) as SalePaymentTotals['method'], amount: Number(row.amount ?? 0) }));
   }
 
   async productTotals(criteria: SaleCriteria): Promise<SaleProductTotals[]> {
-    const t = EN_SALE.as('s');
-    const i = EN_SALE_ITEM.as('i');
-    const rows = await this.aggregate(
-      () =>
-        select(
-          t.UNIT_ID,
-          i.REF_ID,
-          sql`count(*)`.as('lines'),
-          sql`COALESCE(sum(${i.QUANTITY}), 0)`.as('quantity'),
-          sql`COALESCE(sum(${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}), 0)`.as('revenue'),
-          sql`min(${t.ID})`.as('first_sale_id'),
-          sql`(array_agg(${i.POS} ORDER BY ${t.ID}, ${i.POS}))[1]`.as('first_position'),
-        )
-          .from(i, t)
-          .where(i.SALE_ID.eq(t.ID), i.KIND.eq('product'), SaleRepositoryImpl.conditions(t, criteria)),
-      [1, 2],
-      ['1', '6', '7'],
+    const s = EN_SALE.as('item_sale');
+    const rows = await SaleItemMapping.QUERY.aggregate(
+      {
+        groupBy: { unitId: () => s.UNIT_ID, productId: (i) => i.REF_ID },
+        measures: {
+          lines: Measure.count(),
+          quantity: Measure.sum('quantity'),
+          revenue: Measure.sum((i) => sql`${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}`),
+          // the first line in (sale, position) order, as one comparable number
+          firstLine: Measure.min((i) => sql`${s.ID}::bigint * ${inline(String(LINE_SPAN))} + ${i.POS}`),
+        },
+        where: (i, q, ctx) => q.join(s, i.SALE_ID.eq(s.ID)).where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(s, criteria, ctx)),
+        orderBy: [{ by: 'unitId' }, { by: 'firstLine' }],
+      },
+      this.options(),
     );
     return rows.map((row) => ({
-      unitId: Number(row['unit_id']),
-      productId: Number(row['ref_id']),
-      lines: Number(row['lines']),
-      quantity: Number(row['quantity']),
-      revenue: Number(row['revenue']),
-      firstSaleId: Number(row['first_sale_id']),
-      firstPosition: Number(row['first_position']),
+      unitId: Number(row.unitId),
+      productId: Number(row.productId),
+      lines: Number(row.lines),
+      quantity: Number(row.quantity ?? 0),
+      revenue: Number(row.revenue ?? 0),
+      firstSaleId: Math.floor(Number(row.firstLine) / LINE_SPAN),
+      firstPosition: Number(row.firstLine) % LINE_SPAN,
     }));
   }
 
@@ -272,15 +239,15 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
   async delete(criteria: SaleCriteria): Promise<number> {
     // sales go by any of their fields, but not by none: empty criteria would delete every sale
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Sale without any criterion');
-    const keys = () => select(EN_SALE.ID).from(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria));
-    await this.deleteChildrenWhere(EN_SALE_ITEM, (t) => t.SALE_ID, keys);
-    await this.deleteChildrenWhere(EN_SALE_PAYMENT, (t) => t.SALE_ID, keys);
-    return this.execute(deleteFrom(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria)));
+    const keys = () => select(EN_SALE.ID).from(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext()));
+    await this.deleteChildrenWhere(EN_SALE_ITEM, (t) => t.SALE_ID, keys());
+    await this.deleteChildrenWhere(EN_SALE_PAYMENT, (t) => t.SALE_ID, keys());
+    return this.execute(deleteFrom(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext())));
   }
 }
 
 /** An item's columns. */
-function setItem(step: InsertRow, t: EnSaleItem, item: SaleItem): void {
+function setItem(step: ColumnSetter, t: EnSaleItem, item: SaleItem): void {
   step
     .set(t.KIND, item.kind ?? null)
     .set(t.REF_ID, item.refId ?? null)
@@ -290,7 +257,7 @@ function setItem(step: InsertRow, t: EnSaleItem, item: SaleItem): void {
 }
 
 /** A payment's columns. */
-function setPayment(step: InsertRow, t: EnSalePayment, payment: SalePayment): void {
+function setPayment(step: ColumnSetter, t: EnSalePayment, payment: SalePayment): void {
   step
     .set(t.METHOD, payment.method ?? null)
     .set(t.AMOUNT, payment.amount ?? null)
@@ -299,7 +266,10 @@ function setPayment(step: InsertRow, t: EnSalePayment, payment: SalePayment): vo
 
 /** The sales' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnSale) {}
+  constructor(
+    readonly t: EnSale,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: SaleCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

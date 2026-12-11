@@ -4,7 +4,7 @@
  * The mapping of a sale's payments (child table `sale_payments`, owned by the sale: no repository of its own; read
  * through the sale's projection, written by `SaleRepositoryImpl` in cascade).
  */
-import { SalePayment, type ChildRow } from 'petshop-backend-domain';
+import { PAYMENT_METHOD_VALUES, SalePayment, type ChildRow } from 'petshop-backend-domain';
 import type { PaymentMethod } from 'petshop-shared-api';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryScope } from '../base/memory_scope';

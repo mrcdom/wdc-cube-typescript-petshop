@@ -4,7 +4,7 @@
  * The mapping of a visit's timeline (child table `visit_events`, owned by the visit: no repository of its own; read
  * through the visit's projection, written by `VisitRepositoryImpl` in cascade). The note is translatable.
  */
-import { VisitEvent } from 'petshop-backend-domain';
+import { VISIT_STATUS_VALUES, VisitEvent } from 'petshop-backend-domain';
 import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { UserRepositoryImpl } from '../user/user_repository_impl';

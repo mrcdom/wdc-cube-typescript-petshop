@@ -16,15 +16,14 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_MEDICAL_NOTE, SQ_MEDICAL_NOTE, type EnMedicalNote } from './en_medical_note';
 
 const changed = Repository.changed;
-const { isoMinute, json, jsonText, translated } = SqlRepositoryBase;
+const { isoMinute, translated } = SqlRepositoryBase;
 const htmlOf = (t: EnMedicalNote): TranslatedColumns => [t.HTML, t.HTML_PT, t.HTML_IT];
 
 export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, MedicalNoteCriteria, number> implements MedicalNoteRepository {
@@ -33,18 +32,18 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
     .setAlias('mn')
     .setBeanFactory(() => new MedicalNote())
     .setTableFactory((alias) => EN_MEDICAL_NOTE.as(alias))
-    .setOrdering((t, criteria) => MedicalNoteRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => MedicalNoteRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',            (t) => t.ID)
     .addStr('date',          (t) => isoMinute(t.DATE))
     .addStr('html',          (t, ctx) => translated(htmlOf(t), ctx))
-    .addStr('attachmentIds', (b) => (b.attachmentIds == null ? undefined : '[]'), (b, v) => (b.attachmentIds = json(v)), (t) => jsonText(t.ATTACHMENT_IDS))
+    .addJson('attachmentIds', (t) => t.ATTACHMENT_IDS)
     .lazy((qb) => qb
       .addBeanField('pet', PetRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.PET_ID), (k) => k.addI64('id', (t) => t.PET_ID))
       .addBeanField('vet', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.VET_ID), (k) => k.addI64('id', (t) => t.VET_ID)))
     .build();
 
   /** `MOST_RECENT_FIRST`: by date, most recent first; none: by key. Ties by key. */
-  static orderingOf(t: EnMedicalNote, criteria: unknown): SortField[] {
+  static orderingOf(t: EnMedicalNote, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof MedicalNoteCriteria && criteria.orderBy === MedicalNoteOrderBy.MOST_RECENT_FIRST) return [t.DATE.desc(), t.ID.asc()];
     if (criteria instanceof MedicalNoteCriteria && criteria.orderBy) throw new InvalidRequestException(`medical notes: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
@@ -53,11 +52,11 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
   // :: Conditions (also for the mappings that filter a collection of notes: a pet's)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnMedicalNote>): Condition {
-    return cq.criteria instanceof MedicalNoteCriteria ? MedicalNoteRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof MedicalNoteCriteria ? MedicalNoteRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnMedicalNote, criteria: MedicalNoteCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnMedicalNote, criteria: MedicalNoteCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: MedicalNoteRepository
@@ -71,24 +70,19 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
   }
 
   count(criteria: MedicalNoteCriteria): Promise<number> {
-    return this.countWhere(EN_MEDICAL_NOTE, (t) => MedicalNoteRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(MedicalNoteRepositoryImpl.QUERY, (t, ctx) => MedicalNoteRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: MedicalNoteCriteria, offset = 0, limit = 0): Promise<MedicalNote[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: MedicalNoteCriteria, offset = 0, limit = 0): Promise<MedicalNote[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(MedicalNoteRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => MedicalNoteRepositoryImpl.conditions(x, criteria),
-        (x) => MedicalNoteRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      MedicalNoteRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => MedicalNoteRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => MedicalNoteRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(note: MedicalNote): Promise<boolean> {
@@ -136,13 +130,16 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
 
   async delete(criteria: MedicalNoteCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of MedicalNote without any criterion');
-    return this.execute(deleteFrom(EN_MEDICAL_NOTE).where(MedicalNoteRepositoryImpl.conditions(EN_MEDICAL_NOTE, criteria)));
+    return this.execute(deleteFrom(EN_MEDICAL_NOTE).where(MedicalNoteRepositoryImpl.conditions(EN_MEDICAL_NOTE, criteria, this.queryContext())));
   }
 }
 
 /** The medical notes' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnMedicalNote) {}
+  constructor(
+    readonly t: EnMedicalNote,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: MedicalNoteCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

@@ -5,7 +5,8 @@
  * category and its descendants.
  */
 import { StockQuery, type StockRow } from 'petshop-shared-api';
-import { fetchAll, StockLevelCriteria } from 'petshop-backend-domain';
+import { fetchAll, ProductCriteria, StockLevelCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { categoryAndDescendants, readCategoryTree, stockRowOf, stockRowProjection, supplierNames } from '../shared-data';
@@ -28,9 +29,11 @@ export class StockQueryResource extends StockQuery {
     // projection); the categories' and suppliers' names from their short lists
     const criteria = new StockLevelCriteria().unitId().eq(unitId);
     if (alert) criteria.alert().eq(true);
-    if (inCategory) criteria.categoryId().in([...inCategory]);
+    const projection = stockRowProjection();
+    // the category's: a relation filtered by the products' criteria (the levels whose product matches)
+    if (inCategory) projection.product = ProjectionValues.INSTANCE.filtered(projection.product!, new ProductCriteria().categoryId().in([...inCategory]));
     const [levels, tree, supplierName] = await Promise.all([
-      fetchAll(d.stock, criteria.withProjection(stockRowProjection())),
+      fetchAll(d.stock, criteria.withProjection(projection)),
       readCategoryTree(d),
       supplierNames(d),
     ]);

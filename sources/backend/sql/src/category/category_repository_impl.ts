@@ -6,25 +6,7 @@
  */
 import { Category, CategoryCriteria, CategoryRepository, type CategoryAttribute, type CategoryRelation } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  selectOne,
-  sql,
-  update,
-  type Column,
-  type Condition,
-  type Field,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, sql, update, type Column, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PRODUCT } from '../product/en_product';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
@@ -57,21 +39,21 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     .setAlias('ca')
     .setBeanFactory(() => new Category())
     .setTableFactory((alias) => EN_CATEGORY.as(alias))
-    .setOrdering((t, criteria) => CategoryRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => CategoryRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',           (t) => t.ID)
     .addStr('name',         (t, ctx) => translated(nameOf(t), ctx))
     // derived, read-only: the category's own products (not its descendants')
     .addI32('productCount', (t) => productCountExpr(t))
     .lazy((qb) => qb
       .addBeanField    ('parent',     CategoryRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.PARENT_ID), (k) => k.addI64('id', (t) => t.PARENT_ID))
-      .addBeanListField('attributes', CategoryAttributeMapping, (cq) => cq.where(cq.child.CATEGORY_ID.eq(cq.parent.ID), CategoryAttributeMapping.inLanguage(cq.child)))
+      .addBeanListField('attributes', CategoryAttributeMapping, (cq) => cq.where(cq.child.CATEGORY_ID.eq(cq.parent.ID), CategoryAttributeMapping.inLanguage(cq.child, cq.ctx)))
       .addBeanListField('relations',  CategoryRelationMapping,  (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID))
       .addBeanListField('children',   CategoryRepositoryImpl,   (cq) => cq.child.PARENT_ID.eq(cq.parent.ID))
       .addBeanListField('products',   ProductRepositoryImpl,    (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnCategory, criteria: unknown): SortField[] {
+  static orderingOf(t: EnCategory, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof CategoryCriteria && criteria.orderBy) throw new InvalidRequestException(`categories: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }
@@ -79,11 +61,11 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
   // :: Conditions (also for the mappings that filter a collection of categories: the children, a product's category)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnCategory>): Condition {
-    return cq.criteria instanceof CategoryCriteria ? CategoryRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof CategoryCriteria ? CategoryRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnCategory, criteria: CategoryCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnCategory, criteria: CategoryCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: CategoryRepository
@@ -97,24 +79,19 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
   }
 
   count(criteria: CategoryCriteria): Promise<number> {
-    return this.countWhere(EN_CATEGORY, (t) => CategoryRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(CategoryRepositoryImpl.QUERY, (t, ctx) => CategoryRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: CategoryCriteria, offset = 0, limit = 0): Promise<Category[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: CategoryCriteria, offset = 0, limit = 0): Promise<Category[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(CategoryRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => CategoryRepositoryImpl.conditions(x, criteria),
-        (x) => CategoryRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      CategoryRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => CategoryRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => CategoryRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(category: Category): Promise<boolean> {
@@ -173,61 +150,63 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
 
   /**
    * Rewrites the request language's list of attributes, keeping the other languages' (each language has its own list,
-   * by position): the stored rows with the language's column replaced; the rows left empty in every language go.
+   * by position): the stored rows with the language's column replaced (`diffChildren`: only that column is written);
+   * the rows left empty in every language go.
    */
   async #rewriteAttributes(id: number, attributes: readonly CategoryAttribute[]): Promise<void> {
     const t = EN_CATEGORY_ATTRIBUTE;
     const columns = attributeColumnsOf(t);
     const own = this.languageColumn(columns);
-    const statement = this.render(() =>
-      select(t.POS, ...columns)
-        .from(t)
-        .where(t.CATEGORY_ID.eq(id))
-        .orderBy([t.POS.asc()]),
-    );
-    const { rows } = await this.executor.query(statement.sql, statement.params);
+    const rows = await select(t.POS, ...columns)
+      .from(t)
+      .where(t.CATEGORY_ID.eq(id))
+      .orderBy([t.POS.asc()])
+      .fetch(this.executor);
     const stored = rows.map((row) => columns.map((c) => (row[c.name] ?? null) as string | null));
     const ownAt = columns.indexOf(own);
     const size = Math.max(stored.length, attributes.length);
     const merged: (string | null)[][] = [];
     for (let i = 0; i < size; i++) {
-      const row = stored[i] ?? columns.map(() => null);
+      const row = [...(stored[i] ?? columns.map(() => null))];
       row[ownAt] = i < attributes.length ? (attributes[i]!.name ?? '') : null;
       merged.push(row);
     }
     while (merged.length > 0 && merged.at(-1)!.every((v) => v === null)) merged.pop();
-    await this.replaceChildren(
-      t,
-      (x) => x.CATEGORY_ID,
-      id,
-      merged,
-      (s, x, values) => {
-        attributeColumnsOf(x).forEach((c: Column<string>, i) => s.set(c, values[i] ?? null));
-      },
-    );
+    await diffChildren(this.executor, {
+      table: t,
+      ownerColumn: t.CATEGORY_ID,
+      ownerKey: id,
+      positionColumn: t.POS,
+      oldItems: stored,
+      newItems: merged,
+      write: (row, values, old) => columns.forEach((c, i) => (old === undefined || old[i] !== values[i] ? row.set(c, values[i] ?? null) : undefined)),
+    });
   }
 
   async delete(criteria: CategoryCriteria): Promise<number> {
     // categories go by any of their fields, but not by none: empty criteria would delete every category
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Category without any criterion');
-    const keys = () => select(EN_CATEGORY.ID).from(EN_CATEGORY).where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria));
+    const keys = () => select(EN_CATEGORY.ID).from(EN_CATEGORY).where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria, this.queryContext()));
     // a category with products stays (the products would lose their category)
-    const statement = this.render(() => selectOne().from(EN_PRODUCT).where(EN_PRODUCT.CATEGORY_ID.in(keys())).limit(1));
-    if ((await this.executor.query(statement.sql, statement.params)).rows.length > 0) throw new InvalidRequestException('delete of a Category with products');
-    await this.deleteChildrenWhere(EN_CATEGORY_ATTRIBUTE, (t) => t.CATEGORY_ID, keys);
-    await this.deleteChildrenWhere(EN_CATEGORY_RELATION, (t) => t.CATEGORY_ID, keys);
-    return this.execute(deleteFrom(EN_CATEGORY).where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria)));
+    const withProducts = await selectOne().from(EN_PRODUCT).where(EN_PRODUCT.CATEGORY_ID.in(keys())).limit(1).fetch(this.executor);
+    if (withProducts.length > 0) throw new InvalidRequestException('delete of a Category with products');
+    await this.deleteChildrenWhere(EN_CATEGORY_ATTRIBUTE, (t) => t.CATEGORY_ID, keys());
+    await this.deleteChildrenWhere(EN_CATEGORY_RELATION, (t) => t.CATEGORY_ID, keys());
+    return this.execute(deleteFrom(EN_CATEGORY).where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria, this.queryContext())));
   }
 }
 
 /** A relation's columns. */
-function setRelation(step: InsertRow, t: EnCategoryRelation, relation: CategoryRelation): void {
+function setRelation(step: ColumnSetter, t: EnCategoryRelation, relation: CategoryRelation): void {
   step.set(t.KIND, relation.kind ?? null).set(t.TARGET_ID, relation.target?.id ?? null);
 }
 
 /** The categories' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnCategory) {}
+  constructor(
+    readonly t: EnCategory,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: CategoryCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

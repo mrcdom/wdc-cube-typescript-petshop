@@ -5,7 +5,7 @@
  * category: no repository of its own; read through the category's projection, written by `CategoryRepositoryImpl` in
  * cascade).
  */
-import { CategoryRelation, type ChildRow } from 'petshop-backend-domain';
+import { CATEGORY_RELATION_KINDS, CategoryRelation, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryScope } from '../base/memory_scope';
 import { CategoryRepositoryImpl } from './category_repository_impl';

@@ -36,10 +36,9 @@ import {
   QueryContext,
   sql,
   type Column,
+  type ColumnSetter,
   type Condition,
   type Field,
-  type InsertRow,
-  type Insert,
   type JsonQuery,
   type OrderFunction,
   type QueryOptions,
@@ -47,7 +46,6 @@ import {
   type SqlExecutor,
   type Statement,
   type Table,
-  type Update,
 } from 'wdc-framework-sql';
 
 const PV = ProjectionValues.INSTANCE;
@@ -203,7 +201,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
    * Writes a translatable text: to the language's column; on insert, also to the default one (so the other languages
    * do not see it empty).
    */
-  protected setTranslated(step: Insert | Update | InsertRow, columns: TranslatedColumns, value: string | null | undefined, inserting: boolean): void {
+  protected setTranslated(step: ColumnSetter, columns: TranslatedColumns, value: string | null | undefined, inserting: boolean): void {
     const own = this.languageColumn(columns);
     step.set(own, value ?? null);
     if (inserting && own !== columns[0]) step.set(columns[0], value ?? null);
@@ -220,7 +218,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     parentColumn: (t: T) => Column<unknown>,
     parentKey: unknown,
     items: readonly I[] | null | undefined,
-    set: (row: InsertRow, t: T, item: I) => void,
+    set: (row: ColumnSetter, t: T, item: I) => void,
   ): Promise<void> {
     if (!items?.length) return;
     await this.execute(
@@ -237,7 +235,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     parentColumn: (t: T) => Column<unknown>,
     parentKey: unknown,
     items: readonly I[] | null | undefined,
-    set: (row: InsertRow, t: T, item: I) => void,
+    set: (row: ColumnSetter, t: T, item: I) => void,
   ): Promise<void> {
     await this.execute(deleteFrom(table).where(parentColumn(table).eq(parentKey)));
     await this.insertChildren(table, parentColumn, parentKey, items, set);

@@ -12,7 +12,6 @@ export { LOAD_ORDER, SQL_TYPE, TABLE_NAMES, TABLES, type ColumnSpec, type Column
 
 // :: The framework pattern (plan-repositories): the base and the converted subjects' repositories
 export { SqlRepositoryBase, type ChildTable, type TranslatedColumns } from './base/sql_repository_base';
-export { QueryScope } from './base/query_scope';
 export { UnitRepositoryImpl } from './unit/unit_repository_impl';
 export { UserRepositoryImpl } from './user/user_repository_impl';
 export { PasswordRepositoryImpl } from './user/password_repository_impl';

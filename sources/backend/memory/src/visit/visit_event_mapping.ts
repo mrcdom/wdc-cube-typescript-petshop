@@ -5,7 +5,7 @@
  * through the visit's projection, written by `VisitRepositoryImpl` in cascade). The note is translatable.
  */
 import type { VisitStatus } from 'petshop-shared-api';
-import { VisitEvent, type ChildRow } from 'petshop-backend-domain';
+import { VISIT_STATUS_VALUES, VisitEvent, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { MemoryScope } from '../base/memory_scope';

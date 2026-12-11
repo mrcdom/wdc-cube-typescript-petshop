@@ -10,7 +10,6 @@ export class StockLevelCriteria extends PetshopCriteria<StockLevel> {
   readonly #quantity = this.comparable<number>('quantity');
   readonly #expires = this.comparable<string>('expires');
   readonly #alert = this.comparable<boolean>('alert');
-  readonly #categoryId = this.comparable<number>('categoryId');
   productId() {
     return this.#productId;
   }
@@ -27,9 +26,5 @@ export class StockLevelCriteria extends PetshopCriteria<StockLevel> {
   /** Derived: whether the level is an alert (out of stock, or below its minimum: the status is not `ok`). */
   alert() {
     return this.#alert;
-  }
-  /** The product's category (not the descendants: the caller passes the ids it wants). */
-  categoryId() {
-    return this.#categoryId;
   }
 }

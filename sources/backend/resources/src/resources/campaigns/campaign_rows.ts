@@ -23,7 +23,7 @@ export function campaignRecordProjection(): Campaign {
 
 /** The record to read: the recipients' keys as one flat list (`recipientIds`), not an object per recipient. */
 export function campaignReadProjection(): Campaign {
-  return { ...campaignFields(), recipientIds: [] };
+  return { ...campaignFields(), recipientIds: [PV.i64] };
 }
 
 /** The list row: the record's scalars and the recipient count. */

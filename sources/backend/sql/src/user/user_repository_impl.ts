@@ -5,23 +5,7 @@
  */
 import { User, UserCriteria, UserRepository, type UserUnit } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  exists,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  selectOne,
-  update,
-  type Condition,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_USER, SQ_USER, type EnUser } from './en_user';
 import { EN_USER_UNIT, type EnUserUnit } from './en_user_unit';
@@ -38,7 +22,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     .setAlias('us')
     .setBeanFactory(() => new User())
     .setTableFactory((alias) => EN_USER.as(alias))
-    .setOrdering((t, criteria) => UserRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => UserRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => UserRepositoryImpl.checkProjection(projection))
     .addI64('id',       (t) => t.ID)
     .addStr('name',     (t) => t.NAME)
@@ -58,18 +42,18 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
   }
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnUser, _criteria: unknown): SortField[] {
+  static orderingOf(t: EnUser, _criteria: unknown, ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 
   // :: Conditions (also for the mappings that filter a collection of users: `MedicalNote.vet`, `FileRecord.user`)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnUser>): Condition {
-    return cq.criteria instanceof UserCriteria ? UserRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof UserCriteria ? UserRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnUser, criteria: UserCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnUser, criteria: UserCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: UserRepository
@@ -83,24 +67,19 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
   }
 
   count(criteria: UserCriteria): Promise<number> {
-    return this.countWhere(EN_USER, (t) => UserRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(UserRepositoryImpl.QUERY, (t, ctx) => UserRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: UserCriteria, offset = 0, limit = 0): Promise<User[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: UserCriteria, offset = 0, limit = 0): Promise<User[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(UserRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => UserRepositoryImpl.conditions(x, criteria),
-        (x) => UserRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      UserRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => UserRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => UserRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(user: User): Promise<boolean> {
@@ -156,7 +135,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
   async delete(criteria: UserCriteria): Promise<number> {
     // users go by key: the other subjects keep their ids (visits, sales, notes, files), a mass delete is a mistake
     if (criteria == null || !criteria.userId().isSet()) throw new InvalidRequestException('delete of User without the key (userId)');
-    const where = () => UserRepositoryImpl.conditions(EN_USER, criteria);
+    const where = () => UserRepositoryImpl.conditions(EN_USER, criteria, this.queryContext());
     await this.deleteChildrenWhere(
       EN_USER_UNIT,
       (t) => t.USER_ID,
@@ -168,13 +147,16 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
 }
 
 /** A unit's columns. */
-function setUnit(step: InsertRow, t: EnUserUnit, unit: UserUnit): void {
+function setUnit(step: ColumnSetter, t: EnUserUnit, unit: UserUnit): void {
   step.set(t.UNIT_ID, SqlRepositoryBase.requireKey(unit.unit?.id, 'unit of a User'));
 }
 
 /** The users' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnUser) {}
+  constructor(
+    readonly t: EnUser,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: UserCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

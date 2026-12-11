@@ -4,8 +4,7 @@
  * The visits of the schedule over SQL, with their services and their timeline (child tables, in cascade);
  * translatable notes (the visit's and each event's).
  */
-import {
-  Visit,
+import { VISIT_STATUS_VALUES, Visit,
   VisitCriteria,
   VisitOrderBy,
   VisitRepository,
@@ -13,25 +12,9 @@ import {
   type VisitedBreed,
   type VisitEvent,
   type VisitService,
-  type VisitServiceLines,
-} from 'petshop-backend-domain';
+  type VisitServiceLines, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  sql,
-  update,
-  type Condition,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, diffChildren, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PET } from '../pet/en_pet';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
@@ -46,6 +29,9 @@ import { visitStatusOf } from './visit_status';
 
 const changed = Repository.changed;
 const { isoDate, isoMinute, translated } = SqlRepositoryBase;
+
+/** `serviceLines`' first line as one number: visit key × `LINE_SPAN` + position (a visit has fewer lines). */
+const LINE_SPAN = 1_000_000;
 const notesOf = (t: EnVisit): TranslatedColumns => [t.NOTES, t.NOTES_PT, t.NOTES_IT];
 
 /** The owned lists as values (what `update` compares to decide whether to write them). */
@@ -59,7 +45,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     .setAlias('v')
     .setBeanFactory(() => new Visit())
     .setTableFactory((alias) => EN_VISIT.as(alias))
-    .setOrdering((t, criteria) => VisitRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => VisitRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',     (t) => t.ID)
     .addStr('start',  (t) => isoMinute(t.START))
     .addStr('end',    (t) => isoMinute(t.END))
@@ -74,7 +60,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     .build();
 
   /** By key; `BY_START`: by start, then by professional. */
-  static orderingOf(t: EnVisit, criteria: unknown): SortField[] {
+  static orderingOf(t: EnVisit, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof VisitCriteria) || !criteria.orderBy) return [t.ID.asc()];
     if (criteria.orderBy === VisitOrderBy.BY_START) return [t.START.asc(), t.PROFESSIONAL_ID.asc(), t.ID.asc()];
     throw new InvalidRequestException(`visits: unknown order: ${criteria.orderBy}`);
@@ -83,11 +69,11 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
   // :: Conditions (also for the mappings that filter a collection of visits)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnVisit>): Condition {
-    return cq.criteria instanceof VisitCriteria ? VisitRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof VisitCriteria ? VisitRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnVisit, criteria: VisitCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnVisit, criteria: VisitCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: VisitRepository
@@ -101,90 +87,84 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
   }
 
   count(criteria: VisitCriteria): Promise<number> {
-    return this.countWhere(EN_VISIT, (t) => VisitRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(VisitRepositoryImpl.QUERY, (t, ctx) => VisitRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: VisitCriteria, offset = 0, limit = 0): Promise<Visit[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: VisitCriteria, offset = 0, limit = 0): Promise<Visit[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(VisitRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => VisitRepositoryImpl.conditions(x, criteria),
-        (x) => VisitRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      VisitRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => VisitRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => VisitRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   // :: Aggregates (the reports)
 
   async countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
-    const t = EN_VISIT.as('v');
-    const rows = await this.aggregate(
-      () =>
-        select(
-          isoDate(t.START).as('day'),
-          sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`.as('first_service_id'),
-          sql`count(*)`.as('count'),
-        )
-          .from(t)
-          .where(VisitRepositoryImpl.conditions(t, criteria)),
-      [1, 2],
-      ['1', '2'],
+    const rows = await VisitRepositoryImpl.QUERY.aggregate(
+      {
+        groupBy: {
+          day: (t) => isoDate(t.START),
+          firstServiceId: (t) =>
+            sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`,
+        },
+        measures: { count: Measure.count() },
+        where: (t, q, ctx) => q.where(VisitRepositoryImpl.conditions(t, criteria, ctx)),
+      },
+      this.options(),
     );
     return rows.map((row) => ({
-      day: String(row['day']),
-      firstServiceId: row['first_service_id'] == null ? null : Number(row['first_service_id']),
-      count: Number(row['count']),
+      day: String(row.day),
+      firstServiceId: row.firstServiceId == null ? null : Number(row.firstServiceId),
+      count: Number(row.count),
     }));
   }
 
   async serviceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
-    const t = EN_VISIT.as('v');
-    const s = EN_VISIT_SERVICE.as('vs');
-    const p = EN_PET.as('p');
-    const rows = await this.aggregate(
-      () =>
-        select(
-          t.UNIT_ID,
-          s.SERVICE_ID,
-          p.SIZE,
-          sql`count(*)`.as('lines'),
-          sql`min(${t.ID})`.as('first_visit_id'),
-          sql`(array_agg(${s.POS} ORDER BY ${t.ID}, ${s.POS}))[1]`.as('first_position'),
-        )
-          .from(s, t, p)
-          .where(s.VISIT_ID.eq(t.ID), p.ID.eq(t.PET_ID), s.SERVICE_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria)),
-      [1, 2, 3],
-      ['1', '5', '6'],
+    const v = EN_VISIT.as('line_visit');
+    const p = EN_PET.as('line_pet');
+    const rows = await VisitServiceMapping.QUERY.aggregate(
+      {
+        groupBy: { unitId: () => v.UNIT_ID, serviceId: (s) => s.SERVICE_ID, size: () => p.SIZE },
+        measures: {
+          lines: Measure.count(),
+          // the first line in (visit, position) order, as one comparable number
+          firstLine: Measure.min((s) => sql`${v.ID}::bigint * ${inline(String(LINE_SPAN))} + ${s.POS}`),
+        },
+        where: (s, q, ctx) =>
+          q
+            .join(v, s.VISIT_ID.eq(v.ID))
+            .join(p, p.ID.eq(v.PET_ID))
+            .where(s.SERVICE_ID.isNotNull(), VisitRepositoryImpl.conditions(v, criteria, ctx)),
+        orderBy: [{ by: 'unitId' }, { by: 'firstLine' }],
+      },
+      this.options(),
     );
     return rows.map((row) => ({
-      unitId: Number(row['unit_id']),
-      serviceId: Number(row['service_id']),
-      size: String(row['size']) as VisitServiceLines['size'],
-      lines: Number(row['lines']),
-      firstVisitId: Number(row['first_visit_id']),
-      firstPosition: Number(row['first_position']),
+      unitId: Number(row.unitId),
+      serviceId: Number(row.serviceId),
+      size: String(row.size) as VisitServiceLines['size'],
+      lines: Number(row.lines),
+      firstVisitId: Math.floor(Number(row.firstLine) / LINE_SPAN),
+      firstPosition: Number(row.firstLine) % LINE_SPAN,
     }));
   }
 
   async visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
-    const t = EN_VISIT.as('v');
-    const p = EN_PET.as('p');
-    const rows = await this.aggregate(
-      () =>
-        select(p.BREED_ID, sql`count(DISTINCT ${p.ID})`.as('pets'))
-          .from(t, p)
-          .where(p.ID.eq(t.PET_ID), p.BREED_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria)),
-      [1],
-      ['1'],
+    const p = EN_PET.as('visited_pet');
+    const rows = await VisitRepositoryImpl.QUERY.aggregate(
+      {
+        groupBy: { breedId: () => p.BREED_ID },
+        measures: { pets: Measure.countDistinct(() => p.ID) },
+        where: (t, q, ctx) => q.join(p, p.ID.eq(t.PET_ID)).where(p.BREED_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria, ctx)),
+      },
+      this.options(),
     );
-    return rows.map((row) => ({ breedId: Number(row['breed_id']), pets: Number(row['pets']) }));
+    return rows.map((row) => ({ breedId: Number(row.breedId), pets: Number(row.pets) }));
   }
 
   async insert(visit: Visit): Promise<boolean> {
@@ -263,54 +243,39 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
   async delete(criteria: VisitCriteria): Promise<number> {
     // visits go by any of their fields, but not by none: empty criteria would delete the whole schedule
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Visit without any criterion');
-    const keys = () => select(EN_VISIT.ID).from(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria));
-    await this.deleteChildrenWhere(EN_VISIT_SERVICE, (t) => t.VISIT_ID, keys);
-    await this.deleteChildrenWhere(EN_VISIT_EVENT, (t) => t.VISIT_ID, keys);
-    return this.execute(deleteFrom(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria)));
+    const keys = () => select(EN_VISIT.ID).from(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext()));
+    await this.deleteChildrenWhere(EN_VISIT_SERVICE, (t) => t.VISIT_ID, keys());
+    await this.deleteChildrenWhere(EN_VISIT_EVENT, (t) => t.VISIT_ID, keys());
+    return this.execute(deleteFrom(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext())));
   }
 
   // :: The timeline
 
   /**
-   * Writes the events by position: without the old list (not fetched), rewritten; otherwise the changed positions
-   * updated (the note, when changed, in the request's language column: the other languages keep theirs), the new
-   * ones inserted and the missing ones deleted.
+   * Writes the events by position (`diffChildren`): without the old list (not fetched), rewritten; otherwise the
+   * changed positions updated (the note, when changed, in the request's language column: the other languages keep
+   * theirs), the new ones inserted and the missing ones deleted.
    */
   private async writeEvents(id: number, events: readonly VisitEvent[], before: readonly VisitEvent[] | undefined): Promise<void> {
-    if (before == null) {
-      await this.replaceChildren(
-        EN_VISIT_EVENT,
-        (t) => t.VISIT_ID,
-        id,
-        events,
-        (s, t, e) => this.setEvent(s, t, e),
-      );
-      return;
-    }
     const t = EN_VISIT_EVENT;
-    for (let i = 0; i < Math.max(events.length, before.length); i++) {
-      const position = i + 1;
-      const event = events[i];
-      const old = before[i];
-      if (event === undefined) {
-        await this.execute(deleteFrom(t).where(t.VISIT_ID.eq(id), t.POS.eq(position)));
-      } else if (old === undefined) {
-        const step = insertInto(t).set(t.VISIT_ID, id).set(t.POS, position);
-        this.setEvent(step, t, event);
-        await this.execute(step);
-      } else if (JSON.stringify(eventValue(event)) !== JSON.stringify(eventValue(old))) {
-        const step = update(t)
-          .set(t.AT, event.at ?? null)
-          .set(t.STATUS, event.status ?? null)
-          .set(t.USER_ID, event.user?.id ?? null);
-        if (event.note !== old.note) this.setTranslated(step, eventNoteOf(t), event.note ?? '', false);
-        await this.execute(step.where(t.VISIT_ID.eq(id), t.POS.eq(position)));
-      }
-    }
+    await diffChildren(this.executor, {
+      table: t,
+      ownerColumn: t.VISIT_ID,
+      ownerKey: id,
+      positionColumn: t.POS,
+      oldItems: before,
+      newItems: events,
+      changed: (event, old) => JSON.stringify(eventValue(event)) !== JSON.stringify(eventValue(old)),
+      write: (row, event, old) => {
+        if (old === undefined) return this.setEvent(row, t, event);
+        row.set(t.AT, event.at ?? null).set(t.STATUS, event.status ?? null).set(t.USER_ID, event.user?.id ?? null);
+        if (event.note !== old.note) this.setTranslated(row, eventNoteOf(t), event.note ?? '', false);
+      },
+    });
   }
 
   /** An event's columns (a note in the three languages, `noteTexts`, goes to the three columns). */
-  private setEvent(step: InsertRow, t: EnVisitEvent, event: VisitEvent): void {
+  private setEvent(step: ColumnSetter, t: EnVisitEvent, event: VisitEvent): void {
     step
       .set(t.AT, event.at ?? null)
       .set(t.STATUS, event.status ?? null)
@@ -321,13 +286,16 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
 }
 
 /** A service line's columns. */
-function setService(step: InsertRow, t: EnVisitService, item: VisitService): void {
+function setService(step: ColumnSetter, t: EnVisitService, item: VisitService): void {
   step.set(t.SERVICE_ID, item.service?.id ?? null);
 }
 
 /** The visits' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnVisit) {}
+  constructor(
+    readonly t: EnVisit,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: VisitCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

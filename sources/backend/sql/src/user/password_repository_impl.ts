@@ -15,8 +15,7 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_PASSWORD, type EnPassword } from './en_password';
 import { UserRepositoryImpl } from './user_repository_impl';
@@ -29,25 +28,25 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
     .setAlias('pw')
     .setBeanFactory(() => new Password())
     .setTableFactory((alias) => EN_PASSWORD.as(alias))
-    .setOrdering((t, criteria) => PasswordRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => PasswordRepositoryImpl.orderingOf(t, criteria, ctx))
     .addStr('hash', (t) => t.HASH)
     .lazy((qb) => qb
       .addBeanField('user', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.ID), (k) => k.addI64('id', (t) => t.ID)))
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnPassword, _criteria: unknown): SortField[] {
+  static orderingOf(t: EnPassword, _criteria: unknown, ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 
   // :: Conditions
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnPassword>): Condition {
-    return cq.criteria instanceof PasswordCriteria ? PasswordRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof PasswordCriteria ? PasswordRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnPassword, criteria: PasswordCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnPassword, criteria: PasswordCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: PasswordRepository
@@ -61,24 +60,19 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
   }
 
   count(criteria: PasswordCriteria): Promise<number> {
-    return this.countWhere(EN_PASSWORD, (t) => PasswordRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(PasswordRepositoryImpl.QUERY, (t, ctx) => PasswordRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: PasswordCriteria, offset = 0, limit = 0): Promise<Password[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: PasswordCriteria, offset = 0, limit = 0): Promise<Password[]> {
     const projection = criteria?.projection ?? this.newProjection();
-    const rows = await this.fetchBeans(PasswordRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => PasswordRepositoryImpl.conditions(x, criteria),
-        (x) => PasswordRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      PasswordRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => PasswordRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => PasswordRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(password: Password): Promise<boolean> {
@@ -105,13 +99,16 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
 
   async delete(criteria: PasswordCriteria): Promise<number> {
     if (criteria == null || !criteria.userId().isSet()) throw new InvalidRequestException('delete of Password without the key (userId)');
-    return this.execute(deleteFrom(EN_PASSWORD).where(PasswordRepositoryImpl.conditions(EN_PASSWORD, criteria)));
+    return this.execute(deleteFrom(EN_PASSWORD).where(PasswordRepositoryImpl.conditions(EN_PASSWORD, criteria, this.queryContext())));
   }
 }
 
 /** The passwords' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnPassword) {}
+  constructor(
+    readonly t: EnPassword,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: PasswordCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

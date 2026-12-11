@@ -121,7 +121,7 @@ describe('VisitRepository', () => {
     expect(visit.events!.every((e) => !!e.user?.name)).toBe(true);
   });
 
-  it("the services' conditions filter a visit's services (the collection carries a ServiceCriteria); relations back from the child rows", async () => {
+  it("the services' conditions filter a visit's services (the line's relation carries a ServiceCriteria); relations back from the child rows", async () => {
     const { repo } = await openRepo();
     const rich = await richVisit(repo);
     const lines = (await repo.visits.fetchById(rich.id!, {
@@ -132,7 +132,7 @@ describe('VisitRepository', () => {
     const only = async (criteria: ServiceCriteria) =>
       (await repo.visits.fetchById(rich.id!, {
         id: PV.i64,
-        services: PV.singletonList({ position: PV.i32, service: { id: PV.i64 } }, criteria),
+        services: PV.singletonList({ position: PV.i32, service: PV.filtered({ id: PV.i64 }, criteria) }),
       }))!.services!.map((s) => s.position);
     // the lines whose service matches: by category and by key
     expect(await only(new ServiceCriteria().category().eq(category))).toEqual(lines.filter((s) => s.service!.category === category).map((s) => s.position));

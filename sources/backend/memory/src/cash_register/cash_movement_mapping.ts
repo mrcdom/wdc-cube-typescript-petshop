@@ -5,7 +5,7 @@
  * its own; read through the register's projection, written by `CashRegisterRepositoryImpl` in cascade). The note is
  * translatable.
  */
-import { CashMovement, type ChildRow } from 'petshop-backend-domain';
+import { CASH_MOVEMENT_KINDS, CashMovement, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { MemoryScope } from '../base/memory_scope';

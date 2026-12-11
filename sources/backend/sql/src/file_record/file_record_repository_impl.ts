@@ -16,8 +16,7 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_FILE_RECORD, SQ_FILE_RECORD, type EnFileRecord } from './en_file_record';
@@ -31,7 +30,7 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
     .setAlias('f')
     .setBeanFactory(() => new FileRecord())
     .setTableFactory((alias) => EN_FILE_RECORD.as(alias))
-    .setOrdering((t, criteria) => FileRecordRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => FileRecordRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',        (t) => t.ID)
     .addStr('name',      (t) => t.NAME)
     .addStr('type',      (t) => t.TYPE)
@@ -42,18 +41,18 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnFileRecord, _criteria: unknown): SortField[] {
+  static orderingOf(t: EnFileRecord, _criteria: unknown, ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 
   // :: Conditions (also for the mappings that filter a collection of files)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnFileRecord>): Condition {
-    return cq.criteria instanceof FileRecordCriteria ? FileRecordRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof FileRecordCriteria ? FileRecordRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnFileRecord, criteria: FileRecordCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnFileRecord, criteria: FileRecordCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: FileRecordRepository
@@ -67,24 +66,19 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
   }
 
   count(criteria: FileRecordCriteria): Promise<number> {
-    return this.countWhere(EN_FILE_RECORD, (t) => FileRecordRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(FileRecordRepositoryImpl.QUERY, (t, ctx) => FileRecordRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: FileRecordCriteria, offset = 0, limit = 0): Promise<FileRecord[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: FileRecordCriteria, offset = 0, limit = 0): Promise<FileRecord[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(FileRecordRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => FileRecordRepositoryImpl.conditions(x, criteria),
-        (x) => FileRecordRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      FileRecordRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => FileRecordRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => FileRecordRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(file: FileRecord): Promise<boolean> {
@@ -132,13 +126,16 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
 
   async delete(criteria: FileRecordCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of FileRecord without any criterion');
-    return this.execute(deleteFrom(EN_FILE_RECORD).where(FileRecordRepositoryImpl.conditions(EN_FILE_RECORD, criteria)));
+    return this.execute(deleteFrom(EN_FILE_RECORD).where(FileRecordRepositoryImpl.conditions(EN_FILE_RECORD, criteria, this.queryContext())));
   }
 }
 
 /** The files' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnFileRecord) {}
+  constructor(
+    readonly t: EnFileRecord,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: FileRecordCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

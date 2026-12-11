@@ -16,8 +16,7 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { EN_VACCINE, SQ_VACCINE, type EnVaccine } from './en_vaccine';
@@ -32,7 +31,7 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
     .setAlias('va')
     .setBeanFactory(() => new Vaccine())
     .setTableFactory((alias) => EN_VACCINE.as(alias))
-    .setOrdering((t, criteria) => VaccineRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => VaccineRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',    (t) => t.ID)
     .addStr('name',  (t, ctx) => translated(nameOf(t), ctx))
     .addStr('date',  (t) => isoDate(t.DATE))
@@ -43,7 +42,7 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
     .build();
 
   /** `MOST_RECENT_FIRST`: by date, most recent first; none: by key. Ties by key. */
-  static orderingOf(t: EnVaccine, criteria: unknown): SortField[] {
+  static orderingOf(t: EnVaccine, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof VaccineCriteria && criteria.orderBy === VaccineOrderBy.MOST_RECENT_FIRST) return [t.DATE.desc(), t.ID.asc()];
     if (criteria instanceof VaccineCriteria && criteria.orderBy) throw new InvalidRequestException(`vaccines: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
@@ -52,11 +51,11 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
   // :: Conditions (also for the mappings that filter a collection of vaccines: a pet's)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnVaccine>): Condition {
-    return cq.criteria instanceof VaccineCriteria ? VaccineRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof VaccineCriteria ? VaccineRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnVaccine, criteria: VaccineCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnVaccine, criteria: VaccineCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: VaccineRepository
@@ -70,24 +69,19 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
   }
 
   count(criteria: VaccineCriteria): Promise<number> {
-    return this.countWhere(EN_VACCINE, (t) => VaccineRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(VaccineRepositoryImpl.QUERY, (t, ctx) => VaccineRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: VaccineCriteria, offset = 0, limit = 0): Promise<Vaccine[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: VaccineCriteria, offset = 0, limit = 0): Promise<Vaccine[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(VaccineRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => VaccineRepositoryImpl.conditions(x, criteria),
-        (x) => VaccineRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      VaccineRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => VaccineRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => VaccineRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(vaccine: Vaccine): Promise<boolean> {
@@ -135,13 +129,16 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
 
   async delete(criteria: VaccineCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Vaccine without any criterion');
-    return this.execute(deleteFrom(EN_VACCINE).where(VaccineRepositoryImpl.conditions(EN_VACCINE, criteria)));
+    return this.execute(deleteFrom(EN_VACCINE).where(VaccineRepositoryImpl.conditions(EN_VACCINE, criteria, this.queryContext())));
   }
 }
 
 /** The vaccines' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnVaccine) {}
+  constructor(
+    readonly t: EnVaccine,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: VaccineCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

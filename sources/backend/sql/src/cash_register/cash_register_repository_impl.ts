@@ -5,22 +5,7 @@
  */
 import { CashRegister, CashRegisterCriteria, CashRegisterOrderBy, CashRegisterRepository, type CashMovement } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  sql,
-  update,
-  type Condition,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_SALE } from '../sale/en_sale';
 import { SaleRepositoryImpl } from '../sale/sale_repository_impl';
@@ -42,7 +27,7 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
     .setAlias('cr')
     .setBeanFactory(() => new CashRegister())
     .setTableFactory((alias) => EN_CASH_REGISTER.as(alias))
-    .setOrdering((t, criteria) => CashRegisterRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => CashRegisterRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => CashRegisterRepositoryImpl.checkProjection(projection))
     .addI64('id',         (t) => t.ID)
     .addStr('date',       (t) => isoDate(t.DATE))
@@ -67,7 +52,7 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
   }
 
   /** The provisioned ordering (`CashRegisterOrderBy`), with the key as tie-breaker; none: by key. */
-  static orderingOf(t: EnCashRegister, criteria: unknown): SortField[] {
+  static orderingOf(t: EnCashRegister, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof CashRegisterCriteria) || !criteria.orderBy) return [t.ID.asc()];
     if (criteria.orderBy === CashRegisterOrderBy.MOST_RECENT_FIRST) return [t.DATE.desc(), t.ID.asc()];
     throw new InvalidRequestException(`cash registers: unknown order: ${criteria.orderBy}`);
@@ -76,11 +61,11 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
   // :: Conditions (also for the mappings that filter a collection of cash registers)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnCashRegister>): Condition {
-    return cq.criteria instanceof CashRegisterCriteria ? CashRegisterRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof CashRegisterCriteria ? CashRegisterRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnCashRegister, criteria: CashRegisterCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnCashRegister, criteria: CashRegisterCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: CashRegisterRepository
@@ -94,24 +79,19 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
   }
 
   count(criteria: CashRegisterCriteria): Promise<number> {
-    return this.countWhere(EN_CASH_REGISTER, (t) => CashRegisterRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(CashRegisterRepositoryImpl.QUERY, (t, ctx) => CashRegisterRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: CashRegisterCriteria, offset = 0, limit = 0): Promise<CashRegister[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: CashRegisterCriteria, offset = 0, limit = 0): Promise<CashRegister[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(CashRegisterRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => CashRegisterRepositoryImpl.conditions(x, criteria),
-        (x) => CashRegisterRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      CashRegisterRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => CashRegisterRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => CashRegisterRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(register: CashRegister): Promise<boolean> {
@@ -167,47 +147,39 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
   async delete(criteria: CashRegisterCriteria): Promise<number> {
     // cash registers go by any of their fields, but not by none: empty criteria would delete every register
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of CashRegister without any criterion');
-    const keys = () => select(EN_CASH_REGISTER.ID).from(EN_CASH_REGISTER).where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria));
+    const keys = () => select(EN_CASH_REGISTER.ID).from(EN_CASH_REGISTER).where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria, this.queryContext()));
     // a register with sales stays: the sales point to it
-    const withSales = await this.countWhere(EN_SALE, (s) => s.CASH_ID.in(keys()));
+    const withSales = await this.countWhere(SaleRepositoryImpl.QUERY, (s) => s.CASH_ID.in(keys()));
     if (withSales > 0) throw new InvalidRequestException('delete of CashRegister with sales');
-    await this.deleteChildrenWhere(EN_CASH_MOVEMENT, (t) => t.CASH_REGISTER_ID, keys);
-    return this.execute(deleteFrom(EN_CASH_REGISTER).where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria)));
+    await this.deleteChildrenWhere(EN_CASH_MOVEMENT, (t) => t.CASH_REGISTER_ID, keys());
+    return this.execute(deleteFrom(EN_CASH_REGISTER).where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria, this.queryContext())));
   }
 
   /**
-   * Writes the movements against the ones stored (`before`, by position): a new position is inserted (the note also in
-   * the default column), a changed one updated (the note in the language's column only), the positions beyond the list
-   * deleted. Without the stored list, the movements are rewritten.
+   * Writes the movements against the ones stored (`before`, by position: `diffChildren`): a new position is inserted
+   * (the note also in the default column), a changed one updated (the note in the language's column only), the
+   * positions beyond the list deleted. Without the stored list, the movements are rewritten.
    */
   async #writeMovements(id: number, items: readonly CashMovement[], before: readonly CashMovement[] | undefined): Promise<void> {
     const t = EN_CASH_MOVEMENT;
-    if (before == null) {
-      await this.replaceChildren(t, (x) => x.CASH_REGISTER_ID, id, items, this.#setMovement(true));
-      return;
-    }
-    for (const [index, item] of items.entries()) {
-      const old = before[index];
-      const position = index + 1;
-      if (!old) {
-        const step = insertInto(t).set(t.CASH_REGISTER_ID, id).set(t.POS, position);
-        this.#setMovement(true)(step, t, item);
-        await this.execute(step);
-        continue;
-      }
-      if (JSON.stringify(movementOf(item)) === JSON.stringify(movementOf(old))) continue;
-      const step = update(t)
-        .set(t.KIND, item.kind ?? null)
-        .set(t.AMOUNT, item.amount ?? null)
-        .set(t.AT, item.at ?? null);
-      if (item.note !== old.note) this.setTranslated(step, noteOf(t), item.note ?? '', false);
-      await this.execute(step.where(t.CASH_REGISTER_ID.eq(id).and(t.POS.eq(position))));
-    }
-    if (before.length > items.length) await this.execute(deleteFrom(t).where(t.CASH_REGISTER_ID.eq(id).and(t.POS.gt(items.length))));
+    await diffChildren(this.executor, {
+      table: t,
+      ownerColumn: t.CASH_REGISTER_ID,
+      ownerKey: id,
+      positionColumn: t.POS,
+      oldItems: before,
+      newItems: items,
+      changed: (item, old) => JSON.stringify(movementOf(item)) !== JSON.stringify(movementOf(old)),
+      write: (row, item, old) => {
+        if (old === undefined) return this.#setMovement(true)(row, t, item);
+        row.set(t.KIND, item.kind ?? null).set(t.AMOUNT, item.amount ?? null).set(t.AT, item.at ?? null);
+        if (item.note !== old.note) this.setTranslated(row, noteOf(t), item.note ?? '', false);
+      },
+    });
   }
 
   /** A movement's columns (`inserting`: the note also goes to the default column). */
-  #setMovement(inserting: boolean): (step: InsertRow, t: EnCashMovement, movement: CashMovement) => void {
+  #setMovement(inserting: boolean): (step: ColumnSetter, t: EnCashMovement, movement: CashMovement) => void {
     return (step, t, movement) => {
       step
         .set(t.KIND, movement.kind ?? null)
@@ -220,7 +192,10 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
 
 /** The cash registers' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnCashRegister) {}
+  constructor(
+    readonly t: EnCashRegister,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: CashRegisterCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

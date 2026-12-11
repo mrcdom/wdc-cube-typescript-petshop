@@ -16,13 +16,11 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_UNIT, SQ_UNIT, type EnUnit } from './en_unit';
 
 const changed = Repository.changed;
-const { json, jsonText } = SqlRepositoryBase;
 
 export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, number> implements UnitRepository {
   // prettier-ignore
@@ -30,31 +28,31 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     .setAlias('u')
     .setBeanFactory(() => new Unit())
     .setTableFactory((alias) => EN_UNIT.as(alias))
-    .setOrdering((t, criteria) => UnitRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => UnitRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',          (t) => t.ID)
     .addStr('name',        (t) => t.NAME)
     .addStr('city',        (t) => t.CITY)
     .addStr('state',       (t) => t.STATE)
     .addF64('lat',         (t) => t.LAT)
     .addF64('long',        (t) => t.LONG)
-    .addStr('hours',       (b) => (b.hours == null ? undefined : '[]'), (b, v) => (b.hours = json(v)), (t) => jsonText(t.HOURS))
-    .addStr('holidays',    (b) => (b.holidays == null ? undefined : '[]'), (b, v) => (b.holidays = json(v)), (t) => jsonText(t.HOLIDAYS))
+    .addJson('hours',       (t) => t.HOURS)
+    .addJson('holidays',    (t) => t.HOLIDAYS)
     .addI32('monthlyGoal', (t) => t.MONTHLY_GOAL)
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnUnit, _criteria: unknown): SortField[] {
+  static orderingOf(t: EnUnit, _criteria: unknown, ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 
   // :: Conditions (also for the mappings that filter a collection of units)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnUnit>): Condition {
-    return cq.criteria instanceof UnitCriteria ? UnitRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof UnitCriteria ? UnitRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnUnit, criteria: UnitCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnUnit, criteria: UnitCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: UnitRepository
@@ -68,24 +66,19 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
   }
 
   count(criteria: UnitCriteria): Promise<number> {
-    return this.countWhere(EN_UNIT, (t) => UnitRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(UnitRepositoryImpl.QUERY, (t, ctx) => UnitRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: UnitCriteria, offset = 0, limit = 0): Promise<Unit[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: UnitCriteria, offset = 0, limit = 0): Promise<Unit[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(UnitRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => UnitRepositoryImpl.conditions(x, criteria),
-        (x) => UnitRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      UnitRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => UnitRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => UnitRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(unit: Unit): Promise<boolean> {
@@ -148,13 +141,16 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
 
   async delete(criteria: UnitCriteria): Promise<number> {
     if (criteria == null || !criteria.unitId().isSet()) throw new InvalidRequestException('delete of Unit without the key (unitId)');
-    return this.execute(deleteFrom(EN_UNIT).where(UnitRepositoryImpl.conditions(EN_UNIT, criteria)));
+    return this.execute(deleteFrom(EN_UNIT).where(UnitRepositoryImpl.conditions(EN_UNIT, criteria, this.queryContext())));
   }
 }
 
 /** The units' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnUnit) {}
+  constructor(
+    readonly t: EnUnit,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: UnitCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

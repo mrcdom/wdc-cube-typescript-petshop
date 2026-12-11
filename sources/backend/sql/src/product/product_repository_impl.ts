@@ -19,8 +19,7 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
 import { EN_STOCK_LEVEL } from '../stock_level/en_stock_level';
@@ -29,7 +28,7 @@ import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { EN_PRODUCT, SQ_PRODUCT, type EnProduct } from './en_product';
 
 const changed = Repository.changed;
-const { json, jsonText, translated } = SqlRepositoryBase;
+const { translated } = SqlRepositoryBase;
 const nameOf = (t: EnProduct): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 const lineOf = (t: EnProduct): TranslatedColumns => [t.LINE, t.LINE_PT, t.LINE_IT];
 
@@ -39,13 +38,13 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     .setAlias('pr')
     .setBeanFactory(() => new Product())
     .setTableFactory((alias) => EN_PRODUCT.as(alias))
-    .setOrdering((t, criteria) => ProductRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => ProductRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',     (t) => t.ID)
     .addStr('sku',    (t) => t.SKU)
     .addStr('ean',    (t) => t.EAN)
     .addStr('name',   (t, ctx) => translated(nameOf(t), ctx))
     .addStr('line',   (t, ctx) => translated(lineOf(t), ctx))
-    .addStr('tags',   (b) => (b.tags == null ? undefined : '[]'), (b, v) => (b.tags = json(v)), (t) => jsonText(t.TAGS))
+    .addJson('tags',   (t) => t.TAGS)
     .addI32('price',  (t) => t.PRICE)
     .addI32('cost',   (t) => t.COST)
     .addBit('active', (t) => t.ACTIVE)
@@ -56,7 +55,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnProduct, criteria: unknown): SortField[] {
+  static orderingOf(t: EnProduct, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof ProductCriteria && criteria.orderBy) throw new InvalidRequestException(`products: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }
@@ -64,11 +63,11 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   // :: Conditions (also for the mappings that filter a collection of products: a category's, a supplier's)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnProduct>): Condition {
-    return cq.criteria instanceof ProductCriteria ? ProductRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof ProductCriteria ? ProductRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnProduct, criteria: ProductCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnProduct, criteria: ProductCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: ProductRepository
@@ -82,24 +81,19 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   }
 
   count(criteria: ProductCriteria): Promise<number> {
-    return this.countWhere(EN_PRODUCT, (t) => ProductRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(ProductRepositoryImpl.QUERY, (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(ProductRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => ProductRepositoryImpl.conditions(x, criteria),
-        (x) => ProductRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      ProductRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => ProductRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(product: Product): Promise<boolean> {
@@ -173,17 +167,20 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     // products go by any of their fields, but not by none: empty criteria would delete every product
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Product without any criterion');
     // a product with stock levels stays (the stock is deleted first, by the stock subject)
-    const keys = () => select(EN_PRODUCT.ID).from(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria));
-    const statement = this.render(() => selectOne().from(EN_STOCK_LEVEL).where(EN_STOCK_LEVEL.PRODUCT_ID.in(keys())).limit(1));
-    if ((await this.executor.query(statement.sql, statement.params)).rows.length > 0)
+    const keys = () => select(EN_PRODUCT.ID).from(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria, this.queryContext()));
+    const withStock = await selectOne().from(EN_STOCK_LEVEL).where(EN_STOCK_LEVEL.PRODUCT_ID.in(keys())).limit(1).fetch(this.executor);
+    if (withStock.length > 0)
       throw new InvalidRequestException('delete of a Product with stock levels');
-    return this.execute(deleteFrom(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria)));
+    return this.execute(deleteFrom(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria, this.queryContext())));
   }
 }
 
 /** The products' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnProduct) {}
+  constructor(
+    readonly t: EnProduct,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: ProductCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();
@@ -195,7 +192,7 @@ class ApplyConditions {
       CriterionTranslator.translate(t.SKU, criteria.sku()),
       CriterionTranslator.translate(t.EAN, criteria.ean()),
       // the name in the request's language (as it reads)
-      criteria.name().isSet() ? CriterionTranslator.translate(translated(nameOf(t)), criteria.name()) : null,
+      criteria.name().isSet() ? CriterionTranslator.translate(translated(nameOf(t), this.ctx), criteria.name()) : null,
       CriterionTranslator.translate(t.ACTIVE, criteria.active()),
       CriterionTranslator.anyOf(criteria.anyOf() as ProductCriteria[], (group) => this.apply(group)),
     ]);

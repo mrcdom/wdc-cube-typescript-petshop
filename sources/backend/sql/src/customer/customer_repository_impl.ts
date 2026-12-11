@@ -3,24 +3,9 @@
  *
  * The customers over SQL, with their phones (child table, in cascade) and the derived situation and pet count.
  */
-import { Customer, CustomerCriteria, CustomerRepository, customerOrderTerms, customerSituationDay, type CustomerPhone } from 'petshop-backend-domain';
+import { CUSTOMER_SITUATION_VALUES, Customer, CustomerCriteria, CustomerRepository, customerOrderTerms, customerSituationDay, type CustomerPhone } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  update,
-  type Condition,
-  type Field,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -44,7 +29,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     .setAlias('c')
     .setBeanFactory(() => new Customer())
     .setTableFactory((alias) => EN_CUSTOMER.as(alias))
-    .setOrdering((t, criteria) => CustomerRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => CustomerRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => CustomerRepositoryImpl.checkProjection(projection))
     .addI64('id',        (t) => t.ID)
     .addStr('name',      (t) => t.NAME)
@@ -79,7 +64,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
    * The requested ordering (`CustomerCriteria.orderBy`: `CUSTOMER_ORDER_FIELDS` terms, `situation:asc,balance:desc`),
    * always with the key as tie-breaker; none: by key. Ordering by the situation needs the criteria's reference day.
    */
-  static orderingOf(t: EnCustomer, criteria: unknown): SortField[] {
+  static orderingOf(t: EnCustomer, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof CustomerCriteria) || !criteria.orderBy) return [t.ID.asc()];
     const fields = customerOrderTerms(criteria.orderBy).map(({ field, desc }) => {
       const expr: Field<unknown> =
@@ -98,11 +83,11 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
   // :: Conditions (also for the mappings that filter a collection of customers)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnCustomer>): Condition {
-    return cq.criteria instanceof CustomerCriteria ? CustomerRepositoryImpl.conditions(cq.child, cq.criteria) : noCondition();
+    return cq.criteria instanceof CustomerCriteria ? CustomerRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnCustomer, criteria: CustomerCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnCustomer, criteria: CustomerCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: CustomerRepository
@@ -116,14 +101,14 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
   }
 
   count(criteria: CustomerCriteria): Promise<number> {
-    return this.countWhere(CustomerRepositoryImpl.QUERY, (t) => CustomerRepositoryImpl.conditions(t, criteria), criteria?.situationDay);
+    return this.countWhere(CustomerRepositoryImpl.QUERY, (t) => CustomerRepositoryImpl.conditions(t, criteria, this.queryContext()), criteria?.situationDay);
   }
 
   fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
     return this.fetchWhere(
       CustomerRepositoryImpl.QUERY,
       SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection()),
-      (t) => CustomerRepositoryImpl.conditions(t, criteria),
+      (t) => CustomerRepositoryImpl.conditions(t, criteria, this.queryContext()),
       (t) => CustomerRepositoryImpl.orderingOf(t, criteria),
       offset,
       limit,
@@ -209,7 +194,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
   async delete(criteria: CustomerCriteria): Promise<number> {
     // customers go by any of their fields, but not by none: empty criteria would delete every customer
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Customer without any criterion');
-    const where = () => CustomerRepositoryImpl.conditions(EN_CUSTOMER, criteria);
+    const where = () => CustomerRepositoryImpl.conditions(EN_CUSTOMER, criteria, this.queryContext());
     await this.deleteChildrenWhere(
       EN_CUSTOMER_PHONE,
       (t) => t.CUSTOMER_ID,
@@ -220,13 +205,16 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
 }
 
 /** A phone's columns. */
-function setPhone(step: InsertRow, t: EnCustomerPhone, phone: CustomerPhone): void {
+function setPhone(step: ColumnSetter, t: EnCustomerPhone, phone: CustomerPhone): void {
   step.set(t.PHONE, phone.phone ?? null);
 }
 
 /** The customers' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnCustomer) {}
+  constructor(
+    readonly t: EnCustomer,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: CustomerCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

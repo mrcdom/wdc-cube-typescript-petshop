@@ -3,23 +3,9 @@
  *
  * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
  */
-import { Pet, PetCriteria, PetRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
+import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  CriterionTranslator,
-  deleteFrom,
-  insertInto,
-  JsonQueryBuilder,
-  nextval,
-  noCondition,
-  select,
-  update,
-  type Condition,
-  type Insert,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
@@ -52,7 +38,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     .setAlias('p')
     .setBeanFactory(() => new Pet())
     .setTableFactory((alias) => EN_PET.as(alias))
-    .setOrdering((t, criteria) => PetRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => PetRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',        (t) => t.ID)
     .addStr('name',      (t) => t.NAME)
     .addEnm('size',      PET_SIZES, (t) => t.SIZE)
@@ -75,7 +61,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnPet, criteria: unknown): SortField[] {
+  static orderingOf(t: EnPet, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof PetCriteria && criteria.orderBy) throw new InvalidRequestException(`pets: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }
@@ -83,11 +69,11 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
   // :: Conditions (also for the mappings that filter a collection of pets: a customer's)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnPet>): Condition {
-    return cq.criteria instanceof PetCriteria ? PetRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof PetCriteria ? PetRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnPet, criteria: PetCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnPet, criteria: PetCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: PetRepository
@@ -101,24 +87,19 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
   }
 
   count(criteria: PetCriteria): Promise<number> {
-    return this.countWhere(EN_PET, (t) => PetRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(PetRepositoryImpl.QUERY, (t, ctx) => PetRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(PetRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => PetRepositoryImpl.conditions(x, criteria),
-        (x) => PetRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      PetRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => PetRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => PetRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(pet: Pet): Promise<boolean> {
@@ -221,26 +202,29 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
   async delete(criteria: PetCriteria): Promise<number> {
     // pets go by any of their fields, but not by none: empty criteria would delete every pet
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Pet without any criterion');
-    const keys = () => select(EN_PET.ID).from(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria));
-    await this.deleteChildrenWhere(EN_PET_WEIGHT, (t) => t.PET_ID, keys);
-    await this.deleteChildrenWhere(EN_PET_PHOTO, (t) => t.PET_ID, keys);
-    return this.execute(deleteFrom(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria)));
+    const keys = () => select(EN_PET.ID).from(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria, this.queryContext()));
+    await this.deleteChildrenWhere(EN_PET_WEIGHT, (t) => t.PET_ID, keys());
+    await this.deleteChildrenWhere(EN_PET_PHOTO, (t) => t.PET_ID, keys());
+    return this.execute(deleteFrom(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria, this.queryContext())));
   }
 }
 
 /** A weighing's columns. */
-function setWeight(step: InsertRow, t: EnPetWeight, weight: PetWeight): void {
+function setWeight(step: ColumnSetter, t: EnPetWeight, weight: PetWeight): void {
   step.set(t.DATE, weight.date ?? null).set(t.GRAMS, weight.grams ?? null);
 }
 
 /** A photo's columns. */
-function setPhoto(step: InsertRow, t: EnPetPhoto, photo: PetPhoto): void {
+function setPhoto(step: ColumnSetter, t: EnPetPhoto, photo: PetPhoto): void {
   step.set(t.FILE_ID, photo.file?.id ?? null);
 }
 
 /** The pets' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnPet) {}
+  constructor(
+    readonly t: EnPet,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: PetCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();

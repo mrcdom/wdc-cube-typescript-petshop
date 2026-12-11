@@ -15,8 +15,7 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import { EN_SPECIES, type EnSpecies } from './en_species';
@@ -32,7 +31,7 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     .setAlias('sp')
     .setBeanFactory(() => new Species())
     .setTableFactory((alias) => EN_SPECIES.as(alias))
-    .setOrdering((t, criteria) => SpeciesRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => SpeciesRepositoryImpl.orderingOf(t, criteria, ctx))
     .addStr('id',   (t) => t.ID)
     .addStr('name', (t, ctx) => translated(nameOf(t), ctx))
     .lazy((qb) => qb
@@ -40,18 +39,18 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     .build();
 
   /** No ordering provisioned: the insertion order (`pos`). */
-  static orderingOf(t: EnSpecies, _criteria: unknown): SortField[] {
+  static orderingOf(t: EnSpecies, _criteria: unknown, ctx?: QueryContext): SortField[] {
     return [t.POS.asc()];
   }
 
   // :: Conditions (also for the mappings that filter a collection of species)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnSpecies>): Condition {
-    return cq.criteria instanceof SpeciesCriteria ? SpeciesRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof SpeciesCriteria ? SpeciesRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnSpecies, criteria: SpeciesCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnSpecies, criteria: SpeciesCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: SpeciesRepository
@@ -65,24 +64,19 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
   }
 
   count(criteria: SpeciesCriteria): Promise<number> {
-    return this.countWhere(EN_SPECIES, (t) => SpeciesRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(SpeciesRepositoryImpl.QUERY, (t, ctx) => SpeciesRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: SpeciesCriteria, offset = 0, limit = 0): Promise<Species[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: SpeciesCriteria, offset = 0, limit = 0): Promise<Species[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection(), PV.str);
-    const rows = await this.fetchBeans(SpeciesRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => SpeciesRepositoryImpl.conditions(x, criteria),
-        (x) => SpeciesRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      SpeciesRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => SpeciesRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => SpeciesRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(species: Species): Promise<boolean> {
@@ -106,19 +100,22 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
 
   async delete(criteria: SpeciesCriteria): Promise<number> {
     if (criteria == null || !criteria.speciesId().isSet()) throw new InvalidRequestException('delete of Species without the key (speciesId)');
-    return this.execute(deleteFrom(EN_SPECIES).where(SpeciesRepositoryImpl.conditions(EN_SPECIES, criteria)));
+    return this.execute(deleteFrom(EN_SPECIES).where(SpeciesRepositoryImpl.conditions(EN_SPECIES, criteria, this.queryContext())));
   }
 }
 
 /** The species' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnSpecies) {}
+  constructor(
+    readonly t: EnSpecies,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: SpeciesCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();
     return CriterionTranslator.and([
       CriterionTranslator.translate(this.t.ID, criteria.speciesId()),
-      CriterionTranslator.translate(translated(nameOf(this.t)), criteria.name()),
+      CriterionTranslator.translate(translated(nameOf(this.t), this.ctx), criteria.name()),
       CriterionTranslator.anyOf(criteria.anyOf() as SpeciesCriteria[], (group) => this.apply(group)),
     ]);
   }

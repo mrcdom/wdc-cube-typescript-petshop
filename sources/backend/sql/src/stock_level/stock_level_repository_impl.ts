@@ -5,25 +5,8 @@
  */
 import { StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey, type StockTotals } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import {
-  condition,
-  CriterionTranslator,
-  deleteFrom,
-  exists,
-  insertInto,
-  JsonQueryBuilder,
-  noCondition,
-  select,
-  selectOne,
-  sql,
-  update,
-  type Condition,
-  type JsonChildQueryBuilder,
-  type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+import { condition, CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, Measure, noCondition, select, selectOne, sql, update, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
-import { EN_PRODUCT } from '../product/en_product';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { EN_STOCK_LEVEL, type EnStockLevel } from './en_stock_level';
@@ -37,7 +20,7 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     .setAlias('sl')
     .setBeanFactory(() => new StockLevel())
     .setTableFactory((alias) => EN_STOCK_LEVEL.as(alias))
-    .setOrdering((t, criteria) => StockLevelRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => StockLevelRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => StockLevelRepositoryImpl.checkProjection(projection))
     .addI32('quantity', (t) => t.QUANTITY)
     .addI32('minimum',  (t) => t.MINIMUM)
@@ -55,18 +38,18 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
   }
 
   /** No ordering provisioned: by key (product, then unit). */
-  static orderingOf(t: EnStockLevel, _criteria: unknown): SortField[] {
+  static orderingOf(t: EnStockLevel, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.PRODUCT_ID.asc(), t.UNIT_ID.asc()];
   }
 
   // :: Conditions (also for the mappings that filter a collection of levels: a product's)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnStockLevel>): Condition {
-    return cq.criteria instanceof StockLevelCriteria ? StockLevelRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof StockLevelCriteria ? StockLevelRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnStockLevel, criteria: StockLevelCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnStockLevel, criteria: StockLevelCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: StockLevelRepository
@@ -80,45 +63,35 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
   }
 
   count(criteria: StockLevelCriteria): Promise<number> {
-    return this.countWhere(EN_STOCK_LEVEL, (t) => StockLevelRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(StockLevelRepositoryImpl.QUERY, (t, ctx) => StockLevelRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  /**
-   * The slice is cut over the composite key, as `slice` does over a single one: the subquery reads only the key
-   * (filtered, ordered, `LIMIT`/`OFFSET`) and the projection is computed for the rows that stay.
-   */
-  async fetch(criteria: StockLevelCriteria, offset = 0, limit = 0): Promise<StockLevel[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
-    const projection = criteria?.projection ?? this.newProjection();
-    const rows = await this.fetchBeans(StockLevelRepositoryImpl.QUERY, projection, (t, q) => {
-      const k = t.as(`${t.qualifier}_key`);
-      const keys = select(k.PRODUCT_ID, k.UNIT_ID)
-        .from(k)
-        .where(StockLevelRepositoryImpl.conditions(k, criteria))
-        .orderBy(StockLevelRepositoryImpl.orderingOf(k, criteria))
-        .limit(queryLimit);
-      if (offset > 0) keys.offset(offset);
-      q.where(condition`(${t.PRODUCT_ID}, ${t.UNIT_ID}) IN (${keys})`);
-      q.orderBy(StockLevelRepositoryImpl.orderingOf(t, criteria));
-    });
-    return RowCap.fetched(limit, rows);
+  /** The slice is cut over the composite key (product, unit) by the library: only the rows that stay are projected. */
+  fetch(criteria: StockLevelCriteria, offset = 0, limit = 0): Promise<StockLevel[]> {
+    return this.fetchWhere(
+      StockLevelRepositoryImpl.QUERY,
+      criteria?.projection ?? this.newProjection(),
+      (t, ctx) => StockLevelRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => StockLevelRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
+    );
   }
 
   async totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]> {
-    const t = EN_STOCK_LEVEL.as('sl');
-    const rows = await this.aggregate(
-      () =>
-        select(t.PRODUCT_ID, sql`sum(${t.QUANTITY})`.as('quantity'), sql`sum(${t.MINIMUM})`.as('minimum'), sql`sum(greatest(${t.QUANTITY}, 0))`.as('positive'))
-          .from(t)
-          .where(StockLevelRepositoryImpl.conditions(t, criteria)),
-      [1],
-      ['1'],
+    const rows = await StockLevelRepositoryImpl.QUERY.aggregate(
+      {
+        groupBy: { productId: (t) => t.PRODUCT_ID },
+        measures: { quantity: Measure.sum('quantity'), minimum: Measure.sum('minimum'), positive: Measure.sum((t) => sql`greatest(${t.QUANTITY}, 0)`) },
+        where: (t, q, ctx) => q.where(StockLevelRepositoryImpl.conditions(t, criteria, ctx)),
+      },
+      this.options(),
     );
     return rows.map((row) => ({
-      productId: Number(row['product_id']),
-      quantity: Number(row['quantity']),
-      minimum: Number(row['minimum']),
-      positive: Number(row['positive']),
+      productId: Number(row.productId),
+      quantity: Number(row.quantity),
+      minimum: Number(row.minimum),
+      positive: Number(row.positive),
     }));
   }
 
@@ -162,7 +135,7 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
 
   async delete(criteria: StockLevelCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of StockLevel without any criterion');
-    return this.execute(deleteFrom(EN_STOCK_LEVEL).where(StockLevelRepositoryImpl.conditions(EN_STOCK_LEVEL, criteria)));
+    return this.execute(deleteFrom(EN_STOCK_LEVEL).where(StockLevelRepositoryImpl.conditions(EN_STOCK_LEVEL, criteria, this.queryContext())));
   }
 
   /** The key of a level (`product.id` × `unit.id`): both required. */
@@ -176,7 +149,10 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
 
 /** The stock levels' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnStockLevel) {}
+  constructor(
+    readonly t: EnStockLevel,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: StockLevelCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();
@@ -187,16 +163,8 @@ class ApplyConditions {
       CriterionTranslator.translate(t.QUANTITY, criteria.quantity()),
       CriterionTranslator.translate(t.EXPIRES, criteria.expires()),
       CriterionTranslator.translate(sql<boolean>`(${t.QUANTITY} <= 0 OR ${t.QUANTITY} < ${t.MINIMUM})`, criteria.alert()),
-      this.ofCategory(criteria),
       CriterionTranslator.anyOf(criteria.anyOf() as StockLevelCriteria[], (group) => this.apply(group)),
     ]);
   }
 
-  /** The product's category: the products are another table, with an alias of its own (no query context makes one). */
-  private ofCategory(criteria: StockLevelCriteria): Condition | null {
-    if (!criteria.categoryId().isSet()) return null;
-    const p = EN_PRODUCT.as('product_of_stock_level');
-    const onCategory = CriterionTranslator.translate(p.CATEGORY_ID, criteria.categoryId());
-    return onCategory === null ? null : exists(selectOne().from(p).where(p.ID.eq(this.t.PRODUCT_ID), onCategory));
-  }
 }

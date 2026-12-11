@@ -3,8 +3,7 @@
  *
  * The sales in memory, with their items and payments (child tables, in cascade) and the derived item count.
  */
-import {
-  Sale,
+import { SALE_STATUSES, Sale,
   SaleCriteria,
   SaleOrderBy,
   SaleRepository,
@@ -13,8 +12,7 @@ import {
   type SaleItem,
   type SalePayment,
   type SalePaymentTotals,
-  type SaleProductTotals,
-} from 'petshop-backend-domain';
+  type SaleProductTotals, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
 import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';

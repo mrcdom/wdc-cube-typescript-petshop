@@ -18,14 +18,13 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField,
-} from 'wdc-framework-sql';
+  type SortField, type QueryContext } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_VISIT_SERVICE } from '../visit/en_visit_service';
 import { EN_SERVICE, SQ_SERVICE, type EnService } from './en_service';
 
 const changed = Repository.changed;
-const { json, jsonText, translated } = SqlRepositoryBase;
+const { translated } = SqlRepositoryBase;
 const nameOf = (t: EnService): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 
 export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCriteria, number> implements ServiceRepository {
@@ -34,17 +33,17 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
     .setAlias('sv')
     .setBeanFactory(() => new Service())
     .setTableFactory((alias) => EN_SERVICE.as(alias))
-    .setOrdering((t, criteria) => ServiceRepositoryImpl.orderingOf(t, criteria))
+    .setOrdering((t, criteria, ctx) => ServiceRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',       (t) => t.ID)
     .addStr('category', (t) => t.CATEGORY)
     .addStr('name',     (t, ctx) => translated(nameOf(t), ctx))
     .addI32('minutes',  (t) => t.MINUTES)
-    .addStr('prices',   (b) => (b.prices == null ? undefined : '{}'), (b, v) => (b.prices = json<NonNullable<Service['prices']>>(v)), (t) => jsonText(t.PRICES))
+    .addJson('prices',  (t) => t.PRICES)
     .addStr('color',    (t) => t.COLOR)
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnService, criteria: unknown): SortField[] {
+  static orderingOf(t: EnService, criteria: unknown, ctx?: QueryContext): SortField[] {
     if (criteria instanceof ServiceCriteria && criteria.orderBy) throw new InvalidRequestException(`services: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }
@@ -52,11 +51,11 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
   // :: Conditions (also for the mappings that filter a collection of services: a visit's)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnService>): Condition {
-    return cq.criteria instanceof ServiceCriteria ? ServiceRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof ServiceCriteria ? ServiceRepositoryImpl.conditions(cq.child, cq.criteria, cq.ctx) : noCondition();
   }
 
-  static conditions(t: EnService, criteria: ServiceCriteria | null | undefined): Condition {
-    return new ApplyConditions(t).apply(criteria);
+  static conditions(t: EnService, criteria: ServiceCriteria | null | undefined, ctx: QueryContext): Condition {
+    return new ApplyConditions(t, ctx).apply(criteria);
   }
 
   // :: ServiceRepository
@@ -70,24 +69,19 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
   }
 
   count(criteria: ServiceCriteria): Promise<number> {
-    return this.countWhere(EN_SERVICE, (t) => ServiceRepositoryImpl.conditions(t, criteria));
+    return this.countWhere(ServiceRepositoryImpl.QUERY, (t, ctx) => ServiceRepositoryImpl.conditions(t, criteria, ctx));
   }
 
-  async fetch(criteria: ServiceCriteria, offset = 0, limit = 0): Promise<Service[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
+  fetch(criteria: ServiceCriteria, offset = 0, limit = 0): Promise<Service[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(ServiceRepositoryImpl.QUERY, projection, (t, q) =>
-      this.slice(
-        t,
-        q,
-        (x) => x.ID,
-        (x) => ServiceRepositoryImpl.conditions(x, criteria),
-        (x) => ServiceRepositoryImpl.orderingOf(x, criteria),
-        offset,
-        queryLimit,
-      ),
+    return this.fetchWhere(
+      ServiceRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => ServiceRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => ServiceRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(service: Service): Promise<boolean> {
@@ -137,17 +131,20 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Service without any criterion');
     // a service some visit uses stays (the visit would lose its line)
     const vs = EN_VISIT_SERVICE.as('vs_of_service');
-    const inUse = await this.countWhere(EN_SERVICE, (t) =>
-      CriterionTranslator.and([ServiceRepositoryImpl.conditions(t, criteria), exists(selectOne().from(vs).where(vs.SERVICE_ID.eq(t.ID)))]),
+    const inUse = await this.countWhere(ServiceRepositoryImpl.QUERY, (t, ctx) =>
+      CriterionTranslator.and([ServiceRepositoryImpl.conditions(t, criteria, ctx), exists(selectOne().from(vs).where(vs.SERVICE_ID.eq(t.ID)))]),
     );
     if (inUse > 0) throw new InvalidRequestException('delete of Service used by a visit');
-    return this.execute(deleteFrom(EN_SERVICE).where(ServiceRepositoryImpl.conditions(EN_SERVICE, criteria)));
+    return this.execute(deleteFrom(EN_SERVICE).where(ServiceRepositoryImpl.conditions(EN_SERVICE, criteria, this.queryContext())));
   }
 }
 
 /** The services' criteria → conditions over a table instance. */
 class ApplyConditions {
-  constructor(readonly t: EnService) {}
+  constructor(
+    readonly t: EnService,
+    readonly ctx: QueryContext,
+  ) {}
 
   apply(criteria: ServiceCriteria | null | undefined): Condition {
     if (criteria == null) return noCondition();
