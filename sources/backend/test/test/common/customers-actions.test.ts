@@ -63,11 +63,7 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 describe('customers via actions', () => {
   it('lists, creates (201), updates, reads, pets, history and deletes (204); errors with reason', async () => {
     const ana = await signIn('ana');
-    const { page } = await new CustomerQuery()
-      .search('silva')
-      .size(25)
-      .sort([{ field: 'name', desc: true }])
-      .run(ana);
+    const { page } = await new CustomerQuery({ search: 'silva', size: 25, sort: [{ field: 'name', desc: true }] }).run(ana);
     expect(page).toMatchObject({ page: 0, size: 25 });
     expect(page.items.length).toBeGreaterThan(0);
     expect([...page.items].map((r) => r.name)).toEqual([...page.items].map((r) => r.name).sort((a, b) => b.localeCompare(a, 'pt-BR')));
@@ -82,37 +78,37 @@ describe('customers via actions', () => {
       marketing: false,
       unitId: 1,
     };
-    const created = await new CustomerCreate().fields(fields).run(ana);
+    const created = await new CustomerCreate({ fields }).run(ana);
     expect(created.status).toBe(201);
     expect(created.customer).toMatchObject({ name: 'Actions Customer', cpf: '52998224725', petCount: 0 });
-    const taken = await failureOf(new CustomerCreate().fields(fields).run(ana));
+    const taken = await failureOf(new CustomerCreate({ fields }).run(ana));
     expect(taken.is(CustomerCreate.Errors.CpfTaken)).toBe(true);
     expect(taken.reason).toBe('customers.cpf_taken');
-    expect((await failureOf(new CustomerCreate().fields({ ...fields, cpf: '111.111.111-11' }).run(ana))).is(CustomerCreate.Errors.Invalid)).toBe(true);
+    expect((await failureOf(new CustomerCreate({ fields: { ...fields, cpf: '111.111.111-11' } }).run(ana))).is(CustomerCreate.Errors.Invalid)).toBe(true);
     const id = created.customer.id;
-    expect((await new CustomerUpdate().id(id).fields({ email: 'customer@example.com' }).run(ana)).customer.email).toBe('customer@example.com');
-    expect((await new CustomerGet().id(id).run(ana)).customer.email).toBe('customer@example.com');
-    expect((await new CustomerPetQuery().id(id).run(ana)).pets).toEqual([]);
-    expect((await new CustomerHistoryGet().id(id).run(ana)).history).toEqual({ visits: [], sales: [] });
-    expect((await new CustomerDelete().id(id).run(ana)).status).toBe(204);
-    const missing = await failureOf(new CustomerGet().id(id).run(ana));
+    expect((await new CustomerUpdate({ id, fields: { email: 'customer@example.com' } }).run(ana)).customer.email).toBe('customer@example.com');
+    expect((await new CustomerGet({ id }).run(ana)).customer.email).toBe('customer@example.com');
+    expect((await new CustomerPetQuery({ id }).run(ana)).pets).toEqual([]);
+    expect((await new CustomerHistoryGet({ id }).run(ana)).history).toEqual({ visits: [], sales: [] });
+    expect((await new CustomerDelete({ id }).run(ana)).status).toBe(204);
+    const missing = await failureOf(new CustomerGet({ id }).run(ana));
     expect(missing.is(CustomerGet.Errors.NotFound)).toBe(true);
     expect(missing.is(RestErrors.NotFound)).toBe(true);
     expect(missing.reason).toBe('customers.customer_not_found');
     // customer 1 has history: it cannot be deleted
-    const inUse = await failureOf(new CustomerDelete().id(1).run(ana));
+    const inUse = await failureOf(new CustomerDelete({ id: 1 }).run(ana));
     expect(inUse.is(CustomerDelete.Errors.InUse)).toBe(true);
     expect(inUse.reason).toBe('customers.customer_in_use');
     // profile without access
     const davi = await signIn('davi');
-    expect((await failureOf(new CustomerDelete().id(1).run(davi))).is(RestErrors.Forbidden)).toBe(true);
+    expect((await failureOf(new CustomerDelete({ id: 1 }).run(davi))).is(RestErrors.Forbidden)).toBe(true);
   });
 
   it('CEP: known address; unknown, 404 with reason (message in the session language)', async () => {
     const ana = await signIn('ana', 'en-US');
-    const { address } = await new CepGet().cep('01310100').run(ana);
+    const { address } = await new CepGet({ cep: '01310100' }).run(ana);
     expect(address).toMatchObject({ cep: '01310100' });
-    const unknown = await failureOf(new CepGet().cep('00000000').run(ana));
+    const unknown = await failureOf(new CepGet({ cep: '00000000' }).run(ana));
     expect(unknown.is(CepGet.Errors.NotFound)).toBe(true);
     expect(unknown.reason).toBe('customers.cep_not_found');
     expect(unknown.message).not.toMatch(/não/);
@@ -197,7 +193,7 @@ describe('pets via actions', () => {
   it('a pet with visits cannot be deleted: 409 with reason', async () => {
     const ana = await signIn('ana');
     // a pet of customer 1 with a visit (customer 1 has history)
-    const { history } = await new CustomerHistoryGet().id(1).run(ana);
+    const { history } = await new CustomerHistoryGet({ id: 1 }).run(ana);
     const visit = history.visits[0] as { petId: number } | undefined;
     expect(visit).toBeDefined();
     const inUse = await failureOf(new PetDelete().id(visit!.petId).run(ana));

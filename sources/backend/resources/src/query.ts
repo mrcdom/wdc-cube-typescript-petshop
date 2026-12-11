@@ -15,6 +15,9 @@ export type SortValue = string | number | boolean | null | undefined;
 /** Sortable fields of a resource: name in the API → value getter. */
 export type Sortable<T> = Record<string, (record: T) => SortValue>;
 
+/** The getters of exactly the fields the API accepts in `sort` (the action's list). */
+export type SortableFields<T, F extends readonly string[]> = Record<F[number], (record: T) => SortValue>;
+
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
 
 /** Reads `sort`; a field outside the list or a wrong shape = 400. */

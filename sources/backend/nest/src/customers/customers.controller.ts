@@ -3,7 +3,7 @@
  *
  * `/customers` (subject `customers`; see `customers.module.ts`).
  */
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import { CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate } from 'petshop-shared-api';
 import {
   CustomerCreateResource,
@@ -16,50 +16,49 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
-import { IdPipe } from '../pipes';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('customers')
 export class CustomersController {
   @Get()
   @Action(CustomerQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
-    return execute(withQuery(new CustomerQueryResource(deps), query), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerQueryResource(deps), session, input);
   }
 
   @Get(':id')
   @Action(CustomerGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new CustomerGetResource(deps).id(id), session);
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerGetResource(deps), session, input);
   }
 
   @Post()
   @Action(CustomerCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new CustomerCreateResource(deps).fields(body as CustomerCreate.Fields), session);
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerCreateResource(deps), session, input);
   }
 
   @Put(':id')
   @Action(CustomerUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new CustomerUpdateResource(deps).id(id).fields(body as CustomerUpdate.Fields), session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerUpdateResource(deps), session, input);
   }
 
   @Delete(':id')
   @Action(CustomerDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new CustomerDeleteResource(deps).id(id), session);
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerDeleteResource(deps), session, input);
   }
 
   @Get(':id/pets')
   @Action(CustomerPetQuery)
-  pets(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new CustomerPetQueryResource(deps).id(id), session);
+  pets(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerPetQueryResource(deps), session, input);
   }
 
   @Get(':id/history')
   @Action(CustomerHistoryGet)
-  history(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new CustomerHistoryGetResource(deps).id(id), session);
+  history(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CustomerHistoryGetResource(deps), session, input);
   }
 }

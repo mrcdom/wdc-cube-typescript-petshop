@@ -5,7 +5,7 @@
  */
 import { CustomerPetQuery } from 'petshop-shared-api';
 import { PetCriteria } from 'petshop-backend-domain';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import { petRows } from '../shared-data';
 import { findCustomer } from './customer_mapping';
 import type { ServerSession } from '../../rest/server-session';
@@ -17,7 +17,7 @@ export class CustomerPetQueryResource extends CustomerPetQuery {
 
   override async run(_session: ServerSession): Promise<CustomerPetQuery.Outcome> {
     const caller = { repo: this.deps.repo };
-    const customer = await findCustomer(caller, pathId(this.pathParams['id']));
+    const customer = await findCustomer(caller, this.id);
     return this.outcome({ pets: await petRows(caller.repo, new PetCriteria().customerId().eq(customer.id!)) });
   }
 }

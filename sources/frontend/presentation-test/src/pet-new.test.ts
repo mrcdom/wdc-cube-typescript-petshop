@@ -122,7 +122,7 @@ describe('register pet', () => {
     await data.onSave();
     await drain(h);
     expect(h.history.token).toMatch(/^\/store\/pets\/detail\?peb=cat&pfa=\d+&pfb=photos$/);
-    expect((await new CustomerPetQuery().id(options[0]!.id).run(apiSession())).pets.some((pet) => pet.name === 'Mingau')).toBe(true);
+    expect((await new CustomerPetQuery({ id: options[0]!.id }).run(apiSession())).pets.some((pet) => pet.name === 'Mingau')).toBe(true);
     h.release();
   });
 

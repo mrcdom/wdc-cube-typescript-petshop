@@ -82,10 +82,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
       this.afterCommit(() => {
         const token = this.begin(customerId);
         return this.deliver(
-          new CustomerGet()
-            .id(customerId)
-            .run(apiSession())
-            .then((o) => o.customer),
+          new CustomerGet({ id: customerId }).run(apiSession()).then((o) => o.customer),
           (loaded) => this.apply(token, loaded),
           (caught) => this.fail(token, caught),
         );
@@ -131,7 +128,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     const pets = this.tabs().get('pets') as CustomerPetsTabPresenter | undefined;
     await pets?.refresh();
     const id = this.scope.customer;
-    if (id !== undefined) this.showCustomer((await new CustomerGet().id(id).run(apiSession())).customer);
+    if (id !== undefined) this.showCustomer((await new CustomerGet({ id }).run(apiSession())).customer);
   }
 
   // :: Actions
@@ -162,7 +159,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     if (id === undefined) return;
     const token = this.begin(id);
     try {
-      this.apply(token, (await new CustomerGet().id(id).run(apiSession())).customer);
+      this.apply(token, (await new CustomerGet({ id }).run(apiSession())).customer);
     } catch (caught) {
       this.fail(token, caught);
     }

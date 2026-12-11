@@ -217,14 +217,14 @@ describe('customer registration', () => {
     expect(detail.name).toBe('Helena Duarte Teste');
     expect(detail.tabBody).toBeInstanceOf(CustomerPetsTabScope);
     const id = Number(/cfa=(\d+)/.exec(h.history.token)![1]);
-    const saved = (await new CustomerGet().id(id).run(apiSession())).customer;
+    const saved = (await new CustomerGet({ id }).run(apiSession())).customer;
     expect(saved.address).toBe(`${form.address!.street}, 1500, apto 42 — ${form.address!.district}`);
     expect(saved.marketing).toBe(true);
     h.release();
   });
 
   it("CPF already registered: the server's refusal stays in the form, no alert", async () => {
-    const existing = (await new CustomerQuery().page(0).size(25).run(apiSession())).page.items[0]!;
+    const existing = (await new CustomerQuery({ page: 0, size: 25 }).run(apiSession())).page.items[0]!;
     const h = await startWithApi('/store/customers/list/new', server);
     const form = (h.scope.dialog as CustomerNewScope).form!;
     form.onSyncName('Outro Nome');

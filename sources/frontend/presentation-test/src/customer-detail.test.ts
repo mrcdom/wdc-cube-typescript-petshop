@@ -93,7 +93,7 @@ describe('customer record', () => {
     await form.onSave();
     await drain(h);
     expect(form.dirty).toBe(false);
-    const saved = (await new CustomerGet().id(12).run(apiSession())).customer;
+    const saved = (await new CustomerGet({ id: 12 }).run(apiSession())).customer;
     expect(
       saved.address
         .split(' — ')[0]!
@@ -165,8 +165,8 @@ describe('customer record', () => {
     server = useInProcessApi(true);
     const created = await (async () => {
       await server.signIn();
-      const outcome = await new CustomerCreate()
-        .fields({
+      const outcome = await new CustomerCreate({
+        fields: {
           name: 'Tutor Para Excluir',
           cpf: cpfFrom('111444777'),
           phones: ['11999990000'],
@@ -175,8 +175,8 @@ describe('customer record', () => {
           address: '',
           referredBy: null,
           marketing: false,
-        })
-        .run(apiSession());
+        },
+      }).run(apiSession());
       return outcome.customer;
     })();
     const h = await startWithApi(`/store/customers/detail/delete?cla=excluir&cfa=${created.id}`, server);

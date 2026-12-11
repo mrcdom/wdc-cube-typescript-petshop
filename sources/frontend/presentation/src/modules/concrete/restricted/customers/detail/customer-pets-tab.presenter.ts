@@ -47,10 +47,7 @@ export class CustomerPetsTabPresenter
     this.afterCommit(() => {
       const token = this.begin(customerId);
       return this.deliver(
-        new CustomerPetQuery()
-          .id(customerId)
-          .run(apiSession())
-          .then((o) => o.pets),
+        new CustomerPetQuery({ id: customerId }).run(apiSession()).then((o) => o.pets),
         (rows) => this.apply(token, rows),
         (caught) => this.fail(token, caught),
       );
@@ -71,7 +68,7 @@ export class CustomerPetsTabPresenter
     if (customerId === undefined) return;
     const token = this.begin(customerId);
     try {
-      this.apply(token, (await new CustomerPetQuery().id(customerId).run(apiSession())).pets);
+      this.apply(token, (await new CustomerPetQuery({ id: customerId }).run(apiSession())).pets);
     } catch (caught) {
       this.fail(token, caught);
     }

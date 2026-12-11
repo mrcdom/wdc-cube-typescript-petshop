@@ -167,12 +167,13 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
   // :: Loading
 
   private query(where: CustomersWhere): Promise<Page<CustomerRow>> {
-    return new CustomerQuery()
-      .search(where.search || undefined)
-      .situation(where.status)
-      .page(Math.max(0, where.page - 1))
-      .size(CUSTOMER_PAGE_SIZE)
-      .sort(customerSortToApi(where.sort as SortTerm[]))
+    return new CustomerQuery({
+      search: where.search || undefined,
+      situation: where.status,
+      page: Math.max(0, where.page - 1),
+      size: CUSTOMER_PAGE_SIZE,
+      sort: customerSortToApi(where.sort as SortTerm[]),
+    })
       .run(apiSession())
       .then((o) => o.page);
   }

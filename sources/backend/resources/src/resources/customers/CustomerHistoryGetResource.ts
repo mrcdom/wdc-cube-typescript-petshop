@@ -5,7 +5,7 @@
  */
 import { CustomerHistoryGet } from 'petshop-shared-api';
 import { SaleCriteria, SaleOrderBy, VisitCriteria } from 'petshop-backend-domain';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import { petIdsOf } from '../pets/pet_mapping';
 import { saleRowOf, saleRowProjection, visitRows } from '../shared-data';
 import { findCustomer } from './customer_mapping';
@@ -20,7 +20,7 @@ export class CustomerHistoryGetResource extends CustomerHistoryGet {
   override async run(_session: ServerSession): Promise<CustomerHistoryGet.Outcome> {
     const caller = { repo: this.deps.repo };
     const { repo } = caller;
-    const customer = await findCustomer(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
+    const customer = await findCustomer(caller, this.id, { id: ProjectionValues.INSTANCE.i64 });
     const customerId = customer.id!;
     // the pets' visits (one query), most recent first; ties in the pets' order, then by key
     const pets = await petIdsOf(caller, customerId);

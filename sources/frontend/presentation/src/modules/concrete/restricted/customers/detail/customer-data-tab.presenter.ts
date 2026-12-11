@@ -48,7 +48,7 @@ export class CustomerDataTabPresenter extends CustomerForm implements CustomerTa
     form.saving = true;
     form.error = undefined;
     try {
-      const saved = (await new CustomerUpdate().id(row.id).fields(this.read()).run(apiSession())).customer;
+      const saved = (await new CustomerUpdate({ id: row.id, fields: this.read() }).run(apiSession())).customer;
       form.dirty = false;
       this.row = saved;
       this.detail.showCustomer(saved); // the header and the other tabs follow

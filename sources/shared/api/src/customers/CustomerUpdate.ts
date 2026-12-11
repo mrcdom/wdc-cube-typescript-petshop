@@ -4,37 +4,28 @@
  * `PUT /customers/:id` — changes a customer (absent fields stay as they are).
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CustomerErrors, type CustomerFields, type CustomerRow } from './customer_types';
 
 /** Changes a customer. */
-export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome> {
+export class CustomerUpdate extends RestAction<CustomerUpdate.Outcome, CustomerUpdate> {
   static override readonly route: RestRoute = {
     method: 'PUT',
     path: '/customers/:id',
   };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
+  static override readonly reply: Reply<CustomerUpdate.Outcome> = Reply.body('customer');
 
+  // prettier-ignore
   /** The customer. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The fields to change (replaces the body). */
-  fields(fields: CustomerUpdate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CustomerUpdate.Outcome {
-    return this.decoded(reply, { customer: reply.body as CustomerRow });
-  }
-
-  override encode(outcome: CustomerUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.customer };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The fields to change. */
+  @body(object)   fields!: CustomerUpdate.Fields;
 }
 
 export namespace CustomerUpdate {

@@ -187,7 +187,7 @@ export function serve(visits: VisitRow[]) {
     api,
     ...api,
     customer: mockAction(CustomerGet, (action) => {
-      if (Number(action.pathParams['id']) !== CUSTOMER.id) throw new ApiError(404, { code: 'not_found', message: 'Tutor não encontrado.' });
+      if (action.id !== CUSTOMER.id) throw new ApiError(404, { code: 'not_found', message: 'Tutor não encontrado.' });
       return { customer: CUSTOMER as CustomerRow };
     }),
     petsOf: mockAction(CustomerPetQuery, () => ({ pets: PETS as PetRow[] })),

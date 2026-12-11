@@ -64,7 +64,7 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
     form.saving = true;
     form.error = undefined;
     try {
-      const created = (await new CustomerCreate().fields(this.form.read()).run(apiSession())).customer;
+      const created = (await new CustomerCreate({ fields: this.form.read() }).run(apiSession())).customer;
       form.dirty = false;
       const keys = new CustomerDetailKeys(this.app);
       keys.customer = created.id;

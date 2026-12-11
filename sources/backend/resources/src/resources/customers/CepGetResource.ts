@@ -14,7 +14,7 @@ export class CepGetResource extends CepGet {
   }
 
   override async run(_session: ServerSession): Promise<CepGet.Outcome> {
-    const address = cepInfo(String(this.pathParams['cep'] ?? ''));
+    const address = cepInfo(String(this.cep ?? ''));
     if (!address) throw fail(CepGet.Errors.NotFound, 'notFound.cep');
     return this.outcome({ address });
   }

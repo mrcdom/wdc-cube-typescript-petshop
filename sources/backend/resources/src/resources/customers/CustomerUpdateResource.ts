@@ -5,7 +5,7 @@
  * record's fields that changed (the phones rewritten only when they did).
  */
 import { CustomerUpdate } from 'petshop-shared-api';
-import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import { customerBeanOf, customerOf, customerRecordProjection, customerRow } from '../shared-data';
 import { findCustomer, readCustomer, today } from './customer_mapping';
 import type { ServerSession } from '../../rest/server-session';
@@ -17,9 +17,9 @@ export class CustomerUpdateResource extends CustomerUpdate {
 
   override async run(session: ServerSession): Promise<CustomerUpdate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const current = await findCustomer(caller, pathId(this.pathParams['id']));
+    const current = await findCustomer(caller, this.id);
     const record = customerOf(current);
-    const fields = await readCustomer(caller, objectBody(this.body), record);
+    const fields = await readCustomer(caller, this.fields, record);
     await caller.repo.customers.update(customerBeanOf({ ...record, ...fields }), current, customerRecordProjection());
     return this.outcome({ customer: (await customerRow(caller.repo, record.id, today(caller)))! });
   }

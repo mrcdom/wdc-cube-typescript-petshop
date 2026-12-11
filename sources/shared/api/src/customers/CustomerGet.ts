@@ -4,29 +4,23 @@
  * `GET /customers/:id` — a customer (the row, with the pet count and the situation).
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { CustomerErrors, type CustomerRow } from './customer_types';
 
 /** A customer. */
-export class CustomerGet extends RestAction<CustomerGet.Outcome> {
+export class CustomerGet extends RestAction<CustomerGet.Outcome, CustomerGet> {
   static override readonly route: RestRoute = {
     method: 'GET',
     path: '/customers/:id',
   };
+  static override readonly reply: Reply<CustomerGet.Outcome> = Reply.body('customer');
 
+  // prettier-ignore
   /** The customer. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CustomerGet.Outcome {
-    return this.decoded(reply, { customer: reply.body as CustomerRow });
-  }
-
-  override encode(outcome: CustomerGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.customer };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace CustomerGet {

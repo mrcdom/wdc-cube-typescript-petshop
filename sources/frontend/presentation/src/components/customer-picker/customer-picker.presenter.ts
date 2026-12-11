@@ -86,13 +86,7 @@ export class CustomerPickerPresenter extends ChildPresenter<IChildOwner, Custome
   private async find(text: string, exclude: number | undefined): Promise<CustomerOption[]> {
     const query = text.trim();
     if (query.length < 2) return [];
-    const rows = (
-      await new CustomerQuery()
-        .search(query)
-        .size(25)
-        .sort([{ field: 'name', desc: false }])
-        .run(apiSession())
-    ).page.items;
+    const rows = (await new CustomerQuery({ search: query, size: 25, sort: [{ field: 'name', desc: false }] }).run(apiSession())).page.items;
     const found = rows.filter((row) => row.id !== exclude).map((row) => ({ id: row.id, label: customerOptionLabel(row) }));
     for (const option of found) this.labels.set(option.id, option.label);
     return found;

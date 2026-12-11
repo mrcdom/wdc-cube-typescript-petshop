@@ -13,13 +13,13 @@
  *   (unit and situation in the repository) come with only the fields the search and the order read, are sorted and
  *   paged here, and the page's rows come in one more query.
  */
-import { CustomerQuery } from 'petshop-shared-api';
+import { CUSTOMER_SORT_FIELDS, CustomerQuery, PAGE_SIZES } from 'petshop-shared-api';
 import type { CustomerRow, SortTerm } from 'petshop-shared-api';
-import { CUSTOMER_ORDER_FIELDS, CUSTOMER_SITUATIONS, Customer, CustomerCriteria, customerOrderBy, fetchAll } from 'petshop-backend-domain';
+import { CUSTOMER_ORDER_FIELDS, Customer, CustomerCriteria, customerOrderBy, fetchAll } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { normalize } from 'petshop-backend-domain/util/text';
-import { readSortParam, sortBy, textFilter, type Sortable } from '../../query';
-import { pageWithin, queryChoice, queryId, queryPaging, queryText } from '../../rest/params';
+import { sortBy, textFilter, type SortableFields } from '../../query';
+import { pageWithin } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { customerRowOf, customerRowProjection, customerRowsOf } from '../shared-data';
@@ -30,7 +30,7 @@ const PV = ProjectionValues.INSTANCE;
 /** What the search and the order read of a customer (the row's fields that were asked for). */
 type SortRow = Pick<CustomerRow, 'id'> & Partial<CustomerRow>;
 
-const CUSTOMER_SORT: Sortable<SortRow> = {
+const CUSTOMER_SORT: SortableFields<SortRow, typeof CUSTOMER_SORT_FIELDS> = {
   id: (r) => r.id,
   name: (r) => r.name,
   cpf: (r) => r.cpf,
@@ -63,13 +63,13 @@ export class CustomerQueryResource extends CustomerQuery {
 
   override async run(_session: ServerSession): Promise<CustomerQuery.Outcome> {
     const { repo } = this.deps;
-    const query = this.queryParams;
-    const situation = queryChoice(query, 'situation', CUSTOMER_SITUATIONS);
-    const unitId = queryId(query, 'unit');
-    const search = textFilter<SortRow>(queryText(query, 'q'), (c) => `${c.name} ${c.cpf} ${c.email} ${(c.phones ?? []).join(' ')}`);
-    const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(CUSTOMER_SORT));
+    const situation = this.situation;
+    const unitId = this.unit;
+    const search = textFilter<SortRow>(this.search, (c) => `${c.name} ${c.cpf} ${c.email} ${(c.phones ?? []).join(' ')}`);
+    const terms = this.sort;
     const order = terms.length ? terms : DEFAULT_ORDER;
-    const { size, requested } = queryPaging(query);
+    const size = this.size ?? PAGE_SIZES[0];
+    const requested = this.page ?? 0;
     const day = today({ repo });
     // prettier-ignore
     const criteria = () => new CustomerCriteria()
@@ -90,7 +90,7 @@ export class CustomerQueryResource extends CustomerQuery {
 
     // every filtered customer, with only what the search and the order read; then the page's rows. The phones (digits
     // only) are read only when a searched word is a number: a word with a letter never matches inside a phone
-    const words = normalize(queryText(query, 'q') ?? '')
+    const words = normalize(this.search ?? '')
       .split(' ')
       .filter(Boolean);
     const searched = search ? ['name', 'cpf', 'email', ...(words.some((w) => /^\d+$/.test(w)) ? ['phones'] : [])] : [];

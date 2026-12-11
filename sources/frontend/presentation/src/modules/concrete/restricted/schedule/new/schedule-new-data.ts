@@ -34,13 +34,7 @@ export interface NewVisitFetched {
 export class ScheduleNewData {
   /** Up to 25 customers by name, document or phone, by name. */
   async searchCustomers(search: string): Promise<CustomerHit[]> {
-    return (
-      await new CustomerQuery()
-        .search(search)
-        .size(25)
-        .sort([{ field: 'name', desc: false }])
-        .run(apiSession())
-    ).page.items;
+    return (await new CustomerQuery({ search, size: 25, sort: [{ field: 'name', desc: false }] }).run(apiSession())).page.items;
   }
 
   /** Fetches what is missing in parallel; a nonexistent customer comes without `info`, pets that fail come empty. */
@@ -52,15 +46,13 @@ export class ScheduleNewData {
         ? Promise.all([new ServiceQuery().run(apiSession()).then((o) => o.services), new ServiceCategoryQuery().run(apiSession()).then((o) => o.categories)])
         : undefined,
       customer !== undefined
-        ? new CustomerGet()
-            .id(customer)
+        ? new CustomerGet({ id: customer })
             .run(apiSession())
             .then((o): CustomerHit => o.customer)
             .catch((caught: unknown) => (caught instanceof ApiError && caught.status === 404 ? undefined : Promise.reject(caught)))
         : undefined,
       customer !== undefined
-        ? new CustomerPetQuery()
-            .id(customer)
+        ? new CustomerPetQuery({ id: customer })
             .run(apiSession())
             .then((o): PetHit[] => o.pets)
             .catch(() => [] as PetHit[])

@@ -156,7 +156,7 @@ export class PetDataTabPresenter extends ChildPresenter<PetRecordPresenter, PetD
   private async fetchCustomerLabel(): Promise<void> {
     const id = this.scope.customerId;
     if (id === undefined) return;
-    const row = (await new CustomerGet().id(id).run(apiSession())).customer;
+    const row = (await new CustomerGet({ id }).run(apiSession())).customer;
     if (this.scope.customerId === id) this.scope.customerLabel = customerOptionLabel(row);
   }
 

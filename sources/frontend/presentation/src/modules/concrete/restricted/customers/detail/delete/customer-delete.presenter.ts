@@ -65,7 +65,7 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
     this.scope.deleting = true;
     this.scope.error = undefined;
     try {
-      await new CustomerDelete().id(id).run(apiSession());
+      await new CustomerDelete({ id }).run(apiSession());
       // the concept's list comes back with its filters and fetches again (it is another presenter)
       await new CustomerListKeys(this.app).flip();
     } catch (caught) {

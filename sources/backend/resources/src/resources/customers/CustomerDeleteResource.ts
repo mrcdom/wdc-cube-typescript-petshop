@@ -6,7 +6,7 @@
 import { CustomerDelete } from 'petshop-shared-api';
 import { CustomerCriteria, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import { petIdsOf, removePet } from '../pets/pet_mapping';
 import { findCustomer } from './customer_mapping';
 import type { ServerSession } from '../../rest/server-session';
@@ -19,7 +19,7 @@ export class CustomerDeleteResource extends CustomerDelete {
   override async run(_session: ServerSession): Promise<CustomerDelete.Outcome> {
     const caller = { repo: this.deps.repo };
     const { repo } = caller;
-    const customer = await findCustomer(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
+    const customer = await findCustomer(caller, this.id, { id: ProjectionValues.INSTANCE.i64 });
     const customerId = customer.id!;
     const pets = await petIdsOf(caller, customerId);
     // prettier-ignore

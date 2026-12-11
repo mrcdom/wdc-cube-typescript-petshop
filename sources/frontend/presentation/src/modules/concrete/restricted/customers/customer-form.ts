@@ -127,7 +127,7 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
   private async loadReferrerLabel(): Promise<void> {
     const id = this.referredBy;
     if (id === null) return;
-    const row = (await new CustomerGet().id(id).run(apiSession())).customer;
+    const row = (await new CustomerGet({ id }).run(apiSession())).customer;
     if (this.referredBy === id) this.referrer.show(id, customerOptionLabel(row));
   }
 }

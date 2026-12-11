@@ -80,10 +80,7 @@ export class CustomerHistoryTabPresenter
     this.afterCommit(() => {
       const token = this.begin(customerId);
       return this.deliver(
-        new CustomerHistoryGet()
-          .id(customerId)
-          .run(apiSession())
-          .then((o) => o.history),
+        new CustomerHistoryGet({ id: customerId }).run(apiSession()).then((o) => o.history),
         (history) => this.apply(token, history),
         (caught) => this.fail(token, caught),
       );
@@ -108,7 +105,7 @@ export class CustomerHistoryTabPresenter
     if (customerId === undefined) return;
     const token = this.begin(customerId);
     try {
-      this.apply(token, (await new CustomerHistoryGet().id(customerId).run(apiSession())).history);
+      this.apply(token, (await new CustomerHistoryGet({ id: customerId }).run(apiSession())).history);
     } catch (caught) {
       this.fail(token, caught);
     }

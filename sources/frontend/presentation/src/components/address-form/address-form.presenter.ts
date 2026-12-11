@@ -165,7 +165,7 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
     const token = ++this.pending;
     this.scope.looking = true;
     try {
-      const found = (await new CepGet().cep(cep).run(apiSession())).address;
+      const found = (await new CepGet({ cep }).run(apiSession())).address;
       if (token !== this.pending) return;
       this.scope.city = found.city;
       this.scope.state = found.state;
