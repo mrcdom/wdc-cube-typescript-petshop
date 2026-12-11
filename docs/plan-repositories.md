@@ -827,6 +827,12 @@ the writes on PostgreSQL the mean of three such pairs):
   the count and the slice (≈1.4 ms each on PostgreSQL), against ≈0.4 ms for the stored totals. Storing per unit would
   be the levels themselves; left as is.
 
+Verification: `pnpm clean && pnpm typecheck` (0); `pnpm test` twice (128 files, 872 tests); with PostgreSQL 19 (180
+files, 1149 tests); `pnpm build`; Docker (`docker compose down -v && up -d --build`, healthy; migration 4 applied):
+the products screen filtered by "with alert" (542 at São Paulo), a stock movement in of 50 on a product with 1, the
+list showing 51 and the alert count 541, every product's totals equal to its levels' sums, and the demo journal with
+the level and the movement only.
+
 ## Final structure
 
 - `backend/domain`: per subject (`customer/`...) the bean, its criteria, the repository interface with its defaults
