@@ -122,7 +122,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
     if (!taxonomy || !breed) {
       this.scope.focusName = '';
       this.scope.facts = [];
-      this.scope.centerId = 'raiz';
+      this.scope.centerId = 'root';
       return;
     }
     const species = taxonomy.species.find((s) => s.id === breed.speciesId);
@@ -163,5 +163,5 @@ function treeOf(taxonomy: Taxonomy): TaxonNode {
     });
     return { id: `s:${s.id}`, code: 10000 + index, name: s.name, pets: s.petCount, kind: 'species', children: groups };
   });
-  return { id: 'raiz', code: 0, name: t('breeds.root'), pets: species.reduce((sum, s) => sum + s.pets, 0), kind: 'species', children: species };
+  return { id: 'root', code: 0, name: t('breeds.root'), pets: species.reduce((sum, s) => sum + s.pets, 0), kind: 'species', children: species };
 }

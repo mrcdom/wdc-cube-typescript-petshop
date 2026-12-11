@@ -83,8 +83,8 @@ describe('customer situation in the repository', () => {
           .map((r) => r.id),
       );
     }
-    await expect(data.customers.list(new CustomerCriteria().withOrderBy('situation:asc'))).rejects.toThrow(/dia de refer/);
-    await expect(data.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/ordem desconhecida/);
+    await expect(data.customers.list(new CustomerCriteria().withOrderBy('situation:asc'))).rejects.toThrow(/reference day/);
+    await expect(data.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/unknown order/);
   });
 
   it('the situation follows the writes (a visit today makes the customer active)', async () => {

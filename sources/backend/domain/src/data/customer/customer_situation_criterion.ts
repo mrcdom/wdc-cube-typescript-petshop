@@ -27,6 +27,6 @@ export class SituationCriterion<C> extends Criterion<C, CustomerSituation> {
 
 /** The situation's reference day, required to filter or sort by it. */
 export function customerSituationDay(day: string | undefined): string {
-  if (!day) throw new Error('customers: situação sem o dia de referência (CustomerCriteria.on)');
+  if (!day) throw new Error('customers: situation without the reference day (CustomerCriteria.on)');
   return day;
 }

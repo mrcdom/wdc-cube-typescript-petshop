@@ -645,3 +645,9 @@ message catalogs `messages/<subject>/<locale>.ts`).
 | URL parameter values / sort codes (6.2, 6.3)     | ≈44                  |
 | Storage keys                                     | 3                    |
 | Files / folders                                  | 66                   |
+
+## Added at the stage 2 merge
+
+| Old      | New      | Where                                                                 |
+| -------- | -------- | --------------------------------------------------------------------- |
+| `'raiz'` | `'root'` | id of the root node of report trees and of the breeds tree (contract) |

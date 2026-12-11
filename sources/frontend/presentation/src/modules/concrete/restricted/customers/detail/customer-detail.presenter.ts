@@ -146,7 +146,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
       return;
     }
     await this.activate(tab, new CustomerDetailKeys(this.app)); // same place: no flip
-    this.updateHistory(); // a identidade mudou (regra 7)
+    this.updateHistory(); // the identity changed (rule 7)
   }
 
   protected async onBack(): Promise<void> {

@@ -32,7 +32,7 @@ export class BreedsScope extends Scope {
   /** Focused breed (from the address). */
   @observe() breedId?: number;
   /** Node to center in the chart (the focused breed, or the one chosen in the tree). */
-  @observe() centerId = 'raiz';
+  @observe() centerId = 'root';
   /** Name of the focused breed. */
   @observe() focusName = '';
   /** Summary of the focused breed. */

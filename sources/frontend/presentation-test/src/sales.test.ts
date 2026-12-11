@@ -30,7 +30,7 @@ describe('sales: the list', () => {
 
   it('the address is outside input: unknown period and order go away', async () => {
     const list = mockList();
-    const h = await start('/store/sales?vda=ano&vde=senha:asc,total:cima&vdc=cheque');
+    const h = await start('/store/sales?vda=bogus&vde=bogus:asc,total:up&vdc=bogus');
     expect(h.history.token).toBe('/store/sales');
     expect(list).toHaveBeenCalledWith(expect.objectContaining({ period: '7d', sort: [], method: undefined, page: 0 }));
     h.release();

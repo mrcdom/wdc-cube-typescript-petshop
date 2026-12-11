@@ -2,7 +2,7 @@ packages:
   - sources/*/*
 
 allowBuilds:
-  # Bundler nativo usado pelo Vite.
+  # Native bundler used by Vite.
   esbuild: true
 
 minimumReleaseAgeExclude:

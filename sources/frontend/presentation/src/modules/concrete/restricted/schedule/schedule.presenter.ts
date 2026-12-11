@@ -32,8 +32,8 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   private loadedFor = '';
   /**
    * Access to the API (references cache). Whoever changes the scope is this presenter: the collaborators return
-   * values (`ScheduleData`, `schedule-board`, `schedule-layout`) or receive it from it, explicitly and on its turn
-   * dele, o objeto a escrever (`schedule-board-writer`, `schedule-card`).
+   * values (`ScheduleData`, `schedule-board`, `schedule-layout`) or receive from it, explicitly and on its turn,
+   * the object to write (`schedule-board-writer`, `schedule-card`).
    */
   private readonly api = new ScheduleData();
   /** Data at hand, changed only by deliveries and actions. */

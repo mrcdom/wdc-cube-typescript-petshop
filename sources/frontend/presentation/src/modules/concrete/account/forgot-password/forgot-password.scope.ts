@@ -5,7 +5,7 @@
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 
-/** Recuperar a senha (simulado). */
+/** Password recovery (simulated). */
 @Observable
 export class ForgotPasswordScope extends Scope {
   @observe() login = '';

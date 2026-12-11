@@ -36,7 +36,7 @@ export class PetWeightTabScope extends Scope {
 
   onSyncDate = Scope.SYNC_ACTION_ONE<Date | null>();
   onSyncKg = Scope.SYNC_ACTION_STRING;
-  /** Registra a pesagem nova. */
+  /** Records the new weighing. */
   onAdd = Scope.ASYNC_ACTION;
   /** Removes a weighing (by the ISO date). */
   onRemove = Scope.ASYNC_ACTION_STRING;

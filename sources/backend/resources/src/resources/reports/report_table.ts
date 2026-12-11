@@ -143,7 +143,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       }
     }
     const tree: ReportTree = {
-      id: 'raiz',
+      id: 'root',
       name: ctx.i18n.t('reports.services'),
       value: 0,
       children: serviceCategories(ctx.i18n.locale).map((cat) => ({
@@ -186,7 +186,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
         })),
       })),
     );
-    return { tree: prune({ id: 'raiz', name: ctx.i18n.t('reports.pets'), value: 0, children }) };
+    return { tree: prune({ id: 'root', name: ctx.i18n.t('reports.pets'), value: 0, children }) };
   },
   async 'visits-by-weekday'(ctx) {
     const scope = await scopeOf(ctx, '90d');

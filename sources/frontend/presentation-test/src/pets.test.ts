@@ -33,7 +33,7 @@ describe('pet list', () => {
     expect(list.pets[0]!.photoUrl).toMatch(/^http:\/\/petshop\.test\/api\/(img\/pet\/\d+\.svg|files\/\d+)$/);
     h.release();
 
-    h = await startWithApi('/store/pets/list?peb=dragao&pec=XXL&pee=lista', server);
+    h = await startWithApi('/store/pets/list?peb=bogus&pec=XXL&pee=bogus', server);
     expect(h.history.token).toBe('/store/pets/list');
     expect(listOf(h).pets).toHaveLength(25);
     h.release();

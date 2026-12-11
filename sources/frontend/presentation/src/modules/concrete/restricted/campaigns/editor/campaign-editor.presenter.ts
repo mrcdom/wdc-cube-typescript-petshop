@@ -252,7 +252,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       this.say(
         status === 'scheduled' ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) }) : t('campaigns.editor.draftSaved'),
       );
-      if (created) this.updateHistory(); // a campanha nova ganhou id: a identidade mudou
+      if (created) this.updateHistory(); // the new campaign got an id: the identity changed
       this.listScreen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
     } catch (caught) {
       this.say(caught instanceof Error ? caught.message : String(caught), true);

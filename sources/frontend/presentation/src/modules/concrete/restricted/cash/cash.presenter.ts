@@ -200,7 +200,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   }
 
   private show(result: { day: CashSummary | undefined; history: CashSummary[] }, token: number, signature: string): void {
-    if (token !== this.pending) return; // perdeu a corrida (regra 6)
+    if (token !== this.pending) return; // lost the race (rule 6)
     const scope = this.scope;
     const register = result.day;
     this.shown = register;

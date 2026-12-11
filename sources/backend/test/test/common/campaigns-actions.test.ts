@@ -118,7 +118,7 @@ describe('reports via actions', () => {
     const { names } = await new ReportQuery().run(ana);
     expect(names).toContain('catalog');
     const { report } = await new ReportGet().name('catalog').unit(null).period('30d').run(ana);
-    expect((report as TreeReport).tree.id).toBe('raiz');
+    expect((report as TreeReport).tree.id).toBe('root');
 
     const missing = await failureOf(new ReportGet().name('bogus' as 'catalog').run(ana));
     expect(missing.is(ReportGet.Errors.NotFound)).toBe(true);

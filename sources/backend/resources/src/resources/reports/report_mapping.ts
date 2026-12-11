@@ -89,5 +89,5 @@ export async function categoryTree(
         const extra = leafChildren?.(c.id);
         return { id: `c${c.id}`, name: c.name, value: extra ? 0 : leafValue(c.id), ...(extra && { children: extra }) };
       });
-  return prune({ id: 'raiz', name: ctx.i18n.t('reports.catalog'), value: 0, children: build(null) });
+  return prune({ id: 'root', name: ctx.i18n.t('reports.catalog'), value: 0, children: build(null) });
 }

@@ -103,7 +103,7 @@ describe('breeds', () => {
   it('a breed that does not exist stays without focus', async () => {
     const { h, screen } = await start('/store/breeds?rca=999');
     expect(screen().focusName).toBe('');
-    expect(screen().centerId).toBe('raiz');
+    expect(screen().centerId).toBe('root');
     h.release();
   });
 });

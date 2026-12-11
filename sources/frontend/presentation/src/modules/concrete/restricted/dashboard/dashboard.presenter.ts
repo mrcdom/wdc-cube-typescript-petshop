@@ -221,7 +221,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
         .run(apiSession())
         .then(({ dashboard }) => dashboard),
       (data) => {
-        if (token !== this.pending) return; // perdeu a corrida (regra 6)
+        if (token !== this.pending) return; // lost the race (rule 6)
         this.data = data;
         this.scope.loading = false;
         this.scope.date = data.date;

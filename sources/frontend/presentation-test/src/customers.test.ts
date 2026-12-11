@@ -42,7 +42,7 @@ describe('customer list', () => {
   });
 
   it('the address is outside input: invalid order, situation and page are dropped', async () => {
-    const h = await startWithApi('/store/customers/list?clc=senha:asc,name:up&cld=todos&clb=-3', server);
+    const h = await startWithApi('/store/customers/list?clc=bogus:asc,name:up&cld=bogus&clb=-3', server);
     expect(h.history.token).toBe('/store/customers/list');
     expect(listOf(h).rows.length).toBe(25);
     h.release();

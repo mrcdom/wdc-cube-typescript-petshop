@@ -106,7 +106,7 @@ describe('reports', () => {
   });
 
   it('invalid values leave the address', async () => {
-    const { h } = await start('/store/reports?rea=xis&reb=ano&rec=lucro&ree=-4');
+    const { h } = await start('/store/reports?rea=bogus&reb=bogus&rec=bogus&ree=-4');
     expect(h.history.token).toBe('/store/reports');
     h.release();
   });

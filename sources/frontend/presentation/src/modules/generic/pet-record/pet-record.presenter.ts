@@ -160,7 +160,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
   protected async onSelectTab(tab: PetRecordTab): Promise<void> {
     if (this.scope.isNew || tab === this.scope.recordTab) return;
     await this.activate(tab, this.stateKeys()); // same place: no flip
-    this.updateHistory(); // a identidade mudou (regra 7)
+    this.updateHistory(); // the identity changed (rule 7)
   }
 
   protected async onBack(): Promise<void> {
