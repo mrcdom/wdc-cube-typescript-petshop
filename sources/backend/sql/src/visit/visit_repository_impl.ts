@@ -4,7 +4,17 @@
  * The visits of the schedule over SQL, with their services and their timeline (child tables, in cascade);
  * translatable notes (the visit's and each event's).
  */
-import { Visit, VisitCriteria, VisitOrderBy, VisitRepository, type VisitEvent, type VisitService } from 'petshop-backend-domain';
+import {
+  Visit,
+  VisitCriteria,
+  VisitOrderBy,
+  VisitRepository,
+  type VisitDayCounts,
+  type VisitedBreed,
+  type VisitEvent,
+  type VisitService,
+  type VisitServiceLines,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
@@ -14,6 +24,7 @@ import {
   nextval,
   noCondition,
   select,
+  sql,
   update,
   type Condition,
   type Insert,
@@ -22,6 +33,7 @@ import {
   type SortField,
 } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { EN_PET } from '../pet/en_pet';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
@@ -33,7 +45,7 @@ import { VisitServiceMapping } from './visit_service_mapping';
 import { visitStatusOf } from './visit_status';
 
 const changed = Repository.changed;
-const { isoMinute, translated } = SqlRepositoryBase;
+const { isoDate, isoMinute, translated } = SqlRepositoryBase;
 const notesOf = (t: EnVisit): TranslatedColumns => [t.NOTES, t.NOTES_PT, t.NOTES_IT];
 
 /** The owned lists as values (what `update` compares to decide whether to write them). */
@@ -167,6 +179,72 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       ),
     );
     return RowCap.fetched(limit, rows);
+  }
+
+  // :: Aggregates (the reports)
+
+  async countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
+    const t = EN_VISIT.as('v');
+    const rows = await this.aggregate(
+      () =>
+        select(
+          isoDate(t.START).as('day'),
+          sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`.as('first_service_id'),
+          sql`count(*)`.as('count'),
+        )
+          .from(t)
+          .where(VisitRepositoryImpl.conditions(t, criteria)),
+      [1, 2],
+      ['1', '2'],
+    );
+    return rows.map((row) => ({
+      day: String(row['day']),
+      firstServiceId: row['first_service_id'] == null ? null : Number(row['first_service_id']),
+      count: Number(row['count']),
+    }));
+  }
+
+  async serviceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
+    const t = EN_VISIT.as('v');
+    const s = EN_VISIT_SERVICE.as('vs');
+    const p = EN_PET.as('p');
+    const rows = await this.aggregate(
+      () =>
+        select(
+          t.UNIT_ID,
+          s.SERVICE_ID,
+          p.SIZE,
+          sql`count(*)`.as('lines'),
+          sql`min(${t.ID})`.as('first_visit_id'),
+          sql`(array_agg(${s.POS} ORDER BY ${t.ID}, ${s.POS}))[1]`.as('first_position'),
+        )
+          .from(s, t, p)
+          .where(s.VISIT_ID.eq(t.ID), p.ID.eq(t.PET_ID), s.SERVICE_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria)),
+      [1, 2, 3],
+      ['1', '5', '6'],
+    );
+    return rows.map((row) => ({
+      unitId: Number(row['unit_id']),
+      serviceId: Number(row['service_id']),
+      size: String(row['size']) as VisitServiceLines['size'],
+      lines: Number(row['lines']),
+      firstVisitId: Number(row['first_visit_id']),
+      firstPosition: Number(row['first_position']),
+    }));
+  }
+
+  async visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
+    const t = EN_VISIT.as('v');
+    const p = EN_PET.as('p');
+    const rows = await this.aggregate(
+      () =>
+        select(p.BREED_ID, sql`count(DISTINCT ${p.ID})`.as('pets'))
+          .from(t, p)
+          .where(p.ID.eq(t.PET_ID), p.BREED_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria)),
+      [1],
+      ['1'],
+    );
+    return rows.map((row) => ({ breedId: Number(row['breed_id']), pets: Number(row['pets']) }));
   }
 
   async insert(visit: Visit): Promise<boolean> {

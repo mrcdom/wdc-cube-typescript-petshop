@@ -4,7 +4,18 @@
  * The visits of the schedule in memory, with their services and their timeline (child tables, in cascade);
  * translatable notes (the visit's and each event's).
  */
-import { Visit, VisitCriteria, VisitOrderBy, VisitRepository, type ChildRow, type VisitEvent, type VisitService } from 'petshop-backend-domain';
+import {
+  Visit,
+  VisitCriteria,
+  VisitOrderBy,
+  VisitRepository,
+  type ChildRow,
+  type VisitDayCounts,
+  type VisitedBreed,
+  type VisitEvent,
+  type VisitService,
+  type VisitServiceLines,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
@@ -18,7 +29,16 @@ import { VisitServiceMapping } from './visit_service_mapping';
 
 type VisitRow = StoredRow<'visits'>;
 const changed = Repository.changed;
-const { translated } = MemoryRepositoryBase;
+const { compareKeys, translated } = MemoryRepositoryBase;
+
+/** The service lines of a visit, by the visit's key (an index over the child table of the scope's database). */
+const SERVICES_OF_VISIT = MemoryScope.source((db) => db.child('visit_services')).index!((r) => r['visitId']);
+/** The visit's first service line (the smallest position), or none. */
+function firstLine(visitId: number): ChildRow | undefined {
+  let first: ChildRow | undefined;
+  for (const line of SERVICES_OF_VISIT.get(visitId)) if (!first || (line['pos'] as number) < (first['pos'] as number)) first = line;
+  return first;
+}
 
 /** The owned lists as values (what `update` compares to decide whether to write them). */
 const servicesOf = (v: Visit) => v.services?.map((s) => s.service?.id);
@@ -133,6 +153,66 @@ export class VisitRepositoryImpl extends MemoryRepositoryBase<Visit, VisitCriter
 
   fetchById(id: number, projection?: Visit | null): Promise<Visit | null> {
     return VisitRepository.fetchById(this, id, projection);
+  }
+
+  // :: Aggregates (the reports): the same groups and order as SQL's
+
+  async countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
+    return this.inScope(() => {
+      const groups = new Map<string, VisitDayCounts>();
+      for (const r of VisitRepositoryImpl.QUERY.rows(criteria)) {
+        const day = r.start.slice(0, 10);
+        const firstServiceId = (firstLine(r.id)?.['serviceId'] as number | null | undefined) ?? null;
+        const key = `${day}|${firstServiceId}`;
+        let group = groups.get(key);
+        if (!group) groups.set(key, (group = { day, firstServiceId, count: 0 }));
+        group.count++;
+      }
+      return [...groups.values()].sort((a, b) => compareKeys([a.day, a.firstServiceId], [b.day, b.firstServiceId]));
+    });
+  }
+
+  async serviceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
+    return this.inScope(() => {
+      const pets = MemoryScope.current().db.tables.pets;
+      const groups = new Map<string, VisitServiceLines>();
+      for (const r of VisitRepositoryImpl.QUERY.rows(criteria)) {
+        const pet = pets.get(r.petId);
+        if (!pet) continue;
+        for (const line of SERVICES_OF_VISIT.get(r.id)) {
+          const serviceId = line['serviceId'] as number | null;
+          if (serviceId == null) continue;
+          const position = line['pos'] as number;
+          const key = `${r.unitId}|${serviceId}|${pet.size}`;
+          let group = groups.get(key);
+          if (!group) {
+            group = { unitId: r.unitId, serviceId, size: pet.size, lines: 0, firstVisitId: r.id, firstPosition: position };
+            groups.set(key, group);
+          }
+          group.lines++;
+          if (compareKeys([r.id, position], [group.firstVisitId, group.firstPosition]) < 0) {
+            group.firstVisitId = r.id;
+            group.firstPosition = position;
+          }
+        }
+      }
+      return [...groups.values()].sort((a, b) => compareKeys([a.unitId, a.firstVisitId, a.firstPosition], [b.unitId, b.firstVisitId, b.firstPosition]));
+    });
+  }
+
+  async visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
+    return this.inScope(() => {
+      const pets = MemoryScope.current().db.tables.pets;
+      const byBreed = new Map<number, Set<number>>();
+      for (const r of VisitRepositoryImpl.QUERY.rows(criteria)) {
+        const breedId = pets.get(r.petId)?.breedId;
+        if (breedId == null) continue;
+        let seen = byBreed.get(breedId);
+        if (!seen) byBreed.set(breedId, (seen = new Set()));
+        seen.add(r.petId);
+      }
+      return [...byBreed].map(([breedId, seen]) => ({ breedId, pets: seen.size })).sort((a, b) => a.breedId - b.breedId);
+    });
   }
 
   async count(criteria: VisitCriteria): Promise<number> {

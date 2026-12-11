@@ -3,9 +3,11 @@
  *
  * `GET /dashboard` on the server: the day's indicators (visits, occupancy, sales), the month's goal, the daily series
  * of the period, the best-selling products, the campaigns with a banner, the upcoming visits and the stock alerts.
+ * The sales are summed by the repository (`SaleRepository.totalsByDay`, `productTotals`); the day's visits, the next
+ * ones, the professionals and the campaigns are small projections.
  */
 import { DashboardGet } from 'petshop-shared-api';
-import { CampaignCriteria, ProductCriteria, StockLevelCriteria, UserCriteria } from 'petshop-backend-domain';
+import { CampaignCriteria, ProductCriteria, StockLevelCriteria, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
 import { Translator } from '../../i18n/i18n';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
@@ -14,7 +16,7 @@ import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
 import { memo, serviceList, unitsById, visitRowsOf } from '../shared-data';
 import { usersOf } from '../shared-data/user_rows';
-import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
+import { paidSales, productSums, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 import { fetchAll } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 
@@ -52,29 +54,29 @@ export class DashboardGetResource extends DashboardGet {
       const category = categories.get(v.serviceIds[0]!) ?? '';
       if (v.status !== 'cancelled' && CATEGORY_PROFILE[category] !== 'receptionist') booked += minutesOf(v.end) - minutesOf(v.start);
     }
-    const sales = await paidSales(ctx, scope);
-    const todaySales = sales.filter((s) => s.at.startsWith(today));
-    const revenue = todaySales.reduce((s, x) => s + x.total, 0);
+    // the paid sales per day (one aggregate from the earlier of the period's and the month's start): today's, the
+    // month's and the period's daily series
     const monthStart = `${today.slice(0, 8)}01`;
-    const monthRevenue = (await paidSales(ctx, { ...scope, from: monthStart })).reduce((s, x) => s + x.total, 0);
+    const days = await repo.sales.totalsByDay(paidSales(scope, monthStart < scope.from ? monthStart : scope.from));
+    let todayCount = 0;
+    let revenue = 0;
+    let monthRevenue = 0;
     const goal = units.reduce((s, u) => s + u.monthlyGoal, 0);
     const daily = new Map<string, { date: string; revenue: number; count: number }>();
     for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++) daily.set(isoOfDay(d), { date: isoOfDay(d), revenue: 0, count: 0 });
-    for (const s of sales) {
-      const row = daily.get(s.at.slice(0, 10))!;
-      row.revenue += s.total;
-      row.count++;
+    for (const t of days) {
+      if (t.day === today) {
+        todayCount += t.count;
+        revenue += t.total;
+      }
+      if (t.day >= monthStart) monthRevenue += t.total;
+      if (t.day < scope.from) continue;
+      const row = daily.get(t.day)!;
+      row.revenue += t.total;
+      row.count += t.count;
     }
     const top = new Map<number, { quantity: number; revenue: number }>();
-    for (const s of sales) {
-      for (const i of s.items) {
-        if (i.kind !== 'product') continue;
-        const t = top.get(i.refId) ?? { quantity: 0, revenue: 0 };
-        t.quantity += i.quantity;
-        t.revenue += i.price * i.quantity - i.discount;
-        top.set(i.refId, t);
-      }
-    }
+    for (const [id, sums] of await productSums(ctx, scope, paidSales(scope))) top.set(id, { quantity: sums.quantity, revenue: sums.revenue });
     const alerts = await memo(repo, `alerts:${scope.units.join(',')}:${today}`, [repo.stock], async () => {
       // counted by the repository: the alerts (status not ok) and the levels expiring within 30 days
       const ofScope = () => new StockLevelCriteria().unitId().in(scope.units);
@@ -112,11 +114,28 @@ export class DashboardGetResource extends DashboardGet {
     )
       .filter((c) => c.banner?.id)
       .map((c) => ({ id: c.id!, title: c.title ?? '', bannerUrl: `img/banner/${c.banner!.id}.svg` }));
-    // after today = from the next day on (starts have minutes; no text sentinel, which SQL rejects)
-    const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
+    // after today = from the next day on (starts have minutes; no text sentinel, which SQL rejects): the upcoming
+    // ones only, with just what the choice reads, unit by unit in key order (the order the ties keep)
+    const upcoming = await Promise.all(
+      scope.units.map((u) =>
+        fetchAll(
+          repo.visits,
+          new VisitCriteria()
+            .unitId()
+            .eq(u)
+            .start()
+            .ge(addDays(today, 1))
+            .status()
+            .in(['scheduled', 'confirmed'])
+            .withProjection({ id: PV.i64, start: PV.str, status: 'scheduled' }),
+        ),
+      ),
+    );
+    const later = upcoming.flat().map((v) => ({ id: v.id!, start: v.start!, status: v.status! }));
     const next = await visitRowsOf(
       repo,
       todayVisits
+        .map((v) => ({ id: v.id, start: v.start, status: v.status }))
         .concat(later.filter((v) => v.start > `${today}T23:59`))
         .filter((v) => (v.status === 'scheduled' || v.status === 'confirmed') && absMinutes(v.start) >= nowAbs)
         .sort((a, b) => a.start.localeCompare(b.start))
@@ -135,7 +154,7 @@ export class DashboardGetResource extends DashboardGet {
           cancelled: count(['cancelled']),
         },
         occupancy: capacity ? Math.min(1, booked / capacity) : 0,
-        sales: { count: todaySales.length, revenue, ticket: todaySales.length ? Math.round(revenue / todaySales.length) : 0 },
+        sales: { count: todayCount, revenue, ticket: todayCount ? Math.round(revenue / todayCount) : 0 },
         goal: { monthly: goal, achieved: monthRevenue, ratio: goal ? monthRevenue / goal : 0 },
         daily: [...daily.values()],
         topProducts,

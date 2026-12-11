@@ -7,7 +7,7 @@
  * - **The executor and the request's context**: each repository instance belongs to one request (`SqlBackend.open`):
  *   the current transaction's connection (`executor`) and the language and today of the context. The mapping
  *   (`static QUERY`) is shared by every request.
- * - **Running a statement**: `fetchBeans`, `countWhere` and `execute` build and render the statement inside the
+ * - **Running a statement**: `fetchBeans`, `countWhere`, `aggregate` and `execute` build and render the statement inside the
  *   request's `QueryScope` (the language of the translatable columns, the reference day) and run it on the executor.
  *   `slice` filters, orders and cuts a fetch over the key, so only the rows that stay are projected.
  * - **Value helpers**: `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`, and the text of the date
@@ -41,6 +41,7 @@ import {
   type Update,
   type WhereClause,
 } from 'wdc-framework-sql';
+import { GroupedSelect } from './grouped_select';
 import { QueryScope } from './query_scope';
 
 /** A value parsed by `JSON.parse` as the framework's `JsonText`: each number wrapped as a `JsonNumber` (in place). */
@@ -107,6 +108,16 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
   /** Builds and renders a statement in the request's scope. */
   protected render(statement: () => Statement, day?: string): { sql: string; params: readonly unknown[] } {
     return QueryScope.run(this.scope(day), () => statement().toSql());
+  }
+
+  /**
+   * The rows of an aggregate (the repositories' documented internal reads: `totalsByProduct`, `totalsByDay`...): the
+   * select list, tables and conditions, grouped and ordered by positions of the list (see `GroupedSelect`).
+   */
+  protected async aggregate(select: () => Select, groupBy: readonly number[], orderBy: readonly string[]): Promise<Record<string, unknown>[]> {
+    const statement = this.render(() => new GroupedSelect(select(), groupBy, orderBy));
+    const { rows } = await this.executor.query(statement.sql, statement.params);
+    return rows as Record<string, unknown>[];
   }
 
   /**

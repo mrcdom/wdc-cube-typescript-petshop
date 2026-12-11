@@ -82,6 +82,22 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
     return criteria != null && (criteria.criterions().some((c) => c.isSet()) || criteria.anyOf().length > 0);
   }
 
+  /**
+   * Compares the group keys of an aggregate as SQL orders them (`ORDER BY`, ascending): numbers by value, text by code
+   * unit (`COLLATE "C"`), `null` last. Compares key by key: `compareKeys([a.day, a.unitId], [b.day, b.unitId])`.
+   */
+  static compareKeys(a: readonly (number | string | null)[], b: readonly (number | string | null)[]): number {
+    for (let i = 0; i < a.length; i++) {
+      const x = a[i] ?? null;
+      const y = b[i] ?? null;
+      if (x === y) continue;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return x < y ? -1 : 1;
+    }
+    return 0;
+  }
+
   /** The projection of a fetch: the criteria's, with the key always in it (the caller's object is not changed). */
   static projectionFrom<B extends { id?: unknown }>(projection: B | null | undefined, fallback: () => B, key: unknown = PV.i64): B {
     return projection ? { ...projection, id: projection.id ?? key } : fallback();

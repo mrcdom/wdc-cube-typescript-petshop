@@ -5,6 +5,9 @@ import { ProjectionValues, type Repository } from 'wdc-framework-domain';
 import { fetchByKey } from '../repository_defaults';
 import type { Visit } from './visit';
 import { VisitCriteria } from './visit_criteria';
+import type { VisitDayCounts } from './visit_day_counts';
+import type { VisitServiceLines } from './visit_service_lines';
+import type { VisitedBreed } from './visited_breed';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -24,8 +27,21 @@ const PV = ProjectionValues.INSTANCE;
  *   three columns), the missing ones deleted.
  * - Relations: `unit`, `pet`, `professional` (a user), `services[].service`, `events[].user`.
  * - `delete` refuses criteria without any criterion; the owned lists go along.
+ * - Aggregates (`countsByDay`, `serviceLines`, `visitedPetsByBreed`): INTERNAL reads for the reports, one statement
+ *   each over the visits that match (the criteria's projection and order are ignored), without the `RowCap` (one
+ *   entry per group).
  */
-export interface VisitRepository extends Repository<Visit, VisitCriteria, number> {}
+export interface VisitRepository extends Repository<Visit, VisitCriteria, number> {
+  /** The visits per day and first service (count), ordered by day, then service (`null` last). */
+  countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]>;
+  /**
+   * The service lines per unit, service and the pet's size (lines), ordered by unit, then by the group's first line in
+   * the unit (`firstVisitId`, `firstPosition`). Lines without a service, and visits whose pet is gone, are left out.
+   */
+  serviceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]>;
+  /** The different pets of the visits, per breed (pets without a breed, or gone, are left out), ordered by breed. */
+  visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]>;
+}
 
 /** The defaults of `VisitRepository` (the Java interface's default methods): the implementations delegate to them. */
 export const VisitRepository = {

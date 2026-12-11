@@ -10,6 +10,12 @@
 export type { VersionStamp } from './version_stamp';
 export type { StockLevelKey } from './stock_level/stock_level_key';
 export type { StockTotals } from './stock_level/stock_totals';
+export type { SaleDayTotals } from './sale/sale_day_totals';
+export type { SalePaymentTotals } from './sale/sale_payment_totals';
+export type { SaleProductTotals } from './sale/sale_product_totals';
+export type { VisitDayCounts } from './visit/visit_day_counts';
+export type { VisitServiceLines } from './visit/visit_service_lines';
+export type { VisitedBreed } from './visit/visited_breed';
 export { UnitRepository } from './unit/unit_repository';
 export { UserRepository } from './user/user_repository';
 export { PasswordRepository } from './password/password_repository';

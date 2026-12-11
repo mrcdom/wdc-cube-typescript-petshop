@@ -3,7 +3,18 @@
  *
  * The sales in memory, with their items and payments (child tables, in cascade) and the derived item count.
  */
-import { Sale, SaleCriteria, SaleOrderBy, SaleRepository, type ChildRow, type SaleItem, type SalePayment } from 'petshop-backend-domain';
+import {
+  Sale,
+  SaleCriteria,
+  SaleOrderBy,
+  SaleRepository,
+  type ChildRow,
+  type SaleDayTotals,
+  type SaleItem,
+  type SalePayment,
+  type SalePaymentTotals,
+  type SaleProductTotals,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
 import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
@@ -37,6 +48,9 @@ const paymentRow = (payment: SalePayment): ChildRow => ({
 
 /** The items of a sale, by the sale's key (an index over the child table of the scope's database). */
 const ITEMS_OF_SALE = MemoryScope.source((db) => db.child('sale_items')).index!((r) => r['saleId']);
+/** The payments of a sale, by the sale's key. */
+const PAYMENTS_OF_SALE = MemoryScope.source((db) => db.child('sale_payments')).index!((r) => r['saleId']);
+const { compareKeys } = MemoryRepositoryBase;
 const itemCountOf = (r: SaleRow) => ITEMS_OF_SALE.get(r.id).reduce((sum, item) => sum + (item['quantity'] as number), 0);
 
 /** The keys of the sales with a child row that matches (one pass over the child table per query). */
@@ -183,6 +197,68 @@ export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria,
   async fetch(criteria: SaleCriteria, offset = 0, limit = 0): Promise<Sale[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
     return this.inScope(() => SaleRepositoryImpl.QUERY.fetch(criteria, projection, offset, limit));
+  }
+
+  // :: Aggregates (the reports and the dashboard): the same groups and order as SQL's
+
+  async totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
+    return this.inScope(() => {
+      const groups = new Map<string, SaleDayTotals>();
+      for (const r of SaleRepositoryImpl.QUERY.rows(criteria)) {
+        const day = r.at.slice(0, 10);
+        const sellerId = r.sellerId ?? 0;
+        const key = `${day}|${r.unitId}|${sellerId}`;
+        let group = groups.get(key);
+        if (!group) groups.set(key, (group = { day, unitId: r.unitId, sellerId, count: 0, total: 0, firstSaleId: r.id }));
+        group.count++;
+        group.total += r.total ?? 0;
+        if (r.id < group.firstSaleId) group.firstSaleId = r.id;
+      }
+      return [...groups.values()].sort((a, b) => compareKeys([a.day, a.unitId, a.sellerId], [b.day, b.unitId, b.sellerId]));
+    });
+  }
+
+  async paymentTotals(criteria: SaleCriteria): Promise<SalePaymentTotals[]> {
+    return this.inScope(() => {
+      const totals = new Map<string, SalePaymentTotals>();
+      for (const r of SaleRepositoryImpl.QUERY.rows(criteria)) {
+        for (const p of PAYMENTS_OF_SALE.get(r.id)) {
+          const method = p['method'] as SalePaymentTotals['method'];
+          let total = totals.get(method);
+          if (!total) totals.set(method, (total = { method, amount: 0 }));
+          total.amount += (p['amount'] as number | null) ?? 0;
+        }
+      }
+      return [...totals.values()].sort((a, b) => compareKeys([a.method], [b.method]));
+    });
+  }
+
+  async productTotals(criteria: SaleCriteria): Promise<SaleProductTotals[]> {
+    return this.inScope(() => {
+      const groups = new Map<string, SaleProductTotals>();
+      for (const r of SaleRepositoryImpl.QUERY.rows(criteria)) {
+        for (const item of ITEMS_OF_SALE.get(r.id)) {
+          if (item['kind'] !== 'product') continue;
+          const productId = item['refId'] as number;
+          const position = item['pos'] as number;
+          const quantity = item['quantity'] as number;
+          const key = `${r.unitId}|${productId}`;
+          let group = groups.get(key);
+          if (!group) {
+            group = { unitId: r.unitId, productId, lines: 0, quantity: 0, revenue: 0, firstSaleId: r.id, firstPosition: position };
+            groups.set(key, group);
+          }
+          group.lines++;
+          group.quantity += quantity;
+          group.revenue += (item['price'] as number) * quantity - (item['discount'] as number);
+          if (compareKeys([r.id, position], [group.firstSaleId, group.firstPosition]) < 0) {
+            group.firstSaleId = r.id;
+            group.firstPosition = position;
+          }
+        }
+      }
+      return [...groups.values()].sort((a, b) => compareKeys([a.unitId, a.firstSaleId, a.firstPosition], [b.unitId, b.firstSaleId, b.firstPosition]));
+    });
   }
 
   async insert(sale: Sale): Promise<boolean> {

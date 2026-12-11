@@ -3,7 +3,17 @@
  *
  * The sales over SQL, with their items and payments (child tables, in cascade) and the derived item count.
  */
-import { Sale, SaleCriteria, SaleOrderBy, SaleRepository, type SaleItem, type SalePayment } from 'petshop-backend-domain';
+import {
+  Sale,
+  SaleCriteria,
+  SaleOrderBy,
+  SaleRepository,
+  type SaleDayTotals,
+  type SaleItem,
+  type SalePayment,
+  type SalePaymentTotals,
+  type SaleProductTotals,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
@@ -36,7 +46,7 @@ import { SaleItemMapping } from './sale_item_mapping';
 import { SalePaymentMapping } from './sale_payment_mapping';
 
 const changed = Repository.changed;
-const { isoMinute } = SqlRepositoryBase;
+const { isoDate, isoMinute } = SqlRepositoryBase;
 
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
 const itemsOf = (s: Sale) => s.items?.map((i) => [i.kind, i.refId, i.quantity, i.price, i.discount]);
@@ -184,6 +194,79 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
       ),
     );
     return RowCap.fetched(limit, rows);
+  }
+
+  // :: Aggregates (the reports and the dashboard)
+
+  async totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
+    const t = EN_SALE.as('s');
+    const rows = await this.aggregate(
+      () =>
+        select(
+          isoDate(t.AT).as('day'),
+          t.UNIT_ID,
+          sql`COALESCE(${t.SELLER_ID}, 0)`.as('seller_id'),
+          sql`count(*)`.as('count'),
+          sql`COALESCE(sum(${t.TOTAL}), 0)`.as('total'),
+          sql`min(${t.ID})`.as('first_sale_id'),
+        )
+          .from(t)
+          .where(SaleRepositoryImpl.conditions(t, criteria)),
+      [1, 2, 3],
+      ['1', '2', '3'],
+    );
+    return rows.map((row) => ({
+      day: String(row['day']),
+      unitId: Number(row['unit_id']),
+      sellerId: Number(row['seller_id']),
+      count: Number(row['count']),
+      total: Number(row['total']),
+      firstSaleId: Number(row['first_sale_id']),
+    }));
+  }
+
+  async paymentTotals(criteria: SaleCriteria): Promise<SalePaymentTotals[]> {
+    const t = EN_SALE.as('s');
+    const p = EN_SALE_PAYMENT.as('p');
+    const rows = await this.aggregate(
+      () =>
+        select(p.METHOD, sql`COALESCE(sum(${p.AMOUNT}), 0)`.as('amount'))
+          .from(p, t)
+          .where(p.SALE_ID.eq(t.ID), SaleRepositoryImpl.conditions(t, criteria)),
+      [1],
+      ['1'],
+    );
+    return rows.map((row) => ({ method: String(row['method']) as SalePaymentTotals['method'], amount: Number(row['amount']) }));
+  }
+
+  async productTotals(criteria: SaleCriteria): Promise<SaleProductTotals[]> {
+    const t = EN_SALE.as('s');
+    const i = EN_SALE_ITEM.as('i');
+    const rows = await this.aggregate(
+      () =>
+        select(
+          t.UNIT_ID,
+          i.REF_ID,
+          sql`count(*)`.as('lines'),
+          sql`COALESCE(sum(${i.QUANTITY}), 0)`.as('quantity'),
+          sql`COALESCE(sum(${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}), 0)`.as('revenue'),
+          sql`min(${t.ID})`.as('first_sale_id'),
+          sql`(array_agg(${i.POS} ORDER BY ${t.ID}, ${i.POS}))[1]`.as('first_position'),
+        )
+          .from(i, t)
+          .where(i.SALE_ID.eq(t.ID), i.KIND.eq('product'), SaleRepositoryImpl.conditions(t, criteria)),
+      [1, 2],
+      ['1', '6', '7'],
+    );
+    return rows.map((row) => ({
+      unitId: Number(row['unit_id']),
+      productId: Number(row['ref_id']),
+      lines: Number(row['lines']),
+      quantity: Number(row['quantity']),
+      revenue: Number(row['revenue']),
+      firstSaleId: Number(row['first_sale_id']),
+      firstPosition: Number(row['first_position']),
+    }));
   }
 
   async insert(sale: Sale): Promise<boolean> {

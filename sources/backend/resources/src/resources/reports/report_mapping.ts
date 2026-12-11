@@ -2,12 +2,14 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Common reads of the `reports` subject (dashboard and reports): the request scope (units and period, from the
- * query), the scope's paid sales and visits, and the category tree. The requested unit is checked with the subject's
- * errors (400 nonexistent, 403 another user's).
+ * query), the criteria of the scope's paid sales and visits (the reports sum them through the repositories'
+ * aggregates: `SaleRepository.totalsByDay`...), the product totals in the order of first appearance, the visits of a
+ * day, and the category tree. The requested unit is checked with the subject's errors (400 nonexistent, 403 another
+ * user's).
  */
 import { ReportErrors, type QueryValue, type ReportTree } from 'petshop-shared-api';
-import type { Sale, User, Visit } from 'petshop-shared-api';
-import { CategoryCriteria, fetchAll, SaleCriteria, VisitCriteria, type Visit as VisitBean } from 'petshop-backend-domain';
+import type { User, Visit } from 'petshop-shared-api';
+import { fetchAll, SaleCriteria, VisitCriteria, type Visit as VisitBean } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest } from '../../http';
@@ -17,7 +19,6 @@ import { addDays } from 'petshop-backend-domain/util/dates';
 import { periodStart, SALE_PERIODS } from '../sales/sale_mapping';
 import { assertUnit, queryChoice, queryId } from '../../rest/params';
 import { readCategoryTree } from '../shared-data/category_rows';
-import { saleOf, saleRecordProjection } from '../shared-data';
 
 /** What the subject's reads use: the data, the user, the language and the request query (text). */
 export interface ReportContext {
@@ -42,15 +43,48 @@ export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PE
   return { units: unitId === undefined ? ctx.user.unitIds : [unitId], from: periodStart(period, today), to: today, today };
 }
 
-/** Paid sales of the period, unit by unit (the order is the unit's in the scope, then the table's). */
-export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[]> {
-  const next = addDays(scope.to, 1);
-  const perUnit = await Promise.all(
-    scope.units.map((u) =>
-      fetchAll(ctx.repo.sales, new SaleCriteria().unitId().eq(u).status().eq('paid').at().ge(scope.from).at().lt(next).withProjection(saleRecordProjection())),
-    ),
-  );
-  return perUnit.flat().map(saleOf);
+/** The paid sales of the scope's units, from `from` (default: the scope's) to the end of the scope's last day. */
+export function paidSales(scope: Scope, from = scope.from): SaleCriteria {
+  return new SaleCriteria().unitId().in(scope.units).status().eq('paid').at().ge(from).at().lt(addDays(scope.to, 1));
+}
+
+/** The visits of the scope's units and period. */
+export function scopeVisits(scope: Scope): VisitCriteria {
+  return new VisitCriteria().unitId().in(scope.units).start().ge(scope.from).start().lt(addDays(scope.to, 1));
+}
+
+/**
+ * Rows grouped per unit (an aggregate's, ordered by unit and then by first appearance) put in the scope's unit order,
+ * keeping the order within each unit: the order in which a reader of the scope's rows, unit by unit and in key order,
+ * would first meet each group.
+ */
+export function inScopeOrder<R extends { unitId: number }>(scope: Scope, rows: readonly R[]): R[] {
+  const index = new Map(scope.units.map((u, i) => [u, i]));
+  return [...rows].sort((a, b) => (index.get(a.unitId) ?? Infinity) - (index.get(b.unitId) ?? Infinity));
+}
+
+/** A product's sums over the scope's units. */
+export interface ProductSums {
+  lines: number;
+  quantity: number;
+  revenue: number;
+}
+
+/**
+ * The product items of the sales that match, per product, in the order of first appearance (the scope's unit order,
+ * then the sale's key and the item's position): one aggregate (`SaleRepository.productTotals`).
+ */
+export async function productSums(ctx: ReportContext, scope: Scope, criteria: SaleCriteria): Promise<Map<number, ProductSums>> {
+  const sums = new Map<number, ProductSums>();
+  if (scope.units.length === 0) return sums;
+  for (const t of inScopeOrder(scope, await ctx.repo.sales.productTotals(criteria))) {
+    const sum = sums.get(t.productId) ?? { lines: 0, quantity: 0, revenue: 0 };
+    sum.lines += t.lines;
+    sum.quantity += t.quantity;
+    sum.revenue += t.revenue;
+    sums.set(t.productId, sum);
+  }
+  return sums;
 }
 
 /** A visit as the reports read it: the fields they aggregate. */
@@ -84,10 +118,6 @@ export async function visitsBetween(ctx: ReportContext, units: number[], from: s
     end: v.end!,
     status: v.status!,
   }));
-}
-
-export function visitsIn(ctx: ReportContext, scope: Scope): Promise<ReportVisit[]> {
-  return visitsBetween(ctx, scope.units, scope.from, addDays(scope.to, 1));
 }
 
 /** Tree with the children sorted by value and the valueless nodes removed. */
