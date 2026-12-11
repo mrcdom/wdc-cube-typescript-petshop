@@ -10,7 +10,7 @@ export class VisitCriteria extends PetshopCriteria {
   readonly #petId = this.comparable<number>('petId');
   readonly #professionalId = this.comparable<number>('professionalId');
   readonly #status = this.comparable<VisitStatus>('status');
-  /** Início, `AAAA-MM-DDTHH:MM` (texto: compara como data). */
+  /** Start, `YYYY-MM-DDTHH:MM` (text: compares as a date). */
   readonly #start = this.comparable<string>('start');
   visitId() {
     return this.#visitId;
