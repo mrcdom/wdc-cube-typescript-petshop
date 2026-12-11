@@ -46,6 +46,13 @@ export const apiEnUS = {
     texts: '{field} must be a list of texts.',
     objects: '{field} must be a list of objects.',
   },
+  /** Stand-in names for records that no longer exist, and for an upload without a name. */
+  fallback: {
+    deletedProduct: '(deleted product)',
+    deletedService: '(deleted service)',
+    deleted: '(deleted)',
+    unnamedFile: 'file',
+  },
   notFound: {
     resource: 'Resource not found.',
     customer: 'Owner not found.',

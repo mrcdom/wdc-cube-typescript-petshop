@@ -46,6 +46,13 @@ export const apiPtBR = {
     texts: '{field} deve ser uma lista de textos.',
     objects: '{field} deve ser uma lista de objetos.',
   },
+  /** Stand-in names for records that no longer exist, and for an upload without a name. */
+  fallback: {
+    deletedProduct: '(produto excluído)',
+    deletedService: '(serviço excluído)',
+    deleted: '(excluído)',
+    unnamedFile: 'arquivo',
+  },
   notFound: {
     resource: 'Recurso não encontrado.',
     customer: 'Tutor não encontrado.',

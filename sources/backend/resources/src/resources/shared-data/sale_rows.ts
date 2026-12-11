@@ -3,6 +3,7 @@
  *
  * Sale rows and the item name.
  */
+import { Translator } from '../../i18n/i18n';
 import type { Sale, SaleSummary } from 'petshop-shared-api';
 import { CustomerCriteria, UnitCriteria, UserCriteria } from 'petshop-backend-domain';
 import type { PetshopData } from 'petshop-backend-domain';
@@ -54,6 +55,6 @@ export async function saleRows(data: PetshopData, sales: readonly Sale[]): Promi
 /** Name of the sale item (product or service). */
 export async function itemName(data: PetshopData, item: Sale['items'][number]): Promise<string> {
   return item.kind === 'product'
-    ? ((await data.products.fetchById(item.refId))?.name ?? '(produto excluído)')
-    : ((await data.services.fetchById(item.refId))?.name ?? '(serviço excluído)');
+    ? ((await data.products.fetchById(item.refId))?.name ?? Translator.of(data.context.locale).t('fallback.deletedProduct'))
+    : ((await data.services.fetchById(item.refId))?.name ?? Translator.of(data.context.locale).t('fallback.deletedService'));
 }

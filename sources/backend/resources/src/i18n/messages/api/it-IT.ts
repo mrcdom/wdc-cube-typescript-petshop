@@ -46,6 +46,13 @@ export const apiItIT = {
     texts: '{field}: deve essere una lista di testi.',
     objects: '{field}: deve essere una lista di oggetti.',
   },
+  /** Stand-in names for records that no longer exist, and for an upload without a name. */
+  fallback: {
+    deletedProduct: '(prodotto eliminato)',
+    deletedService: '(servizio eliminato)',
+    deleted: '(eliminato)',
+    unnamedFile: 'file',
+  },
   notFound: {
     resource: 'Risorsa non trovata.',
     customer: 'Proprietario non trovato.',

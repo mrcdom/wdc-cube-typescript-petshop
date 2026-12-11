@@ -5,6 +5,7 @@
  * the `fileRecords` repository, the content to the backend's `FileStore` (in the worker, the journal's blobs in
  * IndexedDB).
  */
+import { Translator } from '../../i18n/i18n';
 import { FileErrors } from 'petshop-shared-api';
 import type { FileRecord } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
@@ -26,7 +27,7 @@ export async function storeUploads(caller: Caller, form: FormData, field = 'file
     if (!accept.test(type)) throw fail(FileErrors.BadType, 'files.type', { type });
     if (file.size > MAX_FILE_BYTES) throw fail(FileErrors.TooLarge, 'files.size', { name: file.name });
     const record = await caller.data.fileRecords.create({
-      name: file.name || 'arquivo',
+      name: file.name || Translator.of(caller.data.context.locale).t('fallback.unnamedFile'),
       type,
       size: file.size,
       createdAt: caller.data.context.now(),

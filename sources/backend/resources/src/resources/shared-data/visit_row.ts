@@ -5,6 +5,7 @@
  */
 import type { Visit, VisitRow } from 'petshop-shared-api';
 import type { PetshopData } from 'petshop-backend-domain';
+import { Translator } from '../../i18n/i18n';
 import { userName } from './user_name';
 
 /** Visit row. */
@@ -14,7 +15,7 @@ export async function visitRow(data: PetshopData, visit: Visit): Promise<VisitRo
   const services = (await Promise.all(visit.serviceIds.map((id) => data.services.fetchById(id)))).filter((s) => s !== null);
   return {
     ...visit,
-    petName: pet?.name ?? '(excluído)',
+    petName: pet?.name ?? Translator.of(data.context.locale).t('fallback.deleted'),
     speciesId: pet?.speciesId ?? '',
     customerId: customer?.id ?? 0,
     customerName: customer?.name ?? '',
