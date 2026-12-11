@@ -7,8 +7,8 @@
  * when reading.
  *
  * The names here are the row fields (camelCase); SQL turns them into snake_case columns (`customer_id`), memory keeps
- * them as they are. Lists that are not here (unit hours and holidays, supplier contacts, purchase order items,
- * service prices, product tags, medical note attachments) stay as a JSON value in the record.
+ * them as they are. Lists that are not here (unit hours and holidays, service prices, product tags, medical note
+ * attachments) stay as a JSON value in the record.
  */
 import type { CollectionName } from './schema';
 
@@ -54,6 +54,8 @@ export const CHILD_LISTS: Partial<Record<CollectionName, readonly ChildList[]>> 
   ],
   cash_registers: [{ field: 'movements', table: 'cash_movements', parent: 'cashRegisterId', fields: ['kind', 'amount', 'at', 'note'], translatable: ['note'] }],
   campaigns: [{ field: 'recipientIds', table: 'campaign_recipients', parent: 'campaignId', value: 'customerId' }],
+  suppliers: [{ field: 'contacts', table: 'supplier_contacts', parent: 'supplierId', fields: ['name', 'phone', 'email'] }],
+  purchase_orders: [{ field: 'items', table: 'purchase_order_items', parent: 'orderId', fields: ['productId', 'quantity', 'cost'] }],
 };
 
 /** Every child table, with its collection. */

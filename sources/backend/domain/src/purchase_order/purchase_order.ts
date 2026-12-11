@@ -17,7 +17,7 @@ export class PurchaseOrder {
   declare supplier?: Supplier;
   declare unit?: Unit;
   declare status?: 'draft' | 'sent' | 'received';
-  /** A JSON value. */
+  /** Items, in order (child table `purchase_order_items`). */
   declare items?: PurchaseOrderItem[];
   /** `YYYY-MM-DDTHH:MM`. */
   declare createdAt?: string;

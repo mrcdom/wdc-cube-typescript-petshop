@@ -35,6 +35,8 @@ import { MemoryRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
+import { SupplierRepositoryImpl } from './supplier/supplier_repository_impl';
+import { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_repository_impl';
 import { buildQueries, buildSources, type Queries, type Sources } from './queries/build-queries';
 import type { BridgedName } from './queries';
 import { MemoryDb, type Tables } from './tables';
@@ -127,17 +129,17 @@ export class MemoryBackend implements PetshopBackend {
       vaccines: new VaccineRepositoryImpl(this.db, context),
       medicalNotes: new MedicalNoteRepositoryImpl(this.db, context),
       fileRecords: new FileRecordRepositoryImpl(this.db, context),
+      suppliers: new SupplierRepositoryImpl(this.db, context),
+      purchaseOrders: new PurchaseOrderRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       users: new MemoryRepository(repo('users')),
       passwords: new MemoryRepository(repo('passwords')),
       services: new MemoryRepository(repo('services')),
       visits: new MemoryRepository(repo('visits')),
       categories: new MemoryRepository(repo('categories')),
-      suppliers: new MemoryRepository(repo('suppliers')),
       products: new MemoryRepository(repo('products')),
       stock: new MemoryRepository(repo('stock_levels'), (key: StockLevelKey) => stockKey(key.productId, key.unitId)),
       stockMovements: new MemoryRepository(repo('stock_movements')),
-      purchaseOrders: new MemoryRepository(repo('purchase_orders')),
       sales: new MemoryRepository(repo('sales')),
       cashRegisters: new MemoryRepository(repo('cash_registers')),
       campaigns: new MemoryRepository(repo('campaigns')),

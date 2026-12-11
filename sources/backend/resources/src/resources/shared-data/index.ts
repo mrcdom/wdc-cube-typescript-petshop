@@ -18,3 +18,5 @@ export * from './unit_rows';
 export * from './visit_row';
 export * from './product_rows';
 export * from './sale_rows';
+export * from './supplier_rows';
+export * from './purchase_order_rows';

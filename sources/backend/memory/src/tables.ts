@@ -19,6 +19,8 @@ interface ChildFields {
   sales: 'items' | 'payments';
   cash_registers: 'movements';
   campaigns: 'recipientIds';
+  suppliers: 'contacts';
+  purchase_orders: 'items';
 }
 
 /** A collection's stored row: the record without the lists kept in child tables (and with the translation columns). */

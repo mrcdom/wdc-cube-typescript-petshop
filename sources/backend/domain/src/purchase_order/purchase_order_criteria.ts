@@ -4,6 +4,12 @@
 import { PetshopCriteria } from '../petshop_criteria';
 import type { PurchaseOrder } from './purchase_order';
 
+/** The provisioned orderings (`withOrderBy`); each breaks ties by the key. */
+export const PurchaseOrderOrderBy = {
+  /** Most recent first (the supplier's orders). */
+  MOST_RECENT_FIRST: 'MOST_RECENT_FIRST',
+} as const;
+
 export class PurchaseOrderCriteria extends PetshopCriteria<PurchaseOrder> {
   readonly #orderId = this.comparable<number>('orderId');
   readonly #supplierId = this.comparable<number>('supplierId');

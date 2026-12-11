@@ -26,10 +26,12 @@ repository per backend, driven by field lists; entities are the flat API types; 
    their mapping filters a collection of this entity.
 5. **Writes with projection:** `insert` writes the non-empty fields; `update(new, old, projection)` writes the
    projected fields that changed (`Repository.changed`); cascade where the entity owns the child rows (sale items and
-   payments, visit events, cash movements, pet weights, customer phones, category relations), with delete-and-insert
+   payments, visit events, cash movements, pet weights, customer phones, category relations, supplier contacts,
+   purchase order items), with delete-and-insert
    or diff of children, inside the request's transaction.
 6. **Child tables instead of `jsonb`:** sale items, sale payments, visit services, visit events, cash movements,
-   customer phones, pet weights, pet photos, category attributes and relations, campaign recipients, user units.
+   customer phones, pet weights, pet photos, category attributes and relations, campaign recipients, user units,
+   supplier contacts, purchase order items.
 7. **Translated columns** stay (`name`, `name_pt`, `name_it`): in SQL the field's column getter is the expression
    `COALESCE(name_<lang>, name)` for the request's language; on write, the language's column (rules of
    `localized.ts`).
@@ -292,7 +294,28 @@ return this.outcome({ customer });
 | schedule       | `Service`, `Visit` (`VisitService`, `VisitEvent`)                                                 |
 | catalog        | `Category` (`CategoryAttribute`, `CategoryRelation`), `Product`                                   |
 | stock          | `StockLevel` (key product × unit), `StockMovement`                                                |
-| suppliers      | `Supplier`, `PurchaseOrder` (items stay a JSON value)                                             |
+| suppliers      | done: `Supplier` (`SupplierContact`), `PurchaseOrder` (`PurchaseOrderItem`); see below            |
 | sales and cash | `Sale` (`SaleItem`, `SalePayment`), `CashRegister` (`CashMovement`)                               |
 | campaigns      | `Campaign` (`CampaignRecipient`)                                                                  |
 | reports        | no entity of their own: read through the projections of the others (`report_table.ts`, dashboard) |
+
+### Suppliers: done
+
+- `SupplierRepositoryImpl` (+ `SupplierContactMapping`; relations `contacts`, `products`, `orders`; derived
+  `productCount`, `openOrderCount`) and `PurchaseOrderRepositoryImpl` (+ `PurchaseOrderItemMapping`; relations
+  `supplier`, `unit`, `items`, `item.product`, `item.order`; `PurchaseOrderOrderBy.MOST_RECENT_FIRST`), both backends.
+  The contacts and the items moved from `jsonb` to child tables (`supplier_contacts`, `purchase_order_items`, the
+  product without a foreign key), `SEED_VERSION` 6. The products are read through a temporary `ProductMapping` (read
+  only, as `UserMapping`) until the catalog converts.
+- The other subjects' reads of the suppliers (product rows, stock, product validation) go through `supplierNames` /
+  `supplierName` (`shared-data/supplier_rows.ts`). `memo` takes any repository: the memory `SupplierRepositoryImpl`
+  offers `version()` (the table plus its contacts), so the product listing stays cached in memory.
+- Responses identical to before (every supplier and its orders, the lists, writes; memory, PGlite and Nest + PGlite),
+  now also byte for byte between memory and SQL (`jsonb` reordered the keys of the contacts and items).
+- Nest + PGlite, median of 10 (before → after): `/suppliers` 14.0 → 5.9 ms, `?q=ltda` 7.0 → 5.2 ms,
+  `?sort=openOrders:desc` 12.4 → 5.3 ms, `/suppliers/1/purchase-orders` 3.8 → 1.6 ms, `/suppliers/2/purchase-orders`
+  3.3 → 1.6 ms; `/suppliers/1` 0.7 → 1.0 ms (the contacts' child table: ≈0.1 ms more per record than the inline
+  `jsonb`); `/products` and `/stock` unchanged (131 ms, 75 ms).
+- Framework gap: a `RelationKey` is lost when the projection asks for more than the key and the joined row is missing
+  (an order item whose product was deleted comes without `product`); the purchase order listing reads the keys again
+  for those orders.

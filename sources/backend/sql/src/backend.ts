@@ -35,6 +35,8 @@ import { SqlRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
+import { SupplierRepositoryImpl } from './supplier/supplier_repository_impl';
+import { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_repository_impl';
 import { serialExecutor } from './serial-executor';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
@@ -111,17 +113,17 @@ export class SqlBackend implements PetshopBackend {
       vaccines: new VaccineRepositoryImpl(executor, context),
       medicalNotes: new MedicalNoteRepositoryImpl(executor, context),
       fileRecords: new FileRecordRepositoryImpl(executor, context),
+      suppliers: new SupplierRepositoryImpl(executor, context),
+      purchaseOrders: new PurchaseOrderRepositoryImpl(executor, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       users: new SqlRepository('users', executor, locale),
       passwords: new SqlRepository('passwords', executor, locale),
       services: new SqlRepository('services', executor, locale),
       visits: new SqlRepository('visits', executor, locale),
       categories: new SqlRepository('categories', executor, locale),
-      suppliers: new SqlRepository('suppliers', executor, locale),
       products: new SqlRepository('products', executor, locale),
       stock: new SqlRepository('stock_levels', executor, locale),
       stockMovements: new SqlRepository('stock_movements', executor, locale),
-      purchaseOrders: new SqlRepository('purchase_orders', executor, locale),
       sales: new SqlRepository('sales', executor, locale),
       cashRegisters: new SqlRepository('cash_registers', executor, locale),
       campaigns: new SqlRepository('campaigns', executor, locale),

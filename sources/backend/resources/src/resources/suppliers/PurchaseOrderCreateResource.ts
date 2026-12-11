@@ -8,6 +8,7 @@ import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { int } from '../../validate';
+import { purchaseOrderBeanOf, purchaseOrderOf } from '../shared-data';
 import { findSupplier, readOrderItems } from './supplier_mapping';
 
 export class PurchaseOrderCreateResource extends PurchaseOrderCreate {
@@ -22,7 +23,8 @@ export class PurchaseOrderCreateResource extends PurchaseOrderCreate {
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const items = await readOrderItems(caller, body, supplier.id);
-    const order = await caller.repo.purchaseOrders.create({ supplierId: supplier.id, unitId, status: 'draft', items, createdAt: caller.repo.context.now() });
-    return this.outcome({ order }, 201);
+    const order = purchaseOrderBeanOf({ supplierId: supplier.id, unitId, status: 'draft', items, createdAt: caller.repo.context.now() });
+    await caller.repo.purchaseOrders.insert(order);
+    return this.outcome({ order: purchaseOrderOf(order) }, 201);
   }
 }

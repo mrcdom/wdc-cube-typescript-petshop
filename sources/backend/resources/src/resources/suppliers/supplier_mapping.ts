@@ -1,32 +1,34 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads and mappings of the `suppliers` subject: the supplier row (counts of products and open purchase
- * orders), finding the supplier (404), reading the supplier fields and the order items (422/409).
+ * Common reads and mappings of the `suppliers` subject: the supplier row (one query, with the counts of products and
+ * open purchase orders), finding the supplier (404), reading the supplier fields and the order items (422/409).
  */
 import { SupplierErrors, type PurchaseOrder, type Supplier, type SupplierRow } from 'petshop-shared-api';
-import { ProductCriteria, PurchaseOrderCriteria, SupplierCriteria } from 'petshop-backend-domain';
+import { fetchAll, SupplierCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import type { Caller } from '../../rest/params';
 import { isValidCnpj, onlyDigits } from 'petshop-backend-domain/util/text';
 import { int, objects, str } from '../../validate';
 import { fail } from '../../rest/resource';
+import { supplierOf, supplierRecordProjection, supplierRowById } from '../shared-data';
+
+const PV = ProjectionValues.INSTANCE;
 
 type Repo = Pick<Caller, 'repo'>;
 
-/** The supplier row: with the count of products and open purchase orders. */
-export async function supplierRow(caller: Repo, supplier: Supplier): Promise<SupplierRow> {
-  return {
-    ...supplier,
-    productCount: await caller.repo.products.count(new ProductCriteria().supplierId().eq(supplier.id)),
-    openOrders: await caller.repo.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id).status().ne('received')),
-  };
+/** The supplier row: with the count of products and open purchase orders; otherwise, 404. */
+export async function supplierRow(caller: Repo, id: number): Promise<SupplierRow> {
+  const row = await supplierRowById(caller.repo, id);
+  if (!row) throw fail(SupplierErrors.NotFound, 'notFound.supplier');
+  return row;
 }
 
 /** The supplier; otherwise, 404. */
 export async function findSupplier(caller: Repo, id: number): Promise<Supplier> {
-  const supplier = await caller.repo.suppliers.fetchById(id);
+  const supplier = await caller.repo.suppliers.fetchById(id, supplierRecordProjection());
   if (!supplier) throw fail(SupplierErrors.NotFound, 'notFound.supplier');
-  return supplier;
+  return supplierOf(supplier);
 }
 
 /** Reads the supplier fields; with `current`, absent ones stay as they are. Valid and unique CNPJ. */
@@ -36,8 +38,8 @@ export async function readSupplier(caller: Repo, body: Record<string, unknown>, 
   if (body['cnpj'] !== undefined || !partial) {
     cnpj = onlyDigits(str(body, 'cnpj', { label: 'cnpj' }));
     if (!isValidCnpj(cnpj)) throw fail(SupplierErrors.CnpjInvalid, 'catalog.cnpjInvalid');
-    if ((await caller.repo.suppliers.list(new SupplierCriteria().cnpj().eq(cnpj))).some((s) => s.id !== current?.id))
-      throw fail(SupplierErrors.CnpjTaken, 'catalog.cnpjTaken');
+    const same = await fetchAll(caller.repo.suppliers, new SupplierCriteria().cnpj().eq(cnpj).withProjection({ id: PV.i64 }));
+    if (same.some((s) => s.id !== current?.id)) throw fail(SupplierErrors.CnpjTaken, 'catalog.cnpjTaken');
   }
   const contacts =
     body['contacts'] === undefined && partial

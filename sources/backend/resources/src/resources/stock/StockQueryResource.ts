@@ -5,10 +5,10 @@
  * category and its descendants.
  */
 import { StockQuery, type StockRow } from 'petshop-shared-api';
-import { CategoryCriteria, ProductCriteria, StockLevelCriteria, SupplierCriteria } from 'petshop-backend-domain';
+import { CategoryCriteria, ProductCriteria, StockLevelCriteria } from 'petshop-backend-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { categoryAndDescendants, stockStatus } from '../shared-data';
+import { categoryAndDescendants, stockStatus, supplierNames } from '../shared-data';
 import { queryId, queryText, queryUnit } from '../../rest/params';
 
 export class StockQueryResource extends StockQuery {
@@ -26,15 +26,14 @@ export class StockQueryResource extends StockQuery {
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const rows: StockRow[] = [];
     // products, categories and suppliers read once (before, up to three reads per stock level)
-    const [levels, products, categories, suppliers] = await Promise.all([
+    const [levels, products, categories, supplierName] = await Promise.all([
       d.stock.list(new StockLevelCriteria().unitId().eq(unitId)),
       d.products.list(new ProductCriteria()),
       d.categories.list(new CategoryCriteria()),
-      d.suppliers.list(new SupplierCriteria()),
+      supplierNames(d),
     ]);
     const productById = new Map(products.map((p) => [p.id, p]));
     const categoryName = new Map(categories.map((c) => [c.id, c.name]));
-    const supplierName = new Map(suppliers.map((s) => [s.id, s.name]));
     for (const level of levels) {
       const status = stockStatus(level);
       if (alert && status === 'ok') continue;

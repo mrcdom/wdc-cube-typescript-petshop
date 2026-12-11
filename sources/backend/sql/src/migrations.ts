@@ -12,8 +12,8 @@
  *   (identity) that keeps the insertion order, the table order in memory.
  * - **Lists in child tables** (plan-repositories §6, the domain's `CHILD_LISTS`): sale items and payments, visit
  *   services and events, cash movements, customer phones, pet weights and photos, category attributes and relations,
- *   campaign recipients, user units. One row per item, keyed by the parent and the position (`pos`, from 1). The other
- *   lists and nested objects (unit hours and holidays, supplier contacts, purchase order items, service prices,
+ *   campaign recipients, user units, supplier contacts, purchase order items. One row per item, keyed by the parent
+ *   and the position (`pos`, from 1). The other lists and nested objects (unit hours and holidays, service prices,
  *   product tags, medical note attachments) stay in `jsonb`: nothing filters on them and they are read whole.
  * - **Text `COLLATE "C"`**: sorts and compares by code point, like memory, whatever the server's locale.
  * - **Foreign keys** only where the core guarantees integrity before deleting (pets → customer, vaccines and medical
@@ -27,6 +27,7 @@
  *   the load, per collection and key: the "journal size" of `/_demo/state`), maintained by statement-level triggers
  *   (with transition tables) that go silent during the load (`petshop.seeding = on`).
  */
+import { CHILD_TABLES } from 'petshop-backend-domain';
 import type { SqlExecutor } from 'wdc-framework-sql';
 import { DEMO } from './schema/demo';
 import { SCHEMA } from './schema/schema';
@@ -62,7 +63,9 @@ export async function migrate(executor: SqlExecutor): Promise<number[]> {
   const current = Number(rows[0]?.['version'] ?? 0);
   if (current >= 1) {
     // migration 1 was rewritten when the lists moved to child tables: a database created before it cannot be migrated
-    const { rows: tables } = await executor.query(`SELECT to_regclass('customer_phones') IS NOT NULL AS ok`, []);
+    const { rows: tables } = await executor.query(`SELECT bool_and(to_regclass(t) IS NOT NULL) AS ok FROM unnest($1::text[]) t`, [
+      CHILD_TABLES.map((child) => child.table),
+    ]);
     if (!tables[0]?.['ok']) {
       throw new Error('petshop: database created with the old schema (lists in jsonb); drop it and create it again (docker compose down -v)');
     }
