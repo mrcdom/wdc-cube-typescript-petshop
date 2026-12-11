@@ -10,6 +10,10 @@ The business rules exist only once (`core`), on top of repository interfaces. Ea
 with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cube-typescript/libs`, branch
 `persistence-port`).
 
+> **Data layer (superseded):** the generic repositories described below (`SqlRepository`, the in-memory one,
+> `localize`/`delocalize`, the field lists with their criteria) were replaced by one repository per entity in the
+> framework pattern and removed; see [plan-repositories.md](plan-repositories.md).
+
 > **Folders and packages (reorganization):** the projects are in `sources/{shared,backend,frontend}`. The old `core`
 > (`petshop-core`) was split into `sources/backend/domain` (`petshop-backend-domain`: data, criteria, repositories,
 > seed) and `sources/backend/resources` (`petshop-backend-resources`: Resources, router, session, i18n); `data-memory`
