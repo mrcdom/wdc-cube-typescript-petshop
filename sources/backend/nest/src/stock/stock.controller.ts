@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/stock` (assunto `stock`): o estoque da unidade, os movimentos, o inventário e o mínimo/lote/validade.
+ * `/stock` (subject `stock`): the unit's stock levels, the movements, the stock count and the minimum/batch/expiry.
  */
 import { Body, Controller, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
 import { InventoryCreate, StockLevelUpdate, StockMovementCreate, StockMovementQuery, StockQuery } from 'petshop-shared-api';
@@ -51,7 +51,7 @@ export class StockController {
     @Param('unitId') unit: string,
     @Body() body: unknown,
   ): Promise<Response> {
-    // os ids vão como vieram: o Resource confere a unidade (403) antes do produto (404), como no worker
+    // the ids go as they came: the Resource checks the unit (403) before the product (404), as in the worker
     const resource = new StockLevelUpdateResource(deps).fields(body as StockLevelUpdate.Fields);
     Object.assign(resource.pathParams, { productId: product, unitId: unit });
     return execute(resource, session);

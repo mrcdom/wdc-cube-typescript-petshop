@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/img` (assunto `demo`; ver `demo.module.ts`).
+ * `/img` (subject `demo`; see `demo.module.ts`).
  */
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { AvatarImageGet, BannerImageGet, CustomerImageGet, PetImageGet, ProductImageGet, UnitLogoGet } from 'petshop-shared-api';
@@ -48,7 +48,7 @@ export class ImagesController {
   @Get('banner/:file')
   @Action(BannerImageGet)
   banner(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('file') file: string, @Query('w') width?: string): Promise<Response> {
-    // a largura vai como veio (texto): o Resource ignora o que não for um inteiro na faixa
+    // the width goes as it came (text): the Resource ignores anything that is not an integer in range
     const resource = new BannerImageGetResource(deps).file(file);
     if (width !== undefined) resource.queryParams['w'] = width;
     return execute(resource, session);

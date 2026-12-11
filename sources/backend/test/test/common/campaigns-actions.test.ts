@@ -1,8 +1,8 @@
 /*
- * Os assuntos `campaigns` e `reports` por ações, de ponta a ponta: o cliente das ações (`petshop-shared-api`, transporte
- * padrão sobre `fetch`) contra o servidor da rodada (worker em memória, SQL, Nest). Confere o Outcome, os erros
- * estruturados (`is` e `reason`), as mensagens no idioma da sessão e a resposta crua (a mesma de antes, com a
- * `reason` a mais).
+ * The `campaigns` and `reports` subjects via actions, end to end: the actions client (`petshop-shared-api`, default
+ * transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcome, the structured
+ * errors (`is` and `reason`), the messages in the session's language and the raw response (the same as before, with
+ * the extra `reason`).
  */
 import {
   CampaignAudience,
@@ -24,17 +24,17 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 
-/** Base própria: só os pedidos das ações vão à API em processo (o Nest em teste usa o `fetch` de verdade). */
-const BASE = 'http://campaigns.teste/api';
+/** Own base: only the actions' requests go to the in-process API (Nest under test uses the real `fetch`). */
+const BASE = 'http://campaigns.test/api';
 
 let api: ReturnType<typeof testApi> | undefined;
 
 beforeEach(() => {
-  // criada no primeiro pedido: os testes que não chamam a API não sobem servidor
+  // created on the first request: tests that do not call the API do not start a server
   api = undefined;
   const realFetch = globalThis.fetch;
   vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
-    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://campaigns.teste', 'http://localhost'), init)) : realFetch(url, init),
+    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://campaigns.test', 'http://localhost'), init)) : realFetch(url, init),
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -44,25 +44,25 @@ async function signIn(login = 'ana', locale = 'pt-BR'): Promise<Session> {
   return { token: session.token, locale, baseUrl: BASE };
 }
 
-/** A falha de uma execução (ou erro do teste, se não falhou). */
+/** The failure of a run (or a test error, if it did not fail). */
 async function failureOf(run: Promise<unknown>): Promise<RestError> {
   const caught = await run.then(
     () => undefined,
     (error: unknown) => error,
   );
-  if (!(caught instanceof RestError)) throw new Error(`esperava RestError, veio ${String(caught)}`);
+  if (!(caught instanceof RestError)) throw new Error(`expected RestError, got ${String(caught)}`);
   return caught;
 }
 
-describe('campaigns por ações', () => {
-  it('criar (201), ler, gravar, prévia do público, agendar, excluir (204)', async () => {
+describe('campaigns via actions', () => {
+  it('create (201), read, save, audience preview, schedule, delete (204)', async () => {
     const ana = await signIn('ana');
-    const created = await new CampaignCreate().title('Teste das ações').html('<p>oi</p><script>x</script>').audienceFilter('marketing=1').run(ana);
+    const created = await new CampaignCreate().title('Actions test').html('<p>oi</p><script>x</script>').audienceFilter('marketing=1').run(ana);
     expect(created.status).toBe(201);
-    expect(created.campaign).toMatchObject({ title: 'Teste das ações', status: 'draft', recipientIds: [], bannerId: null });
+    expect(created.campaign).toMatchObject({ title: 'Actions test', status: 'draft', recipientIds: [], bannerId: null });
     expect(created.campaign.html).not.toContain('script');
     const id = created.campaign.id;
-    expect((await new CampaignGet().id(id).run(ana)).campaign.title).toBe('Teste das ações');
+    expect((await new CampaignGet().id(id).run(ana)).campaign.title).toBe('Actions test');
     const { campaigns } = await new CampaignQuery().status('draft').run(ana);
     expect(campaigns.find((c) => c.id === id)).toMatchObject({ recipientCount: 0, bannerUrl: null });
     expect(campaigns.every((c) => c.status === 'draft')).toBe(true);
@@ -73,8 +73,8 @@ describe('campaigns por ações', () => {
     const { preview: other } = await new CampaignAudience().id(id).audienceFilter('species=cat').run(ana);
     expect(other.audienceFilter).toBe('species=cat');
 
-    const { campaign } = await new CampaignUpdate().id(id).title('Teste revisto').status('scheduled').run(ana);
-    expect(campaign).toMatchObject({ id, title: 'Teste revisto', status: 'scheduled', html: created.campaign.html });
+    const { campaign } = await new CampaignUpdate().id(id).title('Revised test').status('scheduled').run(ana);
+    expect(campaign).toMatchObject({ id, title: 'Revised test', status: 'scheduled', html: created.campaign.html });
     expect(campaign.recipientIds.length).toBe(preview.total);
 
     expect((await new CampaignDelete().id(id).run(ana)).status).toBe(204);
@@ -85,10 +85,10 @@ describe('campaigns por ações', () => {
     expect(gone.message).toBe('Campanha não encontrado.');
   });
 
-  it('enviada não se altera nem se exclui; validação, perfil e situação da consulta', async () => {
+  it('a sent campaign can be neither changed nor deleted; validation, profile and query status', async () => {
     const ana = await signIn('ana', 'en-US');
-    const { campaign } = await new CampaignCreate().fields({ title: 'Enviada', status: 'sent' }).run(ana);
-    const readOnly = await failureOf(new CampaignUpdate().id(campaign.id).title('Outra').run(ana));
+    const { campaign } = await new CampaignCreate().fields({ title: 'Sent', status: 'sent' }).run(ana);
+    const readOnly = await failureOf(new CampaignUpdate().id(campaign.id).title('Other').run(ana));
     expect(readOnly.is(CampaignUpdate.Errors.SentReadOnly)).toBe(true);
     expect([readOnly.status, readOnly.code, readOnly.reason]).toEqual([409, 'conflict', 'campaigns.sent_read_only']);
     const del = await failureOf(new CampaignDelete().id(campaign.id).run(ana));
@@ -96,21 +96,21 @@ describe('campaigns por ações', () => {
     expect(del.is(CampaignUpdate.Errors.SentReadOnly)).toBe(false);
     expect(del.reason).toBe('campaigns.sent_delete');
 
-    const invalid = await failureOf(new CampaignCreate().fields({ html: 'sem título' }).run(ana));
+    const invalid = await failureOf(new CampaignCreate().fields({ html: 'no title' }).run(ana));
     expect(invalid.is(CampaignCreate.Errors.Invalid)).toBe(true);
     expect(invalid.reason).toBeUndefined();
 
     const bruno = await signIn('bruno');
     expect((await failureOf(new CampaignCreate().title('X').run(bruno))).is(RestErrors.Forbidden)).toBe(true);
     const query = new CampaignQuery();
-    query.queryParams['status'] = 'xis';
+    query.queryParams['status'] = 'bogus';
     const badChoice = await failureOf(query.run(ana));
     expect(badChoice.is(RestErrors.BadRequest)).toBe(true);
   });
 });
 
-describe('reports por ações', () => {
-  it('painel, lista e um relatório; erros com reason', async () => {
+describe('reports via actions', () => {
+  it('dashboard, list and one report; errors with reason', async () => {
     const ana = await signIn('ana');
     const { dashboard } = await new DashboardGet().unit(1).period('7d').run(ana);
     expect(dashboard.units).toEqual([1]);
@@ -120,7 +120,7 @@ describe('reports por ações', () => {
     const { report } = await new ReportGet().name('catalog').unit(null).period('30d').run(ana);
     expect((report as TreeReport).tree.id).toBe('raiz');
 
-    const missing = await failureOf(new ReportGet().name('xis' as 'catalog').run(ana));
+    const missing = await failureOf(new ReportGet().name('bogus' as 'catalog').run(ana));
     expect(missing.is(ReportGet.Errors.NotFound)).toBe(true);
     expect([missing.status, missing.reason, missing.message]).toEqual([404, 'reports.not_found', 'Relatório não encontrado.']);
     const pet = await failureOf(new ReportGet().name('weight').pet(999_999).run(ana));

@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pipes de entrada com as mesmas respostas do roteador neutro. O corpo não tem pipe: vai como veio para o Resource,
- * que o valida (`objectBody`/`lenientBody` do núcleo), igual no worker e aqui.
+ * Input pipes with the same responses as the neutral router. The body has no pipe: it goes as it came to the
+ * Resource, which validates it (the core's `objectBody`/`lenientBody`), the same in the worker and here.
  */
 import { Injectable, type PipeTransform } from '@nestjs/common';
 import { pathId } from 'petshop-backend-resources';
 
-/** Id numérico do caminho; senão, 404 (o recurso não existe). */
+/** Numeric id from the path; otherwise, 404 (the resource does not exist). */
 @Injectable()
 export class IdPipe implements PipeTransform<string, number> {
   transform(raw: string): number {

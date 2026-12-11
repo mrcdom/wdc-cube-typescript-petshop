@@ -1,11 +1,11 @@
 /*
- * O roteador no Node (imagens, relatórios e saneamento), com Request/Response nativos e o diário em memória.
+ * The router on Node (images, reports and sanitizing), with native Request/Response and the in-memory journal.
  */
 import { describe, expect, it } from 'vitest';
 import { Client, signedIn, testApi } from '../support/helpers';
 
-describe('imagens, relatórios e saneamento', () => {
-  it('SVG gerados (pet, produto, avatar, banner, unidade) e 404', async () => {
+describe('images, reports and sanitizing', () => {
+  it('generated SVGs (pet, product, avatar, banner, unit) and 404', async () => {
     const client = new Client(testApi());
     for (const path of [
       '/img/pet/1.svg',
@@ -25,7 +25,7 @@ describe('imagens, relatórios e saneamento', () => {
     expect((await client.call('GET', '/img/pet/abc.svg')).status).toBe(404);
   });
 
-  it('painel e todos os relatórios respondem', async () => {
+  it('the dashboard and every report answer', async () => {
     const client = await signedIn();
     const panel = await client.json<{ visits: { total: number }; occupancy: number; daily: unknown[] }>('GET', '/dashboard?unit=1');
     expect(panel.visits.total).toBeGreaterThan(10);
@@ -39,7 +39,7 @@ describe('imagens, relatórios e saneamento', () => {
     }
   });
 
-  it('prontuário: HTML saneado na entrada; só veterinário/gerente escreve', async () => {
+  it('medical notes: HTML sanitized on input; only veterinarian/manager writes', async () => {
     const client = await signedIn(testApi(), 'carla');
     const note = await client.json<{ html: string }>(
       'POST',

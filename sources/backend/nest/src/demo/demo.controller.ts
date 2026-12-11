@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/_demo` (assunto `demo`; ver `demo.module.ts`).
+ * `/_demo` (subject `demo`; see `demo.module.ts`).
  */
 import { Body, Controller, Get, Post, Put } from '@nestjs/common';
 import { DemoConfigGet, DemoConfigUpdate, DemoRestore, DemoStateGet } from 'petshop-shared-api';

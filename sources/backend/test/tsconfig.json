@@ -1,5 +1,5 @@
 {
-  // Suíte HTTP: lê o núcleo e os dados (memória e SQL) compilados (lib/).
+  // HTTP suite: reads the core and the data (memory and SQL) compiled (lib/).
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,

@@ -1,16 +1,16 @@
 /*
- * O roteador no Node (PDV), com Request/Response nativos e o diário em memória.
+ * The router on Node (POS), with native Request/Response and the in-memory journal.
  */
 import { type Page } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';
 import { newStore, signedIn, testApi } from '../support/helpers';
 
-describe('PDV', () => {
-  it('rascunho, itens, pagamento com tarefa lenta, estoque e recibo', async () => {
+describe('POS', () => {
+  it('draft, items, payment with a slow task, stock and receipt', async () => {
     let clock = 0;
     const client = await signedIn(testApi(newStore(), { clock: () => clock }));
     const sale = await client.json<{ id: number; status: string }>('POST', '/sales', { unitId: 1, customerId: 1 }, 201);
-    const product = (await client.json<Page<{ id: number; price: number; stock: number }>>('GET', '/products?unit=1&stock=ok&ativo=1&size=25')).items[0]!;
+    const product = (await client.json<Page<{ id: number; price: number; stock: number }>>('GET', '/products?unit=1&stock=ok&active=1&size=25')).items[0]!;
     const cart = await client.json<{ total: number; items: unknown[] }>('PATCH', `/sales/${sale.id}`, {
       items: [
         { kind: 'product', refId: product.id, quantity: 2 },

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O módulo raiz: o backend de dados e o servidor do núcleo como provedores globais, o middleware de contexto, a
- * guarda, os interceptadores e o filtro globais, e as áreas — um controlador por assunto e, por último, o 404/405
- * (o Express procura as rotas na ordem de registro).
+ * The root module: the data backend and the core server as global providers, the context middleware, the global
+ * guard, interceptors and filter, and the areas — one controller per subject and, last, the 404/405 (Express looks
+ * up routes in registration order).
  */
 import { Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -58,7 +58,7 @@ export class AppModule implements NestModule {
         { provide: CORE_SERVER, useValue: server },
         { provide: SERVER_OPTIONS, useValue: options },
         { provide: APP_GUARD, useClass: SessionGuard },
-        // de fora para dentro: escrita da Response do núcleo, simulação, transação
+        // outside in: writing the core Response, simulation, transaction
         { provide: APP_INTERCEPTOR, useClass: WebResponseInterceptor },
         { provide: APP_INTERCEPTOR, useClass: SimulationInterceptor },
         { provide: APP_INTERCEPTOR, useClass: TransactionInterceptor },

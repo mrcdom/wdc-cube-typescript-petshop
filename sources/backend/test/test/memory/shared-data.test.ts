@@ -1,5 +1,5 @@
 /*
- * O cache dos ajudantes comuns (`memo`): guarda só com carimbo de versão, e pedidos simultâneos dividem o cálculo.
+ * The common helpers' cache (`memo`): it stores only with a version stamp, and simultaneous requests share the computation.
  */
 import { describe, expect, it } from 'vitest';
 import { generate, LOCALES, type PetshopData } from 'petshop-backend-domain';
@@ -15,18 +15,18 @@ const seeded = () => {
 };
 
 describe('memo', () => {
-  it('guarda enquanto as versões não mudam; recalcula depois de uma escrita', async () => {
+  it('keeps while the versions do not change; recomputes after a write', async () => {
     const data = seeded()('pt-BR');
     let runs = 0;
     const compute = async () => ++runs;
     expect(await neo.memo(data, 'k', [data.pets], compute)).toBe(1);
     expect(await neo.memo(data, 'k', [data.pets], compute)).toBe(1);
     const pet = (await data.pets.fetchById(1))!;
-    await data.pets.save({ ...pet, name: 'Outro' });
+    await data.pets.save({ ...pet, name: 'Other' });
     expect(await neo.memo(data, 'k', [data.pets], compute)).toBe(2);
   });
 
-  it('chamadas simultâneas esperam o mesmo cálculo', async () => {
+  it('simultaneous calls await the same computation', async () => {
     const data = seeded()('pt-BR');
     let runs = 0;
     const compute = async () => (await Promise.resolve(), ++runs);
@@ -35,18 +35,18 @@ describe('memo', () => {
     expect(runs).toBe(1);
   });
 
-  it('um cálculo que falha não fica guardado', async () => {
+  it('a failing computation is not kept', async () => {
     const data = seeded()('pt-BR');
     let runs = 0;
     const compute = async () => {
-      if (++runs === 1) throw new Error('falhou');
+      if (++runs === 1) throw new Error('failed');
       return runs;
     };
-    await expect(neo.memo(data, 'f', [data.pets], compute)).rejects.toThrow('falhou');
+    await expect(neo.memo(data, 'f', [data.pets], compute)).rejects.toThrow('failed');
     expect(await neo.memo(data, 'f', [data.pets], compute)).toBe(2);
   });
 
-  it('sem version() (como no SQL), guarda só durante o pedido', async () => {
+  it('without version() (as in SQL), keeps only during the request', async () => {
     const open = seeded();
     const data = open('pt-BR');
     let runs = 0;
@@ -54,7 +54,7 @@ describe('memo', () => {
     const unversioned = {};
     await neo.memo(data, 'k', [data.pets, unversioned], compute);
     expect(await neo.memo(data, 'k', [data.pets, unversioned], compute)).toBe(1);
-    // outro pedido (outros dados): recalcula
+    // another request (other data): recomputes
     expect(await neo.memo(open('pt-BR'), 'k', [data.pets, unversioned], compute)).toBe(2);
   });
 });

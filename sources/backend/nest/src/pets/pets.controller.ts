@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/pets` (assunto `pets`; ver `pets.module.ts`).
+ * `/pets` (subject `pets`; see `pets.module.ts`).
  */
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
 import {
@@ -93,7 +93,7 @@ export class PetsController {
   @Post(':id/medical-notes')
   @Action(MedicalNoteCreate)
   addNote(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id') id: string, @Body() body: unknown): Promise<Response> {
-    // o id vai como veio e o Resource o confere: o perfil (403) vem antes do pet (404), como sempre foi
+    // the id goes as it came and the Resource checks it: the profile (403) comes before the pet (404), as it always has
     const resource = new MedicalNoteCreateResource(deps).fields(body as MedicalNoteCreate.Fields);
     resource.pathParams['id'] = id;
     return execute(resource, session);

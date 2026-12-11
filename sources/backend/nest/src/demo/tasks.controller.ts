@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/tasks` (assunto `demo`; ver `demo.module.ts`).
+ * `/tasks` (subject `demo`; see `demo.module.ts`).
  */
 import { Controller, Get, Param } from '@nestjs/common';
 import { TaskGet } from 'petshop-shared-api';
@@ -13,7 +13,7 @@ export class TasksController {
   @Get(':id')
   @Action(TaskGet)
   get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id') id: string): Promise<Response> {
-    // o id vai como veio: o que não for uma tarefa é 404 `demo.task_not_found`, como no worker
+    // the id goes as it came: anything that is not a task is 404 `demo.task_not_found`, as in the worker
     const resource = new TaskGetResource(deps);
     resource.pathParams['id'] = id;
     return execute(resource, session);

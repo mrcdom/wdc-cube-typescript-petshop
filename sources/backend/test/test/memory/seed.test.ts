@@ -1,5 +1,5 @@
 /*
- * A semente: contagens da escala média, determinismo e coerência dos dados gerados.
+ * The seed: medium-scale counts, determinism and consistency of the generated data.
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -12,8 +12,8 @@ const TODAY = '2026-12-04';
 const data = generate(TODAY);
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-describe('semente', () => {
-  it('tem as contagens da escala média', () => {
+describe('seed', () => {
+  it('has the medium-scale counts', () => {
     expect(data.units).toHaveLength(4);
     expect(data.users).toHaveLength(24);
     expect(data.customers).toHaveLength(2400);
@@ -34,12 +34,12 @@ describe('semente', () => {
     const items = data.sales.reduce((sum, s) => sum + s.items.length, 0);
     expect(items).toBeGreaterThan(55_000);
     expect(items).toBeLessThan(66_000);
-    // 1 caixa por unidade por dia aberto
+    // 1 cash register per unit per open day
     const days = new Set(data.cash_registers.map((c) => `${c.unitId}:${c.date}`));
     expect(days.size).toBe(data.cash_registers.length);
   });
 
-  it('categorias em 3 níveis; 6 espécies; usuários de todos os perfis em todas as unidades', () => {
+  it('categories in 3 levels; 6 species; users of every profile in every unit', () => {
     const depth = (id: number): number => {
       const c = data.categories.find((x) => x.id === id)!;
       return c.parentId === null ? 1 : 1 + depth(c.parentId);
@@ -53,7 +53,7 @@ describe('semente', () => {
     expect(new Set(data.users.map((u) => u.login)).size).toBe(24);
   });
 
-  it('mesma semente e âncora = mesmos dados; outra âncora desloca as datas', () => {
+  it('same seed and anchor = same data; another anchor shifts the dates', () => {
     expect(hash(generate(TODAY))).toBe(hash(data));
     const other = generate('2027-03-10');
     expect(other.customers.map((c) => c.cpf)).toEqual(data.customers.map((c) => c.cpf));
@@ -61,7 +61,7 @@ describe('semente', () => {
     expect(data.visits.some((v) => v.start.startsWith(TODAY))).toBe(true);
   });
 
-  it('documentos válidos e únicos', () => {
+  it('valid and unique documents', () => {
     expect(data.customers.every((c) => isValidCpf(c.cpf))).toBe(true);
     expect(new Set(data.customers.map((c) => c.cpf)).size).toBe(2400);
     expect(data.products.every((p) => isValidEan(p.ean))).toBe(true);
@@ -69,7 +69,7 @@ describe('semente', () => {
     expect(new Set(data.products.map((p) => p.sku)).size).toBe(5000);
   });
 
-  it('genealogia: pais existem, são da mesma espécie, do sexo certo e mais velhos', () => {
+  it('pedigree: parents exist, are of the same species, of the right sex and older', () => {
     const byId = new Map(data.pets.map((p) => [p.id, p]));
     const withParents = data.pets.filter((p) => p.fatherId || p.motherId);
     expect(withParents.length).toBeGreaterThan(300);
@@ -88,8 +88,8 @@ describe('semente', () => {
     }
   });
 
-  it('agenda: sem sobreposição por profissional e dentro do horário', () => {
-    const hospedagem = new Set(data.services.filter((s) => s.category === 'boarding').map((s) => s.id));
+  it('schedule: no overlap per professional and within opening hours', () => {
+    const boarding = new Set(data.services.filter((s) => s.category === 'boarding').map((s) => s.id));
     const byPro = new Map<number, typeof data.visits>();
     for (const v of data.visits) {
       const unit = data.units[v.unitId - 1]!;
@@ -97,7 +97,7 @@ describe('semente', () => {
       expect(hours).toBeDefined();
       expect(absMinutes(v.start) % 1440).toBeGreaterThanOrEqual(hours[0]);
       expect(absMinutes(v.end) % 1440 || 1440).toBeLessThanOrEqual(hours[1]);
-      if (v.status === 'cancelled' || hospedagem.has(v.serviceIds[0]!)) continue;
+      if (v.status === 'cancelled' || boarding.has(v.serviceIds[0]!)) continue;
       byPro.set(v.professionalId, [...(byPro.get(v.professionalId) ?? []), v]);
     }
     for (const list of byPro.values()) {
@@ -106,7 +106,7 @@ describe('semente', () => {
     }
   });
 
-  it('vendas fecham com os itens e os pagamentos; caixas com a divergência certa', () => {
+  it('sales add up with the items and payments; cash registers with the right difference', () => {
     for (const sale of data.sales) {
       expect(sale.total).toBe(totalOf(sale.items));
       expect(sale.payments.reduce((s, p) => s + p.amount, 0)).toBe(sale.total);

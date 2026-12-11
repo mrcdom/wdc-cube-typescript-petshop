@@ -1,11 +1,11 @@
 /*
- * O roteador no Node (agenda), com Request/Response nativos e o diário em memória.
+ * The router on Node (schedule), with native Request/Response and the in-memory journal.
  */
 import { describe, expect, it } from 'vitest';
 import { signedIn } from '../support/helpers';
 
-describe('agenda', () => {
-  it('agendar, conflito ao mover (409), linha do tempo e horários livres', async () => {
+describe('schedule', () => {
+  it('schedule, conflict when moving (409), timeline and free slots', async () => {
     const client = await signedIn();
     const day = '2026-12-10';
     const slots = await client.json<{ professionalId: number; start: string; end: string }[]>('GET', `/visits/free-slots?unit=1&date=${day}&services=26`);
@@ -36,7 +36,7 @@ describe('agenda', () => {
     expect(confirmed.events.map((e) => e.status)).toEqual(['scheduled', 'confirmed']);
   });
 
-  it('intervalo grande demais: 400', async () => {
+  it('range too large: 400', async () => {
     const client = await signedIn();
     expect((await client.call('GET', '/visits?unit=1&from=2026-01-01&to=2026-12-01')).status).toBe(400);
   });

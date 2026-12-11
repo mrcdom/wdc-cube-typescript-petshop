@@ -1,12 +1,12 @@
 /*
- * Dados traduzíveis: a visão de cada idioma lê a coluna dele (ou a padrão, em inglês) e grava nela, sem apagar as
- * outras; registro novo vale também para a padrão.
+ * Translatable data: each language's view reads its own column (or the default, in English) and writes to it, without
+ * erasing the others; a new record also applies to the default.
  */
 import { describe, expect, it } from 'vitest';
 import { generate, SpeciesCriteria, TRANSLATABLE, type CollectionName, type Locale, type PetshopData } from 'petshop-backend-domain';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 
-/** Os dados da semente, com espécies conhecidas; `as(locale)` dá os repositórios num idioma, `stored` a linha guardada. */
+/** The seed data, with known species; `as(locale)` gives the repositories in a language, `stored` the stored row. */
 const seed = () => {
   const backend = new MemoryBackend();
   const data = generate('2026-12-04');
@@ -22,33 +22,33 @@ const seed = () => {
   return { as, stored };
 };
 
-describe('dados traduzíveis', () => {
-  it('cada idioma lê a coluna dele, ou a padrão, e não mostra as colunas extras', async () => {
+describe('translatable data', () => {
+  it('each language reads its own column, or the default, and does not show the extra columns', async () => {
     const { as } = seed();
     expect(await as('en-US').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Dog' });
     expect(await as('pt-BR').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Cão' });
     expect(await as('it-IT').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Cane' });
-    // sem italiano: o inglês
+    // no Italian: the English one
     expect((await as('it-IT').species.fetchById('cat'))?.name).toBe('Cat');
-    // o critério de texto compara no idioma do contexto
+    // the text criterion compares in the context language
     expect(await as('it-IT').species.count(new SpeciesCriteria().name().eq('Cat'))).toBe(1);
     expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq('Cat'))).toBe(0);
   });
 
-  it('gravar num idioma muda só a coluna dele', async () => {
+  it('saving in one language changes only its column', async () => {
     const { as, stored } = seed();
     await as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' });
     expect(stored('species', 'dog')).toEqual({ id: 'dog', name: 'Dog', name_pt: 'Cachorro', name_it: 'Cane' });
-    // em inglês, a coluna padrão
+    // in English, the default column
     await as('en-US').species.update({ id: 'dog', name: 'Doggo' });
     expect(stored('species', 'dog')).toEqual({ id: 'dog', name: 'Doggo', name_pt: 'Cachorro', name_it: 'Cane' });
-    // regravar sem mudar o texto não copia a reserva para a coluna do idioma
+    // resaving without changing the text does not copy the fallback into the language column
     const italian = as('it-IT').species;
     await italian.save({ ...(await italian.fetchById('cat'))! });
     expect(stored('species', 'cat')).toEqual({ id: 'cat', name: 'Cat', name_pt: 'Gato' });
   });
 
-  it('registro novo vale para o idioma de quem criou e para o padrão', async () => {
+  it("a new record applies to the creator's language and to the default", async () => {
     const { as, stored } = seed();
     const created = await as('it-IT').services.create({
       category: 'bath',
@@ -64,14 +64,14 @@ describe('dados traduzíveis', () => {
     expect(row.name_pt).toBeUndefined();
   });
 
-  it('texto gerado pela API com as colunas é gravado como veio', async () => {
+  it('text produced by the API with the columns is saved as it came', async () => {
     const { as, stored } = seed();
     await as('pt-BR').species.save({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' } as never);
     expect(stored('species', 'bird')).toEqual({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' });
     expect((await as('pt-BR').species.fetchById('bird'))?.name).toBe('Ave');
   });
 
-  it('a semente tem os três idiomas em todo campo traduzível', () => {
+  it('the seed has the three languages in every translatable field', () => {
     const data = generate('2026-12-04') as unknown as Record<CollectionName, Record<string, unknown>[]>;
     const missing: string[] = [];
     for (const [name, fields] of Object.entries(TRANSLATABLE) as [CollectionName, string[]][]) {

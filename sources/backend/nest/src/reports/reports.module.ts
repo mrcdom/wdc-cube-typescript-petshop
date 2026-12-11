@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Painel e relatórios (assunto `reports`). A consulta (unidade, período e os parâmetros de cada relatório) vai como
- * veio para a ação; o Resource a confere.
+ * Dashboard and reports (subject `reports`). The query (unit, period and each report's parameters) goes as it came
+ * to the action; the Resource checks it.
  */
 import { Module } from '@nestjs/common';
 import { DashboardController } from './dashboard.controller';

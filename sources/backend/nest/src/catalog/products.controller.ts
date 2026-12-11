@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/products` (assunto `catalog`; ver `catalog.module.ts`).
+ * `/products` (subject `catalog`; see `catalog.module.ts`).
  */
 import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate } from 'petshop-shared-api';
@@ -31,7 +31,7 @@ export class ProductsController {
   @Action(ProductImport)
   import(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown, @Req() req: PetshopRequest): Promise<Response> {
     const resource = new ProductImportResource(deps);
-    // multipart: o `FormData`; texto JSON (o cliente das ações, `csv(...)`): o texto; senão, o corpo como veio
+    // multipart: the `FormData`; JSON text (the actions client, `csv(...)`): the text; otherwise, the body as it came
     if (body instanceof FormData) resource.form(body);
     else resource.csv(typeof body === 'string' ? body : (req.rawBody?.toString('utf8') ?? ''));
     return execute(resource, session);

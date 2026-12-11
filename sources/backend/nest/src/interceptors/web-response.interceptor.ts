@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `WebResponseInterceptor`: um dos interceptadores globais (a ordem está em `index.ts`).
+ * `WebResponseInterceptor`: one of the global interceptors (the order is in `index.ts`).
  */
 import { Injectable, type CallHandler, type ExecutionContext, type NestInterceptor } from '@nestjs/common';
 import type { Response as ExpressResponse } from 'express';
@@ -15,7 +15,7 @@ export class WebResponseInterceptor implements NestInterceptor {
   }
 }
 
-/** Escreve uma `Response` (Fetch) no Express. */
+/** Writes a (Fetch) `Response` to Express. */
 async function writeResponse(res: ExpressResponse, response: Response): Promise<undefined> {
   res.status(response.status);
   response.headers.forEach((value, name) => res.setHeader(name, value));

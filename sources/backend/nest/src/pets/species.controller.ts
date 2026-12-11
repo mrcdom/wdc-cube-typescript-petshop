@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/species` (assunto `pets`; ver `pets.module.ts`).
+ * `/species` (subject `pets`; see `pets.module.ts`).
  */
 import { Controller, Get } from '@nestjs/common';
 import { SpeciesQuery } from 'petshop-shared-api';

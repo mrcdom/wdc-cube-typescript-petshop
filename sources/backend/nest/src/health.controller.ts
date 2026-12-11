@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /api/health`: o servidor está de pé e o banco responde (o healthcheck do compose). Só do Nest: o worker não tem.
+ * `GET /api/health`: the server is up and the database answers (the compose healthcheck). Nest only: the worker has none.
  */
 import { Controller, Get, Module } from '@nestjs/common';
 import { UnitCriteria } from 'petshop-backend-domain';

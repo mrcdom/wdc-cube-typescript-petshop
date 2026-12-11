@@ -1,6 +1,6 @@
 /*
- * Vendas na API: exportação (todas as linhas da consulta) e o preço dos serviços mantido quando o
- * PDV reenvia a lista de itens sem o porte.
+ * Sales in the API: export (every row of the query) and the service price kept when the POS resends the item list
+ * without the size.
  */
 import type { Page } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';
@@ -8,8 +8,8 @@ import { signedIn } from '../support/helpers';
 
 type Row = { id: number; at: string; total: number };
 
-describe('vendas: exportação', () => {
-  it('devolve todas as linhas da consulta, na ordem pedida, com a soma', async () => {
+describe('sales: export', () => {
+  it('returns every row of the query, in the requested order, with the sum', async () => {
     const client = await signedIn();
     const page = await client.json<Page<Row> & { sum: number }>('GET', '/sales?unit=1&period=30d&size=25');
     const all = await client.json<{ items: Row[]; total: number; sum: number }>('GET', '/sales/export?unit=1&period=30d&sort=total:desc');
@@ -17,12 +17,12 @@ describe('vendas: exportação', () => {
     expect(all.items).toHaveLength(page.total);
     expect(all.sum).toBe(page.sum);
     for (let i = 1; i < all.items.length; i++) expect(all.items[i - 1]!.total).toBeGreaterThanOrEqual(all.items[i]!.total);
-    expect((await client.call('GET', '/sales/export?sort=senha:asc')).status).toBe(400);
+    expect((await client.call('GET', '/sales/export?sort=password:asc')).status).toBe(400);
   });
 });
 
-describe('vendas: carrinho', () => {
-  it('o serviço reenviado sem porte mantém o preço do porte escolhido', async () => {
+describe('sales: cart', () => {
+  it('a service resent without a size keeps the price of the chosen size', async () => {
     const client = await signedIn(undefined, 'ana');
     const services = await client.json<{ id: number; prices: Record<string, number> }[]>('GET', '/services');
     const service = services.find((s) => s.prices['L']! !== s.prices['M'])!;
@@ -35,7 +35,7 @@ describe('vendas: carrinho', () => {
       items: [{ kind: 'service', refId: service.id, quantity: 2 }],
     });
     expect(again.items[0]).toMatchObject({ price: service.prices['L'], quantity: 2 });
-    // um serviço novo, sem porte, vale o M
+    // a new service, without a size, is priced as M
     const added = await client.json<{ items: { price: number }[] }>('PATCH', `/sales/${sale.id}`, {
       items: [
         { kind: 'service', refId: service.id, quantity: 2 },
@@ -45,7 +45,7 @@ describe('vendas: carrinho', () => {
     expect(added.items.map((i) => i.price)).toEqual([service.prices['L'], service.prices['M']]);
   });
 
-  it('o recibo mostra a forma de pagamento por extenso', async () => {
+  it('the receipt shows the payment method in full', async () => {
     const client = await signedIn();
     const services = await client.json<{ id: number; category: string }[]>('GET', '/services');
     const sale = await client.json<{ id: number }>('POST', '/sales', { unitId: 1 }, 201);

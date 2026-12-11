@@ -1,11 +1,11 @@
 /*
- * O roteador no Node (latência e falhas simuladas), com Request/Response nativos e o diário em memória.
+ * The router on Node (simulated latency and failures), with native Request/Response and the in-memory journal.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { newStore, signedIn, testApi } from '../support/helpers';
 
-describe('latência e falhas simuladas', () => {
-  it('espera entre o mínimo e o máximo; imagens e _demo não esperam; falha 100% dá 500', async () => {
+describe('simulated latency and failures', () => {
+  it('waits between the minimum and the maximum; images and _demo do not wait; 100% failure gives 500', async () => {
     const sleep = vi.fn(async (_ms: number) => {});
     const client = await signedIn(testApi(newStore(), { sleep }));
     await client.json('PUT', '/_demo/config', { latencyMin: 100, latencyMax: 300 });

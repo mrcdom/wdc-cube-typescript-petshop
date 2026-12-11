@@ -1,9 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que nenhum controlador atende: 405 `method_not_allowed` se o caminho existe com outro método, senão 404 `not_found`,
- * com as mensagens do roteador neutro (que procura a rota antes de autenticar: aqui também não pede sessão).
- * Registrado por último; os caminhos vêm das mesmas ações que os controladores atendem (`ROUTES` do núcleo).
+ * What no controller serves: 405 `method_not_allowed` if the path exists with another method, otherwise 404
+ * `not_found`, with the neutral router's messages (which looks up the route before authenticating: here it does not
+ * ask for a session either). Registered last; the paths come from the same actions the controllers serve (the core
+ * `ROUTES`).
  */
 import { All, Controller, Module, Req, Res } from '@nestjs/common';
 import type { Request } from 'express';

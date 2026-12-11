@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/visits` (assunto `schedule`; ver `schedule.module.ts`).
+ * `/visits` (subject `schedule`; see `schedule.module.ts`).
  */
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { FreeSlotQuery, VisitCreate, VisitEventCreate, VisitGet, VisitQuery, VisitUpdate, type QueryValue } from 'petshop-shared-api';
