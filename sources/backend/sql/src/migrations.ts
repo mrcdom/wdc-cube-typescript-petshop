@@ -32,6 +32,7 @@ import type { SqlExecutor } from 'wdc-framework-sql';
 import { COLLATED_COLUMNS } from './schema/collated_columns';
 import { DEMO } from './schema/demo';
 import { SCHEMA } from './schema/schema';
+import { STOCK_TOTALS } from './schema/stock_totals';
 
 /** A migration: version, name and statements. */
 export interface Migration {
@@ -45,6 +46,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'schema', statements: SCHEMA },
   { version: 2, name: 'demo control', statements: DEMO },
   { version: 3, name: 'collated columns', statements: COLLATED_COLUMNS },
+  { version: 4, name: 'stock totals', statements: STOCK_TOTALS },
 ];
 
 /** Key of the lock (`pg_advisory_xact_lock`) that serializes migration and loading across processes. */

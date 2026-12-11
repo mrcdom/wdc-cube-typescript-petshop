@@ -37,6 +37,9 @@ export class EnProduct extends Table {
   readonly SKU_SORT = this.column<string>('sku_sort');
   readonly SKU_SEARCH = this.column<string>('sku_search');
   readonly EAN_SEARCH = this.column<string>('ean_search');
+  /** Stored, derived: the sums of the quantities and of the minimums of every unit's levels (`stock_totals.ts`). */
+  readonly STOCK_TOTAL = this.column<number>('stock_total');
+  readonly MINIMUM_TOTAL = this.column<number>('minimum_total');
 }
 
 /** The table, without alias (writes). */

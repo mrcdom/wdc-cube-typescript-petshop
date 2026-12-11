@@ -2,10 +2,10 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The products over SQL: translatable name and line, the tags as a JSON value; their category, supplier and stock
- * levels as relations; the derived stock (the levels' sums, of the criteria's unit or of every unit). The texts sort
- * by their stored sort keys and are searched in their stored search texts (`name_sort`, `name_search`...). What the
- * list filters or orders by on another table (the stock's sums, the category's and the supplier's sort keys) is
- * joined on demand (`JsonJoin`): read once per query, not once per product.
+ * levels as relations; the derived stock (the level of the criteria's unit, or the totals of every unit stored on the
+ * product). The texts sort by their stored sort keys and are searched in their stored search texts (`name_sort`,
+ * `name_search`...). What the list filters or orders by on another table (the unit's level, the category's and the
+ * supplier's sort keys) is joined on demand (`JsonJoin`): read once per query, not once per product.
  */
 import { Product, ProductCriteria, ProductRepository, productOrderTerms } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
@@ -39,7 +39,7 @@ import { EN_STOCK_LEVEL } from '../stock_level/en_stock_level';
 import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_impl';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { EN_PRODUCT, SQ_PRODUCT, type EnProduct } from './en_product';
-import { stockMinimumExpr, stockQuantityExpr, stockQuantityJoined, stockStatusJoined } from './product_stock_sql';
+import { stockMinimum, stockQuantity, stockStatus } from './product_stock_sql';
 
 const changed = Repository.changed;
 const { translated, translatedOf, setCollated } = SqlRepositoryBase;
@@ -83,9 +83,9 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     .addI32('price',   (t) => t.PRICE)
     .addI32('cost',    (t) => t.COST)
     .addBit('active',  (t) => t.ACTIVE)
-    // derived, read-only: the sums of the stock levels (of the criteria's unit, the query's ambient)
-    .addI32('stock',   (t, ctx) => stockQuantityExpr(t, ctx.ambient.stockUnitId))
-    .addI32('minimum', (t, ctx) => stockMinimumExpr(t, ctx.ambient.stockUnitId))
+    // derived, read-only: the unit's level (the criteria's, the query's ambient) or the stored totals of every unit
+    .addI32('stock',   (t, ctx) => stockQuantity(t, ctx))
+    .addI32('minimum', (t, ctx) => stockMinimum(t, ctx))
     .lazy((qb) => qb
       .addBeanField    ('category',    CategoryRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID))
       .addBeanField    ('supplier',    SupplierRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
@@ -95,8 +95,9 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   /**
    * The requested ordering (`ProductCriteria.orderBy`: `PRODUCT_ORDER_FIELDS` terms, `categoryName:asc,price:desc`),
    * always with the key as tie-breaker; none: by key. The texts by their stored sort keys (`NULL`, an empty text: last
-   * ascending), in the query's language; `stock` by the sum of the criteria's unit (the query's ambient). The stock's
-   * sums and the category's and supplier's keys come from joins, made only when the ordering asks for them.
+   * ascending), in the query's language; `stock` by the criteria's unit's level (the query's ambient) or the stored
+   * totals. The unit's level and the category's and supplier's keys come from joins, made only when the ordering asks
+   * for them.
    */
   static orderingOf(t: EnProduct, criteria: unknown, ctx: QueryContext): SortField[] {
     if (!(criteria instanceof ProductCriteria) || !criteria.orderBy) return [t.ID.asc()];
@@ -123,7 +124,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
       case 'cost':
         return t.COST;
       case 'stock':
-        return stockQuantityJoined(t, ctx);
+        return stockQuantity(t, ctx);
       case 'active':
         return t.ACTIVE;
       default:
@@ -249,7 +250,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     const keys = () => {
       const ctx = this.queryContext();
       const t = EN_PRODUCT.as('dk');
-      // the select takes the joins the conditions ask for (the stock's sums)
+      // the select takes the joins the conditions ask for (the unit's level)
       return ctx.attachJoins(select(t.ID).from(t), t).where(ProductRepositoryImpl.conditions(t, criteria, ctx));
     };
     const withStock = await selectOne().from(EN_STOCK_LEVEL).where(EN_STOCK_LEVEL.PRODUCT_ID.in(keys())).limit(1).fetch(this.executor);
@@ -280,7 +281,8 @@ class ApplyConditions {
       CriterionTranslator.translate(t.PRICE, criteria.price()),
       this.tags(criteria.tags()),
       this.search(criteria.search()),
-      // derived: the stock's status and alert, over the sums of the criteria's unit (the query's ambient), joined
+      // derived: the stock's status and alert, of the criteria's unit (the query's ambient: its level, joined) or of
+      // every unit (the stored totals)
       criteria.stockStatus().isSet() ? CriterionTranslator.translate(this.stockStatus(), criteria.stockStatus()) : null,
       criteria.alert().isSet() ? CriterionTranslator.translate(sql<boolean>`(${this.stockStatus()} <> 'ok')`, criteria.alert()) : null,
       CriterionTranslator.anyOf(criteria.anyOf() as ProductCriteria[], (group) => this.apply(group)),
@@ -288,7 +290,7 @@ class ApplyConditions {
   }
 
   stockStatus(): Field<string> {
-    return stockStatusJoined(this.t, this.ctx);
+    return stockStatus(this.t, this.ctx);
   }
 
   /** Each requested tag in the JSON list (`@>`), all of them (`or()`: any). */

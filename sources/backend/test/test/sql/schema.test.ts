@@ -41,7 +41,16 @@ describe('schema', () => {
     for (const name of COLLECTION_NAMES) {
       const columns = rows.filter((r) => r['table_name'] === name);
       const mapped = TABLES[name].specs.filter((s) => !s.child).map((s) => [s.column, INFO_TYPE[SQL_TYPE[s.type]]]);
-      const extra = name === 'species' ? [['pos', 'bigint']] : [];
+      // species: the insertion order; products: the stock totals the levels' writes keep (not a field of the record)
+      const extra =
+        name === 'species'
+          ? [['pos', 'bigint']]
+          : name === 'products'
+            ? [
+                ['stock_total', 'integer'],
+                ['minimum_total', 'integer'],
+              ]
+            : [];
       expect(columns.map((c) => [c['column_name'], c['data_type']]).sort(), name).toEqual([...mapped, ...extra].sort());
       for (const c of columns.filter((c) => c['data_type'] === 'text')) expect(c['collation_name'], `${name}.${String(c['column_name'])}`).toBe('C');
     }
@@ -49,7 +58,7 @@ describe('schema', () => {
 
   it('the migrations are applied; a 2nd startup on the same database does not load again', async () => {
     const { store, as, query } = await open();
-    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3]);
+    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4]);
     const repo = as('pt-BR');
     await repo.transactions.required(async () => repo.pets.update({ id: 1, name: 'Kept' }));
     const again = new SqlBackend({ pool: store.pool, today: () => '2027-01-01' });

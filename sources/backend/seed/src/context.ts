@@ -10,8 +10,8 @@ import { Rng } from './rng';
 /** The demo's fixed seed. */
 export const SEED = 'patas-e-cia';
 
-/** Generation version: when the shape of the data changes, the number changes (the old journal is discarded). 5: lists in child tables; 6: supplier contacts and purchase order items in child tables; 7: the phase 2 subjects merged (every collection through its repository); 8: the stored sort keys and search texts of the products, categories and suppliers (SQL). */
-export const SEED_VERSION = 8;
+/** Generation version: when the shape of the data changes, the number changes (the old journal is discarded). 5: lists in child tables; 6: supplier contacts and purchase order items in child tables; 7: the phase 2 subjects merged (every collection through its repository); 8: the stored sort keys and search texts of the products, categories and suppliers (SQL); 9: the products' stored stock totals (SQL). */
+export const SEED_VERSION = 9;
 
 /** Generation context. */
 export interface SeedContext {

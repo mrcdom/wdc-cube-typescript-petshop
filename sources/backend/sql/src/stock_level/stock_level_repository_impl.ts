@@ -1,7 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The stock levels over SQL: key product × unit (a composite primary key); no owned child table.
+ * The stock levels over SQL: key product × unit (a composite primary key); no owned child table. Every write keeps
+ * the products' stored totals (`products.stock_total`, `minimum_total`: the sums of every unit's levels) in the same
+ * transaction, recomputed for the products it touched.
  */
 import { StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey, type StockTotals } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
@@ -15,12 +17,14 @@ import {
   sql,
   update,
   type Condition,
+  type Field,
   type JsonChildQueryBuilder,
   type JsonQuery,
   type QueryContext,
   type SortField,
 } from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
+import { EN_PRODUCT } from '../product/en_product';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -123,7 +127,9 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     step.set(EN_STOCK_LEVEL.MINIMUM, level.minimum ?? 0);
     step.set(EN_STOCK_LEVEL.BATCH, level.batch ?? '');
     if (level.expires != null) step.set(EN_STOCK_LEVEL.EXPIRES, level.expires);
-    return (await this.execute(step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
+    await this.keepTotals([key.productId]);
+    return inserted;
   }
 
   async update(newBean: StockLevel, oldBean?: StockLevel | null, projection?: StockLevel | null): Promise<boolean> {
@@ -134,13 +140,14 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     }
     const step = update(EN_STOCK_LEVEL).set(EN_STOCK_LEVEL.PRODUCT_ID, key.productId);
     let hasChanges = false;
+    let totalsChange = false;
     if (changed(newBean, oldBean, projection, (l) => l.quantity)) {
       step.set(EN_STOCK_LEVEL.QUANTITY, newBean.quantity ?? 0);
-      hasChanges = true;
+      hasChanges = totalsChange = true;
     }
     if (changed(newBean, oldBean, projection, (l) => l.minimum)) {
       step.set(EN_STOCK_LEVEL.MINIMUM, newBean.minimum ?? 0);
-      hasChanges = true;
+      hasChanges = totalsChange = true;
     }
     if (changed(newBean, oldBean, projection, (l) => l.batch)) {
       step.set(EN_STOCK_LEVEL.BATCH, newBean.batch ?? '');
@@ -151,12 +158,34 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(step.where(EN_STOCK_LEVEL.PRODUCT_ID.eq(key.productId), EN_STOCK_LEVEL.UNIT_ID.eq(key.unitId)))) > 0;
+    const updated = (await this.execute(step.where(EN_STOCK_LEVEL.PRODUCT_ID.eq(key.productId), EN_STOCK_LEVEL.UNIT_ID.eq(key.unitId)))) > 0;
+    if (updated && totalsChange) await this.keepTotals([key.productId]);
+    return updated;
   }
 
   async delete(criteria: StockLevelCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of StockLevel without any criterion');
-    return this.execute(deleteFrom(EN_STOCK_LEVEL).where(StockLevelRepositoryImpl.conditions(EN_STOCK_LEVEL, criteria, this.queryContext())));
+    const condition = () => StockLevelRepositoryImpl.conditions(EN_STOCK_LEVEL, criteria, this.queryContext());
+    // the products whose levels go (their totals are recomputed after)
+    const touched = await select(EN_STOCK_LEVEL.PRODUCT_ID).from(EN_STOCK_LEVEL).where(condition()).groupBy(EN_STOCK_LEVEL.PRODUCT_ID).fetch(this.executor);
+    const deleted = await this.execute(deleteFrom(EN_STOCK_LEVEL).where(condition()));
+    await this.keepTotals(touched.map((row) => Number(row['product_id'])));
+    return deleted;
+  }
+
+  /**
+   * Recomputes the stored totals of the products (`products.stock_total`, `minimum_total`) from their levels, after a
+   * write of them: one statement, the sums over the key's index (0 for a product left without levels).
+   */
+  private async keepTotals(productIds: readonly number[]): Promise<void> {
+    if (productIds.length === 0) return;
+    const p = EN_PRODUCT;
+    const l = EN_STOCK_LEVEL.as('tl');
+    const sumOf = (column: Field<number>) =>
+      sql<number>`(${select(sql`coalesce(sum(${column}), 0)`)
+        .from(l)
+        .where(l.PRODUCT_ID.eq(p.ID))})`;
+    await this.execute(update(p).set(p.STOCK_TOTAL, sumOf(l.QUANTITY)).set(p.MINIMUM_TOTAL, sumOf(l.MINIMUM)).where(p.ID.in(productIds)));
   }
 
   /** The key of a level (`product.id` × `unit.id`): both required. */

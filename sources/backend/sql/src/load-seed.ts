@@ -12,6 +12,7 @@
 import { childRowsOf, type ChildRow, type SeedData } from 'petshop-backend-domain';
 import type { SqlExecutor } from 'wdc-framework-sql';
 import { bulkInsertText, bulkRows, childColumns } from './table/child-rows';
+import { FILL_STOCK_TOTALS } from './schema/stock_totals';
 import { LOAD_ORDER, TABLE_NAMES, TABLES } from './tables';
 
 /** Rows per statement in the batch load. */
@@ -20,7 +21,8 @@ const BATCH = 4000;
 /**
  * Loads the seed into the tables (emptying them first), in the executor's current transaction: one
  * `INSERT ... SELECT` per batch, with the rows in a single JSON parameter (`jsonb_to_recordset`), the change triggers
- * silenced, the sequences set past the highest id, and the table statistics updated (`ANALYZE`).
+ * silenced, the sequences set past the highest id, the products' stock totals filled, and the table statistics
+ * updated (`ANALYZE`).
  */
 export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<void> {
   await executor.query(`SELECT set_config('petshop.seeding', 'on', true)`, []);
@@ -51,6 +53,8 @@ export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<v
       await executor.query(`SELECT setval('${name}_id_seq', coalesce((SELECT max(id) FROM ${name}), 0) + 1, false)`, []);
     }
   }
+  // the products' stored stock totals, from the loaded levels (the repositories keep them from then on)
+  await executor.query(FILL_STOCK_TOTALS, []);
   await executor.query(`SELECT set_config('petshop.seeding', 'off', true)`, []);
   // statistics right at load time: without them (until autovacuum runs), the planner does not use the indexes in
   // the per-row subqueries (the customer situation took seconds instead of tens of milliseconds)
