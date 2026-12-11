@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /categories` no servidor: as categorias com a contagem de produtos (dela e das descendentes), a contagem em
  * cache até os produtos ou as categorias mudarem.

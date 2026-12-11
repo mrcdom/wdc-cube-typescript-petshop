@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `DELETE /campaigns/:id` no servidor: a campanha enviada não se exclui (409); 204.
  */

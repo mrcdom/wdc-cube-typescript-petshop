@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /visits/free-slots` no servidor: de 15 em 15 minutos, dentro do horário da unidade, sem conflito (a
  * recepção não tem conflito) e depois de agora.

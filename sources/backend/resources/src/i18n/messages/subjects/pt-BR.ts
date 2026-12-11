@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Mensagens da API em pt-BR: mensagens de cada assunto (sessão, tutores, agenda, vendas...).
+ * API messages in pt-BR: the messages of each subject (session, customers, schedule, sales...).
  */
 
 export const subjectsPtBR = {

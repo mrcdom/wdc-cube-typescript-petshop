@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras comuns do assunto `cash`: achar o caixa (404), o caixa aberto do dia (o pagamento de uma venda também
  * usa) e o caixa com os totais do dia.

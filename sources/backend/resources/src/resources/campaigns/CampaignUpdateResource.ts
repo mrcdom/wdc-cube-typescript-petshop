@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /campaigns/:id` no servidor: a campanha enviada não se altera (409); os campos ausentes ficam como estão.
  */

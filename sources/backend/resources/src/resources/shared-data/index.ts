@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O que vários recursos leem, sobre os repositórios (`ctx.data`): cache por versão, linhas com nomes juntados
  * (tutor, raça, profissional...) e a situação do tutor. Mesmos nomes e mesmos resultados de `shared.ts` (a versão

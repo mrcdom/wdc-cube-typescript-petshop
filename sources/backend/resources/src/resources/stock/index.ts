@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Assunto `stock` no servidor: os Resources de estoque, movimentos e inventário (a tabela que o roteador do worker usa).
  */

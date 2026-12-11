@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /suppliers` no servidor: busca no nome, CNPJ e contatos; linhas com as contagens; ordem e página.
  */

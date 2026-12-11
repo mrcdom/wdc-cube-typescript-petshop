@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /cash-registers` no servidor: os caixas da unidade (a primeira do usuário, se não vier), dos últimos 30 dias ou da
  * data.

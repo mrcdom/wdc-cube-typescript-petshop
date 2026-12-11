@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Mensagens da API em en-US: servidor, pedido, validação e "não encontrado".
+ * API messages in en-US: server, request, validation and "not found".
  */
 
 export const apiEnUS = {

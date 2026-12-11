@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Assunto `customers` no servidor: os Resources de tutores e CEP (a tabela que o roteador do worker usa).
  */

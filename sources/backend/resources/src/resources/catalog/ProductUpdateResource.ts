@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /products/:id` no servidor: os campos ausentes ficam como estão. Ordem: id (404), produto existe (404),
  * corpo (400), campos (422/409).

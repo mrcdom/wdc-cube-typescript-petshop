@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /sales/:id/receipt` no servidor: o recibo em HTML, no idioma do pedido (os dados — unidade, itens, pessoas —
  * ficam como estão). O documento sai como `RestBinary` (`text/html`, exibido no lugar); o Outcome leva o mesmo

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /products` no servidor: as linhas de todos os produtos para a unidade (ou todas), em cache até o catálogo ou
  * o estoque mudar, filtradas, ordenadas e paginadas.

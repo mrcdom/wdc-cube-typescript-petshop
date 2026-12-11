@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras e mapeamentos comuns do assunto `sales`, usados por mais de um Resource: achar a venda (404), o detalhe
  * com os itens, os itens do corpo com o preço do catálogo, os períodos e a consulta da lista e da exportação. O que é de
@@ -67,7 +67,7 @@ export async function saleDetail(caller: Caller, sale: Sale): Promise<SaleDetail
 
 /** O cliente do corpo (`customerId`): `null` sem cliente; inexistente, 422. */
 export async function readCustomerId(caller: Caller, body: Record<string, unknown>): Promise<number | null> {
-  const customerId = body['customerId'] === undefined || body['customerId'] === null ? null : int(body, 'customerId', { label: 'Cliente' });
+  const customerId = body['customerId'] === undefined || body['customerId'] === null ? null : int(body, 'customerId', { label: 'buyer' });
   if (customerId !== null && !(await caller.data.customers.fetchById(customerId))) throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
   return customerId;
 }
@@ -79,10 +79,10 @@ export async function readCustomerId(caller: Caller, body: Record<string, unknow
  */
 export async function readItems(caller: Caller, body: Record<string, unknown>, current: Sale['items'] = []): Promise<Sale['items']> {
   const result: Sale['items'] = [];
-  for (const [index, o] of objects(body, 'items', { label: 'Itens' }).entries()) {
-    const kind = oneOf(o, 'kind', ['product', 'service'] as const, { label: 'Tipo do item' });
-    const refId = int(o, 'refId', { label: 'Item' });
-    const quantity = int(o, 'quantity', { label: 'Quantidade', min: 1, max: 999 });
+  for (const [index, o] of objects(body, 'items', { label: 'items' }).entries()) {
+    const kind = oneOf(o, 'kind', ['product', 'service'] as const, { label: 'itemKind' });
+    const refId = int(o, 'refId', { label: 'item' });
+    const quantity = int(o, 'quantity', { label: 'quantity', min: 1, max: 999 });
     let price: number;
     if (kind === 'product') {
       const product = await caller.data.products.fetchById(refId);
@@ -91,12 +91,12 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
     } else {
       const service = await caller.data.services.fetchById(refId);
       if (!service) throw fail(SaleErrors.ServiceMissing, 'sales.serviceMissing');
-      const size = oneOf(o, 'size', SIZES, { label: 'Porte', required: false });
+      const size = oneOf(o, 'size', SIZES, { label: 'size', required: false });
       const before = current[index];
       const kept = !size && before?.kind === 'service' && before.refId === refId ? before : undefined;
       price = kept ? kept.price : service.prices[size ?? 'M'];
     }
-    const discount = int(o, 'discount', { label: 'Desconto', min: 0, required: false }) ?? 0;
+    const discount = int(o, 'discount', { label: 'discount', min: 0, required: false }) ?? 0;
     if (discount > price * quantity) throw fail(SaleErrors.DiscountTooHigh, 'sales.discountTooHigh');
     result.push({ kind, refId, quantity, price, discount });
   }

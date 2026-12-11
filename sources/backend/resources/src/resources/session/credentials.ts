@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Senha e token, as regras comuns do assunto `session` (também usadas pelo roteador, pela guarda do Nest e pelos
  * Resources de usuários). O token é sem estado (`demo.<id do usuário>.<aleatório>`): o service worker é encerrado

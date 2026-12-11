@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PATCH /services/prices` no servidor: confere a lista toda antes de gravar.
  */
@@ -19,10 +19,10 @@ export class ServicePriceUpdateResource extends ServicePriceUpdate {
     const { data } = this.deps;
     if (this.body === undefined || this.body === BAD_JSON) throw badRequest('request.badJson');
     if (!Array.isArray(this.body)) throw badRequest('request.notList');
-    const list = objects({ list: this.body }, 'list', { label: 'Preços' });
+    const list = objects({ list: this.body }, 'list', { label: 'prices' });
     const updates: Service[] = [];
     for (const o of list) {
-      const service = await data.services.fetchById(int(o, 'id', { label: 'Serviço' }));
+      const service = await data.services.fetchById(int(o, 'id', { label: 'service' }));
       if (!service) throw fail(ServicePriceUpdate.Errors.ServiceMissing, 'schedule.serviceMissing');
       updates.push({ ...service, prices: readPrices(o['prices']) });
     }

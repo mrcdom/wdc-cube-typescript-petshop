@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O roteador da API: `Request` → `Response`, neutro. Roda sobre qualquer backend (`PetshopBackend`): os dados em
- * memória (service worker, testes) ou um servidor. As rotas vêm de cada recurso.
+ * The API router: `Request` → `Response`, neutral. Runs over any backend (`PetshopBackend`): in-memory data
+ * (service worker, tests) or a server. The routes come from each resource.
  */
 import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';
@@ -26,9 +26,9 @@ import type { PetshopBackend } from 'petshop-backend-domain';
 import { Server, type ServerOptions } from './server';
 
 /**
- * Todas as rotas, na ordem de busca (as fixas antes das com parâmetro do mesmo prefixo). Os assuntos convertidos
- * para ações entram pelos seus Resources (`actionRoute`: rota e perfis da ação, Resource novo a cada pedido); os
- * demais, pelas rotas `{ run(ctx) }` de antes, até serem convertidos.
+ * All routes, in lookup order (fixed ones before parameterized ones with the same prefix). Subjects converted to
+ * actions come in through their Resources (`actionRoute`: the action's route and profiles, a new Resource per
+ * request); the others, through the old `{ run(ctx) }` routes, until they are converted.
  */
 export const ROUTES: readonly Route[] = [
   ...SESSION_RESOURCES.map(actionRoute),
@@ -48,19 +48,19 @@ export const ROUTES: readonly Route[] = [
   ...DEMO_RESOURCES.map(actionRoute),
 ];
 
-/** Opções do roteador. */
+/** Router options. */
 export interface HandleOptions {
-  /** Caminho base da API (padrão `/api`): o worker usa o escopo do registro + `api`. */
+  /** API base path (default `/api`): the worker uses the registration scope + `api`. */
   base?: string;
 }
 
-/** A API: o servidor e a função que atende pedidos. */
+/** The API: the server and the function that handles requests. */
 export interface PetshopApi {
   server: Server;
   handle(request: Request, options?: HandleOptions): Promise<Response>;
 }
 
-/** Cria a API sobre um backend. */
+/** Creates the API over a backend. */
 export function createApi(backend: PetshopBackend, options: ServerOptions = {}): PetshopApi {
   const server = new Server(backend, options);
   server.setRoutes(ROUTES.map(compile));

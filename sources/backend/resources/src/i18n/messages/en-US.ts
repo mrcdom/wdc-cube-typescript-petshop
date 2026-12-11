@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Mensagens da API em en-US.
+ * API messages in en-US.
  */
 import { apiEnUS } from './api/en-US';
 import { fieldsEnUS } from './fields/en-US';

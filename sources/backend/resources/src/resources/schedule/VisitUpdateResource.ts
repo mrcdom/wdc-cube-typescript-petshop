@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PATCH /visits/:id` no servidor: remarcar (só agendado ou confirmado; a mudança de início entra na linha do
  * tempo, com a nota nos três idiomas) e gravar as observações.
@@ -33,14 +33,14 @@ export class VisitUpdateResource extends VisitUpdate {
     let { start, end, professionalId, serviceIds } = visit;
     if (moving) {
       if (visit.status !== 'scheduled' && visit.status !== 'confirmed') throw fail(VisitUpdate.Errors.MoveStatus, 'schedule.moveStatus');
-      start = isoDate(body, 'start', { label: 'Início', time: true, required: false }) ?? start;
-      professionalId = int(body, 'professionalId', { label: 'Profissional', required: false }) ?? professionalId;
-      serviceIds = ints(body, 'serviceIds', { label: 'Serviços', required: false, min: 1 }) ?? serviceIds;
+      start = isoDate(body, 'start', { label: 'start', time: true, required: false }) ?? start;
+      professionalId = int(body, 'professionalId', { label: 'professional', required: false }) ?? professionalId;
+      serviceIds = ints(body, 'serviceIds', { label: 'services', required: false, min: 1 }) ?? serviceIds;
       const professional = await data.users.fetchById(professionalId);
       if (!professional) throw fail(VisitUpdate.Errors.ProfessionalMissing, 'schedule.professionalMissing');
       end = await checkSlot(data, session.i18n, visit.unitId, await readServices(data, serviceIds), professional, start, visit.id);
     }
-    const notes = str(body, 'notes', { label: 'Observações', required: false, max: 500 }) ?? visit.notes;
+    const notes = str(body, 'notes', { label: 'remarks', required: false, max: 500 }) ?? visit.notes;
     const events =
       moving && start !== visit.start
         ? [...visit.events, { at: data.context.now(), status: visit.status, userId: user.id, ...movedNote(visit.start, start) }]

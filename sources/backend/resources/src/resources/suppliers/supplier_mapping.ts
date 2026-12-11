@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras e mapeamentos comuns do assunto `suppliers`: a linha do fornecedor (contagens de produtos e de pedidos
  * em aberto), achar o fornecedor (404), ler os campos do fornecedor e os itens do pedido (422/409).
@@ -34,7 +34,7 @@ export async function readSupplier(caller: Data, body: Record<string, unknown>, 
   const partial = current !== undefined;
   let cnpj = current?.cnpj ?? '';
   if (body['cnpj'] !== undefined || !partial) {
-    cnpj = onlyDigits(str(body, 'cnpj', { label: 'CNPJ' }));
+    cnpj = onlyDigits(str(body, 'cnpj', { label: 'cnpj' }));
     if (!isValidCnpj(cnpj)) throw fail(SupplierErrors.CnpjInvalid, 'catalog.cnpjInvalid');
     if ((await caller.data.suppliers.list(new SupplierCriteria().cnpj().eq(cnpj))).some((s) => s.id !== current?.id))
       throw fail(SupplierErrors.CnpjTaken, 'catalog.cnpjTaken');
@@ -42,30 +42,30 @@ export async function readSupplier(caller: Data, body: Record<string, unknown>, 
   const contacts =
     body['contacts'] === undefined && partial
       ? current.contacts
-      : objects(body, 'contacts', { label: 'Contatos', required: false }).map((c) => ({
-          name: str(c, 'name', { label: 'Nome do contato', max: 60 }),
-          phone: onlyDigits(str(c, 'phone', { label: 'Telefone', required: false }) ?? ''),
-          email: str(c, 'email', { label: 'E-mail', required: false, max: 120 }) ?? '',
+      : objects(body, 'contacts', { label: 'contacts', required: false }).map((c) => ({
+          name: str(c, 'name', { label: 'contactName', max: 60 }),
+          phone: onlyDigits(str(c, 'phone', { label: 'phone', required: false }) ?? ''),
+          email: str(c, 'email', { label: 'email', required: false, max: 120 }) ?? '',
         }));
   return {
-    name: str(body, 'name', { label: 'Nome', max: 80, required: !partial }) ?? current!.name,
+    name: str(body, 'name', { label: 'name', max: 80, required: !partial }) ?? current!.name,
     cnpj,
     contacts,
-    leadDays: int(body, 'leadDays', { label: 'Prazo', min: 0, max: 120, required: !partial }) ?? current!.leadDays,
+    leadDays: int(body, 'leadDays', { label: 'leadTime', min: 0, max: 120, required: !partial }) ?? current!.leadDays,
   };
 }
 
 /** Os itens do pedido: produtos existentes e do fornecedor; sem custo, o do produto. */
 export async function readOrderItems(caller: Data, body: Record<string, unknown>, supplierId: number): Promise<PurchaseOrder['items']> {
   const items: PurchaseOrder['items'] = [];
-  for (const o of objects(body, 'items', { label: 'Itens' })) {
-    const product = await caller.data.products.fetchById(int(o, 'productId', { label: 'Produto' }));
+  for (const o of objects(body, 'items', { label: 'items' })) {
+    const product = await caller.data.products.fetchById(int(o, 'productId', { label: 'product' }));
     if (!product) throw fail(SupplierErrors.ProductMissing, 'catalog.productMissing');
     if (product.supplierId !== supplierId) throw fail(SupplierErrors.ProductNotOfSupplier, 'catalog.productNotOfSupplier', { name: product.name });
     items.push({
       productId: product.id,
-      quantity: int(o, 'quantity', { label: 'Quantidade', min: 1, max: 100_000 }),
-      cost: int(o, 'cost', { label: 'Custo', min: 0, required: false }) ?? product.cost,
+      quantity: int(o, 'quantity', { label: 'quantity', min: 1, max: 100_000 }),
+      cost: int(o, 'cost', { label: 'cost', min: 0, required: false }) ?? product.cost,
     });
   }
   return items;

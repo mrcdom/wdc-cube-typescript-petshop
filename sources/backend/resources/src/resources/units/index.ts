@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Assunto `units` no servidor: os Resources de unidades e usuários (a tabela que o roteador do worker usa).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /users/:id` no servidor: o gerente altera qualquer um (nome, perfil, unidades, senha); os demais, só a si
  * mesmos (nome e senha). A regra de quem altera quem depende dos dados (o alvo), então fica aqui, não nos perfis
@@ -27,8 +27,8 @@ export class UserUpdateResource extends UserUpdate {
     const self = user.id === caller.user.id;
     const manager = caller.user.profile === 'manager';
     if (!self && !manager) throw fail(UserUpdate.Errors.NotYourself, 'server.forbidden');
-    const name = str(body, 'name', { label: 'Nome', required: false, min: 3, max: 60 }) ?? user.name;
-    const profile = manager ? (oneOf(body, 'profile', PROFILES, { label: 'Perfil', required: false }) ?? user.profile) : user.profile;
+    const name = str(body, 'name', { label: 'name', required: false, min: 3, max: 60 }) ?? user.name;
+    const profile = manager ? (oneOf(body, 'profile', PROFILES, { label: 'profile', required: false }) ?? user.profile) : user.profile;
     if (self && profile !== user.profile) throw fail(UserUpdate.Errors.OwnProfile, 'units.ownProfile');
     const unitIds = manager && body['unitIds'] !== undefined ? await readUnitIds(caller, body) : user.unitIds;
     const password = readPassword(body);

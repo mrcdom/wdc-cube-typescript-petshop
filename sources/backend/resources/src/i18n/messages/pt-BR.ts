@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Mensagens da API em pt-BR (a base). Os outros idiomas têm a mesma forma (`satisfies Messages`), e o
- * compilador aponta a chave que faltar. Formato ICU MessageFormat (`{valor}`, `{n, plural, ...}`).
+ * API messages in pt-BR (the base). The other languages have the same shape (`satisfies Messages`), and the
+ * compiler points out any missing key. ICU MessageFormat format (`{value}`, `{n, plural, ...}`).
  */
 import { apiPtBR } from './api/pt-BR';
 import { fieldsPtBR } from './fields/pt-BR';
@@ -14,8 +14,8 @@ export const ptBR = {
   ...subjectsPtBR,
 };
 
-/** A forma do catálogo: as mesmas chaves, com textos quaisquer. */
+/** The catalog's shape: the same keys, with any texts. */
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
-/** O catálogo de um idioma. */
+/** A language's catalog. */
 export type Messages = Shape<typeof ptBR>;

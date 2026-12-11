@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /tags` no servidor: as tags em uso, com o nome no idioma do pedido e a contagem (em cache até os produtos
  * mudarem), da mais usada à menos usada.

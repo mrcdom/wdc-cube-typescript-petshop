@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Assunto `campaigns` no servidor: os Resources de campanhas (a tabela que o roteador do worker usa).
  */

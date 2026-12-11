@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /cash-registers/:id/closing` no servidor: grava o valor contado e a diferença para o esperado. Com vendas em
  * rascunho no dia, só fecha com `force` (senão, 409 `draft_sales`, `cash.drafts_pending`).
@@ -24,7 +24,7 @@ export class CashRegisterCloseResource extends CashRegisterClose {
     const register = await findRegister(caller, pathId(this.pathParams['id']));
     if (register.closing !== null) throw fail(Errors.AlreadyClosed, 'sales.registerAlreadyClosed');
     const body = objectBody(this.body);
-    const counted = int(body, 'counted', { label: 'Valor contado', min: 0, max: 100_000_000 });
+    const counted = int(body, 'counted', { label: 'countedAmount', min: 0, max: 100_000_000 });
     const drafts = await data.sales.count(
       new SaleCriteria().unitId().eq(register.unitId).status().eq('draft').at().ge(register.date).at().lt(addDays(register.date, 1)),
     );

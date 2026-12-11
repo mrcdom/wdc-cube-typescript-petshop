@@ -1,15 +1,15 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A infraestrutura dos Resources (`XxxVerboResource extends XxxVerbo`), comum ao worker e ao Nest:
+ * The Resources infrastructure (`XxxVerbResource extends XxxVerb`), shared by the worker and Nest:
  *
- * - `ResourceDeps` — as dependências que todo Resource recebe no construtor (os dados no contexto do pedido e o
- *   servidor: relógio, tarefas lentas);
- * - `ResourceClass` — a classe de um Resource: a rota e os perfis vêm herdados da ação;
- * - ajudantes de entrada (`objectBody`, `lenientBody`, `pathId`) com as respostas de sempre (400, 404);
- * - `fail(def, chave)` — lança um erro estruturado da ação com a mensagem traduzida no idioma do pedido;
- * - `responseOf` — a `RestResponse` de `encode` como `Response` (JSON, sem corpo ou arquivo `RestBinary`);
- * - `actionRoute` — o Resource como rota do roteador neutro (o worker), no lugar das rotas `{ run(ctx) }`.
+ * - `ResourceDeps` — the dependencies every Resource receives in its constructor (the data in the request context
+ *   and the server: clock, slow tasks);
+ * - `ResourceClass` — the class of a Resource: the route and the profiles are inherited from the action;
+ * - input helpers (`objectBody`, `lenientBody`, `pathId`) with the usual responses (400, 404);
+ * - `fail(def, key)` — throws a structured action error with the message translated into the request language;
+ * - `responseOf` — the `RestResponse` from `encode` as a `Response` (JSON, no body, or a `RestBinary` file);
+ * - `actionRoute` — the Resource as a route of the neutral router (the worker), in place of the `{ run(ctx) }` routes.
  */
 import { FileErrors, isRestBinary, type RestAction, type RestErrorDef, type RestOutcome, type RestResponse } from 'petshop-shared-api';
 import type { Profile } from 'petshop-shared-api';
@@ -20,74 +20,74 @@ import type { Ctx, Route } from '../route';
 import type { Server } from '../server';
 import { ServerSession } from './server-session';
 
-/** As dependências de todo Resource. */
+/** The dependencies of every Resource. */
 export interface ResourceDeps {
-  /** Os dados no contexto do pedido (idioma, relógio, usuário): repositórios, transações e arquivos. */
+  /** The data in the request context (language, clock, user): repositories, transactions and files. */
   data: PetshopData;
-  /** O servidor neutro: relógio e tarefas lentas. */
+  /** The neutral server: clock and slow tasks. */
   server: Server;
 }
 
-/** Um Resource: a ação com `run` sobre os dados. */
+/** A Resource: the action with `run` over the data. */
 export type Resource<O extends RestOutcome = RestOutcome> = RestAction<O> & { run(session: ServerSession): Promise<O> };
 
-/** A classe de um Resource (rota, perfis e aceite herdados da ação). */
+/** The class of a Resource (route, profiles and accepted input inherited from the action). */
 export interface ResourceClass<R extends Resource = Resource> {
   new (deps: ResourceDeps): R;
   readonly name: string;
   readonly route: RestAction['definition']['route'];
   readonly profiles: RestAction['definition']['profiles'];
   readonly simulated: boolean;
-  /** O corpo que não é `multipart` chega como o texto que veio, sem olhar o `Content-Type` (a planilha CSV). */
+  /** A non-`multipart` body arrives as the text that came, regardless of `Content-Type` (the CSV spreadsheet). */
   readonly textBody?: boolean;
 }
 
-// :: Erros
+// :: Errors
 
-/** Um erro estruturado da ação, com a mensagem (chave do catálogo) traduzida no idioma do pedido e a `reason` dela. */
+/** A structured action error, with the message (catalog key) translated into the request language and its `reason`. */
 export function fail(definition: RestErrorDef, key: MessageKey, values?: Record<string, MessageValue>): HttpError {
   return new HttpError(definition.status, definition.code, msg(key, values), definition.reason);
 }
 
-// :: Entrada
+// :: Input
 
-/** Marca de corpo que não é JSON válido (o worker e o middleware do Nest a põem no lugar do corpo). */
+/** Marker for a body that is not valid JSON (the worker and the Nest middleware put it in place of the body). */
 export const BAD_JSON: unique symbol = Symbol('BAD_JSON');
 
-/** Marca de corpo `multipart/form-data` que não se conseguiu ler. */
+/** Marker for a `multipart/form-data` body that could not be read. */
 export const BAD_FORM: unique symbol = Symbol('BAD_FORM');
 
 /**
- * O corpo como `FormData` (envio de arquivos); senão, 400 `request`/`files.multipart`. O worker e o Nest entregam o
- * `multipart/form-data` já lido como `FormData` (o mesmo objeto da Fetch API nos dois).
+ * The body as `FormData` (file upload); otherwise, 400 `request`/`files.multipart`. The worker and Nest deliver the
+ * `multipart/form-data` already parsed as `FormData` (the same Fetch API object in both).
  */
 export function formBody(body: unknown): FormData {
   if (!(body instanceof FormData)) throw fail(FileErrors.NotMultipart, 'files.multipart');
   return body;
 }
 
-/** O corpo como objeto JSON; senão, 400 (`request.badJson` se malformado ou vazio, `request.notObject` se outro valor). */
+/** The body as a JSON object; otherwise, 400 (`request.badJson` if malformed or empty, `request.notObject` for another value). */
 export function objectBody(body: unknown): Record<string, unknown> {
   if (body === undefined || body === BAD_JSON) throw badRequest('request.badJson');
   if (typeof body !== 'object' || body === null || Array.isArray(body)) throw badRequest('request.notObject');
   return body as Record<string, unknown>;
 }
 
-/** O corpo como objeto, tolerante: o que não for objeto conta como vazio (os campos faltando decidem). */
+/** The body as an object, leniently: anything that is not an object counts as empty (the missing fields decide). */
 export function lenientBody(body: unknown): Record<string, unknown> {
   return typeof body === 'object' && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : {};
 }
 
-/** Id numérico do caminho; senão, 404 (o recurso não existe). */
+/** Numeric id from the path; otherwise, 404 (the resource does not exist). */
 export function pathId(value: string | number | undefined): number {
   const raw = String(value ?? '');
   if (!/^\d{1,9}$/.test(raw)) throw new HttpError(404, 'not_found', msg('server.notFound'));
   return Number(raw);
 }
 
-// :: Saída
+// :: Output
 
-/** A resposta HTTP de um Outcome (`encode` da ação). */
+/** The HTTP response of an Outcome (the action's `encode`). */
 export function responseOf(reply: RestResponse): Response {
   const { status, headers = {}, body } = reply;
   if (body === undefined) return new Response(null, { status, headers });
@@ -108,16 +108,16 @@ export function responseOf(reply: RestResponse): Response {
   return response;
 }
 
-// :: O worker: o Resource como rota do roteador neutro
+// :: The worker: the Resource as a route of the neutral router
 
-/** O corpo do pedido como o Resource o recebe: JSON como veio (ou `BAD_JSON`), `FormData` (ou `BAD_FORM`), ou nada. */
+/** The request body as the Resource receives it: JSON as it came (or `BAD_JSON`), `FormData` (or `BAD_FORM`), or nothing. */
 async function bodyOfRequest(request: Request, textBody = false): Promise<unknown> {
   if (request.method === 'GET' || request.method === 'HEAD') return undefined;
   if ((request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) return request.formData().catch(() => BAD_FORM);
   const text = await request.text();
   if (textBody) return text;
   if (!text) return undefined;
-  // texto puro (a planilha CSV da importação): vai como veio
+  // plain text (the import's CSV spreadsheet): passed as it came
   if ((request.headers.get('Content-Type') ?? '').startsWith('text/')) return text;
   try {
     return JSON.parse(text) as unknown;
@@ -126,7 +126,7 @@ async function bodyOfRequest(request: Request, textBody = false): Promise<unknow
   }
 }
 
-/** Preenche os sacos de parâmetros da ação com o que veio no pedido (texto; o Resource valida). */
+/** Fills the action's parameter bags with what came in the request (text; the Resource validates). */
 export function fillFromRequest(resource: Resource, params: Record<string, string>, query: URLSearchParams, body: unknown): void {
   Object.assign(resource.pathParams, params);
   for (const key of new Set(query.keys())) {
@@ -137,9 +137,9 @@ export function fillFromRequest(resource: Resource, params: Record<string, strin
 }
 
 /**
- * O Resource como rota do roteador neutro: a rota e os perfis vêm da ação (`'public'` = sem sessão); a cada pedido,
- * um Resource novo com as dependências, os parâmetros preenchidos e a `ServerSession` montada dos cabeçalhos e do
- * usuário que o roteador validou.
+ * The Resource as a route of the neutral router: the route and the profiles come from the action (`'public'` = no
+ * session); on each request, a new Resource with the dependencies, the filled parameters and the `ServerSession`
+ * built from the headers and the user the router validated.
  */
 export function actionRoute(Resource: ResourceClass): Route {
   const { route, profiles } = Resource;
@@ -158,7 +158,7 @@ export function actionRoute(Resource: ResourceClass): Route {
   };
 }
 
-/** A `ServerSession` de um pedido do roteador neutro. */
+/** The `ServerSession` of a neutral router request. */
 export function serverSessionOf(ctx: Ctx): ServerSession {
   const headers = ctx.request.headers;
   return new ServerSession({ authorization: headers.get('Authorization'), acceptLanguage: headers.get('Accept-Language') }, ctx.user ?? null, ctx.server);

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /pets/:id/medical-notes` no servidor: as anotações com o nome de quem escreveu, mais recentes primeiro.
  */

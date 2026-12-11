@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /_demo/config` no servidor: cada campo na sua faixa (400 `demo.out_of_range`) e a máxima não abaixo da mínima.
  */

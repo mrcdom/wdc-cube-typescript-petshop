@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /img/pet/:file` no servidor: o desenho pela espécie, a cor da pelagem e o grupo da raça.
  */

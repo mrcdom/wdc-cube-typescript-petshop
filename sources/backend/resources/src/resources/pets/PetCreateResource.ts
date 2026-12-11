@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /pets` no servidor: valida os campos (tutor, espécie, raça, pais) e cadastra. 201.
  */

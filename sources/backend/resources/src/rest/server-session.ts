@@ -1,37 +1,37 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A sessão do lado do servidor: o que um Resource recebe em `run(session)`. É a `Session` das ações (token e
- * idioma, lidos dos cabeçalhos do pedido) mais o usuário já validado (pela rota do worker ou pela guarda do Nest) e
- * o relógio da demonstração. As dependências (dados, servidor) não estão aqui: vão no construtor do Resource.
+ * The server-side session: what a Resource receives in `run(session)`. It is the actions' `Session` (token and
+ * language, read from the request headers) plus the already validated user (by the worker route or the Nest guard)
+ * and the demo clock. The dependencies (data, server) are not here: they go into the Resource constructor.
  */
 import type { Session, User } from 'petshop-shared-api';
 import { negotiate, Translator } from '../i18n/i18n';
 
-/** O relógio da demonstração (o `Server` o tem). */
+/** The demo clock (the `Server` has it). */
 export interface ServerClock {
-  /** Data de hoje (`AAAA-MM-DD`). */
+  /** Today's date (`YYYY-MM-DD`). */
   today(): string;
-  /** Agora (`AAAA-MM-DDTHH:MM`). */
+  /** Now (`YYYY-MM-DDTHH:MM`). */
   now(): string;
 }
 
-/** Os cabeçalhos de que a sessão precisa. */
+/** The headers the session needs. */
 export interface SessionHeaders {
   authorization?: string | null | undefined;
   acceptLanguage?: string | null | undefined;
 }
 
-/** A sessão de um pedido, no servidor. */
+/** The session of a request, on the server. */
 export class ServerSession implements Session {
-  /** Token (`Authorization: Bearer <token>`), se veio. */
+  /** Token (`Authorization: Bearer <token>`), if present. */
   readonly token: string | undefined;
-  /** Idioma do pedido: mensagens e documentos gerados para a pessoa. */
+  /** The request language: messages and documents generated for the person. */
   readonly i18n: Translator;
 
   constructor(
     headers: SessionHeaders,
-    /** O usuário do token; `null` nas ações públicas. */
+    /** The token's user; `null` in public actions. */
     readonly user: User | null,
     readonly clock: ServerClock,
   ) {
@@ -44,9 +44,9 @@ export class ServerSession implements Session {
     return this.i18n.locale;
   }
 
-  /** O usuário autenticado. Numa ação pública não há: erro de programação, não do pedido. */
+  /** The authenticated user. A public action has none: a programming error, not a request error. */
   get currentUser(): User {
-    if (!this.user) throw new Error('ação sem usuário: ela é pública (profiles = "public")?');
+    if (!this.user) throw new Error('action without a user: is it public (profiles = "public")?');
     return this.user;
   }
 }

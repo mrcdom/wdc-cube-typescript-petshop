@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O que é comum do assunto `stock` (e do recebimento de pedido de compra): o movimento de estoque de um produto
  * numa unidade, com o registro do movimento.

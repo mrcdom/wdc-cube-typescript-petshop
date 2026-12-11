@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os recursos do servidor do pet shop: as ações (Resources), a sessão do servidor, o roteador neutro (Request →
- * Response) e as mensagens da API. Os dados (contexto, repositórios, semente) estão em petshop-backend-domain.
+ * The pet shop server resources: the actions (Resources), the server session, the neutral router (Request →
+ * Response) and the API messages. The data (context, repositories, seed) lives in petshop-backend-domain.
  */
 export { createApi, ROUTES, type HandleOptions, type PetshopApi } from './router';
 export { Server, userOfToken, type ServerOptions, type Task } from './server';
@@ -11,7 +11,7 @@ export * from './rest/params';
 
 export { HttpError, badRequest, failure, json, notFound } from './http';
 
-// :: API por ações: a sessão do servidor, a infraestrutura dos Resources e os assuntos convertidos
+// :: Action-based API: the server session, the Resources infrastructure and the converted subjects
 export { ServerSession, type ServerClock, type SessionHeaders } from './rest/server-session';
 export {
   actionRoute,
@@ -44,9 +44,9 @@ export * from './resources/catalog/index';
 export * from './resources/stock/index';
 export * from './resources/suppliers/index';
 
-// :: Mensagens da API (também para a suíte de testes)
+// :: API messages (also for the test suite)
 export { money, msg, negotiate, Translator, type MessageKey, type Msg } from './i18n/i18n';
 export { ptBR, type Messages } from './i18n/messages/pt-BR';
 
-// :: Ajudantes comuns sobre os repositórios
+// :: Common helpers over the repositories
 export * as sharedData from './resources/shared-data';

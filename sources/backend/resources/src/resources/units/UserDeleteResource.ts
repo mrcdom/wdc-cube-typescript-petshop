@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `DELETE /users/:id` no servidor: exclui um usuário sem atendimentos futuros, nunca a si mesmo; a senha
  * trocada vai junto.

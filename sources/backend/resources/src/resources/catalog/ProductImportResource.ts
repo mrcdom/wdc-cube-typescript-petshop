@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /products/import` no servidor: lê a planilha (o arquivo do campo `file` do `multipart/form-data`, ou o
  * texto do corpo) e importa já; a tarefa só simula o tempo (o progresso que a tela mostra) e leva o resultado. 202.

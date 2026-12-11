@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /pets/:id/vaccines` no servidor: valida a lista inteira (ids do pet, datas, próxima dose) antes de gravar; as que faltam são excluídas.
  */
@@ -25,17 +25,17 @@ export class VaccineReplaceResource extends VaccineReplace {
     const current = await data.vaccines.list(new VaccineCriteria().petId().eq(pet.id));
     const items = list.map((raw) => {
       const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
-      const id = int(o, 'id', { label: 'Id da vacina', required: false });
+      const id = int(o, 'id', { label: 'vaccineId', required: false });
       if (id !== undefined && !current.some((v) => v.id === id)) throw invalid('customers.vaccineNotOfPet', { id });
-      const date = isoDate(o, 'date', { label: 'Data da vacina' });
-      const next = o['next'] === null || o['next'] === undefined || o['next'] === '' ? null : isoDate(o, 'next', { label: 'Próxima dose' });
+      const date = isoDate(o, 'date', { label: 'vaccineDate' });
+      const next = o['next'] === null || o['next'] === undefined || o['next'] === '' ? null : isoDate(o, 'next', { label: 'nextDose' });
       if (next && next < date) throw invalid('customers.vaccineNextDose');
       return {
         id,
         petId: pet.id,
-        name: str(o, 'name', { label: 'Vacina', max: 60 }),
+        name: str(o, 'name', { label: 'vaccine', max: 60 }),
         date,
-        batch: str(o, 'batch', { label: 'Lote', required: false, max: 30 }) ?? '',
+        batch: str(o, 'batch', { label: 'batch', required: false, max: 30 }) ?? '',
         next,
       };
     });

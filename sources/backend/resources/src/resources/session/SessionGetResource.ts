@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /session` no servidor: a sessão do token (o usuário já foi validado pelo roteador ou pela guarda).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /sales/:id/payments` no servidor: confere os pagamentos, o caixa aberto e o estoque; aplica já (baixa o
  * estoque, lança o fiado, marca a venda paga) e inicia a tarefa que simula a espera da autorização. Cartão com valor
@@ -27,10 +27,10 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     if (sale.status !== 'draft') throw fail(Errors.AlreadyClosed, 'sales.alreadyClosed');
     if (!sale.items.length) throw fail(Errors.NoItems, 'sales.noItems');
     const body = objectBody(this.body);
-    const payments = objects(body, 'payments', { label: 'Pagamentos' }).map((o) => {
-      const method = oneOf(o, 'method', PAYMENT_METHODS, { label: 'Forma de pagamento' });
-      const amount = int(o, 'amount', { label: 'Valor', min: 1 });
-      const installments = int(o, 'installments', { label: 'Parcelas', min: 1, max: 12, required: false }) ?? 1;
+    const payments = objects(body, 'payments', { label: 'payments' }).map((o) => {
+      const method = oneOf(o, 'method', PAYMENT_METHODS, { label: 'paymentMethod' });
+      const amount = int(o, 'amount', { label: 'amount', min: 1 });
+      const installments = int(o, 'installments', { label: 'installments', min: 1, max: 12, required: false }) ?? 1;
       if (installments > 1 && method !== 'credit') throw fail(Errors.InstallmentsCredit, 'sales.installmentsCredit');
       return { method, amount, installments };
     });

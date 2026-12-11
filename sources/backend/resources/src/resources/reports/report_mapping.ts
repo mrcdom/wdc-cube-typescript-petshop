@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras comuns do assunto `reports` (painel e relatórios): o escopo do pedido (unidades e período, da consulta),
  * as vendas pagas e os atendimentos do escopo, e a árvore de categorias. A unidade pedida é conferida com os erros do

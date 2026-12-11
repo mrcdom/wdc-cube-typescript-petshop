@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Mensagens da API em it-IT. Cuidado com o apóstrofo do ICU: antes de `{` ele escapa; use ’ ali.
+ * API messages in it-IT. Mind the ICU apostrophe: before `{` it escapes; use ’ there.
  */
 import { apiItIT } from './api/it-IT';
 import { fieldsItIT } from './fields/it-IT';

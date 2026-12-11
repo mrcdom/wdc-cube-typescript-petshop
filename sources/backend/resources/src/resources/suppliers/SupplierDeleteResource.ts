@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `DELETE /suppliers/:id` no servidor: só sem produtos e sem pedidos. 204.
  */

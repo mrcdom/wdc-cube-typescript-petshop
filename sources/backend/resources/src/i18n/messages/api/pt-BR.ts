@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Mensagens da API em pt-BR: servidor, pedido, validação e "não encontrado".
+ * API messages in pt-BR: server, request, validation and "not found".
  */
 
 export const apiPtBR = {
@@ -67,5 +67,4 @@ export const apiPtBR = {
     stock: 'Estoque não encontrado.',
     order: 'Pedido não encontrado.',
   },
-  /** Nomes de campo nas mensagens de validação e nas colunas dos relatórios (a chave é o nome em pt-BR). */
 };

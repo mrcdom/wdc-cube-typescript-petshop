@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Guardar arquivos enviados, a regra comum do assunto `files` (também usada pelas fotos do pet): o registro vai ao
  * repositório `fileRecords`, o conteúdo ao `FileStore` do backend (no worker, os blobs do diário no IndexedDB).

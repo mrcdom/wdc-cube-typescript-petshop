@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /suppliers/:id/purchase-orders` no servidor: os pedidos do mais novo ao mais antigo, com os nomes dos produtos e o
  * total.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /img/banner/:file` no servidor: pelo id do banner ou da campanha; sem campanha, o nome da loja.
  */

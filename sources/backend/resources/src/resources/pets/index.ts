@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Assunto `pets` no servidor: os Resources de pets, vacinas, prontuário, fotos, genealogia, espécies e raças.
  */

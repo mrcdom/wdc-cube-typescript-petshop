@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `DELETE /session` no servidor: o token é sem estado, então não há o que apagar; só confirma (204).
  */

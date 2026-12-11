@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /customers` no servidor: valida os campos (CPF válido e único) e cadastra com saldo zero. 201.
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Assunto `catalog` no servidor: os Resources de produtos, categorias, tags e a importação de planilha (a tabela que o roteador do worker usa).
  */

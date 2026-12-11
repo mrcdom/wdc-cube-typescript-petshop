@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /units/:id` no servidor: altera nome, horário, feriados e meta de uma unidade do usuário (o perfil
  * `manager` já foi conferido pelo roteador ou pela guarda, a partir de `UnitUpdate.profiles`).
@@ -28,10 +28,10 @@ export class UnitUpdateResource extends UnitUpdate {
     const holidays = body['holidays'] === undefined ? unit.holidays : readHolidays(body['holidays']);
     const saved = await caller.data.units.save({
       ...unit,
-      name: str(body, 'name', { label: 'Nome', required: false, max: 40 }) ?? unit.name,
+      name: str(body, 'name', { label: 'name', required: false, max: 40 }) ?? unit.name,
       hours: body['hours'] === undefined ? unit.hours : readHours(body['hours']),
       holidays,
-      monthlyGoal: int(body, 'monthlyGoal', { label: 'Meta mensal', required: false, min: 0 }) ?? unit.monthlyGoal,
+      monthlyGoal: int(body, 'monthlyGoal', { label: 'monthlyGoal', required: false, min: 0 }) ?? unit.monthlyGoal,
     });
     return this.outcome({ unit: saved });
   }

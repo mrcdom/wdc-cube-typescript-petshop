@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /pets/:id/photos` no servidor: o pet (404), as imagens do campo `file` guardadas como em `/files`; a primeira vira a principal se não houver. 201.
  */

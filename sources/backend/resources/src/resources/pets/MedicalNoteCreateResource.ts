@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /pets/:id/medical-notes` no servidor: só veterinário ou gerente (403 antes de tudo), o pet (404), o HTML sanitizado e os anexos existentes (422). 201.
  */
@@ -22,8 +22,8 @@ export class MedicalNoteCreateResource extends MedicalNoteCreate {
     if (user.profile !== 'veterinarian' && user.profile !== 'manager') throw fail(MedicalNoteCreate.Errors.VetOnly, 'customers.recordVetOnly');
     const pet = await findPet(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
-    const html = sanitizeHtml(str(body, 'html', { label: 'Anotação', max: 50_000 }));
-    const attachmentIds = ints(body, 'attachmentIds', { label: 'Anexos', required: false }) ?? [];
+    const html = sanitizeHtml(str(body, 'html', { label: 'note', max: 50_000 }));
+    const attachmentIds = ints(body, 'attachmentIds', { label: 'attachments', required: false }) ?? [];
     for (const id of attachmentIds) if (!(await data.fileRecords.fetchById(id))) throw invalid('customers.attachmentMissing', { id });
     const note = await data.medicalNotes.create({ petId: pet.id, date: data.context.now(), vetId: user.id, html, attachmentIds });
     return this.outcome({ note: { ...note, vetName: user.name } }, 201);

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Imagens SVG geradas (nada de fotos nem imagens de terceiros): retrato do pet por espécie e
- * pelagem, embalagem do produto por categoria, avatar por iniciais, banner de campanha e logo da
- * unidade. Mesmo id, mesma imagem.
+ * Generated SVG images (no photos or third-party images): pet portrait by species and
+ * coat, product package by category, avatar by initials, campaign banner and unit
+ * logo. Same id, same image.
  */
 import { hashText } from 'petshop-backend-domain/util/random';
 import { escapeXml } from 'petshop-backend-domain/util/text';
@@ -11,7 +11,7 @@ import { escapeXml } from 'petshop-backend-domain/util/text';
 const svg = (w: number, h: number, body: string, title: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${escapeXml(title)}"><title>${escapeXml(title)}</title>${body}</svg>`;
 
-/** Escurece (fator < 1) ou clareia (> 1) uma cor `#rrggbb`. */
+/** Darkens (factor < 1) or lightens (> 1) a `#rrggbb` color. */
 export function shade(hex: string, factor: number): string {
   const n = parseInt(hex.slice(1), 16);
   const ch = (v: number) => Math.max(0, Math.min(255, Math.round(factor > 1 ? v + (255 - v) * (factor - 1) : v * factor)));
@@ -27,19 +27,19 @@ const eyes = (cx: number, cy: number, gap: number, r = 7) =>
   `<circle cx="${cx - gap}" cy="${cy}" r="${r}" fill="#222"/><circle cx="${cx + gap}" cy="${cy}" r="${r}" fill="#222"/>` +
   `<circle cx="${cx - gap + 2}" cy="${cy - 2}" r="${r / 3}" fill="#fff"/><circle cx="${cx + gap + 2}" cy="${cy - 2}" r="${r / 3}" fill="#fff"/>`;
 
-/** Dados do retrato de um pet. */
+/** Data for a pet portrait. */
 export interface PetPortrait {
   id: number;
   name: string;
   speciesId: string;
-  /** Cor da pelagem. */
+  /** Coat color. */
   color: string;
-  /** Grupo da raça (orelhas de coelho, casco de quelônio...). */
+  /** Breed group (rabbit ears, chelonian shell...). */
   group: string;
   variant: number;
 }
 
-/** Retrato do pet (240 × 240). */
+/** Pet portrait (240 × 240). */
 export function petSvg(pet: PetPortrait): string {
   const seed = hashText(`${pet.id}:${pet.variant}`);
   const bg = hsl(seed % 360, 55, 88);
@@ -105,22 +105,22 @@ export function petSvg(pet: PetPortrait): string {
   return svg(240, 240, `<rect width="240" height="240" rx="24" fill="${bg}"/><g transform="rotate(${tilt} 120 120)">${body}</g>`, pet.name);
 }
 
-/** Dados da embalagem de um produto. */
+/** Data for a product package. */
 export interface ProductArt {
   id: number;
   name: string;
-  /** Categoria raiz (decide o desenho). */
+  /** Root category (decides the drawing). */
   root: string;
   brand: string;
 }
 
-/** Embalagem do produto (200 × 200). */
+/** Product package (200 × 200). */
 export function productSvg(product: ProductArt): string {
   const hue = hashText(product.brand) % 360;
   const main = hsl(hue, 60, 48);
   const soft = hsl(hue, 70, 92);
   const label = escapeXml(product.brand.length > 14 ? `${product.brand.slice(0, 13)}…` : product.brand);
-  // corpo da letra pela largura disponível (Arial negrito ≈ 0,62 em por caractere)
+  // font size from the available width (bold Arial ≈ 0.62 em per character)
   const chars = Math.min(product.brand.length, 14);
   const text = (y: number, width = 110, color = '#fff') =>
     `<text x="100" y="${y}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="${Math.min(15, Math.floor(width / (chars * 0.62)))}" fill="${color}">${label}</text>`;
@@ -153,7 +153,7 @@ export function productSvg(product: ProductArt): string {
   return svg(200, 200, `<rect width="200" height="200" rx="16" fill="${soft}"/>${art}`, product.name);
 }
 
-/** Avatar por iniciais (128 × 128). */
+/** Avatar by initials (128 × 128). */
 export function avatarSvg(initials: string, hue: number, name: string): string {
   return svg(
     128,
@@ -166,7 +166,7 @@ export function avatarSvg(initials: string, hue: number, name: string): string {
 const paw = (x: number, y: number, s: number, fill: string) =>
   `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}"><ellipse cx="0" cy="10" rx="14" ry="11"/><circle cx="-14" cy="-6" r="6"/><circle cx="-5" cy="-14" r="6"/><circle cx="6" cy="-14" r="6"/><circle cx="15" cy="-6" r="6"/></g>`;
 
-/** Banner de campanha (800 × 240). */
+/** Campaign banner (800 × 240). */
 export function bannerSvg(id: number, title: string): string {
   const hue = (id * 47 + 20) % 360;
   const words = title.split(' ');
@@ -192,7 +192,7 @@ export function bannerSvg(id: number, title: string): string {
   );
 }
 
-/** Logo da unidade (160 × 160). */
+/** Unit logo (160 × 160). */
 export function unitLogoSvg(id: number, name: string): string {
   const hue = (id * 83 + 15) % 360;
   return svg(

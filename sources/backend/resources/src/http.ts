@@ -1,34 +1,34 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Respostas e erros no formato do contrato (`{ code, message }`).
+ * Responses and errors in the contract's format (`{ code, message }`).
  */
 import type { RestErrorBody } from 'petshop-shared-api';
 import { msg, Translator, type MessageKey, type MessageValue, type Msg } from './i18n/i18n';
 import type { Messages } from './i18n/messages/pt-BR';
 
-/** Resposta JSON. */
+/** JSON response. */
 export function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 }
 
-/** Resposta 201 com o registro criado. */
+/** 201 response with the created record. */
 export function created(body: unknown): Response {
   return json(body, 201);
 }
 
-/** Resposta sem corpo. */
+/** Response without a body. */
 export function noContent(): Response {
   return new Response(null, { status: 204 });
 }
 
-/** Resposta de erro. */
+/** Error response. */
 export function failure(status: number, code: string, message: string, reason?: string): Response {
   const body: RestErrorBody = { code, message, ...(reason !== undefined && { reason }) };
   return json(body, status);
 }
 
-/** Resposta de texto (HTML, SVG, CSV). As imagens geradas podem ficar em cache. */
+/** Text response (HTML, SVG, CSV). Generated images may be cached. */
 export function text(body: string, type: string, cache = false): Response {
   return new Response(body, {
     headers: { 'Content-Type': `${type}; charset=utf-8`, ...(cache && { 'Cache-Control': 'public, max-age=86400' }) },
@@ -36,8 +36,8 @@ export function text(body: string, type: string, cache = false): Response {
 }
 
 /**
- * Erro que vira resposta `{ code, message, reason? }` com o estado; a mensagem é traduzida no idioma do pedido. A
- * `reason` vem da definição do erro declarado (`fail(def, chave)`); os erros genéricos não têm.
+ * Error that becomes a `{ code, message, reason? }` response with the status; the message is translated into the
+ * request language. The `reason` comes from the declared error definition (`fail(def, key)`); generic errors have none.
  */
 export class HttpError extends Error {
   constructor(
@@ -46,30 +46,30 @@ export class HttpError extends Error {
     readonly msg: Msg,
     readonly reason?: string,
   ) {
-    // o texto do Error (registros, depuração) fica em pt-BR
+    // the Error text (logs, debugging) stays in pt-BR
     super(Translator.of('pt-BR').t(msg));
   }
 }
 
-/** Entidades com mensagem de "não encontrado". */
+/** Entities with a "not found" message. */
 export type Entity = keyof Messages['notFound'];
 
-/** 404 do recurso. */
+/** Resource 404. */
 export const notFound = (what: Entity = 'resource'): HttpError => new HttpError(404, 'not_found', msg(`notFound.${what}`));
 
-/** 422 de validação. */
+/** Validation 422. */
 export const invalid = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(422, 'validation', msg(key, values));
 
-/** 400 de pedido malformado. */
+/** Malformed request 400. */
 export const badRequest = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(400, 'bad_request', msg(key, values));
 
-/** 409 de conflito. */
+/** Conflict 409. */
 export const conflict = (key: MessageKey, values?: Record<string, MessageValue>): HttpError => new HttpError(409, 'conflict', msg(key, values));
 
-/** 403 de perfil sem acesso. */
+/** 403 for a profile without access. */
 export const forbidden = (key: MessageKey = 'server.forbidden'): HttpError => new HttpError(403, 'forbidden', msg(key));
 
-/** Lê o corpo JSON do pedido, ou `undefined` se não for JSON. */
+/** Reads the request's JSON body, or `undefined` if it is not JSON. */
 export async function readJson(request: Request): Promise<unknown> {
   try {
     return await request.json();

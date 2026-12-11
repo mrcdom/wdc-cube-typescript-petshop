@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /customers/:id` no servidor: o tutor (404), o corpo (400) e os campos presentes (422/409).
  */

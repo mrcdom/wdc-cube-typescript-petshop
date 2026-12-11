@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras comuns às imagens geradas: o id do arquivo `<id>.svg`, o SVG como `RestBinary` e o caminho de categorias.
  */

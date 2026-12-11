@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /stock/:productId/:unitId` no servidor: mínimo, lote e validade (`null` tira) do estoque de um produto numa
  * unidade do usuário; os campos ausentes ficam como estão.
@@ -24,10 +24,10 @@ export class StockLevelUpdateResource extends StockLevelUpdate {
     const body = objectBody(this.body);
     const saved = await caller.data.stock.save({
       ...level,
-      minimum: int(body, 'minimum', { label: 'Mínimo', min: 0, required: false }) ?? level.minimum,
-      batch: str(body, 'batch', { label: 'Lote', required: false, max: 20 }) ?? level.batch,
+      minimum: int(body, 'minimum', { label: 'minimum', min: 0, required: false }) ?? level.minimum,
+      batch: str(body, 'batch', { label: 'batch', required: false, max: 20 }) ?? level.batch,
       expires:
-        body['expires'] === null ? null : (str(body, 'expires', { label: 'Validade', required: false, pattern: /^\d{4}-\d{2}-\d{2}$/ }) ?? level.expires),
+        body['expires'] === null ? null : (str(body, 'expires', { label: 'expiry', required: false, pattern: /^\d{4}-\d{2}-\d{2}$/ }) ?? level.expires),
     });
     return this.outcome({ level: saved });
   }

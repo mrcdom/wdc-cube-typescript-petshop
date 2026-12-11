@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /files` no servidor: o corpo chega como `FormData` (worker e Nest) e os arquivos do campo `file` são
  * guardados. 201 com os registros.

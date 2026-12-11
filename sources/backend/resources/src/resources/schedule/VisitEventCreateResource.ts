@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `POST /visits/:id/events` no servidor: a máquina de situações.
  */
@@ -29,9 +29,9 @@ export class VisitEventCreateResource extends VisitEventCreate {
     const { data } = this.deps;
     const visit = await findVisit(data, this.pathParams['id']);
     const body = objectBody(this.body);
-    const status = oneOf(body, 'status', VISIT_STATUSES, { label: 'Situação' });
+    const status = oneOf(body, 'status', VISIT_STATUSES, { label: 'status' });
     if (!NEXT_STATUS[visit.status].includes(status)) throw fail(VisitEventCreate.Errors.Transition, 'schedule.transition', { from: visit.status, to: status });
-    const note = str(body, 'note', { label: 'Observação', required: false, max: 300 }) ?? '';
+    const note = str(body, 'note', { label: 'remark', required: false, max: 300 }) ?? '';
     const saved = await data.visits.save({
       ...visit,
       status,

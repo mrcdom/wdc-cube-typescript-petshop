@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Os relatórios de `GET /reports/:name`, por nome: agregados prontos para gráfico, calculados no servidor.
  */
@@ -25,15 +25,15 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       const row = byDay.get(s.at.slice(0, 10))!;
       row[`u${s.unitId}`] = (row[`u${s.unitId}`] as number) + s.total;
     }
-    return { columns: [{ key: 'date', label: ctx.i18n.field('Dia') }, ...units.map((u) => ({ key: `u${u.id}`, label: u.name }))], rows: [...byDay.values()] };
+    return { columns: [{ key: 'date', label: ctx.i18n.field('day') }, ...units.map((u) => ({ key: `u${u.id}`, label: u.name }))], rows: [...byDay.values()] };
   },
   async 'sales-by-method'(ctx) {
     const totals = new Map<PaymentMethod, number>(PAYMENT_METHODS.map((m) => [m, 0]));
     for (const s of await paidSales(ctx, await scopeOf(ctx))) for (const p of s.payments) totals.set(p.method, totals.get(p.method)! + p.amount);
     return {
       columns: [
-        { key: 'label', label: ctx.i18n.field('Forma') },
-        { key: 'value', label: ctx.i18n.field('Valor') },
+        { key: 'label', label: ctx.i18n.field('method') },
+        { key: 'value', label: ctx.i18n.field('amount') },
       ],
       rows: [...totals].map(([method, value]) => ({ method, label: ctx.i18n.t(`reports.methods.${method}`), value })),
     };
@@ -49,9 +49,9 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const rows = await Promise.all([...totals].map(async ([id, t]) => ({ sellerId: id, seller: await userName(ctx.data, id), ...t })));
     return {
       columns: [
-        { key: 'seller', label: ctx.i18n.field('Vendedor') },
-        { key: 'value', label: ctx.i18n.field('Valor') },
-        { key: 'count', label: ctx.i18n.field('Vendas') },
+        { key: 'seller', label: ctx.i18n.field('seller') },
+        { key: 'value', label: ctx.i18n.field('amount') },
+        { key: 'count', label: ctx.i18n.field('sales') },
       ],
       rows: rows.sort((a, b) => b.value - a.value),
     };
@@ -70,9 +70,9 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     for (const s of await paidSales(ctx, scope)) byState.get(stateOf(s.unitId))!.revenue += s.total;
     return {
       columns: [
-        { key: 'state', label: ctx.i18n.field('UF') },
-        { key: 'customers', label: ctx.i18n.field('Tutores') },
-        { key: 'revenue', label: ctx.i18n.field('Faturamento') },
+        { key: 'state', label: ctx.i18n.field('state') },
+        { key: 'customers', label: ctx.i18n.field('customers') },
+        { key: 'revenue', label: ctx.i18n.field('revenue') },
       ],
       rows: [...byState].map(([state, r]) => ({ id: `BR-${state}`, state, ...r })),
     };
@@ -202,7 +202,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       weeks.set(monday, row);
     }
     return {
-      columns: [{ key: 'week', label: ctx.i18n.field('Semana') }, ...serviceCategories(ctx.i18n.locale).map((c) => ({ key: c.id, label: c.name }))],
+      columns: [{ key: 'week', label: ctx.i18n.field('week') }, ...serviceCategories(ctx.i18n.locale).map((c) => ({ key: c.id, label: c.name }))],
       rows: [...weeks.values()].sort((a, b) => String(a['week']).localeCompare(String(b['week']))),
     };
   },
@@ -234,8 +234,8 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
     return {
       columns: [
-        { key: 'date', label: ctx.i18n.field('Data') },
-        { key: 'kg', label: ctx.i18n.field('Peso (kg)') },
+        { key: 'date', label: ctx.i18n.field('date') },
+        { key: 'kg', label: ctx.i18n.field('weightKg') },
       ],
       rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })),
     };

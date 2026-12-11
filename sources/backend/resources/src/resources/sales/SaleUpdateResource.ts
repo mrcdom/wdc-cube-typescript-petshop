@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PATCH /sales/:id` no servidor: cancela (o estorno de venda paga, só o gerente, devolve o estoque e o fiado) ou
  * altera itens e cliente do rascunho.
@@ -21,7 +21,7 @@ export class SaleUpdateResource extends SaleUpdate {
     const { data, user } = caller;
     const sale = await findSale(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
-    const status = oneOf(body, 'status', ['cancelled'] as const, { label: 'Situação', required: false });
+    const status = oneOf(body, 'status', ['cancelled'] as const, { label: 'status', required: false });
     if (status === 'cancelled') {
       if (sale.status === 'cancelled') throw fail(SaleUpdate.Errors.AlreadyCancelled, 'sales.alreadyCancelled');
       if (sale.status === 'paid') {

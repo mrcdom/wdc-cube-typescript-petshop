@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /files/:id` no servidor: o conteúdo como `RestBinary` (o `encode` da ação põe os cabeçalhos de exibição).
  */

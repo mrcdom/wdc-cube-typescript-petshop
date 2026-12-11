@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras e mapeamentos comuns do assunto `units`, usados por mais de um Resource: achar a unidade e o usuário
  * (404), ler horário, feriados, unidades e senha do corpo (422 com as mensagens de sempre). O que é de uma ação só
@@ -42,17 +42,17 @@ export function readHours(value: unknown): Unit['hours'] {
 /** Feriados: datas ISO, sem repetição, em ordem. */
 export function readHolidays(value: unknown): string[] {
   if (!Array.isArray(value)) throw invalid('units.holidaysList');
-  return [...new Set(value.map((h: unknown) => isoDate({ h }, 'h', { label: 'Feriado' })))].sort();
+  return [...new Set(value.map((h: unknown) => isoDate({ h }, 'h', { label: 'holiday' })))].sort();
 }
 
 /** As unidades do usuário: ao menos uma, todas existentes, sem repetição. */
 export async function readUnitIds(caller: Caller, body: Record<string, unknown>): Promise<number[]> {
-  const unitIds = [...new Set(ints(body, 'unitIds', { label: 'Unidades', min: 1 }))];
+  const unitIds = [...new Set(ints(body, 'unitIds', { label: 'units', min: 1 }))];
   for (const id of unitIds) if (!(await caller.data.units.fetchById(id))) throw invalid('units.unitMissing', { id });
   return unitIds;
 }
 
 /** Senha opcional (6 a 64 letras). */
 export function readPassword(body: Record<string, unknown>): string | undefined {
-  return str(body, 'password', { label: 'Senha', required: false, min: 6, max: 64 });
+  return str(body, 'password', { label: 'password', required: false, min: 6, max: 64 });
 }

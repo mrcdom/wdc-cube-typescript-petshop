@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /campaigns` no servidor: a lista (com o tamanho do público e o endereço do banner), filtrada pela situação.
  */

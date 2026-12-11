@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras e regras comuns do assunto `schedule`, usadas por mais de um Resource: achar o atendimento (404), ler os
  * serviços pedidos, conferir profissional, horário de funcionamento e conflito, ler a tabela de preços e o serviço
@@ -94,7 +94,7 @@ export async function checkSlot(
 export function readPrices(value: unknown): Record<AnimalSize, number> {
   const o = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
   const prices = {} as Record<AnimalSize, number>;
-  for (const size of SIZES) prices[size] = int(o, size, { label: `Preço ${size}` as const, min: 0, max: 10_000_000 });
+  for (const size of SIZES) prices[size] = int(o, size, { label: `price${size}` as const, min: 0, max: 10_000_000 });
   return prices;
 }
 
@@ -106,15 +106,15 @@ export function readService(body: Record<string, unknown>, current?: Service): O
       body,
       'category',
       SERVICE_CATEGORIES.map((c) => c.id),
-      { label: 'Categoria', required: !partial },
+      { label: 'category', required: !partial },
     ) ?? current!.category;
   return {
     category,
-    name: str(body, 'name', { label: 'Nome', max: 60, required: !partial }) ?? current!.name,
-    minutes: int(body, 'minutes', { label: 'Duração', min: 5, max: 720, required: !partial }) ?? current!.minutes,
+    name: str(body, 'name', { label: 'name', max: 60, required: !partial }) ?? current!.name,
+    minutes: int(body, 'minutes', { label: 'duration', min: 5, max: 720, required: !partial }) ?? current!.minutes,
     prices: body['prices'] !== undefined || !partial ? readPrices(body['prices']) : current!.prices,
     color:
-      str(body, 'color', { label: 'Cor', required: false, pattern: /^#[0-9a-fA-F]{6}$/ }) ??
+      str(body, 'color', { label: 'color', required: false, pattern: /^#[0-9a-fA-F]{6}$/ }) ??
       current?.color ??
       SERVICE_CATEGORIES.find((c) => c.id === category)!.color,
   };

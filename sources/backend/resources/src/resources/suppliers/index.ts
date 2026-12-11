@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Assunto `suppliers` no servidor: os Resources de fornecedores e pedidos de compra (a tabela que o roteador do worker usa).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /pets` no servidor: espécie, porte, tutor e busca; ordenação e página (padrão: nome).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /stock/movements` no servidor: os últimos 200 movimentos da unidade (de um produto, ou todos).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leituras e mapeamentos comuns do assunto `pets`, usados por mais de um Resource (também pela exclusão do tutor):
  * achar o pet (404), ler os campos do cadastro (422 com as mensagens de sempre), os pets de um tutor, os filhos, as
@@ -69,7 +69,7 @@ async function readParent(
 ): Promise<number | null> {
   if (body[field] === undefined) return current?.[field] ?? null;
   if (body[field] === null) return null;
-  const id = int(body, field, { label: field === 'fatherId' ? 'Pai' : 'Mãe' });
+  const id = int(body, field, { label: field === 'fatherId' ? 'father' : 'mother' });
   const parent = await caller.data.pets.fetchById(id);
   const sex = field === 'fatherId' ? 'M' : 'F';
   if (!parent || parent.id === current?.id || parent.speciesId !== speciesId || parent.sex !== sex) {
@@ -82,39 +82,39 @@ async function readParent(
 export async function readPet(caller: Data, body: Record<string, unknown>, current?: Pet): Promise<Omit<Pet, 'id'>> {
   const { data } = caller;
   const partial = current !== undefined;
-  const customerId = int(body, 'customerId', { label: 'Tutor', required: !partial }) ?? current!.customerId;
+  const customerId = int(body, 'customerId', { label: 'customer', required: !partial }) ?? current!.customerId;
   if (!(await data.customers.fetchById(customerId))) throw invalid('customers.customerMissing');
-  const name = str(body, 'name', { label: 'Nome', max: 40, required: !partial }) ?? current!.name;
-  const speciesId = str(body, 'speciesId', { label: 'Espécie', required: !partial }) ?? current!.speciesId;
+  const name = str(body, 'name', { label: 'name', max: 40, required: !partial }) ?? current!.name;
+  const speciesId = str(body, 'speciesId', { label: 'species', required: !partial }) ?? current!.speciesId;
   if (!(await data.species.fetchById(speciesId))) throw invalid('customers.speciesMissing');
   let breedId = current?.breedId ?? null;
-  if (body['breedId'] !== undefined) breedId = body['breedId'] === null ? null : int(body, 'breedId', { label: 'Raça' });
+  if (body['breedId'] !== undefined) breedId = body['breedId'] === null ? null : int(body, 'breedId', { label: 'breed' });
   if (breedId !== null && (await data.breeds.fetchById(breedId))?.speciesId !== speciesId) throw invalid('customers.breedSpecies');
-  const size = oneOf(body, 'size', SIZES, { label: 'Porte', required: !partial }) ?? current!.size;
-  const sex = oneOf(body, 'sex', ['M', 'F'] as const, { label: 'Sexo', required: !partial }) ?? current!.sex;
-  const coat = str(body, 'coat', { label: 'Pelagem', required: false, max: 40 }) ?? current?.coat ?? '';
+  const size = oneOf(body, 'size', SIZES, { label: 'size', required: !partial }) ?? current!.size;
+  const sex = oneOf(body, 'sex', ['M', 'F'] as const, { label: 'sex', required: !partial }) ?? current!.sex;
+  const coat = str(body, 'coat', { label: 'coat', required: false, max: 40 }) ?? current?.coat ?? '';
   let birth = current?.birth ?? null;
-  if (body['birth'] !== undefined) birth = body['birth'] === null ? null : isoDate(body, 'birth', { label: 'Nascimento' });
+  if (body['birth'] !== undefined) birth = body['birth'] === null ? null : isoDate(body, 'birth', { label: 'birth' });
   if (birth && birth > data.context.now().slice(0, 10)) throw invalid('customers.birthFuture');
-  const neutered = bool(body, 'neutered', { label: 'Castrado', required: false }) ?? current?.neutered ?? false;
-  const allergies = str(body, 'allergies', { label: 'Alergias', required: false, max: 200 }) ?? current?.allergies ?? '';
+  const neutered = bool(body, 'neutered', { label: 'neutered', required: false }) ?? current?.neutered ?? false;
+  const allergies = str(body, 'allergies', { label: 'allergies', required: false, max: 200 }) ?? current?.allergies ?? '';
   let weights = current?.weights ?? [];
   if (body['weights'] !== undefined) {
     if (!Array.isArray(body['weights'])) throw invalid('customers.weightsList');
     weights = body['weights']
       .map((w: unknown) => {
         const o = (typeof w === 'object' && w !== null ? w : {}) as Record<string, unknown>;
-        return { date: isoDate(o, 'date', { label: 'Data da pesagem' }), grams: int(o, 'grams', { label: 'Peso (g)', min: 1, max: 200_000 }) };
+        return { date: isoDate(o, 'date', { label: 'weighingDate' }), grams: int(o, 'grams', { label: 'weightGrams', min: 1, max: 200_000 }) };
       })
       .sort((a, b) => a.date.localeCompare(b.date));
   }
   let photoIds = current?.photoIds ?? [];
   if (body['photoIds'] !== undefined) {
-    photoIds = ints(body, 'photoIds', { label: 'Fotos' });
+    photoIds = ints(body, 'photoIds', { label: 'photos' });
     if (photoIds.some((id) => !current?.photoIds.includes(id))) throw invalid('customers.photos');
   }
   let mainPhotoId = current?.mainPhotoId ?? null;
-  if (body['mainPhotoId'] !== undefined) mainPhotoId = body['mainPhotoId'] === null ? null : int(body, 'mainPhotoId', { label: 'Foto principal' });
+  if (body['mainPhotoId'] !== undefined) mainPhotoId = body['mainPhotoId'] === null ? null : int(body, 'mainPhotoId', { label: 'mainPhoto' });
   if (mainPhotoId !== null && !photoIds.includes(mainPhotoId)) mainPhotoId = null;
   const fatherId = await readParent(caller, body, 'fatherId', speciesId, current);
   const motherId = await readParent(caller, body, 'motherId', speciesId, current);

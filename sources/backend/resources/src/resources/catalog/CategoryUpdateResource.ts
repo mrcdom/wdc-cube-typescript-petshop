@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `PUT /categories` no servidor: o corpo é o modelo inteiro (lista). Valida os campos, ids únicos, pais e destinos de
  * relação no modelo, sem ciclos e sem tirar categoria com produtos; apaga as que saíram e grava as demais.
@@ -36,14 +36,14 @@ export class CategoryUpdateResource extends CategoryUpdate {
   }
 
   async #read(list: unknown[]): Promise<Category[]> {
-    const categories = objects({ list }, 'list', { label: 'Categorias' }).map((o) => ({
-      id: int(o, 'id', { label: 'Id', min: 1 }),
-      parentId: o['parentId'] === null ? null : int(o, 'parentId', { label: 'Categoria pai' }),
-      name: str(o, 'name', { label: 'Nome', max: 60 }),
-      attributes: strs(o, 'attributes', { label: 'Atributos', required: false }) ?? [],
-      relations: objects(o, 'relations', { label: 'Relações', required: false }).map((r) => ({
-        kind: oneOf(r, 'kind', ['is_a', 'compatible_with'] as const, { label: 'Tipo de relação' }),
-        targetId: int(r, 'targetId', { label: 'Destino' }),
+    const categories = objects({ list }, 'list', { label: 'categories' }).map((o) => ({
+      id: int(o, 'id', { label: 'id', min: 1 }),
+      parentId: o['parentId'] === null ? null : int(o, 'parentId', { label: 'parentCategory' }),
+      name: str(o, 'name', { label: 'name', max: 60 }),
+      attributes: strs(o, 'attributes', { label: 'attributes', required: false }) ?? [],
+      relations: objects(o, 'relations', { label: 'relations', required: false }).map((r) => ({
+        kind: oneOf(r, 'kind', ['is_a', 'compatible_with'] as const, { label: 'relationKind' }),
+        targetId: int(r, 'targetId', { label: 'destination' }),
       })),
     }));
     const ids = new Set(categories.map((c) => c.id));

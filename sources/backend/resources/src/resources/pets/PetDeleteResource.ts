@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `DELETE /pets/:id` no servidor: só sem atendimentos; vacinas e prontuário vão junto. 204.
  */
