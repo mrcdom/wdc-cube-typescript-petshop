@@ -26,14 +26,14 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 
-/** Base própria: só os pedidos das ações vão à API em processo (o Nest em teste usa o `fetch` de verdade). */
-const BASE = 'http://sales.teste/api';
+/** Own base: only the actions' requests go to the in-process API (Nest under test uses the real `fetch`). */
+const BASE = 'http://sales.test/api';
 
 beforeEach(() => {
   let api: ReturnType<typeof testApi> | undefined;
   const realFetch = globalThis.fetch;
   vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
-    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://sales.teste', 'http://localhost'), init)) : realFetch(url, init),
+    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://sales.test', 'http://localhost'), init)) : realFetch(url, init),
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -43,13 +43,13 @@ async function signIn(login = 'ana', locale = 'pt-BR'): Promise<Session> {
   return { token: session.token, locale, baseUrl: BASE };
 }
 
-/** A falha de uma execução (ou erro do teste, se não falhou). */
+/** The failure of a run (or a test error, if it did not fail). */
 async function failureOf(run: Promise<unknown>): Promise<RestError> {
   const caught = await run.then(
     () => undefined,
     (error: unknown) => error,
   );
-  if (!(caught instanceof RestError)) throw new Error(`esperava RestError, veio ${String(caught)}`);
+  if (!(caught instanceof RestError)) throw new Error(`expected RestError, got ${String(caught)}`);
   return caught;
 }
 
@@ -62,7 +62,7 @@ async function finished(session: Session, taskId: number): Promise<TaskStatus> {
   }
 }
 
-describe('sales por ações', () => {
+describe('sales via actions', () => {
   it('rascunho → itens → pagamento (tarefa) → recibo (arquivo); lista e exportação', async () => {
     const session = await signIn();
     const created = await new SaleCreate().unit(1).customer(null).run(session);
@@ -142,7 +142,7 @@ describe('sales por ações', () => {
   });
 });
 
-describe('cash por ações', () => {
+describe('cash via actions', () => {
   it('caixas: listar, ler, abrir repetido, sangria alta, fechamento com rascunho (vendas_em_rascunho) e force', async () => {
     const session = await signIn();
     const { registers } = await new CashRegisterQuery().unit(1).run(session);

@@ -1,7 +1,7 @@
 /*
- * Os repositórios de cada backend, pela interface do núcleo: teto do RowCap, `list` sem teto, critério de lista,
- * chave composta do estoque, idioma, e a transação por pedido (desfeita num erro; só o confirmado conta como
- * alteração da demonstração).
+ * Each backend's repositories, through the core interface: the RowCap limit, `list` without a limit, list criterion,
+ * the stock composite key, language, and the per-request transaction (undone on an error; only what is committed
+ * counts as a demo change).
  */
 import { describe, expect, it } from 'vitest';
 import { SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopData } from 'petshop-backend-domain';
@@ -15,8 +15,8 @@ async function open(locale: Locale = 'pt-BR') {
   return { backend, data: as(locale), as };
 }
 
-describe('repositórios', () => {
-  it('fetch segue o RowCap; list é a leitura interna, sem teto', async () => {
+describe('repositories', () => {
+  it('fetch follows the RowCap; list is the internal read, without a limit', async () => {
     const { data } = await open();
     const paid = new SaleCriteria().status().eq('paid');
     await expect(data.sales.fetch(paid)).rejects.toThrow(InvalidRequestException);
@@ -24,12 +24,12 @@ describe('repositórios', () => {
     const all = await data.sales.list(paid);
     expect(all.length).toBe(await data.sales.count(paid));
     expect(all.length).toBeGreaterThan(1000);
-    // sem ordem pedida: a da tabela (a de inclusão, que é a dos ids)
+    // no order requested: the table's (insertion order, which is the ids' order)
     expect(all.map((s) => s.id)).toEqual([...all.map((s) => s.id)].sort((a, b) => a - b));
     expect((await data.sales.fetch(paid, 10, 5)).map((s) => s.id)).toEqual(all.slice(10, 15).map((s) => s.id));
   });
 
-  it('critério de lista: usuários de uma unidade', async () => {
+  it('list criterion: users of a unit', async () => {
     const { data } = await open();
     const users = await data.users.list(new UserCriteria().unitId().eq(3));
     expect(users.length).toBeGreaterThan(0);
@@ -37,13 +37,13 @@ describe('repositórios', () => {
     expect(await data.users.count(new UserCriteria().unitId().in([3, 4]))).toBeGreaterThanOrEqual(users.length);
   });
 
-  it('grupos alternativos (anyOf)', async () => {
+  it('alternative groups (anyOf)', async () => {
     const { data } = await open();
     const either = await data.users.list(new UserCriteria().withAnyOf(new UserCriteria().login().eq('ana'), new UserCriteria().login().eq('davi')));
     expect(either.map((u) => u.login)).toEqual(['ana', 'davi']);
   });
 
-  it('estoque: chave produto × unidade', async () => {
+  it('stock: product × unit key', async () => {
     const { data } = await open();
     const level = await data.stock.fetchById({ productId: 7, unitId: 2 });
     expect(level).toMatchObject({ productId: 7, unitId: 2 });
@@ -55,20 +55,20 @@ describe('repositórios', () => {
     expect(await data.stock.fetchById({ productId: 7, unitId: 1 })).toEqual(other);
   });
 
-  it('as espécies vêm na ordem de inclusão; o texto traduzível compara no idioma', async () => {
+  it('species come in insertion order; translatable text compares in the language', async () => {
     const { as } = await open();
     const en = await as('en-US').species.list(new SpeciesCriteria());
     const pt = await as('pt-BR').species.list(new SpeciesCriteria());
     expect(pt.map((s) => s.id)).toEqual(en.map((s) => s.id));
     const dog = en.find((s) => s.id === 'dog')!;
-    const cao = pt.find((s) => s.id === 'dog')!;
-    expect(dog.name).not.toBe(cao.name);
-    expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq(cao.name))).toBe(1);
+    const dogPt = pt.find((s) => s.id === 'dog')!;
+    expect(dog.name).not.toBe(dogPt.name);
+    expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq(dogPt.name))).toBe(1);
     expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq(dog.name))).toBe(0);
     expect(await as('en-US').species.count(new SpeciesCriteria().name().eq(dog.name))).toBe(1);
   });
 
-  it('gravar num idioma muda só a coluna dele; registro novo vale para o padrão', async () => {
+  it('saving in one language changes only its column; a new record applies to the default', async () => {
     const { as } = await open();
     const before = (await as('en-US').species.fetchById('dog'))!.name;
     await as('pt-BR').transactions.required(() => as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' }));
@@ -83,21 +83,21 @@ describe('repositórios', () => {
   });
 });
 
-describe('transação por pedido', () => {
-  it('erro desfaz as escritas; só o confirmado conta como alteração', async () => {
+describe('per-request transaction', () => {
+  it('an error undoes the writes; only what is committed counts as a change', async () => {
     const { backend, data } = await open();
     const before = (await data.units.fetchById(1))!;
     await expect(
       data.transactions.required(async () => {
-        await data.units.save({ ...before, name: 'Trocado' });
-        throw new Error('falhou no meio');
+        await data.units.save({ ...before, name: 'Changed' });
+        throw new Error('failed midway');
       }),
-    ).rejects.toThrow('falhou no meio');
+    ).rejects.toThrow('failed midway');
     expect((await data.units.fetchById(1))?.name).toBe(before.name);
     expect((await backend.demo.storage()).changes).toBe(0);
 
-    await data.transactions.required(() => data.units.save({ ...before, name: 'Confirmado' }));
-    expect((await data.units.fetchById(1))?.name).toBe('Confirmado');
+    await data.transactions.required(() => data.units.save({ ...before, name: 'Committed' }));
+    expect((await data.units.fetchById(1))?.name).toBe('Committed');
     expect((await backend.demo.storage()).changes).toBe(1);
   });
 });

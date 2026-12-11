@@ -1,5 +1,5 @@
 /*
- * Idioma das respostas: `Accept-Language` escolhe pt-BR, en-US (padrão) ou it-IT; os `code` não mudam.
+ * Response language: `Accept-Language` picks pt-BR, en-US (default) or it-IT; the `code`s do not change.
  */
 import { DEMO_PASSWORD } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +7,7 @@ import { LOCALES } from 'petshop-backend-domain';
 import { money, negotiate, ptBR, Translator, type MessageKey } from 'petshop-backend-resources';
 import { signedIn, testApi } from '../support/helpers';
 
-async function login(language: string | undefined, password = 'errada') {
+async function login(language: string | undefined, password = 'wrong') {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (language !== undefined) headers['Accept-Language'] = language;
   const response = await testApi().handle(
@@ -17,7 +17,7 @@ async function login(language: string | undefined, password = 'errada') {
 }
 
 describe('Accept-Language', () => {
-  it('escolhe o idioma pelo cabeçalho, pela preferência e pelo idioma principal', () => {
+  it('picks the language by header, by preference and by primary language', () => {
     expect(negotiate(undefined)).toBe('en-US');
     expect(negotiate('')).toBe('en-US');
     expect(negotiate('fr-FR, de')).toBe('en-US');
@@ -30,7 +30,7 @@ describe('Accept-Language', () => {
     expect(negotiate('en;q=0, it')).toBe('it-IT');
   });
 
-  it('todas as mensagens compilam em todos os idiomas', () => {
+  it('every message compiles in every language', () => {
     const keys = (node: object, prefix = ''): string[] =>
       Object.entries(node).flatMap(([k, v]) => (typeof v === 'string' ? [`${prefix}${k}`] : keys(v as object, `${prefix}${k}.`)));
     const values = { field: 'X', min: 1, max: 2, id: 3, count: 2, parent: 'father', sex: 'M', size: 'S', paid: money(100), total: money(200) };
@@ -41,7 +41,7 @@ describe('Accept-Language', () => {
     );
   });
 
-  it('sem cabeçalho, responde em en-US', async () => {
+  it('without a header, answers in en-US', async () => {
     expect(await login(undefined)).toEqual({
       status: 401,
       body: { code: 'credentials', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
@@ -52,7 +52,7 @@ describe('Accept-Language', () => {
     });
   });
 
-  it('responde em en-US e it-IT com o mesmo código', async () => {
+  it('answers in en-US and it-IT with the same code', async () => {
     expect(await login('en-US')).toEqual({
       status: 401,
       body: { code: 'credentials', message: 'Invalid username or password.', reason: 'session.credentials_invalid' },
@@ -64,7 +64,7 @@ describe('Accept-Language', () => {
     expect((await login('en', DEMO_PASSWORD)).status).toBe(200);
   });
 
-  it('traduz as mensagens de validação com o nome do campo', async () => {
+  it('translates validation messages with the field name', async () => {
     const client = await signedIn();
     const create = async (language: string) =>
       (await (await client.call('POST', '/customers', {}, { headers: { 'Accept-Language': language } })).json()) as { code: string; message: string };
@@ -73,17 +73,17 @@ describe('Accept-Language', () => {
     expect(await create('it-IT')).toEqual({ code: 'validation', message: 'Campo obbligatorio: Nome.' });
   });
 
-  it('traduz o "não encontrado" e as falhas fora das rotas', async () => {
+  it('translates "not found" and failures outside the routes', async () => {
     const client = await signedIn();
     const get = async (path: string, language: string) =>
       (await (await client.call('GET', path, undefined, { headers: { 'Accept-Language': language } })).json()) as { message: string };
     expect((await get('/customers/999999', 'pt-BR')).message).toBe('Tutor não encontrado.');
     expect((await get('/customers/999999', 'en')).message).toBe('Owner not found.');
     expect((await get('/customers/999999', 'it')).message).toBe('Proprietario non trovato.');
-    expect((await get('/nada', 'en')).message).toBe('Resource not found: GET /nada.');
+    expect((await get('/nothing', 'en')).message).toBe('Resource not found: GET /nothing.');
   });
 
-  it('o recibo segue o idioma; os dados ficam como estão', async () => {
+  it('the receipt follows the language; the data stays as it is', async () => {
     const client = await signedIn();
     const { items } = await client.json<{ items: { id: number }[] }>('GET', '/sales?status=paid');
     const receipt = async (language?: string) =>

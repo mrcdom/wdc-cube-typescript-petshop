@@ -1,7 +1,7 @@
 /*
- * As ações de catálogo, estoque e fornecedores (assuntos `catalog`, `stock` e `suppliers`) de ponta a ponta: o
- * cliente das ações contra o servidor da rodada (worker em memória, SQL, Nest). Confere o Outcome, os erros
- * estruturados (`is` e `reason`) e as mensagens no idioma da sessão.
+ * The catalog, stock and supplier actions (subjects `catalog`, `stock` and `suppliers`) end to end: the actions
+ * client against the run's server (in-memory worker, SQL, Nest). Checks the Outcome, the structured errors (`is` and
+ * `reason`) and the messages in the session's language.
  */
 import {
   CategoryQuery,
@@ -37,14 +37,14 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 
-/** Base própria: só os pedidos das ações vão à API em processo (o Nest em teste usa o `fetch` de verdade). */
-const BASE = 'http://catalogo.teste/api';
+/** Own base: only the actions' requests go to the in-process API (Nest under test uses the real `fetch`). */
+const BASE = 'http://catalog.test/api';
 
 beforeEach(() => {
   let api: ReturnType<typeof testApi> | undefined;
   const realFetch = globalThis.fetch;
   vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
-    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://catalogo.teste', 'http://localhost'), init)) : realFetch(url, init),
+    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://catalog.test', 'http://localhost'), init)) : realFetch(url, init),
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -54,18 +54,18 @@ async function signIn(login = 'ana', locale = 'pt-BR'): Promise<Session> {
   return { token: session.token, locale, baseUrl: BASE };
 }
 
-/** A falha de uma execução (ou erro do teste, se não falhou). */
+/** The failure of a run (or a test error, if it did not fail). */
 async function failureOf(run: Promise<unknown>): Promise<RestError> {
   const caught = await run.then(
     () => undefined,
     (error: unknown) => error,
   );
-  if (!(caught instanceof RestError)) throw new Error(`esperava RestError, veio ${String(caught)}`);
+  if (!(caught instanceof RestError)) throw new Error(`expected RestError, got ${String(caught)}`);
   return caught;
 }
 
-describe('catalog por ações', () => {
-  it('lista com filtros e página; ficha; categorias e tags', async () => {
+describe('catalog via actions', () => {
+  it('list with filters and paging; detail; categories and tags', async () => {
     const ana = await signIn();
     const { page } = await new ProductQuery()
       .size(50)
@@ -92,12 +92,12 @@ describe('catalog por ações', () => {
     expect(missing.reason).toBe('catalog.product_not_found');
   });
 
-  it('incluir (201), alterar, excluir (204); erros declarados com reason e no idioma', async () => {
+  it('create (201), update, delete (204); declared errors with reason and in the language', async () => {
     const ana = await signIn();
     const { categories } = await new CategoryQuery().run(ana);
     const leaf = categories.find((c) => !categories.some((x) => x.parentId === c.id))!;
     const parent = categories.find((c) => categories.some((x) => x.parentId === c.id))!;
-    const fields = { name: 'Petisco de teste', categoryId: leaf.id, supplierId: 1, price: 1000, cost: 600 };
+    const fields = { name: 'Test treat', categoryId: leaf.id, supplierId: 1, price: 1000, cost: 600 };
     const created = await new ProductCreate().fields(fields).run(ana);
     expect(created.status).toBe(201);
     expect(created.product.sku).toMatch(/^PC-\d{5}$/);
@@ -115,7 +115,7 @@ describe('catalog por ações', () => {
     const badTag = await failureOf(
       new ProductUpdate()
         .id(product.id)
-        .fields({ tags: ['Com Espaço'] })
+        .fields({ tags: ['With Space'] })
         .run(ana),
     );
     expect(badTag.reason).toBe('catalog.tag_invalid');
@@ -129,7 +129,7 @@ describe('catalog por ações', () => {
     expect((await failureOf(new ProductCreate().fields(fields).run(bruno))).is(RestErrors.Forbidden)).toBe(true);
   });
 
-  it('modelo de categorias: grava o mesmo; ciclo e categoria com produtos recusados', async () => {
+  it('category model: saves the same; cycle and category with products rejected', async () => {
     const ana = await signIn();
     const { categories } = await new CategoryQuery().run(ana);
     const model = categories.map(({ productCount: _, ...c }) => c);
@@ -143,15 +143,15 @@ describe('catalog por ações', () => {
     expect(used.status).toBe(409);
   });
 
-  it('importação: tarefa (202) com o resultado; planilha vazia com reason', async () => {
+  it('import: task (202) with the result; empty spreadsheet with reason', async () => {
     const ana = await signIn();
-    const csv = 'name;category;price\nPetisco importado;999999;10,00\n';
+    const csv = 'name;category;price\nImported treat;999999;10,00\n';
     const { status, taskId } = await new ProductImport().file(new Blob([csv], { type: 'text/csv' }), 'products.csv').run(ana);
     expect(status).toBe(202);
     const response = await fetch(`${BASE}/tasks/${taskId}`, { headers: { Authorization: `Bearer ${ana.token}` } });
     const task = (await response.json()) as TaskStatus<ImportResult>;
     expect(task.kind).toBe('product_import');
-    const empty = await failureOf(new ProductImport().file(new Blob([''], { type: 'text/csv' }), 'vazio.csv').run(ana));
+    const empty = await failureOf(new ProductImport().file(new Blob([''], { type: 'text/csv' }), 'empty.csv').run(ana));
     expect(empty.is(ProductImport.Errors.FileEmpty)).toBe(true);
     const noFile = await failureOf(new ProductImport().form(new FormData()).run(ana));
     expect(noFile.reason).toBe('catalog.file_field');
@@ -159,9 +159,9 @@ describe('catalog por ações', () => {
     expect(columns.is(ProductImport.Errors.ColumnMissing)).toBe(true);
   });
 
-  it('importação: o corpo sem formulário é a planilha, qualquer que seja o Content-Type', async () => {
+  it('import: a body without a form is the spreadsheet, whatever the Content-Type', async () => {
     const ana = await signIn();
-    const csv = 'name;category;price\nPetisco cru;999999;10,00\n';
+    const csv = 'name;category;price\nRaw treat;999999;10,00\n';
     for (const type of [undefined, 'application/octet-stream', 'application/json']) {
       const response = await fetch(`${BASE}/products/import`, {
         method: 'POST',
@@ -173,8 +173,8 @@ describe('catalog por ações', () => {
   });
 });
 
-describe('stock por ações', () => {
-  it('estoque, movimentos, inventário e mínimo; erros com reason', async () => {
+describe('stock via actions', () => {
+  it('stock levels, movements, stock count and minimum; errors with reason', async () => {
     const ana = await signIn();
     const { rows } = await new StockQuery().unit(1).run(ana);
     const row = rows.find((r) => r.quantity > 2)!;
@@ -217,8 +217,8 @@ describe('stock por ações', () => {
   });
 });
 
-describe('suppliers por ações', () => {
-  it('fornecedores: lista, incluir, alterar, excluir; CNPJ e uso com reason', async () => {
+describe('suppliers via actions', () => {
+  it('suppliers: list, create, update, delete; CNPJ and usage with reason', async () => {
     const ana = await signIn();
     const { page } = await new SupplierQuery()
       .size(100)
@@ -227,12 +227,12 @@ describe('suppliers por ações', () => {
     expect(page.items.length).toBeGreaterThan(0);
     const busy = page.items.find((s) => s.productCount > 0)!;
     expect((await new SupplierGet().id(busy.id).run(ana)).supplier.id).toBe(busy.id);
-    const created = await new SupplierCreate().fields({ name: 'Fornecedor de teste', cnpj: '11.444.777/0001-61', leadDays: 5 }).run(ana);
+    const created = await new SupplierCreate().fields({ name: 'Test supplier', cnpj: '11.444.777/0001-61', leadDays: 5 }).run(ana);
     expect(created.status).toBe(201);
     expect(created.supplier).toMatchObject({ cnpj: '11444777000161', productCount: 0, contacts: [] });
     const { supplier } = await new SupplierUpdate().id(created.supplier.id).fields({ leadDays: 9 }).run(ana);
     expect(supplier.leadDays).toBe(9);
-    const taken = await failureOf(new SupplierCreate().fields({ name: 'Outro', cnpj: '11444777000161', leadDays: 1 }).run(ana));
+    const taken = await failureOf(new SupplierCreate().fields({ name: 'Other', cnpj: '11444777000161', leadDays: 1 }).run(ana));
     expect(taken.is(SupplierCreate.Errors.CnpjTaken)).toBe(true);
     const badCnpj = await failureOf(new SupplierUpdate().id(supplier.id).fields({ cnpj: '11111111111111' }).run(ana));
     expect(badCnpj.reason).toBe('suppliers.cnpj_invalid');
@@ -242,7 +242,7 @@ describe('suppliers por ações', () => {
     expect((await failureOf(new SupplierGet().id(999999).run(ana))).reason).toBe('suppliers.not_found');
   });
 
-  it('pedidos: criar, enviar, receber (entrada no estoque); voltar e itens fora do rascunho recusados', async () => {
+  it('purchase orders: create, send, receive (stock in); going back and items outside a draft rejected', async () => {
     const ana = await signIn();
     const { page } = await new SupplierQuery().size(100).run(ana);
     const supplier = page.items.find((s) => s.productCount > 0)!;

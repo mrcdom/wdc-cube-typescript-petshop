@@ -1,7 +1,8 @@
 /*
- * A situação do tutor como critério do repositório (`CustomerCriteria.situation` e a ordem por ela) e o `GET /customers`
- * que a usa, conferidos contra a referência: a situação calculada no serviço (`customerRows`, com `lastActivity`)
- * para todos os tutores, filtrada, ordenada (`sortBy`: português, nulos por último, desempate pelo id) e paginada.
+ * The customer situation as a repository criterion (`CustomerCriteria.situation` and ordering by it) and the
+ * `GET /customers` that uses it, checked against the reference: the situation computed in the service
+ * (`customerRows`, with `lastActivity`) for every customer, filtered, sorted (`sortBy`: Portuguese, nulls last, ties
+ * broken by id) and paged.
  */
 import { describe, expect, it } from 'vitest';
 import type { CustomerRow, Page } from 'petshop-shared-api';
@@ -12,7 +13,7 @@ import { signedIn, testApi } from '../support/helpers';
 
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
 
-/** A comparação do `sortBy` do núcleo. */
+/** The core `sortBy` comparison. */
 function compare(a: unknown, b: unknown): number {
   const an = a === null || a === undefined || a === '';
   const bn = b === null || b === undefined || b === '';
@@ -40,13 +41,13 @@ async function open() {
   return { store, data };
 }
 
-/** As linhas de referência: a situação de todos calculada no serviço. */
+/** The reference rows: everyone's situation computed in the service. */
 async function reference(data: PetshopData): Promise<CustomerRow[]> {
   return sharedData.customerRows(data, await data.customers.list(new CustomerCriteria()), TODAY);
 }
 
-describe('situação do tutor no repositório', () => {
-  it('critério: os mesmos tutores da situação calculada no serviço', async () => {
+describe('customer situation in the repository', () => {
+  it('criterion: the same customers as the situation computed in the service', async () => {
     const { data } = await open();
     const rows = await reference(data);
     for (const situation of ['active', 'inactive', 'debtor'] as const) {
@@ -64,7 +65,7 @@ describe('situação do tutor no repositório', () => {
     expect(notActive.map((c) => c.id)).toEqual(rows.filter((r) => some.includes(r.id) && r.situation !== 'active' && r.unitId === 2).map((r) => r.id));
   });
 
-  it('ordem: situação, saldo e cadastro, com o desempate pelo id', async () => {
+  it('order: situation, balance and creation date, ties broken by id', async () => {
     const { data } = await open();
     const rows = await reference(data);
     for (const sort of ['situation:asc', 'situation:desc,balance:asc', 'balance:desc,situation:asc', 'createdAt:desc', 'id:desc']) {
@@ -86,11 +87,11 @@ describe('situação do tutor no repositório', () => {
     await expect(data.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/ordem desconhecida/);
   });
 
-  it('a situação acompanha as gravações (atendimento de hoje torna ativo)', async () => {
+  it('the situation follows the writes (a visit today makes the customer active)', async () => {
     const { data } = await open();
     const inactive = (await data.customers.list(new CustomerCriteria().on(TODAY).situation().eq('inactive').unitId().eq(1)))[0]!;
     const [pet] = await data.pets.list(new PetCriteria().customerId().eq(inactive.id));
-    if (!pet) throw new Error('tutor inativo sem pet na semente');
+    if (!pet) throw new Error('inactive customer without a pet in the seed');
     const active = () => data.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id).situation().eq('active'));
     expect(await active()).toBe(0);
     await data.transactions.required(async () => {
@@ -111,8 +112,8 @@ describe('situação do tutor no repositório', () => {
   });
 });
 
-describe('GET /customers com a situação na consulta', () => {
-  it('as mesmas páginas da situação calculada no serviço', async () => {
+describe('GET /customers with the situation in the query', () => {
+  it('the same pages as the situation computed in the service', async () => {
     const { store, data } = await open();
     const rows = await reference(data);
     const client = await signedIn(testApi(store));

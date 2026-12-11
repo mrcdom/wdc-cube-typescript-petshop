@@ -25,13 +25,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 
 /** Base própria: só os pedidos das ações vão à API em processo. */
-const BASE = 'http://agenda.teste/api';
+const BASE = 'http://schedule.test/api';
 
 beforeEach(() => {
   let api: ReturnType<typeof testApi> | undefined;
   const realFetch = globalThis.fetch;
   vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
-    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://agenda.teste', 'http://localhost'), init)) : realFetch(url, init),
+    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://schedule.test', 'http://localhost'), init)) : realFetch(url, init),
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -46,11 +46,11 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
     () => undefined,
     (error: unknown) => error,
   );
-  if (!(caught instanceof RestError)) throw new Error(`esperava RestError, veio ${String(caught)}`);
+  if (!(caught instanceof RestError)) throw new Error(`expected RestError, got ${String(caught)}`);
   return caught;
 }
 
-describe('schedule por ações', () => {
+describe('schedule via actions', () => {
   it('agenda: livres, agendar (201), conflito, mover, avançar a situação, ler', async () => {
     const session = await signIn();
     const day = '2026-12-10';

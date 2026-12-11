@@ -1,8 +1,8 @@
 /*
- * As ações dos assuntos convertidos (session, units) de ponta a ponta: o cliente das ações (`petshop-shared-api`, com o
- * transporte padrão sobre `fetch`) contra o servidor da rodada (worker em memória, SQL, Nest). Confere o Outcome, os
- * erros estruturados (`error.is(...)`) e as mensagens no idioma da sessão; e, do lado do servidor, a conversão de
- * `RestBinary` em resposta.
+ * The actions of the converted subjects (session, units) end to end: the actions client (`petshop-shared-api`, with
+ * the default transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcome, the
+ * structured errors (`error.is(...)`) and the messages in the session's language; and, on the server side, the
+ * conversion of `RestBinary` into a response.
  */
 import {
   AvatarImageGet,
@@ -39,16 +39,16 @@ import { responseOf } from 'petshop-backend-resources';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 
-/** Base própria: só os pedidos das ações vão à API em processo (o Nest em teste usa o `fetch` de verdade). */
-const BASE = 'http://acoes.teste/api';
+/** Own base: only the actions' requests go to the in-process API (Nest under test uses the real `fetch`). */
+const BASE = 'http://actions.test/api';
 
 beforeEach(() => {
-  // criada no primeiro pedido: os testes que não chamam a API não sobem servidor
+  // created on the first request: tests that do not call the API do not start a server
   let api: ReturnType<typeof testApi> | undefined;
   const realFetch = globalThis.fetch;
-  // o `fetch` do transporte padrão das ações vai direto à API em processo; o resto segue para a rede
+  // the actions' default transport `fetch` goes straight to the in-process API; the rest goes to the network
   vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
-    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://acoes.teste', 'http://localhost'), init)) : realFetch(url, init),
+    url.startsWith(BASE) ? (api ??= testApi()).handle(new Request(url.replace('http://actions.test', 'http://localhost'), init)) : realFetch(url, init),
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -58,18 +58,18 @@ async function signIn(login = 'ana', locale = 'pt-BR'): Promise<Session> {
   return { token: session.token, locale, baseUrl: BASE };
 }
 
-/** A falha de uma execução (ou erro do teste, se não falhou). */
+/** The failure of a run (or a test error, if it did not fail). */
 async function failureOf(run: Promise<unknown>): Promise<RestError> {
   const caught = await run.then(
     () => undefined,
     (error: unknown) => error,
   );
-  if (!(caught instanceof RestError)) throw new Error(`esperava RestError, veio ${String(caught)}`);
+  if (!(caught instanceof RestError)) throw new Error(`expected RestError, got ${String(caught)}`);
   return caught;
 }
 
-describe('session por ações', () => {
-  it('entrar, reler a sessão do token, sair', async () => {
+describe('session via actions', () => {
+  it('sign in, reread the token session, sign out', async () => {
     const created = await new SessionCreate().login(' Ana ').password(DEMO_PASSWORD).run({ baseUrl: BASE });
     expect(created.status).toBe(200);
     expect(created.elapsedMs).toBeGreaterThanOrEqual(0);
@@ -80,7 +80,7 @@ describe('session por ações', () => {
     expect((await new SessionDelete().run(session)).status).toBe(204);
   });
 
-  it('erros estruturados, com a mensagem no idioma da sessão', async () => {
+  it('structured errors, with the message in the session language', async () => {
     const wrong = await failureOf(new SessionCreate().login('ana').password('x').run({ baseUrl: BASE, locale: 'pt-BR' }));
     expect(wrong.is(SessionCreate.Errors.CredentialsInvalid)).toBe(true);
     const english = await failureOf(new SessionCreate().login('ana').password('x').run({ baseUrl: BASE, locale: 'en-US' }));
@@ -90,13 +90,13 @@ describe('session por ações', () => {
     expect(missing.is(SessionCreate.Errors.CredentialsRequired)).toBe(true);
     const expired = await failureOf(new SessionGet().run({ baseUrl: BASE, token: 'demo.1.x-y' }));
     expect(expired.is(RestErrors.Session)).toBe(true);
-    expect((await new SessionRecover().login('quem').run({ baseUrl: BASE })).status).toBe(204);
+    expect((await new SessionRecover().login('nobody').run({ baseUrl: BASE })).status).toBe(204);
     expect((await failureOf(new SessionRecover().run({ baseUrl: BASE }))).is(SessionRecover.Errors.LoginRequired)).toBe(true);
   });
 });
 
-describe('units por ações', () => {
-  it('unidades: listar, ler, alterar; perfil e unidade conferidos', async () => {
+describe('units via actions', () => {
+  it('units: list, read, update; profile and unit checked', async () => {
     const ana = await signIn('ana');
     const { units } = await new UnitQuery().run(ana);
     expect(units.length).toBeGreaterThan(1);
@@ -109,12 +109,12 @@ describe('units por ações', () => {
     expect((await failureOf(new UnitUpdate().id(1).name('X').run(bruno))).is(RestErrors.Forbidden)).toBe(true);
   });
 
-  it('usuários: incluir (201), login repetido, alterar, excluir (204), não a si mesmo', async () => {
+  it('users: create (201), duplicate login, update, delete (204), not oneself', async () => {
     const ana = await signIn('ana');
-    const fields = { name: 'Zeca Tatu', login: 'zz.teste', profile: 'receptionist', unitIds: [1] } as const;
+    const fields = { name: 'Zeca Tatu', login: 'zz.test', profile: 'receptionist', unitIds: [1] } as const;
     const created = await new UserCreate().fields({ ...fields, unitIds: [...fields.unitIds] }).run(ana);
     expect(created.status).toBe(201);
-    expect(created.user).toMatchObject({ login: 'zz.teste', initials: 'ZT' });
+    expect(created.user).toMatchObject({ login: 'zz.test', initials: 'ZT' });
     const taken = await failureOf(new UserCreate().fields({ ...fields, unitIds: [1] }).run(ana));
     expect(taken.is(UserCreate.Errors.LoginTaken)).toBe(true);
     const { user } = await new UserUpdate().id(created.user.id).fields({ name: 'Zeca Tatu Filho' }).run(ana);
@@ -130,19 +130,19 @@ describe('units por ações', () => {
   });
 });
 
-describe('files por ações (multipart e url)', () => {
-  it('envia por multipart, lê pelo endereço; erros com reason', async () => {
+describe('files via actions (multipart and url)', () => {
+  it('uploads via multipart, reads by url; errors with reason', async () => {
     const ana = await signIn('ana');
-    const { status, files } = await new FileCreate().file(new Blob(['exame'], { type: 'text/plain' }), 'exame.txt').run(ana);
+    const { status, files } = await new FileCreate().file(new Blob(['exam'], { type: 'text/plain' }), 'exam.txt').run(ana);
     expect(status).toBe(201);
     expect(files).toHaveLength(1);
-    expect(files[0]).toMatchObject({ name: 'exame.txt', type: 'text/plain', size: 5 });
-    // o navegador buscaria o endereço sozinho, sem token
+    expect(files[0]).toMatchObject({ name: 'exam.txt', type: 'text/plain', size: 5 });
+    // the browser would fetch the url on its own, without a token
     const response = await fetch(new FileGet().id(files[0]!.id).url({ baseUrl: BASE }));
     expect(response.status).toBe(200);
-    expect(response.headers.get('Content-Disposition')).toBe("attachment; filename*=UTF-8''exame.txt");
+    expect(response.headers.get('Content-Disposition')).toBe("attachment; filename*=UTF-8''exam.txt");
     expect(response.headers.get('Content-Security-Policy')).toContain('sandbox');
-    expect(await response.text()).toBe('exame');
+    expect(await response.text()).toBe('exam');
     const missing = await fetch(new FileGet().id(999999).url({ baseUrl: BASE }));
     expect(missing.status).toBe(404);
     expect(await missing.json()).toMatchObject({ code: 'not_found', reason: 'files.not_found' });
@@ -152,7 +152,7 @@ describe('files por ações (multipart e url)', () => {
     expect(noFile.is(FileCreate.Errors.NoFile)).toBe(true);
   });
 
-  it('corpo que não é multipart: 400 com reason files.not_multipart', async () => {
+  it('body that is not multipart: 400 with reason files.not_multipart', async () => {
     const ana = await signIn('ana');
     const response = await fetch(`${BASE}/files`, {
       method: 'POST',
@@ -164,8 +164,8 @@ describe('files por ações (multipart e url)', () => {
   });
 });
 
-describe('RestBinary no servidor', () => {
-  it('vira resposta com tipo, nome de arquivo e cache', async () => {
+describe('RestBinary on the server', () => {
+  it('becomes a response with type, file name and cache', async () => {
     const response = responseOf({ status: 200, body: { bytes: 'a;b\n', contentType: 'text/csv', fileName: 'x.csv', cache: true } });
     expect(response.headers.get('Content-Type')).toBe('text/csv; charset=utf-8');
     expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="x.csv"');
@@ -176,7 +176,7 @@ describe('RestBinary no servidor', () => {
     expect(new Uint8Array(await png.arrayBuffer())).toEqual(new Uint8Array([137, 80]));
   });
 
-  it('JSON com cabeçalhos extras; sem corpo', async () => {
+  it('JSON with extra headers; no body', async () => {
     const response = responseOf({ status: 200, headers: { 'X-Total-Count': '3' }, body: [1] });
     expect(response.headers.get('X-Total-Count')).toBe('3');
     expect(await response.json()).toEqual([1]);
@@ -184,8 +184,8 @@ describe('RestBinary no servidor', () => {
   });
 });
 
-describe('demo por ações (imagens por url, tarefas e controles)', () => {
-  it('imagens: endereço montado pela ação, SVG em cache; 404 com reason', async () => {
+describe('demo via actions (images by url, tasks and controls)', () => {
+  it('images: url built by the action, cached SVG; 404 with reason', async () => {
     const urls = [
       new PetImageGet().id(1).url({ baseUrl: BASE }),
       new PetImageGet().id(3600).variant(2).url({ baseUrl: BASE }),
@@ -211,7 +211,7 @@ describe('demo por ações (imagens por url, tarefas e controles)', () => {
     expect(await badName.json()).toMatchObject({ code: 'not_found', reason: 'demo.bad_image_name' });
   });
 
-  it('tarefa inexistente: 404 com reason; pede sessão', async () => {
+  it('missing task: 404 with reason; requires a session', async () => {
     const ana = await signIn('ana', 'en-US');
     const missing = await failureOf(new TaskGet().id(999999).run(ana));
     expect(missing.is(TaskGet.Errors.NotFound)).toBe(true);
@@ -219,7 +219,7 @@ describe('demo por ações (imagens por url, tarefas e controles)', () => {
     expect((await failureOf(new TaskGet().id(1).run({ baseUrl: BASE }))).is(RestErrors.Session)).toBe(true);
   });
 
-  it('configuração, estado e restauração; erros de faixa com reason', async () => {
+  it('configuration, state and restore; range errors with reason', async () => {
     const session = { baseUrl: BASE };
     const { config } = await new DemoConfigGet().run(session);
     expect(config).toMatchObject({ seedVersion: expect.any(Number), anchor: expect.any(String) });
