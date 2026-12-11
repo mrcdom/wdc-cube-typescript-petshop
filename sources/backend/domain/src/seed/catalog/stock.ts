@@ -6,7 +6,7 @@ import { addDays } from '../../util/dates';
 import type { SeedContext } from '../context';
 import type { CategorySeed } from './categories';
 
-/** Gera o estoque de cada produto em cada unidade. */
+/** Generates the stock of each product in each unit. */
 export function generateStock(
   ctx: SeedContext,
   units: readonly Unit[],

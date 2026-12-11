@@ -59,7 +59,7 @@ const goods = (nouns: Text[], variants: Text[], sizes: Text[], price: [number, n
   weight,
 });
 
-/** A árvore de categorias (60, em 3 níveis, com o modelo da ontologia). */
+/** The category tree (60, in 3 levels, with the ontology model). */
 export const TREE: Node[] = [
   {
     name: tx('Food', 'Alimentação', 'Alimentazione'),

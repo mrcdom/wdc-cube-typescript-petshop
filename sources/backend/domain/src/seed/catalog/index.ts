@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Catálogo: categorias (60, em 3 níveis, com o modelo da ontologia), fornecedores (80), produtos
- * (5.000), estoque por unidade, pedidos de compra e movimentos de estoque.
+ * Catalog: categories (60, in 3 levels, with the ontology model), suppliers (80), products
+ * (5,000), stock per unit, purchase orders and stock movements.
  */
 export { generateCategories, stripLeaf, type CategorySeed } from './categories';
 export { generateOrders } from './orders';

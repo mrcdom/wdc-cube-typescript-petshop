@@ -6,10 +6,10 @@ import { normalize, randomCnpj } from '../../util/text';
 import type { SeedContext } from '../context';
 import { FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES, SUPPLIER_CORES, SUPPLIER_PREFIXES } from '../names';
 
-/** Contagem da escala média. */
+/** Count for the medium scale. */
 export const SUPPLIER_COUNT = 80;
 
-/** Gera os fornecedores, cada um com 1 ou 2 categorias raiz de especialidade. */
+/** Generates the suppliers, each with 1 or 2 root specialty categories. */
 export function generateSuppliers(ctx: SeedContext, roots: readonly number[]): { suppliers: Supplier[]; specialties: Map<number, number[]> } {
   const rng = ctx.rng('fornecedores');
   const suppliers: Supplier[] = [];
