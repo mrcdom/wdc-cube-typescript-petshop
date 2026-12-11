@@ -1,13 +1,13 @@
 /*
- * Só dentro da imagem do Docker: acrescenta ao pnpm-workspace.yaml um `overrides` que troca cada biblioteca do
- * framework pelo pacote de `vendor/` (feito por `pnpm docker:prepare`). Vale para os `link:` dos pacotes e para as
- * dependências entre as próprias bibliotecas.
+ * Only inside the Docker image: appends to pnpm-workspace.yaml an `overrides` that swaps each framework library
+ * for the package in `vendor/` (made by `pnpm docker:prepare`). It applies to the packages' `link:` entries and to the
+ * dependencies between the libraries themselves.
  */
 import { appendFileSync, readdirSync } from 'node:fs';
 
 const packages = readdirSync('vendor').filter((file) => file.endsWith('.tgz'));
-if (!packages.length) throw new Error('vendor/ vazio: rode `pnpm docker:prepare` antes do build');
+if (!packages.length) throw new Error('vendor/ is empty: run `pnpm docker:prepare` before the build');
 appendFileSync(
   'pnpm-workspace.yaml',
-  `\n# (imagem do Docker) bibliotecas do framework empacotadas em vendor/\noverrides:\n${packages.map((file) => `  ${file.slice(0, -4)}: file:./vendor/${file}`).join('\n')}\n`,
+  `\n# (Docker image) framework libraries packed in vendor/\noverrides:\n${packages.map((file) => `  ${file.slice(0, -4)}: file:./vendor/${file}`).join('\n')}\n`,
 );

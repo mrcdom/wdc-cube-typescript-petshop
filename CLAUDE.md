@@ -1,30 +1,33 @@
-# Projeto
+# Project
 
-Pet shop de demonstração do wdc-cube. Repositório **público, MIT**.
+wdc-cube demonstration pet shop. **Public, MIT** repository.
 
-- Siga a skill `cube-architecture` (em `.claude/skills/`) para tudo que toca places, presenters, scopes e views.
-- Views: Solid 2 + `@kobalte/core`, CSS próprio. A apresentação não conhece a view (sem DOM, sem imports de UI).
-- Antes de concluir: `pnpm format && pnpm typecheck && pnpm test`. Formatação só pelo Prettier do projeto
-  (`.prettierrc.json` na raiz); nunca `npx prettier` sem ela.
+- Language: everything in the repository is in English — code, identifiers, comments, docs and commit messages.
+  On-screen text lives in the message catalogs (`pt-BR`, `en-US`, `it-IT`); seed data keeps its per-language
+  columns. Domain terms follow [docs/glossary.md](docs/glossary.md).
+- Follow the `cube-architecture` skill (in `.claude/skills/`) for everything that touches places, presenters, scopes
+  and views.
+- Views: Solid 2 + `@kobalte/core`, our own CSS. The presentation does not know the view (no DOM, no UI imports).
+- Before finishing: `pnpm format && pnpm typecheck && pnpm test`. Formatting only through the project's Prettier
+  (`.prettierrc.json` at the root); never `npx prettier` without it.
 
-## Organização
+## Organization
 
-- Projetos com fontes TypeScript ficam em `sources/<papel>/<projeto>`, com o papel no nome do pacote:
-  `shared` (backend e frontend), `backend` (só servidor/worker), `frontend` (só navegador). Ex.:
-  `sources/backend/domain` → `petshop-backend-domain`. Um pacote `frontend` nunca depende de um `backend` (exceção:
-  `frontend/app-standalone`, que embute o `backend/worker`); `shared` não depende de nenhum dos dois.
-- `backend/domain` descreve e guarda dados (contexto, entidades, critérios, repositórios, semente); não conhece
-  HTTP, sessão nem ações. `backend/resources` são as ações do servidor (`XxxVerboResource`), o roteador, a
-  validação e as mensagens da API; depende do domain, nunca o contrário.
+- Projects with TypeScript sources live in `sources/<role>/<project>`, with the role in the package name: `shared`
+  (backend and frontend), `backend` (server/worker only), `frontend` (browser only). E.g.: `sources/backend/domain` →
+  `petshop-backend-domain`. A `frontend` package never depends on a `backend` one (exception:
+  `frontend/app-standalone`, which embeds `backend/worker`); `shared` depends on neither.
+- `backend/domain` describes and stores data (context, entities, criteria, repositories, seed); it knows nothing of
+  HTTP, session or actions. `backend/resources` are the server actions (`XxxVerbResource`), the router, validation
+  and the API messages; it depends on the domain, never the other way around.
 
-## Uma unidade por arquivo
+## One unit per file
 
-- Cada classe, componente, entidade ou ação tem o seu arquivo, com o nome dela. Um assunto com várias unidades vira
-  uma pasta (`data/customer/customer_criteria.ts`, `customer_repository.ts`; `v-pet-record/` com um arquivo por
-  aba).
-- Exceção: tipos pequenos que só fazem sentido juntos (um tipo e os seus auxiliares; as constantes de um
-  enumerado) podem dividir o arquivo; um `index.ts` só reexporta.
-- CSS fica junto do componente que estiliza (`v-pet-photos.css` ao lado de `v-pet-photos.tsx`); o que é tema e
-  comum (tokens, reset) fica num CSS de base.
-- Catálogos de mensagens: um arquivo por assunto e idioma (`messages/pets/pt-BR.ts`).
-- Arquivo que cresce além de ~300 linhas é sinal de que tem mais de uma unidade: divida pelo assunto.
+- Each class, component, entity or action has its own file, named after it. A subject with several units becomes a
+  folder (`data/customer/customer_criteria.ts`, `customer_repository.ts`; `v-pet-record/` with one file per tab).
+- Exception: small types that only make sense together (a type and its helpers; the constants of an enumeration) may
+  share a file; an `index.ts` only re-exports.
+- CSS lives next to the component it styles (`v-pet-photos.css` beside `v-pet-photos.tsx`); what is theme and common
+  (tokens, reset) lives in a base CSS.
+- Message catalogs: one file per subject and language (`messages/pets/pt-BR.ts`).
+- A file growing beyond ~300 lines is a sign it holds more than one unit: split it by subject.

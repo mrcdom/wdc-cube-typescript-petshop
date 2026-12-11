@@ -1,5 +1,5 @@
-# O SPA do pet shop servido pelo nginx, que repassa /api ao backend (serviço `api` do compose). Contexto: a raiz do
-# repositório. Antes do build: `pnpm docker:prepare` (o workspace pede as bibliotecas do framework).
+# The pet shop SPA served by nginx, which forwards /api to the backend (the compose `api` service). Context: the
+# repository root. Before the build: `pnpm docker:prepare` (the workspace requests the framework libraries).
 
 FROM node:24-slim AS build
 RUN npm install -g pnpm@11.3.0
