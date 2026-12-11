@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras e mapeamentos comuns do assunto `sales`, usados por mais de um Resource: achar a venda (404), o detalhe
- * com os itens, os itens do corpo com o preço do catálogo, os períodos e a consulta da lista e da exportação. O que é de
- * uma ação só fica no Resource dela.
+ * Common reads and mappings of the `sales` subject, used by more than one Resource: finding the sale (404), the detail
+ * with the items, the body's items with the catalog price, the periods and the query of the list and the export. What
+ * belongs to a single action stays in its Resource.
  */
 import { PAYMENT_METHODS, SALE_PERIODS, SaleErrors, type QueryValue, type Sale, type SaleDetail, type SalePeriod, type SaleSummary } from 'petshop-shared-api';
 import { SIZES } from 'petshop-shared-api';
@@ -18,7 +18,7 @@ import { itemName, saleRow, saleRows } from '../shared-data';
 
 export { SALE_PERIODS };
 
-/** Campos ordenáveis da lista e da exportação. */
+/** Sortable fields of the list and the export. */
 export const SALE_SORT: Sortable<SaleSummary> = {
   id: (r) => r.id,
   at: (r) => r.at,
@@ -30,10 +30,10 @@ export const SALE_SORT: Sortable<SaleSummary> = {
   status: (r) => r.status,
 };
 
-/** Teto de linhas da exportação. */
+/** Row cap of the export. */
 export const SALE_EXPORT_LIMIT = 20_000;
 
-/** Primeiro dia (inclusive) de um período terminando hoje. */
+/** First day (inclusive) of a period ending today. */
 export function periodStart(period: SalePeriod, today: string): string {
   switch (period) {
     case 'today':
@@ -51,21 +51,21 @@ export function periodStart(period: SalePeriod, today: string): string {
   }
 }
 
-/** A venda de uma unidade do usuário; senão, 404. */
+/** A sale of one of the user's units; otherwise, 404. */
 export async function findSale(caller: Caller, id: number): Promise<Sale> {
   const sale = await caller.data.sales.fetchById(id);
   if (!sale || !caller.user.unitIds.includes(sale.unitId)) throw fail(SaleErrors.NotFound, 'notFound.sale');
   return sale;
 }
 
-/** A venda com os itens (nome e subtotal). */
+/** The sale with its items (name and subtotal). */
 export async function saleDetail(caller: Caller, sale: Sale): Promise<SaleDetail> {
   const items = [];
   for (const i of sale.items) items.push({ ...i, name: await itemName(caller.data, i), subtotal: i.price * i.quantity - i.discount });
   return { ...(await saleRow(caller.data, sale)), items };
 }
 
-/** O cliente do corpo (`customerId`): `null` sem cliente; inexistente, 422. */
+/** The customer from the body (`customerId`): `null` without a customer; nonexistent, 422. */
 export async function readCustomerId(caller: Caller, body: Record<string, unknown>): Promise<number | null> {
   const customerId = body['customerId'] === undefined || body['customerId'] === null ? null : int(body, 'customerId', { label: 'buyer' });
   if (customerId !== null && !(await caller.data.customers.fetchById(customerId))) throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
@@ -73,9 +73,9 @@ export async function readCustomerId(caller: Caller, body: Record<string, unknow
 }
 
 /**
- * Itens do corpo, com o preço do catálogo. O de um serviço depende do porte (`size`); sem porte, o serviço que já
- * estava na mesma posição da venda mantém o preço que tinha — o porte não é guardado no item, e o PDV reenvia a lista
- * inteira a cada mudança.
+ * The body's items, with the catalog price. A service's price depends on the size (`size`); without a size, the
+ * service that was already at the same position in the sale keeps the price it had — the size is not stored in the
+ * item, and the POS resends the whole list on every change.
  */
 export async function readItems(caller: Caller, body: Record<string, unknown>, current: Sale['items'] = []): Promise<Sale['items']> {
   const result: Sale['items'] = [];
@@ -104,8 +104,8 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
 }
 
 /**
- * Vendas da consulta (`unidade`, `periodo` ou `de`/`ate`, `vendedor`, `forma`, `situacao`, `tutor`) e a busca `q`;
- * `sum` é o total das pagas, antes da busca.
+ * Sales of the query (`unit`, `period` or `from`/`to`, `seller`, `method`, `status`, `customer`) and the `q` search;
+ * `sum` is the total of the paid ones, before the search.
  */
 export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{ rows: SaleSummary[]; sum: number }> {
   const unitId = queryId(ctx, 'unit');
@@ -120,7 +120,7 @@ export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{
   const method = queryChoice(ctx, 'method', PAYMENT_METHODS);
   const status = queryChoice(ctx, 'status', ['draft', 'paid', 'cancelled'] as const);
   const customerId = queryId(ctx, 'customer');
-  // uma consulta por unidade, na ordem das unidades (a mesma de antes, que desempata a ordenação)
+  // one query per unit, in unit order (the same as before, which breaks sorting ties)
   const filtered: Sale[] = [];
   for (const u of units) {
     const criteria = new SaleCriteria().unitId().eq(u).at().ge(from).at().lt(toNext);
@@ -128,7 +128,7 @@ export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{
     if (customerId !== undefined) criteria.customerId().eq(customerId);
     if (status) criteria.status().eq(status);
     else criteria.status().ne('draft');
-    // a forma de pagamento está na lista `payments`: filtrada aqui
+    // the payment method is in the `payments` list: filtered here
     for (const s of await caller.data.sales.list(criteria)) if (!method || s.payments.some((p) => p.method === method)) filtered.push(s);
   }
   const rows = await saleRows(caller.data, filtered);

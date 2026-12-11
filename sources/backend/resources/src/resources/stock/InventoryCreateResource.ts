@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /stock/counts` on the server: para cada contagem que diverge do estoque da unidade, um movimento de
- * ajuste. Devolve quantos foram ajustados.
+ * `POST /stock/counts` on the server: for each count that differs from the unit's stock, an adjustment
+ * movement. Returns how many were adjusted.
  */
 import { InventoryCreate } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';

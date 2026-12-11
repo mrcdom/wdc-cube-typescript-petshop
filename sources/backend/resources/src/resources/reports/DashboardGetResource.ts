@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /dashboard` on the server: os indicadores do dia (atendimentos, ocupação, vendas), a meta do mês, o diário do
- * período, os produtos mais vendidos, as campanhas com banner, os próximos atendimentos e os alertas de estoque.
+ * `GET /dashboard` on the server: the day's indicators (visits, occupancy, sales), the month's goal, the daily series
+ * of the period, the best-selling products, the campaigns with a banner, the upcoming visits and the stock alerts.
  */
 import { DashboardGet } from 'petshop-shared-api';
 import { CampaignCriteria, ServiceCriteria, StockLevelCriteria, UserCriteria } from 'petshop-backend-domain';
@@ -31,7 +31,7 @@ export class DashboardGetResource extends DashboardGet {
     const count = (statuses: string[]) => todayVisits.filter((v) => statuses.includes(v.status)).length;
     const categories = new Map((await data.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
     const units = await Promise.all(scope.units.map(async (id) => (await data.units.fetchById(id))!));
-    // ocupação: minutos agendados ÷ capacidade dos profissionais do dia
+    // occupancy: scheduled minutes ÷ the day's professionals' capacity
     let capacity = 0;
     let booked = 0;
     for (const unit of units) {
@@ -92,7 +92,7 @@ export class DashboardGetResource extends DashboardGet {
     const campaigns = (await data.campaigns.list(new CampaignCriteria().status().ne('draft')))
       .filter((c) => c.bannerId)
       .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
-    // depois de hoje = a partir do dia seguinte (os inícios têm minutos; sem sentinela de texto, que o SQL recusa)
+    // after today = from the next day on (starts have minutes; no text sentinel, which SQL rejects)
     const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
     const next = await Promise.all(
       todayVisits

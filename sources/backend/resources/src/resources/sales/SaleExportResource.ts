@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /sales/export` on the server: todas as linhas da consulta, ordenadas, até o teto.
+ * `GET /sales/export` on the server: all rows of the query, sorted, up to the cap.
  */
 import { SaleExport } from 'petshop-shared-api';
 import { readSortParam, sortBy } from '../../query';

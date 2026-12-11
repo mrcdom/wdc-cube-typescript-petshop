@@ -1,8 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /categories` on the server: o corpo é o modelo inteiro (lista). Valida os campos, ids únicos, pais e destinos de
- * relação no modelo, sem ciclos e sem tirar categoria com produtos; apaga as que saíram e grava as demais.
+ * `PUT /categories` on the server: the body is the whole model (a list). Validates the fields, unique ids, parents and
+ * relation targets within the model, no cycles and no removal of a category with products; deletes the removed ones
+ * and saves the rest.
  */
 import { CategoryUpdate, type Category } from 'petshop-shared-api';
 import { CategoryCriteria, ProductCriteria } from 'petshop-backend-domain';
@@ -11,7 +12,7 @@ import { BAD_JSON, fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf, str, strs } from '../../validate';
 
-/** O corpo como lista; senão, 400 (`request.badJson` se malformado ou vazio, `request.notList` se outro valor). */
+/** The body as a list; otherwise, 400 (`request.badJson` if malformed or empty, `request.notList` for another value). */
 function listBody(body: unknown): unknown[] {
   if (body === undefined || body === BAD_JSON) throw badRequest('request.badJson');
   if (!Array.isArray(body)) throw badRequest('request.notList');
@@ -51,7 +52,7 @@ export class CategoryUpdateResource extends CategoryUpdate {
     for (const c of categories) {
       if (c.parentId !== null && !ids.has(c.parentId)) throw fail(CategoryUpdate.Errors.ParentMissing, 'catalog.parentMissing', { id: c.parentId });
       for (const r of c.relations) if (!ids.has(r.targetId)) throw fail(CategoryUpdate.Errors.RelationMissing, 'catalog.relationMissing', { id: r.targetId });
-      // sem ciclos
+      // no cycles
       const seen = new Set<number>();
       for (let p: number | null = c.id; p !== null; p = categories.find((x) => x.id === p)!.parentId) {
         if (seen.has(p)) throw fail(CategoryUpdate.Errors.Cycle, 'catalog.cycle', { name: c.name });

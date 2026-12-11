@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras e mapeamentos comuns do assunto `suppliers`: a linha do fornecedor (contagens de produtos e de pedidos
- * em aberto), achar o fornecedor (404), ler os campos do fornecedor e os itens do pedido (422/409).
+ * Common reads and mappings of the `suppliers` subject: the supplier row (counts of products and open purchase
+ * orders), finding the supplier (404), reading the supplier fields and the order items (422/409).
  */
 import { SupplierErrors, type PurchaseOrder, type Supplier, type SupplierRow } from 'petshop-shared-api';
 import { ProductCriteria, PurchaseOrderCriteria, SupplierCriteria } from 'petshop-backend-domain';
@@ -13,7 +13,7 @@ import { fail } from '../../rest/resource';
 
 type Data = Pick<Caller, 'data'>;
 
-/** A linha do fornecedor: com a contagem de produtos e de pedidos em aberto. */
+/** The supplier row: with the count of products and open purchase orders. */
 export async function supplierRow(caller: Data, supplier: Supplier): Promise<SupplierRow> {
   return {
     ...supplier,
@@ -22,14 +22,14 @@ export async function supplierRow(caller: Data, supplier: Supplier): Promise<Sup
   };
 }
 
-/** O fornecedor; senão, 404. */
+/** The supplier; otherwise, 404. */
 export async function findSupplier(caller: Data, id: number): Promise<Supplier> {
   const supplier = await caller.data.suppliers.fetchById(id);
   if (!supplier) throw fail(SupplierErrors.NotFound, 'notFound.supplier');
   return supplier;
 }
 
-/** Lê os campos do fornecedor; com `current`, os ausentes ficam como estão. CNPJ válido e único. */
+/** Reads the supplier fields; with `current`, absent ones stay as they are. Valid and unique CNPJ. */
 export async function readSupplier(caller: Data, body: Record<string, unknown>, current?: Supplier): Promise<Omit<Supplier, 'id'>> {
   const partial = current !== undefined;
   let cnpj = current?.cnpj ?? '';
@@ -55,7 +55,7 @@ export async function readSupplier(caller: Data, body: Record<string, unknown>, 
   };
 }
 
-/** Os itens do pedido: produtos existentes e do fornecedor; sem custo, o do produto. */
+/** The order items: existing products of the supplier; without a cost, the product's. */
 export async function readOrderItems(caller: Data, body: Record<string, unknown>, supplierId: number): Promise<PurchaseOrder['items']> {
   const items: PurchaseOrder['items'] = [];
   for (const o of objects(body, 'items', { label: 'items' })) {

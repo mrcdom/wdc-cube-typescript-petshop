@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /products/:id` on the server: sem vendas, exclui o produto e o seu estoque (204); com histórico de vendas,
- * só o desativa (200 com `{ deactivated: true }`).
+ * `DELETE /products/:id` on the server: without sales, deletes the product and its stock (204); with a sales history,
+ * only deactivates it (200 with `{ deactivated: true }`).
  */
 import { ProductDelete } from 'petshop-shared-api';
 import { ProductCriteria, SaleCriteria, StockLevelCriteria } from 'petshop-backend-domain';
@@ -20,7 +20,7 @@ export class ProductDeleteResource extends ProductDelete {
     const product = await findProduct(this.deps, pathId(this.pathParams['id']));
     const sold = (await data.sales.list(new SaleCriteria())).some((s) => s.items.some((i) => i.kind === 'product' && i.refId === product.id));
     if (sold) {
-      // com histórico de vendas, o produto só é desativado
+      // with a sales history, the product is only deactivated
       await data.products.save({ ...product, active: false });
       return this.outcome({ deactivated: true });
     }

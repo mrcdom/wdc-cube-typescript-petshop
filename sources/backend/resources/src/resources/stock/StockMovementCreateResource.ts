@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /stock/movements` on the server: unidade do usuário, produto existente, tipo e quantidade (o ajuste pode
- * ser negativo, nunca zero); lança o movimento. 201 com o estoque como ficou.
+ * `POST /stock/movements` on the server: the user's unit, an existing product, kind and quantity (an adjustment may
+ * be negative, never zero); posts the movement. 201 with the resulting stock.
  */
 import { StockMovementCreate } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';

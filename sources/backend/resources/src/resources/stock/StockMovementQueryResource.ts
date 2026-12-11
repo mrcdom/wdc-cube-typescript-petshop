@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /stock/movements` on the server: os últimos 200 movimentos da unidade (de um produto, ou todos).
+ * `GET /stock/movements` on the server: the unit's last 200 movements (of one product, or all).
  */
 import { StockMovementQuery } from 'petshop-shared-api';
 import { StockMovementCriteria } from 'petshop-backend-domain';

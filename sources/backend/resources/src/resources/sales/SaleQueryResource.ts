@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /sales` on the server: a página da consulta, com a soma das pagas.
+ * `GET /sales` on the server: the query page, with the sum of the paid ones.
  */
 import { SaleQuery } from 'petshop-shared-api';
 import { queryPage } from '../../rest/params';

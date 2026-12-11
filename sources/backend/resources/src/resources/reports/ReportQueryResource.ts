@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /reports` on the server: os nomes da tabela de relatórios.
+ * `GET /reports` on the server: the names in the report table.
  */
 import { ReportQuery, type ReportName } from 'petshop-shared-api';
 import type { ServerSession } from '../../rest/server-session';

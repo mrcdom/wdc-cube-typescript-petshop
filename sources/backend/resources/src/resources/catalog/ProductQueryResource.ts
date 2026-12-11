@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /products` on the server: as linhas de todos os produtos para a unidade (ou todas), em cache até o catálogo ou
- * o estoque mudar, filtradas, ordenadas e paginadas.
+ * `GET /products` on the server: the rows of all products for the unit (or all units), cached until the catalog or
+ * the stock changes, filtered, sorted and paged.
  */
 import { CatalogErrors, ProductQuery, type ProductRow } from 'petshop-shared-api';
 import { ProductCriteria } from 'petshop-backend-domain';
@@ -26,7 +26,7 @@ const PRODUCT_SORT: Sortable<ProductRow> = {
 
 const STOCK_FILTERS = ['ok', 'low', 'out_of_stock', 'alert'] as const;
 
-/** Faixa de preço `a..b` em reais (como o endereço leva), em centavos. */
+/** Price range `a..b` in reais (as the URL carries it), in cents. */
 function readPriceRange(raw: string | undefined): [number, number] | undefined {
   if (!raw) return undefined;
   const match = /^(\d{1,7}(?:\.\d{1,2})?)\.\.(\d{1,7}(?:\.\d{1,2})?)$/.exec(raw);
@@ -53,7 +53,7 @@ export class ProductQueryResource extends ProductQuery {
     const active = queryText(query, 'active');
     const supplierId = queryId(query, 'supplier');
     const search = textFilter<ProductRow>(queryText(query, 'q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
-    // em cache até o catálogo ou o estoque mudar
+    // cached until the catalog or the stock changes
     const all = await memo(d, `products:${unitId ?? 'todas'}`, [d.products, d.stock, d.categories, d.suppliers], async () =>
       productRowsOf(d, await d.products.list(new ProductCriteria()), unitId),
     );

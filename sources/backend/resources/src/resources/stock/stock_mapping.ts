@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que é comum do assunto `stock` (e do recebimento de pedido de compra): o movimento de estoque de um produto
- * numa unidade, com o registro do movimento.
+ * What is common to the `stock` subject (and to receiving a purchase order): the stock movement of a product in a
+ * unit, with the movement record.
  */
 import { StockErrors, type MovementKind, type StockLevel } from 'petshop-shared-api';
 import type { Caller } from '../../rest/params';
 import { fail } from '../../rest/resource';
 
-/** Lança o movimento (entrada, saída ou ajuste) e devolve o estoque como ficou; sem estoque, 404; negativo, 409. */
+/** Posts the movement (in, out or adjustment) and returns the resulting stock; no stock, 404; negative, 409. */
 export async function moveStock(caller: Caller, productId: number, unitId: number, kind: MovementKind, quantity: number): Promise<StockLevel> {
   const { data } = caller;
   const level = await data.stock.fetchById({ productId, unitId });

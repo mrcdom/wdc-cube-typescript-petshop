@@ -1,12 +1,13 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /products/import` on the server: lê a planilha (o arquivo do campo `file` do `multipart/form-data`, ou o
- * texto do corpo) e importa já; a tarefa só simula o tempo (o progresso que a tela mostra) e leva o resultado. 202.
+ * `POST /products/import` on the server: reads the spreadsheet (the file in the `file` field of the `multipart/form-data`,
+ * or the body text) and imports right away; the task only simulates the time (the progress the screen shows) and
+ * carries the result. 202.
  *
- * O CSV tem cabeçalho: `sku;nome;categoria;preco;custo;fornecedor;ean;tags` (preço e custo em reais, com vírgula ou
- * ponto; categoria e fornecedor por id; tags separadas por `|`). Com `sku` existente, altera; sem `sku`, inclui.
- * Os erros de uma linha não param a importação: vão no resultado, no idioma do pedido.
+ * The CSV has a header: `sku;nome;categoria;preco;custo;fornecedor;ean;tags` (price and cost in reais, with a comma or
+ * a dot; category and supplier by id; tags separated by `|`). With an existing `sku`, it updates; without `sku`, it
+ * adds. A line's errors do not stop the import: they go into the result, in the request language.
  */
 import { ProductImport, type ImportResult } from 'petshop-shared-api';
 import { ProductCriteria } from 'petshop-backend-domain';
@@ -16,7 +17,7 @@ import type { ServerSession } from '../../rest/server-session';
 import type { Translator } from '../../i18n/i18n';
 import { insertProduct, readProduct } from './catalog_mapping';
 
-/** Lê uma linha de CSV com `;` ou `,` (aspas duplas). */
+/** Reads a CSV line with `;` or `,` (double quotes). */
 function csvCells(line: string, sep: string): string[] {
   const cells: string[] = [];
   let cell = '';
@@ -36,7 +37,7 @@ function csvCells(line: string, sep: string): string[] {
 }
 
 export class ProductImportResource extends ProductImport {
-  /** O corpo que não é formulário é a planilha, qualquer que seja o `Content-Type` (como sempre foi). */
+  /** A body that is not a form is the spreadsheet, whatever the `Content-Type` (as it always was). */
   static readonly textBody = true;
 
   constructor(private readonly deps: ResourceDeps) {
@@ -46,12 +47,12 @@ export class ProductImportResource extends ProductImport {
   override async run(session: ServerSession): Promise<ProductImport.Outcome> {
     const result = await this.#import(await this.#csv(), session.i18n);
     const rows = result.created + result.updated + result.errors.length;
-    // a importação é aplicada já; a tarefa só simula o tempo (o progresso que a tela mostra)
+    // the import is applied right away; the task only simulates the time (the progress the screen shows)
     const task = this.deps.server.startTask('product_import', Math.min(8000, 800 + rows * 40), result);
     return this.outcome({ taskId: task.id }, 202);
   }
 
-  /** O texto da planilha: o arquivo do formulário, ou o corpo como veio (texto). */
+  /** The spreadsheet text: the form's file, or the body as it came (text). */
   async #csv(): Promise<string> {
     const body = this.body;
     if (body instanceof FormData) {
@@ -85,7 +86,7 @@ export class ProductImportResource extends ProductImport {
         if (get('sku') && !current) throw invalid('catalog.skuMissing', { sku: get('sku') });
         if (!current && !get('price')) throw invalid('catalog.priceEmpty');
         if (!current && !get('name')) throw invalid('catalog.nameEmpty');
-        // na alteração, coluna vazia mantém o valor atual
+        // on update, an empty column keeps the current value
         const body: Record<string, unknown> = {};
         if (get('name')) body['name'] = get('name');
         if (get('category')) body['categoryId'] = Number(get('category'));

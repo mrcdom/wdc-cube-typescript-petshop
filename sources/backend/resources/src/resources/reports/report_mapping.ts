@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Leituras comuns do assunto `reports` (painel e relatórios): o escopo do pedido (unidades e período, da consulta),
- * as vendas pagas e os atendimentos do escopo, e a árvore de categorias. A unidade pedida é conferida com os erros do
- * assunto (400 inexistente, 403 de outro usuário).
+ * Common reads of the `reports` subject (dashboard and reports): the request scope (units and period, from the
+ * query), the scope's paid sales and visits, and the category tree. The requested unit is checked with the subject's
+ * errors (400 nonexistent, 403 another user's).
  */
 import { ReportErrors, type QueryValue, type ReportTree } from 'petshop-shared-api';
 import type { Sale, User, Visit } from 'petshop-shared-api';
@@ -16,7 +16,7 @@ import { addDays } from 'petshop-backend-domain/util/dates';
 import { periodStart, SALE_PERIODS } from '../sales/sale_mapping';
 import { assertUnit, queryChoice, queryId } from '../../rest/params';
 
-/** O que as leituras do assunto usam: os dados, o usuário, o idioma e a consulta do pedido (texto). */
+/** What the subject's reads use: the data, the user, the language and the request query (text). */
 export interface ReportContext {
   data: PetshopData;
   user: User;
@@ -39,7 +39,7 @@ export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PE
   return { units: unitId === undefined ? ctx.user.unitIds : [unitId], from: periodStart(period, today), to: today, today };
 }
 
-/** Vendas pagas do período, unidade a unidade (a ordem é a da unidade no escopo, depois a da tabela). */
+/** Paid sales of the period, unit by unit (the order is the unit's in the scope, then the table's). */
 export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[]> {
   const next = addDays(scope.to, 1);
   const perUnit = await Promise.all(
@@ -48,7 +48,7 @@ export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[
   return perUnit.flat();
 }
 
-/** Atendimentos com início entre `from` e o fim de `to`, unidade a unidade. */
+/** Visits starting between `from` and the end of `to`, unit by unit. */
 export async function visitsBetween(ctx: ReportContext, units: number[], from: string, to?: string): Promise<Visit[]> {
   const perUnit = await Promise.all(
     units.map((u) => {
@@ -63,7 +63,7 @@ export function visitsIn(ctx: ReportContext, scope: Scope): Promise<Visit[]> {
   return visitsBetween(ctx, scope.units, scope.from, addDays(scope.to, 1));
 }
 
-/** Árvore com os filhos ordenados por valor e os nós sem valor retirados. */
+/** Tree with the children sorted by value and the valueless nodes removed. */
 export function prune(node: ReportTree): ReportTree {
   if (!node.children) return node;
   const children = node.children
@@ -73,7 +73,7 @@ export function prune(node: ReportTree): ReportTree {
   return { ...node, children, value: node.value || children.reduce((s, c) => s + c.value, 0) };
 }
 
-/** Árvore de categorias com o valor de cada folha. */
+/** Category tree with the value of each leaf. */
 export async function categoryTree(
   ctx: ReportContext,
   leafValue: (categoryId: number) => number,

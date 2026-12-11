@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /categories` on the server: as categorias com a contagem de produtos (dela e das descendentes), a contagem em
- * cache até os produtos ou as categorias mudarem.
+ * `GET /categories` on the server: the categories with the product count (its own and its descendants'), the count
+ * cached until the products or the categories change.
  */
 import { CategoryQuery } from 'petshop-shared-api';
 import { CategoryCriteria, ProductCriteria } from 'petshop-backend-domain';
@@ -10,7 +10,7 @@ import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { memo } from '../shared-data';
 
-/** Ids da categoria e dos ancestrais (até 10 níveis), pelo mapa id → pai. */
+/** Ids of the category and its ancestors (up to 10 levels), through the id → parent map. */
 function ancestors(parents: Map<number, number | null>, categoryId: number): number[] {
   const ids: number[] = [];
   for (let c: number | null | undefined = categoryId; c != null && parents.has(c) && ids.length < 10; c = parents.get(c)) ids.push(c);

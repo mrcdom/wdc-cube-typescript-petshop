@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /suppliers/:id/purchase-orders/:orderId` on the server: a situação só anda para a frente; os itens só mudam no
- * rascunho; ao passar a "recebido", dá entrada dos itens no estoque da unidade do pedido.
+ * `PUT /suppliers/:id/purchase-orders/:orderId` on the server: the status only moves forward; the items only change in
+ * the draft; on becoming "received", the items are put into the stock of the order's unit.
  */
 import { PurchaseOrderUpdate } from 'petshop-shared-api';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
