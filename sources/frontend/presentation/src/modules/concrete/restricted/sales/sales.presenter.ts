@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/vendas` (Vendas): lista do servidor com filtros, ordem e página no endereço,
+ * Presenter de `/store/sales` (Vendas): lista do servidor com filtros, ordem e página no endereço,
  * detalhe em diálogo e exportação CSV (conteúdo montado aqui; salvar é da plataforma, regra 14).
  *
  * Divisão: os pedidos à API ficam em `sales-api.ts` e os cálculos (consulta, assinatura, ordem,
@@ -54,7 +54,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     const keys = new SalesKeys(this.app, intent);
     // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
     this.shell = keys.owner;
-    if (!(await keys.owner?.allowEntry('vendas', intent))) return false;
+    if (!(await keys.owner?.allowEntry('sales', intent))) return false;
     if (initialization) {
       // componente na forma mínima: o período é estado desta tela; o scope vai uma vez só
       this.picker = new PeriodPickerPresenter(this, (period) => this.onPeriod(period));

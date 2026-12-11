@@ -19,7 +19,7 @@ export const STAFF: readonly Profile[] = ['veterinarian', 'groomer'];
 
 /** Os dias que a visão mostra a partir da data. */
 export function daysOf(date: string, view: ScheduleViewMode | undefined): string[] {
-  return view === 'semana' ? weekDays(date) : [date];
+  return view === 'week' ? weekDays(date) : [date];
 }
 
 /** A consulta à agenda para o que a tela mostra. */

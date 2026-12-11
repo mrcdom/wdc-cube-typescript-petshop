@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/campanhas/editor` (Editor de campanha, diálogo-place). A campanha e a aba vão no
+ * Presenter de `/store/campaigns/editor` (Editor de campanha, diálogo-place). A campanha e a aba vão no
  * endereço; o texto meio digitado não (é descartado num F5, como num rascunho de e-mail não salvo). Gravar
  * avisa a lista (`refresh`); cancelar não.
  */
@@ -87,7 +87,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   override publishParameters(intent: FlipIntent): void {
     const keys = new CampaignEditorKeys(this.app, intent);
     keys.campaign = this.scope.campaignId;
-    keys.tab = (EDITOR_TABS as readonly string[]).includes(this.scope.tab) ? (this.scope.tab as EditorTab) : 'conteudo';
+    keys.tab = (EDITOR_TABS as readonly string[]).includes(this.scope.tab) ? (this.scope.tab as EditorTab) : 'content';
   }
 
   private bind(): void {
@@ -226,7 +226,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     const subject = this.scope.subject.trim();
     if (subject.length < 3) {
       this.say(t('campaigns.editor.titleTooShort'), true);
-      this.scope.tab = 'conteudo';
+      this.scope.tab = 'content';
       this.updateHistory();
       return;
     }

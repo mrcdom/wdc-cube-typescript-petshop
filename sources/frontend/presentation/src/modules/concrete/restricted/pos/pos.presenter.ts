@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/pdv` (PDV). O carrinho é uma venda em rascunho no servidor, criada com o
+ * Presenter de `/store/pos` (PDV). O carrinho é uma venda em rascunho no servidor, criada com o
  * primeiro item; o endereço leva só o número dela (`pva`), e um F5 reabre o carrinho como estava.
  * Cada mudança manda a lista inteira de itens (o preço vem do catálogo, no servidor).
  *
@@ -51,7 +51,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     const keys = new PosKeys(this.app, intent);
     // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
     this.shell = keys.owner;
-    if (!(await keys.owner?.allowEntry('pdv', intent))) return false;
+    if (!(await keys.owner?.allowEntry('pos', intent))) return false;
     if (initialization) {
       this.scope.onSyncSearch = (text) => untracked(() => (this.scope.search = text));
       this.scope.onSearch = this.action(this.onSearch);

@@ -9,14 +9,14 @@ import type { pt } from './pt-BR';
 export const it = {
   title: 'Report',
   tabs: {
-    vendas: 'Vendite',
-    unidades: 'Negozi',
-    servicos: 'Servizi',
+    sales: 'Vendite',
+    units: 'Negozi',
+    services: 'Servizi',
     pets: 'Animali serviti',
     catalog: 'Catalogo',
-    estoque: 'Magazzino',
+    stock: 'Magazzino',
     referrals: 'Segnalazioni',
-    cesta: 'Acquistati insieme',
+    basket: 'Acquistati insieme',
   },
   retry: 'Riprova',
   loading: 'Caricamento del report…',
@@ -31,7 +31,7 @@ export const it = {
   },
   captions: {
     catalog: 'Vendite per categoria e prodotto nel periodo (gli 8 più venduti di ogni categoria).',
-    estoque: 'Valore immobilizzato in magazzino (quantità × costo) per categoria.',
+    stock: 'Valore immobilizzato in magazzino (quantità × costo) per categoria.',
     pets: 'Animali serviti nel periodo per specie e razza.',
   },
   referralsSummary: '{links} tra {nodes}; nel grafo, le {shown} delle reti più grandi',

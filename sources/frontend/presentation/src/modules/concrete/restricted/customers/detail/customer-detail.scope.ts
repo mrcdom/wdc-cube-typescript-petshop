@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/tutores/ficha` (Ficha do tutor): o cabeçalho do tutor, as abas e o place de dentro
+ * Scope de `/store/customers/detail` (Ficha do tutor): o cabeçalho do tutor, as abas e o place de dentro
  * (a ficha do pet).
  */
 import { t } from '../../../../../i18n/i18n';
@@ -11,18 +11,18 @@ import type { CustomerSituation } from 'petshop-shared-api';
 
 /** Rótulo de cada aba. */
 export const CUSTOMER_TAB_LABELS: Record<CustomerTab, string> = {
-  get dados() {
-    return t('customers.detail.tabs.dados');
+  get data() {
+    return t('customers.detail.tabs.data');
   },
   get pets() {
     return t('customers.detail.tabs.pets');
   },
-  get historico() {
-    return t('customers.detail.tabs.historico');
+  get history() {
+    return t('customers.detail.tabs.history');
   },
 };
 
-/** Tela ficha do tutor (`/loja/tutores/ficha`). */
+/** Tela ficha do tutor (`/store/customers/detail`). */
 @Observable
 export class CustomerDetailScope extends Scope {
   /** Tutor (do endereço). */
@@ -46,7 +46,7 @@ export class CustomerDetailScope extends Scope {
   /** Falha ao carregar (ou tutor inexistente). */
   @observe() error?: string;
   /** Aba ativa (do endereço). */
-  @observe() tab: CustomerTab = 'dados';
+  @observe() tab: CustomerTab = 'data';
   /** O scope da aba ativa. */
   @observe() tabBody?: Scope;
   /** O place de dentro (a ficha do pet), quando aberto. */

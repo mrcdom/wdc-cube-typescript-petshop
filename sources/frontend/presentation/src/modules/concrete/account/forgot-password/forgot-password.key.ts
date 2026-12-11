@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/conta/senha` (recuperar a senha).
+ * Keys de `/account/forgot-password` (recuperar a senha).
  */
 import { readText } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   login: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/conta/senha`. */
+/** Keys de `/account/forgot-password`. */
 export class ForgotPasswordKeys extends AccountKeys {
-  static override readonly place = AccountKeys.place.child('senha', async (app: RootPresenter) => {
+  static override readonly place = AccountKeys.place.child('forgot-password', async (app: RootPresenter) => {
     const { ForgotPasswordPresenter } = await import('./forgot-password.presenter');
     return new ForgotPasswordPresenter(app);
   });

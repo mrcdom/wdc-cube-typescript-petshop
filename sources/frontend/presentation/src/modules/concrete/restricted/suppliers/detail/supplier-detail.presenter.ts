@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/fornecedores/ficha`: o cadastro do fornecedor (inclusão, alteração, exclusão) e
+ * Presenter de `/store/suppliers/detail`: o cadastro do fornecedor (inclusão, alteração, exclusão) e
  * os pedidos de compra. O diálogo de pedido avisa a ficha (`refreshOrders`) depois de gravar.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -25,7 +25,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
   private pending = 0;
   private ordersPending = 0;
   private loaded: FormValues | undefined;
-  private loadedId: number | 'novo' | undefined;
+  private loadedId: number | 'new' | undefined;
   private nextKey = 1;
 
   constructor(app: RootPresenter) {
@@ -41,7 +41,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     keys.screen = this;
     if (initialization) this.bindActions();
     this.scope.supplier = keys.supplier;
-    const wanted = keys.supplier ?? 'novo';
+    const wanted = keys.supplier ?? 'new';
     if (wanted !== this.loadedId) this.scope.loading = true;
     keys.parentSlot(this.scope);
     // abrir e fechar o pedido passa por aqui: o cadastro em mãos vale (regra 17)
@@ -176,7 +176,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     this.scope.notice = undefined;
     this.scope.submitted = false;
     if (id === undefined) {
-      this.loadedId = 'novo';
+      this.loadedId = 'new';
       this.scope.loading = false;
       this.scope.title = '';
       this.scope.productCount = 0;

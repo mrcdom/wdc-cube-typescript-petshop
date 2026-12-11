@@ -9,7 +9,7 @@ import type { pt } from './pt-BR';
 export const it = {
   title: 'Magazzino',
   unit: 'Negozio {name}',
-  groupings: { categoria: 'Categoria', fornecedor: 'Fornitore' },
+  groupings: { category: 'Categoria', supplier: 'Fornitore' },
   noGrouping: 'Senza raggruppare',
   loadFailed: 'Impossibile caricare il magazzino.',
   products: '{count, plural, one {1 prodotto} other {{qty} prodotti}}',

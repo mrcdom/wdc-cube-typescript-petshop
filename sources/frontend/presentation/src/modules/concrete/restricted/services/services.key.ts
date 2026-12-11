@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/servicos` (Serviços): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/services` (Serviços): o place e os nomes que ele lê e escreve.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -24,9 +24,9 @@ const A = {
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/servicos`. */
+/** Keys de `/store/services`. */
 export class ServicesKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('servicos', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('services', async (app: RootPresenter) => {
     const { ServicesPresenter } = await import('./services.presenter');
     return new ServicesPresenter(app);
   });

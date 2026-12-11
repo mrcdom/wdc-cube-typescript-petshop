@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/pdv/recibo` (Recibo): o recibo da venda paga, para imprimir.
+ * Scope de `/store/pos/receipt` (Recibo): o recibo da venda paga, para imprimir.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
 
-/** Diálogo do recibo (`/loja/pdv/recibo`). */
+/** Diálogo do recibo (`/store/pos/receipt`). */
 @Observable
 export class PosReceiptScope extends Scope {
   @observe() title = t('pos.receipt.title');

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/pets` (Pets): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/pets` (Pets): o place e os nomes que ele lê e escreve.
  */
 import { SIZES, readChoice, readPage, readText, type AnimalSize } from '../../../../domain/index';
 import { SPECIES_IDS, type SpeciesId } from './pet-vocabulary';
@@ -33,12 +33,12 @@ const A = {
 } as const;
 
 /** Valores de `view` (visão). */
-export const PET_VIEWS = ['cartoes', 'grade'] as const;
+export const PET_VIEWS = ['cards', 'grid'] as const;
 
 /** Visão. */
 export type PetListView = (typeof PET_VIEWS)[number];
 
-/** Keys de `/loja/pets`. */
+/** Keys de `/store/pets`. */
 export class PetsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('pets', async (app: RootPresenter) => {
     const { PetsPresenter } = await import('./pets.presenter');
@@ -83,11 +83,11 @@ export class PetsKeys extends RestrictedKeys {
 
   /** Visão: escolha fechada. */
   get view(): PetListView {
-    return readChoice(this._intent.getParameterAsString(P.view), PET_VIEWS) ?? 'cartoes';
+    return readChoice(this._intent.getParameterAsString(P.view), PET_VIEWS) ?? 'cards';
   }
 
   set view(value: PetListView) {
-    this._intent.setParameter(P.view, value !== 'cartoes' ? value : undefined);
+    this._intent.setParameter(P.view, value !== 'cards' ? value : undefined);
   }
 
   /** O conceito (atributo), lido pelas telas de dentro. */

@@ -18,7 +18,7 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
         </p>
       </Show>
 
-      <Show when={s.phase === 'escolher'}>
+      <Show when={s.phase === 'choosing'}>
         <p>{t('products.import.intro')}</p>
         <table class="import-columns">
           <tbody>
@@ -45,7 +45,7 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
         </div>
       </Show>
 
-      <Show when={s.phase === 'enviando'}>
+      <Show when={s.phase === 'uploading'}>
         <div class="stack import-progress" role="status" aria-live="polite">
           <strong>{s.status}</strong>
           <progress class="progress" max={100} value={s.progress} />
@@ -55,8 +55,8 @@ export function ProductImportView(props: ViewProps<ProductImportScope>): Element
         </div>
       </Show>
 
-      <Show when={s.phase === 'concluido' || s.phase === 'falhou'}>
-        <Show when={s.phase === 'concluido'}>
+      <Show when={s.phase === 'done' || s.phase === 'failed'}>
+        <Show when={s.phase === 'done'}>
           <p class="import-summary">
             <Icon name="check" /> {s.fileName}: {s.summary}.
           </p>

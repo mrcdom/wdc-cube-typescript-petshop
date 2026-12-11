@@ -8,7 +8,7 @@ import { SettingsScope } from 'petshop-frontend-presentation/settings';
 import { Slot } from '../../../../components/slot';
 import { PageHeader } from '../../../../components/ui';
 
-const SECTION_IDS = ['unidade', 'horarios', 'usuarios', 'aparencia', 'api'] as const;
+const SECTION_IDS = ['unit', 'hours', 'users', 'appearance', 'api'] as const;
 
 /** A tela de configurações. */
 export function SettingsView(props: ViewProps<SettingsScope>): Element {

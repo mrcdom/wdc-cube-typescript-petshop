@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/fornecedores/lista`: a busca e a grade de fornecedores do servidor (página do
+ * Scope de `/store/suppliers/list`: a busca e a grade de fornecedores do servidor (página do
  * endereço, modo controlado).
  */
 import { Observable, observe, Scope } from 'wdc-cube';

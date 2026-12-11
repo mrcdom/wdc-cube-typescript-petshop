@@ -68,7 +68,7 @@ export function BasketReportView(props: ViewProps<BasketReportScope>): Element {
   return (
     <TabFrame tab={s}>
       <Card
-        title={s.centerName ? t('reports.basket.withCenter', { name: s.centerName }) : t('reports.tabs.cesta')}
+        title={s.centerName ? t('reports.basket.withCenter', { name: s.centerName }) : t('reports.tabs.basket')}
         actions={<span class="muted">{t('reports.basket.hint')}</span>}
       >
         <Chart

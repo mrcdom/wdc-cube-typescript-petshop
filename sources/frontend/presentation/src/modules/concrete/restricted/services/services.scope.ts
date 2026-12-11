@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/servicos`: a tabela de preços por porte, editada célula a célula; as alterações
+ * Scope de `/store/services`: a tabela de preços por porte, editada célula a célula; as alterações
  * ficam pendentes até gravar.
  */
 import { t } from '../../../../i18n/i18n';

@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/vendas/detalhe` (Venda): cabeçalho, itens, pagamentos, recibo e cancelamento.
+ * Scope de `/store/sales/detail` (Venda): cabeçalho, itens, pagamentos, recibo e cancelamento.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
 import type { SaleItemLine } from '../sale-lines';
 import type { SaleStatus } from '../sales.vocab';
 
-/** Diálogo da venda (`/loja/vendas/detalhe`). */
+/** Diálogo da venda (`/store/sales/detail`). */
 @Observable
 export class SaleDetailScope extends Scope {
   @observe() title = t('sales.detail.title');

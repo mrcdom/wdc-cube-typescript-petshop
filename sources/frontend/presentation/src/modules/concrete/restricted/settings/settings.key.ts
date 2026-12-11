@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/configuracoes` (Configurações): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/settings` (Configurações): o place e os nomes que ele lê e escreve.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -12,7 +12,7 @@ import type { SettingsPresenter } from './settings.presenter';
 const PREFIX = 'cg';
 
 /** Seções, na ordem da lista. */
-export const SETTINGS_SECTIONS = ['unidade', 'horarios', 'usuarios', 'aparencia', 'api'] as const;
+export const SETTINGS_SECTIONS = ['unit', 'hours', 'users', 'appearance', 'api'] as const;
 /** Seção das Configurações. */
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
@@ -28,20 +28,20 @@ const A = {
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/configuracoes`. */
+/** Keys de `/store/settings`. */
 export class SettingsKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('configuracoes', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('settings', async (app: RootPresenter) => {
     const { SettingsPresenter } = await import('./settings.presenter');
     return new SettingsPresenter(app);
   });
 
   /** Seção: escolha fechada; a padrão (unidade) fica fora do endereço. */
   get section(): SettingsSection {
-    return readChoice(this._intent.getParameterAsString(P.section), SETTINGS_SECTIONS) ?? 'unidade';
+    return readChoice(this._intent.getParameterAsString(P.section), SETTINGS_SECTIONS) ?? 'unit';
   }
 
   set section(value: SettingsSection) {
-    this._intent.setParameter(P.section, value === 'unidade' ? undefined : value);
+    this._intent.setParameter(P.section, value === 'unit' ? undefined : value);
   }
 
   /** A tela das Configurações (dona da lista de usuários). */

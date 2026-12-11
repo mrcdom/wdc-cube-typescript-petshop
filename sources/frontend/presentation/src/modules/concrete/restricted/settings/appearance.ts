@@ -11,9 +11,9 @@ import { LOCALE_NAMES, LOCALES, t } from '../../../../i18n/i18n';
 import { readStored, writeStored } from '../../../../infra/index';
 
 /** Temas: claro, escuro ou o do sistema operacional (o renderer acompanha `prefers-color-scheme`). */
-export const THEMES = ['claro', 'escuro', 'sistema'] as const;
+export const THEMES = ['light', 'dark', 'system'] as const;
 /** Densidade dos controles e das grades. */
-export const DENSITIES = ['confortavel', 'compacta'] as const;
+export const DENSITIES = ['comfortable', 'compact'] as const;
 /** Tamanhos de fonte da interface, em px; 0 (o padrão) não muda o tamanho do tema. */
 export const FONT_SIZES = [0, 12, 13, 14, 15, 16] as const;
 /** Famílias de fonte da interface (a primeira é o padrão: não muda a fonte do tema). */
@@ -66,8 +66,8 @@ export function preferredLocale(): Appearance['locale'] {
 
 /** A de quem não escolheu (o idioma vem do navegador: `preferredLocale`). */
 export const DEFAULT_APPEARANCE: Appearance = {
-  theme: 'claro',
-  density: 'confortavel',
+  theme: 'light',
+  density: 'comfortable',
   // o padrão não muda a fonte do tema (família e tamanho)
   fontSize: 0,
   fontFamily: FONT_FAMILIES[0],
@@ -77,7 +77,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
 };
 
 /** Chave no `localStorage`. */
-export const APPEARANCE_KEY = 'petshop:aparencia';
+export const APPEARANCE_KEY = 'petshop:appearance';
 
 const pick = <T>(list: readonly T[], value: unknown, fallback: T): T => (list.includes(value as T) ? (value as T) : fallback);
 

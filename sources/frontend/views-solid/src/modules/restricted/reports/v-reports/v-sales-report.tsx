@@ -67,8 +67,8 @@ export function SalesReportView(props: ViewProps<SalesReportScope>): Element {
             <Segmented
               ariaLabel={t('reports.sales.metric')}
               options={[
-                { value: 'receita', label: t('reports.sales.revenue') },
-                { value: 'vendas', label: t('reports.sales.count') },
+                { value: 'revenue', label: t('reports.sales.revenue') },
+                { value: 'sales', label: t('reports.sales.count') },
               ]}
               value={s.metric}
               onChange={(value) => void s.onMetric(value)}

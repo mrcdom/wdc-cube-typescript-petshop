@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/racas` (Raças): a taxonomia (carregada uma vez) e a raça em foco, no endereço. Escolher
+ * Presenter de `/store/breeds` (Raças): a taxonomia (carregada uma vez) e a raça em foco, no endereço. Escolher
  * uma raça na árvore ou no gráfico muda o foco (estado + `updateHistory`, sem flip).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
@@ -43,7 +43,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new BreedsKeys(this.app, intent);
     // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
-    if (!(await keys.owner?.allowEntry('racas', intent))) return false;
+    if (!(await keys.owner?.allowEntry('breeds', intent))) return false;
     if (initialization) {
       this.scope.onFocusBreed = this.action(this.onFocusBreed);
       this.scope.onFocusNode = this.action(this.onFocusNode);
@@ -158,10 +158,10 @@ function treeOf(taxonomy: Taxonomy): TaxonNode {
     const groups = [...new Set(breeds.map((b) => b.group))].map((group): TaxonNode => {
       const children = breeds
         .filter((b) => b.group === group)
-        .map((b): TaxonNode => ({ id: `b:${b.id}`, code: b.id, name: b.name, pets: b.petCount, kind: 'raca', children: [] }));
-      return { id: `g:${s.id}:${group}`, code: groupCode++, name: group, pets: children.reduce((sum, c) => sum + c.pets, 0), kind: 'grupo', children };
+        .map((b): TaxonNode => ({ id: `b:${b.id}`, code: b.id, name: b.name, pets: b.petCount, kind: 'breed', children: [] }));
+      return { id: `g:${s.id}:${group}`, code: groupCode++, name: group, pets: children.reduce((sum, c) => sum + c.pets, 0), kind: 'group', children };
     });
-    return { id: `s:${s.id}`, code: 10000 + index, name: s.name, pets: s.petCount, kind: 'especie', children: groups };
+    return { id: `s:${s.id}`, code: 10000 + index, name: s.name, pets: s.petCount, kind: 'species', children: groups };
   });
-  return { id: 'raiz', code: 0, name: t('breeds.root'), pets: species.reduce((sum, s) => sum + s.pets, 0), kind: 'especie', children: species };
+  return { id: 'raiz', code: 0, name: t('breeds.root'), pets: species.reduce((sum, s) => sum + s.pets, 0), kind: 'species', children: species };
 }

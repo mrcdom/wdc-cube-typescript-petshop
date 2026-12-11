@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/conta/entrar` (login).
+ * Keys de `/account/sign-in` (login).
  */
 import type { FlipIntent } from 'wdc-cube';
 import { readNext } from '../../../../domain/index';
@@ -17,9 +17,9 @@ const P = {
   next: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/conta/entrar`. */
+/** Keys de `/account/sign-in`. */
 export class SignInKeys extends AccountKeys {
-  static override readonly place = AccountKeys.place.child('entrar', async (app: RootPresenter) => {
+  static override readonly place = AccountKeys.place.child('sign-in', async (app: RootPresenter) => {
     const { SignInPresenter } = await import('./sign-in.presenter');
     return new SignInPresenter(app);
   });

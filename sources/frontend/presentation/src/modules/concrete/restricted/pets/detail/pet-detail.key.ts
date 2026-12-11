@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/pets/ficha`: montagem do genérico pet-record no conceito de pets.
+ * Keys de `/store/pets/detail`: montagem do genérico pet-record no conceito de pets.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import { PET_RECORD_TABS, type PetRecordKeys, type PetRecordTab } from '../../../../generic/pet-record/pet-record.contract';
@@ -26,9 +26,9 @@ const A = {
   pet: `${PREFIX}c`,
 } as const;
 
-/** Keys de `/loja/pets/ficha` (prova o contrato do genérico com `implements`). */
+/** Keys de `/store/pets/detail` (prova o contrato do genérico com `implements`). */
 export class PetDetailKeys extends PetsKeys implements PetRecordKeys {
-  static override readonly place = PetsKeys.place.child('ficha', async (app: RootPresenter) => {
+  static override readonly place = PetsKeys.place.child('detail', async (app: RootPresenter) => {
     const { PetDetailPresenter } = await import('./pet-detail.presenter');
     return new PetDetailPresenter(app);
   });
@@ -42,7 +42,7 @@ export class PetDetailKeys extends PetsKeys implements PetRecordKeys {
     this._intent.setParameter(P.petId, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`resumo`) fica fora do endereço. */
+  /** Aba: escolha fechada; a padrão (`summary`) fica fora do endereço. */
   get recordTab(): PetRecordTab {
     return readChoice(this._intent.getParameterAsString(P.recordTab), PET_RECORD_TABS) ?? PET_RECORD_TABS[0];
   }

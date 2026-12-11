@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter do conceito `/loja/produtos`: dono dos filtros da lista (que a ficha e as categorias
+ * Presenter do conceito `/store/products`: dono dos filtros da lista (que a ficha e as categorias
  * levam junto, para que voltar caia na lista filtrada) e das tabelas de apoio do catálogo
  * (categorias, tags, fornecedores), lidas uma vez enquanto a área vive. Não desenha.
  */
@@ -67,7 +67,7 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
 
   override async applyParameters(intent: FlipIntent, _initialization: boolean, last: boolean): Promise<boolean> {
     const keys = new ProductsKeys(this.app, intent);
-    if (!(await keys.owner?.allowEntry('produtos', intent))) return false;
+    if (!(await keys.owner?.allowEntry('products', intent))) return false;
     keys.concept = this;
     this.at({
       search: keys.search,

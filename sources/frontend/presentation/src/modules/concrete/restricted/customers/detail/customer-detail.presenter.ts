@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/tutores/ficha` (Ficha do tutor): o cabeçalho do tutor e as abas (filhos
+ * Presenter de `/store/customers/detail` (Ficha do tutor): o cabeçalho do tutor e as abas (filhos
  * dedicados, padrão 9.2: a aba ativa é parâmetro, `cfb`). Oferece um slot de dentro à ficha do pet
  * (`ficha/pet`, montagem do genérico), que se desenha no lugar das abas.
  */
@@ -190,7 +190,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     switch (tab) {
       case 'pets':
         return new CustomerPetsTabPresenter(this);
-      case 'historico':
+      case 'history':
         return new CustomerHistoryTabPresenter(this);
       default:
         return new CustomerDataTabPresenter(this);

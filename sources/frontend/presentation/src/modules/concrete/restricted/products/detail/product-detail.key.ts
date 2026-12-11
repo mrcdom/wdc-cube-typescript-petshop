@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/produtos/ficha` (Ficha do produto): o place e os nomes que ele lê e escreve. Sem
+ * Keys de `/store/products/detail` (Ficha do produto): o place e os nomes que ele lê e escreve. Sem
  * produto, a ficha é de inclusão.
  */
 import { readChoice, readId } from '../../../../../domain/index';
@@ -27,14 +27,14 @@ const A = {
 } as const;
 
 /** Abas da ficha (a primeira é a padrão). */
-export const PRODUCT_TABS = ['dados', 'estoque'] as const;
+export const PRODUCT_TABS = ['data', 'stock'] as const;
 
 /** Aba da ficha. */
 export type ProductTab = (typeof PRODUCT_TABS)[number];
 
-/** Keys de `/loja/produtos/ficha`. */
+/** Keys de `/store/products/detail`. */
 export class ProductDetailKeys extends ProductsKeys {
-  static override readonly place = ProductsKeys.place.child('ficha', async (app: RootPresenter) => {
+  static override readonly place = ProductsKeys.place.child('detail', async (app: RootPresenter) => {
     const { ProductDetailPresenter } = await import('./product-detail.presenter');
     return new ProductDetailPresenter(app);
   });
@@ -48,7 +48,7 @@ export class ProductDetailKeys extends ProductsKeys {
     this._intent.setParameter(P.product, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`dados`) fica fora do endereço. */
+  /** Aba: escolha fechada; a padrão (`data`) fica fora do endereço. */
   get tab(): ProductTab {
     return readChoice(this._intent.getParameterAsString(P.tab), PRODUCT_TABS) ?? PRODUCT_TABS[0];
   }

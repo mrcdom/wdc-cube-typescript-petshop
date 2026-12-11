@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/configuracoes/usuario` (Usuário): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/settings/user` (Usuário): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   user: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/configuracoes/usuario`. */
+/** Keys de `/store/settings/user`. */
 export class SettingsUserKeys extends SettingsKeys {
-  static override readonly place = SettingsKeys.place.child('usuario', async (app: RootPresenter) => {
+  static override readonly place = SettingsKeys.place.child('user', async (app: RootPresenter) => {
     const { SettingsUserPresenter } = await import('./settings-user.presenter');
     return new SettingsUserPresenter(app);
   });

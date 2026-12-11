@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/pdv/recibo` (Recibo): busca o recibo da venda do endereço; fechar volta ao
+ * Presenter de `/store/pos/receipt` (Recibo): busca o recibo da venda do endereço; fechar volta ao
  * PDV com o carrinho vazio (a venda paga já saiu dele).
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';

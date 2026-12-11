@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter do conceito `/loja/fornecedores`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
+ * Presenter do conceito `/store/suppliers`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import type { RootPresenter } from '../../../root.presenter';
@@ -31,7 +31,7 @@ export class SuppliersPresenter extends CubePresenter<RootPresenter, SuppliersSc
 
   override async applyParameters(intent: FlipIntent, _initialization: boolean, last: boolean): Promise<boolean> {
     const keys = new SuppliersKeys(this.app, intent);
-    if (!(await keys.owner?.allowEntry('fornecedores', intent))) return false;
+    if (!(await keys.owner?.allowEntry('suppliers', intent))) return false;
     keys.concept = this;
     this.at({ search: keys.search, page: keys.page });
     if (last) {

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/agenda/novo` (Novo agendamento): assistente tutor → pet → serviços → horário
+ * Presenter de `/store/schedule/new` (Novo agendamento): assistente tutor → pet → serviços → horário
  * livre → confirmação. Os ids escolhidos e o passo vão ao endereço (o rascunho sobrevive ao F5; o
  * texto das observações, não). Gravar avisa a agenda (`refresh`) e volta a ela no dia agendado; um
  * horário tomado nesse meio-tempo (409) volta ao passo dos horários, recarregados.

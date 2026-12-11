@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/vendas` (Vendas): filtros, a página da grade, os totais e a exportação.
+ * Scope de `/store/sales` (Vendas): filtros, a página da grade, os totais e a exportação.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, pageCount, PAYMENT_METHODS, type PaymentMethod, type SortTerm } from '../../../../domain/index';
@@ -24,10 +24,10 @@ export interface SalesGridRequest {
   page: number;
 }
 
-/** Tela de vendas (`/loja/vendas`). */
+/** Tela de vendas (`/store/sales`). */
 @Observable
 export class SalesScope extends Scope {
-  @observe() title = t('sections.vendas');
+  @observe() title = t('sections.sales');
   /** Período (do endereço). */
   @observe() period: SalePeriod = '7d';
   /** O seletor de período (componente na forma mínima: o período é desta tela). */

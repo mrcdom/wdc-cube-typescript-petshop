@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/painel` (Painel): o seletor de período, a pilha de cartões e o que dá para acrescentar.
+ * Scope de `/store/dashboard` (Painel): o seletor de período, a pilha de cartões e o que dá para acrescentar.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatDate } from '../../../../domain/index';
@@ -17,7 +17,7 @@ export interface CardOption {
   label: string;
 }
 
-/** Tela painel (`/loja/painel`). */
+/** Tela painel (`/store/dashboard`). */
 @Observable
 export class DashboardScope extends Scope {
   @observe() title = t('dashboard.title');

@@ -62,7 +62,7 @@ export class AgendaCardScope extends DashCardScope {
 
   /** Resumo das situações, para leitura. */
   get statusLine(): string {
-    return t('dashboard.agenda.status', { done: this.done, inProgress: this.inProgress, upcoming: this.upcoming, cancelled: this.cancelled });
+    return t('dashboard.schedule.status', { done: this.done, inProgress: this.inProgress, upcoming: this.upcoming, cancelled: this.cancelled });
   }
 }
 

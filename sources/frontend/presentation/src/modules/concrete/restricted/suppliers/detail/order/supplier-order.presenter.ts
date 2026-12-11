@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/fornecedores/ficha/pedido`: monta o pedido de compra (produtos do fornecedor,
+ * Presenter de `/store/suppliers/detail/order`: monta o pedido de compra (produtos do fornecedor,
  * pelo seletor de produto), grava o rascunho, envia e recebe (a entrada no estoque é do servidor).
  * Depois de gravar, avisa a ficha (`refreshOrders`); fechar sem gravar não avisa ninguém.
  */
@@ -79,7 +79,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     this.scope.order = keys.order;
     this.scope.unitName = this.app.session?.units.find((unit) => unit.id === this.shell?.unitId)?.name ?? '';
     this.dialogSlot(this.scope);
-    const target = `${keys.supplier}:${keys.order ?? 'novo'}`;
+    const target = `${keys.supplier}:${keys.order ?? 'new'}`;
     if (target !== this.loadedFor) this.afterCommit(() => this.load(keys.supplier!, keys.order));
     return true;
   }
@@ -236,7 +236,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
         }));
         scope.dirty = false;
         scope.loading = false;
-        this.loadedFor = `${supplierId}:${scope.order ?? 'novo'}`;
+        this.loadedFor = `${supplierId}:${scope.order ?? 'new'}`;
       },
       (caught) => {
         if (token !== this.pending) return;

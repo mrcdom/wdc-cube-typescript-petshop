@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/tutores/lista`: os filtros (do conceito), a página da grade e as linhas.
+ * Scope de `/store/customers/list`: os filtros (do conceito), a página da grade e as linhas.
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -35,7 +35,7 @@ export class CustomerRowScope extends Scope {
   onOpen = Scope.ASYNC_ACTION;
 }
 
-/** Tela de tutores (`/loja/tutores/lista`). */
+/** Tela de tutores (`/store/customers/list`). */
 @Observable
 export class CustomerListScope extends Scope {
   /** O que a busca mostra enquanto se digita (espelho da digitação). */
@@ -44,7 +44,7 @@ export class CustomerListScope extends Scope {
   @observe() search?: string;
   @observe() status?: CustomerStatus;
   @observe() page = 1;
-  /** Ordem: códigos das colunas (`nome`, `desde`...). */
+  /** Ordem: códigos das colunas (`name`, `since`...). */
   @observe() sort: SortTerm[] = [];
   @observe() rows: CustomerRowScope[] = [];
   /** Total de tutores que atendem aos filtros. */

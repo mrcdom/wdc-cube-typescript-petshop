@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Conceito público da conta: fora de `/loja`, logo sem guarda (público por construção). Parar nele
+ * Conceito público da conta: fora de `/store`, logo sem guarda (público por construção). Parar nele
  * leva ao login.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';

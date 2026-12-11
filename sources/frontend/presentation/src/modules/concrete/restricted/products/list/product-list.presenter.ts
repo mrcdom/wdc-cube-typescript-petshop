@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/produtos/lista`: a grade de produtos do servidor no modo controlado. Os filtros,
+ * Presenter de `/store/products/list`: a grade de produtos do servidor no modo controlado. Os filtros,
  * a ordem e a página são do conceito (o endereço); cada mudança volta ao conceito, atualiza o
  * endereço e pede a página, com ficha de pedido (regra 6).
  */
@@ -143,10 +143,10 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   }
 
   protected async onRemoveFilter(id: string): Promise<void> {
-    if (id === 'busca') this.go({ search: undefined });
-    else if (id === 'categoria') this.go({ category: undefined });
-    else if (id === 'preco') this.go({ price: undefined });
-    else if (id === 'estoque') this.go({ stock: undefined });
+    if (id === 'search') this.go({ search: undefined });
+    else if (id === 'category') this.go({ category: undefined });
+    else if (id === 'price') this.go({ price: undefined });
+    else if (id === 'stock') this.go({ stock: undefined });
     else if (id.startsWith('tag:')) this.go({ tags: this.where.tags.filter((tag) => tag !== id.slice(4)) });
   }
 

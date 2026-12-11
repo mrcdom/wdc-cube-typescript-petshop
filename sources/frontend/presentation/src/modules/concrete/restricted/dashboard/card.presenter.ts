@@ -65,7 +65,7 @@ export abstract class DashboardCard<S extends DashCardScope = DashCardScope> ext
 /** Atendimentos de hoje. */
 class AgendaCard extends DashboardCard<AgendaCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'agenda', () => new AgendaCardScope());
+    super(owner, 'schedule', () => new AgendaCardScope());
     // ações próprias: ligadas uma vez, fora do diário (objeto novo)
     untracked(() => {
       this.scope.onOpenSchedule = this.action(async () => {
@@ -115,7 +115,7 @@ class AgendaCard extends DashboardCard<AgendaCardScope> {
 /** Faturamento. */
 class SalesCard extends DashboardCard<SalesCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'vendas', () => new SalesCardScope());
+    super(owner, 'sales', () => new SalesCardScope());
     // ações próprias: ligadas uma vez, fora do diário (objeto novo)
     untracked(() => {
       this.scope.onOpenSales = this.action(async () => {
@@ -139,7 +139,7 @@ class SalesCard extends DashboardCard<SalesCardScope> {
 /** Meta do mês. */
 class GoalCard extends DashboardCard<GoalCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'metas', () => new GoalCardScope());
+    super(owner, 'goals', () => new GoalCardScope());
   }
 
   protected fill(data: DashboardData): void {
@@ -151,7 +151,7 @@ class GoalCard extends DashboardCard<GoalCardScope> {
 /** Campanhas no ar. */
 class CampaignsCard extends DashboardCard<CampaignsCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'campanhas', () => new CampaignsCardScope());
+    super(owner, 'campaigns', () => new CampaignsCardScope());
     // ações próprias: ligadas uma vez, fora do diário (objeto novo)
     untracked(() => {
       this.scope.onOpenCampaign = this.action(async (id: number) => {
@@ -172,7 +172,7 @@ class CampaignsCard extends DashboardCard<CampaignsCardScope> {
 /** Mais vendidos. */
 class ProductsCard extends DashboardCard<ProductsCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'produtos', () => new ProductsCardScope());
+    super(owner, 'products', () => new ProductsCardScope());
     // ações próprias: ligadas uma vez, fora do diário (objeto novo)
     untracked(() => {
       this.scope.onOpenProduct = this.action(async (id: number) => {
@@ -205,7 +205,7 @@ class ProductsCard extends DashboardCard<ProductsCardScope> {
 /** Alertas de estoque. */
 class AlertsCard extends DashboardCard<AlertsCardScope> {
   constructor(owner: DashboardPresenter) {
-    super(owner, 'alertas', () => new AlertsCardScope());
+    super(owner, 'alerts', () => new AlertsCardScope());
     // ações próprias: ligadas uma vez, fora do diário (objeto novo)
     untracked(() => {
       this.scope.onOpenStock = this.action(async () => {
@@ -225,17 +225,17 @@ class AlertsCard extends DashboardCard<AlertsCardScope> {
 /** Cria o cartão do id. */
 export function createCard(id: CardId, owner: DashboardPresenter): DashboardCard {
   switch (id) {
-    case 'agenda':
+    case 'schedule':
       return new AgendaCard(owner);
-    case 'vendas':
+    case 'sales':
       return new SalesCard(owner);
-    case 'metas':
+    case 'goals':
       return new GoalCard(owner);
-    case 'campanhas':
+    case 'campaigns':
       return new CampaignsCard(owner);
-    case 'produtos':
+    case 'products':
       return new ProductsCard(owner);
-    case 'alertas':
+    case 'alerts':
       return new AlertsCard(owner);
   }
 }

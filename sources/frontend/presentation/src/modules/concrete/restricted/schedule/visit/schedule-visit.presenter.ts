@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/agenda/atendimento` (Atendimento): mostra o atendimento (o do cartão clicado na
+ * Presenter de `/store/schedule/visit` (Atendimento): mostra o atendimento (o do cartão clicado na
  * hora, ou buscado pelo id de um link colado), avança a situação pela máquina de situações da API e
  * grava as observações. Quem muda os dados avisa a agenda (`refresh`).
  */

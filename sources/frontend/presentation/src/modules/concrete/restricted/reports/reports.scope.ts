@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/relatorios` (Relatórios): as abas, a ativa (o seu scope no corpo) e o seletor de período.
+ * Scope de `/store/reports` (Relatórios): as abas, a ativa (o seu scope no corpo) e o seletor de período.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
@@ -14,7 +14,7 @@ export interface ReportTabOption {
   label: string;
 }
 
-/** Tela relatórios (`/loja/relatorios`). */
+/** Tela relatórios (`/store/reports`). */
 @Observable
 export class ReportsScope extends Scope {
   @observe() title = t('reports.title');

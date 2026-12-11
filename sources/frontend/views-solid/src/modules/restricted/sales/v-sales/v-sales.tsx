@@ -46,7 +46,7 @@ export function SalesView(props: ViewProps<SalesScope>): Element {
         </p>
       </Show>
       <DataGrid
-        ariaLabel={t('sections.vendas')}
+        ariaLabel={t('sections.sales')}
         rowKey={(row) => row.id}
         columns={columns()}
         rows={s.rows}

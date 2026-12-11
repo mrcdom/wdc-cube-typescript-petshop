@@ -70,10 +70,10 @@ async function start(location: string) {
   return { h, load, screen: () => screenOf(h) as DashboardScope };
 }
 
-describe('painel', () => {
+describe('dashboard', () => {
   it('partida a frio: cartões padrão, período padrão fora do endereço, dados em cada cartão', async () => {
-    const { h, load, screen } = await start('/loja/painel');
-    expect(h.history.token).toBe('/loja/painel');
+    const { h, load, screen } = await start('/store/dashboard');
+    expect(h.history.token).toBe('/store/dashboard');
     expect(h.scope.body).toBeInstanceOf(RestrictedScope);
     expect(load).toHaveBeenCalledWith(1, '30d');
     const dash = screen();
@@ -102,8 +102,8 @@ describe('painel', () => {
   });
 
   it('o link abre igual: cartões e período do endereço, na ordem pedida', async () => {
-    const { h, load, screen } = await start('/loja/painel?pna=month&pnb=metas,agenda');
-    expect(h.history.token).toBe('/loja/painel?pna=month&pnb=metas,agenda');
+    const { h, load, screen } = await start('/store/dashboard?pna=month&pnb=goals,schedule');
+    expect(h.history.token).toBe('/store/dashboard?pna=month&pnb=goals,schedule');
     expect(load).toHaveBeenCalledWith(1, 'month');
     expect(screen().cards.map((card) => card.constructor.name)).toEqual(
       expect.arrayContaining([expect.stringMatching(/GoalCardScope/), expect.stringMatching(/AgendaCardScope/)]),
@@ -111,49 +111,49 @@ describe('painel', () => {
     expect(screen().cards[0]).toBeInstanceOf(GoalCardScope);
     expect(screen().cards[0]!.first).toBe(true);
     expect(screen().cards[1]!.last).toBe(true);
-    expect(screen().hidden.map((option) => option.id)).toEqual(['vendas', 'campanhas', 'produtos', 'alertas']);
+    expect(screen().hidden.map((option) => option.id)).toEqual(['sales', 'campaigns', 'products', 'alerts']);
     h.release();
   });
 
   it('cartões desconhecidos e repetidos saem do endereço; nenhum cartão é "-"', async () => {
-    const a = await start('/loja/painel?pnb=metas,xis,metas&pna=ontem');
-    expect(a.h.history.token).toBe('/loja/painel?pnb=metas');
+    const a = await start('/store/dashboard?pnb=goals,xis,goals&pna=ontem');
+    expect(a.h.history.token).toBe('/store/dashboard?pnb=goals');
     a.h.release();
     vi.restoreAllMocks();
-    const b = await start('/loja/painel?pnb=-');
+    const b = await start('/store/dashboard?pnb=-');
     expect(b.screen().cards).toEqual([]);
-    expect(b.h.history.token).toBe('/loja/painel?pnb=-');
+    expect(b.h.history.token).toBe('/store/dashboard?pnb=-');
     b.h.release();
   });
 
   it('arrumar: subir, tirar, acrescentar e restaurar mudam o endereço sem recarregar', async () => {
-    const { h, load, screen } = await start('/loja/painel?pnb=agenda,vendas,metas');
+    const { h, load, screen } = await start('/store/dashboard?pnb=schedule,sales,goals');
     const dash = screen();
     const goal = dash.cards[2]!;
     await goal.onMoveUp();
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel?pnb=agenda,metas,vendas');
+    expect(h.history.token).toBe('/store/dashboard?pnb=schedule,goals,sales');
     expect(dash.cards[1]).toBe(goal); // o mesmo objeto: a view não refaz o cartão
 
     await dash.cards[0]!.onRemove();
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel?pnb=metas,vendas');
+    expect(h.history.token).toBe('/store/dashboard?pnb=goals,sales');
 
-    await dash.onAddCard('produtos');
+    await dash.onAddCard('products');
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel?pnb=metas,vendas,produtos');
+    expect(h.history.token).toBe('/store/dashboard?pnb=goals,sales,products');
     // o cartão novo já nasce com os dados em mãos
     expect(dash.cards[2]!.loading).toBe(false);
 
     await dash.onResetCards();
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel');
+    expect(h.history.token).toBe('/store/dashboard');
     expect(load).toHaveBeenCalledTimes(1);
     h.release();
   });
 
   it('trocar o período recarrega e escreve no endereço; a resposta velha perde a corrida', async () => {
-    const { h, load, screen } = await start('/loja/painel?pnb=vendas');
+    const { h, load, screen } = await start('/store/dashboard?pnb=sales');
     const sales = screen().cards[0] as SalesCardScope;
     load.mockReset();
     const held = holdCalls(dashboardApi, 'load');
@@ -161,7 +161,7 @@ describe('painel', () => {
     await screen().periodPicker!.onPick('7d');
     await screen().periodPicker!.onPick('90d');
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel?pna=90d&pnb=vendas');
+    expect(h.history.token).toBe('/store/dashboard?pna=90d&pnb=sales');
     expect(held.calls).toHaveLength(2);
     held.calls[1]!.release();
     await h.settle();
@@ -174,7 +174,7 @@ describe('painel', () => {
   });
 
   it('falha de carga fica no painel, sem aviso global; tentar de novo recarrega', async () => {
-    const { h, load, screen } = await start('/loja/painel?pnb=metas');
+    const { h, load, screen } = await start('/store/dashboard?pnb=goals');
     load.mockRejectedValueOnce(new Error('Sem resposta do servidor.'));
     await screen().periodPicker!.onPick('today');
     await h.settle();
@@ -188,26 +188,26 @@ describe('painel', () => {
   });
 
   it('F5, voltar e avançar: o histórico refaz o painel do endereço, sem recarga se nada mudou', async () => {
-    const { h, load, screen } = await start('/loja/painel?pnb=metas');
+    const { h, load, screen } = await start('/store/dashboard?pnb=goals');
     const dash = screen();
-    h.history.navigate('/loja/painel?pnb=metas,vendas');
+    h.history.navigate('/store/dashboard?pnb=goals,sales');
     await h.settle();
     expect(screenOf(h)).toBe(dash);
     expect(dash.cards).toHaveLength(2);
     expect(load).toHaveBeenCalledTimes(1);
-    h.history.navigate('/loja/painel?pna=today&pnb=metas,vendas');
+    h.history.navigate('/store/dashboard?pna=today&pnb=goals,sales');
     await h.settle();
     expect(load).toHaveBeenLastCalledWith(1, 'today');
     h.release();
   });
 
   it('o cartão de alertas leva ao estoque com só os alertas', async () => {
-    const { h, screen } = await start('/loja/painel?pnb=alertas');
+    const { h, screen } = await start('/store/dashboard?pnb=alerts');
     const alerts = screen().cards[0] as unknown as { onOpenStock: () => Promise<void> };
     await alerts.onOpenStock();
     await settle();
     h.takeErrors(); // a tela do estoque (outra área) tenta carregar sem servidor: não é assunto deste teste
-    expect(h.history.token).toMatch(/^\/loja\/estoque\?.*esb=1/);
+    expect(h.history.token).toMatch(/^\/store\/stock\?.*esb=1/);
     h.release();
   });
 });

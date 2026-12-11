@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/relatorios` (Relatórios): o place e os nomes que ele lê e escreve. A aba ativa e o período
+ * Keys de `/store/reports` (Relatórios): o place e os nomes que ele lê e escreve. A aba ativa e o período
  * são do dono; cada aba (filho dedicado, padrão 9.2) tem os seus parâmetros, declarados aqui, com o prefixo do
  * dono, e escritos só pela aba enquanto ela está ativa.
  */
@@ -28,9 +28,9 @@ const P = {
   product: `${PREFIX}e`,
 } as const;
 
-/** Keys de `/loja/relatorios`. */
+/** Keys de `/store/reports`. */
 export class ReportsKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('relatorios', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('reports', async (app: RootPresenter) => {
     const { ReportsPresenter } = await import('./reports.presenter');
     return new ReportsPresenter(app);
   });
@@ -55,20 +55,20 @@ export class ReportsKeys extends RestrictedKeys {
 
   /** Métrica do ranking de vendedores; a padrão (receita) fica fora do endereço. */
   get metric(): SalesMetric {
-    return readChoice(this._intent.getParameterAsString(P.metric), SALES_METRICS) ?? 'receita';
+    return readChoice(this._intent.getParameterAsString(P.metric), SALES_METRICS) ?? 'revenue';
   }
 
   set metric(value: SalesMetric | undefined) {
-    this._intent.setParameter(P.metric, value === 'receita' ? undefined : value);
+    this._intent.setParameter(P.metric, value === 'revenue' ? undefined : value);
   }
 
   /** Métrica do mapa; a padrão (faturamento) fica fora do endereço. */
   get mapMetric(): MapMetric {
-    return readChoice(this._intent.getParameterAsString(P.mapMetric), MAP_METRICS) ?? 'faturamento';
+    return readChoice(this._intent.getParameterAsString(P.mapMetric), MAP_METRICS) ?? 'revenue';
   }
 
   set mapMetric(value: MapMetric | undefined) {
-    this._intent.setParameter(P.mapMetric, value === 'faturamento' ? undefined : value);
+    this._intent.setParameter(P.mapMetric, value === 'revenue' ? undefined : value);
   }
 
   /** Produto do centro (Comprados juntos): id positivo, ou `undefined` (o mais vendido). */

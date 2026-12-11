@@ -8,10 +8,10 @@ export const pt = {
   save: 'Gravar',
   saving: 'Gravando…',
   section: {
-    unidade: { label: 'Dados da unidade', note: 'Nome, meta de vendas do mês e logo da unidade escolhida no topo.' },
-    horarios: { label: 'Horários e feriados', note: 'Quando a unidade abre; os feriados fecham a agenda.' },
-    usuarios: { label: 'Usuários e perfis', note: 'Quem entra no sistema e o que cada perfil acessa.' },
-    aparencia: { label: 'Aparência', note: 'Tema claro ou escuro, densidade, fonte e idioma dos componentes. Fica guardada neste navegador.' },
+    unit: { label: 'Dados da unidade', note: 'Nome, meta de vendas do mês e logo da unidade escolhida no topo.' },
+    hours: { label: 'Horários e feriados', note: 'Quando a unidade abre; os feriados fecham a agenda.' },
+    users: { label: 'Usuários e perfis', note: 'Quem entra no sistema e o que cada perfil acessa.' },
+    appearance: { label: 'Aparência', note: 'Tema claro ou escuro, densidade, fonte e idioma dos componentes. Fica guardada neste navegador.' },
     api: { label: 'API da demonstração', note: 'Latência e falhas simuladas do servidor e a volta aos dados originais.' },
   },
   unit: {

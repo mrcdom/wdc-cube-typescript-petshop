@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/estoque` (Estoque): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/stock` (Estoque): o place e os nomes que ele lê e escreve.
  */
 import { readChoice, readFlag } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -26,14 +26,14 @@ const A = {
 } as const;
 
 /** Valores de `groupBy` (agrupar por). */
-export const STOCK_GROUPINGS = ['categoria', 'fornecedor'] as const;
+export const STOCK_GROUPINGS = ['category', 'supplier'] as const;
 
 /** Agrupar por. */
 export type StockGrouping = (typeof STOCK_GROUPINGS)[number];
 
-/** Keys de `/loja/estoque`. */
+/** Keys de `/store/stock`. */
 export class StockKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('estoque', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('stock', async (app: RootPresenter) => {
     const { StockPresenter } = await import('./stock.presenter');
     return new StockPresenter(app);
   });

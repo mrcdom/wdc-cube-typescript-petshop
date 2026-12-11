@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/estoque`: o estoque da unidade (com agrupamento e só alertas, do endereço) e a
+ * Presenter de `/store/stock`: o estoque da unidade (com agrupamento e só alertas, do endereço) e a
  * porta dos diálogos de movimento e inventário, que o avisam depois de mudar o estoque.
  */
 import { t } from '../../../../i18n/i18n';
@@ -41,7 +41,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
     const keys = new StockKeys(this.app, intent);
     // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
     this.shell = keys.owner;
-    if (!(await keys.owner?.allowEntry('estoque', intent))) return false;
+    if (!(await keys.owner?.allowEntry('stock', intent))) return false;
     keys.screen = this;
     if (initialization) {
       const scope = this.scope;
@@ -109,7 +109,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
   protected async onOpenProduct(productId: number): Promise<void> {
     const keys = new ProductDetailKeys(this.app);
     keys.product = productId;
-    keys.tab = 'estoque';
+    keys.tab = 'stock';
     await keys.flip();
   }
 

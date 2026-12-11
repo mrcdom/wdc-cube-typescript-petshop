@@ -20,9 +20,9 @@ let current: Appearance | undefined;
 function paint(): void {
   if (!current) return;
   const root = document.documentElement;
-  const isDark = current.theme === 'escuro' || (current.theme === 'sistema' && dark.matches);
+  const isDark = current.theme === 'dark' || (current.theme === 'system' && dark.matches);
   root.dataset['theme'] = isDark ? 'dark' : 'light';
-  if (current.density === 'compacta') root.dataset['density'] = 'compact';
+  if (current.density === 'compact') root.dataset['density'] = 'compact';
   else delete root.dataset['density'];
   if (current.fontSize) root.style.setProperty('--font-size', `${current.fontSize}px`);
   else root.style.removeProperty('--font-size');

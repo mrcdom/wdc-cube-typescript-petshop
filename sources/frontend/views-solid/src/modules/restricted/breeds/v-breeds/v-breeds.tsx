@@ -18,7 +18,7 @@ function pathTo(root: TaxonNode, id: string): TaxonNode[] {
   return [];
 }
 
-const breedIdOf = (node: TaxonNode) => (node.kind === 'raca' ? Number(node.id.replace(/^b:/, '')) : undefined);
+const breedIdOf = (node: TaxonNode) => (node.kind === 'breed' ? Number(node.id.replace(/^b:/, '')) : undefined);
 
 /** A tela de raças. */
 export function BreedsView(props: ViewProps<BreedsScope>): Element {

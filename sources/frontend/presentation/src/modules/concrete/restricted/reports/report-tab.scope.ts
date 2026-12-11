@@ -65,7 +65,7 @@ export class SalesReportScope extends ReportTabScope {
   /** Vendedores (o valor segue a métrica). */
   @observe() sellers: ChartSlice[] = [];
   /** Métrica do ranking de vendedores (do endereço). */
-  @observe() metric: SalesMetric = 'receita';
+  @observe() metric: SalesMetric = 'revenue';
   /** Total do período, para leitura. */
   @observe() totalLabel = '';
 
@@ -87,13 +87,13 @@ export interface StateRow {
 @Observable
 export class UnitsReportScope extends ReportTabScope {
   @observe() states: StateRow[] = [];
-  @observe() metric: MapMetric = 'faturamento';
+  @observe() metric: MapMetric = 'revenue';
 
   onMetric = Scope.ASYNC_ACTION_STRING;
 
   /** Nome da métrica, para a legenda. */
   get metricLabel(): string {
-    return this.metric === 'tutores' ? t('reports.units.customers') : t('reports.units.revenueInPeriod');
+    return this.metric === 'customers' ? t('reports.units.customers') : t('reports.units.revenueInPeriod');
   }
 }
 
@@ -106,7 +106,7 @@ export class TreeReportScope extends ReportTabScope {
   /** Explicação do gráfico. */
   @observe() caption = '';
   /** Qual gráfico (a view escolhe o widget). */
-  @observe() kind: 'catalog' | 'estoque' | 'pets' = 'catalog';
+  @observe() kind: 'catalog' | 'stock' | 'pets' = 'catalog';
 }
 
 /** Uma semana dos atendimentos por categoria. */

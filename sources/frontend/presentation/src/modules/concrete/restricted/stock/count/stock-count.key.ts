@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/estoque/inventario` (Inventário): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/stock/count` (Inventário): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   category: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/estoque/inventario`. */
+/** Keys de `/store/stock/count`. */
 export class StockCountKeys extends StockKeys {
-  static override readonly place = StockKeys.place.child('inventario', async (app: RootPresenter) => {
+  static override readonly place = StockKeys.place.child('count', async (app: RootPresenter) => {
     const { StockCountPresenter } = await import('./stock-count.presenter');
     return new StockCountPresenter(app);
   });

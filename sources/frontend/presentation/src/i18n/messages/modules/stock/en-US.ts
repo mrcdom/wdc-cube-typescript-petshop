@@ -9,7 +9,7 @@ import type { pt } from './pt-BR';
 export const en = {
   title: 'Stock',
   unit: 'Store {name}',
-  groupings: { categoria: 'Category', fornecedor: 'Supplier' },
+  groupings: { category: 'Category', supplier: 'Supplier' },
   noGrouping: 'No grouping',
   loadFailed: 'Could not load the stock.',
   products: '{count, plural, one {1 product} other {{qty} products}}',

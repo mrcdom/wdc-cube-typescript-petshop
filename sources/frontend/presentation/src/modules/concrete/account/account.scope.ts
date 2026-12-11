@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope do conceito `/conta`: vazio (o conceito não desenha).
+ * Scope do conceito `/account`: vazio (o conceito não desenha).
  */
 import { Observable, Scope } from 'wdc-cube';
 

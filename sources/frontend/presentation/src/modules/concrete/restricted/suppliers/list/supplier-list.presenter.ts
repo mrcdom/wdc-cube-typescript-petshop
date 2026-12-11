@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/fornecedores/lista`: a grade de fornecedores do servidor. A busca e a página
+ * Presenter de `/store/suppliers/list`: a grade de fornecedores do servidor. A busca e a página
  * são do conceito (o endereço); cada mudança volta ao conceito e atualiza o endereço.
  */
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';

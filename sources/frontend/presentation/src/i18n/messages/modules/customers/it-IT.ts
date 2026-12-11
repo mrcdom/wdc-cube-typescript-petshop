@@ -34,7 +34,7 @@ export const it = {
     situation: 'Stato',
     balance: 'Saldo',
   },
-  statuses: { ativos: 'Attivi', inativos: 'Inattivi', devedores: 'Debitori' },
+  statuses: { active: 'Attivi', inactive: 'Inattivi', debtor: 'Debitori' },
   situations: { active: 'Attivo', inactive: 'Inattivo', debtor: 'Debitore' },
   form: {
     identification: 'Identificazione',
@@ -59,7 +59,7 @@ export const it = {
     emailInvalid: 'E-mail nella forma nome@dominio.com.',
   },
   detail: {
-    tabs: { dados: 'Dati', pets: 'Animali', historico: 'Storico' },
+    tabs: { data: 'Dati', pets: 'Animali', history: 'Storico' },
     tabsAria: 'Sezioni della scheda',
     acceptsOffers: 'Accetta offerte',
     balance: 'Saldo {amount}',

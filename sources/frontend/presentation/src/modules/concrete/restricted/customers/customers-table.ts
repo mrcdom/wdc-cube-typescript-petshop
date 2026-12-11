@@ -10,13 +10,13 @@ import type { CustomerRow, CustomerSituation } from 'petshop-shared-api';
 
 /** Colunas que a tabela ordena de fato: código no endereço → campo da API. */
 export const CUSTOMER_SORTS = {
-  nome: 'name',
+  name: 'name',
   cpf: 'cpf',
-  desde: 'createdAt',
-  saldo: 'balance',
+  since: 'createdAt',
+  balance: 'balance',
   pets: 'petCount',
-  unidade: 'unitName',
-  situacao: 'situation',
+  unit: 'unitName',
+  situation: 'situation',
 } as const satisfies Record<string, string>;
 
 /** Código de coluna ordenável (o do endereço e o id da coluna na grade). */
@@ -25,25 +25,22 @@ export type CustomerSortCode = keyof typeof CUSTOMER_SORTS;
 /** A lista permitida de ordenação, que as keys apresentam à guarda. */
 export const CUSTOMER_SORT_CODES = Object.keys(CUSTOMER_SORTS) as CustomerSortCode[];
 
-/** Situação no endereço (plural, como se lê o filtro) → situação da API. */
-export const CUSTOMER_STATUSES = { ativos: 'active', inativos: 'inactive', devedores: 'debtor' } as const satisfies Record<string, CustomerSituation>;
+/** Customer situation filter: the URL code is the API situation. */
+export type CustomerStatus = CustomerSituation;
 
-/** Filtro de situação (o código do endereço). */
-export type CustomerStatus = keyof typeof CUSTOMER_STATUSES;
-
-/** Os códigos de situação, na ordem do filtro. */
-export const CUSTOMER_STATUS_CODES = Object.keys(CUSTOMER_STATUSES) as CustomerStatus[];
+/** The situation codes, in the filter order. */
+export const CUSTOMER_STATUS_CODES: CustomerStatus[] = ['active', 'inactive', 'debtor'];
 
 /** Rótulo de cada filtro de situação. */
 export const CUSTOMER_STATUS_LABELS: Record<CustomerStatus, string> = {
-  get ativos() {
-    return t('customers.statuses.ativos');
+  get active() {
+    return t('customers.statuses.active');
   },
-  get inativos() {
-    return t('customers.statuses.inativos');
+  get inactive() {
+    return t('customers.statuses.inactive');
   },
-  get devedores() {
-    return t('customers.statuses.devedores');
+  get debtor() {
+    return t('customers.statuses.debtor');
   },
 };
 

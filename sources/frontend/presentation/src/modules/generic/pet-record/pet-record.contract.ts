@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
  * Contrato do genérico pet-record (a ficha do pet), montado em mais de um ponto do cubo: em
- * `/loja/pets/ficha` e em `/loja/tutores/ficha/pet`. Exclusivos entre si (nenhum é ancestral do
+ * `/store/pets/detail` e em `/store/customers/detail/pet`. Exclusivos entre si (nenhum é ancestral do
  * outro), então os dois publicam os mesmos nomes sem criar dois donos (padrão do genérico).
  */
 import type { FlipIntent, ScopeSlot } from 'wdc-cube';
@@ -10,7 +10,7 @@ import type { RootPresenter } from '../../root.presenter';
 import type { PetRow } from 'petshop-shared-api';
 
 /** Abas da ficha do pet, na ordem da barra (a primeira é a padrão). */
-export const PET_RECORD_TABS = ['resumo', 'dados', 'vacinas', 'prontuario', 'weight', 'genealogia', 'fotos'] as const;
+export const PET_RECORD_TABS = ['summary', 'data', 'vaccines', 'medical_notes', 'weight', 'pedigree', 'photos'] as const;
 
 /** Aba da ficha do pet. */
 export type PetRecordTab = (typeof PET_RECORD_TABS)[number];

@@ -72,7 +72,7 @@ export class ProductImportResource extends ProductImport {
     const sep = (lines[0]!.match(/;/g)?.length ?? 0) >= (lines[0]!.match(/,/g)?.length ?? 0) ? ';' : ',';
     const header = csvCells(lines[0]!, sep).map((h) => h.toLowerCase());
     const col = (name: string) => header.indexOf(name);
-    for (const required of ['nome', 'categoria', 'preco'])
+    for (const required of ['name', 'category', 'price'])
       if (col(required) < 0) throw fail(ProductImport.Errors.ColumnMissing, 'catalog.columnMissing', { column: required });
     const money = (text: string) => Math.round(Number(text.replace(/\./g, '').replace(',', '.')) * 100);
     const result: ImportResult = { created: 0, updated: 0, errors: [] };
@@ -83,17 +83,17 @@ export class ProductImportResource extends ProductImport {
       try {
         const current = get('sku') ? bySku.get(get('sku')) : undefined;
         if (get('sku') && !current) throw invalid('catalog.skuMissing', { sku: get('sku') });
-        if (!current && !get('preco')) throw invalid('catalog.priceEmpty');
-        if (!current && !get('nome')) throw invalid('catalog.nameEmpty');
+        if (!current && !get('price')) throw invalid('catalog.priceEmpty');
+        if (!current && !get('name')) throw invalid('catalog.nameEmpty');
         // na alteração, coluna vazia mantém o valor atual
         const body: Record<string, unknown> = {};
-        if (get('nome')) body['name'] = get('nome');
-        if (get('categoria')) body['categoryId'] = Number(get('categoria'));
-        if (get('preco')) body['price'] = money(get('preco'));
-        if (get('custo')) body['cost'] = money(get('custo'));
+        if (get('name')) body['name'] = get('name');
+        if (get('category')) body['categoryId'] = Number(get('category'));
+        if (get('price')) body['price'] = money(get('price'));
+        if (get('cost')) body['cost'] = money(get('cost'));
         else if (!current) body['cost'] = Math.round(Number(body['price']) * 0.6);
-        if (!current && !get('categoria')) throw invalid('catalog.categoryEmpty');
-        if (get('fornecedor')) body['supplierId'] = Number(get('fornecedor'));
+        if (!current && !get('category')) throw invalid('catalog.categoryEmpty');
+        if (get('supplier')) body['supplierId'] = Number(get('supplier'));
         else if (!current) body['supplierId'] = 1;
         if (get('ean')) body['ean'] = get('ean');
         if (get('tags')) body['tags'] = get('tags').split('|');

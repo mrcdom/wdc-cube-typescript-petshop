@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/configuracoes/usuario` (Usuário, diálogo-place): o usuário vai no endereço (sem ele, um
+ * Presenter de `/store/settings/user` (Usuário, diálogo-place): o usuário vai no endereço (sem ele, um
  * novo); a senha digitada não (é descartada). Gravar ou excluir avisa a lista das Configurações.
  */
 import { UserCreate, UserDelete, UserGet, UserUpdate } from 'petshop-shared-api';
@@ -50,7 +50,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     if (initialization) this.bind();
     this.scope.user = keys.user;
     this.dialogSlot(this.scope);
-    const signature = String(keys.user ?? 'novo');
+    const signature = String(keys.user ?? 'new');
     if (signature !== this.loaded()) {
       this.loaded(signature);
       this.scope.message = '';

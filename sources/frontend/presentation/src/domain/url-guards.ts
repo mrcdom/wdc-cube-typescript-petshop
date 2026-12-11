@@ -141,7 +141,7 @@ export function writeList(values: readonly (string | number)[]): string | undefi
 
 /**
  * Destino guardado para depois do login (`next`): a forma de uma intenção do próprio aplicativo
- * (`/loja/agenda?aga=...`), nunca um endereço de fora.
+ * (`/store/schedule?aga=...`), nunca um endereço de fora.
  */
 export function readNext(raw: string | undefined): string | undefined {
   if (raw === undefined || raw.length > 2000) return undefined;

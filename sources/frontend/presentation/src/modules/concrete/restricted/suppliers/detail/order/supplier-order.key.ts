@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/fornecedores/ficha/pedido` (Pedido de compra): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/suppliers/detail/order` (Pedido de compra): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../../../domain/index';
 import type { RootPresenter } from '../../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   order: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/fornecedores/ficha/pedido`. */
+/** Keys de `/store/suppliers/detail/order`. */
 export class SupplierOrderKeys extends SupplierDetailKeys {
-  static override readonly place = SupplierDetailKeys.place.child('pedido', async (app: RootPresenter) => {
+  static override readonly place = SupplierDetailKeys.place.child('order', async (app: RootPresenter) => {
     const { SupplierOrderPresenter } = await import('./supplier-order.presenter');
     return new SupplierOrderPresenter(app);
   });

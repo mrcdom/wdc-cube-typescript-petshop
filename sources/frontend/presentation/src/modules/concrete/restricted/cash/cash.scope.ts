@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/caixa` (Caixa): o caixa do dia escolhido, os passos do dia e o histórico.
+ * Scope de `/store/cash` (Caixa): o caixa do dia escolhido, os passos do dia e o histórico.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../domain/index';
@@ -23,10 +23,10 @@ export function cashDaySteps(): CashDayStep[] {
   ];
 }
 
-/** Tela do caixa (`/loja/caixa`). */
+/** Tela do caixa (`/store/cash`). */
 @Observable
 export class CashScope extends Scope {
-  @observe() title = t('sections.caixa');
+  @observe() title = t('sections.cash');
   /** Data (do endereço); sem ela, hoje. */
   @observe() date?: string;
   /** Hoje (`AAAA-MM-DD`). */
@@ -35,7 +35,7 @@ export class CashScope extends Scope {
   @observe() error?: string;
 
   /** Situação do caixa do dia. */
-  @observe() status: CashStatus = 'sem_caixa';
+  @observe() status: CashStatus = 'no_register';
   /** Id do caixa do dia (0 sem caixa). */
   @observe() registerId = 0;
   /** Centavos. */
@@ -86,7 +86,7 @@ export class CashScope extends Scope {
 
   /** O passo do dia: 0 sem caixa, 1 aberto, 2 fechado. */
   get stepIndex(): number {
-    return this.status === 'sem_caixa' ? 0 : this.status === 'aberto' ? 1 : 2;
+    return this.status === 'no_register' ? 0 : this.status === 'open' ? 1 : 2;
   }
 
   /** O que se faz no passo atual. */
@@ -101,19 +101,19 @@ export class CashScope extends Scope {
 
   /** Situação, para leitura. */
   get statusLabel(): string {
-    if (this.status === 'aberto') return t('cash.status.open');
-    if (this.status === 'fechado') return t('cash.status.closed');
+    if (this.status === 'open') return t('cash.status.open');
+    if (this.status === 'closed') return t('cash.status.closed');
     return this.isToday ? t('cash.status.notOpenToday') : t('cash.status.noneThisDay');
   }
 
   /** Pode movimentar (sangria/suprimento) e fechar: caixa aberto de hoje. */
   get canMove(): boolean {
-    return this.canOperate && this.isToday && this.status === 'aberto';
+    return this.canOperate && this.isToday && this.status === 'open';
   }
 
   /** Pode abrir: hoje, sem caixa. */
   get canOpen(): boolean {
-    return this.canOperate && this.isToday && this.status === 'sem_caixa' && !this.loading && !this.error;
+    return this.canOperate && this.isToday && this.status === 'no_register' && !this.loading && !this.error;
   }
 
   get openingLabel(): string {

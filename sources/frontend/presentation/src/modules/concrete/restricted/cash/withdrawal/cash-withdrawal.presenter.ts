@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/caixa/sangria` (Sangria ou suprimento): registra o movimento no caixa aberto
+ * Presenter de `/store/cash/withdrawal` (Sangria ou suprimento): registra o movimento no caixa aberto
  * de hoje e avisa a tela do caixa. Cancelar não avisa.
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';

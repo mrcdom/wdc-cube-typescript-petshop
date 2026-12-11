@@ -9,7 +9,7 @@ import { Observable, observe, Scope } from 'wdc-cube';
 import { dateOfIso } from './pet-dates';
 
 /** Situação da próxima dose. */
-export type DoseStatus = 'em_dia' | 'proxima' | 'vencida' | 'sem_reforco';
+export type DoseStatus = 'up_to_date' | 'due_soon' | 'overdue' | 'no_booster';
 
 /** Uma linha da carteira, como a grade a devolve ao confirmar. */
 export interface VaccineInput {
@@ -32,7 +32,7 @@ export class VaccineRowScope extends Scope {
   @observe() batch = '';
   /** Próxima dose, ISO ou vazio. */
   @observe() next = '';
-  @observe() status: DoseStatus = 'sem_reforco';
+  @observe() status: DoseStatus = 'no_booster';
   @observe() statusLabel = '';
 
   /** Aplicação como data (para o campo de data da grade). */
@@ -81,7 +81,7 @@ export class PetVaccinesTabScope extends Scope {
 
   /** "4 vacinas · 1 vencida". */
   get countLabel(): string {
-    const overdue = this.rows.filter((row) => row.status === 'vencida').length;
+    const overdue = this.rows.filter((row) => row.status === 'overdue').length;
     const count = t('pets.vaccines.count', { count: this.rows.length });
     return overdue ? `${count} · ${t('pets.vaccines.overdue', { count: overdue })}` : count;
   }

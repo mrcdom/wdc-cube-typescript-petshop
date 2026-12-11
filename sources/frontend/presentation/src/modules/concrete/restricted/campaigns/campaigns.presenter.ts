@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/campanhas` (Campanhas): a lista filtrada por situação (no endereço) e a porta para o
+ * Presenter de `/store/campaigns` (Campanhas): a lista filtrada por situação (no endereço) e a porta para o
  * editor (diálogo filho). Quem grava no editor avisa a lista (`refresh`); abrir e fechar o editor não recarrega.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
@@ -38,7 +38,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CampaignsKeys(this.app, intent);
     // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
-    if (!(await keys.owner?.allowEntry('campanhas', intent))) return false;
+    if (!(await keys.owner?.allowEntry('campaigns', intent))) return false;
     keys.screen = this; // o editor (abaixo) avisa a lista depois de gravar
 
     if (initialization) {

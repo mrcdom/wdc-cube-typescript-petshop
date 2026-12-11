@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/produtos/categorias`: edita o modelo do catálogo (a árvore de categorias, os
+ * Presenter de `/store/products/categories`: edita o modelo do catálogo (a árvore de categorias, os
  * atributos de cada uma e as relações "é um" e "compatível com") numa cópia de trabalho, desenhada
  * pelo editor de ontologia, e grava o modelo inteiro. A categoria em foco é parâmetro do endereço;
  * as posições dos conceitos no desenho são preferência do leitor (armazenamento local).
@@ -91,7 +91,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
       });
     scope.onMoveConcept = (id, x, y) => {
       // o ramo tem posições calculadas; só o catálogo inteiro guarda o arranjo do leitor
-      if (scope.graphView !== 'tudo') return;
+      if (scope.graphView !== 'all') return;
       this.positions.set(id, { x, y });
       writePositions(this.positions);
     };
@@ -168,10 +168,10 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   protected async onMenu(code: string, elementId: string): Promise<void> {
     const id = categoryIdOf(elementId);
     if (id === undefined || !this.find(id)) return;
-    if (code === 'focar') this.focusOn(id);
-    else if (code === 'filha') this.addCategory(id);
-    else if (code === 'produtos') await this.showProducts(id);
-    else if (code === 'excluir') {
+    if (code === 'focus') this.focusOn(id);
+    else if (code === 'add_child') this.addCategory(id);
+    else if (code === 'products') await this.showProducts(id);
+    else if (code === 'delete') {
       this.focusOn(id);
       if (this.scope.canDelete) await this.onDelete();
       else this.scope.notice = t('products.categories.cannotDelete', { name: this.find(id)!.name, hint: this.scope.deleteHint });

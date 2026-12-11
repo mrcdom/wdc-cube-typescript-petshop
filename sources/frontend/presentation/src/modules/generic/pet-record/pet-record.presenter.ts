@@ -37,8 +37,8 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
   // As abas são ChildPresenter: saem com a ficha sem laço no release.
   private readonly tabs = Scope.property(this.scope, new Map<PetRecordTab, PetRecordTabPresenter>());
   private readonly pet = Scope.property<PetRow | undefined>(this.scope, undefined);
-  /** De qual pet é a ficha (`novo` no cadastro); `null` antes da primeira viagem. */
-  private readonly shownFor = Scope.property<number | 'novo' | null>(this.scope, null);
+  /** De qual pet é a ficha (`new` no cadastro); `null` antes da primeira viagem. */
+  private readonly shownFor = Scope.property<number | 'new' | null>(this.scope, null);
   private readonly context = Scope.property<MountContext>(this.scope, { customerId: undefined, host: undefined });
   /** Ficha de pedido: só conta para cima (regra 6). */
   private pending = 0;
@@ -71,9 +71,9 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     }
 
     const petId = keys.petId;
-    if ((petId ?? 'novo') !== this.shownFor()) {
+    if ((petId ?? 'new') !== this.shownFor()) {
       this.resetTabs();
-      this.shownFor(petId ?? 'novo');
+      this.shownFor(petId ?? 'new');
       this.scope.petId = petId;
       const row = petId !== undefined && keys.pet?.id === petId ? keys.pet : undefined;
       this.pet(row);
@@ -97,14 +97,14 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     }
 
     parentSlot(this.scope);
-    await this.activate(petId === undefined ? 'dados' : keys.recordTab, keys);
+    await this.activate(petId === undefined ? 'data' : keys.recordTab, keys);
     return true;
   }
 
   override publishParameters(intent: FlipIntent): void {
     const keys = this.mount.keys(this.app, intent);
     keys.petId = this.scope.petId;
-    keys.recordTab = this.scope.isNew ? 'resumo' : this.scope.recordTab;
+    keys.recordTab = this.scope.isNew ? 'summary' : this.scope.recordTab;
     this.tabs().get(this.scope.recordTab)?.publishParameters(keys);
   }
 
@@ -126,7 +126,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     this.scope.petId = row.id;
     this.showPet(row);
     await this.context().host?.petSaved(row);
-    await this.activate('fotos', this.stateKeys());
+    await this.activate('photos', this.stateKeys());
     this.updateHistory(); // a identidade mudou: o pet entrou no endereço (regra 7)
   }
 
@@ -138,7 +138,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
 
   /** A carteira de vacinas foi salva: o resumo (próxima dose, aviso de vencida) segue. */
   vaccinesSaved(petId: number, list: Vaccine[]): void {
-    const summary = this.tabs().get('resumo');
+    const summary = this.tabs().get('summary');
     if (summary instanceof PetSummaryTabPresenter) summary.vaccinesChanged(petId, list);
   }
 
@@ -150,7 +150,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     this.scope.petId = petId;
     this.pet(undefined);
     this.showHeader(undefined);
-    await this.activate('resumo', this.stateKeys());
+    await this.activate('summary', this.stateKeys());
     this.updateHistory();
     await this.reload();
   }
@@ -208,17 +208,17 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
 
   private createTab(tab: PetRecordTab): PetRecordTabPresenter {
     switch (tab) {
-      case 'dados':
+      case 'data':
         return new PetDataTabPresenter(this);
-      case 'vacinas':
+      case 'vaccines':
         return new PetVaccinesTabPresenter(this);
-      case 'prontuario':
+      case 'medical_notes':
         return new PetNotesTabPresenter(this);
       case 'weight':
         return new PetWeightTabPresenter(this);
-      case 'genealogia':
+      case 'pedigree':
         return new PetPedigreeTabPresenter(this);
-      case 'fotos':
+      case 'photos':
         return new PetPhotosTabPresenter(this);
       default:
         return new PetSummaryTabPresenter(this);

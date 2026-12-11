@@ -20,10 +20,10 @@ import './v-product-categories.css';
 
 // funções, e não constantes: o idioma é escolhido depois da importação
 const menu = () => [
-  { code: 'focar', label: t('products.categories.menu.focar') },
-  { code: 'filha', label: t('products.categories.menu.filha') },
-  { code: 'produtos', label: t('products.categories.menu.produtos') },
-  { code: 'excluir', label: t('products.categories.menu.excluir'), danger: true },
+  { code: 'focus', label: t('products.categories.menu.focus') },
+  { code: 'add_child', label: t('products.categories.menu.add_child') },
+  { code: 'products', label: t('products.categories.menu.products') },
+  { code: 'delete', label: t('products.categories.menu.delete'), danger: true },
 ];
 
 /** A tela do modelo de categorias. */
@@ -112,7 +112,7 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
               value={s.graphView}
               onChange={(v) => void s.onGraphView(v as typeof s.graphView)}
             />
-            <Show when={s.graphView === 'tudo'}>
+            <Show when={s.graphView === 'all'}>
               <Button size="sm" onClick={() => setArrangeRequest(arrangeRequest() + 1)}>
                 {t('products.categories.arrange')}
               </Button>
@@ -130,7 +130,7 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
             treeLabel={t('products.categories.contains')}
             selected={conceptOf(s.focus)}
             menu={menu()}
-            onSelect={(id) => void s.onMenu('focar', id)}
+            onSelect={(id) => void s.onMenu('focus', id)}
             onMove={(id, x, y) => s.onMoveConcept(id, x, y)}
             onConnect={(from, to) => void s.onConnect(from, to)}
             onRename={(id, name) => void s.onRename(id, name)}

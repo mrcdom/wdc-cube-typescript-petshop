@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/agenda/atendimento` (Atendimento): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/schedule/visit` (Atendimento): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -23,9 +23,9 @@ const A = {
   row: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/agenda/atendimento`. */
+/** Keys de `/store/schedule/visit`. */
 export class ScheduleVisitKeys extends ScheduleKeys {
-  static override readonly place = ScheduleKeys.place.child('atendimento', async (app: RootPresenter) => {
+  static override readonly place = ScheduleKeys.place.child('visit', async (app: RootPresenter) => {
     const { ScheduleVisitPresenter } = await import('./schedule-visit.presenter');
     return new ScheduleVisitPresenter(app);
   });

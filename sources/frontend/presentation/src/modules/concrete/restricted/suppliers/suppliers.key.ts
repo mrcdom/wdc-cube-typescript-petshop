@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/fornecedores` (Fornecedores): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/suppliers` (Fornecedores): o place e os nomes que ele lê e escreve.
  */
 import { readPage, readText } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -25,9 +25,9 @@ const A = {
   concept: `${PREFIX}c`,
 } as const;
 
-/** Keys de `/loja/fornecedores`. */
+/** Keys de `/store/suppliers`. */
 export class SuppliersKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('fornecedores', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('suppliers', async (app: RootPresenter) => {
     const { SuppliersPresenter } = await import('./suppliers.presenter');
     return new SuppliersPresenter(app);
   });

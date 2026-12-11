@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/configuracoes` (Configurações): seções como filhos dedicados (padrão 9.2), criadas na
+ * Presenter de `/store/settings` (Configurações): seções como filhos dedicados (padrão 9.2), criadas na
  * primeira visita e mantidas vivas (o deck guarda cada uma); a seção ativa é parâmetro do dono. O diálogo de
  * usuário (place filho) avisa a lista depois de gravar (`refreshUsers`).
  */
@@ -44,7 +44,7 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
     // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
     const shell = keys.owner;
     this.shell = shell;
-    if (!shell || !(await shell.allowEntry('configuracoes', intent))) return false;
+    if (!shell || !(await shell.allowEntry('settings', intent))) return false;
     keys.screen = this; // o diálogo de usuário avisa a lista depois de gravar
     if (initialization) {
       this.scope.sections = sectionOptions();
@@ -59,12 +59,12 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
 
   override publishParameters(intent: FlipIntent): void {
     const keys = new SettingsKeys(this.app, intent);
-    keys.section = (SETTINGS_SECTIONS as readonly string[]).includes(this.scope.section) ? (this.scope.section as SettingsSection) : 'unidade';
+    keys.section = (SETTINGS_SECTIONS as readonly string[]).includes(this.scope.section) ? (this.scope.section as SettingsSection) : 'unit';
   }
 
   /** Chamado pelo diálogo de usuário depois de gravar ou excluir. */
   refreshUsers(): void {
-    this.alive().get('usuarios')?.reload();
+    this.alive().get('users')?.reload();
   }
 
   /**

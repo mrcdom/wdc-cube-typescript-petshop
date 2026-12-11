@@ -32,19 +32,19 @@ describe('i18n', () => {
   });
 
   it('o texto, os plurais, a moeda e as datas seguem o idioma', () => {
-    expect(t('sections.estoque')).toBe('Estoque');
+    expect(t('sections.stock')).toBe('Estoque');
     expect(formatAge('2024-01-10', '2026-02-10')).toBe('2 anos');
     expect(formatMoney(123450)).toBe('R$ 1.234,50');
     expect(formatDate('2026-12-04')).toBe('04/12/2026');
 
     I18n.INSTANCE.use('en-US');
-    expect(t('sections.estoque')).toBe('Stock');
+    expect(t('sections.stock')).toBe('Stock');
     expect(formatAge('2025-01-10', '2026-01-10')).toBe('1 year');
     expect(formatMoney(123450)).toBe('R$1,234.50');
     expect(formatDate('2026-12-04')).toBe('12/04/2026');
 
     I18n.INSTANCE.use('it-IT');
-    expect(t('sections.estoque')).toBe('Magazzino');
+    expect(t('sections.stock')).toBe('Magazzino');
     expect(formatAge('2026-01-01', '2026-04-01')).toBe('3 mesi');
     expect(formatDate('2026-12-04')).toBe('04/12/2026');
   });

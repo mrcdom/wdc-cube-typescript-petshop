@@ -77,7 +77,7 @@ describe('modelo de categorias', () => {
 
 describe('grafo de categorias', () => {
   it('sem foco: as de primeiro nível, com atributos', () => {
-    const graph = buildCategoryGraph(MODEL, undefined, 'ramo', new Map());
+    const graph = buildCategoryGraph(MODEL, undefined, 'branch', new Map());
     expect(graph.concepts.map((c) => [c.id, c.x, c.y, c.attributes])).toEqual([
       ['c1', 20, 30, ['Espécie']],
       ['c4', 225, 30, []],
@@ -87,7 +87,7 @@ describe('grafo de categorias', () => {
   });
 
   it('no ramo: mãe, foco, filhas e destinos das relações', () => {
-    const graph = buildCategoryGraph(MODEL, 3, 'ramo', new Map());
+    const graph = buildCategoryGraph(MODEL, 3, 'branch', new Map());
     expect(graph.concepts.map((c) => c.id)).toEqual(['c1', 'c2', 'c3']);
     const focus = graph.concepts.find((c) => c.id === 'c3')!;
     expect([focus.x, focus.y]).toEqual([20, 140]);
@@ -102,19 +102,19 @@ describe('grafo de categorias', () => {
 
   it('catálogo inteiro: posições guardadas e se há todas', () => {
     const some = new Map([['c1', { x: 5, y: 6 }]]);
-    const graph = buildCategoryGraph(MODEL, 1, 'tudo', some);
+    const graph = buildCategoryGraph(MODEL, 1, 'all', some);
     expect(graph.concepts).toHaveLength(4);
     expect(graph.concepts[0]).toMatchObject({ x: 5, y: 6, attributes: ['Espécie'] });
     expect(graph.concepts[1]).toMatchObject({ x: 0, y: 0, attributes: ['Porte'] });
     expect(graph.positioned).toBe(false);
     const all = new Map(MODEL.map((c) => [conceptId(c.id), { x: c.id, y: c.id }]));
-    expect(buildCategoryGraph(MODEL, undefined, 'tudo', all).positioned).toBe(true);
+    expect(buildCategoryGraph(MODEL, undefined, 'all', all).positioned).toBe(true);
   });
 });
 
 describe('preferências do editor de categorias', () => {
   it('vista do grafo', () => {
-    expect([parseGraphView('tudo'), parseGraphView('ramo'), parseGraphView('x'), parseGraphView(null)]).toEqual(['tudo', 'ramo', 'ramo', 'ramo']);
+    expect([parseGraphView('all'), parseGraphView('branch'), parseGraphView('x'), parseGraphView(null)]).toEqual(['all', 'branch', 'branch', 'branch']);
   });
 
   it('posições: lixo fica de fora', () => {

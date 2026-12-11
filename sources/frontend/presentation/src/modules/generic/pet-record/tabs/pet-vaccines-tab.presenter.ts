@@ -27,11 +27,11 @@ interface Draft extends VaccineFields {
 
 /** Situação da próxima dose na data. */
 export function doseStatus(next: string | null, today: string): DoseStatus {
-  if (!next) return 'sem_reforco';
-  if (next < today) return 'vencida';
+  if (!next) return 'no_booster';
+  if (next < today) return 'overdue';
   const soon = new Date(`${today}T12:00:00`);
   soon.setDate(soon.getDate() + SOON_DAYS);
-  return next <= isoOfDate(soon) ? 'proxima' : 'em_dia';
+  return next <= isoOfDate(soon) ? 'due_soon' : 'up_to_date';
 }
 
 const statusLabel = (status: DoseStatus) => t(`pets.vaccines.status.${status}`);

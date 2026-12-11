@@ -25,10 +25,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('agenda', () => {
+describe('schedule', () => {
   it('sem data no endereço, segue o dia novo depois da meia-noite (e os lembretes também)', async () => {
     const server = serve([]);
-    const h = await startPetshop('/loja/agenda', { session: sessionOf() });
+    const h = await startPetshop('/store/schedule', { session: sessionOf() });
     const schedule = screenOf(h) as ScheduleScope;
     expect(schedule.today).toBe('2026-12-04');
     expect(schedule.shownDate).toBe('2026-12-04');
@@ -45,7 +45,7 @@ describe('agenda', () => {
     await h.settle();
     expect(schedule.today).toBe('2026-12-05');
     expect(schedule.shownDate).toBe('2026-12-05');
-    expect(h.history.token).toBe('/loja/agenda');
+    expect(h.history.token).toBe('/store/schedule');
     const asked = server.list.mock.calls.slice(calls).map(([query]) => query);
     expect(asked).toContainEqual(expect.objectContaining({ from: '2026-12-05', to: '2026-12-05' }));
     expect(asked).toContainEqual(expect.objectContaining({ from: '2026-12-05', to: '2026-12-06', statuses: 'scheduled' }));
@@ -55,7 +55,7 @@ describe('agenda', () => {
 
   it('a data escolhida que virou hoje sai do endereço', async () => {
     serve([]);
-    const h = await startPetshop('/loja/agenda?aga=2026-12-05', { session: sessionOf() });
+    const h = await startPetshop('/store/schedule?aga=2026-12-05', { session: sessionOf() });
     const schedule = screenOf(h) as ScheduleScope;
     expect(schedule.shownDate).toBe('2026-12-05');
     advance(15);
@@ -63,13 +63,13 @@ describe('agenda', () => {
     await h.settle();
     expect(schedule.date).toBeUndefined();
     expect(schedule.shownDate).toBe('2026-12-05');
-    expect(h.history.token).toBe('/loja/agenda');
+    expect(h.history.token).toBe('/store/schedule');
     h.release();
   });
 
   it('com o novo agendamento aberto, nada se recarrega sozinho; a volta à agenda relê o relógio', async () => {
     const server = serve([]);
-    const h = await startPetshop('/loja/agenda', { session: sessionOf() });
+    const h = await startPetshop('/store/schedule', { session: sessionOf() });
     const schedule = screenOf(h) as ScheduleScope;
     await schedule.onNew();
     await h.settle();
@@ -86,7 +86,7 @@ describe('agenda', () => {
 
     await wizard.onClose();
     await h.settle();
-    expect(h.history.token).toBe('/loja/agenda');
+    expect(h.history.token).toBe('/store/schedule');
     expect(schedule.shownDate).toBe('2026-12-05');
     expect(server.list.mock.calls.slice(calls).map(([query]) => query)).toContainEqual(expect.objectContaining({ from: '2026-12-05' }));
     h.release();
@@ -94,7 +94,7 @@ describe('agenda', () => {
 
   it('uma tela solta não recebe mais o aviso', async () => {
     const server = serve([]);
-    const h = await startPetshop('/loja/agenda', { session: sessionOf() });
+    const h = await startPetshop('/store/schedule', { session: sessionOf() });
     h.release();
     const calls = server.list.mock.calls.length;
     advance(15);
@@ -107,7 +107,7 @@ describe('agenda', () => {
 describe('cashier', () => {
   it('o caixa de hoje passa ao do dia novo', async () => {
     const list = mockAction(CashRegisterQuery, () => ({ registers: [] }));
-    const h = await startPetshop('/loja/caixa', { session: sessionOf('cashier') });
+    const h = await startPetshop('/store/cash', { session: sessionOf('cashier') });
     const cash = screenOf(h) as CashScope;
     expect(cash.day).toBe('2026-12-04');
     advance(15);
@@ -117,12 +117,12 @@ describe('cashier', () => {
     expect(cash.day).toBe('2026-12-05');
     expect(cash.isToday).toBe(true);
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: { unit: 1, date: '2026-12-05' } }));
-    expect(h.history.token).toBe('/loja/caixa');
+    expect(h.history.token).toBe('/store/cash');
     h.release();
   });
 });
 
-describe('painel', () => {
+describe('dashboard', () => {
   it('recarrega no dia novo', async () => {
     const data: DashboardData = {
       date: '2026-12-04',
@@ -138,7 +138,7 @@ describe('painel', () => {
       alerts: { lowStock: 0, expiring: 0 },
     };
     const load = mockAction(DashboardGet, () => ({ dashboard: data }));
-    const h = await startPetshop('/loja/painel', { session: sessionOf('manager') });
+    const h = await startPetshop('/store/dashboard', { session: sessionOf('manager') });
     expect(load).toHaveBeenCalledTimes(1);
     advance(15);
     h.app.checkDay();

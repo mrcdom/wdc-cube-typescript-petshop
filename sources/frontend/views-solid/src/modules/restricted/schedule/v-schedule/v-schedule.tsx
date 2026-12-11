@@ -12,7 +12,7 @@ import { PX_PER_MIN } from './helpers';
 
 const STATUS_ORDER = ['scheduled', 'confirmed', 'in_progress', 'ready', 'picked_up', 'cancelled'] as const;
 
-const viewLabel = (view: string) => (view === 'semana' ? t('schedule.bar.weekView') : t('schedule.bar.day'));
+const viewLabel = (view: string) => (view === 'week' ? t('schedule.bar.weekView') : t('schedule.bar.day'));
 
 /** A agenda. */
 export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
@@ -23,7 +23,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
     return list;
   };
   const height = () => (s.dayEnd - s.dayStart) * PX_PER_MIN;
-  const week = () => (s.view === 'semana' && s.shownDate ? weekDays(s.shownDate) : []);
+  const week = () => (s.view === 'week' && s.shownDate ? weekDays(s.shownDate) : []);
   const autoScroll = useAutoScroll();
   return (
     <div class="schedule">
@@ -32,7 +32,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
           <Button
             size="sm"
             icon="chevron-left"
-            title={s.view === 'semana' ? t('schedule.bar.prevWeek') : t('schedule.bar.prevDay')}
+            title={s.view === 'week' ? t('schedule.bar.prevWeek') : t('schedule.bar.prevDay')}
             onClick={() => void s.onShift(-1)}
           />
           <Button size="sm" onClick={() => void s.onToday()}>
@@ -41,7 +41,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
           <Button
             size="sm"
             icon="chevron-right"
-            title={s.view === 'semana' ? t('schedule.bar.nextWeek') : t('schedule.bar.nextDay')}
+            title={s.view === 'week' ? t('schedule.bar.nextWeek') : t('schedule.bar.nextDay')}
             onClick={() => void s.onShift(1)}
           />
           <div class="schedule-title">
@@ -106,7 +106,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
         </aside>
 
         <div class="schedule-main">
-          <Show when={s.view === 'dia' && s.lodging.length}>
+          <Show when={s.view === 'day' && s.lodging.length}>
             <div class="lodging" aria-label={t('schedule.lodging.aria')}>
               <span class="lodging-title">{t('schedule.lodging.title')}</span>
               <For each={s.lodging}>
@@ -132,7 +132,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
           >
             <div
               ref={autoScroll}
-              class={['agenda', s.view === 'semana' && 'agenda-week', s.loading && 'agenda-loading']}
+              class={['schedule', s.view === 'week' && 'agenda-week', s.loading && 'agenda-loading']}
               style={{ '--cols': String(Math.max(1, s.columns.length)) }}
             >
               <div class="agenda-head">

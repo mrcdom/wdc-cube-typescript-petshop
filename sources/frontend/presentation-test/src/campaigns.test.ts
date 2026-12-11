@@ -68,10 +68,10 @@ async function start(location: string) {
   return { h, list, get, create, update, remove, audience, screen: () => screenOf(h) as CampaignsScope };
 }
 
-describe('campanhas', () => {
+describe('campaigns', () => {
   it('lista: filtro no endereço, linhas com público em palavras', async () => {
-    const { h, list, screen } = await start('/loja/campanhas?cma=sent');
-    expect(h.history.token).toBe('/loja/campanhas?cma=sent');
+    const { h, list, screen } = await start('/store/campaigns?cma=sent');
+    expect(h.history.token).toBe('/store/campaigns?cma=sent');
     expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { status: 'sent' } }));
     const row = screen().rows[0]!;
     expect(row.title).toBe('Campanha 2');
@@ -79,24 +79,24 @@ describe('campanhas', () => {
     expect(row.recipientsLabel).toBe('1.234 destinatários');
     await screen().onFilter('');
     await h.settle();
-    expect(h.history.token).toBe('/loja/campanhas');
+    expect(h.history.token).toBe('/store/campaigns');
     expect(screen().rows).toHaveLength(2);
     h.release();
   });
 
   it('abrir e fechar o editor não recarrega a lista (a mesma linha)', async () => {
-    const { h, list, screen } = await start('/loja/campanhas');
+    const { h, list, screen } = await start('/store/campaigns');
     const first = screen().rows[0]!;
     await first.onOpen();
     await h.settle();
-    expect(h.history.token).toBe('/loja/campanhas/editor?eda=1');
+    expect(h.history.token).toBe('/store/campaigns/editor?eda=1');
     const editor = h.scope.dialog as CampaignEditorScope;
     expect(editor).toBeInstanceOf(CampaignEditorScope);
     expect(editor.subject).toBe('Campanha 1');
     expect(editor.speciesIndex).toBe(2); // gatos
     await editor.onClose();
     await h.settle();
-    expect(h.history.token).toBe('/loja/campanhas');
+    expect(h.history.token).toBe('/store/campaigns');
     expect(h.scope.dialog).toBeUndefined();
     expect(screen().rows[0]).toBe(first);
     expect(list).toHaveBeenCalledTimes(1);
@@ -104,21 +104,21 @@ describe('campanhas', () => {
   });
 
   it('link colado no editor: campanha e aba; enviada é só leitura', async () => {
-    const { h, screen } = await start('/loja/campanhas/editor?eda=2&edb=previa');
-    expect(h.history.token).toBe('/loja/campanhas/editor?eda=2&edb=previa');
+    const { h, screen } = await start('/store/campaigns/editor?eda=2&edb=preview');
+    expect(h.history.token).toBe('/store/campaigns/editor?eda=2&edb=preview');
     expect(screen()).toBeInstanceOf(CampaignsScope);
     const editor = h.scope.dialog as CampaignEditorScope;
-    expect(editor.tab).toBe('previa');
+    expect(editor.tab).toBe('preview');
     expect(editor.readOnly).toBe(true);
     expect(editor.previewHtml).toContain('img/banner/2.svg');
-    await editor.onSelectTab('publico');
+    await editor.onSelectTab('audience');
     await h.settle();
-    expect(h.history.token).toBe('/loja/campanhas/editor?eda=2&edb=publico');
+    expect(h.history.token).toBe('/store/campaigns/editor?eda=2&edb=audience');
     h.release();
   });
 
   it('nova campanha: gravar dá id no endereço e avisa a lista', async () => {
-    const { h, list, create, update } = await start('/loja/campanhas/editor');
+    const { h, list, create, update } = await start('/store/campaigns/editor');
     const editor = h.scope.dialog as CampaignEditorScope;
     expect(editor.title).toBe('Nova campanha');
     await editor.onSave();
@@ -134,14 +134,14 @@ describe('campanhas', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ body: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'species=dog;marketing=1', status: 'draft' }) }),
     );
-    expect(h.history.token).toBe('/loja/campanhas/editor?eda=99');
+    expect(h.history.token).toBe('/store/campaigns/editor?eda=99');
     expect(editor.message).toBe('Rascunho salvo.');
     expect(list).toHaveBeenCalledTimes(2);
     h.release();
   });
 
   it('gravar uma campanha existente mantém o banner dela', async () => {
-    const { h, update } = await start('/loja/campanhas/editor?eda=1');
+    const { h, update } = await start('/store/campaigns/editor?eda=1');
     const editor = h.scope.dialog as CampaignEditorScope;
     editor.onSyncSubject('Campanha 1 revista');
     await editor.onSave();
@@ -154,7 +154,7 @@ describe('campanhas', () => {
   });
 
   it('público: calcular mostra total e amostra; teste para os marcados', async () => {
-    const { h, audience } = await start('/loja/campanhas/editor?eda=1&edb=publico');
+    const { h, audience } = await start('/store/campaigns/editor?eda=1&edb=audience');
     const editor = h.scope.dialog as CampaignEditorScope;
     await editor.onCalculate();
     await h.settle();
@@ -169,7 +169,7 @@ describe('campanhas', () => {
   });
 
   it('excluir pede confirmação, avisa a lista e fecha', async () => {
-    const { h, list, remove } = await start('/loja/campanhas/editor?eda=1');
+    const { h, list, remove } = await start('/store/campaigns/editor?eda=1');
     const editor = h.scope.dialog as CampaignEditorScope;
     await editor.onAskDelete();
     await h.settle();
@@ -177,7 +177,7 @@ describe('campanhas', () => {
     await editor.onDelete();
     await h.settle();
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));
-    expect(h.history.token).toBe('/loja/campanhas');
+    expect(h.history.token).toBe('/store/campaigns');
     expect(h.scope.dialog).toBeUndefined();
     expect(list).toHaveBeenCalledTimes(2);
     h.release();

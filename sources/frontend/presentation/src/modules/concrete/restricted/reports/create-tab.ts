@@ -16,19 +16,19 @@ import { UnitsTab } from './units-tab.presenter';
 /** Cria a aba. */
 export function createTab(tab: ReportTab, owner: ReportsPresenter): ReportTabPresenter {
   switch (tab) {
-    case 'vendas':
+    case 'sales':
       return new SalesTab(owner);
-    case 'unidades':
+    case 'units':
       return new UnitsTab(owner);
-    case 'servicos':
+    case 'services':
       return new ServicesTab(owner);
     case 'catalog':
-    case 'estoque':
+    case 'stock':
     case 'pets':
       return new TreeTab(owner, tab);
     case 'referrals':
       return new ReferralsTab(owner);
-    case 'cesta':
+    case 'basket':
       return new BasketTab(owner);
   }
 }

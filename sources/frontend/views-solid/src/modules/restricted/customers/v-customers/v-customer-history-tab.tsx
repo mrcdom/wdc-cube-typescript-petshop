@@ -14,10 +14,10 @@ const eventColumns = (): GridColumn<CustomerEventScope>[] => [
     id: 'tipo',
     header: t('customers.history.columns.kind'),
     width: '120px',
-    cell: (e) => <strong class={e.kind === 'compra' ? 'tone-info' : 'tone-ok'}>{e.kindLabel}</strong>,
+    cell: (e) => <strong class={e.kind === 'purchase' ? 'tone-info' : 'tone-ok'}>{e.kindLabel}</strong>,
   },
   { id: 'descricao', header: t('customers.history.columns.description'), width: 'minmax(240px, 3fr)', cell: (e) => <span>{e.description}</span> },
-  { id: 'situacao', header: t('customers.history.columns.situation'), width: '120px', cell: (e) => e.statusLabel },
+  { id: 'situation', header: t('customers.history.columns.situation'), width: '120px', cell: (e) => e.statusLabel },
   { id: 'valor', header: t('customers.history.columns.amount'), align: 'right', width: '120px', cell: (e) => e.amountLabel },
 ];
 

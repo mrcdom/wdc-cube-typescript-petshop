@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/pdv/pagamento` (Pagamento): forma, parcelas, troco e a autorização em andamento.
+ * Scope de `/store/pos/payment` (Pagamento): forma, parcelas, troco e a autorização em andamento.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, PAYMENT_METHODS, type PaymentMethod } from '../../../../../domain/index';
@@ -15,7 +15,7 @@ export const MAX_INSTALLMENTS = 12;
 /** Menor parcela aceita, em centavos (R$ 10,00). */
 export const MIN_INSTALLMENT = 1000;
 
-/** Diálogo de pagamento (`/loja/pdv/pagamento`). */
+/** Diálogo de pagamento (`/store/pos/payment`). */
 @Observable
 export class PosPaymentScope extends Scope {
   @observe() title = t('pos.payment.title');

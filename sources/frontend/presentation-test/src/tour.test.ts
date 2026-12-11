@@ -13,17 +13,17 @@ afterEach(() => {
 });
 describe('tour', () => {
   it('página no endereço (parâmetro da casca); avançar sem flip', async () => {
-    const h = await startPetshop('/loja/painel?ljc=5', { session: sessionOf('manager') });
+    const h = await startPetshop('/store/dashboard?ljc=5', { session: sessionOf('manager') });
     const tour = h.scope.dialog as TourScope;
     expect(tour.page).toBe(5);
     expect(tour.pages).toHaveLength(6);
     await tour.onPage(6);
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel?ljc=6');
+    expect(h.history.token).toBe('/store/dashboard?ljc=6');
     expect(tour.isLast).toBe(true);
     await tour.onPage(9);
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel?ljc=6');
+    expect(h.history.token).toBe('/store/dashboard?ljc=6');
     h.release();
   });
 });

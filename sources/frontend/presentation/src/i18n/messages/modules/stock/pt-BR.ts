@@ -6,7 +6,7 @@
 export const pt = {
   title: 'Estoque',
   unit: 'Unidade {name}',
-  groupings: { categoria: 'Categoria', fornecedor: 'Fornecedor' },
+  groupings: { category: 'Categoria', supplier: 'Fornecedor' },
   noGrouping: 'Sem agrupar',
   loadFailed: 'Não foi possível carregar o estoque.',
   products: '{count, plural, =1 {1 produto} other {{qty} produtos}}',

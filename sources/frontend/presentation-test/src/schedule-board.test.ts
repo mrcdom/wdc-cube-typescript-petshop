@@ -57,7 +57,7 @@ describe('cálculos da grade', () => {
       professionalId: 11,
       kind: 'bath',
     });
-    const week = scheduleQueryOf('2026-12-04', 'semana', 1, undefined, undefined);
+    const week = scheduleQueryOf('2026-12-04', 'week', 1, undefined, undefined);
     expect([week.from, week.to]).toEqual(['2026-11-30', '2026-12-06']);
     expect(loadSignatureOf(week, '2026-12-01')).not.toBe(loadSignatureOf(week, '2026-12-02'));
   });
@@ -115,7 +115,7 @@ describe('cálculos da grade', () => {
 });
 
 describe('montagem da grade', () => {
-  const loaded = (view: 'semana' | undefined): ScheduleLoaded => ({
+  const loaded = (view: 'week' | undefined): ScheduleLoaded => ({
     query: scheduleQueryOf(DAY, view, 1, undefined, undefined),
     refs: { units: UNITS, users: USERS, categories: CATEGORIES },
     visits: [
@@ -139,7 +139,7 @@ describe('montagem da grade', () => {
   });
 
   it('semana: sete dias, hoje marcado e os hóspedes no subtítulo', () => {
-    const board = boardOf(loaded('semana'), 'semana', DAY, undefined);
+    const board = boardOf(loaded('week'), 'week', DAY, undefined);
     expect(board.columns).toHaveLength(7);
     const today = board.columns.find((c) => c.today)!;
     expect(today.identity).toBe(`d${DAY}`);

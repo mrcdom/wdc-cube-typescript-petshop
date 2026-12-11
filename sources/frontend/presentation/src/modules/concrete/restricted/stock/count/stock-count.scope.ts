@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/estoque/inventario`: a contagem de uma categoria (com as descendentes), editada na
+ * Scope de `/store/stock/count`: a contagem de uma categoria (com as descendentes), editada na
  * grade célula a célula, a divergência de cada produto e o resumo antes de aplicar os ajustes.
  */
 import { t } from '../../../../../i18n/i18n';

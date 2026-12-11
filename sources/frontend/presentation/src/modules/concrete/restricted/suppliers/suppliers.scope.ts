@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope do conceito `/loja/fornecedores`: vazio (o conceito não desenha).
+ * Scope do conceito `/store/suppliers`: vazio (o conceito não desenha).
  */
 import { Observable, Scope } from 'wdc-cube';
 

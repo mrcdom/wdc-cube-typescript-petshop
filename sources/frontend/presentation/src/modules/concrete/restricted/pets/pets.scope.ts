@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope do conceito `/loja/pets`: vazio (o conceito não desenha).
+ * Scope do conceito `/store/pets`: vazio (o conceito não desenha).
  */
 import { Observable, Scope } from 'wdc-cube';
 

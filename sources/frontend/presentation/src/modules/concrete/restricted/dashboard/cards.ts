@@ -7,30 +7,30 @@ import { t } from '../../../../i18n/i18n';
 import type { Period } from '../../../../components/period-picker/period';
 
 /** Ids dos cartões, na ordem do menu "Adicionar cartão". */
-export const CARD_IDS = ['agenda', 'vendas', 'metas', 'campanhas', 'produtos', 'alertas'] as const;
+export const CARD_IDS = ['schedule', 'sales', 'goals', 'campaigns', 'products', 'alerts'] as const;
 
 /** Cartão do painel. */
 export type CardId = (typeof CARD_IDS)[number];
 
 /** Nome de cada cartão. */
 export const CARD_LABELS: Record<CardId, string> = {
-  get agenda() {
-    return t('dashboard.cards.agenda');
+  get schedule() {
+    return t('dashboard.cards.schedule');
   },
-  get vendas() {
-    return t('dashboard.cards.vendas');
+  get sales() {
+    return t('dashboard.cards.sales');
   },
-  get metas() {
-    return t('dashboard.cards.metas');
+  get goals() {
+    return t('dashboard.cards.goals');
   },
-  get campanhas() {
-    return t('dashboard.cards.campanhas');
+  get campaigns() {
+    return t('dashboard.cards.campaigns');
   },
-  get produtos() {
-    return t('dashboard.cards.produtos');
+  get products() {
+    return t('dashboard.cards.products');
   },
-  get alertas() {
-    return t('dashboard.cards.alertas');
+  get alerts() {
+    return t('dashboard.cards.alerts');
   },
 };
 

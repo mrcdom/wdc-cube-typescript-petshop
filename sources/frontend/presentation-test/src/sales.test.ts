@@ -14,10 +14,10 @@ afterEach(() => vi.restoreAllMocks());
 describe('vendas: a lista', () => {
   it('a frio: filtros, página e ordem do endereço vão à API; o endereço volta igual', async () => {
     const list = mockList(() => pageOf([summary(1)], 1, 40));
-    const h = await start('/loja/vendas?vda=month&vdb=2&vdc=pix&vdd=2&vde=total:desc');
+    const h = await start('/store/sales?vda=month&vdb=2&vdc=pix&vdd=2&vde=total:desc');
     const sales = screenOf(h) as SalesScope;
     expect(sales).toBeInstanceOf(SalesScope);
-    expect(h.history.token).toBe('/loja/vendas?vda=month&vdb=2&vdc=pix&vdd=2&vde=total:desc');
+    expect(h.history.token).toBe('/store/sales?vda=month&vdb=2&vdc=pix&vdd=2&vde=total:desc');
     expect(list).toHaveBeenCalledWith({ unitId: 1, period: 'month', sellerId: 2, method: 'pix', page: 1, size: 25, sort: [{ field: 'total', desc: true }] });
     expect(sales.rows[0]).toMatchObject({ id: 1, atLabel: '03/12/2026 14:05', methodsLabel: 'Pix', statusLabel: 'Paga' });
     expect(sales.summaryLabel).toBe('40 vendas · R$ 123,45 recebidos');
@@ -30,36 +30,36 @@ describe('vendas: a lista', () => {
 
   it('o endereço é entrada de fora: período e ordem desconhecidos somem', async () => {
     const list = mockList();
-    const h = await start('/loja/vendas?vda=ano&vde=senha:asc,total:cima&vdc=cheque');
-    expect(h.history.token).toBe('/loja/vendas');
+    const h = await start('/store/sales?vda=ano&vde=senha:asc,total:cima&vdc=cheque');
+    expect(h.history.token).toBe('/store/sales');
     expect(list).toHaveBeenCalledWith(expect.objectContaining({ period: '7d', sort: [], method: undefined, page: 0 }));
     h.release();
   });
 
   it('a página além da última: a API devolve a última e o endereço acompanha', async () => {
     mockList((query) => pageOf([summary(1)], Math.min(query.page, 2), 60));
-    const h = await start('/loja/vendas?vdd=9');
-    expect(h.history.token).toBe('/loja/vendas?vdd=3');
+    const h = await start('/store/sales?vdd=9');
+    expect(h.history.token).toBe('/store/sales?vdd=3');
     expect((screenOf(h) as SalesScope).page).toBe(3);
     h.release();
   });
 
   it('filtro e ordem mudam o endereço (mesmo place); a ordem padrão fica fora dele', async () => {
     const list = mockList((query) => pageOf([summary(1)], query.page, 100));
-    const h = await start('/loja/vendas?vdd=3');
+    const h = await start('/store/sales?vdd=3');
     const sales = screenOf(h) as SalesScope;
 
     await sales.onSelectMethod(4); // crédito
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credit');
+    expect(h.history.token).toBe('/store/sales?vdc=credit');
 
     await sales.onGridRequest({ sort: [{ field: 'customerName', desc: false }], page: 1 });
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credit&vde=customerName:asc');
+    expect(h.history.token).toBe('/store/sales?vdc=credit&vde=customerName:asc');
 
     await sales.onSelectPage(2);
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credit&vdd=2&vde=customerName:asc');
+    expect(h.history.token).toBe('/store/sales?vdc=credit&vdd=2&vde=customerName:asc');
 
     // coluna que não ordena é descartada; a ordem padrão volta a ficar fora do endereço
     await sales.onGridRequest({
@@ -70,23 +70,23 @@ describe('vendas: a lista', () => {
       page: 2,
     });
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vdc=credit');
+    expect(h.history.token).toBe('/store/sales?vdc=credit');
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ sort: [], page: 0, method: 'credit' }));
 
     await sales.periodPicker!.onPick('today');
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vda=today&vdc=credit');
+    expect(h.history.token).toBe('/store/sales?vda=today&vdc=credit');
     h.release();
   });
 
   it('voltar e avançar refazem a lista de cada endereço', async () => {
     const list = mockList();
-    const h = await start('/loja/vendas');
-    h.history.navigate('/loja/vendas?vda=30d');
+    const h = await start('/store/sales');
+    h.history.navigate('/store/sales?vda=30d');
     await h.settle();
     expect((screenOf(h) as SalesScope).period).toBe('30d');
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ period: '30d' }));
-    h.history.navigate('/loja/vendas');
+    h.history.navigate('/store/sales');
     await h.settle();
     expect((screenOf(h) as SalesScope).period).toBe('7d');
     expect(list).toHaveBeenCalledTimes(3);
@@ -97,24 +97,24 @@ describe('vendas: a lista', () => {
 describe('vendas: o filtro de vendedor', () => {
   it('vendedor do endereço que não vende na unidade: o filtro sai, e a lista e o endereço acompanham', async () => {
     const list = mockList();
-    const h = await start('/loja/vendas?vda=30d&vdb=5&vdd=2'); // 5 é veterinária
+    const h = await start('/store/sales?vda=30d&vdb=5&vdd=2'); // 5 é veterinária
     const sales = screenOf(h) as SalesScope;
     expect(sales.seller).toBeUndefined();
     expect(sales.sellerIndex).toBe(0);
-    expect(h.history.token).toBe('/loja/vendas?vda=30d');
+    expect(h.history.token).toBe('/store/sales?vda=30d');
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ period: '30d', sellerId: undefined, page: 0 }));
     h.release();
   });
 
   it('a casca troca a unidade: o vendedor da unidade antiga sai do filtro', async () => {
     const list = mockList();
-    const h = await start('/loja/vendas?vdb=2');
+    const h = await start('/store/sales?vdb=2');
     await (h.scope.body as RestrictedScope).onSelectUnit(2);
     await h.settle();
     const sales = screenOf(h) as SalesScope;
     expect(sales.sellerOptions).toEqual(['Todos os vendedores', 'Edu Reis']);
     expect(sales.seller).toBeUndefined();
-    expect(h.history.token).toBe('/loja/vendas?lja=2');
+    expect(h.history.token).toBe('/store/sales?lja=2');
     expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ unitId: 2, sellerId: undefined }));
     h.release();
   });
@@ -123,13 +123,13 @@ describe('vendas: o filtro de vendedor', () => {
 describe('vendas: Voltar no meio da carga', () => {
   it('a resposta da carga abandonada não cobre a lista do endereço', async () => {
     mockList((query) => pageOf([summary(query.period === '30d' ? 30 : 7)]));
-    const h = await start('/loja/vendas');
+    const h = await start('/store/sales');
     const sales = screenOf(h) as SalesScope;
     const held = holdAction(SaleQuery);
-    h.history.navigate('/loja/vendas?vda=30d');
+    h.history.navigate('/store/sales?vda=30d');
     await h.settle();
     expect(sales.loading).toBe(true);
-    h.history.navigate('/loja/vendas'); // a lista de 7 dias está em mãos: nada a buscar
+    h.history.navigate('/store/sales'); // a lista de 7 dias está em mãos: nada a buscar
     await h.settle();
     held.releaseAll();
     await h.settle();
@@ -165,7 +165,7 @@ describe('vendas: exportação CSV', () => {
     const rows = mockAction(SaleExport, () => ({ rows: { items: [summary(1), summary(2)], total: 2, sum: 24690 } }));
     const saved: { name: string; content: Blob }[] = [];
     FileSaver.INSTANCE.install((name, content) => saved.push({ name, content }));
-    const h = await start('/loja/vendas?vda=today&vdc=pix&vde=total:asc&vdd=2');
+    const h = await start('/store/sales?vda=today&vdc=pix&vde=total:asc&vdd=2');
     const sales = screenOf(h) as SalesScope;
     await sales.onExportCsv();
     await h.settle();

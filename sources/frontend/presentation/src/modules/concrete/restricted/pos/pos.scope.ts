@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/pdv` (PDV): o carrinho (rascunho no servidor), a busca, os atalhos e o cliente.
+ * Scope de `/store/pos` (PDV): o carrinho (rascunho no servidor), a busca, os atalhos e o cliente.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, SIZES, type AnimalSize } from '../../../../domain/index';
@@ -10,10 +10,10 @@ import type { CustomerPickerScope } from '../../../../components/index';
 import type { SaleItemLine } from '../sales/sale-lines';
 import type { SearchHit, ShortcutLine } from './pos-lines';
 
-/** Tela do PDV (`/loja/pdv`). */
+/** Tela do PDV (`/store/pos`). */
 @Observable
 export class PosScope extends Scope {
-  @observe() title = t('sections.pdv');
+  @observe() title = t('sections.pos');
   /** Venda em rascunho (do endereço); sem ela, o carrinho está vazio e nada existe no servidor. */
   @observe() sale?: number;
   @observe() loading = false;

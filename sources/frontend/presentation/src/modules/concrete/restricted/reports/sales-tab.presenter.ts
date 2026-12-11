@@ -68,7 +68,7 @@ export class SalesTab extends ReportTabPresenter<SalesReportScope> {
   }
 
   private refillSellers(): void {
-    const byCount = this.scope.metric === 'vendas';
+    const byCount = this.scope.metric === 'sales';
     this.scope.sellers = this.sellersRaw
       .map((row) => ({
         label: row.seller,

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/agenda/novo` (Novo agendamento): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/schedule/new` (Novo agendamento): o place e os nomes que ele lê e escreve.
  */
 import { readId, readIds, readIsoDate, readIsoDateTime, readStep, writeList } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -31,9 +31,9 @@ const P = {
 /** Passos do assistente: tutor, pet, serviços, horário, confirmação. */
 export const NEW_VISIT_STEPS = 5;
 
-/** Keys de `/loja/agenda/novo`. */
+/** Keys de `/store/schedule/new`. */
 export class ScheduleNewKeys extends ScheduleKeys {
-  static override readonly place = ScheduleKeys.place.child('novo', async (app: RootPresenter) => {
+  static override readonly place = ScheduleKeys.place.child('new', async (app: RootPresenter) => {
     const { ScheduleNewPresenter } = await import('./schedule-new.presenter');
     return new ScheduleNewPresenter(app);
   });

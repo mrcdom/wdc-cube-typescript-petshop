@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/caixa/fechamento` (Fechamento do caixa): assistente contagem → conferência →
+ * Scope de `/store/cash/closing` (Fechamento do caixa): assistente contagem → conferência →
  * divergência → confirmação.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -52,7 +52,7 @@ export function closingSteps(): string[] {
 /** Quantos passos o assistente tem. */
 export const CLOSING_STEP_COUNT = 4;
 
-/** Diálogo de fechamento (`/loja/caixa/fechamento`). */
+/** Diálogo de fechamento (`/store/cash/closing`). */
 @Observable
 export class CashClosingScope extends Scope {
   @observe() title = t('cash.closing.title');

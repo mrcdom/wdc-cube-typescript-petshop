@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/estoque/inventario`: conta os produtos de uma categoria (a categoria é
+ * Presenter de `/store/stock/count`: conta os produtos de uma categoria (a categoria é
  * parâmetro do endereço; o que foi contado é rascunho, descartado no F5), aplica os ajustes das
  * divergências e avisa a tela de estoque (`refresh`).
  */

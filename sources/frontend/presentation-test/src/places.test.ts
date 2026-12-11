@@ -41,45 +41,45 @@ type ScopeClass = abstract new (...args: never[]) => Scope;
 
 /** [endereço, tela no corpo da casca, diálogo (ou undefined)]. */
 const CASES: [string, ScopeClass, ScopeClass | undefined][] = [
-  ['/loja/painel?pna=month&pnb=agenda,vendas', DashboardScope, undefined],
-  ['/loja/agenda?aga=2026-12-04&agb=semana&agc=3&agd=bath', ScheduleScope, undefined],
+  ['/store/dashboard?pna=month&pnb=schedule,sales', DashboardScope, undefined],
+  ['/store/schedule?aga=2026-12-04&agb=week&agc=3&agd=bath', ScheduleScope, undefined],
   // o assistente não agenda no passado: o início é sempre uma data futura
-  [`/loja/agenda/novo?ana=2&anb=10&anc=20&and=1,2&ane=${DAY}T09:30`, ScheduleScope, ScheduleNewScope],
-  ['/loja/agenda/atendimento?ata=5', ScheduleScope, ScheduleVisitScope],
-  ['/loja/tutores/lista?cla=ana&clb=3&clc=nome:asc&cld=ativos', CustomerListScope, undefined],
-  ['/loja/tutores/lista/novo', CustomerListScope, CustomerNewScope],
-  ['/loja/tutores/ficha?cfa=7&cfb=pets', CustomerDetailScope, undefined],
-  ['/loja/tutores/ficha/excluir?cfa=7', CustomerDetailScope, CustomerDeleteScope],
-  ['/loja/pets/lista?pea=rex&peb=dog&pec=L&ped=2&pee=grade', PetListScope, undefined],
-  ['/loja/pets/ficha?pfa=12&pfb=vacinas', PetRecordScope, undefined],
-  ['/loja/servicos?sva=bath', ServicesScope, undefined],
-  ['/loja/servicos/novo', ServicesScope, ServiceNewScope],
-  ['/loja/produtos/lista?pra=racao&prb=2&prc=gatos,filhote&prd=10..99.9&pre=low&prf=2&prg=50&prh=price:desc', ProductListScope, undefined],
-  ['/loja/produtos/lista/importar', ProductListScope, ProductImportScope],
-  ['/loja/produtos/ficha?pda=33&pdb=estoque', ProductDetailScope, undefined],
-  ['/loja/produtos/categorias?pca=4', ProductCategoriesScope, undefined],
-  ['/loja/estoque?esa=fornecedor&esb=1', StockScope, undefined],
-  ['/loja/estoque/movimento?ema=33&emb=out', StockScope, StockMovementScope],
-  ['/loja/estoque/inventario?eia=4', StockScope, StockCountScope],
-  ['/loja/pdv?pva=15', PosScope, undefined],
-  ['/loja/pdv/pagamento?pva=15&pga=pix', PosScope, PosPaymentScope],
-  ['/loja/pdv/recibo?pza=15', PosScope, PosReceiptScope],
-  ['/loja/vendas?vda=month&vdb=2&vdc=credit&vdd=2&vde=total:desc', SalesScope, undefined],
-  ['/loja/vendas/detalhe?vta=15', SalesScope, SaleDetailScope],
-  ['/loja/caixa?cxa=2026-12-04', CashScope, undefined],
-  ['/loja/caixa/fechamento?cza=3', CashScope, CashClosingScope],
-  ['/loja/caixa/sangria', CashScope, CashWithdrawalScope],
-  ['/loja/fornecedores/lista?foa=pet&fob=2', SupplierListScope, undefined],
-  ['/loja/fornecedores/ficha?ffa=8', SupplierDetailScope, undefined],
-  ['/loja/fornecedores/ficha/pedido?ffa=8&fpa=5', SupplierDetailScope, SupplierOrderScope],
-  ['/loja/campanhas?cma=draft', CampaignsScope, undefined],
-  ['/loja/campanhas/editor?eda=3&edb=publico', CampaignsScope, CampaignEditorScope],
+  [`/store/schedule/new?ana=2&anb=10&anc=20&and=1,2&ane=${DAY}T09:30`, ScheduleScope, ScheduleNewScope],
+  ['/store/schedule/visit?ata=5', ScheduleScope, ScheduleVisitScope],
+  ['/store/customers/list?cla=ana&clb=3&clc=name:asc&cld=active', CustomerListScope, undefined],
+  ['/store/customers/list/new', CustomerListScope, CustomerNewScope],
+  ['/store/customers/detail?cfa=7&cfb=pets', CustomerDetailScope, undefined],
+  ['/store/customers/detail/delete?cfa=7', CustomerDetailScope, CustomerDeleteScope],
+  ['/store/pets/list?pea=rex&peb=dog&pec=L&ped=2&pee=grid', PetListScope, undefined],
+  ['/store/pets/detail?pfa=12&pfb=vaccines', PetRecordScope, undefined],
+  ['/store/services?sva=bath', ServicesScope, undefined],
+  ['/store/services/new', ServicesScope, ServiceNewScope],
+  ['/store/products/list?pra=racao&prb=2&prc=gatos,filhote&prd=10..99.9&pre=low&prf=2&prg=50&prh=price:desc', ProductListScope, undefined],
+  ['/store/products/list/import', ProductListScope, ProductImportScope],
+  ['/store/products/detail?pda=33&pdb=stock', ProductDetailScope, undefined],
+  ['/store/products/categories?pca=4', ProductCategoriesScope, undefined],
+  ['/store/stock?esa=supplier&esb=1', StockScope, undefined],
+  ['/store/stock/movement?ema=33&emb=out', StockScope, StockMovementScope],
+  ['/store/stock/count?eia=4', StockScope, StockCountScope],
+  ['/store/pos?pva=15', PosScope, undefined],
+  ['/store/pos/payment?pva=15&pga=pix', PosScope, PosPaymentScope],
+  ['/store/pos/receipt?pza=15', PosScope, PosReceiptScope],
+  ['/store/sales?vda=month&vdb=2&vdc=credit&vdd=2&vde=total:desc', SalesScope, undefined],
+  ['/store/sales/detail?vta=15', SalesScope, SaleDetailScope],
+  ['/store/cash?cxa=2026-12-04', CashScope, undefined],
+  ['/store/cash/closing?cza=3', CashScope, CashClosingScope],
+  ['/store/cash/withdrawal', CashScope, CashWithdrawalScope],
+  ['/store/suppliers/list?foa=pet&fob=2', SupplierListScope, undefined],
+  ['/store/suppliers/detail?ffa=8', SupplierDetailScope, undefined],
+  ['/store/suppliers/detail/order?ffa=8&fpa=5', SupplierDetailScope, SupplierOrderScope],
+  ['/store/campaigns?cma=draft', CampaignsScope, undefined],
+  ['/store/campaigns/editor?eda=3&edb=audience', CampaignsScope, CampaignEditorScope],
   // os padrões (aba vendas, métrica receita) ficam fora do endereço; cada aba publica só o seu
-  ['/loja/relatorios?reb=month&rec=vendas', ReportsScope, undefined],
-  ['/loja/relatorios?rea=unidades&reb=7d&red=tutores', ReportsScope, undefined],
-  ['/loja/racas?rca=9', BreedsScope, undefined],
-  ['/loja/configuracoes?cga=usuarios', SettingsScope, undefined],
-  ['/loja/configuracoes/usuario?usa=3', SettingsScope, SettingsUserScope],
+  ['/store/reports?reb=month&rec=sales', ReportsScope, undefined],
+  ['/store/reports?rea=units&reb=7d&red=customers', ReportsScope, undefined],
+  ['/store/breeds?rca=9', BreedsScope, undefined],
+  ['/store/settings?cga=users', SettingsScope, undefined],
+  ['/store/settings/user?usa=3', SettingsScope, SettingsUserScope],
 ];
 
 async function start(location: string): Promise<Harness> {
@@ -103,8 +103,8 @@ describe('partida a frio em cada place', () => {
   });
 
   it('a ficha do pet sob a ficha do tutor desenha-se dentro da ficha', async () => {
-    const h = await start('/loja/tutores/ficha/pet?cfa=7&cpa=12&cpb=vacinas');
-    expect(h.history.token).toBe('/loja/tutores/ficha/pet?cfa=7&cpa=12&cpb=vacinas');
+    const h = await start('/store/customers/detail/pet?cfa=7&cpa=12&cpb=vaccines');
+    expect(h.history.token).toBe('/store/customers/detail/pet?cfa=7&cpa=12&cpb=vaccines');
     const detail = screenOf(h) as CustomerDetailScope;
     expect(detail).toBeInstanceOf(CustomerDetailScope);
     const record = detail.child as PetRecordScope;
@@ -115,7 +115,7 @@ describe('partida a frio em cada place', () => {
     await record.onBack();
     await h.settle();
     // de volta à ficha, na aba de onde se abre um pet
-    expect(h.history.token).toBe('/loja/tutores/ficha?cfa=7&cfb=pets');
+    expect(h.history.token).toBe('/store/customers/detail?cfa=7&cfb=pets');
     expect(detail.child).toBeUndefined();
     h.release();
   });
@@ -128,17 +128,17 @@ describe('partida a frio em cada place', () => {
       removeItem: (key: string) => void stored.delete(key),
     });
     try {
-      const h = await start('/loja/painel');
+      const h = await start('/store/dashboard');
       const shell = h.scope.body as RestrictedScope;
       expect(shell.menuExpanded).toBe(true);
       await shell.onToggleMenu();
       await h.settle();
       expect(shell.menuExpanded).toBe(false);
       expect(stored.get('petshop:menu')).toBe('collapsed');
-      expect(h.history.token).toBe('/loja/painel');
+      expect(h.history.token).toBe('/store/dashboard');
       h.release();
       // uma casca nova (F5, outro login) abre recolhida
-      const again = await start('/loja/painel');
+      const again = await start('/store/dashboard');
       expect((again.scope.body as RestrictedScope).menuExpanded).toBe(false);
       await (again.scope.body as RestrictedScope).onToggleMenu();
       expect(stored.has('petshop:menu')).toBe(false);
@@ -149,18 +149,18 @@ describe('partida a frio em cada place', () => {
   });
 
   it('o tour é um diálogo da casca sobre a tela atual; fechar deixa a tela como estava', async () => {
-    const h = await start('/loja/painel');
+    const h = await start('/store/dashboard');
     const panel = screenOf(h);
     expect(panel).toBeDefined();
     await (h.scope.body as RestrictedScope).onOpenTour();
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel?ljc=1');
+    expect(h.history.token).toBe('/store/dashboard?ljc=1');
     expect(h.scope.dialog).toBeInstanceOf(TourScope);
     // a tela de trás é a mesma, viva
     expect(screenOf(h)).toBe(panel);
     await (h.scope.dialog as TourScope).onClose();
     await h.settle();
-    expect(h.history.token).toBe('/loja/painel');
+    expect(h.history.token).toBe('/store/dashboard');
     expect(h.scope.dialog).toBeUndefined();
     expect(screenOf(h)).toBe(panel);
     h.release();
@@ -169,14 +169,14 @@ describe('partida a frio em cada place', () => {
 
 describe('o endereço é entrada de fora', () => {
   it.each([
-    ['/loja/agenda?aga=2026-02-31&agb=month&agc=-3&agd=BANHO!', '/loja/agenda'],
-    ['/loja/tutores/lista?clb=0&clc=nome:cima,x', '/loja/tutores/lista'],
-    ['/loja/tutores/lista?clb=123456', '/loja/tutores/lista?clb=10000'],
-    ['/loja/tutores/lista?clb=999999999', '/loja/tutores/lista'],
-    ['/loja/produtos/lista?prd=9..1&prg=30&prc=a,a,B', '/loja/produtos/lista?prc=a'],
+    ['/store/schedule?aga=2026-02-31&agb=month&agc=-3&agd=BANHO!', '/store/schedule'],
+    ['/store/customers/list?clb=0&clc=name:cima,x', '/store/customers/list'],
+    ['/store/customers/list?clb=123456', '/store/customers/list?clb=10000'],
+    ['/store/customers/list?clb=999999999', '/store/customers/list'],
+    ['/store/products/list?prd=9..1&prg=30&prc=a,a,B', '/store/products/list?prc=a'],
     // passo além do alcançável volta ao primeiro (fora do endereço); serviços sem repetição nem zero
-    ['/loja/agenda/novo?ana=99&and=0,3,3', '/loja/agenda/novo?and=3'],
-    ['/loja/pdv/pagamento?pga=cheque', '/loja/pdv/pagamento'],
+    ['/store/schedule/new?ana=99&and=0,3,3', '/store/schedule/new?and=3'],
+    ['/store/pos/payment?pga=cheque', '/store/pos/payment'],
   ])('%s → %s', async (location, token) => {
     const h = await start(location);
     expect(h.history.token).toBe(token);
@@ -184,14 +184,14 @@ describe('o endereço é entrada de fora', () => {
   });
 
   it('perfil sem a seção (recepção) não entra no catálogo', async () => {
-    const h = await startPetshop('/loja/produtos/lista?prb=2', { session: sessionOf('receptionist') });
-    expect(h.history.token).toBe('/loja/agenda');
+    const h = await startPetshop('/store/products/list?prb=2', { session: sessionOf('receptionist') });
+    expect(h.history.token).toBe('/store/schedule');
     h.release();
   });
 
   it('parar num conceito leva à lista, com os parâmetros do conceito', async () => {
-    const h = await start('/loja/tutores?cla=ana');
-    expect(h.history.token).toBe('/loja/tutores/lista?cla=ana');
+    const h = await start('/store/customers?cla=ana');
+    expect(h.history.token).toBe('/store/customers/list?cla=ana');
     expect((screenOf(h) as CustomerListScope).search).toBe('ana');
     h.release();
   });
@@ -199,31 +199,31 @@ describe('o endereço é entrada de fora', () => {
 
 describe('navegação', () => {
   it('abrir e fechar um diálogo não refaz a tela de baixo', async () => {
-    const h = await start('/loja/agenda?aga=2026-12-04');
+    const h = await start('/store/schedule?aga=2026-12-04');
     const schedule = screenOf(h) as ScheduleScope;
     await schedule.onNew();
     await h.settle();
-    expect(h.history.token).toBe('/loja/agenda/novo?aga=2026-12-04');
+    expect(h.history.token).toBe('/store/schedule/new?aga=2026-12-04');
     const dialog = h.scope.dialog as ScheduleNewScope;
     expect(dialog).toBeInstanceOf(ScheduleNewScope);
     expect(screenOf(h)).toBe(schedule);
 
     await dialog.onClose();
     await h.settle();
-    expect(h.history.token).toBe('/loja/agenda?aga=2026-12-04');
+    expect(h.history.token).toBe('/store/schedule?aga=2026-12-04');
     expect(h.scope.dialog).toBeUndefined();
     expect(screenOf(h)).toBe(schedule);
     h.release();
   });
 
   it('voltar e avançar (o histórico) refazem a composição de cada endereço', async () => {
-    const h = await start('/loja/painel');
-    h.history.navigate('/loja/vendas/detalhe?vta=3');
+    const h = await start('/store/dashboard');
+    h.history.navigate('/store/sales/detail?vta=3');
     await h.settle();
     expect(screenOf(h)).toBeInstanceOf(SalesScope);
     expect((h.scope.dialog as SaleDetailScope).sale).toBe(3);
 
-    h.history.navigate('/loja/painel');
+    h.history.navigate('/store/dashboard');
     await h.settle();
     expect(screenOf(h)).toBeInstanceOf(DashboardScope);
     expect(h.scope.dialog).toBeUndefined();
@@ -236,7 +236,7 @@ describe('flip que falha', () => {
   it('volta exatamente, e o scope criado no flip não perde os valores iniciais (NEW_SCOPE_NOTE)', async () => {
     const { ScheduleVisitPresenter } = await import('petshop-frontend-presentation/schedule');
     serve([visit(1, `${DAY}T09:00`, `${DAY}T10:00`, 11)]);
-    const h = await start(`/loja/agenda?aga=${DAY}`);
+    const h = await start(`/store/schedule?aga=${DAY}`);
     const schedule = screenOf(h) as ScheduleScope;
     const card = schedule.columns.flatMap((column) => column.cards)[0];
     expect(card).toBeDefined();
@@ -254,7 +254,7 @@ describe('flip que falha', () => {
     const [error] = h.takeErrors();
     expect(String((error?.error as Error | undefined)?.message)).toContain('falha simulada');
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     expect(screenOf(h)).toBe(schedule);
     // a view que chegou a desenhar o diálogo continua lendo textos, não `undefined`
@@ -265,9 +265,9 @@ describe('flip que falha', () => {
 
 describe('de um diálogo a outro', () => {
   it.each([
-    ['/loja/estoque/movimento?ema=33', '/loja/estoque/inventario?eia=4', StockCountScope],
-    ['/loja/pdv/pagamento?pga=pix', '/loja/pdv/recibo?pza=15', PosReceiptScope],
-    ['/loja/configuracoes/usuario?usa=3', '/loja/configuracoes?ljc=2', TourScope],
+    ['/store/stock/movement?ema=33', '/store/stock/count?eia=4', StockCountScope],
+    ['/store/pos/payment?pga=pix', '/store/pos/receipt?pza=15', PosReceiptScope],
+    ['/store/settings/user?usa=3', '/store/settings?ljc=2', TourScope],
   ] as const)('%s → %s: o novo fica aberto', async (from, to, Dialog) => {
     const h = await start(from);
     h.history.navigate(to);
@@ -277,10 +277,10 @@ describe('de um diálogo a outro', () => {
   });
 
   it('da ficha do pet ao diálogo de excluir, a ficha do pet sai de dentro da ficha do tutor', async () => {
-    const h = await start('/loja/tutores/ficha/pet?cfa=7&cpa=12');
+    const h = await start('/store/customers/detail/pet?cfa=7&cpa=12');
     const detail = screenOf(h) as CustomerDetailScope;
     expect(detail.child).toBeInstanceOf(PetRecordScope);
-    h.history.navigate('/loja/tutores/ficha/excluir?cfa=7');
+    h.history.navigate('/store/customers/detail/delete?cfa=7');
     await h.settle();
     expect(detail.child).toBeUndefined();
     expect(h.scope.dialog).toBeInstanceOf(CustomerDeleteScope);

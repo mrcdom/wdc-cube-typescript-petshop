@@ -31,7 +31,7 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
   const s = props.scope;
   const pagination = () => <Pagination page={s.page} pageSize={s.pageSize} total={s.total} onPage={(page) => void s.onPage(page)} />;
   return (
-    <div class={['page-fill', s.view === 'grade' && 'pets-grid-mode']}>
+    <div class={['page-fill', s.view === 'grid' && 'pets-grid-mode']}>
       <PageHeader
         title={t('pets.title')}
         subtitle={s.countLabel}
@@ -40,8 +40,8 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
             <Segmented
               ariaLabel={t('pets.list.viewAria')}
               options={[
-                { value: 'cartoes', label: t('pets.list.cards') },
-                { value: 'grade', label: t('pets.list.grid') },
+                { value: 'cards', label: t('pets.list.cards') },
+                { value: 'grid', label: t('pets.list.grid') },
               ]}
               value={s.view}
               onChange={(value) => void s.onView(value as PetListScope['view'])}
@@ -80,7 +80,7 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
         </Button>
       </div>
       <Show
-        when={s.view === 'grade'}
+        when={s.view === 'grid'}
         fallback={
           <div class="pets-cards-page">
             <Show when={s.error}>

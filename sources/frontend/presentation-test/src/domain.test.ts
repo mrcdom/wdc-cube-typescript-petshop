@@ -33,17 +33,17 @@ describe('guardas do endereço', () => {
   });
 
   it('ordenação: forma e lista permitida', () => {
-    expect(readSort('nome:asc,preco:desc,nome:desc,x')).toEqual([
-      { field: 'nome', desc: false },
-      { field: 'preco', desc: true },
+    expect(readSort('name:asc,price:desc,name:desc,x')).toEqual([
+      { field: 'name', desc: false },
+      { field: 'price', desc: true },
     ]);
-    expect(readSort('nome:asc,custo:desc', ['nome'])).toEqual([{ field: 'nome', desc: false }]);
+    expect(readSort('name:asc,cost:desc', ['name'])).toEqual([{ field: 'name', desc: false }]);
     expect(writeSort([])).toBeUndefined();
-    expect(writeSort([{ field: 'nome', desc: true }])).toBe('nome:desc');
+    expect(writeSort([{ field: 'name', desc: true }])).toBe('name:desc');
   });
 
   it('next: só intenções do aplicativo', () => {
-    expect(readNext('/loja/agenda?aga=2026-12-04')).toBe('/loja/agenda?aga=2026-12-04');
+    expect(readNext('/store/schedule?aga=2026-12-04')).toBe('/store/schedule?aga=2026-12-04');
     expect(readNext('https://exemplo.com')).toBeUndefined();
     expect(readNext('//exemplo.com/x')).toBeUndefined();
   });

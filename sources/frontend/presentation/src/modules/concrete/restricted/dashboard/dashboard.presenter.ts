@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/painel` (Painel): cartões empilhados pelo leitor (padrão 9.3; quais e em que ordem
+ * Presenter de `/store/dashboard` (Painel): cartões empilhados pelo leitor (padrão 9.3; quais e em que ordem
  * vão no endereço, então um link abre igual), o seletor de período (componente, padrão 9.4) e a carga dos
  * indicadores, num pedido só, entregue a cada cartão.
  */
@@ -58,7 +58,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     const keys = new DashboardKeys(this.app, intent);
     // em toda chamada: quem decide quem é a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
     const shell = keys.owner;
-    if (!shell || !(await shell.allowEntry('painel', intent))) return false;
+    if (!shell || !(await shell.allowEntry('dashboard', intent))) return false;
 
     if (initialization) {
       this.picker = new PeriodPickerPresenter(this, (period) => this.onPeriod(period));

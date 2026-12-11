@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter do conceito `/loja/tutores`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
+ * Presenter do conceito `/store/customers`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { type SortTerm } from '../../../../domain/index';
@@ -37,7 +37,7 @@ export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersSc
 
   override async applyParameters(intent: FlipIntent, _initialization: boolean, last: boolean): Promise<boolean> {
     const keys = new CustomersKeys(this.app, intent);
-    if (!(await keys.owner?.allowEntry('tutores', intent))) return false;
+    if (!(await keys.owner?.allowEntry('customers', intent))) return false;
     keys.concept = this;
     this.at({ search: keys.search, page: keys.page, sort: keys.sort, status: keys.status });
     if (last) {

@@ -23,10 +23,10 @@ afterEach(() => {
 });
 describe('configurações', () => {
   it('seção padrão (unidade) fora do endereço; dados carregados da unidade da casca', async () => {
-    const { h, unit, screen } = await start('/loja/configuracoes');
-    expect(h.history.token).toBe('/loja/configuracoes');
+    const { h, unit, screen } = await start('/store/settings');
+    expect(h.history.token).toBe('/store/settings');
     expect(unit).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));
-    const section = screen().unidade as UnitSectionScope;
+    const section = screen().unit as UnitSectionScope;
     expect(section).toBeInstanceOf(UnitSectionScope);
     expect(section.goal).toBe('180000.00');
     section.onSyncGoal('200000.00');
@@ -37,23 +37,23 @@ describe('configurações', () => {
   });
 
   it('trocar de seção não troca de face; voltar a uma seção não recarrega (fica viva)', async () => {
-    const { h, unit, users, screen } = await start('/loja/configuracoes');
+    const { h, unit, users, screen } = await start('/store/settings');
     const settings = screen();
-    await settings.onSelectSection('usuarios');
+    await settings.onSelectSection('users');
     await h.settle();
-    expect(h.history.token).toBe('/loja/configuracoes?cga=usuarios');
-    expect((settings.usuarios as UsersSectionScope).rows.map((r) => r.login)).toEqual(['ana', 'bruno']);
-    await settings.onSelectSection('unidade');
+    expect(h.history.token).toBe('/store/settings?cga=users');
+    expect((settings.users as UsersSectionScope).rows.map((r) => r.login)).toEqual(['ana', 'bruno']);
+    await settings.onSelectSection('unit');
     await h.settle();
-    expect(h.history.token).toBe('/loja/configuracoes');
+    expect(h.history.token).toBe('/store/settings');
     expect(unit).toHaveBeenCalledTimes(1);
     expect(users).toHaveBeenCalledTimes(1);
     h.release();
   });
 
   it('horários: domingo fechado, sábado até as 14h; feriado marcado e gravado', async () => {
-    const { h, saveUnit, screen } = await start('/loja/configuracoes?cga=horarios');
-    const hours = screen().horarios as HoursSectionScope;
+    const { h, saveUnit, screen } = await start('/store/settings?cga=hours');
+    const hours = screen().hours as HoursSectionScope;
     expect(hours.days[0]!.open).toBe(false);
     expect(hours.days[6]!.end).toBe('14:00');
     await hours.onToggleHoliday('2026-11-15');
@@ -76,33 +76,33 @@ describe('configurações', () => {
   it('aparência: preferência fora do endereço, guardada e lida de novo (o "recarregar")', async () => {
     const applied: Appearance[] = [];
     AppearanceService.INSTANCE.install((appearance) => applied.push(appearance));
-    const { h, screen } = await start('/loja/configuracoes?cga=aparencia');
-    const look = screen().aparencia as AppearanceSectionScope;
+    const { h, screen } = await start('/store/settings?cga=appearance');
+    const look = screen().appearance as AppearanceSectionScope;
     expect(look.themeIndex).toBe(0);
     look.onSyncTheme(1);
     look.onSyncLocale(1);
     look.onSyncDensity(1);
     await look.onApply();
     await h.settle();
-    expect(h.history.token).toBe('/loja/configuracoes?cga=aparencia');
-    expect(applied.at(-1)).toMatchObject({ theme: 'escuro', locale: 'en-US', density: 'compacta' });
-    expect(readAppearance()).toMatchObject({ theme: 'escuro', locale: 'en-US' });
+    expect(h.history.token).toBe('/store/settings?cga=appearance');
+    expect(applied.at(-1)).toMatchObject({ theme: 'dark', locale: 'en-US', density: 'compact' });
+    expect(readAppearance()).toMatchObject({ theme: 'dark', locale: 'en-US' });
     h.release();
 
     // outra partida (F5): a preferência continua
-    const again = await start('/loja/configuracoes?cga=aparencia');
-    const look2 = again.screen().aparencia as AppearanceSectionScope;
+    const again = await start('/store/settings?cga=appearance');
+    const look2 = again.screen().appearance as AppearanceSectionScope;
     expect(look2.themeIndex).toBe(1);
     expect(look2.localeIndex).toBe(1);
     expect(look2.densityIndex).toBe(1);
     await look2.onReset();
     await again.h.settle();
-    expect(localStorage.getItem('petshop:aparencia')).toBeNull();
+    expect(localStorage.getItem('petshop:appearance')).toBeNull();
     again.h.release();
   });
 
   it('API da demo: configuração e restaurar com confirmação', async () => {
-    const { h, saveDemoConfig, restore, screen } = await start('/loja/configuracoes?cga=api');
+    const { h, saveDemoConfig, restore, screen } = await start('/store/settings?cga=api');
     const api = screen().api as ApiSectionScope;
     expect(api.failIndex).toBe(1);
     expect(api.journalLabel).toBe('7 alterações guardadas');
@@ -125,8 +125,8 @@ describe('configurações', () => {
 
 describe('usuário (diálogo)', () => {
   it('link colado: o usuário no endereço; gravar avisa a lista; fechar volta', async () => {
-    const { h, users, updateUser, screen } = await start('/loja/configuracoes/usuario?cga=usuarios&usa=2');
-    expect(h.history.token).toBe('/loja/configuracoes/usuario?cga=usuarios&usa=2');
+    const { h, users, updateUser, screen } = await start('/store/settings/user?cga=users&usa=2');
+    expect(h.history.token).toBe('/store/settings/user?cga=users&usa=2');
     const dialog = h.scope.dialog as SettingsUserScope;
     expect(dialog.name).toBe('Bruno Carvalho');
     expect(dialog.isSelf).toBe(false);
@@ -144,13 +144,13 @@ describe('usuário (diálogo)', () => {
     expect(users).toHaveBeenCalledTimes(2);
     await dialog.onClose();
     await h.settle();
-    expect(h.history.token).toBe('/loja/configuracoes?cga=usuarios');
-    expect(screen().usuarios).toBeInstanceOf(UsersSectionScope);
+    expect(h.history.token).toBe('/store/settings?cga=users');
+    expect(screen().users).toBeInstanceOf(UsersSectionScope);
     h.release();
   });
 
   it('novo usuário: login válido e senha; ganha id no endereço', async () => {
-    const { h, createUser } = await start('/loja/configuracoes/usuario?cga=usuarios');
+    const { h, createUser } = await start('/store/settings/user?cga=users');
     const dialog = h.scope.dialog as SettingsUserScope;
     expect(dialog.isNew).toBe(true);
     dialog.onSyncName('Zeca Lima');
@@ -159,7 +159,7 @@ describe('usuário (diálogo)', () => {
     await dialog.onSave();
     await h.settle();
     expect(createUser).toHaveBeenCalledWith(expect.objectContaining({ body: expect.objectContaining({ login: 'zeca', unitIds: [1] }) }));
-    expect(h.history.token).toBe('/loja/configuracoes/usuario?cga=usuarios&usa=30');
+    expect(h.history.token).toBe('/store/settings/user?cga=users&usa=30');
     h.release();
   });
 });

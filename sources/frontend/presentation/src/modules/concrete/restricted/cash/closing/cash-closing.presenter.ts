@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/caixa/fechamento` (Fechamento do caixa). O passo vai no endereço; a contagem é
+ * Presenter de `/store/cash/closing` (Fechamento do caixa). O passo vai no endereço; a contagem é
  * estado transitório guardado no navegador (sessionStorage, por caixa): um F5 no meio da conferência
  * não perde o que foi contado, e o link enviado a outra pessoa não leva a contagem de ninguém.
  */

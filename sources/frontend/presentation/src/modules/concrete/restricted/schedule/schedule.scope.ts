@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scopes de `/loja/agenda`: a tela, as colunas (profissionais no dia, dias na semana) e os cartões
+ * Scopes de `/store/schedule`: a tela, as colunas (profissionais no dia, dias na semana) e os cartões
  * dos atendimentos.
  */
 import { t } from '../../../../i18n/i18n';
@@ -129,14 +129,14 @@ export class ScheduleColumnScope extends Scope {
   onDropVisit = Scope.ASYNC_ACTION_TWO<number, number>();
 }
 
-/** Tela agenda (`/loja/agenda`). */
+/** Tela agenda (`/store/schedule`). */
 @Observable
 export class ScheduleScope extends Scope {
   @observe() title = t('schedule.title');
   /** Data (do endereço; `undefined` = hoje). */
   @observe() date?: string;
   /** Visão (do endereço). */
-  @observe() view: ScheduleViewMode = 'dia';
+  @observe() view: ScheduleViewMode = 'day';
   /** Profissional (do endereço). */
   @observe() professional?: number;
   /** Tipo (do endereço). */
@@ -189,7 +189,7 @@ export class ScheduleScope extends Scope {
   get dateLabel(): string {
     const date = this.shownDate;
     if (!date) return '';
-    return this.view === 'semana' ? weekLabel(date) : longDateLabel(date);
+    return this.view === 'week' ? weekLabel(date) : longDateLabel(date);
   }
 
   get professionalIndex(): number {

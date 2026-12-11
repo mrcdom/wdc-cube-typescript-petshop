@@ -11,7 +11,7 @@ export class CustomerEventScope extends Scope {
   /** Data e hora ISO (para ordenar). */
   @observe() at = '';
   @observe() whenLabel = '';
-  @observe() kind: 'atendimento' | 'compra' = 'atendimento';
+  @observe() kind: 'visit' | 'purchase' = 'visit';
   @observe() kindLabel = '';
   @observe() description = '';
   @observe() statusLabel = '';

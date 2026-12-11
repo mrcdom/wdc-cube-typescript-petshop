@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/produtos/ficha`: abre o produto (da linha clicada, na hora; do servidor, pelo
+ * Presenter de `/store/products/detail`: abre o produto (da linha clicada, na hora; do servidor, pelo
  * id do endereço), edita, grava, exclui (ou desativa, se já foi vendido) e mostra o estoque de cada
  * unidade. A aba é parâmetro do dono (não é place).
  *
@@ -29,7 +29,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   // o que veio do servidor (ou o vazio da inclusão): `dirty` compara com ele
   private loaded: FormValues | undefined;
   // id do produto em mãos (o que o formulário mostra)
-  private loadedId: number | 'novo' | undefined;
+  private loadedId: number | 'new' | undefined;
 
   constructor(app: RootPresenter) {
     // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
@@ -49,7 +49,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
     this.scope.product = keys.product;
     this.scope.tab = keys.tab;
     const row = keys.row;
-    const wanted = keys.product ?? 'novo';
+    const wanted = keys.product ?? 'new';
     if (wanted !== this.loadedId) {
       // outro produto: o cabeçalho da linha clicada aparece já; o resto vem do servidor
       if (row && row.id === keys.product) this.showHeader(row);
@@ -176,7 +176,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
         if (token !== this.pending) return;
         this.scope.categoryOptions = categoryOptions(categories, (a, b) => I18n.INSTANCE.compare(a, b));
         this.scope.supplierOptions = supplierOptions(suppliers);
-        this.loadedId = id ?? 'novo';
+        this.loadedId = id ?? 'new';
         if (detail) this.showDetail(detail);
         else this.showEmpty();
         this.scope.loading = false;

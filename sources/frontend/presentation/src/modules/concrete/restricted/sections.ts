@@ -24,21 +24,21 @@ import { ScheduleKeys } from './schedule/schedule.key';
 
 /** Ids das seções, na ordem do menu. */
 export const SECTION_IDS = [
-  'painel',
-  'agenda',
-  'tutores',
+  'dashboard',
+  'schedule',
+  'customers',
   'pets',
-  'pdv',
-  'vendas',
-  'caixa',
-  'servicos',
-  'produtos',
-  'estoque',
-  'fornecedores',
-  'campanhas',
-  'relatorios',
-  'racas',
-  'configuracoes',
+  'pos',
+  'sales',
+  'cash',
+  'services',
+  'products',
+  'stock',
+  'suppliers',
+  'campaigns',
+  'reports',
+  'breeds',
+  'settings',
 ] as const;
 
 /** Seção da loja. */
@@ -60,21 +60,21 @@ export interface Section {
 
 /** As seções, na ordem do menu (plano, seção 1: perfis e o que acessam). */
 const SECTION_LIST: readonly Omit<Section, 'label'>[] = [
-  { id: 'painel', icon: 'painel', profiles: ['manager'], place: DashboardKeys.place },
-  { id: 'agenda', icon: 'agenda', profiles: ['manager', 'receptionist', 'veterinarian', 'groomer'], place: ScheduleKeys.place },
-  { id: 'tutores', icon: 'tutores', profiles: ['manager', 'receptionist', 'veterinarian'], place: CustomersKeys.place },
+  { id: 'dashboard', icon: 'dashboard', profiles: ['manager'], place: DashboardKeys.place },
+  { id: 'schedule', icon: 'schedule', profiles: ['manager', 'receptionist', 'veterinarian', 'groomer'], place: ScheduleKeys.place },
+  { id: 'customers', icon: 'customers', profiles: ['manager', 'receptionist', 'veterinarian'], place: CustomersKeys.place },
   { id: 'pets', icon: 'pets', profiles: ['manager', 'receptionist', 'veterinarian', 'groomer'], place: PetsKeys.place },
-  { id: 'pdv', icon: 'pdv', profiles: ['manager', 'receptionist', 'cashier'], place: PosKeys.place },
-  { id: 'vendas', icon: 'vendas', profiles: ['manager', 'receptionist', 'cashier'], place: SalesKeys.place },
-  { id: 'caixa', icon: 'caixa', profiles: ['manager', 'cashier'], place: CashKeys.place },
-  { id: 'servicos', icon: 'servicos', profiles: ['manager'], place: ServicesKeys.place },
-  { id: 'produtos', icon: 'produtos', profiles: ['manager'], place: ProductsKeys.place },
-  { id: 'estoque', icon: 'estoque', profiles: ['manager'], place: StockKeys.place },
-  { id: 'fornecedores', icon: 'fornecedores', profiles: ['manager'], place: SuppliersKeys.place },
-  { id: 'campanhas', icon: 'campanhas', profiles: ['manager'], place: CampaignsKeys.place },
-  { id: 'relatorios', icon: 'relatorios', profiles: ['manager'], place: ReportsKeys.place },
-  { id: 'racas', icon: 'racas', profiles: ['manager'], place: BreedsKeys.place },
-  { id: 'configuracoes', icon: 'configuracoes', profiles: ['manager'], place: SettingsKeys.place },
+  { id: 'pos', icon: 'pos', profiles: ['manager', 'receptionist', 'cashier'], place: PosKeys.place },
+  { id: 'sales', icon: 'sales', profiles: ['manager', 'receptionist', 'cashier'], place: SalesKeys.place },
+  { id: 'cash', icon: 'cash', profiles: ['manager', 'cashier'], place: CashKeys.place },
+  { id: 'services', icon: 'services', profiles: ['manager'], place: ServicesKeys.place },
+  { id: 'products', icon: 'products', profiles: ['manager'], place: ProductsKeys.place },
+  { id: 'stock', icon: 'stock', profiles: ['manager'], place: StockKeys.place },
+  { id: 'suppliers', icon: 'suppliers', profiles: ['manager'], place: SuppliersKeys.place },
+  { id: 'campaigns', icon: 'campaigns', profiles: ['manager'], place: CampaignsKeys.place },
+  { id: 'reports', icon: 'reports', profiles: ['manager'], place: ReportsKeys.place },
+  { id: 'breeds', icon: 'breeds', profiles: ['manager'], place: BreedsKeys.place },
+  { id: 'settings', icon: 'settings', profiles: ['manager'], place: SettingsKeys.place },
 ];
 
 export const SECTIONS: readonly Section[] = SECTION_LIST.map((section) => ({

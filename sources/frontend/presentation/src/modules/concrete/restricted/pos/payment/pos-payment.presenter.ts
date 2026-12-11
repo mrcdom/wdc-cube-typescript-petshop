@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/pdv/pagamento` (Pagamento). A forma vai no endereço; a autorização é lenta
+ * Presenter de `/store/pos/payment` (Pagamento). A forma vai no endereço; a autorização é lenta
  * (tarefa no servidor, acompanhada com progresso) e, aprovada, leva ao recibo. Um F5 no meio, com a
  * venda já paga, também leva ao recibo; a recusa do cartão fica no diálogo, com o carrinho intacto.
  */

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/produtos/categorias` (Categorias de produtos): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/products/categories` (Categorias de produtos): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   focus: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/produtos/categorias`. */
+/** Keys de `/store/products/categories`. */
 export class ProductCategoriesKeys extends ProductsKeys {
-  static override readonly place = ProductsKeys.place.child('categorias', async (app: RootPresenter) => {
+  static override readonly place = ProductsKeys.place.child('categories', async (app: RootPresenter) => {
     const { ProductCategoriesPresenter } = await import('./product-categories.presenter');
     return new ProductCategoriesPresenter(app);
   });

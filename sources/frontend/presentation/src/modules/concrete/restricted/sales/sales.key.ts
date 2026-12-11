@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/vendas` (Vendas): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/sales` (Vendas): o place e os nomes que ele lê e escreve.
  */
 import { PAYMENT_METHODS, readChoice, readId, readPage, readSort, writeSort, type PaymentMethod, type SortTerm } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -33,9 +33,9 @@ const A = {
   screen: `${PREFIX}f`,
 } as const;
 
-/** Keys de `/loja/vendas`. */
+/** Keys de `/store/sales`. */
 export class SalesKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('vendas', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('sales', async (app: RootPresenter) => {
     const { SalesPresenter } = await import('./sales.presenter');
     return new SalesPresenter(app);
   });

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/pdv` (PDV): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/pos` (PDV): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -23,9 +23,9 @@ const A = {
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/pdv`. */
+/** Keys de `/store/pos`. */
 export class PosKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('pdv', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('pos', async (app: RootPresenter) => {
     const { PosPresenter } = await import('./pos.presenter');
     return new PosPresenter(app);
   });

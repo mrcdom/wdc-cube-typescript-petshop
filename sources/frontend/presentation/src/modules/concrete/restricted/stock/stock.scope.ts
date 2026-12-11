@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/estoque`: o estoque da unidade, agrupado por categoria ou fornecedor (com a soma do
+ * Scope de `/store/stock`: o estoque da unidade, agrupado por categoria ou fornecedor (com a soma do
  * valor imobilizado), os alertas e os totais.
  */
 import { t } from '../../../../i18n/i18n';
@@ -14,11 +14,11 @@ import type { StockGridRow } from './stock-table';
 
 /** Nome de cada agrupamento. */
 export const GROUPING_LABELS: Record<StockGrouping, string> = {
-  get categoria() {
-    return t('stock.groupings.categoria');
+  get category() {
+    return t('stock.groupings.category');
   },
-  get fornecedor() {
-    return t('stock.groupings.fornecedor');
+  get supplier() {
+    return t('stock.groupings.supplier');
   },
 };
 
@@ -61,7 +61,7 @@ export class StockScope extends Scope {
 
   /** As colunas de agrupamento da grade (o campo da linha). */
   get grouping(): string[] {
-    return this.groupBy === 'categoria' ? ['categoryName'] : this.groupBy === 'fornecedor' ? ['supplierName'] : [];
+    return this.groupBy === 'category' ? ['categoryName'] : this.groupBy === 'supplier' ? ['supplierName'] : [];
   }
 
   get totalValueLabel(): string {

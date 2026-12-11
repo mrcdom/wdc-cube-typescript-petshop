@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/produtos` (Produtos): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/products` (Produtos): o place e os nomes que ele lê e escreve.
  */
 import {
   PAGE_SIZES,
@@ -55,9 +55,9 @@ const A = {
   concept: `${PREFIX}i`,
 } as const;
 
-/** Keys de `/loja/produtos`. */
+/** Keys de `/store/products`. */
 export class ProductsKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('produtos', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('products', async (app: RootPresenter) => {
     const { ProductsPresenter } = await import('./products.presenter');
     return new ProductsPresenter(app);
   });

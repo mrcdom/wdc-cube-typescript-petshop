@@ -23,30 +23,30 @@ const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
 
 describe('lista de pets', () => {
   it('partida a frio com filtros; espécie e porte fora da lista saem do endereço', async () => {
-    let h = await startWithApi('/loja/pets/lista?peb=cat&pec=S&pee=grade', server);
+    let h = await startWithApi('/store/pets/list?peb=cat&pec=S&pee=grid', server);
     const list = listOf(h);
-    expect(h.history.token).toBe('/loja/pets/lista?peb=cat&pec=S&pee=grade');
-    expect(list.view).toBe('grade');
+    expect(h.history.token).toBe('/store/pets/list?peb=cat&pec=S&pee=grid');
+    expect(list.view).toBe('grid');
     expect(list.error).toBeUndefined();
     expect(list.pets.length).toBeGreaterThan(0);
     expect(list.pets.every((pet) => pet.speciesId === 'cat' && pet.size === 'S')).toBe(true);
     expect(list.pets[0]!.photoUrl).toMatch(/^http:\/\/petshop\.test\/api\/(img\/pet\/\d+\.svg|files\/\d+)$/);
     h.release();
 
-    h = await startWithApi('/loja/pets/lista?peb=dragao&pec=XXL&pee=lista', server);
-    expect(h.history.token).toBe('/loja/pets/lista');
+    h = await startWithApi('/store/pets/list?peb=dragao&pec=XXL&pee=lista', server);
+    expect(h.history.token).toBe('/store/pets/list');
     expect(listOf(h).pets).toHaveLength(25);
     h.release();
   });
 
   it('trocar a visão não recarrega; espécie, porte e página vão ao endereço', async () => {
-    const h = await startWithApi('/loja/pets/lista', server);
+    const h = await startWithApi('/store/pets/list', server);
     const list = listOf(h);
     const cards = list.pets;
     const loads = server.count('GET /pets?');
-    await list.onView('grade');
+    await list.onView('grid');
     await h.settle();
-    expect(h.history.token).toBe('/loja/pets/lista?pee=grade');
+    expect(h.history.token).toBe('/store/pets/list?pee=grid');
     expect(server.count('GET /pets?')).toBe(loads);
     expect(list.pets).toBe(cards);
     await list.onSpecies('dog');
@@ -55,17 +55,17 @@ describe('lista de pets', () => {
     await drain(h);
     await list.onPage(3);
     await drain(h);
-    expect(h.history.token).toBe('/loja/pets/lista?peb=dog&pec=L&ped=3&pee=grade');
+    expect(h.history.token).toBe('/store/pets/list?peb=dog&pec=L&ped=3&pee=grid');
     expect(list.pets.every((pet) => pet.speciesId === 'dog' && pet.size === 'L')).toBe(true);
     // filtro novo volta à página 1
     await list.onSize('M');
     await drain(h);
-    expect(h.history.token).toBe('/loja/pets/lista?peb=dog&pec=M&pee=grade');
+    expect(h.history.token).toBe('/store/pets/list?peb=dog&pec=M&pee=grid');
     h.release();
   });
 
   it('regra 6: a página pedida por último é a que fica', async () => {
-    const h = await startWithApi('/loja/pets/lista', server);
+    const h = await startWithApi('/store/pets/list', server);
     const list = listOf(h);
     const hold = holdAction(PetQuery);
     const a = list.onPage(2);
@@ -79,17 +79,17 @@ describe('lista de pets', () => {
     hold.restore();
     await drain(h);
     expect(list.page).toBe(5);
-    expect(h.history.token).toBe('/loja/pets/lista?ped=5');
+    expect(h.history.token).toBe('/store/pets/list?ped=5');
     h.release();
   });
 
   it('abrir um cartão leva à ficha (montagem de pets) com o cabeçalho na hora; voltar devolve a lista', async () => {
-    const h = await startWithApi('/loja/pets/lista?pea=rex', server);
+    const h = await startWithApi('/store/pets/list?pea=rex', server);
     const card = listOf(h).pets[0]!;
     await card.onOpen();
     await h.settle();
     const id = card.identity as number;
-    expect(h.history.token).toBe(`/loja/pets/ficha?pea=rex&pfa=${id}`);
+    expect(h.history.token).toBe(`/store/pets/detail?pea=rex&pfa=${id}`);
     const record = recordOf(h);
     expect(record).toBeInstanceOf(PetRecordScope);
     expect(record.name).toBe(card.name);
@@ -100,7 +100,7 @@ describe('lista de pets', () => {
     expect((record.tabBody as PetSummaryTabScope).items.find((item) => item.label === 'Tutor')!.value).toBe(card.customerName);
     await record.onBack();
     await drain(h);
-    expect(h.history.token).toBe('/loja/pets/lista?pea=rex');
+    expect(h.history.token).toBe('/store/pets/list?pea=rex');
     h.release();
   });
 });

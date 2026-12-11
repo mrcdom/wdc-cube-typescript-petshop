@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/racas` (Raças): a árvore espécie → grupo → raça e a raça em foco.
+ * Scope de `/store/breeds` (Raças): a árvore espécie → grupo → raça e a raça em foco.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../i18n/i18n';
@@ -15,15 +15,15 @@ export interface TaxonNode {
   name: string;
   /** Pets cadastrados abaixo do nó. */
   pets: number;
-  /** `especie`, `grupo` ou `raca`. */
-  kind: 'especie' | 'grupo' | 'raca';
+  /** `species`, `group` ou `breed`. */
+  kind: 'species' | 'group' | 'breed';
   children: TaxonNode[];
 }
 
 /** Linha do resumo da raça em foco (chave e valor). */
 export type FactRow = readonly [label: string, value: string];
 
-/** Tela raças (`/loja/racas`). */
+/** Tela raças (`/store/breeds`). */
 @Observable
 export class BreedsScope extends Scope {
   @observe() title = t('breeds.title');

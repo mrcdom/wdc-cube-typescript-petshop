@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/tutores/ficha` (Ficha do tutor): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/customers/detail` (Ficha do tutor): o place e os nomes que ele lê e escreve.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -29,14 +29,14 @@ const A = {
 } as const;
 
 /** Abas da ficha do tutor, na ordem da barra (a primeira é a padrão). */
-export const CUSTOMER_TABS = ['dados', 'pets', 'historico'] as const;
+export const CUSTOMER_TABS = ['data', 'pets', 'history'] as const;
 
 /** Aba da ficha do tutor. */
 export type CustomerTab = (typeof CUSTOMER_TABS)[number];
 
-/** Keys de `/loja/tutores/ficha`. */
+/** Keys de `/store/customers/detail`. */
 export class CustomerDetailKeys extends CustomersKeys {
-  static override readonly place = CustomersKeys.place.child('ficha', async (app: RootPresenter) => {
+  static override readonly place = CustomersKeys.place.child('detail', async (app: RootPresenter) => {
     const { CustomerDetailPresenter } = await import('./customer-detail.presenter');
     return new CustomerDetailPresenter(app);
   });
@@ -50,7 +50,7 @@ export class CustomerDetailKeys extends CustomersKeys {
     this._intent.setParameter(P.customer, value);
   }
 
-  /** Aba: escolha fechada; a padrão (`dados`) fica fora do endereço. */
+  /** Aba: escolha fechada; a padrão (`data`) fica fora do endereço. */
   get tab(): CustomerTab {
     return readChoice(this._intent.getParameterAsString(P.tab), CUSTOMER_TABS) ?? CUSTOMER_TABS[0];
   }

@@ -22,12 +22,12 @@ export function differenceLabelOf(cents: number | null): string {
 }
 
 /** Situação de um caixa. */
-export type CashStatus = 'sem_caixa' | 'aberto' | 'fechado';
+export type CashStatus = 'no_register' | 'open' | 'closed';
 
 /** Situação do caixa (ou da falta dele). */
 export function cashStatusOf(register: CashSummary | undefined): CashStatus {
-  if (!register) return 'sem_caixa';
-  return register.closing === null ? 'aberto' : 'fechado';
+  if (!register) return 'no_register';
+  return register.closing === null ? 'open' : 'closed';
 }
 
 /** Recebido numa forma. */
@@ -111,7 +111,7 @@ export function historyLineOf(register: CashSummary): HistoryLine {
   return {
     date: register.date,
     dateLabel: dayLabelOf(register.date),
-    statusLabel: status === 'aberto' ? t('cash.open') : t('cash.closed'),
+    statusLabel: status === 'open' ? t('cash.open') : t('cash.closed'),
     saleCount: register.saleCount,
     openingLabel: formatMoney(register.opening),
     expectedLabel: formatMoney(register.expected),

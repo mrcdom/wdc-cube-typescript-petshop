@@ -18,14 +18,14 @@ export const en = {
   moveDown: 'Move {title} down',
   remove: 'Remove {title} from the dashboard',
   cards: {
-    agenda: 'Today’s appointments',
-    vendas: 'Revenue',
-    metas: 'Monthly goal',
-    campanhas: 'Live campaigns',
-    produtos: 'Best sellers',
-    alertas: 'Stock alerts',
+    schedule: 'Today’s appointments',
+    sales: 'Revenue',
+    goals: 'Monthly goal',
+    campaigns: 'Live campaigns',
+    products: 'Best sellers',
+    alerts: 'Stock alerts',
   },
-  agenda: {
+  schedule: {
     open: 'Open the schedule',
     occupancy: 'occupancy',
     occupancyAria: 'Staff occupancy: {percent}%',

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/produtos/lista` (Produtos): o place e os nomes que ele lê e escreve. Os filtros são
+ * Keys de `/store/products/list` (Produtos): o place e os nomes que ele lê e escreve. Os filtros são
  * do conceito (herdados); a lista só oferece a si mesma aos diálogos de cima.
  */
 import type { RootPresenter } from '../../../../root.presenter';
@@ -17,9 +17,9 @@ const A = {
   list: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/produtos/lista`. */
+/** Keys de `/store/products/list`. */
 export class ProductListKeys extends ProductsKeys {
-  static override readonly place = ProductsKeys.place.child('lista', async (app: RootPresenter) => {
+  static override readonly place = ProductsKeys.place.child('list', async (app: RootPresenter) => {
     const { ProductListPresenter } = await import('./product-list.presenter');
     return new ProductListPresenter(app);
   });

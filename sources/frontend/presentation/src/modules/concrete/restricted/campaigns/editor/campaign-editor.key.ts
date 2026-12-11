@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/campanhas/editor` (Editor de campanha): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/campaigns/editor` (Editor de campanha): o place e os nomes que ele lê e escreve.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -11,7 +11,7 @@ import { CampaignsKeys } from '../campaigns.key';
 const PREFIX = 'ed';
 
 /** Abas do editor. */
-export const EDITOR_TABS = ['conteudo', 'publico', 'previa'] as const;
+export const EDITOR_TABS = ['content', 'audience', 'preview'] as const;
 /** Aba do editor. */
 export type EditorTab = (typeof EDITOR_TABS)[number];
 
@@ -23,7 +23,7 @@ const P = {
   tab: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/campanhas/editor`. */
+/** Keys de `/store/campaigns/editor`. */
 export class CampaignEditorKeys extends CampaignsKeys {
   static override readonly place = CampaignsKeys.place.child('editor', async (app: RootPresenter) => {
     const { CampaignEditorPresenter } = await import('./campaign-editor.presenter');
@@ -41,10 +41,10 @@ export class CampaignEditorKeys extends CampaignsKeys {
 
   /** Aba: escolha fechada; a padrão (conteúdo) fica fora do endereço. */
   get tab(): EditorTab {
-    return readChoice(this._intent.getParameterAsString(P.tab), EDITOR_TABS) ?? 'conteudo';
+    return readChoice(this._intent.getParameterAsString(P.tab), EDITOR_TABS) ?? 'content';
   }
 
   set tab(value: EditorTab) {
-    this._intent.setParameter(P.tab, value === 'conteudo' ? undefined : value);
+    this._intent.setParameter(P.tab, value === 'content' ? undefined : value);
   }
 }

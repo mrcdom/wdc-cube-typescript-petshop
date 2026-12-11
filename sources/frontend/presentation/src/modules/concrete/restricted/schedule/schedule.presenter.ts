@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/agenda` (Agenda): dia ou semana, filtros no endereço, cartões arrastáveis com
+ * Presenter de `/store/schedule` (Agenda): dia ou semana, filtros no endereço, cartões arrastáveis com
  * remarcação otimista (volta se o servidor recusar), menu de situações e lembretes. Os diálogos
  * filhos (novo agendamento, atendimento) avisam `refresh()` depois de mudar os dados.
  */
@@ -53,7 +53,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     const keys = new ScheduleKeys(this.app, intent);
     // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
     this.shell = keys.owner;
-    if (!(await this.shell?.allowEntry('agenda', intent))) return false;
+    if (!(await this.shell?.allowEntry('schedule', intent))) return false;
     keys.screen = this;
     if (initialization) {
       this.scope.onPickDate = this.action(this.onPickDate);
@@ -111,7 +111,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   }
 
   protected async onShift(direction: number): Promise<void> {
-    const step = this.scope.view === 'semana' ? 7 : 1;
+    const step = this.scope.view === 'week' ? 7 : 1;
     const next = addDays(this.scope.shownDate, Math.sign(direction) * step);
     this.scope.date = next === this.scope.today ? undefined : next;
     this.followState();

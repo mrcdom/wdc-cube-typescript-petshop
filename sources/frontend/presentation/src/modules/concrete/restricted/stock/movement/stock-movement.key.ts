@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/estoque/movimento` (Movimento de estoque): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/stock/movement` (Movimento de estoque): o place e os nomes que ele lê e escreve.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -24,9 +24,9 @@ export const MOVEMENT_KINDS = ['in', 'out', 'adjustment'] as const;
 /** Tipo. */
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 
-/** Keys de `/loja/estoque/movimento`. */
+/** Keys de `/store/stock/movement`. */
 export class StockMovementKeys extends StockKeys {
-  static override readonly place = StockKeys.place.child('movimento', async (app: RootPresenter) => {
+  static override readonly place = StockKeys.place.child('movement', async (app: RootPresenter) => {
     const { StockMovementPresenter } = await import('./stock-movement.presenter');
     return new StockMovementPresenter(app);
   });

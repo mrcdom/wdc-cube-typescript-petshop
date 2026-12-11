@@ -9,26 +9,26 @@ import { PET_RECORD_TABS, type PetRecordTab } from './pet-record.contract';
 
 /** Rótulo de cada aba. */
 export const PET_RECORD_TAB_LABELS: Record<PetRecordTab, string> = {
-  get resumo() {
-    return t('pets.record.tabs.resumo');
+  get summary() {
+    return t('pets.record.tabs.summary');
   },
-  get dados() {
-    return t('pets.record.tabs.dados');
+  get data() {
+    return t('pets.record.tabs.data');
   },
-  get vacinas() {
-    return t('pets.record.tabs.vacinas');
+  get vaccines() {
+    return t('pets.record.tabs.vaccines');
   },
-  get prontuario() {
-    return t('pets.record.tabs.prontuario');
+  get medical_notes() {
+    return t('pets.record.tabs.medical_notes');
   },
   get weight() {
     return t('pets.record.tabs.weight');
   },
-  get genealogia() {
-    return t('pets.record.tabs.genealogia');
+  get pedigree() {
+    return t('pets.record.tabs.pedigree');
   },
-  get fotos() {
-    return t('pets.record.tabs.fotos');
+  get photos() {
+    return t('pets.record.tabs.photos');
   },
 };
 
@@ -52,7 +52,7 @@ export class PetRecordScope extends Scope {
   @observe() loading = false;
   @observe() error?: string;
   /** Aba ativa (do endereço). */
-  @observe() recordTab: PetRecordTab = 'resumo';
+  @observe() recordTab: PetRecordTab = 'summary';
   /** O scope da aba ativa. */
   @observe() tabBody?: Scope;
 
@@ -71,7 +71,7 @@ export class PetRecordScope extends Scope {
 
   /** As abas da barra: no cadastro novo, só "Dados". */
   get tabs(): { code: PetRecordTab; label: string }[] {
-    const codes: readonly PetRecordTab[] = this.isNew ? ['dados'] : PET_RECORD_TABS;
+    const codes: readonly PetRecordTab[] = this.isNew ? ['data'] : PET_RECORD_TABS;
     return codes.map((code) => ({ code, label: PET_RECORD_TAB_LABELS[code] }));
   }
 

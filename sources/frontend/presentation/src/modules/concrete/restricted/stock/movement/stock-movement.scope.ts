@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/estoque/movimento`: o produto (escolhido aqui ou vindo do endereço), o tipo e a
+ * Scope de `/store/stock/movement`: o produto (escolhido aqui ou vindo do endereço), o tipo e a
  * quantidade, o saldo que vai ficar e os últimos movimentos do produto na unidade.
  */
 import { t } from '../../../../../i18n/i18n';

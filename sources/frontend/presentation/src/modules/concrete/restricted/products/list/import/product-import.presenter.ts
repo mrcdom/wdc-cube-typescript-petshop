@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/produtos/lista/importar`: envia a planilha, acompanha a tarefa do servidor
+ * Presenter de `/store/products/list/import`: envia a planilha, acompanha a tarefa do servidor
  * (`/tasks/:id`) e mostra o resultado; ao terminar, avisa a lista (`refresh`). A planilha de modelo
  * é montada aqui (testável sem navegador) e entregue ao serviço de salvar arquivo (regra 14).
  */
@@ -22,7 +22,7 @@ export const IMPORT_POLL_MS = 400;
 
 /** A planilha de modelo: cabeçalho e duas linhas de exemplo (uma inclusão e uma alteração). */
 export function importTemplateCsv(): string {
-  return ['sku;nome;categoria;preco;custo;fornecedor;ean;tags', ';Ração Exemplo Adultos Frango 3 kg;5;89,90;54,00;1;;caes|adulto', 'PC-00001;;;45,90;;;;'].join(
+  return ['sku;name;category;price;cost;supplier;ean;tags', ';Ração Exemplo Adultos Frango 3 kg;5;89,90;54,00;1;;caes|adulto', 'PC-00001;;;45,90;;;;'].join(
     '\r\n',
   );
 }
@@ -71,7 +71,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
   protected async onFile(name: string, content: Blob): Promise<void> {
     if (this.scope.busy) return;
     const scope = this.scope;
-    scope.phase = 'enviando';
+    scope.phase = 'uploading';
     scope.fileName = name;
     scope.progress = 0;
     scope.failure = undefined;
@@ -81,7 +81,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
       const { taskId } = await new ProductImport().file(content, name).run(apiSession());
       if (token === this.pending) this.watch(taskId, token);
     } catch (caught) {
-      scope.phase = 'falhou';
+      scope.phase = 'failed';
       scope.failure = caught instanceof ApiError ? caught.message : t('products.import.sendFailed');
       if (!(caught instanceof ApiError) || caught.status >= 500 || caught.status === 0) throw caught;
     }
@@ -95,14 +95,14 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     if (!this.scope.busy) return;
     clearTimeout(this.timer);
     ++this.pending; // a consulta em voo não escreve mais
-    this.scope.phase = 'falhou';
+    this.scope.phase = 'failed';
     this.scope.failure = t('products.import.stopped');
     this.list?.refresh();
   }
 
   protected async onRestart(): Promise<void> {
     if (this.scope.busy) return;
-    this.scope.phase = 'escolher';
+    this.scope.phase = 'choosing';
     this.scope.fileName = '';
     this.scope.failure = undefined;
     this.scope.errors = [];
@@ -128,20 +128,20 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
           return;
         }
         if (task.error !== undefined || !task.result) {
-          this.scope.phase = 'falhou';
+          this.scope.phase = 'failed';
           this.scope.failure = task.error ?? t('products.import.notFinished');
           return;
         }
         this.scope.created = task.result.created;
         this.scope.updated = task.result.updated;
         this.scope.errors = task.result.errors.slice(0, 200);
-        this.scope.phase = 'concluido';
+        this.scope.phase = 'done';
         // quem mudou o catálogo avisa a lista (regra 17)
         if (task.result.created + task.result.updated > 0) this.list?.refresh();
       },
       (caught) => {
         if (token !== this.pending) return;
-        this.scope.phase = 'falhou';
+        this.scope.phase = 'failed';
         this.scope.failure = t('products.import.watchFailed');
         this.app.unexpected(t('products.import.watchFailed'), caught);
       },

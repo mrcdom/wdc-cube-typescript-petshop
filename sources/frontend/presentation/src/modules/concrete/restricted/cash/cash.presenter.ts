@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/caixa` (Caixa): o caixa do dia (abrir, movimentar, fechar) e o histórico dos
+ * Presenter de `/store/cash` (Caixa): o caixa do dia (abrir, movimentar, fechar) e o histórico dos
  * últimos 30 dias. Os diálogos de sangria e de fechamento leem o caixa daqui e avisam (`refresh`).
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
@@ -49,7 +49,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     const keys = new CashKeys(this.app, intent);
     // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
     this.shell = keys.owner;
-    if (!(await keys.owner?.allowEntry('caixa', intent))) return false;
+    if (!(await keys.owner?.allowEntry('cash', intent))) return false;
     if (initialization) {
       this.scope.onSelectDate = this.action(this.onSelectDate);
       this.scope.onToday = this.action(this.onToday);

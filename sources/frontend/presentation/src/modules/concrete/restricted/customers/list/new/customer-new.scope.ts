@@ -1,13 +1,13 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/tutores/lista/novo` (Novo tutor): o formulário do tutor num diálogo.
+ * Scope de `/store/customers/list/new` (Novo tutor): o formulário do tutor num diálogo.
  */
 import { t } from '../../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { CustomerFormScope } from '../../customer-form.scope';
 
-/** Diálogo novo tutor (`/loja/tutores/lista/novo`). */
+/** Diálogo novo tutor (`/store/customers/list/new`). */
 @Observable
 export class CustomerNewScope extends Scope {
   /** Título da janela. */

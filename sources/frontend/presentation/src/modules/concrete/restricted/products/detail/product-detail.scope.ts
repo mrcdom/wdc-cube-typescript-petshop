@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/produtos/ficha`: cabeçalho, abas (dados e estoque por unidade) e o formulário,
+ * Scope de `/store/products/detail`: cabeçalho, abas (dados e estoque por unidade) e o formulário,
  * com a validação como getters (o que outra view escreveria igual fica aqui, regra 13).
  */
 import { t } from '../../../../../i18n/i18n';
@@ -30,11 +30,11 @@ export interface LevelRow {
 
 /** Nome de cada aba. */
 export const PRODUCT_TAB_LABELS: Record<ProductTab, string> = {
-  get dados() {
-    return t('products.detail.tabs.dados');
+  get data() {
+    return t('products.detail.tabs.data');
   },
-  get estoque() {
-    return t('products.detail.tabs.estoque');
+  get stock() {
+    return t('products.detail.tabs.stock');
   },
 };
 
@@ -43,7 +43,7 @@ export const PRODUCT_TAB_LABELS: Record<ProductTab, string> = {
 export class ProductDetailScope extends Scope {
   /** Id do produto; `undefined` na inclusão. */
   @observe() product?: number;
-  @observe() tab: ProductTab = 'dados';
+  @observe() tab: ProductTab = 'data';
   @observe() loading = false;
   @observe() saving = false;
   /** Aviso sobre a última gravação (fica, mesmo se um flip falhar: regra 18). */

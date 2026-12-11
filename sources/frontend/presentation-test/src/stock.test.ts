@@ -17,10 +17,10 @@ const plain = (text: string) => text.replace(/\u00a0/g, ' ');
 const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const screen = (h: Harness) => screenOf(h) as StockScope;
 
-describe('estoque', () => {
+describe('stock', () => {
   it('partida a frio agrupada e só alertas; os totais são da unidade toda', async () => {
     const api = mockStock();
-    const h = await start('/loja/estoque?esa=fornecedor&esb=1');
+    const h = await start('/store/stock?esa=supplier&esb=1');
     const scope = screen(h);
     expect(scope).toBeInstanceOf(StockScope);
     expect(api.levels).toHaveBeenCalledWith(queried({ unit: 1 }));
@@ -32,25 +32,25 @@ describe('estoque', () => {
     await scope.onAlertsOnly(false);
     await scope.onGroupBy(undefined);
     await h.settle();
-    expect(h.history.token).toBe('/loja/estoque');
+    expect(h.history.token).toBe('/store/stock');
     expect(scope.rows).toHaveLength(3);
     h.release();
   });
 
   it('agrupamento desconhecido sai do endereço', async () => {
     mockStock();
-    const h = await start('/loja/estoque?esa=marca');
-    expect(h.history.token).toBe('/loja/estoque');
+    const h = await start('/store/stock?esa=marca');
+    expect(h.history.token).toBe('/store/stock');
     h.release();
   });
 
   it('movimento: abre com o produto, lança e avisa a tela; fechar não recarrega', async () => {
     const stock = mockStock();
     mockProducts();
-    const h = await start('/loja/estoque');
+    const h = await start('/store/stock');
     await screen(h).onMove(1, 'adjustment');
     await h.settle();
-    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1&emb=adjustment');
+    expect(h.history.token).toBe('/store/stock/movement?ema=1&emb=adjustment');
     const dialog = h.scope.dialog as StockMovementScope;
     expect(dialog.productName).toBe('Produto 1');
     expect(dialog.current).toBe(10);
@@ -69,7 +69,7 @@ describe('estoque', () => {
     await again.onSave();
     await h.settle();
     expect(stock.move).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, productId: 1, kind: 'in', quantity: 5 } }));
-    expect(h.history.token).toBe('/loja/estoque');
+    expect(h.history.token).toBe('/store/stock');
     expect(stock.levels).toHaveBeenCalledTimes(2);
     h.release();
   });
@@ -77,22 +77,22 @@ describe('estoque', () => {
   it('movimento: o tipo escolhido vai ao endereço (F5 o mantém)', async () => {
     mockStock();
     mockProducts();
-    const h = await start('/loja/estoque/movimento?ema=1');
+    const h = await start('/store/stock/movement?ema=1');
     const dialog = h.scope.dialog as StockMovementScope;
     await dialog.onPickKind(dialog.kinds.indexOf('out'));
     await h.settle();
     expect(dialog.kind).toBe('out');
-    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1&emb=out');
+    expect(h.history.token).toBe('/store/stock/movement?ema=1&emb=out');
     await dialog.onPickKind(0);
     await h.settle();
-    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1');
+    expect(h.history.token).toBe('/store/stock/movement?ema=1');
     h.release();
   });
 
   it('movimento sem produto: escolhe pelo seletor, que busca no servidor', async () => {
     mockStock();
     const products = mockProducts();
-    const h = await start('/loja/estoque/movimento');
+    const h = await start('/store/stock/movement');
     const dialog = h.scope.dialog as StockMovementScope;
     expect(dialog.product).toBeUndefined();
     const picker = dialog.picker as ProductPickerScope;
@@ -101,7 +101,7 @@ describe('estoque', () => {
     expect(plain(picker.options[0]!.label)).toBe('PC-00001 · Produto 1 · R$ 10,00 · 10 un.');
     await picker.onPick(1);
     await h.settle();
-    expect(h.history.token).toBe('/loja/estoque/movimento?ema=1');
+    expect(h.history.token).toBe('/store/stock/movement?ema=1');
     expect(dialog.productName).toBe('Produto 1');
     expect(plain(picker.selectedLabel)).toBe('PC-00001 · Produto 1 · R$ 10,00 · 10 un.');
     h.release();
@@ -112,7 +112,7 @@ describe('estoque', () => {
     mockAction(CategoryQuery, () => ({
       categories: [{ id: 2, parentId: null, name: 'Rações', attributes: [], relations: [], productCount: 3 }],
     }));
-    const h = await start('/loja/estoque/inventario?eia=2');
+    const h = await start('/store/stock/count?eia=2');
     const dialog = h.scope.dialog as StockCountScope;
     expect(dialog.categories.map((c) => c.label)).toEqual(['Rações (3)']);
     expect(stock.levels).toHaveBeenCalledWith(queried({ unit: 1, category: 2 }));

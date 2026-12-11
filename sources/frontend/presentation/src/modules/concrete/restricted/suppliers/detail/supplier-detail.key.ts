@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/fornecedores/ficha` (Ficha do fornecedor): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/suppliers/detail` (Ficha do fornecedor): o place e os nomes que ele lê e escreve.
  * Sem fornecedor, a ficha é de inclusão.
  */
 import { readId } from '../../../../../domain/index';
@@ -24,9 +24,9 @@ const A = {
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/fornecedores/ficha`. */
+/** Keys de `/store/suppliers/detail`. */
 export class SupplierDetailKeys extends SuppliersKeys {
-  static override readonly place = SuppliersKeys.place.child('ficha', async (app: RootPresenter) => {
+  static override readonly place = SuppliersKeys.place.child('detail', async (app: RootPresenter) => {
     const { SupplierDetailPresenter } = await import('./supplier-detail.presenter');
     return new SupplierDetailPresenter(app);
   });

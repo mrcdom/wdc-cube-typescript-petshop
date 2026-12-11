@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/tutores/lista`: a grade de tutores no servidor. Os filtros, a página e a ordem
+ * Presenter de `/store/customers/list`: a grade de tutores no servidor. Os filtros, a página e a ordem
  * são do conceito (dono dos parâmetros): a lista muda o estado, devolve-o ao conceito com `moveTo` e
  * chama `updateHistory` — não tem `publishParameters` próprio (padrão do conceito).
  */
@@ -10,15 +10,7 @@ import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { reuseRows, type Page, type SortTerm } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { CustomersPresenter, CustomersWhere } from '../customers.presenter';
-import {
-  CUSTOMER_PAGE_SIZE,
-  CUSTOMER_SORT_CODES,
-  CUSTOMER_STATUSES,
-  customerRowFields,
-  customerSortToApi,
-  type CustomerSortCode,
-  type CustomerStatus,
-} from '../customers-table';
+import { CUSTOMER_PAGE_SIZE, CUSTOMER_SORT_CODES, customerRowFields, customerSortToApi, type CustomerSortCode, type CustomerStatus } from '../customers-table';
 import { CustomerDetailKeys } from '../detail/customer-detail.key';
 import { CustomerListKeys } from './customer-list.key';
 import { CustomerListScope, CustomerRowScope, type CustomerGridQuery } from './customer-list.scope';
@@ -177,7 +169,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
   private query(where: CustomersWhere): Promise<Page<CustomerRow>> {
     return new CustomerQuery()
       .search(where.search || undefined)
-      .situation(where.status ? CUSTOMER_STATUSES[where.status] : undefined)
+      .situation(where.status)
       .page(Math.max(0, where.page - 1))
       .size(CUSTOMER_PAGE_SIZE)
       .sort(customerSortToApi(where.sort as SortTerm[]))

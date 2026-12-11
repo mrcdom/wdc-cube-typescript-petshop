@@ -21,12 +21,12 @@ describe('vendas: o detalhe', () => {
     const list = mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
     const cancel = mockAction(SaleUpdate, () => ({ sale: { ...DETAIL, status: 'cancelled' as const } }));
-    const h = await start('/loja/vendas?vda=30d');
+    const h = await start('/store/sales?vda=30d');
     const sales = screenOf(h) as SalesScope;
 
     await sales.onOpenSale(1);
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas/detalhe?vda=30d&vta=1');
+    expect(h.history.token).toBe('/store/sales/detail?vda=30d&vta=1');
     const detail = h.scope.dialog as SaleDetailScope;
     expect(detail.title).toBe('Venda nº 1');
     expect(detail.items.map((item) => [item.name, item.discountLabel, item.subtotalLabel])).toEqual([
@@ -47,7 +47,7 @@ describe('vendas: o detalhe', () => {
 
     await detail.onClose();
     await h.settle();
-    expect(h.history.token).toBe('/loja/vendas?vda=30d');
+    expect(h.history.token).toBe('/store/sales?vda=30d');
     expect(list).toHaveBeenCalledTimes(2);
     h.release();
   });
@@ -55,7 +55,7 @@ describe('vendas: o detalhe', () => {
   it('o caixa não cancela venda paga', async () => {
     mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
-    const h = await start('/loja/vendas/detalhe?vta=1', 'cashier');
+    const h = await start('/store/sales/detail?vta=1', 'cashier');
     expect((h.scope.dialog as SaleDetailScope).canCancel).toBe(false);
     h.release();
   });
@@ -64,7 +64,7 @@ describe('vendas: o detalhe', () => {
     mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
     mockAction(SaleReceiptGet, () => ({ receipt: { content: new Blob(['<html>recibo</html>']), contentType: 'text/html' } }));
-    const h = await start('/loja/vendas/detalhe?vta=1');
+    const h = await start('/store/sales/detail?vta=1');
     const detail = h.scope.dialog as SaleDetailScope;
     await detail.onShowReceipt();
     await h.settle();

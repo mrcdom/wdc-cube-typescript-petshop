@@ -29,7 +29,7 @@ export function buildCategoryGraph(
   const focus = findCategory(model, focusId);
   const placed = new Map<number, ConceptPosition>();
   let whole = false;
-  if (view === 'tudo') {
+  if (view === 'all') {
     whole = true;
     for (const c of model) placed.set(c.id, positions.get(conceptId(c.id)) ?? { x: 0, y: 0 });
   } else if (!focus) {

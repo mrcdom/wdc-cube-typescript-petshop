@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/caixa/fechamento` (Fechamento do caixa): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/cash/closing` (Fechamento do caixa): o place e os nomes que ele lê e escreve.
  */
 import { readStep } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   step: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/caixa/fechamento`. */
+/** Keys de `/store/cash/closing`. */
 export class CashClosingKeys extends CashKeys {
-  static override readonly place = CashKeys.place.child('fechamento', async (app: RootPresenter) => {
+  static override readonly place = CashKeys.place.child('closing', async (app: RootPresenter) => {
     const { CashClosingPresenter } = await import('./cash-closing.presenter');
     return new CashClosingPresenter(app);
   });

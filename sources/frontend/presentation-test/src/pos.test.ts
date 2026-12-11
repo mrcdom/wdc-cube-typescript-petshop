@@ -13,10 +13,10 @@ afterEach(() => vi.restoreAllMocks());
 describe('PDV: o carrinho', () => {
   it('um link com a venda em rascunho reabre o carrinho (F5)', async () => {
     const server = fakeServer(draft(15, [RACAO]));
-    const h = await start('/loja/pdv?pva=15');
+    const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(pos).toBeInstanceOf(PosScope);
-    expect(h.history.token).toBe('/loja/pdv?pva=15');
+    expect(h.history.token).toBe('/store/pos?pva=15');
     expect(pos.lines.map((line) => [line.name, line.quantity, line.subtotalLabel])).toEqual([['Ração Adultos 15 kg', 2, 'R$ 259,80']]);
     expect(pos.totalLabel).toBe('R$ 259,80');
     expect(pos.canCheckout).toBe(true);
@@ -26,7 +26,7 @@ describe('PDV: o carrinho', () => {
 
   it('o primeiro item cria o rascunho, e o número entra no endereço', async () => {
     const server = fakeServer();
-    const h = await start('/loja/pdv');
+    const h = await start('/store/pos');
     const pos = screenOf(h) as PosScope;
     expect(pos.sale).toBeUndefined();
     expect(pos.shortcuts.map((shortcut) => shortcut.name)).toEqual(['Banho', 'Tosa higiênica']); // sem hospedagem
@@ -35,7 +35,7 @@ describe('PDV: o carrinho', () => {
     await h.settle();
     expect(server.create).toHaveBeenCalledWith(1, undefined);
     expect(server.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'service', refId: 1, quantity: 1, discount: 0, size: 'M' }] });
-    expect(h.history.token).toBe('/loja/pdv?pva=99');
+    expect(h.history.token).toBe('/store/pos?pva=99');
     expect(pos.lines).toHaveLength(1);
 
     // o mesmo serviço de novo soma 1; a linha editada manda a lista inteira
@@ -79,7 +79,7 @@ describe('PDV: o carrinho', () => {
         size: 25,
       },
     }));
-    const h = await start('/loja/pdv');
+    const h = await start('/store/pos');
     const pos = screenOf(h) as PosScope;
     const held = holdAction(ProductQuery);
     // a view espelha cada tecla e busca na pausa
@@ -116,7 +116,7 @@ describe('PDV: o carrinho', () => {
         size: 25,
       },
     }));
-    const h = await start('/loja/pdv');
+    const h = await start('/store/pos');
     const pos = screenOf(h) as PosScope;
     pos.onSyncSearch('racao');
     await pos.onSearch('racao');
@@ -136,7 +136,7 @@ describe('PDV: o carrinho', () => {
   it('o cliente: escolhido antes do primeiro item aparece no cabeçalho; limpar a combo tira da venda', async () => {
     const server = fakeServer();
     mockAction(CustomerQuery, () => ({ page: { items: [{ id: 10, name: 'Carla Souza', cpf: '', phones: [] } as never], total: 1, page: 0, size: 25 } }));
-    const h = await start('/loja/pdv');
+    const h = await start('/store/pos');
     const pos = screenOf(h) as PosScope;
     const picker = pos.customerPicker!;
     await picker.find('car');
@@ -160,7 +160,7 @@ describe('PDV: o carrinho', () => {
 
   it('F5 num carrinho com cliente: a combo mostra o cliente', async () => {
     fakeServer({ ...draft(15, [RACAO]), customerId: 10, customerName: 'Carla Souza' });
-    const h = await start('/loja/pdv?pva=15');
+    const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     expect(pos.customerPicker!.selectedId).toBe(10);
     expect(pos.customerPicker!.selectedLabel).toBe('Carla Souza');
@@ -170,21 +170,21 @@ describe('PDV: o carrinho', () => {
   it('descartar cancela o rascunho e limpa o endereço', async () => {
     fakeServer(draft(15, [RACAO]));
     const cancel = lastServer.cancel;
-    const h = await start('/loja/pdv?pva=15');
+    const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
     await pos.onDiscard();
     await h.settle();
     expect(cancel).toHaveBeenCalledWith(15);
-    expect(h.history.token).toBe('/loja/pdv');
+    expect(h.history.token).toBe('/store/pos');
     expect(pos.lines).toEqual([]);
     h.release();
   });
 
   it('um link antigo, de venda já paga, não reabre o carrinho', async () => {
     fakeServer(draft(15, [RACAO], 'paid'));
-    const h = await start('/loja/pdv?pva=15');
+    const h = await start('/store/pos?pva=15');
     const pos = screenOf(h) as PosScope;
-    expect(h.history.token).toBe('/loja/pdv');
+    expect(h.history.token).toBe('/store/pos');
     expect(pos.notice).toContain('já está paga');
     expect(pos.lines).toEqual([]);
     h.release();

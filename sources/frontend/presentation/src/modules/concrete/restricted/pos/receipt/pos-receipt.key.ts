@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/pdv/recibo` (Recibo): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/pos/receipt` (Recibo): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   receiptSale: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/pdv/recibo`. */
+/** Keys de `/store/pos/receipt`. */
 export class PosReceiptKeys extends PosKeys {
-  static override readonly place = PosKeys.place.child('recibo', async (app: RootPresenter) => {
+  static override readonly place = PosKeys.place.child('receipt', async (app: RootPresenter) => {
     const { PosReceiptPresenter } = await import('./pos-receipt.presenter');
     return new PosReceiptPresenter(app);
   });

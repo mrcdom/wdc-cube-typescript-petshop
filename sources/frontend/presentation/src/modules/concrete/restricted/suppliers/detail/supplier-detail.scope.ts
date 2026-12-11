@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/fornecedores/ficha`: o cadastro (nome, CNPJ, prazo, contatos) e os pedidos de
+ * Scope de `/store/suppliers/detail`: o cadastro (nome, CNPJ, prazo, contatos) e os pedidos de
  * compra do fornecedor.
  */
 import { Observable, observe, Scope } from 'wdc-cube';

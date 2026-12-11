@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/campanhas` (Campanhas): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/campaigns` (Campanhas): o place e os nomes que ele lê e escreve.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -24,9 +24,9 @@ const A = {
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/campanhas`. */
+/** Keys de `/store/campaigns`. */
 export class CampaignsKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('campanhas', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('campaigns', async (app: RootPresenter) => {
     const { CampaignsPresenter } = await import('./campaigns.presenter');
     return new CampaignsPresenter(app);
   });

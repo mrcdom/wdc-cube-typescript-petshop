@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/tutores/ficha/excluir` (Excluir tutor): confirma e exclui. Tutor com
+ * Presenter de `/store/customers/detail/delete` (Excluir tutor): confirma e exclui. Tutor com
  * atendimentos ou compras não sai (409): a recusa fica no diálogo.
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';

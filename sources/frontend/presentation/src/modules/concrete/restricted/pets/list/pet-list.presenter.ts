@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/pets/lista`: os pets da rede em cartões (ou grade), com busca, espécie, porte e
+ * Presenter de `/store/pets/list`: os pets da rede em cartões (ou grade), com busca, espécie, porte e
  * página. Os filtros são do conceito: a lista muda o estado, devolve-o com `moveTo` e chama
  * `updateHistory` (padrão do conceito).
  */

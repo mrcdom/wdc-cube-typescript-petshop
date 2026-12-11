@@ -16,11 +16,11 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('in', () => {
   it.each([
-    ['manager', '/loja/painel', DashboardScope],
-    ['receptionist', '/loja/agenda', ScheduleScope],
-    ['veterinarian', '/loja/agenda', ScheduleScope],
-    ['groomer', '/loja/agenda', ScheduleScope],
-    ['cashier', '/loja/pdv', PosScope],
+    ['manager', '/store/dashboard', DashboardScope],
+    ['receptionist', '/store/schedule', ScheduleScope],
+    ['veterinarian', '/store/schedule', ScheduleScope],
+    ['groomer', '/store/schedule', ScheduleScope],
+    ['cashier', '/store/pos', PosScope],
   ] as const)('%s entra em %s', async (profile, token, Screen) => {
     const h = await startPetshop('', { session: sessionOf(profile) });
     expect(h.history.token).toBe(token);
@@ -30,7 +30,7 @@ describe('in', () => {
   });
 
   it('a casca mostra o usuário e só as seções do perfil, com a atual marcada', async () => {
-    const h = await startPetshop('/loja/agenda', { session: sessionOf('receptionist') });
+    const h = await startPetshop('/store/schedule', { session: sessionOf('receptionist') });
     const shell = h.scope.body as RestrictedScope;
     expect(shell.userName).toBe('Ana Ribeiro');
     expect(shell.profileLabel).toBe('Recepção');
@@ -40,44 +40,44 @@ describe('in', () => {
   });
 
   it('seção fora do perfil redireciona à entrada do perfil, sem o parâmetro dela', async () => {
-    const h = await startPetshop('/loja/configuracoes?cga=usuarios', { session: sessionOf('receptionist') });
-    expect(h.history.token).toBe('/loja/agenda');
+    const h = await startPetshop('/store/settings?cga=users', { session: sessionOf('receptionist') });
+    expect(h.history.token).toBe('/store/schedule');
     expect(screenOf(h)).toBeInstanceOf(ScheduleScope);
     h.release();
   });
 
   it('o menu leva à seção (o conceito abre a lista)', async () => {
-    const h = await startPetshop('/loja/agenda', { session: sessionOf('manager') });
+    const h = await startPetshop('/store/schedule', { session: sessionOf('manager') });
     const shell = h.scope.body as RestrictedScope;
     await shell.menu.find((item) => item.label === 'Tutores')!.onSelect();
     await h.settle();
-    expect(h.history.token).toBe('/loja/tutores/lista');
+    expect(h.history.token).toBe('/store/customers/list');
     expect(screenOf(h)).toBeInstanceOf(CustomerListScope);
     expect(shell.menu.find((item) => item.current)!.label).toBe('Tutores');
     h.release();
   });
 });
 
-describe('unidade', () => {
+describe('unit', () => {
   it('vale só uma unidade do usuário; a padrão fica fora do endereço', async () => {
-    let h = await startPetshop('/loja/agenda?lja=2', { session: sessionOf() });
-    expect(h.history.token).toBe('/loja/agenda?lja=2');
+    let h = await startPetshop('/store/schedule?lja=2', { session: sessionOf() });
+    expect(h.history.token).toBe('/store/schedule?lja=2');
     expect((h.scope.body as RestrictedScope).unitId).toBe(2);
     h.release();
 
-    h = await startPetshop('/loja/agenda?lja=9', { session: sessionOf() });
-    expect(h.history.token).toBe('/loja/agenda');
+    h = await startPetshop('/store/schedule?lja=9', { session: sessionOf() });
+    expect(h.history.token).toBe('/store/schedule');
     expect((h.scope.body as RestrictedScope).unitId).toBe(1);
     h.release();
   });
 
   it('trocar a unidade muda o endereço sem trocar de tela', async () => {
-    const h = await startPetshop('/loja/agenda?aga=2026-12-04', { session: sessionOf() });
+    const h = await startPetshop('/store/schedule?aga=2026-12-04', { session: sessionOf() });
     const shell = h.scope.body as RestrictedScope;
     const schedule = screenOf(h);
     await shell.onSelectUnit(2);
     await h.settle();
-    expect(h.history.token).toBe('/loja/agenda?lja=2&aga=2026-12-04');
+    expect(h.history.token).toBe('/store/schedule?lja=2&aga=2026-12-04');
     expect(screenOf(h)).toBe(schedule);
     expect(shell.unitIndex).toBe(1);
     h.release();
@@ -86,36 +86,36 @@ describe('unidade', () => {
 
 describe('saída', () => {
   it('sair fecha a sessão e volta ao login', async () => {
-    const h = await startPetshop('/loja/painel', { session: sessionOf() });
+    const h = await startPetshop('/store/dashboard', { session: sessionOf() });
     const signOut = mockAction(SessionDelete, () => ({}));
     await (h.scope.body as RestrictedScope).onSignOut();
     await h.settle();
     expect(signOut).toHaveBeenCalled();
-    expect(h.history.token).toBe('/conta/entrar');
+    expect(h.history.token).toBe('/account/sign-in');
     expect(h.scope.body).toBeInstanceOf(SignInScope);
     expect(h.app.session).toBeUndefined();
     h.release();
   });
 
   it('sair com o servidor fora do ar: a sessão local já se foi, então vai ao login mesmo assim', async () => {
-    const h = await startPetshop('/loja/painel', { session: sessionOf() });
+    const h = await startPetshop('/store/dashboard', { session: sessionOf() });
     mockAction(SessionDelete, () => {
       throw new Error('fora do ar');
     });
     await (h.scope.body as RestrictedScope).onSignOut();
     await h.settle();
-    expect(h.history.token).toBe('/conta/entrar');
+    expect(h.history.token).toBe('/account/sign-in');
     expect(h.scope.body).toBeInstanceOf(SignInScope);
     expect(h.app.session).toBeUndefined();
     h.release();
   });
 
   it('sessão vencida (401): aviso e login com o destino', async () => {
-    const h = await startPetshop('/loja/agenda?aga=2026-12-04', { session: sessionOf() });
+    const h = await startPetshop('/store/schedule?aga=2026-12-04', { session: sessionOf() });
     HttpClient.INSTANCE.onUnauthorized?.();
     await h.settle();
     expect(h.scope.alert?.title).toBe('Sessão encerrada');
-    expect((h.scope.body as SignInScope).next).toBe('/loja/agenda?aga=2026-12-04');
+    expect((h.scope.body as SignInScope).next).toBe('/store/schedule?aga=2026-12-04');
     h.release();
   });
 });

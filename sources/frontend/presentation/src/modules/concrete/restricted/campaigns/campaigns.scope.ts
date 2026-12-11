@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/campanhas` (Campanhas): o filtro por situação e a lista.
+ * Scope de `/store/campaigns` (Campanhas): o filtro por situação e a lista.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { I18n, t } from '../../../../i18n/i18n';
@@ -52,7 +52,7 @@ export interface StatusOption {
   label: string;
 }
 
-/** Tela campanhas (`/loja/campanhas`). */
+/** Tela campanhas (`/store/campaigns`). */
 @Observable
 export class CampaignsScope extends Scope {
   @observe() title = t('campaigns.title');

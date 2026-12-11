@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/agenda/novo` (Novo agendamento): o assistente em cinco passos — tutor, pet,
+ * Scope de `/store/schedule/new` (Novo agendamento): o assistente em cinco passos — tutor, pet,
  * serviços, horário e confirmação.
  */
 import { t } from '../../../../../i18n/i18n';
@@ -55,7 +55,7 @@ export interface CustomerChoice {
   label: string;
 }
 
-/** Diálogo novo agendamento (`/loja/agenda/novo`). */
+/** Diálogo novo agendamento (`/store/schedule/new`). */
 @Observable
 export class ScheduleNewScope extends Scope {
   @observe() title = t('schedule.new.title');

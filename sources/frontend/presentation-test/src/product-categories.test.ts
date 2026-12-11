@@ -14,7 +14,7 @@ describe('modelo de categorias', () => {
   it('partida a frio com foco: formulário e grafo do ramo; ligar dois conceitos cria a relação', async () => {
     mockProducts();
     const save = mockAction(CategoryUpdate, (action) => ({ categories: [...(action.body as Category[])] }));
-    const h = await start('/loja/produtos/categorias?pca=2');
+    const h = await start('/store/products/categories?pca=2');
     const scope = screenOf(h) as ProductCategoriesScope;
     expect(scope).toBeInstanceOf(ProductCategoriesScope);
     expect(scope.name).toBe('Ração para cães');
@@ -43,26 +43,26 @@ describe('modelo de categorias', () => {
 
   it('nova subcategoria vira o foco (no endereço); excluir volta à mãe', async () => {
     mockProducts();
-    const h = await start('/loja/produtos/categorias?pca=4');
+    const h = await start('/store/products/categories?pca=4');
     const scope = screenOf(h) as ProductCategoriesScope;
     await scope.onAddChild();
     await h.settle();
-    expect(h.history.token).toBe(`/loja/produtos/categorias?pca=${CATEGORIES.length + 1}`);
+    expect(h.history.token).toBe(`/store/products/categories?pca=${CATEGORIES.length + 1}`);
     expect(scope.parentId).toBe(4);
     expect(scope.canDelete).toBe(true);
     await scope.onDelete();
     await h.settle();
-    expect(h.history.token).toBe('/loja/produtos/categorias?pca=4');
+    expect(h.history.token).toBe('/store/products/categories?pca=4');
     expect(scope.items).toHaveLength(CATEGORIES.length);
     h.release();
   });
 
   it('ver os produtos leva à lista filtrada pela categoria', async () => {
     mockProducts();
-    const h = await start('/loja/produtos/categorias?pca=3');
+    const h = await start('/store/products/categories?pca=3');
     await (screenOf(h) as ProductCategoriesScope).onShowProducts();
     await h.settle();
-    expect(h.history.token).toBe('/loja/produtos/lista?prb=3');
+    expect(h.history.token).toBe('/store/products/list?prb=3');
     expect(screenOf(h)).toBeInstanceOf(ProductListScope);
     h.release();
   });

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/caixa` (Caixa): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/cash` (Caixa): o place e os nomes que ele lê e escreve.
  */
 import { readIsoDate } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -24,9 +24,9 @@ const A = {
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/caixa`. */
+/** Keys de `/store/cash`. */
 export class CashKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('caixa', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('cash', async (app: RootPresenter) => {
     const { CashPresenter } = await import('./cash.presenter');
     return new CashPresenter(app);
   });

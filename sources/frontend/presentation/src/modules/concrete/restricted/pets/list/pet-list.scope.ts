@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/pets/lista`: os filtros (do conceito), a página e os pets em cartões ou em grade.
+ * Scope de `/store/pets/list`: os filtros (do conceito), a página e os pets em cartões ou em grade.
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -13,7 +13,7 @@ import type { PetListView } from '../pets.key';
 /** Pets por página. */
 export const PET_PAGE_SIZE = 25 as const;
 
-/** Tela pets (`/loja/pets/lista`). */
+/** Tela pets (`/store/pets/list`). */
 @Observable
 export class PetListScope extends Scope {
   /** O que a busca mostra enquanto se digita (espelho da digitação). */
@@ -23,7 +23,7 @@ export class PetListScope extends Scope {
   @observe() species?: SpeciesId;
   @observe() size?: AnimalSize;
   @observe() page = 1;
-  @observe() view: PetListView = 'cartoes';
+  @observe() view: PetListView = 'cards';
   @observe() pets: PetCardScope[] = [];
   @observe() total = 0;
   @observe() loading = false;

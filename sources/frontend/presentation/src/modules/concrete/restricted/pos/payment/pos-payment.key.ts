@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/pdv/pagamento` (Pagamento): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/pos/payment` (Pagamento): o place e os nomes que ele lê e escreve.
  */
 import { PAYMENT_METHODS, readChoice, type PaymentMethod } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   method: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/pdv/pagamento`. */
+/** Keys de `/store/pos/payment`. */
 export class PosPaymentKeys extends PosKeys {
-  static override readonly place = PosKeys.place.child('pagamento', async (app: RootPresenter) => {
+  static override readonly place = PosKeys.place.child('payment', async (app: RootPresenter) => {
     const { PosPaymentPresenter } = await import('./pos-payment.presenter');
     return new PosPaymentPresenter(app);
   });

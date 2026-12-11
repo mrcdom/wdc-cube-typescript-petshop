@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/campanhas/editor` (Editor de campanha): conteúdo (título e e-mail), público (filtro, total
+ * Scope de `/store/campaigns/editor` (Editor de campanha): conteúdo (título e e-mail), público (filtro, total
  * e amostra) e prévia.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -18,15 +18,15 @@ export interface RecipientRow {
   petCount: number;
 }
 
-/** Diálogo editor de campanha (`/loja/campanhas/editor`). */
+/** Diálogo editor de campanha (`/store/campaigns/editor`). */
 @Observable
 export class CampaignEditorScope extends Scope {
   /** Título da janela. */
   @observe() title = t('campaigns.editor.newTitle');
   /** Campanha em edição (vazio: nova). */
   @observe() campaignId?: number;
-  /** Aba (do endereço): `conteudo`, `publico` ou `previa`. */
-  @observe() tab = 'conteudo';
+  /** Aba (do endereço): `content`, `audience` ou `preview`. */
+  @observe() tab = 'content';
   @observe() loading = false;
 
   // Conteúdo
@@ -96,7 +96,7 @@ export class CampaignEditorScope extends Scope {
 
   /** Posição da aba (a barra trabalha por posição). */
   get tabIndex(): number {
-    return ['conteudo', 'publico', 'previa'].indexOf(this.tab);
+    return ['content', 'audience', 'preview'].indexOf(this.tab);
   }
 
   /** "1.234 tutores recebem esta campanha". */

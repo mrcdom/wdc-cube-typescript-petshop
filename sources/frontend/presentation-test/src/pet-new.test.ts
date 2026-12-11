@@ -25,7 +25,7 @@ const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
 describe('cadastrar pet', () => {
   it('da ficha do tutor: novo pet com o tutor da ficha; salvar avisa a ficha (regra 17) e segue para as fotos', async () => {
     server = useInProcessApi(true);
-    const h = await startWithApi('/loja/tutores/ficha?cfa=7&cfb=pets', server);
+    const h = await startWithApi('/store/customers/detail?cfa=7&cfb=pets', server);
     const detail = screenOf(h) as CustomerDetailScope;
     const petsTab = detail.tabBody as CustomerPetsTabScope;
     const count = petsTab.pets.length;
@@ -33,11 +33,11 @@ describe('cadastrar pet', () => {
     const cards = [...petsTab.pets];
     await petsTab.onNew();
     await drain(h);
-    expect(h.history.token).toBe('/loja/tutores/ficha/pet?cfa=7&cfb=pets');
+    expect(h.history.token).toBe('/store/customers/detail/pet?cfa=7&cfb=pets');
     const record = detail.child as PetRecordScope;
     expect(record).toBeInstanceOf(PetRecordScope);
     expect(record.isNew).toBe(true);
-    expect(record.tabs.map((tab) => tab.code)).toEqual(['dados']);
+    expect(record.tabs.map((tab) => tab.code)).toEqual(['data']);
     const data = record.tabBody as PetDataTabScope;
     expect(data.customerId).toBe(7);
     expect(data.customerPicker).toBeUndefined();
@@ -54,8 +54,8 @@ describe('cadastrar pet', () => {
     await drain(h);
     const id = record.petId!;
     expect(id).toBeGreaterThan(0);
-    expect(h.history.token).toBe(`/loja/tutores/ficha/pet?cfa=7&cfb=pets&cpa=${id}&cpb=fotos`);
-    expect(record.recordTab).toBe('fotos');
+    expect(h.history.token).toBe(`/store/customers/detail/pet?cfa=7&cfb=pets&cpa=${id}&cpb=photos`);
+    expect(record.recordTab).toBe('photos');
     expect(record.tabBody).toBeInstanceOf(PetPhotosTabScope);
     expect(record.name).toBe('Paçoca');
     // a ficha do tutor foi avisada: o cartão novo, a contagem; os cartões que ficaram são os mesmos objetos
@@ -87,7 +87,7 @@ describe('cadastrar pet', () => {
     const loads = server.count('GET /customers/7/pets');
     await record.onBack();
     await drain(h);
-    expect(h.history.token).toBe('/loja/tutores/ficha?cfa=7&cfb=pets');
+    expect(h.history.token).toBe('/store/customers/detail?cfa=7&cfb=pets');
     expect(detail.child).toBeUndefined();
     expect(server.count('GET /customers/7/pets')).toBe(loads);
     h.release();
@@ -95,10 +95,10 @@ describe('cadastrar pet', () => {
 
   it('da lista de pets: o tutor é escolhido no seletor sob demanda', async () => {
     server = useInProcessApi(true);
-    const h = await startWithApi('/loja/pets/lista?peb=cat', server);
+    const h = await startWithApi('/store/pets/list?peb=cat', server);
     await listOf(h).onNew();
     await drain(h);
-    expect(h.history.token).toBe('/loja/pets/ficha?peb=cat');
+    expect(h.history.token).toBe('/store/pets/detail?peb=cat');
     const data = recordOf(h).tabBody as PetDataTabScope;
     const picker = data.customerPicker!;
     expect(picker).toBeDefined();
@@ -121,13 +121,13 @@ describe('cadastrar pet', () => {
     data.onSyncSpecies(1); // gato
     await data.onSave();
     await drain(h);
-    expect(h.history.token).toMatch(/^\/loja\/pets\/ficha\?peb=cat&pfa=\d+&pfb=fotos$/);
+    expect(h.history.token).toMatch(/^\/store\/pets\/detail\?peb=cat&pfa=\d+&pfb=photos$/);
     expect((await new CustomerPetQuery().id(options[0]!.id).run(apiSession())).pets.some((pet) => pet.name === 'Mingau')).toBe(true);
     h.release();
   });
 
   it('salvar sem tutor nem nome acusa os campos e não grava', async () => {
-    const h = await startWithApi('/loja/pets/ficha', server);
+    const h = await startWithApi('/store/pets/detail', server);
     const data = recordOf(h).tabBody as PetDataTabScope;
     const posts = server.count('POST /pets');
     await data.onSave();

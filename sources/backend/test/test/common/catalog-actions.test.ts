@@ -145,7 +145,7 @@ describe('catalog por ações', () => {
 
   it('importação: tarefa (202) com o resultado; planilha vazia com reason', async () => {
     const ana = await signIn();
-    const csv = 'nome;categoria;preco\nPetisco importado;999999;10,00\n';
+    const csv = 'name;category;price\nPetisco importado;999999;10,00\n';
     const { status, taskId } = await new ProductImport().file(new Blob([csv], { type: 'text/csv' }), 'products.csv').run(ana);
     expect(status).toBe(202);
     const response = await fetch(`${BASE}/tasks/${taskId}`, { headers: { Authorization: `Bearer ${ana.token}` } });
@@ -155,13 +155,13 @@ describe('catalog por ações', () => {
     expect(empty.is(ProductImport.Errors.FileEmpty)).toBe(true);
     const noFile = await failureOf(new ProductImport().form(new FormData()).run(ana));
     expect(noFile.reason).toBe('catalog.file_field');
-    const columns = await failureOf(new ProductImport().csv('nome;preco\nx;1').run(ana));
+    const columns = await failureOf(new ProductImport().csv('name;price\nx;1').run(ana));
     expect(columns.is(ProductImport.Errors.ColumnMissing)).toBe(true);
   });
 
   it('importação: o corpo sem formulário é a planilha, qualquer que seja o Content-Type', async () => {
     const ana = await signIn();
-    const csv = 'nome;categoria;preco\nPetisco cru;999999;10,00\n';
+    const csv = 'name;category;price\nPetisco cru;999999;10,00\n';
     for (const type of [undefined, 'application/octet-stream', 'application/json']) {
       const response = await fetch(`${BASE}/products/import`, {
         method: 'POST',

@@ -9,9 +9,9 @@ import { Badge, Button, Checkbox, DataGrid, RichEditor, Select, TabBar, TextFiel
 import { STATUS_TONES } from './helpers';
 
 const tabs = () => [
-  { value: 'conteudo', label: t('campaigns.editor.tabContent') },
-  { value: 'publico', label: t('campaigns.editor.tabAudience') },
-  { value: 'previa', label: t('campaigns.editor.tabPreview') },
+  { value: 'content', label: t('campaigns.editor.tabContent') },
+  { value: 'audience', label: t('campaigns.editor.tabAudience') },
+  { value: 'preview', label: t('campaigns.editor.tabPreview') },
 ];
 
 /** O editor de campanha (diálogo). */
@@ -57,7 +57,7 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
       </Show>
 
       <Show when={!s.loading} fallback={<p class="muted">{t('campaigns.editor.loading')}</p>}>
-        <Show when={s.tab === 'conteudo'}>
+        <Show when={s.tab === 'content'}>
           <TextField label={t('campaigns.editor.subject')} value={s.subject} onInput={s.onSyncSubject} readOnly={s.readOnly} />
           <div class="field">
             <span class="field-label">{t('campaigns.editor.email')}</span>
@@ -71,7 +71,7 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
           </div>
         </Show>
 
-        <Show when={s.tab === 'publico'}>
+        <Show when={s.tab === 'audience'}>
           <div class="form-grid">
             <Select
               class="span-4"
@@ -119,7 +119,7 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
           </Show>
         </Show>
 
-        <Show when={s.tab === 'previa'}>
+        <Show when={s.tab === 'preview'}>
           {/* sem scripts: só ler o e-mail (a mesma origem, para as imagens servidas pelo service worker) */}
           <iframe class="campaign-preview" title={t('campaigns.editor.preview')} sandbox="allow-same-origin" srcdoc={s.previewHtml} />
         </Show>

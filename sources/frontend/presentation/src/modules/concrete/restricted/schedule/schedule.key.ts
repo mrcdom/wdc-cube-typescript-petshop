@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/agenda` (Agenda): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/schedule` (Agenda): o place e os nomes que ele lê e escreve.
  */
 import { readChoice, readId, readIsoDate } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -30,7 +30,7 @@ const A = {
 } as const;
 
 /** Valores de `view` (visão). */
-export const SCHEDULE_VIEWS = ['dia', 'semana'] as const;
+export const SCHEDULE_VIEWS = ['day', 'week'] as const;
 
 /** Valores de `kind` (tipo): as categorias de serviço da agenda. */
 export const SCHEDULE_KINDS = ['bath', 'grooming', 'bath_grooming', 'beauty_care', 'consultation', 'vaccination', 'boarding'] as const;
@@ -41,9 +41,9 @@ export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 /** Visão. */
 export type ScheduleViewMode = (typeof SCHEDULE_VIEWS)[number];
 
-/** Keys de `/loja/agenda`. */
+/** Keys de `/store/schedule`. */
 export class ScheduleKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('agenda', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('schedule', async (app: RootPresenter) => {
     const { SchedulePresenter } = await import('./schedule.presenter');
     return new SchedulePresenter(app);
   });
@@ -59,11 +59,11 @@ export class ScheduleKeys extends RestrictedKeys {
 
   /** Visão: escolha fechada. */
   get view(): ScheduleViewMode {
-    return readChoice(this._intent.getParameterAsString(P.view), SCHEDULE_VIEWS) ?? 'dia';
+    return readChoice(this._intent.getParameterAsString(P.view), SCHEDULE_VIEWS) ?? 'day';
   }
 
   set view(value: ScheduleViewMode) {
-    this._intent.setParameter(P.view, value !== 'dia' ? value : undefined);
+    this._intent.setParameter(P.view, value !== 'day' ? value : undefined);
   }
 
   /** Profissional: id positivo, ou `undefined`. */

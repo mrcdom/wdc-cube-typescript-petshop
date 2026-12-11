@@ -18,9 +18,9 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
     () => setMapReady(true),
     (caught: unknown) => setMapError(t('reports.units.mapError', { error: String(caught) })),
   );
-  const valueOf = (row: { customers: number; revenue: number }) => (s.metric === 'tutores' ? row.customers : row.revenue);
+  const valueOf = (row: { customers: number; revenue: number }) => (s.metric === 'customers' ? row.customers : row.revenue);
   const labelOf = (row: { customers: number; revenueLabel: string }) =>
-    s.metric === 'tutores' ? t('reports.units.owners', { count: I18n.INSTANCE.number(row.customers) }) : row.revenueLabel;
+    s.metric === 'customers' ? t('reports.units.owners', { count: I18n.INSTANCE.number(row.customers) }) : row.revenueLabel;
   const option = (): ChartOption => {
     const byUf = new Map(s.states.map((row) => [row.id.replace(/^BR-/, ''), row]));
     return {
@@ -40,7 +40,7 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
         text: [t('reports.units.higher'), t('reports.units.lower')],
         inRange: { color: [cssVar('--brand-100'), cssVar('--brand-700')] },
         formatter: (value: number) =>
-          s.metric === 'tutores'
+          s.metric === 'customers'
             ? I18n.INSTANCE.number(Math.round(value))
             : t('reports.moneyThousands', { value: I18n.INSTANCE.number(Math.round(value / 100000)) }),
       },
@@ -67,8 +67,8 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
             <Segmented
               ariaLabel={t('reports.units.mapMetric')}
               options={[
-                { value: 'faturamento', label: t('reports.units.revenue') },
-                { value: 'tutores', label: t('reports.units.ownersColumn') },
+                { value: 'revenue', label: t('reports.units.revenue') },
+                { value: 'customers', label: t('reports.units.ownersColumn') },
               ]}
               value={s.metric}
               onChange={(value) => void s.onMetric(value)}

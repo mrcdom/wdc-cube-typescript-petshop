@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/relatorios` (Relatórios): uma aba por relatório (filhos dedicados, padrão 9.2), uma viva
+ * Presenter de `/store/reports` (Relatórios): uma aba por relatório (filhos dedicados, padrão 9.2), uma viva
  * de cada vez. A aba ativa e o período são parâmetros do dono; os parâmetros de cada aba são dela, escritos
  * só enquanto ela está ativa (um link abre a aba como estava).
  */
@@ -44,7 +44,7 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
     const keys = new ReportsKeys(this.app, intent);
     // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
     const shell = keys.owner;
-    if (!shell || !(await shell.allowEntry('relatorios', intent))) return false;
+    if (!shell || !(await shell.allowEntry('reports', intent))) return false;
 
     if (initialization) {
       this.picker = new PeriodPickerPresenter(this, (period) => this.onPeriod(period));

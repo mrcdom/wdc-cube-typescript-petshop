@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/configuracoes` (Configurações): a lista de seções, a ativa e o scope de cada seção visitada.
+ * Scope de `/store/settings` (Configurações): a lista de seções, a ativa e o scope de cada seção visitada.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { SettingsSectionScope } from './section.scope';
@@ -15,19 +15,19 @@ export interface SectionOption {
   note: string;
 }
 
-/** Tela configurações (`/loja/configuracoes`). */
+/** Tela configurações (`/store/settings`). */
 @Observable
 export class SettingsScope extends Scope {
-  @observe() title = t('sections.configuracoes');
+  @observe() title = t('sections.settings');
   @observe() sections: readonly SectionOption[] = [];
   /** A seção ativa (do endereço). */
-  @observe() section = 'unidade';
+  @observe() section = 'unit';
   // Os scopes das seções já visitadas (o deck guarda cada uma). Um campo por seção, e não um mapa: trocar o
   // mapa faria a view refazer as seções que não mudaram.
-  @observe() unidade?: SettingsSectionScope;
-  @observe() horarios?: SettingsSectionScope;
-  @observe() usuarios?: SettingsSectionScope;
-  @observe() aparencia?: SettingsSectionScope;
+  @observe() unit?: SettingsSectionScope;
+  @observe() hours?: SettingsSectionScope;
+  @observe() users?: SettingsSectionScope;
+  @observe() appearance?: SettingsSectionScope;
   @observe() api?: SettingsSectionScope;
   /** Unidade das seções que dependem dela, para leitura. */
   @observe() unitLabel = '';

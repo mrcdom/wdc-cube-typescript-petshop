@@ -6,14 +6,14 @@
 export const pt = {
   title: 'Relatórios',
   tabs: {
-    vendas: 'Vendas',
-    unidades: 'Unidades',
-    servicos: 'Serviços',
+    sales: 'Vendas',
+    units: 'Unidades',
+    services: 'Serviços',
     pets: 'Pets atendidos',
     catalog: 'Catálogo',
-    estoque: 'Estoque',
+    stock: 'Estoque',
     referrals: 'Indicações',
-    cesta: 'Comprados juntos',
+    basket: 'Comprados juntos',
   },
   retry: 'Tentar de novo',
   loading: 'Carregando o relatório…',
@@ -28,7 +28,7 @@ export const pt = {
   },
   captions: {
     catalog: 'Vendas por categoria e produto no período (os 8 mais vendidos de cada categoria).',
-    estoque: 'Valor imobilizado em estoque (quantidade × custo) por categoria.',
+    stock: 'Valor imobilizado em estoque (quantidade × custo) por categoria.',
     pets: 'Pets atendidos no período por espécie e raça.',
   },
   referralsSummary: '{links} entre {nodes}; no grafo, as {shown} das maiores redes',

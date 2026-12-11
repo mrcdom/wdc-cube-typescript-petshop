@@ -18,14 +18,14 @@ export const it = {
   moveDown: 'Sposta giù {title}',
   remove: 'Togli {title} dal cruscotto',
   cards: {
-    agenda: 'Appuntamenti di oggi',
-    vendas: 'Fatturato',
-    metas: 'Obiettivo del mese',
-    campanhas: 'Campagne attive',
-    produtos: 'Più venduti',
-    alertas: 'Avvisi di magazzino',
+    schedule: 'Appuntamenti di oggi',
+    sales: 'Fatturato',
+    goals: 'Obiettivo del mese',
+    campaigns: 'Campagne attive',
+    products: 'Più venduti',
+    alerts: 'Avvisi di magazzino',
   },
-  agenda: {
+  schedule: {
     open: 'Apri l’agenda',
     occupancy: 'occupazione',
     occupancyAria: 'Occupazione del personale: {percent}%',

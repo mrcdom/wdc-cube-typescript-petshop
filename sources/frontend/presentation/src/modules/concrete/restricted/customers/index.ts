@@ -14,7 +14,6 @@ export {
   CUSTOMER_SORTS,
   CUSTOMER_STATUS_CODES,
   CUSTOMER_STATUS_LABELS,
-  CUSTOMER_STATUSES,
   SITUATION_LABELS,
   type CustomerSortCode,
   type CustomerStatus,

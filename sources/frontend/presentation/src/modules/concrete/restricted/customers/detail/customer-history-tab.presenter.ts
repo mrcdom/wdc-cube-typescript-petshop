@@ -30,7 +30,7 @@ const method = (code: string) => labelOf(METHODS, code, (c) => t(`customers.hist
 interface HistoryItem {
   key: string;
   at: string;
-  kind: 'atendimento' | 'compra';
+  kind: 'visit' | 'purchase';
   description: string;
   status: string;
   amount: number;
@@ -41,7 +41,7 @@ export function historyItems(history: CustomerHistory): HistoryItem[] {
   const visits = history.visits.map((v) => ({
     key: `a${v.id}`,
     at: v.start,
-    kind: 'atendimento' as const,
+    kind: 'visit' as const,
     description: `${v.petName}: ${v.serviceNames.join(', ')}${v.professionalName ? ` (${v.professionalName})` : ''}`,
     status: visitStatus(v.status),
     amount: v.price,
@@ -49,7 +49,7 @@ export function historyItems(history: CustomerHistory): HistoryItem[] {
   const sales = history.sales.map((s) => ({
     key: `v${s.id}`,
     at: s.at,
-    kind: 'compra' as const,
+    kind: 'purchase' as const,
     description: `${t('customers.history.items', { count: s.itemCount })}${s.methods.length ? ` · ${s.methods.map(method).join(', ')}` : ''}`,
     status: saleStatus(s.status),
     amount: s.total,
@@ -136,7 +136,7 @@ export class CustomerHistoryTabPresenter
         row.at = item.at;
         row.whenLabel = formatDateTime(item.at);
         row.kind = item.kind;
-        row.kindLabel = item.kind === 'atendimento' ? t('customers.history.visit') : t('customers.history.sale');
+        row.kindLabel = item.kind === 'visit' ? t('customers.history.visit') : t('customers.history.sale');
         row.description = item.description;
         row.statusLabel = item.status;
         row.amount = item.amount;

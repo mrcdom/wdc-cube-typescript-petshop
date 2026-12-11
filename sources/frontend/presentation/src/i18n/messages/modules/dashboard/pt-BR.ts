@@ -15,14 +15,14 @@ export const pt = {
   moveDown: 'Descer {title}',
   remove: 'Tirar {title} do painel',
   cards: {
-    agenda: 'Atendimentos de hoje',
-    vendas: 'Faturamento',
-    metas: 'Meta do mês',
-    campanhas: 'Campanhas no ar',
-    produtos: 'Mais vendidos',
-    alertas: 'Alertas de estoque',
+    schedule: 'Atendimentos de hoje',
+    sales: 'Faturamento',
+    goals: 'Meta do mês',
+    campaigns: 'Campanhas no ar',
+    products: 'Mais vendidos',
+    alerts: 'Alertas de estoque',
   },
-  agenda: {
+  schedule: {
     open: 'Abrir a agenda',
     occupancy: 'ocupação',
     occupancyAria: 'Ocupação dos profissionais: {percent}%',

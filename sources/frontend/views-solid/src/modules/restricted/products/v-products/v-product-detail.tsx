@@ -73,7 +73,7 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
         />
       </Show>
 
-      <Show when={s.tab === 'dados' || s.isNew}>
+      <Show when={s.tab === 'data' || s.isNew}>
         <section class={['card', s.loading && 'is-loading']}>
           <div class="form-grid">
             <TextField class="span-8" label={t('products.detail.name')} value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
@@ -145,7 +145,7 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
         </section>
       </Show>
 
-      <Show when={s.tab === 'estoque' && !s.isNew}>
+      <Show when={s.tab === 'stock' && !s.isNew}>
         <DataGrid ariaLabel={t('products.detail.levels')} columns={levelColumns()} rows={s.levels} loading={s.loading} empty={t('products.detail.noLevels')} />
       </Show>
 

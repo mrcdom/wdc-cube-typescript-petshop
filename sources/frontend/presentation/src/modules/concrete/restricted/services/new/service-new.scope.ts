@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/servicos/novo`: o formulário do serviço novo (nome, categoria, duração e preço por
+ * Scope de `/store/services/new`: o formulário do serviço novo (nome, categoria, duração e preço por
  * porte), com a validação como getters.
  */
 import { t } from '../../../../../i18n/i18n';

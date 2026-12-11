@@ -53,7 +53,7 @@ export function boardOf(loaded: ScheduleLoaded, view: ScheduleViewMode | undefin
   const lodging = shown.filter((v) => v.category === 'boarding');
 
   const columns: ColumnLayout[] = [];
-  if (view === 'semana') {
+  if (view === 'week') {
     for (const day of days) {
       const closed = !hoursOf(unit, day);
       const guests = lodging.filter((v) => v.start.startsWith(day)).length;
@@ -89,7 +89,7 @@ export function boardOf(loaded: ScheduleLoaded, view: ScheduleViewMode | undefin
     total: shown.length,
     cancelled: visits.length - shown.length,
     columns,
-    lodging: view === 'semana' ? [] : lodging.sort(byStart),
+    lodging: view === 'week' ? [] : lodging.sort(byStart),
     reminders: loaded.reminders.filter((v) => v.status === 'scheduled').sort(byStart),
   };
 }

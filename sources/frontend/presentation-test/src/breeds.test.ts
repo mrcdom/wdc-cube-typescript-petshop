@@ -35,8 +35,8 @@ async function start(location: string) {
 
 describe('raças', () => {
   it('link colado: a raça em foco com o resumo; a árvore espécie → grupo → raça', async () => {
-    const { h, screen } = await start('/loja/racas?rca=1');
-    expect(h.history.token).toBe('/loja/racas?rca=1');
+    const { h, screen } = await start('/store/breeds?rca=1');
+    expect(h.history.token).toBe('/store/breeds?rca=1');
     const breeds = screen();
     expect(breeds.focusName).toBe('Pug');
     expect(breeds.centerId).toBe('b:1');
@@ -48,17 +48,17 @@ describe('raças', () => {
   });
 
   it('focar outra raça muda o endereço sem recarregar; espécie só centraliza', async () => {
-    const { h, load, screen } = await start('/loja/racas');
+    const { h, load, screen } = await start('/store/breeds');
     const breeds = screen();
     await breeds.onFocusNode('b:3');
     await h.settle();
-    expect(h.history.token).toBe('/loja/racas?rca=3');
+    expect(h.history.token).toBe('/store/breeds?rca=3');
     expect(breeds.focusName).toBe('Siamês');
     await breeds.onFocusNode('s:dog');
     await h.settle();
     expect(breeds.centerId).toBe('s:dog');
-    expect(h.history.token).toBe('/loja/racas?rca=3');
-    h.history.navigate('/loja/racas?rca=2');
+    expect(h.history.token).toBe('/store/breeds?rca=3');
+    h.history.navigate('/store/breeds?rca=2');
     await h.settle();
     expect(breeds.focusName).toBe('Collie');
     expect(load).toHaveBeenCalledTimes(1);
@@ -74,7 +74,7 @@ describe('raças', () => {
       }
       return TAXONOMY.species;
     });
-    const h = await startPetshop('/loja/racas', { session: sessionOf('manager') });
+    const h = await startPetshop('/store/breeds', { session: sessionOf('manager') });
     const breeds = screenOf(h) as BreedsScope;
     expect(breeds.error).toBe('fora do ar');
     // trocar a unidade passa pela tela: a taxonomia que falhou é pedida de novo, e o erro some
@@ -101,7 +101,7 @@ describe('raças', () => {
   });
 
   it('raça que não existe fica sem foco', async () => {
-    const { h, screen } = await start('/loja/racas?rca=999');
+    const { h, screen } = await start('/store/breeds?rca=999');
     expect(screen().focusName).toBe('');
     expect(screen().centerId).toBe('raiz');
     h.release();

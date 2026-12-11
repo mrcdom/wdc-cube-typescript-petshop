@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/vendas/detalhe` (Venda): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/sales/detail` (Venda): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   sale: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/vendas/detalhe`. */
+/** Keys de `/store/sales/detail`. */
 export class SaleDetailKeys extends SalesKeys {
-  static override readonly place = SalesKeys.place.child('detalhe', async (app: RootPresenter) => {
+  static override readonly place = SalesKeys.place.child('detail', async (app: RootPresenter) => {
     const { SaleDetailPresenter } = await import('./sale-detail.presenter');
     return new SaleDetailPresenter(app);
   });

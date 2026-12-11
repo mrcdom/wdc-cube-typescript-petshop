@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/caixa/sangria` (Sangria ou suprimento): tipo, valor e observação.
+ * Scope de `/store/cash/withdrawal` (Sangria ou suprimento): tipo, valor e observação.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney } from '../../../../../domain/index';
@@ -14,7 +14,7 @@ export const MOVEMENT_KINDS = ['withdrawal', 'top_up'] as const;
 /** Tamanho máximo da observação (o da API). */
 export const MOVEMENT_NOTE_MAX = 200;
 
-/** Diálogo de sangria ou suprimento (`/loja/caixa/sangria`). */
+/** Diálogo de sangria ou suprimento (`/store/cash/withdrawal`). */
 @Observable
 export class CashWithdrawalScope extends Scope {
   @observe() title = t('cash.withdrawal.title');

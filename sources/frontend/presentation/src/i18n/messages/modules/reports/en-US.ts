@@ -9,14 +9,14 @@ import type { pt } from './pt-BR';
 export const en = {
   title: 'Reports',
   tabs: {
-    vendas: 'Sales',
-    unidades: 'Stores',
-    servicos: 'Services',
+    sales: 'Sales',
+    units: 'Stores',
+    services: 'Services',
     pets: 'Pets served',
     catalog: 'Catalog',
-    estoque: 'Stock',
+    stock: 'Stock',
     referrals: 'Referrals',
-    cesta: 'Bought together',
+    basket: 'Bought together',
   },
   retry: 'Try again',
   loading: 'Loading the report…',
@@ -31,7 +31,7 @@ export const en = {
   },
   captions: {
     catalog: 'Sales by category and product in the period (the top 8 sellers in each category).',
-    estoque: 'Value tied up in stock (quantity × cost) by category.',
+    stock: 'Value tied up in stock (quantity × cost) by category.',
     pets: 'Pets served in the period by species and breed.',
   },
   referralsSummary: '{links} among {nodes}; the graph shows the {shown} in the largest networks',

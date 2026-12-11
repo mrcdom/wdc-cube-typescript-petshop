@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/produtos/lista`: filtros (árvore de categorias, tags, faixa de preço, estoque,
+ * Scope de `/store/products/list`: filtros (árvore de categorias, tags, faixa de preço, estoque,
  * busca) e a grade de produtos do servidor, no modo controlado (a consulta é do presenter).
  */
 import { t } from '../../../../../i18n/i18n';
@@ -39,7 +39,7 @@ export interface TagOption {
 
 /** Um filtro em uso (o "chip" que se tira com um clique). */
 export interface ActiveFilter {
-  /** `busca`, `categoria`, `preco`, `estoque` ou `tag:<código>`. */
+  /** `search`, `category`, `price`, `stock` ou `tag:<código>`. */
   id: string;
   label: string;
 }
@@ -122,14 +122,14 @@ export class ProductListScope extends Scope {
   /** Os filtros em uso, para os chips. */
   get activeFilters(): ActiveFilter[] {
     const list: ActiveFilter[] = [];
-    if (this.search) list.push({ id: 'busca', label: `“${this.search}”` });
+    if (this.search) list.push({ id: 'search', label: `“${this.search}”` });
     if (this.category !== undefined)
-      list.push({ id: 'categoria', label: this.categoryLabel || t('products.list.categoryFilter', { id: String(this.category) }) });
+      list.push({ id: 'category', label: this.categoryLabel || t('products.list.categoryFilter', { id: String(this.category) }) });
     for (const tag of this.selectedTags) {
       list.push({ id: `tag:${tag}`, label: `#${this.tags.find((t) => t.tag === tag)?.label ?? tag}` });
     }
-    if (this.price) list.push({ id: 'preco', label: formatPriceRange(this.price) });
-    if (this.stock) list.push({ id: 'estoque', label: t('products.list.stockFilter', { label: STOCK_FILTER_LABELS[this.stock] }) });
+    if (this.price) list.push({ id: 'price', label: formatPriceRange(this.price) });
+    if (this.stock) list.push({ id: 'stock', label: t('products.list.stockFilter', { label: STOCK_FILTER_LABELS[this.stock] }) });
     return list;
   }
 

@@ -28,19 +28,19 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 describe('novo agendamento (assistente)', () => {
   it('passo a passo: tutor, pet, serviços, horário e confirmação', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf('receptionist') });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf('receptionist') });
     await scheduleOf(h).onNew();
     await h.settle();
     const wizard = h.scope.dialog as ScheduleNewScope;
     expect(wizard).toBeInstanceOf(ScheduleNewScope);
-    expect(h.history.token).toBe(`/loja/agenda/novo?aga=${DAY}`);
+    expect(h.history.token).toBe(`/store/schedule/new?aga=${DAY}`);
     expect(wizard.step).toBe(1);
     expect(wizard.date).toBe(DAY);
 
     expect(await wizard.findCustomers('mar')).toEqual([{ id: 7, label: 'Maria Souza · (11) 91234-5678' }]);
     await wizard.onPickCustomer(7);
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda/novo?aga=${DAY}&ana=2&anb=7`);
+    expect(h.history.token).toBe(`/store/schedule/new?aga=${DAY}&ana=2&anb=7`);
     expect(wizard.pets.map((p) => p.name)).toEqual(['Rex', 'Mia']);
 
     await wizard.onPickPet(22);
@@ -63,7 +63,7 @@ describe('novo agendamento (assistente)', () => {
     await wizard.onPickSlot(11, `${DAY}T14:00`);
     await h.settle();
     expect(wizard.step).toBe(5);
-    expect(h.history.token).toBe(`/loja/agenda/novo?aga=${DAY}&ana=5&anb=7&anc=22&and=1,2&ane=${DAY}T14:00&anf=11`);
+    expect(h.history.token).toBe(`/store/schedule/new?aga=${DAY}&ana=5&anb=7&anc=22&and=1,2&ane=${DAY}T14:00&anf=11`);
     expect(wizard.professionalName).toBe('Davi');
 
     const loads = server.list.mock.calls.length;
@@ -79,14 +79,14 @@ describe('novo agendamento (assistente)', () => {
       start: `${DAY}T14:00`,
       notes: 'Primeira visita.',
     });
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     expect(server.list.mock.calls.length).toBeGreaterThan(loads);
     h.release();
   });
 
   it('link colado com o rascunho: volta ao passo, validado contra o que já foi escolhido', async () => {
-    let h = await startPetshop(`/loja/agenda/novo?aga=${DAY}&ana=5&anb=7&anc=21&and=1&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
+    let h = await startPetshop(`/store/schedule/new?aga=${DAY}&ana=5&anb=7&anc=21&and=1&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
     let wizard = h.scope.dialog as ScheduleNewScope;
     expect(wizard.step).toBe(5);
     expect(wizard.startLabel).toContain('09:00 – 10:00');
@@ -94,20 +94,20 @@ describe('novo agendamento (assistente)', () => {
     h.release();
 
     // sem pet o passo não passa do 2; tutor que não existe recomeça
-    h = await startPetshop(`/loja/agenda/novo?ana=5&anb=7`, { session: sessionOf() });
+    h = await startPetshop(`/store/schedule/new?ana=5&anb=7`, { session: sessionOf() });
     expect((h.scope.dialog as ScheduleNewScope).step).toBe(2);
-    expect(h.history.token).toBe('/loja/agenda/novo?ana=2&anb=7');
+    expect(h.history.token).toBe('/store/schedule/new?ana=2&anb=7');
     h.release();
 
-    h = await startPetshop(`/loja/agenda/novo?ana=3&anb=8&anc=21`, { session: sessionOf() });
+    h = await startPetshop(`/store/schedule/new?ana=3&anb=8&anc=21`, { session: sessionOf() });
     wizard = h.scope.dialog as ScheduleNewScope;
     expect(wizard.step).toBe(1);
-    expect(h.history.token).toBe('/loja/agenda/novo');
+    expect(h.history.token).toBe('/store/schedule/new');
     h.release();
   });
 
   it('serviços de equipes diferentes não passam do passo 3', async () => {
-    const h = await startPetshop(`/loja/agenda/novo?ana=3&anb=7&anc=21`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule/new?ana=3&anb=7&anc=21`, { session: sessionOf() });
     const wizard = h.scope.dialog as ScheduleNewScope;
     await wizard.onPickServices([1, 3]);
     await h.settle();
@@ -126,7 +126,7 @@ describe('novo agendamento (assistente)', () => {
 
   it('Voltar do navegador a outro horário já escolhido: o profissional segue o horário', async () => {
     server.free.mockResolvedValue([...SLOTS, { professionalId: 10, professionalName: 'Carla', start: `${DAY}T10:00`, end: `${DAY}T11:00` }]);
-    const base = `/loja/agenda/novo?aga=${DAY}&ana=5&anb=7&anc=21&and=1`;
+    const base = `/store/schedule/new?aga=${DAY}&ana=5&anb=7&anc=21&and=1`;
     const h = await startPetshop(`${base}&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
     const wizard = h.scope.dialog as ScheduleNewScope;
     expect(wizard.professionalName).toBe('Davi');
@@ -144,7 +144,7 @@ describe('novo agendamento (assistente)', () => {
   });
 
   it('horário tomado nesse meio-tempo (409): volta aos horários recarregados, com o motivo', async () => {
-    const h = await startPetshop(`/loja/agenda/novo?aga=${DAY}&ana=5&anb=7&anc=21&and=1&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule/new?aga=${DAY}&ana=5&anb=7&anc=21&and=1&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
     const wizard = h.scope.dialog as ScheduleNewScope;
     const frees = server.free.mock.calls.length;
     server.create.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Conflito: Davi já tem atendimento das 09:00 às 10:00.' }));
@@ -154,25 +154,25 @@ describe('novo agendamento (assistente)', () => {
     expect(wizard.error).toContain('Conflito');
     expect(wizard.start).toBeUndefined();
     expect(server.free.mock.calls.length).toBeGreaterThan(frees);
-    expect(h.history.token).toBe(`/loja/agenda/novo?aga=${DAY}&ana=4&anb=7&anc=21&and=1`);
+    expect(h.history.token).toBe(`/store/schedule/new?aga=${DAY}&ana=4&anb=7&anc=21&and=1`);
     h.release();
   });
 
   it('quem não agenda é devolvido à agenda', async () => {
-    const h = await startPetshop(`/loja/agenda/novo?aga=${DAY}`, { session: sessionOf('groomer') });
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    const h = await startPetshop(`/store/schedule/new?aga=${DAY}`, { session: sessionOf('groomer') });
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     h.release();
   });
 
   it('cancelar não avisa a agenda', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const loads = server.list.mock.calls.length;
     await scheduleOf(h).onNew();
     await h.settle();
     await (h.scope.dialog as ScheduleNewScope).onClose();
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(server.list.mock.calls.length).toBe(loads);
     h.release();
   });

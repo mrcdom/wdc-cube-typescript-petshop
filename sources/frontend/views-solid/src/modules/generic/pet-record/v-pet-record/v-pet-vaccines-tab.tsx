@@ -7,7 +7,7 @@ import { PetVaccinesTabScope, VaccineRowScope } from 'petshop-frontend-presentat
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import { Button, DataGrid, DateField, Icon, TextField, type GridColumn } from '../../../../components/ui';
 
-const DOSE_TONES: Record<string, string> = { em_dia: 'tone-ok', proxima: 'tone-warn', vencida: 'tone-danger', sem_reforco: 'muted' };
+const DOSE_TONES: Record<string, string> = { up_to_date: 'tone-ok', due_soon: 'tone-warn', overdue: 'tone-danger', no_booster: 'muted' };
 
 type VaccineEdit = { key: string; name: string; date: string; batch: string; next: string };
 

@@ -15,13 +15,13 @@ import { UsersSection } from './users-section.presenter';
 /** Cria a seção. */
 export function createSection(section: SettingsSection, owner: SettingsPresenter): SectionPresenter {
   switch (section) {
-    case 'unidade':
+    case 'unit':
       return new UnitSection(owner);
-    case 'horarios':
+    case 'hours':
       return new HoursSection(owner);
-    case 'usuarios':
+    case 'users':
       return new UsersSection(owner);
-    case 'aparencia':
+    case 'appearance':
       return new AppearanceSection(owner);
     case 'api':
       return new ApiSection(owner);

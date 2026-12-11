@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/servicos/novo`: inclui um serviço e avisa a tela de serviços (`refresh`);
+ * Presenter de `/store/services/new`: inclui um serviço e avisa a tela de serviços (`refresh`);
  * cancelar só fecha.
  */
 import { t } from '../../../../../i18n/i18n';

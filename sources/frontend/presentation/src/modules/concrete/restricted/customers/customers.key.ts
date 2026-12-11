@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/tutores` (Tutores): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/customers` (Tutores): o place e os nomes que ele lê e escreve.
  */
 import { readChoice, readPage, readSort, readText, writeSort, type SortTerm } from '../../../../domain/index';
 import { CUSTOMER_SORT_CODES, CUSTOMER_STATUS_CODES, type CustomerStatus } from './customers-table';
@@ -30,9 +30,9 @@ const A = {
   concept: `${PREFIX}e`,
 } as const;
 
-/** Keys de `/loja/tutores`. */
+/** Keys de `/store/customers`. */
 export class CustomersKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('tutores', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('customers', async (app: RootPresenter) => {
     const { CustomersPresenter } = await import('./customers.presenter');
     return new CustomersPresenter(app);
   });

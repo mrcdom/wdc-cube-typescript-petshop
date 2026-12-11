@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/estoque/movimento`: lança entrada, saída ou ajuste de um produto na unidade e
+ * Presenter de `/store/stock/movement`: lança entrada, saída ou ajuste de um produto na unidade e
  * avisa a tela de estoque (`refresh`). O produto vem do endereço ou é escolhido aqui, pelo seletor de
  * produto (componente, forma mínima: o escolhido é estado deste presenter).
  */

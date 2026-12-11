@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/painel` (Painel): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/dashboard` (Painel): o place e os nomes que ele lê e escreve.
  */
 import { readPeriod, type Period } from '../../../../components/period-picker/period';
 import { readCodes, writeList } from '../../../../domain/index';
@@ -20,9 +20,9 @@ const P = {
   cards: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja/painel`. */
+/** Keys de `/store/dashboard`. */
 export class DashboardKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('painel', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('dashboard', async (app: RootPresenter) => {
     const { DashboardPresenter } = await import('./dashboard.presenter');
     return new DashboardPresenter(app);
   });

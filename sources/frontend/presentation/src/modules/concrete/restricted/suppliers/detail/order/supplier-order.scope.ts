@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/fornecedores/ficha/pedido`: um pedido de compra (itens, quantidades, total) e o
+ * Scope de `/store/suppliers/detail/order`: um pedido de compra (itens, quantidades, total) e o
  * avanço da situação (rascunho → enviado → recebido, que dá entrada no estoque).
  */
 import { Observable, observe, Scope } from 'wdc-cube';

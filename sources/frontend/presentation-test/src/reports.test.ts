@@ -79,9 +79,9 @@ async function start(location: string) {
 
 describe('relatórios', () => {
   it('partida a frio: aba e período padrão fora do endereço; a aba Vendas carrega os três relatórios', async () => {
-    const { h, load, screen } = await start('/loja/relatorios');
-    expect(h.history.token).toBe('/loja/relatorios');
-    expect(screen().activeTab).toBe('vendas');
+    const { h, load, screen } = await start('/store/reports');
+    expect(h.history.token).toBe('/store/reports');
+    expect(screen().activeTab).toBe('sales');
     expect(screen().tabs).toHaveLength(8);
     const sales = screen().body as SalesReportScope;
     expect(sales).toBeInstanceOf(SalesReportScope);
@@ -97,82 +97,82 @@ describe('relatórios', () => {
   });
 
   it('o link abre a aba como estava: métrica dos vendedores e período', async () => {
-    const { h, screen } = await start('/loja/relatorios?reb=month&rec=vendas');
-    expect(h.history.token).toBe('/loja/relatorios?reb=month&rec=vendas');
+    const { h, screen } = await start('/store/reports?reb=month&rec=sales');
+    expect(h.history.token).toBe('/store/reports?reb=month&rec=sales');
     const sales = screen().body as SalesReportScope;
-    expect(sales.metric).toBe('vendas');
+    expect(sales.metric).toBe('sales');
     expect(sales.sellers.map((s) => s.valueLabel)).toEqual(['9 vendas', '2 vendas']);
     h.release();
   });
 
   it('valores inválidos saem do endereço', async () => {
-    const { h } = await start('/loja/relatorios?rea=xis&reb=ano&rec=lucro&ree=-4');
-    expect(h.history.token).toBe('/loja/relatorios');
+    const { h } = await start('/store/reports?rea=xis&reb=ano&rec=lucro&ree=-4');
+    expect(h.history.token).toBe('/store/reports');
     h.release();
   });
 
   it('trocar a métrica não recarrega; só muda o endereço', async () => {
-    const { h, load, screen } = await start('/loja/relatorios');
+    const { h, load, screen } = await start('/store/reports');
     const sales = screen().body as SalesReportScope;
     load.mockClear();
-    await sales.onMetric('vendas');
+    await sales.onMetric('sales');
     await h.settle();
-    expect(h.history.token).toBe('/loja/relatorios?rec=vendas');
+    expect(h.history.token).toBe('/store/reports?rec=sales');
     expect(sales.sellers[0]!.label).toBe('Bruno');
     expect(load).not.toHaveBeenCalled();
     h.release();
   });
 
   it('trocar de aba não troca de face: a aba que sai deixa de publicar os seus parâmetros', async () => {
-    const { h, screen } = await start('/loja/relatorios?rec=vendas');
+    const { h, screen } = await start('/store/reports?rec=sales');
     const reports = screen();
-    await reports.onSelectTab('unidades');
+    await reports.onSelectTab('units');
     await h.settle();
     expect(screenOf(h)).toBe(reports);
-    expect(h.history.token).toBe('/loja/relatorios?rea=unidades');
+    expect(h.history.token).toBe('/store/reports?rea=units');
     const units = reports.body as UnitsReportScope;
     expect(units).toBeInstanceOf(UnitsReportScope);
     expect(units.states[0]!.revenueLabel).toMatch(/999,00/);
-    await units.onMetric('tutores');
+    await units.onMetric('customers');
     await h.settle();
-    expect(h.history.token).toBe('/loja/relatorios?rea=unidades&red=tutores');
+    expect(h.history.token).toBe('/store/reports?rea=units&red=customers');
 
-    await reports.onSelectTab('estoque');
+    await reports.onSelectTab('stock');
     await h.settle();
-    expect(h.history.token).toBe('/loja/relatorios?rea=estoque');
-    expect((reports.body as TreeReportScope).kind).toBe('estoque');
+    expect(h.history.token).toBe('/store/reports?rea=stock');
+    expect((reports.body as TreeReportScope).kind).toBe('stock');
     expect((reports.body as TreeReportScope).tree!.children[0]!.hint).toMatch(/Rações: R\$\s10,00 \(100%\)/);
     h.release();
   });
 
   it('comprados juntos: clicar num produto o põe no centro, no endereço e recarrega', async () => {
-    const { h, load, screen } = await start('/loja/relatorios?rea=cesta');
+    const { h, load, screen } = await start('/store/reports?rea=basket');
     const basket = screen().body as BasketReportScope;
     expect(basket.centerName).toBe('P7');
     await basket.onCenter(8);
     await h.settle();
-    expect(h.history.token).toBe('/loja/relatorios?rea=cesta&ree=8');
+    expect(h.history.token).toBe('/store/reports?rea=basket&ree=8');
     expect(load).toHaveBeenLastCalledWith('bought-together', 1, '30d', { product: 8 });
     expect(basket.centerName).toBe('P8');
     h.release();
   });
 
   it('período novo recarrega a aba ativa; voltar no histórico não recarrega o que está em mãos', async () => {
-    const { h, load, screen } = await start('/loja/relatorios?rea=pets');
+    const { h, load, screen } = await start('/store/reports?rea=pets');
     load.mockClear();
     await screen().periodPicker!.onPick('7d');
     await h.settle();
-    expect(h.history.token).toBe('/loja/relatorios?rea=pets&reb=7d');
+    expect(h.history.token).toBe('/store/reports?rea=pets&reb=7d');
     expect(load).toHaveBeenCalledWith('pets-by-species', 1, '7d');
     load.mockClear();
-    h.history.navigate('/loja/relatorios?rea=pets&reb=7d');
+    h.history.navigate('/store/reports?rea=pets&reb=7d');
     await h.settle();
     expect(load).not.toHaveBeenCalled();
     h.release();
   });
 
   it('falha de carga fica na aba, sem aviso global; tentar de novo', async () => {
-    const { h, load, screen } = await start('/loja/relatorios?rea=pets');
+    const { h, load, screen } = await start('/store/reports?rea=pets');
     load.mockRejectedValueOnce(new Error('Falha simulada.'));
     await screen().periodPicker!.onPick('today');
     await h.settle();

@@ -31,21 +31,21 @@ export function AgendaCardView(props: ViewProps<AgendaCardScope>): Element {
         anchor: { show: false },
         title: { offsetCenter: [0, '30%'], fontSize: 12, color: cssVar('--ink-mute') },
         detail: { offsetCenter: [0, '-5%'], fontSize: 26, fontWeight: 700, color: cssVar('--brand-900'), formatter: '{value}%' },
-        data: [{ value: s.occupancyPercent, name: t('dashboard.agenda.occupancy') }],
+        data: [{ value: s.occupancyPercent, name: t('dashboard.schedule.occupancy') }],
       },
     ],
   });
   return (
-    <Frame card={s} class="dash-wide" action={linkAction(t('dashboard.agenda.open'), () => void s.onOpenSchedule())}>
+    <Frame card={s} class="dash-wide" action={linkAction(t('dashboard.schedule.open'), () => void s.onOpenSchedule())}>
       <div class="agenda-card">
         <div class="agenda-card-gauge">
-          <Chart option={gauge()} height={150} ariaLabel={t('dashboard.agenda.occupancyAria', { percent: s.occupancyPercent })} />
-          <strong class="agenda-card-total">{t('dashboard.agenda.total', { count: s.total })}</strong>
+          <Chart option={gauge()} height={150} ariaLabel={t('dashboard.schedule.occupancyAria', { percent: s.occupancyPercent })} />
+          <strong class="agenda-card-total">{t('dashboard.schedule.total', { count: s.total })}</strong>
           <span class="muted">{s.statusLine}</span>
         </div>
         <div class="agenda-card-next">
-          <div class="field-label">{t('dashboard.agenda.next')}</div>
-          <Show when={s.next.length} fallback={<p class="muted">{t('dashboard.agenda.nothingMore')}</p>}>
+          <div class="field-label">{t('dashboard.schedule.next')}</div>
+          <Show when={s.next.length} fallback={<p class="muted">{t('dashboard.schedule.nothingMore')}</p>}>
             <ul class="next-list">
               <For each={s.next}>
                 {(visit) => (

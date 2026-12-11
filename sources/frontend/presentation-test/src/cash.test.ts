@@ -68,11 +68,11 @@ async function start(location: string): Promise<Harness> {
 describe('caixa: o dia', () => {
   it('a frio: o caixa aberto de hoje, com os totais e o passo do dia', async () => {
     mockList();
-    const h = await start('/loja/caixa');
+    const h = await start('/store/cash');
     const cash = screenOf(h) as CashScope;
     expect(cash).toBeInstanceOf(CashScope);
-    expect(h.history.token).toBe('/loja/caixa');
-    expect(cash.status).toBe('aberto');
+    expect(h.history.token).toBe('/store/cash');
+    expect(cash.status).toBe('open');
     expect(cash.stepIndex).toBe(1);
     expect(cash.expectedLabel).toBe('R$ 450,00');
     expect(cash.withdrawalsLabel).toBe('− R$ 50,00');
@@ -86,30 +86,30 @@ describe('caixa: o dia', () => {
   it('outro dia: vai ao endereço; o histórico leva a ele; voltar a hoje tira a data', async () => {
     const old = register({ id: 30, date: '2026-11-20', closing: 45500, difference: 500 });
     const list = mockList(register(), [register(), old]);
-    const h = await start('/loja/caixa');
+    const h = await start('/store/cash');
     const cash = screenOf(h) as CashScope;
     expect(cash.history.map((line) => line.differenceLabel)).toEqual(['—', '+ R$ 5,00']);
 
     list.mockImplementation(async (_unit, date) => (date === '2026-11-20' ? [old] : date ? [register()] : [register(), old]));
     await cash.onSelectDate('2026-11-20');
     await h.settle();
-    expect(h.history.token).toBe('/loja/caixa?cxa=2026-11-20');
-    expect(cash.status).toBe('fechado');
+    expect(h.history.token).toBe('/store/cash?cxa=2026-11-20');
+    expect(cash.status).toBe('closed');
     expect(cash.canMove).toBe(false);
     expect(cash.differenceLabel).toBe('+ R$ 5,00');
 
     await cash.onSelectDate('2999-01-01'); // futuro: ignorado
     await cash.onToday();
     await h.settle();
-    expect(h.history.token).toBe('/loja/caixa');
-    expect(cash.status).toBe('aberto');
+    expect(h.history.token).toBe('/store/cash');
+    expect(cash.status).toBe('open');
     h.release();
   });
 
   it('o endereço é entrada de fora: o futuro vale como hoje (sem data no endereço)', async () => {
     const list = mockList();
-    const future = await start('/loja/caixa?cxa=2999-01-01');
-    expect(future.history.token).toBe('/loja/caixa');
+    const future = await start('/store/cash?cxa=2999-01-01');
+    expect(future.history.token).toBe('/store/cash');
     expect((screenOf(future) as CashScope).isToday).toBe(true);
     expect(list).toHaveBeenLastCalledWith(1, TODAY);
     future.release();
@@ -118,16 +118,16 @@ describe('caixa: o dia', () => {
   it('sem caixa hoje: abrir com o valor digitado', async () => {
     const list = mockList(null, []);
     const open = mockAction(CashRegisterCreate, () => ({ register: register({ movements: [] }) }));
-    const h = await start('/loja/caixa');
+    const h = await start('/store/cash');
     const cash = screenOf(h) as CashScope;
-    expect(cash.status).toBe('sem_caixa');
+    expect(cash.status).toBe('no_register');
     expect(cash.canOpen).toBe(true);
     cash.onSyncOpening('150.00');
     list.mockImplementation(async () => [register({ opening: 15000, movements: [] })]);
     await cash.onOpenRegister();
     await h.settle();
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, opening: 15000 } }));
-    expect(cash.status).toBe('aberto');
+    expect(cash.status).toBe('open');
     expect(cash.openingLabel).toBe('R$ 150,00');
     h.release();
   });
@@ -137,11 +137,11 @@ describe('caixa: sangria e suprimento', () => {
   it('a sangria passa pelo teto da gaveta; salvar avisa a tela e fecha', async () => {
     const list = mockList();
     const move = mockAction(CashMovementCreate, () => ({ register: register() }));
-    const h = await start('/loja/caixa');
+    const h = await start('/store/cash');
     const cash = screenOf(h) as CashScope;
     await cash.onMovement();
     await h.settle();
-    expect(h.history.token).toBe('/loja/caixa/sangria');
+    expect(h.history.token).toBe('/store/cash/withdrawal');
     const dialog = h.scope.dialog as CashWithdrawalScope;
     expect(dialog).toBeInstanceOf(CashWithdrawalScope);
     expect(dialog.drawerLabel).toBe('Na gaveta agora: R$ 450,00');
@@ -162,18 +162,18 @@ describe('caixa: sangria e suprimento', () => {
       expect.objectContaining({ pathParams: { id: 40 }, body: { kind: 'withdrawal', amount: 10000, note: 'Depósito no banco' } }),
     );
     expect(list.mock.calls.length).toBeGreaterThan(before); // a tela foi avisada
-    expect(h.history.token).toBe('/loja/caixa');
+    expect(h.history.token).toBe('/store/cash');
     expect(h.scope.dialog).toBeUndefined();
     h.release();
   });
 
   it('cancelar não muda nada nem refaz a tela', async () => {
     const list = mockList();
-    const h = await start('/loja/caixa/sangria');
+    const h = await start('/store/cash/withdrawal');
     const calls = list.mock.calls.length;
     await (h.scope.dialog as CashWithdrawalScope).onClose();
     await h.settle();
-    expect(h.history.token).toBe('/loja/caixa');
+    expect(h.history.token).toBe('/store/cash');
     expect(list.mock.calls.length).toBe(calls);
     h.release();
   });
@@ -182,7 +182,7 @@ describe('caixa: sangria e suprimento', () => {
 describe('caixa: fechamento', () => {
   it('passo no endereço; divergência reconhecida antes de seguir; F5 mantém a contagem', async () => {
     mockList();
-    const h = await start('/loja/caixa/fechamento');
+    const h = await start('/store/cash/closing');
     const closing = h.scope.dialog as CashClosingScope;
     expect(closing).toBeInstanceOf(CashClosingScope);
     expect(closing.expectedLabel).toBe('R$ 450,00');
@@ -194,22 +194,22 @@ describe('caixa: fechamento', () => {
 
     await closing.onGoStep(2);
     await h.settle();
-    expect(h.history.token).toBe('/loja/caixa/fechamento?cza=2');
+    expect(h.history.token).toBe('/store/cash/closing?cza=2');
     await closing.onGoStep(4);
     await h.settle();
-    expect(h.history.token).toBe('/loja/caixa/fechamento?cza=3');
+    expect(h.history.token).toBe('/store/cash/closing?cza=3');
     expect(closing.stepError).toBe('Confirme a divergência antes de seguir.');
     h.release();
 
     // F5 no passo 3: a contagem volta do navegador
-    const again = await start('/loja/caixa/fechamento?cza=3');
+    const again = await start('/store/cash/closing?cza=3');
     const restored = again.scope.dialog as CashClosingScope;
     expect(restored.step).toBe(3);
     expect(restored.counted).toBe(44000);
     await restored.onAcknowledge(true);
     await restored.onGoStep(4);
     await again.settle();
-    expect(again.history.token).toBe('/loja/caixa/fechamento?cza=4');
+    expect(again.history.token).toBe('/store/cash/closing?cza=4');
     expect(restored.canConfirm).toBe(true);
     again.release();
   });
@@ -230,7 +230,7 @@ describe('caixa: fechamento', () => {
       const body = action.body as CashRegisterClose.Fields;
       return { register: await close(action.pathParams['id'], body.counted, body.force) };
     });
-    const h = await start('/loja/caixa/fechamento?cza=4');
+    const h = await start('/store/cash/closing?cza=4');
     const closing = h.scope.dialog as CashClosingScope;
     closing.onSyncCount(0, '2');
     closing.onSyncCount(3, '2'); // 2 × R$ 20 → R$ 440
@@ -240,22 +240,22 @@ describe('caixa: fechamento', () => {
     await closing.onConfirm();
     await h.settle();
     expect(closing.draftsWarning).toContain('rascunho');
-    expect(h.history.token).toBe('/loja/caixa/fechamento?cza=4');
+    expect(h.history.token).toBe('/store/cash/closing?cza=4');
 
     await closing.onForce(true);
     list.mockImplementation(async () => [register({ closing: 45000, difference: 0 })]);
     await closing.onConfirm();
     await h.settle();
     expect(close).toHaveBeenLastCalledWith(40, 45000, true);
-    expect(h.history.token).toBe('/loja/caixa');
-    expect((screenOf(h) as CashScope).status).toBe('fechado');
+    expect(h.history.token).toBe('/store/cash');
+    expect((screenOf(h) as CashScope).status).toBe('closed');
     h.release();
   });
 
   it('sem caixa aberto, o assistente avisa e não fecha nada', async () => {
     mockList(register({ closing: 45000, difference: 0 }));
     const close = mockAction(CashRegisterClose, () => ({ register: register() }));
-    const h = await start('/loja/caixa/fechamento');
+    const h = await start('/store/cash/closing');
     const closing = h.scope.dialog as CashClosingScope;
     expect(closing.error).toContain('Não há caixa aberto');
     await closing.onConfirm();
@@ -267,12 +267,12 @@ describe('caixa: fechamento', () => {
 describe('caixa: troca de unidade', () => {
   it('a tela recarrega o caixa da unidade nova; o fechamento aberto volta à tela', async () => {
     const list = mockList();
-    const h = await start('/loja/caixa/fechamento?cza=2');
+    const h = await start('/store/cash/closing?cza=2');
     expect(h.scope.dialog).toBeInstanceOf(CashClosingScope);
     const cash = screenOf(h);
     await (h.scope.body as RestrictedScope).onSelectUnit(2);
     await h.settle();
-    expect(h.history.token).toBe('/loja/caixa?lja=2');
+    expect(h.history.token).toBe('/store/cash?lja=2');
     expect(h.scope.dialog).toBeUndefined();
     expect(screenOf(h)).toBe(cash); // a mesma tela, recarregada
     expect(list).toHaveBeenCalledWith(2, expect.anything());

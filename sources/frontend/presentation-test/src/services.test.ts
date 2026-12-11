@@ -15,22 +15,22 @@ const screen = (h: Harness) => screenOf(h) as ServicesScope;
 describe('serviços', () => {
   it('partida a frio com categoria; categoria desconhecida sai do endereço', async () => {
     mockServices();
-    const h = await start('/loja/servicos?sva=grooming');
+    const h = await start('/store/services?sva=grooming');
     expect(screen(h)).toBeInstanceOf(ServicesScope);
     expect(screen(h).rows.map((r) => r.name)).toEqual(['Tosa higiênica']);
     expect(screen(h).tabs.map((t) => t.label)).toEqual(['Todos (3)', 'Banho (2)', 'Tosa (1)']);
     expect(screen(h).tabIndex).toBe(2);
     h.release();
 
-    const h2 = await start('/loja/servicos?sva=xx');
-    expect(h2.history.token).toBe('/loja/servicos');
+    const h2 = await start('/store/services?sva=xx');
+    expect(h2.history.token).toBe('/store/services');
     expect(screen(h2).rows).toHaveLength(3);
     h2.release();
   });
 
   it('edita células: fica pendente (destacado), sobrevive à troca de aba e grava num lote', async () => {
     const api = mockServices();
-    const h = await start('/loja/servicos');
+    const h = await start('/store/services');
     const scope = screen(h);
     await scope.onEditCell(1, 'S', 47.5);
     await scope.onEditCell(1, 'minutes', 75);
@@ -43,7 +43,7 @@ describe('serviços', () => {
 
     await scope.onSelectCategory('grooming');
     await h.settle();
-    expect(h.history.token).toBe('/loja/servicos?sva=grooming');
+    expect(h.history.token).toBe('/store/services?sva=grooming');
     expect(scope.pendingCount).toBe(2);
 
     await scope.onSave();
@@ -57,7 +57,7 @@ describe('serviços', () => {
 
   it('reajuste percentual nos serviços da aba, arredondado a R$ 0,10', async () => {
     mockServices();
-    const h = await start('/loja/servicos?sva=bath');
+    const h = await start('/store/services?sva=bath');
     const scope = screen(h);
     scope.onSyncAdjust('10');
     await scope.onAdjust();
@@ -73,10 +73,10 @@ describe('serviços', () => {
 
   it('serviço novo: cancelar não recarrega; incluir avisa a tela e volta', async () => {
     const api = mockServices();
-    const h = await start('/loja/servicos');
+    const h = await start('/store/services');
     await screen(h).onNew();
     await h.settle();
-    expect(h.history.token).toBe('/loja/servicos/novo');
+    expect(h.history.token).toBe('/store/services/new');
     let dialog = h.scope.dialog as ServiceNewScope;
     expect(dialog.categories.map((c) => c.label)).toEqual(['Banho', 'Tosa']);
     await dialog.onClose();
@@ -95,14 +95,14 @@ describe('serviços', () => {
     await dialog.onSave();
     await h.settle();
     expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Hidratação', category: 'bath', minutes: 40, color: '#4f9bd9' }));
-    expect(h.history.token).toBe('/loja/servicos');
+    expect(h.history.token).toBe('/store/services');
     expect(api.list).toHaveBeenCalledTimes(2);
     h.release();
   });
 
   it('link colado no diálogo: abre por cima da tela', async () => {
     mockServices();
-    const h = await start('/loja/servicos/novo?sva=bath');
+    const h = await start('/store/services/new?sva=bath');
     expect(h.scope.dialog).toBeInstanceOf(ServiceNewScope);
     expect(screen(h)).toBeInstanceOf(ServicesScope);
     h.release();

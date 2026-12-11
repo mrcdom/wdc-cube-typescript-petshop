@@ -34,7 +34,7 @@ export const en = {
     situation: 'Status',
     balance: 'Balance',
   },
-  statuses: { ativos: 'Active', inativos: 'Inactive', devedores: 'In debt' },
+  statuses: { active: 'Active', inactive: 'Inactive', debtor: 'In debt' },
   situations: { active: 'Active', inactive: 'Inactive', debtor: 'In debt' },
   form: {
     identification: 'Identification',
@@ -59,7 +59,7 @@ export const en = {
     emailInvalid: 'Email in the form name@domain.com.',
   },
   detail: {
-    tabs: { dados: 'Details', pets: 'Pets', historico: 'History' },
+    tabs: { data: 'Details', pets: 'Pets', history: 'History' },
     tabsAria: 'Record sections',
     acceptsOffers: 'Accepts offers',
     balance: 'Balance {amount}',

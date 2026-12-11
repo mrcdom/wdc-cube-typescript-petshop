@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Ícones: os desenhos do Lucide (ISC), em SVG inline. A apresentação dá nomes do domínio ("agenda", "pdv"); o mapa
+ * Ícones: os desenhos do Lucide (ISC), em SVG inline. A apresentação dá nomes do domínio ("schedule", "pos"); o mapa
  * abaixo traduz para o desenho. Nome desconhecido desenha um círculo, para a falta aparecer na tela.
  */
 import {
@@ -41,21 +41,21 @@ import { For, type Element } from 'solid-js';
 
 const ICONS: Record<string, IconNode> = {
   // seções da loja (nomes da apresentação, ver restricted/sections.ts)
-  painel: LayoutDashboard,
-  agenda: Calendar,
-  tutores: Users,
+  dashboard: LayoutDashboard,
+  schedule: Calendar,
+  customers: Users,
   pets: PawPrint,
-  pdv: ShoppingCart,
-  vendas: Receipt,
-  caixa: Wallet,
-  servicos: Scissors,
-  produtos: Package,
-  estoque: Warehouse,
-  fornecedores: Truck,
-  campanhas: Megaphone,
-  relatorios: BarChart3,
-  racas: Dog,
-  configuracoes: Settings,
+  pos: ShoppingCart,
+  sales: Receipt,
+  cash: Wallet,
+  services: Scissors,
+  products: Package,
+  stock: Warehouse,
+  suppliers: Truck,
+  campaigns: Megaphone,
+  reports: BarChart3,
+  breeds: Dog,
+  settings: Settings,
   // gerais
   menu: Menu,
   close: X,

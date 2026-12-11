@@ -11,10 +11,10 @@ export const it = {
   save: 'Salva',
   saving: 'Salvataggio…',
   section: {
-    unidade: { label: 'Dati del negozio', note: 'Nome, obiettivo di vendita del mese e logo del negozio scelto in alto.' },
-    horarios: { label: 'Orari e festività', note: 'Quando il negozio apre; le festività chiudono l’agenda.' },
-    usuarios: { label: 'Utenti e profili', note: 'Chi accede al sistema e cosa vede ogni profilo.' },
-    aparencia: { label: 'Aspetto', note: 'Tema chiaro o scuro, densità, carattere e lingua dei componenti. Resta salvato in questo browser.' },
+    unit: { label: 'Dati del negozio', note: 'Nome, obiettivo di vendita del mese e logo del negozio scelto in alto.' },
+    hours: { label: 'Orari e festività', note: 'Quando il negozio apre; le festività chiudono l’agenda.' },
+    users: { label: 'Utenti e profili', note: 'Chi accede al sistema e cosa vede ogni profilo.' },
+    appearance: { label: 'Aspetto', note: 'Tema chiaro o scuro, densità, carattere e lingua dei componenti. Resta salvato in questo browser.' },
     api: { label: 'API della demo', note: 'Latenza e errori simulati del server e il ritorno ai dati originali.' },
   },
   unit: {

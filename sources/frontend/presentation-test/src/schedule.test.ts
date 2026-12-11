@@ -31,12 +31,12 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('agenda', () => {
+describe('schedule', () => {
   it('link colado: o dia, uma coluna por profissional, cartões em faixas e o endereço mantido', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf('manager') });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf('manager') });
     const scope = scheduleOf(h);
     expect(scope).toBeInstanceOf(ScheduleScope);
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(server.list).toHaveBeenCalledWith(expect.objectContaining({ unitId: 1, from: DAY, to: DAY }));
     // Edu trabalha em duas unidades e não tem atendimento aqui: fica de fora
     expect(cardsOf(scope)).toEqual(['Carla: 3', 'Davi: 1,2']);
@@ -50,7 +50,7 @@ describe('agenda', () => {
   });
 
   it('semana: sete colunas de segunda a domingo', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}&agb=semana`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}&agb=week`, { session: sessionOf() });
     const scope = scheduleOf(h);
     expect(scope.columns).toHaveLength(7);
     expect(scope.columns[0]!.day).toBe(weekStart(DAY));
@@ -60,37 +60,37 @@ describe('agenda', () => {
   });
 
   it('parâmetros inválidos saem do endereço', async () => {
-    const h = await startPetshop('/loja/agenda?aga=2026-13-40&agb=month&agc=abc&agd=xpto', { session: sessionOf() });
-    expect(h.history.token).toBe('/loja/agenda');
+    const h = await startPetshop('/store/schedule?aga=2026-13-40&agb=month&agc=abc&agd=xpto', { session: sessionOf() });
+    expect(h.history.token).toBe('/store/schedule');
     expect(scheduleOf(h).date).toBeUndefined();
     expect(scheduleOf(h).shownDate).toBe(TODAY);
     h.release();
   });
 
   it('andar, hoje, visão e filtros: estado + endereço, sem trocar de tela', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     await scope.onShift(1);
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda?aga=${addDays(DAY, 1)}`);
-    await scope.onPickView('semana');
+    expect(h.history.token).toBe(`/store/schedule?aga=${addDays(DAY, 1)}`);
+    await scope.onPickView('week');
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda?aga=${addDays(DAY, 1)}&agb=semana`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${addDays(DAY, 1)}&agb=week`);
     const davi = scope.professionals.findIndex((o) => o.value === 11);
     await scope.onPickProfessional(davi);
     await scope.onPickKind(scope.kinds.findIndex((o) => o.value === 'bath'));
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda?aga=${addDays(DAY, 1)}&agb=semana&agc=11&agd=bath`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${addDays(DAY, 1)}&agb=week&agc=11&agd=bath`);
     expect(server.list).toHaveBeenCalledWith(expect.objectContaining({ professionalId: 11, kind: 'bath' }));
     await scope.onToday();
     await h.settle();
-    expect(h.history.token).toBe('/loja/agenda?agb=semana&agc=11&agd=bath');
+    expect(h.history.token).toBe('/store/schedule?agb=week&agc=11&agd=bath');
     expect(screenOf(h)).toBe(scope);
     h.release();
   });
 
   it('respostas que se cruzam: fica a do último pedido (regra 6)', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const held = holdCalls(server.api, 'list');
     await scope.onShift(1); // um dia: sem atendimentos
@@ -110,7 +110,7 @@ describe('agenda', () => {
   });
 
   it('a unidade trocada na casca recarrega a agenda', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     await (h.scope.body as RestrictedScope).onSelectUnit(2);
     await h.settle();
     expect(server.list).toHaveBeenCalledWith(expect.objectContaining({ unitId: 2, from: DAY }));
@@ -121,7 +121,7 @@ describe('agenda', () => {
   it('banho e tosa vê só a própria coluna e não agenda', async () => {
     const session = sessionOf('groomer');
     session.user.id = 11;
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session });
     const scope = scheduleOf(h);
     expect(cardsOf(scope)).toEqual(['Davi: 1,2']);
     expect(scope.canCreate).toBe(false);
@@ -133,7 +133,7 @@ describe('agenda', () => {
 
 describe('reagendar arrastando', () => {
   it('o cartão vai na hora para o lugar novo e fica com a resposta do servidor', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     let finish = (_row: VisitRow) => {};
     server.move.mockImplementation(
@@ -155,12 +155,12 @@ describe('reagendar arrastando', () => {
     await h.settle();
     expect(card.pending).toBe(false);
     expect(card.professionalName).toBe('Carla');
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     h.release();
   });
 
   it('conflito (409): o cartão volta e o motivo aparece', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     server.move.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Conflito: Davi já tem atendimento das 09:00 às 10:00.' }));
     const card = scope.columns[1]!.cards.find((c) => c.id === 2)!;
@@ -176,7 +176,7 @@ describe('reagendar arrastando', () => {
   });
 
   it('na semana, soltar noutro dia muda a data e mantém o profissional', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}&agb=semana`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}&agb=week`, { session: sessionOf() });
     const scope = scheduleOf(h);
     server.move.mockImplementation(async (id, start, professionalId) => ({
       ...visits.find((v) => v.id === id)!,
@@ -194,7 +194,7 @@ describe('reagendar arrastando', () => {
 
 describe('menu do cartão', () => {
   it('as próximas situações e o avanço', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const card = scope.columns[1]!.cards[0]!;
     expect(card.steps.map((s) => s.status)).toEqual(['confirmed', 'in_progress', 'cancelled']);

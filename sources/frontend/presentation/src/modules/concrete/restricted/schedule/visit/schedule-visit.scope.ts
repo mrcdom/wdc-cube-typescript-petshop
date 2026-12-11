@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/agenda/atendimento` (Atendimento): o atendimento, a linha do tempo, as próximas
+ * Scope de `/store/schedule/visit` (Atendimento): o atendimento, a linha do tempo, as próximas
  * situações e as observações.
  */
 import { t } from '../../../../../i18n/i18n';
@@ -25,7 +25,7 @@ export interface TimelineItem {
   note: string;
 }
 
-/** Diálogo atendimento (`/loja/agenda/atendimento`). */
+/** Diálogo atendimento (`/store/schedule/visit`). */
 @Observable
 export class ScheduleVisitScope extends Scope {
   @observe() title = t('schedule.visit.title');

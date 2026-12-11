@@ -11,10 +11,10 @@ export const en = {
   save: 'Save',
   saving: 'Saving…',
   section: {
-    unidade: { label: 'Store details', note: 'Name, monthly sales goal and logo of the store selected at the top.' },
-    horarios: { label: 'Hours and holidays', note: 'When the store opens; holidays close the schedule.' },
-    usuarios: { label: 'Users and profiles', note: 'Who signs in to the system and what each profile can access.' },
-    aparencia: { label: 'Appearance', note: 'Light or dark theme, density, font and component language. Saved in this browser.' },
+    unit: { label: 'Store details', note: 'Name, monthly sales goal and logo of the store selected at the top.' },
+    hours: { label: 'Hours and holidays', note: 'When the store opens; holidays close the schedule.' },
+    users: { label: 'Users and profiles', note: 'Who signs in to the system and what each profile can access.' },
+    appearance: { label: 'Appearance', note: 'Light or dark theme, density, font and component language. Saved in this browser.' },
     api: { label: 'Demo API', note: 'Simulated server latency and failures, and going back to the original data.' },
   },
   unit: {

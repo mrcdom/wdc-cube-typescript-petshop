@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/produtos/categorias`: o modelo do catálogo (categorias, atributos e relações) em
+ * Scope de `/store/products/categories`: o modelo do catálogo (categorias, atributos e relações) em
  * edição, o grafo que o editor de ontologia desenha e o formulário da categoria em foco.
  */
 import { t } from '../../../../../i18n/i18n';
@@ -67,7 +67,7 @@ export interface RelationItem {
 }
 
 /** O que o grafo mostra. */
-export const GRAPH_VIEWS = ['ramo', 'tudo'] as const;
+export const GRAPH_VIEWS = ['branch', 'all'] as const;
 
 /** O que o grafo mostra. */
 export type GraphView = (typeof GRAPH_VIEWS)[number];
@@ -90,7 +90,7 @@ export class ProductCategoriesScope extends Scope {
   /** O grafo do editor. */
   @observe() graph: CategoryGraph = { concepts: [], relations: [], positioned: true };
   /** Grafo do ramo da categoria em foco ou do catálogo inteiro (preferência do leitor). */
-  @observe() graphView: GraphView = 'ramo';
+  @observe() graphView: GraphView = 'branch';
 
   // formulário da categoria em foco (espelhos)
   @observe() name = '';
@@ -116,7 +116,7 @@ export class ProductCategoriesScope extends Scope {
   onRename = Scope.ASYNC_ACTION_TWO<string, string>();
   /** Um conceito mudou de lugar (guardado como preferência do leitor). */
   onMoveConcept = Scope.SYNC_ACTION_THREE<string, number, number>();
-  /** Opção do menu de contexto de um conceito (`focar`, `filha`, `excluir`, `produtos`). */
+  /** Opção do menu de contexto de um conceito (`focus`, `add_child`, `delete`, `products`). */
   onMenu = Scope.ASYNC_ACTION_TWO<string, string>();
   onGraphView = Scope.ASYNC_ACTION_ONE<GraphView>();
   onSave = Scope.ASYNC_ACTION;

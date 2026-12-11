@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/configuracoes/usuario` (Usuário): cadastro, perfil, unidades e senha.
+ * Scope de `/store/settings/user` (Usuário): cadastro, perfil, unidades e senha.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../../../../i18n/i18n';
@@ -13,7 +13,7 @@ export interface UnitCheck {
   checked: boolean;
 }
 
-/** Diálogo usuário (`/loja/configuracoes/usuario`). */
+/** Diálogo usuário (`/store/settings/user`). */
 @Observable
 export class SettingsUserScope extends Scope {
   /** Título da janela. */

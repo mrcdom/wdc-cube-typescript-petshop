@@ -27,12 +27,12 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('atendimento (diálogo)', () => {
   it('do cartão: abre com a linha em mãos e fecha sem recarregar a agenda (regra 17)', async () => {
-    const h = await startPetshop(`/loja/agenda?aga=${DAY}`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const loads = server.list.mock.calls.length;
     await scope.columns[0]!.cards[0]!.onOpen();
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda/atendimento?aga=${DAY}&ata=3`);
+    expect(h.history.token).toBe(`/store/schedule/visit?aga=${DAY}&ata=3`);
     const dialog = h.scope.dialog as ScheduleVisitScope;
     expect(dialog).toBeInstanceOf(ScheduleVisitScope);
     expect(dialog.title).toBe('Atendimento nº 3');
@@ -40,7 +40,7 @@ describe('atendimento (diálogo)', () => {
     expect(dialog.timeline[0]!.who).toBe('Ana');
     await dialog.onClose();
     await h.settle();
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     expect(server.list.mock.calls.length).toBe(loads);
     expect(screenOf(h)).toBe(scope);
@@ -48,23 +48,23 @@ describe('atendimento (diálogo)', () => {
   });
 
   it('link colado: busca pelo id; inexistente mostra a falha; sem id volta à agenda', async () => {
-    let h = await startPetshop(`/loja/agenda/atendimento?aga=${DAY}&ata=2`, { session: sessionOf() });
+    let h = await startPetshop(`/store/schedule/visit?aga=${DAY}&ata=2`, { session: sessionOf() });
     expect(server.get).toHaveBeenCalledWith(2);
     expect((h.scope.dialog as ScheduleVisitScope).petName).toBe('Pet 2');
     h.release();
 
-    h = await startPetshop(`/loja/agenda/atendimento?ata=99`, { session: sessionOf() });
+    h = await startPetshop(`/store/schedule/visit?ata=99`, { session: sessionOf() });
     expect((h.scope.dialog as ScheduleVisitScope).failure).toBe('O atendimento nº 99 não existe.');
     h.release();
 
-    h = await startPetshop(`/loja/agenda/atendimento?aga=${DAY}`, { session: sessionOf() });
-    expect(h.history.token).toBe(`/loja/agenda?aga=${DAY}`);
+    h = await startPetshop(`/store/schedule/visit?aga=${DAY}`, { session: sessionOf() });
+    expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     h.release();
   });
 
   it('avançar a situação e gravar observações avisam a agenda', async () => {
-    const h = await startPetshop(`/loja/agenda/atendimento?aga=${DAY}&ata=1`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule/visit?aga=${DAY}&ata=1`, { session: sessionOf() });
     const dialog = h.scope.dialog as ScheduleVisitScope;
     const loads = server.list.mock.calls.length;
     server.advance.mockImplementation(async (id, status) => {
@@ -94,12 +94,12 @@ describe('atendimento (diálogo)', () => {
 describe('atendimento: outro pelo endereço', () => {
   it('o rascunho das observações não passa a outro atendimento; o mesmo pet mostra o atendimento certo', async () => {
     visits.push(visit(5, `${DAY}T16:00`, `${DAY}T17:00`, 11, { petId: 101, notes: 'Do 5.' }));
-    const h = await startPetshop(`/loja/agenda/atendimento?aga=${DAY}&ata=1`, { session: sessionOf() });
+    const h = await startPetshop(`/store/schedule/visit?aga=${DAY}&ata=1`, { session: sessionOf() });
     const dialog = h.scope.dialog as ScheduleVisitScope;
     dialog.onSyncNotes('Rascunho do 1.');
     // o 5 é do mesmo pet do 1 e está na agenda: aparece já, sem esperar a carga
     const get = holdCalls(server.api, 'get');
-    h.history.navigate(`/loja/agenda/atendimento?aga=${DAY}&ata=5`);
+    h.history.navigate(`/store/schedule/visit?aga=${DAY}&ata=5`);
     await h.settle();
     expect(h.scope.dialog).toBe(dialog);
     expect(dialog.start).toBe(`${DAY}T16:00`);

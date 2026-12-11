@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja/racas` (Raças): o place e os nomes que ele lê e escreve.
+ * Keys de `/store/breeds` (Raças): o place e os nomes que ele lê e escreve.
  */
 import { readId } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -16,9 +16,9 @@ const P = {
   breed: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/loja/racas`. */
+/** Keys de `/store/breeds`. */
 export class BreedsKeys extends RestrictedKeys {
-  static override readonly place = RestrictedKeys.place.child('racas', async (app: RootPresenter) => {
+  static override readonly place = RestrictedKeys.place.child('breeds', async (app: RootPresenter) => {
     const { BreedsPresenter } = await import('./breeds.presenter');
     return new BreedsPresenter(app);
   });

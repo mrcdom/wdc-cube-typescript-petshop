@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/tutores/lista/novo` (Novo tutor): o formulário do tutor num diálogo sobre a
+ * Presenter de `/store/customers/list/new` (Novo tutor): o formulário do tutor num diálogo sobre a
  * lista. Salvar leva à ficha do tutor novo, na aba de pets (o passo seguinte é cadastrar o pet);
  * cancelar volta à lista como estava, sem recarregar (regra 17).
  */

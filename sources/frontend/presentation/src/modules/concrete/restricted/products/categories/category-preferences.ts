@@ -8,10 +8,10 @@ import { readStored, writeStored } from '../../../../../infra/index';
 import type { ConceptPosition } from './category-graph';
 import { GRAPH_VIEWS, type GraphView } from './product-categories.scope';
 
-const POSITIONS_KEY = 'petshop:categorias:posicoes';
-const VIEW_KEY = 'petshop:categorias:grafo';
+const POSITIONS_KEY = 'petshop:categories:positions';
+const VIEW_KEY = 'petshop:categories:graph';
 
-/** A vista guardada, ou `ramo` (o armazenamento pode faltar ou trazer lixo). */
+/** A vista guardada, ou `branch` (o armazenamento pode faltar ou trazer lixo). */
 export function readGraphView(): GraphView {
   return parseGraphView(readStored('local', VIEW_KEY));
 }
@@ -29,9 +29,9 @@ export function writePositions(positions: ReadonlyMap<string, ConceptPosition>):
   writeStored('local', POSITIONS_KEY, JSON.stringify([...positions]));
 }
 
-/** O texto guardado vira a vista; o que não for uma vista conhecida vira `ramo`. */
+/** O texto guardado vira a vista; o que não for uma vista conhecida vira `branch`. */
 export function parseGraphView(text: string | null | undefined): GraphView {
-  return (GRAPH_VIEWS as readonly string[]).includes(text ?? '') ? (text as GraphView) : 'ramo';
+  return (GRAPH_VIEWS as readonly string[]).includes(text ?? '') ? (text as GraphView) : 'branch';
 }
 
 /** O texto guardado vira o mapa; entradas inválidas (ou JSON inválido) ficam de fora. */

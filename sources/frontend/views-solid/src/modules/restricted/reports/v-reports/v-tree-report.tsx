@@ -53,12 +53,12 @@ export function TreeReportView(props: ViewProps<TreeReportScope>): Element {
   return (
     <TabFrame tab={s}>
       <Card title={s.caption} actions={<strong>{s.totalLabel}</strong>}>
-        <Show when={s.kind !== 'estoque'}>
+        <Show when={s.kind !== 'stock'}>
           <p class="muted report-hint">{s.kind === 'pets' ? t('reports.tree.petsHint') : t('reports.tree.treemapHint')}</p>
         </Show>
         <Show when={s.tree}>
           {(tree) => (
-            <Show when={s.kind === 'estoque'} fallback={<Chart option={option()} height={440} ariaLabel={s.caption} />}>
+            <Show when={s.kind === 'stock'} fallback={<Chart option={option()} height={440} ariaLabel={s.caption} />}>
               <Icicle root={tree()} height={380} />
               <p class="muted">{t('reports.tree.icicleHint')}</p>
             </Show>

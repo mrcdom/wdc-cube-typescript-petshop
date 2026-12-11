@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Keys de `/loja`: a área restrita (guarda de sessão e casca da loja).
+ * Keys de `/store`: a área restrita (guarda de sessão e casca da loja).
  */
 import { readId, readStep } from '../../../domain/index';
 import type { RootPresenter } from '../../root.presenter';
@@ -26,9 +26,9 @@ const A = {
   owner: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/loja`. */
+/** Keys de `/store`. */
 export class RestrictedKeys extends RootKeys {
-  static override readonly place = RootKeys.place.child('loja', async (app: RootPresenter) => {
+  static override readonly place = RootKeys.place.child('store', async (app: RootPresenter) => {
     const { RestrictedPresenter } = await import('./restricted.presenter');
     return new RestrictedPresenter(app);
   });

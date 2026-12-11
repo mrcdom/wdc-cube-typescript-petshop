@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/servicos`: a tabela de preços por porte (e a duração), editada célula a célula.
+ * Presenter de `/store/services`: a tabela de preços por porte (e a duração), editada célula a célula.
  * As alterações ficam pendentes (destacadas) até "Gravar", que manda a tabela de preços num lote só.
  * A categoria à mostra é parâmetro do endereço; trocar de aba não perde as pendências.
  */
@@ -35,7 +35,7 @@ export class ServicesPresenter extends CubePresenter<RootPresenter, ServicesScop
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ServicesKeys(this.app, intent);
-    if (!(await keys.owner?.allowEntry('servicos', intent))) return false;
+    if (!(await keys.owner?.allowEntry('services', intent))) return false;
     keys.screen = this;
     if (initialization) {
       const scope = this.scope;

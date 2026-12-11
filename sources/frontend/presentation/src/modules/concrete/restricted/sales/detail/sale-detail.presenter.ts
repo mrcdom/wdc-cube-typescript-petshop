@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter de `/loja/vendas/detalhe` (Venda): mostra a venda do endereço, o recibo e cancela (o
+ * Presenter de `/store/sales/detail` (Venda): mostra a venda do endereço, o recibo e cancela (o
  * gerente estorna uma venda paga). Quem muda a venda avisa a lista (`refresh`); fechar não avisa.
  */
 import { CubePresenter, NOOP_VOID, Scope, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';

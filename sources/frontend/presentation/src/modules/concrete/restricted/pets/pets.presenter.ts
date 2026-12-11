@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Presenter do conceito `/loja/pets`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
+ * Presenter do conceito `/store/pets`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { type AnimalSize } from '../../../../domain/index';
@@ -28,7 +28,7 @@ export interface PetsWhere {
 /** Conceito pets: guarda, checa a seção e leva à lista quando é o fim do caminho. */
 export class PetsPresenter extends CubePresenter<RootPresenter, PetsScope> {
   // Num Scope.property: um flip que falha devolve o valor (regra 18).
-  private readonly at = Scope.property<PetsWhere>(this.scope, { search: undefined, species: undefined, size: undefined, page: 1, view: 'cartoes' });
+  private readonly at = Scope.property<PetsWhere>(this.scope, { search: undefined, species: undefined, size: undefined, page: 1, view: 'cards' });
 
   constructor(app: RootPresenter) {
     super(

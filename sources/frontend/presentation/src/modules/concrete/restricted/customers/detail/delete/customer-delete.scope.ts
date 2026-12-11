@@ -1,13 +1,13 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * Scope de `/loja/tutores/ficha/excluir` (Excluir tutor): a confirmação.
+ * Scope de `/store/customers/detail/delete` (Excluir tutor): a confirmação.
  */
 import { t } from '../../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { CustomerDetailScope } from '../customer-detail.scope';
 
-/** Diálogo excluir tutor (`/loja/tutores/ficha/excluir`). */
+/** Diálogo excluir tutor (`/store/customers/detail/delete`). */
 @Observable
 export class CustomerDeleteScope extends Scope {
   /** Título da janela. */

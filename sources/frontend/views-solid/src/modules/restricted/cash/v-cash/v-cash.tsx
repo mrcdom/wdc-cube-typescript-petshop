@@ -52,7 +52,7 @@ const historyColumns = (): GridColumn<HistoryLine>[] => [
 /** Tela do caixa. */
 export function CashView(props: ViewProps<CashScope>): Element {
   const s = props.scope;
-  const statusTone = (): Tone => (s.status === 'aberto' ? 'ok' : s.status === 'fechado' ? 'neutral' : 'warn');
+  const statusTone = (): Tone => (s.status === 'open' ? 'ok' : s.status === 'closed' ? 'neutral' : 'warn');
   return (
     <div class="cash">
       <PageHeader
