@@ -2,7 +2,7 @@
   "name": "petshop-backend-memory",
   "version": "0.0.0",
   "private": true,
-  "description": "Pet shop data in memory (wdc-framework-memory): the domain repositories over MemoryTables, the seed loading and the journal (interface and in-memory version).",
+  "description": "Pet shop data in memory (wdc-framework-memory): the domain repositories over MemoryTables, the seed loading, the journal (interface and in-memory version) and the ready-made API over them.",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "petshop-backend-domain": "workspace:*",
+    "petshop-backend-resources": "workspace:*",
     "petshop-backend-seed": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain",

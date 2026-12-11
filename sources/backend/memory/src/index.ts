@@ -1,10 +1,11 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pet shop data in memory (wdc-framework-memory): the backend (tables, repositories, journal). The hosts assemble
- * the API over it (`createApi` from the business package); the service worker lives in `petshop-backend-worker`.
+ * Pet shop data in memory (wdc-framework-memory): the backend (tables, repositories, journal) and the ready-made
+ * API over it. The service worker lives in `petshop-backend-worker`.
  */
-export { loadSeed, MemoryBackend, type MemoryBackendOptions } from './backend';
+export type { PetshopApi } from 'petshop-backend-resources';
+export { createMemoryApi, loadSeed, MemoryBackend, type MemoryBackendOptions } from './backend';
 export { changeId, MemoryJournal, recordId, type Change, type Journal, type JournalMeta, type StoredBlob } from './journal';
 export { childKey, MemoryDb, type ChildTables, type StoredRow, type Tables } from './tables';
 

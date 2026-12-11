@@ -17,9 +17,9 @@
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import type { PetshopBackend } from 'petshop-backend-domain';
-import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
-import { MemoryBackend, MemoryJournal } from 'petshop-backend-memory';
-import { SqlBackend } from 'petshop-backend-sql';
+import type { PetshopApi, ServerOptions } from 'petshop-backend-resources';
+import { createMemoryApi, MemoryBackend, MemoryJournal } from 'petshop-backend-memory';
+import { createSqlApi, SqlBackend } from 'petshop-backend-sql';
 import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-framework-persistence';
 import { PgConnectionPool } from 'wdc-framework-persistence/pg';
@@ -180,8 +180,8 @@ export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep'>;
 /** The API over a store, with a fixed clock and no latency. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra };
-  if (store instanceof MemoryJournal) return createApi(new MemoryBackend({ journal: store, ...options }), options);
-  return BACKEND.startsWith('nest-') ? nestApi(store, options) : createApi(new SqlBackend({ pool: store.pool, ...options }), options);
+  if (store instanceof MemoryJournal) return createMemoryApi({ journal: store, ...options });
+  return BACKEND.startsWith('nest-') ? nestApi(store, options) : createSqlApi({ pool: store.pool, ...options });
 }
 
 /** The backend over a store (for the repository tests). */

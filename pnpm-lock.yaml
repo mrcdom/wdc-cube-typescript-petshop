@@ -41,6 +41,9 @@ importers:
       petshop-backend-domain:
         specifier: workspace:*
         version: link:../domain
+      petshop-backend-resources:
+        specifier: workspace:*
+        version: link:../resources
       petshop-backend-seed:
         specifier: workspace:*
         version: link:../seed
@@ -135,6 +138,9 @@ importers:
       petshop-backend-domain:
         specifier: workspace:*
         version: link:../domain
+      petshop-backend-resources:
+        specifier: workspace:*
+        version: link:../resources
       petshop-backend-seed:
         specifier: workspace:*
         version: link:../seed
@@ -202,9 +208,6 @@ importers:
       petshop-backend-memory:
         specifier: workspace:*
         version: link:../memory
-      petshop-backend-resources:
-        specifier: workspace:*
-        version: link:../resources
 
   sources/frontend/app-spa:
     dependencies:
@@ -276,9 +279,6 @@ importers:
       petshop-backend-memory:
         specifier: workspace:*
         version: link:../../backend/memory
-      petshop-backend-resources:
-        specifier: workspace:*
-        version: link:../../backend/resources
       petshop-frontend-presentation:
         specifier: workspace:*
         version: link:../presentation
