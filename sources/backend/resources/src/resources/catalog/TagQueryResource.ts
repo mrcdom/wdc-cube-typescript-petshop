@@ -5,7 +5,8 @@
  * the products change), from most to least used.
  */
 import { TagQuery } from 'petshop-shared-api';
-import { ProductCriteria } from 'petshop-backend-domain';
+import { fetchAll, ProductCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { TAG_LABELS } from 'petshop-backend-domain';
@@ -21,7 +22,8 @@ export class TagQueryResource extends TagQuery {
     const d = this.deps.repo;
     const counts = await memo(d, 'tags', [d.products], async () => {
       const map = new Map<string, number>();
-      for (const p of await d.products.list(new ProductCriteria())) for (const t of p.tags) map.set(t, (map.get(t) ?? 0) + 1);
+      const products = await fetchAll(d.products, new ProductCriteria().withProjection({ id: ProjectionValues.INSTANCE.i64, tags: [] }));
+      for (const p of products) for (const t of p.tags ?? []) map.set(t, (map.get(t) ?? 0) + 1);
       return map;
     });
     const tags = [...counts]

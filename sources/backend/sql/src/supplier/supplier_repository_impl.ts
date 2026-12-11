@@ -21,7 +21,7 @@ import {
   type SortField,
 } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
-import { ProductMapping } from '../product/product_mapping';
+import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from '../purchase_order/purchase_order_repository_impl';
 import { EN_SUPPLIER, SQ_SUPPLIER, type EnSupplier } from './en_supplier';
 import { EN_SUPPLIER_CONTACT, type EnSupplierContact } from './en_supplier_contact';
@@ -89,8 +89,8 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
         'products',
         (b) => b.products,
         (b, v) => (b.products = v),
-        ProductMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID), ProductMapping.applyConditions(cq)),
+        ProductRepositoryImpl.QUERY,
+        (cq) => cq.where(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID), ProductRepositoryImpl.applyConditions(cq)),
       );
       qb.addBeanListField(
         'orders',

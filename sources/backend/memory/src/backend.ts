@@ -28,12 +28,14 @@ import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memor
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
+import { CategoryRepositoryImpl } from './category/category_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { ServiceRepositoryImpl } from './service/service_repository_impl';
 import { VisitRepositoryImpl } from './visit/visit_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
+import { ProductRepositoryImpl } from './product/product_repository_impl';
 import { MemoryRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
@@ -141,9 +143,9 @@ export class MemoryBackend implements PetshopBackend {
       visits: new VisitRepositoryImpl(this.db, context),
       suppliers: new SupplierRepositoryImpl(this.db, context),
       purchaseOrders: new PurchaseOrderRepositoryImpl(this.db, context),
+      categories: new CategoryRepositoryImpl(this.db, context),
+      products: new ProductRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      categories: new MemoryRepository(repo('categories')),
-      products: new MemoryRepository(repo('products')),
       stock: new MemoryRepository(repo('stock_levels'), (key: StockLevelKey) => stockKey(key.productId, key.unitId)),
       stockMovements: new MemoryRepository(repo('stock_movements')),
       sales: new MemoryRepository(repo('sales')),

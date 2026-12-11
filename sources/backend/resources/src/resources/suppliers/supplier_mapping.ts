@@ -61,13 +61,19 @@ export async function readSupplier(caller: Repo, body: Record<string, unknown>, 
 export async function readOrderItems(caller: Repo, body: Record<string, unknown>, supplierId: number): Promise<PurchaseOrder['items']> {
   const items: PurchaseOrder['items'] = [];
   for (const o of objects(body, 'items', { label: 'items' })) {
-    const product = await caller.repo.products.fetchById(int(o, 'productId', { label: 'product' }));
+    const PV = ProjectionValues.INSTANCE;
+    const product = await caller.repo.products.fetchById(int(o, 'productId', { label: 'product' }), {
+      id: PV.i64,
+      name: PV.str,
+      cost: PV.i32,
+      supplier: { id: PV.i64 },
+    });
     if (!product) throw fail(SupplierErrors.ProductMissing, 'catalog.productMissing');
-    if (product.supplierId !== supplierId) throw fail(SupplierErrors.ProductNotOfSupplier, 'catalog.productNotOfSupplier', { name: product.name });
+    if (product.supplier?.id !== supplierId) throw fail(SupplierErrors.ProductNotOfSupplier, 'catalog.productNotOfSupplier', { name: product.name ?? '' });
     items.push({
-      productId: product.id,
+      productId: product.id!,
       quantity: int(o, 'quantity', { label: 'quantity', min: 1, max: 100_000 }),
-      cost: int(o, 'cost', { label: 'cost', min: 0, required: false }) ?? product.cost,
+      cost: int(o, 'cost', { label: 'cost', min: 0, required: false }) ?? product.cost ?? 0,
     });
   }
   return items;

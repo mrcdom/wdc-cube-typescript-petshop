@@ -89,9 +89,9 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
     const quantity = int(o, 'quantity', { label: 'quantity', min: 1, max: 999 });
     let price: number;
     if (kind === 'product') {
-      const product = await caller.repo.products.fetchById(refId);
+      const product = await caller.repo.products.fetchById(refId, { id: PV.i64, price: PV.i32, active: PV.bool });
       if (!product || !product.active) throw fail(SaleErrors.ProductMissing, 'sales.productMissing');
-      price = product.price;
+      price = product.price ?? 0;
     } else {
       const service = await serviceById(caller.repo, refId);
       if (!service) throw fail(SaleErrors.ServiceMissing, 'sales.serviceMissing');

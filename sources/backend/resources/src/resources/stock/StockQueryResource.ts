@@ -5,10 +5,11 @@
  * category and its descendants.
  */
 import { StockQuery, type StockRow } from 'petshop-shared-api';
-import { CategoryCriteria, ProductCriteria, StockLevelCriteria } from 'petshop-backend-domain';
+import { fetchAll, ProductCriteria, StockLevelCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { categoryAndDescendants, stockStatus, supplierNames } from '../shared-data';
+import { categoryAndDescendants, readCategoryTree, stockStatus } from '../shared-data';
 import { queryId, queryText, queryUnit } from '../../rest/params';
 
 export class StockQueryResource extends StockQuery {
@@ -25,15 +26,38 @@ export class StockQueryResource extends StockQuery {
     const categoryId = queryId(query, 'category');
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const rows: StockRow[] = [];
-    // products, categories and suppliers read once (before, up to three reads per stock level)
-    const [levels, products, categories, supplierName] = await Promise.all([
+    // the products read once, with their supplier's name (one query), and the category tree (before, up to three reads
+    // per stock level)
+    const PV = ProjectionValues.INSTANCE;
+    const projection = {
+      id: PV.i64,
+      sku: PV.str,
+      name: PV.str,
+      category: { id: PV.i64 },
+      supplier: { id: PV.i64, name: PV.str },
+      cost: PV.i32,
+      price: PV.i32,
+    };
+    const [levels, products, tree] = await Promise.all([
       d.stock.list(new StockLevelCriteria().unitId().eq(unitId)),
-      d.products.list(new ProductCriteria()),
-      d.categories.list(new CategoryCriteria()),
-      supplierNames(d),
+      fetchAll(d.products, new ProductCriteria().withProjection(projection)),
+      readCategoryTree(d),
     ]);
-    const productById = new Map(products.map((p) => [p.id, p]));
-    const categoryName = new Map(categories.map((c) => [c.id, c.name]));
+    const productById = new Map(
+      products.map((p) => [
+        p.id!,
+        {
+          sku: p.sku ?? '',
+          name: p.name ?? '',
+          categoryId: p.category?.id ?? 0,
+          categoryName: tree.get(p.category?.id ?? 0)?.name ?? '',
+          supplierId: p.supplier?.id ?? 0,
+          supplierName: p.supplier?.name ?? '',
+          cost: p.cost ?? 0,
+          price: p.price ?? 0,
+        },
+      ]),
+    );
     for (const level of levels) {
       const status = stockStatus(level);
       if (alert && status === 'ok') continue;
@@ -44,9 +68,9 @@ export class StockQueryResource extends StockQuery {
         sku: product.sku,
         productName: product.name,
         categoryId: product.categoryId,
-        categoryName: categoryName.get(product.categoryId) ?? '',
+        categoryName: product.categoryName,
         supplierId: product.supplierId,
-        supplierName: supplierName.get(product.supplierId) ?? '',
+        supplierName: product.supplierName,
         cost: product.cost,
         price: product.price,
         value: Math.max(0, level.quantity) * product.cost,

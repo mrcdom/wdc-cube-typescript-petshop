@@ -27,6 +27,7 @@ import { TransactionAwareConnectionProvider, TransactionServiceImpl, type Connec
 import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
+import { CategoryRepositoryImpl } from './category/category_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { ServiceRepositoryImpl } from './service/service_repository_impl';
@@ -34,6 +35,7 @@ import { VisitRepositoryImpl } from './visit/visit_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 import { migrate } from './migrations';
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
+import { ProductRepositoryImpl } from './product/product_repository_impl';
 import { SqlRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
@@ -125,9 +127,9 @@ export class SqlBackend implements PetshopBackend {
       visits: new VisitRepositoryImpl(executor, context),
       suppliers: new SupplierRepositoryImpl(executor, context),
       purchaseOrders: new PurchaseOrderRepositoryImpl(executor, context),
+      categories: new CategoryRepositoryImpl(executor, context),
+      products: new ProductRepositoryImpl(executor, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      categories: new SqlRepository('categories', executor, locale),
-      products: new SqlRepository('products', executor, locale),
       stock: new SqlRepository('stock_levels', executor, locale),
       stockMovements: new SqlRepository('stock_movements', executor, locale),
       sales: new SqlRepository('sales', executor, locale),

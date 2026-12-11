@@ -6,7 +6,7 @@
  */
 import { PurchaseOrderItem } from 'petshop-backend-domain';
 import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
-import { ProductMapping } from '../product/product_mapping';
+import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { EN_PURCHASE_ORDER_ITEM, type EnPurchaseOrderItem } from './en_purchase_order_item';
 import { PurchaseOrderRepositoryImpl } from './purchase_order_repository_impl';
 
@@ -47,8 +47,8 @@ export class PurchaseOrderItemMapping {
         'product',
         (b) => b.product,
         (b, v) => (b.product = v),
-        ProductMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PRODUCT_ID), ProductMapping.applyConditions(cq)),
+        ProductRepositoryImpl.QUERY,
+        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PRODUCT_ID), ProductRepositoryImpl.applyConditions(cq)),
         (key) => key.addI64('id', (t) => t.PRODUCT_ID),
       );
     })

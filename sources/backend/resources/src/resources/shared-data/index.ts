@@ -18,6 +18,7 @@ export * from './pet_rows';
 export * from './unit_rows';
 export * from './service_rows';
 export * from './visit_rows';
+export * from './category_rows';
 export * from './product_rows';
 export * from './sale_rows';
 export * from './supplier_rows';

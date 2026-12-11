@@ -92,7 +92,8 @@ export class DashboardGetResource extends DashboardGet {
         .slice(0, 20)
         .map(async ([id, t]) => {
           const name = await itemName(repo, { kind: 'product', refId: id, quantity: 0, price: 0, discount: 0 });
-          return { id, name, shortName: (await repo.products.fetchById(id))?.line ?? name, ...t };
+          const product = await repo.products.fetchById(id, { id: PV.i64, line: PV.str });
+          return { id, name, shortName: product?.line ?? name, ...t };
         }),
     );
     const campaigns = (

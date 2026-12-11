@@ -1,15 +1,15 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /products` on the server: the rows of all products for the unit (or all units), cached until the catalog or
- * the stock changes, filtered, sorted and paged.
+ * `GET /products` on the server: the rows of all products for the unit (or all units: one query with the row's
+ * projection), cached until the catalog or the stock changes, filtered, sorted and paged.
  */
 import { CatalogErrors, ProductQuery, type ProductRow } from 'petshop-shared-api';
 import { ProductCriteria } from 'petshop-backend-domain';
 import { textFilter, type Sortable } from '../../query';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { categoryAndDescendants, memo, productRowsOf } from '../shared-data';
+import { categoryAndDescendants, memo, productRows } from '../shared-data';
 import { assertUnit, queryChoice, queryId, queryPage, queryText } from '../../rest/params';
 
 const PRODUCT_SORT: Sortable<ProductRow> = {
@@ -55,7 +55,7 @@ export class ProductQueryResource extends ProductQuery {
     const search = textFilter<ProductRow>(queryText(query, 'q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
     // cached until the catalog or the stock changes
     const all = await memo(d, `products:${unitId ?? 'all'}`, [d.products, d.stock, d.categories, d.suppliers], async () =>
-      productRowsOf(d, await d.products.list(new ProductCriteria()), unitId),
+      productRows(d, new ProductCriteria(), unitId),
     );
     const rows = all.filter(
       (r) =>

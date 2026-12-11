@@ -8,7 +8,7 @@ import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { MemoryScope } from '../base/memory_scope';
-import { ProductMapping } from '../product/product_mapping';
+import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from '../purchase_order/purchase_order_repository_impl';
 import type { StoredRow } from '../tables';
 import { SupplierContactMapping } from './supplier_contact_mapping';
@@ -76,7 +76,7 @@ export class SupplierRepositoryImpl extends MemoryRepositoryBase<Supplier, Suppl
         'products',
         (b) => b.products,
         (b, v) => (b.products = v),
-        ProductMapping.QUERY,
+        ProductRepositoryImpl.QUERY,
         { parent: (r) => r.id, child: (r) => r.supplierId },
       );
       qb.addBeanListField(

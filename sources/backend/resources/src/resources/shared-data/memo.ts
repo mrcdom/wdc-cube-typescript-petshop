@@ -45,6 +45,7 @@ function perRequest<T>(repo: PetshopRepo, key: string, compute: () => Promise<T>
 export async function memo<T>(repo: PetshopRepo, key: string, deps: readonly object[], compute: () => Promise<T>): Promise<T> {
   const stamps: VersionStamp[] = [];
   for (const dep of deps) {
+    // a repository of the framework pattern offers the stamp only where the backend has one (memory)
     const stamp = (dep as Versioned).version?.();
     if (!stamp) return perRequest(repo, key, compute);
     stamps.push(stamp);

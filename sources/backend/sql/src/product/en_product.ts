@@ -21,7 +21,8 @@ export class EnProduct extends Table {
   readonly LINE_PT = this.column<string>('line_pt');
   readonly LINE_IT = this.column<string>('line_it');
   readonly CATEGORY_ID = this.column<number>('category_id');
-  readonly TAGS = this.column<string>('tags');
+  /** `jsonb`: the tags (a list of codes). */
+  readonly TAGS = this.column<unknown>('tags');
   readonly PRICE = this.column<number>('price');
   readonly COST = this.column<number>('cost');
   readonly SUPPLIER_ID = this.column<number>('supplier_id');

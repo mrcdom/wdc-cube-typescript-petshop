@@ -9,7 +9,7 @@ import { CustomerCriteria, PetCriteria, ProductCriteria, SpeciesCriteria, StockL
 import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
-import { serviceList, unitsById, userName } from '../shared-data';
+import { productNames, serviceList, unitsById, userName } from '../shared-data';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { categoryTree, paidSales, prune, scopeOf, visitsIn, type ReportContext } from './report_mapping';
 import { queryId } from '../../rest/params';
@@ -92,7 +92,11 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const byProduct = new Map<number, number>();
     for (const s of await paidSales(ctx, scope))
       for (const i of s.items) if (i.kind === 'product') byProduct.set(i.refId, (byProduct.get(i.refId) ?? 0) + i.price * i.quantity - i.discount);
-    const products = new Map((await ctx.repo.products.list(new ProductCriteria().productId().in([...byProduct.keys()]))).map((p) => [p.id, p]));
+    const sold = new ProductCriteria()
+      .productId()
+      .in([...byProduct.keys()])
+      .withProjection({ id: PV.i64, name: PV.str, category: { id: PV.i64 } });
+    const products = new Map((await fetchAll(ctx.repo.products, sold)).map((p) => [p.id!, { name: p.name ?? '', categoryId: p.category!.id! }]));
     const byCategory = new Map<number, { id: number; value: number }[]>();
     for (const [id, value] of byProduct) {
       const p = products.get(id);
@@ -130,7 +134,8 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   async 'stock-value'(ctx) {
     const scope = await scopeOf(ctx);
     const values = new Map<number, number>();
-    const products = new Map((await ctx.repo.products.list(new ProductCriteria())).map((p) => [p.id, p]));
+    const costs = new ProductCriteria().withProjection({ id: PV.i64, category: { id: PV.i64 }, cost: PV.i32 });
+    const products = new Map((await fetchAll(ctx.repo.products, costs)).map((p) => [p.id!, { categoryId: p.category!.id!, cost: p.cost ?? 0 }]));
     for (const u of scope.units) {
       for (const level of await ctx.repo.stock.list(new StockLevelCriteria().unitId().eq(u))) {
         const p = products.get(level.productId);
@@ -240,7 +245,8 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       for (const s of sales) for (const i of s.items) if (i.kind === 'product') counts.set(i.refId, (counts.get(i.refId) ?? 0) + 1);
       productId = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
     }
-    const center = productId === undefined ? null : await ctx.repo.products.fetchById(productId);
+    const found = productId === undefined ? null : await ctx.repo.products.fetchById(productId, { id: PV.i64, name: PV.str });
+    const center = found && { id: found.id!, name: found.name ?? '' };
     if (!center) throw fail(ReportErrors.ProductNotFound, 'notFound.product');
     const together = new Map<number, number>();
     for (const s of sales) {
@@ -248,7 +254,10 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       for (const i of s.items) if (i.kind === 'product' && i.refId !== center.id) together.set(i.refId, (together.get(i.refId) ?? 0) + 1);
     }
     const top = [...together].sort((a, b) => b[1] - a[1]).slice(0, 12);
-    const names = new Map((await ctx.repo.products.list(new ProductCriteria().productId().in(top.map(([id]) => id)))).map((p) => [p.id, p.name]));
+    const names = await productNames(
+      ctx.repo,
+      top.map(([id]) => id),
+    );
     return {
       nodes: [{ id: center.id, name: center.name, center: true }, ...top.map(([id]) => ({ id, name: names.get(id) ?? '', center: false }))],
       links: top.map(([id, weight]) => ({ source: center.id, target: id, weight })),

@@ -8,7 +8,11 @@ import { productSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { BRANDS } from 'petshop-backend-seed';
-import { categoryPath, svgBinary, svgId } from './demo_mapping';
+import { ProjectionValues } from 'wdc-framework-domain';
+import { categoryPath } from '../shared-data';
+import { svgBinary, svgId } from './demo_mapping';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class ProductImageGetResource extends ProductImageGet {
   constructor(private readonly deps: ResourceDeps) {
@@ -17,8 +21,9 @@ export class ProductImageGetResource extends ProductImageGet {
 
   override async run(_session: ServerSession): Promise<ProductImageGet.Outcome> {
     const { repo } = this.deps;
-    const product = await repo.products.fetchById(svgId(this.pathParams['file']));
-    if (!product) throw fail(ProductImageGet.Errors.NotFound, 'notFound.product');
+    const found = await repo.products.fetchById(svgId(this.pathParams['file']), { id: PV.i64, name: PV.str, category: { id: PV.i64 } });
+    if (!found) throw fail(ProductImageGet.Errors.NotFound, 'notFound.product');
+    const product = { id: found.id!, name: found.name ?? '', categoryId: found.category?.id ?? 0 };
     // the drawing is chosen by the root category in Portuguese (the same in every language); the brand is not translated
     const brand = BRANDS.find((b) => product.name.includes(b)) ?? product.name.split(' ')[0]!;
     const root = (await categoryPath(repo.withLocale('pt-BR'), product.categoryId))[0] ?? '';

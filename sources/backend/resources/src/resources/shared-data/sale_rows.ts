@@ -52,6 +52,6 @@ export async function saleRows(repo: PetshopRepo, sales: readonly Sale[]): Promi
 /** Name of the sale item (product or service). */
 export async function itemName(repo: PetshopRepo, item: Sale['items'][number]): Promise<string> {
   return item.kind === 'product'
-    ? ((await repo.products.fetchById(item.refId))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedProduct'))
+    ? ((await repo.products.fetchById(item.refId, { id: PV.i64, name: PV.str }))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedProduct'))
     : ((await repo.services.fetchById(item.refId, { id: PV.i64, name: PV.str }))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedService'));
 }

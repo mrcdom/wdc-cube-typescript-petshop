@@ -35,7 +35,7 @@ async function supplierWithMixedOrders(repo: Repo): Promise<Supplier> {
 /** Two active products of a supplier (seed data). */
 async function productsOf(repo: Repo, supplierId: number): Promise<number[]> {
   const products = await fetchAll(repo.products, new ProductCriteria().supplierId().eq(supplierId).active().eq(true));
-  return products.slice(0, 2).map((p) => p.id);
+  return products.slice(0, 2).map((p) => p.id!);
 }
 
 describe('SupplierRepository', () => {

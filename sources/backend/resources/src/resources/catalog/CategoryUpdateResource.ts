@@ -6,11 +6,15 @@
  * and saves the rest.
  */
 import { CategoryUpdate, type Category } from 'petshop-shared-api';
-import { CategoryCriteria, ProductCriteria } from 'petshop-backend-domain';
+import { CategoryCriteria, fetchAll, ProductCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { badRequest } from '../../http';
 import { BAD_JSON, fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf, str, strs } from '../../validate';
+import { categoryBeanOf, categoryOf, categoryRecordProjection } from '../shared-data';
+
+const PV = ProjectionValues.INSTANCE;
 
 /** The body as a list; otherwise, 400 (`request.badJson` if malformed or empty, `request.notList` for another value). */
 function listBody(body: unknown): unknown[] {
@@ -28,12 +32,22 @@ export class CategoryUpdateResource extends CategoryUpdate {
     const { repo } = this.deps;
     const categories = await this.#read(listBody(this.body));
     const ids = new Set(categories.map((c) => c.id));
-    for (const c of await repo.categories.list(new CategoryCriteria())) {
-      if (!ids.has(c.id)) await repo.categories.delete(new CategoryCriteria().categoryId().eq(c.id));
+    const stored = new Map((await fetchAll(repo.categories, new CategoryCriteria().withProjection(categoryRecordProjection()))).map((c) => [c.id!, c]));
+    for (const id of stored.keys()) {
+      if (!ids.has(id)) await repo.categories.delete(new CategoryCriteria().categoryId().eq(id));
     }
-    const saved: Category[] = [];
-    for (const c of categories) saved.push(await repo.categories.save(c));
-    return this.outcome({ categories: saved });
+    for (const c of categories) {
+      const old = stored.get(c.id);
+      if (old) await repo.categories.update(categoryBeanOf(c), old, categoryRecordProjection());
+      else await repo.categories.insert(categoryBeanOf(c));
+    }
+    // the model as stored, in the body's order
+    const saved = new CategoryCriteria()
+      .categoryId()
+      .in([...ids])
+      .withProjection(categoryRecordProjection());
+    const byId = new Map((await fetchAll(repo.categories, saved)).map((c) => [c.id!, categoryOf(c)]));
+    return this.outcome({ categories: categories.map((c) => byId.get(c.id)!) });
   }
 
   async #read(list: unknown[]): Promise<Category[]> {
@@ -59,8 +73,16 @@ export class CategoryUpdateResource extends CategoryUpdate {
         seen.add(p);
       }
     }
-    for (const product of await this.deps.repo.products.list(new ProductCriteria())) {
-      if (!ids.has(product.categoryId)) throw fail(CategoryUpdate.Errors.CategoryInUse, 'catalog.categoryInUse', { id: product.categoryId });
+    // the first product (by key) of a category the model removes
+    const used = new CategoryCriteria().withProjection({ id: PV.i64, productCount: PV.i32 });
+    const removed = (await fetchAll(this.deps.repo.categories, used)).filter((c) => !ids.has(c.id!) && (c.productCount ?? 0) > 0).map((c) => c.id!);
+    if (removed.length > 0) {
+      const products = new ProductCriteria()
+        .categoryId()
+        .in(removed)
+        .withProjection({ id: PV.i64, category: { id: PV.i64 } });
+      const [product] = await this.deps.repo.products.fetch(products, 0, 1);
+      if (product) throw fail(CategoryUpdate.Errors.CategoryInUse, 'catalog.categoryInUse', { id: product.category!.id! });
     }
     return categories;
   }

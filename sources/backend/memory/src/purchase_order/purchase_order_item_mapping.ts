@@ -7,7 +7,7 @@
 import { PurchaseOrderItem, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryScope } from '../base/memory_scope';
-import { ProductMapping } from '../product/product_mapping';
+import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from './purchase_order_repository_impl';
 
 export class PurchaseOrderItemMapping {
@@ -46,7 +46,7 @@ export class PurchaseOrderItemMapping {
         'product',
         (b) => b.product,
         (b, v) => (b.product = v),
-        ProductMapping.QUERY,
+        ProductRepositoryImpl.QUERY,
         { parent: (r) => r['productId'], child: (r) => r.id },
         (key) => key.addI64('id', (r) => r['productId'] as number),
       );

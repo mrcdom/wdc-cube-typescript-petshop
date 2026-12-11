@@ -18,9 +18,9 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - The name and the line are translatable (written in the request's language; on insert, also the default one); the
+ *   tags are a JSON value. The stock levels are a relation (written by the stock subject), not an owned list.
+ * - `delete` refuses empty criteria and products that still have stock levels.
  */
 export interface ProductRepository extends Repository<Product, ProductCriteria, number> {}
 

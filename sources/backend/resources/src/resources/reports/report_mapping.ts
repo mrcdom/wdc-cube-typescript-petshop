@@ -16,6 +16,7 @@ import { fail } from '../../rest/resource';
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { periodStart, SALE_PERIODS } from '../sales/sale_mapping';
 import { assertUnit, queryChoice, queryId } from '../../rest/params';
+import { readCategoryTree } from '../shared-data/category_rows';
 
 /** What the subject's reads use: the data, the user, the language and the request query (text). */
 export interface ReportContext {
@@ -102,7 +103,7 @@ export async function categoryTree(
   leafValue: (categoryId: number) => number,
   leafChildren?: (categoryId: number) => ReportTree[],
 ): Promise<ReportTree> {
-  const categories = await ctx.repo.categories.list(new CategoryCriteria());
+  const categories = [...(await readCategoryTree(ctx.repo))].map(([id, c]) => ({ id, ...c }));
   const build = (parentId: number | null): ReportTree[] =>
     categories
       .filter((c) => c.parentId === parentId)
