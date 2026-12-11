@@ -8,6 +8,10 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
 - Follow the `cube-architecture` skill (in `.claude/skills/`) for everything that touches places, presenters, scopes
   and views.
 - Views: Solid 2 + `@kobalte/core`, our own CSS. The presentation does not know the view (no DOM, no UI imports).
+- Security: the screens' address is sealed per session — the server issues `UserSession.addressKey` at sign-in
+  (HMAC of the token under the server secret), the client keeps it in `sessionStorage` next to the token and the root
+  installs `createHistoryCodec(key)` before `kickStart`; sign-out removes it. Another key or a tampered envelope opens
+  the place in its default state; a plain address still opens.
 - Before finishing: `pnpm format && pnpm typecheck && pnpm test`. Formatting only through the project's Prettier
   (`.prettierrc.json` at the root); never `npx prettier` without it.
 

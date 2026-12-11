@@ -6,8 +6,18 @@
  *
  * Split: the place list is declared in `app-places.ts`, reading and ending the session on the API in
  * `session-api.ts` and the day turnover in `day-watch.ts`. The root keeps the session and changes the scope.
+ *
+ * The address is sealed per session: the server issues a key at sign-in (`UserSession.addressKey`), kept in
+ * `sessionStorage` next to the token, and the root installs the history codec (`createHistoryCodec`, AES-SIV over the
+ * query; the path stays plain) with it — in the constructor, before `kickStart` reads the address, so an F5 reopens
+ * the sealed screen. Sign-in replaces the key, sign-out removes it; an expired session keeps it until the next
+ * sign-in, so the way back (`next`) stays sealed. An address sealed with another key (tampered with, another
+ * session's, a key that changed) opens the place in its default state; an address without an envelope (an old
+ * bookmark) opens as before. Before sign-in there is no key: a deep link sealed by another session goes through the
+ * guard as it is, and after sign-in it opens the place in its default state.
  */
-import { ApplicationPresenter, Logger, type AlertSeverity, type FlipIntent, type HistoryManager, type ScopeSlot } from 'wdc-cube';
+import { ApplicationPresenter, Logger, type AlertSeverity, type FlipIntent, type HistoryManager, type Place, type ScopeSlot } from 'wdc-cube';
+import { createHistoryCodec } from 'wdc-cube/codec';
 import type { Session } from '../domain/index';
 import { t } from '../i18n/i18n';
 import { Clock, HttpClient } from '../infra/index';
@@ -40,11 +50,22 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
   private expired: () => Promise<void> = async () => {};
   /** The day turnover: the last day `checkDay` saw and who subscribed. */
   private readonly days = new DayWatch(Clock.INSTANCE.today());
+  /** The key the installed history codec seals with (`undefined`: the addresses travel plain). */
+  private addressKey: string | undefined;
+  /** `kickStart` is over: changing the codec republishes the address. */
+  private started = false;
 
   constructor(historyManager: HistoryManager) {
     super(historyManager, new RootScope());
     // The places an address can name (read here, in the constructor: see app-places.ts).
     this.setPlaces(appPlaces());
+    // Before kickStart, which reads the address first: the stored key opens what it sealed (F5).
+    this.sealAddresses(HttpClient.INSTANCE.addressKey);
+  }
+
+  override async kickStart(safePlace: Place): Promise<void> {
+    await super.kickStart(safePlace);
+    this.started = true;
   }
 
   /** Starts the application at the current address; returns the cleanup (for the view's owner). */
@@ -113,6 +134,40 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     this.currentSession = session;
   }
 
+  /** Sign-in: keeps the token and the address key and seals the addresses from here on. */
+  openSession(session: Session): void {
+    HttpClient.INSTANCE.token = session.token;
+    this.adoptAddressKey(session.addressKey);
+    this.applySession(session);
+  }
+
+  /** The session's key: stored next to the token and installed (republishing the address when running). */
+  private adoptAddressKey(key: string): void {
+    HttpClient.INSTANCE.addressKey = key;
+    if (this.sealAddresses(key) && this.started) this.updateHistory();
+  }
+
+  /**
+   * Installs the history codec of `key`, or removes it (`undefined`). Returns whether it changed. A key the codec
+   * does not accept (a damaged storage) is forgotten: the addresses travel plain.
+   */
+  private sealAddresses(key: string | undefined): boolean {
+    let codec: HistoryManager['codec'];
+    let accepted = key;
+    if (key) {
+      try {
+        codec = createHistoryCodec(key);
+      } catch (caught) {
+        LOG.warn('Address key not accepted: the addresses travel plain', caught);
+        HttpClient.INSTANCE.addressKey = accepted = undefined;
+      }
+    }
+    if (accepted === this.addressKey) return false;
+    this.addressKey = accepted;
+    this.historyManager.codec = codec;
+    return true;
+  }
+
   /**
    * Sends to sign-in carrying the refused destination. Keys from the state, even in the middle of a flip: what
    * matters of the refused intent goes explicitly in `next`.
@@ -151,11 +206,17 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
       this.applySession(undefined);
     }
     await new SignInKeys(this).flip();
+    // after the flip, so the screen being left is never published plain; then the sign-in address, republished
+    HttpClient.INSTANCE.addressKey = undefined;
+    if (this.sealAddresses(undefined)) this.updateHistory();
   }
 
   private async restoreSession(): Promise<void> {
     try {
-      this.applySession(await fetchSession());
+      const session = await fetchSession();
+      // the server's key for this session (the same one, unless the storage lost it)
+      if (session) this.adoptAddressKey(session.addressKey);
+      this.applySession(session);
     } catch (caught) {
       // without the session, the guard sends to sign-in; the failure stays notified
       this.unexpected(t('root.sessionLost'), caught);

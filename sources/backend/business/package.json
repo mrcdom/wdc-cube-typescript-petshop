@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@messageformat/core": "^3.4.1",
+    "@noble/hashes": "^2.5.0",
     "petshop-backend-domain": "workspace:*",
     "petshop-backend-seed": "workspace:*",
     "petshop-shared-api": "workspace:*",

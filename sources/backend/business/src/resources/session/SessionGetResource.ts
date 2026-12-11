@@ -14,6 +14,6 @@ export class SessionGetResource extends SessionGet {
   }
 
   override async run(session: ServerSession): Promise<SessionGet.Outcome> {
-    return this.outcome({ session: await sessionOf(this.deps.repo, session.currentUser, session.token ?? '') });
+    return this.outcome({ session: await sessionOf(this.deps.repo, this.deps.server.secret, session.currentUser, session.token ?? '') });
   }
 }

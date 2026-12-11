@@ -13,10 +13,17 @@ import { vi } from 'vitest';
 import type { Scope } from 'wdc-cube';
 import { settle, TestHistoryManager, UndoProbe } from 'wdc-cube-test';
 
+/**
+ * The address key of the test sessions: fixed, so every test runs with the history codec on, as in the browser
+ * (`history.token` stays plain; what travelled is `history.encodedToken`).
+ */
+export const TEST_ADDRESS_KEY = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8';
+
 /** A test session with the given profile, in two units (1 São Paulo, 2 Campinas). */
 export function sessionOf(profile: Profile = 'manager'): Session {
   return {
     token: `teste.${profile}`,
+    addressKey: TEST_ADDRESS_KEY,
     user: { id: 1, name: 'Ana Ribeiro', login: 'ana', profile, initials: 'AR', hue: 200, unitIds: [1, 2] },
     units: [
       { id: 1, name: 'São Paulo', city: 'São Paulo', state: 'SP' },
@@ -76,6 +83,8 @@ export type Harness = {
 export type StartOptions = {
   /** The session the API returns when coming back to the application (without it, nobody signed in). */
   session?: Session;
+  /** Without a session, keep what the storage holds (the address key of a previous sign-in). */
+  keepStorage?: boolean;
 };
 
 /**
@@ -85,15 +94,18 @@ export type StartOptions = {
  */
 export async function startPetshop(location = '', options: StartOptions = {}): Promise<Harness> {
   // the session when coming back to the application: the stored token and the response of `GET /session`
+  // (and the address key next to it, as sign-in leaves them: the root installs the codec before the start)
   const { session } = options;
   if (session) {
     if (!HttpClient.INSTANCE.token) {
       if (!(globalThis as { sessionStorage?: unknown }).sessionStorage) vi.stubGlobal('sessionStorage', new MemoryStorage());
       HttpClient.INSTANCE.token = session.token;
     }
+    if (!HttpClient.INSTANCE.addressKey) HttpClient.INSTANCE.addressKey = session.addressKey;
     mockAction(SessionGet, () => ({ session }));
-  } else {
+  } else if (!options.keepStorage) {
     HttpClient.INSTANCE.token = undefined;
+    HttpClient.INSTANCE.addressKey = undefined;
   }
 
   const history = new TestHistoryManager(location);

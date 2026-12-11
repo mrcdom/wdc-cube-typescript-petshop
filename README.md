@@ -56,7 +56,9 @@ steps.
 
 API variables (`sources/backend/nest/src/main.ts`): `DATABASE_URL` (default
 `postgres://postgres:petshop@127.0.0.1:5432/petshop`), `PG_POOL_MAX` (10), `PORT` (3000), `HOST` (0.0.0.0), `TZ` (the
-demo clock is the local one; in compose, `PETSHOP_TZ`, default `America/Sao_Paulo`). The demo's simulated latency and
+demo clock is the local one; in compose, `PETSHOP_TZ`, default `America/Sao_Paulo`), `PETSHOP_URL_SECRET` (the
+server secret, see [Security notes](#security-notes); compose passes the host's, e.g.
+`export PETSHOP_URL_SECRET=$(openssl rand -base64 32)`; unset, a random one per start). The demo's simulated latency and
 failure start turned off on the server (they are turned on in Settings → Demo).
 `pnpm --filter petshop-backend-nest seed` seeds the database again.
 
@@ -96,6 +98,21 @@ docker run -d --rm --name petshop-pg -e POSTGRES_PASSWORD=petshop -p 55433:5432 
 PETSHOP_PG_URL=postgres://postgres:petshop@127.0.0.1:55433/postgres pnpm test
 docker stop petshop-pg
 ```
+
+## Security notes
+
+It is a demo (the token is `demo.<id>.<random>` and protects little), but two things are done as a real application
+would:
+
+- **Screen addresses sealed per session.** The query of the address (`?_e=…`) is encrypted with the framework's
+  history codec (`createHistoryCodec` from `wdc-cube/codec`, AES-SIV; the path stays plain by design). The key is
+  issued by the server at sign-in (`UserSession.addressKey`: the HMAC of the token under the server secret, so it is
+  new on each sign-in and the same when the session is read again), kept in `sessionStorage` next to the token and
+  installed before the application starts, so F5 and Back keep working. A tampered envelope, or one sealed by another
+  session (a link from someone else, an address from before a sign-out), opens the place in its default state; an
+  address without an envelope (an old bookmark) opens as before. Before sign-in there is no key: a sealed deep link
+  goes through the sign-in and opens the place in its default state. Sealing is not authorization: the presenters
+  still validate what they read.
 
 ## Structure
 

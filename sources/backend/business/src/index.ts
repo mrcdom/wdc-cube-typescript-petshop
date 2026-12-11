@@ -14,6 +14,7 @@ export { HttpError, badRequest, failure, json, notFound } from './http';
 
 // :: Action-based API: the server session, the Resources infrastructure and the converted subjects
 export { ServerSession, type ServerClock, type SessionHeaders } from './rest/server-session';
+export { randomSecret, ServerSecret, type SecretSource } from './rest/server-secret';
 export {
   actionRoute,
   BAD_FORM,

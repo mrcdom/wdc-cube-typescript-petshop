@@ -27,7 +27,9 @@ interface WorkerScopeLike {
 }
 
 const worker = globalThis as unknown as WorkerScopeLike;
-const api = createMemoryApi({ journal: new IdbJournal() });
+const journal = new IdbJournal();
+// the secret of what the server signs: kept in IndexedDB, so it survives the browser shutting the worker down
+const api = createMemoryApi({ journal, secret: () => journal.secret() });
 
 worker.addEventListener('install', () => {
   void worker.skipWaiting();
@@ -35,7 +37,7 @@ worker.addEventListener('install', () => {
 
 worker.addEventListener('activate', (event) => {
   // builds the base already on activation, so the first call does not wait
-  (event as ExtendableEventLike).waitUntil(Promise.all([worker.clients.claim(), api.backend.ready()]));
+  (event as ExtendableEventLike).waitUntil(Promise.all([worker.clients.claim(), api.server.ready()]));
 });
 
 worker.addEventListener('fetch', (event) => {

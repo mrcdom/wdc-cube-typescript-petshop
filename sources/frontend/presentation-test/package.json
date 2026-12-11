@@ -9,6 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "fflate": "^0.8.4",
     "petshop-backend-memory": "workspace:*",
     "petshop-frontend-presentation": "workspace:*",
     "petshop-shared-api": "workspace:*",

@@ -2,14 +2,15 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The journal in IndexedDB (database `petshop-shared-api` v1): `changes` (key `collection/key`), `blobs` (photos and
- * attachments) and `meta` (anchor date, seed version, demo configuration). It is the only persistence the
- * service worker has; the browser shuts it down after it goes idle, and the base is rebuilt from the seed plus
- * these changes.
+ * attachments) and `meta` (anchor date, seed version, demo configuration; and, under its own key, the server
+ * secret). It is the only persistence the service worker has; the browser shuts it down after it goes idle, and the
+ * base is rebuilt from the seed plus these changes.
  */
-import { changeId, recordId, type Change, type Journal, type JournalMeta, type StoredBlob } from 'petshop-backend-memory';
+import { changeId, randomSecret, recordId, type Change, type Journal, type JournalMeta, type StoredBlob } from 'petshop-backend-memory';
 
 const DB_NAME = 'petshop-shared-api';
 const META_KEY = 'meta';
+const SECRET_KEY = 'server-secret';
 
 function promised<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -83,6 +84,22 @@ export class IdbJournal implements Journal {
   async getBlob(id: number): Promise<StoredBlob | undefined> {
     const db = await this.#open();
     return promised(db.transaction('blobs', 'readonly').objectStore('blobs').get(id) as IDBRequest<StoredBlob | undefined>);
+  }
+
+  /**
+   * The server secret (`ServerOptions.secret`), created on the first call and kept: the browser shuts the worker
+   * down when idle, and the file addresses and the address keys handed out before must keep their meaning. Not
+   * erased by `clear` (resetting the demo data is not a reason to invalidate the open sessions' keys).
+   */
+  async secret(): Promise<Uint8Array> {
+    const db = await this.#open();
+    const stored = await promised(db.transaction('meta', 'readonly').objectStore('meta').get(SECRET_KEY) as IDBRequest<Uint8Array | undefined>);
+    if (stored instanceof Uint8Array && stored.length >= 16) return stored;
+    const created = randomSecret();
+    const tx = db.transaction('meta', 'readwrite');
+    tx.objectStore('meta').put(created, SECRET_KEY);
+    await done(tx);
+    return created;
   }
 
   async clear(): Promise<void> {

@@ -32,6 +32,9 @@ importers:
       '@messageformat/core':
         specifier: ^3.4.1
         version: 3.4.1
+      '@noble/hashes':
+        specifier: ^2.5.0
+        version: 2.5.0
       petshop-backend-domain:
         specifier: workspace:*
         version: link:../domain
@@ -267,15 +270,27 @@ importers:
       '@messageformat/core':
         specifier: ^3.4.1
         version: 3.4.1
+      '@noble/ciphers':
+        specifier: ^2.5.0
+        version: 2.5.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       petshop-shared-api:
         specifier: workspace:*
         version: link:../../shared/api
       wdc-cube:
         specifier: ^1.6.1
-        version: 1.6.1
+        version: 1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4)
 
   sources/frontend/presentation-test:
     dependencies:
+      '@noble/ciphers':
+        specifier: ^2.5.0
+        version: 2.5.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       petshop-backend-memory:
         specifier: workspace:*
         version: link:../../backend/memory
@@ -287,10 +302,10 @@ importers:
         version: link:../../shared/api
       wdc-cube:
         specifier: ^1.6.1
-        version: 1.6.1
+        version: 1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4)
       wdc-cube-test:
         specifier: ^1.6.1
-        version: 1.6.1(wdc-cube@1.6.1)
+        version: 1.6.1(wdc-cube@1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4))
     devDependencies:
       '@types/node':
         specifier: ^24.19.4
@@ -313,6 +328,9 @@ importers:
       '@kobalte/core':
         specifier: ^2.0.0
         version: 2.1.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
+      '@noble/ciphers':
+        specifier: ^2.5.0
+        version: 2.5.0
       '@solidjs/web':
         specifier: ^2.0.4
         version: 2.0.5(solid-js@2.0.5)
@@ -352,6 +370,9 @@ importers:
       echarts:
         specifier: ^6.1.0
         version: 6.1.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       lucide:
         specifier: ^1.89.0
         version: 1.89.0
@@ -363,10 +384,10 @@ importers:
         version: 2.0.5
       wdc-cube:
         specifier: ^1.6.1
-        version: 1.6.1
+        version: 1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4)
       wdc-cube-solid:
         specifier: ^1.6.1
-        version: 1.6.1(solid-js@2.0.5)(wdc-cube@1.6.1)
+        version: 1.6.1(solid-js@2.0.5)(wdc-cube@1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4))
     devDependencies:
       '@types/cytoscape-dagre':
         specifier: ^2.3.4
@@ -385,7 +406,7 @@ importers:
         version: 8.4.2(@types/node@24.19.4)(esbuild@0.28.2)
       wdc-cube-test:
         specifier: ^1.6.1
-        version: 1.6.1(wdc-cube@1.6.1)
+        version: 1.6.1(wdc-cube@1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4))
 
   sources/shared/api:
     devDependencies:
@@ -686,6 +707,14 @@ packages:
       '@nestjs/common': ^12.0.0
       '@nestjs/core': ^12.0.0
       rxjs: ^7.1.0
+
+  '@noble/ciphers@2.5.0':
+    resolution: {integrity: sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.5.0':
+    resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
+    engines: {node: '>= 20.19.0'}
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -1511,6 +1540,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
   file-type@22.3.0:
     resolution: {integrity: sha512-PrPedgnnWl5bWz3JHgar0QSzRvzeyFh7dZ9JpYOgcPZu4KALS9zw4MMa6qXRYyjeBsAlpaWB2boLuG991+0HIQ==}
@@ -2464,6 +2496,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@noble/ciphers@2.5.0': {}
+
+  '@noble/hashes@2.5.0': {}
+
   '@oxc-project/types@0.161.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
@@ -3224,6 +3260,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.8.4: {}
+
   file-type@22.3.0:
     dependencies:
       '@tokenizer/inflate': 0.6.1
@@ -3850,19 +3888,22 @@ snapshots:
 
   w3c-keyname@2.2.8: {}
 
-  wdc-cube-solid@1.6.1(solid-js@2.0.5)(wdc-cube@1.6.1):
+  wdc-cube-solid@1.6.1(solid-js@2.0.5)(wdc-cube@1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4)):
     dependencies:
       solid-js: 2.0.5
-      wdc-cube: 1.6.1
+      wdc-cube: 1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4)
 
-  wdc-cube-test@1.6.1(wdc-cube@1.6.1):
+  wdc-cube-test@1.6.1(wdc-cube@1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4)):
     dependencies:
-      wdc-cube: 1.6.1
+      wdc-cube: 1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4)
 
-  wdc-cube@1.6.1:
+  wdc-cube@1.6.1(@noble/ciphers@2.5.0)(fflate@0.8.4):
     dependencies:
       history: 5.3.0
       reflect-metadata: 0.2.2
+    optionalDependencies:
+      '@noble/ciphers': 2.5.0
+      fflate: 0.8.4
 
   why-is-node-running@3.2.1: {}
 

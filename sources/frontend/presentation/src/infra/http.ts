@@ -12,6 +12,7 @@ import { I18n } from '../i18n/i18n';
 import { readStored, writeStored } from './storage';
 
 const TOKEN_KEY = 'petshop:token';
+const ADDRESS_KEY = 'petshop:address-key';
 
 /** The application's HTTP client (a single one). */
 export class HttpClient {
@@ -53,6 +54,18 @@ export class HttpClient {
 
   set token(value: string | undefined) {
     writeStored('session', TOKEN_KEY, value);
+  }
+
+  /**
+   * The key that seals the screen addresses of the session (`UserSession.addressKey`), stored next to the token in
+   * `sessionStorage` (never `localStorage`): read before the start, so an F5 reopens the sealed address.
+   */
+  get addressKey(): string | undefined {
+    return readStored('session', ADDRESS_KEY);
+  }
+
+  set addressKey(value: string | undefined) {
+    writeStored('session', ADDRESS_KEY, value);
   }
 }
 

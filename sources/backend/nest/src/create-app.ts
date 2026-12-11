@@ -37,7 +37,7 @@ export async function createPetshopApp(options: PetshopNestAppOptions): Promise<
   const { pool, config, logger, ...serverOptions } = options;
   const backend = new PersistenceBackend({ pool, config: { ...SERVER_DEMO_CONFIG, ...config }, ...(serverOptions.today && { today: serverOptions.today }) });
   const server = new Server(backend, serverOptions);
-  await backend.ready();
+  await server.ready();
   const app = await NestFactory.create(AppModule.forRoot({ backend, server, options: serverOptions }), new ExpressAdapter(), {
     bodyParser: false,
     ...(logger !== undefined && { logger }),

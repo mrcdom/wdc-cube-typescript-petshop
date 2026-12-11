@@ -601,6 +601,7 @@ recommendation is to leave them.
 | `petshop:categorias:grafo`    | `petshop:categories:graph`     | idem                                        |
 | `petshop:menu`                | `petshop:menu`                 | unchanged                                   |
 | `petshop:token`               | `petshop:token`                | unchanged                                   |
+| —                             | `petshop:address-key`          | new: the session's address key (session)    |
 | `petshop:sw-reload`           | `petshop:sw-reload`            | unchanged (sessionStorage)                  |
 
 The JSON stored under `petshop:appearance` holds `THEMES`/`DENSITIES` codes (1.20). Old keys are simply ignored

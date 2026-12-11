@@ -36,6 +36,6 @@ export class SessionCreateResource extends SessionCreate {
     if (!user || !(await checkPassword(repo, user, input['password']))) {
       throw fail(SessionCreate.Errors.CredentialsInvalid, 'session.credentialsInvalid');
     }
-    return this.outcome({ session: await sessionOf(repo, user, newToken(user)) });
+    return this.outcome({ session: await sessionOf(repo, this.deps.server.secret, user, newToken(user)) });
   }
 }

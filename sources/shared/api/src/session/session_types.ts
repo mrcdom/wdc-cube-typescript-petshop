@@ -4,7 +4,7 @@
  * Subject `session` (resource `/session`): who logged in, with which profile and in which units, and the errors common to the
  * subject's actions. Loaded on login and when returning to the app (F5), by the application presenter (rule 15).
  *
- * Do not confuse `UserSession` (what the API returns on login: token, user, units) with `Session` from
+ * Do not confuse `UserSession` (what the API returns on login: token, address key, user, units) with `Session` from
  * `rest_types` (what an action needs to run: token and language).
  */
 import { restError } from '../rest_error';
@@ -49,6 +49,11 @@ export interface SessionUser {
 export interface UserSession {
   /** Access token (`Authorization: Bearer`). */
   token: string;
+  /**
+   * The key that seals this session's screen addresses (the history codec): 32 bytes in base64url, issued by the
+   * server at sign-in and the same whenever the session is read again. Kept in `sessionStorage`, next to the token.
+   */
+  addressKey: string;
   /** User. */
   user: SessionUser;
   /** The user's units, in the order of `user.unitIds`. */

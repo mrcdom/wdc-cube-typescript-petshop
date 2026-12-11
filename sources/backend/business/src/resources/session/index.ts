@@ -9,7 +9,7 @@ import { SessionDeleteResource } from './SessionDeleteResource';
 import { SessionGetResource } from './SessionGetResource';
 import { SessionRecoverResource } from './SessionRecoverResource';
 
-export { checkPassword, newToken, passwordHash, userIdOfToken } from './credentials';
+export { addressKeyOf, checkPassword, newToken, passwordHash, userIdOfToken } from './credentials';
 export { sessionOf } from './session_mapping';
 export { SessionCreateResource, SessionDeleteResource, SessionGetResource, SessionRecoverResource };
 

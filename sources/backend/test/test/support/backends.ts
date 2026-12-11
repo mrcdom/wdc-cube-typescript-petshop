@@ -175,7 +175,7 @@ export function newStore(): Store {
 }
 
 /** Test API options beyond the fixed ones (clock, sleep). */
-export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep'>;
+export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep' | 'secret'>;
 
 /** The API over a store, with a fixed clock and no latency. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {

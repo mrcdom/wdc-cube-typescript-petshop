@@ -5,10 +5,16 @@
  * user Resources). The token is stateless (`demo.<user id>.<random>`): the browser shuts the service worker down
  * after it goes idle, and the session must survive that. It is a demo: the token protects nothing. The password is
  * the demo one, unless the user changed it.
+ *
+ * The address key (`UserSession.addressKey`) seals the session's screen addresses in the browser (the history codec).
+ * Stateless like the token: the MAC of the token under the server's secret, so it is random per sign-in (the token
+ * carries 128 random bits), the same for the same session whenever it is asked again (`GET /session`), and nobody
+ * without the secret can derive it from the token.
  */
 import { DEMO_PASSWORD, type User } from 'petshop-shared-api';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { hashText } from 'petshop-backend-domain/util/hash';
+import type { ServerSecret } from '../../rest/server-secret';
 
 /** Password hash (demo: this is not cryptography). */
 export function passwordHash(password: string): string {
@@ -23,9 +29,15 @@ export async function checkPassword(repo: PetshopRepo, user: User, password: str
   return stored ? stored.hash === passwordHash(password) : password === DEMO_PASSWORD;
 }
 
-/** A new token for the user. */
+/** A new token for the user (`demo.<id>.<32 hex digits>`: 128 random bits). */
 export function newToken(user: User): string {
-  return `demo.${user.id}.${Math.random().toString(36).slice(2, 10)}`;
+  const random = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `demo.${user.id}.${random}`;
+}
+
+/** The address key of the token's session: 32 bytes in base64url (43 characters), what `createHistoryCodec` takes. */
+export function addressKeyOf(secret: ServerSecret, token: string): string {
+  return secret.mac(`address-key:${token}`);
 }
 
 /** Does the token have the shape of a demo token? Returns the user id. */

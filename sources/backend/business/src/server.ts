@@ -18,6 +18,7 @@ import type { CompiledRoute, Ctx } from './route';
 import { userIdOfToken } from './resources/session/credentials';
 import { userById } from './resources/shared-data/user_rows';
 import { localNow } from 'petshop-backend-domain/util/dates';
+import { ServerSecret, type SecretSource } from './rest/server-secret';
 
 /** Slow task, tracked through `GET /tasks/:id`. */
 export interface Task {
@@ -43,6 +44,11 @@ export interface ServerOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Clock in ms (tasks). */
   clock?: () => number;
+  /**
+   * The secret of what the server signs (file addresses, the sessions' address keys); default: random per process.
+   * Never sent to the client.
+   */
+  secret?: SecretSource;
 }
 
 /** The server. */
@@ -51,12 +57,20 @@ export class Server {
   #taskSeq = 0;
   readonly #options: ServerOptions;
   #routes: CompiledRoute[] = [];
+  /** The secret of what the server signs (see `ServerSecret`). */
+  readonly secret: ServerSecret;
 
   constructor(
     readonly backend: PetshopBackend,
     options: ServerOptions = {},
   ) {
     this.#options = options;
+    this.secret = new ServerSecret(options.secret);
+  }
+
+  /** The data and the secret ready: awaited before the first request. */
+  async ready(): Promise<void> {
+    await Promise.all([this.backend.ready(), this.secret.ready()]);
   }
 
   /** Installs the routes (the router does this). */
@@ -99,7 +113,7 @@ export class Server {
     if (route === 'method') return failure(405, 'method_not_allowed', i18n.t('server.method', { method: request.method, path }));
     if (!route) return failure(404, 'not_found', i18n.t('server.routeNotFound', { method: request.method, path }));
     const [compiled, match] = route;
-    await this.backend.ready();
+    await this.ready();
     if (compiled.simulate !== false) {
       // the wait stays outside the serving turn: concurrent requests wait together, as over the network
       const { config } = await this.backend.demo.state();
