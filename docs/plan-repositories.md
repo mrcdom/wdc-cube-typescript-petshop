@@ -469,6 +469,13 @@ beans, its order, empty criteria, a write seen by the next read):
   per relation and per child list (the pet with its customer, the services, the professional, the events; the
   contacts), which only the framework can turn into joins (gap below).
 
+### Verification
+
+`pnpm clean && pnpm typecheck` (0 errors); `pnpm test` twice (memory, PGlite, Nest + PGlite: 844 tests) and with
+PostgreSQL 19 (`PETSHOP_PG_URL`, 1 106 tests, Nest + PostgreSQL included); `pnpm build`; in the browser (`pnpm dev`)
+the dashboard, every report tab and the customer's address edit enabling Save (a presentation test covers it:
+`customer-detail.test.ts`); Docker (`docker compose up`, Nest + PostgreSQL 19) healthy, dashboard and reports.
+
 ## Final structure
 
 - `backend/domain`: per subject (`customer/`...) the bean, its criteria, the repository interface with its defaults
