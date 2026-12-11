@@ -5,6 +5,7 @@
  * `scheduled`, with the first event on the timeline.
  */
 import { VisitCreate } from 'petshop-shared-api';
+import { Visit } from 'petshop-backend-domain';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { absMinutes } from 'petshop-backend-domain/util/dates';
@@ -35,17 +36,17 @@ export class VisitCreateResource extends VisitCreate {
     const start = isoDate(body, 'start', { label: 'start', time: true });
     if (absMinutes(start) < absMinutes(repo.context.now()) - 15) throw fail(VisitCreate.Errors.Past, 'schedule.past');
     const end = await checkSlot(repo, session.i18n, unitId, services, professional, start);
-    const visit = await repo.visits.create({
-      unitId,
-      petId: pet.id!,
-      serviceIds: services.map((s) => s.id),
-      professionalId: professional.id,
-      start,
-      end,
-      status: 'scheduled',
-      notes: str(body, 'notes', { label: 'remarks', required: false, max: 500 }) ?? '',
-      events: [{ at: repo.context.now(), status: 'scheduled', userId: user.id, note: '' }],
-    });
-    return this.outcome({ visit: await visitRow(repo, visit) }, 201);
+    const visit = new Visit();
+    visit.unit = { id: unitId };
+    visit.pet = { id: pet.id! };
+    visit.services = services.map((s) => ({ service: { id: s.id } }));
+    visit.professional = { id: professional.id };
+    visit.start = start;
+    visit.end = end;
+    visit.status = 'scheduled';
+    visit.notes = str(body, 'notes', { label: 'remarks', required: false, max: 500 }) ?? '';
+    visit.events = [{ at: repo.context.now(), status: 'scheduled', user: { id: user.id }, note: '' }];
+    await repo.visits.insert(visit);
+    return this.outcome({ visit: (await visitRow(repo, visit.id!))! }, 201);
   }
 }

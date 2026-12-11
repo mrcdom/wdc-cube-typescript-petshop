@@ -14,7 +14,7 @@ import { textFilter } from '../../query';
 import { assertUnit, queryChoice, queryDate, queryId, queryText, type Caller, type QueryParams } from '../../rest/params';
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { int, objects, oneOf } from '../../validate';
-import { itemName, saleRow, saleRows } from '../shared-data';
+import { itemName, saleRow, saleRows, serviceById } from '../shared-data';
 import { ProjectionValues } from 'wdc-framework-domain';
 
 const PV = ProjectionValues.INSTANCE;
@@ -93,7 +93,7 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
       if (!product || !product.active) throw fail(SaleErrors.ProductMissing, 'sales.productMissing');
       price = product.price;
     } else {
-      const service = await caller.repo.services.fetchById(refId);
+      const service = await serviceById(caller.repo, refId);
       if (!service) throw fail(SaleErrors.ServiceMissing, 'sales.serviceMissing');
       const size = oneOf(o, 'size', SIZES, { label: 'size', required: false });
       const before = current[index];

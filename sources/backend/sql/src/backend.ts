@@ -29,6 +29,8 @@ import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
+import { ServiceRepositoryImpl } from './service/service_repository_impl';
+import { VisitRepositoryImpl } from './visit/visit_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 import { migrate } from './migrations';
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
@@ -117,9 +119,9 @@ export class SqlBackend implements PetshopBackend {
       users: new UserRepositoryImpl(executor, context),
       passwords: new PasswordRepositoryImpl(executor, context),
       campaigns: new CampaignRepositoryImpl(executor, context),
+      services: new ServiceRepositoryImpl(executor, context),
+      visits: new VisitRepositoryImpl(executor, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      services: new SqlRepository('services', executor, locale),
-      visits: new SqlRepository('visits', executor, locale),
       categories: new SqlRepository('categories', executor, locale),
       suppliers: new SqlRepository('suppliers', executor, locale),
       products: new SqlRepository('products', executor, locale),

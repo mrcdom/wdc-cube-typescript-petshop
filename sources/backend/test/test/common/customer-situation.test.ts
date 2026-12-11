@@ -60,7 +60,8 @@ async function reference(repo: PetshopRepo): Promise<CustomerRow[]> {
     const day = dates.dayNumber(at);
     if (customerId != null && day <= todayDay && day > (last.get(customerId) ?? -Infinity)) last.set(customerId, day);
   };
-  for (const v of await repo.visits.list(new VisitCriteria())) if (v.status !== 'cancelled') touch(owner.get(v.petId), v.start);
+  const visits = await fetchAll(repo.visits, new VisitCriteria().withProjection({ id: PV.i64, pet: { id: PV.i64 }, start: PV.str, status: 'scheduled' }));
+  for (const v of visits) if (v.status !== 'cancelled') touch(owner.get(v.pet!.id!), v.start!);
   for (const s of await repo.sales.list(new SaleCriteria().status().eq('paid'))) touch(s.customerId, s.at);
   const petCount = new Map<number, number>();
   for (const customerId of owner.values()) petCount.set(customerId, (petCount.get(customerId) ?? 0) + 1);
@@ -121,17 +122,17 @@ describe('customer situation in the repository', () => {
     const active = () => repo.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id!).situation().eq('active'));
     expect(await active()).toBe(0);
     await repo.transactions.required(async () => {
-      await repo.visits.create({
-        unitId: 1,
-        petId: pet.id!,
-        serviceIds: [1],
-        professionalId: 1,
+      await repo.visits.insert({
+        unit: { id: 1 },
+        pet: { id: pet.id! },
+        services: [{ service: { id: 1 } }],
+        professional: { id: 1 },
         start: `${TODAY}T09:00`,
         end: `${TODAY}T09:30`,
         status: 'picked_up',
         notes: '',
         events: [],
-      } as never);
+      });
       expect(await active()).toBe(1);
     });
     expect(await active()).toBe(1);

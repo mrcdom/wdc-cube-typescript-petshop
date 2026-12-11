@@ -4,7 +4,7 @@
  * counts as a demo change).
  */
 import { describe, expect, it } from 'vitest';
-import { fetchAll, SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import { fetchAll, SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopRepo, type Service } from 'petshop-backend-domain';
 import { InvalidRequestException, ProjectionValues } from 'wdc-framework-domain';
 import { backendOn, newStore, TODAY } from '../support/backends';
 
@@ -77,12 +77,11 @@ describe('repositories', () => {
     await as('pt-BR').transactions.required(() => as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' }));
     expect((await as('pt-BR').species.fetchById('dog'))?.name).toBe('Cachorro');
     expect((await as('en-US').species.fetchById('dog'))?.name).toBe(before);
-    const created = await as('it-IT').transactions.required(() =>
-      as('it-IT').services.create({ category: 'bath', name: 'Bagno al cioccolato', minutes: 30, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#000000' }),
-    );
-    expect(created.name).toBe('Bagno al cioccolato');
-    expect((await as('en-US').services.fetchById(created.id))?.name).toBe('Bagno al cioccolato');
-    expect((await as('pt-BR').services.fetchById(created.id))?.name).toBe('Bagno al cioccolato');
+    const created: Service = { category: 'bath', name: 'Bagno al cioccolato', minutes: 30, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#000000' };
+    await as('it-IT').transactions.required(() => as('it-IT').services.insert(created));
+    expect((await as('it-IT').services.fetchById(created.id!))?.name).toBe('Bagno al cioccolato');
+    expect((await as('en-US').services.fetchById(created.id!))?.name).toBe('Bagno al cioccolato');
+    expect((await as('pt-BR').services.fetchById(created.id!))?.name).toBe('Bagno al cioccolato');
   });
 });
 

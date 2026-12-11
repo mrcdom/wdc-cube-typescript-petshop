@@ -5,13 +5,13 @@
  * of the period, the best-selling products, the campaigns with a banner, the upcoming visits and the stock alerts.
  */
 import { DashboardGet } from 'petshop-shared-api';
-import { CampaignCriteria, ServiceCriteria, StockLevelCriteria, UserCriteria } from 'petshop-backend-domain';
+import { CampaignCriteria, StockLevelCriteria, UserCriteria } from 'petshop-backend-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
-import { itemName, memo, stockStatus, unitsById, visitRow } from '../shared-data';
+import { itemName, memo, serviceList, stockStatus, unitsById, visitRowsOf } from '../shared-data';
 import { usersOf } from '../shared-data/user_rows';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 import { fetchAll } from 'petshop-backend-domain';
@@ -34,7 +34,7 @@ export class DashboardGetResource extends DashboardGet {
     const tomorrow = addDays(today, 1);
     const todayVisits = await visitsBetween(ctx, scope.units, today, tomorrow);
     const count = (statuses: string[]) => todayVisits.filter((v) => statuses.includes(v.status)).length;
-    const categories = new Map((await repo.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
+    const categories = new Map((await serviceList(repo)).map((s) => [s.id, s.category]));
     const allUnits = await unitsById(repo);
     const units = scope.units.map((id) => allUnits.get(id)!);
     // occupancy: scheduled minutes ÷ the day's professionals' capacity
@@ -108,13 +108,14 @@ export class DashboardGetResource extends DashboardGet {
       .map((c) => ({ id: c.id!, title: c.title ?? '', bannerUrl: `img/banner/${c.banner!.id}.svg` }));
     // after today = from the next day on (starts have minutes; no text sentinel, which SQL rejects)
     const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
-    const next = await Promise.all(
+    const next = await visitRowsOf(
+      repo,
       todayVisits
         .concat(later.filter((v) => v.start > `${today}T23:59`))
         .filter((v) => (v.status === 'scheduled' || v.status === 'confirmed') && absMinutes(v.start) >= nowAbs)
         .sort((a, b) => a.start.localeCompare(b.start))
         .slice(0, 8)
-        .map((v) => visitRow(repo, v)),
+        .map((v) => v.id),
     );
     return this.outcome({
       dashboard: {

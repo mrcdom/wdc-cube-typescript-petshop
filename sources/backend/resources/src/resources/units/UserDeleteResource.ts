@@ -5,11 +5,14 @@
  * password goes along.
  */
 import { UserDelete } from 'petshop-shared-api';
-import { PasswordCriteria, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
+import { fetchAll, PasswordCriteria, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { absMinutes } from 'petshop-backend-domain/util/dates';
 import { fail, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findUser } from './unit_mapping';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class UserDeleteResource extends UserDelete {
   constructor(private readonly deps: ResourceDeps) {
@@ -22,8 +25,9 @@ export class UserDeleteResource extends UserDelete {
     const user = await findUser(caller, pathId(this.pathParams['id']));
     if (user.id === caller.user.id) throw fail(UserDelete.Errors.DeleteSelf, 'units.deleteSelf');
     const now = absMinutes(repo.context.now());
-    const visits = await repo.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelled'));
-    if (visits.some((v) => absMinutes(v.start) > now)) throw fail(UserDelete.Errors.HasVisits, 'units.userHasVisits');
+    const active = new VisitCriteria().professionalId().eq(user.id).status().ne('cancelled').withProjection({ id: PV.i64, start: PV.str });
+    const visits = await fetchAll(repo.visits, active);
+    if (visits.some((v) => absMinutes(v.start!) > now)) throw fail(UserDelete.Errors.HasVisits, 'units.userHasVisits');
     await repo.users.delete(new UserCriteria().userId().eq(user.id));
     await repo.passwords.delete(new PasswordCriteria().userId().eq(user.id));
     return this.outcome({}, 204);

@@ -3,12 +3,12 @@
  *
  * `GET /visits` on the server.
  */
-import { VisitQuery } from 'petshop-shared-api';
-import { VisitCriteria } from 'petshop-backend-domain';
+import { VisitQuery, type VisitStatus } from 'petshop-shared-api';
+import { VisitCriteria, VisitOrderBy } from 'petshop-backend-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { addDays, dayNumber } from 'petshop-backend-domain/util/dates';
-import { visitRow } from '../shared-data';
+import { visitRows } from '../shared-data';
 import { queryDate, queryId, queryText, queryUnit } from '../../rest/params';
 
 /** Largest interval of a schedule query (days). */
@@ -33,13 +33,13 @@ export class VisitQueryResource extends VisitQuery {
     const category = queryText(q, 'kind');
     const statuses = queryText(q, 'status')?.split(',').filter(Boolean);
     const last = addDays(to, 1);
-    const criteria = new VisitCriteria().unitId().eq(unitId).start().ge(from).start().lt(last);
+    // the schedule's order: by start, then by professional (ties by key)
+    const criteria = new VisitCriteria().unitId().eq(unitId).start().ge(from).start().lt(last).withOrderBy(VisitOrderBy.BY_START);
     if (professionalId !== undefined) criteria.professionalId().eq(professionalId);
-    const visits = (await repo.visits.list(criteria)).filter((v) => !statuses || statuses.includes(v.status));
-    const rows = [];
-    for (const v of visits) rows.push(await visitRow(repo, v));
-    return this.outcome({
-      visits: rows.filter((r) => !category || r.category === category).sort((a, b) => a.start.localeCompare(b.start) || a.professionalId - b.professionalId),
-    });
+    if (statuses?.length === 0) return this.outcome({ visits: [] });
+    if (statuses) criteria.status().in(statuses as VisitStatus[]);
+    // the category is the first service's: filtered on the rows
+    const rows = await visitRows(repo, criteria);
+    return this.outcome({ visits: category ? rows.filter((r) => r.category === category) : rows });
   }
 }

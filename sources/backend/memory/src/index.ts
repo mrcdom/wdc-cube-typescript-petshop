@@ -29,3 +29,7 @@ export { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repositor
 export { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 export { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 export { CampaignRecipientMapping } from './campaign/campaign_recipient_mapping';
+export { ServiceRepositoryImpl } from './service/service_repository_impl';
+export { VisitRepositoryImpl } from './visit/visit_repository_impl';
+export { VisitServiceMapping } from './visit/visit_service_mapping';
+export { VisitEventMapping } from './visit/visit_event_mapping';

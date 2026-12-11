@@ -18,10 +18,12 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- * - The services and the events are owned lists (`visit_services`, `visit_events`).
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - The services and the events are owned lists (`visit_services`, `visit_events`), written in cascade: the services
+ *   are rewritten when projected and changed; the events are compared by position (the timeline only grows): the
+ *   changed ones are updated (the note in the request's language column), the new ones inserted (`noteTexts`: the
+ *   three columns), the missing ones deleted.
+ * - Relations: `unit`, `pet`, `professional` (a user), `services[].service`, `events[].user`.
+ * - `delete` refuses criteria without any criterion; the owned lists go along.
  */
 export interface VisitRepository extends Repository<Visit, VisitCriteria, number> {}
 

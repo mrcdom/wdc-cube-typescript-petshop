@@ -10,6 +10,9 @@ import { unitById, unitsById } from './unit_rows';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { userName } from './user_name';
 import { userNames } from './user_rows';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+const PV = ProjectionValues.INSTANCE;
 
 /** Sale row (without the items). */
 export async function saleRow(repo: PetshopRepo, sale: Sale): Promise<SaleSummary> {
@@ -50,5 +53,5 @@ export async function saleRows(repo: PetshopRepo, sales: readonly Sale[]): Promi
 export async function itemName(repo: PetshopRepo, item: Sale['items'][number]): Promise<string> {
   return item.kind === 'product'
     ? ((await repo.products.fetchById(item.refId))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedProduct'))
-    : ((await repo.services.fetchById(item.refId))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedService'));
+    : ((await repo.services.fetchById(item.refId, { id: PV.i64, name: PV.str }))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedService'));
 }

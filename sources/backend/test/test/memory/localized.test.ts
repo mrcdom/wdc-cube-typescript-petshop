@@ -3,7 +3,19 @@
  * erasing the others; a new record also applies to the default.
  */
 import { describe, expect, it } from 'vitest';
-import { SpeciesCriteria, TRANSLATABLE, type CollectionName, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import {
+  SpeciesCriteria,
+  TRANSLATABLE,
+  type CollectionName,
+  type Locale,
+  type PetshopRepo,
+  type Service,
+  type Visit,
+  type VisitEvent,
+} from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+const PV = ProjectionValues.INSTANCE;
 import { generate } from 'petshop-backend-seed';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 
@@ -55,26 +67,23 @@ describe('translatable data', () => {
 
   it("a new record applies to the creator's language and to the default", async () => {
     const { as, stored } = seed();
-    const created = await as('it-IT').services.create({
-      category: 'bath',
-      name: 'Bagno al cioccolato',
-      minutes: 30,
-      prices: { S: 1, M: 1, L: 1, XL: 1 },
-      color: '#000000',
-    });
-    expect(created.name).toBe('Bagno al cioccolato');
-    const row = stored('services', created.id)!;
+    const created: Service = { category: 'bath', name: 'Bagno al cioccolato', minutes: 30, prices: { S: 1, M: 1, L: 1, XL: 1 }, color: '#000000' };
+    await as('it-IT').services.insert(created);
+    expect((await as('it-IT').services.fetchById(created.id!))?.name).toBe('Bagno al cioccolato');
+    const row = stored('services', created.id!)!;
     expect(row.name).toBe('Bagno al cioccolato');
     expect(row.name_it).toBe('Bagno al cioccolato');
     expect(row.name_pt).toBeUndefined();
   });
 
-  it('text produced by the API with the columns is saved as it came (generic repository)', async () => {
-    const { as, stored } = seed();
-    const service = (await as('pt-BR').services.fetchById(1))!;
-    await as('pt-BR').services.save({ ...service, name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' } as never);
-    expect(stored('services', 1)).toMatchObject({ name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' });
-    expect((await as('pt-BR').services.fetchById(1))?.name).toBe('Banho');
+  it('text produced by the API in the three languages is saved as it came (a visit event note)', async () => {
+    const { as } = seed();
+    const projection: Visit = { id: PV.i64, events: PV.singletonList({ at: PV.str, status: 'scheduled', user: { id: PV.i64 }, note: PV.str }) };
+    const visit = (await as('pt-BR').visits.fetchById(1, projection))!;
+    const moved: VisitEvent = { at: '2026-12-04T11:30', status: 'confirmed', user: { id: 1 }, noteTexts: { en: 'Moved', pt: 'Remarcada', it: 'Spostata' } };
+    await as('pt-BR').visits.update({ ...visit, events: [...visit.events!, moved] }, visit, projection);
+    const noteIn = async (locale: Locale) => (await as(locale).visits.fetchById(1, projection))!.events!.at(-1)!.note;
+    expect([await noteIn('en-US'), await noteIn('pt-BR'), await noteIn('it-IT')]).toEqual(['Moved', 'Remarcada', 'Spostata']);
   });
 
   it('the seed has the three languages in every translatable field', () => {

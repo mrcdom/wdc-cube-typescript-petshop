@@ -29,8 +29,8 @@ describe('fallback names', () => {
       const missing = 999_999;
       expect(await sharedData.itemName(repo, { kind: 'product', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].product);
       expect(await sharedData.itemName(repo, { kind: 'service', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].service);
-      const visit = (await repo.visits.fetchById(1))!;
-      const row = await sharedData.visitRow(repo, { ...visit, petId: missing });
+      const visit = (await repo.visits.fetchById(1, sharedData.visitRowProjection()))!;
+      const row = sharedData.visitRowOf({ ...visit, pet: { id: missing } }, locale);
       expect(row.petName).toBe(EXPECTED[locale].pet);
     });
   }

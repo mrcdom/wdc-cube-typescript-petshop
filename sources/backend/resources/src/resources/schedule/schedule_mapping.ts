@@ -6,48 +6,63 @@
  * service from the body, and the query parameters (text) with the usual responses. What belongs to a single action
  * stays in its Resource.
  */
-import { ScheduleErrors, SIZES, type AnimalSize, type Service, type User, type Visit } from 'petshop-shared-api';
-import { badRequest } from '../../http';
-import { VisitCriteria } from 'petshop-backend-domain';
+import { ScheduleErrors, SIZES, type AnimalSize, type Service, type User } from 'petshop-shared-api';
+import { fetchAll, ServiceCriteria, VisitCriteria, type Visit } from 'petshop-backend-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import type { Translator } from '../../i18n/i18n';
-import { assertUnit, type Caller } from '../../rest/params';
 import { fail, pathId } from '../../rest/resource';
-import type { QueryValue } from 'petshop-shared-api';
 import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, SERVICE_CATEGORIES, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { int, oneOf, str } from '../../validate';
-import { unitById } from '../shared-data';
+import { serviceList, unitById, visitRecordProjection } from '../shared-data';
+
+const PV = ProjectionValues.INSTANCE;
 
 // :: Visits
 
-const blocks = async (repo: PetshopRepo, visit: Pick<Visit, 'serviceIds'>) => (await repo.services.fetchById(visit.serviceIds[0]!))?.category !== 'boarding';
+/** A visit that takes the professional's time: its interval and whether it blocks it (boarding does not). */
+export interface BusyVisit {
+  id: number;
+  start: string;
+  end: string;
+  blocks: boolean;
+}
 
-/** The professional's non-cancelled visits (the basis of `overlapping`). */
-export function activeVisitsOf(repo: PetshopRepo, professionalId: number): Promise<Visit[]> {
-  return repo.visits.list(new VisitCriteria().professionalId().eq(professionalId).status().ne('cancelled'));
+/** The professional's non-cancelled visits (the basis of `overlapping`): one query, with the first service's category. */
+export async function activeVisitsOf(repo: PetshopRepo, professionalId: number): Promise<BusyVisit[]> {
+  const criteria = new VisitCriteria()
+    .professionalId()
+    .eq(professionalId)
+    .status()
+    .ne('cancelled')
+    .withProjection({ id: PV.i64, start: PV.str, end: PV.str, services: PV.singletonList({ service: { id: PV.i64, category: PV.str } }) });
+  return (await fetchAll(repo.visits, criteria)).map((v) => ({
+    id: v.id!,
+    start: v.start!,
+    end: v.end!,
+    blocks: v.services?.[0]?.service?.category !== 'boarding',
+  }));
 }
 
 /** A visit of the same professional that overlaps the interval, if any (`visits`: those from `activeVisitsOf`). */
-export async function overlapping(repo: PetshopRepo, visits: Visit[], start: number, end: number, ignoreId?: number): Promise<Visit | undefined> {
-  for (const v of visits) {
-    if (v.id !== ignoreId && absMinutes(v.start) < end && absMinutes(v.end) > start && (await blocks(repo, v))) return v;
-  }
-  return undefined;
+export function overlapping(visits: readonly BusyVisit[], start: number, end: number, ignoreId?: number): BusyVisit | undefined {
+  return visits.find((v) => v.id !== ignoreId && absMinutes(v.start) < end && absMinutes(v.end) > start && v.blocks);
 }
 
-/** The visit from the path; otherwise, 404. */
+/** The visit from the path (the bean with the record's projection, the old bean of an update); otherwise, 404. */
 export async function findVisit(repo: PetshopRepo, id: string | number | undefined): Promise<Visit> {
-  const visit = await repo.visits.fetchById(pathId(id));
+  const visit = await repo.visits.fetchById(pathId(id), visitRecordProjection());
   if (!visit) throw fail(ScheduleErrors.VisitNotFound, 'notFound.visit');
   return visit;
 }
 
-/** The requested services: at least one, all existing and of the same professional profile (422). */
+/** The requested services (one query): at least one, all existing and of the same professional profile (422). */
 export async function readServices(repo: PetshopRepo, ids: number[]): Promise<Service[]> {
   if (!ids.length) throw fail(ScheduleErrors.ServiceRequired, 'schedule.serviceRequired');
-  const services = await Promise.all(ids.map((id) => repo.services.fetchById(id)));
+  const byId = new Map((await serviceList(repo, new ServiceCriteria().serviceId().in([...new Set(ids)]))).map((s) => [s.id, s]));
+  const services = ids.map((id) => byId.get(id));
   if (services.some((s) => !s)) throw fail(ScheduleErrors.ServiceMissing, 'schedule.serviceMissing');
   const list = services as Service[];
   const profile = CATEGORY_PROFILE[list[0]!.category];
@@ -82,7 +97,7 @@ export async function checkSlot(
   const end = Math.min(begin + minutes, profile === 'receptionist' ? dayStart + hours[1] : Infinity);
   if (begin < dayStart + hours[0] || end > dayStart + hours[1]) throw fail(ScheduleErrors.OutsideHours, 'schedule.outsideHours');
   if (profile !== 'receptionist') {
-    const other = await overlapping(repo, await activeVisitsOf(repo, professional.id), begin, end, ignoreId);
+    const other = overlapping(await activeVisitsOf(repo, professional.id), begin, end, ignoreId);
     if (other)
       throw fail(ScheduleErrors.Overlap, 'schedule.overlap', { professional: professional.name, start: other.start.slice(11), end: other.end.slice(11) });
   }

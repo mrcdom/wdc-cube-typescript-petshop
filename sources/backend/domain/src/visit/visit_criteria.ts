@@ -5,6 +5,12 @@ import type { VisitStatus } from 'petshop-shared-api';
 import { PetshopCriteria } from '../petshop_criteria';
 import type { Visit } from './visit';
 
+/** The provisioned orderings (`withOrderBy`); each breaks ties by the key. */
+export const VisitOrderBy = {
+  /** By start, then by professional (the schedule's order). */
+  BY_START: 'BY_START',
+} as const;
+
 export class VisitCriteria extends PetshopCriteria<Visit> {
   readonly #visitId = this.comparable<number>('visitId');
   readonly #unitId = this.comparable<number>('unitId');

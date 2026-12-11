@@ -46,7 +46,7 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
       for (let t = hours[0]; t + minutes <= hours[1]; t += 15) {
         const start = dayStart + t;
         if (start <= now) continue;
-        if (profile !== 'receptionist' && (await overlapping(repo, busy, start, start + minutes))) continue;
+        if (profile !== 'receptionist' && overlapping(busy, start, start + minutes)) continue;
         slots.push({ professionalId: user.id, professionalName: user.name, start: at(date, t), end: dateTimeOfAbs(start + minutes) });
       }
     }
