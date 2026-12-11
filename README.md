@@ -4,7 +4,7 @@ Sistema interno fictício de uma rede de pet shops com 4 unidades, usado como ap
 arquitetura [wdc-cube](https://www.npmjs.com/package/wdc-cube) (places, presenters, scopes, endereço derivado do
 estado). As views são em **Solid 2** com **Kobalte**. A mesma API REST (regras em `sources/backend`: `domain` e `resources`) tem dois backends, sobre o
 framework de persistência WDC (`wdc-framework-*`, por link local de `../wdc-cube-typescript/libs`). Ver
-[docs/plano-backends.md](docs/plano-backends.md).
+[docs/plan-backends.md](docs/plan-backends.md).
 
 ## Duas distribuições
 

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
  *
- * A API REST do pet shop por ações. Ver docs/plano-api-acoes.md.
+ * A API REST do pet shop por ações. Ver docs/plan-action-api.md.
  */
 export * from './rest_types';
 export * from './rest_error';

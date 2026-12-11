@@ -101,7 +101,7 @@ describe('situação do tutor no repositório', () => {
         professionalId: 1,
         start: `${TODAY}T09:00`,
         end: `${TODAY}T09:30`,
-        status: 'concluido',
+        status: 'picked_up',
         notes: '',
         events: [],
       } as never);

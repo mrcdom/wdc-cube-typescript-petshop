@@ -251,6 +251,17 @@ Example: `especie=cao;marketing=1` → `species=dog;marketing=1`.
 | `SALES_METRICS` (reports/tabs)                | `receita` / `vendas`                                            | `revenue` / `sales`                                             |
 | `MAP_METRICS` (reports/tabs)                  | `faturamento` / `tutores`                                       | `revenue` / `customers`                                         |
 
+**Added during the rename** (same rules, found in the code):
+
+| Enum (file)                                                         | Old                                                                                                                                                             | New                                                                                                                                                                                         |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SECTION_IDS` and menu icons (restricted/sections, view `icon.tsx`) | `painel`, `agenda`, `tutores`, `pdv`, `vendas`, `caixa`, `servicos`, `produtos`, `estoque`, `fornecedores`, `campanhas`, `relatorios`, `racas`, `configuracoes` | `dashboard`, `schedule`, `customers`, `pos`, `sales`, `cash`, `services`, `products`, `stock`, `suppliers`, `campaigns`, `reports`, `breeds`, `settings` (same words as the place segments) |
+| Product list filter chips (product-list.scope)                      | `busca`, `categoria`, `preco`, `estoque`                                                                                                                        | `search`, `category`, `price`, `stock`                                                                                                                                                      |
+| Category graph context menu (product-categories)                    | `focar`, `filha`, `excluir`                                                                                                                                     | `focus`, `add_child`, `delete`                                                                                                                                                              |
+| "New record" sentinels (detail presenters)                          | `novo`                                                                                                                                                          | `new`                                                                                                                                                                                       |
+| Product import CSV columns (`ProductImport`)                        | `nome`, `categoria`, `preco`, `custo`, `fornecedor`                                                                                                             | `name`, `category`, `price`, `cost`, `supplier` (a data contract)                                                                                                                           |
+| CSS classes built from codes (views)                                | `pill-<status>`, `status-<status>`, `situation-<code>`, `sale-<status>`, `stock-<status>`, `--svc-<category>`                                                   | follow the codes of section 1                                                                                                                                                               |
+
 > **i18n catalogs:** many message keys are these codes (`methods: { dinheiro: … }`, `statuses.ativos`,
 > `relations: { e_um: … }`, `orderStatus`, `stockFilters`…). The **keys** follow the codes above; the **texts** stay.
 
@@ -361,9 +372,10 @@ Example: `especie=cao;marketing=1` → `species=dog;marketing=1`.
 | GET    | `/relatorios`                       | `/reports`                                | ReportQuery          |
 | GET    | `/relatorios/:nome`                 | `/reports/:name`                          | ReportGet            |
 
+Added in the rename: `GET /saude` → `GET /health` (Nest health check, `api` container in Docker).
+
 Unchanged paths: `/pets…` (already English), `/tags`, `/_demo/config`, `/img/pet`, `/img/avatar`, `/img/banner`,
-`/cep/:cep`. The Nest controllers' `@Controller`/`@Get` strings and the worker router follow automatically from
-`route`; `docs/` and `README.md` text that quotes the old paths must be updated with them.
+`/cep/:cep`. The worker router follows `route`; the Nest controllers repeat the paths in `@Controller`/`@Get` (and the query names in `@Query`), renamed with them; `docs/` and `README.md` text that quotes the old paths must be updated with them.
 
 Notes:
 
@@ -389,7 +401,7 @@ Notes:
 | `ate`                                                       | `to`           | idem                                                                   |                                                                                                                              |
 | `data`                                                      | `date`         | CashRegisterQuery, FreeSlotQuery                                       |                                                                                                                              |
 | `especie`                                                   | `species`      | PetQuery, BreedQuery                                                   |                                                                                                                              |
-| `porte`                                                     | `size`         | PetQuery                                                               |                                                                                                                              |
+| `porte`                                                     | `animalSize`   | PetQuery                                                               | **added in the rename:** `size` is already the page size of every list, so the pet size filter takes the builder's name      |
 | `categoria`                                                 | `category`     | ProductQuery, ServiceQuery, StockQuery                                 |                                                                                                                              |
 | `fornecedor`                                                | `supplier`     | ProductQuery                                                           |                                                                                                                              |
 | `preco`                                                     | `price`        | ProductQuery (range `min-max`)                                         |                                                                                                                              |

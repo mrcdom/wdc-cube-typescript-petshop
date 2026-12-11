@@ -9,16 +9,16 @@ import { DataGrid, type GridColumn } from '../../../../components/ui';
 import { columns } from './helpers';
 
 const eventColumns = (): GridColumn<CustomerEventScope>[] => [
-  { id: 'data', header: t('customers.history.columns.date'), width: '150px', cell: (e) => e.whenLabel },
+  { id: 'date', header: t('customers.history.columns.date'), width: '150px', cell: (e) => e.whenLabel },
   {
-    id: 'tipo',
+    id: 'kind',
     header: t('customers.history.columns.kind'),
     width: '120px',
     cell: (e) => <strong class={e.kind === 'purchase' ? 'tone-info' : 'tone-ok'}>{e.kindLabel}</strong>,
   },
-  { id: 'descricao', header: t('customers.history.columns.description'), width: 'minmax(240px, 3fr)', cell: (e) => <span>{e.description}</span> },
+  { id: 'description', header: t('customers.history.columns.description'), width: 'minmax(240px, 3fr)', cell: (e) => <span>{e.description}</span> },
   { id: 'situation', header: t('customers.history.columns.situation'), width: '120px', cell: (e) => e.statusLabel },
-  { id: 'valor', header: t('customers.history.columns.amount'), align: 'right', width: '120px', cell: (e) => e.amountLabel },
+  { id: 'amount', header: t('customers.history.columns.amount'), align: 'right', width: '120px', cell: (e) => e.amountLabel },
 ];
 
 /** Aba Histórico do tutor. */

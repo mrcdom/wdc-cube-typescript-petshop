@@ -21,7 +21,7 @@ repositórios com uma biblioteca do framework portado do Java (`wdc-framework-*`
 
 | Pacote                                                     | Conteúdo                                                                                                                                                                                                                                                                                                           | Depende de                                |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `api` (`petshop-shared-api`)                               | a API REST por ações (substituiu `contract`; ver `docs/plano-api-acoes.md`)                                                                                                                                                                                                                                        | —                                         |
+| `api` (`petshop-shared-api`)                               | a API REST por ações (substituiu `contract`; ver `docs/plan-action-api.md`)                                                                                                                                                                                                                                        | —                                         |
 | `presentation`, `views-solid`, `app-standalone`, `app-spa` | como hoje                                                                                                                                                                                                                                                                                                          | api                                       |
 | `core` (`petshop-core`)                                    | entidades persistentes, `XxxCriteria` e `XxxRepository` por entidade; serviços (as regras dos recursos de hoje, assíncronas, em transação); validação de entrada; mensagens da API (en/pt/it); geração da semente; os Resources (um por ação de `petshop-shared-api`) e o roteador `Request → Response`            | api, wdc-framework-domain                 |
 | `sources/backend/memory`                                   | repositórios sobre `wdc-framework-memory`, diário (IndexedDB e memória), o service worker                                                                                                                                                                                                                          | core, wdc-framework-memory                |
@@ -54,9 +54,9 @@ memória para `sources/backend/memory`. Hoje `sources/shared/api/` é outro paco
    framework (a suíte HTTP de hoje passa sem mudar resultados).
 2. ✅ `sources/backend/sql` (esquema, repositórios) + suíte HTTP no PGlite.
 3. ✅ `sources/backend/nest` + Docker compose + `app-spa`; suíte HTTP contra o Nest em PostgreSQL 19; teste no navegador.
-   Os serviços tipados e os controladores por área vieram com a API por ações (`docs/plano-api-acoes.md`): um
+   Os serviços tipados e os controladores por área vieram com a API por ações (`docs/plan-action-api.md`): um
    controlador por assunto, e o adaptador genérico saiu.
-4. Documentação (README, `docs/levantamento.md`).
+4. Documentação (README, `docs/survey.md`).
 
 ## Estado da fase 1 (base pronta)
 
@@ -215,7 +215,7 @@ scripts/docker-*.mjs                bibliotecas do framework por vendor/ no buil
 
 Decisões:
 
-- **Fronteira núcleo × Nest (histórico; resolvida pela API por ações, `docs/plano-api-acoes.md`: cada rota é uma
+- **Fronteira núcleo × Nest (histórico; resolvida pela API por ações, `docs/plan-action-api.md`: cada rota é uma
   ação com Resource no núcleo e método num controlador do Nest; o adaptador genérico saiu).** Na fase 3, extrair os
   serviços de todas as áreas de uma vez seria reescrever as ~100 rotas (≈3 mil linhas) do núcleo numa fase que é de
   infraestrutura. Ficou assim:
