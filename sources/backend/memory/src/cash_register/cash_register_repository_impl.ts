@@ -16,7 +16,7 @@ import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { diffChildren, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { SaleRepositoryImpl } from '../sale/sale_repository_impl';
-import { childKey, type StoredRow } from '../tables';
+import { type StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { CashMovementMapping } from './cash_movement_mapping';
 

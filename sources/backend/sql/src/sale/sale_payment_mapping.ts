@@ -9,12 +9,6 @@ import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-
 import { EN_SALE_PAYMENT, type EnSalePayment } from './en_sale_payment';
 import { SaleRepositoryImpl } from './sale_repository_impl';
 
-type PaymentMethod = NonNullable<SalePayment['method']>;
-
-/** The payment methods (the API's `PAYMENT_METHODS`). */
-const METHODS: readonly PaymentMethod[] = ['cash', 'pix', 'debit', 'credit', 'on_account'];
-const methodOf = (text: string) => METHODS.find((m) => m === text) ?? null;
-
 export class SalePaymentMapping {
   // prettier-ignore
   static readonly QUERY: JsonQuery<SalePayment, EnSalePayment> = new JsonQueryBuilder<SalePayment, EnSalePayment>()

@@ -15,7 +15,6 @@ import {
   type RepoContext,
   type DemoConfig,
   type DemoState,
-  type Locale,
   type PetshopBackend,
   type PetshopRepo,
   type SeedData,

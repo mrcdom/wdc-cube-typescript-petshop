@@ -4,7 +4,7 @@
  * The species over SQL: text key, insertion order (`pos`), translatable name.
  */
 import { Species, SpeciesCriteria, SpeciesRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, ProjectionValues, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, ProjectionValues, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -39,7 +39,7 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     .build();
 
   /** No ordering provisioned: the insertion order (`pos`). */
-  static orderingOf(t: EnSpecies, _criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnSpecies, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.POS.asc()];
   }
 

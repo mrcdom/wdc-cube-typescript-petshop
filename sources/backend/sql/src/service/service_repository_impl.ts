@@ -4,7 +4,7 @@
  * The services of the schedule over SQL: translatable name, the price table as a JSON value.
  */
 import { Service, ServiceCriteria, ServiceRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -43,7 +43,7 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnService, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnService, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof ServiceCriteria && criteria.orderBy) throw new InvalidRequestException(`services: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }

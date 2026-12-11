@@ -4,8 +4,8 @@
  * The stock levels over SQL: key product × unit (a composite primary key); no owned child table.
  */
 import { StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey, type StockTotals } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { condition, CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, Measure, noCondition, select, selectOne, sql, update, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, Measure, noCondition, sql, update, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';

@@ -4,8 +4,8 @@
  * The purchase orders over SQL, with their items (child table, in cascade).
  */
 import { PURCHASE_ORDER_STATUSES, PurchaseOrder, PurchaseOrderCriteria, PurchaseOrderOrderBy, PurchaseOrderRepository, type PurchaseOrderItem } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -42,7 +42,7 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
   }
 
   /** The requested ordering (`PurchaseOrderOrderBy`), with the key as tie-breaker; none: by key. */
-  static orderingOf(t: EnPurchaseOrder, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnPurchaseOrder, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof PurchaseOrderCriteria && criteria.orderBy === PurchaseOrderOrderBy.MOST_RECENT_FIRST) return [t.CREATED_AT.desc(), t.ID.asc()];
     if (criteria instanceof PurchaseOrderCriteria && criteria.orderBy) throw new InvalidRequestException(`purchase orders: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];

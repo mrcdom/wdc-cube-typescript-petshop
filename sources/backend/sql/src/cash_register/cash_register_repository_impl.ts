@@ -4,10 +4,10 @@
  * The cash registers over SQL, with their movements (child table, in cascade; translatable note) and their sales.
  */
 import { CashRegister, CashRegisterCriteria, CashRegisterOrderBy, CashRegisterRepository, type CashMovement } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
-import { EN_SALE } from '../sale/en_sale';
+
 import { SaleRepositoryImpl } from '../sale/sale_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { CashMovementMapping, noteOf } from './cash_movement_mapping';
@@ -52,7 +52,7 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
   }
 
   /** The provisioned ordering (`CashRegisterOrderBy`), with the key as tie-breaker; none: by key. */
-  static orderingOf(t: EnCashRegister, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnCashRegister, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof CashRegisterCriteria) || !criteria.orderBy) return [t.ID.asc()];
     if (criteria.orderBy === CashRegisterOrderBy.MOST_RECENT_FIRST) return [t.DATE.desc(), t.ID.asc()];
     throw new InvalidRequestException(`cash registers: unknown order: ${criteria.orderBy}`);

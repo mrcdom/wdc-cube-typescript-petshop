@@ -4,8 +4,8 @@
  * The customers over SQL, with their phones (child table, in cascade) and the derived situation and pet count.
  */
 import { CUSTOMER_SITUATION_VALUES, Customer, CustomerCriteria, CustomerRepository, customerOrderTerms, customerSituationDay, type CustomerPhone } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -21,7 +21,6 @@ const { isoMinute } = SqlRepositoryBase;
 const phonesOf = (c: Customer) => c.phones?.map((p) => p.phone);
 
 /** The situations (the first is the projection's sentinel). */
-const SITUATIONS = ['active', 'inactive', 'debtor'] as const;
 
 export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, CustomerCriteria, number> implements CustomerRepository {
   // prettier-ignore
@@ -64,7 +63,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
    * The requested ordering (`CustomerCriteria.orderBy`: `CUSTOMER_ORDER_FIELDS` terms, `situation:asc,balance:desc`),
    * always with the key as tie-breaker; none: by key. Ordering by the situation needs the criteria's reference day.
    */
-  static orderingOf(t: EnCustomer, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnCustomer, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof CustomerCriteria) || !criteria.orderBy) return [t.ID.asc()];
     const fields = customerOrderTerms(criteria.orderBy).map(({ field, desc }) => {
       const expr: Field<unknown> =

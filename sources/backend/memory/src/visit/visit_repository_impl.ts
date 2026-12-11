@@ -19,7 +19,7 @@ import { diffChildren, Measure, MemoryOrder, MemoryQueryBuilder, type MemoryQuer
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { tableIndex } from '../base/table_index';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
-import { childKey, type MemoryDb, type StoredRow } from '../tables';
+import { type MemoryDb, type StoredRow } from '../tables';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { VisitEventMapping } from './visit_event_mapping';

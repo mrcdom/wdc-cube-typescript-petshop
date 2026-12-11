@@ -12,8 +12,8 @@ import { SALE_STATUSES, Sale,
   type SalePayment,
   type SalePaymentTotals,
   type SaleProductTotals, } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, exists, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, exists, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
@@ -35,7 +35,6 @@ const LINE_SPAN = 1_000_000;
 const itemsOf = (s: Sale) => s.items?.map((i) => [i.kind, i.refId, i.quantity, i.price, i.discount]);
 const paymentsOf = (s: Sale) => s.payments?.map((p) => [p.method, p.amount, p.installments]);
 
-const statusOf = (text: string) => (text === 'draft' || text === 'paid' || text === 'cancelled' ? text : null);
 
 /** The sum of the quantities of the sale in row `t` (primary key of `sale_items`). */
 function itemCountExpr(t: EnSale): Field<number> {
@@ -65,7 +64,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     .build();
 
   /** The provisioned ordering (`SaleOrderBy`), with the key as tie-breaker; none: by key. */
-  static orderingOf(t: EnSale, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnSale, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof SaleCriteria) || !criteria.orderBy) return [t.ID.asc()];
     if (criteria.orderBy === SaleOrderBy.MOST_RECENT_FIRST) return [t.AT.desc(), t.ID.asc()];
     throw new InvalidRequestException(`sales: unknown order: ${criteria.orderBy}`);

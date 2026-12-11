@@ -4,7 +4,7 @@
  * The medical notes over SQL: translatable HTML; the attachments are a JSON value.
  */
 import { MedicalNote, MedicalNoteCriteria, MedicalNoteOrderBy, MedicalNoteRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -43,7 +43,7 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
     .build();
 
   /** `MOST_RECENT_FIRST`: by date, most recent first; none: by key. Ties by key. */
-  static orderingOf(t: EnMedicalNote, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnMedicalNote, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof MedicalNoteCriteria && criteria.orderBy === MedicalNoteOrderBy.MOST_RECENT_FIRST) return [t.DATE.desc(), t.ID.asc()];
     if (criteria instanceof MedicalNoteCriteria && criteria.orderBy) throw new InvalidRequestException(`medical notes: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];

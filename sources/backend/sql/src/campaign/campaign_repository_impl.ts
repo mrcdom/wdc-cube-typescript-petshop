@@ -5,15 +5,14 @@
  * cascade, each one a customer) and the derived recipient count.
  */
 import { CAMPAIGN_STATUS_VALUES, Campaign, CampaignCriteria, CampaignRepository, type CampaignRecipient } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { CampaignRecipientMapping } from './campaign_recipient_mapping';
 import { EN_CAMPAIGN, SQ_CAMPAIGN, type EnCampaign } from './en_campaign';
 import { EN_CAMPAIGN_RECIPIENT, type EnCampaignRecipient } from './en_campaign_recipient';
 
-type CampaignStatus = NonNullable<Campaign['status']>;
 
 const changed = Repository.changed;
 const { translated } = SqlRepositoryBase;
@@ -65,7 +64,7 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
   }
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnCampaign, _criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnCampaign, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 

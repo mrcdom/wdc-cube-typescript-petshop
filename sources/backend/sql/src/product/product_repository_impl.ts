@@ -5,7 +5,7 @@
  * levels as relations.
  */
 import { Product, ProductCriteria, ProductRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -55,7 +55,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnProduct, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnProduct, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof ProductCriteria && criteria.orderBy) throw new InvalidRequestException(`products: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }

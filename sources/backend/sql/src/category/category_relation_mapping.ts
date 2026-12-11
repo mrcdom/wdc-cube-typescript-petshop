@@ -10,7 +10,6 @@ import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-
 import { CategoryRepositoryImpl } from './category_repository_impl';
 import { EN_CATEGORY_RELATION, type EnCategoryRelation } from './en_category_relation';
 
-const kindOf = (text: string) => (text === 'is_a' || text === 'compatible_with' ? text : null);
 
 export class CategoryRelationMapping {
   // prettier-ignore

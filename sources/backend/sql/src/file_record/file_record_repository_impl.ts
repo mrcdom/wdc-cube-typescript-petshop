@@ -4,7 +4,7 @@
  * The records of the uploaded files over SQL (the contents are in `file_contents`, see `SqlBackend.files`).
  */
 import { FileRecord, FileRecordCriteria, FileRecordRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -41,7 +41,7 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnFileRecord, _criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnFileRecord, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 

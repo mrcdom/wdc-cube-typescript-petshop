@@ -4,8 +4,8 @@
  * The users over SQL, with their units (child table `user_units`, in cascade).
  */
 import { User, UserCriteria, UserRepository, type UserUnit } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_USER, SQ_USER, type EnUser } from './en_user';
 import { EN_USER_UNIT, type EnUserUnit } from './en_user_unit';
@@ -42,7 +42,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
   }
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnUser, _criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnUser, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 

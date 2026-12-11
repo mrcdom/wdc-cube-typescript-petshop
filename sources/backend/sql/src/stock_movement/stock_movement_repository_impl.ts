@@ -4,7 +4,7 @@
  * The stock movements over SQL: the product is not a foreign key (it may be deleted); no owned child table.
  */
 import { StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -46,7 +46,7 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
     .build();
 
   /** `MOST_RECENT_FIRST`: by date and time, most recent first; none: by key. Ties by key. */
-  static orderingOf(t: EnStockMovement, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnStockMovement, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof StockMovementCriteria && criteria.orderBy === StockMovementOrderBy.MOST_RECENT_FIRST) return [t.AT.desc(), t.ID.asc()];
     if (criteria instanceof StockMovementCriteria && criteria.orderBy) throw new InvalidRequestException(`stock movements: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];

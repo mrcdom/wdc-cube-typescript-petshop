@@ -4,7 +4,7 @@
  * The breeds over SQL: translatable group and name.
  */
 import { Breed, BreedCriteria, BreedRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -42,7 +42,7 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnBreed, _criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnBreed, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 

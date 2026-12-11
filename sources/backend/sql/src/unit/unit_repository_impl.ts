@@ -4,7 +4,7 @@
  * The units over SQL.
  */
 import { Unit, UnitCriteria, UnitRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -41,7 +41,7 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnUnit, _criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnUnit, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 

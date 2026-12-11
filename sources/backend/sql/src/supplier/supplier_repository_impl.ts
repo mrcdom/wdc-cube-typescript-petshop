@@ -4,8 +4,8 @@
  * The suppliers over SQL, with their contacts (child table, in cascade) and the derived product and open order counts.
  */
 import { Supplier, SupplierCriteria, SupplierRepository, type SupplierContact } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from '../purchase_order/purchase_order_repository_impl';
@@ -55,7 +55,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
   }
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnSupplier, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnSupplier, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof SupplierCriteria && criteria.orderBy) throw new InvalidRequestException(`suppliers: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }

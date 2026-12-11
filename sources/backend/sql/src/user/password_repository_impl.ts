@@ -4,7 +4,7 @@
  * The changed passwords over SQL (key: the user's id; no row: the demo password applies).
  */
 import { Password, PasswordCriteria, PasswordRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -35,7 +35,7 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnPassword, _criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnPassword, _criteria: unknown, _ctx?: QueryContext): SortField[] {
     return [t.ID.asc()];
   }
 

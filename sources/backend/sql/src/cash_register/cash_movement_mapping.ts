@@ -12,7 +12,6 @@ import { CashRegisterRepositoryImpl } from './cash_register_repository_impl';
 import { EN_CASH_MOVEMENT, type EnCashMovement } from './en_cash_movement';
 
 const { isoMinute, translated } = SqlRepositoryBase;
-const kindOf = (text: string) => (text === 'withdrawal' || text === 'top_up' ? text : null);
 
 /** The note's columns (translatable). */
 export const noteOf = (t: EnCashMovement): TranslatedColumns => [t.NOTE, t.NOTE_PT, t.NOTE_IT];

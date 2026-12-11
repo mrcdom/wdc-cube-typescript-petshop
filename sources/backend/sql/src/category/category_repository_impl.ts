@@ -5,8 +5,8 @@
  * relations (child tables, in cascade) and the derived count of their own products.
  */
 import { Category, CategoryCriteria, CategoryRepository, type CategoryAttribute, type CategoryRelation } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, sql, update, type Column, type ColumnSetter, type Condition, type Field, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PRODUCT } from '../product/en_product';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
@@ -53,7 +53,7 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnCategory, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnCategory, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof CategoryCriteria && criteria.orderBy) throw new InvalidRequestException(`categories: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }

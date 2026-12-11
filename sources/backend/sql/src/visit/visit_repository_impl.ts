@@ -13,8 +13,8 @@ import { VISIT_STATUS_VALUES, Visit,
   type VisitEvent,
   type VisitService,
   type VisitServiceLines, } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, diffChildren, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, diffChildren, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PET } from '../pet/en_pet';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
@@ -25,7 +25,7 @@ import { EN_VISIT_EVENT, type EnVisitEvent } from './en_visit_event';
 import { EN_VISIT_SERVICE, type EnVisitService } from './en_visit_service';
 import { eventNoteOf, VisitEventMapping } from './visit_event_mapping';
 import { VisitServiceMapping } from './visit_service_mapping';
-import { visitStatusOf } from './visit_status';
+
 
 const changed = Repository.changed;
 const { isoDate, isoMinute, translated } = SqlRepositoryBase;
@@ -60,7 +60,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     .build();
 
   /** By key; `BY_START`: by start, then by professional. */
-  static orderingOf(t: EnVisit, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnVisit, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (!(criteria instanceof VisitCriteria) || !criteria.orderBy) return [t.ID.asc()];
     if (criteria.orderBy === VisitOrderBy.BY_START) return [t.START.asc(), t.PROFESSIONAL_ID.asc(), t.ID.asc()];
     throw new InvalidRequestException(`visits: unknown order: ${criteria.orderBy}`);

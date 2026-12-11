@@ -9,7 +9,7 @@ import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_VISIT_EVENT, type EnVisitEvent } from './en_visit_event';
-import { visitStatusOf } from './visit_status';
+
 import { VisitRepositoryImpl } from './visit_repository_impl';
 
 /** The note's columns. */

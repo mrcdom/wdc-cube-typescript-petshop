@@ -4,8 +4,8 @@
  * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
  */
 import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, RowCap } from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Insert, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
@@ -27,10 +27,6 @@ const allergiesOf = (t: EnPet): TranslatedColumns => [t.ALLERGIES, t.ALLERGIES_P
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
 const weightsOf = (p: Pet) => p.weights?.map((w) => [w.date, w.grams]);
 const photosOf = (p: Pet) => p.photos?.map((f) => f.file?.id);
-
-const SIZES = ['S', 'M', 'L', 'XL'] as const;
-const sizeOf = (text: string) => SIZES.find((s) => s === text) ?? null;
-const sexOf = (text: string) => (text === 'M' || text === 'F' ? text : null);
 
 export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, number> implements PetRepository {
   // prettier-ignore
@@ -61,7 +57,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     .build();
 
   /** No ordering provisioned: by key. */
-  static orderingOf(t: EnPet, criteria: unknown, ctx?: QueryContext): SortField[] {
+  static orderingOf(t: EnPet, criteria: unknown, _ctx?: QueryContext): SortField[] {
     if (criteria instanceof PetCriteria && criteria.orderBy) throw new InvalidRequestException(`pets: unknown order: ${criteria.orderBy}`);
     return [t.ID.asc()];
   }
