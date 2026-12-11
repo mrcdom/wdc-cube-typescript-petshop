@@ -2,37 +2,57 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The products over SQL: translatable name and line, the tags as a JSON value; their category, supplier and stock
- * levels as relations.
+ * levels as relations; the derived stock (the levels' sums, of the criteria's unit or of every unit). The texts sort
+ * by their stored sort keys and are searched in their stored search texts (`name_sort`, `name_search`...).
  */
-import { Product, ProductCriteria, ProductRepository } from 'petshop-backend-domain';
+import { Product, ProductCriteria, ProductRepository, productOrderTerms } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import {
+  and,
+  condition,
   CriterionTranslator,
   deleteFrom,
   insertInto,
   JsonQueryBuilder,
   nextval,
   noCondition,
+  or,
   select,
   selectOne,
+  sql,
   update,
   type Condition,
+  type Field,
   type JsonChildQueryBuilder,
   type JsonQuery,
   type SortField,
   type QueryContext,
 } from 'wdc-framework-sql';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase, type TranslatedCollated, type TranslatedColumns } from '../base/sql_repository_base';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
+import { EN_CATEGORY, type EnCategory } from '../category/en_category';
+import { EN_SUPPLIER } from '../supplier/en_supplier';
 import { EN_STOCK_LEVEL } from '../stock_level/en_stock_level';
 import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_impl';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { EN_PRODUCT, SQ_PRODUCT, type EnProduct } from './en_product';
+import { stockMinimumExpr, stockQuantityExpr, stockStatusExpr } from './product_stock_sql';
 
 const changed = Repository.changed;
-const { translated } = SqlRepositoryBase;
+const { translated, translatedOf, setCollated } = SqlRepositoryBase;
 const nameOf = (t: EnProduct): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 const lineOf = (t: EnProduct): TranslatedColumns => [t.LINE, t.LINE_PT, t.LINE_IT];
+/** The stored sort keys and search texts of the name's columns. */
+const collatedNameOf = (t: EnProduct): TranslatedCollated => [
+  { sort: t.NAME_SORT, search: t.NAME_SEARCH },
+  { sort: t.NAME_PT_SORT, search: t.NAME_PT_SEARCH },
+  { sort: t.NAME_IT_SORT, search: t.NAME_IT_SEARCH },
+];
+/** The sort keys and search texts in the query's language (`translatedOf`). */
+const nameSortOf = (t: EnProduct): TranslatedColumns => [t.NAME_SORT, t.NAME_PT_SORT, t.NAME_IT_SORT];
+const nameSearchOf = (t: EnProduct): TranslatedColumns => [t.NAME_SEARCH, t.NAME_PT_SEARCH, t.NAME_IT_SEARCH];
+const categorySortOf = (c: EnCategory): TranslatedColumns => [c.NAME_SORT, c.NAME_PT_SORT, c.NAME_IT_SORT];
+const categorySearchOf = (c: EnCategory): TranslatedColumns => [c.NAME_SEARCH, c.NAME_PT_SEARCH, c.NAME_IT_SEARCH];
 
 export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCriteria, number> implements ProductRepository {
   // prettier-ignore
@@ -41,25 +61,66 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     .setBeanFactory(() => new Product())
     .setTableFactory((alias) => EN_PRODUCT.as(alias))
     .setOrdering((t, criteria, ctx) => ProductRepositoryImpl.orderingOf(t, criteria, ctx))
-    .addI64('id',     (t) => t.ID)
-    .addStr('sku',    (t) => t.SKU)
-    .addStr('ean',    (t) => t.EAN)
-    .addStr('name',   (t, ctx) => translated(nameOf(t), ctx))
-    .addStr('line',   (t, ctx) => translated(lineOf(t), ctx))
+    .addI64('id',      (t) => t.ID)
+    .addStr('sku',     (t) => t.SKU)
+    .addStr('ean',     (t) => t.EAN)
+    .addStr('name',    (t, ctx) => translated(nameOf(t), ctx))
+    .addStr('line',    (t, ctx) => translated(lineOf(t), ctx))
     .addJson('tags',   (t) => t.TAGS)
-    .addI32('price',  (t) => t.PRICE)
-    .addI32('cost',   (t) => t.COST)
-    .addBit('active', (t) => t.ACTIVE)
+    .addI32('price',   (t) => t.PRICE)
+    .addI32('cost',    (t) => t.COST)
+    .addBit('active',  (t) => t.ACTIVE)
+    // derived, read-only: the sums of the stock levels (of the criteria's unit, the query's ambient)
+    .addI32('stock',   (t, ctx) => stockQuantityExpr(t, ctx.ambient.stockUnitId))
+    .addI32('minimum', (t, ctx) => stockMinimumExpr(t, ctx.ambient.stockUnitId))
     .lazy((qb) => qb
       .addBeanField    ('category',    CategoryRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID))
       .addBeanField    ('supplier',    SupplierRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
       .addBeanListField('stockLevels', StockLevelRepositoryImpl, (cq) => cq.child.PRODUCT_ID.eq(cq.parent.ID)))
     .build();
 
-  /** No ordering provisioned: by key. */
-  static orderingOf(t: EnProduct, criteria: unknown, _ctx?: QueryContext): SortField[] {
-    if (criteria instanceof ProductCriteria && criteria.orderBy) throw new InvalidRequestException(`products: unknown order: ${criteria.orderBy}`);
-    return [t.ID.asc()];
+  /**
+   * The requested ordering (`ProductCriteria.orderBy`: `PRODUCT_ORDER_FIELDS` terms, `categoryName:asc,price:desc`),
+   * always with the key as tie-breaker; none: by key. The texts by their stored sort keys (`NULL`, an empty text: last
+   * ascending), in the query's language; `stock` by the sum of the criteria's unit (the query's ambient).
+   */
+  static orderingOf(t: EnProduct, criteria: unknown, ctx: QueryContext): SortField[] {
+    if (!(criteria instanceof ProductCriteria) || !criteria.orderBy) return [t.ID.asc()];
+    const fields = productOrderTerms(criteria.orderBy).map(({ field, desc }) => {
+      const expr = ProductRepositoryImpl.sortValue(t, field, ctx);
+      return desc ? expr.desc() : expr.asc();
+    });
+    return [...fields, t.ID.asc()];
+  }
+
+  /** The value a field sorts by. */
+  static sortValue(t: EnProduct, field: string, ctx: QueryContext): Field<unknown> {
+    switch (field) {
+      case 'sku':
+        return t.SKU_SORT;
+      case 'name':
+        return translatedOf(nameSortOf(t), ctx);
+      case 'categoryName': {
+        const c = EN_CATEGORY.as(`${t.qualifier}_sc`);
+        return sql`(${select(translatedOf(categorySortOf(c), ctx))
+          .from(c)
+          .where(c.ID.eq(t.CATEGORY_ID))})`;
+      }
+      case 'supplierName': {
+        const s = EN_SUPPLIER.as(`${t.qualifier}_ss`);
+        return sql`(${select(s.NAME_SORT).from(s).where(s.ID.eq(t.SUPPLIER_ID))})`;
+      }
+      case 'price':
+        return t.PRICE;
+      case 'cost':
+        return t.COST;
+      case 'stock':
+        return stockQuantityExpr(t, ctx.ambient.stockUnitId);
+      case 'active':
+        return t.ACTIVE;
+      default:
+        return t.ID;
+    }
   }
 
   // :: Conditions (also for the mappings that filter a collection of products: a category's, a supplier's)
@@ -83,7 +144,9 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   }
 
   count(criteria: ProductCriteria): Promise<number> {
-    return this.countWhere(ProductRepositoryImpl.QUERY, (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
+    return this.countWhere(ProductRepositoryImpl.QUERY, (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection, {
+      stockUnitId: criteria?.stockUnitId,
+    });
   }
 
   fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
@@ -95,6 +158,8 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
       (t, ctx) => ProductRepositoryImpl.orderingOf(t, criteria, ctx),
       offset,
       limit,
+      undefined,
+      { stockUnitId: criteria?.stockUnitId },
     );
   }
 
@@ -102,8 +167,10 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     product.id ??= await nextval(this.executor, SQ_PRODUCT);
     const step = insertInto(EN_PRODUCT).set(EN_PRODUCT.ID, product.id);
     step.set(EN_PRODUCT.SKU, product.sku ?? '');
+    setCollated(step, { sort: EN_PRODUCT.SKU_SORT, search: EN_PRODUCT.SKU_SEARCH }, product.sku);
     step.set(EN_PRODUCT.EAN, product.ean ?? '');
-    this.setTranslated(step, nameOf(EN_PRODUCT), product.name ?? '', true);
+    setCollated(step, { search: EN_PRODUCT.EAN_SEARCH }, product.ean);
+    this.setTranslated(step, nameOf(EN_PRODUCT), product.name ?? '', true, collatedNameOf(EN_PRODUCT));
     if (product.line != null) this.setTranslated(step, lineOf(EN_PRODUCT), product.line, true);
     if (product.category?.id != null) step.set(EN_PRODUCT.CATEGORY_ID, product.category.id);
     step.set(EN_PRODUCT.TAGS, JSON.stringify(product.tags ?? []));
@@ -124,14 +191,16 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     let hasChanges = false;
     if (changed(newBean, oldBean, projection, (p) => p.sku)) {
       step.set(EN_PRODUCT.SKU, newBean.sku ?? '');
+      setCollated(step, { sort: EN_PRODUCT.SKU_SORT, search: EN_PRODUCT.SKU_SEARCH }, newBean.sku);
       hasChanges = true;
     }
     if (changed(newBean, oldBean, projection, (p) => p.ean)) {
       step.set(EN_PRODUCT.EAN, newBean.ean ?? '');
+      setCollated(step, { search: EN_PRODUCT.EAN_SEARCH }, newBean.ean);
       hasChanges = true;
     }
     if (changed(newBean, oldBean, projection, (p) => p.name)) {
-      this.setTranslated(step, nameOf(EN_PRODUCT), newBean.name ?? '', false);
+      this.setTranslated(step, nameOf(EN_PRODUCT), newBean.name ?? '', false, collatedNameOf(EN_PRODUCT));
       hasChanges = true;
     }
     if (changed(newBean, oldBean, projection, (p) => p.line)) {
@@ -198,7 +267,46 @@ class ApplyConditions {
       // the name in the request's language (as it reads)
       criteria.name().isSet() ? CriterionTranslator.translate(translated(nameOf(t), this.ctx), criteria.name()) : null,
       CriterionTranslator.translate(t.ACTIVE, criteria.active()),
+      CriterionTranslator.translate(t.PRICE, criteria.price()),
+      this.tags(criteria.tags()),
+      this.search(criteria.search()),
+      // derived: the stock's status and alert, over the sums of the criteria's unit (the query's ambient)
+      criteria.stockStatus().isSet() ? CriterionTranslator.translate(this.stockStatus(), criteria.stockStatus()) : null,
+      criteria.alert().isSet() ? CriterionTranslator.translate(sql<boolean>`(${this.stockStatus()} <> 'ok')`, criteria.alert()) : null,
       CriterionTranslator.anyOf(criteria.anyOf() as ProductCriteria[], (group) => this.apply(group)),
     ]);
+  }
+
+  stockStatus(): Field<string> {
+    return stockStatusExpr(this.t, this.ctx.ambient.stockUnitId);
+  }
+
+  /** Each requested tag in the JSON list (`@>`), all of them (`or()`: any). */
+  tags(criterion: ReturnType<ProductCriteria['tags']>): Condition | null {
+    if (!criterion.isSet()) return null;
+    const each = criterion.values().map((tag) => condition`${this.t.TAGS} @> ${JSON.stringify([tag])}::jsonb`);
+    return criterion.disjunctive() ? or(...each) : and(...each);
+  }
+
+  /**
+   * Each word in the stored search text of the name (in the query's language), of the SKU, of the EAN or of the
+   * category's name (in the language); all of them (`or()`: any).
+   */
+  search(criterion: ReturnType<ProductCriteria['search']>): Condition | null {
+    if (!criterion.isSet()) return null;
+    const { t, ctx } = this;
+    const each = criterion.values().map((word) => {
+      const c = EN_CATEGORY.as(ctx.alias('wc'));
+      const categories = select(c.ID)
+        .from(c)
+        .where(condition`strpos(${translatedOf(categorySearchOf(c), ctx)}, ${word}) > 0`);
+      return or(
+        condition`strpos(${translatedOf(nameSearchOf(t), ctx)}, ${word}) > 0`,
+        condition`strpos(${t.SKU_SEARCH}, ${word}) > 0`,
+        condition`strpos(${t.EAN_SEARCH}, ${word}) > 0`,
+        t.CATEGORY_ID.in(categories),
+      );
+    });
+    return criterion.disjunctive() ? or(...each) : and(...each);
   }
 }

@@ -14,6 +14,11 @@ declare module 'wdc-framework-domain' {
     readonly locale: Locale;
     /** The reference day (`YYYY-MM-DD`) of the derived fields (the customer's situation). */
     readonly day: string;
+    /**
+     * The unit whose stock levels the products' derived `stock` and `minimum` sum (`ProductCriteria.stockOf`, passed
+     * by the product repositories); absent: every unit.
+     */
+    readonly stockUnitId?: number | undefined;
   }
 }
 

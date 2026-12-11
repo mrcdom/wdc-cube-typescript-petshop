@@ -1,28 +1,18 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /products` on the server: the rows of all products for the unit (or all units: one query with the row's
- * projection), cached until the catalog or the stock changes, filtered, sorted and paged.
+ * `GET /products` on the server: the filters, the order and the page go to the repository (`ProductCriteria`: the
+ * category and its descendants, the tags, the price range, the stock status of the unit or of every unit, active,
+ * supplier, the search words; `ProductOrderBy` terms, default by name): one count and the page's rows (with the stock
+ * sums and the supplier's name), plus the category tree for the paths.
  */
-import { CatalogErrors, ProductQuery, type ProductRow } from 'petshop-shared-api';
-import { ProductCriteria } from 'petshop-backend-domain';
-import { textFilter, type Sortable } from '../../query';
+import { CatalogErrors, ProductQuery } from 'petshop-shared-api';
+import { PRODUCT_ORDER_FIELDS, ProductCriteria, productOrderBy } from 'petshop-backend-domain';
+import { readSortParam } from '../../query';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { categoryAndDescendants, memo, productRows } from '../shared-data';
-import { assertUnit, queryChoice, queryId, queryPage, queryText } from '../../rest/params';
-
-const PRODUCT_SORT: Sortable<ProductRow> = {
-  id: (r) => r.id,
-  sku: (r) => r.sku,
-  name: (r) => r.name,
-  categoryName: (r) => r.categoryName,
-  price: (r) => r.price,
-  cost: (r) => r.cost,
-  stock: (r) => r.stock,
-  supplierName: (r) => r.supplierName,
-  active: (r) => r.active,
-};
+import { descendantsIn, memo, pathIn, productRowOf, productRowProjection, readCategoryTree } from '../shared-data';
+import { assertUnit, pageWithin, queryChoice, queryId, queryPaging, queryText } from '../../rest/params';
 
 const STOCK_FILTERS = ['ok', 'low', 'out_of_stock', 'alert'] as const;
 
@@ -46,28 +36,38 @@ export class ProductQueryResource extends ProductQuery {
     const unitId = queryId(query, 'unit');
     if (unitId !== undefined) await assertUnit(caller, unitId);
     const categoryId = queryId(query, 'category');
-    const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     const tags = (queryText(query, 'tags') ?? '').split(',').filter(Boolean);
     const range = readPriceRange(queryText(query, 'price'));
     const stock = queryChoice(query, 'stock', STOCK_FILTERS);
     const active = queryText(query, 'active');
     const supplierId = queryId(query, 'supplier');
-    const search = textFilter<ProductRow>(queryText(query, 'q'), (r) => `${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);
-    // cached until the catalog or the stock changes
-    // prettier-ignore
-    const all = await memo(d, `products:${unitId ?? 'all'}`, [d.products, d.stock, d.categories, d.suppliers], async () =>
-      productRows(d, new ProductCriteria(), unitId));
+    const terms = readSortParam(queryText(query, 'sort') ?? null, PRODUCT_ORDER_FIELDS);
+    const { size, requested } = queryPaging(query);
+    // the tree: cached while the categories do not change (memory), read once per request (SQL)
+    const tree = await memo(d, 'categories:tree', [d.categories], () => readCategoryTree(d));
 
-    const rows = all.filter(
-      (r) =>
-        (!inCategory || inCategory.has(r.categoryId)) &&
-        tags.every((t) => r.tags.includes(t)) &&
-        (!range || (r.price >= range[0] && r.price <= range[1])) &&
-        (!stock || (stock === 'alert' ? r.stockStatus !== 'ok' : r.stockStatus === stock)) &&
-        (active === undefined || r.active === (active === '1' || active === 'true')) &&
-        (supplierId === undefined || r.supplierId === supplierId) &&
-        (!search || search(r)),
-    );
-    return this.outcome({ page: queryPage(query, rows, PRODUCT_SORT, [{ field: 'name', desc: false }]) });
+    // prettier-ignore
+    const criteria = new ProductCriteria()
+      .categoryId().in(categoryId === undefined ? undefined : descendantsIn(tree, categoryId))
+      .tags().all(tags)
+      .price().between(range?.[0], range?.[1])
+      .stockStatus().eq(stock === 'alert' ? undefined : stock)
+      .alert().eq(stock === 'alert' ? true : undefined)
+      .active().eq(active === undefined ? undefined : active === '1' || active === 'true')
+      .supplierId().eq(supplierId)
+      .search().words(queryText(query, 'q'))
+      .stockOf(unitId);
+
+    // prettier-ignore
+    const total = await d.products.count(criteria);
+
+    const page = pageWithin(requested, total, size);
+    // prettier-ignore
+    const products = await d.products.fetch(criteria
+      .withOrderBy(productOrderBy(terms.length ? terms : [{ field: 'name', desc: false }]))
+      .withProjection(productRowProjection()), page * size, size);
+
+    const items = products.map((product) => productRowOf(product, pathIn(tree, product.category?.id ?? 0)));
+    return this.outcome({ page: { items, total, page, size } });
   }
 }

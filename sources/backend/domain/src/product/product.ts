@@ -30,4 +30,8 @@ export class Product {
   declare supplier?: Supplier;
   declare active?: boolean;
   declare stockLevels?: StockLevel[];
+  /** Derived, read-only: the sum of the quantities of the stock levels (of the criteria's unit, or of every unit). */
+  declare stock?: number;
+  /** Derived, read-only: the sum of the minimums of the stock levels (of the criteria's unit, or of every unit). */
+  declare minimum?: number;
 }

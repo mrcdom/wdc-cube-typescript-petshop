@@ -70,13 +70,18 @@ export async function categoryPath(repo: PetshopRepo, categoryId: number): Promi
   return pathIn(await readCategoryTree(repo), categoryId);
 }
 
-/** Ids of the category and all its descendants. */
-export async function categoryAndDescendants(repo: PetshopRepo, categoryId: number): Promise<Set<number>> {
+/** Ids of the category and all its descendants, over the tree. */
+export function descendantsIn(tree: ReadonlyMap<number, { name: string; parentId: number | null }>, categoryId: number): Set<number> {
   const ids = new Set([categoryId]);
-  const all = [...(await readCategoryTree(repo))];
+  const all = [...tree];
   for (let grew = true; grew;) {
     grew = false;
     for (const [id, c] of all) if (c.parentId !== null && ids.has(c.parentId) && !ids.has(id)) (ids.add(id), (grew = true));
   }
   return ids;
+}
+
+/** Ids of the category and all its descendants. */
+export async function categoryAndDescendants(repo: PetshopRepo, categoryId: number): Promise<Set<number>> {
+  return descendantsIn(await readCategoryTree(repo), categoryId);
 }

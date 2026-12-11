@@ -14,12 +14,14 @@
  *   (`isoDate`, `isoMinute`).
  * - **Translatable columns** (`name`, `name_pt`, `name_it`): `translated` is the read expression in the query's
  *   language (`COALESCE(NULLIF(name_pt, ''), name)`); `setTranslated` writes the language's column (a new record also
- *   the default one: the rules of `localized.ts`).
+ *   the default one: the rules of `localized.ts`), with the text's stored sort key and search text when it has them
+ *   (`setCollated`, `translatedOf`).
  * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
  *   `replaceChildren`, `deleteChildrenWhere`.
  * - The framework defaults: `fetchPage` and `insertOrUpdate`.
  */
 import type { Locale, PetshopCriteria, RepoContext } from 'petshop-backend-domain';
+import { collatedValue } from '../table/collated';
 import {
   InvalidRequestException,
   ProjectionValues,
@@ -58,6 +60,15 @@ export interface ChildTable extends Table {
 /** The three columns of a translatable text: the default (English) and the languages'. */
 export type TranslatedColumns = readonly [Column<string>, Column<string>, Column<string>];
 
+/** The stored derived columns of a text column: its sort key and its search text (`table/collated.ts`). */
+export interface CollatedColumns {
+  readonly sort?: Column<string>;
+  readonly search?: Column<string>;
+}
+
+/** The derived columns of each of a translatable text's columns (the default, then the languages'). */
+export type TranslatedCollated = readonly [CollatedColumns, CollatedColumns, CollatedColumns];
+
 export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> implements Repository<E, C, K> {
   constructor(
     /** The current transaction's connection (or one from the pool, outside a transaction). */
@@ -91,14 +102,17 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
 
   // :: Running statements
 
-  /** The ambient values of this request's queries; `day` overrides today (a criteria's reference day). */
-  protected ambient(day?: string): QueryAmbient {
-    return { locale: this.context.locale, day: day ?? this.context.now().slice(0, 10) };
+  /**
+   * The ambient values of this request's queries; `day` overrides today (a criteria's reference day), `extra` adds the
+   * values of a query (the unit of the products' stock sums).
+   */
+  protected ambient(day?: string, extra?: Partial<QueryAmbient>): QueryAmbient {
+    return { locale: this.context.locale, day: day ?? this.context.now().slice(0, 10), ...extra };
   }
 
   /** The options of a query of this request: its ambient values and the executor. */
-  protected options(day?: string): QueryOptions {
-    return { ambient: this.ambient(day), executor: this.executor };
+  protected options(day?: string, extra?: Partial<QueryAmbient>): QueryOptions {
+    return { ambient: this.ambient(day, extra), executor: this.executor };
   }
 
   /** A query context with this request's ambient values, for the conditions of a statement built by hand (a write). */
@@ -118,12 +132,13 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     offset: number,
     limit: number,
     day?: string,
+    extra?: Partial<QueryAmbient>,
   ): Promise<B[]> {
     const rows = await query.fetch(projection, (t, q, ctx) => q.where(condition(t, ctx)), {
       orderBy,
       offset,
       limit: RowCap.queryLimit(offset, limit),
-      ...this.options(day),
+      ...this.options(day, extra),
     });
     return RowCap.fetched(limit, rows);
   }
@@ -134,8 +149,9 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     condition: (t: T, ctx: QueryContext) => Condition,
     day?: string,
     projection?: B | null,
+    extra?: Partial<QueryAmbient>,
   ): Promise<number> {
-    return query.fetchCount((t, q, ctx) => q.where(condition(t, ctx)), { projection, ...this.options(day) });
+    return query.fetchCount((t, q, ctx) => q.where(condition(t, ctx)), { projection, ...this.options(day, extra) });
   }
 
   /** Runs a write; how many rows it touched. */
@@ -192,19 +208,50 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return own ? sql<string>`COALESCE(NULLIF(${own}, ''), ${base})` : base;
   }
 
+  /**
+   * A stored value derived from a translatable text (its sort key or search text: `NULL` where the text is empty) in
+   * the query's language: the language's when there is one, otherwise the default's, as `translated` reads the text.
+   */
+  static translatedOf([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string> {
+    const { locale } = ctx.ambient;
+    const own = locale === 'pt-BR' ? pt : locale === 'it-IT' ? it : undefined;
+    return own ? sql<string>`COALESCE(${own}, ${base})` : base;
+  }
+
+  /** Writes a text's stored sort key and search text (`NULL` for an empty text), with the text. */
+  static setCollated(step: ColumnSetter, columns: CollatedColumns, value: string | null | undefined): void {
+    if (columns.sort) step.set(columns.sort, collatedValue('sort', value));
+    if (columns.search) step.set(columns.search, collatedValue('search', value));
+  }
+
+  /** The index of the column the request's language writes (0, the default one, in English). */
+  protected languageIndex(): 0 | 1 | 2 {
+    return this.locale === 'pt-BR' ? 1 : this.locale === 'it-IT' ? 2 : 0;
+  }
+
   /** The column the request's language writes (the default one in English). */
-  protected languageColumn([base, pt, it]: TranslatedColumns): Column<string> {
-    return this.locale === 'pt-BR' ? pt : this.locale === 'it-IT' ? it : base;
+  protected languageColumn(columns: TranslatedColumns): Column<string> {
+    return columns[this.languageIndex()];
   }
 
   /**
    * Writes a translatable text: to the language's column; on insert, also to the default one (so the other languages
-   * do not see it empty).
+   * do not see it empty). With `collated`, the stored sort keys and search texts of the columns written, too.
    */
-  protected setTranslated(step: ColumnSetter, columns: TranslatedColumns, value: string | null | undefined, inserting: boolean): void {
-    const own = this.languageColumn(columns);
-    step.set(own, value ?? null);
-    if (inserting && own !== columns[0]) step.set(columns[0], value ?? null);
+  protected setTranslated(
+    step: ColumnSetter,
+    columns: TranslatedColumns,
+    value: string | null | undefined,
+    inserting: boolean,
+    collated?: TranslatedCollated,
+  ): void {
+    const own = this.languageIndex();
+    step.set(columns[own], value ?? null);
+    if (collated) SqlRepositoryBase.setCollated(step, collated[own], value);
+    if (inserting && own !== 0) {
+      step.set(columns[0], value ?? null);
+      if (collated) SqlRepositoryBase.setCollated(step, collated[0], value);
+    }
   }
 
   // :: Cascade over owned child tables

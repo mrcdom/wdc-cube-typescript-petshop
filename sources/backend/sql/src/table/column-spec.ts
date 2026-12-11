@@ -21,6 +21,8 @@ export interface ColumnSpec {
   readonly child?: ChildMapping;
   /** For a child list's language list (`attributes_pt`): the suffix. */
   readonly suffix?: 'pt' | 'it';
+  /** A derived column (`name_sort`): its value computed from the record (not a record field). */
+  readonly derive?: (record: Readonly<Record<string, unknown>>) => unknown;
 }
 
 /** A list stored in a child table: the domain's declaration, the child table and its item columns. */

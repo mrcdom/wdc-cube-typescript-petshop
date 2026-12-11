@@ -5,6 +5,7 @@
  * loading writes them and the schema test checks them.
  */
 import { CHILD_LISTS, TRANSLATABLE, type CollectionName } from 'petshop-backend-domain';
+import { collatedValue } from './collated';
 import type { CollectionDef } from '../collections/collection-def';
 import type { ChildMapping, ColumnSpec, ColumnType } from './column-spec';
 
@@ -43,9 +44,20 @@ function columnsOf(name: CollectionName, def: CollectionDef): ColumnSpec[] {
     const spec = specOf(entry, keys);
     const child = spec.type === 'child' ? childOf(name, spec.field, def) : undefined;
     out.push(child ? { ...spec, child } : spec);
-    if (translatable.has(spec.field)) {
-      for (const suffix of ['pt', 'it'] as const) {
-        out.push({ field: `${spec.field}_${suffix}`, column: `${spec.column}_${suffix}`, type: spec.type, optional: true, ...(child && { child, suffix }) });
+    const languages = translatable.has(spec.field) ? (['pt', 'it'] as const) : [];
+    for (const suffix of languages) {
+      out.push({ field: `${spec.field}_${suffix}`, column: `${spec.column}_${suffix}`, type: spec.type, optional: true, ...(child && { child, suffix }) });
+    }
+    // the stored sort keys and search texts of the field and of each of its languages
+    for (const kind of def.collated?.[spec.field] ?? []) {
+      for (const [field, column] of [[spec.field, spec.column], ...languages.map((l) => [`${spec.field}_${l}`, `${spec.column}_${l}`])] as const) {
+        out.push({
+          field: `${field}_${kind}`,
+          column: `${column}_${kind}`,
+          type: 'text',
+          optional: true,
+          derive: (record) => collatedValue(kind, record[field]),
+        });
       }
     }
   }

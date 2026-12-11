@@ -2,17 +2,29 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The products in memory: translatable name and line, the tags as a JSON value; their category, supplier and stock
- * levels as relations.
+ * levels as relations; the derived stock (the levels' sums, of the criteria's unit or of every unit). The texts sort
+ * by their sort keys and are searched normalized (`collation_cache.ts`), as SQL's stored columns.
  */
-import { Product, ProductCriteria, ProductRepository, type VersionStamp } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import {
+  ContainsAllCriterion,
+  Product,
+  ProductCriteria,
+  ProductRepository,
+  productOrderTerms,
+  WordsCriterion,
+  type VersionStamp,
+} from 'petshop-backend-domain';
+import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
+import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-framework-memory';
+import { sortKeyOf } from '../base/collation_cache';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { tableIndex } from '../base/table_index';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
 import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_impl';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import type { StoredRow } from '../tables';
+import { stockOf, stockStatus, stockSums } from './product_stock_memory';
+import { categorySearchOf, categorySortOf, nameSortOf, productSearchOf, skuSortOf } from './product_texts_memory';
 
 type ProductRow = StoredRow<'products'>;
 const changed = Repository.changed;
@@ -26,16 +38,19 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
   static readonly QUERY: MemoryQuery<Product, ProductRow> = new MemoryQueryBuilder<Product, ProductRow>()
     .setBeanFactory(() => new Product())
     .setTable((ctx) => ctx.ambient.db.tables.products)
-    .setOrdering((criteria) => ProductRepositoryImpl.orderingOf(criteria))
-    .addI64('id',     (r) => r.id)
-    .addStr('sku',    (r) => r.sku)
-    .addStr('ean',    (r) => r.ean)
-    .addStr('name',   (r, ctx) => translated(r, 'name', ctx))
-    .addStr('line',   (r, ctx) => translated(r, 'line', ctx))
-    .addJson('tags',  (r) => r.tags, [])
-    .addI32('price',  (r) => r.price)
-    .addI32('cost',   (r) => r.cost)
-    .addBit('active', (r) => r.active)
+    .setOrdering((criteria, ctx) => ProductRepositoryImpl.orderingOf(criteria, ctx))
+    .addI64('id',      (r) => r.id)
+    .addStr('sku',     (r) => r.sku)
+    .addStr('ean',     (r) => r.ean)
+    .addStr('name',    (r, ctx) => translated(r, 'name', ctx))
+    .addStr('line',    (r, ctx) => translated(r, 'line', ctx))
+    .addJson('tags',   (r) => r.tags, [])
+    .addI32('price',   (r) => r.price)
+    .addI32('cost',    (r) => r.cost)
+    .addBit('active',  (r) => r.active)
+    // derived, read-only: the sums of the stock levels (of the criteria's unit, the query's ambient)
+    .addI32('stock',   (r, ctx) => stockOf(r, ctx).quantity)
+    .addI32('minimum', (r, ctx) => stockOf(r, ctx).minimum)
     .lazy((qb) => qb
       .addBeanField    ('category',    CategoryRepositoryImpl,   { parent: (r) => r.categoryId, child: (r) => r.id        }, (k) => k.addI64('id', (r) => r.categoryId))
       .addBeanField    ('supplier',    SupplierRepositoryImpl,   { parent: (r) => r.supplierId, child: (r) => r.id        }, (k) => k.addI64('id', (r) => r.supplierId))
@@ -43,10 +58,59 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
     .lazy((qb) => ProductRepositoryImpl.applyConditions(qb))
     .build();
 
-  /** No ordering provisioned: by key. */
-  static orderingOf(criteria: unknown): SortKey<ProductRow>[] {
-    if (criteria instanceof ProductCriteria && criteria.orderBy) throw new InvalidRequestException(`products: unknown order: ${criteria.orderBy}`);
-    return [MemoryOrder.asc((r) => r.id)];
+  /**
+   * The requested ordering (`ProductCriteria.orderBy`: `PRODUCT_ORDER_FIELDS` terms, `categoryName:asc,price:desc`),
+   * always with the key as tie-breaker; none: by key. The texts by their sort keys (empty: last ascending), `stock` by
+   * the sum of the criteria's unit (the query's ambient).
+   */
+  static orderingOf(criteria: unknown, ctx: MemoryQueryContext): SortKey<ProductRow>[] {
+    if (!(criteria instanceof ProductCriteria) || !criteria.orderBy) return [MemoryOrder.asc((r) => r.id)];
+    const keys = productOrderTerms(criteria.orderBy).map(({ field, desc }) => {
+      const get = ProductRepositoryImpl.sortValue(field, ctx);
+      return desc ? MemoryOrder.desc(get) : MemoryOrder.asc(get);
+    });
+    return [...keys, MemoryOrder.asc((r) => r.id)];
+  }
+
+  /**
+   * The value a field sorts by. The texts' keys are cached per row (`product_texts_memory.ts`) and read once per row in
+   * this query (the sort compares each row many times).
+   */
+  static sortValue(field: string, ctx: MemoryQueryContext): (r: ProductRow) => unknown {
+    const { categories, suppliers } = ctx.ambient.db.tables;
+    const once = (key: (r: ProductRow) => unknown) => {
+      const keys = new Map<ProductRow, unknown>();
+      return (r: ProductRow) => {
+        let value = keys.get(r);
+        if (value === undefined) keys.set(r, (value = key(r)));
+        return value;
+      };
+    };
+    switch (field) {
+      case 'sku':
+        return once((r) => skuSortOf(r, ctx));
+      case 'name':
+        return once((r) => nameSortOf(r, ctx));
+      case 'categoryName':
+        return once((r) => {
+          const category = r.categoryId == null ? undefined : categories.get(r.categoryId);
+          return category ? categorySortOf(category, ctx) : null;
+        });
+      case 'supplierName':
+        return once((r) => sortKeyOf(r.supplierId == null ? null : suppliers.get(r.supplierId)?.name));
+      case 'price':
+        return (r) => r.price;
+      case 'cost':
+        return (r) => r.cost;
+      case 'stock': {
+        const sums = stockSums(ctx);
+        return (r) => sums(r).quantity;
+      }
+      case 'active':
+        return (r) => r.active;
+      default:
+        return (r) => r.id;
+    }
   }
 
   // :: Conditions (the criteria's fields over the row; a collection of products filters with these too)
@@ -59,7 +123,39 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
       .addCriterion('ean', (r) => r.ean)
       // the name in the request's language (as it reads)
       .addCriterion('name', (r, ctx) => translated(r, 'name', ctx))
-      .addCriterion('active', (r) => r.active);
+      .addCriterion('active', (r) => r.active)
+      .addCriterion('price', (r) => r.price)
+      // every tag (the JSON list holds each requested one)
+      .addCriterionCondition('tags', (criterion: Criterion<unknown, unknown>) => {
+        if (!criterion.isSet()) return null;
+        const tags = (criterion as ContainsAllCriterion<unknown, string>).values();
+        const holds = (r: ProductRow, tag: string) => (r.tags ?? []).includes(tag);
+        return criterion.disjunctive() ? (r) => tags.some((t) => holds(r, t)) : (r) => tags.every((t) => holds(r, t));
+      })
+      // every word in the name (in the language), the SKU, the EAN or the category's name (in the language), normalized
+      .addCriterionCondition('search', (criterion: Criterion<unknown, unknown>, ctx) => {
+        if (!criterion.isSet()) return null;
+        const words = (criterion as WordsCriterion<unknown>).values();
+        const { categories } = ctx.ambient.db.tables;
+        return (r) => {
+          const own = productSearchOf(r, ctx);
+          const category = r.categoryId == null ? undefined : categories.get(r.categoryId);
+          const categoryText = category ? categorySearchOf(category, ctx) : '';
+          const found = (word: string) => own.includes(word) || categoryText.includes(word);
+          return criterion.disjunctive() ? words.some(found) : words.every(found);
+        };
+      })
+      // derived: the stock's status and alert, over the sums of the criteria's unit (the query's ambient)
+      .addCriterionCondition('stockStatus', (criterion: Criterion<unknown, unknown>, ctx) => {
+        if (!criterion.isSet()) return null;
+        const sums = stockSums(ctx);
+        return MemoryCriterionTranslator.translate((r: ProductRow) => stockStatus(sums(r)), criterion);
+      })
+      .addCriterionCondition('alert', (criterion: Criterion<unknown, unknown>, ctx) => {
+        if (!criterion.isSet()) return null;
+        const sums = stockSums(ctx);
+        return MemoryCriterionTranslator.translate((r: ProductRow) => stockStatus(sums(r)) !== 'ok', criterion);
+      });
   }
 
   // :: ProductRepository
@@ -73,12 +169,15 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
   }
 
   async count(criteria: ProductCriteria): Promise<number> {
-    return ProductRepositoryImpl.QUERY.count(criteria, { projection: criteria?.projection, ...this.options() });
+    return ProductRepositoryImpl.QUERY.count(criteria, {
+      projection: criteria?.projection,
+      ...this.options(undefined, { stockUnitId: criteria?.stockUnitId }),
+    });
   }
 
   async fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    return ProductRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options() });
+    return ProductRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options(undefined, { stockUnitId: criteria?.stockUnitId }) });
   }
 
   /** The version stamp of the products (the caches of the resources, `memo`). */

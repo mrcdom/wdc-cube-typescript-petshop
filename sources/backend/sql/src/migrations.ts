@@ -29,6 +29,7 @@
  */
 import { CHILD_TABLES } from 'petshop-backend-domain';
 import type { SqlExecutor } from 'wdc-framework-sql';
+import { COLLATED_COLUMNS } from './schema/collated_columns';
 import { DEMO } from './schema/demo';
 import { SCHEMA } from './schema/schema';
 
@@ -43,6 +44,7 @@ export interface Migration {
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'schema', statements: SCHEMA },
   { version: 2, name: 'demo control', statements: DEMO },
+  { version: 3, name: 'collated columns', statements: COLLATED_COLUMNS },
 ];
 
 /** Key of the lock (`pg_advisory_xact_lock`) that serializes migration and loading across processes. */

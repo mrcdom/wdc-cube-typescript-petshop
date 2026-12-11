@@ -27,6 +27,16 @@ export class EnProduct extends Table {
   readonly COST = this.column<number>('cost');
   readonly SUPPLIER_ID = this.column<number>('supplier_id');
   readonly ACTIVE = this.column<boolean>('active');
+  /** Stored, derived: the sort keys and search texts of the name (each language), the SKU and the EAN (`collated.ts`). */
+  readonly NAME_SORT = this.column<string>('name_sort');
+  readonly NAME_PT_SORT = this.column<string>('name_pt_sort');
+  readonly NAME_IT_SORT = this.column<string>('name_it_sort');
+  readonly NAME_SEARCH = this.column<string>('name_search');
+  readonly NAME_PT_SEARCH = this.column<string>('name_pt_search');
+  readonly NAME_IT_SEARCH = this.column<string>('name_it_search');
+  readonly SKU_SORT = this.column<string>('sku_sort');
+  readonly SKU_SEARCH = this.column<string>('sku_search');
+  readonly EAN_SEARCH = this.column<string>('ean_search');
 }
 
 /** The table, without alias (writes). */

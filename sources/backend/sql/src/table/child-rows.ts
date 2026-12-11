@@ -19,11 +19,11 @@ export function bulkInsertText(table: string, specs: readonly ColumnSpec[]): str
   return `INSERT INTO ${quoteName(table)} (${columns}) SELECT ${columns} FROM jsonb_to_recordset($1::jsonb) AS x(${definition})`;
 }
 
-/** The rows as the bulk insert reads them: the column names, `null` for the absent fields. */
+/** The rows as the bulk insert reads them: the column names, `null` for the absent fields; the derived columns computed. */
 export function bulkRows(specs: readonly ColumnSpec[], rows: readonly Record<string, unknown>[]): Record<string, unknown>[] {
   return rows.map((row) => {
     const out: Record<string, unknown> = {};
-    for (const spec of specs) out[spec.column] = row[spec.field] ?? null;
+    for (const spec of specs) out[spec.column] = (spec.derive ? spec.derive(row) : row[spec.field]) ?? null;
     return out;
   });
 }

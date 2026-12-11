@@ -592,6 +592,76 @@ dashboard at `localhost:8080` and a supplier written and read back. The reposito
 "Reading from a repository" convention (CLAUDE.md): one criterion per line, inline projections, `fetchById` /
 `fetchOne`.
 
+## The product list in the repository (done)
+
+`GET /products` no longer reads the 5000 products (6 queries of 1000 rows with every level) to filter, sort and page
+them in the service: the resource reads the category tree (cached per version in memory, once per request in SQL),
+one `count` and the page's rows.
+
+- **Criteria** (`ProductCriteria`): `categoryId().in(the category and its descendants)`, `tags().all(tags)`
+  (`ContainsAllCriterion`: SQL `tags @> '["tag"]'` per tag; memory `includes`), `price().between(a, b)`,
+  `stockStatus()` and `alert()` (derived: the levels' rule over the sums), `active()`, `supplierId()`,
+  `search().words(q)` (`WordsCriterion`: each normalized word in the name, the SKU, the EAN or the category's name, in
+  the request's language) and `stockOf(unitId)`, the unit the stock criteria, the ordering by `stock` and the derived
+  fields sum (none: every unit; the repositories pass it to the mapping as the ambient's `stockUnitId`).
+- **Ordering** (`productOrderBy(terms)`, `PRODUCT_ORDER_FIELDS`): `id`, `sku`, `name`, `categoryName` (the
+  category's name in the language), `price`, `cost`, `stock` (the sum), `supplierName`, `active`, each ascending or
+  descending, ties by ascending id; an empty text last ascending (first descending), as the service's `sortBy`.
+- **Derived fields** `Product.stock` and `Product.minimum`: SQL a per-product subquery over the levels (the key's
+  index); memory the sums per product and unit, cached per version of the levels.
+
+  ```ts
+  // derived, read-only: the sums of the stock levels (of the criteria's unit, the query's ambient)
+  .addI32('stock',   (t, ctx) => stockQuantityExpr(t, ctx.ambient.stockUnitId))
+  .addI32('minimum', (t, ctx) => stockMinimumExpr(t, ctx.ambient.stockUnitId))
+  ```
+
+- **The texts as the service compared them.** The service sorted with `Intl.Collator('pt-BR', { sensitivity: 'base',
+numeric: true })` and searched in `normalize(...)` (no accents, lowercase). `sortKey(text)` (`domain/util/text.ts`)
+  is a text whose code-point order is the collation's: the lowercase base letter (and the collation's expansions,
+  `ß` → `ss`), one code below the digits per punctuation class of the collation, a run of digits as its length and
+  significant digits (`9` < `10`, `007` = `7`). It agrees with the collator on every name, SKU, EAN, category and
+  supplier of the seed in the three languages, and on 500 000 random pairs of texts mixing accents, digits,
+  punctuation and symbols (`test/memory/sort-key.test.ts` keeps 50 000 of them).
+- **Stored in SQL, computed in memory.** Computing the key or the search text in the query (a `translate` over every
+  accented letter) took 250 ms for the 5000 products, so SQL stores them next to the text, written by the same
+  functions: `name_sort`, `name_pt_sort`, `name_it_sort`, `name_search`... (`NULL` for an empty text, so
+  `COALESCE(name_pt_sort, name_sort)` follows `translated`), `sku_sort`, `sku_search`, `ean_search` on the products,
+  the name's on the categories (sort and search) and the suppliers (sort). Migration 3 adds them, `SEED_VERSION` 8
+  loads the seed again; the repositories write them with the text (`setTranslated(..., collated)`, `setCollated`),
+  the seed loading through the layout's `collated` declaration (`table/collated.ts`). Memory computes them with the
+  same functions, cached per stored row and language (`product_texts_memory.ts`).
+- `productRows` (the whole list) is gone; `productRowProjection()` reads `stock` and `minimum` instead of the levels.
+
+Responses identical: 1 438 responses before and after (`/products` with each filter alone and combined, every order
+field both ways and in pairs, pages and sizes past the end, searches with accents, uppercase, digits, SKUs, EANs and
+category names, unit and every unit, wrong parameters; 3 users, 3 languages; the records; writes followed by reads)
+byte for byte on memory, PGlite, PostgreSQL 19, Nest + PGlite and Nest + PostgreSQL 19. New tests:
+`repositories/product-list-repository.test.ts` (each criterion and ordering against the computation over the beans,
+the writes that change a key) and `common/router-products.test.ts` (the route against the list computed over every
+row).
+
+Measurements (MacBook; ana, pt-BR; median of 21 after 3 warm-ups; Nest in process):
+
+| Route                                   | Memory before | Memory after | Nest + PGlite before | Nest + PGlite after | Nest + PostgreSQL before | Nest + PostgreSQL after |
+| --------------------------------------- | ------------: | -----------: | -------------------: | ------------------: | -----------------------: | ----------------------: |
+| `/products`                             |        7.7 ms |       4.0 ms |              73.9 ms |              4.0 ms |                  54.1 ms |                  4.1 ms |
+| `/products?unit=1`                      |        7.5 ms |       3.7 ms |              59.7 ms |              3.9 ms |                  46.3 ms |                  4.4 ms |
+| `/products?q=ração`                     |        2.6 ms |       2.2 ms |              73.8 ms |              5.3 ms |                  54.5 ms |                  5.2 ms |
+| `/products?category=1`                  |        3.5 ms |       1.9 ms |              69.2 ms |              3.4 ms |                  50.5 ms |                  4.0 ms |
+| `/products?stock=alert&sort=stock:desc` |        0.2 ms |       0.6 ms |              64.9 ms |             17.7 ms |                  48.2 ms |                 11.0 ms |
+| `/products?sort=categoryName:asc`       |        3.2 ms |       3.1 ms |              68.5 ms |             18.9 ms |                  51.5 ms |                 13.7 ms |
+| `/products?tags=caes,premium`           |        0.6 ms |       0.5 ms |              66.1 ms |              4.6 ms |                  47.2 ms |                  4.7 ms |
+| `/products?price=10..50`                |        2.4 ms |       1.6 ms |              67.0 ms |              3.2 ms |                  48.0 ms |                  3.8 ms |
+| `/products?page=50`                     |        7.8 ms |       3.8 ms |              73.1 ms |              4.2 ms |                  56.2 ms |                  4.4 ms |
+| `/products/7`                           |        0.1 ms |       0.1 ms |               1.7 ms |              1.7 ms |                   2.5 ms |                  2.4 ms |
+
+- The stock filters and the orderings by `stock` and `categoryName` cost one subquery per product (the levels'
+  sums, the category's key) over the 5000 products, in the count and in the page's slice.
+- Memory `stock=alert&sort=stock:desc` went 0.2 → 0.6 ms: the list was cached whole per version (the filter ran over
+  the cached rows); now the repository scans the table twice (the count and the page, ≈0.2 ms each: the floor of a
+  memory scan of 5000 rows, the same for `active` or `price`).
+
 ## Final structure
 
 - `backend/domain`: per subject (`customer/`...) the bean, its criteria, the repository interface with its defaults

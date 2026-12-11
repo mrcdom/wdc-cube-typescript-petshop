@@ -11,6 +11,82 @@ export function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * The punctuation, spaces and symbols in the order of the Portuguese collation (ICU root, `Intl.Collator('pt-BR',
+ * { sensitivity: 'base', numeric: true })`): one class per primary weight, the characters of a class compare equal.
+ */
+// prettier-ignore
+const PUNCTUATION_CLASSES = [
+  '\t', '\n', '\r', '\u00a0 ', '_', '-', '–', '—', ',', ';', ':', '!', '?', '.', '·', "'‘’", '"', '«', '»', '(', ')', '[', ']', '{', '}', '§',
+  '¶', '@', '*', '/', '\\', '&', '#', '%', '`', '^', '°', '©', '®', '+', '±', '÷', '×', '<', '=', '>', '¬', '|', '~', '¢', '$', '£', '¥', '€',
+];
+
+/** What each character becomes in a sort key (absent: itself). */
+const SORT_MAP: ReadonlyMap<string, string> = (() => {
+  const map = new Map<string, string>();
+  // the punctuation classes, below the numbers and the letters (codes 1 to 55)
+  PUNCTUATION_CLASSES.forEach((cls, i) => {
+    for (const ch of cls) map.set(ch, String.fromCharCode(1 + i));
+  });
+  // the Latin letters: base letter, lowercase (A-Z, Latin-1, Latin Extended-A/B and Additional)
+  for (const [first, last] of [
+    [0x41, 0x5a],
+    [0xc0, 0x24f],
+    [0x1e00, 0x1eff],
+  ] as const) {
+    for (let cp = first; cp <= last; cp++) {
+      const ch = String.fromCodePoint(cp);
+      const base = ch
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+      if (base.length === 1 && base !== ch) map.set(ch, base);
+    }
+  }
+  // the letters the collation compares as others (and the expansions)
+  // prettier-ignore
+  const others: Record<string, string> = {
+    ª: 'a', º: 'o', ø: 'o', Ø: 'o', ß: 'ss', ẞ: 'ss', æ: 'ae', Æ: 'ae', œ: 'oe', Œ: 'oe', ł: 'l', Ł: 'l', đ: 'd', Đ: 'd', ð: 'd', Ð: 'd',
+    ĳ: 'ij', Ĳ: 'ij', ŀ: 'l', Ŀ: 'l', ſ: 's', ﬁ: 'fi', ﬂ: 'fl', '™': 'tm', '…': map.get('.')!.repeat(3),
+  };
+  for (const [ch, key] of Object.entries(others)) map.set(ch, key);
+  // the combining marks: ignored
+  for (let cp = 0x300; cp <= 0x36f; cp++) map.set(String.fromCharCode(cp), '');
+  return map;
+})();
+
+/**
+ * The sort key of a text: two texts' keys compare (by code point, as `COLLATE "C"` and JavaScript's `<` do) as the
+ * texts compare in the Portuguese collation the lists sort by (`Intl.Collator('pt-BR', { sensitivity: 'base',
+ * numeric: true })`): case and accents ignored, punctuation before the numbers and the numbers before the letters, a
+ * run of digits by its value. Equal keys = texts the collation finds equal. The SQL backend stores it next to the
+ * column (`name_sort`), the memory backend computes it.
+ *
+ * - Punctuation and spaces: one code below the digits per class of the collation (`PUNCTUATION_CLASSES`).
+ * - Letters: the lowercase base letter (Latin), and the collation's expansions (`ß` → `ss`, `æ` → `ae`).
+ * - A run of digits: its length (without leading zeros) as one character between the punctuation and the letters
+ *   (`@` + length), then the significant digits: `9` < `10`, `007` = `7`.
+ */
+export function sortKey(text: string): string {
+  let key = '';
+  let digits = '';
+  const number = () => {
+    const significant = digits.replace(/^0+/, '');
+    key += String.fromCharCode(0x40 + Math.min(significant.length, 32)) + significant;
+    digits = '';
+  };
+  for (const ch of text) {
+    if (ch >= '0' && ch <= '9') {
+      digits += ch;
+      continue;
+    }
+    if (digits) number();
+    key += SORT_MAP.get(ch) ?? ch;
+  }
+  if (digits) number();
+  return key;
+}
+
 /** Only the digits. */
 export function onlyDigits(text: string): string {
   return text.replace(/\D/g, '');

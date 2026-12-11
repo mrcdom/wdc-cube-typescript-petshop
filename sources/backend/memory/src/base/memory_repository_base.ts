@@ -63,14 +63,17 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
 
   // :: Running queries
 
-  /** The ambient values of this request's queries; `day` overrides today (a criteria's reference day). */
-  protected ambient(day?: string): QueryAmbient {
-    return { db: this.db, locale: this.context.locale, day: day ?? this.context.now().slice(0, 10) };
+  /**
+   * The ambient values of this request's queries; `day` overrides today (a criteria's reference day), `extra` adds the
+   * values of a query (the unit of the products' stock sums).
+   */
+  protected ambient(day?: string, extra?: Partial<QueryAmbient>): QueryAmbient {
+    return { db: this.db, locale: this.context.locale, day: day ?? this.context.now().slice(0, 10), ...extra };
   }
 
   /** The options of a query of this request: its ambient values. */
-  protected options(day?: string): MemoryQueryOptions {
-    return { ambient: this.ambient(day) };
+  protected options(day?: string, extra?: Partial<QueryAmbient>): MemoryQueryOptions {
+    return { ambient: this.ambient(day, extra) };
   }
 
   // :: Value helpers (the same as SqlRepositoryBase's)

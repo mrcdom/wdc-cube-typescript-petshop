@@ -15,6 +15,9 @@
 
 export { PetshopCriteria } from './petshop_criteria';
 export { customerSituationDay, SituationCriterion } from './customer/customer_situation_criterion';
+export { ContainsAllCriterion } from './contains_all_criterion';
+export { WordsCriterion } from './words_criterion';
+export { PRODUCT_ORDER_FIELDS, productOrderBy, productOrderTerms, type ProductOrderField } from './product/product_order';
 export { CUSTOMER_ORDER_FIELDS, customerOrderBy, customerOrderTerms, type CustomerOrderField } from './customer/customer_order';
 export { UnitCriteria } from './unit/unit_criteria';
 export { UserCriteria } from './user/user_criteria';

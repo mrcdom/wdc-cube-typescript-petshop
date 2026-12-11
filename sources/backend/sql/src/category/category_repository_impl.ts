@@ -27,7 +27,7 @@ import {
   type SortField,
 } from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase, type TranslatedCollated, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PRODUCT } from '../product/en_product';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { CategoryAttributeMapping } from './category_attribute_mapping';
@@ -39,6 +39,12 @@ import { EN_CATEGORY_RELATION, type EnCategoryRelation } from './en_category_rel
 const changed = Repository.changed;
 const { translated } = SqlRepositoryBase;
 const nameOf = (t: EnCategory): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
+/** The stored sort keys and search texts of the name's columns. */
+const collatedNameOf = (t: EnCategory): TranslatedCollated => [
+  { sort: t.NAME_SORT, search: t.NAME_SEARCH },
+  { sort: t.NAME_PT_SORT, search: t.NAME_PT_SEARCH },
+  { sort: t.NAME_IT_SORT, search: t.NAME_IT_SEARCH },
+];
 const attributeColumnsOf = (t: EnCategoryAttribute): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
@@ -120,7 +126,7 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     const id = category.id;
     const step = insertInto(EN_CATEGORY).set(EN_CATEGORY.ID, id);
     if (category.parent?.id != null) step.set(EN_CATEGORY.PARENT_ID, category.parent.id);
-    this.setTranslated(step, nameOf(EN_CATEGORY), category.name ?? '', true);
+    this.setTranslated(step, nameOf(EN_CATEGORY), category.name ?? '', true, collatedNameOf(EN_CATEGORY));
     const inserted = (await this.execute(step)) > 0;
     if (inserted) {
       // a new list counts for the default language too (the rules of localized.ts)
@@ -153,7 +159,7 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
       hasChanges = true;
     }
     if (changed(newBean, oldBean, projection, (c) => c.name)) {
-      this.setTranslated(step, nameOf(EN_CATEGORY), newBean.name ?? '', false);
+      this.setTranslated(step, nameOf(EN_CATEGORY), newBean.name ?? '', false, collatedNameOf(EN_CATEGORY));
       hasChanges = true;
     }
     let updated = hasChanges && (await this.execute(step.where(EN_CATEGORY.ID.eq(id)))) > 0;

@@ -2,12 +2,13 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The product as the API sees it: the projections the resources fetch with, and the bean → DTO conversion (the
- * record, `Product`, and the list row, `ProductRow`). The row comes from one query: the supplier's name and the stock
- * levels (of the unit, or of every unit) are fields of the projection (`Product.supplier`, `stockLevels`); the
- * category path comes from the tree (`category_rows.ts`), read once.
+ * record, `Product`, and the list row, `ProductRow`). The row comes from one query: the supplier's name and the
+ * stock's sums (of the criteria's unit, or of every unit: `ProductCriteria.stockOf`) are fields of the projection
+ * (`Product.supplier`, the derived `stock` and `minimum`); the category path comes from the tree
+ * (`category_rows.ts`), read once.
  */
 import type { Product as ProductDto, ProductRow } from 'petshop-shared-api';
-import { fetchAll, Product, ProductCriteria, StockLevelCriteria, type PetshopRepo } from 'petshop-backend-domain';
+import { fetchAll, Product, ProductCriteria, type PetshopRepo } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { pathIn, readCategoryTree } from './category_rows';
 import { stockStatus } from './stock_rows';
@@ -32,14 +33,14 @@ export function productRecordProjection(): Product {
   };
 };
 
-/** The list row: the record plus the supplier's name and the stock levels (of the unit, or of every unit). */
+/** The list row: the record plus the supplier's name and the stock's sums (of the criteria's unit, or of every unit). */
 // prettier-ignore
-export function productRowProjection(unitId?: number): Product {
-  const levels = unitId === undefined ? null : new StockLevelCriteria().unitId().eq(unitId);
+export function productRowProjection(): Product {
   return {
     ...productRecordProjection(),
-    supplier:    { id: PV.i64, name: PV.str },
-    stockLevels: PV.singletonList({ quantity: PV.i32, minimum: PV.i32 }, levels),
+    supplier: { id: PV.i64, name: PV.str },
+    stock:    PV.i32,
+    minimum:  PV.i32,
   };
 };
 
@@ -79,8 +80,7 @@ export function productBeanOf(product: Omit<ProductDto, 'id'> & { id?: number })
 
 /** The API's row of a product bean (fetched with `productRowProjection`), with the category path. */
 export function productRowOf(product: Product, path: string[]): ProductRow {
-  const levels = product.stockLevels ?? [];
-  const stock = { quantity: levels.reduce((s, l) => s + (l.quantity ?? 0), 0), minimum: levels.reduce((s, l) => s + (l.minimum ?? 0), 0) };
+  const stock = { quantity: product.stock ?? 0, minimum: product.minimum ?? 0 };
   return {
     ...productOf(product),
     categoryName: path.at(-1) ?? '',
@@ -93,19 +93,10 @@ export function productRowOf(product: Product, path: string[]): ProductRow {
   };
 }
 
-/** The rows of the products that match (stock of the unit, or of all units): one query, plus the category tree. */
-export async function productRows(repo: PetshopRepo, criteria: ProductCriteria, unitId?: number): Promise<ProductRow[]> {
-  const tree = await readCategoryTree(repo);
+/** A product's row (the stock of every unit), or `null` when there is none. */
+export async function productRow(repo: PetshopRepo, id: number): Promise<ProductRow | null> {
   // prettier-ignore
-  const products = await fetchAll(repo.products, criteria
-    .withProjection(productRowProjection(unitId)));
-  return products.map((product) => productRowOf(product, pathIn(tree, product.category?.id ?? 0)));
-}
-
-/** A product's row (stock of the unit, or of all units), or `null` when there is none. */
-export async function productRow(repo: PetshopRepo, id: number, unitId?: number): Promise<ProductRow | null> {
-  // prettier-ignore
-  const product = await repo.products.fetchById(id, productRowProjection(unitId));
+  const product = await repo.products.fetchById(id, productRowProjection());
   return product ? productRowOf(product, pathIn(await readCategoryTree(repo), product.category?.id ?? 0)) : null;
 }
 

@@ -117,6 +117,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     supplier.id ??= await nextval(this.executor, SQ_SUPPLIER);
     const step = insertInto(EN_SUPPLIER).set(EN_SUPPLIER.ID, supplier.id);
     if (supplier.name != null) step.set(EN_SUPPLIER.NAME, supplier.name);
+    SqlRepositoryBase.setCollated(step, { sort: EN_SUPPLIER.NAME_SORT }, supplier.name);
     if (supplier.cnpj != null) step.set(EN_SUPPLIER.CNPJ, supplier.cnpj);
     if (supplier.leadDays != null) step.set(EN_SUPPLIER.LEAD_DAYS, supplier.leadDays);
     const inserted = (await this.execute(step)) > 0;
@@ -134,6 +135,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     let hasChanges = false;
     if (changed(newBean, oldBean, projection, (s) => s.name)) {
       step.set(EN_SUPPLIER.NAME, newBean.name ?? null);
+      SqlRepositoryBase.setCollated(step, { sort: EN_SUPPLIER.NAME_SORT }, newBean.name);
       hasChanges = true;
     }
     if (changed(newBean, oldBean, projection, (s) => s.cnpj)) {

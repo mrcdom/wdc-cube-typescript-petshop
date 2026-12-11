@@ -1,11 +1,13 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The mapping of the `suppliers` collection: the record fields (the seed loading's layout).
+ * The mapping of the `suppliers` collection: the record fields (the seed loading's layout) and the stored sort key of
+ * the name.
  */
 import type { CollectionDef } from './collection-def';
 
 export const suppliers: CollectionDef = {
   fields: ['id:id', 'name:text', 'cnpj:text', 'contacts:child', 'leadDays:int'],
   children: { contacts: ['name:text', 'phone:text', 'email:text'] },
+  collated: { name: ['sort'] },
 };
