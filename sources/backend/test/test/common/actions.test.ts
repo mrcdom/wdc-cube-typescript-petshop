@@ -133,23 +133,25 @@ describe('units via actions', () => {
 describe('files via actions (multipart and url)', () => {
   it('uploads via multipart, reads by url; errors with reason', async () => {
     const ana = await signIn('ana');
-    const { status, files } = await new FileCreate().file(new Blob(['exam'], { type: 'text/plain' }), 'exam.txt').run(ana);
+    const { status, files } = await new FileCreate({ files: [{ content: new Blob(['exam'], { type: 'text/plain' }), name: 'exam.txt' }] }).run(ana);
     expect(status).toBe(201);
     expect(files).toHaveLength(1);
     expect(files[0]).toMatchObject({ name: 'exam.txt', type: 'text/plain', size: 4 });
     // the browser would fetch the url on its own, without a token
-    const response = await fetch(new FileGet().id(files[0]!.id).url({ baseUrl: BASE }));
+    const response = await fetch(new FileGet({ id: files[0]!.id }).url({ baseUrl: BASE }));
     expect(response.status).toBe(200);
     expect(response.headers.get('Content-Disposition')).toBe("attachment; filename*=UTF-8''exam.txt");
     expect(response.headers.get('Content-Security-Policy')).toContain('sandbox');
     expect(await response.text()).toBe('exam');
-    const missing = await fetch(new FileGet().id(999999).url({ baseUrl: BASE }));
+    const missing = await fetch(new FileGet({ id: 999999 }).url({ baseUrl: BASE }));
     expect(missing.status).toBe(404);
     expect(await missing.json()).toMatchObject({ code: 'not_found', reason: 'files.not_found' });
-    const badType = await failureOf(new FileCreate().file(new Blob(['x'], { type: 'application/x-msdownload' }), 'a.exe').run(ana));
+    const badType = await failureOf(new FileCreate({ files: [{ content: new Blob(['x'], { type: 'application/x-msdownload' }), name: 'a.exe' }] }).run(ana));
     expect(badType.is(FileCreate.Errors.BadType)).toBe(true);
-    const noFile = await failureOf(new FileCreate().form(new FormData()).run(ana));
-    expect(noFile.is(FileCreate.Errors.NoFile)).toBe(true);
+    // a form without files (the action sends a form only when given a file): the request by hand
+    const noFile = await fetch(`${BASE}/files`, { method: 'POST', headers: { Authorization: `Bearer ${ana.token}` }, body: new FormData() });
+    expect(noFile.status).toBe(FileCreate.Errors.NoFile.status);
+    expect(((await noFile.json()) as { reason?: string }).reason).toBe(FileCreate.Errors.NoFile.reason);
   });
 
   it('body that is not multipart: 400 with reason files.not_multipart', async () => {

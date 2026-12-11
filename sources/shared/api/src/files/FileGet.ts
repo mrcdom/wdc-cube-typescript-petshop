@@ -6,18 +6,18 @@
  * served to display inline; other types, to download with the original name.
  */
 import { RestUrlAction } from '../rest_action';
+import { path } from '../rest_fields';
+import { id } from '../codecs/index';
 import type { RestBinary, RestOutcome, RestResponse, RestRoute } from '../rest_types';
 import { FileErrors } from './file_types';
 
 /** The content of a file. */
-export class FileGet extends RestUrlAction<FileGet.Outcome> {
+export class FileGet extends RestUrlAction<FileGet.Outcome, FileGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/files/:id' };
 
+  // prettier-ignore
   /** The file. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
+  @path('id', id) id!: number;
 
   override encode(outcome: FileGet.Outcome): RestResponse {
     const { content, name } = outcome;

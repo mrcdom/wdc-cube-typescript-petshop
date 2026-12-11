@@ -50,7 +50,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
 
   showPet(pet: PetRow): void {
     this.pet = pet;
-    this.scope.photos = pet.photoIds.map((id) => ({ id, url: new FileGet().id(id).url(apiSession()) }));
+    this.scope.photos = pet.photoIds.map((id) => ({ id, url: new FileGet({ id }).url(apiSession()) }));
     this.scope.mainPhotoId = pet.mainPhotoId ?? undefined;
     this.scope.portraitUrl = new PetImageGet().id(pet.id).url(apiSession());
   }

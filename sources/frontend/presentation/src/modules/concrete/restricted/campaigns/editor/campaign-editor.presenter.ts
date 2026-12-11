@@ -136,10 +136,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   private async load(id: number): Promise<void> {
     const token = ++this.pending;
     await this.deliver(
-      new CampaignGet()
-        .id(id)
-        .run(apiSession())
-        .then(({ campaign }) => campaign),
+      new CampaignGet({ id }).run(apiSession()).then(({ campaign }) => campaign),
       (campaign) => {
         if (token !== this.pending) return;
         this.show(campaign);
@@ -205,7 +202,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.audienceLoading = true;
     try {
       // inside an action: the response writes directly (the action has the turn)
-      const { preview } = await new CampaignAudience().id(id).audienceFilter(this.audienceFilter()).run(apiSession());
+      const { preview } = await new CampaignAudience({ id, fields: { audienceFilter: this.audienceFilter() } }).run(apiSession());
       this.scope.audienceTotal = preview.total;
       this.scope.recipients = preview.sample.map((c) => ({
         id: c.id,
@@ -243,8 +240,8 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       const campaignId = this.scope.campaignId;
       const { campaign: saved } =
         campaignId === undefined
-          ? await new CampaignCreate().fields(draft).run(apiSession())
-          : await new CampaignUpdate().id(campaignId).fields(draft).run(apiSession());
+          ? await new CampaignCreate({ fields: draft }).run(apiSession())
+          : await new CampaignUpdate({ id: campaignId, fields: draft }).run(apiSession());
       const created = this.scope.campaignId === undefined;
       this.loaded(String(saved.id));
       this.scope.campaignId = saved.id;
@@ -269,7 +266,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       return;
     }
     try {
-      await new CampaignDelete().id(id).run(apiSession());
+      await new CampaignDelete({ id }).run(apiSession());
     } catch (caught) {
       this.say(caught instanceof Error ? caught.message : String(caught), true);
       return;

@@ -5,59 +5,25 @@
  * Returns the saved campaign.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
-import { CampaignErrors, type Campaign, type CampaignDraft, type CampaignStatus } from './campaign_types';
+import { CampaignErrors, type Campaign, type CampaignDraft } from './campaign_types';
 
 /** Saves a campaign. */
-export class CampaignUpdate extends RestAction<CampaignUpdate.Outcome> {
+export class CampaignUpdate extends RestAction<CampaignUpdate.Outcome, CampaignUpdate> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/campaigns/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<CampaignUpdate.Outcome> = Reply.body('campaign');
 
+  // prettier-ignore
   /** The campaign. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The campaign fields; replaces the body. */
-  fields(fields: CampaignUpdate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  /** Title (up to 120 characters). */
-  title(title: string): this {
-    return this.bodyField('title', title);
-  }
-
-  /** HTML content (sanitized on the server). */
-  html(html: string): this {
-    return this.bodyField('html', html);
-  }
-
-  /** Audience filter. */
-  audienceFilter(filter: string): this {
-    return this.bodyField('audienceFilter', filter);
-  }
-
-  /** Banner (`null`: no banner). */
-  bannerId(id: number | null): this {
-    return this.bodyField('bannerId', id);
-  }
-
-  /** Status (when scheduled or sent, the audience is frozen). */
-  status(status: CampaignStatus): this {
-    return this.bodyField('status', status);
-  }
-
-  protected override decode(reply: RestReply): CampaignUpdate.Outcome {
-    return this.decoded(reply, { campaign: reply.body as Campaign });
-  }
-
-  override encode(outcome: CampaignUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.campaign };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The fields to save (absent ones stay as they are). */
+  @body(object)   fields!: CampaignUpdate.Fields;
 }
 
 export namespace CampaignUpdate {

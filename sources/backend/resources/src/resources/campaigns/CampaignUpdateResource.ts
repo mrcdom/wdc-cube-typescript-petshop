@@ -5,7 +5,7 @@
  * the record's fields that changed (the recipients rewritten only when they did).
  */
 import { CampaignUpdate } from 'petshop-shared-api';
-import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findCampaign, readCampaign } from './campaign_mapping';
 import { campaignBeanOf, campaignOf, campaignRecordProjection } from './campaign_rows';
@@ -17,8 +17,8 @@ export class CampaignUpdateResource extends CampaignUpdate {
 
   override async run(_session: ServerSession): Promise<CampaignUpdate.Outcome> {
     const { repo } = this.deps;
-    const current = await findCampaign(repo, pathId(this.pathParams['id']));
-    const campaign = campaignBeanOf({ ...current, ...(await readCampaign(repo, objectBody(this.body), current)) });
+    const current = await findCampaign(repo, this.id);
+    const campaign = campaignBeanOf({ ...current, ...(await readCampaign(repo, this.fields, current)) });
     await repo.campaigns.update(campaign, campaignBeanOf(current), campaignRecordProjection());
     return this.outcome({ campaign: campaignOf(campaign) });
   }

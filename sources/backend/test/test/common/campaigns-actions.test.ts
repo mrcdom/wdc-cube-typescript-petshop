@@ -18,6 +18,7 @@ import {
   RestError,
   RestErrors,
   SessionCreate,
+  type CampaignStatus,
   type Session,
   type TreeReport,
 } from 'petshop-shared-api';
@@ -57,28 +58,30 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 describe('campaigns via actions', () => {
   it('create (201), read, save, audience preview, schedule, delete (204)', async () => {
     const ana = await signIn('ana');
-    const created = await new CampaignCreate().title('Actions test').html('<p>oi</p><script>x</script>').audienceFilter('marketing=1').run(ana);
+    const created = await new CampaignCreate({ fields: { title: 'Actions test', html: '<p>oi</p><script>x</script>', audienceFilter: 'marketing=1' } }).run(
+      ana,
+    );
     expect(created.status).toBe(201);
     expect(created.campaign).toMatchObject({ title: 'Actions test', status: 'draft', recipientIds: [], bannerId: null });
     expect(created.campaign.html).not.toContain('script');
     const id = created.campaign.id;
-    expect((await new CampaignGet().id(id).run(ana)).campaign.title).toBe('Actions test');
-    const { campaigns } = await new CampaignQuery().status('draft').run(ana);
+    expect((await new CampaignGet({ id }).run(ana)).campaign.title).toBe('Actions test');
+    const { campaigns } = await new CampaignQuery({ status: 'draft' }).run(ana);
     expect(campaigns.find((c) => c.id === id)).toMatchObject({ recipientCount: 0, bannerUrl: null });
     expect(campaigns.every((c) => c.status === 'draft')).toBe(true);
 
-    const { preview } = await new CampaignAudience().id(id).run(ana);
+    const { preview } = await new CampaignAudience({ id }).run(ana);
     expect(preview.audienceFilter).toBe('marketing=1');
     expect(preview.sample.length).toBe(Math.min(50, preview.total));
-    const { preview: other } = await new CampaignAudience().id(id).audienceFilter('species=cat').run(ana);
+    const { preview: other } = await new CampaignAudience({ id, fields: { audienceFilter: 'species=cat' } }).run(ana);
     expect(other.audienceFilter).toBe('species=cat');
 
-    const { campaign } = await new CampaignUpdate().id(id).title('Revised test').status('scheduled').run(ana);
+    const { campaign } = await new CampaignUpdate({ id, fields: { title: 'Revised test', status: 'scheduled' } }).run(ana);
     expect(campaign).toMatchObject({ id, title: 'Revised test', status: 'scheduled', html: created.campaign.html });
     expect(campaign.recipientIds.length).toBe(preview.total);
 
-    expect((await new CampaignDelete().id(id).run(ana)).status).toBe(204);
-    const gone = await failureOf(new CampaignGet().id(id).run(ana));
+    expect((await new CampaignDelete({ id }).run(ana)).status).toBe(204);
+    const gone = await failureOf(new CampaignGet({ id }).run(ana));
     expect(gone.is(CampaignGet.Errors.NotFound)).toBe(true);
     expect(gone.is(RestErrors.NotFound)).toBe(true);
     expect(gone.reason).toBe('campaigns.not_found');
@@ -87,24 +90,23 @@ describe('campaigns via actions', () => {
 
   it('a sent campaign can be neither changed nor deleted; validation, profile and query status', async () => {
     const ana = await signIn('ana', 'en-US');
-    const { campaign } = await new CampaignCreate().fields({ title: 'Sent', status: 'sent' }).run(ana);
-    const readOnly = await failureOf(new CampaignUpdate().id(campaign.id).title('Other').run(ana));
+    const { campaign } = await new CampaignCreate({ fields: { title: 'Sent', status: 'sent' } }).run(ana);
+    const readOnly = await failureOf(new CampaignUpdate({ id: campaign.id, fields: { title: 'Other' } }).run(ana));
     expect(readOnly.is(CampaignUpdate.Errors.SentReadOnly)).toBe(true);
     expect([readOnly.status, readOnly.code, readOnly.reason]).toEqual([409, 'conflict', 'campaigns.sent_read_only']);
-    const del = await failureOf(new CampaignDelete().id(campaign.id).run(ana));
+    const del = await failureOf(new CampaignDelete({ id: campaign.id }).run(ana));
     expect(del.is(CampaignDelete.Errors.SentDelete)).toBe(true);
     expect(del.is(CampaignUpdate.Errors.SentReadOnly)).toBe(false);
     expect(del.reason).toBe('campaigns.sent_delete');
 
-    const invalid = await failureOf(new CampaignCreate().fields({ html: 'no title' }).run(ana));
+    const invalid = await failureOf(new CampaignCreate({ fields: { html: 'no title' } }).run(ana));
     expect(invalid.is(CampaignCreate.Errors.Invalid)).toBe(true);
     expect(invalid.reason).toBeUndefined();
 
     const bruno = await signIn('bruno');
-    expect((await failureOf(new CampaignCreate().title('X').run(bruno))).is(RestErrors.Forbidden)).toBe(true);
-    const query = new CampaignQuery();
-    query.queryParams['status'] = 'bogus';
-    const badChoice = await failureOf(query.run(ana));
+    expect((await failureOf(new CampaignCreate({ fields: { title: 'X' } }).run(bruno))).is(RestErrors.Forbidden)).toBe(true);
+    // a value outside the list (the type does not allow it: forced)
+    const badChoice = await failureOf(new CampaignQuery({ status: 'bogus' as CampaignStatus }).run(ana));
     expect(badChoice.is(RestErrors.BadRequest)).toBe(true);
   });
 });

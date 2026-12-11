@@ -5,7 +5,7 @@
  * field are stored. 201 with the records.
  */
 import { FileCreate } from 'petshop-shared-api';
-import { formBody, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { storeUploads } from './uploads';
 
@@ -16,6 +16,6 @@ export class FileCreateResource extends FileCreate {
 
   override async run(session: ServerSession): Promise<FileCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    return this.outcome({ files: await storeUploads(caller, formBody(this.body)) }, 201);
+    return this.outcome({ files: await storeUploads(caller, this.files) }, 201);
   }
 }

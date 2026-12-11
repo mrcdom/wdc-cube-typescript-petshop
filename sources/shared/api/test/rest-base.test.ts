@@ -230,19 +230,19 @@ describe('RestBinary', () => {
 
 describe('address action (RestUrlAction)', () => {
   it('url() builds the address with the session or HttpClient base, without token; run does not exist on the client', async () => {
-    expect(new FileGet().id(9).url({ baseUrl: 'https://x/api', token: 'secret' })).toBe('https://x/api/files/9');
-    expect(new FileGet().id(9).url({})).toBe('/api/files/9');
+    expect(new FileGet({ id: 9 }).url({ baseUrl: 'https://x/api', token: 'secret' })).toBe('https://x/api/files/9');
+    expect(new FileGet({ id: 9 }).url({})).toBe('/api/files/9');
     expect(FileGet.prototype).toBeInstanceOf(RestUrlAction);
     expect(FileGet.profiles).toBe('public');
     expect(FileGet.simulated).toBe(false);
-    await expect(new FileGet().id(9).run({})).rejects.toThrow(/url\(session\)/);
+    await expect(new FileGet({ id: 9 }).run({})).rejects.toThrow(/url\(session\)/);
   });
 });
 
 describe('multipart', () => {
   it('file() builds FormData and fetch receives it without a hand-set Content-Type', async () => {
     const calls = stubFetch(() => new Response(JSON.stringify([{ id: 1, name: 'a.txt', type: 'text/plain', size: 2 }]), { status: 201 }));
-    const { files, status } = await new FileCreate().file(new Blob(['hi'], { type: 'text/plain' }), 'a.txt').run({ token: 't' });
+    const { files, status } = await new FileCreate({ files: [{ content: new Blob(['hi'], { type: 'text/plain' }), name: 'a.txt' }] }).run({ token: 't' });
     expect(status).toBe(201);
     expect(files[0]!.id).toBe(1);
     const body = calls[0]!.init.body as FormData;

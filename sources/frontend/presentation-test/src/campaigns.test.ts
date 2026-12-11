@@ -28,16 +28,16 @@ const full = (id: number, status: Campaign['status'] = 'draft'): Campaign => {
 
 async function start(location: string) {
   const list = mockAction(CampaignQuery, (action) => {
-    const status = action.queryParams['status'];
+    const status = action.status;
     return { campaigns: [summary(1), summary(2, 'sent')].filter((c) => !status || c.status === status) };
   });
   const get = mockAction(CampaignGet, (action) => {
-    const id = Number(action.pathParams['id']);
+    const id = action.id;
     return { campaign: full(id, id === 2 ? 'sent' : 'draft') };
   });
   const saved = (id: number, draft: CampaignDraft) => ({ campaign: { ...full(id), ...draft, recipientIds: draft.status === 'scheduled' ? [5, 6] : [] } });
-  const create = mockAction(CampaignCreate, (action) => saved(99, action.body as CampaignDraft));
-  const update = mockAction(CampaignUpdate, (action) => saved(Number(action.pathParams['id']), action.body as CampaignDraft));
+  const create = mockAction(CampaignCreate, (action) => saved(99, action.fields as CampaignDraft));
+  const update = mockAction(CampaignUpdate, (action) => saved(action.id, action.fields as CampaignDraft));
   const remove = mockAction(CampaignDelete, () => ({}));
   const audience = mockAction(CampaignAudience, () => ({
     preview: {
@@ -72,7 +72,7 @@ describe('campaigns', () => {
   it('list: filter in the address, rows with the audience in words', async () => {
     const { h, list, screen } = await start('/store/campaigns?cma=sent');
     expect(h.history.token).toBe('/store/campaigns?cma=sent');
-    expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { status: 'sent' } }));
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ status: 'sent' }));
     const row = screen().rows[0]!;
     expect(row.title).toBe('Campanha 2');
     expect(row.audience).toBe('Gatos · só quem aceita e-mail');
@@ -132,7 +132,7 @@ describe('campaigns', () => {
     await editor.onSave();
     await h.settle();
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ body: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'species=dog;marketing=1', status: 'draft' }) }),
+      expect.objectContaining({ fields: expect.objectContaining({ title: 'Banho de verão', audienceFilter: 'species=dog;marketing=1', status: 'draft' }) }),
     );
     expect(h.history.token).toBe('/store/campaigns/editor?eda=99');
     expect(editor.message).toBe('Rascunho salvo.');
@@ -146,9 +146,7 @@ describe('campaigns', () => {
     editor.onSyncSubject('Campanha 1 revista');
     await editor.onSave();
     await h.settle();
-    expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 1 }, body: expect.objectContaining({ title: 'Campanha 1 revista', bannerId: 1 }) }),
-    );
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ id: 1, fields: expect.objectContaining({ title: 'Campanha 1 revista', bannerId: 1 }) }));
     expect(editor.previewHtml).toContain('img/banner/1.svg');
     h.release();
   });
@@ -158,7 +156,7 @@ describe('campaigns', () => {
     const editor = h.scope.dialog as CampaignEditorScope;
     await editor.onCalculate();
     await h.settle();
-    expect(audience).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 }, body: { audienceFilter: 'species=cat;marketing=1' } }));
+    expect(audience).toHaveBeenCalledWith(expect.objectContaining({ id: 1, fields: { audienceFilter: 'species=cat;marketing=1' } }));
     expect(editor.audienceLabel).toBe('321 tutores recebem esta campanha.');
     expect(editor.recipients.map((r) => r.name)).toEqual(['Ana']);
     editor.onSyncTestIds([7]);
@@ -176,7 +174,7 @@ describe('campaigns', () => {
     expect(editor.confirmingDelete).toBe(true);
     await editor.onDelete();
     await h.settle();
-    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));
+    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
     expect(h.history.token).toBe('/store/campaigns');
     expect(h.scope.dialog).toBeUndefined();
     expect(list).toHaveBeenCalledTimes(2);

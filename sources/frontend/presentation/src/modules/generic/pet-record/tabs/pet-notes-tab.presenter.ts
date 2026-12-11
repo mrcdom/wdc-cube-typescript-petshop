@@ -45,9 +45,9 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
     s.uploadAttachment = async (file, name) => {
       const {
         files: [uploaded],
-      } = await new FileCreate().file(file, name).run(apiSession());
+      } = await new FileCreate({ files: [{ content: file, name }] }).run(apiSession());
       if (!uploaded) throw new Error('The server did not return the file.');
-      void this.attached({ id: uploaded.id, name: uploaded.name, url: new FileGet().id(uploaded.id).url(apiSession()) });
+      void this.attached({ id: uploaded.id, name: uploaded.name, url: new FileGet({ id: uploaded.id }).url(apiSession()) });
       return uploaded;
     };
   }
@@ -147,7 +147,7 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
         row.attachments = note.attachmentIds.map((id, index) => ({
           id,
           name: t('pets.notes.attachment', { n: index + 1 }),
-          url: new FileGet().id(id).url(apiSession()),
+          url: new FileGet({ id }).url(apiSession()),
         }));
         row.update = this.update;
         return row;

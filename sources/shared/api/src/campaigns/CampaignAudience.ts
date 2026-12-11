@@ -5,37 +5,23 @@
  * server. Without a filter, the campaign's own applies.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, lenient } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { CampaignErrors, type AudiencePreview } from './campaign_types';
 
 /** The audience preview. */
-export class CampaignAudience extends RestAction<CampaignAudience.Outcome> {
+export class CampaignAudience extends RestAction<CampaignAudience.Outcome, CampaignAudience> {
   static override readonly route: RestRoute = { method: 'POST', path: '/campaigns/:id/audience' };
+  static override readonly reply: Reply<CampaignAudience.Outcome> = Reply.body('preview');
 
+  // prettier-ignore
   /** The campaign. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The request body; replaces the body. */
-  fields(fields: CampaignAudience.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  /** The filter to evaluate (absent: the campaign's). */
-  audienceFilter(filter: string): this {
-    return this.bodyField('audienceFilter', filter);
-  }
-
-  protected override decode(reply: RestReply): CampaignAudience.Outcome {
-    return this.decoded(reply, { preview: reply.body as AudiencePreview });
-  }
-
-  override encode(outcome: CampaignAudience.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.preview };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The body: the filter to evaluate (absent: the campaign's). */
+  @body(lenient)  fields!: CampaignAudience.Fields;
 }
 
 export namespace CampaignAudience {

@@ -4,7 +4,7 @@
  * `GET /files/:id` on the server: the content as a `RestBinary` (the action's `encode` sets the display headers).
  */
 import { FileGet } from 'petshop-shared-api';
-import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { ProjectionValues } from 'wdc-framework-domain';
 
@@ -17,7 +17,7 @@ export class FileGetResource extends FileGet {
 
   override async run(_session: ServerSession): Promise<FileGet.Outcome> {
     const { repo } = this.deps;
-    const id = pathId(this.pathParams['id']);
+    const id = this.id;
     // prettier-ignore
     const record = await repo.fileRecords.fetchById(id, { id: PV.i64, name: PV.str, type: PV.str });
 

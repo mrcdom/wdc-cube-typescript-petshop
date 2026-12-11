@@ -6,31 +6,21 @@
  *   const { files: [file] } = await new FileCreate().file(blob, 'exam.pdf').run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { part } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { files } from '../codecs/index';
+import type { Upload } from '../rest_codec';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { FileErrors, type UploadedFile } from './file_types';
 
 /** Uploads files. */
-export class FileCreate extends RestAction<FileCreate.Outcome> {
+export class FileCreate extends RestAction<FileCreate.Outcome, FileCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/files' };
+  static override readonly reply: Reply<FileCreate.Outcome> = Reply.body('files');
 
-  /** One file (may be called more than once). */
-  file(content: Blob, fileName: string): this {
-    return this.fileField('file', content, fileName);
-  }
-
-  /** The whole form (replaces the body; the server passes what it received through here). */
-  form(form: FormData): this {
-    this.body = form;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): FileCreate.Outcome {
-    return this.decoded(reply, { files: reply.body as UploadedFile[] });
-  }
-
-  override encode(outcome: FileCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.files };
-  }
+  // prettier-ignore
+  /** The files (`multipart/form-data`, field `file`). */
+  @part('file', files) files: readonly Upload[] = [];
 }
 
 export namespace FileCreate {

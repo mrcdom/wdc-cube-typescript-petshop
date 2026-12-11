@@ -5,8 +5,8 @@
  * query and body through the action's fluent form and returns the Outcome as the response (`execute`). Profiles
  * come from the action (`@Action`); rules and validation, from the Resource.
  */
-import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
-import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate, type CampaignStatus } from 'petshop-shared-api';
+import { Controller, Delete, Get, Module, Post, Put } from '@nestjs/common';
+import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate } from 'petshop-shared-api';
 import {
   CampaignAudienceResource,
   CampaignCreateResource,
@@ -17,46 +17,44 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute } from '../actions';
-import { IdPipe } from '../pipes';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('campaigns')
 export class CampaignsController {
   @Get()
   @Action(CampaignQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query('status') status: string | undefined): Promise<Response> {
-    // the status goes as it came (the Resource checks the choice)
-    return execute(new CampaignQueryResource(deps).status(status as CampaignStatus | undefined), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CampaignQueryResource(deps), session, input);
   }
 
   @Get(':id')
   @Action(CampaignGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new CampaignGetResource(deps).id(id), session);
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CampaignGetResource(deps), session, input);
   }
 
   @Post()
   @Action(CampaignCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new CampaignCreateResource(deps).fields(body as CampaignCreate.Fields), session);
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CampaignCreateResource(deps), session, input);
   }
 
   @Put(':id')
   @Action(CampaignUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new CampaignUpdateResource(deps).id(id).fields(body as CampaignUpdate.Fields), session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CampaignUpdateResource(deps), session, input);
   }
 
   @Delete(':id')
   @Action(CampaignDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new CampaignDeleteResource(deps).id(id), session);
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CampaignDeleteResource(deps), session, input);
   }
 
   @Post(':id/audience')
   @Action(CampaignAudience)
-  audience(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new CampaignAudienceResource(deps).id(id).fields(body as CampaignAudience.Fields), session);
+  audience(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CampaignAudienceResource(deps), session, input);
   }
 }
 

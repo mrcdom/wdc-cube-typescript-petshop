@@ -5,7 +5,7 @@
  * total and the first 50 customer rows. The body is lenient: anything that is not an object counts as empty.
  */
 import { CampaignAudience } from 'petshop-shared-api';
-import { lenientBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { customerRowsOf } from '../shared-data';
 import { audienceOf, findCampaign } from './campaign_mapping';
@@ -17,8 +17,8 @@ export class CampaignAudienceResource extends CampaignAudience {
 
   override async run(_session: ServerSession): Promise<CampaignAudience.Outcome> {
     const { repo } = this.deps;
-    const campaign = await findCampaign(repo, pathId(this.pathParams['id']));
-    const body = lenientBody(this.body);
+    const campaign = await findCampaign(repo, this.id);
+    const body = this.fields;
     const filter = typeof body['audienceFilter'] === 'string' ? body['audienceFilter'] : campaign.audienceFilter;
     const list = await audienceOf(repo, filter);
     const sample = await customerRowsOf(repo, list.slice(0, 50), repo.context.today());

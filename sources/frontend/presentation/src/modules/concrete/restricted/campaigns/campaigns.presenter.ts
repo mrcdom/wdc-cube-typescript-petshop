@@ -95,10 +95,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     const token = ++this.pending;
     const status = this.scope.status as CampaignStatus | '';
     await this.deliver(
-      new CampaignQuery()
-        .status(status || undefined)
-        .run(apiSession())
-        .then(({ campaigns }) => campaigns),
+      new CampaignQuery({ status: status || undefined }).run(apiSession()).then(({ campaigns }) => campaigns),
       (list) => {
         if (token !== this.pending) return;
         this.scope.loading = false;

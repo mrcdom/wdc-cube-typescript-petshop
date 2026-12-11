@@ -4,28 +4,22 @@
  * `DELETE /campaigns/:id` — deletes a campaign not yet sent. Managers only. 204.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CampaignErrors } from './campaign_types';
 
 /** Deletes a campaign. */
-export class CampaignDelete extends RestAction<CampaignDelete.Outcome> {
+export class CampaignDelete extends RestAction<CampaignDelete.Outcome, CampaignDelete> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/campaigns/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<CampaignDelete.Outcome> = Reply.empty();
 
+  // prettier-ignore
   /** The campaign. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CampaignDelete.Outcome {
-    return this.decoded(reply, {});
-  }
-
-  override encode(outcome: CampaignDelete.Outcome): RestResponse {
-    return { status: outcome.status };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace CampaignDelete {
