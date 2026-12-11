@@ -33,7 +33,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
   private readonly requested = Scope.property(this.scope, false);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new BreedsScope()),
@@ -42,7 +42,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new BreedsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     if (!(await keys.owner?.allowEntry('breeds', intent))) return false;
     if (initialization) {
       this.scope.onFocusBreed = this.action(this.onFocusBreed);
@@ -69,7 +69,7 @@ export class BreedsPresenter extends CubePresenter<RootPresenter, BreedsScope> {
     if (!this.taxonomy?.breeds.some((breed) => breed.id === id) || id === this.scope.breedId) return;
     this.scope.breedId = id;
     this.showFocus();
-    this.updateHistory(); // mesmo place: sem flip (regra 7)
+    this.updateHistory(); // same place: no flip (rule 7)
   }
 
   protected async onFocusNode(nodeId: string): Promise<void> {

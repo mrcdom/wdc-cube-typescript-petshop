@@ -11,13 +11,13 @@ import type { CustomerStatus } from './customers-table';
 import { CustomersScope } from './customers.scope';
 import { CustomerListKeys } from './list/customer-list.key';
 
-/** O que o conceito guarda (e publica). */
+/** What the concept holds (and publishes). */
 export interface CustomersWhere {
-  /** Busca. */
+  /** Search. */
   search: string | undefined;
-  /** Página. */
+  /** Page. */
   page: number;
-  /** Ordem. */
+  /** Order. */
   sort: SortTerm[];
   /** Situação. */
   status: CustomerStatus | undefined;
@@ -25,7 +25,7 @@ export interface CustomersWhere {
 
 /** Conceito tutores: guarda, checa a seção e leva à lista quando é o fim do caminho. */
 export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersScope> {
-  // Num Scope.property: um flip que falha devolve o valor (regra 18).
+  // In a Scope.property: a failed flip gives the value back (rule 18).
   private readonly at = Scope.property<CustomersWhere>(this.scope, { search: undefined, page: 1, sort: [], status: undefined });
 
   constructor(app: RootPresenter) {
@@ -41,7 +41,7 @@ export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersSc
     keys.concept = this;
     this.at({ search: keys.search, page: keys.page, sort: keys.sort, status: keys.status });
     if (last) {
-      // parar no conceito não é um estado: vai à composição padrão, com a intenção em trânsito
+      // stopping at the concept is not a state: goes to the default composition, with the intent in transit
       await this.app.flipToIntent(intent.redirect(CustomerListKeys.place));
       return false;
     }
@@ -57,12 +57,12 @@ export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersSc
     keys.status = at.status;
   }
 
-  /** O que o conceito guarda agora. */
+  /** What the concept holds now. */
   get where(): CustomersWhere {
     return this.at();
   }
 
-  /** A lista devolve o estado ao dono antes de `updateHistory` (padrão do conceito). */
+  /** The list hands the state back to the owner before `updateHistory` (concept pattern). */
   moveTo(where: CustomersWhere): void {
     this.at(where);
   }

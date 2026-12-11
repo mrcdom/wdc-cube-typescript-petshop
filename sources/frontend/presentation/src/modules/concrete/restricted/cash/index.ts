@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `cash` (subcaminho do pacote).
+ * Public surface of the `cash` area (package subpath).
  */
 export { CashKeys } from './cash.key';
 export { CashPresenter } from './cash.presenter';

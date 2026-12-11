@@ -31,7 +31,7 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
   };
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new RestrictedScope()),
@@ -221,7 +221,7 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
   }
 
   private navItem(section: Section): NavItemScope {
-    // objeto novo: fora do diário (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the journal (NEW_SCOPE_NOTE in modules/links.ts)
     const item = untracked(() => new NavItemScope());
     item.identity = section.id;
     item.label = section.label;

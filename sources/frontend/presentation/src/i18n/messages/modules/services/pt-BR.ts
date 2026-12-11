@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `services`: pt-BR (base). As chaves ficam sob `services.` (ex.: `t('services.title')`).
+ * Texts of `services`: pt-BR (base). The keys live under `services.` (e.g. `t('services.title')`).
  */
 export const pt = {
   title: 'Serviços',

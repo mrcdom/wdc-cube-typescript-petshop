@@ -32,7 +32,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   private loadedId: number | 'new' | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ProductDetailScope()),
@@ -41,7 +41,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ProductDetailKeys(this.app, intent);
-    // em toda chamada: quem decide o dono (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the owner (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
 
     if (initialization) this.bindActions();
@@ -151,7 +151,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   }
 
   protected async onBack(): Promise<void> {
-    await new ProductListKeys(this.app).flip(); // do estado: a lista volta filtrada
+    await new ProductListKeys(this.app).flip(); // from the state: the list comes back filtered
   }
 
   protected async onMoveStock(): Promise<void> {

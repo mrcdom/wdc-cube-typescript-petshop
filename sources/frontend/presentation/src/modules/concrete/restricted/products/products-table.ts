@@ -20,10 +20,10 @@ export interface ProductGridRow {
   /** "Alimentação › Ração para cães". */
   categoryPath: string;
   supplierName: string;
-  /** Centavos. */
+  /** Cents. */
   price: number;
   priceText: string;
-  /** Centavos. */
+  /** Cents. */
   cost: number;
   stock: number;
   stockText: string;

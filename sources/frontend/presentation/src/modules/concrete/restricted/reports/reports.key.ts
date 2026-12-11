@@ -11,10 +11,10 @@ import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import { DEFAULT_REPORT_PERIOD, DEFAULT_TAB, MAP_METRICS, REPORT_TABS, SALES_METRICS, type MapMetric, type ReportTab, type SalesMetric } from './tabs';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 're';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Aba (relatório). */
   tab: `${PREFIX}a`,
@@ -28,7 +28,7 @@ const P = {
   product: `${PREFIX}e`,
 } as const;
 
-/** Keys de `/store/reports`. */
+/** Keys of `/store/reports`. */
 export class ReportsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('reports', async (app: RootPresenter) => {
     const { ReportsPresenter } = await import('./reports.presenter');
@@ -44,7 +44,7 @@ export class ReportsKeys extends RestrictedKeys {
     this._intent.setParameter(P.tab, value === DEFAULT_TAB ? undefined : value);
   }
 
-  /** Período: escolha fechada; o padrão fica fora do endereço. */
+  /** Period: closed choice; the default stays out of the address. */
   get period(): Period {
     return readPeriod(this._intent.getParameterAsString(P.period)) ?? DEFAULT_REPORT_PERIOD;
   }

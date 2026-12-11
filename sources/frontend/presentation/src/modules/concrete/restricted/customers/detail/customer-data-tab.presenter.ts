@@ -31,7 +31,7 @@ export class CustomerDataTabPresenter extends CustomerForm implements CustomerTa
   }
 
   publishParameters(_keys: CustomerDetailKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showCustomer(row: CustomerRow): void {

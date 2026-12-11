@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `products`: en-US. As chaves ficam sob `products.` (ex.: `t('products.title')`).
+ * Texts of `products`: en-US. The keys live under `products.` (e.g. `t('products.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `sales`: it-IT. As chaves ficam sob `sales.` (ex.: `t('sales.title')`).
+ * Texts of `sales`: it-IT. The keys live under `sales.` (e.g. `t('sales.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

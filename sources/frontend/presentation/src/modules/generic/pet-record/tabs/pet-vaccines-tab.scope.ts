@@ -55,7 +55,7 @@ export class PetVaccinesTabScope extends Scope {
   @observe() dirty = false;
   @observe() saving = false;
   @observe() error?: string;
-  /** Falha ao salvar (mantida, regra 18). */
+  /** Failure when saving (kept, rule 18). */
   @observe({ kept: true }) saveError?: string;
 
   /** A grade confirmou uma linha (nova ou alterada). */

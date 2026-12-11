@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `dashboard`: pt-BR (base). As chaves ficam sob `dashboard.` (ex.: `t('dashboard.title')`).
+ * Texts of `dashboard`: pt-BR (base). The keys live under `dashboard.` (e.g. `t('dashboard.title')`).
  */
 export const pt = {
   title: 'Painel',

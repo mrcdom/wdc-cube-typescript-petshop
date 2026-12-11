@@ -9,7 +9,7 @@ import { ServicesKeys } from '../services.key';
 
 // Sem nomes próprios; prefixo reservado no plano: 'sn'.
 
-/** Keys de `/store/services/new`. */
+/** Keys of `/store/services/new`. */
 export class ServiceNewKeys extends ServicesKeys {
   static override readonly place = ServicesKeys.place.child('new', async (app: RootPresenter) => {
     const { ServiceNewPresenter } = await import('./service-new.presenter');

@@ -11,7 +11,7 @@ import { Clock } from '../../../../infra/index';
 /** Espécies atendidas, na ordem do filtro. */
 export const SPECIES_IDS = ['dog', 'cat', 'bird', 'rodent', 'reptile', 'fish'] as const;
 
-/** Espécie. */
+/** Species. */
 export type SpeciesId = (typeof SPECIES_IDS)[number];
 
 /** Nome de cada espécie. */

@@ -1,6 +1,6 @@
 /*
- * Configurações: seções como filhos (a ativa no endereço, todas vivas depois da visita), aparência como
- * preferência local (fora do endereço, mantida no recarregar), usuário como diálogo-place, API da demo.
+ * Settings: sections as children (the active one in the address, all alive after being visited), appearance as a
+ * local preference (out of the address, kept on reload), user as a dialog place, demo API.
  */
 import {
   ApiSectionScope,
@@ -21,8 +21,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-describe('configurações', () => {
-  it('seção padrão (unidade) fora do endereço; dados carregados da unidade da casca', async () => {
+describe('settings', () => {
+  it('default section (unit) out of the address; data loaded from the shell\'s unit', async () => {
     const { h, unit, screen } = await start('/store/settings');
     expect(h.history.token).toBe('/store/settings');
     expect(unit).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }));
@@ -36,7 +36,7 @@ describe('configurações', () => {
     h.release();
   });
 
-  it('trocar de seção não troca de face; voltar a uma seção não recarrega (fica viva)', async () => {
+  it('switching sections does not change the face; going back to a section does not reload (it stays alive)', async () => {
     const { h, unit, users, screen } = await start('/store/settings');
     const settings = screen();
     await settings.onSelectSection('users');
@@ -51,7 +51,7 @@ describe('configurações', () => {
     h.release();
   });
 
-  it('horários: domingo fechado, sábado até as 14h; feriado marcado e gravado', async () => {
+  it('hours: Sunday closed, Saturday until 14h; a holiday marked and saved', async () => {
     const { h, saveUnit, screen } = await start('/store/settings?cga=hours');
     const hours = screen().hours as HoursSectionScope;
     expect(hours.days[0]!.open).toBe(false);
@@ -73,7 +73,7 @@ describe('configurações', () => {
     h.release();
   });
 
-  it('aparência: preferência fora do endereço, guardada e lida de novo (o "recarregar")', async () => {
+  it('appearance: a preference out of the address, stored and read again (the "reload")', async () => {
     const applied: Appearance[] = [];
     AppearanceService.INSTANCE.install((appearance) => applied.push(appearance));
     const { h, screen } = await start('/store/settings?cga=appearance');
@@ -89,7 +89,7 @@ describe('configurações', () => {
     expect(readAppearance()).toMatchObject({ theme: 'dark', locale: 'en-US' });
     h.release();
 
-    // outra partida (F5): a preferência continua
+    // another start (F5): the preference remains
     const again = await start('/store/settings?cga=appearance');
     const look2 = again.screen().appearance as AppearanceSectionScope;
     expect(look2.themeIndex).toBe(1);
@@ -101,7 +101,7 @@ describe('configurações', () => {
     again.h.release();
   });
 
-  it('API da demo: configuração e restaurar com confirmação', async () => {
+  it('demo API: configuration and restore with confirmation', async () => {
     const { h, saveDemoConfig, restore, screen } = await start('/store/settings?cga=api');
     const api = screen().api as ApiSectionScope;
     expect(api.failIndex).toBe(1);
@@ -123,8 +123,8 @@ describe('configurações', () => {
   });
 });
 
-describe('usuário (diálogo)', () => {
-  it('link colado: o usuário no endereço; gravar avisa a lista; fechar volta', async () => {
+describe('user (dialog)', () => {
+  it('pasted link: the user in the address; saving notifies the list; closing goes back', async () => {
     const { h, users, updateUser, screen } = await start('/store/settings/user?cga=users&usa=2');
     expect(h.history.token).toBe('/store/settings/user?cga=users&usa=2');
     const dialog = h.scope.dialog as SettingsUserScope;
@@ -149,7 +149,7 @@ describe('usuário (diálogo)', () => {
     h.release();
   });
 
-  it('novo usuário: login válido e senha; ganha id no endereço', async () => {
+  it('new user: valid login and password; gets an id in the address', async () => {
     const { h, createUser } = await start('/store/settings/user?cga=users');
     const dialog = h.scope.dialog as SettingsUserScope;
     expect(dialog.isNew).toBe(true);

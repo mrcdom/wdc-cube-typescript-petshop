@@ -27,7 +27,7 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
 
   /** @param owner - Quem hospeda (o cadastro novo ou a aba "Dados" da ficha). */
   constructor(owner: IChildOwner) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new CustomerFormScope()),

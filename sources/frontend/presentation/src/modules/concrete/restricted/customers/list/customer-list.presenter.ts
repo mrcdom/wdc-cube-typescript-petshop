@@ -30,7 +30,7 @@ const signatureOf = (where: CustomersWhere) => JSON.stringify([where.search, whe
 /** Lista de tutores. */
 export class CustomerListPresenter extends CubePresenter<RootPresenter, CustomerListScope> {
   private concept: CustomersPresenter | undefined;
-  /** Ficha de pedido: só conta para cima (regra 6). */
+  /** Request ticket: only counts up (rule 6). */
   private pending = 0;
   /** A consulta da lista em mãos (ou em curso); `undefined` até a primeira resposta, ou depois de uma falha. */
   private loadedFor: string | undefined;
@@ -40,7 +40,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
   private searchNow: () => Promise<void> = async () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CustomerListScope()),
@@ -93,7 +93,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     await this.reload(this.where());
   }
 
-  // :: Ações
+  // :: Actions
 
   protected onSyncSearch(text: string): void {
     // espelho da digitação: imediato, fora do diário (regra 18), sem histórico
@@ -164,7 +164,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     await this.reload(where);
   }
 
-  // :: Carga
+  // :: Loading
 
   private query(where: CustomersWhere): Promise<Page<CustomerRow>> {
     return new CustomerQuery()
@@ -241,7 +241,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     if (!reuse) {
       const id = fields.id;
       scope.onOpen = this.action(async () => {
-        const keys = new CustomerDetailKeys(this.app); // do estado: a lista volta filtrada
+        const keys = new CustomerDetailKeys(this.app); // from the state: the list comes back filtered
         keys.customer = id;
         keys.row = this.rawRows.get(id); // atributo: não vai ao endereço
         await keys.flip();

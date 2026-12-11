@@ -1,10 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seletor de tutor na forma mínima (padrão 9.4): o escolhido é estado do dono, que o lê em
- * `applyParameters`, publica (se for o caso) e chama `show()` para o seletor desenhar. A busca é uma
- * consulta sem efeito no scope (`find`), usada pela combo como provedor dos itens sob demanda: nada
- * escreve no scope depois de uma resposta da rede, então não há vez a disputar (regra 19).
+ * Customer picker in the minimal shape (pattern 9.4): the chosen one is the owner's state, which reads it in
+ * `applyParameters`, publishes it (if that is the case) and calls `show()` for the picker to draw. The search is a
+ * query with no effect on the scope (`find`), used by the combo as the provider of the on-demand items: nothing
+ * writes to the scope after a network response, so there is no turn to compete for (rule 19).
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { formatCpf, formatPhone } from '../../domain/index';
@@ -13,37 +13,37 @@ import { CustomerPickerScope, type CustomerOption } from './customer-picker.scop
 import { apiSession } from '../../infra/index';
 import { CustomerQuery, type CustomerRow } from 'petshop-shared-api';
 
-/** Texto da opção de um tutor. */
+/** Text of a customer's option. */
 export function customerOptionLabel(row: Pick<CustomerRow, 'name' | 'cpf' | 'phones'>): string {
   const extra = row.cpf ? formatCpf(row.cpf) : row.phones[0] ? formatPhone(row.phones[0]) : '';
   return extra ? `${row.name} · ${extra}` : row.name;
 }
 
 /**
- * O que o seletor avisa ao dono. Escolher e LIMPAR são obrigatórios: um dono que esquecesse a limpeza
- * deixaria o "x" da combo apagar só o texto, com o tutor ainda no estado dele (já aconteceu no PDV).
- * Rodam dentro da ação do seletor, que relata a falha (`OwnerHandler`).
+ * What the picker tells the owner. Picking and CLEARING are mandatory: an owner that forgot the clearing
+ * would let the combo's "x" erase only the text, with the customer still in its state (it happened in the POS).
+ * They run inside the picker's action, which reports the failure (`OwnerHandler`).
  */
 export interface CustomerPickerHandlers {
-  /** O usuário escolheu um tutor. */
+  /** The user picked a customer. */
   onChange: OwnerHandler<[number]>;
-  /** O usuário limpou a escolha: o dono tira o tutor do seu estado. */
+  /** The user cleared the choice: the owner removes the customer from its state. */
   onClear: OwnerHandler;
-  /** Tutor a não oferecer (o próprio, na indicação). */
+  /** Customer not to offer (the customer themselves, in the referral). */
   exclude?: () => number | undefined;
 }
 
-/** Seletor de tutor. */
+/** Customer picker. */
 export class CustomerPickerPresenter extends ChildPresenter<IChildOwner, CustomerPickerScope> {
-  /** Textos das opções já oferecidas (a escolha mostra o texto sem nova consulta). */
+  /** Texts of the options already offered (the choice shows the text without a new query). */
   private readonly labels = new Map<number, string>();
 
   /**
-   * @param owner - Quem hospeda: o seletor redesenha no ciclo dele e é liberado com ele.
-   * @param handlers - Escolha e limpeza (ambas obrigatórias) e o tutor a excluir.
+   * @param owner - The host: the picker redraws in its cycle and is released with it.
+   * @param handlers - Pick and clear (both mandatory) and the customer to exclude.
    */
   constructor(owner: IChildOwner, handlers: CustomerPickerHandlers) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new CustomerPickerScope()),
@@ -52,8 +52,8 @@ export class CustomerPickerPresenter extends ChildPresenter<IChildOwner, Custome
     const change = this.action((id: number) => handlers.onChange(id));
     const clear = this.action(() => handlers.onClear());
     this.scope.onPick = async (id) => {
-      // o que o usuário escolheu aparece já, como o que ele digita (fora do diário, regra 18); o dono
-      // é avisado na vez da ação
+      // what the user picked shows right away, like what they type (outside the journal, rule 18); the owner
+      // is notified on the action's turn
       untracked(() => {
         this.scope.selectedId = id;
         this.scope.selectedLabel = this.labels.get(id) ?? this.scope.selectedLabel;
@@ -70,19 +70,19 @@ export class CustomerPickerPresenter extends ChildPresenter<IChildOwner, Custome
     this.scope.find = async (text) => this.find(text, handlers.exclude?.());
   }
 
-  /** Mostra o escolhido; o mesmo valor não muda nada. */
+  /** Shows the chosen one; the same value changes nothing. */
   show(selectedId: number | undefined, label?: string): void {
     if (this.scope.selectedId !== selectedId) this.scope.selectedId = selectedId;
     const text = selectedId === undefined ? '' : (label ?? this.scope.selectedLabel);
     if (this.scope.selectedLabel !== text) this.scope.selectedLabel = text;
   }
 
-  /** Só leitura (perfil sem escrita). */
+  /** Read-only (profile without write access). */
   setReadOnly(readOnly: boolean): void {
     this.scope.readOnly = readOnly;
   }
 
-  /** Busca: nome, CPF ou telefone; ao menos 2 letras. */
+  /** Search: name, CPF or phone; at least 2 letters. */
   private async find(text: string, exclude: number | undefined): Promise<CustomerOption[]> {
     const query = text.trim();
     if (query.length < 2) return [];

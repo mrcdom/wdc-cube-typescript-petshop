@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `dashboard`: en-US. As chaves ficam sob `dashboard.` (ex.: `t('dashboard.title')`).
+ * Texts of `dashboard`: en-US. The keys live under `dashboard.` (e.g. `t('dashboard.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

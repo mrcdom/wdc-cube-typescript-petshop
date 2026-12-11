@@ -31,7 +31,7 @@ const newHtml = (): string => t('campaigns.editor.newHtml');
 
 /** Diálogo editor de campanha. */
 export class CampaignEditorPresenter extends CubePresenter<RootPresenter, CampaignEditorScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private listScreen: CampaignsPresenter | undefined;
   private pending = 0;
@@ -43,7 +43,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   private readonly bannerId = Scope.property<number | null>(this.scope, null);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CampaignEditorScope()),
@@ -51,8 +51,8 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     this.pending++;
     super.release();
@@ -120,7 +120,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     scope.onSyncTestIds = (ids) => untracked(() => (scope.testIds = [...ids]));
   }
 
-  // :: Carga
+  // :: Loading
 
   private showNew(): void {
     this.scope.title = t('campaigns.editor.newTitle');
@@ -190,7 +190,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.scope.messageIsError = error;
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectTab(tab: string): Promise<void> {
     const known = EDITOR_TABS.find((value) => value === tab);
@@ -253,7 +253,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
         status === 'scheduled' ? t('campaigns.editor.scheduled', { total: I18n.INSTANCE.number(saved.recipientIds.length) }) : t('campaigns.editor.draftSaved'),
       );
       if (created) this.updateHistory(); // a campanha nova ganhou id: a identidade mudou
-      this.listScreen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
+      this.listScreen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
     } catch (caught) {
       this.say(caught instanceof Error ? caught.message : String(caught), true);
     } finally {
@@ -288,7 +288,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     this.say(t('campaigns.editor.testSent', { count }));
   }
 
-  /** Volta à lista, como ela está (keys a partir do estado). */
+  /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
     await new CampaignsKeys(this.app).flip();
   }

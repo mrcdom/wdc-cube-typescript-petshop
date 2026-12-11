@@ -26,7 +26,7 @@ const countKey = (registerId: number) => `petshop:caixa:contagem:${registerId}`;
 
 /** Diálogo de fechamento do caixa. */
 export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosingScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private shell?: RestrictedPresenter;
   /** A unidade do caixa à mostra: o diálogo é do caixa dela. */
@@ -36,7 +36,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
   private register: CashSummary | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CashClosingScope()),
@@ -44,8 +44,8 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
@@ -82,7 +82,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     keys.step = this.scope.step;
   }
 
-  // :: Ações
+  // :: Actions
 
   /** Vai ao passo pedido; avançar além da divergência exige reconhecê-la. */
   protected async onGoStep(step: number): Promise<void> {
@@ -97,7 +97,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     }
     this.scope.stepError = '';
     this.scope.step = target;
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   protected async onAcknowledge(value: boolean): Promise<void> {

@@ -8,7 +8,7 @@ import { RootKeys } from '../../root.key';
 
 // Sem nomes próprios por enquanto; prefixo reservado no plano: 'co'.
 
-/** Keys de `/account`. */
+/** Keys of `/account`. */
 export class AccountKeys extends RootKeys {
   static override readonly place = RootKeys.place.child('account', async (app: RootPresenter) => {
     const { AccountPresenter } = await import('./account.presenter');

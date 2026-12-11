@@ -57,7 +57,7 @@ export class TourPresenter extends ChildPresenter<RestrictedPresenter, TourScope
 
   /** @param owner - A casca: fecha o tour (`closeTour`), o libera e atualiza o endereço. */
   constructor(owner: RestrictedPresenter) {
-    // objeto novo: fora do diário (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the journal (NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => {

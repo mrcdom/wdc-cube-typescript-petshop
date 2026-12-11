@@ -9,10 +9,10 @@ import type { RootPresenter } from '../../../../../root.presenter';
 import { CustomerDetailKeys } from '../customer-detail.key';
 import type { PetRow } from 'petshop-shared-api';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cp';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Pet. */
   petId: `${PREFIX}a`,
@@ -20,7 +20,7 @@ const P = {
   recordTab: `${PREFIX}b`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A linha do pet já em mãos (quem abriu a ficha a passa). */
   pet: `${PREFIX}c`,
@@ -33,7 +33,7 @@ export class CustomerPetKeys extends CustomerDetailKeys implements PetRecordKeys
     return new CustomerPetPresenter(app);
   });
 
-  /** Pet: id positivo, ou `undefined`. */
+  /** Pet: positive id, or `undefined`. */
   get petId(): number | undefined {
     return readId(this._intent.getParameterAsString(P.petId));
   }

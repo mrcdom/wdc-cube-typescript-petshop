@@ -18,7 +18,7 @@ export abstract class SectionPresenter<S extends SettingsSectionScope = Settings
   private readonly loaded: (value?: string) => string;
 
   protected constructor(owner: SettingsPresenter, create: () => S) {
-    // objeto novo: fora do diário do flip (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (NEW_SCOPE_NOTE in modules/links.ts)
     super(owner, untracked(create));
     untracked(() => {
       this.scope.onRetry = this.action(async () => this.reload());

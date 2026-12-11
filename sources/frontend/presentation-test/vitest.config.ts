@@ -3,13 +3,13 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     name: 'petshop-frontend-presentation-test',
-    // Sem DOM: a apresentação não toca em documento. Precisar de um aqui seria vazamento da view.
+    // No DOM: the presentation does not touch a document. Needing one here would be a view leak.
     environment: 'node',
     include: ['src/**/*.test.ts'],
-    // A apresentação é consumida compilada (lib/), como no renderer: compila antes (incremental).
+    // The presentation is consumed compiled (lib/), as in the renderer: it compiles first (incremental).
     globalSetup: ['./global-setup.ts'],
-    // os testes de tutores e pets sobem a API em processo (semente inteira) e rodam junto com a suíte da API: o prazo
-    // padrão de 5 s mede a carga da máquina, não a apresentação
+    // the customer and pet tests bring up the in-process API (the whole seed) and run together with the API suite: the
+    // default 5 s timeout measures the machine's load, not the presentation
     testTimeout: 30_000,
   },
 });

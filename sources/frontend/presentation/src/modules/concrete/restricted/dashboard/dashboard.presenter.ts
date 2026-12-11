@@ -40,14 +40,14 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
   private readonly day = Scope.property(this.scope, '');
   /** Assinatura do que está carregado (ou pedido): unidade, período e dia (regra 17). */
   private readonly loaded = Scope.property(this.scope, '');
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   /** Os últimos dados (para um cartão acrescentado depois da carga). */
   private data: DashboardData | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new DashboardScope()),
@@ -66,11 +66,11 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
       this.scope.onAddCard = this.action(this.onAddCard);
       this.scope.onResetCards = this.action(this.onResetCards);
       this.scope.onRetry = this.action(this.onRetry);
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
 
-    this.day(Clock.INSTANCE.today()); // relido a cada passada: depois da meia-noite, a próxima viagem recarrega
+    this.day(Clock.INSTANCE.today()); // reread on every pass: after midnight, the next trip reloads
     this.period(keys.period);
     this.picker.show(keys.period);
     this.unit(shell.unitId);
@@ -103,12 +103,12 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     return apiUrl(path);
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onPeriod(period: Period): Promise<void> {
     this.period(period);
     this.picker.show(period);
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
     this.reload();
   }
 
@@ -193,7 +193,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     return card;
   }
 
-  // :: Carga
+  // :: Loading
 
   private signature(): string {
     return `${this.unit()}|${this.period()}|${this.day()}`;

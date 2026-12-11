@@ -62,7 +62,7 @@ export class CashClosingScope extends Scope {
   /** Falha da carga, ou caixa que não pode ser fechado. */
   @observe() error = '';
 
-  /** Centavos. */
+  /** Cents. */
   @observe() opening = 0;
   @observe() cashSales = 0;
   @observe() supplies = 0;

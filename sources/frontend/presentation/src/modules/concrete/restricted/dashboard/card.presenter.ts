@@ -42,7 +42,7 @@ export abstract class DashboardCard<S extends DashCardScope = DashCardScope> ext
     readonly id: CardId,
     create: () => S,
   ) {
-    // objeto novo: fora do diário do flip (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => {
@@ -66,7 +66,7 @@ export abstract class DashboardCard<S extends DashCardScope = DashCardScope> ext
 class ScheduleCard extends DashboardCard<ScheduleCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'schedule', () => new ScheduleCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenSchedule = this.action(async () => {
         await new ScheduleKeys(this.owner.app).flip();
@@ -116,7 +116,7 @@ class ScheduleCard extends DashboardCard<ScheduleCardScope> {
 class SalesCard extends DashboardCard<SalesCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'sales', () => new SalesCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenSales = this.action(async () => {
         await new SalesKeys(this.owner.app).flip();
@@ -152,7 +152,7 @@ class GoalCard extends DashboardCard<GoalCardScope> {
 class CampaignsCard extends DashboardCard<CampaignsCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'campaigns', () => new CampaignsCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenCampaign = this.action(async (id: number) => {
         const keys = new CampaignEditorKeys(this.owner.app);
@@ -173,7 +173,7 @@ class CampaignsCard extends DashboardCard<CampaignsCardScope> {
 class ProductsCard extends DashboardCard<ProductsCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'products', () => new ProductsCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenProduct = this.action(async (id: number) => {
         const keys = new ProductDetailKeys(this.owner.app);
@@ -206,7 +206,7 @@ class ProductsCard extends DashboardCard<ProductsCardScope> {
 class AlertsCard extends DashboardCard<AlertsCardScope> {
   constructor(owner: DashboardPresenter) {
     super(owner, 'alerts', () => new AlertsCardScope());
-    // ações próprias: ligadas uma vez, fora do diário (objeto novo)
+    // own actions: bound once, outside the journal (new object)
     untracked(() => {
       this.scope.onOpenStock = this.action(async () => {
         const keys = new StockKeys(this.owner.app);

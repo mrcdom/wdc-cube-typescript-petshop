@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `customers`: en-US. As chaves ficam sob `customers.` (ex.: `t('customers.title')`).
+ * Texts of `customers`: en-US. The keys live under `customers.` (e.g. `t('customers.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

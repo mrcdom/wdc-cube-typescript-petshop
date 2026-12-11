@@ -1,16 +1,16 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O contrato das funções que o presenter dono entrega a um componente (presenter filho).
+ * The contract of the functions the owner presenter hands to a component (child presenter).
  */
 
 /**
- * Função do presenter dono que o componente chama DENTRO de uma ação dele (`this.action`). A guarda é
- * a do componente: uma exceção aqui vai ao `unexpected` do componente, que a repassa ao dono, e o
- * tratamento visual é o de qualquer ação.
+ * A function of the owner presenter that the component calls INSIDE one of its own actions (`this.action`). The guard is
+ * the component's: an exception here goes to the component's `unexpected`, which passes it on to the owner, and the
+ * visual handling is that of any action.
  *
- * Por isso o dono passa uma função comum, sem `this.action` próprio: uma ação não pode aguardar outra
- * depois de um `await` (a fila de ações do wdc-cube travaria). E o componente nunca a chama fora de
- * uma ação dele — `presentation-test/src/component-guards.test.ts` confere cada componente.
+ * That is why the owner passes a plain function, without its own `this.action`: an action cannot await another one
+ * after an `await` (wdc-cube's action queue would lock up). And the component never calls it outside
+ * one of its actions — `presentation-test/src/component-guards.test.ts` checks each component.
  */
 export type OwnerHandler<A extends unknown[] = []> = (...args: A) => Promise<void>;

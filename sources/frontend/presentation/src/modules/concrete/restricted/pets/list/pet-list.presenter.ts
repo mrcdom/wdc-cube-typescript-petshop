@@ -38,7 +38,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
   private searchNow: () => Promise<void> = async () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new PetListScope()),
@@ -83,7 +83,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
     return true;
   }
 
-  // :: Ações
+  // :: Actions
 
   protected onSyncSearch(text: string): void {
     untracked(() => (this.scope.searchText = text));
@@ -163,11 +163,11 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
   private async moveTo(where: PetsWhere): Promise<void> {
     this.show(where);
     this.concept?.moveTo(where);
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
     await this.reload(where);
   }
 
-  // :: Carga
+  // :: Loading
 
   private query(where: PetsWhere): Promise<Page<PetRow>> {
     return new PetQuery()
@@ -226,7 +226,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
   }
 
   private async open(petId: number): Promise<void> {
-    const keys = new PetDetailKeys(this.app); // do estado: a lista volta filtrada
+    const keys = new PetDetailKeys(this.app); // from the state: the list comes back filtered
     keys.petId = petId;
     keys.recordTab = undefined;
     keys.pet = this.rawRows.get(petId); // atributo: a ficha mostra o cabeçalho sem esperar

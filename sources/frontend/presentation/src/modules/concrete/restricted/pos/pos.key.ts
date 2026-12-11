@@ -1,29 +1,29 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/pos` (PDV): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/pos` (PDV): the place and the names it reads and writes.
  */
 import { readId } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import type { PosPresenter } from './pos.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pv';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Venda em rascunho (o carrinho vive no servidor: o número basta para reabri-lo). */
   sale: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A tela do PDV: o pagamento a avisa quando a venda é paga (`paid`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/pos`. */
+/** Keys of `/store/pos`. */
 export class PosKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('pos', async (app: RootPresenter) => {
     const { PosPresenter } = await import('./pos.presenter');

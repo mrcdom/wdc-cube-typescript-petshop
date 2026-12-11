@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Reaproveitamento de linhas por identidade (regra 16): a view liga-se ao OBJETO do scope; uma lista
- * que cria linhas novas a cada carga faz a view refazer todas, e a tela pisca. Cada tela passa o
- * construtor da linha, que reescreve TODOS os campos da linha reaproveitada.
+ * Row reuse by identity (rule 16): the view binds to the scope's OBJECT; a list
+ * that creates new rows on every load makes the view redo all of them, and the screen flickers. Each screen passes the
+ * row constructor, which rewrites ALL the fields of the reused row.
  */
 
-/** Para cada item, a linha de MESMA identidade que já está no scope (ou nenhuma), dada ao construtor. */
+/** For each item, the row with the SAME identity already in the scope (or none), given to the constructor. */
 export function reuseRows<Row extends { identity?: unknown }, Item>(
   current: readonly Row[] | undefined,
   items: readonly Item[],

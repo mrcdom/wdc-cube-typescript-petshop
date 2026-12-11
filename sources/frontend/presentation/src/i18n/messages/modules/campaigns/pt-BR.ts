@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `campaigns`: pt-BR (base). As chaves ficam sob `campaigns.` (ex.: `t('campaigns.title')`).
+ * Texts of `campaigns`: pt-BR (base). The keys live under `campaigns.` (e.g. `t('campaigns.title')`).
  */
 export const pt = {
   title: 'Campanhas',

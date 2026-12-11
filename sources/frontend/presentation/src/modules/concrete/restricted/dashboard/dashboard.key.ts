@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/dashboard` (Painel): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/dashboard` (Painel): the place and the names it reads and writes.
  */
 import { readPeriod, type Period } from '../../../../components/period-picker/period';
 import { readCodes, writeList } from '../../../../domain/index';
@@ -9,10 +9,10 @@ import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import { CARD_IDS, DEFAULT_CARDS, DEFAULT_PERIOD, type CardId } from './cards';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pn';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Período dos agregados (faturamento diário, mais vendidos). */
   period: `${PREFIX}a`,
@@ -20,14 +20,14 @@ const P = {
   cards: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/dashboard`. */
+/** Keys of `/store/dashboard`. */
 export class DashboardKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('dashboard', async (app: RootPresenter) => {
     const { DashboardPresenter } = await import('./dashboard.presenter');
     return new DashboardPresenter(app);
   });
 
-  /** Período: escolha fechada; o padrão fica fora do endereço. */
+  /** Period: closed choice; the default stays out of the address. */
   get period(): Period {
     return readPeriod(this._intent.getParameterAsString(P.period)) ?? DEFAULT_PERIOD;
   }

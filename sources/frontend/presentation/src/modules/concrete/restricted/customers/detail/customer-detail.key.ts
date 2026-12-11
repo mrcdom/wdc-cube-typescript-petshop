@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/customers/detail` (Ficha do tutor): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/customers/detail` (Ficha do tutor): the place and the names it reads and writes.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
@@ -9,18 +9,18 @@ import { CustomersKeys } from '../customers.key';
 import type { CustomerDetailPresenter } from './customer-detail.presenter';
 import type { CustomerRow } from 'petshop-shared-api';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cf';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Tutor. */
   customer: `${PREFIX}a`,
-  /** Aba. */
+  /** Tab. */
   tab: `${PREFIX}b`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A linha clicada na lista (dado em mãos: a ficha mostra o cabeçalho antes da resposta). */
   row: `${PREFIX}c`,
@@ -34,7 +34,7 @@ export const CUSTOMER_TABS = ['data', 'pets', 'history'] as const;
 /** Aba da ficha do tutor. */
 export type CustomerTab = (typeof CUSTOMER_TABS)[number];
 
-/** Keys de `/store/customers/detail`. */
+/** Keys of `/store/customers/detail`. */
 export class CustomerDetailKeys extends CustomersKeys {
   static override readonly place = CustomersKeys.place.child('detail', async (app: RootPresenter) => {
     const { CustomerDetailPresenter } = await import('./customer-detail.presenter');

@@ -1,22 +1,22 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/breeds` (Raças): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/breeds` (Raças): the place and the names it reads and writes.
  */
 import { readId } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'rc';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Raça em foco. */
   breed: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/store/breeds`. */
+/** Keys of `/store/breeds`. */
 export class BreedsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('breeds', async (app: RootPresenter) => {
     const { BreedsPresenter } = await import('./breeds.presenter');

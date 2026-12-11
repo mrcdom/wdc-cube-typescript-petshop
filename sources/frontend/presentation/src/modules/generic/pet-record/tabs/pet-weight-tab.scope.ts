@@ -31,7 +31,7 @@ export class PetWeightTabScope extends Scope {
   @observe() newKg = '';
   @observe() submitted = false;
   @observe() saving = false;
-  /** Falha ao salvar (mantida, regra 18). */
+  /** Failure when saving (kept, rule 18). */
   @observe({ kept: true }) error?: string;
 
   onSyncDate = Scope.SYNC_ACTION_ONE<Date | null>();

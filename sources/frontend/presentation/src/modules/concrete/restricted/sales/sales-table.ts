@@ -31,7 +31,7 @@ export interface SaleLine {
   readonly methodsLabel: string;
   readonly status: SaleStatus;
   readonly statusLabel: string;
-  /** Centavos. */
+  /** Cents. */
   readonly total: number;
   readonly totalLabel: string;
 }

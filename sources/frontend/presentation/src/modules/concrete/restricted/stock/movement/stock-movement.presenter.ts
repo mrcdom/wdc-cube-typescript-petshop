@@ -20,7 +20,7 @@ import { MOVEMENT_LABELS, StockMovementScope } from './stock-movement.scope';
 
 /** Diálogo de movimento de estoque. */
 export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMovementScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: StockPresenter | undefined;
   private shell: RestrictedPresenter | undefined;
@@ -34,7 +34,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
   );
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new StockMovementScope()),
@@ -42,15 +42,15 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new StockMovementKeys(this.app, intent);
-    // em toda chamada: quem decide o slot e os donos é o nível de cima (regra 1)
+    // on every call: the level above decides the slot and the owners (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.screen = keys.screen;
     this.shell = keys.owner;
@@ -113,7 +113,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
         .kind(scope.kind)
         .quantity(scope.kind === 'adjustment' ? delta : Math.abs(delta))
         .run(apiSession());
-      this.screen?.refresh(); // quem muda os dados avisa o dono da lista (regra 17)
+      this.screen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
       await new StockKeys(this.app).flip();
     } catch (caught) {
       if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) scope.failure = caught.message;

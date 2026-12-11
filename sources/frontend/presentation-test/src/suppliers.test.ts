@@ -1,6 +1,6 @@
 /*
- * Fornecedores (lote C): lista do servidor (busca e página do conceito, no endereço), ficha com
- * contatos e pedidos, e o pedido de compra (itens pelo seletor de produto, rascunho, envio, recebimento).
+ * Suppliers (batch C): server list (search and page from the concept, in the address), record with
+ * contacts and orders, and the purchase order (items through the product picker, draft, sending, receiving).
  */
 import { ProductPickerScope } from 'petshop-frontend-presentation/components';
 import { SupplierDetailScope, SupplierListScope, SupplierOrderScope } from 'petshop-frontend-presentation/suppliers';
@@ -10,13 +10,13 @@ import { screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Texto com o espaço fixo da moeda (Intl) como espaço comum. */
+/** Text with the currency's (Intl) fixed space as a regular space. */
 const plain = (text: string) => text.replace(/\u00a0/g, ' ');
 
 const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 
-describe('lista de fornecedores', () => {
-  it('partida a frio com busca e página; a página além da última volta à última', async () => {
+describe('supplier list', () => {
+  it('cold start with search and page; the page beyond the last goes back to the last', async () => {
     const api = mockSuppliers();
     const h = await start('/store/suppliers/list?foa=casa&fob=9');
     const list = screenOf(h) as SupplierListScope;
@@ -33,7 +33,7 @@ describe('lista de fornecedores', () => {
     h.release();
   });
 
-  it('abre a ficha e volta na mesma página', async () => {
+  it('opens the record and goes back to the same page', async () => {
     mockSuppliers();
     const h = await start('/store/suppliers/list?fob=2');
     await (screenOf(h) as SupplierListScope).onOpen(30);
@@ -49,8 +49,8 @@ describe('lista de fornecedores', () => {
   });
 });
 
-describe('ficha do fornecedor', () => {
-  it('edita contatos e cadastro; CNPJ inválido segura a gravação', async () => {
+describe('supplier record', () => {
+  it('edits contacts and registration; an invalid CNPJ holds the save', async () => {
     const api = mockSuppliers();
     const h = await start('/store/suppliers/detail?ffa=7');
     const detail = screenOf(h) as SupplierDetailScope;
@@ -76,7 +76,7 @@ describe('ficha do fornecedor', () => {
     h.release();
   });
 
-  it('inclusão: gravar põe o id no endereço', async () => {
+  it('creation: saving puts the id in the address', async () => {
     mockSuppliers();
     const h = await start('/store/suppliers/detail');
     const detail = screenOf(h) as SupplierDetailScope;
@@ -91,8 +91,8 @@ describe('ficha do fornecedor', () => {
   });
 });
 
-describe('pedido de compra', () => {
-  it('pedido novo: produtos do fornecedor pelo seletor, grava, envia e avisa a ficha', async () => {
+describe('purchase order', () => {
+  it('new order: the supplier\'s products through the picker, saves, sends and notifies the record', async () => {
     const api = mockSuppliers();
     const products = mockProducts();
     const h = await start('/store/suppliers/detail/order?ffa=7');
@@ -124,7 +124,7 @@ describe('pedido de compra', () => {
     h.release();
   });
 
-  it('link colado num pedido em rascunho: itens do servidor; mudar a quantidade marca para gravar', async () => {
+  it('pasted link to a draft order: items from the server; changing the quantity marks it for saving', async () => {
     const api = mockSuppliers();
     mockProducts();
     const h = await start('/store/suppliers/detail/order?ffa=7&fpa=5');
@@ -144,7 +144,7 @@ describe('pedido de compra', () => {
     h.release();
   });
 
-  it('pedido sem fornecedor no endereço vai à lista', async () => {
+  it('an order without a supplier in the address goes to the list', async () => {
     mockSuppliers();
     const h = await start('/store/suppliers/detail/order?fpa=5');
     expect(h.history.token.startsWith('/store/suppliers/list')).toBe(true);

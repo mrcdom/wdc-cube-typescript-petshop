@@ -16,9 +16,9 @@ import { ProductsScope } from './products.scope';
 import type { CategoryRow, SupplierOption, TagRow } from './products.types';
 import { ProductListKeys } from './list/product-list.key';
 
-/** O que o conceito guarda (e publica). */
+/** What the concept holds (and publishes). */
 export interface ProductsWhere {
-  /** Busca. */
+  /** Search. */
   search: string | undefined;
   /** Categoria (e as descendentes). */
   category: number | undefined;
@@ -32,7 +32,7 @@ export interface ProductsWhere {
   page: number;
   /** Por página. */
   size: PageSize;
-  /** Ordem. */
+  /** Order. */
   sort: SortTerm[];
 }
 
@@ -50,7 +50,7 @@ export const NO_FILTERS: ProductsWhere = {
 
 /** Conceito produtos: guarda, checa a seção e leva à lista quando é o fim do caminho. */
 export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScope> {
-  // Num Scope.property: um flip que falha devolve o valor (regra 18).
+  // In a Scope.property: a failed flip gives the value back (rule 18).
   private readonly at = Scope.property<ProductsWhere>(this.scope, NO_FILTERS);
 
   // Tabelas de apoio: valem enquanto a área vive; quem as muda (categorias) chama `forget`.
@@ -80,7 +80,7 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
       sort: keys.sort,
     });
     if (last) {
-      // parar no conceito não é um estado: vai à composição padrão, com a intenção em trânsito
+      // stopping at the concept is not a state: goes to the default composition, with the intent in transit
       await this.app.flipToIntent(intent.redirect(ProductListKeys.place));
       return false;
     }
@@ -100,12 +100,12 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
     keys.sort = at.sort;
   }
 
-  /** O que o conceito guarda agora. */
+  /** What the concept holds now. */
   get where(): ProductsWhere {
     return this.at();
   }
 
-  /** A lista devolve o estado ao dono antes de `updateHistory` (padrão do conceito). */
+  /** The list hands the state back to the owner before `updateHistory` (concept pattern). */
   moveTo(where: ProductsWhere): void {
     this.at(where);
   }

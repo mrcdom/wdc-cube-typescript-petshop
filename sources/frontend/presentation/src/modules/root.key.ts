@@ -12,7 +12,7 @@
 import { CubeKeys, Place, type ScopeSlot } from 'wdc-cube';
 import type { RootPresenter } from './root.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'rt';
 
 /**

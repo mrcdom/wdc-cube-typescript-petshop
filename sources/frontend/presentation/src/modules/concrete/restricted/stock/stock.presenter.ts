@@ -30,7 +30,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
   private readonly shownAlertsOnly = Scope.property<boolean | undefined>(this.scope, undefined);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new StockScope()),
@@ -39,7 +39,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new StockKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await keys.owner?.allowEntry('stock', intent))) return false;
     keys.screen = this;
@@ -78,7 +78,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
   protected async onGroupBy(groupBy: StockGrouping | undefined): Promise<void> {
     if (groupBy === this.scope.groupBy) return;
     this.scope.groupBy = groupBy;
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   protected async onAlertsOnly(alertsOnly: boolean): Promise<void> {

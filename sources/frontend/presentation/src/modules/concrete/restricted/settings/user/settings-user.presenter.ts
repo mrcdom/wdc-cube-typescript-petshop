@@ -19,7 +19,7 @@ const message = (caught: unknown) => (caught instanceof Error ? caught.message :
 
 /** Diálogo usuário. */
 export class SettingsUserPresenter extends CubePresenter<RootPresenter, SettingsUserScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SettingsPresenter | undefined;
   private pending = 0;
@@ -27,7 +27,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
   private readonly loaded = Scope.property(this.scope, '\u0000');
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SettingsUserScope()),
@@ -35,8 +35,8 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     this.pending++;
     super.release();
@@ -153,7 +153,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
         scope.user === undefined
           ? await new UserCreate().fields({ ...fields, login: scope.login }).run(apiSession())
           : await new UserUpdate().id(scope.user).fields(fields).run(apiSession());
-      this.screen?.refreshUsers(); // quem muda os dados avisa o dono da lista (regra 17)
+      this.screen?.refreshUsers(); // whoever changes the data notifies the list's owner (rule 17)
       scope.message = '';
       if (scope.isNew) {
         this.loaded(String(saved.id));

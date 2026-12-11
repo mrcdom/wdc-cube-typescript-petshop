@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `breeds`: en-US. As chaves ficam sob `breeds.` (ex.: `t('breeds.title')`).
+ * Texts of `breeds`: en-US. The keys live under `breeds.` (e.g. `t('breeds.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

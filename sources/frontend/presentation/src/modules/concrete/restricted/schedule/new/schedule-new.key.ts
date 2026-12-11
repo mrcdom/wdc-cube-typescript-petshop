@@ -1,16 +1,16 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/schedule/new` (Novo agendamento): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/schedule/new` (Novo agendamento): the place and the names it reads and writes.
  */
 import { readId, readIds, readIsoDate, readIsoDateTime, readStep, writeList } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { ScheduleKeys } from '../schedule.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'an';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Passo. */
   step: `${PREFIX}a`,
@@ -31,7 +31,7 @@ const P = {
 /** Passos do assistente: tutor, pet, serviços, horário, confirmação. */
 export const NEW_VISIT_STEPS = 5;
 
-/** Keys de `/store/schedule/new`. */
+/** Keys of `/store/schedule/new`. */
 export class ScheduleNewKeys extends ScheduleKeys {
   static override readonly place = ScheduleKeys.place.child('new', async (app: RootPresenter) => {
     const { ScheduleNewPresenter } = await import('./schedule-new.presenter');
@@ -56,7 +56,7 @@ export class ScheduleNewKeys extends ScheduleKeys {
     this._intent.setParameter(P.customer, value);
   }
 
-  /** Pet: id positivo, ou `undefined`. */
+  /** Pet: positive id, or `undefined`. */
   get pet(): number | undefined {
     return readId(this._intent.getParameterAsString(P.pet));
   }

@@ -18,7 +18,7 @@ import { CashWithdrawalScope, MOVEMENT_KINDS, MOVEMENT_NOTE_MAX } from './cash-w
 
 /** Diálogo de sangria ou suprimento. */
 export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWithdrawalScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private shell?: RestrictedPresenter;
   /** A unidade do caixa à mostra: o diálogo é do caixa dela. */
@@ -28,7 +28,7 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
   private register: CashSummary | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CashWithdrawalScope()),
@@ -36,8 +36,8 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }

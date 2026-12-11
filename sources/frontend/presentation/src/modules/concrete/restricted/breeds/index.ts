@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `breeds` (subcaminho do pacote).
+ * Public surface of the `breeds` area (package subpath).
  */
 export type { BreedRow, SpeciesRow } from 'petshop-shared-api';
 export type { Taxonomy } from './breeds.presenter';

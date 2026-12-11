@@ -23,7 +23,7 @@ export interface TourPage {
 /** Diálogo boas-vindas (sobre a tela atual). */
 @Observable
 export class TourScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('tour.title');
   @observe() pages: readonly TourPage[] = [];
   /** Página (do endereço), a partir de 1. */

@@ -22,7 +22,7 @@ export class ServicesScope extends Scope {
   @observe() loading = false;
   @observe() saving = false;
   @observe() error?: string;
-  /** Aviso da última gravação (fica, mesmo se um flip falhar: regra 18). */
+  /** Notice of the last save (stays, even if a flip fails: rule 18). */
   @observe({ kept: true }) notice?: string;
   /** As abas de categoria (a primeira é "Todos"). */
   @observe() tabs: CategoryTab[] = [{ id: undefined, label: t('services.all'), color: '#0f766e' }];

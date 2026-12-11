@@ -66,7 +66,7 @@ export class CustomerHistoryTabPresenter
   private loadedFor: number | undefined;
 
   constructor(owner: CustomerDetailPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new CustomerHistoryTabScope()),
@@ -91,7 +91,7 @@ export class CustomerHistoryTabPresenter
   }
 
   publishParameters(_keys: CustomerDetailKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showCustomer(_row: CustomerRow): void {

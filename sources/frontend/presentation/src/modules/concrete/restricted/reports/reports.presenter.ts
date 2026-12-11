@@ -29,11 +29,11 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
   private readonly unit = Scope.property(this.scope, 0);
   /** O dia de hoje: os períodos contam a partir dele. */
   private readonly day = Scope.property(this.scope, '');
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ReportsScope()),
@@ -42,7 +42,7 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ReportsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     const shell = keys.owner;
     if (!shell || !(await shell.allowEntry('reports', intent))) return false;
 
@@ -51,10 +51,10 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
       this.scope.periodPicker = this.picker.scope;
       this.scope.tabs = tabOptions();
       this.scope.onSelectTab = this.action(this.onSelectTab);
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
-    this.day(Clock.INSTANCE.today()); // relido a cada passada: depois da meia-noite, a próxima viagem recarrega
+    this.day(Clock.INSTANCE.today()); // reread on every pass: after midnight, the next trip reloads
 
     this.period(keys.period);
     this.picker.show(keys.period);
@@ -79,12 +79,12 @@ export class ReportsPresenter extends CubePresenter<RootPresenter, ReportsScope>
     super.release();
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectTab(id: string): Promise<void> {
     const tab = REPORT_TABS.find((known) => known === id);
     if (!tab || tab === this.tab()?.id) return;
-    // mesmo place: sem flip (regra 7); keys do estado, sem os parâmetros da aba que sai
+    // same place: no flip (rule 7); keys do estado, sem os parâmetros da aba que sai
     this.activate(tab, new ReportsKeys(this.app));
     this.updateHistory();
   }

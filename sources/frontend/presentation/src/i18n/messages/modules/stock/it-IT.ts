@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `stock`: it-IT. As chaves ficam sob `stock.` (ex.: `t('stock.title')`).
+ * Texts of `stock`: it-IT. The keys live under `stock.` (e.g. `t('stock.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

@@ -39,11 +39,11 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   private readonly sellersUnit = Scope.property(this.scope, 0);
   /** O dia de hoje: os períodos contam a partir dele (no diário). */
   private readonly day = Scope.property(this.scope, '');
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SalesScope()),
@@ -52,7 +52,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SalesKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await keys.owner?.allowEntry('sales', intent))) return false;
     if (initialization) {
@@ -67,11 +67,11 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
       this.scope.onOpenSale = this.action(this.onOpenSale);
       this.scope.onExportCsv = this.action(this.onExportCsv);
       this.scope.onRetry = this.action(this.onRetry);
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
     keys.salesScreen = this;
-    this.day(Clock.INSTANCE.today()); // relido a cada passada: depois da meia-noite, a próxima viagem recarrega
+    this.day(Clock.INSTANCE.today()); // reread on every pass: after midnight, the next trip reloads
     keys.parentSlot(this.scope);
 
     this.scope.period = keys.period;
@@ -109,7 +109,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     await this.reload();
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onPeriod(period: SalePeriod): Promise<void> {
     if (period === this.scope.period) return;
@@ -190,7 +190,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     await this.reload();
   }
 
-  // :: Carga
+  // :: Loading
 
   /** Filtro novo: volta à primeira página, busca e atualiza o endereço (mesmo place, regra 7). */
   private async restart(): Promise<void> {

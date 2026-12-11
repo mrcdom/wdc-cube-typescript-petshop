@@ -35,7 +35,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
   // mudado no lugar: um flip que falha devolve o mapa (regra 18). As abas são ChildPresenter: saem
   // com a ficha sem laço no release.
   private readonly tabs = Scope.property(this.scope, new Map<CustomerTab, CustomerTabPresenter>());
-  /** Ficha de pedido: só conta para cima (regra 6). */
+  /** Request ticket: only counts up (rule 6). */
   private pending = 0;
   /** De qual tutor é o cabeçalho em mãos (ou em curso). */
   private loadedFor: number | undefined;
@@ -43,7 +43,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
   private readonly row = Scope.property<CustomerRow | undefined>(this.scope, undefined);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CustomerDetailScope()),
@@ -52,7 +52,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, last: boolean): Promise<boolean> {
     const keys = new CustomerDetailKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1); numa local, porque o mesmo nome passa
+    // on every call: the level above decides the slot (rule 1); numa local, porque o mesmo nome passa
     // adiante, ao nível de baixo (keys.parentSlot = this.childSlot)
     const parentSlot = keys.parentSlot;
     if (initialization) {
@@ -134,7 +134,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     if (id !== undefined) this.showCustomer((await new CustomerGet().id(id).run(apiSession())).customer);
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectTab(tab: CustomerTab): Promise<void> {
     if (tab === this.scope.tab && !this.scope.child) return;

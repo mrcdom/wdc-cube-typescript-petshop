@@ -7,16 +7,16 @@ import { readText } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { AccountKeys } from '../account.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'rs';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Login digitado (vem do login). */
   login: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/account/forgot-password`. */
+/** Keys of `/account/forgot-password`. */
 export class ForgotPasswordKeys extends AccountKeys {
   static override readonly place = AccountKeys.place.child('forgot-password', async (app: RootPresenter) => {
     const { ForgotPasswordPresenter } = await import('./forgot-password.presenter');

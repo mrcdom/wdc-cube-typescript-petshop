@@ -1,38 +1,38 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do seletor de período (componente sem place; painel, vendas, relatórios, caixa).
+ * Scope of the period picker (component without a place; dashboard, sales, reports, cash register).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { PERIOD_LABELS, PERIODS, type Period } from './period';
 
-/** Uma opção do seletor. */
+/** A picker option. */
 export interface PeriodOption {
-  /** Código. */
+  /** Code. */
   code: Period;
-  /** Nome. */
+  /** Name. */
   label: string;
 }
 
-/** As opções, na ordem (as mesmas para todo dono), no idioma atual. */
+/** The options, in order (the same for every owner), in the current language. */
 const options = (): readonly PeriodOption[] => PERIODS.map((code) => ({ code, label: PERIOD_LABELS[code] }));
 
-/** Seletor de período. */
+/** Period picker. */
 @Observable
 export class PeriodPickerScope extends Scope {
-  /** Código do período mostrado. */
+  /** Code of the period shown. */
   @observe() period = '';
-  /** Texto do período, para leitura. */
+  /** Text of the period, for display. */
   @observe() label = '';
-  /** Título sobre a caixa (o dono decide; vazio = sem título). */
+  /** Title above the box (the owner decides; empty = no title). */
   @observe() caption = '';
-  /** Os períodos que o dono aceita (por padrão, todos). */
+  /** The periods the owner accepts (by default, all of them). */
   @observe() options: readonly PeriodOption[] = options();
 
-  /** Escolha do usuário (o código). */
+  /** The user's choice (the code). */
   onPick = Scope.ASYNC_ACTION_STRING;
 
-  /** Posição do período mostrado em `options` (o seletor trabalha por posição). */
+  /** Position of the period shown in `options` (the picker works by position). */
   get index(): number {
     return this.options.findIndex((option) => option.code === this.period);
   }

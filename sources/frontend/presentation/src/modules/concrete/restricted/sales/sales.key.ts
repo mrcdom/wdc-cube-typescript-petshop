@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/sales` (Vendas): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/sales` (Vendas): the place and the names it reads and writes.
  */
 import { PAYMENT_METHODS, readChoice, readId, readPage, readSort, writeSort, type PaymentMethod, type SortTerm } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -10,10 +10,10 @@ import { SALES_SORTABLE } from './sales-table';
 import type { SalesPresenter } from './sales.presenter';
 import { DEFAULT_SALE_PERIOD, SALE_PERIODS, type SalePeriod } from './sales.vocab';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'vd';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Período. */
   period: `${PREFIX}a`,
@@ -21,26 +21,26 @@ const P = {
   seller: `${PREFIX}b`,
   /** Forma. */
   method: `${PREFIX}c`,
-  /** Página. */
+  /** Page. */
   page: `${PREFIX}d`,
-  /** Ordem. */
+  /** Order. */
   sort: `${PREFIX}e`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A tela de vendas: o detalhe a avisa depois de mudar uma venda (`refresh`). */
   screen: `${PREFIX}f`,
 } as const;
 
-/** Keys de `/store/sales`. */
+/** Keys of `/store/sales`. */
 export class SalesKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('sales', async (app: RootPresenter) => {
     const { SalesPresenter } = await import('./sales.presenter');
     return new SalesPresenter(app);
   });
 
-  /** Período: escolha fechada; o padrão fica fora do endereço. */
+  /** Period: closed choice; the default stays out of the address. */
   get period(): SalePeriod {
     return readChoice(this._intent.getParameterAsString(P.period), SALE_PERIODS) ?? DEFAULT_SALE_PERIOD;
   }
@@ -67,7 +67,7 @@ export class SalesKeys extends RestrictedKeys {
     this._intent.setParameter(P.method, value);
   }
 
-  /** Página: a partir de 1, com teto; o padrão (1) fica fora do endereço. */
+  /** Page: from 1, with a ceiling; the default (1) stays out of the address. */
   get page(): number {
     return readPage(this._intent.getParameterAsString(P.page));
   }

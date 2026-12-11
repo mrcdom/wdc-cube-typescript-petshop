@@ -38,11 +38,11 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   private readonly api = new ScheduleData();
   /** Dados em mãos, mudados só por entregas e ações. */
   private data: ScheduleLoaded | undefined;
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ScheduleScope()),
@@ -51,7 +51,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ScheduleKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await this.shell?.allowEntry('schedule', intent))) return false;
     keys.screen = this;
@@ -66,7 +66,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
       this.scope.onRefresh = this.action(this.onRefresh);
       this.scope.onToggleReminders = this.action(this.onToggleReminders);
       const profile = this.app.session?.user.profile;
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
       this.scope.canCreate = !!profile && BOOKERS.includes(profile);
       this.scope.canFilterProfessional = profile !== 'groomer';
@@ -102,7 +102,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     this.startLoad(this.queryOf());
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onPickDate(iso: string): Promise<void> {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
@@ -171,7 +171,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     this.ensureLoaded();
   }
 
-  // :: Carga
+  // :: Loading
 
   private queryOf(): ScheduleQuery {
     const s = this.scope;
@@ -229,7 +229,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   }
 
   private newColumn(identity: string): ScheduleColumnScope {
-    // objeto novo: fora do diário (NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the journal (NEW_SCOPE_NOTE in modules/links.ts)
     const column = untracked(() => new ScheduleColumnScope());
     column.identity = identity;
     column.onDropVisit = this.action(async (id: number, minute: number) => this.move(id, column.day, minute, column.professionalId));

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `breeds`: pt-BR (base). As chaves ficam sob `breeds.` (ex.: `t('breeds.title')`).
+ * Texts of `breeds`: pt-BR (base). The keys live under `breeds.` (e.g. `t('breeds.title')`).
  */
 export const pt = {
   title: 'Raças',

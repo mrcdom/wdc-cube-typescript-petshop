@@ -1,7 +1,7 @@
 /*
- * Agenda: o diálogo do atendimento (aberto do cartão ou por link colado), avançar a situação e gravar
- * observações, e trocar de atendimento pelo endereço.
- * O servidor é substituído nas ações da agenda (`mockAction`, ver `serve`).
+ * Schedule: the visit dialog (opened from the card or by pasted link), advancing the status and saving
+ * notes, and switching visits through the address.
+ * The server is replaced in the schedule actions (`mockAction`, see `serve`).
  */
 import { ScheduleScope, ScheduleVisitScope, type VisitRow } from 'petshop-frontend-presentation/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,8 +25,8 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-describe('atendimento (diálogo)', () => {
-  it('do cartão: abre com a linha em mãos e fecha sem recarregar a agenda (regra 17)', async () => {
+describe('visit (dialog)', () => {
+  it('from the card: opens with the row at hand and closes without reloading the schedule (rule 17)', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const loads = server.list.mock.calls.length;
@@ -47,7 +47,7 @@ describe('atendimento (diálogo)', () => {
     h.release();
   });
 
-  it('link colado: busca pelo id; inexistente mostra a falha; sem id volta à agenda', async () => {
+  it('pasted link: fetches by id; a nonexistent one shows the failure; no id goes back to the schedule', async () => {
     let h = await startPetshop(`/store/schedule/visit?aga=${DAY}&ata=2`, { session: sessionOf() });
     expect(server.get).toHaveBeenCalledWith(2);
     expect((h.scope.dialog as ScheduleVisitScope).petName).toBe('Pet 2');
@@ -63,7 +63,7 @@ describe('atendimento (diálogo)', () => {
     h.release();
   });
 
-  it('avançar a situação e gravar observações avisam a agenda', async () => {
+  it('advancing the status and saving notes notify the schedule', async () => {
     const h = await startPetshop(`/store/schedule/visit?aga=${DAY}&ata=1`, { session: sessionOf() });
     const dialog = h.scope.dialog as ScheduleVisitScope;
     const loads = server.list.mock.calls.length;
@@ -91,13 +91,13 @@ describe('atendimento (diálogo)', () => {
   });
 });
 
-describe('atendimento: outro pelo endereço', () => {
-  it('o rascunho das observações não passa a outro atendimento; o mesmo pet mostra o atendimento certo', async () => {
+describe('visit: another one through the address', () => {
+  it('the notes draft does not pass to another visit; the same pet shows the right visit', async () => {
     visits.push(visit(5, `${DAY}T16:00`, `${DAY}T17:00`, 11, { petId: 101, notes: 'Do 5.' }));
     const h = await startPetshop(`/store/schedule/visit?aga=${DAY}&ata=1`, { session: sessionOf() });
     const dialog = h.scope.dialog as ScheduleVisitScope;
     dialog.onSyncNotes('Rascunho do 1.');
-    // o 5 é do mesmo pet do 1 e está na agenda: aparece já, sem esperar a carga
+    // visit 5 is for the same pet as 1 and is in the schedule: it shows right away, without waiting for the load
     const get = holdCalls(server.api, 'get');
     h.history.navigate(`/store/schedule/visit?aga=${DAY}&ata=5`);
     await h.settle();

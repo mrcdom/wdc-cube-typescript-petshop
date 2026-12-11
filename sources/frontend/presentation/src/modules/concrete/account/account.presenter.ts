@@ -12,7 +12,7 @@ import { SignInKeys } from './sign-in/sign-in.key';
 /** Conceito da conta. */
 export class AccountPresenter extends CubePresenter<RootPresenter, AccountScope> {
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new AccountScope()),

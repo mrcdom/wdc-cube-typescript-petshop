@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `services`: en-US. As chaves ficam sob `services.` (ex.: `t('services.title')`).
+ * Texts of `services`: en-US. The keys live under `services.` (e.g. `t('services.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

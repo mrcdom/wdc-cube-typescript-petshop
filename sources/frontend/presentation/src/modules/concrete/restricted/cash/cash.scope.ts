@@ -38,7 +38,7 @@ export class CashScope extends Scope {
   @observe() status: CashStatus = 'no_register';
   /** Id do caixa do dia (0 sem caixa). */
   @observe() registerId = 0;
-  /** Centavos. */
+  /** Cents. */
   @observe() opening = 0;
   @observe() cashSales = 0;
   @observe() supplies = 0;

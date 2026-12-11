@@ -25,13 +25,13 @@ export class CustomerPetsTabPresenter
   extends ChildPresenter<CustomerDetailPresenter, CustomerPetsTabScope>
   implements CustomerTabPresenter<CustomerPetsTabScope>
 {
-  /** Ficha de pedido: só conta para cima (regra 6). */
+  /** Request ticket: only counts up (rule 6). */
   private pending = 0;
   /** De qual tutor são os cartões em mãos (ou em curso). */
   private loadedFor: number | undefined;
 
   constructor(owner: CustomerDetailPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new CustomerPetsTabScope()),
@@ -58,7 +58,7 @@ export class CustomerPetsTabPresenter
   }
 
   publishParameters(_keys: CustomerDetailKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showCustomer(_row: CustomerRow): void {

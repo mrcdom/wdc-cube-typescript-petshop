@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Dados e dublês dos testes das Configurações: o localStorage, a unidade, os usuários e a partida com as
- * ações respondidas.
+ * Data and test doubles of the Settings tests: localStorage, the unit, the users and the start with the
+ * actions answered.
  */
 import {
   DemoConfigGet,
@@ -20,7 +20,7 @@ import type { Unit, User } from 'petshop-frontend-presentation/domain';
 import { SettingsScope } from 'petshop-frontend-presentation/settings';
 import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 
-/** Dublê do localStorage (o teste roda sem DOM). */
+/** Test double for localStorage (the test runs with no DOM). */
 export function memoryStorage(): Storage {
   const data = new Map<string, string>();
   return {

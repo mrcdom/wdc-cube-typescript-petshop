@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/suppliers/detail` (Ficha do fornecedor): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/suppliers/detail` (Ficha do fornecedor): the place and the names it reads and writes.
  * Sem fornecedor, a ficha é de inclusão.
  */
 import { readId } from '../../../../../domain/index';
@@ -9,22 +9,22 @@ import type { RootPresenter } from '../../../../root.presenter';
 import { SuppliersKeys } from '../suppliers.key';
 import type { SupplierDetailPresenter } from './supplier-detail.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'ff';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Fornecedor. */
   supplier: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A ficha: o diálogo de pedido a avisa depois de gravar (`refreshOrders`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/suppliers/detail`. */
+/** Keys of `/store/suppliers/detail`. */
 export class SupplierDetailKeys extends SuppliersKeys {
   static override readonly place = SuppliersKeys.place.child('detail', async (app: RootPresenter) => {
     const { SupplierDetailPresenter } = await import('./supplier-detail.presenter');

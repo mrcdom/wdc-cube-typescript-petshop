@@ -40,11 +40,11 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
   /** De qual pet é a ficha (`new` no cadastro); `null` antes da primeira viagem. */
   private readonly shownFor = Scope.property<number | 'new' | null>(this.scope, null);
   private readonly context = Scope.property<MountContext>(this.scope, { customerId: undefined, host: undefined });
-  /** Ficha de pedido: só conta para cima (regra 6). */
+  /** Request ticket: only counts up (rule 6). */
   private pending = 0;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new PetRecordScope()),
@@ -155,7 +155,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     await this.reload();
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectTab(tab: PetRecordTab): Promise<void> {
     if (this.scope.isNew || tab === this.scope.recordTab) return;

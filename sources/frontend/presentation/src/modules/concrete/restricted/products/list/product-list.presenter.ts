@@ -35,7 +35,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   private lastPage: Page<ProductRow> | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ProductListScope()),
@@ -165,7 +165,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   }
 
   protected async onOpen(id: number): Promise<void> {
-    const keys = new ProductDetailKeys(this.app); // do estado: a lista volta filtrada
+    const keys = new ProductDetailKeys(this.app); // from the state: the list comes back filtered
     keys.product = id;
     const row = this.lastPage?.items.find((item) => item.id === id);
     if (row) keys.row = row; // atributo: dado em mãos, não vai ao endereço

@@ -1,22 +1,22 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/settings/user` (Usuário): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/settings/user` (Usuário): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { SettingsKeys } from '../settings.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'us';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Usuário. */
   user: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/store/settings/user`. */
+/** Keys of `/store/settings/user`. */
 export class SettingsUserKeys extends SettingsKeys {
   static override readonly place = SettingsKeys.place.child('user', async (app: RootPresenter) => {
     const { SettingsUserPresenter } = await import('./settings-user.presenter');

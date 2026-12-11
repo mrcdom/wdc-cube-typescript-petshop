@@ -16,7 +16,7 @@ export interface UnitCheck {
 /** Diálogo usuário (`/store/settings/user`). */
 @Observable
 export class SettingsUserScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('settings.user.titleNew');
   /** Usuário (do endereço; vazio: novo). */
   @observe() user?: number;

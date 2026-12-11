@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `customers`: pt-BR (base). As chaves ficam sob `customers.` (ex.: `t('customers.title')`).
+ * Texts of `customers`: pt-BR (base). The keys live under `customers.` (e.g. `t('customers.title')`).
  */
 export const pt = {
   title: 'Tutores',

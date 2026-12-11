@@ -70,7 +70,7 @@ export class ScheduleCardScope extends DashCardScope {
 export interface DailyRevenue {
   /** Data ISO. */
   date: string;
-  /** Centavos. */
+  /** Cents. */
   revenue: number;
   /** Vendas no dia. */
   count: number;
@@ -114,9 +114,9 @@ export class SalesCardScope extends DashCardScope {
 /** Meta do mês. */
 @Observable
 export class GoalCardScope extends DashCardScope {
-  /** Centavos. */
+  /** Cents. */
   @observe() monthly = 0;
-  /** Centavos. */
+  /** Cents. */
   @observe() achieved = 0;
 
   /** Fração atingida (0 a 1, pode passar de 1). */
@@ -167,7 +167,7 @@ export interface TopProduct {
   id: number;
   name: string;
   quantity: number;
-  /** Centavos. */
+  /** Cents. */
   revenue: number;
   /** Nome curto (as três primeiras palavras), para a nuvem. */
   shortName: string;

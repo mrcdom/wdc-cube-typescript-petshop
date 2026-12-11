@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `tour`: pt-BR (base). As chaves ficam sob `tour.` (ex.: `t('tour.title')`).
+ * Texts of `tour`: pt-BR (base). The keys live under `tour.` (e.g. `t('tour.title')`).
  */
 export const pt = {
   title: 'Boas-vindas à Patas & Cia',

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `stock` (subcaminho do pacote).
+ * Public surface of the `stock` area (package subpath).
  */
 export type { StockRow } from './stock.types';
 export { StockKeys, STOCK_GROUPINGS, type StockGrouping } from './stock.key';

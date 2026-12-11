@@ -14,7 +14,7 @@ import { paymentMethodOptions, SALE_PERIOD_LABELS, type SalePeriod } from './sal
 export interface SellerOption {
   /** Id do usuário. */
   id: number;
-  /** Nome. */
+  /** Name. */
   label: string;
 }
 
@@ -67,7 +67,7 @@ export class SalesScope extends Scope {
   onExportCsv = Scope.ASYNC_ACTION;
   onRetry = Scope.ASYNC_ACTION;
 
-  /** Linhas por página. */
+  /** Rows per page. */
   get pageSize(): number {
     return SALES_PAGE_SIZE;
   }

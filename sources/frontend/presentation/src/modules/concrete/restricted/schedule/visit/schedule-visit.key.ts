@@ -1,29 +1,29 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/schedule/visit` (Atendimento): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/schedule/visit` (Atendimento): the place and the names it reads and writes.
  */
 import { readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { VisitRow } from '../schedule-query';
 import { ScheduleKeys } from '../schedule.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'at';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Atendimento. */
   visit: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** O atendimento já em mãos (o cartão clicado); de um link colado, o diálogo busca pelo id. */
   row: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/schedule/visit`. */
+/** Keys of `/store/schedule/visit`. */
 export class ScheduleVisitKeys extends ScheduleKeys {
   static override readonly place = ScheduleKeys.place.child('visit', async (app: RootPresenter) => {
     const { ScheduleVisitPresenter } = await import('./schedule-visit.presenter');

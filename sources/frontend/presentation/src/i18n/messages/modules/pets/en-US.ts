@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `pets` (lista de pets e a ficha do pet, com o prontuário): en-US. As chaves
- * ficam sob `pets.` (ex.: `t('pets.title')`).
+ * Texts of `pets` (pet list and the pet record, with the medical notes): en-US. The keys
+ * live under `pets.` (e.g. `t('pets.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

@@ -8,16 +8,16 @@ import { readNext } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { AccountKeys } from '../account.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'en';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Para onde ir depois de entrar: a intenção recusada pela guarda. */
   next: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/account/sign-in`. */
+/** Keys of `/account/sign-in`. */
 export class SignInKeys extends AccountKeys {
   static override readonly place = AccountKeys.place.child('sign-in', async (app: RootPresenter) => {
     const { SignInPresenter } = await import('./sign-in.presenter');

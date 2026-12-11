@@ -27,7 +27,7 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
   private readonly unit = Scope.property(this.scope, 0);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SettingsScope()),
@@ -41,7 +41,7 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SettingsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     const shell = keys.owner;
     this.shell = shell;
     if (!shell || !(await shell.allowEntry('settings', intent))) return false;
@@ -89,7 +89,7 @@ export class SettingsPresenter extends CubePresenter<RootPresenter, SettingsScop
     const section = SETTINGS_SECTIONS.find((known) => known === id);
     if (!section || section === this.scope.section) return;
     this.activate(section);
-    this.updateHistory(); // mesmo place: sem flip (regra 7)
+    this.updateHistory(); // same place: no flip (rule 7)
   }
 
   /** Cria a seção na primeira visita (todas ficam vivas) e a ativa. */

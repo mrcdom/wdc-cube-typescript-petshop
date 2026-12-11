@@ -23,7 +23,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
   private loadedFor: string | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SupplierListScope()),
@@ -32,7 +32,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new SupplierListKeys(this.app, intent);
-    // em toda chamada: quem decide o dono (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the owner (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
     if (initialization) {
       const scope = this.scope;
@@ -62,7 +62,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
   private go(where: SuppliersWhere): void {
     this.concept!.moveTo(where);
     this.show(where);
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
     this.reload();
   }
 

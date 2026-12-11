@@ -22,7 +22,7 @@ import { PosPaymentScope } from './pos-payment.scope';
 
 /** Diálogo de pagamento. */
 export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPaymentScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private posScreen?: PosPresenter;
   private pending = 0;
@@ -30,7 +30,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
   private readonly loadedSale = Scope.property(this.scope, 0);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new PosPaymentScope()),
@@ -38,8 +38,8 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
@@ -78,7 +78,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     this.scope.method = method;
     this.scope.installments = 1;
     this.scope.error = '';
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   protected async onSelectInstallments(index: number): Promise<void> {

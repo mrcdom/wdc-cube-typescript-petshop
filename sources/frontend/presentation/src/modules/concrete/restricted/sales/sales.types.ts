@@ -20,9 +20,9 @@ export interface SalesQuery {
   method?: PaymentMethod | undefined;
   /** Página, a partir de 0. */
   page: number;
-  /** Linhas por página. */
+  /** Rows per page. */
   size: number;
-  /** Ordem. */
+  /** Order. */
   sort: readonly SortTerm[];
 }
 

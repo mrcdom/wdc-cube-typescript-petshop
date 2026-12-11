@@ -87,11 +87,11 @@ describe('dashboard', () => {
       'Mais vendidos',
       'Alertas de estoque',
     ]);
-    const agenda = dash.cards[0] as ScheduleCardScope;
-    expect(agenda.loading).toBe(false);
-    expect(agenda.occupancyPercent).toBe(72);
-    expect(agenda.next[0]!.when).toBe('15:30');
-    expect(agenda.next[0]!.services).toBe('Banho + Tosa');
+    const scheduleCard = dash.cards[0] as ScheduleCardScope;
+    expect(scheduleCard.loading).toBe(false);
+    expect(scheduleCard.occupancyPercent).toBe(72);
+    expect(scheduleCard.next[0]!.when).toBe('15:30');
+    expect(scheduleCard.next[0]!.services).toBe('Banho + Tosa');
     const sales = dash.cards[1] as SalesCardScope;
     expect(sales.revenueLabel).toMatch(/1\.234,56/);
     expect(sales.daily.map((day) => day.label)).toEqual(['03/12', '04/12']);

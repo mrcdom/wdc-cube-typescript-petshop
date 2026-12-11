@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `schedule`: en-US. As chaves ficam sob `schedule.` (ex.: `t('schedule.title')`).
+ * Texts of `schedule`: en-US. The keys live under `schedule.` (e.g. `t('schedule.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

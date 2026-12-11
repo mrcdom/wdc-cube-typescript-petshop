@@ -17,7 +17,7 @@ export interface SaleItemLine {
   readonly name: string;
   readonly kindLabel: string;
   readonly quantity: number;
-  /** Centavos. */
+  /** Cents. */
   readonly price: number;
   readonly priceLabel: string;
   /** Desconto em centavos. */
@@ -25,7 +25,7 @@ export interface SaleItemLine {
   /** Desconto em reais (o campo editável da grade trabalha em reais). */
   readonly discountAmount: number;
   readonly discountLabel: string;
-  /** Centavos. */
+  /** Cents. */
   readonly subtotal: number;
   readonly subtotalLabel: string;
 }

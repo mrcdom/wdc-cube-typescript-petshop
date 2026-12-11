@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seletor de produto na forma mínima (padrão 9.4): o escolhido é estado do dono, que o mostra com
- * `show`. A busca é sob demanda, no servidor, com ficha de pedido (regra 6): a resposta de um texto
- * antigo fica quieta, e a que vale chega por `deliver` (regra 19). O dono pode restringir a busca (só ativos, só de um fornecedor).
+ * Product picker in the minimal shape (pattern 9.4): the chosen one is the owner's state, which shows it with
+ * `show`. The search is on demand, on the server, with a request ticket (rule 6): the response to an old
+ * text stays quiet, and the one that counts arrives through `deliver` (rule 19). The owner can restrict the search (active only, from one supplier only).
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { formatMoney } from '../../domain/index';
@@ -14,38 +14,38 @@ import type { ProductRow } from '../../modules/concrete/restricted/products/prod
 import type { OwnerHandler } from '../owner-handler';
 import { ProductPickerScope } from './product-picker.scope';
 
-/** Restrições da busca, lidas a cada busca (o dono pode mudá-las). */
+/** Search restrictions, read on every search (the owner can change them). */
 export interface ProductPickerFilter {
-  /** Só os produtos deste fornecedor. */
+  /** Only this supplier's products. */
   supplierId?: number | undefined;
-  /** Unidade cujo estoque aparece na opção. */
+  /** Unit whose stock shows in the option. */
   unitId?: number | undefined;
-  /** Inclui inativos (padrão: só ativos). */
+  /** Includes inactive ones (default: active only). */
   includeInactive?: boolean;
 }
 
-/** Quantas opções uma busca traz. */
+/** How many options a search brings. */
 export const PICKER_PAGE_SIZE = 25;
 
-/** Texto de uma opção. */
+/** Text of an option. */
 export function productOptionLabel(row: ProductRow): string {
   return t('components.productPicker.option', { sku: row.sku, name: row.name, price: formatMoney(row.price), stock: String(row.stock) });
 }
 
-/** Seletor de produto. */
+/** Product picker. */
 export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductPickerScope> {
   #pending = 0;
   readonly #rows = new Map<number, ProductRow>();
   readonly #filter: () => ProductPickerFilter;
 
   /**
-   * @param owner - Quem hospeda: o seletor redesenha no ciclo dele e é liberado com ele.
-   * @param onChange - Avisado quando o usuário escolhe um produto (o dono decide e chama `show`). Roda na
-   *   ação do seletor (`OwnerHandler`).
-   * @param filter - Restrições da busca.
+   * @param owner - The host: the picker redraws in its cycle and is released with it.
+   * @param onChange - Notified when the user picks a product (the owner decides and calls `show`). Runs in the
+   *   picker's action (`OwnerHandler`).
+   * @param filter - Search restrictions.
    */
   constructor(owner: IChildOwner, onChange: OwnerHandler<[number]>, filter: () => ProductPickerFilter = () => ({})) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new ProductPickerScope()),
@@ -56,7 +56,7 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
     this.scope.onPick = this.action((id: number) => onChange(id));
   }
 
-  /** Mostra o escolhido; o mesmo valor não muda nada. */
+  /** Shows the chosen one; the same value changes nothing. */
   show(selectedId: number | undefined, label?: string): void {
     if (this.scope.selectedId !== selectedId) this.scope.selectedId = selectedId;
     const text =
@@ -64,20 +64,20 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
     if (this.scope.selectedLabel !== text) this.scope.selectedLabel = text;
   }
 
-  /** A linha de um produto achado numa busca (preço, estoque), se houver. */
+  /** The row of a product found in a search (price, stock), if any. */
   rowOf(id: number): ProductRow | undefined {
     return this.#rows.get(id);
   }
 
-  /** Liga ou desliga o campo. */
+  /** Turns the field on or off. */
   setEnabled(enabled: boolean): void {
     if (this.scope.enabled !== enabled) this.scope.enabled = enabled;
   }
 
   /**
-   * Busca no servidor; a resposta mais nova vence. Chamada pela view (o combo pede os itens), fora de
-   * ação e de flip: o "buscando" vai por `untracked` (transitório, fora da identidade), e a resposta
-   * chega por `deliver`, na vez dela, e é descartada se o seletor já saiu (regra 19).
+   * Searches the server; the newest response wins. Called by the view (the combo asks for the items), outside
+   * an action and a flip: the "searching" goes through `untracked` (transient, outside the identity), and the response
+   * arrives through `deliver`, on its turn, and is discarded if the picker has already left (rule 19).
    */
   async search(text: string): Promise<void> {
     const token = ++this.#pending;
@@ -97,7 +97,7 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
     await this.deliver(
       answer,
       (page) => {
-        if (token !== this.#pending) return; // perdeu a corrida: fica quieta
+        if (token !== this.#pending) return; // lost the race: stays quiet
         for (const row of page.items) this.#rows.set(row.id, row);
         this.scope.options = page.items.map((row) => ({ id: row.id, label: productOptionLabel(row) }));
         this.scope.total = page.total;
@@ -106,7 +106,7 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
       (caught) => {
         if (token !== this.#pending) return;
         this.scope.loading = false;
-        throw caught; // relatada pelo dono (`unexpected`)
+        throw caught; // reported by the owner (`unexpected`)
       },
     );
   }

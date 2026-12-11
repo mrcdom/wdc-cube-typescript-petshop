@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Componentes: presenters SEM place, hospedados por várias telas (forma mínima, padrão 9.4).
+ * Components: presenters WITHOUT a place, hosted by several screens (minimal shape, pattern 9.4).
  */
 export * from './address-form/index';
 export type { OwnerHandler } from './owner-handler';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/campaigns` (Campanhas): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/campaigns` (Campanhas): the place and the names it reads and writes.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -9,22 +9,22 @@ import { RestrictedKeys } from '../restricted.key';
 import { CAMPAIGN_STATUSES, type CampaignStatus } from 'petshop-shared-api';
 import type { CampaignsPresenter } from './campaigns.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cm';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Filtro por situação (sem ele, todas). */
   status: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A tela da lista: o editor a avisa depois de gravar (`refresh`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/campaigns`. */
+/** Keys of `/store/campaigns`. */
 export class CampaignsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('campaigns', async (app: RootPresenter) => {
     const { CampaignsPresenter } = await import('./campaigns.presenter');

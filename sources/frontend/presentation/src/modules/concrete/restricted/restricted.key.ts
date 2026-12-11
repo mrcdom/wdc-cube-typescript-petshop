@@ -9,10 +9,10 @@ import { RootKeys } from '../../root.key';
 import type { RestrictedPresenter } from './restricted.presenter';
 import { TOUR_PAGE_COUNT } from './tour/tour.scope';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'lj';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Unidade em que se trabalha (validada contra as unidades da sessão pelo presenter). */
   unit: `${PREFIX}a`,
@@ -20,13 +20,13 @@ const P = {
   tour: `${PREFIX}c`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A casca (guarda): as telas de dentro a acham por aqui para `allowEntry`. */
   owner: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store`. */
+/** Keys of `/store`. */
 export class RestrictedKeys extends RootKeys {
   static override readonly place = RootKeys.place.child('store', async (app: RootPresenter) => {
     const { RestrictedPresenter } = await import('./restricted.presenter');

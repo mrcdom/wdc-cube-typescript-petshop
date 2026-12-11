@@ -8,16 +8,16 @@ import type { RootPresenter } from '../../../../root.presenter';
 import { ProductsKeys } from '../products.key';
 import type { ProductListPresenter } from './product-list.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pa';
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A lista: o diálogo de importação a avisa quando muda o catálogo (`refresh`). */
   list: `${PREFIX}a`,
 } as const;
 
-/** Keys de `/store/products/list`. */
+/** Keys of `/store/products/list`. */
 export class ProductListKeys extends ProductsKeys {
   static override readonly place = ProductsKeys.place.child('list', async (app: RootPresenter) => {
     const { ProductListPresenter } = await import('./product-list.presenter');

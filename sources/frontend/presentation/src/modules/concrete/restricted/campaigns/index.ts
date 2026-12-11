@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `campaigns` (subcaminho do pacote).
+ * Public surface of the `campaigns` area (package subpath).
  */
 export { AUDIENCE_SITUATIONS, AUDIENCE_SPECIES, describeAudience, parseAudience, writeAudience, type Audience } from './audience';
 export { CAMPAIGN_STATUSES, type CampaignStatus, type CampaignSummary } from 'petshop-shared-api';

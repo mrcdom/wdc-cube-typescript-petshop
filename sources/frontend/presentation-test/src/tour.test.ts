@@ -1,5 +1,5 @@
 /*
- * O tour.
+ * The tour.
  */
 import { TourScope } from 'petshop-frontend-presentation/tour';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe('tour', () => {
-  it('página no endereço (parâmetro da casca); avançar sem flip', async () => {
+  it('page in the address (a shell parameter); advancing without a flip', async () => {
     const h = await startPetshop('/store/dashboard?ljc=5', { session: sessionOf('manager') });
     const tour = h.scope.dialog as TourScope;
     expect(tour.page).toBe(5);

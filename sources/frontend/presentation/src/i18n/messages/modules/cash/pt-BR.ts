@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `cash`: pt-BR (base). As chaves ficam sob `cash.` (ex.: `t('cash.title')`).
+ * Texts of `cash`: pt-BR (base). The keys live under `cash.` (e.g. `t('cash.title')`).
  */
 export const pt = {
   noDifference: 'sem diferença',

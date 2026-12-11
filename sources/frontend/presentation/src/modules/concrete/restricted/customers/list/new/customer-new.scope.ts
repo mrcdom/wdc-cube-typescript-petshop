@@ -10,7 +10,7 @@ import type { CustomerFormScope } from '../../customer-form.scope';
 /** Diálogo novo tutor (`/store/customers/list/new`). */
 @Observable
 export class CustomerNewScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('customers.list.new');
   /** O formulário. */
   @observe() form?: CustomerFormScope;

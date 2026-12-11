@@ -29,7 +29,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
   private nextKey = 1;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SupplierDetailScope()),

@@ -1,19 +1,19 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Vocabulário dos períodos (o mesmo da API: `periodo=today|7d|30d|mes|90d|6m`). O dono do período (painel,
- * relatórios, vendas, caixa) o lê do endereço com `readPeriod` e o mostra no seletor.
+ * Vocabulary of the periods (the same as the API's: `period=today|7d|30d|month|90d|6m`). The owner of the period (dashboard,
+ * reports, sales, cash register) reads it from the address with `readPeriod` and shows it in the picker.
  */
 import { readChoice } from '../../domain/index';
 import { t } from '../../i18n/i18n';
 
-/** Códigos de período, na ordem do seletor. */
+/** Period codes, in the picker's order. */
 export const PERIODS = ['today', '7d', '30d', 'month', '90d', '6m'] as const;
 
-/** Período. */
+/** Period. */
 export type Period = (typeof PERIODS)[number];
 
-/** Nome de cada período, para leitura. */
+/** Name of each period, for display. */
 export const PERIOD_LABELS: Record<Period, string> = {
   get today() {
     return t('components.period.today');
@@ -35,12 +35,12 @@ export const PERIOD_LABELS: Record<Period, string> = {
   },
 };
 
-/** Período do endereço (escolha fechada), ou `undefined` (o dono usa o seu padrão). */
+/** Period from the address (closed choice), or `undefined` (the owner uses its default). */
 export function readPeriod(raw: string | undefined): Period | undefined {
   return readChoice(raw, PERIODS);
 }
 
-/** O período é um dos conhecidos? */
+/** Is the period one of the known ones? */
 export function isPeriod(value: string): value is Period {
   return (PERIODS as readonly string[]).includes(value);
 }

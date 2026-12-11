@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `sales` (subcaminho do pacote).
+ * Public surface of the `sales` area (package subpath).
  */
 export { SalesKeys } from './sales.key';
 export { SalesPresenter } from './sales.presenter';

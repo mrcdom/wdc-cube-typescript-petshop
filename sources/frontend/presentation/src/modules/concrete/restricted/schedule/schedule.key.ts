@@ -1,29 +1,29 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/schedule` (Agenda): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/schedule` (Agenda): the place and the names it reads and writes.
  */
 import { readChoice, readId, readIsoDate } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import type { SchedulePresenter } from './schedule.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'ag';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Data. */
   date: `${PREFIX}a`,
-  /** Visão. */
+  /** View. */
   view: `${PREFIX}b`,
   /** Profissional. */
   professional: `${PREFIX}c`,
-  /** Tipo. */
+  /** Kind. */
   kind: `${PREFIX}d`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A tela da agenda: os diálogos filhos a avisam (`refresh`) depois de mudar os dados. */
   screen: `${PREFIX}e`,
@@ -38,10 +38,10 @@ export const SCHEDULE_KINDS = ['bath', 'grooming', 'bath_grooming', 'beauty_care
 /** Tipo de atendimento (categoria do serviço). */
 export type ScheduleKind = (typeof SCHEDULE_KINDS)[number];
 
-/** Visão. */
+/** View. */
 export type ScheduleViewMode = (typeof SCHEDULE_VIEWS)[number];
 
-/** Keys de `/store/schedule`. */
+/** Keys of `/store/schedule`. */
 export class ScheduleKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('schedule', async (app: RootPresenter) => {
     const { SchedulePresenter } = await import('./schedule.presenter');

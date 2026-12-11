@@ -13,7 +13,7 @@ import type { DashCardScope } from './card.scope';
 export interface CardOption {
   /** Id do cartão. */
   id: string;
-  /** Nome. */
+  /** Name. */
   label: string;
 }
 

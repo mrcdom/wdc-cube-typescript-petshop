@@ -34,7 +34,7 @@ export function cashStatusOf(register: CashSummary | undefined): CashStatus {
 export interface MethodLine {
   readonly method: PaymentMethod;
   readonly label: string;
-  /** Centavos. */
+  /** Cents. */
   readonly amount: number;
   readonly amountLabel: string;
 }

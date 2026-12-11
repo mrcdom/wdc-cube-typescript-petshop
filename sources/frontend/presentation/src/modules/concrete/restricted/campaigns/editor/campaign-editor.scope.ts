@@ -21,7 +21,7 @@ export interface RecipientRow {
 /** Diálogo editor de campanha (`/store/campaigns/editor`). */
 @Observable
 export class CampaignEditorScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('campaigns.editor.newTitle');
   /** Campanha em edição (vazio: nova). */
   @observe() campaignId?: number;

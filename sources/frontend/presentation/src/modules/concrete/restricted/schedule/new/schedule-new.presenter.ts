@@ -23,7 +23,7 @@ import { NewVisitCache } from './schedule-new-cache';
 
 /** Diálogo novo agendamento. */
 export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleNewScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SchedulePresenter | undefined;
   private pending = 0;
@@ -35,11 +35,11 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   private readonly api = new ScheduleNewData();
   /** O que já está em mãos (marcado só na entrega). */
   private readonly cache = new NewVisitCache();
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ScheduleNewScope()),
@@ -47,8 +47,8 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     this.stopWatchingDay();
     super.release();
@@ -56,7 +56,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ScheduleNewKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1)
+    // on every call: the level above decides the slot (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.screen = keys.screen;
     const profile = this.app.session?.user.profile;
@@ -82,7 +82,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
         });
       this.scope.onSyncNotes = (text) => untracked(() => (this.scope.notes = text));
       this.scope.findCustomers = (text) => this.findCustomers(text);
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
     // "hoje" (o limite das datas) é relido a cada passada
@@ -131,7 +131,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     return date < this.scope.today ? this.scope.today : date;
   }
 
-  // :: Ações
+  // :: Actions
 
   /** Volta à agenda como ela está; cancelar não muda dados, então não avisa ninguém. */
   protected async onClose(): Promise<void> {
@@ -274,7 +274,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     return items.map(customerOptionOf);
   }
 
-  // :: Carga
+  // :: Loading
 
   /** Busca o que falta para o que está escolhido; a resposta toma a sua vez (regra 19). */
   private ensureLoaded(): void {

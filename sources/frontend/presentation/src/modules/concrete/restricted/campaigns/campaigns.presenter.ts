@@ -28,7 +28,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
   private readonly loaded = Scope.property(this.scope, '\u0000');
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CampaignsScope()),
@@ -37,7 +37,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CampaignsKeys(this.app, intent);
-    // em toda chamada: a casca vem do nível de cima (regra 1); o slot é usado direto das keys
+    // on every call: the shell comes from the level above (rule 1); the slot is used straight from the keys
     if (!(await keys.owner?.allowEntry('campaigns', intent))) return false;
     keys.screen = this; // o editor (abaixo) avisa a lista depois de gravar
 
@@ -72,7 +72,7 @@ export class CampaignsPresenter extends CubePresenter<RootPresenter, CampaignsSc
     if (status !== '' && !(CAMPAIGN_STATUSES as readonly string[]).includes(status)) return;
     if (status === this.scope.status) return;
     this.scope.status = status;
-    this.updateHistory(); // mesmo place: sem flip (regra 7)
+    this.updateHistory(); // same place: no flip (rule 7)
     this.reload();
   }
 

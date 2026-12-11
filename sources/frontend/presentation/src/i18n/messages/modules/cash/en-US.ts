@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `cash`: en-US. As chaves ficam sob `cash.` (ex.: `t('cash.title')`).
+ * Texts of `cash`: en-US. The keys live under `cash.` (e.g. `t('cash.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

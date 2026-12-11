@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `stock`: pt-BR (base). As chaves ficam sob `stock.` (ex.: `t('stock.title')`).
+ * Texts of `stock`: pt-BR (base). The keys live under `stock.` (e.g. `t('stock.title')`).
  */
 export const pt = {
   title: 'Estoque',

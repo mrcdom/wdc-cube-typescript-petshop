@@ -26,7 +26,7 @@ export interface ServiceChoice {
   name: string;
   categoryName: string;
   minutes: number;
-  /** Centavos. */
+  /** Cents. */
   price: number;
   /** "Banho tradicional · 1h · R$ 60,75". */
   label: string;

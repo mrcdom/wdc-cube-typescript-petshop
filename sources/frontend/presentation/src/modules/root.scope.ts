@@ -7,7 +7,7 @@ import { Observable, observe, Scope, type AlertSeverity } from 'wdc-cube';
 
 /** Scope publicado no slot de diálogo: tem título e sabe fechar. */
 export type IDialogScope = Scope & {
-  /** Título da janela. */
+  /** Window title. */
   title: string;
   /** Pedido de fechar (o "X" da janela). */
   onClose: () => Promise<void>;

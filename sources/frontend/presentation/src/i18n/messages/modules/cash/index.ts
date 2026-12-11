@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `cash`, um arquivo por idioma.
+ * Texts of `cash`, one file per language.
  */
 export { pt } from './pt-BR';
 export { en } from './en-US';

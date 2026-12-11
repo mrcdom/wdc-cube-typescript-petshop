@@ -40,7 +40,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   private readonly finder = new PosSearch(this, this.scope);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new PosScope()),
@@ -49,7 +49,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new PosKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await keys.owner?.allowEntry('pos', intent))) return false;
     if (initialization) {
@@ -198,7 +198,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     }
     this.scope.sale = undefined;
     this.showEmpty();
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   protected async onCheckout(): Promise<void> {

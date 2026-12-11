@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Catálogo em italiano (mesmas chaves do pt-BR).
+ * Italian catalog (same keys as pt-BR).
  */
 import * as dashboard from './modules/dashboard';
 import * as reports from './modules/reports';
@@ -100,7 +100,7 @@ export const itIT = {
     themeFamily: 'Quella del tema',
     px: '{size} px',
   },
-  // por módulo (um arquivo cada, em modules/)
+  // per module (one file each, in modules/)
   dashboard: dashboard.it,
   reports: reports.it,
   schedule: schedule.it,

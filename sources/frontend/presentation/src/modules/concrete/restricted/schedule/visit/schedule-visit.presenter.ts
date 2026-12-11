@@ -25,7 +25,7 @@ const EDITORS: readonly Profile[] = ['manager', 'receptionist', 'veterinarian', 
 
 /** Diálogo atendimento. */
 export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, ScheduleVisitScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SchedulePresenter | undefined;
   private pending = 0;
@@ -34,7 +34,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
   private users: User[] | undefined;
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ScheduleVisitScope()),
@@ -42,15 +42,15 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ScheduleVisitKeys(this.app, intent);
-    // em toda chamada: quem decide o slot é o nível de cima (regra 1)
+    // on every call: the level above decides the slot (rule 1)
     this.dialogSlot = keys.dialogSlot;
     this.screen = keys.screen;
     const id = keys.visit;
@@ -88,7 +88,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     keys.visit = this.scope.visit;
   }
 
-  // :: Ações
+  // :: Actions
 
   /** Volta à agenda como ela está (de um link colado, a agenda é o pai lógico). */
   protected async onClose(): Promise<void> {
@@ -137,7 +137,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
     this.ensureLoaded(this.scope.visit);
   }
 
-  // :: Carga
+  // :: Loading
 
   private ensureLoaded(id: number): void {
     if (this.requested === id) return;

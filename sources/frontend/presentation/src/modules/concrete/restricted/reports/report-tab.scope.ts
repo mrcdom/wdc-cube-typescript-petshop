@@ -78,7 +78,7 @@ export interface StateRow {
   id: string;
   state: string;
   customers: number;
-  /** Centavos. */
+  /** Cents. */
   revenue: number;
   revenueLabel: string;
 }

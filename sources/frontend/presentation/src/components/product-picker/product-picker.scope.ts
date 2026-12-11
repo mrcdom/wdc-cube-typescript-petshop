@@ -1,40 +1,40 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do seletor de produto (combo com itens sob demanda; estoque, PDV e pedido de compra).
+ * Scope of the product picker (combo with on-demand items; stock, POS and purchase order).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { t } from '../../i18n/i18n';
 
-/** Opção do seletor. */
+/** Picker option. */
 export interface ProductOption {
   /** Id. */
   id: number;
-  /** Texto da opção ("PC-00012 · Ração Adultos 3 kg · R$ 89,90"). */
+  /** Option text ("PC-00012 · Ração Adultos 3 kg · R$ 89,90"). */
   label: string;
 }
 
-/** Seletor de produto. */
+/** Product picker. */
 @Observable
 export class ProductPickerScope extends Scope {
-  /** Rótulo do campo. */
+  /** Field label. */
   @observe() caption = t('components.productPicker.caption');
-  /** Texto digitado (espelho da digitação). */
+  /** Typed text (mirror of the typing). */
   @observe() text = '';
-  /** Opções da última busca. */
+  /** Options of the last search. */
   @observe() options: ProductOption[] = [];
-  /** Total de produtos que atendem à última busca. */
+  /** Total of products matching the last search. */
   @observe() total = 0;
-  /** O escolhido. */
+  /** The chosen one. */
   @observe() selectedId?: number;
-  /** Texto do escolhido (o campo o mostra). */
+  /** Text of the chosen one (the field shows it). */
   @observe() selectedLabel = '';
   @observe() loading = false;
   @observe() enabled = true;
 
-  /** Espelho da digitação (sem guarda). */
+  /** Mirror of the typing (no guard). */
   onSyncText = Scope.SYNC_ACTION_STRING;
-  /** Busca os produtos do texto (preenche `options`). */
+  /** Searches the products for the text (fills `options`). */
   onSearch = Scope.ASYNC_ACTION_STRING;
   onPick = Scope.ASYNC_ACTION_NUMBER;
 }

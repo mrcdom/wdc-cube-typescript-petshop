@@ -21,7 +21,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
   private readonly uploaded: (row: PetRow) => Promise<void>;
 
   constructor(owner: PetRecordPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new PetPhotosTabScope()),
@@ -45,7 +45,7 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
   }
 
   publishParameters(_keys: PetRecordKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showPet(pet: PetRow): void {

@@ -10,7 +10,7 @@ import type { CustomerDetailScope } from '../customer-detail.scope';
 /** Diálogo excluir tutor (`/store/customers/detail/delete`). */
 @Observable
 export class CustomerDeleteScope extends Scope {
-  /** Título da janela. */
+  /** Window title. */
   @observe() title = t('customers.delete.title');
   /** Tutor (do endereço). */
   @observe() customer?: number;

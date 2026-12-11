@@ -15,7 +15,7 @@ import { ForgotPasswordScope } from './forgot-password.scope';
 /** Tela de recuperação de senha. */
 export class ForgotPasswordPresenter extends CubePresenter<RootPresenter, ForgotPasswordScope> {
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ForgotPasswordScope()),

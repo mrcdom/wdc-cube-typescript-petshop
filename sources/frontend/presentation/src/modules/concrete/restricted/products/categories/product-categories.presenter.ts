@@ -46,7 +46,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   private readonly positions = readPositions();
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new ProductCategoriesScope()),
@@ -55,7 +55,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new ProductCategoriesKeys(this.app, intent);
-    // em toda chamada: quem decide o dono (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the owner (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
     if (initialization) {
       this.bindActions();

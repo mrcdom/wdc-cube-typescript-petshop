@@ -15,7 +15,7 @@ export class CustomerEventScope extends Scope {
   @observe() kindLabel = '';
   @observe() description = '';
   @observe() statusLabel = '';
-  /** Centavos. */
+  /** Cents. */
   @observe() amount = 0;
   @observe() amountLabel = '';
 }

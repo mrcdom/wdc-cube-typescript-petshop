@@ -9,18 +9,18 @@ import type { RootPresenter } from '../../../../root.presenter';
 import { ProductsKeys } from '../products.key';
 import type { ProductRow } from '../products.types';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'pd';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Produto. */
   product: `${PREFIX}a`,
-  /** Aba. */
+  /** Tab. */
   tab: `${PREFIX}b`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A linha clicada na lista (dado em mãos: a ficha abre sem esperar a rede). */
   row: `${PREFIX}c`,
@@ -32,7 +32,7 @@ export const PRODUCT_TABS = ['data', 'stock'] as const;
 /** Aba da ficha. */
 export type ProductTab = (typeof PRODUCT_TABS)[number];
 
-/** Keys de `/store/products/detail`. */
+/** Keys of `/store/products/detail`. */
 export class ProductDetailKeys extends ProductsKeys {
   static override readonly place = ProductsKeys.place.child('detail', async (app: RootPresenter) => {
     const { ProductDetailPresenter } = await import('./product-detail.presenter');

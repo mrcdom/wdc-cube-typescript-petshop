@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Formulário de endereço na forma mínima (padrão 9.4): o endereço é estado do dono, que o mostra com
- * `show()` e o lê com `read()` ao salvar. O CEP completo busca rua, bairro, cidade e UF
+ * Address form in the minimal shape (pattern 9.4): the address is the owner's state, which shows it with
+ * `show()` and reads it with `read()` when saving. A complete CEP looks up street, district, city and state
  * (`GET /cep/:cep`).
  *
- * O cadastro guarda o endereço numa linha só (`Rua, 123, apto 4 — Bairro`): a composição e a leitura
- * dessa linha ficam aqui, num lugar só (regra 13).
+ * The registration keeps the address in a single line (`Rua, 123, apto 4 — Bairro`): composing and reading
+ * that line live here, in a single place (rule 13).
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { ApiError } from '../../domain/index';
@@ -14,15 +14,15 @@ import { AddressFormScope, COMPLEMENT_MAX } from './address-form.scope';
 import { apiSession } from '../../infra/index';
 import { CepGet } from 'petshop-shared-api';
 
-/** O endereço como o cadastro o guarda. */
+/** The address as the registration keeps it. */
 export interface AddressValue {
-  /** CEP, só dígitos (vazio sem CEP). */
+  /** CEP, digits only (empty without a CEP). */
   cep: string;
-  /** A linha do endereço. */
+  /** The address line. */
   address: string;
 }
 
-/** As partes de uma linha de endereço. */
+/** The parts of an address line. */
 export interface AddressParts {
   street: string;
   number: string;
@@ -32,14 +32,14 @@ export interface AddressParts {
 
 const SEPARATOR = ' — ';
 
-/** Lê a linha `Rua, 123, apto 4 — Bairro` nas partes (o que não segue a forma vai para a rua). */
+/** Reads the line `Rua, 123, apto 4 — Bairro` into the parts (whatever does not follow the shape goes to the street). */
 export function parseAddress(line: string): AddressParts {
   const [left = '', district = ''] = line.split(SEPARATOR);
   const [street = '', number = '', ...rest] = left.split(',').map((part) => part.trim());
   return { street, number, complement: rest.join(', '), district: district.trim() };
 }
 
-/** Escreve as partes na linha do cadastro (as vazias ficam de fora). */
+/** Writes the parts into the registration line (the empty ones are left out). */
 export function composeAddress(parts: AddressParts): string {
   const left = [parts.street, parts.number, parts.complement]
     .map((part) => part.trim())
@@ -49,16 +49,16 @@ export function composeAddress(parts: AddressParts): string {
   return district ? `${left}${SEPARATOR}${district}` : left;
 }
 
-/** Formulário de endereço. */
+/** Address form. */
 export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFormScope> {
-  /** Ficha de pedido do CEP: só conta para cima (regra 6). */
+  /** Ticket of the CEP request: only counts up (rule 6). */
   private pending = 0;
   private readonly lookup = this.action(() => this.findCep());
   private readonly completion = this.action(() => this.findCep(false));
 
-  /** @param owner - Quem hospeda: o formulário redesenha no ciclo dele e é liberado com ele. */
+  /** @param owner - The host: the form redraws in its cycle and is released with it. */
   constructor(owner: IChildOwner) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new AddressFormScope()),
@@ -71,7 +71,7 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
     this.scope.onSyncDistrict = (text) => untracked(() => (this.scope.district = text.slice(0, 60)));
   }
 
-  /** Mostra o endereço guardado. Com CEP, completa cidade e UF (somente leitura) pela busca. */
+  /** Shows the stored address. With a CEP, fills in city and state (read-only) through the lookup. */
   show(value: AddressValue): void {
     const parts = parseAddress(value.address);
     const scope = this.scope;
@@ -88,26 +88,26 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
   }
 
   /**
-   * Completa cidade e UF de um CEP já mostrado, sem trocar o que foi digitado. É uma ação: entra na
-   * fila; quem a chama de dentro de outra ação não a espera (regra 19).
+   * Fills in city and state of a CEP already shown, without changing what was typed. It is an action: it enters the
+   * queue; whoever calls it from inside another action does not wait for it (rule 19).
    */
   complete(): void {
     if (this.scope.cep.length === 8 && !this.scope.city) void this.completion();
   }
 
-  /** O endereço para salvar. */
+  /** The address to save. */
   read(): AddressValue {
     const s = this.scope;
     return { cep: s.cep, address: composeAddress(s) };
   }
 
-  /** Marca que o dono tentou salvar (os obrigatórios vazios acusam). */
+  /** Marks that the owner tried to save (the empty required fields flag). */
   submit(): boolean {
     this.scope.submitted = true;
     return this.scope.valid;
   }
 
-  /** Só leitura. */
+  /** Read-only. */
   setReadOnly(readOnly: boolean): void {
     this.scope.readOnly = readOnly;
   }
@@ -119,11 +119,11 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
       this.scope.cep = cep;
       if (changed) this.scope.cepUnknown = false;
     });
-    // o CEP completo busca o endereço: pela ação, que entra na fila como qualquer pedido de fora
+    // a complete CEP looks up the address: through the action, which enters the queue like any outside request
     if (changed && cep.length === 8) void this.lookup();
   }
 
-  /** Busca o CEP; com `fill`, preenche rua e bairro (sem apagar o que já foi digitado neles). */
+  /** Looks up the CEP; with `fill`, fills in street and district (without erasing what was already typed in them). */
   private async findCep(fill = true): Promise<void> {
     const cep = this.scope.cep;
     if (cep.length !== 8) return;

@@ -21,7 +21,7 @@ import { SaleDetailScope } from './sale-detail.scope';
 
 /** Diálogo da venda. */
 export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetailScope> {
-  /** Campo, e não só das keys: lido das keys em applyParameters, mas o release() precisa dele para tirar o diálogo. */
+  /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private salesScreen?: SalesPresenter;
   private pending = 0;
@@ -29,7 +29,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
   private readonly loadedId = Scope.property(this.scope, 0);
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new SaleDetailScope()),
@@ -37,8 +37,8 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
   }
 
   override release(): void {
-    // sem isso, o diálogo continua desenhado depois de sair do caminho (regra 12); mas só se o slot
-    // ainda é dele: de um diálogo a outro, o novo já o ocupa quando este sai (ver modules/links.ts)
+    // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
+    // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
@@ -71,7 +71,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
     keys.sale = this.scope.sale;
   }
 
-  /** Volta à lista, como ela está (keys a partir do estado). */
+  /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
     await new SalesKeys(this.app).flip();
   }

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `services` (subcaminho do pacote).
+ * Public surface of the `services` area (package subpath).
  */
 export type { ServiceCategory, ServiceDraft } from 'petshop-shared-api';
 export { ServicesKeys } from './services.key';

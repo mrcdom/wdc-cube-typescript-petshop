@@ -55,7 +55,7 @@ export class CustomerListScope extends Scope {
   /** O perfil pode cadastrar tutores. */
   @observe() canCreate = false;
 
-  /** Linhas por página. */
+  /** Rows per page. */
   readonly pageSize = CUSTOMER_PAGE_SIZE;
 
   /** Espelho da digitação da busca (sem guarda); a busca sai sozinha quando a digitação para. */

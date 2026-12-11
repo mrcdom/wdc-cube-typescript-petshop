@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/services` (Serviços): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/services` (Serviços): the place and the names it reads and writes.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -9,22 +9,22 @@ import { RestrictedKeys } from '../restricted.key';
 import type { ServicesPresenter } from './services.presenter';
 import { SERVICE_CATEGORY_IDS, type ServiceCategoryId } from './services-table';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'sv';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Categoria. */
+  /** Category. */
   category: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A tela de serviços: o diálogo de serviço novo a avisa depois de incluir (`refresh`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/services`. */
+/** Keys of `/store/services`. */
 export class ServicesKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('services', async (app: RootPresenter) => {
     const { ServicesPresenter } = await import('./services.presenter');

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área `suppliers` (subcaminho do pacote).
+ * Public surface of the `suppliers` area (package subpath).
  */
 export type { OrderItemRow, OrderRow, OrderStatus, SupplierDraft, SupplierRow } from './suppliers.types';
 export * from './supplier-format';

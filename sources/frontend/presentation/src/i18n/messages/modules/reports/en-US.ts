@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `reports`: en-US. As chaves ficam sob `reports.` (ex.: `t('reports.title')`).
+ * Texts of `reports`: en-US. The keys live under `reports.` (e.g. `t('reports.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

@@ -34,11 +34,11 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   private readonly loadedFor = Scope.property(this.scope, '');
   /** O caixa do dia mostrado, como veio da API. */
   private shown: CashSummary | undefined;
-  /** Cancela a assinatura da virada do dia. */
+  /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
   constructor(app: RootPresenter) {
-    // fora do diário: ver NEW_SCOPE_NOTE em modules/links.ts
+    // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
     super(
       app,
       untracked(() => new CashScope()),
@@ -47,7 +47,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new CashKeys(this.app, intent);
-    // em toda chamada: quem decide a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the shell (and the slot, used straight from the keys) (rule 1)
     this.shell = keys.owner;
     if (!(await keys.owner?.allowEntry('cash', intent))) return false;
     if (initialization) {
@@ -59,7 +59,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
       this.scope.onCloseRegister = this.action(this.onCloseRegister);
       this.scope.onRetry = this.action(this.onRetry);
       this.scope.canOperate = OPERATORS.includes(this.app.session?.user.profile ?? '');
-      // a assinatura não volta num flip que falha: espera o commit (regra 18)
+      // the signature does not come back on a failed flip: it waits for the commit (rule 18)
       this.afterCommit(() => (this.stopWatchingDay = this.app.watchDay(this.action(this.onNewDay))));
     }
     keys.cashScreen = this;
@@ -93,7 +93,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     await this.reload();
   }
 
-  // :: Ações
+  // :: Actions
 
   protected async onSelectDate(iso: string): Promise<void> {
     const date = readIsoDate(iso);
@@ -102,7 +102,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     if (next === this.scope.date) return;
     this.scope.date = next;
     await this.reload();
-    this.updateHistory(); // mesmo place: estado + updateHistory (regra 7)
+    this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
   /**
@@ -157,7 +157,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     await this.reload();
   }
 
-  // :: Carga
+  // :: Loading
 
   private unitId(): number {
     return this.shell?.unitId ?? 0;

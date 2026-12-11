@@ -1,8 +1,8 @@
 /*
- * Agenda: dia e semana com os filtros no endereço, remarcar arrastando (otimista; volta no 409),
- * situações pelo menu do cartão. O vocabulário e os cálculos puros estão em `schedule-board.test.ts`; o diálogo do
- * atendimento, em `schedule-visit.test.ts`.
- * O servidor é substituído nas ações da agenda (`mockAction`, ver `serve`).
+ * Schedule: day and week with the filters in the address, rescheduling by dragging (optimistic; reverts on 409),
+ * statuses through the card menu. The vocabulary and the pure calculations are in `schedule-board.test.ts`; the
+ * visit dialog, in `schedule-visit.test.ts`.
+ * The server is replaced in the schedule actions (`mockAction`, see `serve`).
  */
 import { ApiError } from 'petshop-frontend-presentation/domain';
 import { RestrictedScope } from 'petshop-frontend-presentation/restricted';
@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdCalls, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 import { DAY, serve, TODAY, visit } from './schedule.fixture';
 
-/** Texto sem os espaços inquebráveis do formatador de moeda. */
+/** Text without the currency formatter's non-breaking spaces. */
 const plain = (text: string | undefined) => text?.replace(/\s/g, ' ');
 const scheduleOf = (h: Harness) => screenOf(h) as ScheduleScope;
 const cardsOf = (scope: ScheduleScope) => scope.columns.map((c) => `${c.title}: ${c.cards.map((card) => card.id).join(',')}`);
@@ -32,13 +32,13 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe('schedule', () => {
-  it('link colado: o dia, uma coluna por profissional, cartões em faixas e o endereço mantido', async () => {
+  it('pasted link: the day, one column per professional, cards in lanes and the address kept', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf('manager') });
     const scope = scheduleOf(h);
     expect(scope).toBeInstanceOf(ScheduleScope);
     expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(server.list).toHaveBeenCalledWith(expect.objectContaining({ unitId: 1, from: DAY, to: DAY }));
-    // Edu trabalha em duas unidades e não tem atendimento aqui: fica de fora
+    // Edu works in two units and has no visit here: left out
     expect(cardsOf(scope)).toEqual(['Carla: 3', 'Davi: 1,2']);
     const [first, second] = scope.columns[1]!.cards;
     expect([first!.lane, first!.lanes, second!.lane, second!.lanes]).toEqual([0, 2, 1, 2]);
@@ -49,7 +49,7 @@ describe('schedule', () => {
     h.release();
   });
 
-  it('semana: sete colunas de segunda a domingo', async () => {
+  it('week: seven columns from Monday to Sunday', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}&agb=week`, { session: sessionOf() });
     const scope = scheduleOf(h);
     expect(scope.columns).toHaveLength(7);
@@ -59,7 +59,7 @@ describe('schedule', () => {
     h.release();
   });
 
-  it('parâmetros inválidos saem do endereço', async () => {
+  it('invalid parameters leave the address', async () => {
     const h = await startPetshop('/store/schedule?aga=2026-13-40&agb=month&agc=abc&agd=xpto', { session: sessionOf() });
     expect(h.history.token).toBe('/store/schedule');
     expect(scheduleOf(h).date).toBeUndefined();
@@ -67,7 +67,7 @@ describe('schedule', () => {
     h.release();
   });
 
-  it('andar, hoje, visão e filtros: estado + endereço, sem trocar de tela', async () => {
+  it('stepping, today, view and filters: state + address, without changing screen', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     await scope.onShift(1);
@@ -89,15 +89,15 @@ describe('schedule', () => {
     h.release();
   });
 
-  it('respostas que se cruzam: fica a do último pedido (regra 6)', async () => {
+  it('crossing responses: the last request\'s wins (rule 6)', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const held = holdCalls(server.api, 'list');
-    await scope.onShift(1); // um dia: sem atendimentos
-    await scope.onShift(-1); // volta ao dia com atendimentos
+    await scope.onShift(1); // one day: no visits
+    await scope.onShift(-1); // back to the day with visits
     await h.settle();
     const [a, b, c, d] = held.calls;
-    // libera ao contrário: a resposta do primeiro pedido chega por último
+    // releases in reverse: the first request's response arrives last
     c!.release();
     d!.release();
     await h.settle();
@@ -109,7 +109,7 @@ describe('schedule', () => {
     h.release();
   });
 
-  it('a unidade trocada na casca recarrega a agenda', async () => {
+  it('the unit switched in the shell reloads the schedule', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     await (h.scope.body as RestrictedScope).onSelectUnit(2);
     await h.settle();
@@ -118,7 +118,7 @@ describe('schedule', () => {
     h.release();
   });
 
-  it('banho e tosa vê só a própria coluna e não agenda', async () => {
+  it('a groomer sees only their own column and does not book', async () => {
     const session = sessionOf('groomer');
     session.user.id = 11;
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session });
@@ -131,8 +131,8 @@ describe('schedule', () => {
   });
 });
 
-describe('reagendar arrastando', () => {
-  it('o cartão vai na hora para o lugar novo e fica com a resposta do servidor', async () => {
+describe('rescheduling by dragging', () => {
+  it('the card goes right away to the new spot and keeps the server\'s response', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     let finish = (_row: VisitRow) => {};
@@ -143,7 +143,7 @@ describe('reagendar arrastando', () => {
         ),
     );
     const carla = scope.columns[0]!;
-    const moving = carla.onDropVisit(1, 14 * 60 + 7); // 14:07 encaixa em 14:00
+    const moving = carla.onDropVisit(1, 14 * 60 + 7); // 14:07 snaps to 14:00
     await h.settle();
     expect(cardsOf(scope)).toEqual(['Carla: 3,1', 'Davi: 2']);
     const card = carla.cards.find((c) => c.id === 1)!;
@@ -159,7 +159,7 @@ describe('reagendar arrastando', () => {
     h.release();
   });
 
-  it('conflito (409): o cartão volta e o motivo aparece', async () => {
+  it('conflict (409): the card goes back and the reason shows', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     server.move.mockRejectedValue(new ApiError(409, { code: 'conflict', message: 'Conflito: Davi já tem atendimento das 09:00 às 10:00.' }));
@@ -167,7 +167,7 @@ describe('reagendar arrastando', () => {
     await scope.columns[1]!.onDropVisit(2, 9 * 60);
     await h.settle();
     expect(cardsOf(scope)).toEqual(['Carla: 3', 'Davi: 1,2']);
-    expect(scope.columns[1]!.cards.find((c) => c.id === 2)).toBe(card); // o mesmo cartão (regra 16)
+    expect(scope.columns[1]!.cards.find((c) => c.id === 2)).toBe(card); // the same card (rule 16)
     expect(card.timeLabel).toBe('09:30 – 10:30');
     expect(card.pending).toBe(false);
     expect(h.scope.alert?.title).toBe('Não foi possível remarcar');
@@ -175,7 +175,7 @@ describe('reagendar arrastando', () => {
     h.release();
   });
 
-  it('na semana, soltar noutro dia muda a data e mantém o profissional', async () => {
+  it('in the week, dropping on another day changes the date and keeps the professional', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}&agb=week`, { session: sessionOf() });
     const scope = scheduleOf(h);
     server.move.mockImplementation(async (id, start, professionalId) => ({
@@ -192,8 +192,8 @@ describe('reagendar arrastando', () => {
   });
 });
 
-describe('menu do cartão', () => {
-  it('as próximas situações e o avanço', async () => {
+describe('card menu', () => {
+  it('the next statuses and the advance', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const scope = scheduleOf(h);
     const card = scope.columns[1]!.cards[0]!;

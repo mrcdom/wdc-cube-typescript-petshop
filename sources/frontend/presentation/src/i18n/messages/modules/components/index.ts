@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `components`, um arquivo por idioma.
+ * Texts of `components`, one file per language.
  */
 export { pt } from './pt-BR';
 export { en } from './en-US';

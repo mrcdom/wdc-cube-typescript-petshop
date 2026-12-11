@@ -37,7 +37,7 @@ export class PetNotesTabScope extends Scope {
   /** Anexos já enviados da anotação em edição. */
   @observe() draftAttachments: AttachmentItem[] = [];
   @observe() saving = false;
-  /** Falha ao salvar (mantida, regra 18). */
+  /** Failure when saving (kept, rule 18). */
   @observe({ kept: true }) saveError?: string;
 
   /** Espelho do editor (sem guarda). */

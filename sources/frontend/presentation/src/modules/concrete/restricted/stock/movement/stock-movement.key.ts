@@ -1,30 +1,30 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/stock/movement` (Movimento de estoque): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/stock/movement` (Movimento de estoque): the place and the names it reads and writes.
  */
 import { readChoice, readId } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import { StockKeys } from '../stock.key';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'em';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Produto. */
   product: `${PREFIX}a`,
-  /** Tipo. */
+  /** Kind. */
   kind: `${PREFIX}b`,
 } as const;
 
 /** Valores de `kind` (tipo); o primeiro é o padrão. */
 export const MOVEMENT_KINDS = ['in', 'out', 'adjustment'] as const;
 
-/** Tipo. */
+/** Kind. */
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 
-/** Keys de `/store/stock/movement`. */
+/** Keys of `/store/stock/movement`. */
 export class StockMovementKeys extends StockKeys {
   static override readonly place = StockKeys.place.child('movement', async (app: RootPresenter) => {
     const { StockMovementPresenter } = await import('./stock-movement.presenter');

@@ -46,7 +46,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
   private nextKey = 1;
 
   constructor(owner: PetRecordPresenter) {
-    // objeto novo: fora do diário do flip (ver NEW_SCOPE_NOTE em modules/links.ts)
+    // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
       untracked(() => new PetVaccinesTabScope()),
@@ -77,7 +77,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
   }
 
   publishParameters(_keys: PetRecordKeys): void {
-    // sem parâmetro próprio
+    // no parameter of its own
   }
 
   showPet(_pet: PetRow): void {
@@ -168,7 +168,7 @@ export class PetVaccinesTabPresenter extends ChildPresenter<PetRecordPresenter, 
     }
   }
 
-  // :: Carga
+  // :: Loading
 
   private begin(petId: number): number {
     this.loadedFor = petId;

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Textos de `suppliers`: en-US. As chaves ficam sob `suppliers.` (ex.: `t('suppliers.title')`).
+ * Texts of `suppliers`: en-US. The keys live under `suppliers.` (e.g. `t('suppliers.title')`).
  */
 import type { Shape } from '../../shape';
 import type { pt } from './pt-BR';

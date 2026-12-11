@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/settings` (Configurações): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/settings` (Configurações): the place and the names it reads and writes.
  */
 import { readChoice } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
 import { RestrictedKeys } from '../restricted.key';
 import type { SettingsPresenter } from './settings.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cg';
 
 /** Seções, na ordem da lista. */
@@ -16,19 +16,19 @@ export const SETTINGS_SECTIONS = ['unit', 'hours', 'users', 'appearance', 'api']
 /** Seção das Configurações. */
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Seção. */
   section: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A tela: o diálogo de usuário a avisa depois de gravar (`refreshUsers`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/settings`. */
+/** Keys of `/store/settings`. */
 export class SettingsKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('settings', async (app: RootPresenter) => {
     const { SettingsPresenter } = await import('./settings.presenter');

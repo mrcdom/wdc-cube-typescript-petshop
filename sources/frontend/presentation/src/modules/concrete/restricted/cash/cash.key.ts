@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Keys de `/store/cash` (Caixa): o place e os nomes que ele lê e escreve.
+ * Keys of `/store/cash` (Caixa): the place and the names it reads and writes.
  */
 import { readIsoDate } from '../../../../domain/index';
 import type { RootPresenter } from '../../../root.presenter';
@@ -9,22 +9,22 @@ import { RestrictedKeys } from '../restricted.key';
 import { todayIso } from './cash-lines';
 import type { CashPresenter } from './cash.presenter';
 
-/** Prefixo dos nomes deste arquivo — único no aplicativo. */
+/** Prefix of this file's names — unique in the application. */
 const PREFIX = 'cx';
 
-/** Parâmetros: vão para o endereço. Código local único NESTE arquivo. */
+/** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
   /** Data. */
   date: `${PREFIX}a`,
 } as const;
 
-/** Atributos: não vão para o endereço. */
+/** Attributes: do not go to the address. */
 const A = {
   /** A tela do caixa: os diálogos leem o caixa em mãos e a avisam depois de mudá-lo (`refresh`). */
   screen: `${PREFIX}b`,
 } as const;
 
-/** Keys de `/store/cash`. */
+/** Keys of `/store/cash`. */
 export class CashKeys extends RestrictedKeys {
   static override readonly place = RestrictedKeys.place.child('cash', async (app: RootPresenter) => {
     const { CashPresenter } = await import('./cash.presenter');
