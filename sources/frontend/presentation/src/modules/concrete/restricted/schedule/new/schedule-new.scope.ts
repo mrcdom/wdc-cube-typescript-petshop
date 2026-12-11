@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/schedule/new` (Novo agendamento): o assistente em cinco passos — tutor, pet,
  * serviços, horário e confirmação.

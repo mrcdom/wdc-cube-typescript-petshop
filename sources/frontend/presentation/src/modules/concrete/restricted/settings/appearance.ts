@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aparência: preferência do LEITOR (tema claro/escuro, densidade, fonte, idioma da interface). Não vai ao endereço — um link
  * mandado a um colega abre com a preferência dele —, fica no `localStorage` e vale também depois do F5.

@@ -1,5 +1,5 @@
 /*
- * Produtos (lote C): o modelo de categorias.
+ * Products (batch C): the category model.
  */
 import { ProductCategoriesScope, ProductListScope } from 'petshop-frontend-presentation/products';
 import { CategoryUpdate, type Category } from 'petshop-shared-api';
@@ -10,8 +10,8 @@ import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
 afterEach(() => vi.restoreAllMocks());
 
 const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
-describe('modelo de categorias', () => {
-  it('partida a frio com foco: formulário e grafo do ramo; ligar dois conceitos cria a relação', async () => {
+describe('category model', () => {
+  it('cold start with focus: form and graph of the branch; linking two concepts creates the relation', async () => {
     mockProducts();
     const save = mockAction(CategoryUpdate, (action) => ({ categories: [...(action.body as Category[])] }));
     const h = await start('/store/products/categories?pca=2');
@@ -41,7 +41,7 @@ describe('modelo de categorias', () => {
     h.release();
   });
 
-  it('nova subcategoria vira o foco (no endereço); excluir volta à mãe', async () => {
+  it('a new subcategory becomes the focus (in the address); deleting goes back to the parent', async () => {
     mockProducts();
     const h = await start('/store/products/categories?pca=4');
     const scope = screenOf(h) as ProductCategoriesScope;
@@ -57,7 +57,7 @@ describe('modelo de categorias', () => {
     h.release();
   });
 
-  it('ver os produtos leva à lista filtrada pela categoria', async () => {
+  it('viewing the products leads to the list filtered by the category', async () => {
     mockProducts();
     const h = await start('/store/products/categories?pca=3');
     await (screenOf(h) as ProductCategoriesScope).onShowProducts();

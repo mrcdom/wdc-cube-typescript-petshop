@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `cash`: en-US. As chaves ficam sob `cash.` (ex.: `t('cash.title')`).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A consulta da lista de produtos como a apresentação a guarda (filtros, página, ordem) e a ação que a leva ao
  * servidor (`ProductQuery`). Usada pela lista, pelo seletor de produto e por quem mais lista produtos.

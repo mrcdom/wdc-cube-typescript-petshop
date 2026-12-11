@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Keys de `/store/reports` (Relatórios): o place e os nomes que ele lê e escreve. A aba ativa e o período
  * são do dono; cada aba (filho dedicado, padrão 9.2) tem os seus parâmetros, declarados aqui, com o prefixo do

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Guardas de leitura dos parâmetros do endereço. O endereço é entrada de fora: qualquer um edita a
  * barra, e um link antigo traz valores que não valem mais (regra 10 da arquitetura). Cada leitura

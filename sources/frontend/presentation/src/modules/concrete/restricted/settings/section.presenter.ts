@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O contrato das seções das Configurações: filhos dedicados (padrão 9.2), todas vivas depois da primeira visita (o
  * deck guarda o que foi digitado ao voltar a uma seção). Nenhuma tem parâmetro próprio: a seção ativa é do dono.

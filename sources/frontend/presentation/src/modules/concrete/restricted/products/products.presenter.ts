@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter do conceito `/store/products`: dono dos filtros da lista (que a ficha e as categorias
  * levam junto, para que voltar caia na lista filtrada) e das tabelas de apoio do catálogo

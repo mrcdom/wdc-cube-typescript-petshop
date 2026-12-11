@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/pos/payment` (Pagamento). A forma vai no endereço; a autorização é lenta
  * (tarefa no servidor, acompanhada com progresso) e, aprovada, leva ao recibo. Um F5 no meio, com a

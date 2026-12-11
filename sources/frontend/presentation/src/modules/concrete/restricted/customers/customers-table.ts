@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A tabela de tutores: colunas ordenáveis (o código no endereço e o campo da API, nascidos juntos),
  * o vocabulário da situação e a montagem das linhas (formatação, fora do presenter).

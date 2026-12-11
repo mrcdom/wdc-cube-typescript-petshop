@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Os tipos que as telas da agenda leem de outros assuntos (tutor e pet) e a consulta à agenda em forma de filtro
  * (`VisitQuery`).

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope do seletor de tutor (combo com itens sob demanda; ficha do pet, indicação, agenda/novo, PDV).
  */

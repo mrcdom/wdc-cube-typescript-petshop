@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Histórico" da ficha do tutor: atendimentos dos pets e compras, numa lista só.
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/settings/user` (Usuário, diálogo-place): o usuário vai no endereço (sem ele, um
  * novo); a senha digitada não (é descartada). Gravar ou excluir avisa a lista das Configurações.

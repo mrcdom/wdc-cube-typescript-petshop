@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Montagem do pet-record no conceito de pets: irmã da lista, no corpo da casca. O cadastro de um pet
  * novo escolhe o tutor (seletor sob demanda).

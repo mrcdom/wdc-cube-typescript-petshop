@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vocabulário da agenda: datas sem fuso (aritmética de dias em UTC, como a API), rótulos de leitura,
  * situações e as transições permitidas, e a distribuição dos cartões em faixas. Tudo puro, testado

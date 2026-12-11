@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/customers/list/new` (Novo tutor): o formulário do tutor num diálogo.
  */

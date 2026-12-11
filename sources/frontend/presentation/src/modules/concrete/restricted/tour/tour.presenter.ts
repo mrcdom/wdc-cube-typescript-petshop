@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Tour (Boas-vindas): diálogo da casca sobre a tela atual. É filho dedicado da casca (padrão 9.1), sem
  * place: abrir ou fechar não troca de face, e a tela de trás continua viva e desenhada. A página aberta é

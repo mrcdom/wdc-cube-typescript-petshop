@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/customers/list/new` (Novo tutor): o formulário do tutor num diálogo sobre a
  * lista. Salvar leva à ficha do tutor novo, na aba de pets (o passo seguinte é cadastrar o pet);

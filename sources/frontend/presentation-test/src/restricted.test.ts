@@ -1,5 +1,5 @@
 /*
- * A guarda e a casca: entrada por perfil, recusa por seção, unidade e saída.
+ * The guard and the shell: entry by profile, refusal by section, unit and sign-out.
  */
 import { SignInScope } from 'petshop-frontend-presentation/account';
 import { SessionDelete } from 'petshop-shared-api';
@@ -21,7 +21,7 @@ describe('in', () => {
     ['veterinarian', '/store/schedule', ScheduleScope],
     ['groomer', '/store/schedule', ScheduleScope],
     ['cashier', '/store/pos', PosScope],
-  ] as const)('%s entra em %s', async (profile, token, Screen) => {
+  ] as const)('%s enters %s', async (profile, token, Screen) => {
     const h = await startPetshop('', { session: sessionOf(profile) });
     expect(h.history.token).toBe(token);
     expect(h.scope.body).toBeInstanceOf(RestrictedScope);
@@ -29,7 +29,7 @@ describe('in', () => {
     h.release();
   });
 
-  it('a casca mostra o usuário e só as seções do perfil, com a atual marcada', async () => {
+  it('the shell shows the user and only the profile\'s sections, with the current one marked', async () => {
     const h = await startPetshop('/store/schedule', { session: sessionOf('receptionist') });
     const shell = h.scope.body as RestrictedScope;
     expect(shell.userName).toBe('Ana Ribeiro');
@@ -39,14 +39,14 @@ describe('in', () => {
     h.release();
   });
 
-  it('seção fora do perfil redireciona à entrada do perfil, sem o parâmetro dela', async () => {
+  it('a section outside the profile redirects to the profile\'s entry, without its parameter', async () => {
     const h = await startPetshop('/store/settings?cga=users', { session: sessionOf('receptionist') });
     expect(h.history.token).toBe('/store/schedule');
     expect(screenOf(h)).toBeInstanceOf(ScheduleScope);
     h.release();
   });
 
-  it('o menu leva à seção (o conceito abre a lista)', async () => {
+  it('the menu leads to the section (the concept opens the list)', async () => {
     const h = await startPetshop('/store/schedule', { session: sessionOf('manager') });
     const shell = h.scope.body as RestrictedScope;
     await shell.menu.find((item) => item.label === 'Tutores')!.onSelect();
@@ -59,7 +59,7 @@ describe('in', () => {
 });
 
 describe('unit', () => {
-  it('vale só uma unidade do usuário; a padrão fica fora do endereço', async () => {
+  it('only one of the user\'s units is valid; the default one stays out of the address', async () => {
     let h = await startPetshop('/store/schedule?lja=2', { session: sessionOf() });
     expect(h.history.token).toBe('/store/schedule?lja=2');
     expect((h.scope.body as RestrictedScope).unitId).toBe(2);
@@ -71,7 +71,7 @@ describe('unit', () => {
     h.release();
   });
 
-  it('trocar a unidade muda o endereço sem trocar de tela', async () => {
+  it('switching the unit changes the address without changing screen', async () => {
     const h = await startPetshop('/store/schedule?aga=2026-12-04', { session: sessionOf() });
     const shell = h.scope.body as RestrictedScope;
     const schedule = screenOf(h);
@@ -84,8 +84,8 @@ describe('unit', () => {
   });
 });
 
-describe('saída', () => {
-  it('sair fecha a sessão e volta ao login', async () => {
+describe('sign-out', () => {
+  it('signing out closes the session and goes back to sign-in', async () => {
     const h = await startPetshop('/store/dashboard', { session: sessionOf() });
     const signOut = mockAction(SessionDelete, () => ({}));
     await (h.scope.body as RestrictedScope).onSignOut();
@@ -97,7 +97,7 @@ describe('saída', () => {
     h.release();
   });
 
-  it('sair com o servidor fora do ar: a sessão local já se foi, então vai ao login mesmo assim', async () => {
+  it('signing out with the server down: the local session is already gone, so it goes to sign-in anyway', async () => {
     const h = await startPetshop('/store/dashboard', { session: sessionOf() });
     mockAction(SessionDelete, () => {
       throw new Error('fora do ar');
@@ -110,7 +110,7 @@ describe('saída', () => {
     h.release();
   });
 
-  it('sessão vencida (401): aviso e login com o destino', async () => {
+  it('expired session (401): notice and sign-in with the destination', async () => {
     const h = await startPetshop('/store/schedule?aga=2026-12-04', { session: sessionOf() });
     HttpClient.INSTANCE.onUnauthorized?.();
     await h.settle();

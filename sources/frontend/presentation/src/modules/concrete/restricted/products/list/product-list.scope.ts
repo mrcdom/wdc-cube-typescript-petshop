@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/products/list`: filtros (árvore de categorias, tags, faixa de preço, estoque,
  * busca) e a grade de produtos do servidor, no modo controlado (a consulta é do presenter).

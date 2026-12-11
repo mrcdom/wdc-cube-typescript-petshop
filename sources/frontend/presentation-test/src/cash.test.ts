@@ -1,6 +1,6 @@
 /*
- * Caixa: o caixa do dia (abrir, sangria/suprimento, fechar) e o assistente de fechamento, com o
- * passo no endereço e a contagem guardada no navegador (sobrevive ao F5).
+ * Cash register: the day's register (open, withdrawal/top-up, close) and the closing wizard, with the
+ * step in the address and the count kept in the browser (survives F5).
  */
 import { CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterQuery } from 'petshop-shared-api';
 import { CashClosingScope, CashScope, CashWithdrawalScope, type CashSummary } from 'petshop-frontend-presentation/cash';
@@ -9,7 +9,7 @@ import type { RestrictedScope } from 'petshop-frontend-presentation/restricted';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
-/** Dublê do sessionStorage (o armazenamento não é o DOM). */
+/** Test double for sessionStorage (storage is not the DOM). */
 class MemoryStorage {
   #items = new Map<string, string>();
   getItem(key: string) {
@@ -65,8 +65,8 @@ async function start(location: string): Promise<Harness> {
   return startPetshop(location, { session: sessionOf('cashier') });
 }
 
-describe('caixa: o dia', () => {
-  it('a frio: o caixa aberto de hoje, com os totais e o passo do dia', async () => {
+describe('cash register: the day', () => {
+  it('cold start: today\'s open register, with the totals and the day\'s step', async () => {
     mockList();
     const h = await start('/store/cash');
     const cash = screenOf(h) as CashScope;
@@ -83,7 +83,7 @@ describe('caixa: o dia', () => {
     h.release();
   });
 
-  it('outro dia: vai ao endereço; o histórico leva a ele; voltar a hoje tira a data', async () => {
+  it('another day: goes to the address; the history leads to it; back to today drops the date', async () => {
     const old = register({ id: 30, date: '2026-11-20', closing: 45500, difference: 500 });
     const list = mockList(register(), [register(), old]);
     const h = await start('/store/cash');
@@ -98,7 +98,7 @@ describe('caixa: o dia', () => {
     expect(cash.canMove).toBe(false);
     expect(cash.differenceLabel).toBe('+ R$ 5,00');
 
-    await cash.onSelectDate('2999-01-01'); // futuro: ignorado
+    await cash.onSelectDate('2999-01-01'); // future: ignored
     await cash.onToday();
     await h.settle();
     expect(h.history.token).toBe('/store/cash');
@@ -106,7 +106,7 @@ describe('caixa: o dia', () => {
     h.release();
   });
 
-  it('o endereço é entrada de fora: o futuro vale como hoje (sem data no endereço)', async () => {
+  it('the address is outside input: the future counts as today (no date in the address)', async () => {
     const list = mockList();
     const future = await start('/store/cash?cxa=2999-01-01');
     expect(future.history.token).toBe('/store/cash');
@@ -115,7 +115,7 @@ describe('caixa: o dia', () => {
     future.release();
   });
 
-  it('sem caixa hoje: abrir com o valor digitado', async () => {
+  it('no register today: open with the typed amount', async () => {
     const list = mockList(null, []);
     const open = mockAction(CashRegisterCreate, () => ({ register: register({ movements: [] }) }));
     const h = await start('/store/cash');
@@ -133,8 +133,8 @@ describe('caixa: o dia', () => {
   });
 });
 
-describe('caixa: sangria e suprimento', () => {
-  it('a sangria passa pelo teto da gaveta; salvar avisa a tela e fecha', async () => {
+describe('cash register: withdrawal and top-up', () => {
+  it('a withdrawal goes through the drawer ceiling; saving notifies the screen and closes', async () => {
     const list = mockList();
     const move = mockAction(CashMovementCreate, () => ({ register: register() }));
     const h = await start('/store/cash');
@@ -149,7 +149,7 @@ describe('caixa: sangria e suprimento', () => {
     dialog.onSyncAmount('500,00');
     expect(dialog.amountError).toBe('A sangria passa do dinheiro na gaveta.');
     expect(dialog.canSave).toBe(false);
-    await dialog.onSelectKind(1); // suprimento não tem teto
+    await dialog.onSelectKind(1); // a top-up has no ceiling
     expect(dialog.canSave).toBe(true);
     await dialog.onSelectKind(0);
     dialog.onSyncAmount('100,00');
@@ -161,13 +161,13 @@ describe('caixa: sangria e suprimento', () => {
     expect(move).toHaveBeenCalledWith(
       expect.objectContaining({ pathParams: { id: 40 }, body: { kind: 'withdrawal', amount: 10000, note: 'Depósito no banco' } }),
     );
-    expect(list.mock.calls.length).toBeGreaterThan(before); // a tela foi avisada
+    expect(list.mock.calls.length).toBeGreaterThan(before); // the screen was notified
     expect(h.history.token).toBe('/store/cash');
     expect(h.scope.dialog).toBeUndefined();
     h.release();
   });
 
-  it('cancelar não muda nada nem refaz a tela', async () => {
+  it('cancelling changes nothing and does not redo the screen', async () => {
     const list = mockList();
     const h = await start('/store/cash/withdrawal');
     const calls = list.mock.calls.length;
@@ -179,8 +179,8 @@ describe('caixa: sangria e suprimento', () => {
   });
 });
 
-describe('caixa: fechamento', () => {
-  it('passo no endereço; divergência reconhecida antes de seguir; F5 mantém a contagem', async () => {
+describe('cash register: closing', () => {
+  it('step in the address; a discrepancy acknowledged before moving on; F5 keeps the count', async () => {
     mockList();
     const h = await start('/store/cash/closing');
     const closing = h.scope.dialog as CashClosingScope;
@@ -201,7 +201,7 @@ describe('caixa: fechamento', () => {
     expect(closing.stepError).toBe('Confirme a divergência antes de seguir.');
     h.release();
 
-    // F5 no passo 3: a contagem volta do navegador
+    // F5 on step 3: the count comes back from the browser
     const again = await start('/store/cash/closing?cza=3');
     const restored = again.scope.dialog as CashClosingScope;
     expect(restored.step).toBe(3);
@@ -214,7 +214,7 @@ describe('caixa: fechamento', () => {
     again.release();
   });
 
-  it('vendas em aberto: o servidor pede confirmação; com ela, fecha e avisa a tela', async () => {
+  it('open sales: the server asks for confirmation; with it, closes and notifies the screen', async () => {
     const list = mockList();
     const close = vi
       .fn<(id: unknown, counted: unknown, force: unknown) => Promise<CashSummary>>()
@@ -252,7 +252,7 @@ describe('caixa: fechamento', () => {
     h.release();
   });
 
-  it('sem caixa aberto, o assistente avisa e não fecha nada', async () => {
+  it('with no open register, the wizard warns and closes nothing', async () => {
     mockList(register({ closing: 45000, difference: 0 }));
     const close = mockAction(CashRegisterClose, () => ({ register: register() }));
     const h = await start('/store/cash/closing');
@@ -264,8 +264,8 @@ describe('caixa: fechamento', () => {
   });
 });
 
-describe('caixa: troca de unidade', () => {
-  it('a tela recarrega o caixa da unidade nova; o fechamento aberto volta à tela', async () => {
+describe('cash register: unit switch', () => {
+  it('the screen reloads the new unit\'s register; the open closing returns to the screen', async () => {
     const list = mockList();
     const h = await start('/store/cash/closing?cza=2');
     expect(h.scope.dialog).toBeInstanceOf(CashClosingScope);
@@ -274,7 +274,7 @@ describe('caixa: troca de unidade', () => {
     await h.settle();
     expect(h.history.token).toBe('/store/cash?lja=2');
     expect(h.scope.dialog).toBeUndefined();
-    expect(screenOf(h)).toBe(cash); // a mesma tela, recarregada
+    expect(screenOf(h)).toBe(cash); // the same screen, reloaded
     expect(list).toHaveBeenCalledWith(2, expect.anything());
     h.release();
   });

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/reports` (Relatórios): uma aba por relatório (filhos dedicados, padrão 9.2), uma viva
  * de cada vez. A aba ativa e o período são parâmetros do dono; os parâmetros de cada aba são dela, escritos

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/services/new`: o formulário do serviço novo (nome, categoria, duração e preço por
  * porte), com a validação como getters.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/suppliers/detail`: o cadastro do fornecedor (inclusão, alteração, exclusão) e
  * os pedidos de compra. O diálogo de pedido avisa a ficha (`refreshOrders`) depois de gravar.

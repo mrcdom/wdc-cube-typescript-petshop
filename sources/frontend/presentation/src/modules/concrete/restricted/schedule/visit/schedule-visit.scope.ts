@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/schedule/visit` (Atendimento): o atendimento, a linha do tempo, as próximas
  * situações e as observações.

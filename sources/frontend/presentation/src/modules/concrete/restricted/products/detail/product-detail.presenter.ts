@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/products/detail`: abre o produto (da linha clicada, na hora; do servidor, pelo
  * id do endereço), edita, grava, exclui (ou desativa, se já foi vendido) e mostra o estoque de cada

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Regras do cadastro do tutor (CPF, telefone, e-mail): uma escrita só, para o cadastro novo e para a
  * ficha (regra 13). A API confere de novo; aqui é para acusar no campo antes de enviar.

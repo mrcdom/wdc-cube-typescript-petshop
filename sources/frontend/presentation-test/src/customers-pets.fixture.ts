@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A API do pet shop EM PROCESSO para os testes de tutores e pets (lote A): o roteador do núcleo
- * sobre a `petshop-backend-memory` atende o `fetch` do `HttpClient`, com a base gerada (dados de verdade, as mesmas
- * regras de 404/409/422) e sem latência. O armazenamento da sessão tem dublê em `globalThis` (O§8).
+ * The pet shop API IN PROCESS for the customer and pet tests (batch A): the core router
+ * over `petshop-backend-memory` serves the `HttpClient`'s `fetch`, with the generated database (real data, the same
+ * 404/409/422 rules) and no latency. Session storage has a test double on `globalThis` (O§8).
  */
 import { createMemoryApi, MemoryJournal, type PetshopApi } from 'petshop-backend-memory';
 import { DEMO_PASSWORD, type Session } from 'petshop-frontend-presentation/domain';
@@ -12,12 +12,12 @@ import { vi } from 'vitest';
 import { settle } from 'wdc-cube-test';
 import { startPetshop, type Harness } from './harness';
 
-/** Data-âncora da base de teste. */
+/** Anchor date of the test database. */
 export const TODAY = '2026-12-04';
 
 const BASE = 'http://petshop.test/api';
 
-/** Armazenamento em memória (o `sessionStorage` que o Node não tem). */
+/** In-memory storage (the `sessionStorage` that Node lacks). */
 class MemoryStorage {
   readonly #items = new Map<string, string>();
   get length(): number {
@@ -40,24 +40,24 @@ class MemoryStorage {
   }
 }
 
-/** A API em processo, com a contagem das chamadas por caminho (sem a consulta). */
+/** The in-process API, with the call count per path (without the query). */
 export interface InProcessApi {
   readonly api: PetshopApi;
-  /** Chamadas feitas: `GET /customers`, `PUT /pets/12`... */
+  /** Calls made: `GET /customers`, `PUT /pets/12`... */
   readonly calls: string[];
-  /** Quantas chamadas com este começo (`GET /customers?`, `GET /customers/7/pets`). */
+  /** How many calls with this prefix (`GET /customers?`, `GET /customers/7/pets`). */
   count(prefix: string): number;
-  /** Login de verdade na API; devolve a sessão (com o token já guardado no cliente). */
+  /** Real sign-in on the API; returns the session (with the token already stored in the client). */
   signIn(login?: string): Promise<Session>;
 }
 
 let shared: PetshopApi | undefined;
-/** Pedidos em curso na API em processo. */
+/** Requests in flight on the in-process API. */
 let inflight = 0;
 
 /**
- * Liga o `fetch` à API em processo. Com `fresh`, uma base nova (para testes que alteram dados);
- * sem ele, a base da suíte, gerada uma vez.
+ * Wires `fetch` to the in-process API. With `fresh`, a new database (for tests that change data);
+ * without it, the suite's database, generated once.
  */
 export function useInProcessApi(fresh = false): InProcessApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: { latencyMin: 0, latencyMax: 0, failRate: 0 } };
@@ -97,7 +97,7 @@ export function useInProcessApi(fresh = false): InProcessApi {
   };
 }
 
-/** Parte o pet shop no endereço, com a API em processo e o usuário dado já entrado. */
+/** Starts the pet shop at the address, with the in-process API and the given user already signed in. */
 export async function startWithApi(location: string, server: InProcessApi, login = 'ana'): Promise<Harness> {
   const session = await server.signIn(login);
   const h = await startPetshop(location, { session });
@@ -106,8 +106,8 @@ export async function startWithApi(location: string, server: InProcessApi, login
 }
 
 /**
- * Drena as atualizações até a condição valer: as respostas da API em processo chegam em algumas
- * voltas do laço de eventos (nada de `sleep`: cada volta é um `settle`). Falha se não acontecer.
+ * Drains the updates until the condition holds: the in-process API responses arrive in a few
+ * turns of the event loop (no `sleep`: each turn is a `settle`). Fails if it does not happen.
  */
 export async function settleUntil(h: Harness, condition: () => boolean, rounds = 60): Promise<void> {
   for (let round = 0; round < rounds; round++) {
@@ -117,12 +117,12 @@ export async function settleUntil(h: Harness, condition: () => boolean, rounds =
       return;
     }
   }
-  throw new Error('A condição não aconteceu depois de várias voltas.');
+  throw new Error('The condition did not happen after several turns.');
 }
 
 /**
- * Drena até a rede em processo sossegar (nenhum pedido em curso por duas voltas seguidas): as
- * respostas chegam e entram na vez delas.
+ * Drains until the in-process network settles (no request in flight for two turns in a row): the
+ * responses arrive and take their turn.
  */
 export async function drain(h: Harness, rounds = 400): Promise<void> {
   let quiet = 0;
@@ -133,7 +133,7 @@ export async function drain(h: Harness, rounds = 400): Promise<void> {
   await settle();
 }
 
-/** Um CPF válido a partir de 9 dígitos. */
+/** A valid CPF from 9 digits. */
 export function cpfFrom(base: string): string {
   const digits = base.split('').map(Number);
   const dv = (list: number[]) => {

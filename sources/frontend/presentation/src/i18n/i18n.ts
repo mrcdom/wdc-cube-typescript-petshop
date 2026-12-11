@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Internacionalização da apresentação: quem escreve texto para a tela (presenters, scopes, o domínio e as views)
  * pede ao `I18n` pela chave do catálogo. As mensagens são ICU MessageFormat (plural, select, números), compiladas

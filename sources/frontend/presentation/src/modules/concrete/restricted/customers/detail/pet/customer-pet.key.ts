@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Keys de `/store/customers/detail/pet`: montagem do genérico pet-record sob a ficha do tutor.
  */

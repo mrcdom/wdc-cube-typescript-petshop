@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Pets" da ficha do tutor: os pets em cartões; abrir um leva à ficha do pet DENTRO da ficha do
  * tutor (`ficha/pet`, montagem do genérico). Quem salva um pet avisa a ficha (`refresh`), que avisa

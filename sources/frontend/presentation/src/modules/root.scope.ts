@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scopes da raiz: o corpo, a camada de diálogo e o aviso; e o link, peça comum dos esqueletos.
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/schedule/new` (Novo agendamento): assistente tutor → pet → serviços → horário
  * livre → confirmação. Os ids escolhidos e o passo vão ao endereço (o rascunho sobrevive ao F5; o

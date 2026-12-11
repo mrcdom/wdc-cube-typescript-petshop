@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cálculos da grade da agenda, sem estado e sem API: a consulta e a sua assinatura, o horário de
  * funcionamento, as colunas de profissionais, as opções dos filtros e as mudanças nos dados em mãos

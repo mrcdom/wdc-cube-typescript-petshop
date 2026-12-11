@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A fronteira com o mundo de fora: relógio, HTTP (a conexão com a API e a sessão das ações), armazenamento do
  * navegador e salvar arquivo.

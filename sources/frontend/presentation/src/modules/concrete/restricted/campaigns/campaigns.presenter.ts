@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/campaigns` (Campanhas): a lista filtrada por situação (no endereço) e a porta para o
  * editor (diálogo filho). Quem grava no editor avisa a lista (`refresh`); abrir e fechar o editor não recarrega.

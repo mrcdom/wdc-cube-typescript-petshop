@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/stock/movement`: lança entrada, saída ou ajuste de um produto na unidade e
  * avisa a tela de estoque (`refresh`). O produto vem do endereço ou é escolhido aqui, pelo seletor de

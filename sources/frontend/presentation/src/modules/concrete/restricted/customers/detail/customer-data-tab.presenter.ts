@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Dados" da ficha do tutor: o formulário do cadastro, salvo no lugar (a ficha continua). A aba É o
  * formulário (`CustomerForm`, filho da ficha), com o salvar e o contrato das abas.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Datas da ficha do pet: o cadastro guarda texto ISO (`AAAA-MM-DD`); os campos de data trabalham com
  * `Date` local. A conversão fica num lugar só, na apresentação (regra 13), ao meio-dia local, para um

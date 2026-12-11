@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Guarda da área restrita e casca da loja: sem sessão, manda para o login levando o destino; com
  * sessão, desenha a casca (menu e cabeçalho) e oferece o corpo às telas. Cada tela pede entrada por

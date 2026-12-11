@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Contrato do genérico pet-record (a ficha do pet), montado em mais de um ponto do cubo: em
  * `/store/pets/detail` e em `/store/customers/detail/pet`. Exclusivos entre si (nenhum é ancestral do

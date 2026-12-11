@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Fotos" da ficha do pet: enviar fotos (`POST /pets/:id/photos`) e escolher a principal, que é a
  * do cabeçalho, dos cartões e da agenda.

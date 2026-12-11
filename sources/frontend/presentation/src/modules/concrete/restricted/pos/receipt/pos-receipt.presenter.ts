@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/pos/receipt` (Recibo): busca o recibo da venda do endereço; fechar volta ao
  * PDV com o carrinho vazio (a venda paga já saiu dele).

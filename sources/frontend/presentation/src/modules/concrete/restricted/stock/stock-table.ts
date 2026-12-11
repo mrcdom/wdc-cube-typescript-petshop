@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A tabela do estoque: linhas prontas para a grade (números crus para somar e agrupar, textos para
  * ler) e os totais.

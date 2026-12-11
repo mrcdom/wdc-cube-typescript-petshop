@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Acesso da tela de vendas à API: a página da lista, a exportação e os usuários (vendedores). Só
  * pedidos e respostas; quem mostra o resultado (e muda o scope) é o presenter.

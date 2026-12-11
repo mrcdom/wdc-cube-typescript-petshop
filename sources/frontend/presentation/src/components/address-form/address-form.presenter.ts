@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Formulário de endereço na forma mínima (padrão 9.4): o endereço é estado do dono, que o mostra com
  * `show()` e o lê com `read()` ao salvar. O CEP completo busca rua, bairro, cidade e UF

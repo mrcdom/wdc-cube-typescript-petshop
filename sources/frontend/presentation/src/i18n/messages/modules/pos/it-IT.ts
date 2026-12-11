@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `pos`: it-IT. As chaves ficam sob `pos.` (ex.: `t('pos.title')`).
  */

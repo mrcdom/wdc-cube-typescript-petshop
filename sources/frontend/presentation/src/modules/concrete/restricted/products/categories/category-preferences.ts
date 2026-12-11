@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Preferências do leitor no editor de categorias (armazenamento local, fora do endereço): a vista
  * do grafo e as posições dos conceitos no catálogo inteiro.

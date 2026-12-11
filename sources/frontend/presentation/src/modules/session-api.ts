@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Acesso da raiz à sessão na API: ler a do token guardado e fechá-la. O token local é da
  * infraestrutura (`HttpClient`); quem guarda a sessão aberta é o {@link RootPresenter}.

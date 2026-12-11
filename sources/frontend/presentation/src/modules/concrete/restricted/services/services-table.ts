@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A tabela de preços dos serviços: as categorias (vocabulário fechado do endereço), as colunas
  * editáveis e a montagem das linhas (valores em reais, como a grade os edita).

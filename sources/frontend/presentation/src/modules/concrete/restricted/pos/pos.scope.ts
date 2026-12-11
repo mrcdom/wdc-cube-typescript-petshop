@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/pos` (PDV): o carrinho (rascunho no servidor), a busca, os atalhos e o cliente.
  */

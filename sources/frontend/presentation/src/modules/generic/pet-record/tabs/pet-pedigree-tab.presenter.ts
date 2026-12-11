@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Genealogia" da ficha do pet: pedigree até os bisavós e os filhos; um clique num parente abre
  * a ficha dele no mesmo lugar.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `pets` (lista de pets e a ficha do pet, com o prontuário): it-IT. As chaves
  * ficam sob `pets.` (ex.: `t('pets.title')`).

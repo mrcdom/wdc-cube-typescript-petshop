@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cria a aba de Relatórios pelo nome (num arquivo à parte: as abas estendem `ReportTabPresenter`).
  */

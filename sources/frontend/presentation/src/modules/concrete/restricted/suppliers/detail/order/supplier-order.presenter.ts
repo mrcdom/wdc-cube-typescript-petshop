@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/suppliers/detail/order`: monta o pedido de compra (produtos do fornecedor,
  * pelo seletor de produto), grava o rascunho, envia e recebe (a entrada no estoque é do servidor).

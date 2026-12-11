@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Quem faz o quê na ficha do pet (a API confere de novo; aqui é para não oferecer o que vai falhar).
  */

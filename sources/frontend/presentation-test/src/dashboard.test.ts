@@ -1,6 +1,6 @@
 /*
- * Painel: cartões empilhados pelo leitor (quais e em que ordem vão no endereço), período, carga com
- * token e sem recarga ao passar pelo caminho.
+ * Dashboard: cards stacked by the reader (which ones and in what order go in the address), period, load with
+ * token and no reload when passing through the path.
  */
 import { DashboardGet } from 'petshop-shared-api';
 import { PeriodPickerScope } from 'petshop-frontend-presentation/components';
@@ -12,7 +12,7 @@ import { holdCalls, screenOf, sessionOf, startPetshop } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Resposta de `/dashboard` de teste; `revenue` distingue uma carga da outra. */
+/** Test response of `/dashboard`; `revenue` tells one load from another. */
 function dataOf(revenue = 123_456): DashboardData {
   return {
     date: '2026-12-04',
@@ -57,7 +57,7 @@ function dataOf(revenue = 123_456): DashboardData {
   };
 }
 
-/** O painel como função (unidade, período), que os testes espionam e seguram; a ação `DashboardGet` a chama. */
+/** The dashboard as a function (unit, period), which the tests spy on and hold; the `DashboardGet` action calls it. */
 const dashboardApi = { load: async (_unit: number, _period: string): Promise<DashboardData> => dataOf() };
 
 async function start(location: string) {
@@ -71,7 +71,7 @@ async function start(location: string) {
 }
 
 describe('dashboard', () => {
-  it('partida a frio: cartões padrão, período padrão fora do endereço, dados em cada cartão', async () => {
+  it('cold start: default cards, default period out of the address, data in each card', async () => {
     const { h, load, screen } = await start('/store/dashboard');
     expect(h.history.token).toBe('/store/dashboard');
     expect(h.scope.body).toBeInstanceOf(RestrictedScope);
@@ -101,7 +101,7 @@ describe('dashboard', () => {
     h.release();
   });
 
-  it('o link abre igual: cartões e período do endereço, na ordem pedida', async () => {
+  it('the link opens the same: cards and period from the address, in the requested order', async () => {
     const { h, load, screen } = await start('/store/dashboard?pna=month&pnb=goals,schedule');
     expect(h.history.token).toBe('/store/dashboard?pna=month&pnb=goals,schedule');
     expect(load).toHaveBeenCalledWith(1, 'month');
@@ -115,7 +115,7 @@ describe('dashboard', () => {
     h.release();
   });
 
-  it('cartões desconhecidos e repetidos saem do endereço; nenhum cartão é "-"', async () => {
+  it('unknown and repeated cards leave the address; no card is "-"', async () => {
     const a = await start('/store/dashboard?pnb=goals,xis,goals&pna=ontem');
     expect(a.h.history.token).toBe('/store/dashboard?pnb=goals');
     a.h.release();
@@ -126,14 +126,14 @@ describe('dashboard', () => {
     b.h.release();
   });
 
-  it('arrumar: subir, tirar, acrescentar e restaurar mudam o endereço sem recarregar', async () => {
+  it('arranging: moving up, removing, adding and restoring change the address without reloading', async () => {
     const { h, load, screen } = await start('/store/dashboard?pnb=schedule,sales,goals');
     const dash = screen();
     const goal = dash.cards[2]!;
     await goal.onMoveUp();
     await h.settle();
     expect(h.history.token).toBe('/store/dashboard?pnb=schedule,goals,sales');
-    expect(dash.cards[1]).toBe(goal); // o mesmo objeto: a view não refaz o cartão
+    expect(dash.cards[1]).toBe(goal); // the same object: the view does not rebuild the card
 
     await dash.cards[0]!.onRemove();
     await h.settle();
@@ -142,7 +142,7 @@ describe('dashboard', () => {
     await dash.onAddCard('products');
     await h.settle();
     expect(h.history.token).toBe('/store/dashboard?pnb=goals,sales,products');
-    // o cartão novo já nasce com os dados em mãos
+    // the new card is born with the data at hand
     expect(dash.cards[2]!.loading).toBe(false);
 
     await dash.onResetCards();
@@ -152,7 +152,7 @@ describe('dashboard', () => {
     h.release();
   });
 
-  it('trocar o período recarrega e escreve no endereço; a resposta velha perde a corrida', async () => {
+  it('changing the period reloads and writes to the address; the old response loses the race', async () => {
     const { h, load, screen } = await start('/store/dashboard?pnb=sales');
     const sales = screen().cards[0] as SalesCardScope;
     load.mockReset();
@@ -173,7 +173,7 @@ describe('dashboard', () => {
     h.release();
   });
 
-  it('falha de carga fica no painel, sem aviso global; tentar de novo recarrega', async () => {
+  it('a load failure stays in the dashboard, no global notice; retrying reloads', async () => {
     const { h, load, screen } = await start('/store/dashboard?pnb=goals');
     load.mockRejectedValueOnce(new Error('Sem resposta do servidor.'));
     await screen().periodPicker!.onPick('today');
@@ -187,7 +187,7 @@ describe('dashboard', () => {
     h.release();
   });
 
-  it('F5, voltar e avançar: o histórico refaz o painel do endereço, sem recarga se nada mudou', async () => {
+  it('F5, back and forward: the history rebuilds the dashboard from the address, with no reload if nothing changed', async () => {
     const { h, load, screen } = await start('/store/dashboard?pnb=goals');
     const dash = screen();
     h.history.navigate('/store/dashboard?pnb=goals,sales');
@@ -201,12 +201,12 @@ describe('dashboard', () => {
     h.release();
   });
 
-  it('o cartão de alertas leva ao estoque com só os alertas', async () => {
+  it('the alerts card leads to the stock with only the alerts', async () => {
     const { h, screen } = await start('/store/dashboard?pnb=alerts');
     const alerts = screen().cards[0] as unknown as { onOpenStock: () => Promise<void> };
     await alerts.onOpenStock();
     await settle();
-    h.takeErrors(); // a tela do estoque (outra área) tenta carregar sem servidor: não é assunto deste teste
+    h.takeErrors(); // the stock screen (another area) tries to load without a server: not this test's concern
     expect(h.history.token).toMatch(/^\/store\/stock\?.*esb=1/);
     h.release();
   });

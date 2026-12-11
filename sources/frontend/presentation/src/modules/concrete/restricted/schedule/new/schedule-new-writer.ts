@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Escreve no scope do assistente o que deriva dos dados em mãos: as escolhas de serviço, o tutor e os
  * seus pets, os profissionais e os horários. Recebe o scope EXPLICITAMENTE do presenter, que decide quando

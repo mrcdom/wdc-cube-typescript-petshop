@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Acesso ao armazenamento do navegador, que pode faltar (janela privada, dados bloqueados, testes
  * sem DOM com dublê em `globalThis`): toda leitura e escrita tolera a falha.

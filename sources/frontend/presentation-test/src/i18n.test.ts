@@ -1,5 +1,5 @@
 /*
- * Internacionalização: os catálogos dos três idiomas compilam, e o texto e os números seguem o localeFor escolhido.
+ * Internationalization: the catalogs of the three languages compile, and text and numbers follow the chosen language.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { formatAge, formatDate, formatMoney } from 'petshop-frontend-presentation/domain';
@@ -9,7 +9,7 @@ import { enUS } from '../../presentation/src/i18n/messages/en-US';
 import { itIT } from '../../presentation/src/i18n/messages/it-IT';
 import { ptBR } from '../../presentation/src/i18n/messages/pt-BR';
 
-/** As chaves (folhas) de um catálogo. */
+/** The keys (leaves) of a catalog. */
 function keysOf(node: object, prefix = ''): string[] {
   return Object.entries(node).flatMap(([key, value]) => (typeof value === 'string' ? [`${prefix}${key}`] : keysOf(value as object, `${prefix}${key}.`)));
 }
@@ -17,13 +17,13 @@ function keysOf(node: object, prefix = ''): string[] {
 afterEach(() => I18n.INSTANCE.use('pt-BR'));
 
 describe('i18n', () => {
-  it('os três catálogos têm as mesmas chaves', () => {
+  it('the three catalogs have the same keys', () => {
     const base = keysOf(ptBR).sort();
     expect(keysOf(enUS).sort()).toEqual(base);
     expect(keysOf(itIT).sort()).toEqual(base);
   });
 
-  it('toda mensagem compila e formata em todo localeFor', () => {
+  it('every message compiles and formats in every language', () => {
     const values = { count: 2, name: 'x', unit: 'x', login: 'x', password: 'x', users: 'x', size: 14, min: 1, max: 2 };
     for (const locale of LOCALES) {
       I18n.INSTANCE.use(locale);
@@ -31,7 +31,7 @@ describe('i18n', () => {
     }
   });
 
-  it('o texto, os plurais, a moeda e as datas seguem o localeFor', () => {
+  it('text, plurals, currency and dates follow the language', () => {
     expect(t('sections.stock')).toBe('Estoque');
     expect(formatAge('2024-01-10', '2026-02-10')).toBe('2 anos');
     expect(formatMoney(123450)).toBe('R$ 1.234,50');
@@ -49,7 +49,7 @@ describe('i18n', () => {
     expect(formatDate('2026-12-04')).toBe('04/12/2026');
   });
 
-  it('quem nunca escolheu fica com o localeFor do navegador, ou com o inglês', () => {
+  it('whoever never chose gets the browser language, or English', () => {
     const localeFor = (languages: string[]) => (AppearanceService.INSTANCE.install(() => {}, languages), preferredLocale());
     expect(localeFor(['it-CH', 'en'])).toBe('it-IT');
     expect(localeFor(['fr-FR', 'pt-PT'])).toBe('pt-BR');
@@ -58,7 +58,7 @@ describe('i18n', () => {
     expect(localeFor([])).toBe('en-US');
   });
 
-  it('localeFor desconhecido volta ao padrão', () => {
+  it('an unknown language falls back to the default', () => {
     I18n.INSTANCE.use('fr-FR');
     expect(I18n.INSTANCE.locale).toBe('pt-BR');
   });

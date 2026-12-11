@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Keys de `/store/products/list` (Produtos): o place e os nomes que ele lê e escreve. Os filtros são
  * do conceito (herdados); a lista só oferece a si mesma aos diálogos de cima.

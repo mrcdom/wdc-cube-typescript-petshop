@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/cash` (Caixa): o caixa do dia (abrir, movimentar, fechar) e o histórico dos
  * últimos 30 dias. Os diálogos de sangria e de fechamento leem o caixa daqui e avisam (`refresh`).

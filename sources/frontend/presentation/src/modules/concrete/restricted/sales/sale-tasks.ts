@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O que as telas de vendas, PDV e caixa compartilham ao chamar as ações da API: a mensagem de uma falha da API e o
  * acompanhamento de uma tarefa lenta (o pagamento) até o fim.

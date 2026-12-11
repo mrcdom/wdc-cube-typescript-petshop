@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `campaigns`: it-IT. As chaves ficam sob `campaigns.` (ex.: `t('campaigns.title')`).
  */

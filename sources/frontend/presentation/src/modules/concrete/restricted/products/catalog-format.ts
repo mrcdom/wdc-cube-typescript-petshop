@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vocabulário e leitura de valores do catálogo, comuns às telas da área (lista, ficha, estoque,
  * serviços, fornecedores): situação de estoque, dinheiro no campo de texto e consulta das grades.

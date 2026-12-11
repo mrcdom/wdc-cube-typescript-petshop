@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * As abas de Relatórios (o vocabulário do endereço) e as escolhas fechadas de cada uma.
  */

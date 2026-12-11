@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/products/list/import`: envia a planilha, acompanha a tarefa do servidor
  * (`/tasks/:id`) e mostra o resultado; ao terminar, avisa a lista (`refresh`). A planilha de modelo

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O relógio da aplicação: a fonte única de "agora" e de "hoje". O dia é o LOCAL, o mesmo da API (que
  * roda no service worker, no mesmo navegador). Os testes trocam a fonte com `use()`.

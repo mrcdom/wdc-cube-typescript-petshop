@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O contrato das abas de Relatórios: filhos dedicados (padrão 9.2), uma por relatório. O dono (ReportsPresenter) cria
  * a ativa, solta a que sai, e delega a cada uma a sua parte de `applyParameters`/`publishParameters`. Cada aba

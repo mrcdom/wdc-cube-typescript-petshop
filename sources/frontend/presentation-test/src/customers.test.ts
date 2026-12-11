@@ -1,6 +1,6 @@
 /*
- * Tutores (lote A): lista no servidor (filtros, ordem e página no endereço, do conceito) e cadastro
- * num diálogo; as regras 6, 16 e 17.
+ * Customers (batch A): list on the server (filters, order and page in the address, from the concept) and
+ * registration in a dialog; rules 6, 16 and 17.
  */
 import { CustomerDetailScope, CustomerFormScope, CustomerListScope, CustomerNewScope, CustomerPetsTabScope } from 'petshop-frontend-presentation/customers';
 import { CustomerGet, CustomerQuery } from 'petshop-shared-api';
@@ -22,8 +22,8 @@ afterEach(() => {
 
 const listOf = (h: Harness) => screenOf(h) as CustomerListScope;
 const detailOf = (h: Harness) => screenOf(h) as CustomerDetailScope;
-describe('lista de tutores', () => {
-  it('partida a frio com filtros: a página vem do servidor e o endereço fica como veio', async () => {
+describe('customer list', () => {
+  it('cold start with filters: the page comes from the server and the address stays as it came', async () => {
     server = useInProcessApi();
     const h = await startWithApi('/store/customers/list?cla=silva&clc=name:desc&cld=active', server);
     const list = listOf(h);
@@ -41,14 +41,14 @@ describe('lista de tutores', () => {
     h.release();
   });
 
-  it('o endereço é entrada de fora: ordem, situação e página inválidas saem', async () => {
+  it('the address is outside input: invalid order, situation and page are dropped', async () => {
     const h = await startWithApi('/store/customers/list?clc=senha:asc,name:up&cld=todos&clb=-3', server);
     expect(h.history.token).toBe('/store/customers/list');
     expect(listOf(h).rows.length).toBe(25);
     h.release();
   });
 
-  it('página além da última: a lista segue a que o servidor serviu', async () => {
+  it('page beyond the last: the list follows the one the server served', async () => {
     const h = await startWithApi('/store/customers/list?cla=silva&clb=999', server);
     const list = listOf(h);
     expect(list.page).toBeGreaterThan(1);
@@ -57,7 +57,7 @@ describe('lista de tutores', () => {
     h.release();
   });
 
-  it('ordem e página da grade vão ao endereço, sem trocar de tela; nova ordem volta à página 1', async () => {
+  it('grid order and page go to the address, without changing screen; a new order goes back to page 1', async () => {
     const h = await startWithApi('/store/customers/list', server);
     const list = listOf(h);
     await list.onQuery({ sort: [], page: 3 });
@@ -68,14 +68,14 @@ describe('lista de tutores', () => {
     await drain(h);
     expect(h.history.token).toBe('/store/customers/list?clc=balance:asc');
     expect(list.rows[0]!.balance).toBeLessThanOrEqual(list.rows[1]!.balance);
-    // coluna fora da lista permitida é ignorada
+    // a column outside the allowed list is ignored
     await list.onQuery({ sort: [{ field: 'email', desc: false }], page: 1 });
     await drain(h);
     expect(h.history.token).toBe('/store/customers/list');
     h.release();
   });
 
-  it('busca: a digitação espelha sem mexer no endereço; Enter aplica e volta à página 1', async () => {
+  it('search: typing mirrors without touching the address; Enter applies and goes back to page 1', async () => {
     const h = await startWithApi('/store/customers/list?clb=2', server);
     const list = listOf(h);
     list.onSyncSearch('  souza ');
@@ -95,7 +95,7 @@ describe('lista de tutores', () => {
     h.release();
   });
 
-  it('regra 6: a resposta atrasada de uma busca antiga não passa por cima da nova', async () => {
+  it('rule 6: the late response of an old search does not override the new one', async () => {
     const h = await startWithApi('/store/customers/list', server);
     const list = listOf(h);
     const hold = holdAction(CustomerQuery);
@@ -105,7 +105,7 @@ describe('lista de tutores', () => {
     list.onSyncSearch('bruno');
     const second = list.onSearch();
     await h.settle();
-    expect(hold.calls).toHaveLength(1); // a segunda espera a vez da primeira (uma ação por vez)
+    expect(hold.calls).toHaveLength(1); // the second waits for the first (one action at a time)
     hold.calls[0]!.release();
     await first;
     await h.settle();
@@ -118,7 +118,7 @@ describe('lista de tutores', () => {
     h.release();
   });
 
-  it('regra 16: recarregar a mesma página reaproveita as linhas (o mesmo objeto por tutor)', async () => {
+  it('rule 16: reloading the same page reuses the rows (the same object per customer)', async () => {
     const h = await startWithApi('/store/customers/list', server);
     const presenter = (await import('wdc-cube-test')).presenterOf(h.app, (await import('petshop-frontend-presentation/customers')).CustomerListKeys.place);
     const list = listOf(h);
@@ -131,7 +131,7 @@ describe('lista de tutores', () => {
     h.release();
   });
 
-  it('regra 17: abrir e cancelar o cadastro não recarrega a lista', async () => {
+  it('rule 17: opening and cancelling the registration does not reload the list', async () => {
     const h = await startWithApi('/store/customers/list?cla=lima', server);
     const list = listOf(h);
     const rows = list.rows;
@@ -150,7 +150,7 @@ describe('lista de tutores', () => {
     h.release();
   });
 
-  it('clicar numa linha abre a ficha com o cabeçalho já preenchido; voltar devolve a lista filtrada', async () => {
+  it('clicking a row opens the record with the header already filled; going back returns the filtered list', async () => {
     const h = await startWithApi('/store/customers/list?cla=silva&clb=2', server);
     const row = listOf(h).rows[0]!;
     await row.onOpen();
@@ -158,7 +158,7 @@ describe('lista de tutores', () => {
     const id = row.identity as number;
     expect(h.history.token).toBe(`/store/customers/detail?cla=silva&clb=2&cfa=${id}`);
     const detail = detailOf(h);
-    expect(detail.name).toBe(row.name); // veio da linha (atributo), antes da resposta
+    expect(detail.name).toBe(row.name); // came from the row (attribute), before the response
     await drain(h);
     await detail.onBack();
     await drain(h);
@@ -167,8 +167,8 @@ describe('lista de tutores', () => {
   });
 });
 
-describe('cadastro de tutor', () => {
-  it('acusa os obrigatórios ao salvar vazio e o CPF inválido ao digitar', async () => {
+describe('customer registration', () => {
+  it('flags the required fields when saving empty and the invalid CPF when typing', async () => {
     const h = await startWithApi('/store/customers/list/new', server);
     const form = (h.scope.dialog as CustomerNewScope).form as CustomerFormScope;
     expect(form).toBeInstanceOf(CustomerFormScope);
@@ -186,7 +186,7 @@ describe('cadastro de tutor', () => {
     h.release();
   });
 
-  it('o CEP completo busca o endereço; salvar leva à ficha do tutor novo, na aba de pets', async () => {
+  it('a complete CEP looks up the address; saving leads to the new customer\'s record, on the pets tab', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/customers/list/new', server);
     const form = (h.scope.dialog as CustomerNewScope).form!;
@@ -215,7 +215,7 @@ describe('cadastro de tutor', () => {
     h.release();
   });
 
-  it('CPF já cadastrado: a recusa do servidor fica no formulário, sem alerta', async () => {
+  it('CPF already registered: the server\'s refusal stays in the form, no alert', async () => {
     const existing = (await new CustomerQuery().page(0).size(25).run(apiSession())).page.items[0]!;
     const h = await startWithApi('/store/customers/list/new', server);
     const form = (h.scope.dialog as CustomerNewScope).form!;

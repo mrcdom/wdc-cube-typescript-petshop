@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scopes de `/store/schedule`: a tela, as colunas (profissionais no dia, dias na semana) e os cartões
  * dos atendimentos.

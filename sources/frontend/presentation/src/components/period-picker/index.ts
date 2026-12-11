@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 export { isPeriod, PERIOD_LABELS, PERIODS, readPeriod, type Period } from './period';
 export { PeriodPickerPresenter } from './period-picker.presenter';

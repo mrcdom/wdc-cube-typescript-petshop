@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Peso" da ficha do pet: as pesagens vêm no próprio pet; a nova pesagem troca a lista inteira
  * (`PUT /pets/:id` com `weights`).

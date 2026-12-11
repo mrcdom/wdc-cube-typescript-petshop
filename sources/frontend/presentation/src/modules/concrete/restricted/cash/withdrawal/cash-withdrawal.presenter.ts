@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/cash/withdrawal` (Sangria ou suprimento): registra o movimento no caixa aberto
  * de hoje e avisa a tela do caixa. Cancelar não avisa.

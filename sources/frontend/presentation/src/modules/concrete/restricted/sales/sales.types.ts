@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Formas das respostas do recurso `/sales` (do contrato, reexportadas; o PDV e o caixa também as
  * usam), a consulta da lista e o vendedor.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cria a seção das Configurações pelo nome (num arquivo à parte: as seções estendem `SectionPresenter`).
  */

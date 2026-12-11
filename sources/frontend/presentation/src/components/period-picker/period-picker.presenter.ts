@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Seletor de período na forma mínima (padrão 9.4): o período é estado do DONO, que o lê do endereço,
  * publica e chama `show` para o seletor desenhar. A escolha do usuário volta ao dono por `onChange`,

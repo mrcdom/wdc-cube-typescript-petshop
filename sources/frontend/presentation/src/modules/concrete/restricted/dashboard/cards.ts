@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Os cartões do painel: ids (o vocabulário do endereço), nomes e o conjunto padrão.
  */

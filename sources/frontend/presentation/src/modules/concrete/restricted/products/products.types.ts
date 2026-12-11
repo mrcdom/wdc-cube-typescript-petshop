@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Tipos do catálogo: as linhas que a API devolve (do contrato, reexportadas) e o fornecedor
  * resumido da ficha do produto.

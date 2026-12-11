@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Seletor de produto na forma mínima (padrão 9.4): o escolhido é estado do dono, que o mostra com
  * `show`. A busca é sob demanda, no servidor, com ficha de pedido (regra 6): a resposta de um texto

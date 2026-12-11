@@ -1,5 +1,5 @@
 /*
- * Pets (lote A): o fluxo "cadastrar pet".
+ * Pets (batch A): the "register pet" flow.
  */
 import { CustomerPetQuery, PetGet } from 'petshop-shared-api';
 import { CustomerDetailScope, CustomerPetsTabScope } from 'petshop-frontend-presentation/customers';
@@ -22,8 +22,8 @@ afterEach(() => {
 
 const listOf = (h: Harness) => screenOf(h) as PetListScope;
 const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
-describe('cadastrar pet', () => {
-  it('da ficha do tutor: novo pet com o tutor da ficha; salvar avisa a ficha (regra 17) e segue para as fotos', async () => {
+describe('register pet', () => {
+  it('from the customer record: new pet with the record\'s customer; saving notifies the record (rule 17) and moves on to the photos', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/customers/detail?cfa=7&cfb=pets', server);
     const detail = screenOf(h) as CustomerDetailScope;
@@ -43,9 +43,9 @@ describe('cadastrar pet', () => {
     expect(data.customerPicker).toBeUndefined();
     await settleUntil(h, () => data.customerLabel !== '' && data.breeds.length > 0);
     data.onSyncName('Paçoca');
-    data.onSyncSpecies(0); // cão
+    data.onSyncSpecies(0); // dog
     data.onSyncBreed(1);
-    data.onSyncSize(2); // G
+    data.onSyncSize(2); // L
     data.onSyncSex('F');
     data.onSyncBirth(new Date(2024, 2, 10, 12));
     data.onSyncNeutered(true);
@@ -58,7 +58,7 @@ describe('cadastrar pet', () => {
     expect(record.recordTab).toBe('photos');
     expect(record.tabBody).toBeInstanceOf(PetPhotosTabScope);
     expect(record.name).toBe('Paçoca');
-    // a ficha do tutor foi avisada: o cartão novo, a contagem; os cartões que ficaram são os mesmos objetos
+    // the customer record was notified: the new card, the count; the cards that stayed are the same objects
     expect(petsTab.pets).toHaveLength(count + 1);
     expect(detail.petCount).toBe(petCount + 1);
     for (const card of cards) expect(petsTab.pets).toContain(card);
@@ -74,7 +74,7 @@ describe('cadastrar pet', () => {
       allergies: 'frango',
     });
 
-    // fotos: envio pela zona de arquivos; a primeira vira a principal
+    // photos: upload through the file zone; the first one becomes the main one
     const photos = record.tabBody as PetPhotosTabScope;
     const png = new Blob([Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10])], { type: 'image/png' });
     await photos.uploadPhoto(png, 'pacoca.png');
@@ -83,7 +83,7 @@ describe('cadastrar pet', () => {
     expect(photos.mainPhotoId).toBe(photos.photos[0]!.id);
     expect(record.photoUrl).toBe(photos.photos[0]!.url);
 
-    // voltar à ficha do tutor: sem recarregar os pets (já avisada)
+    // back to the customer record: without reloading the pets (already notified)
     const loads = server.count('GET /customers/7/pets');
     await record.onBack();
     await drain(h);
@@ -93,7 +93,7 @@ describe('cadastrar pet', () => {
     h.release();
   });
 
-  it('da lista de pets: o tutor é escolhido no seletor sob demanda', async () => {
+  it('from the pet list: the customer is chosen in the on-demand picker', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/pets/list?peb=cat', server);
     await listOf(h).onNew();
@@ -102,14 +102,14 @@ describe('cadastrar pet', () => {
     const data = recordOf(h).tabBody as PetDataTabScope;
     const picker = data.customerPicker!;
     expect(picker).toBeDefined();
-    expect(await picker.find('a')).toEqual([]); // menos de 2 letras: não consulta
+    expect(await picker.find('a')).toEqual([]); // fewer than 2 letters: no query
     const options = await picker.find('silva');
     expect(options.length).toBeGreaterThan(0);
     await picker.onPick(options[0]!.id);
     await h.settle();
     expect(picker.selectedLabel).toBe(options[0]!.label);
     expect(data.customerId).toBe(options[0]!.id);
-    // limpar a combo tira o tutor do estado do dono (o onClear é obrigatório no seletor)
+    // clearing the combo removes the customer from the owner's state (onClear is mandatory in the picker)
     await picker.onClear();
     await h.settle();
     expect(data.customerId).toBeUndefined();
@@ -118,7 +118,7 @@ describe('cadastrar pet', () => {
     await h.settle();
     expect(data.customerId).toBe(options[0]!.id);
     data.onSyncName('Mingau');
-    data.onSyncSpecies(1); // gato
+    data.onSyncSpecies(1); // cat
     await data.onSave();
     await drain(h);
     expect(h.history.token).toMatch(/^\/store\/pets\/detail\?peb=cat&pfa=\d+&pfb=photos$/);
@@ -126,7 +126,7 @@ describe('cadastrar pet', () => {
     h.release();
   });
 
-  it('salvar sem tutor nem nome acusa os campos e não grava', async () => {
+  it('saving without customer or name flags the fields and does not save', async () => {
     const h = await startWithApi('/store/pets/detail', server);
     const data = recordOf(h).tabBody as PetDataTabScope;
     const posts = server.count('POST /pets');

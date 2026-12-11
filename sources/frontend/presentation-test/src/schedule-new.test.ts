@@ -1,6 +1,6 @@
 /*
- * Agenda: o assistente de novo agendamento.
- * O servidor é substituído nas ações da agenda (`mockAction`, ver `serve`).
+ * Schedule: the new booking wizard.
+ * The server is replaced in the schedule actions (`mockAction`, see `serve`).
  */
 import { ApiError } from 'petshop-frontend-presentation/domain';
 import { ScheduleNewScope, ScheduleScope, type VisitRow } from 'petshop-frontend-presentation/schedule';
@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screenOf, sessionOf, startPetshop, type Harness } from './harness';
 import { DAY, serve, SLOTS, visit } from './schedule.fixture';
 
-/** Texto sem os espaços inquebráveis do formatador de moeda. */
+/** Text without the currency formatter's non-breaking spaces. */
 const plain = (text: string | undefined) => text?.replace(/\s/g, ' ');
 const scheduleOf = (h: Harness) => screenOf(h) as ScheduleScope;
 
@@ -26,8 +26,8 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.restoreAllMocks());
-describe('novo agendamento (assistente)', () => {
-  it('passo a passo: tutor, pet, serviços, horário e confirmação', async () => {
+describe('new booking (wizard)', () => {
+  it('step by step: customer, pet, services, time and confirmation', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf('receptionist') });
     await scheduleOf(h).onNew();
     await h.settle();
@@ -46,7 +46,7 @@ describe('novo agendamento (assistente)', () => {
     await wizard.onPickPet(22);
     await h.settle();
     expect(wizard.step).toBe(3);
-    // preço pelo porte do pet (P)
+    // price by the pet's size (P)
     expect(plain(wizard.serviceChoices[0]!.label)).toBe('Banho tradicional · 1h · R$ 45,00');
 
     await wizard.onPickServices([1, 2]);
@@ -85,7 +85,7 @@ describe('novo agendamento (assistente)', () => {
     h.release();
   });
 
-  it('link colado com o rascunho: volta ao passo, validado contra o que já foi escolhido', async () => {
+  it('pasted link with the draft: back to the step, validated against what was already chosen', async () => {
     let h = await startPetshop(`/store/schedule/new?aga=${DAY}&ana=5&anb=7&anc=21&and=1&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
     let wizard = h.scope.dialog as ScheduleNewScope;
     expect(wizard.step).toBe(5);
@@ -93,7 +93,7 @@ describe('novo agendamento (assistente)', () => {
     expect(wizard.petInfo?.name).toBe('Rex');
     h.release();
 
-    // sem pet o passo não passa do 2; tutor que não existe recomeça
+    // without a pet the step does not go past 2; a customer that does not exist starts over
     h = await startPetshop(`/store/schedule/new?ana=5&anb=7`, { session: sessionOf() });
     expect((h.scope.dialog as ScheduleNewScope).step).toBe(2);
     expect(h.history.token).toBe('/store/schedule/new?ana=2&anb=7');
@@ -106,7 +106,7 @@ describe('novo agendamento (assistente)', () => {
     h.release();
   });
 
-  it('serviços de equipes diferentes não passam do passo 3', async () => {
+  it('services from different teams do not get past step 3', async () => {
     const h = await startPetshop(`/store/schedule/new?ana=3&anb=7&anc=21`, { session: sessionOf() });
     const wizard = h.scope.dialog as ScheduleNewScope;
     await wizard.onPickServices([1, 3]);
@@ -116,7 +116,7 @@ describe('novo agendamento (assistente)', () => {
     await wizard.onStep(4);
     expect(wizard.step).toBe(3);
 
-    // corrigida a escolha, o aviso sai e o passo seguinte abre (antes, o aviso velho travava o passo)
+    // with the choice fixed, the notice goes and the next step opens (before, the old notice locked the step)
     await wizard.onPickServices([1]);
     await h.settle();
     expect(wizard.servicesError).toBe('');
@@ -124,7 +124,7 @@ describe('novo agendamento (assistente)', () => {
     h.release();
   });
 
-  it('Voltar do navegador a outro horário já escolhido: o profissional segue o horário', async () => {
+  it('browser Back to another time already chosen: the professional follows the time', async () => {
     server.free.mockResolvedValue([...SLOTS, { professionalId: 10, professionalName: 'Carla', start: `${DAY}T10:00`, end: `${DAY}T11:00` }]);
     const base = `/store/schedule/new?aga=${DAY}&ana=5&anb=7&anc=21&and=1`;
     const h = await startPetshop(`${base}&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
@@ -143,7 +143,7 @@ describe('novo agendamento (assistente)', () => {
     h.release();
   });
 
-  it('horário tomado nesse meio-tempo (409): volta aos horários recarregados, com o motivo', async () => {
+  it('time taken in the meantime (409): back to the reloaded times, with the reason', async () => {
     const h = await startPetshop(`/store/schedule/new?aga=${DAY}&ana=5&anb=7&anc=21&and=1&ane=${DAY}T09:00&anf=11`, { session: sessionOf() });
     const wizard = h.scope.dialog as ScheduleNewScope;
     const frees = server.free.mock.calls.length;
@@ -158,14 +158,14 @@ describe('novo agendamento (assistente)', () => {
     h.release();
   });
 
-  it('quem não agenda é devolvido à agenda', async () => {
+  it('whoever does not book is sent back to the schedule', async () => {
     const h = await startPetshop(`/store/schedule/new?aga=${DAY}`, { session: sessionOf('groomer') });
     expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     h.release();
   });
 
-  it('cancelar não avisa a agenda', async () => {
+  it('cancelling does not notify the schedule', async () => {
     const h = await startPetshop(`/store/schedule?aga=${DAY}`, { session: sessionOf() });
     const loads = server.list.mock.calls.length;
     await scheduleOf(h).onNew();

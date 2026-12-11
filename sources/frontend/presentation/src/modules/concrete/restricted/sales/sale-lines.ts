@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Linhas de itens e de pagamentos de uma venda, para leitura (detalhe da venda e PDV).
  */

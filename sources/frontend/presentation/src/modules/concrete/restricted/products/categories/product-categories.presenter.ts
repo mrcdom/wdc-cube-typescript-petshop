@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/products/categories`: edita o modelo do catálogo (a árvore de categorias, os
  * atributos de cada uma e as relações "é um" e "compatível com") numa cópia de trabalho, desenhada

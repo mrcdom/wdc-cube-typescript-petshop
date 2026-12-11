@@ -1,6 +1,6 @@
 /*
- * Campanhas: lista filtrada no endereço, editor como diálogo-place (campanha e aba no endereço), gravar avisa a
- * lista, abrir e fechar não recarrega, excluir pede confirmação.
+ * Campaigns: list filtered in the address, editor as a dialog place (campaign and tab in the address), saving
+ * notifies the list, opening and closing does not reload, deleting asks for confirmation.
  */
 import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate, type CampaignDraft } from 'petshop-shared-api';
 import { CampaignEditorScope, CampaignsScope, type CampaignSummary } from 'petshop-frontend-presentation/campaigns';
@@ -69,7 +69,7 @@ async function start(location: string) {
 }
 
 describe('campaigns', () => {
-  it('lista: filtro no endereço, linhas com público em palavras', async () => {
+  it('list: filter in the address, rows with the audience in words', async () => {
     const { h, list, screen } = await start('/store/campaigns?cma=sent');
     expect(h.history.token).toBe('/store/campaigns?cma=sent');
     expect(list).toHaveBeenCalledWith(expect.objectContaining({ queryParams: { status: 'sent' } }));
@@ -84,7 +84,7 @@ describe('campaigns', () => {
     h.release();
   });
 
-  it('abrir e fechar o editor não recarrega a lista (a mesma linha)', async () => {
+  it('opening and closing the editor does not reload the list (the same row)', async () => {
     const { h, list, screen } = await start('/store/campaigns');
     const first = screen().rows[0]!;
     await first.onOpen();
@@ -93,7 +93,7 @@ describe('campaigns', () => {
     const editor = h.scope.dialog as CampaignEditorScope;
     expect(editor).toBeInstanceOf(CampaignEditorScope);
     expect(editor.subject).toBe('Campanha 1');
-    expect(editor.speciesIndex).toBe(2); // gatos
+    expect(editor.speciesIndex).toBe(2); // cats
     await editor.onClose();
     await h.settle();
     expect(h.history.token).toBe('/store/campaigns');
@@ -103,7 +103,7 @@ describe('campaigns', () => {
     h.release();
   });
 
-  it('link colado no editor: campanha e aba; enviada é só leitura', async () => {
+  it('pasted link to the editor: campaign and tab; a sent one is read-only', async () => {
     const { h, screen } = await start('/store/campaigns/editor?eda=2&edb=preview');
     expect(h.history.token).toBe('/store/campaigns/editor?eda=2&edb=preview');
     expect(screen()).toBeInstanceOf(CampaignsScope);
@@ -117,7 +117,7 @@ describe('campaigns', () => {
     h.release();
   });
 
-  it('nova campanha: gravar dá id no endereço e avisa a lista', async () => {
+  it('new campaign: saving puts the id in the address and notifies the list', async () => {
     const { h, list, create, update } = await start('/store/campaigns/editor');
     const editor = h.scope.dialog as CampaignEditorScope;
     expect(editor.title).toBe('Nova campanha');
@@ -128,7 +128,7 @@ describe('campaigns', () => {
     expect(update).not.toHaveBeenCalled();
 
     editor.onSyncSubject('Banho de verão');
-    editor.onSyncSpecies(1); // cães
+    editor.onSyncSpecies(1); // dogs
     await editor.onSave();
     await h.settle();
     expect(create).toHaveBeenCalledWith(
@@ -140,7 +140,7 @@ describe('campaigns', () => {
     h.release();
   });
 
-  it('gravar uma campanha existente mantém o banner dela', async () => {
+  it('saving an existing campaign keeps its banner', async () => {
     const { h, update } = await start('/store/campaigns/editor?eda=1');
     const editor = h.scope.dialog as CampaignEditorScope;
     editor.onSyncSubject('Campanha 1 revista');
@@ -153,7 +153,7 @@ describe('campaigns', () => {
     h.release();
   });
 
-  it('público: calcular mostra total e amostra; teste para os marcados', async () => {
+  it('audience: calculating shows total and sample; test for the checked ones', async () => {
     const { h, audience } = await start('/store/campaigns/editor?eda=1&edb=audience');
     const editor = h.scope.dialog as CampaignEditorScope;
     await editor.onCalculate();
@@ -168,7 +168,7 @@ describe('campaigns', () => {
     h.release();
   });
 
-  it('excluir pede confirmação, avisa a lista e fecha', async () => {
+  it('deleting asks for confirmation, notifies the list and closes', async () => {
     const { h, list, remove } = await start('/store/campaigns/editor?eda=1');
     const editor = h.scope.dialog as CampaignEditorScope;
     await editor.onAskDelete();

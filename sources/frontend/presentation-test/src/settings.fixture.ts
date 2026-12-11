@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Dados e dublês dos testes das Configurações: o localStorage, a unidade, os usuários e a partida com as
  * ações respondidas.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `customers`: en-US. As chaves ficam sob `customers.` (ex.: `t('customers.title')`).
  */

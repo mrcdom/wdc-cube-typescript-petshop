@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cálculos puros da tela de vendas: a consulta, a assinatura da lista em mãos, a ordem aceita, a
  * página válida e os vendedores da unidade. Nada aqui muda o scope: o presenter recebe o valor e o põe.

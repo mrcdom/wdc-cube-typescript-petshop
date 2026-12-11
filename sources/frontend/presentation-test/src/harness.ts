@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Partida do pet shop num teste sem DOM: o endereço colado, o servidor substituído (no `run` da ação de
- * `petshop-shared-api`, com `mockAction`, ou no método do `*.api.ts` dos assuntos ainda não convertidos) e a falha de
- * qualquer ação (relatada por `unexpected`) virando falha do teste.
+ * Starting the pet shop in a test with no DOM: the pasted address, the server replaced (in the `run` of the
+ * `petshop-shared-api` action, with `mockAction`, or in the `*.api.ts` method of the subjects not yet converted) and the failure of
+ * any action (reported by `unexpected`) turning into a test failure.
  */
 import { SessionGet, type OutcomeFields, type RestAction, type RestOutcome } from 'petshop-shared-api';
 import type { Profile, Session } from 'petshop-frontend-presentation/domain';
@@ -13,7 +13,7 @@ import { vi } from 'vitest';
 import type { Scope } from 'wdc-cube';
 import { settle, TestHistoryManager, UndoProbe } from 'wdc-cube-test';
 
-/** Uma sessão de teste com o perfil dado, em duas unidades (1 São Paulo, 2 Campinas). */
+/** A test session with the given profile, in two units (1 São Paulo, 2 Campinas). */
 export function sessionOf(profile: Profile = 'manager'): Session {
   return {
     token: `teste.${profile}`,
@@ -25,14 +25,14 @@ export function sessionOf(profile: Profile = 'manager'): Session {
   };
 }
 
-/** Os campos do Outcome de uma ação. */
+/** The Outcome fields of an action. */
 type FieldsOf<A> = A extends RestAction<infer O> ? (O extends RestOutcome ? OutcomeFields<O> : never) : never;
 
 /**
- * Substitui o servidor de uma ação: cada `run` (de qualquer instância da classe) chama `result` com a ação, já com
- * os parâmetros preenchidos (`pathParams`, `queryParams`, `body`), e devolve o Outcome com os campos dados (estado
- * 200, tempo 0). Para falhar, `result` lança (`new ApiError(409, {...})`). Devolve um `vi.fn` chamado com a ação a
- * cada execução: `expect(get).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }))`.
+ * Replaces the server of an action: each `run` (of any instance of the class) calls `result` with the action, already with
+ * the parameters filled in (`pathParams`, `queryParams`, `body`), and returns the Outcome with the given fields (status
+ * 200, time 0). To fail, `result` throws (`new ApiError(409, {...})`). Returns a `vi.fn` called with the action on
+ * each execution: `expect(get).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 1 } }))`.
  */
 export function mockAction<A extends RestAction<any>>(Action: { prototype: A }, result: (action: A) => FieldsOf<A> | Promise<FieldsOf<A>>) {
   const received = vi.fn<(action: A) => void>();
@@ -43,7 +43,7 @@ export function mockAction<A extends RestAction<any>>(Action: { prototype: A }, 
   return received;
 }
 
-/** `sessionStorage` em memória (o token da sessão, num teste sem DOM). */
+/** In-memory `sessionStorage` (the session token, in a test with no DOM). */
 class MemoryStorage {
   readonly #data = new Map<string, string>();
   getItem(key: string): string | null {
@@ -57,34 +57,34 @@ class MemoryStorage {
   }
 }
 
-/** Erro relatado pela apresentação. */
+/** Error reported by the presentation. */
 export type UnexpectedError = { message: string; error: unknown };
 
-/** O aplicativo em teste. */
+/** The application under test. */
 export type Harness = {
   readonly app: RootPresenter;
   readonly scope: RootScope;
   readonly history: TestHistoryManager;
-  /** Drena as atualizações e falha se a apresentação relatou erro (uma ação engole o que lança). */
+  /** Drains the updates and fails if the presentation reported an error (an action swallows what it throws). */
   settle: () => Promise<void>;
-  /** Devolve os erros relatados até aqui e os esquece. */
+  /** Returns the errors reported so far and forgets them. */
   takeErrors: () => UnexpectedError[];
   release: () => void;
 };
 
-/** Opções da partida. */
+/** Start options. */
 export type StartOptions = {
-  /** A sessão que a API devolve na volta ao aplicativo (sem ela, ninguém entrou). */
+  /** The session the API returns when coming back to the application (without it, nobody signed in). */
   session?: Session;
 };
 
 /**
- * Parte o pet shop em `location`, como um navegador chegando nesse endereço (link colado, F5).
- * Cada flip é ensaiado antes pelo UndoProbe: falhado no commit e desfeito; o que não voltar falha o
- * teste onde o flip foi pedido.
+ * Starts the pet shop at `location`, like a browser arriving at that address (pasted link, F5).
+ * Each flip is rehearsed first by the UndoProbe: failed at commit and undone; whatever does not come back fails the
+ * test where the flip was requested.
  */
 export async function startPetshop(location = '', options: StartOptions = {}): Promise<Harness> {
-  // a sessão na volta ao aplicativo: o token guardado e a resposta de `GET /session`
+  // the session when coming back to the application: the stored token and the response of `GET /session`
   const { session } = options;
   if (session) {
     if (!HttpClient.INSTANCE.token) {
@@ -111,11 +111,11 @@ export async function startPetshop(location = '', options: StartOptions = {}): P
     await settle();
     if (errors.length > 0) {
       const [first] = takeErrors();
-      throw new Error(`A apresentação relatou um erro: ${first!.message}`, { cause: first!.error });
+      throw new Error(`The presentation reported an error: ${first!.message}`, { cause: first!.error });
     }
   };
 
-  // kickStart, e não initialize(): o teste precisa esperar a partida.
+  // kickStart, not initialize(): the test needs to wait for the start.
   await app.kickStart(RootKeys.place);
   UndoProbe.install(app, { mode: 'throw' });
   await settleAndCheck();
@@ -132,13 +132,13 @@ export async function startPetshop(location = '', options: StartOptions = {}): P
   };
 }
 
-/** O scope no corpo da casca (a tela da seção), ou o do corpo da raiz quando não há casca. */
+/** The scope in the shell's body (the section's screen), or the root body's one when there is no shell. */
 export function screenOf(h: Harness): Scope | undefined {
   const body = h.scope.body as (Scope & { body?: Scope }) | undefined;
   return body && 'menu' in body ? body.body : body;
 }
 
-/** Segura cada chamada a um método assíncrono até o teste liberar (o "enquanto isso" das respostas). */
+/** Holds each call to an async method until the test releases it (the "meanwhile" of responses). */
 export function holdCalls<T extends object>(target: T, method: keyof T & string) {
   const slots = target as Record<string, unknown>;
   const original = slots[method] as (...args: unknown[]) => Promise<unknown>;
@@ -159,8 +159,8 @@ export function holdCalls<T extends object>(target: T, method: keyof T & string)
 }
 
 /**
- * Segura as execuções de uma ação (`run` no protótipo) até `release`: a versão de `holdCalls` para as ações de
- * `petshop-shared-api` (a execução segue com a própria instância da ação).
+ * Holds the executions of an action (`run` on the prototype) until `release`: the version of `holdCalls` for the actions of
+ * `petshop-shared-api` (the execution continues with the action's own instance).
  */
 export function holdAction<A extends RestAction<any>>(Action: { prototype: A }) {
   const proto = Action.prototype as unknown as { run: (this: A, ...args: unknown[]) => Promise<unknown> };

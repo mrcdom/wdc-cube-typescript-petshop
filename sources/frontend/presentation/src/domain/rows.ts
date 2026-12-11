@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Reaproveitamento de linhas por identidade (regra 16): a view liga-se ao OBJETO do scope; uma lista
  * que cria linhas novas a cada carga faz a view refazer todas, e a tela pisca. Cada tela passa o

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter do conceito `/store/suppliers`: dono dos parâmetros da lista e da ficha, irmãs (padrão do conceito). Não desenha.
  */

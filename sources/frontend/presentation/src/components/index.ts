@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Componentes: presenters SEM place, hospedados por várias telas (forma mínima, padrão 9.4).
  */

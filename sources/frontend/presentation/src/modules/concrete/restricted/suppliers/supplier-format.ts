@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vocabulário dos fornecedores: CNPJ, situação dos pedidos e montagem das linhas.
  */

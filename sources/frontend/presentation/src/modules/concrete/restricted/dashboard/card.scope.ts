@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scopes dos cartões do painel (segmentos empilhados, padrão 9.3). Cada cartão tem o seu tipo de scope,
  * e a view desenha a moldura comum e o corpo do tipo.

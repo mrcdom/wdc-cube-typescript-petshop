@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/stock/movement`: o produto (escolhido aqui ou vindo do endereço), o tipo e a
  * quantidade, o saldo que vai ficar e os últimos movimentos do produto na unidade.

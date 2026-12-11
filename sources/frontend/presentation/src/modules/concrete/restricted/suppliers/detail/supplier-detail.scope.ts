@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/suppliers/detail`: o cadastro (nome, CNPJ, prazo, contatos) e os pedidos de
  * compra do fornecedor.

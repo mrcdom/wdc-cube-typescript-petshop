@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Filtro de público das campanhas: o texto que a API entende (`species=dog;unit=1;marketing=1;situation=active`)
  * e as escolhas do formulário.

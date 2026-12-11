@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Escreve a grade montada (`boardOf`) no scope da agenda, reconciliando colunas e cartões pela identidade
  * (regra 16). Recebe o scope EXPLICITAMENTE do presenter, que é quem decide quando escrever (numa entrega

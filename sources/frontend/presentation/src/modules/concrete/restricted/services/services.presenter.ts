@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/services`: a tabela de preços por porte (e a duração), editada célula a célula.
  * As alterações ficam pendentes (destacadas) até "Gravar", que manda a tabela de preços num lote só.

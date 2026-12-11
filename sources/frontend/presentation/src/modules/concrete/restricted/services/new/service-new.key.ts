@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Keys de `/store/services/new` (Novo serviço): o place. Sem nomes próprios; a tela de baixo vem pelo
  * atributo das keys de serviços (`screen`).

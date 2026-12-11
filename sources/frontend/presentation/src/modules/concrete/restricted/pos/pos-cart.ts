@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cálculos puros do PDV: os itens do carrinho como a API os recebe, a busca montada em linhas e a
  * reconciliação das linhas por identidade. Nada aqui muda o scope: o presenter recebe o valor e o põe.

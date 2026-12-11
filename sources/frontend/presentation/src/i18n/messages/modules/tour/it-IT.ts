@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `tour`: it-IT. As chaves ficam sob `tour.` (ex.: `t('tour.title')`).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Sessão: quem entrou, com que perfil e em quais unidades. Carregada no login e na volta ao
  * aplicativo (F5), pelo presenter da aplicação (regra 15).

@@ -1,8 +1,8 @@
 /*
- * Partida a frio (link colado, F5) em cada place do mapa: o endereço volta igual, o scope certo é
- * publicado no lugar certo, e partir de novo do endereço publicado dá o mesmo endereço. As telas do
- * catálogo leem a resposta para validar o endereço (página, categoria), por isso têm dublês das APIs;
- * as demais partem sem servidor (o endereço não depende da resposta).
+ * Cold start (pasted link, F5) at each place of the map: the address comes back the same, the right scope is
+ * published in the right spot, and starting again from the published address gives the same address. The
+ * catalog screens read the response to validate the address (page, category), so they have API test doubles;
+ * the others start with no server (the address does not depend on the response).
  */
 import { CampaignEditorScope, CampaignsScope } from 'petshop-frontend-presentation/campaigns';
 import { CashClosingScope, CashScope, CashWithdrawalScope } from 'petshop-frontend-presentation/cash';
@@ -39,11 +39,11 @@ afterEach(() => vi.restoreAllMocks());
 
 type ScopeClass = abstract new (...args: never[]) => Scope;
 
-/** [endereço, tela no corpo da casca, diálogo (ou undefined)]. */
+/** [address, screen in the shell's body, dialog (or undefined)]. */
 const CASES: [string, ScopeClass, ScopeClass | undefined][] = [
   ['/store/dashboard?pna=month&pnb=schedule,sales', DashboardScope, undefined],
   ['/store/schedule?aga=2026-12-04&agb=week&agc=3&agd=bath', ScheduleScope, undefined],
-  // o assistente não agenda no passado: o início é sempre uma data futura
+  // the wizard does not book in the past: the start is always a future date
   [`/store/schedule/new?ana=2&anb=10&anc=20&and=1,2&ane=${DAY}T09:30`, ScheduleScope, ScheduleNewScope],
   ['/store/schedule/visit?ata=5', ScheduleScope, ScheduleVisitScope],
   ['/store/customers/list?cla=ana&clb=3&clc=name:asc&cld=active', CustomerListScope, undefined],
@@ -74,7 +74,7 @@ const CASES: [string, ScopeClass, ScopeClass | undefined][] = [
   ['/store/suppliers/detail/order?ffa=8&fpa=5', SupplierDetailScope, SupplierOrderScope],
   ['/store/campaigns?cma=draft', CampaignsScope, undefined],
   ['/store/campaigns/editor?eda=3&edb=audience', CampaignsScope, CampaignEditorScope],
-  // os padrões (aba vendas, métrica receita) ficam fora do endereço; cada aba publica só o seu
+  // the defaults (sales tab, revenue metric) stay out of the address; each tab publishes only its own
   ['/store/reports?reb=month&rec=sales', ReportsScope, undefined],
   ['/store/reports?rea=units&reb=7d&red=customers', ReportsScope, undefined],
   ['/store/breeds?rca=9', BreedsScope, undefined],
@@ -86,7 +86,7 @@ async function start(location: string): Promise<Harness> {
   return startPetshop(location, { session: sessionOf('manager') });
 }
 
-describe('partida a frio em cada place', () => {
+describe('cold start at each place', () => {
   it.each(CASES)('%s', async (location, Screen, Dialog) => {
     const h = await start(location);
     expect(h.history.token).toBe(location);
@@ -96,13 +96,13 @@ describe('partida a frio em cada place', () => {
     else expect(h.scope.dialog).toBeUndefined();
     h.release();
 
-    // F5: partir do endereço publicado dá o mesmo endereço
+    // F5: starting from the published address gives the same address
     const again = await start(h.history.token);
     expect(again.history.token).toBe(location);
     again.release();
   });
 
-  it('a ficha do pet sob a ficha do tutor desenha-se dentro da ficha', async () => {
+  it('the pet record under the customer record is drawn inside the record', async () => {
     const h = await start('/store/customers/detail/pet?cfa=7&cpa=12&cpb=vaccines');
     expect(h.history.token).toBe('/store/customers/detail/pet?cfa=7&cpa=12&cpb=vaccines');
     const detail = screenOf(h) as CustomerDetailScope;
@@ -114,13 +114,13 @@ describe('partida a frio em cada place', () => {
 
     await record.onBack();
     await h.settle();
-    // de volta à ficha, na aba de onde se abre um pet
+    // back to the record, on the tab a pet is opened from
     expect(h.history.token).toBe('/store/customers/detail?cfa=7&cfb=pets');
     expect(detail.child).toBeUndefined();
     h.release();
   });
 
-  it('menu aberto ou recolhido: preferência no localStorage, fora do endereço', async () => {
+  it('menu open or collapsed: a preference in localStorage, out of the address', async () => {
     const stored = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => stored.get(key) ?? null,
@@ -137,7 +137,7 @@ describe('partida a frio em cada place', () => {
       expect(stored.get('petshop:menu')).toBe('collapsed');
       expect(h.history.token).toBe('/store/dashboard');
       h.release();
-      // uma casca nova (F5, outro login) abre recolhida
+      // a new shell (F5, another sign-in) opens collapsed
       const again = await start('/store/dashboard');
       expect((again.scope.body as RestrictedScope).menuExpanded).toBe(false);
       await (again.scope.body as RestrictedScope).onToggleMenu();
@@ -148,7 +148,7 @@ describe('partida a frio em cada place', () => {
     }
   });
 
-  it('o tour é um diálogo da casca sobre a tela atual; fechar deixa a tela como estava', async () => {
+  it('the tour is a shell dialog over the current screen; closing leaves the screen as it was', async () => {
     const h = await start('/store/dashboard');
     const panel = screenOf(h);
     expect(panel).toBeDefined();
@@ -156,7 +156,7 @@ describe('partida a frio em cada place', () => {
     await h.settle();
     expect(h.history.token).toBe('/store/dashboard?ljc=1');
     expect(h.scope.dialog).toBeInstanceOf(TourScope);
-    // a tela de trás é a mesma, viva
+    // the screen behind is the same one, alive
     expect(screenOf(h)).toBe(panel);
     await (h.scope.dialog as TourScope).onClose();
     await h.settle();
@@ -167,14 +167,14 @@ describe('partida a frio em cada place', () => {
   });
 });
 
-describe('o endereço é entrada de fora', () => {
+describe('the address is outside input', () => {
   it.each([
     ['/store/schedule?aga=2026-02-31&agb=month&agc=-3&agd=BATH!', '/store/schedule'],
     ['/store/customers/list?clb=0&clc=name:cima,x', '/store/customers/list'],
     ['/store/customers/list?clb=123456', '/store/customers/list?clb=10000'],
     ['/store/customers/list?clb=999999999', '/store/customers/list'],
     ['/store/products/list?prd=9..1&prg=30&prc=a,a,B', '/store/products/list?prc=a'],
-    // passo além do alcançável volta ao primeiro (fora do endereço); serviços sem repetição nem zero
+    // a step beyond the reachable goes back to the first (out of the address); services without repeats or zero
     ['/store/schedule/new?ana=99&and=0,3,3', '/store/schedule/new?and=3'],
     ['/store/pos/payment?pga=cheque', '/store/pos/payment'],
   ])('%s → %s', async (location, token) => {
@@ -183,13 +183,13 @@ describe('o endereço é entrada de fora', () => {
     h.release();
   });
 
-  it('perfil sem a seção (recepção) não entra no catálogo', async () => {
+  it('a profile without the section (receptionist) does not enter the catalog', async () => {
     const h = await startPetshop('/store/products/list?prb=2', { session: sessionOf('receptionist') });
     expect(h.history.token).toBe('/store/schedule');
     h.release();
   });
 
-  it('parar num conceito leva à lista, com os parâmetros do conceito', async () => {
+  it('stopping at a concept leads to the list, with the concept\'s parameters', async () => {
     const h = await start('/store/customers?cla=ana');
     expect(h.history.token).toBe('/store/customers/list?cla=ana');
     expect((screenOf(h) as CustomerListScope).search).toBe('ana');
@@ -197,8 +197,8 @@ describe('o endereço é entrada de fora', () => {
   });
 });
 
-describe('navegação', () => {
-  it('abrir e fechar um diálogo não refaz a tela de baixo', async () => {
+describe('navigation', () => {
+  it('opening and closing a dialog does not redo the screen below', async () => {
     const h = await start('/store/schedule?aga=2026-12-04');
     const schedule = screenOf(h) as ScheduleScope;
     await schedule.onNew();
@@ -216,7 +216,7 @@ describe('navegação', () => {
     h.release();
   });
 
-  it('voltar e avançar (o histórico) refazem a composição de cada endereço', async () => {
+  it('back and forward (the history) redo the composition of each address', async () => {
     const h = await start('/store/dashboard');
     h.history.navigate('/store/sales/detail?vta=3');
     await h.settle();
@@ -229,11 +229,11 @@ describe('navegação', () => {
     expect(h.scope.dialog).toBeUndefined();
     h.release();
   });
-  // da lista à ficha e de volta (o conceito guarda o filtro): customers.test.ts, com a API em processo
+  // from the list to the record and back (the concept keeps the filter): customers.test.ts, with the in-process API
 });
 
-describe('flip que falha', () => {
-  it('volta exatamente, e o scope criado no flip não perde os valores iniciais (NEW_SCOPE_NOTE)', async () => {
+describe('failing flip', () => {
+  it('goes back exactly, and the scope created in the flip does not lose its initial values (NEW_SCOPE_NOTE)', async () => {
     const { ScheduleVisitPresenter } = await import('petshop-frontend-presentation/schedule');
     serve([visit(1, `${DAY}T09:00`, `${DAY}T10:00`, 11)]);
     const h = await start(`/store/schedule?aga=${DAY}`);
@@ -248,27 +248,27 @@ describe('flip que falha', () => {
     ) {
       await original.apply(this, args);
       created = this.scope;
-      throw new Error('falha simulada');
+      throw new Error('simulated failure');
     });
     await expect(card!.onOpen()).resolves.toBeUndefined();
     const [error] = h.takeErrors();
-    expect(String((error?.error as Error | undefined)?.message)).toContain('falha simulada');
+    expect(String((error?.error as Error | undefined)?.message)).toContain('simulated failure');
     await h.settle();
     expect(h.history.token).toBe(`/store/schedule?aga=${DAY}`);
     expect(h.scope.dialog).toBeUndefined();
     expect(screenOf(h)).toBe(schedule);
-    // a view que chegou a desenhar o diálogo continua lendo textos, não `undefined`
+    // the view that got to draw the dialog keeps reading texts, not `undefined`
     expect(created?.title).toBe('Atendimento');
     h.release();
   });
 });
 
-describe('de um diálogo a outro', () => {
+describe('from one dialog to another', () => {
   it.each([
     ['/store/stock/movement?ema=33', '/store/stock/count?eia=4', StockCountScope],
     ['/store/pos/payment?pga=pix', '/store/pos/receipt?pza=15', PosReceiptScope],
     ['/store/settings/user?usa=3', '/store/settings?ljc=2', TourScope],
-  ] as const)('%s → %s: o novo fica aberto', async (from, to, Dialog) => {
+  ] as const)('%s → %s: the new one stays open', async (from, to, Dialog) => {
     const h = await start(from);
     h.history.navigate(to);
     await h.settle();
@@ -276,7 +276,7 @@ describe('de um diálogo a outro', () => {
     h.release();
   });
 
-  it('da ficha do pet ao diálogo de excluir, a ficha do pet sai de dentro da ficha do tutor', async () => {
+  it('from the pet record to the delete dialog, the pet record leaves the customer record', async () => {
     const h = await start('/store/customers/detail/pet?cfa=7&cpa=12');
     const detail = screenOf(h) as CustomerDetailScope;
     expect(detail.child).toBeInstanceOf(PetRecordScope);

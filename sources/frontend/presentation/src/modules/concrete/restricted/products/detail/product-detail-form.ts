@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cálculos puros da ficha do produto: os valores do formulário (do servidor ou vazios), se mudaram,
  * o rascunho a gravar, as linhas de estoque e as opções de categoria e fornecedor. Nada aqui toca

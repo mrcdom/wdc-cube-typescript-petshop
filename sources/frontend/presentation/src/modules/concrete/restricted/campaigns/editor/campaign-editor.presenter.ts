@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/campaigns/editor` (Editor de campanha, diálogo-place). A campanha e a aba vão no
  * endereço; o texto meio digitado não (é descartado num F5, como num rascunho de e-mail não salvo). Gravar

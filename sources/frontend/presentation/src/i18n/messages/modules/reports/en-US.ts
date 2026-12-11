@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `reports`: en-US. As chaves ficam sob `reports.` (ex.: `t('reports.title')`).
  */

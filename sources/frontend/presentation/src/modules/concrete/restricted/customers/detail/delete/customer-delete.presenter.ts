@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/customers/detail/delete` (Excluir tutor): confirma e exclui. Tutor com
  * atendimentos ou compras não sai (409): a recusa fica no diálogo.

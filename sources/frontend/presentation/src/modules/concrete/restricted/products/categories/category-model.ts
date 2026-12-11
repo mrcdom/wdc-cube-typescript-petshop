@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Operações puras sobre a cópia de trabalho do modelo de categorias: cada uma devolve um modelo
  * novo (ou um valor) e não toca no scope; quem guarda o resultado e redesenha é o presenter.

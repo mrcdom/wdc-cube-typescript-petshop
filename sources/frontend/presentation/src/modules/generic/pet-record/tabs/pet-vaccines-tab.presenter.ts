@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Vacinas" da ficha do pet: a carteira em mãos é um rascunho (incluir, alterar, excluir linhas)
  * até "Salvar", que troca a lista no servidor de uma vez (`PUT /pets/:id/vaccines`).

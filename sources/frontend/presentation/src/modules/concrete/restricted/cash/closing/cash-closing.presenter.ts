@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/cash/closing` (Fechamento do caixa). O passo vai no endereço; a contagem é
  * estado transitório guardado no navegador (sessionStorage, por caixa): um F5 no meio da conferência

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/sales` (Vendas): lista do servidor com filtros, ordem e página no endereço,
  * detalhe em diálogo e exportação CSV (conteúdo montado aqui; salvar é da plataforma, regra 14).

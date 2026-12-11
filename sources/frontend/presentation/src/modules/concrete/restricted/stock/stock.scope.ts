@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/stock`: o estoque da unidade, agrupado por categoria ou fornecedor (com a soma do
  * valor imobilizado), os alertas e os totais.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope do formulário do tutor: o mesmo no cadastro novo (diálogo) e na aba "Dados" da ficha.
  */

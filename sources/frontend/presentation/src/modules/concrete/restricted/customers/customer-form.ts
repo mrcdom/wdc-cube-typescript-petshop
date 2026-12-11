@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O formulário do tutor, peça da área de tutores usada em dois lugares (o cadastro novo e a aba
  * "Dados" da ficha): o estado do formulário, os componentes de endereço e de indicação, e a leitura

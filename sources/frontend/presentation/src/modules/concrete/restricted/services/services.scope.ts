@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/services`: a tabela de preços por porte, editada célula a célula; as alterações
  * ficam pendentes até gravar.

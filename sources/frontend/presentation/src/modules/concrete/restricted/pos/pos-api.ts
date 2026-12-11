@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Acesso do PDV à API: a busca, o rascunho da venda e o catálogo de serviços. Só pedidos e respostas;
  * quem mostra o resultado (e muda o scope) é o presenter.

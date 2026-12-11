@@ -1,5 +1,5 @@
 /*
- * Produtos (lote C): importação de planilha (tarefa do servidor).
+ * Products (batch C): spreadsheet import (a server task).
  */
 import { importTemplateCsv, ProductImportScope, ProductListScope } from 'petshop-frontend-presentation/products';
 import { ProductImport, TaskGet } from 'petshop-shared-api';
@@ -12,8 +12,8 @@ afterEach(() => vi.restoreAllMocks());
 
 const start = (location: string) => startPetshop(location, { session: sessionOf('manager') });
 const listOf = (h: Harness) => screenOf(h) as ProductListScope;
-describe('importação de planilha', () => {
-  it('abrir e fechar o diálogo não recarrega a lista (R17)', async () => {
+describe('spreadsheet import', () => {
+  it('opening and closing the dialog does not reload the list (R17)', async () => {
     const api = mockProducts();
     const h = await start('/store/products/list?prb=2');
     const calls = api.list.mock.calls.length;
@@ -30,7 +30,7 @@ describe('importação de planilha', () => {
     h.release();
   });
 
-  it('envia, acompanha a tarefa e avisa a lista ao terminar', async () => {
+  it('sends, follows the task and notifies the list when it finishes', async () => {
     const api = mockProducts();
     const send = mockAction(ProductImport, () => ({ taskId: 77 }));
     let polls = 0;
@@ -52,7 +52,7 @@ describe('importação de planilha', () => {
     expect((send.mock.calls[0]![0].body as FormData).get('file')).toBeInstanceOf(Blob);
     expect(dialog.phase).toBe('uploading');
     expect(dialog.progress).toBe(50);
-    // a próxima consulta vem pelo relógio (intervalo da consulta): espera a fase mudar
+    // the next query comes by the clock (the query interval): waits for the phase to change
     await vi.waitFor(() => expect(dialog.phase).toBe('done'), { timeout: 2000, interval: 50 });
     await h.settle();
     expect(dialog.summary).toBe('2 incluídos, 1 alterado, 1 linha recusada');
@@ -60,7 +60,7 @@ describe('importação de planilha', () => {
     h.release();
   });
 
-  it('a planilha de modelo é montada pela apresentação e entregue ao serviço de salvar', async () => {
+  it('the template spreadsheet is built by the presentation and handed to the save service', async () => {
     mockProducts();
     const saved: { name: string; content: Blob }[] = [];
     FileSaver.INSTANCE.install((name, content) => saved.push({ name, content }));

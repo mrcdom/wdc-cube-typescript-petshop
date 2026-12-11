@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope da aba "Genealogia" da ficha do pet: o pet e os ascendentes (até os bisavós) e os filhos.
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Colunas da lista de vendas: a lista de ordenáveis (ao lado das colunas, regra 10), a linha para a
  * grade e o CSV da exportação (conteúdo montado aqui, testável sem navegador; salvar é da plataforma).

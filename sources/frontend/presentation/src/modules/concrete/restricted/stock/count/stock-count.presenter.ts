@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/stock/count`: conta os produtos de uma categoria (a categoria é
  * parâmetro do endereço; o que foi contado é rascunho, descartado no F5), aplica os ajustes das

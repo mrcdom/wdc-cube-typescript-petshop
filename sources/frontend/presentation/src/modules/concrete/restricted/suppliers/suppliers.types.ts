@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Tipos de fornecedores e pedidos: os da API (assunto `suppliers` de `petshop-shared-api`), reexportados para a área.
  */

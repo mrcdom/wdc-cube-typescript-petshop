@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter genérico da ficha do pet. Não importa montagem nenhuma: cada montagem estende esta
  * classe e devolve o descritor no getter `mount`. As abas são filhos dedicados (padrão 9.2): a aba

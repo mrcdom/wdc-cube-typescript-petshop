@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/customers/list`: a grade de tutores no servidor. Os filtros, a página e a ordem
  * são do conceito (dono dos parâmetros): a lista muda o estado, devolve-o ao conceito com `moveTo` e

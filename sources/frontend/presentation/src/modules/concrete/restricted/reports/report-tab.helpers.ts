@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Auxiliares das abas de Relatórios: a carga do relatório e a formatação (percentual, contagem, dia e árvore).
  */

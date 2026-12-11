@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A tabela de produtos: as colunas que o servidor ordena (a lista permitida do endereço nasce aqui,
  * junto das colunas) e a montagem das linhas da grade.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Aba "Dados" da ficha do pet: o cadastro de um pet novo (com o tutor fixo da montagem, ou escolhido
  * no seletor) ou a alteração do pet em mãos.

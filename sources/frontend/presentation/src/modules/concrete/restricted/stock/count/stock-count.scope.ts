@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/stock/count`: a contagem de uma categoria (com as descendentes), editada na
  * grade célula a célula, a divergência de cada produto e o resumo antes de aplicar os ajustes.

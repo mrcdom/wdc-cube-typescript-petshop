@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/products/list/import`: escolher a planilha, acompanhar a tarefa do servidor e
  * ler o resultado (incluídos, alterados e as linhas recusadas).

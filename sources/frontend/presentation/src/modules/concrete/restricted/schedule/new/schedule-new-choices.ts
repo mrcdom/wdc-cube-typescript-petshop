@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cálculos do assistente de novo agendamento, sem estado e sem API: até onde se pode ir, as escolhas de
  * serviço (preço pelo porte, uma equipe só), de pet e de tutor, e os horários livres agrupados por

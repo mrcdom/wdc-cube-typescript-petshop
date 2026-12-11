@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `dashboard`: it-IT. As chaves ficam sob `dashboard.` (ex.: `t('dashboard.title')`).
  */

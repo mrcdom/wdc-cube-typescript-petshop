@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vocabulário de vendas: períodos da lista, rótulos das formas de pagamento e das situações. O PDV e
  * o caixa leem daqui.

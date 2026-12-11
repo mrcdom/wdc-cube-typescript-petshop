@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Acesso à API do modelo de categorias: ler (com a contagem de produtos) e gravar o modelo inteiro.
  */

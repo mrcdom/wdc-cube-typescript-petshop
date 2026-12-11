@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/products/detail`: cabeçalho, abas (dados e estoque por unidade) e o formulário,
  * com a validação como getters (o que outra view escreveria igual fica aqui, regra 13).

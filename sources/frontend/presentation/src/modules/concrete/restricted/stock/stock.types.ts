@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Tipos do estoque: os da API (assunto `stock` de `petshop-shared-api`), reexportados para a área.
  */

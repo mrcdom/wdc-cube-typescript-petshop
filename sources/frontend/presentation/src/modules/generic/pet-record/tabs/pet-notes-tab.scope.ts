@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope da aba "Prontuário" da ficha do pet: as anotações clínicas e a nova anotação (com anexos).
  */

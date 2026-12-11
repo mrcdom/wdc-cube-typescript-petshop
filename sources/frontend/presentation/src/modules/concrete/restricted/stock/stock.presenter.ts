@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/stock`: o estoque da unidade (com agrupamento e só alertas, do endereço) e a
  * porta dos diálogos de movimento e inventário, que o avisam depois de mudar o estoque.

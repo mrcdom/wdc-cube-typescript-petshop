@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Os places que um endereço pode nomear: a declaração da aplicação que o {@link RootPresenter} passa
  * a `setPlaces`. Um place fora da lista não abre por endereço.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/products/categories`: o modelo do catálogo (categorias, atributos e relações) em
  * edição, o grafo que o editor de ontologia desenha e o formulário da categoria em foco.

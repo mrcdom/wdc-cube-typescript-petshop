@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Keys de `/store/suppliers/detail` (Ficha do fornecedor): o place e os nomes que ele lê e escreve.
  * Sem fornecedor, a ficha é de inclusão.

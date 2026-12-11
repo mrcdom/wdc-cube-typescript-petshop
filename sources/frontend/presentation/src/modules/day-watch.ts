@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A virada do dia: guarda o último dia visto e avisa quem assinou quando ele muda. O
  * {@link RootPresenter} tem uma e a oferece às telas (`watchDay`, `checkDay`). Não é estado de

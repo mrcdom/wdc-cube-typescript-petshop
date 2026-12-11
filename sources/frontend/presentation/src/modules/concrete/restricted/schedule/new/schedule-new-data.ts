@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Acesso do novo agendamento à API: a busca de tutores, a carga do que falta (catálogo, tutor e pets,
  * horários livres) e a gravação. Sem estado e sem scope: devolve valores, e o presenter decide.

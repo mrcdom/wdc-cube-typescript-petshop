@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O contrato das abas da ficha do tutor (filhos dedicados, padrão 9.1): cada aba estende
  * `ChildPresenter<CustomerDetailPresenter, ...>` e implementa este contrato. A ficha é a dona — cria e

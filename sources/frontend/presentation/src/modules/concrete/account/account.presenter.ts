@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Conceito público da conta: fora de `/store`, logo sem guarda (público por construção). Parar nele
  * leva ao login.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scopes das abas de Relatórios (filhos dedicados). Os números chegam crus (para os gráficos fazerem as
  * contas) e, ao lado, o texto de leitura já formatado (dicas, totais).

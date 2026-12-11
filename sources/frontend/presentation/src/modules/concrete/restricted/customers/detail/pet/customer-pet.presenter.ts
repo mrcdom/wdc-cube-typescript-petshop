@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Montagem do pet-record sob a ficha do tutor: desenha-se no slot que a ficha oferece, cadastra pets
  * já com o tutor da ficha e avisa a ficha quando salva (ela recarrega a aba de pets).

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/settings` (Configurações): seções como filhos dedicados (padrão 9.2), criadas na
  * primeira visita e mantidas vivas (o deck guarda cada uma); a seção ativa é parâmetro do dono. O diálogo de

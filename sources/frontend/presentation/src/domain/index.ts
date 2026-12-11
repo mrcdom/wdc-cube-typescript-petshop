@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O vocabulário que várias telas leem: os tipos da API (`petshop-shared-api`, reexportado; `Session` é a sessão do
  * usuário, `UserSession`), o nome do perfil, a paginação, a formatação e as guardas do endereço.

@@ -1,5 +1,5 @@
 /*
- * Vendas: detalhe em diálogo (cancelar avisa a lista, fechar não).
+ * Sales: detail in a dialog (cancelling notifies the list, closing does not).
  */
 import { SaleGet, SaleReceiptGet, SaleUpdate } from 'petshop-shared-api';
 import { SaleDetailScope, SalesScope, type SaleDetail } from 'petshop-frontend-presentation/sales';
@@ -8,7 +8,7 @@ import { mockAction, screenOf } from './harness';
 import { summary, mockList, start } from './sales.fixture';
 
 afterEach(() => vi.restoreAllMocks());
-describe('vendas: o detalhe', () => {
+describe('sales: the detail', () => {
   const DETAIL: SaleDetail = {
     ...summary(1),
     items: [
@@ -17,7 +17,7 @@ describe('vendas: o detalhe', () => {
     ],
   };
 
-  it('abrir e fechar não refaz a lista; cancelar (gerente) avisa a lista', async () => {
+  it('opening and closing does not redo the list; cancelling (manager) notifies the list', async () => {
     const list = mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
     const cancel = mockAction(SaleUpdate, () => ({ sale: { ...DETAIL, status: 'cancelled' as const } }));
@@ -52,7 +52,7 @@ describe('vendas: o detalhe', () => {
     h.release();
   });
 
-  it('o caixa não cancela venda paga', async () => {
+  it('the cashier does not cancel a paid sale', async () => {
     mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
     const h = await start('/store/sales/detail?vta=1', 'cashier');
@@ -60,7 +60,7 @@ describe('vendas: o detalhe', () => {
     h.release();
   });
 
-  it('o recibo aparece no diálogo e some ao voltar aos itens', async () => {
+  it('the receipt shows in the dialog and goes away when back to the items', async () => {
     mockList();
     mockAction(SaleGet, () => ({ sale: DETAIL }));
     mockAction(SaleReceiptGet, () => ({ receipt: { content: new Blob(['<html>recibo</html>']), contentType: 'text/html' } }));

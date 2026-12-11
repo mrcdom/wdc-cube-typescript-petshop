@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Formatação para leitura, comum às telas (regra 13: o que outra view escreveria igual sobe para a
  * apresentação). O scope leva o número cru e o texto (getter sobre o cru).

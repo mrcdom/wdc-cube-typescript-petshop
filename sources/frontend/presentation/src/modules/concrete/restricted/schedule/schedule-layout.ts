@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A montagem da grade com os dados em mãos, em forma de valor: a faixa de horas, os totais, as colunas
  * (um dia por coluna na semana; um profissional por coluna no dia) com os seus atendimentos, a faixa da

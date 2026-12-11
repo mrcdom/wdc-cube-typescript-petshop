@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Salvar arquivo: o conteúdo é montado pela apresentação (testável sem navegador); salvar é da
  * plataforma, instalado pelo renderer na partida (regra 14).

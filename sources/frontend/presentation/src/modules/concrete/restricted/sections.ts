@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Seções da loja: o menu da casca e quem pode entrar em cada uma (guarda por seção, `allowEntry`).
  */

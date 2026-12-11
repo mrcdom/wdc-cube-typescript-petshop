@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `sales`: pt-BR (base). As chaves ficam sob `sales.` (ex.: `t('sales.title')`).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `schedule`: it-IT. As chaves ficam sob `schedule.` (ex.: `t('schedule.title')`).
  */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Leitura de valores em reais digitados (PDV, pagamento, caixa). O campo com máscara de dinheiro
  * entrega `1234.56`; o digitado à mão pode vir como `1.234,56` ou `R$ 12,5`.

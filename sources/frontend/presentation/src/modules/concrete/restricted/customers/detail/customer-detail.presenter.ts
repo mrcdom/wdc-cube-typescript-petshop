@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/customers/detail` (Ficha do tutor): o cabeçalho do tutor e as abas (filhos
  * dedicados, padrão 9.2: a aba ativa é parâmetro, `cfb`). Oferece um slot de dentro à ficha do pet

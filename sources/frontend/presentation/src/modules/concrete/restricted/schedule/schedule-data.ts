@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Acesso da agenda à API: a carga (referências, atendimentos e lembretes), remarcar e avançar a
  * situação. Devolve valores e não toca no scope; o presenter decide o que fazer com eles. O único

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Vocabulário dos períodos (o mesmo da API: `periodo=today|7d|30d|mes|90d|6m`). O dono do período (painel,
  * relatórios, vendas, caixa) o lê do endereço com `readPeriod` e o mostra no seletor.

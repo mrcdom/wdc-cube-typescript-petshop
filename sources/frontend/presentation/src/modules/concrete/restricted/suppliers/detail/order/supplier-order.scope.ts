@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/suppliers/detail/order`: um pedido de compra (itens, quantidades, total) e o
  * avanço da situação (rascunho → enviado → recebido, que dá entrada no estoque).

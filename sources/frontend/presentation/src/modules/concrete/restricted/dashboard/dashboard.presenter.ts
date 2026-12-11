@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/dashboard` (Painel): cartões empilhados pelo leitor (padrão 9.3; quais e em que ordem
  * vão no endereço, então um link abre igual), o seletor de período (componente, padrão 9.4) e a carga dos

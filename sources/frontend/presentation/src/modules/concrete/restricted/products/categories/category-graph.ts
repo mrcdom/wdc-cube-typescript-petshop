@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O grafo que o editor de ontologia desenha, calculado do modelo, do foco, da vista escolhida e
  * das posições guardadas pelo leitor. Função pura: o presenter só compara e publica no scope.

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Textos de `components`: os componentes da apresentação (seletores, endereço, período) e a UI comum do renderer
  * (grades, paginação, calendário, editores, partida). en-US. As chaves ficam sob

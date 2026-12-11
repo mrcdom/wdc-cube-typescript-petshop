@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O presenter da aplicação: lista os places, guarda a sessão, oferece os slots do corpo e do
  * diálogo e mostra os avisos.

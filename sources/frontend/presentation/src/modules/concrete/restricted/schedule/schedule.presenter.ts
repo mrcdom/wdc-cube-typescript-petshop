@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter de `/store/schedule` (Agenda): dia ou semana, filtros no endereço, cartões arrastáveis com
  * remarcação otimista (volta se o servidor recusar), menu de situações e lembretes. Os diálogos

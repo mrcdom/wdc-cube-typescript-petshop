@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Os cartões do painel: filhos dedicados (padrão 9.3), um por tipo. O painel (dono) os cria, arruma e
  * libera; os dados vêm de um pedido só do dono (`/dashboard`), que os entrega a cada cartão por `show`. Os

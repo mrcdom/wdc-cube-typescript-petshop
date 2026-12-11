@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Dados e dublês dos testes de Vendas: resumos, páginas, a consulta pedida e a partida.
+ * Data and test doubles of the Sales tests: summaries, pages, the requested query and the start.
  */
 import { SaleExport, SaleQuery, UserQuery, type SortTerm } from 'petshop-shared-api';
 import { type SaleSummary, type SalesPage } from 'petshop-frontend-presentation/sales';
@@ -32,7 +32,7 @@ export function pageOf(items: SaleSummary[], page = 0, total = items.length): Sa
   return { items, total, page, size: 25, sum: items.reduce((sum, sale) => sum + sale.total, 0) };
 }
 
-/** A consulta que a lista mandou, lida dos parâmetros da ação (como as asserções a comparam). */
+/** The query the list sent, read from the action's parameters (as the assertions compare it). */
 interface ListQuery {
   unitId: number;
   period: string;

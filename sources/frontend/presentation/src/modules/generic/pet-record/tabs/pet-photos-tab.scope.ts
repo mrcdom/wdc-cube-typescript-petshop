@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope da aba "Fotos" da ficha do pet: as fotos enviadas, a principal e o envio de novas.
  */

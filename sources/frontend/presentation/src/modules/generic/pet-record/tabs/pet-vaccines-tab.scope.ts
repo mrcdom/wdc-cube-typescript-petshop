@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope da aba "Vacinas" da ficha do pet: a carteira de vacinação, editada linha a linha e salva de
  * uma vez.

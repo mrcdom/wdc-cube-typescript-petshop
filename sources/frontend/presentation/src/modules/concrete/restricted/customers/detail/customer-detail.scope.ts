@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope de `/store/customers/detail` (Ficha do tutor): o cabeçalho do tutor, as abas e o place de dentro
  * (a ficha do pet).

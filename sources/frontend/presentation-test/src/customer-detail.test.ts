@@ -1,5 +1,5 @@
 /*
- * Tutores (lote A): a ficha com abas, a exclusão e o componente de endereço.
+ * Customers (batch A): the record with tabs, deletion and the address component.
  */
 import {
   CustomerDeleteScope,
@@ -28,8 +28,8 @@ afterEach(() => {
 
 const listOf = (h: Harness) => screenOf(h) as CustomerListScope;
 const detailOf = (h: Harness) => screenOf(h) as CustomerDetailScope;
-describe('ficha do tutor', () => {
-  it('partida a frio: o cabeçalho vem da API; a aba é parâmetro (troca sem trocar de place)', async () => {
+describe('customer record', () => {
+  it('cold start: the header comes from the API; the tab is a parameter (switches without changing place)', async () => {
     const h = await startWithApi('/store/customers/detail?cfa=7', server);
     const detail = detailOf(h);
     expect(detail.customer).toBe(7);
@@ -45,7 +45,7 @@ describe('ficha do tutor', () => {
     const history = detail.tabBody as CustomerHistoryTabScope;
     expect(history).toBeInstanceOf(CustomerHistoryTabScope);
     expect(history.loading).toBe(false);
-    // voltar à aba de dados: a aba viva é a mesma (todas ficam), sem nova carga do tutor
+    // back to the data tab: the live tab is the same one (all of them stay), with no new load of the customer
     const gets = server.count('GET /customers/7');
     await detail.onSelectTab('data');
     await h.settle();
@@ -55,14 +55,14 @@ describe('ficha do tutor', () => {
     h.release();
   });
 
-  it('tutor inexistente: a ficha diz na tela, sem alerta', async () => {
+  it('nonexistent customer: the record says so on screen, no alert', async () => {
     const h = await startWithApi('/store/customers/detail?cfa=999999', server);
     expect(detailOf(h).error).toBe('Este tutor não existe (talvez tenha sido excluído).');
     expect(h.scope.alert).toBeUndefined();
     h.release();
   });
 
-  it('salvar a aba Dados atualiza o cabeçalho no lugar', async () => {
+  it('saving the Data tab updates the header in place', async () => {
     server = useInProcessApi(true);
     const h = await startWithApi('/store/customers/detail?cfa=12', server);
     const detail = detailOf(h);
@@ -77,7 +77,7 @@ describe('ficha do tutor', () => {
     h.release();
   });
 
-  it('excluir: tutor com histórico é recusado (409) no diálogo; cancelar volta sem recarregar', async () => {
+  it('delete: a customer with history is refused (409) in the dialog; cancel goes back without reloading', async () => {
     const h = await startWithApi('/store/customers/detail?cfa=7', server);
     const detail = detailOf(h);
     await detail.onDelete();
@@ -97,7 +97,7 @@ describe('ficha do tutor', () => {
     h.release();
   });
 
-  it('excluir por link colado: a pergunta traz o nome e os pets assim que a ficha carrega', async () => {
+  it('delete via pasted link: the question brings the name and the pets as soon as the record loads', async () => {
     const h = await startWithApi('/store/customers/detail/delete?cfa=7', server);
     await drain(h);
     const detail = detailOf(h);
@@ -109,7 +109,7 @@ describe('ficha do tutor', () => {
     h.release();
   });
 
-  it('outro tutor na mesma ficha (voltar no histórico): o aviso de falha do anterior não fica', async () => {
+  it('another customer in the same record (back in history): the previous failure notice does not stay', async () => {
     const h = await startWithApi('/store/customers/detail?cfa=999999', server);
     const detail = detailOf(h);
     expect(detail.error).toMatch(/não existe/);
@@ -117,7 +117,7 @@ describe('ficha do tutor', () => {
     h.history.navigate('/store/customers/detail?cfa=7');
     await settleUntil(h, () => hold.calls.length > 0);
     expect(detailOf(h)).toBe(detail);
-    expect(detail.error).toBeUndefined(); // enquanto o tutor 7 carrega
+    expect(detail.error).toBeUndefined(); // while customer 7 loads
     hold.calls[0]!.release();
     hold.restore();
     await drain(h);
@@ -125,7 +125,7 @@ describe('ficha do tutor', () => {
     h.release();
   });
 
-  it('excluir um tutor sem histórico leva à lista', async () => {
+  it('deleting a customer with no history leads to the list', async () => {
     server = useInProcessApi(true);
     const created = await (async () => {
       await server.signIn();
@@ -152,7 +152,7 @@ describe('ficha do tutor', () => {
     h.release();
   });
 
-  it('perfil sem escrita (veterinário) vê a ficha só para ler, sem excluir', async () => {
+  it('a profile without write access (veterinarian) sees the record read-only, without delete', async () => {
     const h = await startWithApi('/store/customers/detail?cfa=7', server, 'carla');
     const detail = detailOf(h);
     expect(detail.canDelete).toBe(false);
@@ -161,8 +161,8 @@ describe('ficha do tutor', () => {
   });
 });
 
-describe('endereço (componente)', () => {
-  it('lê e escreve a linha do cadastro', async () => {
+describe('address (component)', () => {
+  it('reads and writes the registration line', async () => {
     const { composeAddress, parseAddress } = await import('petshop-frontend-presentation/components');
     const parts = parseAddress('Rua das Flores, 120, apto 33 — Centro');
     expect(parts).toEqual({ street: 'Rua das Flores', number: '120', complement: 'apto 33', district: 'Centro' });
@@ -170,7 +170,7 @@ describe('endereço (componente)', () => {
     expect(composeAddress({ street: 'Rua A', number: 's/n', complement: '', district: '' })).toBe('Rua A, s/n');
   });
 
-  it('CEP fora das faixas: o campo acusa e a cidade fica vazia', async () => {
+  it('CEP outside the ranges: the field flags it and the city stays empty', async () => {
     const h = await startWithApi('/store/customers/list/new', server);
     const address = (h.scope.dialog as CustomerNewScope).form!.address!;
     address.onSyncCep('99999-999');

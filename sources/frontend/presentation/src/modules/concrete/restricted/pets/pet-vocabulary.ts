@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O vocabulário dos pets: espécies (as do catálogo da rede), porte, sexo e a leitura de idade e peso.
  * Os códigos de espécie são os do endereço (`peb`) e os da API.

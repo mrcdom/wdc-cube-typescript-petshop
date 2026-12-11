@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * O que o assistente de novo agendamento já tem em mãos (catálogo, de que tutor são os pets, de que
  * consulta são os horários) e, por comparação, o que falta buscar. Controle de carga, não estado de

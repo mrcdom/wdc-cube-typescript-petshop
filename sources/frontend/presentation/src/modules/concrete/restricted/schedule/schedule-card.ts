@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Cartão de atendimento da agenda: a ordem e as faixas dos cartões de uma coluna e o preenchimento de
  * um cartão a partir da linha. Recebe o cartão explicitamente (novo ou reaproveitado, regra 16) e
