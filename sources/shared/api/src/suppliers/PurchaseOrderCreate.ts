@@ -5,44 +5,25 @@
  * products (without a cost, the product's applies). Managers only. 201 with the order.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { SupplierErrors, type OrderItemDraft, type PurchaseOrder } from './supplier_types';
 
 /** Creates a purchase order. */
-export class PurchaseOrderCreate extends RestAction<PurchaseOrderCreate.Outcome> {
+export class PurchaseOrderCreate extends RestAction<PurchaseOrderCreate.Outcome, PurchaseOrderCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/suppliers/:id/purchase-orders' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<PurchaseOrderCreate.Outcome> = Reply.body('order');
 
+  // prettier-ignore
   /** The supplier. */
-  supplier(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** All the fields (replaces the body). */
-  fields(fields: PurchaseOrderCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  /** The receiving unit (one of the user's). */
-  unitId(unitId: number): this {
-    return this.bodyField('unitId', unitId);
-  }
-
-  /** The items. */
-  items(items: readonly OrderItemDraft[]): this {
-    return this.bodyField('items', [...items]);
-  }
-
-  protected override decode(reply: RestReply): PurchaseOrderCreate.Outcome {
-    return this.decoded(reply, { order: reply.body as PurchaseOrder });
-  }
-
-  override encode(outcome: PurchaseOrderCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.order };
-  }
+  @path('id', id) supplier!: number;
+  // prettier-ignore
+  /** The receiving unit (one of the user's) and the items. */
+  @body(object)   fields!: PurchaseOrderCreate.Fields;
 }
 
 export namespace PurchaseOrderCreate {

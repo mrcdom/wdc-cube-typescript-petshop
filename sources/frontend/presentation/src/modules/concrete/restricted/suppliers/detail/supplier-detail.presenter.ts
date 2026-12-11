@@ -114,8 +114,8 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     try {
       const wasNew = scope.isNew;
       const { supplier: saved } = wasNew
-        ? await new SupplierCreate().fields(draft).run(apiSession())
-        : await new SupplierUpdate().id(scope.supplier!).fields(draft).run(apiSession());
+        ? await new SupplierCreate({ fields: draft }).run(apiSession())
+        : await new SupplierUpdate({ id: scope.supplier!, fields: draft }).run(apiSession());
       scope.supplier = saved.id;
       this.loadedId = saved.id;
       this.showSupplier(saved);
@@ -142,7 +142,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     const id = this.scope.supplier;
     if (id === undefined) return;
     try {
-      await new SupplierDelete().id(id).run(apiSession());
+      await new SupplierDelete({ id }).run(apiSession());
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 409) {
         this.scope.notice = caught.message;
@@ -187,10 +187,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     }
     this.scope.loading = true;
     void this.deliver(
-      new SupplierGet()
-        .id(id)
-        .run(apiSession())
-        .then((o) => o.supplier),
+      new SupplierGet({ id }).run(apiSession()).then((o) => o.supplier),
       (supplier) => {
         if (token !== this.pending) return;
         this.loadedId = id;
@@ -216,10 +213,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
     const token = ++this.ordersPending;
     this.scope.ordersLoading = true;
     void this.deliver(
-      new PurchaseOrderQuery()
-        .supplier(id)
-        .run(apiSession())
-        .then((o) => o.orders),
+      new PurchaseOrderQuery({ supplier: id }).run(apiSession()).then((o) => o.orders),
       (orders) => {
         if (token !== this.ordersPending) return;
         this.scope.orders = orders.map(orderGridRow);

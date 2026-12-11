@@ -68,8 +68,8 @@ describe('supplier record', () => {
     await h.settle();
     expect(api.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        pathParams: { id: 7 },
-        body: expect.objectContaining({ cnpj: '11222333000181', contacts: [expect.anything(), { name: 'Beto', phone: '1133334444', email: '' }] }),
+        id: 7,
+        fields: expect.objectContaining({ cnpj: '11222333000181', contacts: [expect.anything(), { name: 'Beto', phone: '1133334444', email: '' }] }),
       }),
     );
     expect(detail.dirty).toBe(false);
@@ -114,9 +114,9 @@ describe('purchase order', () => {
     await order.onSend();
     await h.settle();
     expect(api.createOrder).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 7 }, body: { unitId: 1, items: [{ productId: 2, quantity: 5, cost: 1200 }] } }),
+      expect.objectContaining({ supplier: 7, fields: { unitId: 1, items: [{ productId: 2, quantity: 5, cost: 1200 }] } }),
     );
-    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ pathParams: { id: 7, orderId: 9 }, body: { status: 'sent' } }));
+    expect(api.updateOrder).toHaveBeenCalledWith(expect.objectContaining({ supplier: 7, order: 9, fields: { status: 'sent' } }));
     expect(h.history.token).toBe('/store/suppliers/detail/order?ffa=7&fpa=9');
     expect(order.status).toBe('sent');
     expect(order.editable).toBe(false);
@@ -136,7 +136,7 @@ describe('purchase order', () => {
     await order.onSave();
     await h.settle();
     expect(api.updateOrder).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 7, orderId: 5 }, body: { items: [{ productId: 1, quantity: 10, cost: 600 }] } }),
+      expect.objectContaining({ supplier: 7, order: 5, fields: { items: [{ productId: 1, quantity: 10, cost: 600 }] } }),
     );
     await order.onClose();
     await h.settle();

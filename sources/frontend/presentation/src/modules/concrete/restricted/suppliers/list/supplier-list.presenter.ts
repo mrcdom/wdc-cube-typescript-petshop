@@ -100,12 +100,7 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
     this.loadedFor = undefined;
     this.scope.loading = true;
     void this.deliver(
-      new SupplierQuery()
-        .search(where.search)
-        .page(where.page - 1)
-        .size(SUPPLIER_PAGE_SIZE as PageSize)
-        .run(apiSession())
-        .then((o) => o.page),
+      new SupplierQuery({ search: where.search, page: where.page - 1, size: SUPPLIER_PAGE_SIZE as PageSize }).run(apiSession()).then((o) => o.page),
       (page) => {
         if (token !== this.pending) return;
         this.scope.rows = page.items.map(supplierGridRow);

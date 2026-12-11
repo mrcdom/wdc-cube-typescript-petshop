@@ -199,63 +199,55 @@ describe('stock via actions', () => {
 describe('suppliers via actions', () => {
   it('suppliers: list, create, update, delete; CNPJ and usage with reason', async () => {
     const ana = await signIn();
-    const { page } = await new SupplierQuery()
-      .size(100)
-      .sort([{ field: 'name', desc: false }])
-      .run(ana);
+    const { page } = await new SupplierQuery({ size: 100, sort: [{ field: 'name', desc: false }] }).run(ana);
     expect(page.items.length).toBeGreaterThan(0);
     const busy = page.items.find((s) => s.productCount > 0)!;
-    expect((await new SupplierGet().id(busy.id).run(ana)).supplier.id).toBe(busy.id);
-    const created = await new SupplierCreate().fields({ name: 'Test supplier', cnpj: '11.444.777/0001-61', leadDays: 5 }).run(ana);
+    expect((await new SupplierGet({ id: busy.id }).run(ana)).supplier.id).toBe(busy.id);
+    const created = await new SupplierCreate({ fields: { name: 'Test supplier', cnpj: '11.444.777/0001-61', leadDays: 5 } }).run(ana);
     expect(created.status).toBe(201);
     expect(created.supplier).toMatchObject({ cnpj: '11444777000161', productCount: 0, contacts: [] });
-    const { supplier } = await new SupplierUpdate().id(created.supplier.id).fields({ leadDays: 9 }).run(ana);
+    const { supplier } = await new SupplierUpdate({ id: created.supplier.id, fields: { leadDays: 9 } }).run(ana);
     expect(supplier.leadDays).toBe(9);
-    const taken = await failureOf(new SupplierCreate().fields({ name: 'Other', cnpj: '11444777000161', leadDays: 1 }).run(ana));
+    const taken = await failureOf(new SupplierCreate({ fields: { name: 'Other', cnpj: '11444777000161', leadDays: 1 } }).run(ana));
     expect(taken.is(SupplierCreate.Errors.CnpjTaken)).toBe(true);
-    const badCnpj = await failureOf(new SupplierUpdate().id(supplier.id).fields({ cnpj: '11111111111111' }).run(ana));
+    const badCnpj = await failureOf(new SupplierUpdate({ id: supplier.id, fields: { cnpj: '11111111111111' } }).run(ana));
     expect(badCnpj.reason).toBe('suppliers.cnpj_invalid');
-    expect((await new SupplierDelete().id(supplier.id).run(ana)).status).toBe(204);
-    const inUse = await failureOf(new SupplierDelete().id(busy.id).run(ana));
+    expect((await new SupplierDelete({ id: supplier.id }).run(ana)).status).toBe(204);
+    const inUse = await failureOf(new SupplierDelete({ id: busy.id }).run(ana));
     expect(inUse.is(SupplierDelete.Errors.InUse)).toBe(true);
-    expect((await failureOf(new SupplierGet().id(999999).run(ana))).reason).toBe('suppliers.not_found');
+    expect((await failureOf(new SupplierGet({ id: 999999 }).run(ana))).reason).toBe('suppliers.not_found');
   });
 
   it('purchase orders: create, send, receive (stock in); going back and items outside a draft rejected', async () => {
     const ana = await signIn();
-    const { page } = await new SupplierQuery().size(100).run(ana);
+    const { page } = await new SupplierQuery({ size: 100 }).run(ana);
     const supplier = page.items.find((s) => s.productCount > 0)!;
     const { page: products } = await new ProductQuery({ supplier: supplier.id, unit: 1, size: 25 }).run(ana);
     const product = products.items[0]!;
-    const created = await new PurchaseOrderCreate()
-      .supplier(supplier.id)
-      .unitId(1)
-      .items([{ productId: product.id, quantity: 4, cost: 100 }])
-      .run(ana);
+    const created = await new PurchaseOrderCreate({
+      supplier: supplier.id,
+      fields: { unitId: 1, items: [...[{ productId: product.id, quantity: 4, cost: 100 }]] },
+    }).run(ana);
     expect(created.status).toBe(201);
     expect(created.order.status).toBe('draft');
-    const sent = await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('sent').run(ana);
+    const sent = await new PurchaseOrderUpdate({ supplier: supplier.id, order: created.order.id, fields: { status: 'sent' } }).run(ana);
     expect(sent.order.status).toBe('sent');
-    const items = await failureOf(new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).items([]).run(ana));
+    const items = await failureOf(new PurchaseOrderUpdate({ supplier: supplier.id, order: created.order.id, fields: { items: [...[]] } }).run(ana));
     expect(items.is(PurchaseOrderUpdate.Errors.OrderItems)).toBe(true);
-    const back = await failureOf(new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('draft').run(ana));
+    const back = await failureOf(new PurchaseOrderUpdate({ supplier: supplier.id, order: created.order.id, fields: { status: 'draft' } }).run(ana));
     expect(back.reason).toBe('suppliers.order_back');
-    await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('received').run(ana);
+    await new PurchaseOrderUpdate({ supplier: supplier.id, order: created.order.id, fields: { status: 'received' } }).run(ana);
     const after = (await new ProductGet({ id: product.id }).run(ana)).product.levels.find((l) => l.unitId === 1)!;
     expect(after.quantity).toBe(product.stock + 4);
-    const { orders } = await new PurchaseOrderQuery().supplier(supplier.id).run(ana);
+    const { orders } = await new PurchaseOrderQuery({ supplier: supplier.id }).run(ana);
     expect(orders.find((o) => o.id === created.order.id)).toMatchObject({ status: 'received', total: 400 });
 
     const other = page.items.find((s) => s.id !== supplier.id)!;
     const wrong = await failureOf(
-      new PurchaseOrderCreate()
-        .supplier(other.id)
-        .unitId(1)
-        .items([{ productId: product.id, quantity: 1, cost: 1 }])
-        .run(ana),
+      new PurchaseOrderCreate({ supplier: other.id, fields: { unitId: 1, items: [...[{ productId: product.id, quantity: 1, cost: 1 }]] } }).run(ana),
     );
     expect(wrong.is(PurchaseOrderCreate.Errors.ProductNotOfSupplier)).toBe(true);
-    const missing = await failureOf(new PurchaseOrderUpdate().supplier(other.id).order(created.order.id).status('received').run(ana));
+    const missing = await failureOf(new PurchaseOrderUpdate({ supplier: other.id, order: created.order.id, fields: { status: 'received' } }).run(ana));
     expect(missing.reason).toBe('suppliers.order_not_found');
   });
 
@@ -266,16 +258,20 @@ describe('suppliers via actions', () => {
     const { product } = await new ProductCreate({ fields: { name: 'Short-lived', categoryId: leaf.id, supplierId: 1, price: 1000, cost: 600 } }).run(ana);
     const { page } = await new ProductQuery({ supplier: 1, size: 25 }).run(ana);
     const kept = page.items.find((p) => p.id !== product.id && p.active)!;
-    const { order } = await new PurchaseOrderCreate()
-      .supplier(1)
-      .unitId(1)
-      .items([
-        { productId: product.id, quantity: 2, cost: 100 },
-        { productId: kept.id, quantity: 1, cost: 50 },
-      ])
-      .run(ana);
+    const { order } = await new PurchaseOrderCreate({
+      supplier: 1,
+      fields: {
+        unitId: 1,
+        items: [
+          ...[
+            { productId: product.id, quantity: 2, cost: 100 },
+            { productId: kept.id, quantity: 1, cost: 50 },
+          ],
+        ],
+      },
+    }).run(ana);
     expect(await new ProductDelete({ id: product.id }).run(ana)).toMatchObject({ status: 204, deactivated: false });
-    const { orders } = await new PurchaseOrderQuery().supplier(1).run(ana);
+    const { orders } = await new PurchaseOrderQuery({ supplier: 1 }).run(ana);
     expect(orders.find((o) => o.id === order.id)!.items).toEqual([
       { productId: product.id, quantity: 2, cost: 100, productName: '', sku: '' },
       { productId: kept.id, quantity: 1, cost: 50, productName: kept.name, sku: kept.sku },

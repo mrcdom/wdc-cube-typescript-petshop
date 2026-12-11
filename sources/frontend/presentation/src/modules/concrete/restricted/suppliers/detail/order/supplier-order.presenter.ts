@@ -156,13 +156,13 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     scope.notice = undefined;
     try {
       if (scope.isNew) {
-        const { order } = await new PurchaseOrderCreate().supplier(supplierId).unitId(unitId).items(items).run(apiSession());
+        const { order } = await new PurchaseOrderCreate({ supplier: supplierId, fields: { unitId, items: [...items] } }).run(apiSession());
         scope.order = order.id;
         scope.createdAt = formatDate(order.createdAt);
         this.loadedFor = `${supplierId}:${order.id}`;
         this.updateHistory(); // the order now has a number: the address follows
       } else {
-        await new PurchaseOrderUpdate().supplier(supplierId).order(scope.order!).items(items).run(apiSession());
+        await new PurchaseOrderUpdate({ supplier: supplierId, order: scope.order!, fields: { items: [...items] } }).run(apiSession());
       }
       scope.dirty = false;
       scope.notice = t('suppliers.order.draftSaved');
@@ -185,7 +185,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     if (supplierId === undefined || scope.order === undefined) return;
     scope.saving = true;
     try {
-      const { order } = await new PurchaseOrderUpdate().supplier(supplierId).order(scope.order).status(status).run(apiSession());
+      const { order } = await new PurchaseOrderUpdate({ supplier: supplierId, order: scope.order, fields: { status } }).run(apiSession());
       scope.status = order.status;
       scope.notice = message;
       this.screen?.refreshOrders();
@@ -204,16 +204,8 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
     scope.notice = undefined;
     void this.deliver(
       Promise.all([
-        new SupplierGet()
-          .id(supplierId)
-          .run(apiSession())
-          .then((o) => o.supplier),
-        orderId === undefined
-          ? Promise.resolve([])
-          : new PurchaseOrderQuery()
-              .supplier(supplierId)
-              .run(apiSession())
-              .then((o) => o.orders),
+        new SupplierGet({ id: supplierId }).run(apiSession()).then((o) => o.supplier),
+        orderId === undefined ? Promise.resolve([]) : new PurchaseOrderQuery({ supplier: supplierId }).run(apiSession()).then((o) => o.orders),
       ]),
       ([supplier, orders]) => {
         if (token !== this.pending) return;

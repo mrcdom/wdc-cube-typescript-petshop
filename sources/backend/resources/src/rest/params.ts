@@ -68,6 +68,29 @@ export function pageWithin(requested: number, total: number, size: number): numb
   return Math.min(requested, Math.max(0, Math.ceil(total / size) - 1));
 }
 
+/** The order and the page a list action asks for (its fields). */
+export interface ListFields {
+  readonly sort: readonly SortTerm[];
+  readonly size?: number | undefined;
+  readonly page?: number | undefined;
+}
+
+/** Sorts and pages by the action's fields (`sort`; `size`, default the first of `PAGE_SIZES`; `page` from 0); a page past the last becomes the last. */
+export function listPage<T, R = T>(
+  list: ListFields,
+  items: readonly T[],
+  sortable: Sortable<T>,
+  defaults: readonly SortTerm[],
+  map?: (record: T) => R,
+): Page<R> {
+  const terms = list.sort;
+  const size = list.size ?? PAGE_SIZES[0];
+  const sorted = sortBy(items, terms.length ? terms : defaults, sortable);
+  const page = pageWithin(list.page ?? 0, sorted.length, size);
+  const slice = sorted.slice(page * size, page * size + size);
+  return { items: map ? slice.map(map) : (slice as unknown as R[]), total: sorted.length, page, size };
+}
+
 /** Sorts and pages by the query (`page` from 0, `size` ∈ `PAGE_SIZES`, `sort`); a page past the last becomes the last. */
 export function queryPage<T, R = T>(
   query: QueryParams,

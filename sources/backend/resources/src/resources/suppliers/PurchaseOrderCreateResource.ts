@@ -4,7 +4,7 @@
  * `POST /suppliers/:id/purchase-orders` on the server: a draft purchase order for one of the user's units. 201.
  */
 import { PurchaseOrderCreate } from 'petshop-shared-api';
-import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { int } from '../../validate';
@@ -18,8 +18,8 @@ export class PurchaseOrderCreateResource extends PurchaseOrderCreate {
 
   override async run(session: ServerSession): Promise<PurchaseOrderCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const supplier = await findSupplier(caller, pathId(this.pathParams['id']));
-    const body = objectBody(this.body);
+    const supplier = await findSupplier(caller, this.supplier);
+    const body = this.fields;
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const items = await readOrderItems(caller, body, supplier.id);

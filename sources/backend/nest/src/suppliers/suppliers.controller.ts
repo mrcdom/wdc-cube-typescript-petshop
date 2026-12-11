@@ -3,7 +3,7 @@
  *
  * `/suppliers` (subject `suppliers`): suppliers and their purchase orders.
  */
-import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
+import { Controller, Delete, Get, Module, Post, Put } from '@nestjs/common';
 import {
   PurchaseOrderCreate,
   PurchaseOrderQuery,
@@ -26,66 +26,56 @@ import {
   type ResourceDeps,
   type ServerSession,
 } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute, withQuery } from '../actions';
-import { IdPipe } from '../pipes';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('suppliers')
 export class SuppliersController {
   @Get()
   @Action(SupplierQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query() query: Record<string, unknown>): Promise<Response> {
-    return execute(withQuery(new SupplierQueryResource(deps), query), session);
+  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SupplierQueryResource(deps), session, input);
   }
 
   @Get(':id')
   @Action(SupplierGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new SupplierGetResource(deps).id(id), session);
+  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SupplierGetResource(deps), session, input);
   }
 
   @Post()
   @Action(SupplierCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    return execute(new SupplierCreateResource(deps).fields(body as SupplierCreate.Fields), session);
+  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SupplierCreateResource(deps), session, input);
   }
 
   @Put(':id')
   @Action(SupplierUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new SupplierUpdateResource(deps).id(id).fields(body as SupplierUpdate.Fields), session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SupplierUpdateResource(deps), session, input);
   }
 
   @Delete(':id')
   @Action(SupplierDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new SupplierDeleteResource(deps).id(id), session);
+  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new SupplierDeleteResource(deps), session, input);
   }
 
   @Get(':id/purchase-orders')
   @Action(PurchaseOrderQuery)
-  orders(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number): Promise<Response> {
-    return execute(new PurchaseOrderQueryResource(deps).supplier(id), session);
+  orders(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new PurchaseOrderQueryResource(deps), session, input);
   }
 
   @Post(':id/purchase-orders')
   @Action(PurchaseOrderCreate)
-  createOrder(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    return execute(new PurchaseOrderCreateResource(deps).supplier(id).fields(body as PurchaseOrderCreate.Fields), session);
+  createOrder(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new PurchaseOrderCreateResource(deps), session, input);
   }
 
   @Put(':id/purchase-orders/:orderId')
   @Action(PurchaseOrderUpdate)
-  updateOrder(
-    @CurrentSession() session: ServerSession,
-    @Deps() deps: ResourceDeps,
-    @Param('id', IdPipe) id: number,
-    @Param('orderId') order: string,
-    @Body() body: unknown,
-  ): Promise<Response> {
-    // the order goes as it came: the Resource checks the supplier (404) before the order, as in the worker
-    const resource = new PurchaseOrderUpdateResource(deps).supplier(id).fields(body as PurchaseOrderUpdate.Fields);
-    resource.pathParams['orderId'] = order;
-    return execute(resource, session);
+  updateOrder(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new PurchaseOrderUpdateResource(deps), session, input);
   }
 }
 

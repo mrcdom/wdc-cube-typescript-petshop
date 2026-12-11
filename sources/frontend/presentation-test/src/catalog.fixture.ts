@@ -18,9 +18,6 @@ import {
   SupplierQuery,
   SupplierUpdate,
   TagQuery,
-  type OrderItemDraft,
-  type OrderStatus,
-  type SupplierDraft,
 } from 'petshop-shared-api';
 import type { Page, Service } from 'petshop-frontend-presentation/domain';
 import type { CategoryRow, ProductDetail, ProductRow, TagRow } from 'petshop-frontend-presentation/products';
@@ -28,7 +25,7 @@ import type { ServiceCategory } from 'petshop-frontend-presentation/services';
 import type { StockRow } from 'petshop-frontend-presentation/stock';
 import type { OrderRow, SupplierRow } from 'petshop-frontend-presentation/suppliers';
 import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate } from 'petshop-shared-api';
-import { expect, vi } from 'vitest';
+import { vi } from 'vitest';
 import { mockAction } from './harness';
 
 /**
@@ -215,23 +212,23 @@ export const ORDERS: OrderRow[] = [
 export function mockSuppliers(total = 80) {
   return {
     list: mockAction(SupplierQuery, (action) => {
-      const { page, size } = pagingOf(action.queryParams);
+      const { page, size } = pagingOf(action);
       const last = Math.ceil(total / size) - 1;
       const at = Math.min(page, last);
       return { page: { items: Array.from({ length: Math.min(size, total - at * size) }, (_, i) => supplierRow(at * size + i + 1)), total, page: at, size } };
     }),
-    get: mockAction(SupplierGet, (action) => ({ supplier: supplierRow(Number(action.pathParams['id'])) })),
+    get: mockAction(SupplierGet, (action) => ({ supplier: supplierRow(action.id) })),
     orders: mockAction(PurchaseOrderQuery, () => ({ orders: ORDERS })),
     update: mockAction(SupplierUpdate, (action) => ({
-      supplier: { ...supplierRow(Number(action.pathParams['id'])), ...(action.body as Partial<SupplierDraft>) },
+      supplier: { ...supplierRow(action.id), ...action.fields },
     })),
-    create: mockAction(SupplierCreate, (action) => ({ supplier: { ...supplierRow(81), ...(action.body as Partial<SupplierDraft>) } })),
+    create: mockAction(SupplierCreate, (action) => ({ supplier: { ...supplierRow(81), ...action.fields } })),
     createOrder: mockAction(PurchaseOrderCreate, (action) => {
-      const body = action.body as { unitId: number; items: OrderItemDraft[] };
+      const body = action.fields;
       return {
         order: {
           id: 9,
-          supplierId: Number(action.pathParams['id']),
+          supplierId: action.supplier,
           unitId: body.unitId,
           status: 'draft' as const,
           items: [...body.items],
@@ -240,10 +237,10 @@ export function mockSuppliers(total = 80) {
       };
     }),
     updateOrder: mockAction(PurchaseOrderUpdate, (action) => {
-      const body = action.body as { status?: OrderStatus };
+      const body = action.fields;
       const order = {
-        id: Number(action.pathParams['orderId']),
-        supplierId: Number(action.pathParams['id']),
+        id: action.order,
+        supplierId: action.supplier,
         unitId: 1,
         items: [],
         createdAt: '2026-12-01T10:00',

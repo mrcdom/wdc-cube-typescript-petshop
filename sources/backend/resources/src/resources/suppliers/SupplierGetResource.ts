@@ -4,7 +4,7 @@
  * `GET /suppliers/:id` on the server: the row, in one query.
  */
 import { SupplierGet } from 'petshop-shared-api';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { supplierRow } from './supplier_mapping';
 
@@ -14,6 +14,6 @@ export class SupplierGetResource extends SupplierGet {
   }
 
   override async run(_session: ServerSession): Promise<SupplierGet.Outcome> {
-    return this.outcome({ supplier: await supplierRow(this.deps, pathId(this.pathParams['id'])) });
+    return this.outcome({ supplier: await supplierRow(this.deps, this.id) });
   }
 }

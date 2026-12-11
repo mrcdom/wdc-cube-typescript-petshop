@@ -5,7 +5,7 @@
  */
 import { SupplierDelete } from 'petshop-shared-api';
 import { ProductCriteria, PurchaseOrderCriteria, SupplierCriteria } from 'petshop-backend-domain';
-import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findSupplier } from './supplier_mapping';
 
@@ -16,7 +16,7 @@ export class SupplierDeleteResource extends SupplierDelete {
 
   override async run(_session: ServerSession): Promise<SupplierDelete.Outcome> {
     const { repo } = this.deps;
-    const supplier = await findSupplier(this.deps, pathId(this.pathParams['id']));
+    const supplier = await findSupplier(this.deps, this.id);
     // prettier-ignore
     const products = await repo.products.count(new ProductCriteria()
       .supplierId().eq(supplier.id));

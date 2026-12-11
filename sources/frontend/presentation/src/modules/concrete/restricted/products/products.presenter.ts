@@ -145,9 +145,6 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
 
 /** The suppliers, for choosing (up to 100, by name). */
 async function supplierOptions(): Promise<SupplierOption[]> {
-  const { page } = await new SupplierQuery()
-    .size(100)
-    .sort([{ field: 'name', desc: false }])
-    .run(apiSession());
+  const { page } = await new SupplierQuery({ size: 100, sort: [{ field: 'name', desc: false }] }).run(apiSession());
   return page.items.map((item) => ({ id: item.id, name: item.name }));
 }

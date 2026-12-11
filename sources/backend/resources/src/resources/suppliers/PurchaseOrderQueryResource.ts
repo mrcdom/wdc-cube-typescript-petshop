@@ -6,7 +6,7 @@
  */
 import { PurchaseOrderQuery } from 'petshop-shared-api';
 import { fetchAll, PurchaseOrderCriteria, PurchaseOrderOrderBy } from 'petshop-backend-domain';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { purchaseOrderRowOf } from '../shared-data';
 
@@ -22,7 +22,7 @@ export class PurchaseOrderQueryResource extends PurchaseOrderQuery {
 
   override async run(_session: ServerSession): Promise<PurchaseOrderQuery.Outcome> {
     const { repo } = this.deps;
-    const supplier = await findSupplier(this.deps, pathId(this.pathParams['id']));
+    const supplier = await findSupplier(this.deps, this.supplier);
     // prettier-ignore
     const orders = await fetchAll(repo.purchaseOrders, new PurchaseOrderCriteria()
       .supplierId().eq(supplier.id)

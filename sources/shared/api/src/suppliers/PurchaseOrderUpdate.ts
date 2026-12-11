@@ -5,51 +5,29 @@
  * "received" posts the inflow into the unit's stock). Managers only. Returns the saved order.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { StockErrors } from '../stock/stock_types';
 import { SupplierErrors, type OrderItemDraft, type OrderStatus, type PurchaseOrder } from './supplier_types';
 
 /** Changes a purchase order. */
-export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome> {
+export class PurchaseOrderUpdate extends RestAction<PurchaseOrderUpdate.Outcome, PurchaseOrderUpdate> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/suppliers/:id/purchase-orders/:orderId' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<PurchaseOrderUpdate.Outcome> = Reply.body('order');
 
+  // prettier-ignore
   /** The supplier. */
-  supplier(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
+  @path('id', id)      supplier!: number;
+  // prettier-ignore
   /** The order. */
-  order(id: number): this {
-    this.pathParams['orderId'] = id;
-    return this;
-  }
-
-  /** The changes (replaces the body). */
-  fields(fields: PurchaseOrderUpdate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  /** The new status. */
-  status(status: OrderStatus): this {
-    return this.bodyField('status', status);
-  }
-
-  /** The items (only in a draft). */
-  items(items: readonly OrderItemDraft[]): this {
-    return this.bodyField('items', [...items]);
-  }
-
-  protected override decode(reply: RestReply): PurchaseOrderUpdate.Outcome {
-    return this.decoded(reply, { order: reply.body as PurchaseOrder });
-  }
-
-  override encode(outcome: PurchaseOrderUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.order };
-  }
+  @path('orderId', id) order!: number;
+  // prettier-ignore
+  /** The changes: the new status, the items (only in a draft). */
+  @body(object)        fields!: PurchaseOrderUpdate.Fields;
 }
 
 export namespace PurchaseOrderUpdate {
