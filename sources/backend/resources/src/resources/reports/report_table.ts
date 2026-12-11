@@ -181,7 +181,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     }
     const counts = new Map<number | string, number>();
     for (const pet of await ctx.repo.pets.list(new PetCriteria().petId().in(petIds)))
-      counts.set(pet.breedId ?? `sem-${pet.speciesId}`, (counts.get(pet.breedId ?? `sem-${pet.speciesId}`) ?? 0) + 1);
+      counts.set(pet.breedId ?? `none-${pet.speciesId}`, (counts.get(pet.breedId ?? `none-${pet.speciesId}`) ?? 0) + 1);
     const children = await Promise.all(
       (await ctx.repo.species.list(new SpeciesCriteria())).map(async (sp) => ({
         id: sp.id,
