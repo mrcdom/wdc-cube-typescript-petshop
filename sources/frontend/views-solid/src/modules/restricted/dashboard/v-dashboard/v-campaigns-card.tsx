@@ -7,10 +7,10 @@ import { CampaignsCardScope } from 'petshop-frontend-presentation/dashboard';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Frame } from './frame';
 
-/** Intervalo do banner rotativo. */
+/** Rotating banner interval. */
 const BANNER_MS = 5000;
 
-/** Campanhas no ar: banner rotativo (pausa com o ponteiro em cima). */
+/** Live campaigns: rotating banner (pauses with the pointer over it). */
 export function CampaignsCardView(props: ViewProps<CampaignsCardScope>): Element {
   const s = props.scope;
   const [index, setIndex] = createSignal(0);

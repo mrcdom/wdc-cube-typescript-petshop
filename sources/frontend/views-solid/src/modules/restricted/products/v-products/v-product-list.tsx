@@ -21,7 +21,7 @@ import {
 } from '../../../../components/ui';
 import { CategoryTree } from './category-tree';
 
-/** Lista de produtos. */
+/** Product list. */
 export function ProductListView(props: ViewProps<ProductListScope>): Element {
   const s = props.scope;
   const maxTag = () => Math.max(1, ...s.tags.map((tag) => tag.count));
@@ -201,4 +201,4 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
   );
 }
 
-// :: Ficha
+// :: Record

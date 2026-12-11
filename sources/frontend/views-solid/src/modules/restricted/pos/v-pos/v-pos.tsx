@@ -12,10 +12,10 @@ import { HitRow } from './hit-row';
 
 type CartLine = PosScope['lines'][number];
 
-/** Espera da digitação antes de buscar (gesto da view, não regra de negócio). */
+/** Wait after typing before searching (a view gesture, not a business rule). */
 const SEARCH_DELAY_MS = 250;
 
-/** Tela do PDV. */
+/** POS screen. */
 export function PosView(props: ViewProps<PosScope>): Element {
   const s = props.scope;
   const [confirmDiscard, setConfirmDiscard] = createSignal(false);

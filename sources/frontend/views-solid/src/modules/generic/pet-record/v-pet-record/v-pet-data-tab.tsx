@@ -10,7 +10,7 @@ import { Button, Checkbox, DateField, Fieldset, RadioGroup, Select, TextField } 
 
 const indexOptions = (labels: readonly string[]) => labels.map((label, index) => ({ value: String(index), label }));
 
-/** Dados (cadastro e edição). */
+/** Data (registration and editing). */
 export function PetDataTabView(props: ViewProps<PetDataTabScope>): Element {
   const s = props.scope;
   return (

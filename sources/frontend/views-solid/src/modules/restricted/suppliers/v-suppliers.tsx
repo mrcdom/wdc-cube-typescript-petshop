@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Fornecedores: lista paginada, ficha (dados, contatos, pedidos) e o pedido de compra (diálogo).
+ * Suppliers: paginated list, record (data, contacts, orders) and the purchase order (dialog).
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { SupplierDetailScope, SupplierListScope, SupplierOrderScope } from 'petshop-frontend-presentation/suppliers';
@@ -14,7 +14,7 @@ export { SupplierListView } from './v-suppliers/v-supplier-list';
 export { SupplierDetailView } from './v-suppliers/v-supplier-detail';
 export { SupplierOrderView } from './v-suppliers/v-supplier-order';
 
-/** Registra as views de fornecedores. */
+/** Registers the supplier views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(SupplierListScope, SupplierListView);
   rv(SupplierDetailScope, SupplierDetailView);

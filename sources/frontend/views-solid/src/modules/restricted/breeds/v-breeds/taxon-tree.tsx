@@ -6,7 +6,7 @@ import { type TaxonNode } from 'petshop-frontend-presentation/breeds';
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import { Icon } from '../../../../components/ui';
 
-/** A árvore de lista: abre os ramos à mão e o caminho até o nó escolhido. */
+/** The list tree: opens the branches by hand and the path to the picked node. */
 export function TaxonTree(props: { root: TaxonNode; selected: string; openPath: TaxonNode[]; onPick: (node: TaxonNode) => void }): Element {
   const [open, setOpen] = createSignal<ReadonlySet<string>>(new Set());
   const isOpen = (id: string) => open().has(id) || props.openPath.some((node) => node.id === id);

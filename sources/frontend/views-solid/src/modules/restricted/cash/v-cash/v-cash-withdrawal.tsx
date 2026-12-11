@@ -7,7 +7,7 @@ import { CashWithdrawalScope } from 'petshop-frontend-presentation/cash';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, RadioGroup, TextField } from '../../../../components/ui';
 
-/** Sangria ou suprimento (diálogo). */
+/** Withdrawal or deposit (dialog). */
 export function CashWithdrawalView(props: ViewProps<CashWithdrawalScope>): Element {
   const s = props.scope;
   return (

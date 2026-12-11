@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Button, MenuButton, PageHeader } from '../../../../components/ui';
 
-/** O painel. */
+/** The dashboard. */
 export function DashboardView(props: ViewProps<DashboardScope>): Element {
   const s = props.scope;
   return (

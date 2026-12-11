@@ -3,7 +3,7 @@
  */
 import { type Element } from 'solid-js';
 
-/** Anel de progresso (SVG próprio). */
+/** Progress ring (our own SVG). */
 export function Ring(props: { ratio: number; label: string }): Element {
   const r = 52;
   const length = 2 * Math.PI * r;

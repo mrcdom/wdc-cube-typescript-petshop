@@ -60,4 +60,4 @@ export function ReferralsReportView(props: ViewProps<ReferralsReportScope>): Ele
   );
 }
 
-// :: Comprados juntos
+// :: Bought together

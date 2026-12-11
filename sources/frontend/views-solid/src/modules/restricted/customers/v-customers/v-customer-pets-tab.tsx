@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Button } from '../../../../components/ui';
 
-/** Aba Pets do tutor. */
+/** The customer's Pets tab. */
 export function CustomerPetsTabView(props: ViewProps<CustomerPetsTabScope>): Element {
   const s = props.scope;
   return (

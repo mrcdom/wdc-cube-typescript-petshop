@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, TextField } from '../../../components/ui';
 import { Door } from './door';
 
-/** Recuperar a senha. */
+/** Recover the password. */
 export function ForgotPasswordView(props: ViewProps<ForgotPasswordScope>): Element {
   const send = () => {
     if (props.scope.canSend) void props.scope.onSend();

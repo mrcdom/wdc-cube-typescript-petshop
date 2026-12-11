@@ -7,7 +7,7 @@ import { PosPaymentScope } from 'petshop-frontend-presentation/pos';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, RadioGroup, Select, TextField } from '../../../../components/ui';
 
-/** Pagamento (diálogo). Durante a autorização, a janela de progresso toma o lugar do formulário. */
+/** Payment (dialog). During authorization, the progress window takes the place of the form. */
 export function PosPaymentView(props: ViewProps<PosPaymentScope>): Element {
   const s = props.scope;
   const methodOptions = () => s.methodOptions.map((label, index) => ({ value: String(index), label }));

@@ -20,7 +20,7 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
-/** Ficha do tutor. */
+/** Customer record. */
 export function CustomerDetailView(props: ViewProps<CustomerDetailScope>): Element {
   const s = props.scope;
   return (

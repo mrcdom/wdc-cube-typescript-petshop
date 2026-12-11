@@ -5,7 +5,7 @@ import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
 import { MedicalNoteScope } from 'petshop-frontend-presentation/pet-record';
 
-/** Uma anotação do prontuário (HTML gravado, só leitura). */
+/** A medical note entry (stored HTML, read-only). */
 export function MedicalNoteView(props: ViewProps<MedicalNoteScope>): Element {
   const s = props.scope;
   return (
@@ -13,7 +13,7 @@ export function MedicalNoteView(props: ViewProps<MedicalNoteScope>): Element {
       <header class="note-head">
         <strong>{s.whenLabel}</strong> · {s.vetName}
       </header>
-      {/* HTML vindo da API do prontuário (o editor só produz marcação simples) */}
+      {/* HTML coming from the medical notes API (the editor only produces simple markup) */}
       <div class="rich-html" innerHTML={s.html} />
       <Show when={s.attachments.length}>
         <ul class="attachments">

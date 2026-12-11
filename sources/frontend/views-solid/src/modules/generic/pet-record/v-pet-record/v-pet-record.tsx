@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Button, TabBar } from '../../../../components/ui';
 
-/** A ficha. */
+/** The record. */
 export function PetRecordView(props: ViewProps<PetRecordScope>): Element {
   const s = props.scope;
   return (

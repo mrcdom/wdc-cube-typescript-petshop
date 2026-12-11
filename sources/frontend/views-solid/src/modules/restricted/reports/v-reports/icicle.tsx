@@ -7,14 +7,14 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { hierarchy, partition } from 'd3-hierarchy';
 import { CHART_COLORS, cssVar } from '../../../../components/ui';
 
-/** Icicle (partição em faixas por nível) com o `partition` do d3-hierarchy, desenhado em SVG; clicar num bloco o
- * amplia, clicar na faixa de cima volta. */
+/** Icicle (partition into bands per level) with d3-hierarchy's `partition`, drawn in SVG; clicking a block
+ * zooms into it, clicking the top band goes back. */
 export function Icicle(props: { root: ChartNode; height?: number }): Element {
   const [focus, setFocus] = createSignal<ChartNode | undefined>();
   const shown = () => focus() ?? props.root;
   const W = 1000;
   const H = () => props.height ?? 360;
-  /** Os blocos: o d3 soma as folhas (o valor de cada ramo é a soma das filhas) e reparte a largura e os níveis. */
+  /** The blocks: d3 sums the leaves (each branch's value is the sum of its children) and splits the width and the levels. */
   const boxes = createMemo(() => {
     const root = hierarchy(shown(), (node) => node.children)
       .sum((node) => (node.children.length ? 0 : node.value))
@@ -26,7 +26,7 @@ export function Icicle(props: { root: ChartNode; height?: number }): Element {
       .filter((box) => box.x1 - box.x0 > 1);
   });
   type Box = ReturnType<typeof boxes>[number];
-  /** A cor vem do ramo de primeiro nível; os níveis de baixo clareiam. */
+  /** The color comes from the first-level branch; the lower levels get lighter. */
   const colorOf = (box: Box) => {
     if (box.depth === 0) return cssVar('--brand-800');
     const branch = box.ancestors().find((a) => a.depth === 1)!;

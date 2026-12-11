@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Ficha do pet (genérica: aberta em Pets e dentro da ficha do tutor). O cabeçalho e as abas; cada aba é um scope
- * próprio, desenhado abaixo.
+ * Pet record (generic: opened in Pets and inside the customer record). The header and the tabs; each tab is its own
+ * scope, drawn below.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import {
@@ -37,7 +37,7 @@ export { PetWeightTabView } from './v-pet-record/v-pet-weight-tab';
 export { PetPedigreeTabView } from './v-pet-record/v-pet-pedigree-tab';
 export { PetPhotosTabView } from './v-pet-record/v-pet-photos-tab';
 
-/** Registra as views da ficha do pet. */
+/** Registers the pet record views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(PetRecordScope, PetRecordView);
   rv(PetSummaryTabScope, PetSummaryTabView);

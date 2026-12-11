@@ -7,23 +7,23 @@ import { ScheduleNewScope } from 'petshop-frontend-presentation/schedule';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Autocomplete, Button, Checkbox, DateField, Select, TextField } from '../../../../components/ui';
 
-/** Data local de um `Date` (`aaaa-mm-dd`). */
+/** Local date of a `Date` (`yyyy-mm-dd`). */
 function isoOf(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-// :: Tela
+// :: Screen
 
 const STEP_KEYS = ['customer', 'pet', 'services', 'time', 'confirm'] as const;
 
-/** Assistente do novo agendamento (diálogo). */
+/** New booking wizard (dialog). */
 export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
   const s = props.scope;
   const [tutorText, setTutorText] = createSignal('');
   const toggleService = (id: number, on: boolean) => {
     const next = on ? [...s.services, id] : s.services.filter((other) => other !== id);
-    // na ordem da lista oferecida
+    // in the order of the offered list
     void s.onPickServices(s.serviceChoices.map((choice) => choice.id).filter((choiceId) => next.includes(choiceId)));
   };
   return (
@@ -211,4 +211,4 @@ export function ScheduleNewView(props: ViewProps<ScheduleNewScope>): Element {
   );
 }
 
-// :: Atendimento
+// :: Visit

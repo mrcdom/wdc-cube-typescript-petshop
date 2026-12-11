@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O catálogo de views: chama o `registerViews` de cada módulo. Scope sem view registrada cai na
- * reserva visível do Slot ("Não abriu") — é o mapa do que falta portar.
+ * The view catalog: calls each module's `registerViews`. A scope with no registered view falls back to the
+ * Slot's visible fallback ("Did not open") — it is the map of what is left to port.
  */
 import { ViewFactory } from 'wdc-cube-solid';
 import { registerViews as registerSharedViews } from '../components/shared/v-shared';
@@ -28,7 +28,7 @@ import { registerViews as registerTourViews } from './restricted/tour/v-tour';
 import { registerViews as registerRestrictedViews } from './restricted/v-restricted';
 import { registerViews as registerRootViews } from './v-root';
 
-/** Registra todas as views (na partida, antes de desenhar). */
+/** Registers all views (at startup, before drawing). */
 export function registerAllViews(): void {
   const rv = ViewFactory.register;
   registerRootViews(rv);

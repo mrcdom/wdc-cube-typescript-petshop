@@ -21,7 +21,7 @@ const eventColumns = (): GridColumn<CustomerEventScope>[] => [
   { id: 'amount', header: t('customers.history.columns.amount'), align: 'right', width: '120px', cell: (e) => e.amountLabel },
 ];
 
-/** Aba Histórico do tutor. */
+/** The customer's History tab. */
 export function CustomerHistoryTabView(props: ViewProps<CustomerHistoryTabScope>): Element {
   const s = props.scope;
   return (

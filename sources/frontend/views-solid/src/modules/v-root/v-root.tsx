@@ -8,17 +8,17 @@ import { Slot } from '../../components/slot';
 import { DialogFrame } from '../../components/ui';
 
 /**
- * Tamanho da janela de cada diálogo-place, por classe de scope (assunto da view: a apresentação não sabe de
- * larguras). Os módulos registram os seus em `registerViews`; o padrão é `md`.
+ * Window size of each dialog place, by scope class (a view concern: the presentation knows nothing about
+ * widths). The modules register theirs in `registerViews`; the default is `md`.
  */
 export const DIALOG_SIZES = new Map<abstract new (...args: never[]) => unknown, 'sm' | 'md' | 'lg'>();
 
-/** A raiz. */
+/** The root. */
 export function RootView(props: ViewProps<RootScope>): Element {
   return (
     <div class="root">
       <Slot scope={props.scope.body} />
-      {/* o diálogo é o espelho do slot: o "X" só pede (onClose); quem fecha é o presenter */}
+      {/* the dialog mirrors the slot: the "X" only requests (onClose); who closes is the presenter */}
       <Show when={props.scope.dialog}>
         {(dialog) => (
           <DialogFrame title={dialog().title} onClose={() => void dialog().onClose()} size={DIALOG_SIZES.get(dialog().constructor as never) ?? 'md'}>
@@ -26,7 +26,7 @@ export function RootView(props: ViewProps<RootScope>): Element {
           </DialogFrame>
         )}
       </Show>
-      {/* por cima do diálogo: um aviso levantado de dentro de um diálogo fica à frente dele */}
+      {/* on top of the dialog: an alert raised from inside a dialog stays in front of it */}
       <Show when={props.scope.alert}>{(alert) => <Slot scope={alert()} />}</Show>
     </div>
   );

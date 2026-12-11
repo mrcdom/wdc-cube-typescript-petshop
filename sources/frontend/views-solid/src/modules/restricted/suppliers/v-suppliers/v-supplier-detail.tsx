@@ -13,7 +13,7 @@ type OrderRow = SupplierDetailScope['orders'][number];
 
 const ORDER_TONES = { draft: 'neutral', sent: 'warn', received: 'ok' } as const;
 
-/** Ficha do fornecedor. */
+/** Supplier record. */
 export function SupplierDetailView(props: ViewProps<SupplierDetailScope>): Element {
   const s = props.scope;
   const editContact = (row: ContactRow, field: ContactField) => (event: Event) =>

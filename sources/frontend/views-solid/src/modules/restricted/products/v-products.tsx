@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Produtos: a lista (árvore de categorias, nuvem de tags, busca, filtros avançados com faixa de preço e
- * estoque, chips dos filtros em uso, grade paginada no servidor), a ficha do produto (dados e estoque por
- * unidade) e o diálogo de importação de planilha.
+ * Products: the list (category tree, tag cloud, search, advanced filters with price and stock
+ * range, chips of the filters in use, server-paginated grid), the product record (data and stock per
+ * unit) and the spreadsheet import dialog.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { ProductDetailScope, ProductImportScope, ProductListScope } from 'petshop-frontend-presentation/products';
@@ -22,7 +22,7 @@ export { ProductListView } from './v-products/v-product-list';
 export { ProductDetailView } from './v-products/v-product-detail';
 export { ProductImportView } from './v-products/v-product-import';
 
-/** Registra as views de produtos. */
+/** Registers the product views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(ProductListScope, ProductListView);
   rv(ProductDetailScope, ProductDetailView);

@@ -6,7 +6,7 @@ import { type ReportTabScope } from 'petshop-frontend-presentation/reports';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button } from '../../../../components/ui';
 
-/** Espera e falha comuns às abas; o conteúdo só aparece depois da primeira carga. */
+/** Waiting and failure shared by the tabs; the content only appears after the first load. */
 export function TabFrame(props: { tab: ReportTabScope; children?: Element }): Element {
   const tab = props.tab;
   return (

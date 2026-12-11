@@ -10,7 +10,7 @@ import { Button, DataGrid, EditCell, PageHeader, TabBar, TextField, type GridCol
 
 const reais = (value: number) => formatMoney(Math.round(value * 100));
 
-/** Tela de serviços. */
+/** Services screen. */
 export function ServicesView(props: ViewProps<ServicesScope>): Element {
   const s = props.scope;
   const edit = (row: ServiceGridRow, field: ServiceField, label: string, display: string) => (

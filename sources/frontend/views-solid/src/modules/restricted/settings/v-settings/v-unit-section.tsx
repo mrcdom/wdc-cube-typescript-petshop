@@ -8,7 +8,7 @@ import { UnitSectionScope } from 'petshop-frontend-presentation/settings';
 import { Button, Card, Dropzone, TextField } from '../../../../components/ui';
 import { Section } from './section';
 
-/** Dados da unidade. */
+/** Unit data. */
 export function UnitSectionView(props: ViewProps<UnitSectionScope>): Element {
   const s = props.scope;
   return (

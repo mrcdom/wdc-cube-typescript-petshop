@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, TextField } from '../../../components/ui';
 import { Door } from './door';
 
-/** Entrar. */
+/** Sign in. */
 export function SignInView(props: ViewProps<SignInScope>): Element {
   const submit = () => {
     if (props.scope.canSubmit) void props.scope.onSignIn();
@@ -42,7 +42,7 @@ export function SignInView(props: ViewProps<SignInScope>): Element {
           {t('account.forgot')}
         </button>
       </form>
-      {/* texto da apresentação, com negrito na senha */}
+      {/* text from the presentation, with the password in bold */}
       <p class="door-hint" innerHTML={props.scope.demoHint} />
     </Door>
   );

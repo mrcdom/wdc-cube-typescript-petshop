@@ -10,9 +10,9 @@ export const axisStyle = () => ({
   splitLine: { lineStyle: { color: cssVar('--line-soft') } },
 });
 
-// :: Vendas
+// :: Sales
 
-/** O nó como dado de treemap/sunburst do ECharts, com a dica pronta. */
+/** The node as ECharts treemap/sunburst data, with the tooltip ready. */
 export function echartsTree(node: ChartNode): Record<string, unknown> {
   return { name: node.name, value: node.value, hint: node.hint, children: node.children.length ? node.children.map(echartsTree) : undefined };
 }

@@ -8,7 +8,7 @@ import { SettingsUserScope } from 'petshop-frontend-presentation/settings';
 import { Button, Checkbox, Select, TextField } from '../../../../components/ui';
 import { indexed } from './helpers';
 
-/** Usuário (diálogo). */
+/** User (dialog). */
 export function SettingsUserView(props: ViewProps<SettingsUserScope>): Element {
   const s = props.scope;
   return (

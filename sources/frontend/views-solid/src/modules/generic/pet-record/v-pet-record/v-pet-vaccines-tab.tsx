@@ -18,10 +18,10 @@ const toDate = (iso: string) => (iso ? new Date(`${iso}T12:00:00`) : null);
 const toIso = (date: Date | null) =>
   date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` : '';
 
-/** Vacinas: grade com inclusão, edição e exclusão; a carteira só é gravada em "Salvar carteira". */
+/** Vaccines: grid with add, edit and delete; the vaccination card is only saved on "Save card". */
 export function PetVaccinesTabView(props: ViewProps<PetVaccinesTabScope>): Element {
   const s = props.scope;
-  // linha em edição: estado da view até confirmar (aí vai ao scope por onCommitRow)
+  // row being edited: view state until confirmed (then it goes to the scope through onCommitRow)
   const [edit, setEdit] = createSignal<VaccineEdit | undefined>();
   const [editError, setEditError] = createSignal<string | undefined>();
   const patch = (fields: Partial<VaccineEdit>) => setEdit((current) => current && { ...current, ...fields });

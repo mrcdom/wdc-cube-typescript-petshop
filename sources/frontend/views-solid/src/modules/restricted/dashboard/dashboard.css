@@ -44,7 +44,7 @@
   font-weight: 650;
 }
 
-/* atendimentos */
+/* visits */
 .agenda-card {
   display: grid;
   grid-template-columns: 220px 1fr;
@@ -108,7 +108,7 @@
   font-size: 0.86em;
 }
 
-/* meta */
+/* goal */
 .goal {
   display: flex;
   align-items: center;
@@ -147,7 +147,7 @@
   fill: var(--brand-900);
 }
 
-/* banner rotativo */
+/* rotating banner */
 .carousel {
   position: relative;
   height: 180px;
@@ -177,7 +177,7 @@
   object-position: left center;
 }
 .carousel-title {
-  /* o banner já traz o título desenhado; o texto fica para leitores de tela */
+  /* the banner already carries the drawn title; the text is for screen readers */
   clip-path: inset(50%);
   width: 1px;
   height: 1px;
@@ -212,13 +212,13 @@
   background: #fff;
 }
 
-/* mais vendidos */
+/* best sellers */
 .dash-cloud {
   justify-content: center;
   padding: 8px 0;
 }
 
-/* alertas */
+/* alerts */
 .alerts {
   margin: 0;
   padding-left: 18px;

@@ -6,7 +6,7 @@ import { type DashCardScope } from 'petshop-frontend-presentation/dashboard';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Icon } from '../../../../components/ui';
 
-/** A moldura comum: título e as ações de arrumar a pilha. */
+/** The shared frame: title and the actions that arrange the stack. */
 export function Frame(props: { card: DashCardScope; class?: string; action?: Element; children?: Element }): Element {
   const c = props.card;
   return (

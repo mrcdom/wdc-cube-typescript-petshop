@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Badge, Button, PageHeader, RadioGroup } from '../../../../components/ui';
 import { STATUS_TONES } from './helpers';
 
-/** A lista de campanhas. */
+/** The campaign list. */
 export function CampaignsView(props: ViewProps<CampaignsScope>): Element {
   const s = props.scope;
   return (

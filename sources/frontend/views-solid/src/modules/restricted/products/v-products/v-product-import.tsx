@@ -7,7 +7,7 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { ProductImportScope } from 'petshop-frontend-presentation/products';
 import { Button, Dropzone, Icon } from '../../../../components/ui';
 
-/** Importação de planilha (diálogo). */
+/** Spreadsheet import (dialog). */
 export function ProductImportView(props: ViewProps<ProductImportScope>): Element {
   const s = props.scope;
   return (

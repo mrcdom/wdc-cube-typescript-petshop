@@ -7,7 +7,7 @@ import { CustomerDeleteScope } from 'petshop-frontend-presentation/customers';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button } from '../../../../components/ui';
 
-/** Confirmação de exclusão (diálogo). */
+/** Delete confirmation (dialog). */
 export function CustomerDeleteView(props: ViewProps<CustomerDeleteScope>): Element {
   const s = props.scope;
   return (

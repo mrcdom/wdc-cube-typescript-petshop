@@ -7,7 +7,7 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { ServiceNewScope } from 'petshop-frontend-presentation/services';
 import { Button, Select, TextField } from '../../../../components/ui';
 
-/** Serviço novo (diálogo). */
+/** New service (dialog). */
 export function ServiceNewView(props: ViewProps<ServiceNewScope>): Element {
   const s = props.scope;
   return (

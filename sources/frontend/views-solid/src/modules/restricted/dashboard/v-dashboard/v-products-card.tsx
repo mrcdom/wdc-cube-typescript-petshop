@@ -7,7 +7,7 @@ import { ProductsCardScope } from 'petshop-frontend-presentation/dashboard';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Frame } from './frame';
 
-/** Mais vendidos: nuvem de produtos. */
+/** Best sellers: product cloud. */
 export function ProductsCardView(props: ViewProps<ProductsCardScope>): Element {
   const s = props.scope;
   return (

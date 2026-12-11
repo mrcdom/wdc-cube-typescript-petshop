@@ -9,7 +9,7 @@ import { Button, Card, Select } from '../../../../components/ui';
 import { indexed } from './helpers';
 import { Section } from './section';
 
-/** Aparência. */
+/** Appearance. */
 export function AppearanceSectionView(props: ViewProps<AppearanceSectionScope>): Element {
   const s = props.scope;
   return (

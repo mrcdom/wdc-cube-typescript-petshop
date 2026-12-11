@@ -1,6 +1,6 @@
 /* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
-/* assistente */
+/* wizard */
 .wizard {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);

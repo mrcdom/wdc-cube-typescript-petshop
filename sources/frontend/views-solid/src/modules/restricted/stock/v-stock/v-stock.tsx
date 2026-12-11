@@ -11,7 +11,7 @@ import { quantity } from './helpers';
 
 const reais = (value: number) => formatMoney(Math.round(value * 100));
 
-/** Tela do estoque. */
+/** Stock screen. */
 export function StockView(props: ViewProps<StockScope>): Element {
   const s = props.scope;
   const columns: ClientColumn<StockGridRow>[] = [

@@ -7,7 +7,7 @@ import { useDropColumn } from '../dnd';
 import { Card } from './card';
 import { PX_PER_MIN } from './helpers';
 
-/** Uma coluna: as linhas das horas, os cartões e o alvo de soltar. */
+/** A column: the hour lines, the cards and the drop target. */
 export function Column(props: { column: ScheduleColumnScope; dayStart: number; dayEnd: number; height: number; hours: number[] }): Element {
   const c = props.column;
   const drop = useDropColumn(

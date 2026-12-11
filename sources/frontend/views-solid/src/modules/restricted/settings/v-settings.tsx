@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Configurações: a lista de seções à esquerda e a seção ativa à direita. As seções já visitadas ficam montadas
- * (escondidas), como o deck da apresentação: voltar a uma seção encontra o que foi digitado. Seções: dados da
- * unidade, horários e feriados, usuários (com o diálogo de usuário), aparência e API da demonstração.
+ * Settings: the list of sections on the left and the active section on the right. The sections already visited stay mounted
+ * (hidden), like the presentation's deck: going back to a section finds what was typed. Sections: unit
+ * data, hours and holidays, users (with the user dialog), appearance and the demo API.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import {
@@ -32,7 +32,7 @@ export { AppearanceSectionView } from './v-settings/v-appearance-section';
 export { ApiSectionView } from './v-settings/v-api-section';
 export { SettingsUserView } from './v-settings/v-settings-user';
 
-/** Registra as views das configurações. */
+/** Registers the settings views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(SettingsScope, SettingsView);
   rv(UnitSectionScope, UnitSectionView);

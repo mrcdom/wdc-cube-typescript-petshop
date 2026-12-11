@@ -82,4 +82,4 @@ export function SalesReportView(props: ViewProps<SalesReportScope>): Element {
   );
 }
 
-// :: Unidades (mapa do Brasil por estado; malha do IBGE, dados públicos)
+// :: Units (map of Brazil by state; IBGE mesh, public data)

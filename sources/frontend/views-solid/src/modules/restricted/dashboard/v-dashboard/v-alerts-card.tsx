@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Frame } from './frame';
 import { linkAction } from './helpers';
 
-/** Alertas de estoque. */
+/** Stock alerts. */
 export function AlertsCardView(props: ViewProps<AlertsCardScope>): Element {
   const s = props.scope;
   return (

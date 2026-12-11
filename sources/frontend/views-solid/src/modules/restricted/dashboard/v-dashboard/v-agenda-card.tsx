@@ -9,7 +9,7 @@ import { Chart, cssVar, type ChartOption } from '../../../../components/ui';
 import { Frame } from './frame';
 import { linkAction } from './helpers';
 
-/** Atendimentos de hoje. */
+/** Today's visits. */
 export function AgendaCardView(props: ViewProps<AgendaCardScope>): Element {
   const s = props.scope;
   const gauge = (): ChartOption => ({

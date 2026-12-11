@@ -8,7 +8,7 @@ import { HoursSectionScope } from 'petshop-frontend-presentation/settings';
 import { Button, Card, Checkbox, MiniCalendar } from '../../../../components/ui';
 import { Section } from './section';
 
-/** Horários e feriados. */
+/** Hours and holidays. */
 export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
   const s = props.scope;
   const today = new Date();

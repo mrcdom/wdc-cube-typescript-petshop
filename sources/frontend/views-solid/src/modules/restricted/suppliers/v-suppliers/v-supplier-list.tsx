@@ -8,7 +8,7 @@ import { SupplierListScope } from 'petshop-frontend-presentation/suppliers';
 import { Button, DataGrid, PageHeader, Pagination, TextField } from '../../../../components/ui';
 import { columns } from './helpers';
 
-/** Lista de fornecedores. */
+/** Supplier list. */
 export function SupplierListView(props: ViewProps<SupplierListScope>): Element {
   const s = props.scope;
   const page = () => s.query.pageIndex + 1;

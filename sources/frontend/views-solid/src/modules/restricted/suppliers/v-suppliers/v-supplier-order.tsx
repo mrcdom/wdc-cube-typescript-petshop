@@ -9,7 +9,7 @@ import { Slot } from '../../../../components/slot';
 import { Badge, Button, DataGrid, TextField, type GridColumn } from '../../../../components/ui';
 import { columns } from './helpers';
 
-/** Pedido de compra (diálogo). */
+/** Purchase order (dialog). */
 export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element {
   const s = props.scope;
   const columns: GridColumn<OrderItem>[] = [

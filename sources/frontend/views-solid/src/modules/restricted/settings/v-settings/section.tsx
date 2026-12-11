@@ -6,7 +6,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { type SettingsSectionScope } from 'petshop-frontend-presentation/settings';
 import { Button } from '../../../../components/ui';
 
-/** Espera, falha e aviso comuns às seções; o corpo aparece depois da primeira carga. */
+/** Waiting, failure and notice shared by the sections; the body appears after the first load. */
 export function Section(props: { section: SettingsSectionScope; children?: Element }): Element {
   const s = props.section;
   return (

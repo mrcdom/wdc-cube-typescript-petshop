@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Painel: seletor de período e a pilha de cartões reordenáveis (↑ ↓ ✕). Cada tipo de cartão é um scope com a sua
- * view; a moldura (título e as ações de arrumar) é comum. Ocupação em mostrador, meta em anel, faturamento em
- * barras, campanhas em banner rotativo, mais vendidos em nuvem, alertas de estoque e próximos atendimentos.
+ * Dashboard: period picker and the stack of reorderable cards (↑ ↓ ✕). Each card type is a scope with its own
+ * view; the frame (title and the arranging actions) is shared. Occupancy as a gauge, goal as a ring, revenue as
+ * bars, campaigns as a rotating banner, best sellers as a cloud, stock alerts and upcoming visits.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import {
@@ -32,7 +32,7 @@ export { CampaignsCardView } from './v-dashboard/v-campaigns-card';
 export { ProductsCardView } from './v-dashboard/v-products-card';
 export { AlertsCardView } from './v-dashboard/v-alerts-card';
 
-/** Registra as views do painel. */
+/** Registers the dashboard views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(DashboardScope, DashboardView);
   rv(AgendaCardScope, AgendaCardView);

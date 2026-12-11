@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Tutores: lista paginada no servidor, ficha com abas (dados, pets, histórico), novo tutor e exclusão.
+ * Customers: server-paginated list, record with tabs (data, pets, history), new customer and deletion.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import {
@@ -30,7 +30,7 @@ export { CustomerPetsTabView } from './v-customers/v-customer-pets-tab';
 export { CustomerHistoryTabView } from './v-customers/v-customer-history-tab';
 export { CustomerDeleteView } from './v-customers/v-customer-delete';
 
-/** Registra as views de tutores. */
+/** Registers the customer views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(CustomerListScope, CustomerListView);
   rv(CustomerFormScope, CustomerFormView);

@@ -1,11 +1,11 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Partida do pet shop, comum aos aplicativos: instrumentação dos scopes, serviços da plataforma, catálogo de
- * views e a raiz do wdc-cube. Onde a API mora é do aplicativo: o autocontido a sobe num service worker, o SPA fala
- * com o backend (`startPetshop`).
+ * Pet shop startup, shared by the applications: scope instrumentation, platform services, view
+ * catalog and the wdc-cube root. Where the API lives is up to the application: the self-contained one runs it in a service worker, the SPA talks
+ * to the backend (`startPetshop`).
  */
-// Primeiro, de propósito: decide como todo scope avisa as mudanças, e precisa rodar antes de existir um.
+// First, on purpose: it decides how every scope reports changes, and must run before one exists.
 import './instrumentation';
 
 import { render } from '@solidjs/web';
@@ -24,7 +24,7 @@ import './styles/index.css';
 type Probe = typeof import('wdc-cube-test').UndoProbe;
 let undoProbe: Probe | undefined;
 
-/** Salvar arquivo: o serviço da plataforma que a apresentação usa. */
+/** Save file: the platform service the presentation uses. */
 function saveFile(name: string, content: Blob): void {
   const url = URL.createObjectURL(content);
   const link = document.createElement('a');
@@ -34,7 +34,7 @@ function saveFile(name: string, content: Blob): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** A virada do dia: a plataforma avisa a apresentação quando a pessoa volta ou age, e a cada minuto. */
+/** The day rollover: the platform tells the presentation when the person comes back or acts, and every minute. */
 function watchDay(presenter: RootPresenter): () => void {
   const check = () => presenter.checkDay();
   const whenVisible = () => {
@@ -61,9 +61,9 @@ function App(): Element {
   if (probe) probe.install(presenter, { onReport: (report) => console.warn(probe.format(report)) });
   onSettled(() => presenter.initialize());
   onCleanup(watchDay(presenter));
-  // A raiz não tem slot acima: é ligada aqui, uma vez, no corpo.
+  // The root has no slot above it: it is bound here, once, in the body.
   const scope = bindScope(presenter.scope);
-  // o idioma dos componentes (números, datas, calendário) segue a Aparência
+  // the components' language (numbers, dates, calendar) follows the Appearance
   return (
     <I18nProvider locale={locale()}>
       <RootView scope={scope} />
@@ -71,18 +71,18 @@ function App(): Element {
   );
 }
 
-/** Como o aplicativo começa. */
+/** How the application starts. */
 export interface StartOptions {
-  /** Endereço da API (`/api`, `https://…/api`). */
+  /** API address (`/api`, `https://…/api`). */
   apiBase: string;
   /**
-   * Prepara a API antes da primeira tela (o autocontido registra o service worker). `false`: a página vai recarregar,
-   * não desenha nada.
+   * Prepares the API before the first screen (the self-contained one registers the service worker). `false`: the page will reload,
+   * draw nothing.
    */
   prepareApi?: () => Promise<boolean>;
 }
 
-/** Começa o aplicativo no `#root`. */
+/** Starts the application in `#root`. */
 export function startPetshop(options: StartOptions): void {
   boot(options).catch((caught: unknown) => {
     document.body.textContent = t('components.start.failed', { error: String(caught) });
@@ -91,7 +91,7 @@ export function startPetshop(options: StartOptions): void {
 }
 
 async function boot(options: StartOptions): Promise<void> {
-  // antes de tudo: a tela de espera já sai no tema escolhido
+  // before anything: the waiting screen already comes out in the picked theme
   startAppearance();
   HttpClient.INSTANCE.baseUrl = options.apiBase;
   if (options.prepareApi && !(await options.prepareApi())) return;

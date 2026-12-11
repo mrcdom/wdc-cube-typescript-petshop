@@ -8,7 +8,7 @@ import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import { Button, Card, Chart, CHART_COLORS, cssVar, Icon, PageHeader, type ChartOption } from '../../../../components/ui';
 import { TaxonTree } from './taxon-tree';
 
-/** O caminho da raiz até o nó (inclusive), ou vazio. */
+/** The path from the root to the node (inclusive), or empty. */
 function pathTo(root: TaxonNode, id: string): TaxonNode[] {
   if (root.id === id) return [root];
   for (const child of root.children) {
@@ -20,7 +20,7 @@ function pathTo(root: TaxonNode, id: string): TaxonNode[] {
 
 const breedIdOf = (node: TaxonNode) => (node.kind === 'breed' ? Number(node.id.replace(/^b:/, '')) : undefined);
 
-/** A tela de raças. */
+/** The breeds screen. */
 export function BreedsView(props: ViewProps<BreedsScope>): Element {
   const s = props.scope;
   const path = createMemo(() => (s.tree ? pathTo(s.tree, s.centerId) : []));
@@ -34,7 +34,7 @@ export function BreedsView(props: ViewProps<BreedsScope>): Element {
   const option = (): ChartOption => {
     const root = center();
     if (!root) return {};
-    // cada espécie (ou o ramo do centro) tem a sua cor
+    // each species (or the center branch) has its own color
     const branchColor = (index: number) => CHART_COLORS[index % CHART_COLORS.length]!;
     const toData = (node: TaxonNode, depth: number, branch: number): Record<string, unknown> => ({
       name: node.name,

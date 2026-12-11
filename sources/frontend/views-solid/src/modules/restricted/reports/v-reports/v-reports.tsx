@@ -7,7 +7,7 @@ import { ReportsScope } from 'petshop-frontend-presentation/reports';
 import { Slot } from '../../../../components/slot';
 import { PageHeader, TabBar } from '../../../../components/ui';
 
-/** A tela de relatórios. */
+/** The reports screen. */
 export function ReportsView(props: ViewProps<ReportsScope>): Element {
   const s = props.scope;
   return (

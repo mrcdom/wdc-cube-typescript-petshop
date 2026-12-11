@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, DataGrid, PageHeader, Pagination, Select, TextField } from '../../../../components/ui';
 import { columns } from './helpers';
 
-/** Lista de tutores. */
+/** Customer list. */
 export function CustomerListView(props: ViewProps<CustomerListScope>): Element {
   const s = props.scope;
   const statusOptions = () => s.statusOptions.map((option) => ({ value: option.code ?? '*', label: option.label }));

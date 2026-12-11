@@ -1,6 +1,6 @@
 /* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
-/* nuvem de tags */
+/* tag cloud */
 .tag-cloud {
   display: flex;
   flex-wrap: wrap;
@@ -27,7 +27,7 @@
   background: var(--brand-800);
 }
 
-/* filtros avançados e chips */
+/* advanced filters and chips */
 .advanced {
   margin-bottom: 10px;
 }

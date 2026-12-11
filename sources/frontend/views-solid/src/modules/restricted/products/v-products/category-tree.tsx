@@ -23,7 +23,7 @@ function buildTree(categories: readonly CategoryOption[]): TreeNode[] {
   return roots;
 }
 
-/** A árvore. O que está aberto é estado da view; a escolha (categoria) é do endereço. */
+/** The tree. What is open is view state; the choice (category) belongs to the address. */
 export function CategoryTree(props: {
   categories: readonly CategoryOption[];
   selected: number | undefined;
@@ -31,7 +31,7 @@ export function CategoryTree(props: {
 }): Element {
   const tree = createMemo(() => buildTree(props.categories));
   const [open, setOpen] = createSignal<ReadonlySet<number>>(new Set());
-  /** Abertos: os escolhidos à mão e o caminho até a categoria escolhida. */
+  /** Open: the ones picked by hand and the path to the picked category. */
   const isOpen = (id: number) => {
     if (open().has(id)) return true;
     let current = props.categories.find((c) => c.id === props.selected);
@@ -93,4 +93,4 @@ export function CategoryTree(props: {
   );
 }
 
-// :: Lista
+// :: List

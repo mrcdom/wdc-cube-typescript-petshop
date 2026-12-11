@@ -7,7 +7,7 @@ import { PetPhotosTabScope } from 'petshop-frontend-presentation/pet-record';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Badge, Button, Dropzone, Icon } from '../../../../components/ui';
 
-/** Fotos: a principal, o envio e a galeria (escolher a principal, remover). */
+/** Photos: the main one, the upload and the gallery (pick the main one, remove). */
 export function PetPhotosTabView(props: ViewProps<PetPhotosTabScope>): Element {
   const s = props.scope;
   const [uploading, setUploading] = createSignal(0);

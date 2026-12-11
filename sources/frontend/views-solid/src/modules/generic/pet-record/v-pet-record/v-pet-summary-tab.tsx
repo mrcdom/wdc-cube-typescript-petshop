@@ -6,7 +6,7 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { PetSummaryTabScope } from 'petshop-frontend-presentation/pet-record';
 import { t } from 'petshop-frontend-presentation/i18n';
 
-/** Resumo. */
+/** Summary. */
 export function PetSummaryTabView(props: ViewProps<PetSummaryTabScope>): Element {
   const s = props.scope;
   return (

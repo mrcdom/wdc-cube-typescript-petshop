@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * PDV: busca de item (F2), porte, atalhos de serviço, carrinho com quantidade e desconto editáveis, totais;
- * os diálogos de pagamento (com a janela de autorização) e de recibo (com impressão).
+ * POS: item search (F2), size, service shortcuts, cart with editable quantity and discount, totals;
+ * the payment dialogs (with the authorization window) and the receipt one (with printing).
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { PosPaymentScope, PosReceiptScope, PosScope } from 'petshop-frontend-presentation/pos';
@@ -15,7 +15,7 @@ export { PosView } from './v-pos/v-pos';
 export { PosPaymentView } from './v-pos/v-pos-payment';
 export { PosReceiptView } from './v-pos/v-pos-receipt';
 
-/** Registra as views do PDV. */
+/** Registers the POS views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(PosScope, PosView);
   rv(PosPaymentScope, PosPaymentView);

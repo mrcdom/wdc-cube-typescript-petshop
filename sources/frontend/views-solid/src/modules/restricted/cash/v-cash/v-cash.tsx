@@ -12,13 +12,13 @@ type MovementLine = CashScope['movements'][number];
 
 type HistoryLine = CashScope['history'][number];
 
-/** Data local de um `Date` (`aaaa-mm-dd`). */
+/** Local date of a `Date` (`yyyy-mm-dd`). */
 function isoOf(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Colunas dos movimentos (função: o texto sai no idioma escolhido na partida). */
+/** Movement columns (a function: the text comes out in the language picked at startup). */
 const movementColumns = (): GridColumn<MovementLine>[] => [
   { id: 'at', header: t('cash.col.time'), width: '80px', cell: (m) => m.atLabel },
   { id: 'kind', header: t('cash.col.kind'), width: '110px', cell: (m) => m.kindLabel },
@@ -32,7 +32,7 @@ const movementColumns = (): GridColumn<MovementLine>[] => [
   },
 ];
 
-/** Colunas do histórico. */
+/** History columns. */
 const historyColumns = (): GridColumn<HistoryLine>[] => [
   { id: 'date', header: t('cash.col.day'), width: '140px', cell: (h) => h.dateLabel },
   { id: 'status', header: t('cash.col.status'), width: '100px', cell: (h) => <Badge tone={h.closingLabel === '—' ? 'warn' : 'ok'}>{h.statusLabel}</Badge> },
@@ -49,7 +49,7 @@ const historyColumns = (): GridColumn<HistoryLine>[] => [
   },
 ];
 
-/** Tela do caixa. */
+/** Cash register screen. */
 export function CashView(props: ViewProps<CashScope>): Element {
   const s = props.scope;
   const statusTone = (): Tone => (s.status === 'open' ? 'ok' : s.status === 'closed' ? 'neutral' : 'warn');

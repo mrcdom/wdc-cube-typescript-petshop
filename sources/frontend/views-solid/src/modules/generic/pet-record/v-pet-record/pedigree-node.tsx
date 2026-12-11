@@ -4,7 +4,7 @@
 import { For, Show, type Element } from 'solid-js';
 import { type PedigreeItem } from 'petshop-frontend-presentation/pet-record';
 
-/** Um nó da árvore genealógica e, à direita, os pais. */
+/** A node of the pedigree tree and, to the right, the parents. */
 export function PedigreeNode(props: { item: PedigreeItem; onOpen: (id: number) => void }): Element {
   const item = () => props.item;
   return (

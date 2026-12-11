@@ -9,7 +9,7 @@ import { Chart, cssVar, type ChartOption } from '../../../../components/ui';
 import { Frame } from './frame';
 import { linkAction } from './helpers';
 
-/** Faturamento: hoje e as barras do período. */
+/** Revenue: today and the period's bars. */
 export function SalesCardView(props: ViewProps<SalesCardScope>): Element {
   const s = props.scope;
   const option = (): ChartOption => ({

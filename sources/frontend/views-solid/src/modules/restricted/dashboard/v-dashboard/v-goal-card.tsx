@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Frame } from './frame';
 import { Ring } from './ring';
 
-/** Meta do mês. */
+/** Monthly goal. */
 export function GoalCardView(props: ViewProps<GoalCardScope>): Element {
   const s = props.scope;
   return (

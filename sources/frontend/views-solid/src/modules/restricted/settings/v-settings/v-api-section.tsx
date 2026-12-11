@@ -9,7 +9,7 @@ import { Button, Card, RangeSlider, Select } from '../../../../components/ui';
 import { indexed } from './helpers';
 import { Section } from './section';
 
-/** API da demonstração. */
+/** Demo API. */
 export function ApiSectionView(props: ViewProps<ApiSectionScope>): Element {
   const s = props.scope;
   return (

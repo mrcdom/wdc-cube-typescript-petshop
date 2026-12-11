@@ -1,10 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Agenda: navegação de datas, Dia/Semana, filtros, minicalendário, legendas, faixa de hospedagem, colunas
- * (profissionais no dia, dias na semana) com os cartões posicionados pelo horário; arrastar um cartão para
- * outra coluna ou horário remarca (`pragmatic-drag-and-drop`; a apresentação decide e, se o servidor recusar, devolve). Diálogos do
- * novo agendamento (assistente em 5 passos) e do atendimento.
+ * Schedule: date navigation, Day/Week, filters, mini calendar, legends, boarding strip, columns
+ * (professionals in the day, days in the week) with the cards positioned by time; dragging a card to
+ * another column or time reschedules it (`pragmatic-drag-and-drop`; the presentation decides and, if the server refuses, puts it back). Dialogs for the
+ * new booking (5-step wizard) and the visit.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { ScheduleNewScope, ScheduleScope, ScheduleVisitScope } from 'petshop-frontend-presentation/schedule';
@@ -24,7 +24,7 @@ export { ScheduleView } from './v-schedule/v-schedule';
 export { ScheduleNewView } from './v-schedule/v-schedule-new';
 export { ScheduleVisitView } from './v-schedule/v-schedule-visit';
 
-/** Registra as views da agenda. */
+/** Registers the schedule views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(ScheduleScope, ScheduleView);
   rv(ScheduleNewScope, ScheduleNewView);

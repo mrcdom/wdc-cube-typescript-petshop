@@ -5,7 +5,7 @@ import { type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Icon } from '../../../components/ui';
 
-/** Moldura comum: o fundo e a marca. */
+/** Shared frame: the background and the brand. */
 export function Door(props: { subtitle: string; children?: Element }): Element {
   return (
     <main class="door">

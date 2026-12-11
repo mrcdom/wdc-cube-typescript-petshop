@@ -9,7 +9,7 @@ import { Badge, Button, Checkbox, DataGrid, DialogFrame, Select, TabBar, TextFie
 
 const STOCK_TONES: Record<string, Tone> = { ok: 'ok', low: 'warn', out_of_stock: 'danger' };
 
-// :: Árvore de categorias
+// :: Category tree
 
 const levelColumns = (): GridColumn<LevelRow>[] => [
   { id: 'unit', header: t('products.col.unit'), width: 'minmax(160px, 2fr)', cell: (l) => <span>{l.unitName}</span> },
@@ -20,11 +20,11 @@ const levelColumns = (): GridColumn<LevelRow>[] => [
   { id: 'expires', header: t('products.col.expires'), width: '110px', cell: (l) => l.expires || '—' },
 ];
 
-/** Ficha do produto. */
+/** Product record. */
 export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element {
   const s = props.scope;
   const [confirmDelete, setConfirmDelete] = createSignal(false);
-  // a escolha vai ao presenter pelo id (não pela posição)
+  // the choice goes to the presenter by id (not by position)
   const choices = (options: readonly { id: number; label: string }[]) => options.map((option) => ({ value: String(option.id), label: option.label }));
   return (
     <div class="product-detail stack">
@@ -177,4 +177,4 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
   );
 }
 
-// :: Importação
+// :: Import

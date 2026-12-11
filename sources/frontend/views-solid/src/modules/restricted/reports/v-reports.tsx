@@ -1,10 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Relatórios: abas (cada uma um scope filho) e o seletor de período. Vendas (linhas por unidade, pizza de
- * formas de pagamento, barras de vendedores), Unidades (mapa do Brasil por estado, malha do IBGE, + tabela),
- * Serviços (receita hierárquica + semanas), Pets/Catálogo/Estoque (sunburst, treemap e icicle sobre uma árvore,
- * com a grade em árvore), Indicações (grafo de força) e Comprados juntos (grafo radial em torno de um produto).
+ * Reports: tabs (each one a child scope) and the period picker. Sales (lines per unit, pie of
+ * payment methods, bars of salespeople), Units (map of Brazil by state, IBGE mesh, + table),
+ * Services (hierarchical revenue + weeks), Pets/Catalog/Stock (sunburst, treemap and icicle over a tree,
+ * with the tree grid), Referrals (force graph) and Bought together (radial graph around a product).
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import {
@@ -33,7 +33,7 @@ export { ServicesReportView } from './v-reports/v-services-report';
 export { ReferralsReportView } from './v-reports/v-referrals-report';
 export { BasketReportView } from './v-reports/v-basket-report';
 
-/** Registra as views de relatórios. */
+/** Registers the report views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(ReportsScope, ReportsView);
   rv(SalesReportScope, SalesReportView);

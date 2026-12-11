@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, Checkbox } from '../../../../components/ui';
 import { differenceClass } from './helpers';
 
-/** Fechamento do caixa (assistente em 4 passos). */
+/** Cash register closing (4-step wizard). */
 export function CashClosingView(props: ViewProps<CashClosingScope>): Element {
   const s = props.scope;
   return (
