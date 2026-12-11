@@ -9,7 +9,7 @@ import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { MemoryScope } from '../base/memory_scope';
 import type { StoredRow } from '../tables';
-import { UserMapping } from '../user/user_mapping';
+import { UserRepositoryImpl } from '../user/user_repository_impl';
 
 type FileRow = StoredRow<'files'>;
 const changed = Repository.changed;
@@ -54,7 +54,7 @@ export class FileRecordRepositoryImpl extends MemoryRepositoryBase<FileRecord, F
         'user',
         (b) => b.user,
         (b, v) => (b.user = v),
-        UserMapping.QUERY,
+        UserRepositoryImpl.QUERY,
         { parent: (r) => r.userId, child: (r) => r.id },
         (key) => key.addI64('id', (r) => r.userId),
       );

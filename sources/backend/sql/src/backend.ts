@@ -35,6 +35,8 @@ import { SqlRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
+import { PasswordRepositoryImpl } from './user/password_repository_impl';
+import { UserRepositoryImpl } from './user/user_repository_impl';
 import { serialExecutor } from './serial-executor';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
@@ -111,9 +113,9 @@ export class SqlBackend implements PetshopBackend {
       vaccines: new VaccineRepositoryImpl(executor, context),
       medicalNotes: new MedicalNoteRepositoryImpl(executor, context),
       fileRecords: new FileRecordRepositoryImpl(executor, context),
+      users: new UserRepositoryImpl(executor, context),
+      passwords: new PasswordRepositoryImpl(executor, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      users: new SqlRepository('users', executor, locale),
-      passwords: new SqlRepository('passwords', executor, locale),
       services: new SqlRepository('services', executor, locale),
       visits: new SqlRepository('visits', executor, locale),
       categories: new SqlRepository('categories', executor, locale),

@@ -6,12 +6,17 @@
  */
 import { PROFILES, UserCreate } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { hueOf, initialsOf } from 'petshop-backend-domain';
 import { oneOf, str } from '../../validate';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { passwordHash } from '../session/credentials';
+import { userBeanOf, userOf } from '../shared-data';
+import { savePassword } from './password_write';
 import { readPassword, readUnitIds } from './unit_mapping';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class UserCreateResource extends UserCreate {
   constructor(private readonly deps: ResourceDeps) {
@@ -28,9 +33,12 @@ export class UserCreateResource extends UserCreate {
     const profile = oneOf(body, 'profile', PROFILES, { label: 'profile' });
     const unitIds = await readUnitIds(caller, body);
     const password = readPassword(body);
-    const draft = await repo.users.create({ name, login, profile, unitIds, initials: initialsOf(name), hue: 0 });
-    const user = await repo.users.save({ ...draft, hue: hueOf(draft.id) });
-    if (password) await repo.passwords.save({ id: user.id, hash: passwordHash(password) });
-    return this.outcome({ user }, 201);
+    // the hue comes from the id, which the insert gives
+    const bean = userBeanOf({ name, login, profile, unitIds, initials: initialsOf(name), hue: 0 });
+    await repo.users.insert(bean);
+    const id = bean.id!;
+    await repo.users.update({ id, hue: hueOf(id) }, { id, hue: 0 }, { hue: PV.i32 });
+    if (password) await savePassword(repo, id, passwordHash(password));
+    return this.outcome({ user: userOf({ ...bean, hue: hueOf(id) }) }, 201);
   }
 }

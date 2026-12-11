@@ -10,7 +10,7 @@ import { invalid } from '../../http';
 import type { Caller } from '../../rest/params';
 import { ints, isoDate, str } from '../../validate';
 import { fail } from '../../rest/resource';
-import { unitById } from '../shared-data';
+import { unitById, userById } from '../shared-data';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -23,7 +23,7 @@ export async function findUnit(caller: Caller, id: number): Promise<Unit> {
 
 /** The user; otherwise, 404. */
 export async function findUser(caller: Caller, id: number): Promise<User> {
-  const user = await caller.repo.users.fetchById(id);
+  const user = await userById(caller.repo, id);
   if (!user) throw fail(UnitErrors.UserNotFound, 'notFound.user');
   return user;
 }

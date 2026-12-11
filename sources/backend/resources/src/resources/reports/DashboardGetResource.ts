@@ -12,6 +12,7 @@ import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
 import { itemName, memo, stockStatus, unitsById, visitRow } from '../shared-data';
+import { usersOf } from '../shared-data/user_rows';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 
 export class DashboardGetResource extends DashboardGet {
@@ -38,7 +39,7 @@ export class DashboardGetResource extends DashboardGet {
     for (const unit of units) {
       const hours = openHours(unit, today);
       if (!hours) continue;
-      for (const user of await repo.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinarian', 'groomer']))) {
+      for (const user of await usersOf(repo, new UserCriteria().unitId().eq(unit.id).profile().in(['veterinarian', 'groomer']))) {
         if (workUnitOf(user, today) === unit.id) capacity += hours[1] - hours[0];
       }
     }

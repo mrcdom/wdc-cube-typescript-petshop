@@ -5,8 +5,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fetchAll, SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
-import { InvalidRequestException } from 'wdc-framework-domain';
+import { InvalidRequestException, ProjectionValues } from 'wdc-framework-domain';
 import { backendOn, newStore, TODAY } from '../support/backends';
+
+const PV = ProjectionValues.INSTANCE;
 
 async function open(locale: Locale = 'pt-BR') {
   const backend = backendOn(newStore());
@@ -31,15 +33,16 @@ describe('repositories', () => {
 
   it('list criterion: users of a unit', async () => {
     const { repo } = await open();
-    const users = await repo.users.list(new UserCriteria().unitId().eq(3));
+    const projection = { id: PV.i64, units: PV.singletonList({ unit: { id: PV.i64 } }) };
+    const users = await fetchAll(repo.users, new UserCriteria().unitId().eq(3).withProjection(projection));
     expect(users.length).toBeGreaterThan(0);
-    expect(users.every((u) => u.unitIds.includes(3))).toBe(true);
+    expect(users.every((u) => u.units!.some((x) => x.unit?.id === 3))).toBe(true);
     expect(await repo.users.count(new UserCriteria().unitId().in([3, 4]))).toBeGreaterThanOrEqual(users.length);
   });
 
   it('alternative groups (anyOf)', async () => {
     const { repo } = await open();
-    const either = await repo.users.list(new UserCriteria().withAnyOf(new UserCriteria().login().eq('ana'), new UserCriteria().login().eq('davi')));
+    const either = await fetchAll(repo.users, new UserCriteria().withAnyOf(new UserCriteria().login().eq('ana'), new UserCriteria().login().eq('davi')));
     expect(either.map((u) => u.login)).toEqual(['ana', 'davi']);
   });
 

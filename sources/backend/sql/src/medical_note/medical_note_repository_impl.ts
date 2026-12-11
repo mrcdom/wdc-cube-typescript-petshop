@@ -20,7 +20,7 @@ import {
 } from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
-import { UserMapping } from '../user/user_mapping';
+import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_MEDICAL_NOTE, SQ_MEDICAL_NOTE, type EnMedicalNote } from './en_medical_note';
 
 const changed = Repository.changed;
@@ -70,8 +70,8 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
         'vet',
         (b) => b.vet,
         (b, v) => (b.vet = v),
-        UserMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().VET_ID), UserMapping.applyConditions(cq)),
+        UserRepositoryImpl.QUERY,
+        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().VET_ID), UserRepositoryImpl.applyConditions(cq)),
         (key) => key.addI64('id', (t) => t.VET_ID),
       );
     })

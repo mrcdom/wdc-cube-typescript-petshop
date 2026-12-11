@@ -35,6 +35,8 @@ import { MemoryRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
+import { PasswordRepositoryImpl } from './user/password_repository_impl';
+import { UserRepositoryImpl } from './user/user_repository_impl';
 import { buildQueries, buildSources, type Queries, type Sources } from './queries/build-queries';
 import type { BridgedName } from './queries';
 import { MemoryDb, type Tables } from './tables';
@@ -127,9 +129,9 @@ export class MemoryBackend implements PetshopBackend {
       vaccines: new VaccineRepositoryImpl(this.db, context),
       medicalNotes: new MedicalNoteRepositoryImpl(this.db, context),
       fileRecords: new FileRecordRepositoryImpl(this.db, context),
+      users: new UserRepositoryImpl(this.db, context),
+      passwords: new PasswordRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      users: new MemoryRepository(repo('users')),
-      passwords: new MemoryRepository(repo('passwords')),
       services: new MemoryRepository(repo('services')),
       visits: new MemoryRepository(repo('visits')),
       categories: new MemoryRepository(repo('categories')),

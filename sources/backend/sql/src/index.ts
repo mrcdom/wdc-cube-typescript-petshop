@@ -15,7 +15,8 @@ export { CRITERIA, LOAD_ORDER, PetshopTable, SQL_TYPE, TABLE_NAMES, TABLES, type
 export { SqlRepositoryBase, type ChildTable, type TranslatedColumns } from './base/sql_repository_base';
 export { QueryScope } from './base/query_scope';
 export { UnitRepositoryImpl } from './unit/unit_repository_impl';
-export { UserMapping } from './user/user_mapping';
+export { UserRepositoryImpl } from './user/user_repository_impl';
+export { PasswordRepositoryImpl } from './user/password_repository_impl';
 export { SpeciesRepositoryImpl } from './species/species_repository_impl';
 export { BreedRepositoryImpl } from './breed/breed_repository_impl';
 export { CustomerRepositoryImpl } from './customer/customer_repository_impl';

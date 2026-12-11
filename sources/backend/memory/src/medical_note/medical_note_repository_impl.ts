@@ -10,7 +10,7 @@ import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { MemoryScope } from '../base/memory_scope';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import type { StoredRow } from '../tables';
-import { UserMapping } from '../user/user_mapping';
+import { UserRepositoryImpl } from '../user/user_repository_impl';
 
 type NoteRow = StoredRow<'medical_notes'>;
 const changed = Repository.changed;
@@ -59,7 +59,7 @@ export class MedicalNoteRepositoryImpl extends MemoryRepositoryBase<MedicalNote,
         'vet',
         (b) => b.vet,
         (b, v) => (b.vet = v),
-        UserMapping.QUERY,
+        UserRepositoryImpl.QUERY,
         { parent: (r) => r.vetId, child: (r) => r.id },
         (key) => key.addI64('id', (r) => r.vetId),
       );

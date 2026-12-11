@@ -14,6 +14,7 @@ import { absMinutes, at, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain
 import { activeVisitsOf, overlapping, readServices } from './schedule_mapping';
 import { queryDate, queryId, queryText, queryUnit } from '../../rest/params';
 import { unitById } from '../shared-data';
+import { usersOf } from '../shared-data/user_rows';
 
 export class FreeSlotQueryResource extends FreeSlotQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -39,7 +40,7 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
     const slots: FreeSlot[] = [];
     const users = new UserCriteria().profile().eq(profile).unitId().eq(unitId);
     if (onlyId !== undefined) users.userId().eq(onlyId);
-    for (const user of await repo.users.list(users)) {
+    for (const user of await usersOf(repo, users)) {
       if (workUnitOf(user, date) !== unitId) continue;
       const busy = profile !== 'receptionist' ? await activeVisitsOf(repo, user.id) : [];
       for (let t = hours[0]; t + minutes <= hours[1]; t += 15) {

@@ -16,6 +16,7 @@ import { failure, HttpError, json, noContent } from './http';
 import { negotiate, Translator, type Msg } from './i18n/i18n';
 import type { CompiledRoute, Ctx } from './route';
 import { userIdOfToken } from './resources/session/credentials';
+import { userById } from './resources/shared-data/user_rows';
 import { localNow } from 'petshop-backend-domain/util/dates';
 
 /** Slow task, tracked through `GET /tasks/:id`. */
@@ -148,5 +149,5 @@ export class Server {
 /** The token's user (`demo.<id>.<random>`), if it exists in the database. */
 export async function userOfToken(repo: PetshopRepo, request: Request): Promise<User | null> {
   const id = userIdOfToken(request.headers.get('Authorization'));
-  return id === null ? null : repo.users.fetchById(id);
+  return id === null ? null : userById(repo, id);
 }

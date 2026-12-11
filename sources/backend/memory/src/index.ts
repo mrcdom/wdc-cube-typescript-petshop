@@ -15,7 +15,8 @@ export { childKey, MemoryDb, type ChildTables, type StoredRow, type Tables } fro
 export { MemoryRepositoryBase } from './base/memory_repository_base';
 export { MemoryScope } from './base/memory_scope';
 export { UnitRepositoryImpl } from './unit/unit_repository_impl';
-export { UserMapping } from './user/user_mapping';
+export { UserRepositoryImpl } from './user/user_repository_impl';
+export { PasswordRepositoryImpl } from './user/password_repository_impl';
 export { SpeciesRepositoryImpl } from './species/species_repository_impl';
 export { BreedRepositoryImpl } from './breed/breed_repository_impl';
 export { CustomerRepositoryImpl } from './customer/customer_repository_impl';
