@@ -114,20 +114,20 @@ describe('campaigns via actions', () => {
 describe('reports via actions', () => {
   it('dashboard, list and one report; errors with reason', async () => {
     const ana = await signIn('ana');
-    const { dashboard } = await new DashboardGet().unit(1).period('7d').run(ana);
+    const { dashboard } = await new DashboardGet({ unit: 1, period: '7d' }).run(ana);
     expect(dashboard.units).toEqual([1]);
     expect(dashboard.daily).toHaveLength(7);
     const { names } = await new ReportQuery().run(ana);
     expect(names).toContain('catalog');
-    const { report } = await new ReportGet().name('catalog').unit(null).period('30d').run(ana);
+    const { report } = await new ReportGet({ name: 'catalog', period: '30d' }).run(ana);
     expect((report as TreeReport).tree.id).toBe('root');
 
-    const missing = await failureOf(new ReportGet().name('bogus' as 'catalog').run(ana));
+    const missing = await failureOf(new ReportGet({ name: 'bogus' as 'catalog' }).run(ana));
     expect(missing.is(ReportGet.Errors.NotFound)).toBe(true);
     expect([missing.status, missing.reason, missing.message]).toEqual([404, 'reports.not_found', 'Relatório não encontrado.']);
-    const pet = await failureOf(new ReportGet().name('weight').pet(999_999).run(ana));
+    const pet = await failureOf(new ReportGet({ name: 'weight', pet: 999_999 }).run(ana));
     expect(pet.is(ReportGet.Errors.PetNotFound)).toBe(true);
-    const unit = await failureOf(new DashboardGet().unit(999).run(ana));
+    const unit = await failureOf(new DashboardGet({ unit: 999 }).run(ana));
     expect(unit.is(DashboardGet.Errors.UnitMissing)).toBe(true);
     expect([unit.status, unit.code, unit.reason]).toEqual([400, 'bad_request', 'request.unit_missing']);
   });

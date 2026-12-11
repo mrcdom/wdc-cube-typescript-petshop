@@ -63,14 +63,9 @@ const reportsApi = {
 async function start(location: string) {
   const load = vi.spyOn(reportsApi, 'load');
   vi.spyOn(ReportGet.prototype, 'run').mockImplementation(async function (this: ReportGet) {
-    const unit = this.queryParams['unit'];
-    const args: [ReportName, number | null, string] = [
-      this.pathParams['name'] as ReportName,
-      unit === undefined ? null : Number(unit),
-      String(this.queryParams['period']),
-    ];
-    const product = this.queryParams['product'];
-    const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { product: Number(product) }));
+    const args: [ReportName, number | null, string] = [this.name, this.unit ?? null, String(this.period)];
+    const product = this.product;
+    const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { product }));
     return { status: 200, elapsedMs: 0, report: report as ReportGet.Outcome['report'] };
   });
   const h = await startPetshop(location, { session: sessionOf('manager') });

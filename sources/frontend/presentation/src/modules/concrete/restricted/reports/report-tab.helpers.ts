@@ -14,9 +14,7 @@ import { type ChartNode } from './report-tab.scope';
  * of `bought-together`. The shape `T` comes from the name.
  */
 export async function loadReport<T>(name: ReportName, unit: number | null, period: Period, product?: number): Promise<T> {
-  const action = new ReportGet().name(name).unit(unit).period(period);
-  if (product !== undefined) action.product(product);
-  return (await action.run(apiSession())).report as T;
+  return (await new ReportGet({ name, unit: unit ?? undefined, period, product }).run(apiSession())).report as T;
 }
 export const percent = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : '0%');
 /** Count with the noun in the language's plural. */

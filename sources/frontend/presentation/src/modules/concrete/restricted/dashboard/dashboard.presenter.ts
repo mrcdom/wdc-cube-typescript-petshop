@@ -215,11 +215,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     const token = ++this.pending;
     const period = this.period();
     await this.deliver(
-      new DashboardGet()
-        .unit(this.unit())
-        .period(period)
-        .run(apiSession())
-        .then(({ dashboard }) => dashboard),
+      new DashboardGet({ unit: this.unit() ?? undefined, period }).run(apiSession()).then(({ dashboard }) => dashboard),
       (data) => {
         if (token !== this.pending) return; // lost the race (rule 6)
         this.data = data;

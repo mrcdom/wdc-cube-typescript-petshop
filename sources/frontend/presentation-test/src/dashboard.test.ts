@@ -63,7 +63,7 @@ const dashboardApi = { load: async (_unit: number, _period: string): Promise<Das
 async function start(location: string) {
   const load = vi.spyOn(dashboardApi, 'load').mockResolvedValue(dataOf());
   vi.spyOn(DashboardGet.prototype, 'run').mockImplementation(async function (this: DashboardGet) {
-    const dashboard = await dashboardApi.load(Number(this.queryParams['unit']), String(this.queryParams['period']));
+    const dashboard = await dashboardApi.load(Number(this.unit), String(this.period));
     return { status: 200, elapsedMs: 0, dashboard };
   });
   const h = await startPetshop(location, { session: sessionOf('manager') });

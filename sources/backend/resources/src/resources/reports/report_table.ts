@@ -16,7 +16,6 @@ import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
 import { memo, productNames, serviceList, unitsById, userName } from '../shared-data';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { categoryTree, inScopeOrder, paidSales, productSums, prune, scopeOf, scopeVisits, type ReportContext } from './report_mapping';
-import { queryId } from '../../rest/params';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -248,7 +247,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   },
   async 'bought-together'(ctx) {
     const scope = await scopeOf(ctx, '90d');
-    let productId = queryId(ctx.query, 'product');
+    let productId = ctx.params.product;
     if (productId === undefined) {
       // the product on most item lines (ties: the first to appear)
       const counts = await productSums(ctx, scope, paidSales(scope));
@@ -273,7 +272,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   },
   async weight(ctx) {
     // prettier-ignore
-    const pet = await ctx.repo.pets.fetchById(queryId(ctx.query, 'pet') ?? 0, { id: PV.i64, weights: PV.singletonList({ date: PV.str, grams: PV.i32 }) });
+    const pet = await ctx.repo.pets.fetchById(ctx.params.pet ?? 0, { id: PV.i64, weights: PV.singletonList({ date: PV.str, grams: PV.i32 }) });
 
     if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
     return {

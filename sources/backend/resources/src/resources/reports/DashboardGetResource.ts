@@ -29,7 +29,7 @@ export class DashboardGetResource extends DashboardGet {
 
   override async run(session: ServerSession): Promise<DashboardGet.Outcome> {
     const { repo } = this.deps;
-    const ctx: ReportContext = { repo, user: session.currentUser, i18n: session.i18n, query: this.queryParams };
+    const ctx: ReportContext = { repo, user: session.currentUser, i18n: session.i18n, params: this };
     const scope = await scopeOf(ctx, '30d');
     const now = repo.context.now();
     const today = scope.today;

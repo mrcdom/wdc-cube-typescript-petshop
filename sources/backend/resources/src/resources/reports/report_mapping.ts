@@ -7,25 +7,31 @@
  * day, and the category tree. The requested unit is checked with the subject's errors (400 nonexistent, 403 another
  * user's).
  */
-import { ReportErrors, type QueryValue, type ReportTree } from 'petshop-shared-api';
+import { type ReportPeriod, type ReportTree } from 'petshop-shared-api';
 import type { User, Visit } from 'petshop-shared-api';
 import { fetchAll, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
-import { badRequest } from '../../http';
 import type { Translator } from '../../i18n/i18n';
-import { fail } from '../../rest/resource';
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { periodStart, SALE_PERIODS } from '../sales/sale_mapping';
-import { assertUnit, queryChoice, queryId } from '../../rest/params';
+import { assertUnit } from '../../rest/params';
 import { readCategoryTree } from '../shared-data/category_rows';
 
-/** What the subject's reads use: the data, the user, the language and the request query (text). */
+/** The parameters of a report (the action's fields: the dashboard has the unit and the period). */
+export interface ReportParams {
+  readonly unit?: number | undefined;
+  readonly period?: ReportPeriod | undefined;
+  readonly product?: number | undefined;
+  readonly pet?: number | undefined;
+}
+
+/** What the subject's reads use: the data, the user, the language and the action's parameters. */
 export interface ReportContext {
   repo: PetshopRepo;
   user: User;
   i18n: Translator;
-  query: Record<string, QueryValue>;
+  params: ReportParams;
 }
 
 export interface Scope {
@@ -36,10 +42,10 @@ export interface Scope {
 }
 
 export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PERIODS)[number] = '30d'): Promise<Scope> {
-  const unitId = queryId(ctx.query, 'unit');
+  const unitId = ctx.params.unit;
   if (unitId !== undefined) await assertUnit(ctx, unitId);
   const today = ctx.repo.context.now().slice(0, 10);
-  const period = queryChoice(ctx.query, 'period', SALE_PERIODS) ?? defaultPeriod;
+  const period = ctx.params.period ?? defaultPeriod;
   return { units: unitId === undefined ? ctx.user.unitIds : [unitId], from: periodStart(period, today), to: today, today };
 }
 

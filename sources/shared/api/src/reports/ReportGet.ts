@@ -7,50 +7,32 @@
  *   const { report } = await new ReportGet().name('catalog').unit(1).period('30d').run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
-import { ReportErrors, type ReportData, type ReportName, type ReportPeriod } from './report_types';
+import { path, query } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { text, id, choice } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
+import { REPORT_PERIODS, ReportErrors, type ReportData, type ReportName, type ReportPeriod } from './report_types';
 
 /** A report. */
-export class ReportGet extends RestAction<ReportGet.Outcome> {
+export class ReportGet extends RestAction<ReportGet.Outcome, ReportGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/reports/:name' };
+  static override readonly reply: Reply<ReportGet.Outcome> = Reply.body('report');
 
+  // prettier-ignore
   /** The report. */
-  name(name: ReportName): this {
-    this.pathParams['name'] = name;
-    return this;
-  }
-
-  /** The unit (`null`: all of the user's, the chain). */
-  unit(unitId: number | null): this {
-    this.queryParams['unit'] = unitId ?? undefined;
-    return this;
-  }
-
+  @path('name', text)                      name!: ReportName;
+  // prettier-ignore
+  /** The unit; absent: all of the user's (the chain). */
+  @query('unit', id)                       unit?: number;
+  // prettier-ignore
   /** The period. */
-  period(period: ReportPeriod): this {
-    this.queryParams['period'] = period;
-    return this;
-  }
-
-  /** The center product (`bought-together`; absent: the best seller). */
-  product(productId: number): this {
-    this.queryParams['product'] = productId;
-    return this;
-  }
-
-  /** The pet (`weight`). */
-  pet(petId: number): this {
-    this.queryParams['pet'] = petId;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): ReportGet.Outcome {
-    return this.decoded(reply, { report: reply.body as ReportData });
-  }
-
-  override encode(outcome: ReportGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.report };
-  }
+  @query('period', choice(REPORT_PERIODS)) period?: ReportPeriod;
+  // prettier-ignore
+  /** `bought-together`: the center product (absent: the best seller). */
+  @query('product', id)                    product?: number;
+  // prettier-ignore
+  /** `weight`: the pet. */
+  @query('pet', id)                        pet?: number;
 }
 
 export namespace ReportGet {

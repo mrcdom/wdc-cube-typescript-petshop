@@ -6,32 +6,23 @@
  *   const { dashboard } = await new DashboardGet().unit(1).period('7d').run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
-import { ReportErrors, type DashboardData, type ReportPeriod } from './report_types';
+import { query } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, choice } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
+import { REPORT_PERIODS, ReportErrors, type DashboardData, type ReportPeriod } from './report_types';
 
 /** The dashboard. */
-export class DashboardGet extends RestAction<DashboardGet.Outcome> {
+export class DashboardGet extends RestAction<DashboardGet.Outcome, DashboardGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/dashboard' };
+  static override readonly reply: Reply<DashboardGet.Outcome> = Reply.body('dashboard');
 
-  /** The unit (`null`: all of the user's). */
-  unit(unitId: number | null): this {
-    this.queryParams['unit'] = unitId ?? undefined;
-    return this;
-  }
-
+  // prettier-ignore
+  /** The unit; absent: all of the user's. */
+  @query('unit', id)                       unit?: number;
+  // prettier-ignore
   /** The period. */
-  period(period: ReportPeriod): this {
-    this.queryParams['period'] = period;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): DashboardGet.Outcome {
-    return this.decoded(reply, { dashboard: reply.body as DashboardData });
-  }
-
-  override encode(outcome: DashboardGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.dashboard };
-  }
+  @query('period', choice(REPORT_PERIODS)) period?: ReportPeriod;
 }
 
 export namespace DashboardGet {
