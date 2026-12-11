@@ -48,7 +48,7 @@ export class CustomerFormScope extends Scope {
   onSyncPhone2 = Scope.SYNC_ACTION_STRING;
   onSyncEmail = Scope.SYNC_ACTION_STRING;
   onSyncMarketing = Scope.SYNC_ACTION_BOOLEAN;
-  /** Choice of the unit (position in `units`). */
+  /** Choice of the unit (its id, one of `units`). */
   onSyncUnit = Scope.SYNC_ACTION_NUMBER;
   /** Saves (the owner decides what comes next). */
   onSave = Scope.ASYNC_ACTION;

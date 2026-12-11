@@ -60,7 +60,8 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
     scope.onSyncPhone2 = (text) => mirror(() => (scope.phone2 = phoneDigits(text)));
     scope.onSyncEmail = (text) => mirror(() => (scope.email = text.trim().slice(0, 120)));
     scope.onSyncMarketing = (value) => mirror(() => (scope.marketing = value));
-    scope.onSyncUnit = (index) => mirror(() => (scope.unitId = scope.units[index]?.id ?? scope.unitId));
+    // the id of the chosen unit; one that is not among the session's units is ignored
+    scope.onSyncUnit = (id) => mirror(() => (scope.unitId = scope.units.some((unit) => unit.id === id) ? id : scope.unitId));
   }
 
   /** Shows a customer (or the empty form, with the default unit), and the session's units. */

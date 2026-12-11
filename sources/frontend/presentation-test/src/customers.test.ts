@@ -173,6 +173,14 @@ describe('customer registration', () => {
     const form = (h.scope.dialog as CustomerNewScope).form as CustomerFormScope;
     expect(form).toBeInstanceOf(CustomerFormScope);
     expect(form.unitId).toBe(1);
+    // the unit select sends the unit's id; an id that is not among the session's units is ignored
+    const other = form.units.find((unit) => unit.id !== 1)!;
+    form.onSyncUnit(other.id);
+    expect(form.unitId).toBe(other.id);
+    form.onSyncUnit(999_999);
+    expect(form.unitId).toBe(other.id);
+    form.onSyncUnit(1);
+    expect(form.unitId).toBe(1);
     expect(form.nameError).toBeUndefined();
     await form.onSave();
     await h.settle();
