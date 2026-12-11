@@ -77,6 +77,42 @@ describe('customer record', () => {
     h.release();
   });
 
+  it('editing the address marks the Data tab (Save enabled) and saves the new address line', async () => {
+    server = useInProcessApi(true);
+    const h = await startWithApi('/store/customers/detail?cfa=12', server);
+    const form = detailOf(h).tabBody as CustomerFormScope;
+    const address = form.address!;
+    await settleUntil(h, () => !address.looking);
+    expect(form.dirty).toBe(false);
+    // the field echoing the value it shows is not a change
+    address.onSyncNumber(address.number);
+    address.onSyncComplement(address.complement);
+    expect(form.dirty).toBe(false);
+    address.onSyncNumber('4321');
+    expect(form.dirty).toBe(true);
+    await form.onSave();
+    await drain(h);
+    expect(form.dirty).toBe(false);
+    const saved = (await new CustomerGet().id(12).run(apiSession())).customer;
+    expect(
+      saved.address
+        .split(' — ')[0]!
+        .split(',')
+        .map((part) => part.trim())[1],
+    ).toBe('4321');
+    // the complement and the district mark it too
+    address.onSyncComplement('fundos');
+    expect(form.dirty).toBe(true);
+    form.dirty = false;
+    address.onSyncDistrict(`${address.district} Norte`);
+    expect(form.dirty).toBe(true);
+    // cancelling shows the stored customer again: clean
+    await form.onCancel();
+    await drain(h);
+    expect(form.dirty).toBe(false);
+    h.release();
+  });
+
   it('delete: a customer with history is refused (409) in the dialog; cancel goes back without reloading', async () => {
     const h = await startWithApi('/store/customers/detail?cfa=7', server);
     const detail = detailOf(h);

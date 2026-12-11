@@ -33,7 +33,8 @@ export class CustomerForm extends ChildPresenter<IChildOwner, CustomerFormScope>
       untracked(() => new CustomerFormScope()),
     );
     const scope = this.scope;
-    this.address = new AddressFormPresenter(this);
+    // the address belongs to the draft too: a change in it marks the form (the Save button)
+    this.address = new AddressFormPresenter(this, { onChange: () => (scope.dirty = true) });
     this.referrer = new CustomerPickerPresenter(this, {
       onChange: async (id: number) => this.pickReferrer(id),
       onClear: async () => this.pickReferrer(null),

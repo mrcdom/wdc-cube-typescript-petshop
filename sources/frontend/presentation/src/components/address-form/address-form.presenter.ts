@@ -2,8 +2,9 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Address form in the minimal shape (pattern 9.4): the address is the owner's state, which shows it with
- * `show()` and reads it with `read()` when saving. A complete CEP looks up street, district, city and state
- * (`GET /cep/:cep`).
+ * `show()` and reads it with `read()` when saving; `onChange` tells the owner the address to save changed (what the
+ * user typed, or the street and district a CEP lookup filled in), so a form can mark its draft. A complete CEP looks
+ * up street, district, city and state (`GET /cep/:cep`).
  *
  * The registration keeps the address in a single line (`Rua, 123, apto 4 — Bairro`): composing and reading
  * that line live here, in a single place (rule 13).
@@ -49,6 +50,16 @@ export function composeAddress(parts: AddressParts): string {
   return district ? `${left}${SEPARATOR}${district}` : left;
 }
 
+/** What the address form tells the owner. */
+export interface AddressFormHandlers {
+  /**
+   * The address to save (`read()`) changed by the user's hand: typing, or a lookup the user asked for. Not called by
+   * `show()` nor by the city and state a lookup completes (they are not saved). Runs inside the typing mirror
+   * (outside the journal) or the lookup's action: the owner only marks its state (a `dirty` flag).
+   */
+  onChange?: () => void;
+}
+
 /** Address form. */
 export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFormScope> {
   /** Ticket of the CEP request: only counts up (rule 6). */
@@ -56,8 +67,14 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
   private readonly lookup = this.action(() => this.findCep());
   private readonly completion = this.action(() => this.findCep(false));
 
-  /** @param owner - The host: the form redraws in its cycle and is released with it. */
-  constructor(owner: IChildOwner) {
+  /**
+   * @param owner - The host: the form redraws in its cycle and is released with it.
+   * @param handlers - What the owner wants to know (the address changed).
+   */
+  constructor(
+    owner: IChildOwner,
+    private readonly handlers: AddressFormHandlers = {},
+  ) {
     // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
     super(
       owner,
@@ -65,10 +82,28 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
     );
     this.scope.onLookup = this.lookup;
     this.scope.onSyncCep = (cep) => this.syncCep(cep);
-    this.scope.onSyncStreet = (text) => untracked(() => (this.scope.street = text.slice(0, 80)));
-    this.scope.onSyncNumber = (text) => untracked(() => (this.scope.number = text.slice(0, 10)));
-    this.scope.onSyncComplement = (text) => untracked(() => (this.scope.complement = text.slice(0, COMPLEMENT_MAX)));
-    this.scope.onSyncDistrict = (text) => untracked(() => (this.scope.district = text.slice(0, 60)));
+    this.scope.onSyncStreet = (text) => this.mirror(() => (this.scope.street = text.slice(0, 80)));
+    this.scope.onSyncNumber = (text) => this.mirror(() => (this.scope.number = text.slice(0, 10)));
+    this.scope.onSyncComplement = (text) => this.mirror(() => (this.scope.complement = text.slice(0, COMPLEMENT_MAX)));
+    this.scope.onSyncDistrict = (text) => this.mirror(() => (this.scope.district = text.slice(0, 60)));
+  }
+
+  /** A write that tells the owner when the address to save changed (the field echoes the value when bound: no change). */
+  private changing(write: () => void): void {
+    const before = this.signature();
+    write();
+    if (this.signature() !== before) this.handlers.onChange?.();
+  }
+
+  /** A typing mirror: immediate, outside the journal (rule 18). */
+  private mirror(write: () => void): void {
+    untracked(() => this.changing(write));
+  }
+
+  /** What `read()` would give, as one text. */
+  private signature(): string {
+    const { cep, address } = this.read();
+    return `${cep}|${address}`;
   }
 
   /** Shows the stored address. With a CEP, fills in city and state (read-only) through the lookup. */
@@ -115,7 +150,7 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
   private syncCep(raw: string): void {
     const cep = raw.replace(/\D/g, '').slice(0, 8);
     const changed = cep !== this.scope.cep;
-    untracked(() => {
+    this.mirror(() => {
       this.scope.cep = cep;
       if (changed) this.scope.cepUnknown = false;
     });
@@ -136,8 +171,10 @@ export class AddressFormPresenter extends ChildPresenter<IChildOwner, AddressFor
       this.scope.state = found.state;
       this.scope.cepUnknown = false;
       if (fill) {
-        this.scope.street = found.street;
-        this.scope.district = found.district;
+        this.changing(() => {
+          this.scope.street = found.street;
+          this.scope.district = found.district;
+        });
       }
     } catch (caught) {
       if (token !== this.pending) return;
