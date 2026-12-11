@@ -22,7 +22,7 @@ export function customerOrderTerms(orderBy: string): { field: CustomerOrderField
   return orderBy.split(',').map((part) => {
     const [field, direction] = part.split(':');
     if (!(CUSTOMER_ORDER_FIELDS as readonly string[]).includes(field ?? '') || (direction !== 'asc' && direction !== 'desc')) {
-      throw new Error(`customers: unknown ordering: ${orderBy}`);
+      throw new Error(`customers: ordem desconhecida: ${orderBy}`);
     }
     return { field: field as CustomerOrderField, desc: direction === 'desc' };
   });
