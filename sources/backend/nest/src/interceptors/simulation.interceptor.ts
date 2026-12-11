@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `SimulationInterceptor`: um dos interceptadores globais (a ordem está em `index.ts`).
+ * `SimulationInterceptor`: one of the global interceptors (the order is in `index.ts`).
  */
 import { Inject, Injectable, type CallHandler, type ExecutionContext, type NestInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';

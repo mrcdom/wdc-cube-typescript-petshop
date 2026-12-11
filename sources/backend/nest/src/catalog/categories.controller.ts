@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/categories` (assunto `catalog`; ver `catalog.module.ts`).
+ * `/categories` (subject `catalog`; see `catalog.module.ts`).
  */
 import { Body, Controller, Get, Put } from '@nestjs/common';
 import { CategoryQuery, CategoryUpdate } from 'petshop-shared-api';
@@ -19,7 +19,7 @@ export class CategoriesController {
   @Put()
   @Action(CategoryUpdate)
   update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    // o corpo vai como veio (o Resource confere que é uma lista)
+    // the body goes as it came (the Resource checks that it is a list)
     const resource = new CategoryUpdateResource(deps);
     resource.body = body;
     return execute(resource, session);

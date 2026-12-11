@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/services` (assunto `schedule`; ver `schedule.module.ts`).
+ * `/services` (subject `schedule`; see `schedule.module.ts`).
  */
 import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate, type QueryValue } from 'petshop-shared-api';
@@ -40,7 +40,7 @@ export class ServicesController {
   @Patch('prices')
   @Action(ServicePriceUpdate)
   prices(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    // o corpo vai como veio (o Resource confere que é uma lista)
+    // the body goes as it came (the Resource checks that it is a list)
     const resource = new ServicePriceUpdateResource(deps);
     resource.body = body;
     return execute(resource, session);

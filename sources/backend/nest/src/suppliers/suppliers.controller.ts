@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/suppliers` (assunto `suppliers`): fornecedores e os seus pedidos de compra.
+ * `/suppliers` (subject `suppliers`): suppliers and their purchase orders.
  */
 import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
 import {
@@ -82,7 +82,7 @@ export class SuppliersController {
     @Param('orderId') order: string,
     @Body() body: unknown,
   ): Promise<Response> {
-    // o pedido vai como veio: o Resource confere o fornecedor (404) antes do pedido, como no worker
+    // the order goes as it came: the Resource checks the supplier (404) before the order, as in the worker
     const resource = new PurchaseOrderUpdateResource(deps).supplier(id).fields(body as PurchaseOrderUpdate.Fields);
     resource.pathParams['orderId'] = order;
     return execute(resource, session);

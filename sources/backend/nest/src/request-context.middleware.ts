@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Abre o contexto do pedido (`RequestContext`) e lê o corpo. O analisador de corpo do Nest fica desligado: o corpo
- * é lido aqui, inteiro, para valer a mesma regra do roteador neutro — o JSON é lido pela rota que o pede, sem olhar
- * o `Content-Type`, e um JSON malformado só é erro (400 `request.badJson`) se a rota exigir um objeto (o
- * Resource decide: `objectBody` ou `lenientBody`). `req.body` fica com o valor lido (`FormData` no multipart, ou
- * `BAD_FORM`), `BAD_JSON` (do núcleo) ou `undefined` (vazio); `req.rawBody`, com os bytes (a planilha CSV da
- * importação, lida como veio).
+ * Opens the request context (`RequestContext`) and reads the body. Nest's body parser is turned off: the body is
+ * read here, whole, so the same rule as the neutral router applies — the JSON is read by the route that asks for it,
+ * without looking at `Content-Type`, and a malformed JSON is only an error (400 `request.badJson`) if the route
+ * requires an object (the Resource decides: `objectBody` or `lenientBody`). `req.body` holds the parsed value
+ * (`FormData` for multipart, or `BAD_FORM`), `BAD_JSON` (from the core) or `undefined` (empty); `req.rawBody`
+ * holds the bytes (the import CSV spreadsheet, read as it came).
  */
 import { Inject, Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
@@ -15,17 +15,18 @@ import { BAD_FORM, BAD_JSON, negotiate, Translator, type Server } from 'petshop-
 import { RequestContext, RequestState } from './request-context';
 import { BACKEND, CORE_SERVER } from './tokens';
 
-/** Teto do corpo (fotos e anexos da demonstração). */
+/** Body size cap (demo photos and attachments). */
 const MAX_BODY = 25 * 1024 * 1024;
 
-/** O pedido do Express com o corpo lido. */
+/** The Express request with the body read. */
 export interface PetshopRequest extends Request {
   rawBody?: Buffer;
 }
 
 /**
- * O corpo como o Resource o recebe (a mesma forma do worker): `multipart/form-data` vira `FormData` da Fetch API
- * (lido dos bytes por um `Request`; ilegível = `BAD_FORM`), o resto é JSON se couber (`BAD_JSON` se não).
+ * The body as the Resource receives it (the same shape as the worker): `multipart/form-data` becomes a Fetch API
+ * `FormData` (read from the bytes by a `Request`; unreadable = `BAD_FORM`), the rest is JSON if it parses
+ * (`BAD_JSON` if not).
  */
 async function parseBody(raw: Buffer, type: string): Promise<unknown> {
   if (type.startsWith('multipart/form-data')) {

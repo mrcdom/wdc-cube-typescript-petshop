@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Guarda de sessão e perfil, a mesma regra do roteador neutro: token `Bearer demo.<id>.<x>` de um usuário que
- * existe (senão 401 `session`); perfil fora dos perfis da rota, 403 `forbidden`. De onde vêm os perfis: da ação
- * (`@Action(UnitUpdate)` → `UnitUpdate.profiles`, `'public'` = sem sessão); nos controladores sem ação,
- * `@Public()`/`@Profiles()` (o 404/405 do `FallbackController` é público, como no roteador neutro, que procura a
- * rota antes de autenticar).
+ * Session and profile guard, the same rule as the neutral router: a `Bearer demo.<id>.<x>` token of a user that
+ * exists (otherwise 401 `session`); a profile outside the route's profiles, 403 `forbidden`. Where the profiles
+ * come from: the action (`@Action(UnitUpdate)` → `UnitUpdate.profiles`, `'public'` = no session); in controllers
+ * without an action, `@Public()`/`@Profiles()` (the `FallbackController` 404/405 is public, as in the neutral
+ * router, which looks up the route before authenticating).
  */
 import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';

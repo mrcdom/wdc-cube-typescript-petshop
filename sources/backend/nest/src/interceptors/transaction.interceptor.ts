@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `TransactionInterceptor`: um dos interceptadores globais (a ordem está em `index.ts`).
+ * `TransactionInterceptor`: one of the global interceptors (the order is in `index.ts`).
  */
 import { Injectable, type CallHandler, type ExecutionContext, type NestInterceptor } from '@nestjs/common';
 import type { Request } from 'express';

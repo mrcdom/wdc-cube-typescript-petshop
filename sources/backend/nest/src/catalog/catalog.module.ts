@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Produtos, categorias e tags (assunto `catalog`). Um controlador por prefixo; cada método instancia o Resource do
- * núcleo, passa caminho, consulta e corpo pela ação e devolve o Outcome como resposta (`execute`).
+ * Products, categories and tags (subject `catalog`). One controller per prefix; each method instantiates the core
+ * Resource, passes path, query and body through the action and returns the Outcome as the response (`execute`).
  */
 import { Module } from '@nestjs/common';
 import { ProductsController } from './products.controller';

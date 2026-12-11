@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/units` (assunto `units`; ver `units.module.ts`).
+ * `/units` (subject `units`; see `units.module.ts`).
  */
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 import { UnitGet, UnitQuery, UnitUpdate } from 'petshop-shared-api';
@@ -26,7 +26,7 @@ export class UnitsController {
   @Put(':id')
   @Action(UnitUpdate)
   update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Param('id', IdPipe) id: number, @Body() body: unknown): Promise<Response> {
-    // o corpo vai como veio (o Resource confere que é um objeto e valida os campos)
+    // the body goes as it came (the Resource checks that it is an object and validates the fields)
     return execute(new UnitUpdateResource(deps).id(id).changes(body as UnitUpdate.Fields), session);
   }
 }

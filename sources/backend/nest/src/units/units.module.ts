@@ -1,9 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Unidades e usuários (assunto `units`, Configurações). Um controlador por recurso do assunto; cada método
- * instancia o Resource do núcleo com as dependências, passa caminho e corpo pela forma fluente da ação e devolve o
- * Outcome como resposta (`execute`). Os perfis vêm da ação (`@Action`); as regras e a validação, do Resource.
+ * Units and users (subject `units`, Settings). One controller per resource of the subject; each method
+ * instantiates the core Resource with the dependencies, passes path and body through the action's fluent form and
+ * returns the Outcome as the response (`execute`). Profiles come from the action (`@Action`); rules and
+ * validation, from the Resource.
  */
 import { Module } from '@nestjs/common';
 import { UnitsController } from './units.controller';

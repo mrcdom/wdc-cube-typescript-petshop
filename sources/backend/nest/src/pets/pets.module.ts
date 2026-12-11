@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pets (vacinas, prontuário, fotos, genealogia), espécies e raças (assunto `pets`). Um controlador por prefixo. As
- * fotos chegam em `@Body()` já como `FormData` (o middleware o lê dos bytes), como no worker.
+ * Pets (vaccines, medical notes, photos, pedigree), species and breeds (subject `pets`). One controller per prefix.
+ * Photos arrive in `@Body()` already as `FormData` (the middleware reads it from the bytes), as in the worker.
  */
 import { Module } from '@nestjs/common';
 import { PetsController } from './pets.controller';

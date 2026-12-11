@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/cep` (assunto `customers`; ver `customers.module.ts`).
+ * `/cep` (subject `customers`; see `customers.module.ts`).
  */
 import { Controller, Get, Param } from '@nestjs/common';
 import { CepGet } from 'petshop-shared-api';

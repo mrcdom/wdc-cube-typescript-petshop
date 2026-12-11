@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campanhas (assunto `campaigns`). Cada método instancia o Resource do núcleo com as dependências, passa caminho,
- * consulta e corpo pela forma fluente da ação e devolve o Outcome como resposta (`execute`). Os perfis vêm da ação
- * (`@Action`); as regras e a validação, do Resource.
+ * Campaigns (subject `campaigns`). Each method instantiates the core Resource with the dependencies, passes path,
+ * query and body through the action's fluent form and returns the Outcome as the response (`execute`). Profiles
+ * come from the action (`@Action`); rules and validation, from the Resource.
  */
 import { Body, Controller, Delete, Get, Module, Param, Post, Put, Query } from '@nestjs/common';
 import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate, type CampaignStatus } from 'petshop-shared-api';
@@ -25,7 +25,7 @@ export class CampaignsController {
   @Get()
   @Action(CampaignQuery)
   list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Query('status') status: string | undefined): Promise<Response> {
-    // a situação vai como veio (o Resource confere a escolha)
+    // the status goes as it came (the Resource checks the choice)
     return execute(new CampaignQueryResource(deps).status(status as CampaignStatus | undefined), session);
   }
 

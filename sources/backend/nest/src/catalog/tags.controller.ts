@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/tags` (assunto `catalog`; ver `catalog.module.ts`).
+ * `/tags` (subject `catalog`; see `catalog.module.ts`).
  */
 import { Controller, Get } from '@nestjs/common';
 import { TagQuery } from 'petshop-shared-api';

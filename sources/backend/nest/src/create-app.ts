@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Monta o aplicativo Nest sobre um pool de conexões: o `SqlBackend` (petshop-backend-sql), o servidor do núcleo e o
- * módulo raiz. Usado pelo `main.ts` (pg.Pool do ambiente) e pela suíte da API (PGlite, PostgreSQL de teste).
+ * Builds the Nest application over a connection pool: the `SqlBackend` (petshop-backend-sql), the core server and
+ * the root module. Used by `main.ts` (pg.Pool from the environment) and by the API suite (PGlite, test PostgreSQL).
  */
 import 'reflect-metadata';
 import type { INestApplication, LogLevel } from '@nestjs/common';
@@ -13,26 +13,26 @@ import { Server, type ServerOptions } from 'petshop-backend-resources';
 import { SqlBackend, type SqlBackendOptions } from 'petshop-backend-sql';
 import { AppModule } from './app.module';
 
-/** Configuração inicial da demonstração no servidor: sem latência nem falha simuladas (a gravada no banco vale). */
+/** Initial demo configuration on the server: no simulated latency or failure (the one stored in the database wins). */
 export const SERVER_DEMO_CONFIG: DemoConfig = { latencyMin: 0, latencyMax: 0, failRate: 0 };
 
-/** Opções do aplicativo. */
+/** Application options. */
 export interface PetshopNestAppOptions extends ServerOptions {
   pool: SqlBackendOptions['pool'];
-  /** Configuração da demonstração na primeira carga (padrão: `SERVER_DEMO_CONFIG`). */
+  /** Demo configuration on the first load (default: `SERVER_DEMO_CONFIG`). */
   config?: Partial<DemoConfig>;
-  /** Níveis de registro do Nest (padrão: os do Nest; `false` cala). */
+  /** Nest log levels (default: Nest's own; `false` silences). */
   logger?: LogLevel[] | false;
 }
 
-/** O aplicativo montado, com o backend e o servidor do núcleo. */
+/** The built application, with the backend and the core server. */
 export interface PetshopNestApp {
   app: INestApplication;
   backend: SqlBackend;
   server: Server;
 }
 
-/** Cria o aplicativo (sem escutar). A base é migrada e semeada, se vazia, antes de o aplicativo ficar pronto. */
+/** Creates the application (without listening). The database is migrated and seeded, if empty, before the application is ready. */
 export async function createPetshopApp(options: PetshopNestAppOptions): Promise<PetshopNestApp> {
   const { pool, config, logger, ...serverOptions } = options;
   const backend = new SqlBackend({ pool, config: { ...SERVER_DEMO_CONFIG, ...config }, ...(serverOptions.today && { today: serverOptions.today }) });

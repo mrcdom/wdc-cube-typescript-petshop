@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `pnpm --filter petshop-backend-nest seed`: migra e semeia de novo a base de `DATABASE_URL` (a âncora é hoje),
- * apagando as alterações. A partida do servidor já semeia uma base vazia; isto é para recomeçar a demonstração.
+ * `pnpm --filter petshop-backend-nest seed`: migrates and reseeds the `DATABASE_URL` database (the anchor is today),
+ * wiping the changes. Server startup already seeds an empty database; this is for restarting the demo.
  */
 import pg from 'pg';
 import { SqlBackend } from 'petshop-backend-sql';
@@ -13,7 +13,7 @@ const pool = new pg.Pool({ connectionString: process.env['DATABASE_URL'] ?? 'pos
 try {
   const backend = new SqlBackend({ pool: new PgConnectionPool(pool), config: SERVER_DEMO_CONFIG });
   const state = await backend.demo.restore();
-  console.log(`semente carregada: âncora ${state.anchor}, ${state.seedMs} ms`);
+  console.log(`seed loaded: anchor ${state.anchor}, ${state.seedMs} ms`);
 } finally {
   await pool.end();
 }

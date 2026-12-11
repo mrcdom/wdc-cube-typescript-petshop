@@ -1,8 +1,8 @@
 /*
- * Empacota o servidor (dist/main.js e dist/seed.js) com o esbuild, com TODAS as dependências dentro: o núcleo e os
- * dados (publicados com importações relativas sem extensão, que o Node não segue), o framework, o Nest, o Express e
- * o pg. A imagem final do Docker é só o Node e a pasta dist/. Ficam de fora apenas os pacotes opcionais que o Nest e o
- * pg procuram em tempo de execução e não usamos (microsserviços, websockets, validação por classes, pg-native).
+ * Bundles the server (dist/main.js and dist/seed.js) with esbuild, with ALL dependencies inside: the core and the
+ * data (published with extensionless relative imports, which Node does not follow), the framework, Nest, Express and
+ * pg. The final Docker image is just Node and the dist/ folder. Only the optional packages that Nest and pg look up
+ * at runtime and that we do not use are left out (microservices, websockets, class validation, pg-native).
  */
 import { build } from 'esbuild';
 
@@ -25,11 +25,11 @@ await build({
   target: 'node22',
   format: 'esm',
   sourcemap: true,
-  // o Nest identifica provedores e registra rotas pelo nome das classes
+  // Nest identifies providers and registers routes by class name
   keepNames: true,
   tsconfig: 'tsconfig.json',
   external: OPTIONAL.flatMap((name) => (name.includes('*') ? [name] : [name, `${name}/*`])),
-  // pacotes CommonJS dentro de um módulo ESM pedem `require`
+  // CommonJS packages inside an ESM module need `require`
   banner: { js: "import { createRequire as __petshopRequire } from 'node:module'; const require = __petshopRequire(import.meta.url);" },
   logLevel: 'warning',
 });

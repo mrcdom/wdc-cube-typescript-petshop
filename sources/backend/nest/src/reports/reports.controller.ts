@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/reports` (assunto `reports`; ver `reports.module.ts`).
+ * `/reports` (subject `reports`; see `reports.module.ts`).
  */
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ReportGet, ReportQuery, type QueryValue, type ReportName } from 'petshop-shared-api';

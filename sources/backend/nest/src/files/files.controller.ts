@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/files` (assunto `files`): enviar (multipart) e o conteúdo. O corpo multipart chega em `@Body()` já como
- * `FormData` (o middleware o lê dos bytes), a mesma forma que o Resource recebe no worker.
+ * `/files` (subject `files`): upload (multipart) and the content. The multipart body arrives in `@Body()` already
+ * as `FormData` (the middleware reads it from the bytes), the same shape the Resource receives in the worker.
  */
 import { Body, Controller, Get, Module, Param, Post } from '@nestjs/common';
 import { FileCreate, FileGet } from 'petshop-shared-api';
@@ -15,7 +15,7 @@ export class FilesController {
   @Post()
   @Action(FileCreate)
   create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    // `FormData`, ou `BAD_FORM`/outro valor (o Resource responde 400)
+    // `FormData`, or `BAD_FORM`/another value (the Resource answers 400)
     return execute(new FileCreateResource(deps).form(body as FormData), session);
   }
 

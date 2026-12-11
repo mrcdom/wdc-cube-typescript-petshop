@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Filtro de exceções: o mesmo `{ code, message }` e os mesmos estados do roteador neutro. `HttpError` do núcleo
- * (validação, conflito, sessão, perfil...) vira a sua resposta, com a mensagem no idioma do pedido; `RestError`
- * (erro estruturado de uma ação, com a mensagem já pronta), também; rota que o Nest
- * não conhece, 404 `not_found`; qualquer outro erro, 500 `internal` (e vai para o registro).
+ * Exception filter: the same `{ code, message }` and the same statuses as the neutral router. The core's `HttpError`
+ * (validation, conflict, session, profile...) becomes its response, with the message in the request's language;
+ * `RestError` (an action's structured error, with the message already built), too; a route Nest does not know,
+ * 404 `not_found`; any other error, 500 `internal` (and it goes to the log).
  */
 import { Catch, HttpException, Logger, NotFoundException, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import type { Request, Response } from 'express';

@@ -1,10 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O contexto de um pedido, num `AsyncLocalStorage`: o idioma (`Accept-Language`), o relógio da demonstração, o
- * usuário (posto pela guarda) e os dados abertos nesse contexto (`DataContext` → `PetshopData`). O middleware abre
- * o contexto; a guarda o completa; controladores, filtro e interceptadores o leem. É o que, no worker, o roteador
- * neutro monta a cada pedido.
+ * The context of a request, in an `AsyncLocalStorage`: the language (`Accept-Language`), the demo clock, the user
+ * (set by the guard) and the data opened in that context (`DataContext` → `PetshopData`). The middleware opens the
+ * context; the guard completes it; controllers, filter and interceptors read it. It is what, in the worker, the
+ * neutral router builds for each request.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createParamDecorator } from '@nestjs/common';
@@ -12,7 +12,7 @@ import type { User } from 'petshop-shared-api';
 import type { DataContext, PetshopBackend, PetshopData } from 'petshop-backend-domain';
 import type { Caller, Server, Translator } from 'petshop-backend-resources';
 
-/** O estado de um pedido. */
+/** The state of a request. */
 export class RequestState {
   #user: User | null = null;
   #data: PetshopData;
@@ -29,50 +29,50 @@ export class RequestState {
     return { locale: this.i18n.locale, today: () => this.server.today(), now: () => this.server.now(), user };
   }
 
-  /** Usuário autenticado; `null` nas rotas públicas. */
+  /** Authenticated user; `null` on public routes. */
   get user(): User | null {
     return this.#user;
   }
 
-  /** Os dados no contexto do pedido (idioma, relógio, usuário). */
+  /** The data in the request context (language, clock, user). */
   get data(): PetshopData {
     return this.#data;
   }
 
-  /** A guarda autenticou: reabre os dados com o usuário no contexto. */
+  /** The guard authenticated: reopens the data with the user in the context. */
   authenticate(user: User): void {
     this.#user = user;
     this.#data = this.backend.open(this.#context(user));
   }
 
-  /** Quem chama os serviços do núcleo (rotas autenticadas). */
+  /** Who calls the core services (authenticated routes). */
   caller(): Caller {
-    if (!this.#user) throw new Error('rota sem usuário: falta a guarda de sessão');
+    if (!this.#user) throw new Error('route without a user: the session guard is missing');
     return { data: this.#data, user: this.#user };
   }
 }
 
 const storage = new AsyncLocalStorage<RequestState>();
 
-/** Acesso ao contexto do pedido corrente. */
+/** Access to the current request context. */
 export const RequestContext = {
   run<T>(state: RequestState, work: () => T): T {
     return storage.run(state, work);
   },
-  /** O estado do pedido corrente; fora de um pedido, erro. */
+  /** The current request state; outside a request, an error. */
   current(): RequestState {
     const state = storage.getStore();
-    if (!state) throw new Error('fora de um pedido (falta o RequestContextMiddleware)');
+    if (!state) throw new Error('outside a request (the RequestContextMiddleware is missing)');
     return state;
   },
-  /** O estado do pedido corrente, se houver. */
+  /** The current request state, if any. */
   find(): RequestState | undefined {
     return storage.getStore();
   },
 };
 
-/** Parâmetro de controlador: quem chama (`{ data, user }`) no contexto do pedido. */
+/** Controller parameter: the caller (`{ data, user }`) in the request context. */
 export const CurrentCaller = createParamDecorator((): Caller => RequestContext.current().caller());
 
-/** Parâmetro de controlador: os dados no contexto do pedido (rotas públicas). */
+/** Controller parameter: the data in the request context (public routes). */
 export const CurrentData = createParamDecorator((): PetshopData => RequestContext.current().data);

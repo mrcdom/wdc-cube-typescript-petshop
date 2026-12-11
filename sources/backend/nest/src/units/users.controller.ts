@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/users` (assunto `units`; ver `units.module.ts`).
+ * `/users` (subject `units`; see `units.module.ts`).
  */
 import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { UserCreate, UserDelete, UserGet, UserQuery, UserUpdate } from 'petshop-shared-api';

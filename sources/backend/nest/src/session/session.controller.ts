@@ -1,9 +1,10 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/session` (assunto `session`): entrar, a sessão do token, sair e recuperar a senha. Cada método instancia o
- * Resource do núcleo com as dependências, passa o que veio no pedido pela forma fluente da ação e devolve o Outcome
- * como resposta (`execute`). Perfis e rota pública vêm da ação (`@Action`).
+ * `/session` (subject `session`): sign in, the token's session, sign out and password recovery. Each method
+ * instantiates the core Resource with the dependencies, passes what came in the request through the action's fluent
+ * form and returns the Outcome as the response (`execute`). Profiles and public route come from the action
+ * (`@Action`).
  */
 import { Body, Controller, Delete, Get, Module, Post } from '@nestjs/common';
 import { SessionCreate, SessionDelete, SessionGet, SessionRecover } from 'petshop-shared-api';
@@ -22,7 +23,7 @@ export class SessionController {
   @Post()
   @Action(SessionCreate)
   create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    // o corpo vai como veio: o Resource o lê com tolerância (malformado = vazio = 422)
+    // the body goes as it came: the Resource reads it leniently (malformed = empty = 422)
     return execute(new SessionCreateResource(deps).fields(body as SessionCreate.Fields), session);
   }
 

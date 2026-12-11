@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os interceptadores globais, de fora para dentro:
+ * The global interceptors, outside in:
  *
- * 1. `WebResponseInterceptor` — os métodos das ações devolvem a `Response` (Fetch) do Outcome; ela é escrita no
- *    Express só aqui, depois do commit.
- * 2. `SimulationInterceptor` — latência e falha simuladas da demonstração (`/_demo/config`); desligadas por padrão no
- *    servidor (a configuração inicial é zero), as rotas da demonstração nunca as sofrem.
- * 3. `TransactionInterceptor` — todo pedido que não é GET roda em `required` (o `TransactionServiceImpl` do
- *    wdc-framework-persistence): um erro no meio desfaz o que o pedido gravou; a resposta sai depois do commit.
+ * 1. `WebResponseInterceptor` — the action methods return the Outcome's (Fetch) `Response`; it is written to
+ *    Express only here, after the commit.
+ * 2. `SimulationInterceptor` — the demo's simulated latency and failure (`/_demo/config`); off by default on the
+ *    server (the initial configuration is zero), the demo routes never suffer them.
+ * 3. `TransactionInterceptor` — every request that is not a GET runs in `required` (the wdc-framework-persistence
+ *    `TransactionServiceImpl`): an error midway undoes what the request wrote; the response goes out after the commit.
  */
 export { WebResponseInterceptor } from './web-response.interceptor';
 export { SimulationInterceptor } from './simulation.interceptor';

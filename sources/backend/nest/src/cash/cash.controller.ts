@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `/cash-registers` (assunto `cash`): o caixa do dia — abrir, movimentos (sangria, suprimento) e fechamento.
+ * `/cash-registers` (subject `cash`): the day's cash register — opening, movements (withdrawal, deposit) and closing.
  */
 import { Body, Controller, Get, Module, Param, Post, Query } from '@nestjs/common';
 import { CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterGet, CashRegisterQuery } from 'petshop-shared-api';
