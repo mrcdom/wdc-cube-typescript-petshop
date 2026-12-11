@@ -14,6 +14,10 @@ import { int, objects, oneOf } from '../../validate';
 import { openRegister } from '../cash/cash_mapping';
 import { itemName } from '../shared-data';
 import { findSale } from './sale_mapping';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+/** The customer's balance: what an on-account payment reads and writes. */
+const BALANCE = { id: ProjectionValues.INSTANCE.i64, balance: ProjectionValues.INSTANCE.i32 };
 
 export class PaymentAuthorizeResource extends PaymentAuthorize {
   constructor(private readonly deps: ResourceDeps) {
@@ -38,7 +42,7 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     if (!payments.length) throw fail(Errors.PaymentRequired, 'sales.paymentRequired');
     const paid = payments.reduce((s, p) => s + p.amount, 0);
     if (paid !== sale.total) throw fail(Errors.PaymentSum, 'sales.paymentSum', { paid: money(paid), total: money(sale.total) });
-    const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId) : null;
+    const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId, BALANCE) : null;
     if (payments.some((p) => p.method === 'on_account') && !customer) throw fail(Errors.CreditNeedsCustomer, 'sales.creditNeedsCustomer');
     const today = repo.context.now().slice(0, 10);
     const register = await openRegister(caller, sale.unitId, today);
@@ -64,7 +68,7 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
       await repo.stock.save({ ...level, quantity: level.quantity - item.quantity });
     }
     const onAccount = payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
-    if (onAccount && customer) await repo.customers.save({ ...customer, balance: customer.balance - onAccount });
+    if (onAccount && customer) await repo.customers.update({ id: customer.id, balance: customer.balance! - onAccount }, customer, BALANCE);
     await repo.sales.save({ ...sale, status: 'paid', payments, cashId: register.id, at: repo.context.now() });
     // the task saves nothing when it completes (it only keeps the result): the sale is already paid in this transaction
     const task = this.deps.server.startTask('payment', duration, { saleId: sale.id, status: 'paid' });

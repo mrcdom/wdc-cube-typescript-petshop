@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The mapping of the `customers` collection: the record fields and the criteria.
+ * The mapping of the `customers` collection: the record fields (the seed loading's layout).
  */
 import type { CollectionDef } from './collection-def';
 
@@ -21,16 +21,6 @@ export const customers: CollectionDef = {
     'unitId:ref',
   ],
   children: { phones: ['phone:text'] },
-  criteria: {
-    customerId: 'id',
-    unitId: 'unitId',
-    cpf: 'cpf',
-    name: 'name',
-    email: 'email',
-    referredBy: 'referredBy',
-    createdAt: 'createdAt',
-    balance: 'balance',
-    marketing: 'marketing',
-    situation: 'situation:',
-  },
+  // converted (XxxRepositoryImpl): the layout only feeds the seed loading
+  criteria: {},
 };

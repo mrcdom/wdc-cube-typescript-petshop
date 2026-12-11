@@ -11,6 +11,9 @@ import { absMinutes } from 'petshop-backend-domain/util/dates';
 import { int, ints, isoDate, str } from '../../validate';
 import { visitRow } from '../shared-data';
 import { checkSlot, readServices } from './schedule_mapping';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class VisitCreateResource extends VisitCreate {
   constructor(private readonly deps: ResourceDeps) {
@@ -23,7 +26,7 @@ export class VisitCreateResource extends VisitCreate {
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     if (!user.unitIds.includes(unitId)) throw fail(VisitCreate.Errors.NotYourUnit, 'schedule.notYourUnit');
-    const pet = await repo.pets.fetchById(int(body, 'petId', { label: 'pet' }));
+    const pet = await repo.pets.fetchById(int(body, 'petId', { label: 'pet' }), { id: PV.i64 });
     if (!pet) throw fail(VisitCreate.Errors.PetMissing, 'schedule.petMissing');
     const services = await readServices(repo, ints(body, 'serviceIds', { label: 'services', min: 1 }));
     const professional = await repo.users.fetchById(int(body, 'professionalId', { label: 'professional' }));
@@ -33,7 +36,7 @@ export class VisitCreateResource extends VisitCreate {
     const end = await checkSlot(repo, session.i18n, unitId, services, professional, start);
     const visit = await repo.visits.create({
       unitId,
-      petId: pet.id,
+      petId: pet.id!,
       serviceIds: services.map((s) => s.id),
       professionalId: professional.id,
       start,

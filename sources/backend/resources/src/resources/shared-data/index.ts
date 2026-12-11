@@ -14,6 +14,7 @@ export * from './memo';
 export * from './user_name';
 export * from './customer_rows';
 export * from './pet_rows';
+export * from './unit_rows';
 export * from './visit_row';
 export * from './product_rows';
 export * from './sale_rows';

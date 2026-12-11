@@ -2,8 +2,9 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { PetshopCriteria } from '../petshop_criteria';
+import type { PurchaseOrder } from './purchase_order';
 
-export class PurchaseOrderCriteria extends PetshopCriteria {
+export class PurchaseOrderCriteria extends PetshopCriteria<PurchaseOrder> {
   readonly #orderId = this.comparable<number>('orderId');
   readonly #supplierId = this.comparable<number>('supplierId');
   readonly #unitId = this.comparable<number>('unitId');

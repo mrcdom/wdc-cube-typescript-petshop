@@ -6,11 +6,12 @@
  * with a new SKU and zero stock. What belongs to a single action stays in its Resource.
  */
 import { CatalogErrors, type Product } from 'petshop-shared-api';
-import { CategoryCriteria, ProductCriteria, UnitCriteria } from 'petshop-backend-domain';
+import { CategoryCriteria, ProductCriteria } from 'petshop-backend-domain';
 import type { Caller } from '../../rest/params';
 import { isValidEan } from 'petshop-backend-domain/util/text';
 import { bool, int, str, strs } from '../../validate';
 import { fail } from '../../rest/resource';
+import { unitsById } from '../shared-data';
 
 /** The saved fields of a product (without id and SKU). */
 export type ProductFields = Omit<Product, 'id' | 'sku'>;
@@ -57,7 +58,7 @@ export async function insertProduct(caller: Pick<Caller, 'repo'>, fields: Produc
   const { repo: data } = caller;
   const draft = await data.products.create({ ...fields, sku: '' });
   const product = await data.products.save({ ...draft, sku: `PC-${String(draft.id).padStart(5, '0')}` });
-  for (const unit of await data.units.list(new UnitCriteria())) {
+  for (const unit of (await unitsById(data)).values()) {
     await data.stock.save({ productId: product.id, unitId: unit.id, quantity: 0, minimum: 2, batch: '', expires: null });
   }
   return product;

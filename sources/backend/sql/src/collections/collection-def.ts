@@ -18,7 +18,7 @@ export interface CollectionDef {
   /**
    * How the collection's criteria (the core's `XxxCriteria`) reach the columns: the criterion name → the record
    * field (its column). `anyItem:<field>` = some item of the child list matches (`users.unitId`: `unitIds` contains
-   * the unit). `situation:` = the customer's situation (`customer-situation.ts`). Translatable text is compared in
+   * the unit). Translatable text is compared in
    * the context's language (see `repository.ts`).
    */
   readonly criteria: Readonly<Record<string, string>>;

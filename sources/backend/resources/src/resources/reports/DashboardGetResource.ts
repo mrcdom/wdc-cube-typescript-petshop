@@ -11,7 +11,7 @@ import type { ServerSession } from '../../rest/server-session';
 import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
-import { itemName, memo, stockStatus, visitRow } from '../shared-data';
+import { itemName, memo, stockStatus, unitsById, visitRow } from '../shared-data';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 
 export class DashboardGetResource extends DashboardGet {
@@ -30,7 +30,8 @@ export class DashboardGetResource extends DashboardGet {
     const todayVisits = await visitsBetween(ctx, scope.units, today, tomorrow);
     const count = (statuses: string[]) => todayVisits.filter((v) => statuses.includes(v.status)).length;
     const categories = new Map((await repo.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
-    const units = await Promise.all(scope.units.map(async (id) => (await repo.units.fetchById(id))!));
+    const allUnits = await unitsById(repo);
+    const units = scope.units.map((id) => allUnits.get(id)!);
     // occupancy: scheduled minutes ÷ the day's professionals' capacity
     let capacity = 0;
     let booked = 0;

@@ -1,49 +1,130 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pet rows and the photo URL.
+ * The pet as the API sees it: the projections the resources fetch with, the bean → DTO conversion (the record, `Pet`,
+ * and the list row, `PetRow`) and the photo URL. The row comes from a single query: the names of the customer, the
+ * species and the breed are fields of the projection (`Pet.customer.name`...), not reads joined here.
  */
-import type { Pet, PetRow } from 'petshop-shared-api';
-import { BreedCriteria, CustomerCriteria, SpeciesCriteria } from 'petshop-backend-domain';
-import type { PetshopRepo } from 'petshop-backend-domain';
+import type { Pet as PetDto, PetRow } from 'petshop-shared-api';
+import { Pet, PetCriteria, fetchAll, type PetshopRepo } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 
-/**
- * Pet rows in bulk (listings): customers, species and breeds read once, instead of up to three reads per pet.
- * Same result as `petRow`.
- */
-export async function petRows(repo: PetshopRepo, pets: readonly Pet[]): Promise<PetRow[]> {
-  if (pets.length === 0) return [];
-  const customerIds = [...new Set(pets.map((p) => p.customerId))];
-  // few pets (one customer's): read by id; many: the whole table at once
-  const customers =
-    customerIds.length <= 20
-      ? (await Promise.all(customerIds.map((id) => repo.customers.fetchById(id)))).filter((c) => c !== null)
-      : await repo.customers.list(new CustomerCriteria());
-  const [species, breeds] = await Promise.all([repo.species.list(new SpeciesCriteria()), repo.breeds.list(new BreedCriteria())]);
-  const customerName = new Map(customers.map((c) => [c.id, c.name]));
-  const speciesName = new Map(species.map((s) => [s.id, s.name]));
-  const breedName = new Map(breeds.map((b) => [b.id, b.name]));
-  return pets.map((pet) => ({
-    ...pet,
-    customerName: customerName.get(pet.customerId) ?? '',
-    speciesName: speciesName.get(pet.speciesId) ?? '',
-    breedName: pet.breedId ? (breedName.get(pet.breedId) ?? '') : '',
-    photoUrl: petPhotoUrl(pet),
-  }));
+const PV = ProjectionValues.INSTANCE;
+
+/** The record's fields (with the weighings, the photos and the keys of the relations): what the API's `Pet` has. */
+export function petRecordProjection(): Pet {
+  return {
+    id: PV.i64,
+    customer: { id: PV.i64 },
+    name: PV.str,
+    species: { id: PV.str },
+    breed: { id: PV.i64 },
+    size: 'M',
+    sex: 'M',
+    coat: PV.str,
+    birth: PV.str,
+    neutered: PV.bool,
+    weights: PV.singletonList({ date: PV.str, grams: PV.i32 }),
+    photos: PV.singletonList({ file: { id: PV.i64 } }),
+    mainPhoto: { id: PV.i64 },
+    father: { id: PV.i64 },
+    mother: { id: PV.i64 },
+    allergies: PV.str,
+  };
+}
+
+/** The list row: the record plus the names of the customer, the species and the breed. */
+export function petRowProjection(): Pet {
+  return {
+    ...petRecordProjection(),
+    customer: { id: PV.i64, name: PV.str },
+    species: { id: PV.str, name: PV.str },
+    breed: { id: PV.i64, name: PV.str },
+  };
+}
+
+/** The API's record of a pet bean (fetched with `petRecordProjection`). */
+export function petOf(pet: Pet): PetDto {
+  return {
+    id: pet.id!,
+    customerId: pet.customer?.id ?? 0,
+    name: pet.name ?? '',
+    speciesId: pet.species?.id ?? '',
+    breedId: pet.breed?.id ?? null,
+    size: pet.size ?? 'M',
+    sex: pet.sex ?? 'M',
+    coat: pet.coat ?? '',
+    birth: pet.birth ?? null,
+    neutered: pet.neutered ?? false,
+    weights: (pet.weights ?? []).map((w) => ({ date: w.date ?? '', grams: w.grams ?? 0 })),
+    photoIds: (pet.photos ?? []).flatMap((p) => (p.file?.id != null ? [p.file.id] : [])),
+    mainPhotoId: pet.mainPhoto?.id ?? null,
+    fatherId: pet.father?.id ?? null,
+    motherId: pet.mother?.id ?? null,
+    allergies: pet.allergies ?? '',
+  };
+}
+
+/** The API's row of a pet bean (fetched with `petRowProjection`). */
+export function petRowOf(pet: Pet): PetRow {
+  const record = petOf(pet);
+  return {
+    ...record,
+    customerName: pet.customer?.name ?? '',
+    speciesName: pet.species?.name ?? '',
+    breedName: record.breedId ? (pet.breed?.name ?? '') : '',
+    photoUrl: petPhotoUrl(record),
+  };
+}
+
+/** A pet bean from the API's record (for the writes). */
+export function petBeanOf(pet: Omit<PetDto, 'id'> & { id?: number }): Pet {
+  const bean = new Pet();
+  if (pet.id !== undefined) bean.id = pet.id;
+  bean.customer = { id: pet.customerId };
+  bean.name = pet.name;
+  bean.species = { id: pet.speciesId };
+  bean.breed = pet.breedId === null ? {} : { id: pet.breedId };
+  bean.size = pet.size;
+  bean.sex = pet.sex;
+  bean.coat = pet.coat;
+  if (pet.birth !== null) bean.birth = pet.birth;
+  bean.neutered = pet.neutered;
+  bean.weights = pet.weights.map((w) => ({ date: w.date, grams: w.grams }));
+  bean.photos = pet.photoIds.map((id) => ({ file: { id } }));
+  bean.mainPhoto = pet.mainPhotoId === null ? {} : { id: pet.mainPhotoId };
+  bean.father = pet.fatherId === null ? {} : { id: pet.fatherId };
+  bean.mother = pet.motherId === null ? {} : { id: pet.motherId };
+  bean.allergies = pet.allergies;
+  return bean;
 }
 
 /** URL of the main (uploaded) photo or of the generated portrait. */
-export function petPhotoUrl(pet: Pet): string {
+export function petPhotoUrl(pet: { id: number; mainPhotoId: number | null }): string {
   return pet.mainPhotoId ? `files/${pet.mainPhotoId}` : `img/pet/${pet.id}.svg`;
 }
 
-/** Pet row. */
-export async function petRow(repo: PetshopRepo, pet: Pet): Promise<PetRow> {
-  return {
-    ...pet,
-    customerName: (await repo.customers.fetchById(pet.customerId))?.name ?? '',
-    speciesName: (await repo.species.fetchById(pet.speciesId))?.name ?? '',
-    breedName: pet.breedId ? ((await repo.breeds.fetchById(pet.breedId))?.name ?? '') : '',
-    photoUrl: petPhotoUrl(pet),
-  };
+/** The rows of the pets that match (every one, page by page: an internal read). */
+export async function petRows(repo: PetshopRepo, criteria: PetCriteria): Promise<PetRow[]> {
+  return (await fetchAll(repo.pets, criteria.withProjection(petRowProjection()))).map(petRowOf);
+}
+
+/** The rows of the pets with these ids, in the order of the ids (one query). */
+export async function petRowsOf(repo: PetshopRepo, ids: readonly number[]): Promise<PetRow[]> {
+  if (ids.length === 0) return [];
+  const found = await fetchAll(
+    repo.pets,
+    new PetCriteria()
+      .petId()
+      .in([...ids])
+      .withProjection(petRowProjection()),
+  );
+  const byId = new Map(found.map((p) => [p.id!, petRowOf(p)]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+/** A pet's row, or `null` when there is none. */
+export async function petRow(repo: PetshopRepo, id: number): Promise<PetRow | null> {
+  const pet = await repo.pets.fetchById(id, petRowProjection());
+  return pet ? petRowOf(pet) : null;
 }

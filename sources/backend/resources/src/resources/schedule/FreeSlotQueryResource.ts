@@ -13,6 +13,7 @@ import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, at, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
 import { activeVisitsOf, overlapping, readServices } from './schedule_mapping';
 import { queryDate, queryId, queryText, queryUnit } from '../../rest/params';
+import { unitById } from '../shared-data';
 
 export class FreeSlotQueryResource extends FreeSlotQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -30,7 +31,7 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
     const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
     const profile = CATEGORY_PROFILE[services[0]!.category];
     const onlyId = queryId(q, 'professional');
-    const unit = (await repo.units.fetchById(unitId))!;
+    const unit = (await unitById(repo, unitId))!;
     const hours = openHours(unit, date);
     if (!hours) return this.outcome({ slots: [] });
     const dayStart = dayNumber(date) * 1440;

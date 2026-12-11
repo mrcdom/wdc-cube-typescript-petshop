@@ -5,17 +5,18 @@
  * reading the record fields (422/409 with the usual messages), today's date and the query of the list actions. What
  * belongs to a single action stays in its Resource.
  */
-import { CustomerErrors, type Customer, type QueryValue } from 'petshop-shared-api';
-import { CustomerCriteria } from 'petshop-backend-domain';
+import { CustomerErrors, type Customer } from 'petshop-shared-api';
+import { CustomerCriteria, type Customer as CustomerBean } from 'petshop-backend-domain';
 import { invalid } from '../../http';
 import type { Caller } from '../../rest/params';
 import { fail } from '../../rest/resource';
 import { isValidCpf, onlyDigits } from 'petshop-backend-domain/util/text';
 import { bool, int, str } from '../../validate';
+import { customerRecordProjection } from '../shared-data';
 
-/** The customer; otherwise, 404. */
-export async function findCustomer(caller: Pick<Caller, 'repo'>, id: number): Promise<Customer> {
-  const customer = await caller.repo.customers.fetchById(id);
+/** The customer, with the projection (default: the API record's fields); otherwise, 404. */
+export async function findCustomer(caller: Pick<Caller, 'repo'>, id: number, projection: CustomerBean = customerRecordProjection()): Promise<CustomerBean> {
+  const customer = await caller.repo.customers.fetchById(id, projection);
   if (!customer) throw fail(CustomerErrors.NotFound, 'notFound.customer');
   return customer;
 }

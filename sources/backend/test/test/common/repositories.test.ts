@@ -4,7 +4,7 @@
  * counts as a demo change).
  */
 import { describe, expect, it } from 'vitest';
-import { SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import { fetchAll, SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
 import { InvalidRequestException } from 'wdc-framework-domain';
 import { backendOn, newStore, TODAY } from '../support/backends';
 
@@ -57,8 +57,8 @@ describe('repositories', () => {
 
   it('species come in insertion order; translatable text compares in the language', async () => {
     const { as } = await open();
-    const en = await as('en-US').species.list(new SpeciesCriteria());
-    const pt = await as('pt-BR').species.list(new SpeciesCriteria());
+    const en = await fetchAll(as('en-US').species, new SpeciesCriteria());
+    const pt = await fetchAll(as('pt-BR').species, new SpeciesCriteria());
     expect(pt.map((s) => s.id)).toEqual(en.map((s) => s.id));
     const dog = en.find((s) => s.id === 'dog')!;
     const dogPt = pt.find((s) => s.id === 'dog')!;
@@ -89,14 +89,14 @@ describe('per-request transaction', () => {
     const before = (await repo.units.fetchById(1))!;
     await expect(
       repo.transactions.required(async () => {
-        await repo.units.save({ ...before, name: 'Changed' });
+        await repo.units.update({ ...before, name: 'Changed' }, before);
         throw new Error('failed midway');
       }),
     ).rejects.toThrow('failed midway');
     expect((await repo.units.fetchById(1))?.name).toBe(before.name);
     expect((await backend.demo.storage()).changes).toBe(0);
 
-    await repo.transactions.required(() => repo.units.save({ ...before, name: 'Committed' }));
+    await repo.transactions.required(() => repo.units.update({ ...before, name: 'Committed' }, before));
     expect((await repo.units.fetchById(1))?.name).toBe('Committed');
     expect((await backend.demo.storage()).changes).toBe(1);
   });

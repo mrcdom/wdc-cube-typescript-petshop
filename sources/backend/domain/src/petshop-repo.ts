@@ -5,32 +5,47 @@
  * files. And what a backend hands to the router (`PetshopBackend`): the repo per context, the turn to serve and the
  * demo controls.
  */
+import type {
+  Campaign as CampaignRecord,
+  CashRegister as CashRegisterRecord,
+  Category as CategoryRecord,
+  Product as ProductRecord,
+  PurchaseOrder as PurchaseOrderRecord,
+  Sale as SaleRecord,
+  Service as ServiceRecord,
+  StockLevel as StockLevelRecord,
+  StockMovement as StockMovementRecord,
+  Supplier as SupplierRecord,
+  User as UserRecord,
+  Visit as VisitRecord,
+} from 'petshop-shared-api';
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from './locale';
 import type { RepoContext } from './context';
-import type {
-  BreedRepository,
-  CampaignRepository,
-  CashRegisterRepository,
-  CategoryRepository,
-  CustomerRepository,
-  FileRecordRepository,
-  MedicalNoteRepository,
-  PasswordRepository,
-  PetRepository,
-  ProductRepository,
-  PurchaseOrderRepository,
-  SaleRepository,
-  ServiceRepository,
-  SpeciesRepository,
-  StockLevelRepository,
-  StockMovementRepository,
-  SupplierRepository,
-  UnitRepository,
-  UserRepository,
-  VaccineRepository,
-  VisitRepository,
-} from './repositories';
+import type { PetshopRepository, SequencedRepository } from './repositories';
+import type { BreedRepository } from './breed/breed_repository';
+import type { CustomerRepository } from './customer/customer_repository';
+import type { FileRecordRepository } from './file_record/file_record_repository';
+import type { MedicalNoteRepository } from './medical_note/medical_note_repository';
+import type { PetRepository } from './pet/pet_repository';
+import type { SpeciesRepository } from './species/species_repository';
+import type { UnitRepository } from './unit/unit_repository';
+import type { VaccineRepository } from './vaccine/vaccine_repository';
+import type { CampaignCriteria } from './campaign/campaign_criteria';
+import type { CashRegisterCriteria } from './cash_register/cash_register_criteria';
+import type { CategoryCriteria } from './category/category_criteria';
+import type { PasswordCriteria } from './password/password_criteria';
+import type { PasswordRecord } from './password/password_record';
+import type { ProductCriteria } from './product/product_criteria';
+import type { PurchaseOrderCriteria } from './purchase_order/purchase_order_criteria';
+import type { SaleCriteria } from './sale/sale_criteria';
+import type { ServiceCriteria } from './service/service_criteria';
+import type { StockLevelCriteria } from './stock_level/stock_level_criteria';
+import type { StockLevelKey } from './stock_level/stock_level_key';
+import type { StockMovementCriteria } from './stock_movement/stock_movement_criteria';
+import type { SupplierCriteria } from './supplier/supplier_criteria';
+import type { UserCriteria } from './user/user_criteria';
+import type { VisitCriteria } from './visit/visit_criteria';
 import type { CollectionName } from './schema';
 
 /** Content of an uploaded file. */
@@ -46,33 +61,39 @@ export interface FileStore {
   get(id: number): Promise<StoredBlob | undefined>;
 }
 
-/** The repositories of a request (the repo). */
+/**
+ * The repositories of a request (the repo). The converted subjects (plan-repositories, phase 1: customers and pets,
+ * with units, species, breeds, vaccines, medical notes and files) are the framework interfaces over the domain beans;
+ * the others are still the generic repository over the API types.
+ */
 export interface PetshopRepo {
   readonly context: RepoContext;
   readonly transactions: TransactionService;
   readonly files: FileStore;
 
   readonly units: UnitRepository;
-  readonly users: UserRepository;
-  readonly passwords: PasswordRepository;
   readonly species: SpeciesRepository;
   readonly breeds: BreedRepository;
   readonly customers: CustomerRepository;
   readonly pets: PetRepository;
   readonly vaccines: VaccineRepository;
   readonly medicalNotes: MedicalNoteRepository;
-  readonly services: ServiceRepository;
-  readonly visits: VisitRepository;
-  readonly categories: CategoryRepository;
-  readonly suppliers: SupplierRepository;
-  readonly products: ProductRepository;
-  readonly stock: StockLevelRepository;
-  readonly stockMovements: StockMovementRepository;
-  readonly purchaseOrders: PurchaseOrderRepository;
-  readonly sales: SaleRepository;
-  readonly cashRegisters: CashRegisterRepository;
-  readonly campaigns: CampaignRepository;
   readonly fileRecords: FileRecordRepository;
+
+  // TEMPORARY: subject not converted yet (the generic repository over the API types; phase 2 converts each one)
+  readonly users: SequencedRepository<UserRecord, UserCriteria>;
+  readonly passwords: PetshopRepository<PasswordRecord, PasswordCriteria, number>;
+  readonly services: SequencedRepository<ServiceRecord, ServiceCriteria>;
+  readonly visits: SequencedRepository<VisitRecord, VisitCriteria>;
+  readonly categories: SequencedRepository<CategoryRecord, CategoryCriteria>;
+  readonly suppliers: SequencedRepository<SupplierRecord, SupplierCriteria>;
+  readonly products: SequencedRepository<ProductRecord, ProductCriteria>;
+  readonly stock: PetshopRepository<StockLevelRecord, StockLevelCriteria, StockLevelKey>;
+  readonly stockMovements: SequencedRepository<StockMovementRecord, StockMovementCriteria>;
+  readonly purchaseOrders: SequencedRepository<PurchaseOrderRecord, PurchaseOrderCriteria>;
+  readonly sales: SequencedRepository<SaleRecord, SaleCriteria>;
+  readonly cashRegisters: SequencedRepository<CashRegisterRecord, CashRegisterCriteria>;
+  readonly campaigns: SequencedRepository<CampaignRecord, CampaignCriteria>;
 
   /** The same repo seen in another language (content generated in a fixed language, like the product drawing). */
   withLocale(locale: Locale): PetshopRepo;

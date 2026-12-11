@@ -4,7 +4,7 @@
  * A campaign's audience. The filter is `key=value;key=value` text with the keys `species` (dog, cat...), `unit` (id),
  * `marketing` (1 = only those who opt in) and `situation` (active, inactive, debtor).
  */
-import type { Customer, CustomerSituation, Pet } from 'petshop-shared-api';
+import type { CustomerSituation } from 'petshop-shared-api';
 import { CUSTOMER_SITUATIONS } from '../customer/customer_situation';
 
 /** Parsed audience filter. */
@@ -30,7 +30,12 @@ export function parseAudience(filter: string): Audience {
 }
 
 /** Is the customer in the audience? */
-export function inAudience(audience: Audience, customer: Customer, pets: readonly Pet[], situation: () => CustomerSituation): boolean {
+export function inAudience(
+  audience: Audience,
+  customer: { unitId?: number | undefined; marketing?: boolean | undefined },
+  pets: readonly { speciesId?: string | undefined }[],
+  situation: () => CustomerSituation,
+): boolean {
   if (audience.unitId !== undefined && customer.unitId !== audience.unitId) return false;
   if (audience.marketing && !customer.marketing) return false;
   if (audience.species && !pets.some((p) => p.speciesId === audience.species)) return false;

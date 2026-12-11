@@ -1,18 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The criteria mapping of each collection.
+ * The criteria mapping of each collection served by the generic repository.
+ *
+ * TEMPORARY: the subjects not converted yet; the converted ones (units, species, breeds, customers, pets, vaccines,
+ * medical notes, files) have their `XxxRepositoryImpl` and leave this list.
  */
 import type { CollectionName } from 'petshop-backend-domain';
-import { units } from './units';
 import { users } from './users';
 import { passwords } from './passwords';
-import { species } from './species';
-import { breeds } from './breeds';
-import { customers } from './customers';
-import { pets } from './pets';
-import { vaccines } from './vaccines';
-import { medical_notes } from './medical_notes';
 import { services } from './services';
 import { visits } from './visits';
 import { categories } from './categories';
@@ -24,20 +20,15 @@ import { purchase_orders } from './purchase_orders';
 import { sales } from './sales';
 import { cash_registers } from './cash_registers';
 import { campaigns } from './campaigns';
-import { files } from './files';
 import type { QueryMapping } from './query-mapping';
 
-/** The mapping of each collection. */
-export const MAPPINGS: { [N in CollectionName]: QueryMapping<N> } = {
-  units,
+/** The collections still served by the generic repository. */
+export type BridgedName = Exclude<CollectionName, 'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files'>;
+
+/** The mapping of each collection served by the generic repository. */
+export const MAPPINGS: { [N in BridgedName]: QueryMapping<N> } = {
   users,
   passwords,
-  species,
-  breeds,
-  customers,
-  pets,
-  vaccines,
-  medical_notes,
   services,
   visits,
   categories,
@@ -49,5 +40,4 @@ export const MAPPINGS: { [N in CollectionName]: QueryMapping<N> } = {
   sales,
   cash_registers,
   campaigns,
-  files,
 };

@@ -5,27 +5,22 @@
  */
 import { ReportErrors } from 'petshop-shared-api';
 import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-shared-api';
-import {
-  BreedCriteria,
-  CustomerCriteria,
-  PetCriteria,
-  ProductCriteria,
-  ServiceCriteria,
-  SpeciesCriteria,
-  StockLevelCriteria,
-  UnitCriteria,
-} from 'petshop-backend-domain';
+import { CustomerCriteria, PetCriteria, ProductCriteria, ServiceCriteria, SpeciesCriteria, StockLevelCriteria, fetchAll } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
-import { userName } from '../shared-data';
+import { unitsById, userName } from '../shared-data';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { categoryTree, paidSales, prune, scopeOf, visitsIn, type ReportContext } from './report_mapping';
 import { queryId } from '../../rest/params';
+
+const PV = ProjectionValues.INSTANCE;
 
 export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> = {
   async 'sales-by-unit'(ctx) {
     const scope = await scopeOf(ctx);
-    const units = await Promise.all(scope.units.map(async (id) => (await ctx.repo.units.fetchById(id))!));
+    const allUnits = await unitsById(ctx.repo);
+    const units = scope.units.map((id) => allUnits.get(id)!);
     const byDay = new Map<string, Record<string, number | string>>();
     for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++)
       byDay.set(isoOfDay(d), { date: isoOfDay(d), ...Object.fromEntries(units.map((u) => [`u${u.id}`, 0])) });
@@ -68,12 +63,19 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const scope = await scopeOf(ctx);
     const byState = new Map<string, { customers: number; revenue: number }>();
     const states = new Map<number, string>();
-    for (const u of await ctx.repo.units.list(new UnitCriteria())) states.set(u.id, u.state);
+    for (const u of (await unitsById(ctx.repo)).values()) states.set(u.id, u.state);
     const stateOf = (unitId: number) => states.get(unitId)!;
-    for (const c of await ctx.repo.customers.list(new CustomerCriteria().unitId().in(scope.units))) {
-      const row = byState.get(stateOf(c.unitId)) ?? { customers: 0, revenue: 0 };
+    const customers = await fetchAll(
+      ctx.repo.customers,
+      new CustomerCriteria()
+        .unitId()
+        .in(scope.units)
+        .withProjection({ id: PV.i64, unit: { id: PV.i64 } }),
+    );
+    for (const c of customers) {
+      const row = byState.get(stateOf(c.unit!.id!)) ?? { customers: 0, revenue: 0 };
       row.customers++;
-      byState.set(stateOf(c.unitId), row);
+      byState.set(stateOf(c.unit!.id!), row);
     }
     for (const s of await paidSales(ctx, scope)) byState.get(stateOf(s.unitId))!.revenue += s.total;
     return {
@@ -110,13 +112,18 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   },
   async referrals(ctx) {
     const scope = await scopeOf(ctx);
-    const customers = await ctx.repo.customers.list(new CustomerCriteria().unitId().in(scope.units).referredBy().isNotNull());
-    const links = customers.map((c) => ({ source: c.referredBy!, target: c.id }));
+    const referred = new CustomerCriteria().unitId().in(scope.units).referredBy().isNotNull();
+    const customers = await fetchAll(ctx.repo.customers, referred.withProjection({ id: PV.i64, referredBy: { id: PV.i64 } }));
+    const links = customers.map((c) => ({ source: c.referredBy!.id!, target: c.id! }));
     const ids = new Set(links.flatMap((l) => [l.source, l.target]));
-    const byId = new Map((await ctx.repo.customers.list(new CustomerCriteria().customerId().in([...ids]))).map((c) => [c.id, c]));
+    const named = new CustomerCriteria()
+      .customerId()
+      .in([...ids])
+      .withProjection({ id: PV.i64, name: PV.str, unit: { id: PV.i64 } });
+    const byId = new Map((await fetchAll(ctx.repo.customers, named)).map((c) => [c.id!, c]));
     const nodes = [...ids].map((id) => {
       const c = byId.get(id)!;
-      return { id, name: c.name, unitId: c.unitId, referrals: links.filter((l) => l.source === id).length };
+      return { id, name: c.name ?? '', unitId: c.unit?.id ?? 0, referrals: links.filter((l) => l.source === id).length };
     });
     return { nodes, links };
   },
@@ -137,7 +144,11 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const services = await ctx.repo.services.list(new ServiceCriteria());
     const serviceById = new Map(services.map((s) => [s.id, s]));
     const visits = (await visitsIn(ctx, scope)).filter((v) => v.status === 'picked_up' || v.status === 'ready');
-    const pets = new Map((await ctx.repo.pets.list(new PetCriteria().petId().in([...new Set(visits.map((v) => v.petId))]))).map((p) => [p.id, p]));
+    const visited = new PetCriteria()
+      .petId()
+      .in([...new Set(visits.map((v) => v.petId))])
+      .withProjection({ id: PV.i64, size: 'M' });
+    const pets = new Map((await fetchAll(ctx.repo.pets, visited)).map((p) => [p.id!, { size: p.size! }]));
     const byService = new Map<number, Map<string, number>>();
     for (const v of visits) {
       const pet = pets.get(v.petId);
@@ -180,20 +191,26 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       petIds.push(v.petId);
     }
     const counts = new Map<number | string, number>();
-    for (const pet of await ctx.repo.pets.list(new PetCriteria().petId().in(petIds)))
-      counts.set(pet.breedId ?? `none-${pet.speciesId}`, (counts.get(pet.breedId ?? `none-${pet.speciesId}`) ?? 0) + 1);
-    const children = await Promise.all(
-      (await ctx.repo.species.list(new SpeciesCriteria())).map(async (sp) => ({
-        id: sp.id,
-        name: sp.name,
-        value: 0,
-        children: (await ctx.repo.breeds.list(new BreedCriteria().speciesId().eq(sp.id))).map((b) => ({
-          id: `r${b.id}`,
-          name: b.name,
-          value: counts.get(b.id) ?? 0,
-        })),
+    const visited = new PetCriteria()
+      .petId()
+      .in(petIds)
+      .withProjection({ id: PV.i64, species: { id: PV.str }, breed: { id: PV.i64 } });
+    for (const pet of await fetchAll(ctx.repo.pets, visited)) {
+      const key = pet.breed?.id ?? `none-${pet.species?.id}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    // the species with their breeds: one query (the breeds are a collection of the species' projection)
+    const withBreeds = new SpeciesCriteria().withProjection({ id: PV.str, name: PV.str, breeds: PV.singletonList({ id: PV.i64, name: PV.str }) });
+    const children = (await fetchAll(ctx.repo.species, withBreeds)).map((sp) => ({
+      id: sp.id!,
+      name: sp.name ?? '',
+      value: 0,
+      children: (sp.breeds ?? []).map((b) => ({
+        id: `r${b.id}`,
+        name: b.name ?? '',
+        value: counts.get(b.id!) ?? 0,
       })),
-    );
+    }));
     return { tree: prune({ id: 'root', name: ctx.i18n.t('reports.pets'), value: 0, children }) };
   },
   async 'visits-by-weekday'(ctx) {
@@ -238,14 +255,14 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     };
   },
   async weight(ctx) {
-    const pet = await ctx.repo.pets.fetchById(queryId(ctx.query, 'pet') ?? 0);
+    const pet = await ctx.repo.pets.fetchById(queryId(ctx.query, 'pet') ?? 0, { id: PV.i64, weights: PV.singletonList({ date: PV.str, grams: PV.i32 }) });
     if (!pet) throw fail(ReportErrors.PetNotFound, 'notFound.pet');
     return {
       columns: [
         { key: 'date', label: ctx.i18n.field('date') },
         { key: 'kg', label: ctx.i18n.field('weightKg') },
       ],
-      rows: pet.weights.map((w) => ({ date: w.date, kg: w.grams / 1000 })),
+      rows: (pet.weights ?? []).map((w) => ({ date: w.date!, kg: w.grams! / 1000 })),
     };
   },
 };

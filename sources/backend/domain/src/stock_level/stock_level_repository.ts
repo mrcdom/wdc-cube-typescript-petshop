@@ -1,9 +1,41 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import type { StockLevel } from 'petshop-shared-api';
-import type { PetshopRepository } from '../petshop_repository';
-import type { StockLevelCriteria } from './stock_level_criteria';
+import { ProjectionValues, type Repository } from 'wdc-framework-domain';
+import { fetchByKey } from '../repository_defaults';
+import type { StockLevel } from './stock_level';
+import { StockLevelCriteria } from './stock_level_criteria';
 import type { StockLevelKey } from './stock_level_key';
 
-export type StockLevelRepository = PetshopRepository<StockLevel, StockLevelCriteria, StockLevelKey>;
+const PV = ProjectionValues.INSTANCE;
+
+/**
+ * The StockLevel repository: the framework's `Repository` over the `StockLevel` bean (wdc-framework-domain).
+ *
+ * Rules of every repository of the pet shop (the framework's contract, wdc-framework-domain `Repository`):
+ *
+ * - `fetch` follows the `RowCap` (without `limit`, more than 1000 rows is an error); `fetchAll` (repository_defaults)
+ *   pages it for the services that must scan a collection.
+ * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
+ *   foreign keys (`{ id }`), no lists.
+ * - Without `orderBy`, by key.
+ * - Key: product × unit (`StockLevelKey`).
+ *
+ * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
+ * settles the shape the subject converts to.
+ */
+export interface StockLevelRepository extends Repository<StockLevel, StockLevelCriteria, StockLevelKey> {}
+
+/** The defaults of `StockLevelRepository` (the Java interface's default methods): the implementations delegate to them. */
+export const StockLevelRepository = {
+  /** The scalar fields and the foreign keys. */
+  newProjection(): StockLevel {
+    return { product: { id: PV.i64 }, unit: { id: PV.i64 }, quantity: PV.i32, minimum: PV.i32, batch: PV.str, expires: PV.str };
+  },
+
+  /** By key, with the projection (`null`: `newProjection()`); `null` when there is no row. */
+  fetchById(repository: StockLevelRepository, id: StockLevelKey | null | undefined, projection?: StockLevel | null): Promise<StockLevel | null> {
+    if (id == null) return Promise.resolve(null);
+    return fetchByKey(repository, new StockLevelCriteria().productId().eq(id.productId).unitId().eq(id.unitId), projection);
+  },
+} as const;

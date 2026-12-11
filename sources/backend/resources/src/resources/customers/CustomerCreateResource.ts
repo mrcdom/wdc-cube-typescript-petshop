@@ -5,7 +5,7 @@
  */
 import { CustomerCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';
-import { customerRow } from '../shared-data';
+import { customerBeanOf, customerRow } from '../shared-data';
 import { readCustomer, today } from './customer_mapping';
 import type { ServerSession } from '../../rest/server-session';
 
@@ -17,7 +17,8 @@ export class CustomerCreateResource extends CustomerCreate {
   override async run(session: ServerSession): Promise<CustomerCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const fields = await readCustomer(caller, objectBody(this.body));
-    const customer = await caller.repo.customers.create({ ...fields, balance: 0, createdAt: caller.repo.context.now() });
-    return this.outcome({ customer: await customerRow(caller.repo, customer, today(caller)) }, 201);
+    const customer = customerBeanOf({ ...fields, balance: 0, createdAt: caller.repo.context.now() });
+    await caller.repo.customers.insert(customer);
+    return this.outcome({ customer: (await customerRow(caller.repo, customer.id!, today(caller)))! }, 201);
   }
 }

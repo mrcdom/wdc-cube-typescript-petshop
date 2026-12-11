@@ -48,3 +48,251 @@ repository per backend, driven by field lists; entities are the flat API types; 
    reports (which read through projections).
 3. **Cleanup:** the generic `SqlRepository`/`MemoryRepository`, field lists, `stored-row`, `shared-data` helpers that
    became projections, `localized.ts` pieces that moved into the mappings.
+
+## Phase 1: done
+
+The base and the reference subject are in place; the HTTP suite passes unchanged on memory, PGlite, Nest + PGlite,
+PostgreSQL 19 and Nest + PostgreSQL 19, plus a repository conformance suite (`sources/backend/test/test/repositories`)
+on memory, PGlite and PostgreSQL.
+
+- **Domain (all entities):** the beans with their relations (`customer/customer.ts`, `customer/customer_phone.ts`...,
+  re-exported by `beans.ts`); every `XxxCriteria extends PetshopCriteria<Xxx>` (criterion fields, `projection` /
+  `withProjection`, `orderBy`, `anyOf`); every `XxxRepository extends Repository<Xxx, XxxCriteria, K>` with its
+  namesake defaults object (`newProjection`, `fetchById`: the Java interface's default methods). `fetchByKey` and
+  `fetchAll` (`repository_defaults.ts`). `CHILD_LISTS` (`child_lists.ts`) declares the child tables.
+- **Bases:** `SqlRepositoryBase` (`sources/backend/sql/src/base`) and `MemoryRepositoryBase`
+  (`sources/backend/memory/src/base`): the request's executor/tables and context, running a statement in the request's
+  scope (`QueryScope` / `MemoryScope`: the language and the reference day the static mappings read), the slice of a
+  fetch over the key (`slice`), `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`, the date and JSON column
+  helpers (`isoDate`, `isoMinute`, `jsonText`, `json`), the translatable columns (`translated`, `languageColumn`,
+  `setTranslated`) and the cascade over owned child tables (`insertChildren`, `replaceChildren`,
+  `deleteChildrenWhere` / `deleteChildren`), plus `fetchPage` and `insertOrUpdate`.
+- **Schema:** the child tables of §6 (`customer_phones`, `pet_weights`, `pet_photos`, `user_units`, `visit_services`,
+  `visit_events`, `category_attributes`, `category_relations`, `sale_items`, `sale_payments`, `cash_movements`,
+  `campaign_recipients`), keyed by the parent and the position (`pos`, from 1), `COLLATE "C"` on text, translation
+  columns on translatable items (`note`, `note_pt`, `note_it`); the same tables in memory (`MemoryDb.children`, key
+  `<parent>/<pos>`). A child row's change counts as its parent's (the `demo_change` triggers, the journal size).
+  `SEED_VERSION` 5. A database with the old schema stops the API at startup with the instruction to recreate it.
+- **Seed loading:** the documented bulk path (`sql/src/load-seed.ts`, `memory/src/backend.ts#loadSeed`): the seed
+  goes straight to the tables, the lists split into the child tables. Through the repositories' `insert` it would be
+  one statement per record and per item (see the measurements).
+- **Converted (both backends):** `UnitRepositoryImpl`, `SpeciesRepositoryImpl`, `BreedRepositoryImpl`,
+  `CustomerRepositoryImpl` (+ `CustomerPhoneMapping`), `PetRepositoryImpl` (+ `PetWeightMapping`,
+  `PetPhotoMapping`), `VaccineRepositoryImpl`, `MedicalNoteRepositoryImpl`, `FileRecordRepositoryImpl`, and the read
+  mapping of the users (`UserMapping`, for `MedicalNote.vet` and `FileRecord.user`). The customers and pets resources
+  fetch with projections and convert bean → DTO (`shared-data/customer_rows.ts`, `pet_rows.ts`, `unit_rows.ts`,
+  `pets/medical_note_mapping.ts`); the other subjects' reads of these entities were moved to the new interface.
+
+### The temporary bridge
+
+The subjects not converted yet keep the generic repository, over the **new** schema: `SqlRepository`
+(`sql/src/repository.ts`, the layouts of `sql/src/collections`, now with `children`: the lists read by a correlated
+`jsonb_agg` over the child table, written by delete-and-insert) and `MemoryRepository` (`memory/src/repository.ts`
+over `AssembledSource`, the records with their lists gathered back from the child tables, cached by the tables'
+versions). `PetshopRepo` types them as before (`SequencedRepository<ApiType, XxxCriteria>`), under the comment
+`// TEMPORARY: subject not converted yet`; so do `SqlBackend.open`, `MemoryBackend.open`, the memory `MAPPINGS`
+(`BridgedName`) and the bridge's files. Converting a subject removes it from those places.
+
+### Measurements (MacBook, PostgreSQL 19 in Colima, Nest built, pt-BR, median of 10)
+
+| Route                          | Before (jsonb, generic) | After (projections) |
+| ------------------------------ | ----------------------: | ------------------: |
+| `/customers`                   |                 10.1 ms |              9.1 ms |
+| `/customers?sort=balance:desc` |                  4.7 ms |              3.0 ms |
+| `/customers?q=silva`           |                  9.0 ms |              9.1 ms |
+| `/customers?situation=debtor`  |                 26.5 ms |             26.4 ms |
+| `/customers/1`                 |                203.2 ms |              1.9 ms |
+| `/pets`                        |                 26.1 ms |             18.0 ms |
+| `/pets?q=rex`                  |                 32.8 ms |             27.5 ms |
+| `/pets/1`                      |                  2.2 ms |              1.6 ms |
+| `/customers/1/pets`            |                  2.4 ms |              2.2 ms |
+
+- Seed load on PostgreSQL (`demo_meta.seed_ms`): 1.73 s → 2.04 s (≈240 thousand more rows, in the child tables). In
+  memory (the worker's start): ≈0.36 s → ≈0.54 s.
+- The customers and pets of the seed through the repositories' `insert` (19 302 rows with their phones and weighings):
+  4.8 s on PostgreSQL, ≈0.25 ms a row; the whole seed (≈350 thousand rows) would take more than a minute, hence the
+  bulk path.
+- What it took to not get slower: the fetch is cut over the key (`SqlRepositoryBase.slice`: with the plain `LIMIT` /
+  `OFFSET`, PostgreSQL builds the JSON of every row it skips or sorts: the page of 1000 pets at offset 2600 took 38 ms,
+  12 ms cut over the key); the rows' JSON is parsed with the native `JSON.parse` (`SqlRepositoryBase.fetchBeans`); the
+  list searches read only what they filter and sort by (the pets with the keys of their relations, the names read
+  apart; the customers' phones only for a numeric word) and the page's rows come in one more query.
+
+### Missing in the framework (worked around in the pet shop)
+
+- **The root query's slice** (`JsonQuery.select` + `LIMIT`/`OFFSET`) projects the rows it skips; the child
+  collections are already cut before projecting (`selectOrdered`). Worked around by `SqlRepositoryBase.slice`.
+- **`parseJsonText` is slow** (about twice `JSON.parse`, four times in the Nest bundle with `keepNames`, which wraps
+  the parser's closures created on every call). Worked around by `JSON.parse` + `JsonNumber` in `fetchBeans` (fine
+  without `addDec`).
+- **No JSON field kind** in `JsonQueryBuilder` (memory has the generic `addField`): the `jsonb` values (unit hours,
+  medical note attachments) are mapped as text (`jsonText`) and parsed by the setter (`json`).
+- **No ambient context for a static mapping**: a column getter receives only the table, so the request's language
+  and reference day reach `QUERY` through `QueryScope` / `MemoryScope` (synchronous scopes); `setExecutor` is not used
+  (the repositories run the rendered statement on their own executor), and `MemoryQueryBuilder.setTable` gets a source
+  that looks the table up in the scope's database (`MemoryScope.source`).
+- **No multi-row insert**: the cascades insert child rows one by one (the seed uses its own bulk statement).
+- **`RelationKey` with a null foreign key** builds the child bean without its key (`{}`): resources test
+  `relation?.id != null`, and writes send `{}` to clear a reference.
+
+## How to convert a subject
+
+The recipe followed by phase 1; the customers are the example. Work subject by subject (all the entities of the
+subject, both backends, the subject's resources and the reads of other subjects), keeping the HTTP suite green.
+
+### 1. Domain (`sources/backend/domain/src/<entity>/`)
+
+The bean, the criteria and the repository interface already exist for every entity; review them against what the
+resources need.
+
+- **Bean** (`customer.ts`): every field optional and `declare`d (no own `undefined` properties); a foreign key is a
+  nested bean, a collection a list, an owned child list a bean of its own (`CustomerPhone`: parent, `position`,
+  item). Derived read-only values may be fields (`petCount`, `situation`), documented as such.
+- **Criteria** (`customer_criteria.ts`): `extends PetshopCriteria<Customer>`, one method per criterion field
+  (`this.comparable`, `this.text`, `this.own` for a criterion of its own class), and the provisioned orderings as a
+  const (`VaccineOrderBy.MOST_RECENT_FIRST`), each breaking ties by the key.
+- **Repository** (`customer_repository.ts`): `interface XxxRepository extends Repository<Xxx, XxxCriteria, K> {}` and
+  the namesake object with `newProjection()` (scalars + `{ id }` of the foreign keys, no lists) and
+  `fetchById(repository, id, projection)` (`fetchByKey` over the key criterion); the doc comment states the rules
+  (writes, cascade, delete guard, derived fields).
+
+Before / after:
+
+```ts
+// before: the API type was the entity; the repository the generic one
+export type CustomerRepository = SequencedRepository<Customer, CustomerCriteria>;
+
+// after
+export class Customer {
+  declare id?: number;
+  declare name?: string;
+  declare phones?: CustomerPhone[]; // child table customer_phones
+  declare referredBy?: Customer; // foreign key as a bean
+  declare unit?: Unit;
+  declare pets?: Pet[];
+  declare petCount?: number; // derived, read-only
+  // ...
+}
+export interface CustomerRepository extends Repository<Customer, CustomerCriteria, number> {}
+export const CustomerRepository = {
+  newProjection(): Customer {
+    return { id: PV.i64, name: PV.str /* ... */, referredBy: { id: PV.i64 }, unit: { id: PV.i64 } };
+  },
+  fetchById(repository: CustomerRepository, id: number | null | undefined, projection?: Customer | null) {
+    if (id == null) return Promise.resolve(null);
+    return fetchByKey(repository, new CustomerCriteria().customerId().eq(id), projection);
+  },
+} as const;
+```
+
+### 2. SQL (`sources/backend/sql/src/<entity>/`)
+
+- **Typed tables**: `en_customer.ts` (`class EnCustomer extends Table`, `EN_CUSTOMER`, `SQ_CUSTOMER`; columns in
+  upper case, names as in the DDL) and one per child table (`en_customer_phone.ts`, with `POS`).
+- **`customer_repository_impl.ts`**: `class CustomerRepositoryImpl extends SqlRepositoryBase<Customer,
+CustomerCriteria, number> implements CustomerRepository`, top to bottom:
+  1. `static readonly QUERY` (`JsonQueryBuilder`): alias, bean and table factories, `setOrdering`,
+     `setProjectionCheck`; the fields (`addI64`/`addStr`/`addBit`/`addEnm`...; dates through `isoDate`/`isoMinute`,
+     translatable text through `translated([t.NAME, t.NAME_PT, t.NAME_IT])`, `jsonb` through `jsonText`/`json`, derived
+     values as expressions); then `lazy(qb => ...)` with the relations: `addBeanField` with the join, the child's
+     `applyConditions(cq)` and the `RelationKey`; `addBeanListField` with the join and the child's conditions; owned
+     lists through their `XxxMapping.QUERY` (no repository: `customer_phone_mapping.ts`).
+  2. `static checkProjection`, `static orderingOf(t, criteria: unknown)` (unknown criteria: by key).
+  3. The conditions section: `static applyConditions(cq)` (for the mappings that filter a collection of this entity),
+     `static conditions(t, criteria)`, and the private `ApplyConditions` class (`CriterionTranslator.and` of one
+     `translate` per criterion field, the `anyOf` groups).
+  4. The repository: `newProjection`/`fetchById` delegate to the defaults; `count` → `countWhere`; `fetch` →
+     `fetchBeans` + `slice` (and `RowCap`); `insert` (`nextval`, the non-empty fields, `setTranslated(..., true)`,
+     `insertChildren`); `update(new, old, projection)` (`Repository.changed` per field, `setTranslated(..., false)`,
+     `replaceChildren` when the list is projected and changed); `delete` (refuses empty criteria,
+     `deleteChildrenWhere` before the rows).
+- Leave the subject's layout in `sql/src/collections` (the seed loading reads it) but drop its criteria; the
+  collection stops being served by `SqlRepository`.
+
+```ts
+static readonly QUERY: JsonQuery<Customer, EnCustomer> = new JsonQueryBuilder<Customer, EnCustomer>()
+  .setAlias('c')
+  .setBeanFactory(() => new Customer())
+  .setTableFactory((alias) => EN_CUSTOMER.as(alias))
+  .setOrdering((t, criteria) => CustomerRepositoryImpl.orderingOf(t, criteria))
+  .addI64('id', (b) => b.id, (b, v) => (b.id = v), (t) => t.ID)
+  .addStr('createdAt', (b) => b.createdAt, (b, v) => (b.createdAt = v), (t) => isoMinute(t.CREATED_AT))
+  .addEnm('situation', (b) => b.situation, (b, v) => (b.situation = v), 'active', parseSituation,
+    (t) => situationExpr(t, QueryScope.current().day))
+  .lazy((qb) => {
+    qb.addBeanField('unit', (b) => b.unit, (b, v) => (b.unit = v), UnitRepositoryImpl.QUERY,
+      (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
+      (key) => key.addI64('id', (t) => t.UNIT_ID));
+    qb.addBeanListField('pets', (b) => b.pets, (b, v) => (b.pets = v), PetRepositoryImpl.QUERY,
+      (cq) => cq.where(cq.getChildTable().CUSTOMER_ID.eq(cq.getSuperTable().ID), PetRepositoryImpl.applyConditions(cq)));
+  })
+  .build();
+```
+
+### 3. Memory (`sources/backend/memory/src/<entity>/`)
+
+The same class shape over `MemoryRepositoryBase`, with `MemoryQueryBuilder`:
+
+- `.setTable(MemoryScope.source((db) => db.tables.customers))` (child tables: `db.child('customer_phones')`); the
+  fields read the stored row (`r.unitId`, translatable through `translated(r, 'name')`, values through `addField`);
+  relations with `{ parent, child }` joins (indexed) and `MemoryRelationKey`; the conditions section is
+  `static applyConditions(qb)` registering the criteria (`addCriterion`, `addCriterionCondition`), called from
+  `.lazy((qb) => CustomerRepositoryImpl.applyConditions(qb))`: a collection of this entity in another mapping filters
+  with it.
+- The repository: queries inside `this.inScope(() => QUERY.fetch(criteria, projection, offset, limit))`; writes on
+  `this.db.tables.x` (`insert`, `patch` with the changed fields) and the cascade helpers on `this.db.child(...)`.
+- Remove the collection from `memory/src/queries` (`MAPPINGS`, `BridgedName`).
+
+### 4. Wiring
+
+`SqlBackend.open` and `MemoryBackend.open` create `new XxxRepositoryImpl(executor | db, context)`; `PetshopRepo` types
+the field with the new interface (out of the `TEMPORARY` block); export the classes from each package's `index.ts`.
+
+### 5. Resources
+
+- Projections and bean → DTO next to the subject (`shared-data/customer_rows.ts`): `customerRecordProjection()` (the
+  API record), `customerRowProjection()` (the row: unit name, pet count, situation), `customerOf`, `customerRowOf`,
+  `customerBeanOf` (DTO → bean for the writes), `customerRowsOf(repo, ids, day)` (the rows of a page, in order).
+- Reads: `fetchById(id, projection)`; a list the client pages: `fetch(criteria.withProjection(p), offset, limit)`; an
+  internal scan: `fetchAll(repo.x, criteria)` (pages of the `RowCap`), with only the fields it filters/sorts by, then
+  the page's rows by id.
+- Writes: `insert(bean)` (the id comes back in the bean); `update(newBean, oldBean, projection)` with the projection
+  of the fields the action may change (`customerRecordProjection()`; the balance: `{ id, balance }`); `delete(criteria)`
+  after the checks.
+- The other subjects' reads of the entity: same rules (`unitById`, `customerNames`...).
+
+```ts
+// before (CustomerGetResource): the record, then the row joined in the service (pets, units, last activity)
+const customer = await findCustomer(caller, id);
+return this.outcome({ customer: await customerRow(caller.repo, customer, today(caller)) });
+
+// after: one query, the row projection
+const customer = await customerRow(caller.repo, id, today(caller)); // fetch with customerRowProjection() → customerRowOf
+if (!customer) throw fail(CustomerErrors.NotFound, 'notFound.customer');
+return this.outcome({ customer });
+```
+
+### 6. Tests and checks
+
+- A conformance file per subject in `sources/backend/test/test/repositories` (runs on memory, PGlite and PostgreSQL):
+  projections at several depths, relations both ways, the subject's conditions reused in another mapping's
+  collection, the orderings, paging and the `RowCap`, insert/update with projection and cascade, rollback, delete
+  guards, the projection check. See `customer-repository.test.ts`, `pet-repository.test.ts`,
+  `taxonomy-repository.test.ts`.
+- The repository-level tests of `test/common`, `test/memory`, `test/sql` move to the new interface (`fetchAll`
+  instead of `list`, `update(new, old)` instead of `save`, `insert` instead of `create`).
+- The HTTP suite unchanged and green on every backend (`pnpm test`; with `PETSHOP_PG_URL`, PostgreSQL 19); measure
+  the subject's list routes on Nest + PostgreSQL before and after.
+
+### Remaining subjects (phase 2)
+
+| Subject        | Entities (owned child lists in parentheses)                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| users          | `User` (`UserUnit`), `Password`; `UserMapping` becomes `UserRepositoryImpl`                       |
+| schedule       | `Service`, `Visit` (`VisitService`, `VisitEvent`)                                                 |
+| catalog        | `Category` (`CategoryAttribute`, `CategoryRelation`), `Product`                                   |
+| stock          | `StockLevel` (key product × unit), `StockMovement`                                                |
+| suppliers      | `Supplier`, `PurchaseOrder` (items stay a JSON value)                                             |
+| sales and cash | `Sale` (`SaleItem`, `SalePayment`), `CashRegister` (`CashMovement`)                               |
+| campaigns      | `Campaign` (`CampaignRecipient`)                                                                  |
+| reports        | no entity of their own: read through the projections of the others (`report_table.ts`, dashboard) |

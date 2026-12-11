@@ -25,8 +25,16 @@ import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-framework-persistence';
 import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
+import { BreedRepositoryImpl } from './breed/breed_repository_impl';
+import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
+import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
+import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 import { migrate } from './migrations';
+import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { SqlRepository } from './repository';
+import { SpeciesRepositoryImpl } from './species/species_repository_impl';
+import { UnitRepositoryImpl } from './unit/unit_repository_impl';
+import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
 import { serialExecutor } from './serial-executor';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
@@ -95,15 +103,17 @@ export class SqlBackend implements PetshopBackend {
       context,
       transactions: this.transactions,
       files: this.files,
-      units: new SqlRepository('units', executor, locale),
+      units: new UnitRepositoryImpl(executor, context),
+      species: new SpeciesRepositoryImpl(executor, context),
+      breeds: new BreedRepositoryImpl(executor, context),
+      customers: new CustomerRepositoryImpl(executor, context),
+      pets: new PetRepositoryImpl(executor, context),
+      vaccines: new VaccineRepositoryImpl(executor, context),
+      medicalNotes: new MedicalNoteRepositoryImpl(executor, context),
+      fileRecords: new FileRecordRepositoryImpl(executor, context),
+      // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       users: new SqlRepository('users', executor, locale),
       passwords: new SqlRepository('passwords', executor, locale),
-      species: new SqlRepository('species', executor, locale),
-      breeds: new SqlRepository('breeds', executor, locale),
-      customers: new SqlRepository('customers', executor, locale),
-      pets: new SqlRepository('pets', executor, locale),
-      vaccines: new SqlRepository('vaccines', executor, locale),
-      medicalNotes: new SqlRepository('medical_notes', executor, locale),
       services: new SqlRepository('services', executor, locale),
       visits: new SqlRepository('visits', executor, locale),
       categories: new SqlRepository('categories', executor, locale),
@@ -115,7 +125,6 @@ export class SqlBackend implements PetshopBackend {
       sales: new SqlRepository('sales', executor, locale),
       cashRegisters: new SqlRepository('cash_registers', executor, locale),
       campaigns: new SqlRepository('campaigns', executor, locale),
-      fileRecords: new SqlRepository('files', executor, locale),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
   }

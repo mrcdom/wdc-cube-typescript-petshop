@@ -45,8 +45,12 @@ describe('translatable data', () => {
     expect(stored('species', 'dog')).toEqual({ id: 'dog', name: 'Doggo', name_pt: 'Cachorro', name_it: 'Cane' });
     // resaving without changing the text does not copy the fallback into the language column
     const italian = as('it-IT').species;
-    await italian.save({ ...(await italian.fetchById('cat'))! });
+    const cat = (await italian.fetchById('cat'))!;
+    expect(await italian.update({ ...cat }, cat)).toBe(false);
     expect(stored('species', 'cat')).toEqual({ id: 'cat', name: 'Cat', name_pt: 'Gato' });
+    // a new record applies to the creator's language and to the default
+    await as('pt-BR').species.insert({ id: 'bird', name: 'Ave' });
+    expect(stored('species', 'bird')).toEqual({ id: 'bird', name: 'Ave', name_pt: 'Ave' });
   });
 
   it("a new record applies to the creator's language and to the default", async () => {
@@ -65,11 +69,12 @@ describe('translatable data', () => {
     expect(row.name_pt).toBeUndefined();
   });
 
-  it('text produced by the API with the columns is saved as it came', async () => {
+  it('text produced by the API with the columns is saved as it came (generic repository)', async () => {
     const { as, stored } = seed();
-    await as('pt-BR').species.save({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' } as never);
-    expect(stored('species', 'bird')).toEqual({ id: 'bird', name: 'Bird', name_pt: 'Ave', name_it: 'Uccello' });
-    expect((await as('pt-BR').species.fetchById('bird'))?.name).toBe('Ave');
+    const service = (await as('pt-BR').services.fetchById(1))!;
+    await as('pt-BR').services.save({ ...service, name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' } as never);
+    expect(stored('services', 1)).toMatchObject({ name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' });
+    expect((await as('pt-BR').services.fetchById(1))?.name).toBe('Banho');
   });
 
   it('the seed has the three languages in every translatable field', () => {

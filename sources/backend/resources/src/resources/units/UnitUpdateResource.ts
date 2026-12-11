@@ -12,6 +12,11 @@ import { int, str } from '../../validate';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findUnit, readHolidays, readHours } from './unit_mapping';
+import { unitById } from '../shared-data';
+import type { Unit } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class UnitUpdateResource extends UnitUpdate {
   constructor(private readonly deps: ResourceDeps) {
@@ -26,13 +31,15 @@ export class UnitUpdateResource extends UnitUpdate {
     if (!caller.user.unitIds.includes(unit.id)) throw fail(UnitUpdate.Errors.NotYourUnit, 'request.notYourUnit');
     // absent fields stay as they are
     const holidays = body['holidays'] === undefined ? unit.holidays : readHolidays(body['holidays']);
-    const saved = await caller.repo.units.save({
-      ...unit,
+    const changes: Unit = {
+      id: unit.id,
       name: str(body, 'name', { label: 'name', required: false, max: 40 }) ?? unit.name,
       hours: body['hours'] === undefined ? unit.hours : readHours(body['hours']),
       holidays,
       monthlyGoal: int(body, 'monthlyGoal', { label: 'monthlyGoal', required: false, min: 0 }) ?? unit.monthlyGoal,
-    });
-    return this.outcome({ unit: saved });
+    };
+    // the projection: the fields that can change; written only those that did
+    await caller.repo.units.update(changes, unit, { name: PV.str, hours: [], holidays: [], monthlyGoal: PV.i32 });
+    return this.outcome({ unit: (await unitById(caller.repo, unit.id))! });
   }
 }

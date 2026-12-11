@@ -1,12 +1,11 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id` on the server: the pet row.
+ * `GET /pets/:id` on the server: the pet row (one query: the row projection).
  */
-import { PetGet } from 'petshop-shared-api';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { PetErrors, PetGet } from 'petshop-shared-api';
+import { fail, pathId, type ResourceDeps } from '../../rest/resource';
 import { petRow } from '../shared-data';
-import { findPet } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
 
 export class PetGetResource extends PetGet {
@@ -15,7 +14,8 @@ export class PetGetResource extends PetGet {
   }
 
   override async run(_session: ServerSession): Promise<PetGet.Outcome> {
-    const caller = { repo: this.deps.repo };
-    return this.outcome({ pet: await petRow(caller.repo, await findPet(caller, pathId(this.pathParams['id']))) });
+    const pet = await petRow(this.deps.repo, pathId(this.pathParams['id']));
+    if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
+    return this.outcome({ pet });
   }
 }

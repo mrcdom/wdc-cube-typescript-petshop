@@ -2,21 +2,13 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Building the `WHERE` and the `ORDER BY` of `SqlRepository`: criteria → conditions (with translatable text in the
- * context's language) and the table order or the requested one.
+ * context's language) and the table order.
+ *
+ * TEMPORARY: subject not converted yet (the generic repository's).
  */
-import {
-  customerOrderTerms,
-  customerSituationDay,
-  TRANSLATABLE,
-  type CollectionName,
-  type Locale,
-  type CustomerCriteria,
-  type PetshopCriteria,
-  type SituationCriterion,
-} from 'petshop-backend-domain';
+import { TRANSLATABLE, type CollectionName, type Locale, type PetshopCriteria } from 'petshop-backend-domain';
 import { InvalidRequestException, type Criteria } from 'wdc-framework-domain';
 import { CriterionTranslator, exists, fieldOf, quoteName, selectOne, sql, type Condition, type Field, type SortField } from 'wdc-framework-sql';
-import { situationExpr } from './customer-situation';
 import { CRITERIA, TABLES, type PetshopTable } from './tables';
 
 /** A collection's own translatable fields (not those of list items). */
@@ -45,10 +37,7 @@ export function conditions(name: CollectionName, locale: Locale, t: PetshopTable
     if (!criterion.isSet()) continue;
     const target = mapped[criterion.name()];
     if (target === undefined) throw new Error(`${name}: criterion '${criterion.name()}' without a mapping`);
-    if (target === 'situation:') {
-      // the customer's situation on the criterion's day (see customer-situation.ts)
-      parts.push(CriterionTranslator.translate(situationExpr(t, (criterion as SituationCriterion<unknown>).day()), criterion as never));
-    } else if (target.startsWith('anyItem:')) {
+    if (target.startsWith('anyItem:')) {
       // some item of the child list matches (the items are numbers: ids)
       const child = TABLES[name].specs.find((s) => s.field === target.slice(8))!.child!;
       const c = child.as(`${t.qualifier}_any`);
@@ -62,20 +51,9 @@ export function conditions(name: CollectionName, locale: Locale, t: PetshopTable
   return CriterionTranslator.and(parts);
 }
 
-/**
- * The order: the table's, except the one requested for customers (`customerOrderTerms`, with the id as
- * tie-breaker). A requested but unknown order is rejected, as in memory.
- */
+/** The order: the table's (a requested but unknown order is rejected, as in memory). */
 export function ordering(name: CollectionName, t: PetshopTable, criteria: Criteria): SortField[] {
   const orderBy = (criteria as Partial<PetshopCriteria>).orderBy;
-  if (orderBy && name === 'customers') {
-    const day = (criteria as CustomerCriteria).situationDay;
-    const fields = customerOrderTerms(orderBy).map(({ field, desc }) => {
-      const expr: Field<unknown> = field === 'situation' ? situationExpr(t, customerSituationDay(day)) : t.cols[field === 'createdAt' ? 'created_at' : field]!;
-      return desc ? expr.desc() : expr.asc();
-    });
-    return [...fields, t.cols['id']!.asc()];
-  }
   if (orderBy) throw new InvalidRequestException(`${name}: unknown order: ${orderBy}`);
   if (name === 'species') return [fieldOf({ render: () => `${quoteName(t.qualifier)}."pos"` }).asc()];
   return TABLES[name].keys.map((k) => t.cols[k.column]!.asc());

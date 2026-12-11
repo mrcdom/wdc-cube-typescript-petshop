@@ -26,8 +26,17 @@ import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
+import { BreedRepositoryImpl } from './breed/breed_repository_impl';
+import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
+import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
+import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
+import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { MemoryRepository } from './repository';
+import { SpeciesRepositoryImpl } from './species/species_repository_impl';
+import { UnitRepositoryImpl } from './unit/unit_repository_impl';
+import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
 import { buildQueries, buildSources, type Queries, type Sources } from './queries/build-queries';
+import type { BridgedName } from './queries';
 import { MemoryDb, type Tables } from './tables';
 
 /** Options of the in-memory backend. */
@@ -97,7 +106,7 @@ export class MemoryBackend implements PetshopBackend {
     const { locale } = context;
     let queries = this.#queries.get(locale);
     if (!queries) this.#queries.set(locale, (queries = buildQueries(this.db, this.#sources, locale)));
-    const repo = <N extends CollectionName>(name: N) => ({
+    const repo = <N extends BridgedName>(name: N) => ({
       name,
       db: this.db,
       table: this.tables[name],
@@ -110,15 +119,17 @@ export class MemoryBackend implements PetshopBackend {
       context,
       transactions: this.transactions,
       files: { put: (blob) => journal.putBlob(blob), get: (id) => journal.getBlob(id) },
-      units: new MemoryRepository(repo('units')),
+      units: new UnitRepositoryImpl(this.db, context),
+      species: new SpeciesRepositoryImpl(this.db, context),
+      breeds: new BreedRepositoryImpl(this.db, context),
+      customers: new CustomerRepositoryImpl(this.db, context),
+      pets: new PetRepositoryImpl(this.db, context),
+      vaccines: new VaccineRepositoryImpl(this.db, context),
+      medicalNotes: new MedicalNoteRepositoryImpl(this.db, context),
+      fileRecords: new FileRecordRepositoryImpl(this.db, context),
+      // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       users: new MemoryRepository(repo('users')),
       passwords: new MemoryRepository(repo('passwords')),
-      species: new MemoryRepository(repo('species')),
-      breeds: new MemoryRepository(repo('breeds')),
-      customers: new MemoryRepository(repo('customers')),
-      pets: new MemoryRepository(repo('pets')),
-      vaccines: new MemoryRepository(repo('vaccines')),
-      medicalNotes: new MemoryRepository(repo('medical_notes')),
       services: new MemoryRepository(repo('services')),
       visits: new MemoryRepository(repo('visits')),
       categories: new MemoryRepository(repo('categories')),
@@ -130,7 +141,6 @@ export class MemoryBackend implements PetshopBackend {
       sales: new MemoryRepository(repo('sales')),
       cashRegisters: new MemoryRepository(repo('cash_registers')),
       campaigns: new MemoryRepository(repo('campaigns')),
-      fileRecords: new MemoryRepository(repo('files')),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
   }

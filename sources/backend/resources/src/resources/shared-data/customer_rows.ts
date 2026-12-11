@@ -1,86 +1,111 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Customer rows and the customer situation.
+ * The customer as the API sees it: the projections the resources fetch with, and the bean → DTO conversion (the
+ * record, `Customer`, and the list row, `CustomerRow`). The row comes from a single query: the unit's name, the pet
+ * count and the situation on the reference day are fields of the projection (`Customer.unit`, `petCount`,
+ * `situation`), not reads joined here.
  */
-import type { Customer, CustomerRow, CustomerSituation } from 'petshop-shared-api';
-import { PetCriteria, SaleCriteria, UnitCriteria, VisitCriteria } from 'petshop-backend-domain';
-import type { PetshopRepo } from 'petshop-backend-domain';
-import { situationFrom } from 'petshop-backend-domain';
-import { dayNumber } from 'petshop-backend-domain/util/dates';
-import { memo } from './memo';
+import type { Customer as CustomerDto, CustomerRow } from 'petshop-shared-api';
+import { Customer, CustomerCriteria, fetchAll, type PetshopRepo } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 
-/** Day (since 1970) of each customer's last activity: a non-cancelled visit or a purchase. */
-export function lastActivity(repo: PetshopRepo, today: string): Promise<Map<number, number>> {
-  return memo(repo, `activity:${today}`, [repo.visits, repo.sales, repo.pets], async () => {
-    const todayDay = dayNumber(today);
-    const owner = new Map((await repo.pets.list(new PetCriteria())).map((p) => [p.id, p.customerId]));
-    const last = new Map<number, number>();
-    const touch = (customerId: number | undefined, day: number) => {
-      if (customerId !== undefined && day <= todayDay && day > (last.get(customerId) ?? -Infinity)) last.set(customerId, day);
-    };
-    for (const v of await repo.visits.list(new VisitCriteria())) if (v.status !== 'cancelled') touch(owner.get(v.petId), dayNumber(v.start));
-    for (const s of await repo.sales.list(new SaleCriteria().status().eq('paid'))) if (s.customerId) touch(s.customerId, dayNumber(s.at));
-    return last;
-  });
-}
+const PV = ProjectionValues.INSTANCE;
 
-/** The customer's situation (active, inactive, debtor) on the date. */
-export async function situationOf(repo: PetshopRepo, customer: Customer, today: string): Promise<CustomerSituation> {
-  return situationFrom(customer.balance, (await lastActivity(repo, today)).get(customer.id), dayNumber(today), dayNumber(customer.createdAt));
-}
-
-/** Customer row. */
-export async function customerRow(repo: PetshopRepo, customer: Customer, today: string): Promise<CustomerRow> {
+/** The record's fields (with the phones and the keys of the unit and the referrer): what the API's `Customer` has. */
+export function customerRecordProjection(): Customer {
   return {
-    ...customer,
-    petCount: await repo.pets.count(new PetCriteria().customerId().eq(customer.id)),
-    situation: await situationOf(repo, customer, today),
-    unitName: (await repo.units.fetchById(customer.unitId))?.name ?? '',
+    id: PV.i64,
+    name: PV.str,
+    cpf: PV.str,
+    phones: PV.singletonList({ phone: PV.str }),
+    email: PV.str,
+    cep: PV.str,
+    address: PV.str,
+    referredBy: { id: PV.i64 },
+    marketing: PV.bool,
+    balance: PV.i32,
+    createdAt: PV.str,
+    unit: { id: PV.i64 },
   };
 }
 
-/**
- * Customer rows in bulk (listings): the pet counts, the units and the last activity read once, instead of two reads
- * per customer (in SQL, 2400 customers used to be ~4800 queries). Same result as `customerRow`.
- */
-export async function customerRows(repo: PetshopRepo, customers: readonly Customer[], today: string): Promise<CustomerRow[]> {
-  if (customers.length === 0) return [];
-  const [pets, units, last] = await Promise.all([repo.pets.list(new PetCriteria()), repo.units.list(new UnitCriteria()), lastActivity(repo, today)]);
-  const petCount = new Map<number, number>();
-  for (const pet of pets) petCount.set(pet.customerId, (petCount.get(pet.customerId) ?? 0) + 1);
-  const unitName = new Map(units.map((u) => [u.id, u.name]));
-  const todayDay = dayNumber(today);
-  return customers.map((customer) => ({
-    ...customer,
-    petCount: petCount.get(customer.id) ?? 0,
-    situation: situationFrom(customer.balance, last.get(customer.id), todayDay, dayNumber(customer.createdAt)),
-    unitName: unitName.get(customer.unitId) ?? '',
-  }));
+/** The list row: the record plus the unit's name, the pet count and the situation (on the criteria's reference day). */
+export function customerRowProjection(): Customer {
+  return { ...customerRecordProjection(), unit: { id: PV.i64, name: PV.str }, petCount: PV.i32, situation: 'active' };
 }
 
-/**
- * Customer rows with the situation already known (computed by the repository: the `situation` criterion): the pet
- * counts and the units read once; with few customers (one page), only their pets. Same result as `customerRow`.
- */
-export async function customerRowsWith(
-  repo: PetshopRepo,
-  customers: readonly Customer[],
-  situation: (customer: Customer) => CustomerSituation,
-): Promise<CustomerRow[]> {
-  if (customers.length === 0) return [];
-  const ids = customers.map((c) => c.id);
-  const [pets, units] = await Promise.all([
-    repo.pets.list(ids.length <= 100 ? new PetCriteria().customerId().in(ids) : new PetCriteria()),
-    repo.units.list(new UnitCriteria()),
-  ]);
-  const petCount = new Map<number, number>();
-  for (const pet of pets) petCount.set(pet.customerId, (petCount.get(pet.customerId) ?? 0) + 1);
-  const unitName = new Map(units.map((u) => [u.id, u.name]));
-  return customers.map((customer) => ({
-    ...customer,
-    petCount: petCount.get(customer.id) ?? 0,
-    situation: situation(customer),
-    unitName: unitName.get(customer.unitId) ?? '',
-  }));
+/** The API's record of a customer bean (fetched with `customerRecordProjection`). */
+export function customerOf(customer: Customer): CustomerDto {
+  return {
+    id: customer.id!,
+    name: customer.name ?? '',
+    cpf: customer.cpf ?? '',
+    phones: (customer.phones ?? []).map((p) => p.phone ?? ''),
+    email: customer.email ?? '',
+    cep: customer.cep ?? '',
+    address: customer.address ?? '',
+    referredBy: customer.referredBy?.id ?? null,
+    marketing: customer.marketing ?? false,
+    balance: customer.balance ?? 0,
+    createdAt: customer.createdAt ?? '',
+    unitId: customer.unit?.id ?? 0,
+  };
+}
+
+/** The API's row of a customer bean (fetched with `customerRowProjection`). */
+export function customerRowOf(customer: Customer): CustomerRow {
+  return { ...customerOf(customer), petCount: customer.petCount ?? 0, situation: customer.situation ?? 'active', unitName: customer.unit?.name ?? '' };
+}
+
+/** A customer bean from the API's record (for the writes). */
+export function customerBeanOf(customer: Omit<CustomerDto, 'id'> & { id?: number }): Customer {
+  const bean = new Customer();
+  if (customer.id !== undefined) bean.id = customer.id;
+  bean.name = customer.name;
+  bean.cpf = customer.cpf;
+  bean.phones = customer.phones.map((phone) => ({ phone }));
+  bean.email = customer.email;
+  bean.cep = customer.cep;
+  bean.address = customer.address;
+  bean.referredBy = customer.referredBy === null ? {} : { id: customer.referredBy };
+  bean.marketing = customer.marketing;
+  bean.balance = customer.balance;
+  bean.createdAt = customer.createdAt;
+  bean.unit = { id: customer.unitId };
+  return bean;
+}
+
+/** The rows of the customers with these ids, in the order of the ids (one query; situation on `today`). */
+export async function customerRowsOf(repo: PetshopRepo, ids: readonly number[], today: string): Promise<CustomerRow[]> {
+  if (ids.length === 0) return [];
+  const found = await fetchAll(
+    repo.customers,
+    new CustomerCriteria()
+      .on(today)
+      .customerId()
+      .in([...ids])
+      .withProjection(customerRowProjection()),
+  );
+  const byId = new Map(found.map((c) => [c.id!, customerRowOf(c)]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+/** A customer's row (situation on `today`), or `null` when there is none. */
+export async function customerRow(repo: PetshopRepo, id: number, today: string): Promise<CustomerRow | null> {
+  const [row] = await customerRowsOf(repo, [id], today);
+  return row ?? null;
+}
+
+/** The names of the customers with these ids (one query; absent ids are left out). */
+export async function customerNames(repo: PetshopRepo, ids: readonly number[]): Promise<Map<number, string>> {
+  if (ids.length === 0) return new Map();
+  const found = await fetchAll(
+    repo.customers,
+    new CustomerCriteria()
+      .customerId()
+      .in([...ids])
+      .withProjection({ id: PV.i64, name: PV.str }),
+  );
+  return new Map(found.map((c) => [c.id!, c.name ?? '']));
 }

@@ -37,12 +37,14 @@ pnpm docker:prepare            # packs the framework libraries into vendor/ (see
 docker compose up -d --build   # db (postgres:19) → api (Nest) → web (nginx with the SPA)
 ```
 
-Open <http://localhost:8080/>. On first start the API creates the schema and loads the seed (~1.2 s); changes are kept
+Open <http://localhost:8080/>. On first start the API creates the schema and loads the seed (~2 s); changes are kept
 in the `petshop_pgdata` volume (they survive `docker compose down`; `down -v` erases them). `pnpm docker:up` does both
 steps.
 
 > **Schema changes.** The schema is created once per volume (migration 1). After a change to the tables (such as the
-> rename of the tables to English), recreate the volume: `docker compose down -v && docker compose up -d --build`.
+> rename of the tables to English, or the lists moved to child tables), recreate the volume:
+> `docker compose down -v && docker compose up -d --build`. A database with the lists still in `jsonb` stops the API at
+> startup with that instruction.
 > The in-browser demo regenerates on its own when the seed version changes; any other PostgreSQL database created
 > with the old schema must be dropped and recreated by hand.
 
@@ -103,18 +105,21 @@ sources/
     api/                 petshop-shared-api — the action-based REST API: one class per route (client and server
                          base), types and errors of each subject, HttpClient
   backend/
-    domain/              petshop-backend-domain — the data, without HTTP: data context, persistent entities,
-                         translation columns, criteria and repositories (interfaces), PetshopBackend, and the
-                         business rules and reference data that are not actions; one folder per
-                         subject (customer/, visit/...: criteria, repository and rules together)
+    domain/              petshop-backend-domain — the data, without HTTP: data context, the beans (entities with
+                         their relations), criteria (with the projection) and repositories (the framework's
+                         interfaces), translation columns, PetshopBackend, and the business rules and reference
+                         data that are not actions; one folder per subject (customer/, visit/...: bean, criteria,
+                         repository and rules together). See docs/plan-repositories.md
     seed/                petshop-backend-seed — the demo data: deterministic generation of the whole database
                          from a seed and an anchor date, and its vocabulary (CEP directory, brands, coat colors)
     resources/           petshop-backend-resources — the server: the Resources (one per action), server session,
                          neutral router (Request → Response), validation, API messages (en/pt/it), SVG images
-    memory/              petshop-backend-memory — in-memory repositories (wdc-framework-memory), journal (interface
-                         and in-memory version), the ready API on top of them
-    sql/                 petshop-backend-sql — PostgreSQL schema (migrations), typed tables and repositories on
-                         wdc-framework-sql, seed loading, backend on wdc-framework-persistence
+    memory/              petshop-backend-memory — in-memory repositories (wdc-framework-memory: MemoryRepositoryBase,
+                         one XxxRepositoryImpl per entity with its static QUERY), the tables and child tables,
+                         journal (interface and in-memory version), the ready API on top of them
+    sql/                 petshop-backend-sql — PostgreSQL schema (migrations, child tables), typed tables and
+                         repositories on wdc-framework-sql (SqlRepositoryBase, one XxxRepositoryImpl per entity
+                         with its static QUERY), seed loading, backend on wdc-framework-persistence
     worker/              petshop-backend-worker — the service worker of the self-contained distribution (journal in
                          IndexedDB)
     nest/                petshop-backend-nest — NestJS application on SQL: one controller per subject (the same

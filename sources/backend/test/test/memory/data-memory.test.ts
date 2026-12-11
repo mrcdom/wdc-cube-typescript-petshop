@@ -13,12 +13,12 @@ describe('in-memory journal', () => {
     const before = (await repo.units.fetchById(1))!;
     await expect(
       repo.transactions.required(async () => {
-        await repo.units.save({ ...before, name: 'Changed' });
+        await repo.units.update({ ...before, name: 'Changed' }, before);
         throw new Error('failed midway');
       }),
     ).rejects.toThrow('failed midway');
     expect((await journal.size()).changes).toBe(0);
-    await repo.transactions.required(() => repo.units.save({ ...before, name: 'Committed' }));
+    await repo.transactions.required(() => repo.units.update({ ...before, name: 'Committed' }, before));
     const { changes } = await journal.load();
     expect(changes).toEqual([{ collection: 'units', key: 1, value: expect.objectContaining({ name: 'Committed' }) }]);
   });

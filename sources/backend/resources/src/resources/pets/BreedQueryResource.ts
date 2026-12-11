@@ -4,11 +4,14 @@
  * `GET /breeds` on the server: the breeds (of the species, if requested) with the pet count.
  */
 import { BreedQuery } from 'petshop-shared-api';
-import { BreedCriteria, PetCriteria } from 'petshop-backend-domain';
+import { BreedCriteria, BreedRepository, fetchAll, PetCriteria } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { type ResourceDeps } from '../../rest/resource';
 import { queryText } from '../../rest/params';
 import { all } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class BreedQueryResource extends BreedQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -21,7 +24,15 @@ export class BreedQueryResource extends BreedQuery {
     const criteria = new BreedCriteria();
     if (speciesId) criteria.speciesId().eq(speciesId);
     return this.outcome({
-      breeds: await all(await repo.breeds.list(criteria), async (b) => ({ ...b, petCount: await repo.pets.count(new PetCriteria().breedId().eq(b.id)) })),
+      breeds: await all(await fetchAll(repo.breeds, criteria.withProjection({ ...BreedRepository.newProjection(), size: PV.str })), async (b) => ({
+        id: b.id!,
+        speciesId: b.species?.id ?? '',
+        group: b.group ?? '',
+        name: b.name ?? '',
+        // the typical size, as the record has it (not in the API's `Breed`, but the row has always carried it)
+        ...(b.size !== undefined && { size: b.size }),
+        petCount: await repo.pets.count(new PetCriteria().breedId().eq(b.id!)),
+      })),
     });
   }
 }

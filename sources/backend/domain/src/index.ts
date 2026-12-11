@@ -12,7 +12,8 @@
 export { LOCALES, type Locale } from './locale';
 export type { RepoContext } from './context';
 export * from './criteria';
-export type * from './repositories';
+export * from './beans';
+export * from './repositories';
 export {
   DEFAULT_CONFIG,
   type DemoConfig,
@@ -25,7 +26,7 @@ export {
 } from './petshop-repo';
 export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './schema';
 export { CHILD_LISTS, CHILD_TABLES, childRowsOf, listOf, type ChildList, type ChildRow } from './child_lists';
-export type { FileRecord } from './file_record/file_record';
+export type { StoredFile } from './file_record/stored_file';
 export type { PasswordRecord } from './password/password_record';
 export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './localized';
 

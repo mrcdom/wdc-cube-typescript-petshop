@@ -5,7 +5,7 @@
  */
 import { PetCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';
-import { petRow } from '../shared-data';
+import { petBeanOf, petRow } from '../shared-data';
 import { readPet } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';
 
@@ -16,7 +16,8 @@ export class PetCreateResource extends PetCreate {
 
   override async run(_session: ServerSession): Promise<PetCreate.Outcome> {
     const caller = { repo: this.deps.repo };
-    const fields = await readPet(caller, objectBody(this.body));
-    return this.outcome({ pet: await petRow(caller.repo, await caller.repo.pets.create(fields)) }, 201);
+    const pet = petBeanOf(await readPet(caller, objectBody(this.body)));
+    await caller.repo.pets.insert(pet);
+    return this.outcome({ pet: (await petRow(caller.repo, pet.id!))! }, 201);
   }
 }

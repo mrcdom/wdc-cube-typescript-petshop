@@ -2,9 +2,10 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { PetshopCriteria } from '../petshop_criteria';
+import type { Customer } from './customer';
 import { SituationCriterion } from './customer_situation_criterion';
 
-export class CustomerCriteria extends PetshopCriteria {
+export class CustomerCriteria extends PetshopCriteria<Customer> {
   /** Reference day (`YYYY-MM-DD`) of the situation, for the `situation` criterion and ordering. */
   situationDay?: string | undefined;
   readonly #customerId = this.comparable<number>('customerId');

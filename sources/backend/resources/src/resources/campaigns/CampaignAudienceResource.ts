@@ -7,7 +7,7 @@
 import { CampaignAudience } from 'petshop-shared-api';
 import { lenientBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { customerRow } from '../shared-data';
+import { customerRowsOf } from '../shared-data';
 import { audienceOf, findCampaign } from './campaign_mapping';
 
 export class CampaignAudienceResource extends CampaignAudience {
@@ -21,8 +21,7 @@ export class CampaignAudienceResource extends CampaignAudience {
     const body = lenientBody(this.body);
     const filter = typeof body['audienceFilter'] === 'string' ? body['audienceFilter'] : campaign.audienceFilter;
     const list = await audienceOf(repo, filter);
-    const today = repo.context.today();
-    const sample = await Promise.all(list.slice(0, 50).map((c) => customerRow(repo, c, today)));
+    const sample = await customerRowsOf(repo, list.slice(0, 50), repo.context.today());
     return this.outcome({ preview: { audienceFilter: filter, total: list.length, sample } });
   }
 }

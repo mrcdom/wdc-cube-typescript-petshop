@@ -18,6 +18,7 @@ import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, SERVICE_CATEGORIES, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
 import { int, oneOf, str } from '../../validate';
+import { unitById } from '../shared-data';
 
 // :: Visits
 
@@ -64,7 +65,7 @@ export async function checkSlot(
   start: string,
   ignoreId?: number,
 ): Promise<string> {
-  const unit = (await repo.units.fetchById(unitId))!;
+  const unit = (await unitById(repo, unitId))!;
   const profile = CATEGORY_PROFILE[services[0]!.category];
   if (professional.profile !== profile && !(profile === 'receptionist' && professional.profile === 'manager')) {
     throw fail(ScheduleErrors.NotProvided, 'schedule.notProvided', { professional: professional.name, service: services[0]!.name.toLowerCase() });

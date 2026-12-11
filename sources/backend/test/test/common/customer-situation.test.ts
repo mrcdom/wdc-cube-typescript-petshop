@@ -6,8 +6,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CustomerRow, Page } from 'petshop-shared-api';
-import { CustomerCriteria, PetCriteria, text, type PetshopRepo } from 'petshop-backend-domain';
+import { CustomerCriteria, dates, fetchAll, PetCriteria, SaleCriteria, situationFrom, text, VisitCriteria, type PetshopRepo } from 'petshop-backend-domain';
 import { sharedData } from 'petshop-backend-resources';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+const PV = ProjectionValues.INSTANCE;
 import { backendOn, newStore, TODAY } from '../support/backends';
 import { signedIn, testApi } from '../support/helpers';
 
@@ -42,8 +45,31 @@ async function open() {
 }
 
 /** The reference rows: everyone's situation computed in the service. */
+/**
+ * The reference rows, computed here from the raw data (the situation rule over every visit and paid sale, the pet
+ * count over every pet), independently of the repositories' situation and pet count.
+ */
 async function reference(repo: PetshopRepo): Promise<CustomerRow[]> {
-  return sharedData.customerRows(repo, await repo.customers.list(new CustomerCriteria()), TODAY);
+  const projection = { ...sharedData.customerRecordProjection(), unit: { id: PV.i64, name: PV.str } };
+  const customers = await fetchAll(repo.customers, new CustomerCriteria().withProjection(projection));
+  const pets = await fetchAll(repo.pets, new PetCriteria().withProjection({ id: PV.i64, customer: { id: PV.i64 } }));
+  const owner = new Map(pets.map((p) => [p.id!, p.customer!.id!]));
+  const todayDay = dates.dayNumber(TODAY);
+  const last = new Map<number, number>();
+  const touch = (customerId: number | undefined | null, at: string) => {
+    const day = dates.dayNumber(at);
+    if (customerId != null && day <= todayDay && day > (last.get(customerId) ?? -Infinity)) last.set(customerId, day);
+  };
+  for (const v of await repo.visits.list(new VisitCriteria())) if (v.status !== 'cancelled') touch(owner.get(v.petId), v.start);
+  for (const s of await repo.sales.list(new SaleCriteria().status().eq('paid'))) touch(s.customerId, s.at);
+  const petCount = new Map<number, number>();
+  for (const customerId of owner.values()) petCount.set(customerId, (petCount.get(customerId) ?? 0) + 1);
+  return customers.map((c) => ({
+    ...sharedData.customerOf(c),
+    petCount: petCount.get(c.id!) ?? 0,
+    situation: situationFrom(c.balance!, last.get(c.id!), todayDay, dates.dayNumber(c.createdAt!)),
+    unitName: c.unit?.name ?? '',
+  }));
 }
 
 describe('customer situation in the repository', () => {
@@ -55,13 +81,13 @@ describe('customer situation in the repository', () => {
       expect(expected.length, situation).toBeGreaterThan(5);
       const criteria = new CustomerCriteria().on(TODAY).situation().eq(situation);
       expect(
-        (await repo.customers.list(criteria)).map((c) => c.id),
+        (await fetchAll(repo.customers, criteria)).map((c) => c.id),
         situation,
       ).toEqual(expected);
       expect(await repo.customers.count(criteria)).toBe(expected.length);
     }
     const some = rows.slice(0, 300).map((r) => r.id);
-    const notActive = await repo.customers.list(new CustomerCriteria().on(TODAY).customerId().in(some).situation().ne('active').unitId().eq(2));
+    const notActive = await fetchAll(repo.customers, new CustomerCriteria().on(TODAY).customerId().in(some).situation().ne('active').unitId().eq(2));
     expect(notActive.map((c) => c.id)).toEqual(rows.filter((r) => some.includes(r.id) && r.situation !== 'active' && r.unitId === 2).map((r) => r.id));
   });
 
@@ -71,7 +97,7 @@ describe('customer situation in the repository', () => {
     for (const sort of ['situation:asc', 'situation:desc,balance:asc', 'balance:desc,situation:asc', 'createdAt:desc', 'id:desc']) {
       const criteria = new CustomerCriteria().on(TODAY).withOrderBy(sort);
       expect(
-        (await repo.customers.list(criteria)).map((c) => c.id),
+        (await fetchAll(repo.customers, criteria)).map((c) => c.id),
         sort,
       ).toEqual(sorted(rows, sort).map((r) => r.id));
       expect(
@@ -83,21 +109,21 @@ describe('customer situation in the repository', () => {
           .map((r) => r.id),
       );
     }
-    await expect(repo.customers.list(new CustomerCriteria().withOrderBy('situation:asc'))).rejects.toThrow(/reference day/);
-    await expect(repo.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/unknown order/);
+    await expect(repo.customers.fetch(new CustomerCriteria().withOrderBy('situation:asc'), 0, 10)).rejects.toThrow(/reference day/);
+    await expect(repo.customers.fetch(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'), 0, 10)).rejects.toThrow(/unknown order/);
   });
 
   it('the situation follows the writes (a visit today makes the customer active)', async () => {
     const { repo } = await open();
-    const inactive = (await repo.customers.list(new CustomerCriteria().on(TODAY).situation().eq('inactive').unitId().eq(1)))[0]!;
-    const [pet] = await repo.pets.list(new PetCriteria().customerId().eq(inactive.id));
+    const inactive = (await repo.customers.fetch(new CustomerCriteria().on(TODAY).situation().eq('inactive').unitId().eq(1), 0, 1))[0]!;
+    const [pet] = await repo.pets.fetch(new PetCriteria().customerId().eq(inactive.id!), 0, 1);
     if (!pet) throw new Error('inactive customer without a pet in the seed');
-    const active = () => repo.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id).situation().eq('active'));
+    const active = () => repo.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id!).situation().eq('active'));
     expect(await active()).toBe(0);
     await repo.transactions.required(async () => {
       await repo.visits.create({
         unitId: 1,
-        petId: pet.id,
+        petId: pet.id!,
         serviceIds: [1],
         professionalId: 1,
         start: `${TODAY}T09:00`,

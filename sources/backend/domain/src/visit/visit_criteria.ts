@@ -3,8 +3,9 @@
  */
 import type { VisitStatus } from 'petshop-shared-api';
 import { PetshopCriteria } from '../petshop_criteria';
+import type { Visit } from './visit';
 
-export class VisitCriteria extends PetshopCriteria {
+export class VisitCriteria extends PetshopCriteria<Visit> {
   readonly #visitId = this.comparable<number>('visitId');
   readonly #unitId = this.comparable<number>('unitId');
   readonly #petId = this.comparable<number>('petId');

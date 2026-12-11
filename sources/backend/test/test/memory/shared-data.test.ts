@@ -20,18 +20,18 @@ describe('memo', () => {
     const repo = seeded()('pt-BR');
     let runs = 0;
     const compute = async () => ++runs;
-    expect(await neo.memo(repo, 'k', [repo.pets], compute)).toBe(1);
-    expect(await neo.memo(repo, 'k', [repo.pets], compute)).toBe(1);
-    const pet = (await repo.pets.fetchById(1))!;
-    await repo.pets.save({ ...pet, name: 'Other' });
-    expect(await neo.memo(repo, 'k', [repo.pets], compute)).toBe(2);
+    expect(await neo.memo(repo, 'k', [repo.products], compute)).toBe(1);
+    expect(await neo.memo(repo, 'k', [repo.products], compute)).toBe(1);
+    const product = (await repo.products.fetchById(1))!;
+    await repo.products.save({ ...product, name: 'Other' });
+    expect(await neo.memo(repo, 'k', [repo.products], compute)).toBe(2);
   });
 
   it('simultaneous calls await the same computation', async () => {
     const repo = seeded()('pt-BR');
     let runs = 0;
     const compute = async () => (await Promise.resolve(), ++runs);
-    const all = await Promise.all([1, 2, 3, 4].map(() => neo.memo(repo, 'p', [repo.pets], compute)));
+    const all = await Promise.all([1, 2, 3, 4].map(() => neo.memo(repo, 'p', [repo.products], compute)));
     expect(all).toEqual([1, 1, 1, 1]);
     expect(runs).toBe(1);
   });
@@ -43,8 +43,8 @@ describe('memo', () => {
       if (++runs === 1) throw new Error('failed');
       return runs;
     };
-    await expect(neo.memo(repo, 'f', [repo.pets], compute)).rejects.toThrow('failed');
-    expect(await neo.memo(repo, 'f', [repo.pets], compute)).toBe(2);
+    await expect(neo.memo(repo, 'f', [repo.products], compute)).rejects.toThrow('failed');
+    expect(await neo.memo(repo, 'f', [repo.products], compute)).toBe(2);
   });
 
   it('without version() (as in SQL), keeps only during the request', async () => {
@@ -53,9 +53,9 @@ describe('memo', () => {
     let runs = 0;
     const compute = async () => ++runs;
     const unversioned = {};
-    await neo.memo(repo, 'k', [repo.pets, unversioned], compute);
-    expect(await neo.memo(repo, 'k', [repo.pets, unversioned], compute)).toBe(1);
+    await neo.memo(repo, 'k', [repo.products, unversioned], compute);
+    expect(await neo.memo(repo, 'k', [repo.products, unversioned], compute)).toBe(1);
     // another request (other data): recomputes
-    expect(await neo.memo(open('pt-BR'), 'k', [repo.pets, unversioned], compute)).toBe(2);
+    expect(await neo.memo(open('pt-BR'), 'k', [repo.products, unversioned], compute)).toBe(2);
   });
 });

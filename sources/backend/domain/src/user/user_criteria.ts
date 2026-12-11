@@ -3,8 +3,9 @@
  */
 import type { Profile } from 'petshop-shared-api';
 import { PetshopCriteria } from '../petshop_criteria';
+import type { User } from './user';
 
-export class UserCriteria extends PetshopCriteria {
+export class UserCriteria extends PetshopCriteria<User> {
   readonly #userId = this.comparable<number>('userId');
   readonly #login = this.text('login');
   readonly #profile = this.comparable<Profile>('profile');

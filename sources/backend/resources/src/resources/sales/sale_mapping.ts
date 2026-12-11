@@ -15,6 +15,9 @@ import { assertUnit, queryChoice, queryDate, queryId, queryText, type Caller, ty
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { int, objects, oneOf } from '../../validate';
 import { itemName, saleRow, saleRows } from '../shared-data';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+const PV = ProjectionValues.INSTANCE;
 
 export { SALE_PERIODS };
 
@@ -68,7 +71,8 @@ export async function saleDetail(caller: Caller, sale: Sale): Promise<SaleDetail
 /** The customer from the body (`customerId`): `null` without a customer; nonexistent, 422. */
 export async function readCustomerId(caller: Caller, body: Record<string, unknown>): Promise<number | null> {
   const customerId = body['customerId'] === undefined || body['customerId'] === null ? null : int(body, 'customerId', { label: 'buyer' });
-  if (customerId !== null && !(await caller.repo.customers.fetchById(customerId))) throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
+  if (customerId !== null && !(await caller.repo.customers.fetchById(customerId, { id: PV.i64 })))
+    throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
   return customerId;
 }
 

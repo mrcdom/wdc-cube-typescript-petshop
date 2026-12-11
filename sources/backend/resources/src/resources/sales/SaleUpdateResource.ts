@@ -10,6 +10,10 @@ import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource
 import type { ServerSession } from '../../rest/server-session';
 import { oneOf } from '../../validate';
 import { findSale, readCustomerId, readItems, saleDetail } from './sale_mapping';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+/** The customer's balance: what cancelling an on-account payment reads and writes. */
+const BALANCE = { id: ProjectionValues.INSTANCE.i64, balance: ProjectionValues.INSTANCE.i32 };
 
 export class SaleUpdateResource extends SaleUpdate {
   constructor(private readonly deps: ResourceDeps) {
@@ -32,8 +36,8 @@ export class SaleUpdateResource extends SaleUpdate {
           if (level) await repo.stock.save({ ...level, quantity: level.quantity + item.quantity });
         }
         const onAccount = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
-        const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId) : null;
-        if (onAccount && customer) await repo.customers.save({ ...customer, balance: customer.balance + onAccount });
+        const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId, BALANCE) : null;
+        if (onAccount && customer) await repo.customers.update({ id: customer.id, balance: customer.balance! + onAccount }, customer, BALANCE);
       }
       return this.outcome({ sale: await saleDetail(caller, await repo.sales.save({ ...sale, status: 'cancelled' })) });
     }

@@ -11,7 +11,7 @@ import { pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import type { Caller } from '../../rest/params';
 import { escapeXml } from 'petshop-backend-domain/util/text';
-import { itemName, saleRow } from '../shared-data';
+import { itemName, saleRow, unitById } from '../shared-data';
 import { findSale } from './sale_mapping';
 
 const HTML = 'text/html';
@@ -40,7 +40,7 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
 async function receiptHtml(caller: Caller, i18n: Translator, sale: Sale): Promise<string> {
   const { repo } = caller;
   const formatMoney = (cents: number) => i18n.money(cents);
-  const unit = (await repo.units.fetchById(sale.unitId))!;
+  const unit = (await unitById(repo, sale.unitId))!;
   const row = await saleRow(repo, sale);
   const names: string[] = [];
   for (const i of sale.items) names.push(await itemName(repo, i));

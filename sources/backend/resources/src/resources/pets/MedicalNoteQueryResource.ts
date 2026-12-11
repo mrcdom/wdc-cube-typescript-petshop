@@ -1,13 +1,15 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id/medical-notes` on the server: the notes with the author's name, most recent first.
+ * `GET /pets/:id/medical-notes` on the server: the notes with the author's name, most recent first (one query: the
+ * author's name is a field of the projection).
  */
 import { MedicalNoteQuery } from 'petshop-shared-api';
-import { MedicalNoteCriteria } from 'petshop-backend-domain';
+import { fetchAll, MedicalNoteCriteria, MedicalNoteOrderBy } from 'petshop-backend-domain';
 import { pathId, type ResourceDeps } from '../../rest/resource';
-import { userName } from '../shared-data';
-import { all, findPet } from './pet_mapping';
+import { medicalNoteOf, medicalNoteProjection } from './medical_note_mapping';
+import { findPet } from './pet_mapping';
+import { ProjectionValues } from 'wdc-framework-domain';
 import type { ServerSession } from '../../rest/server-session';
 
 export class MedicalNoteQueryResource extends MedicalNoteQuery {
@@ -17,14 +19,9 @@ export class MedicalNoteQueryResource extends MedicalNoteQuery {
 
   override async run(_session: ServerSession): Promise<MedicalNoteQuery.Outcome> {
     const caller = { repo: this.deps.repo };
-    const { repo } = caller;
-    const pet = await findPet(caller, pathId(this.pathParams['id']));
-    const notes = await repo.medicalNotes.list(new MedicalNoteCriteria().petId().eq(pet.id));
-    return this.outcome({
-      notes: await all(
-        notes.sort((a, b) => b.date.localeCompare(a.date)),
-        async (n) => ({ ...n, vetName: await userName(repo, n.vetId) }),
-      ),
-    });
+    const pet = await findPet(caller, pathId(this.pathParams['id']), { id: ProjectionValues.INSTANCE.i64 });
+    const criteria = new MedicalNoteCriteria().petId().eq(pet.id!).withOrderBy(MedicalNoteOrderBy.MOST_RECENT_FIRST);
+    const notes = await fetchAll(caller.repo.medicalNotes, criteria.withProjection(medicalNoteProjection()));
+    return this.outcome({ notes: notes.map((n) => ({ ...medicalNoteOf(n), vetName: n.vet?.name ?? '' })) });
   }
 }

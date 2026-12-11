@@ -1,8 +1,39 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import type { PurchaseOrder } from 'petshop-shared-api';
-import type { PurchaseOrderCriteria } from './purchase_order_criteria';
-import type { SequencedRepository } from '../sequenced_repository';
+import { ProjectionValues, type Repository } from 'wdc-framework-domain';
+import { fetchByKey } from '../repository_defaults';
+import type { PurchaseOrder } from './purchase_order';
+import { PurchaseOrderCriteria } from './purchase_order_criteria';
 
-export type PurchaseOrderRepository = SequencedRepository<PurchaseOrder, PurchaseOrderCriteria>;
+const PV = ProjectionValues.INSTANCE;
+
+/**
+ * The PurchaseOrder repository: the framework's `Repository` over the `PurchaseOrder` bean (wdc-framework-domain).
+ *
+ * Rules of every repository of the pet shop (the framework's contract, wdc-framework-domain `Repository`):
+ *
+ * - `fetch` follows the `RowCap` (without `limit`, more than 1000 rows is an error); `fetchAll` (repository_defaults)
+ *   pages it for the services that must scan a collection.
+ * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
+ *   foreign keys (`{ id }`), no lists.
+ * - Without `orderBy`, by key.
+ *
+ * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
+ * settles the shape the subject converts to.
+ */
+export interface PurchaseOrderRepository extends Repository<PurchaseOrder, PurchaseOrderCriteria, number> {}
+
+/** The defaults of `PurchaseOrderRepository` (the Java interface's default methods): the implementations delegate to them. */
+export const PurchaseOrderRepository = {
+  /** The scalar fields and the foreign keys. */
+  newProjection(): PurchaseOrder {
+    return { id: PV.i64, supplier: { id: PV.i64 }, unit: { id: PV.i64 }, status: 'draft', items: [], createdAt: PV.str };
+  },
+
+  /** By key, with the projection (`null`: `newProjection()`); `null` when there is no row. */
+  fetchById(repository: PurchaseOrderRepository, id: number | null | undefined, projection?: PurchaseOrder | null): Promise<PurchaseOrder | null> {
+    if (id == null) return Promise.resolve(null);
+    return fetchByKey(repository, new PurchaseOrderCriteria().orderId().eq(id), projection);
+  },
+} as const;

@@ -10,12 +10,13 @@ import { invalid } from '../../http';
 import type { Caller } from '../../rest/params';
 import { ints, isoDate, str } from '../../validate';
 import { fail } from '../../rest/resource';
+import { unitById } from '../shared-data';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** The unit; otherwise, 404. */
 export async function findUnit(caller: Caller, id: number): Promise<Unit> {
-  const unit = await caller.repo.units.fetchById(id);
+  const unit = await unitById(caller.repo, id);
   if (!unit) throw fail(UnitErrors.UnitNotFound, 'notFound.unit');
   return unit;
 }

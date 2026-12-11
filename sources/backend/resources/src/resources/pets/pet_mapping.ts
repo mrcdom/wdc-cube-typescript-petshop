@@ -5,18 +5,22 @@
  * finding the pet (404), reading the record fields (422 with the usual messages), a customer's pets, the offspring,
  * the vaccines and the deletion with what goes along. What belongs to a single action stays in its Resource.
  */
-import { PetErrors, SIZES, type Pet } from 'petshop-shared-api';
-import { MedicalNoteCriteria, PetCriteria, VaccineCriteria } from 'petshop-backend-domain';
+import { PetErrors, SIZES, type Pet, type Vaccine as VaccineDto } from 'petshop-shared-api';
+import { fetchAll, MedicalNoteCriteria, PetCriteria, VaccineCriteria, VaccineOrderBy, type Pet as PetBean, type Vaccine } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { badRequest, invalid } from '../../http';
 import type { Caller } from '../../rest/params';
 import { BAD_JSON, fail } from '../../rest/resource';
 import { bool, int, ints, isoDate, oneOf, str } from '../../validate';
+import { petRecordProjection } from '../shared-data';
 
 type Repo = Pick<Caller, 'repo'>;
 
-/** The pet; otherwise, 404. */
-export async function findPet(caller: Repo, id: number): Promise<Pet> {
-  const pet = await caller.repo.pets.fetchById(id);
+const PV = ProjectionValues.INSTANCE;
+
+/** The pet, with the projection (default: the API record's fields); otherwise, 404. */
+export async function findPet(caller: Repo, id: number, projection: PetBean = petRecordProjection()): Promise<PetBean> {
+  const pet = await caller.repo.pets.fetchById(id, projection);
   if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
   return pet;
 }
@@ -35,29 +39,46 @@ export async function all<T, R>(items: readonly T[], f: (item: T) => Promise<R>)
   return out;
 }
 
-/** The pet's offspring (it is the father or the mother), in table order. */
-export const childrenOf = (caller: Repo, petId: number) =>
-  caller.repo.pets.list(new PetCriteria().withAnyOf(new PetCriteria().fatherId().eq(petId), new PetCriteria().motherId().eq(petId)));
+/** The offspring of a pet (it is the father or the mother), in table order, with the projection (default: the keys). */
+export const childrenOf = (caller: Repo, petId: number, projection: PetBean = { id: PV.i64, father: { id: PV.i64 }, mother: { id: PV.i64 } }) =>
+  fetchAll(
+    caller.repo.pets,
+    new PetCriteria().withAnyOf(new PetCriteria().fatherId().eq(petId), new PetCriteria().motherId().eq(petId)).withProjection(projection),
+  );
 
-/** The customer's pets. */
-export const petsOf = (caller: Repo, customerId: number) => caller.repo.pets.list(new PetCriteria().customerId().eq(customerId));
+/** The ids of the customer's pets, in table order. */
+export const petIdsOf = async (caller: Repo, customerId: number): Promise<number[]> =>
+  (await fetchAll(caller.repo.pets, new PetCriteria().customerId().eq(customerId).withProjection({ id: PV.i64 }))).map((p) => p.id!);
 
-/** The pet's vaccines, most recent first. */
-export const vaccinesOf = async (caller: Repo, petId: number) =>
-  (await caller.repo.vaccines.list(new VaccineCriteria().petId().eq(petId))).sort((a, b) => b.date.localeCompare(a.date));
+/** The vaccine of the API from a bean. */
+export function vaccineOf(vaccine: Vaccine): VaccineDto {
+  return {
+    id: vaccine.id!,
+    petId: vaccine.pet?.id ?? 0,
+    name: vaccine.name ?? '',
+    date: vaccine.date ?? '',
+    batch: vaccine.batch ?? '',
+    next: vaccine.next ?? null,
+  };
+}
 
-/** Deletes the pet with its vaccines and medical notes; the offspring lose their father or mother. */
-export async function removePet(caller: Repo, pet: Pet): Promise<void> {
-  await caller.repo.vaccines.delete(new VaccineCriteria().petId().eq(pet.id));
-  await caller.repo.medicalNotes.delete(new MedicalNoteCriteria().petId().eq(pet.id));
-  for (const child of await childrenOf(caller, pet.id)) {
-    await caller.repo.pets.save({
-      ...child,
-      fatherId: child.fatherId === pet.id ? null : child.fatherId,
-      motherId: child.motherId === pet.id ? null : child.motherId,
-    });
+/** The pet's vaccines, most recent first (the repository's ordering). */
+export const vaccinesOf = async (caller: Repo, petId: number): Promise<VaccineDto[]> =>
+  (await fetchAll(caller.repo.vaccines, new VaccineCriteria().petId().eq(petId).withOrderBy(VaccineOrderBy.MOST_RECENT_FIRST))).map(vaccineOf);
+
+/** Deletes the pet with its vaccines and medical notes (the weighings and photos go with it); the offspring lose their father or mother. */
+export async function removePet(caller: Repo, petId: number): Promise<void> {
+  const { repo } = caller;
+  await repo.vaccines.delete(new VaccineCriteria().petId().eq(petId));
+  await repo.medicalNotes.delete(new MedicalNoteCriteria().petId().eq(petId));
+  const parents: PetBean = { father: { id: PV.i64 }, mother: { id: PV.i64 } };
+  for (const child of await childrenOf(caller, petId)) {
+    const unlinked: PetBean = { id: child.id };
+    unlinked.father = child.father?.id === petId ? {} : child.father;
+    unlinked.mother = child.mother?.id === petId ? {} : child.mother;
+    await repo.pets.update(unlinked, child, parents);
   }
-  await caller.repo.pets.delete(new PetCriteria().petId().eq(pet.id));
+  await repo.pets.delete(new PetCriteria().petId().eq(petId));
 }
 
 async function readParent(
@@ -70,26 +91,28 @@ async function readParent(
   if (body[field] === undefined) return current?.[field] ?? null;
   if (body[field] === null) return null;
   const id = int(body, field, { label: field === 'fatherId' ? 'father' : 'mother' });
-  const parent = await caller.repo.pets.fetchById(id);
+  const parent = await caller.repo.pets.fetchById(id, { id: PV.i64, species: { id: PV.str }, sex: 'M' });
   const sex = field === 'fatherId' ? 'M' : 'F';
-  if (!parent || parent.id === current?.id || parent.speciesId !== speciesId || parent.sex !== sex) {
+  if (!parent || parent.id === current?.id || parent.species?.id !== speciesId || parent.sex !== sex) {
     throw invalid('customers.parentInvalid', { parent: field === 'fatherId' ? 'father' : 'mother', sex });
   }
   return id;
 }
 
-/** Validates the pet fields; with `current`, absent ones stay as they are. */
+/** Validates the pet fields (the API record); with `current`, absent ones stay as they are. */
 export async function readPet(caller: Repo, body: Record<string, unknown>, current?: Pet): Promise<Omit<Pet, 'id'>> {
   const { repo: data } = caller;
   const partial = current !== undefined;
   const customerId = int(body, 'customerId', { label: 'customer', required: !partial }) ?? current!.customerId;
-  if (!(await data.customers.fetchById(customerId))) throw invalid('customers.customerMissing');
+  if (!(await data.customers.fetchById(customerId, { id: PV.i64 }))) throw invalid('customers.customerMissing');
   const name = str(body, 'name', { label: 'name', max: 40, required: !partial }) ?? current!.name;
   const speciesId = str(body, 'speciesId', { label: 'species', required: !partial }) ?? current!.speciesId;
-  if (!(await data.species.fetchById(speciesId))) throw invalid('customers.speciesMissing');
+  if (!(await data.species.fetchById(speciesId, { id: PV.str }))) throw invalid('customers.speciesMissing');
   let breedId = current?.breedId ?? null;
   if (body['breedId'] !== undefined) breedId = body['breedId'] === null ? null : int(body, 'breedId', { label: 'breed' });
-  if (breedId !== null && (await data.breeds.fetchById(breedId))?.speciesId !== speciesId) throw invalid('customers.breedSpecies');
+  if (breedId !== null && (await data.breeds.fetchById(breedId, { id: PV.i64, species: { id: PV.str } }))?.species?.id !== speciesId) {
+    throw invalid('customers.breedSpecies');
+  }
   const size = oneOf(body, 'size', SIZES, { label: 'size', required: !partial }) ?? current!.size;
   const sex = oneOf(body, 'sex', ['M', 'F'] as const, { label: 'sex', required: !partial }) ?? current!.sex;
   const coat = str(body, 'coat', { label: 'coat', required: false, max: 40 }) ?? current?.coat ?? '';

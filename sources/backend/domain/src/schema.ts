@@ -27,7 +27,7 @@ import type {
   Visit,
   VisitEvent,
 } from 'petshop-shared-api';
-import type { FileRecord } from './file_record/file_record';
+import type { StoredFile } from './file_record/stored_file';
 import type { WithTranslations } from './localized';
 import type { PasswordRecord } from './password/password_record';
 
@@ -53,7 +53,7 @@ export interface Collections {
   sales: Sale;
   cash_registers: Omit<CashRegister, 'movements'> & { movements: WithTranslations<CashRegister['movements'][number], 'note'>[] };
   campaigns: WithTranslations<Campaign, 'title' | 'html'>;
-  files: FileRecord;
+  files: StoredFile;
 }
 
 /** Collection name. */

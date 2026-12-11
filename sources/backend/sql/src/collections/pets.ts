@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The mapping of the `pets` collection: the record fields and the criteria.
+ * The mapping of the `pets` collection: the record fields (the seed loading's layout).
  */
 import type { CollectionDef } from './collection-def';
 
@@ -25,14 +25,6 @@ export const pets: CollectionDef = {
     'allergies:text',
   ],
   children: { weights: ['date:date', 'grams:int'], photoIds: ['fileId:ref'] },
-  criteria: {
-    petId: 'id',
-    customerId: 'customerId',
-    speciesId: 'speciesId',
-    breedId: 'breedId',
-    name: 'name',
-    size: 'size',
-    fatherId: 'fatherId',
-    motherId: 'motherId',
-  },
+  // converted (XxxRepositoryImpl): the layout only feeds the seed loading
+  criteria: {},
 };

@@ -1,9 +1,38 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import type { Species } from 'petshop-shared-api';
-import type { PetshopRepository } from '../petshop_repository';
-import type { SpeciesCriteria } from './species_criteria';
+import { ProjectionValues, type Repository } from 'wdc-framework-domain';
+import { fetchByKey } from '../repository_defaults';
+import type { Species } from './species';
+import { SpeciesCriteria } from './species_criteria';
 
-/** Species: text key (`dog`, `cat`...). */
-export type SpeciesRepository = PetshopRepository<Species, SpeciesCriteria, string>;
+const PV = ProjectionValues.INSTANCE;
+
+/**
+ * The Species repository: the framework's `Repository` over the `Species` bean (wdc-framework-domain).
+ *
+ * Rules of every repository of the pet shop (the framework's contract, wdc-framework-domain `Repository`):
+ *
+ * - `fetch` follows the `RowCap` (without `limit`, more than 1000 rows is an error); `fetchAll` (repository_defaults)
+ *   pages it for the services that must scan a collection.
+ * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
+ *   foreign keys (`{ id }`), no lists.
+ * - Without `orderBy`, by key.
+ * - Text key; without `orderBy`, insertion order (the `pos` column in SQL).
+ * - `insert` writes the name in the context's language and in the default; `delete` requires the `speciesId` criterion.
+ */
+export interface SpeciesRepository extends Repository<Species, SpeciesCriteria, string> {}
+
+/** The defaults of `SpeciesRepository` (the Java interface's default methods): the implementations delegate to them. */
+export const SpeciesRepository = {
+  /** The scalar fields and the foreign keys. */
+  newProjection(): Species {
+    return { id: PV.str, name: PV.str };
+  },
+
+  /** By key, with the projection (`null`: `newProjection()`); `null` when there is no row. */
+  fetchById(repository: SpeciesRepository, id: string | null | undefined, projection?: Species | null): Promise<Species | null> {
+    if (id == null) return Promise.resolve(null);
+    return fetchByKey(repository, new SpeciesCriteria().speciesId().eq(id), projection);
+  },
+} as const;

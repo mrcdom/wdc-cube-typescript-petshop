@@ -5,7 +5,9 @@
  */
 import { Translator } from '../../i18n/i18n';
 import type { Sale, SaleSummary } from 'petshop-shared-api';
-import { CustomerCriteria, UnitCriteria, UserCriteria } from 'petshop-backend-domain';
+import { UserCriteria } from 'petshop-backend-domain';
+import { customerNames } from './customer_rows';
+import { unitById, unitsById } from './unit_rows';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { userName } from './user_name';
 
@@ -15,8 +17,8 @@ export async function saleRow(repo: PetshopRepo, sale: Sale): Promise<SaleSummar
   return {
     ...rest,
     sellerName: await userName(repo, sale.sellerId),
-    customerName: sale.customerId ? ((await repo.customers.fetchById(sale.customerId))?.name ?? '') : '',
-    unitName: (await repo.units.fetchById(sale.unitId))?.name ?? '',
+    customerName: sale.customerId ? ((await customerNames(repo, [sale.customerId])).get(sale.customerId) ?? '') : '',
+    unitName: (await unitById(repo, sale.unitId))?.name ?? '',
     itemCount: items.reduce((s, i) => s + i.quantity, 0),
     methods: [...new Set(sale.payments.map((p) => p.method))],
   };
@@ -29,16 +31,9 @@ export async function saleRow(repo: PetshopRepo, sale: Sale): Promise<SaleSummar
 export async function saleRows(repo: PetshopRepo, sales: readonly Sale[]): Promise<SaleSummary[]> {
   if (sales.length === 0) return [];
   const customerIds = [...new Set(sales.flatMap((s) => (s.customerId ? [s.customerId] : [])))];
-  const [users, units, customers] = await Promise.all([
-    repo.users.list(new UserCriteria()),
-    repo.units.list(new UnitCriteria()),
-    customerIds.length <= 20
-      ? Promise.all(customerIds.map((id) => repo.customers.fetchById(id))).then((list) => list.filter((c) => c !== null))
-      : repo.customers.list(new CustomerCriteria()),
-  ]);
+  const [users, units, customerName] = await Promise.all([repo.users.list(new UserCriteria()), unitsById(repo), customerNames(repo, customerIds)]);
   const userName = new Map(users.map((u) => [u.id, u.name]));
-  const unitName = new Map(units.map((u) => [u.id, u.name]));
-  const customerName = new Map(customers.map((c) => [c.id, c.name]));
+  const unitName = new Map([...units.values()].map((u) => [u.id, u.name]));
   return sales.map((sale) => {
     const { items, ...rest } = sale;
     return {

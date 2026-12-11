@@ -1,18 +1,18 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The typed tables (wdc-framework-sql): one per `petshop-backend-domain` collection (`schema.ts`), with one column
- * per field of the stored record. The schema itself (types, keys, indexes) is in the migrations (`migrations.ts`);
- * here lives the field ↔ column mapping that the repositories and the seed loading use, and the mapping of the
- * criteria (`XxxCriteria`) to the columns.
+ * The declared layout of every collection's table (and of its child tables), as the seed loading and the generic
+ * repository of the subjects not converted yet use it: one column per field of the stored record. The schema itself
+ * (types, keys, indexes) is in the migrations (`migrations.ts`); the converted subjects declare their typed tables
+ * (`EnCustomer`...) and mappings (`XxxRepositoryImpl.QUERY`) in their own folders.
  *
  * - Names: the table is the collection name (`customers`); the column is the field in snake_case (`referredBy` →
  *   `referred_by`).
  * - Types (`ColumnType`): numeric keys `bigint`; integers (money in cents, weights in grams) `integer`; `YYYY-MM-DD`
  *   dates in `date` and `YYYY-MM-DDTHH:MM` timestamps in `timestamp(0)`, read back in the same text (`to_char`);
- *   lists and nested objects in `jsonb`.
+ *   the lists of `CHILD_LISTS` in their child tables (type `child`); the other lists and nested objects in `jsonb`.
  * - Translatable texts (the core's `TRANSLATABLE`): the field's column (English) and the language ones (`name_pt`,
- *   `name_it`). In the items of `jsonb` lists (`events[].note`), the translations live inside the JSON.
+ *   `name_it`); in the items of a child list (`events[].note`), the child table's language columns.
  */
 import { COLLECTION_NAMES, type CollectionName } from 'petshop-backend-domain';
 import { COLLECTIONS } from './collections';

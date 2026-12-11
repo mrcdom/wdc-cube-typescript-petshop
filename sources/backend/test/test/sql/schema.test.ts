@@ -3,7 +3,8 @@
  * memory would store, and the demo counts the changes and restores.
  */
 import { describe, expect, it } from 'vitest';
-import { COLLECTION_NAMES, SpeciesCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import { COLLECTION_NAMES, fetchAll, SpeciesCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
+import { sharedData } from 'petshop-backend-resources';
 import { SQL_TYPE, SqlBackend, TABLES } from 'petshop-backend-sql';
 import { backendOn, newStore, SqlStore, TODAY } from '../support/backends';
 
@@ -47,7 +48,7 @@ describe('schema', () => {
     const { store, as, query } = await open();
     expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2]);
     const repo = as('pt-BR');
-    await repo.transactions.required(async () => repo.pets.save({ ...(await repo.pets.fetchById(1))!, name: 'Kept' }));
+    await repo.transactions.required(async () => repo.pets.update({ id: 1, name: 'Kept' }));
     const again = new SqlBackend({ pool: store.pool, today: () => '2027-01-01' });
     await again.ready();
     expect((await again.demo.state()).anchor).toBe(TODAY);
@@ -72,17 +73,22 @@ describe('translation columns', () => {
     ]);
   });
 
-  it('text produced by the API with the columns is saved as it came', async () => {
+  it('a new record writes the language column and the default; it goes to the end of the insertion order', async () => {
     const { as, query } = await open();
-    await as('pt-BR').transactions.required(() =>
-      as('pt-BR').species.save({ id: 'amphibian', name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' } as never),
-    );
-    expect(await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'amphibian'`)).toEqual([
-      { name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' },
-    ]);
-    expect((await as('pt-BR').species.fetchById('amphibian'))?.name).toBe('Anfíbio');
+    await as('pt-BR').transactions.required(() => as('pt-BR').species.insert({ id: 'amphibian', name: 'Anfíbio' }));
+    expect(await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'amphibian'`)).toEqual([{ name: 'Anfíbio', name_pt: 'Anfíbio', name_it: null }]);
+    expect((await as('it-IT').species.fetchById('amphibian'))?.name).toBe('Anfíbio');
     // the new species goes to the end (insertion order), not to the key's alphabetical order
-    expect((await as('pt-BR').species.list(new SpeciesCriteria())).at(-1)?.id).toBe('amphibian');
+    expect((await fetchAll(as('pt-BR').species, new SpeciesCriteria())).at(-1)?.id).toBe('amphibian');
+  });
+
+  it('text produced by the API with the columns is saved as it came (generic repository)', async () => {
+    const { as, query } = await open();
+    const pt = as('pt-BR');
+    await pt.transactions.required(async () =>
+      pt.services.save({ ...(await pt.services.fetchById(1))!, name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' } as never),
+    );
+    expect(await query(`SELECT name, name_pt, name_it FROM services WHERE id = 1`)).toEqual([{ name: 'Bath', name_pt: 'Banho', name_it: 'Bagno' }]);
   });
 
   it('child table items keep their translation columns', async () => {
@@ -100,15 +106,15 @@ describe('demo', () => {
     const repo = as('pt-BR');
     const pet = (await repo.pets.fetchById(1))!;
     await repo.transactions.required(async () => {
-      await repo.pets.save({ ...pet, name: 'Other' });
-      await repo.pets.save({ ...pet, name: 'Other again' });
+      await repo.pets.update({ ...pet, name: 'Other' }, pet);
+      await repo.pets.update({ ...pet, name: 'Other again' }, pet);
       await repo.files.put({ id: 1, type: 'text/plain', data: new TextEncoder().encode('abc').buffer as ArrayBuffer });
     });
     expect(await backend.demo.storage()).toEqual({ changes: 1, blobBytes: 3 });
     expect(await query(`SELECT collection, key FROM demo_change`)).toEqual([{ collection: 'pets', key: '1' }]);
     const counts = await backend.demo.counts();
     await repo.transactions.required(async () =>
-      repo.customers.create({ ...(await repo.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
+      repo.customers.insert({ ...(await repo.customers.fetchById(1, sharedData.customerRecordProjection()))!, id: undefined, cpf: '529.982.247-25' }),
     );
     expect((await backend.demo.counts()).customers).toBe(counts.customers + 1);
     await repo.transactions.required(() => backend.demo.restore());
@@ -116,9 +122,8 @@ describe('demo', () => {
     expect(await backend.demo.counts()).toEqual(counts);
     expect((await repo.pets.fetchById(1))?.name).toBe(pet.name);
     // the sequence restarts after the seed
-    const created = await repo.transactions.required(async () =>
-      repo.customers.create({ ...(await repo.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
-    );
+    const created = { ...(await repo.customers.fetchById(1, sharedData.customerRecordProjection()))!, id: undefined, cpf: '529.982.247-25' };
+    await repo.transactions.required(() => repo.customers.insert(created));
     expect(created.id).toBe(counts.customers + 1);
   });
 });

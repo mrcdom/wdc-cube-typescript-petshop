@@ -183,12 +183,12 @@ the same behavior as the in-memory repository), `backend.ts` (`SqlBackend`: tran
 `bytea` files).
 
 - **jsonb × child tables:** nested lists and objects (sale items and payments, events, cash movements, weights,
-  phones, contacts, relations...) are kept in `jsonb`: no criterion filters by their fields (the only criterion on a
-  list, `usuarios.unitId`, is a `jsonb_array_elements_text`), and the services read and write them with the record.
+  phones, contacts, relations...) were kept in `jsonb`. Superseded by [plan-repositories.md](plan-repositories.md)
+  §6: the lists of the records are child tables now; only the values nothing filters on stay in `jsonb`.
 - **Order:** `ORDER BY` the key; for species (textual key), the `pos` column (identity = insertion order).
 - **Demo changes:** `demo_change`, through statement triggers (transition tables), silenced during loading.
 - **Loading:** one `INSERT ... SELECT FROM jsonb_to_recordset($1)` per batch of 4000 rows: ~1.2 s on PostgreSQL 19,
-  ~1.6 s on PGlite (with the ~0.3 s of generation).
+  ~1.6 s on PGlite (with the ~0.3 s of generation). With the child tables (plan-repositories), ~2 s.
 - **Suite:** `sources/backend/test/test/common` runs on memory, PGlite and (with `PETSHOP_PG_URL`) PostgreSQL;
   `test/memory` and `test/sql` are each one's own tests. Each test database is a copy of a seeded template.
 - **PGlite is a single session:** no core flow uses `requiresNew`; startup (migration + loading) runs in a `required`.

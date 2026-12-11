@@ -4,9 +4,9 @@
  * `GET /units` on the server.
  */
 import { UnitQuery } from 'petshop-shared-api';
-import { UnitCriteria } from 'petshop-backend-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
+import { unitsById } from '../shared-data';
 
 export class UnitQueryResource extends UnitQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -14,6 +14,6 @@ export class UnitQueryResource extends UnitQuery {
   }
 
   override async run(_session: ServerSession): Promise<UnitQuery.Outcome> {
-    return this.outcome({ units: await this.deps.repo.units.list(new UnitCriteria()) });
+    return this.outcome({ units: [...(await unitsById(this.deps.repo)).values()] });
   }
 }
