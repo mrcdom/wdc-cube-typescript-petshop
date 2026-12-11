@@ -21,7 +21,7 @@ import { readSortParam, sortBy, textFilter, type Sortable } from '../../query';
 import { pageWithin, queryChoice, queryId, queryPaging, queryText } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { CUSTOMER_SITUATIONS } from 'petshop-backend-domain/seed/campaigns';
+import { CUSTOMER_SITUATIONS } from 'petshop-backend-domain';
 import { customerRowsWith } from '../shared-data';
 import { today } from './customer_mapping';
 

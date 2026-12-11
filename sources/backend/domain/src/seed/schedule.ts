@@ -5,41 +5,15 @@
  * each visit and the medical notes of the consultations already done.
  */
 import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus } from 'petshop-shared-api';
-import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber, minutesOf, weekday } from '../util/dates';
+import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber } from '../util/dates';
 import type { Rng } from '../util/random';
-import type { Locale } from '../locale';
 import type { Collections } from '../repo/schema';
+import { openHours } from '../rules/schedule/open_hours';
+import { SERVICE_CATEGORIES } from '../rules/schedule/service_categories';
+import { workUnitOf } from '../rules/schedule/work_unit';
 import type { SeedContext } from './context';
-import { columns, compose, type Text, tx } from './text';
-
-/** Service categories (the schedule's "type"), with their color on the schedule. */
-export const SERVICE_CATEGORIES: readonly { id: string; name: Text; color: string }[] = [
-  { id: 'bath', name: tx('Bath', 'Banho', 'Bagno'), color: '#4f9bd9' },
-  { id: 'grooming', name: tx('Grooming', 'Tosa', 'Toelettatura'), color: '#8c6bc8' },
-  { id: 'bath_grooming', name: tx('Bath and grooming', 'Banho e tosa', 'Bagno e toelettatura'), color: '#3bb3a0' },
-  { id: 'beauty_care', name: tx('Beauty care', 'Estética', 'Estetica'), color: '#e07bb0' },
-  { id: 'consultation', name: tx('Consultation', 'Consulta', 'Visita'), color: '#e0803a' },
-  { id: 'vaccination', name: tx('Vaccine', 'Vacina', 'Vaccino'), color: '#d9534f' },
-  { id: 'boarding', name: tx('Boarding', 'Hospedagem', 'Pensione'), color: '#8aa83b' },
-];
-
-const LANG: Record<Locale, keyof Text> = { 'en-US': 'en', 'pt-BR': 'pt', 'it-IT': 'it' };
-
-/** The service categories with the name in the request's language. */
-export function serviceCategories(locale: Locale): { id: string; name: string; color: string }[] {
-  return SERVICE_CATEGORIES.map((c) => ({ id: c.id, name: c.name[LANG[locale]], color: c.color }));
-}
-
-/** Profile that handles each category. */
-export const CATEGORY_PROFILE: Record<string, User['profile']> = {
-  bath: 'groomer',
-  grooming: 'groomer',
-  bath_grooming: 'groomer',
-  beauty_care: 'groomer',
-  consultation: 'veterinarian',
-  vaccination: 'veterinarian',
-  boarding: 'receptionist',
-};
+import { columns, compose } from './text';
+import { type Text, tx } from '../repo/translated_text';
 
 type ServiceDef = readonly [category: string, name: Text, minutes: number, priceS: number, factor: number];
 const SERVICE_DEFS: readonly ServiceDef[] = [
@@ -92,18 +66,6 @@ export function generateServices(): Collections['services'][] {
     (['S', 'M', 'L', 'XL'] as const).forEach((size, i) => (prices[size] = Math.round((priceS * factor ** i) / 100) * 100));
     return { id: index + 1, category, ...columns('name', name), minutes, prices, color: SERVICE_CATEGORIES.find((c) => c.id === category)!.color };
   });
-}
-
-/** Unit where the professional works on a given day (those with two alternate). */
-export function workUnitOf(user: User, date: string): number {
-  return user.unitIds[dayNumber(date) % user.unitIds.length]!;
-}
-
-/** Is the unit open on that day? Returns the opening hours in minutes, or `undefined`. */
-export function openHours(unit: Unit, date: string): [number, number] | undefined {
-  if (unit.holidays.includes(date)) return undefined;
-  const hours = unit.hours[weekday(date)];
-  return hours ? [minutesOf(hours[0]), minutesOf(hours[1])] : undefined;
 }
 
 const EMPTY = tx('', '', '');

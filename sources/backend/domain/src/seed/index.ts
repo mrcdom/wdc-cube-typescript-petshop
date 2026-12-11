@@ -7,7 +7,7 @@
 import type { Customer, Pet } from 'petshop-shared-api';
 import { dayNumber } from '../util/dates';
 import type { SeedData } from '../repo/schema';
-import type { CustomerSituation } from 'petshop-shared-api';
+import { situationFrom } from '../rules/customer/customer_situation';
 import { generateCampaigns } from './campaigns';
 import {
   generateCategories,
@@ -26,19 +26,6 @@ import { generateServices, generateVisits } from './schedule';
 import { BREED_RECORDS, SPECIES_RECORDS } from './taxonomy';
 import { unitsFor } from './units';
 import { USERS } from './users';
-
-/** Days without a visit or a purchase for the customer to be "inactive". */
-export const INACTIVE_AFTER_DAYS = 90;
-
-/**
- * A customer's situation from the balance and the day of the last activity (`undefined` = never). Registration
- * counts as activity: a newly registered customer is active, not "inactive" for not having a visit or purchase yet.
- */
-export function situationFrom(balance: number, lastActivityDay: number | undefined, todayDay: number, createdDay?: number): CustomerSituation {
-  if (balance < 0) return 'debtor';
-  const last = Math.max(lastActivityDay ?? -Infinity, createdDay ?? -Infinity);
-  return todayDay - last <= INACTIVE_AFTER_DAYS ? 'active' : 'inactive';
-}
 
 /** Generates the database for the anchor date (`YYYY-MM-DD`). */
 export function generate(anchor: string, seed = SEED): SeedData {

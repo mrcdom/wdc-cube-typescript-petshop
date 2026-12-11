@@ -9,7 +9,7 @@ import { UserCriteria } from 'petshop-backend-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { openHours } from 'petshop-backend-domain';
-import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain/seed/schedule';
+import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, at, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
 import { activeVisitsOf, overlapping, readServices } from './schedule_mapping';
 import { queryDate, queryId, queryText, queryUnit } from '../../rest/params';

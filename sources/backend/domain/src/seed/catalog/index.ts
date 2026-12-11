@@ -9,4 +9,3 @@ export { generateOrders } from './orders';
 export { generateProducts, popularity, PRODUCT_COUNT } from './products';
 export { generateStock } from './stock';
 export { generateSuppliers, SUPPLIER_COUNT } from './suppliers';
-export { TAG_LABELS } from './tags';

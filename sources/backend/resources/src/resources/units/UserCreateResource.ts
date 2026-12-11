@@ -6,7 +6,7 @@
  */
 import { PROFILES, UserCreate } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';
-import { hueOf, initialsOf } from 'petshop-backend-domain/seed/users';
+import { hueOf, initialsOf } from 'petshop-backend-domain';
 import { oneOf, str } from '../../validate';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

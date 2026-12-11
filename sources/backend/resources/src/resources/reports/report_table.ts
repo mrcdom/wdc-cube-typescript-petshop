@@ -7,7 +7,7 @@ import { ReportErrors } from 'petshop-shared-api';
 import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-shared-api';
 import { BreedCriteria, CustomerCriteria, PetCriteria, ProductCriteria, ServiceCriteria, StockLevelCriteria, UnitCriteria } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
-import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain/seed/schedule';
+import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { SPECIES } from 'petshop-backend-domain/seed/taxonomy';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
 import { userName } from '../shared-data';

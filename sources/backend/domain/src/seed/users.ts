@@ -5,6 +5,7 @@
  * each unit has a manager, receptionist, cashier, veterinarian and groomer.
  */
 import { DEMO_USERS, type DemoUser, type User } from 'petshop-shared-api';
+import { hueOf, initialsOf } from '../rules/user/user_avatar';
 
 const MORE_USERS: readonly DemoUser[] = [
   { login: 'fernanda', name: 'Fernanda Lima', profile: 'manager', unitIds: [2, 3] },
@@ -27,17 +28,6 @@ const MORE_USERS: readonly DemoUser[] = [
   { login: 'yasmin', name: 'Yasmin Freitas', profile: 'groomer', unitIds: [4] },
   { login: 'zeca', name: 'Zeca Machado', profile: 'groomer', unitIds: [4] },
 ];
-
-/** Initials of the first and last names. */
-export function initialsOf(name: string): string {
-  const parts = name.split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase();
-}
-
-/** Avatar hue of an id. */
-export function hueOf(id: number): number {
-  return ((id - 1) * 67 + 200) % 360;
-}
 
 /** The users (ids starting at 1). */
 export const USERS: readonly User[] = [...DEMO_USERS, ...MORE_USERS].map((demo, index) => ({

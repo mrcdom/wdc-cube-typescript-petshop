@@ -4,7 +4,8 @@
  * Species and breeds (species → group → breed taxonomy): 6 species, 126 breeds.
  */
 import type { AnimalSize, Breed, Species } from 'petshop-shared-api';
-import { columns, same, tx, type Text } from './text';
+import { columns } from './text';
+import { same, tx, type Text } from '../repo/translated_text';
 
 /** The coats (key: the Portuguese name, as in the old seed). */
 const COATS: Record<string, Text & { color: string }> = {

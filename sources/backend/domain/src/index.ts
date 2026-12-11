@@ -26,12 +26,22 @@ export type { FileRecord } from './repo/file_record/file_record';
 export type { PasswordRecord } from './repo/password/password_record';
 export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './repo/localized';
 
-// :: Seed
-export { generate, INACTIVE_AFTER_DAYS, SEED, SEED_VERSION, situationFrom } from './seed/index';
+// :: Business rules and reference data
+export { CUSTOMER_SITUATIONS, INACTIVE_AFTER_DAYS, situationFrom } from './rules/customer/customer_situation';
+export { inAudience, parseAudience, type Audience } from './rules/campaign/campaign_audience';
+export { CATEGORY_PROFILE, SERVICE_CATEGORIES, serviceCategories } from './rules/schedule/service_categories';
+export { workUnitOf } from './rules/schedule/work_unit';
+export { openHours } from './rules/schedule/open_hours';
+export { cashOf, totalOf } from './rules/sale/sale_totals';
+export { expectedCash } from './rules/cash_register/expected_cash';
+export { TAG_LABELS } from './rules/catalog/tag_labels';
+export { hueOf, initialsOf } from './rules/user/user_avatar';
+export { same, textKey, tx, type Text } from './repo/translated_text';
+
+// :: Seed (moves to its own package)
+export { generate, SEED, SEED_VERSION } from './seed/index';
 export { UNITS } from './seed/units';
 export { USERS } from './seed/users';
-export { cashOf, expectedCash, totalOf } from './seed/sales';
-export { openHours } from './seed/schedule';
 
 // :: Utilities (also for the resources and the test suite)
 export * as dates from './util/dates';

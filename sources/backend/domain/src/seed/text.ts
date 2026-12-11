@@ -1,28 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seed text in the three languages. The generation vocabulary is written as `tx(en, pt, it)`, and the record gets
- * the default column (English) and the translation ones (`name`, `name_pt`, `name_it`: see `repo/localized.ts`).
+ * Seed text in the three languages. The generation vocabulary is written as `tx(en, pt, it)` (in the domain), and the
+ * record gets the default column (English) and the translation ones (`name`, `name_pt`, `name_it`: see
+ * `repo/localized.ts`).
  *
  * The generation draws ONCE and builds the three texts from the same draw: the database is the same in every
  * language.
  */
-
-/** A text in the three languages. */
-export interface Text {
-  en: string;
-  pt: string;
-  it: string;
-}
-
-/** The key of a language in a `Text` (`en-US` → `en`). */
-export const textKey = (locale: string): keyof Text => (locale.startsWith('pt') ? 'pt' : locale.startsWith('it') ? 'it' : 'en');
-
-/** Text in the three languages. */
-export const tx = (en: string, pt: string, it: string): Text => ({ en, pt, it });
-
-/** The same text in the three languages (proper name, brand, measure). */
-export const same = (text: string): Text => ({ en: text, pt: text, it: text });
+import type { Text } from '../repo/translated_text';
 
 /** Applies a build function to each language (`compose((l) => `${noun[l]} ${size}`)`). */
 export function compose(build: (lang: keyof Text) => string): Text {

@@ -6,7 +6,7 @@
  * not in the action's profiles.
  */
 import { PROFILES, UserUpdate } from 'petshop-shared-api';
-import { initialsOf } from 'petshop-backend-domain/seed/users';
+import { initialsOf } from 'petshop-backend-domain';
 import { oneOf, str } from '../../validate';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

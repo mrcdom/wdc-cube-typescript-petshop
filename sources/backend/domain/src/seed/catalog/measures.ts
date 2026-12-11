@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { same, tx, type Text } from '../text';
+import { same, tx, type Text } from '../../repo/translated_text';
 
 /** Measures and counts: the number follows each language's notation (`2,5 kg` → `2.5 kg`; `7 un.` → `7 ct` / `7 pz`). */
 export function measure(pt: string): Text {

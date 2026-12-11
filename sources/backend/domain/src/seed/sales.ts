@@ -8,8 +8,11 @@ import type { CashRegister, Customer, PaymentMethod, Product, Sale, Service, Uni
 import { addDays, at, dayNumber, minutesOf } from '../util/dates';
 import type { Rng } from '../util/random';
 import type { SeedContext } from './context';
-import { openHours } from './schedule';
-import { columns, tx } from './text';
+import { expectedCash } from '../rules/cash_register/expected_cash';
+import { cashOf, totalOf } from '../rules/sale/sale_totals';
+import { openHours } from '../rules/schedule/open_hours';
+import { columns } from './text';
+import { tx } from '../repo/translated_text';
 
 const CHANGE_FUND = tx('Change fund', 'Troco', 'Fondo cassa');
 const SAFE_DEPOSIT = tx('Deposit to safe', 'Depósito no cofre', 'Versamento in cassaforte');
@@ -19,16 +22,6 @@ export const CASH_OPENING = 20_000;
 
 const UNIT_FACTOR: Record<number, number> = { 1: 1.35, 2: 0.8, 3: 0.95, 4: 0.9 };
 const SALES_PER_DAY = 35.5;
-
-/** Cash amount of a sale (what goes into the drawer). */
-export function cashOf(sale: Sale): number {
-  return sale.status === 'paid' ? sale.payments.filter((p) => p.method === 'cash').reduce((sum, p) => sum + p.amount, 0) : 0;
-}
-
-/** Total of a sale from its items. */
-export function totalOf(items: Sale['items']): number {
-  return items.reduce((sum, item) => sum + item.price * item.quantity - item.discount, 0);
-}
 
 function sampler(rng: Rng, weights: Float64Array): () => number {
   const cumulative = new Float64Array(weights.length);
@@ -184,11 +177,4 @@ export function generateSales(
   }
   for (const customer of customers) if (customer.balance === 0 && rng.chance(0.02)) customer.balance = rng.int(1, 10) * 1000;
   return { sales, cash };
-}
-
-/** Cash expected in the drawer: opening + cash sales + top-ups − withdrawals. */
-export function expectedCash(register: CashRegister, cashIn: number): number {
-  let total = register.opening + cashIn;
-  for (const m of register.movements) total += m.kind === 'top_up' ? m.amount : -m.amount;
-  return total;
 }

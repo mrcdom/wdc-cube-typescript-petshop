@@ -22,14 +22,6 @@
       "types": "./lib/util/text.d.ts",
       "default": "./lib/util/text.js"
     },
-    "./seed/campaigns": {
-      "types": "./lib/seed/campaigns.d.ts",
-      "default": "./lib/seed/campaigns.js"
-    },
-    "./seed/catalog": {
-      "types": "./lib/seed/catalog/index.d.ts",
-      "default": "./lib/seed/catalog/index.js"
-    },
     "./seed/cep": {
       "types": "./lib/seed/cep.d.ts",
       "default": "./lib/seed/cep.js"
@@ -38,21 +30,9 @@
       "types": "./lib/seed/names.d.ts",
       "default": "./lib/seed/names.js"
     },
-    "./seed/schedule": {
-      "types": "./lib/seed/schedule.d.ts",
-      "default": "./lib/seed/schedule.js"
-    },
     "./seed/taxonomy": {
       "types": "./lib/seed/taxonomy.d.ts",
       "default": "./lib/seed/taxonomy.js"
-    },
-    "./seed/text": {
-      "types": "./lib/seed/text.d.ts",
-      "default": "./lib/seed/text.js"
-    },
-    "./seed/users": {
-      "types": "./lib/seed/users.d.ts",
-      "default": "./lib/seed/users.js"
     }
   },
   "scripts": {

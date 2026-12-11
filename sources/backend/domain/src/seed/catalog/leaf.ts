@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import type { Text } from '../text';
+import type { Text } from '../../repo/translated_text';
 
 /** The definition of a leaf category's products. */
 export interface Leaf {

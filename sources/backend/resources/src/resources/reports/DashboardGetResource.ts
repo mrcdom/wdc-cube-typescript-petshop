@@ -9,7 +9,7 @@ import { CampaignCriteria, ServiceCriteria, StockLevelCriteria, UserCriteria } f
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { openHours } from 'petshop-backend-domain';
-import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain/seed/schedule';
+import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
 import { itemName, memo, stockStatus, visitRow } from '../shared-data';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';

@@ -6,7 +6,8 @@ import type { WithTranslations } from '../../repo/localized';
 import { randomEan } from '../../util/text';
 import type { SeedContext } from '../context';
 import { BRANDS } from '../names';
-import { columns, compose, type Text } from '../text';
+import { columns, compose } from '../text';
+import type { Text } from '../../repo/translated_text';
 import type { CategorySeed } from './categories';
 
 /** Count for the medium scale. */

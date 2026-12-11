@@ -10,7 +10,7 @@ import { CustomerCriteria, PetCriteria } from 'petshop-backend-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest } from '../../http';
 import { fail } from '../../rest/resource';
-import { inAudience, parseAudience } from 'petshop-backend-domain/seed/campaigns';
+import { inAudience, parseAudience } from 'petshop-backend-domain';
 import { sanitizeHtml } from 'petshop-backend-domain/util/text';
 import { int, oneOf, str } from '../../validate';
 import { situationOf } from '../shared-data';

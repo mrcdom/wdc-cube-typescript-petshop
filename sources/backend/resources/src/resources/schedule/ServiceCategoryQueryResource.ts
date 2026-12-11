@@ -6,7 +6,7 @@
 import { ServiceCategoryQuery } from 'petshop-shared-api';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { serviceCategories } from 'petshop-backend-domain/seed/schedule';
+import { serviceCategories } from 'petshop-backend-domain';
 
 export class ServiceCategoryQueryResource extends ServiceCategoryQuery {
   constructor(private readonly deps: ResourceDeps) {

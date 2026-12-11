@@ -15,7 +15,7 @@ import { assertUnit, type Caller } from '../../rest/params';
 import { fail, pathId } from '../../rest/resource';
 import type { QueryValue } from 'petshop-shared-api';
 import { openHours } from 'petshop-backend-domain';
-import { CATEGORY_PROFILE, SERVICE_CATEGORIES, workUnitOf } from 'petshop-backend-domain/seed/schedule';
+import { CATEGORY_PROFILE, SERVICE_CATEGORIES, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
 import { int, oneOf, str } from '../../validate';
 

@@ -11,7 +11,8 @@ import { cepInfo } from './cep';
 import type { SeedContext } from './context';
 import { CEP_RANGES, FIRST_NAMES_F, FIRST_NAMES_M, LAST_NAMES, PET_NAMES_F, PET_NAMES_M } from './names';
 import { BREEDS, SPECIES, SRD_GROUP, type BreedSeed } from './taxonomy';
-import { columns, compose, tx, type Text } from './text';
+import { columns, compose } from './text';
+import { tx, type Text } from '../repo/translated_text';
 
 /** Counts for the medium scale. */
 export const CUSTOMER_COUNT = 2400;
