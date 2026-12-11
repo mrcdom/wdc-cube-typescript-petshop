@@ -18,10 +18,11 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- * - The recipients are an owned list (`campaign_recipients`).
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - The recipients are an owned list (child table `campaign_recipients`, each with its customer): `insert` writes
+ *   them, `update` rewrites them when projected and changed, `delete` removes them before the campaigns.
+ * - `recipientCount` is derived (read-only): the size of the list, without reading it.
+ * - `delete` refuses criteria without any criterion (it would delete every campaign); whether a sent campaign may go
+ *   is the resource's rule.
  */
 export interface CampaignRepository extends Repository<Campaign, CampaignCriteria, number> {}
 

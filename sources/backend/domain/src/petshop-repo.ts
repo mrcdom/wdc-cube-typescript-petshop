@@ -6,7 +6,6 @@
  * demo controls.
  */
 import type {
-  Campaign as CampaignRecord,
   CashRegister as CashRegisterRecord,
   Category as CategoryRecord,
   Product as ProductRecord,
@@ -31,7 +30,7 @@ import type { PetRepository } from './pet/pet_repository';
 import type { SpeciesRepository } from './species/species_repository';
 import type { UnitRepository } from './unit/unit_repository';
 import type { VaccineRepository } from './vaccine/vaccine_repository';
-import type { CampaignCriteria } from './campaign/campaign_criteria';
+import type { CampaignRepository } from './campaign/campaign_repository';
 import type { CashRegisterCriteria } from './cash_register/cash_register_criteria';
 import type { CategoryCriteria } from './category/category_criteria';
 import type { PasswordCriteria } from './password/password_criteria';
@@ -79,6 +78,7 @@ export interface PetshopRepo {
   readonly vaccines: VaccineRepository;
   readonly medicalNotes: MedicalNoteRepository;
   readonly fileRecords: FileRecordRepository;
+  readonly campaigns: CampaignRepository;
 
   // TEMPORARY: subject not converted yet (the generic repository over the API types; phase 2 converts each one)
   readonly users: SequencedRepository<UserRecord, UserCriteria>;
@@ -93,7 +93,6 @@ export interface PetshopRepo {
   readonly purchaseOrders: SequencedRepository<PurchaseOrderRecord, PurchaseOrderCriteria>;
   readonly sales: SequencedRepository<SaleRecord, SaleCriteria>;
   readonly cashRegisters: SequencedRepository<CashRegisterRecord, CashRegisterCriteria>;
-  readonly campaigns: SequencedRepository<CampaignRecord, CampaignCriteria>;
 
   /** The same repo seen in another language (content generated in a fixed language, like the product drawing). */
   withLocale(locale: Locale): PetshopRepo;

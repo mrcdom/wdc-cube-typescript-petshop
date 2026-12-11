@@ -13,6 +13,10 @@ import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
 import { itemName, memo, stockStatus, unitsById, visitRow } from '../shared-data';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
+import { fetchAll } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class DashboardGetResource extends DashboardGet {
   constructor(private readonly deps: ResourceDeps) {
@@ -90,9 +94,17 @@ export class DashboardGetResource extends DashboardGet {
           return { id, name, shortName: (await repo.products.fetchById(id))?.line ?? name, ...t };
         }),
     );
-    const campaigns = (await repo.campaigns.list(new CampaignCriteria().status().ne('draft')))
-      .filter((c) => c.bannerId)
-      .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
+    const campaigns = (
+      await fetchAll(
+        repo.campaigns,
+        new CampaignCriteria()
+          .status()
+          .ne('draft')
+          .withProjection({ id: PV.i64, title: PV.str, banner: { id: PV.i64 } }),
+      )
+    )
+      .filter((c) => c.banner?.id)
+      .map((c) => ({ id: c.id!, title: c.title ?? '', bannerUrl: `img/banner/${c.banner!.id}.svg` }));
     // after today = from the next day on (starts have minutes; no text sentinel, which SQL rejects)
     const later = await visitsBetween(ctx, scope.units, addDays(today, 1));
     const next = await Promise.all(

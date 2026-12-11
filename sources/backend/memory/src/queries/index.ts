@@ -19,11 +19,10 @@ import { stock_movements } from './stock_movements';
 import { purchase_orders } from './purchase_orders';
 import { sales } from './sales';
 import { cash_registers } from './cash_registers';
-import { campaigns } from './campaigns';
 import type { QueryMapping } from './query-mapping';
 
 /** The collections still served by the generic repository. */
-export type BridgedName = Exclude<CollectionName, 'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files'>;
+export type BridgedName = Exclude<CollectionName, 'units' | 'species' | 'breeds' | 'customers' | 'pets' | 'vaccines' | 'medical_notes' | 'files' | 'campaigns'>;
 
 /** The mapping of each collection served by the generic repository. */
 export const MAPPINGS: { [N in BridgedName]: QueryMapping<N> } = {
@@ -39,5 +38,4 @@ export const MAPPINGS: { [N in BridgedName]: QueryMapping<N> } = {
   purchase_orders,
   sales,
   cash_registers,
-  campaigns,
 };
