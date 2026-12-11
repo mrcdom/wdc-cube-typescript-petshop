@@ -10,7 +10,18 @@
  * column's (`languageHas`). The rows where the chosen column is empty are not in the list (a shorter list).
  */
 import { CategoryAttribute } from 'petshop-backend-domain';
-import { exists, JsonQueryBuilder, selectOne, sql, type Column, type Condition, type Field, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import {
+  exists,
+  JsonQueryBuilder,
+  selectOne,
+  sql,
+  type Column,
+  type Condition,
+  type Field,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CategoryRepositoryImpl } from './category_repository_impl';
 import { EN_CATEGORY_ATTRIBUTE, type EnCategoryAttribute } from './en_category_attribute';
 

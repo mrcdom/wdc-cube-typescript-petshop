@@ -3,7 +3,9 @@
  *
  * The sales over SQL, with their items and payments (child tables, in cascade) and the derived item count.
  */
-import { SALE_STATUSES, Sale,
+import {
+  SALE_STATUSES,
+  Sale,
   SaleCriteria,
   SaleOrderBy,
   SaleRepository,
@@ -11,9 +13,31 @@ import { SALE_STATUSES, Sale,
   type SaleItem,
   type SalePayment,
   type SalePaymentTotals,
-  type SaleProductTotals, } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { count, CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+  type SaleProductTotals,
+} from 'petshop-backend-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  count,
+  CriterionTranslator,
+  deleteFrom,
+  exists,
+  insertInto,
+  JsonQueryBuilder,
+  Measure,
+  nextval,
+  noCondition,
+  select,
+  selectOne,
+  sql,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type Field,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
@@ -29,11 +53,9 @@ import { SalePaymentMapping } from './sale_payment_mapping';
 const changed = Repository.changed;
 const { isoDate, isoMinute } = SqlRepositoryBase;
 
-
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
 const itemsOf = (s: Sale) => s.items?.map((i) => [i.kind, i.refId, i.quantity, i.price, i.discount]);
 const paymentsOf = (s: Sale) => s.payments?.map((p) => [p.method, p.amount, p.installments]);
-
 
 /** The sum of the quantities of the sale in row `t` (primary key of `sale_items`). */
 function itemCountExpr(t: EnSale): Field<number> {
@@ -113,7 +135,14 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     const t = EN_SALE.as('s');
     const day = isoDate(t.AT);
     const seller = sql`COALESCE(${t.SELLER_ID}, 0)`;
-    const rows = await select(day.as('day'), t.UNIT_ID, seller.as('seller_id'), count().as('count'), sql`COALESCE(sum(${t.TOTAL}), 0)`.as('total'), sql`min(${t.ID})`.as('first_sale_id'))
+    const rows = await select(
+      day.as('day'),
+      t.UNIT_ID,
+      seller.as('seller_id'),
+      count().as('count'),
+      sql`COALESCE(sum(${t.TOTAL}), 0)`.as('total'),
+      sql`min(${t.ID})`.as('first_sale_id'),
+    )
       .from(t)
       .where(SaleRepositoryImpl.conditions(t, criteria, this.queryContext()))
       .groupBy(day, t.UNIT_ID, seller)
@@ -244,7 +273,10 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
   async delete(criteria: SaleCriteria): Promise<number> {
     // sales go by any of their fields, but not by none: empty criteria would delete every sale
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Sale without any criterion');
-    const keys = () => select(EN_SALE.ID).from(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext()));
+    const keys = () =>
+      select(EN_SALE.ID)
+        .from(EN_SALE)
+        .where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext()));
     await this.deleteChildrenWhere(EN_SALE_ITEM, (t) => t.SALE_ID, keys());
     await this.deleteChildrenWhere(EN_SALE_PAYMENT, (t) => t.SALE_ID, keys());
     return this.execute(deleteFrom(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext())));

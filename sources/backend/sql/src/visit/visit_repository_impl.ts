@@ -4,7 +4,9 @@
  * The visits of the schedule over SQL, with their services and their timeline (child tables, in cascade);
  * translatable notes (the visit's and each event's).
  */
-import { VISIT_STATUS_VALUES, Visit,
+import {
+  VISIT_STATUS_VALUES,
+  Visit,
   VisitCriteria,
   VisitOrderBy,
   VisitRepository,
@@ -12,9 +14,30 @@ import { VISIT_STATUS_VALUES, Visit,
   type VisitedBreed,
   type VisitEvent,
   type VisitService,
-  type VisitServiceLines, } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { count, CriterionTranslator, deleteFrom, diffChildren, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+  type VisitServiceLines,
+} from 'petshop-backend-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  count,
+  CriterionTranslator,
+  deleteFrom,
+  diffChildren,
+  inline,
+  insertInto,
+  JsonQueryBuilder,
+  Measure,
+  nextval,
+  noCondition,
+  select,
+  sql,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PET } from '../pet/en_pet';
@@ -26,7 +49,6 @@ import { EN_VISIT_EVENT, type EnVisitEvent } from './en_visit_event';
 import { EN_VISIT_SERVICE, type EnVisitService } from './en_visit_service';
 import { eventNoteOf, VisitEventMapping } from './visit_event_mapping';
 import { VisitServiceMapping } from './visit_service_mapping';
-
 
 const changed = Repository.changed;
 const { isoDate, isoMinute, translated } = SqlRepositoryBase;
@@ -129,7 +151,11 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     const p = EN_PET.as('line_pet');
     const rows = await VisitServiceMapping.QUERY.aggregate(
       {
-        groupBy: { unitId: { over: () => v.UNIT_ID, kind: 'i64' }, serviceId: { over: (s) => s.SERVICE_ID, kind: 'i64' }, size: { over: () => p.SIZE, kind: 'str' } },
+        groupBy: {
+          unitId: { over: () => v.UNIT_ID, kind: 'i64' },
+          serviceId: { over: (s) => s.SERVICE_ID, kind: 'i64' },
+          size: { over: () => p.SIZE, kind: 'str' },
+        },
         measures: {
           lines: Measure.count(),
           // the first line in (visit, position) order, as one comparable number
@@ -167,7 +193,6 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       .fetch(this.executor);
     return rows.map((row) => ({ breedId: Number(row['breed_id']), pets: Number(row['pets']) }));
   }
-
 
   async insert(visit: Visit): Promise<boolean> {
     visit.id ??= await nextval(this.executor, SQ_VISIT);
@@ -245,7 +270,10 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
   async delete(criteria: VisitCriteria): Promise<number> {
     // visits go by any of their fields, but not by none: empty criteria would delete the whole schedule
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Visit without any criterion');
-    const keys = () => select(EN_VISIT.ID).from(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext()));
+    const keys = () =>
+      select(EN_VISIT.ID)
+        .from(EN_VISIT)
+        .where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext()));
     await this.deleteChildrenWhere(EN_VISIT_SERVICE, (t) => t.VISIT_ID, keys());
     await this.deleteChildrenWhere(EN_VISIT_EVENT, (t) => t.VISIT_ID, keys());
     return this.execute(deleteFrom(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext())));
@@ -270,7 +298,10 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       changed: (event, old) => JSON.stringify(eventValue(event)) !== JSON.stringify(eventValue(old)),
       write: (row, event, old) => {
         if (old === undefined) return this.setEvent(row, t, event);
-        row.set(t.AT, event.at ?? null).set(t.STATUS, event.status ?? null).set(t.USER_ID, event.user?.id ?? null);
+        row
+          .set(t.AT, event.at ?? null)
+          .set(t.STATUS, event.status ?? null)
+          .set(t.USER_ID, event.user?.id ?? null);
         if (event.note !== old.note) this.setTranslated(row, eventNoteOf(t), event.note ?? '', false);
       },
     });

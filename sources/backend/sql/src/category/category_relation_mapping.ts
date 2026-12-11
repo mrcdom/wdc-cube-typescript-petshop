@@ -10,7 +10,6 @@ import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-
 import { CategoryRepositoryImpl } from './category_repository_impl';
 import { EN_CATEGORY_RELATION, type EnCategoryRelation } from './en_category_relation';
 
-
 export class CategoryRelationMapping {
   // prettier-ignore
   static readonly QUERY: JsonQuery<CategoryRelation, EnCategoryRelation> = new JsonQueryBuilder<CategoryRelation, EnCategoryRelation>()

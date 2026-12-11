@@ -27,7 +27,11 @@ describe('CustomerRepository', () => {
     const { repo } = await openRepo();
     const customer = (await repo.customers.fetchById(1))!;
     // customer 1 was referred by nobody: a null key reads as no relation
-    expect(Object.keys(customer).sort()).toEqual(Object.keys(CustomerRepository.newProjection()).filter((k) => k !== 'referredBy').sort());
+    expect(Object.keys(customer).sort()).toEqual(
+      Object.keys(CustomerRepository.newProjection())
+        .filter((k) => k !== 'referredBy')
+        .sort(),
+    );
     expect(customer.unit).toEqual({ id: expect.any(Number) });
     const named = (await repo.customers.fetchById(1, { id: PV.i64, name: PV.str }))!;
     expect(named).toEqual({ id: 1, name: customer.name });

@@ -5,15 +5,31 @@
  * cascade, each one a customer) and the derived recipient count.
  */
 import { CAMPAIGN_STATUS_VALUES, Campaign, CampaignCriteria, CampaignRepository, type CampaignRecipient } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  sql,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type Field,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { CampaignRecipientMapping } from './campaign_recipient_mapping';
 import { EN_CAMPAIGN, SQ_CAMPAIGN, type EnCampaign } from './en_campaign';
 import { EN_CAMPAIGN_RECIPIENT, type EnCampaignRecipient } from './en_campaign_recipient';
-
 
 const changed = Repository.changed;
 const { translated } = SqlRepositoryBase;
@@ -23,12 +39,10 @@ const htmlOf = (t: EnCampaign): TranslatedColumns => [t.HTML, t.HTML_PT, t.HTML_
 /** The recipients as values (what `update` compares to decide whether to rewrite them). */
 const recipientsOf = (c: Campaign) => c.recipients?.map((r) => r.customer?.id);
 
-
 /** How many recipients the campaign in row `t` has (the child table's key starts with the campaign). */
 function recipientCountExpr(t: EnCampaign): Field<number> {
   return sql<number>`(SELECT count(*) FROM campaign_recipients recipient_count_r WHERE recipient_count_r.campaign_id = ${t.ID})`;
 }
-
 
 export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, CampaignCriteria, number> implements CampaignRepository {
   // prettier-ignore
@@ -160,11 +174,7 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
     // campaigns go by any of their fields, but not by none: empty criteria would delete every campaign
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Campaign without any criterion');
     const where = () => CampaignRepositoryImpl.conditions(EN_CAMPAIGN, criteria, this.queryContext());
-    await this.deleteChildrenWhere(
-      EN_CAMPAIGN_RECIPIENT,
-      (t) => t.CAMPAIGN_ID,
-      select(EN_CAMPAIGN.ID).from(EN_CAMPAIGN).where(where()),
-    );
+    await this.deleteChildrenWhere(EN_CAMPAIGN_RECIPIENT, (t) => t.CAMPAIGN_ID, select(EN_CAMPAIGN.ID).from(EN_CAMPAIGN).where(where()));
     return this.execute(deleteFrom(EN_CAMPAIGN).where(where()));
   }
 }

@@ -4,7 +4,9 @@
  * The visits of the schedule in memory, with their services and their timeline (child tables, in cascade);
  * translatable notes (the visit's and each event's).
  */
-import { VISIT_STATUS_VALUES, Visit,
+import {
+  VISIT_STATUS_VALUES,
+  Visit,
   VisitCriteria,
   VisitOrderBy,
   VisitRepository,
@@ -13,7 +15,8 @@ import { VISIT_STATUS_VALUES, Visit,
   type VisitedBreed,
   type VisitEvent,
   type VisitService,
-  type VisitServiceLines, } from 'petshop-backend-domain';
+  type VisitServiceLines,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { diffChildren, Measure, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
@@ -37,7 +40,8 @@ const visitOfLine = (r: ChildRow) => r['visitId'];
 /** The visit's first service line (the smallest position), or none. */
 function firstLine(db: MemoryDb, visitId: number): ChildRow | undefined {
   let first: ChildRow | undefined;
-  for (const line of tableIndex(db.child('visit_services'), visitOfLine).get(visitId)) if (!first || (line['pos'] as number) < (first['pos'] as number)) first = line;
+  for (const line of tableIndex(db.child('visit_services'), visitOfLine).get(visitId))
+    if (!first || (line['pos'] as number) < (first['pos'] as number)) first = line;
   return first;
 }
 

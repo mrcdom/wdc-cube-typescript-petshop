@@ -3,7 +3,9 @@
  *
  * The sales in memory, with their items and payments (child tables, in cascade) and the derived item count.
  */
-import { SALE_STATUSES, Sale,
+import {
+  SALE_STATUSES,
+  Sale,
   SaleCriteria,
   SaleOrderBy,
   SaleRepository,
@@ -12,9 +14,18 @@ import { SALE_STATUSES, Sale,
   type SaleItem,
   type SalePayment,
   type SalePaymentTotals,
-  type SaleProductTotals, } from 'petshop-backend-domain';
+  type SaleProductTotals,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
-import { Measure, MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-framework-memory';
+import {
+  Measure,
+  MemoryCriterionTranslator,
+  MemoryOrder,
+  MemoryQueryBuilder,
+  type MemoryQuery,
+  type MemoryQueryContext,
+  type SortKey,
+} from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { tableIndex } from '../base/table_index';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';

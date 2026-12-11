@@ -4,7 +4,7 @@
  * The stock movements over SQL: the product is not a foreign key (it may be deleted); no owned child table.
  */
 import { STOCK_MOVEMENT_KINDS, StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -16,7 +16,9 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField, type QueryContext } from 'wdc-framework-sql';
+  type SortField,
+  type QueryContext,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
@@ -26,7 +28,6 @@ import { EN_STOCK_MOVEMENT, SQ_STOCK_MOVEMENT, type EnStockMovement } from './en
 
 const changed = Repository.changed;
 const { isoMinute } = SqlRepositoryBase;
-
 
 export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement, StockMovementCriteria, number> implements StockMovementRepository {
   // prettier-ignore
@@ -74,7 +75,12 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
   }
 
   count(criteria: StockMovementCriteria): Promise<number> {
-    return this.countWhere(StockMovementRepositoryImpl.QUERY, (t, ctx) => StockMovementRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
+    return this.countWhere(
+      StockMovementRepositoryImpl.QUERY,
+      (t, ctx) => StockMovementRepositoryImpl.conditions(t, criteria, ctx),
+      undefined,
+      criteria?.projection,
+    );
   }
 
   fetch(criteria: StockMovementCriteria, offset = 0, limit = 0): Promise<StockMovement[]> {

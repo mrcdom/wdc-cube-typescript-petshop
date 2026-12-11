@@ -4,7 +4,7 @@
  * The records of the uploaded files over SQL (the contents are in `file_contents`, see `SqlBackend.files`).
  */
 import { FileRecord, FileRecordCriteria, FileRecordRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -16,7 +16,9 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField, type QueryContext } from 'wdc-framework-sql';
+  type SortField,
+  type QueryContext,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { UserRepositoryImpl } from '../user/user_repository_impl';

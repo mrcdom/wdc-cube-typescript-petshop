@@ -266,10 +266,10 @@ The same class shape over `MemoryRepositoryBase`, with `MemoryQueryBuilder`:
   `MemoryRelationKey`; the conditions section is `static applyConditions(qb)` registering the criteria
   (`addKeyCriterion` for the key, `addCriterion`, `addCriterionCondition`), called from
   `.lazy((qb) => CustomerRepositoryImpl.applyConditions(qb))`: a relation to this entity filters with them.
-- The repository: `QUERY.fetch(criteria, projection, { offset, limit, ...this.options() })`, `QUERY.count(criteria,
-  { projection, ...this.options() })`; writes on `this.db.tables.x` (`insert`, `patch` with the changed fields) and
-  the cascade helpers on `this.db.child(...)` (`insertAll`, `diffChildren`). An index read outside the mapping (a
-  delete guard) goes through `tableIndex(table, valueOf)`.
+- The repository: `QUERY.fetch(criteria, projection, { offset, limit, ...this.options() })` and
+  `QUERY.count(criteria, { projection, ...this.options() })`; writes on `this.db.tables.x` (`insert`, `patch` with
+  the changed fields) and the cascade helpers on `this.db.child(...)` (`insertAll`, `diffChildren`). An index read
+  outside the mapping (a delete guard) goes through `tableIndex(table, valueOf)`.
 
 ### 4. Wiring
 
@@ -478,6 +478,108 @@ beans, its order, empty criteria, a write seen by the next read):
 PostgreSQL 19 (`PETSHOP_PG_URL`, 1 106 tests, Nest + PostgreSQL included); `pnpm build`; in the browser (`pnpm dev`)
 the dashboard, every report tab and the customer's address edit enabling Save (a presentation test covers it:
 `customer-detail.test.ts`); Docker (`docker compose up`, Nest + PostgreSQL 19) healthy, dashboard and reports.
+
+## Phase 4: framework fixes adopted (done)
+
+The framework (`wdc-cube-typescript/libs`, branch `persistence-port`) fixed the thirteen gaps below with one API for
+SQL and memory; the pet shop adopted them, and every `static QUERY` is written in the compact style (CLAUDE.md,
+"Mappings"). Responses are identical: the bench routes and their variants (166 requests in pt-BR and en-US: the lists,
+records, every report and period) byte for byte before and after on memory, PGlite and PostgreSQL 19; the HTTP suite
+unchanged.
+
+### Workarounds removed
+
+- **Ambient values (gap 6).** `QueryScope` / `MemoryScope` are gone. `QueryAmbient` is declared once in
+  `domain/query_ambient.ts` (language, reference day); the memory base adds the database. Each repository passes
+  `{ ambient }` with its queries (`options()`); column getters, conditions and orderings read `ctx.ambient`
+  (`translated(columns, ctx)`, the customer situation's day); the memory row sources are
+  `setTable((ctx) => ctx.ambient.db.tables.x)`, and the indexes read outside a mapping go through `tableIndex`.
+- **Slices (gaps 1, 2).** `SqlRepositoryBase.slice` and the stock levels' composite slice: `fetchWhere` hands the order
+  and slice to the library (cut over the key, a composite key as a row value).
+- **JSON (gaps 3, 4).** `fetchBeans`' `JSON.parse` path is the library's; `jsonText` + `json` are `addJson` (unit
+  hours and holidays, product tags, service prices, medical note attachments; memory `addJson` instead of `addField`).
+- **Value list (gap 5).** `Campaign.recipientIds` is an `addValueListField` (projected by `[PV.i64]`).
+- **Relation criteria (gap 8).** A visit's lines by the services' criteria: `service: PV.filtered(projection,
+serviceCriteria)` (the line mapping's hand-made `EXISTS` and the memory criterion condition are gone); the stock of a
+  category: the product relation filtered by `ProductCriteria.categoryId` (`StockLevelCriteria.categoryId` removed). A
+  repository's `count` passes the criteria's projection, so its filtered relations restrict the count too.
+- **Null and missing relations (gap 9).** The `relation?.id != null` tests are presence tests; the purchase orders no
+  longer read the product keys again (`keepProductKeys`). The conformance tests now expect no bean for a null key and
+  the key for a missing row.
+- **Aggregates (gap 10).** `GroupedSelect` and the memory aggregates grouped by hand are gone. SQL: `aggregate()` where
+  the groups are few (`paymentTotals`, `serviceLines`), `Select.groupBy` with plain columns where they are thousands
+  (`totalsByDay`, `productTotals`, `countsByDay`, `visitedPetsByBreed`, `totalsByProduct`: `aggregate()` builds and
+  parses one JSON object per group, 3–5 ms more at 8 000 groups). Memory: all seven through `MemoryQuery.aggregate`
+  (`compareKeys` removed). The first line of a group in (sale or visit, position) order is one comparable number
+  (`key × 10⁶ + position`) where `aggregate()` measures it.
+- **Owned lists (gaps 11, 12).** The visit events, cash movements and category attributes are written by
+  `diffChildren` (both backends); the cascades insert their child rows in one statement (`insertInto(t).values`,
+  memory `insertAll`).
+- **Memory `IN` (gap 13).** The key criteria are `addKeyCriterion` (an `EQ`/`IN` on the key reads by key).
+
+### Kept, and why
+
+- **The seed loader's `jsonb_to_recordset`**: one JSON parameter per batch of 4 000 rows; a multi-row `VALUES` would
+  need batches under PostgreSQL's 65 535 bound parameters and is no simpler (`table/child-rows.ts` is 30 lines).
+- **Hand-made `EXISTS` for criteria over child tables** (a sale's `productId` and `paymentMethod`, a user's `unitId`):
+  `ProjectionValues.filtered` covers to-one relations, these are lists.
+- **The catalog report's cached product list** (memory): with the indexed `IN` of the products sold the report took
+  31.8 ms instead of 17.5 ms in memory (the whole list cached per version costs nothing on a hit); in SQL both cost
+  the same.
+- **Lateral joins only for the products** (`base/correlated_json_dialect.ts`, `setDialect` on the other mappings). The
+  library reads a relation projected beyond its key through `LEFT JOIN LATERAL`: a long list with relations at its root
+  gains (`/products` 70 → 53 ms on PostgreSQL), but a relation inside a collection becomes a hash join run once per
+  parent row (`/visits` for a week 10.5 → 19.6 ms on PostgreSQL; a month on PGlite 38 → 101 ms) and a one-row read pays
+  the planning of the joins (`/visits/1`, `/sales/1`, `/customers/1/history`: +0.3 to 1.5 ms).
+
+### Framework observations (proposals)
+
+1. **Lateral joins inside collections**: render a to-one relation inside a collection's correlated subquery as a
+   correlated scalar subquery (the lateral join only at the root), or make the choice a fetch option.
+2. **`aggregate()` reads one JSON object per group**: plain columns would avoid the JSON built per group and parsed per
+   row (3–5 ms at 8 000 groups). A group key given as an expression reads as raw JSON unless its `kind` is given: a
+   text key needs `{ over, kind: 'str' }`.
+3. **Memory per-row cost**: `project()` runs a `MemoryQueryContext` per row and `projectsBeyond` per relation and row;
+   in memory `/stock` went 31 → 34 ms and `/sales?period=30d` 34 → 37 ms (the lists of 5 000 levels and 1 000 sales).
+
+### Measurements
+
+MacBook; Nest in process, bundled with `keepNames`; ana, pt-BR; median of 21, the servers before and after running
+side by side and the requests alternated; PostgreSQL 19 in Colima, both servers on the same database.
+
+| Route                        | PostgreSQL before | PostgreSQL after | PGlite before | PGlite after |
+| ---------------------------- | ----------------: | ---------------: | ------------: | -----------: |
+| `/customers`                 |           11.1 ms |          10.9 ms |       13.5 ms |      13.6 ms |
+| `/customers/1`               |            2.6 ms |           2.7 ms |        3.2 ms |       3.0 ms |
+| `/pets`                      |           20.0 ms |          19.4 ms |       28.9 ms |      27.4 ms |
+| `/visits (unit 1, a week)`   |           10.6 ms |          10.4 ms |       14.1 ms |      13.5 ms |
+| `/visits/1`                  |            2.1 ms |           2.1 ms |        2.3 ms |       2.3 ms |
+| `/suppliers`                 |            3.5 ms |           3.5 ms |        6.6 ms |       6.7 ms |
+| `/suppliers/1`               |            1.8 ms |           1.7 ms |        1.6 ms |       1.7 ms |
+| `/products`                  |           70.4 ms |          53.4 ms |       99.5 ms |      73.9 ms |
+| `/stock`                     |           44.4 ms |          41.7 ms |       67.7 ms |      64.7 ms |
+| `/sales?period=30d`          |           45.2 ms |          43.4 ms |       66.1 ms |      63.7 ms |
+| `/campaigns/1`               |            2.1 ms |           2.2 ms |        1.6 ms |       1.7 ms |
+| `/dashboard`                 |           26.8 ms |          26.9 ms |       64.4 ms |      64.0 ms |
+| `/reports/sales-by-unit`     |            4.1 ms |           4.1 ms |        7.9 ms |       8.4 ms |
+| `/reports/sales-by-method`   |            2.8 ms |           2.8 ms |        6.2 ms |       6.2 ms |
+| `/reports/sales-by-seller`   |            4.8 ms |           4.7 ms |        9.5 ms |       9.6 ms |
+| `/reports/states`            |            5.1 ms |           5.1 ms |        9.6 ms |       9.8 ms |
+| `/reports/catalog`           |           26.6 ms |          25.3 ms |       60.1 ms |      59.6 ms |
+| `/reports/referrals`         |            5.0 ms |           4.9 ms |        6.4 ms |       6.5 ms |
+| `/reports/stock-value`       |           21.7 ms |          21.0 ms |       41.8 ms |      38.3 ms |
+| `/reports/service-revenue`   |            6.5 ms |           6.1 ms |       10.0 ms |       8.1 ms |
+| `/reports/pets-by-species`   |            3.7 ms |           4.0 ms |        4.5 ms |       4.4 ms |
+| `/reports/visits-by-weekday` |           14.7 ms |          14.6 ms |       23.6 ms |      23.8 ms |
+| `/reports/bought-together`   |           24.3 ms |          25.4 ms |       65.4 ms |      62.7 ms |
+| `/reports/weight?pet=1`      |            2.2 ms |           2.2 ms |        1.2 ms |       1.2 ms |
+
+- `/reports/bought-together` and `/reports/pets-by-species` alternate within ±1 ms between runs (22.7 / 22.7 and
+  4.9 / 5.0 ms in a run of 41); `/visits?unit=2` for a month: PostgreSQL 27.5 → 26.5 ms, PGlite 36.6 → 35.9 ms.
+- Memory (the worker, in process; median of 15, two alternated runs): lists and reports faster (`/customers` 12.7 →
+  4.3 ms, `/dashboard` 116 → 67 ms, the sales reports 15 → 9 ms), except `/stock` 31 → 34 ms and `/sales` 34 → 37 ms
+  (observation 3), `/reports/catalog` 17 → 19.5 ms (`productTotals` scans the items instead of the period's sales'
+  index) and `/visits` for a week 7.1 → 8.0 ms.
 
 ## Final structure
 

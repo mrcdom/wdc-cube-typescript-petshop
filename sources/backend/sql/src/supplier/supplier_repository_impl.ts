@@ -4,8 +4,23 @@
  * The suppliers over SQL, with their contacts (child table, in cascade) and the derived product and open order counts.
  */
 import { Supplier, SupplierCriteria, SupplierRepository, type SupplierContact } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
@@ -142,11 +157,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     // suppliers go by any of their fields, but not by none: empty criteria would delete every supplier
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Supplier without any criterion');
     const where = () => SupplierRepositoryImpl.conditions(EN_SUPPLIER, criteria, this.queryContext());
-    await this.deleteChildrenWhere(
-      EN_SUPPLIER_CONTACT,
-      (t) => t.SUPPLIER_ID,
-      select(EN_SUPPLIER.ID).from(EN_SUPPLIER).where(where()),
-    );
+    await this.deleteChildrenWhere(EN_SUPPLIER_CONTACT, (t) => t.SUPPLIER_ID, select(EN_SUPPLIER.ID).from(EN_SUPPLIER).where(where()));
     return this.execute(deleteFrom(EN_SUPPLIER).where(where()));
   }
 }

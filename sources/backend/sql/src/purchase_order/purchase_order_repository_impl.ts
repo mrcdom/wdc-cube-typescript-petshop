@@ -3,9 +3,31 @@
  *
  * The purchase orders over SQL, with their items (child table, in cascade).
  */
-import { PURCHASE_ORDER_STATUSES, PurchaseOrder, PurchaseOrderCriteria, PurchaseOrderOrderBy, PurchaseOrderRepository, type PurchaseOrderItem } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import {
+  PURCHASE_ORDER_STATUSES,
+  PurchaseOrder,
+  PurchaseOrderCriteria,
+  PurchaseOrderOrderBy,
+  PurchaseOrderRepository,
+  type PurchaseOrderItem,
+} from 'petshop-backend-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
@@ -71,7 +93,12 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
   }
 
   count(criteria: PurchaseOrderCriteria): Promise<number> {
-    return this.countWhere(PurchaseOrderRepositoryImpl.QUERY, (t, ctx) => PurchaseOrderRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
+    return this.countWhere(
+      PurchaseOrderRepositoryImpl.QUERY,
+      (t, ctx) => PurchaseOrderRepositoryImpl.conditions(t, criteria, ctx),
+      undefined,
+      criteria?.projection,
+    );
   }
 
   fetch(criteria: PurchaseOrderCriteria, offset = 0, limit = 0): Promise<PurchaseOrder[]> {
@@ -135,11 +162,7 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
     // orders go by any of their fields, but not by none: empty criteria would delete every order
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of PurchaseOrder without any criterion');
     const where = () => PurchaseOrderRepositoryImpl.conditions(EN_PURCHASE_ORDER, criteria, this.queryContext());
-    await this.deleteChildrenWhere(
-      EN_PURCHASE_ORDER_ITEM,
-      (t) => t.ORDER_ID,
-      select(EN_PURCHASE_ORDER.ID).from(EN_PURCHASE_ORDER).where(where()),
-    );
+    await this.deleteChildrenWhere(EN_PURCHASE_ORDER_ITEM, (t) => t.ORDER_ID, select(EN_PURCHASE_ORDER.ID).from(EN_PURCHASE_ORDER).where(where()));
     return this.execute(deleteFrom(EN_PURCHASE_ORDER).where(where()));
   }
 }

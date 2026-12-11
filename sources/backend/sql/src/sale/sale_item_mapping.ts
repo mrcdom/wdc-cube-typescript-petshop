@@ -11,7 +11,6 @@ import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { ServiceRepositoryImpl } from '../service/service_repository_impl';
 import { SaleRepositoryImpl } from './sale_repository_impl';
 
-
 export class SaleItemMapping {
   // prettier-ignore
   static readonly QUERY: JsonQuery<SaleItem, EnSaleItem> = new JsonQueryBuilder<SaleItem, EnSaleItem>()

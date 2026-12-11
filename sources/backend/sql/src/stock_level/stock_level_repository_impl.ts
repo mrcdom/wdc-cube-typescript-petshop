@@ -4,8 +4,22 @@
  * The stock levels over SQL: key product × unit (a composite primary key); no owned child table.
  */
 import { StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey, type StockTotals } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, noCondition, select, sql, update, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  insertInto,
+  JsonQueryBuilder,
+  noCondition,
+  select,
+  sql,
+  update,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
@@ -83,7 +97,12 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
   /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
   async totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]> {
     const t = EN_STOCK_LEVEL.as('sl');
-    const rows = await select(t.PRODUCT_ID, sql`sum(${t.QUANTITY})`.as('quantity'), sql`sum(${t.MINIMUM})`.as('minimum'), sql`sum(greatest(${t.QUANTITY}, 0))`.as('positive'))
+    const rows = await select(
+      t.PRODUCT_ID,
+      sql`sum(${t.QUANTITY})`.as('quantity'),
+      sql`sum(${t.MINIMUM})`.as('minimum'),
+      sql`sum(greatest(${t.QUANTITY}, 0))`.as('positive'),
+    )
       .from(t)
       .where(StockLevelRepositoryImpl.conditions(t, criteria, this.queryContext()))
       .groupBy(t.PRODUCT_ID)
@@ -168,5 +187,4 @@ class ApplyConditions {
       CriterionTranslator.anyOf(criteria.anyOf() as StockLevelCriteria[], (group) => this.apply(group)),
     ]);
   }
-
 }

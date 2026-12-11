@@ -5,7 +5,7 @@
  * levels as relations.
  */
 import { Product, ProductCriteria, ProductRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -19,7 +19,9 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField, type QueryContext } from 'wdc-framework-sql';
+  type SortField,
+  type QueryContext,
+} from 'wdc-framework-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
 import { EN_STOCK_LEVEL } from '../stock_level/en_stock_level';
@@ -167,10 +169,12 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     // products go by any of their fields, but not by none: empty criteria would delete every product
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Product without any criterion');
     // a product with stock levels stays (the stock is deleted first, by the stock subject)
-    const keys = () => select(EN_PRODUCT.ID).from(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria, this.queryContext()));
+    const keys = () =>
+      select(EN_PRODUCT.ID)
+        .from(EN_PRODUCT)
+        .where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria, this.queryContext()));
     const withStock = await selectOne().from(EN_STOCK_LEVEL).where(EN_STOCK_LEVEL.PRODUCT_ID.in(keys())).limit(1).fetch(this.executor);
-    if (withStock.length > 0)
-      throw new InvalidRequestException('delete of a Product with stock levels');
+    if (withStock.length > 0) throw new InvalidRequestException('delete of a Product with stock levels');
     return this.execute(deleteFrom(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria, this.queryContext())));
   }
 }

@@ -3,9 +3,33 @@
  *
  * The customers over SQL, with their phones (child table, in cascade) and the derived situation and pet count.
  */
-import { CUSTOMER_SITUATION_VALUES, Customer, CustomerCriteria, CustomerRepository, customerOrderTerms, customerSituationDay, type CustomerPhone } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import {
+  CUSTOMER_SITUATION_VALUES,
+  Customer,
+  CustomerCriteria,
+  CustomerRepository,
+  customerOrderTerms,
+  customerSituationDay,
+  type CustomerPhone,
+} from 'petshop-backend-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type Field,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
@@ -102,7 +126,12 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
   }
 
   count(criteria: CustomerCriteria): Promise<number> {
-    return this.countWhere(CustomerRepositoryImpl.QUERY, (t, ctx) => CustomerRepositoryImpl.conditions(t, criteria, ctx), criteria?.situationDay, criteria?.projection);
+    return this.countWhere(
+      CustomerRepositoryImpl.QUERY,
+      (t, ctx) => CustomerRepositoryImpl.conditions(t, criteria, ctx),
+      criteria?.situationDay,
+      criteria?.projection,
+    );
   }
 
   fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
@@ -196,11 +225,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     // customers go by any of their fields, but not by none: empty criteria would delete every customer
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Customer without any criterion');
     const where = () => CustomerRepositoryImpl.conditions(EN_CUSTOMER, criteria, this.queryContext());
-    await this.deleteChildrenWhere(
-      EN_CUSTOMER_PHONE,
-      (t) => t.CUSTOMER_ID,
-      select(EN_CUSTOMER.ID).from(EN_CUSTOMER).where(where()),
-    );
+    await this.deleteChildrenWhere(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, select(EN_CUSTOMER.ID).from(EN_CUSTOMER).where(where()));
     return this.execute(deleteFrom(EN_CUSTOMER).where(where()));
   }
 }

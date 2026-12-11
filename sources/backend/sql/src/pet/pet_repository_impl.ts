@@ -4,8 +4,23 @@
  * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
  */
 import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
@@ -200,7 +215,10 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
   async delete(criteria: PetCriteria): Promise<number> {
     // pets go by any of their fields, but not by none: empty criteria would delete every pet
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Pet without any criterion');
-    const keys = () => select(EN_PET.ID).from(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria, this.queryContext()));
+    const keys = () =>
+      select(EN_PET.ID)
+        .from(EN_PET)
+        .where(PetRepositoryImpl.conditions(EN_PET, criteria, this.queryContext()));
     await this.deleteChildrenWhere(EN_PET_WEIGHT, (t) => t.PET_ID, keys());
     await this.deleteChildrenWhere(EN_PET_PHOTO, (t) => t.PET_ID, keys());
     return this.execute(deleteFrom(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria, this.queryContext())));

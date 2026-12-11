@@ -4,7 +4,7 @@
  * The breeds over SQL: translatable group and name.
  */
 import { Breed, BreedCriteria, BreedRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -16,7 +16,9 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField, type QueryContext } from 'wdc-framework-sql';
+  type SortField,
+  type QueryContext,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { SpeciesRepositoryImpl } from '../species/species_repository_impl';

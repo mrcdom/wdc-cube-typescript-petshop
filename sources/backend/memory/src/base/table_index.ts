@@ -13,6 +13,7 @@ export function tableIndex<R extends object, V>(table: MemoryTable<R, unknown>, 
   let byFunction = indexes.get(table);
   if (!byFunction) indexes.set(table, (byFunction = new Map()));
   let index = byFunction.get(valueOf) as MemoryIndex<R, unknown, V> | undefined;
-  if (!index) byFunction.set(valueOf, (index = table.index(valueOf) as unknown as MemoryIndex<R, unknown, V>) as unknown as MemoryIndex<never, unknown, unknown>);
+  if (!index)
+    byFunction.set(valueOf, (index = table.index(valueOf) as unknown as MemoryIndex<R, unknown, V>) as unknown as MemoryIndex<never, unknown, unknown>);
   return index;
 }

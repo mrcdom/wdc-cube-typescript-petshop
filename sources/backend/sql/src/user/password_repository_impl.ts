@@ -4,7 +4,7 @@
  * The changed passwords over SQL (key: the user's id; no row: the demo password applies).
  */
 import { Password, PasswordCriteria, PasswordRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -15,7 +15,9 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField, type QueryContext } from 'wdc-framework-sql';
+  type SortField,
+  type QueryContext,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_PASSWORD, type EnPassword } from './en_password';
@@ -92,7 +94,8 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
     }
     if (!changed(newBean, oldBean, projection, (p) => p.hash)) return false;
     return (
-      (await this.execute(update(EN_PASSWORD)
+      (await this.execute(
+        update(EN_PASSWORD)
           .set(EN_PASSWORD.HASH, newBean.hash ?? null)
           .where(EN_PASSWORD.ID.eq(id)),
       )) > 0

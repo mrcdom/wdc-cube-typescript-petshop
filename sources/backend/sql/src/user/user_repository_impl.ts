@@ -4,8 +4,25 @@
  * The users over SQL, with their units (child table `user_units`, in cascade).
  */
 import { User, USER_PROFILES, UserCriteria, UserRepository, type UserUnit } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  exists,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  selectOne,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_USER, SQ_USER, type EnUser } from './en_user';
@@ -138,11 +155,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     // users go by key: the other subjects keep their ids (visits, sales, notes, files), a mass delete is a mistake
     if (criteria == null || !criteria.userId().isSet()) throw new InvalidRequestException('delete of User without the key (userId)');
     const where = () => UserRepositoryImpl.conditions(EN_USER, criteria, this.queryContext());
-    await this.deleteChildrenWhere(
-      EN_USER_UNIT,
-      (t) => t.USER_ID,
-      select(EN_USER.ID).from(EN_USER).where(where()),
-    );
+    await this.deleteChildrenWhere(EN_USER_UNIT, (t) => t.USER_ID, select(EN_USER.ID).from(EN_USER).where(where()));
     // the changed password goes with the user: `passwords` references it `ON DELETE CASCADE`
     return this.execute(deleteFrom(EN_USER).where(where()));
   }

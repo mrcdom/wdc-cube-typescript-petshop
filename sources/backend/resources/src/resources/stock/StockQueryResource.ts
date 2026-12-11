@@ -32,11 +32,7 @@ export class StockQueryResource extends StockQuery {
     const projection = stockRowProjection();
     // the category's: a relation filtered by the products' criteria (the levels whose product matches)
     if (inCategory) projection.product = ProjectionValues.INSTANCE.filtered(projection.product!, new ProductCriteria().categoryId().in([...inCategory]));
-    const [levels, tree, supplierName] = await Promise.all([
-      fetchAll(d.stock, criteria.withProjection(projection)),
-      readCategoryTree(d),
-      supplierNames(d),
-    ]);
+    const [levels, tree, supplierName] = await Promise.all([fetchAll(d.stock, criteria.withProjection(projection)), readCategoryTree(d), supplierNames(d)]);
     const categoryName = new Map([...tree].map(([id, c]) => [id, c.name]));
     const rows: StockRow[] = levels.filter((level) => level.product?.sku != null).map((level) => stockRowOf(level, categoryName, supplierName));
     return this.outcome({ rows });

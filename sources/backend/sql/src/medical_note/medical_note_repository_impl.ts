@@ -4,7 +4,7 @@
  * The medical notes over SQL: translatable HTML; the attachments are a JSON value.
  */
 import { MedicalNote, MedicalNoteCriteria, MedicalNoteOrderBy, MedicalNoteRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -16,7 +16,9 @@ import {
   type Condition,
   type JsonChildQueryBuilder,
   type JsonQuery,
-  type SortField, type QueryContext } from 'wdc-framework-sql';
+  type SortField,
+  type QueryContext,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
@@ -72,7 +74,12 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
   }
 
   count(criteria: MedicalNoteCriteria): Promise<number> {
-    return this.countWhere(MedicalNoteRepositoryImpl.QUERY, (t, ctx) => MedicalNoteRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
+    return this.countWhere(
+      MedicalNoteRepositoryImpl.QUERY,
+      (t, ctx) => MedicalNoteRepositoryImpl.conditions(t, criteria, ctx),
+      undefined,
+      criteria?.projection,
+    );
   }
 
   fetch(criteria: MedicalNoteCriteria, offset = 0, limit = 0): Promise<MedicalNote[]> {

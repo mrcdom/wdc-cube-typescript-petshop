@@ -4,8 +4,25 @@
  * The cash registers over SQL, with their movements (child table, in cascade; translatable note) and their sales.
  */
 import { CashRegister, CashRegisterCriteria, CashRegisterOrderBy, CashRegisterRepository, type CashMovement } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  diffChildren,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  sql,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 
@@ -81,7 +98,12 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
   }
 
   count(criteria: CashRegisterCriteria): Promise<number> {
-    return this.countWhere(CashRegisterRepositoryImpl.QUERY, (t, ctx) => CashRegisterRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
+    return this.countWhere(
+      CashRegisterRepositoryImpl.QUERY,
+      (t, ctx) => CashRegisterRepositoryImpl.conditions(t, criteria, ctx),
+      undefined,
+      criteria?.projection,
+    );
   }
 
   fetch(criteria: CashRegisterCriteria, offset = 0, limit = 0): Promise<CashRegister[]> {
@@ -149,7 +171,10 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
   async delete(criteria: CashRegisterCriteria): Promise<number> {
     // cash registers go by any of their fields, but not by none: empty criteria would delete every register
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of CashRegister without any criterion');
-    const keys = () => select(EN_CASH_REGISTER.ID).from(EN_CASH_REGISTER).where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria, this.queryContext()));
+    const keys = () =>
+      select(EN_CASH_REGISTER.ID)
+        .from(EN_CASH_REGISTER)
+        .where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria, this.queryContext()));
     // a register with sales stays: the sales point to it
     const withSales = await this.countWhere(SaleRepositoryImpl.QUERY, (s) => s.CASH_ID.in(keys()));
     if (withSales > 0) throw new InvalidRequestException('delete of CashRegister with sales');
@@ -174,7 +199,10 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
       changed: (item, old) => JSON.stringify(movementOf(item)) !== JSON.stringify(movementOf(old)),
       write: (row, item, old) => {
         if (old === undefined) return this.#setMovement(true)(row, t, item);
-        row.set(t.KIND, item.kind ?? null).set(t.AMOUNT, item.amount ?? null).set(t.AT, item.at ?? null);
+        row
+          .set(t.KIND, item.kind ?? null)
+          .set(t.AMOUNT, item.amount ?? null)
+          .set(t.AT, item.at ?? null);
         if (item.note !== old.note) this.setTranslated(row, noteOf(t), item.note ?? '', false);
       },
     });

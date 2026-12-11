@@ -5,8 +5,27 @@
  * relations (child tables, in cascade) and the derived count of their own products.
  */
 import { Category, CategoryCriteria, CategoryRepository, type CategoryAttribute, type CategoryRelation } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, diffChildren, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import {
+  CriterionTranslator,
+  deleteFrom,
+  diffChildren,
+  insertInto,
+  JsonQueryBuilder,
+  nextval,
+  noCondition,
+  select,
+  selectOne,
+  sql,
+  update,
+  type ColumnSetter,
+  type Condition,
+  type Field,
+  type JsonChildQueryBuilder,
+  type JsonQuery,
+  type QueryContext,
+  type SortField,
+} from 'wdc-framework-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PRODUCT } from '../product/en_product';
@@ -188,7 +207,10 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
   async delete(criteria: CategoryCriteria): Promise<number> {
     // categories go by any of their fields, but not by none: empty criteria would delete every category
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Category without any criterion');
-    const keys = () => select(EN_CATEGORY.ID).from(EN_CATEGORY).where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria, this.queryContext()));
+    const keys = () =>
+      select(EN_CATEGORY.ID)
+        .from(EN_CATEGORY)
+        .where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria, this.queryContext()));
     // a category with products stays (the products would lose their category)
     const withProducts = await selectOne().from(EN_PRODUCT).where(EN_PRODUCT.CATEGORY_ID.in(keys())).limit(1).fetch(this.executor);
     if (withProducts.length > 0) throw new InvalidRequestException('delete of a Category with products');
