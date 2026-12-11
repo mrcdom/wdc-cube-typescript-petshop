@@ -8,20 +8,12 @@
 import { CategoryUpdate, type Category } from 'petshop-shared-api';
 import { CategoryCriteria, fetchAll, fetchOne, ProductCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { badRequest } from '../../http';
-import { BAD_JSON, fail, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf, str, strs } from '../../validate';
 import { categoryBeanOf, categoryOf, categoryRecordProjection } from '../shared-data';
 
 const PV = ProjectionValues.INSTANCE;
-
-/** The body as a list; otherwise, 400 (`request.badJson` if malformed or empty, `request.notList` for another value). */
-function listBody(body: unknown): unknown[] {
-  if (body === undefined || body === BAD_JSON) throw badRequest('request.badJson');
-  if (!Array.isArray(body)) throw badRequest('request.notList');
-  return body;
-}
 
 export class CategoryUpdateResource extends CategoryUpdate {
   constructor(private readonly deps: ResourceDeps) {
@@ -30,7 +22,7 @@ export class CategoryUpdateResource extends CategoryUpdate {
 
   override async run(_session: ServerSession): Promise<CategoryUpdate.Outcome> {
     const { repo } = this.deps;
-    const categories = await this.#read(listBody(this.body));
+    const categories = await this.#read(this.categories);
     const ids = new Set(categories.map((c) => c.id));
     // prettier-ignore
     const before = await fetchAll(repo.categories, new CategoryCriteria()

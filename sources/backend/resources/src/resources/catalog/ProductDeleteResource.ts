@@ -6,7 +6,7 @@
  */
 import { ProductDelete } from 'petshop-shared-api';
 import { ProductCriteria, SaleCriteria, StockLevelCriteria } from 'petshop-backend-domain';
-import { pathId, type ResourceDeps } from '../../rest/resource';
+import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { findProduct, updateProduct } from './catalog_mapping';
 
@@ -17,7 +17,7 @@ export class ProductDeleteResource extends ProductDelete {
 
   override async run(_session: ServerSession): Promise<ProductDelete.Outcome> {
     const { repo } = this.deps;
-    const product = await findProduct(this.deps, pathId(this.pathParams['id']));
+    const product = await findProduct(this.deps, this.id);
     // prettier-ignore
     const sales = await repo.sales.count(new SaleCriteria()
       .productId().eq(product.id));

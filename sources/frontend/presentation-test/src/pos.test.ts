@@ -71,7 +71,7 @@ describe('POS: the cart', () => {
     fakeServer();
     const search = mockAction(ProductQuery, (action) => ({
       page: {
-        items: (action.queryParams['q'] === 'ra'
+        items: (action.search === 'ra'
           ? [product(1, 'Ração velha', 1000)]
           : [product(7, 'Ração Adultos 15 kg', 12990, 0), product(8, 'Ração Filhotes', 8990)]) as ProductRow[],
         total: 2,
@@ -110,7 +110,7 @@ describe('POS: the cart', () => {
     fakeServer();
     const search = mockAction(ProductQuery, (action) => ({
       page: {
-        items: (action.queryParams['q'] === 'racao' ? [product(1, 'Ração velha', 1000)] : [product(8, 'Ração Filhotes', 8990, 10, '7898')]) as ProductRow[],
+        items: (action.search === 'racao' ? [product(1, 'Ração velha', 1000)] : [product(8, 'Ração Filhotes', 8990, 10, '7898')]) as ProductRow[],
         total: 1,
         page: 0,
         size: 25,
@@ -127,7 +127,7 @@ describe('POS: the cart', () => {
     pos.onSyncSearch('7898');
     await pos.onAddFirst();
     await h.settle();
-    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ queryParams: expect.objectContaining({ unit: 1, q: '7898' }) }));
+    expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 1, search: '7898' }));
     expect(lastServer.update).toHaveBeenLastCalledWith(99, { items: [{ kind: 'product', refId: 8, quantity: 1, discount: 0 }] });
     expect(pos.results.map((hit) => hit.name)).toEqual(['Ração Filhotes']);
     h.release();

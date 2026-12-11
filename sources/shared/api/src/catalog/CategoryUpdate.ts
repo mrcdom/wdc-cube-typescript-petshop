@@ -5,28 +5,22 @@
  * category with products). Managers only. Returns the saved categories.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { array } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors, type Category } from './catalog_types';
 
 /** Saves the category model. */
-export class CategoryUpdate extends RestAction<CategoryUpdate.Outcome> {
+export class CategoryUpdate extends RestAction<CategoryUpdate.Outcome, CategoryUpdate> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/categories' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<CategoryUpdate.Outcome> = Reply.body('categories');
 
-  /** The whole model (replaces the body). */
-  categories(categories: readonly Category[]): this {
-    this.body = [...categories];
-    return this;
-  }
-
-  protected override decode(reply: RestReply): CategoryUpdate.Outcome {
-    return this.decoded(reply, { categories: reply.body as Category[] });
-  }
-
-  override encode(outcome: CategoryUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.categories };
-  }
+  // prettier-ignore
+  /** The whole model. */
+  @body(array) categories!: CategoryUpdate.Fields;
 }
 
 export namespace CategoryUpdate {

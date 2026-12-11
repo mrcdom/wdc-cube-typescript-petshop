@@ -15,13 +15,7 @@ export const POS_SEARCH_SIZE = 25;
 
 /** Active products matching the text (name, SKU, EAN, category), with the unit's stock (`ProductQuery`). */
 export function searchProducts(unitId: number, text: string): Promise<Page<PosProductHit>> {
-  return new ProductQuery()
-    .unit(unitId)
-    .search(text)
-    .active(true)
-    .size(POS_SEARCH_SIZE)
-    .run(apiSession())
-    .then((o) => o.page);
+  return new ProductQuery({ unit: unitId, search: text, active: true, size: POS_SEARCH_SIZE }).run(apiSession()).then((o) => o.page);
 }
 
 /** The sale (the cart) as it is on the server. */

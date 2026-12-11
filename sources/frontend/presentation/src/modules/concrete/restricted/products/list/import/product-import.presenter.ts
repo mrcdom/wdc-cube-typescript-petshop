@@ -78,7 +78,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     scope.errors = [];
     const token = ++this.pending;
     try {
-      const { taskId } = await new ProductImport().file(content, name).run(apiSession());
+      const { taskId } = await new ProductImport({ file: { content, name } }).run(apiSession());
       if (token === this.pending) this.watch(taskId, token);
     } catch (caught) {
       scope.phase = 'failed';

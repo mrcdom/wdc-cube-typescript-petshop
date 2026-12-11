@@ -1,26 +1,31 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The base of the actions. An action (`UserUpdate`, `SessionCreate`...) is a class that declares its route and profiles
- * (static), receives the parameters through fluent methods and knows how to convert the response into its `Outcome`:
+ * The base of the actions. An action (`UserUpdate`, `SessionCreate`...) is a class that declares its route, profiles and
+ * response shape (static), its parameters as typed fields with a decorator that says how each one travels
+ * (`rest_fields.ts`), and receives them in the constructor:
  *
- *   const { user } = await new UserUpdate().id(7).fields({ name: 'Ana' }).run(session);
+ *   const { user } = await new UserUpdate({ id: 7, fields: { name: 'Ana' } }).run(session);
  *
  * The same class is the server's base: `UserUpdateResource extends UserUpdate` (in the core) overrides `run` to
- * act on the data instead of going to the network, and the worker and Nest use its route, profiles and `encode`.
- *
- * The parameters live in three public bags — `pathParams`, `queryParams` and `body` — that the fluent methods
- * fill. On the client, the values arrive typed (numbers, objects); on the server, the router fills the same
- * bags with what came in the request (text of the path and the query, the JSON body as it came), and the Resource validates.
+ * act on the data instead of going to the network; the worker and Nest fill its fields from the request (each
+ * field's codec converts and validates) and use its route, profiles and `encode`. The Resource reads only its fields.
  */
 import { HttpClient } from './http/HttpClient';
+import { fieldsInOrder, keepInit } from './rest_fields';
+import type { OutcomeFields, Reply } from './rest_reply';
 import type { RestAccept, RestOutcome, RestProfiles, RestReply, RestRequest, RestResponse, RestRoute, Session } from './rest_types';
 
 /** Value of a query parameter (`undefined` is not sent; a list repeats the name). */
 export type QueryValue = string | number | boolean | undefined | readonly (string | number)[];
 
-/** An Outcome's own fields (without `status` and `elapsedMs`). */
-export type OutcomeFields<O extends RestOutcome> = Omit<O, keyof RestOutcome>;
+/**
+ * The constructor object of an action `A`: its parameter fields (the data members it declares beyond the base's),
+ * all optional. `undefined` keeps the field's initial value.
+ */
+export type ActionInit<A> = {
+  [K in Exclude<keyof A, keyof RestAction> as A[K] extends (...args: never[]) => unknown ? never : K]?: A[K] | undefined;
+};
 
 /** The class of an action (what the worker's router and Nest read from it). */
 export interface RestActionClass<A extends RestAction = RestAction> {
@@ -29,13 +34,17 @@ export interface RestActionClass<A extends RestAction = RestAction> {
   readonly profiles: RestProfiles | undefined;
   readonly accept: RestAccept;
   readonly simulated: boolean;
+  readonly reply: Reply<RestOutcome> | undefined;
   readonly prototype: A;
 }
 
 const clock = (): number => (globalThis as { performance?: { now(): number } }).performance?.now() ?? Date.now();
 
-/** Base of every action. `O` is the action's Outcome. */
-export abstract class RestAction<O extends RestOutcome = RestOutcome> {
+/**
+ * Base of every action. `O` is the action's Outcome; `A`, the action itself (the type of the constructor object:
+ * `class ProductQuery extends RestAction<ProductQuery.Outcome, ProductQuery>`).
+ */
+export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknown> {
   /** Method and path (`/users/:id`). Every action declares its own. */
   declare static readonly route: RestRoute;
   /** Who may call: profiles, `'public'` (no session) or absent (any session). */
@@ -47,6 +56,8 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
    * controls do not.
    */
   static readonly simulated: boolean = true;
+  /** The shape of the success response (`Reply.body('page')`...); absent: the action overrides `decode` and `encode`. */
+  static readonly reply: Reply<any> | undefined = undefined;
 
   /** Path parameters (`:id`). */
   readonly pathParams: Record<string, string | number | undefined> = {};
@@ -58,6 +69,11 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
   /** When the action was created: on the server, the start of the execution (the Outcome's `elapsedMs`). */
   readonly #started = clock();
 
+  /** The parameters, by name (`new ProductQuery({ search: 'food', size: 50 })`); the server fills them from the request. */
+  constructor(init?: ActionInit<A>) {
+    keepInit(this, init);
+  }
+
   /** The action's class (route, profiles, accept). */
   get definition(): RestActionClass<this> {
     return this.constructor as unknown as RestActionClass<this>;
@@ -65,6 +81,42 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
 
   /** The built request: filled path, query, body and the expected response type. */
   request(): RestRequest {
+    const { route, accept, name } = this.definition;
+    const fields = fieldsInOrder(this);
+    if (!fields.length) return this.#legacyRequest();
+    const values = this as unknown as Record<string, unknown>;
+    const path = route.path.replace(/:([a-zA-Z]+)/g, (_, param: string) => {
+      const spec = fields.find((f) => f.location === 'path' && f.name === param);
+      const value = spec && values[spec.key];
+      const text = spec?.location === 'path' && value !== undefined ? spec.codec.encode(value) : undefined;
+      if (text === undefined || text === '') throw new Error(`${name}: missing path parameter "${param}"`);
+      return encodeURIComponent(text);
+    });
+    const query: string[] = [];
+    let body: unknown = undefined;
+    let form: FormData | undefined;
+    for (const spec of fields) {
+      const value = values[spec.key];
+      if (value === undefined) continue;
+      if (spec.location === 'query') {
+        const text = spec.codec.encode(value);
+        if (text !== undefined) query.push(`${encodeURIComponent(spec.name)}=${encodeURIComponent(text)}`);
+      } else if (spec.location === 'body') {
+        body = spec.codec.encode(value);
+      } else if (spec.location === 'part') {
+        for (const upload of spec.codec.encode(value)) (form ??= new FormData()).append(spec.name, upload.content, upload.name);
+      }
+    }
+    if (form) body = form;
+    return {
+      method: route.method,
+      path: query.length ? `${path}?${query.join('&')}` : path,
+      ...(body !== undefined && { body }),
+      accept,
+    };
+  }
+
+  #legacyRequest(): RestRequest {
     const { route, accept, name } = this.definition;
     const path = route.path.replace(/:([a-zA-Z]+)/g, (_, param: string) => {
       const value = this.pathParams[param];
@@ -101,11 +153,21 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
     return this.decode(reply);
   }
 
-  /** Client: the success response → the Outcome (the body and headers become fields). */
-  protected abstract decode(reply: RestReply): O;
+  /** Client: the success response → the Outcome (by the declared `reply`; the body and headers become fields). */
+  protected decode(reply: RestReply): O {
+    return this.decoded(reply, this.#reply().decode(reply) as OutcomeFields<O>);
+  }
 
   /** Server: the Outcome → the response (the inverse of `decode`). */
-  abstract encode(outcome: O): RestResponse;
+  encode(outcome: O): RestResponse {
+    return { status: outcome.status, ...this.#reply().encode(outcome) };
+  }
+
+  #reply(): Reply<RestOutcome> {
+    const { reply, name } = this.definition;
+    if (!reply) throw new Error(`${name}: no declared reply (static reply) nor decode/encode`);
+    return reply;
+  }
 
   // :: Helpers for the actions
 
@@ -152,7 +214,7 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome> {
  * (`profiles = 'public'`), like today's images and files; the language is not sent either (what the image shows
  * does not depend on it).
  */
-export abstract class RestUrlAction<O extends RestOutcome = RestOutcome> extends RestAction<O> {
+export abstract class RestUrlAction<O extends RestOutcome = RestOutcome, A = unknown> extends RestAction<O, A> {
   static override readonly profiles: RestProfiles | undefined = 'public';
   static override readonly accept: RestAccept = 'binary';
   static override readonly simulated: boolean = false;

@@ -5,26 +5,20 @@
  * `CatalogErrors.ProductNotFound` (404).
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { CatalogErrors, type ProductDetail } from './catalog_types';
 
 /** A product's record. */
-export class ProductGet extends RestAction<ProductGet.Outcome> {
+export class ProductGet extends RestAction<ProductGet.Outcome, ProductGet> {
   static override readonly route: RestRoute = { method: 'GET', path: '/products/:id' };
+  static override readonly reply: Reply<ProductGet.Outcome> = Reply.body('product');
 
+  // prettier-ignore
   /** The product. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): ProductGet.Outcome {
-    return this.decoded(reply, { product: reply.body as ProductDetail });
-  }
-
-  override encode(outcome: ProductGet.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.product };
-  }
+  @path('id', id) id!: number;
 }
 
 export namespace ProductGet {

@@ -21,6 +21,12 @@ export type SalePeriod = (typeof SALE_PERIODS)[number];
 /** Status of a sale. */
 export type SaleStatus = 'draft' | 'paid' | 'cancelled';
 
+/** The sale statuses the list filters by. */
+export const SALE_STATUSES = ['draft', 'paid', 'cancelled'] as const satisfies readonly SaleStatus[];
+
+/** The sale list's (and export's) sortable fields. */
+export const SALE_SORT_FIELDS = ['id', 'at', 'total', 'sellerName', 'customerName', 'unitName', 'itemCount', 'status'] as const;
+
 /** Sale (the draft is the POS cart). */
 export interface Sale {
   id: number;

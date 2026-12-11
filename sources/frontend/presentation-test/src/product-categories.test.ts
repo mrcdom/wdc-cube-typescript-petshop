@@ -13,7 +13,7 @@ const start = (location: string) => startPetshop(location, { session: sessionOf(
 describe('category model', () => {
   it('cold start with focus: form and graph of the branch; linking two concepts creates the relation', async () => {
     mockProducts();
-    const save = mockAction(CategoryUpdate, (action) => ({ categories: [...(action.body as Category[])] }));
+    const save = mockAction(CategoryUpdate, (action) => ({ categories: [...action.categories] }));
     const h = await start('/store/products/categories?pca=2');
     const scope = screenOf(h) as ProductCategoriesScope;
     expect(scope).toBeInstanceOf(ProductCategoriesScope);
@@ -35,7 +35,7 @@ describe('category model', () => {
     await h.settle();
     expect(save).toHaveBeenCalledWith(
       expect.objectContaining({
-        body: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compatible_with', targetId: 4 }] })]),
+        categories: expect.arrayContaining([expect.objectContaining({ id: 2, name: 'Rações caninas', relations: [{ kind: 'compatible_with', targetId: 4 }] })]),
       }),
     );
     h.release();

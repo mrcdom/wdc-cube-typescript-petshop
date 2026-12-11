@@ -5,28 +5,22 @@
  * product row.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors, type ProductDraft, type ProductRow } from './catalog_types';
 
 /** Adds a product. */
-export class ProductCreate extends RestAction<ProductCreate.Outcome> {
+export class ProductCreate extends RestAction<ProductCreate.Outcome, ProductCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/products' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<ProductCreate.Outcome> = Reply.body('product');
 
-  /** The product fields (replaces the body). */
-  fields(fields: ProductCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): ProductCreate.Outcome {
-    return this.decoded(reply, { product: reply.body as ProductRow });
-  }
-
-  override encode(outcome: ProductCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.product };
-  }
+  // prettier-ignore
+  /** The product fields. */
+  @body(object) fields!: ProductCreate.Fields;
 }
 
 export namespace ProductCreate {

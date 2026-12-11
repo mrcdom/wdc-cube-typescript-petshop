@@ -15,5 +15,5 @@ export async function fetchCategories(): Promise<CategoryRow[]> {
 
 /** Saves the whole model. */
 export async function saveCategories(model: Category[]): Promise<void> {
-  await new CategoryUpdate().categories(model).run(apiSession());
+  await new CategoryUpdate({ categories: model }).run(apiSession());
 }

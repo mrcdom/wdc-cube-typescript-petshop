@@ -1,16 +1,16 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import type { SortTerm } from 'petshop-shared-api';
+import { PRODUCT_SORT_FIELDS, type SortTerm } from 'petshop-shared-api';
 
 /**
  * The fields the product repositories sort by (`orderBy`, in the `sort` form: `categoryName:asc,price:desc`), each
  * ascending or descending, always with the tie broken by ascending id, like the core's `sortBy`. The texts sort by
  * their sort keys (`sortKey`: the Portuguese collation, an empty text last); `name` and `categoryName` in the
  * request's language (the category's name), `supplierName` the supplier's, `stock` the sum of the levels (of the
- * criteria's unit, `ProductCriteria.stockOf`).
+ * criteria's unit, `ProductCriteria.stockOf`). The same the API accepts in `ProductQuery`'s `sort`.
  */
-export const PRODUCT_ORDER_FIELDS = ['id', 'sku', 'name', 'categoryName', 'price', 'cost', 'stock', 'supplierName', 'active'] as const;
+export const PRODUCT_ORDER_FIELDS = PRODUCT_SORT_FIELDS;
 export type ProductOrderField = (typeof PRODUCT_ORDER_FIELDS)[number];
 
 /** The product ordering as text (`orderBy`). */

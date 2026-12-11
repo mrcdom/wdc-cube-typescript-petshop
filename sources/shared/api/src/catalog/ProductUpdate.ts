@@ -5,34 +5,25 @@
  * row.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors, type ProductDraft, type ProductRow } from './catalog_types';
 
 /** Changes a product. */
-export class ProductUpdate extends RestAction<ProductUpdate.Outcome> {
+export class ProductUpdate extends RestAction<ProductUpdate.Outcome, ProductUpdate> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/products/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<ProductUpdate.Outcome> = Reply.body('product');
 
+  // prettier-ignore
   /** The product. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
-
-  /** The fields to save (replaces the body). */
-  fields(fields: ProductUpdate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): ProductUpdate.Outcome {
-    return this.decoded(reply, { product: reply.body as ProductRow });
-  }
-
-  override encode(outcome: ProductUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.product };
-  }
+  @path('id', id) id!: number;
+  // prettier-ignore
+  /** The fields to save (absent ones stay as they are). */
+  @body(object)   fields!: ProductUpdate.Fields;
 }
 
 export namespace ProductUpdate {

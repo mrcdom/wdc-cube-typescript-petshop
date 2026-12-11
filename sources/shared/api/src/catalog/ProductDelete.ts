@@ -5,20 +5,20 @@
  * `{ deactivated: true }`). Managers only.
  */
 import { RestAction } from '../rest_action';
+import { path } from '../rest_fields';
+import { id } from '../codecs/index';
 import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors } from './catalog_types';
 
 /** Deletes (or deactivates) a product. */
-export class ProductDelete extends RestAction<ProductDelete.Outcome> {
+export class ProductDelete extends RestAction<ProductDelete.Outcome, ProductDelete> {
   static override readonly route: RestRoute = { method: 'DELETE', path: '/products/:id' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
 
+  // prettier-ignore
   /** The product. */
-  id(id: number): this {
-    this.pathParams['id'] = id;
-    return this;
-  }
+  @path('id', id) id!: number;
 
   protected override decode(reply: RestReply): ProductDelete.Outcome {
     return this.decoded(reply, { deactivated: !!(reply.body as { deactivated?: boolean } | undefined)?.deactivated });

@@ -6,7 +6,7 @@
  */
 import { CatalogErrors, ProductGet, type ProductLevel } from 'petshop-shared-api';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { fail, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { categoryPath, productRowOf, productRowProjection, stockStatus } from '../shared-data';
 
@@ -21,7 +21,7 @@ export class ProductGetResource extends ProductGet {
     const { repo } = this.deps;
     // the row, with every unit's level (its unit's name, batch and expiry)
     // prettier-ignore
-    const product = await repo.products.fetchById(pathId(this.pathParams['id']), {
+    const product = await repo.products.fetchById(this.id, {
       ...productRowProjection(),
       stockLevels: PV.singletonList({ unit: { id: PV.i64, name: PV.str }, quantity: PV.i32, minimum: PV.i32, batch: PV.str, expires: PV.str }),
     });

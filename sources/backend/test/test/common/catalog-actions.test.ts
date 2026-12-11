@@ -67,27 +67,23 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 describe('catalog via actions', () => {
   it('list with filters and paging; detail; categories and tags', async () => {
     const ana = await signIn();
-    const { page } = await new ProductQuery()
-      .size(50)
-      .sort([{ field: 'price', desc: true }])
-      .unit(1)
-      .run(ana);
+    const { page } = await new ProductQuery({ size: 50, sort: [{ field: 'price', desc: true }], unit: 1 }).run(ana);
     expect(page).toMatchObject({ page: 0, size: 50 });
     expect(page.items).toHaveLength(50);
     expect(page.items[0]!.price).toBeGreaterThanOrEqual(page.items[1]!.price);
-    const ranged = await new ProductQuery().price(10, 20.5).size(100).run(ana);
+    const ranged = await new ProductQuery({ price: { min: 1000, max: 2050 }, size: 100 }).run(ana);
     expect(ranged.page.items.every((r) => r.price >= 1000 && r.price <= 2050)).toBe(true);
-    const { product } = await new ProductGet().id(page.items[0]!.id).run(ana);
+    const { product } = await new ProductGet({ id: page.items[0]!.id }).run(ana);
     expect(product.levels.length).toBeGreaterThan(0);
     const { categories } = await new CategoryQuery().run(ana);
     expect(categories.some((c) => c.productCount > 0)).toBe(true);
     const { tags } = await new TagQuery().run(ana);
     expect(tags[0]!.count).toBeGreaterThanOrEqual(tags.at(-1)!.count);
 
-    const badRange = await failureOf(new ProductQuery().price(20, 10).run(ana));
+    const badRange = await failureOf(new ProductQuery({ price: { min: 2000, max: 1000 } }).run(ana));
     expect(badRange.is(ProductQuery.Errors.PriceRange)).toBe(true);
     expect(badRange.reason).toBe('catalog.price_range');
-    const missing = await failureOf(new ProductGet().id(999999).run(ana));
+    const missing = await failureOf(new ProductGet({ id: 999999 }).run(ana));
     expect(missing.is(ProductGet.Errors.NotFound)).toBe(true);
     expect(missing.reason).toBe('catalog.product_not_found');
   });
@@ -98,47 +94,42 @@ describe('catalog via actions', () => {
     const leaf = categories.find((c) => !categories.some((x) => x.parentId === c.id))!;
     const parent = categories.find((c) => categories.some((x) => x.parentId === c.id))!;
     const fields = { name: 'Test treat', categoryId: leaf.id, supplierId: 1, price: 1000, cost: 600 };
-    const created = await new ProductCreate().fields(fields).run(ana);
+    const created = await new ProductCreate({ fields }).run(ana);
     expect(created.status).toBe(201);
     expect(created.product.sku).toMatch(/^PC-\d{5}$/);
-    const { product } = await new ProductUpdate().id(created.product.id).fields({ price: 1290 }).run(ana);
+    const { product } = await new ProductUpdate({ id: created.product.id, fields: { price: 1290 } }).run(ana);
     expect(product.price).toBe(1290);
 
-    const notLeaf = await failureOf(new ProductCreate().fields({ ...fields, categoryId: parent.id }).run(ana));
+    const notLeaf = await failureOf(new ProductCreate({ fields: { ...fields, categoryId: parent.id } }).run(ana));
     expect(notLeaf.is(ProductCreate.Errors.CategoryNotLeaf)).toBe(true);
     expect(notLeaf.is(ProductCreate.Errors.CategoryMissing)).toBe(false);
-    const english = await failureOf(new ProductCreate().fields({ ...fields, categoryId: parent.id }).run({ ...ana, locale: 'en-US' }));
+    const english = await failureOf(new ProductCreate({ fields: { ...fields, categoryId: parent.id } }).run({ ...ana, locale: 'en-US' }));
     expect(english.reason).toBe('catalog.category_not_leaf');
     expect(english.message).not.toBe(notLeaf.message);
-    const badEan = await failureOf(new ProductUpdate().id(product.id).fields({ ean: '7891234567890' }).run(ana));
+    const badEan = await failureOf(new ProductUpdate({ id: product.id, fields: { ean: '7891234567890' } }).run(ana));
     expect(badEan.is(ProductUpdate.Errors.EanInvalid)).toBe(true);
-    const badTag = await failureOf(
-      new ProductUpdate()
-        .id(product.id)
-        .fields({ tags: ['With Space'] })
-        .run(ana),
-    );
+    const badTag = await failureOf(new ProductUpdate({ id: product.id, fields: { tags: ['With Space'] } }).run(ana));
     expect(badTag.reason).toBe('catalog.tag_invalid');
-    const invalid = await failureOf(new ProductCreate().fields({ ...fields, name: '' }).run(ana));
+    const invalid = await failureOf(new ProductCreate({ fields: { ...fields, name: '' } }).run(ana));
     expect(invalid.is(ProductCreate.Errors.Invalid)).toBe(true);
     expect(invalid.reason).toBeUndefined();
 
-    const removed = await new ProductDelete().id(product.id).run(ana);
+    const removed = await new ProductDelete({ id: product.id }).run(ana);
     expect(removed).toMatchObject({ status: 204, deactivated: false });
     const bruno = await signIn('bruno');
-    expect((await failureOf(new ProductCreate().fields(fields).run(bruno))).is(RestErrors.Forbidden)).toBe(true);
+    expect((await failureOf(new ProductCreate({ fields }).run(bruno))).is(RestErrors.Forbidden)).toBe(true);
   });
 
   it('category model: saves the same; cycle and category with products rejected', async () => {
     const ana = await signIn();
     const { categories } = await new CategoryQuery().run(ana);
     const model = categories.map(({ productCount: _, ...c }) => c);
-    const { categories: saved } = await new CategoryUpdate().categories(model).run(ana);
+    const { categories: saved } = await new CategoryUpdate({ categories: model }).run(ana);
     expect(saved).toHaveLength(model.length);
     const child = model.find((c) => c.parentId !== null)!;
     const cycle = model.map((c) => (c.id === child.parentId ? { ...c, parentId: child.id } : c));
-    expect((await failureOf(new CategoryUpdate().categories(cycle).run(ana))).reason).toBe('catalog.cycle');
-    const used = await failureOf(new CategoryUpdate().categories([]).run(ana));
+    expect((await failureOf(new CategoryUpdate({ categories: cycle }).run(ana))).reason).toBe('catalog.cycle');
+    const used = await failureOf(new CategoryUpdate({ categories: [] }).run(ana));
     expect(used.is(CategoryUpdate.Errors.CategoryInUse)).toBe(true);
     expect(used.status).toBe(409);
   });
@@ -146,16 +137,17 @@ describe('catalog via actions', () => {
   it('import: task (202) with the result; empty spreadsheet with reason', async () => {
     const ana = await signIn();
     const csv = 'name;category;price\nImported treat;999999;10,00\n';
-    const { status, taskId } = await new ProductImport().file(new Blob([csv], { type: 'text/csv' }), 'products.csv').run(ana);
+    const { status, taskId } = await new ProductImport({ file: { content: new Blob([csv], { type: 'text/csv' }), name: 'products.csv' } }).run(ana);
     expect(status).toBe(202);
     const response = await fetch(`${BASE}/tasks/${taskId}`, { headers: { Authorization: `Bearer ${ana.token}` } });
     const task = (await response.json()) as TaskStatus<ImportResult>;
     expect(task.kind).toBe('product_import');
-    const empty = await failureOf(new ProductImport().file(new Blob([''], { type: 'text/csv' }), 'empty.csv').run(ana));
+    const empty = await failureOf(new ProductImport({ file: { content: new Blob([''], { type: 'text/csv' }), name: 'empty.csv' } }).run(ana));
     expect(empty.is(ProductImport.Errors.FileEmpty)).toBe(true);
-    const noFile = await failureOf(new ProductImport().form(new FormData()).run(ana));
-    expect(noFile.reason).toBe('catalog.file_field');
-    const columns = await failureOf(new ProductImport().csv('name;price\nx;1').run(ana));
+    // a form without the file (the action always sends one when given a file): the request by hand
+    const noFile = await fetch(`${BASE}/products/import`, { method: 'POST', headers: { Authorization: `Bearer ${ana.token}` }, body: new FormData() });
+    expect(((await noFile.json()) as { reason?: string }).reason).toBe('catalog.file_field');
+    const columns = await failureOf(new ProductImport({ csv: 'name;price\nx;1' }).run(ana));
     expect(columns.is(ProductImport.Errors.ColumnMissing)).toBe(true);
   });
 
@@ -246,7 +238,7 @@ describe('suppliers via actions', () => {
     const ana = await signIn();
     const { page } = await new SupplierQuery().size(100).run(ana);
     const supplier = page.items.find((s) => s.productCount > 0)!;
-    const { page: products } = await new ProductQuery().supplier(supplier.id).unit(1).size(25).run(ana);
+    const { page: products } = await new ProductQuery({ supplier: supplier.id, unit: 1, size: 25 }).run(ana);
     const product = products.items[0]!;
     const created = await new PurchaseOrderCreate()
       .supplier(supplier.id)
@@ -262,7 +254,7 @@ describe('suppliers via actions', () => {
     const back = await failureOf(new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('draft').run(ana));
     expect(back.reason).toBe('suppliers.order_back');
     await new PurchaseOrderUpdate().supplier(supplier.id).order(created.order.id).status('received').run(ana);
-    const after = (await new ProductGet().id(product.id).run(ana)).product.levels.find((l) => l.unitId === 1)!;
+    const after = (await new ProductGet({ id: product.id }).run(ana)).product.levels.find((l) => l.unitId === 1)!;
     expect(after.quantity).toBe(product.stock + 4);
     const { orders } = await new PurchaseOrderQuery().supplier(supplier.id).run(ana);
     expect(orders.find((o) => o.id === created.order.id)).toMatchObject({ status: 'received', total: 400 });
@@ -284,8 +276,8 @@ describe('suppliers via actions', () => {
     const ana = await signIn();
     const { categories } = await new CategoryQuery().run(ana);
     const leaf = categories.find((c) => !categories.some((x) => x.parentId === c.id))!;
-    const { product } = await new ProductCreate().fields({ name: 'Short-lived', categoryId: leaf.id, supplierId: 1, price: 1000, cost: 600 }).run(ana);
-    const { page } = await new ProductQuery().supplier(1).size(25).run(ana);
+    const { product } = await new ProductCreate({ fields: { name: 'Short-lived', categoryId: leaf.id, supplierId: 1, price: 1000, cost: 600 } }).run(ana);
+    const { page } = await new ProductQuery({ supplier: 1, size: 25 }).run(ana);
     const kept = page.items.find((p) => p.id !== product.id && p.active)!;
     const { order } = await new PurchaseOrderCreate()
       .supplier(1)
@@ -295,7 +287,7 @@ describe('suppliers via actions', () => {
         { productId: kept.id, quantity: 1, cost: 50 },
       ])
       .run(ana);
-    expect(await new ProductDelete().id(product.id).run(ana)).toMatchObject({ status: 204, deactivated: false });
+    expect(await new ProductDelete({ id: product.id }).run(ana)).toMatchObject({ status: 204, deactivated: false });
     const { orders } = await new PurchaseOrderQuery().supplier(1).run(ana);
     expect(orders.find((o) => o.id === order.id)!.items).toEqual([
       { productId: product.id, quantity: 2, cost: 100, productName: '', sku: '' },

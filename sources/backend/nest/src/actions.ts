@@ -7,20 +7,20 @@
  *   @Action(UnitUpdate)                                   // public route or profiles: read from the action by the guard
  *   update(@CurrentSession() session: ServerSession,      // token, validated user, language, clock
  *          @Deps() deps: ResourceDeps,                    // the repo in the request context and the server
- *          @Param('id', IdPipe) id: number,
- *          @Body() body: unknown): Promise<Response> {
- *     return execute(new UnitUpdateResource(deps).id(id).changes(body as UnitChanges), session);
+ *          @Input() input: NestInput): Promise<Response> {  // path, query and body as they came
+ *     return execute(new UnitUpdateResource(deps), session, input);
  *   }
  *
- * `execute` runs the Resource and returns the Outcome's `Response` (the action's `encode`: status, headers, JSON or
- * file). The one that writes it to Express is the `WebResponseInterceptor`, the outermost, after the transaction
+ * `execute` fills the Resource's fields from the request (each field's codec, as in the worker), runs it and returns
+ * the Outcome's `Response` (the action's `encode`: status, headers, JSON or file). The one that writes it to Express is the `WebResponseInterceptor`, the outermost, after the transaction
  * commits; that is why `@Action` also tells Nest the response is not its own (the same effect as a `@Res()`).
  */
 import { createParamDecorator, Res, SetMetadata, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-import type { RestActionClass } from 'petshop-shared-api';
-import { responseOf, ServerSession, type Resource, type ResourceDeps } from 'petshop-backend-resources';
+import { fieldsOf, type RestActionClass } from 'petshop-shared-api';
+import { fillFromRequest, readsTextBody, responseOf, ServerSession, type ActionInput, type Resource, type ResourceDeps } from 'petshop-backend-resources';
 import { RequestContext } from './request-context';
+import type { PetshopRequest } from './request-context.middleware';
 
 /** Metadata: the action the method serves (the guard reads `profiles`; the simulation, `simulated`). */
 export const ACTION = 'petshop:action';
@@ -49,8 +49,35 @@ export const Deps = createParamDecorator((): ResourceDeps => {
   return { repo: state.repo, server: state.server };
 });
 
-/** Runs the Resource and returns the response of its Outcome. */
-export async function execute<R extends Resource>(resource: R, session: ServerSession): Promise<Response> {
+/** What came in the request: the path, the query and the body (parsed by the middleware) and the body's text. */
+export interface NestInput extends ActionInput {
+  /** The body's bytes as text (the CSV spreadsheet that came without a form). */
+  readonly text: string;
+}
+
+/** Parameter: the request's path, query and body, for the action's fields. */
+export const Input = createParamDecorator((_: unknown, context: ExecutionContext): NestInput => {
+  const req = context.switchToHttp().getRequest<PetshopRequest>();
+  return {
+    path: (name) => req.params[name] as string | undefined,
+    query(name) {
+      // the query as it came: text, or a list when the name repeats
+      const value = (req.query as Record<string, unknown>)[name];
+      return typeof value === 'string' ? [value] : Array.isArray(value) ? value.map(String) : [];
+    },
+    body: req.body as unknown,
+    text: req.rawBody?.toString('utf8') ?? '',
+  };
+});
+
+/** Fills the Resource's fields from the request (if given), runs it and returns the response of its Outcome. */
+export async function execute<R extends Resource>(resource: R, session: ServerSession, input?: NestInput): Promise<Response> {
+  if (input && fieldsOf(resource.definition).length) {
+    // the spreadsheet without a form: the body as it came (a JSON text, parsed; anything else, its bytes)
+    const { body } = input;
+    const text = readsTextBody(resource.definition) && !(body instanceof FormData) && typeof body !== 'string';
+    fillFromRequest(resource, text ? { ...input, path: input.path, query: input.query, body: input.text } : input);
+  }
   return responseOf(resource.encode(await resource.run(session)));
 }
 

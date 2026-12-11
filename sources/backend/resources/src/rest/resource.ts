@@ -11,7 +11,18 @@
  * - `responseOf` — the `RestResponse` from `encode` as a `Response` (JSON, no body, or a `RestBinary` file);
  * - `actionRoute` — the Resource as a route of the neutral router (the worker), in place of the `{ run(ctx) }` routes.
  */
-import { FileErrors, isRestBinary, type RestAction, type RestErrorDef, type RestOutcome, type RestResponse } from 'petshop-shared-api';
+import {
+  BAD_FORM,
+  BAD_JSON,
+  fieldsOf,
+  FileErrors,
+  isRestBinary,
+  ParamError,
+  type RestAction,
+  type RestErrorDef,
+  type RestOutcome,
+  type RestResponse,
+} from 'petshop-shared-api';
 import type { Profile } from 'petshop-shared-api';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest, HttpError, json } from '../http';
@@ -51,11 +62,54 @@ export function fail(definition: RestErrorDef, key: MessageKey, values?: Record<
 
 // :: Input
 
-/** Marker for a body that is not valid JSON (the worker and the Nest middleware put it in place of the body). */
-export const BAD_JSON: unique symbol = Symbol('BAD_JSON');
+export { BAD_FORM, BAD_JSON };
 
-/** Marker for a `multipart/form-data` body that could not be read. */
-export const BAD_FORM: unique symbol = Symbol('BAD_FORM');
+/** What came in a request, as the worker and Nest deliver it. */
+export interface ActionInput {
+  /** A path parameter's text (`:id`). */
+  path(name: string): string | undefined;
+  /** Every value of a query parameter, in order (none: absent). */
+  query(name: string): readonly string[];
+  /** The body: parsed JSON (or `BAD_JSON`), `FormData` (or `BAD_FORM`), text, or `undefined`. */
+  readonly body: unknown;
+}
+
+/** Does the action read the body as the text that came (`rawText`), whatever its `Content-Type`? */
+export function readsTextBody(actionClass: object): boolean {
+  return fieldsOf(actionClass).some((spec) => spec.location === 'body' && spec.codec.text === true);
+}
+
+/**
+ * Fills the action's fields with what came in the request, each one through its codec. A value that does not decode
+ * becomes the field's failure: the error is thrown when the Resource reads the field, so the order of the responses
+ * stays the Resource's (the record exists → the body → the fields). Absent values keep the field's initial value.
+ */
+export function fillFromRequest(resource: Resource, input: ActionInput): void {
+  const fields = resource as unknown as Record<string, unknown>;
+  for (const spec of fieldsOf(resource.definition)) {
+    let value: unknown;
+    try {
+      if (spec.location === 'path') {
+        const text = input.path(spec.name);
+        value = spec.codec.decode(text === undefined ? [] : [text], spec.name, 'path');
+      } else if (spec.location === 'query') value = spec.codec.decode(input.query(spec.name), spec.name, 'query');
+      else if (spec.location === 'body') value = spec.codec.decode(input.body);
+      else value = spec.codec.decode(input.body, spec.name);
+    } catch (caught) {
+      if (!(caught instanceof ParamError)) throw caught;
+      const error = fail(caught.definition, caught.key as MessageKey, caught.values);
+      Object.defineProperty(resource, spec.key, {
+        configurable: true,
+        enumerable: true,
+        get() {
+          throw error;
+        },
+      });
+      continue;
+    }
+    if (value !== undefined) fields[spec.key] = value;
+  }
+}
 
 /**
  * The body as `FormData` (file upload); otherwise, 400 `request`/`files.multipart`. The worker and Nest deliver the
@@ -126,8 +180,8 @@ async function bodyOfRequest(request: Request, textBody = false): Promise<unknow
   }
 }
 
-/** Fills the action's parameter bags with what came in the request (text; the Resource validates). */
-export function fillFromRequest(resource: Resource, params: Record<string, string>, query: URLSearchParams, body: unknown): void {
+/** Fills the action's legacy parameter bags (actions without declared fields). */
+function fillBags(resource: Resource, params: Record<string, string>, query: URLSearchParams, body: unknown): void {
   Object.assign(resource.pathParams, params);
   for (const key of new Set(query.keys())) {
     const values = query.getAll(key);
@@ -151,7 +205,9 @@ export function actionRoute(Resource: ResourceClass): Route {
     ...(Array.isArray(profiles) && { profiles: profiles as readonly Profile[] }),
     async run(ctx: Ctx) {
       const resource = new Resource({ repo: ctx.repo, server: ctx.server });
-      fillFromRequest(resource, ctx.params, ctx.query, await bodyOfRequest(ctx.request, Resource.textBody));
+      const body = await bodyOfRequest(ctx.request, Resource.textBody || readsTextBody(Resource));
+      if (fieldsOf(Resource).length) fillFromRequest(resource, { path: (name) => ctx.params[name], query: (name) => ctx.query.getAll(name), body });
+      else fillBags(resource, ctx.params, ctx.query, body);
       const session = serverSessionOf(ctx);
       return responseOf(resource.encode(await resource.run(session)));
     },

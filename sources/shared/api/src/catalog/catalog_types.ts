@@ -72,8 +72,14 @@ export interface ProductDraft {
   active: boolean;
 }
 
+/** Stock filters of the product list: `alert` = low or zero. */
+export const STOCK_FILTERS = ['ok', 'low', 'out_of_stock', 'alert'] as const;
+
 /** Stock filter of the product list: `alert` = low or zero. */
 export type StockFilter = StockStatus | 'alert';
+
+/** The product list's sortable fields. */
+export const PRODUCT_SORT_FIELDS = ['id', 'sku', 'name', 'categoryName', 'price', 'cost', 'stock', 'supplierName', 'active'] as const;
 
 /** Category with the product count (its own and its descendants'). */
 export interface CategoryRow extends Category {

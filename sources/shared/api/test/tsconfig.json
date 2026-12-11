@@ -6,5 +6,5 @@
     "exactOptionalPropertyTypes": false,
     "types": ["node"]
   },
-  "include": [".", "../vitest.config.ts"]
+  "include": [".", "../vitest.config.ts", "../global-setup.ts"]
 }

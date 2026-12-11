@@ -31,14 +31,25 @@ import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, 
 import { expect, vi } from 'vitest';
 import { mockAction } from './harness';
 
-/** The query the action ran with contains the given parameters (`toHaveBeenCalledWith(queried({...}))`). */
+/**
+ * The query the action sent has the given parameters, as they travel (`toHaveBeenCalledWith(queried({ q: 'x', page: 1 }))`;
+ * `undefined`: not sent). Compares with the request the action builds (`request()`), so the encoding is checked too.
+ */
 export function queried(params: Record<string, unknown>) {
-  return expect.objectContaining({ queryParams: expect.objectContaining(params) });
+  const describe = () => `queried(${JSON.stringify(params)})`;
+  return {
+    asymmetricMatch(action: { request(): { path: string } }): boolean {
+      const query = new URLSearchParams(action.request().path.split('?')[1] ?? '');
+      return Object.entries(params).every(([name, value]) => (value === undefined ? !query.has(name) : query.get(name) === String(value)));
+    },
+    toString: describe,
+    toAsymmetricMatcher: describe,
+  };
 }
 
-/** Page and size requested in the query (`page`, `size`). */
-function pagingOf(query: Record<string, unknown>): { page: number; size: number } {
-  return { page: Number(query['page'] ?? 0), size: Number(query['size'] ?? 25) };
+/** Page and size requested (`page`, `size`). */
+function pagingOf(action: { page?: number | undefined; size?: number | undefined }): { page: number; size: number } {
+  return { page: action.page ?? 0, size: action.size ?? 25 };
 }
 
 export const CATEGORIES: CategoryRow[] = [
@@ -101,8 +112,8 @@ export function productPage(query: { page: number; size: number }, total = 60): 
 export function mockProducts(total = 60) {
   const supplied = vi.isMockFunction(SupplierQuery.prototype.run);
   return {
-    list: mockAction(ProductQuery, (action) => ({ page: productPage(pagingOf(action.queryParams), total) })),
-    get: mockAction(ProductGet, (action) => ({ product: productDetail(Number(action.pathParams['id'])) })),
+    list: mockAction(ProductQuery, (action) => ({ page: productPage(pagingOf(action), total) })),
+    get: mockAction(ProductGet, (action) => ({ product: productDetail(action.id) })),
     categories: mockAction(CategoryQuery, () => ({ categories: CATEGORIES })),
     tags: mockAction(TagQuery, () => ({ tags: TAGS })),
     ...(!supplied && {

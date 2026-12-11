@@ -6,23 +6,12 @@
  * supplier, the search words; `ProductOrderBy` terms, default by name): one count and the page's rows (with the stock
  * sums and the supplier's name), plus the category tree for the paths.
  */
-import { CatalogErrors, ProductQuery } from 'petshop-shared-api';
-import { PRODUCT_ORDER_FIELDS, ProductCriteria, productOrderBy } from 'petshop-backend-domain';
-import { readSortParam } from '../../query';
-import { fail, type ResourceDeps } from '../../rest/resource';
+import { PAGE_SIZES, ProductQuery } from 'petshop-shared-api';
+import { ProductCriteria, productOrderBy } from 'petshop-backend-domain';
+import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { descendantsIn, memo, pathIn, productRowOf, productRowProjection, readCategoryTree } from '../shared-data';
-import { assertUnit, pageWithin, queryChoice, queryId, queryPaging, queryText } from '../../rest/params';
-
-const STOCK_FILTERS = ['ok', 'low', 'out_of_stock', 'alert'] as const;
-
-/** Price range `a..b` in reais (as the URL carries it), in cents. */
-function readPriceRange(raw: string | undefined): [number, number] | undefined {
-  if (!raw) return undefined;
-  const match = /^(\d{1,7}(?:\.\d{1,2})?)\.\.(\d{1,7}(?:\.\d{1,2})?)$/.exec(raw);
-  if (!match || Number(match[1]) > Number(match[2])) throw fail(CatalogErrors.PriceRange, 'catalog.priceRange');
-  return [Math.round(Number(match[1]) * 100), Math.round(Number(match[2]) * 100)];
-}
+import { assertUnit, pageWithin } from '../../rest/params';
 
 export class ProductQueryResource extends ProductQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -32,30 +21,30 @@ export class ProductQueryResource extends ProductQuery {
   override async run(session: ServerSession): Promise<ProductQuery.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const d = caller.repo;
-    const query = this.queryParams;
-    const unitId = queryId(query, 'unit');
+    const unitId = this.unit;
     if (unitId !== undefined) await assertUnit(caller, unitId);
-    const categoryId = queryId(query, 'category');
-    const tags = (queryText(query, 'tags') ?? '').split(',').filter(Boolean);
-    const range = readPriceRange(queryText(query, 'price'));
-    const stock = queryChoice(query, 'stock', STOCK_FILTERS);
-    const active = queryText(query, 'active');
-    const supplierId = queryId(query, 'supplier');
-    const terms = readSortParam(queryText(query, 'sort') ?? null, PRODUCT_ORDER_FIELDS);
-    const { size, requested } = queryPaging(query);
+    const categoryId = this.category;
+    const tags = this.tags;
+    const range = this.price;
+    const stock = this.stock;
+    const active = this.active;
+    const supplierId = this.supplier;
+    const terms = this.sort;
+    const size = this.size ?? PAGE_SIZES[0];
+    const requested = this.page ?? 0;
     // the tree: cached while the categories do not change (memory), read once per request (SQL)
     const tree = await memo(d, 'categories:tree', [d.categories], () => readCategoryTree(d));
 
     // prettier-ignore
     const criteria = new ProductCriteria()
       .categoryId().in(categoryId === undefined ? undefined : descendantsIn(tree, categoryId))
-      .tags().all(tags)
-      .price().between(range?.[0], range?.[1])
+      .tags().all([...tags])
+      .price().between(range?.min, range?.max)
       .stockStatus().eq(stock === 'alert' ? undefined : stock)
       .alert().eq(stock === 'alert' ? true : undefined)
-      .active().eq(active === undefined ? undefined : active === '1' || active === 'true')
+      .active().eq(active)
       .supplierId().eq(supplierId)
-      .search().words(queryText(query, 'q'))
+      .search().words(this.search)
       .stockOf(unitId);
 
     // prettier-ignore

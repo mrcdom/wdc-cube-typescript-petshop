@@ -6,6 +6,9 @@
  */
 import { restError, RestErrors } from '../rest_error';
 
+/** The supplier list's sortable fields. */
+export const SUPPLIER_SORT_FIELDS = ['id', 'name', 'cnpj', 'leadDays', 'productCount', 'openOrders'] as const;
+
 /** Supplier. */
 export interface Supplier {
   id: number;

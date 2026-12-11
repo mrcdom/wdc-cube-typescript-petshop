@@ -29,19 +29,20 @@ export interface ProductFilters {
   supplierId?: number | undefined;
 }
 
-/** The `GET /products` action for the given filters. */
+/** The `GET /products` action for the given filters (the price range goes in cents). */
 export function productQuery(filters: ProductFilters): ProductQuery {
-  const action = new ProductQuery()
-    .search(filters.search)
-    .category(filters.category)
-    .tags(filters.tags ?? [])
-    .stock(filters.stock)
-    .active(filters.active)
-    .page(filters.page)
-    .size(filters.size as PageSize)
-    .sort(filters.sort ?? [])
-    .unit(filters.unitId)
-    .supplier(filters.supplierId);
-  if (filters.price) action.price(filters.price.min, filters.price.max);
-  return action;
+  const { price } = filters;
+  return new ProductQuery({
+    search: filters.search,
+    category: filters.category,
+    tags: filters.tags ?? [],
+    stock: filters.stock,
+    active: filters.active,
+    page: filters.page,
+    size: filters.size as PageSize,
+    sort: filters.sort ?? [],
+    unit: filters.unitId,
+    supplier: filters.supplierId,
+    price: price && { min: Math.round(price.min * 100), max: Math.round(price.max * 100) },
+  });
 }

@@ -11,6 +11,9 @@ export const SIZES = ['S', 'M', 'L', 'XL'] as const;
 /** Animal size. */
 export type AnimalSize = (typeof SIZES)[number];
 
+/** The pet list's sortable fields. */
+export const PET_SORT_FIELDS = ['id', 'name', 'customerName', 'speciesName', 'breedName', 'birth', 'size'] as const;
+
 /** Species. */
 export interface Species {
   id: string;

@@ -49,7 +49,7 @@ describe('spreadsheet import', () => {
     const before = api.list.mock.calls.length;
     await dialog.onFile('produtos.csv', new Blob(['name;category;price']));
     await h.settle();
-    expect((send.mock.calls[0]![0].body as FormData).get('file')).toBeInstanceOf(Blob);
+    expect((send.mock.calls[0]![0].request().body as FormData).get('file')).toBeInstanceOf(Blob);
     expect(dialog.phase).toBe('uploading');
     expect(dialog.progress).toBe(50);
     // the next query comes by the clock (the query interval): waits for the phase to change

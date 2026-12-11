@@ -25,8 +25,14 @@ export interface Customer {
   unitId: number;
 }
 
+/** The customer's situations, as the API computes them (active in recent months, inactive, in debt). */
+export const CUSTOMER_SITUATIONS = ['active', 'inactive', 'debtor'] as const;
+
 /** The customer's situation, as the API computes it (active in recent months, inactive, in debt). */
-export type CustomerSituation = 'active' | 'inactive' | 'debtor';
+export type CustomerSituation = (typeof CUSTOMER_SITUATIONS)[number];
+
+/** The customer list's sortable fields. */
+export const CUSTOMER_SORT_FIELDS = ['id', 'name', 'cpf', 'createdAt', 'balance', 'petCount', 'unitName', 'situation'] as const;
 
 /** The API's customer row: the record with the pet count, the situation and the unit. */
 export type CustomerRow = Customer & {

@@ -38,9 +38,6 @@ function csvCells(line: string, sep: string): string[] {
 }
 
 export class ProductImportResource extends ProductImport {
-  /** A body that is not a form is the spreadsheet, whatever the `Content-Type` (as it always was). */
-  static readonly textBody = true;
-
   constructor(private readonly deps: ResourceDeps) {
     super();
   }
@@ -53,15 +50,11 @@ export class ProductImportResource extends ProductImport {
     return this.outcome({ taskId: task.id }, 202);
   }
 
-  /** The spreadsheet text: the form's file, or the body as it came (text). */
+  /** The spreadsheet text: the form's file, or the body as it came (text); a form without the file is 400. */
   async #csv(): Promise<string> {
-    const body = this.body;
-    if (body instanceof FormData) {
-      const file = body.get('file');
-      if (!file || typeof file === 'string') throw fail(ProductImport.Errors.FileField, 'catalog.fileField');
-      return file.text();
-    }
-    return typeof body === 'string' ? body : '';
+    if (this.file) return this.file.content.text();
+    if (this.csv === undefined) throw fail(ProductImport.Errors.FileField, 'catalog.fileField');
+    return this.csv;
   }
 
   async #import(csv: string, i18n: Translator): Promise<ImportResult> {

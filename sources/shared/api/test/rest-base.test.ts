@@ -22,7 +22,7 @@ import {
   type RestReply,
   type RestResponse,
   type RestRoute,
-} from '../src/index';
+} from '../lib/index.js';
 
 /** A sample action with a query, a field coming from a header and its own error. */
 class ThingQuery extends RestAction<ThingQuery.Outcome> {

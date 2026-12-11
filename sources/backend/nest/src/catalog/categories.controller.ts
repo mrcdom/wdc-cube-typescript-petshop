@@ -3,10 +3,10 @@
  *
  * `/categories` (subject `catalog`; see `catalog.module.ts`).
  */
-import { Body, Controller, Get, Put } from '@nestjs/common';
+import { Controller, Get, Put } from '@nestjs/common';
 import { CategoryQuery, CategoryUpdate } from 'petshop-shared-api';
 import { CategoryQueryResource, CategoryUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
-import { Action, CurrentSession, Deps, execute } from '../actions';
+import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('categories')
 export class CategoriesController {
@@ -18,10 +18,7 @@ export class CategoriesController {
 
   @Put()
   @Action(CategoryUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Body() body: unknown): Promise<Response> {
-    // the body goes as it came (the Resource checks that it is a list)
-    const resource = new CategoryUpdateResource(deps);
-    resource.body = body;
-    return execute(resource, session);
+  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
+    return execute(new CategoryUpdateResource(deps), session, input);
   }
 }

@@ -187,7 +187,7 @@ describe('product record', () => {
 
   it('edits and saves; validation holds what is missing', async () => {
     mockProducts();
-    const update = mockAction(ProductUpdate, (action) => ({ product: productDetail(Number(action.pathParams['id'])) }));
+    const update = mockAction(ProductUpdate, (action) => ({ product: productDetail(action.id) }));
     const h = await start('/store/products/detail?pda=4');
     const detail = screenOf(h) as ProductDetailScope;
     expect(detail.dirty).toBe(false);
@@ -202,16 +202,14 @@ describe('product record', () => {
     expect(detail.marginLabel).toBe('47,7%');
     await detail.onSave();
     await h.settle();
-    expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({ pathParams: { id: 4 }, body: expect.objectContaining({ price: 4590, tags: ['caes', 'grain-free'] }) }),
-    );
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ id: 4, fields: expect.objectContaining({ price: 4590, tags: ['caes', 'grain-free'] }) }));
     expect(detail.notice).toBe('Alterações gravadas.');
     h.release();
   });
 
   it('creation: no id, empty form; saving puts the id in the address', async () => {
     mockProducts();
-    const create = mockAction(ProductCreate, (action) => ({ product: { ...productDetail(50), ...(action.body as object) } }));
+    const create = mockAction(ProductCreate, (action) => ({ product: { ...productDetail(50), ...action.fields } }));
     const h = await start('/store/products/detail');
     const detail = screenOf(h) as ProductDetailScope;
     expect(detail.isNew).toBe(true);

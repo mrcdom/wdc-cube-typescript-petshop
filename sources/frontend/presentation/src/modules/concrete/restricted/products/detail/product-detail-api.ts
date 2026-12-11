@@ -9,19 +9,19 @@ import type { ProductDetail, ProductDraft } from '../products.types';
 
 /** The full product (with the stock per unit). */
 export async function fetchProduct(id: number): Promise<ProductDetail> {
-  return (await new ProductGet().id(id).run(apiSession())).product;
+  return (await new ProductGet({ id }).run(apiSession())).product;
 }
 
 /** Creates (without `id`) or updates the product; returns the saved id and SKU. */
 export async function saveProduct(id: number | undefined, draft: ProductDraft): Promise<{ id: number; sku: string }> {
   const { product } =
-    id === undefined ? await new ProductCreate().fields(draft).run(apiSession()) : await new ProductUpdate().id(id).fields(draft).run(apiSession());
+    id === undefined ? await new ProductCreate({ fields: draft }).run(apiSession()) : await new ProductUpdate({ id, fields: draft }).run(apiSession());
   return product;
 }
 
 /** Deletes the product; with sales, it is only deactivated (`deactivated`). */
 export async function deleteProduct(id: number): Promise<{ deactivated: boolean }> {
-  return new ProductDelete().id(id).run(apiSession());
+  return new ProductDelete({ id }).run(apiSession());
 }
 
 /** The product image address. */

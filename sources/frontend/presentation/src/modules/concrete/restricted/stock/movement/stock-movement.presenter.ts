@@ -144,10 +144,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     this.scope.loading = true;
     void this.deliver(
       Promise.all([
-        new ProductGet()
-          .id(productId)
-          .run(apiSession())
-          .then((o) => o.product),
+        new ProductGet({ id: productId }).run(apiSession()).then((o) => o.product),
         new StockMovementQuery()
           .unit(unitId)
           .product(productId)
