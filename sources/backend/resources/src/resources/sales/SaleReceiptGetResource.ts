@@ -5,16 +5,22 @@
  * stay as they are). The document goes out as a `RestBinary` (`text/html`, displayed inline); the Outcome carries the
  * same document as a `RestFile`, the client's shape.
  */
-import { SaleReceiptGet, type RestBinary, type RestResponse, type Sale } from 'petshop-shared-api';
+import { SaleReceiptGet, type RestBinary, type RestResponse } from 'petshop-shared-api';
+import type { Sale } from 'petshop-backend-domain';
+import { ProjectionValues } from 'wdc-framework-domain';
 import { money, type Translator } from '../../i18n/i18n';
 import { pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import type { Caller } from '../../rest/params';
 import { escapeXml } from 'petshop-backend-domain/util/text';
-import { itemName, saleRow, unitById } from '../shared-data';
+import { itemName, saleDetailProjection, saleOf, saleRowOf } from '../shared-data';
 import { findSale } from './sale_mapping';
 
 const HTML = 'text/html';
+const PV = ProjectionValues.INSTANCE;
+
+/** The detail, with the unit's place. */
+const receiptProjection = (): Sale => ({ ...saleDetailProjection(), unit: { id: PV.i64, name: PV.str, city: PV.str, state: PV.str } });
 
 export class SaleReceiptGetResource extends SaleReceiptGet {
   /** The document built in `run`, which `encode` delivers. */
@@ -26,7 +32,7 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
 
   override async run(session: ServerSession): Promise<SaleReceiptGet.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const html = await receiptHtml(caller, session.i18n, await findSale(caller, pathId(this.pathParams['id'])));
+    const html = await receiptHtml(caller, session.i18n, await findSale(caller, pathId(this.pathParams['id']), receiptProjection()));
     this.#document = { bytes: html, contentType: HTML };
     return this.outcome({ receipt: { content: new Blob([html], { type: HTML }), contentType: HTML } });
   }
@@ -37,11 +43,12 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
 }
 
 /** The receipt in HTML. */
-async function receiptHtml(caller: Caller, i18n: Translator, sale: Sale): Promise<string> {
+async function receiptHtml(caller: Caller, i18n: Translator, bean: Sale): Promise<string> {
   const { repo } = caller;
   const formatMoney = (cents: number) => i18n.money(cents);
-  const unit = (await unitById(repo, sale.unitId))!;
-  const row = await saleRow(repo, sale);
+  const unit = { name: bean.unit?.name ?? '', city: bean.unit?.city ?? '', state: bean.unit?.state ?? '' };
+  const sale = saleOf(bean);
+  const row = saleRowOf(bean);
   const names: string[] = [];
   for (const i of sale.items) names.push(await itemName(repo, i));
   const lines = sale.items

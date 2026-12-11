@@ -4,12 +4,12 @@
  * `POST /cash-registers` on the server: opens today's cash register (one per unit and day).
  */
 import { CashRegisterCreate } from 'petshop-shared-api';
-import { CashRegisterCriteria } from 'petshop-backend-domain';
+import { CashRegister, CashRegisterCriteria } from 'petshop-backend-domain';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { int } from '../../validate';
-import { cashRow } from './cash_mapping';
+import { cashRowById } from './cash_mapping';
 
 export class CashRegisterCreateResource extends CashRegisterCreate {
   constructor(private readonly deps: ResourceDeps) {
@@ -27,7 +27,12 @@ export class CashRegisterCreateResource extends CashRegisterCreate {
       throw fail(CashRegisterCreate.Errors.AlreadyOpen, 'sales.registerAlreadyOpen');
     }
     const opening = int(body, 'opening', { label: 'opening', min: 0, max: 10_000_000 });
-    const register = await repo.cashRegisters.create({ unitId, date, opening, movements: [], closing: null, difference: null });
-    return this.outcome({ register: await cashRow(caller, register) }, 201);
+    const register = new CashRegister();
+    register.unit = { id: unitId };
+    register.date = date;
+    register.opening = opening;
+    register.movements = [];
+    await repo.cashRegisters.insert(register);
+    return this.outcome({ register: await cashRowById(caller, register.id!) }, 201);
   }
 }

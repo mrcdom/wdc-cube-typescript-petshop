@@ -4,10 +4,10 @@
  * `GET /customers/:id/history` on the server: up to 100 visits (of the pets) and 100 purchases, most recent first.
  */
 import { CustomerHistoryGet } from 'petshop-shared-api';
-import { SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
+import { SaleCriteria, SaleOrderBy, VisitCriteria } from 'petshop-backend-domain';
 import { pathId, type ResourceDeps } from '../../rest/resource';
 import { all, petIdsOf } from '../pets/pet_mapping';
-import { saleRows, visitRow } from '../shared-data';
+import { saleRowOf, saleRowProjection, visitRow } from '../shared-data';
 import { findCustomer } from './customer_mapping';
 import type { ServerSession } from '../../rest/server-session';
 import { ProjectionValues } from 'wdc-framework-domain';
@@ -30,10 +30,8 @@ export class CustomerHistoryGetResource extends CustomerHistoryGet {
         .slice(0, 100),
       (v) => visitRow(repo, v),
     );
-    const sales = await saleRows(
-      repo,
-      (await repo.sales.list(new SaleCriteria().customerId().eq(customerId))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100),
-    );
+    const recent = new SaleCriteria().customerId().eq(customerId).withOrderBy(SaleOrderBy.MOST_RECENT_FIRST).withProjection(saleRowProjection());
+    const sales = (await repo.sales.fetch(recent, 0, 100)).map(saleRowOf);
     return this.outcome({ history: { visits, sales } });
   }
 }

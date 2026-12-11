@@ -6,7 +6,7 @@
 import { CashRegisterGet } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
-import { cashRow, findRegister } from './cash_mapping';
+import { cashRowOf, findRegister } from './cash_mapping';
 
 export class CashRegisterGetResource extends CashRegisterGet {
   constructor(private readonly deps: ResourceDeps) {
@@ -15,6 +15,6 @@ export class CashRegisterGetResource extends CashRegisterGet {
 
   override async run(session: ServerSession): Promise<CashRegisterGet.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    return this.outcome({ register: await cashRow(caller, await findRegister(caller, pathId(this.pathParams['id']))) });
+    return this.outcome({ register: cashRowOf(await findRegister(caller, pathId(this.pathParams['id']))) });
   }
 }

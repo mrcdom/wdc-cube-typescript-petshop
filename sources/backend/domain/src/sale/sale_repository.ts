@@ -18,10 +18,10 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- * - The items and payments are owned lists (`sale_items`, `sale_payments`).
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - The items and payments are owned lists (`sale_items`, `sale_payments`): `insert` writes them; `update` rewrites a
+ *   list when it is projected and changed; `delete` removes them with the sales (refuses empty criteria).
+ * - `itemCount` is derived (the sum of the items' quantities), read-only.
+ * - Criteria over the child lists: `productId` (an item of the product), `paymentMethod` (a payment of the method).
  */
 export interface SaleRepository extends Repository<Sale, SaleCriteria, number> {}
 

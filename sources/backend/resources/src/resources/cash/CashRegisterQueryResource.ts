@@ -5,12 +5,12 @@
  * for the date.
  */
 import { CashRegisterQuery } from 'petshop-shared-api';
-import { CashRegisterCriteria } from 'petshop-backend-domain';
+import { CashRegisterCriteria, CashRegisterOrderBy, fetchAll } from 'petshop-backend-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit, queryDate, queryId } from '../../rest/params';
 import { addDays } from 'petshop-backend-domain/util/dates';
-import { cashRow } from './cash_mapping';
+import { cashRowOf, cashRowProjection } from './cash_mapping';
 
 export class CashRegisterQueryResource extends CashRegisterQuery {
   constructor(private readonly deps: ResourceDeps) {
@@ -28,9 +28,8 @@ export class CashRegisterQueryResource extends CashRegisterQuery {
     const criteria = new CashRegisterCriteria().unitId().eq(unitId);
     if (date) criteria.date().eq(date);
     else criteria.date().ge(since);
-    const registers = (await repo.cashRegisters.list(criteria)).sort((a, b) => b.date.localeCompare(a.date));
-    const rows = [];
-    for (const r of registers) rows.push(await cashRow(caller, r));
-    return this.outcome({ registers: rows });
+    // most recent day first, in one query (the row's projection)
+    const registers = await fetchAll(repo.cashRegisters, criteria.withOrderBy(CashRegisterOrderBy.MOST_RECENT_FIRST).withProjection(cashRowProjection()));
+    return this.outcome({ registers: registers.map(cashRowOf) });
   }
 }

@@ -25,5 +25,6 @@ export class CashRegister {
   declare closing?: number;
   /** In cents; absent while open. */
   declare difference?: number;
+  /** The sales paid at the register (`sales.cash_id`); a collection, filtered by the `SaleCriteria` it carries. */
   declare sales?: Sale[];
 }

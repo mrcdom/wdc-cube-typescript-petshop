@@ -11,5 +11,6 @@ export const sales: CollectionDef = {
     items: ['kind:text', 'refId:ref', 'quantity:int', 'price:int', 'discount:int'],
     payments: ['method:text', 'amount:int', 'installments:int'],
   },
-  criteria: { saleId: 'id', unitId: 'unitId', cashId: 'cashId', sellerId: 'sellerId', customerId: 'customerId', status: 'status', at: 'at' },
+  // converted (XxxRepositoryImpl): the layout only feeds the seed loading
+  criteria: {},
 };

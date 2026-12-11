@@ -8,7 +8,8 @@ import { objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { int } from '../../validate';
-import { readCustomerId, saleDetail } from './sale_mapping';
+import { Sale } from 'petshop-backend-domain';
+import { readCustomerId, saleDetailById } from './sale_mapping';
 
 export class SaleCreateResource extends SaleCreate {
   constructor(private readonly deps: ResourceDeps) {
@@ -22,17 +23,16 @@ export class SaleCreateResource extends SaleCreate {
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const customerId = await readCustomerId(caller, body);
-    const sale = await repo.sales.create({
-      unitId,
-      cashId: null,
-      sellerId: user.id,
-      customerId,
-      status: 'draft',
-      items: [],
-      payments: [],
-      total: 0,
-      at: repo.context.now(),
-    });
-    return this.outcome({ sale: await saleDetail(caller, sale) }, 201);
+    const sale = new Sale();
+    sale.unit = { id: unitId };
+    sale.seller = { id: user.id };
+    if (customerId !== null) sale.customer = { id: customerId };
+    sale.status = 'draft';
+    sale.items = [];
+    sale.payments = [];
+    sale.total = 0;
+    sale.at = repo.context.now();
+    await repo.sales.insert(sale);
+    return this.outcome({ sale: await saleDetailById(caller, sale.id!) }, 201);
   }
 }

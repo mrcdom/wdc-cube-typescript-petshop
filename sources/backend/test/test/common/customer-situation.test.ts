@@ -61,7 +61,11 @@ async function reference(repo: PetshopRepo): Promise<CustomerRow[]> {
     if (customerId != null && day <= todayDay && day > (last.get(customerId) ?? -Infinity)) last.set(customerId, day);
   };
   for (const v of await repo.visits.list(new VisitCriteria())) if (v.status !== 'cancelled') touch(owner.get(v.petId), v.start);
-  for (const s of await repo.sales.list(new SaleCriteria().status().eq('paid'))) touch(s.customerId, s.at);
+  const paid = new SaleCriteria()
+    .status()
+    .eq('paid')
+    .withProjection({ id: PV.i64, customer: { id: PV.i64 }, at: PV.str });
+  for (const s of await fetchAll(repo.sales, paid)) touch(s.customer?.id, s.at!);
   const petCount = new Map<number, number>();
   for (const customerId of owner.values()) petCount.set(customerId, (petCount.get(customerId) ?? 0) + 1);
   return customers.map((c) => ({

@@ -27,11 +27,13 @@ import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
+import { CashRegisterRepositoryImpl } from './cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { MemoryRepository } from './repository';
+import { SaleRepositoryImpl } from './sale/sale_repository_impl';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
@@ -127,6 +129,8 @@ export class MemoryBackend implements PetshopBackend {
       vaccines: new VaccineRepositoryImpl(this.db, context),
       medicalNotes: new MedicalNoteRepositoryImpl(this.db, context),
       fileRecords: new FileRecordRepositoryImpl(this.db, context),
+      sales: new SaleRepositoryImpl(this.db, context),
+      cashRegisters: new CashRegisterRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       users: new MemoryRepository(repo('users')),
       passwords: new MemoryRepository(repo('passwords')),
@@ -138,8 +142,6 @@ export class MemoryBackend implements PetshopBackend {
       stock: new MemoryRepository(repo('stock_levels'), (key: StockLevelKey) => stockKey(key.productId, key.unitId)),
       stockMovements: new MemoryRepository(repo('stock_movements')),
       purchaseOrders: new MemoryRepository(repo('purchase_orders')),
-      sales: new MemoryRepository(repo('sales')),
-      cashRegisters: new MemoryRepository(repo('cash_registers')),
       campaigns: new MemoryRepository(repo('campaigns')),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
