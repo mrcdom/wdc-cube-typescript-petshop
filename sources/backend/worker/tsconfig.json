@@ -14,5 +14,5 @@
     "types": []
   },
   "include": ["src"],
-  "references": [{ "path": "../memory" }]
+  "references": [{ "path": "../memory" }, { "path": "../resources" }]
 }

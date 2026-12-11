@@ -1,11 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The pet shop API IN PROCESS for the customer and pet tests (batch A): the core router
- * over `petshop-backend-memory` serves the `HttpClient`'s `fetch`, with the generated database (real data, the same
+ * The pet shop API IN PROCESS for the customer and pet tests (batch A): the business package's `createApi`
+ * over the `MemoryBackend` (`petshop-backend-memory`) serves the `HttpClient`'s `fetch`, with the generated database (real data, the same
  * 404/409/422 rules) and no latency. Session storage has a test double on `globalThis` (O§8).
  */
-import { createMemoryApi, MemoryJournal, type PetshopApi } from 'petshop-backend-memory';
+import { MemoryBackend, MemoryJournal } from 'petshop-backend-memory';
+import { createApi, type PetshopApi } from 'petshop-backend-resources';
 import { DEMO_PASSWORD, type Session } from 'petshop-frontend-presentation/domain';
 import { HttpClient } from 'petshop-frontend-presentation/infra';
 import { vi } from 'vitest';
@@ -61,7 +62,7 @@ let inflight = 0;
  */
 export function useInProcessApi(fresh = false): InProcessApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: { latencyMin: 0, latencyMax: 0, failRate: 0 } };
-  const api = fresh || !shared ? createMemoryApi({ journal: new MemoryJournal(), ...options }) : shared;
+  const api = fresh || !shared ? createApi(new MemoryBackend({ journal: new MemoryJournal(), ...options }), options) : shared;
   if (!fresh) shared = api;
   const calls: string[] = [];
   vi.stubGlobal('sessionStorage', new MemoryStorage());

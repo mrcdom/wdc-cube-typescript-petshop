@@ -20,7 +20,6 @@ import {
   type SeedData,
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
-import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
@@ -211,10 +210,4 @@ export function loadSeed(db: MemoryDb, seed: SeedData): void {
 /** A commit's change, as the journal keeps it (the last value per collection and key; `null` = deleted). */
 function toChange(change: MemoryChange): Change {
   return { collection: change.table, key: change.key as Change['key'], value: change.op === 'delete' ? null : change.row };
-}
-
-/** The API over the in-memory data (the core's neutral server + this backend). */
-export function createMemoryApi(options: MemoryBackendOptions & ServerOptions = {}): PetshopApi & { backend: MemoryBackend } {
-  const backend = new MemoryBackend(options);
-  return { ...createApi(backend, options), backend };
 }

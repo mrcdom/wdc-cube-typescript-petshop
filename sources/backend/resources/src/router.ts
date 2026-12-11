@@ -60,11 +60,16 @@ export interface PetshopApi {
   handle(request: Request, options?: HandleOptions): Promise<Response>;
 }
 
-/** Creates the API over a backend. */
-export function createApi(backend: PetshopBackend, options: ServerOptions = {}): PetshopApi {
+/**
+ * Creates the API over a backend (any `PetshopBackend`: a storage adapter's `SqlBackend`, `MemoryBackend`...). The
+ * hosts assemble the application with it: `createApi(new MemoryBackend({ journal }), options)`. The backend comes
+ * back alongside, with its own type.
+ */
+export function createApi<B extends PetshopBackend>(backend: B, options: ServerOptions = {}): PetshopApi & { backend: B } {
   const server = new Server(backend, options);
   server.setRoutes(ROUTES.map(compile));
   return {
+    backend,
     server,
     async handle(request, handleOptions = {}) {
       const base = (handleOptions.base ?? '/api').replace(/\/$/, '');

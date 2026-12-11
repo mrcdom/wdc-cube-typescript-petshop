@@ -24,7 +24,8 @@
   },
   "dependencies": {
     "petshop-backend-domain": "workspace:*",
-    "petshop-backend-memory": "workspace:*"
+    "petshop-backend-memory": "workspace:*",
+    "petshop-backend-resources": "workspace:*"
   },
   "license": "MIT"
 }

@@ -1,13 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Service worker entry: serves `<scope>api/...` with the core's router over the in-memory data (journal in
- * IndexedDB), and takes over the already open pages on activation. Each request is served inside the transaction
+ * Service worker entry: assembles the application (the business package's `createApi` over the in-memory
+ * `MemoryBackend`, journal in IndexedDB) and serves `<scope>api/...` with it, and takes over the already open pages on activation. Each request is served inside the transaction
  * service's `exclusive()` (see `MemoryBackend.serve`). The base is built on the first call (and again when the
  * browser shuts down and reopens the worker). The worker types are local (structural), so the file also
  * compiles in the renderer, which uses the DOM libraries.
  */
-import { createMemoryApi } from 'petshop-backend-memory';
+import { createApi } from 'petshop-backend-resources';
+import { MemoryBackend } from 'petshop-backend-memory';
 import { IdbJournal } from './idb-journal';
 
 interface ExtendableEventLike extends Event {
@@ -27,7 +28,7 @@ interface WorkerScopeLike {
 }
 
 const worker = globalThis as unknown as WorkerScopeLike;
-const api = createMemoryApi({ journal: new IdbJournal() });
+const api = createApi(new MemoryBackend({ journal: new IdbJournal() }));
 
 worker.addEventListener('install', () => {
   void worker.skipWaiting();
