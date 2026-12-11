@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PATCH /visits/:id` no servidor: remarcar (só agendado ou confirmado; a mudança de início entra na linha do
+ * `PATCH /visits/:id` on the server: remarcar (só agendado ou confirmado; a mudança de início entra na linha do
  * tempo, com a nota nos três idiomas) e gravar as observações.
  */
 import { VisitUpdate } from 'petshop-shared-api';

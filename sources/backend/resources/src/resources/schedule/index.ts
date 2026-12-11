@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `schedule` no servidor: os Resources da agenda e dos serviços (a tabela que o roteador do worker usa).
+ * The `schedule` subject on the server: the schedule and service Resources (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { FreeSlotQueryResource } from './FreeSlotQueryResource';

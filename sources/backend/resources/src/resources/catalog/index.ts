@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `catalog` no servidor: os Resources de produtos, categorias, tags e a importação de planilha (a tabela que o roteador do worker usa).
+ * The `catalog` subject on the server: the Resources for products, categories, tags and the spreadsheet import (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { CategoryQueryResource } from './CategoryQueryResource';
@@ -26,7 +26,7 @@ export {
   TagQueryResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const CATALOG_RESOURCES: readonly ResourceClass[] = [
   ProductQueryResource,
   ProductGetResource,

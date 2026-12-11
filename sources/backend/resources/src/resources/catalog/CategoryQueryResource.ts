@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /categories` no servidor: as categorias com a contagem de produtos (dela e das descendentes), a contagem em
+ * `GET /categories` on the server: as categorias com a contagem de produtos (dela e das descendentes), a contagem em
  * cache até os produtos ou as categorias mudarem.
  */
 import { CategoryQuery } from 'petshop-shared-api';

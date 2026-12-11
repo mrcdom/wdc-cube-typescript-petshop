@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /visits` no servidor: unidade do usuário, pet, serviços, profissional e início conferidos; nasce
+ * `POST /visits` on the server: unidade do usuário, pet, serviços, profissional e início conferidos; nasce
  * `scheduled`, com o primeiro evento na linha do tempo.
  */
 import { VisitCreate } from 'petshop-shared-api';

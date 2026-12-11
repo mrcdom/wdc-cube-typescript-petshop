@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /campaigns/:id/audience` no servidor: o público do filtro do corpo (ou, sem ele, o da campanha), com o
+ * `POST /campaigns/:id/audience` on the server: o público do filtro do corpo (ou, sem ele, o da campanha), com o
  * total e as primeiras 50 linhas de tutor. O corpo é tolerante: o que não for objeto conta como vazio.
  */
 import { CampaignAudience } from 'petshop-shared-api';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id` no servidor: a linha do pet.
+ * `GET /pets/:id` on the server: a linha do pet.
  */
 import { PetGet } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';

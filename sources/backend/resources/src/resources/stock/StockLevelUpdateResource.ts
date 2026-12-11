@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /stock/:productId/:unitId` no servidor: mínimo, lote e validade (`null` tira) do estoque de um produto numa
+ * `PUT /stock/:productId/:unitId` on the server: mínimo, lote e validade (`null` tira) do estoque de um produto numa
  * unidade do usuário; os campos ausentes ficam como estão.
  */
 import { StockLevelUpdate } from 'petshop-shared-api';

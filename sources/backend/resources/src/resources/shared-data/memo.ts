@@ -1,21 +1,21 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cache dos cálculos sobre repositórios: por versão (`memo`) ou por pedido.
+ * Cache of computations over repositories: per version (`memo`) or per request.
  */
 import type { PetshopData } from 'petshop-backend-domain';
 import type { VersionStamp } from 'petshop-backend-domain';
 
-/** O que `memo` precisa de um repositório: o carimbo de versão, se o backend o oferecer. */
+/** What `memo` needs from a repository: the version stamp, if the backend offers one. */
 export interface Versioned {
   version?(): VersionStamp;
 }
 
 const caches = new WeakMap<object, Map<string, { stamps: VersionStamp[]; value: Promise<unknown> }>>();
-/** Cache de um pedido só (os dados do pedido, `PetshopData`): o dos backends sem carimbo de versão. */
+/** Cache for a single request (the request's data, `PetshopData`): the one for backends without a version stamp. */
 const requestCaches = new WeakMap<PetshopData, Map<string, Promise<unknown>>>();
 
-/** Guarda o cálculo enquanto durar o pedido (`data` é de um pedido só); um cálculo que falha sai do cache. */
+/** Keeps the computation for as long as the request lasts (`data` belongs to one request); a failed computation leaves the cache. */
 function perRequest<T>(data: PetshopData, key: string, compute: () => Promise<T>): Promise<T> {
   let cache = requestCaches.get(data);
   if (!cache) requestCaches.set(data, (cache = new Map()));
@@ -30,15 +30,17 @@ function perRequest<T>(data: PetshopData, key: string, compute: () => Promise<T>
 }
 
 /**
- * Valor calculado sobre repositórios, refeito só quando algum deles muda.
+ * A value computed over repositories, recomputed only when one of them changes.
  *
- * Funciona nos dois backends: guarda entre pedidos apenas se TODOS os `deps` oferecem `version()` (a memória
- * oferece). Sem carimbo (o SQL), guarda só durante o pedido (`data` é de um pedido): as linhas de uma listagem
- * (`customerRow` de 2400 tutores) dividem um cálculo só, e o pedido seguinte recalcula. Dentro de um pedido, o valor
- * é o da 1ª leitura: uma rota que grava numa coleção de `deps` e depois relê o valor deve usar outra chave. O cache fica preso à tabela do primeiro dependente (vive enquanto ela viver) e a
- * chave leva o idioma do contexto, pois o valor pode ter textos traduzidos. `deps` precisa listar toda coleção lida
- * por `compute`. Guarda a promessa, não o valor: pedidos que chegam enquanto o cálculo corre (um `Promise.all` de
- * linhas, por exemplo) esperam o mesmo cálculo em vez de cada um reler as coleções; um cálculo que falha sai do cache.
+ * Works on both backends: it caches across requests only if ALL `deps` offer `version()` (memory does). Without a
+ * stamp (SQL), it caches only during the request (`data` belongs to one request): the rows of a listing
+ * (`customerRow` for 2400 customers) share a single computation, and the next request recomputes. Within a request,
+ * the value is the one from the 1st read: a route that writes to a `deps` collection and then rereads the value must
+ * use another key. The cache is tied to the first dependency's table (it lives as long as that table lives) and the
+ * key carries the context language, since the value may contain translated texts. `deps` must list every collection
+ * read by `compute`. It stores the promise, not the value: requests arriving while the computation runs (a
+ * `Promise.all` of rows, for example) wait for the same computation instead of each rereading the collections; a
+ * failed computation leaves the cache.
  */
 export async function memo<T>(data: PetshopData, key: string, deps: readonly Versioned[], compute: () => Promise<T>): Promise<T> {
   const stamps: VersionStamp[] = [];
@@ -54,7 +56,7 @@ export async function memo<T>(data: PetshopData, key: string, deps: readonly Ver
   const same = (a: VersionStamp[]) => a.length === stamps.length && a.every((s, i) => s.owner === stamps[i]!.owner && s.version === stamps[i]!.version);
   const hit = cache.get(fullKey);
   if (hit && same(hit.stamps)) return hit.value as Promise<T>;
-  // guarda com as versões de ANTES do cálculo: se algo mudou no meio, o próximo pedido recalcula
+  // store with the versions from BEFORE the computation: if something changed midway, the next request recomputes
   const value = compute();
   cache.set(fullKey, { stamps, value });
   value.catch(() => {

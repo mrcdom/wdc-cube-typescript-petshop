@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /products` no servidor: as linhas de todos os produtos para a unidade (ou todas), em cache até o catálogo ou
+ * `GET /products` on the server: as linhas de todos os produtos para a unidade (ou todas), em cache até o catálogo ou
  * o estoque mudar, filtradas, ordenadas e paginadas.
  */
 import { CatalogErrors, ProductQuery, type ProductRow } from 'petshop-shared-api';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /products/:id` no servidor: sem vendas, exclui o produto e o seu estoque (204); com histórico de vendas,
+ * `DELETE /products/:id` on the server: sem vendas, exclui o produto e o seu estoque (204); com histórico de vendas,
  * só o desativa (200 com `{ deactivated: true }`).
  */
 import { ProductDelete } from 'petshop-shared-api';

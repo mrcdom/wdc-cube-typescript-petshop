@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /suppliers/:id/purchase-orders` no servidor: pedido em rascunho para uma unidade do usuário. 201.
+ * `POST /suppliers/:id/purchase-orders` on the server: pedido em rascunho para uma unidade do usuário. 201.
  */
 import { PurchaseOrderCreate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';

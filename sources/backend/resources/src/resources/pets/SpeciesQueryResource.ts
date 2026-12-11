@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /species` no servidor: as espécies com as contagens de raças e de pets.
+ * `GET /species` on the server: as espécies com as contagens de raças e de pets.
  */
 import { SpeciesQuery } from 'petshop-shared-api';
 import { BreedCriteria, PetCriteria, SpeciesCriteria } from 'petshop-backend-domain';

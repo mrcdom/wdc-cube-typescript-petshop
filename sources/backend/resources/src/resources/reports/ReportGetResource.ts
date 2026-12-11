@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /reports/:name` no servidor: o relatório da tabela pelo nome (404 se não houver).
+ * `GET /reports/:name` on the server: o relatório da tabela pelo nome (404 se não houver).
  */
 import { ReportGet, type ReportData } from 'petshop-shared-api';
 import { fail, type ResourceDeps } from '../../rest/resource';

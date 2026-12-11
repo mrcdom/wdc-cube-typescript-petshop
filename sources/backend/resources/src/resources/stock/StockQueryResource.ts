@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /stock` no servidor: o estoque da unidade (do usuário) com os dados do produto, só os alertas ou de uma
+ * `GET /stock` on the server: o estoque da unidade (do usuário) com os dados do produto, só os alertas ou de uma
  * categoria e descendentes.
  */
 import { StockQuery, type StockRow } from 'petshop-shared-api';

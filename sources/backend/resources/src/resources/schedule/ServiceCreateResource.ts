@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /services` no servidor.
+ * `POST /services` on the server.
  */
 import { ServiceCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';

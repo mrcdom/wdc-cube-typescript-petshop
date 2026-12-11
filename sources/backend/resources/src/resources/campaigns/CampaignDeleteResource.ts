@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /campaigns/:id` no servidor: a campanha enviada não se exclui (409); 204.
+ * `DELETE /campaigns/:id` on the server: a campanha enviada não se exclui (409); 204.
  */
 import { CampaignDelete } from 'petshop-shared-api';
 import { CampaignCriteria } from 'petshop-backend-domain';

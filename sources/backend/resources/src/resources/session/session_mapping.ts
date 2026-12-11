@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Mapeamento comum do assunto `session`: o usuário cadastrado → a `UserSession` que a API devolve (entrar e reler).
+ * Common mapping of the `session` subject: the registered user → the `UserSession` the API returns (sign in and reload).
  */
 import type { User, UserSession } from 'petshop-shared-api';
 import type { PetshopData } from 'petshop-backend-domain';
 
-/** A sessão de um usuário com o token dado: o usuário (sem segredos) e as suas unidades, na ordem dele. */
+/** A user's session with the given token: the user (without secrets) and their units, in their order. */
 export async function sessionOf(data: PetshopData, user: User, token: string): Promise<UserSession> {
   const { id, name, login, profile, initials, hue, unitIds } = user;
   const units = await Promise.all(unitIds.map((unitId) => data.units.fetchById(unitId)));

@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que vários recursos leem, sobre os repositórios (`ctx.data`): cache por versão, linhas com nomes juntados
- * (tutor, raça, profissional...) e a situação do tutor. Mesmos nomes e mesmos resultados de `shared.ts` (a versão
- * legada sobre `Store`), mas assíncronos e válidos em qualquer backend. As formas de linha (`XxxRow`) estão nos
- * tipos da API (`petshop-shared-api`).
+ * What several resources read, over the repositories (`ctx.data`): per-version cache, rows with joined names
+ * (customer, breed, professional...) and the customer situation. Same names and same results as `shared.ts` (the
+ * legacy version over `Store`), but asynchronous and valid on any backend. The row shapes (`XxxRow`) are in the API
+ * types (`petshop-shared-api`).
  *
- * Textos traduzíveis (nomes de espécie, serviço, categoria...) saem no idioma do contexto de `data`.
+ * Translatable texts (species, service, category names...) come out in the language of the `data` context.
  *
- * Cada assunto no seu arquivo; este índice só reexporta.
+ * Each subject in its own file; this index only re-exports.
  */
 export * from './memo';
 export * from './user_name';

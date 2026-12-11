@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /suppliers/:id` no servidor: os campos ausentes ficam como estão.
+ * `PUT /suppliers/:id` on the server: os campos ausentes ficam como estão.
  */
 import { SupplierUpdate } from 'petshop-shared-api';
 import { objectBody, pathId, type ResourceDeps } from '../../rest/resource';

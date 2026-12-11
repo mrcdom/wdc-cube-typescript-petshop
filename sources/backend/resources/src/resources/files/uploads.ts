@@ -1,21 +1,22 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Guardar arquivos enviados, a regra comum do assunto `files` (também usada pelas fotos do pet): o registro vai ao
- * repositório `fileRecords`, o conteúdo ao `FileStore` do backend (no worker, os blobs do diário no IndexedDB).
+ * Storing uploaded files, the common rule of the `files` subject (also used by the pet photos): the record goes to
+ * the `fileRecords` repository, the content to the backend's `FileStore` (in the worker, the journal's blobs in
+ * IndexedDB).
  */
 import { FileErrors } from 'petshop-shared-api';
 import type { FileRecord } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 import type { Caller } from '../../rest/params';
 
-/** Tamanho máximo de um arquivo (5 MB). */
+/** Maximum file size (5 MB). */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
-/** Tipos aceitos por padrão. */
+/** Types accepted by default. */
 export const ALLOWED_TYPES = /^(image\/(png|jpeg|gif|webp|svg\+xml)|application\/pdf|text\/csv|text\/plain)$/;
 
-/** Guarda os arquivos do campo `field` do formulário; `accept` restringe o tipo. */
+/** Stores the files from the form's `field` field; `accept` restricts the type. */
 export async function storeUploads(caller: Caller, form: FormData, field = 'file', accept: RegExp = ALLOWED_TYPES): Promise<FileRecord[]> {
   const files = form.getAll(field).filter((v): v is File => typeof v !== 'string');
   if (!files.length) throw fail(FileErrors.NoFile, 'files.noFile', { field });

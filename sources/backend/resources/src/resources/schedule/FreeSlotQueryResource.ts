@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /visits/free-slots` no servidor: de 15 em 15 minutos, dentro do horário da unidade, sem conflito (a
+ * `GET /visits/free-slots` on the server: de 15 em 15 minutos, dentro do horário da unidade, sem conflito (a
  * recepção não tem conflito) e depois de agora.
  */
 import { FreeSlotQuery, type FreeSlot } from 'petshop-shared-api';

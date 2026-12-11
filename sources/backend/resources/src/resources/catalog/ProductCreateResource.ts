@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /products` no servidor: valida os campos, inclui com SKU novo e estoque zerado nas unidades. 201.
+ * `POST /products` on the server: valida os campos, inclui com SKU novo e estoque zerado nas unidades. 201.
  */
 import { ProductCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';

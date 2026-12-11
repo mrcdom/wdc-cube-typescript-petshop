@@ -1,11 +1,11 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /units/:id` no servidor: altera nome, horário, feriados e meta de uma unidade do usuário (o perfil
- * `manager` já foi conferido pelo roteador ou pela guarda, a partir de `UnitUpdate.profiles`).
+ * `PUT /units/:id` on the server: changes the name, hours, holidays and goal of one of the user's units (the
+ * `manager` profile was already checked by the router or the guard, from `UnitUpdate.profiles`).
  *
- * A ordem das conferências é a resposta que a pessoa vê: id (404), corpo (400), unidade existe (404), é do usuário
- * (403), e só então os campos (422).
+ * The order of the checks is the response the person sees: id (404), body (400), unit exists (404), belongs to the
+ * user (403), and only then the fields (422).
  */
 import { UnitUpdate } from 'petshop-shared-api';
 import { int, str } from '../../validate';
@@ -24,7 +24,7 @@ export class UnitUpdateResource extends UnitUpdate {
     const body = objectBody(this.body);
     const unit = await findUnit(caller, id);
     if (!caller.user.unitIds.includes(unit.id)) throw fail(UnitUpdate.Errors.NotYourUnit, 'request.notYourUnit');
-    // campos ausentes ficam como estão
+    // absent fields stay as they are
     const holidays = body['holidays'] === undefined ? unit.holidays : readHolidays(body['holidays']);
     const saved = await caller.data.units.save({
       ...unit,

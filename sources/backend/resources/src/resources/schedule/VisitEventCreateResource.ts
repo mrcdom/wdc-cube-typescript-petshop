@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /visits/:id/events` no servidor: a máquina de situações.
+ * `POST /visits/:id/events` on the server: a máquina de situações.
  */
 import { VISIT_STATUSES, VisitEventCreate, type VisitStatus } from 'petshop-shared-api';
 import { fail, objectBody, type ResourceDeps } from '../../rest/resource';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `sales` no servidor: os Resources de vendas, PDV, pagamento e recibo (a tabela que o roteador do worker
+ * The `sales` subject on the server: os Resources de vendas, PDV, pagamento e recibo (a tabela que o roteador do worker
  * usa).
  */
 import type { ResourceClass } from '../../rest/resource';

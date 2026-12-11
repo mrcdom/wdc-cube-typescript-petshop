@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /products/import` no servidor: lê a planilha (o arquivo do campo `file` do `multipart/form-data`, ou o
+ * `POST /products/import` on the server: lê a planilha (o arquivo do campo `file` do `multipart/form-data`, ou o
  * texto do corpo) e importa já; a tarefa só simula o tempo (o progresso que a tela mostra) e leva o resultado. 202.
  *
  * O CSV tem cabeçalho: `sku;nome;categoria;preco;custo;fornecedor;ean;tags` (preço e custo em reais, com vírgula ou

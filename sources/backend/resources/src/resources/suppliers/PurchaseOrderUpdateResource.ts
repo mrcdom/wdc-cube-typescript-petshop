@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /suppliers/:id/purchase-orders/:orderId` no servidor: a situação só anda para a frente; os itens só mudam no
+ * `PUT /suppliers/:id/purchase-orders/:orderId` on the server: a situação só anda para a frente; os itens só mudam no
  * rascunho; ao passar a "recebido", dá entrada dos itens no estoque da unidade do pedido.
  */
 import { PurchaseOrderUpdate } from 'petshop-shared-api';

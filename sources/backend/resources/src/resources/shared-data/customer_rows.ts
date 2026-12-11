@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linhas de tutor e a situação do tutor.
+ * Customer rows and the customer situation.
  */
 import type { Customer, CustomerRow, CustomerSituation } from 'petshop-shared-api';
 import { PetCriteria, SaleCriteria, UnitCriteria, VisitCriteria } from 'petshop-backend-domain';
@@ -10,9 +10,9 @@ import { situationFrom } from 'petshop-backend-domain';
 import { dayNumber } from 'petshop-backend-domain/util/dates';
 import { memo } from './memo';
 
-/** Dia (desde 1970) da última atividade de cada tutor: atendimento não cancelado ou compra. */
+/** Day (since 1970) of each customer's last activity: a non-cancelled visit or a purchase. */
 export function lastActivity(data: PetshopData, today: string): Promise<Map<number, number>> {
-  return memo(data, `atividade:${today}`, [data.visits, data.sales, data.pets], async () => {
+  return memo(data, `activity:${today}`, [data.visits, data.sales, data.pets], async () => {
     const todayDay = dayNumber(today);
     const owner = new Map((await data.pets.list(new PetCriteria())).map((p) => [p.id, p.customerId]));
     const last = new Map<number, number>();
@@ -25,12 +25,12 @@ export function lastActivity(data: PetshopData, today: string): Promise<Map<numb
   });
 }
 
-/** Situação do tutor (ativo, inativo, devedor) na data. */
+/** The customer's situation (active, inactive, debtor) on the date. */
 export async function situationOf(data: PetshopData, customer: Customer, today: string): Promise<CustomerSituation> {
   return situationFrom(customer.balance, (await lastActivity(data, today)).get(customer.id), dayNumber(today), dayNumber(customer.createdAt));
 }
 
-/** Linha de tutor. */
+/** Customer row. */
 export async function customerRow(data: PetshopData, customer: Customer, today: string): Promise<CustomerRow> {
   return {
     ...customer,
@@ -41,8 +41,8 @@ export async function customerRow(data: PetshopData, customer: Customer, today: 
 }
 
 /**
- * Linhas de tutor em lote (listagens): as contagens de pets, as unidades e a última atividade lidas uma vez, em vez
- * de duas leituras por tutor (no SQL, 2400 tutores eram ~4800 consultas). Mesmo resultado de `customerRow`.
+ * Customer rows in bulk (listings): the pet counts, the units and the last activity read once, instead of two reads
+ * per customer (in SQL, 2400 customers used to be ~4800 queries). Same result as `customerRow`.
  */
 export async function customerRows(data: PetshopData, customers: readonly Customer[], today: string): Promise<CustomerRow[]> {
   if (customers.length === 0) return [];
@@ -60,8 +60,8 @@ export async function customerRows(data: PetshopData, customers: readonly Custom
 }
 
 /**
- * Linhas de tutor com a situação já conhecida (calculada pelo repositório: critério `situation`): as contagens de
- * pets e as unidades lidas uma vez; com poucos tutores (uma página), só os pets deles. Mesmo resultado de `customerRow`.
+ * Customer rows with the situation already known (computed by the repository: the `situation` criterion): the pet
+ * counts and the units read once; with few customers (one page), only their pets. Same result as `customerRow`.
  */
 export async function customerRowsWith(
   data: PetshopData,

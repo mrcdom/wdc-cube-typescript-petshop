@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `cash` no servidor: os Resources do caixa do dia (a tabela que o roteador do worker usa).
+ * The `cash` subject on the server: the Resources for the day's cash register (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { CashMovementCreateResource } from './CashMovementCreateResource';

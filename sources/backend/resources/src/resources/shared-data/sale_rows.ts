@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linhas de venda e o nome do item.
+ * Sale rows and the item name.
  */
 import type { Sale, SaleSummary } from 'petshop-shared-api';
 import { CustomerCriteria, UnitCriteria, UserCriteria } from 'petshop-backend-domain';
 import type { PetshopData } from 'petshop-backend-domain';
 import { userName } from './user_name';
 
-/** Linha de venda (sem os itens). */
+/** Sale row (without the items). */
 export async function saleRow(data: PetshopData, sale: Sale): Promise<SaleSummary> {
   const { items, ...rest } = sale;
   return {
@@ -22,8 +22,8 @@ export async function saleRow(data: PetshopData, sale: Sale): Promise<SaleSummar
 }
 
 /**
- * Linhas de venda em lote (listagens): vendedores, clientes e unidades lidos uma vez, em vez de três leituras por
- * venda. Mesmo resultado de `saleRow`.
+ * Sale rows in bulk (listings): sellers, customers and units read once, instead of three reads per sale. Same
+ * result as `saleRow`.
  */
 export async function saleRows(data: PetshopData, sales: readonly Sale[]): Promise<SaleSummary[]> {
   if (sales.length === 0) return [];
@@ -51,7 +51,7 @@ export async function saleRows(data: PetshopData, sales: readonly Sale[]): Promi
   });
 }
 
-/** Nome do item de venda (produto ou serviço). */
+/** Name of the sale item (product or service). */
 export async function itemName(data: PetshopData, item: Sale['items'][number]): Promise<string> {
   return item.kind === 'product'
     ? ((await data.products.fetchById(item.refId))?.name ?? '(produto excluído)')

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /pets/:id/vaccines` no servidor: as vacinas do pet, mais recentes primeiro.
+ * `GET /pets/:id/vaccines` on the server: as vacinas do pet, mais recentes primeiro.
  */
 import { VaccineQuery } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';

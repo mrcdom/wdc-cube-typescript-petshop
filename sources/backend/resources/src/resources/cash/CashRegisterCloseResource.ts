@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /cash-registers/:id/closing` no servidor: grava o valor contado e a diferença para o esperado. Com vendas em
+ * `POST /cash-registers/:id/closing` on the server: grava o valor contado e a diferença para o esperado. Com vendas em
  * rascunho no dia, só fecha com `force` (senão, 409 `draft_sales`, `cash.drafts_pending`).
  */
 import { CashRegisterClose } from 'petshop-shared-api';

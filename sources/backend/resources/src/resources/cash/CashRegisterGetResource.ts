@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /cash-registers/:id` no servidor.
+ * `GET /cash-registers/:id` on the server.
  */
 import { CashRegisterGet } from 'petshop-shared-api';
 import { pathId, type ResourceDeps } from '../../rest/resource';

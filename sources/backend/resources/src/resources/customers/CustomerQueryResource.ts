@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /customers` no servidor: busca, situação e unidade; ordenação e página (padrão: nome).
+ * `GET /customers` on the server: busca, situação e unidade; ordenação e página (padrão: nome).
  *
  * A situação (ativo, inativo, devedor) é critério do repositório (`CustomerCriteria.situation`, no dia de hoje): o
  * backend filtra e ordena por ela na consulta (o SQL numa expressão; a memória com a última atividade guardada), em vez

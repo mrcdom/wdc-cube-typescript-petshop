@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `PUT /users/:id` no servidor: o gerente altera qualquer um (nome, perfil, unidades, senha); os demais, só a si
- * mesmos (nome e senha). A regra de quem altera quem depende dos dados (o alvo), então fica aqui, não nos perfis
- * da ação.
+ * `PUT /users/:id` on the server: the manager changes anyone (name, profile, units, password); the others, only
+ * themselves (name and password). The rule of who changes whom depends on the data (the target), so it lives here,
+ * not in the action's profiles.
  */
 import { PROFILES, UserUpdate } from 'petshop-shared-api';
 import { initialsOf } from 'petshop-backend-domain/seed/users';

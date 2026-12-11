@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `DELETE /users/:id` no servidor: exclui um usuário sem atendimentos futuros, nunca a si mesmo; a senha
- * trocada vai junto.
+ * `DELETE /users/:id` on the server: deletes a user without future visits, never oneself; the changed
+ * password goes along.
  */
 import { UserDelete } from 'petshop-shared-api';
 import { PasswordCriteria, UserCriteria, VisitCriteria } from 'petshop-backend-domain';

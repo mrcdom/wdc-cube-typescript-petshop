@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /cash-registers` no servidor: os caixas da unidade (a primeira do usuário, se não vier), dos últimos 30 dias ou da
+ * `GET /cash-registers` on the server: os caixas da unidade (a primeira do usuário, se não vier), dos últimos 30 dias ou da
  * data.
  */
 import { CashRegisterQuery } from 'petshop-shared-api';

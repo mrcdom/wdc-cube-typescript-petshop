@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /dashboard` no servidor: os indicadores do dia (atendimentos, ocupação, vendas), a meta do mês, o diário do
+ * `GET /dashboard` on the server: os indicadores do dia (atendimentos, ocupação, vendas), a meta do mês, o diário do
  * período, os produtos mais vendidos, as campanhas com banner, os próximos atendimentos e os alertas de estoque.
  */
 import { DashboardGet } from 'petshop-shared-api';

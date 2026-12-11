@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /suppliers/:id/purchase-orders` no servidor: os pedidos do mais novo ao mais antigo, com os nomes dos produtos e o
+ * `GET /suppliers/:id/purchase-orders` on the server: os pedidos do mais novo ao mais antigo, com os nomes dos produtos e o
  * total.
  */
 import { PurchaseOrderQuery, type OrderItemRow, type OrderRow } from 'petshop-shared-api';

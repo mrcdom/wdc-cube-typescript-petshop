@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Assunto `customers` no servidor: os Resources de tutores e CEP (a tabela que o roteador do worker usa).
+ * The `customers` subject on the server: the customer and CEP Resources (the table the worker router uses).
  */
 import type { ResourceClass } from '../../rest/resource';
 import { CepGetResource } from './CepGetResource';
@@ -24,7 +24,7 @@ export {
   CustomerUpdateResource,
 };
 
-/** Os Resources do assunto, na ordem de busca do roteador. */
+/** The subject's Resources, in the router's lookup order. */
 export const CUSTOMER_RESOURCES: readonly ResourceClass[] = [
   CustomerQueryResource,
   CustomerGetResource,

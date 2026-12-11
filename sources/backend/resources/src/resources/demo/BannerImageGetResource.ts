@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /img/banner/:file` no servidor: pelo id do banner ou da campanha; sem campanha, o nome da loja.
+ * `GET /img/banner/:file` on the server: pelo id do banner ou da campanha; sem campanha, o nome da loja.
  */
 import { BannerImageGet } from 'petshop-shared-api';
 import { CampaignCriteria } from 'petshop-backend-domain';

@@ -1,13 +1,13 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linha de atendimento.
+ * Visit row.
  */
 import type { Visit, VisitRow } from 'petshop-shared-api';
 import type { PetshopData } from 'petshop-backend-domain';
 import { userName } from './user_name';
 
-/** Linha de atendimento. */
+/** Visit row. */
 export async function visitRow(data: PetshopData, visit: Visit): Promise<VisitRow> {
   const pet = await data.pets.fetchById(visit.petId);
   const customer = pet ? await data.customers.fetchById(pet.customerId) : null;

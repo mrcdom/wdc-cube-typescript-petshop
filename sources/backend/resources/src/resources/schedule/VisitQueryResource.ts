@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /visits` no servidor.
+ * `GET /visits` on the server.
  */
 import { VisitQuery } from 'petshop-shared-api';
 import { VisitCriteria } from 'petshop-backend-domain';

@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /users` no servidor: inclui um usuário (login único; senha opcional, senão a da demonstração). As
- * iniciais e a cor do avatar saem do nome e do id.
+ * `POST /users` on the server: adds a user (unique login; optional password, otherwise the demo one). The
+ * avatar's initials and color come from the name and the id.
  */
 import { PROFILES, UserCreate } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';

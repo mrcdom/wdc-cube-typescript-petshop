@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `POST /cash-registers/:id/movements` no servidor: sangria (até o dinheiro esperado na gaveta) ou suprimento.
+ * `POST /cash-registers/:id/movements` on the server: sangria (até o dinheiro esperado na gaveta) ou suprimento.
  */
 import { CashMovementCreate } from 'petshop-shared-api';
 import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
