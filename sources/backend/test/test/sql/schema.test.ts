@@ -1,6 +1,6 @@
 /*
- * O SQL por dentro: o esquema das migrações bate com o mapeamento das tabelas (`TABLES`), as colunas de tradução
- * guardam o que a memória guardaria, e a demonstração conta as alterações e restaura.
+ * SQL from the inside: the migrations' schema matches the table mapping (`TABLES`), the translation columns store what
+ * memory would store, and the demo counts the changes and restores.
  */
 import { describe, expect, it } from 'vitest';
 import { COLLECTION_NAMES, SpeciesCriteria, type Locale, type PetshopData } from 'petshop-backend-domain';
@@ -16,7 +16,7 @@ async function open() {
   return { store, backend, as, query };
 }
 
-/** Nome do tipo como o `information_schema` o diz. */
+/** Type name as `information_schema` reports it. */
 const INFO_TYPE: Record<string, string> = {
   bigint: 'bigint',
   text: 'text',
@@ -28,8 +28,8 @@ const INFO_TYPE: Record<string, string> = {
   jsonb: 'jsonb',
 };
 
-describe('esquema', () => {
-  it('cada coleção tem a sua tabela, com as colunas e os tipos do mapeamento; texto em COLLATE "C"', async () => {
+describe('schema', () => {
+  it('each collection has its table, with the mapping\'s columns and types; text in COLLATE "C"', async () => {
     const { query } = await open();
     const rows = await query(
       `SELECT table_name, column_name, data_type, collation_name FROM information_schema.columns WHERE table_schema = current_schema() ORDER BY table_name, ordinal_position`,
@@ -43,25 +43,25 @@ describe('esquema', () => {
     }
   });
 
-  it('as migrações estão aplicadas; uma 2ª partida sobre o mesmo banco não carrega de novo', async () => {
+  it('the migrations are applied; a 2nd startup on the same database does not load again', async () => {
     const { store, as, query } = await open();
     expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2]);
     const data = as('pt-BR');
-    await data.transactions.required(async () => data.pets.save({ ...(await data.pets.fetchById(1))!, name: 'Mantido' }));
+    await data.transactions.required(async () => data.pets.save({ ...(await data.pets.fetchById(1))!, name: 'Kept' }));
     const again = new SqlBackend({ pool: store.pool, today: () => '2027-01-01' });
     await again.ready();
     expect((await again.demo.state()).anchor).toBe(TODAY);
-    expect((await again.open({ locale: 'pt-BR', today: () => TODAY, now: () => `${TODAY}T11:30`, user: null }).pets.fetchById(1))?.name).toBe('Mantido');
+    expect((await again.open({ locale: 'pt-BR', today: () => TODAY, now: () => `${TODAY}T11:30`, user: null }).pets.fetchById(1))?.name).toBe('Kept');
   });
 });
 
-describe('colunas de tradução', () => {
-  it('gravar em pt-BR muda só name_pt; registro novo em it-IT grava name e name_it', async () => {
+describe('translation columns', () => {
+  it('saving in pt-BR changes only name_pt; a new record in it-IT saves name and name_it', async () => {
     const { as, query } = await open();
     const [before] = await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'dog'`);
     await as('pt-BR').transactions.required(() => as('pt-BR').species.update({ id: 'dog', name: 'Cachorro' }));
     expect(await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'dog'`)).toEqual([{ ...before, name_pt: 'Cachorro' }]);
-    // regravar sem mudar o texto não copia a reserva para a coluna do idioma
+    // resaving without changing the text does not copy the fallback into the language column
     const italian = as('it-IT');
     await italian.transactions.required(async () => italian.services.save({ ...(await italian.services.fetchById(1))! }));
     const service = await italian.transactions.required(() =>
@@ -72,20 +72,20 @@ describe('colunas de tradução', () => {
     ]);
   });
 
-  it('texto gerado pela API com as colunas é gravado como veio', async () => {
+  it('text produced by the API with the columns is saved as it came', async () => {
     const { as, query } = await open();
     await as('pt-BR').transactions.required(() =>
-      as('pt-BR').species.save({ id: 'anfibio', name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' } as never),
+      as('pt-BR').species.save({ id: 'amphibian', name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' } as never),
     );
-    expect(await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'anfibio'`)).toEqual([
+    expect(await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'amphibian'`)).toEqual([
       { name: 'Amphibian', name_pt: 'Anfíbio', name_it: 'Anfibio' },
     ]);
-    expect((await as('pt-BR').species.fetchById('anfibio'))?.name).toBe('Anfíbio');
-    // a espécie nova vai para o fim (ordem de inclusão), não para a ordem alfabética da chave
-    expect((await as('pt-BR').species.list(new SpeciesCriteria())).at(-1)?.id).toBe('anfibio');
+    expect((await as('pt-BR').species.fetchById('amphibian'))?.name).toBe('Anfíbio');
+    // the new species goes to the end (insertion order), not to the key's alphabetical order
+    expect((await as('pt-BR').species.list(new SpeciesCriteria())).at(-1)?.id).toBe('amphibian');
   });
 
-  it('itens de listas jsonb guardam as traduções dentro do JSON', async () => {
+  it('jsonb list items keep the translations inside the JSON', async () => {
     const { query } = await open();
     const [visit] = await query(`SELECT events FROM visits WHERE id = 1`);
     const events = visit!['events'] as Record<string, unknown>[];
@@ -93,15 +93,15 @@ describe('colunas de tradução', () => {
   });
 });
 
-describe('demonstração', () => {
-  it('conta as linhas alteradas (não as da carga) e restaurar volta à semente', async () => {
+describe('demo', () => {
+  it('counts the changed rows (not the loaded ones) and restore goes back to the seed', async () => {
     const { backend, as, query } = await open();
     expect(await backend.demo.storage()).toEqual({ changes: 0, blobBytes: 0 });
     const data = as('pt-BR');
     const pet = (await data.pets.fetchById(1))!;
     await data.transactions.required(async () => {
-      await data.pets.save({ ...pet, name: 'Outro' });
-      await data.pets.save({ ...pet, name: 'Outro ainda' });
+      await data.pets.save({ ...pet, name: 'Other' });
+      await data.pets.save({ ...pet, name: 'Other again' });
       await data.files.put({ id: 1, type: 'text/plain', data: new TextEncoder().encode('abc').buffer as ArrayBuffer });
     });
     expect(await backend.demo.storage()).toEqual({ changes: 1, blobBytes: 3 });
@@ -115,7 +115,7 @@ describe('demonstração', () => {
     expect(await backend.demo.storage()).toEqual({ changes: 0, blobBytes: 0 });
     expect(await backend.demo.counts()).toEqual(counts);
     expect((await data.pets.fetchById(1))?.name).toBe(pet.name);
-    // a sequência recomeça depois da semente
+    // the sequence restarts after the seed
     const created = await data.transactions.required(async () =>
       data.customers.create({ ...(await data.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
     );

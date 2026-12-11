@@ -1,7 +1,7 @@
 /*
- * O assunto `schedule` (agenda e serviços) pelas ações, de ponta a ponta: o cliente das ações (`petshop-shared-api`, com o
- * transporte padrão sobre `fetch`) contra o servidor da rodada (worker em memória, SQL, Nest). Confere o Outcome e
- * os erros estruturados (`is` e `reason`).
+ * The `schedule` subject (schedule and services) via actions, end to end: the actions client (`petshop-shared-api`,
+ * with the default transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcome
+ * and the structured errors (`is` and `reason`).
  */
 import {
   DEMO_PASSWORD,
@@ -24,7 +24,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { testApi } from '../support/helpers';
 
-/** Base própria: só os pedidos das ações vão à API em processo. */
+/** Own base: only the actions' requests go to the in-process API. */
 const BASE = 'http://schedule.test/api';
 
 beforeEach(() => {
@@ -51,7 +51,7 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
 }
 
 describe('schedule via actions', () => {
-  it('agenda: livres, agendar (201), conflito, mover, avançar a situação, ler', async () => {
+  it('schedule: free slots, book (201), conflict, move, advance the status, read', async () => {
     const session = await signIn();
     const day = '2026-12-10';
     const { slots } = await new FreeSlotQuery().unit(1).date(day).services([26]).run(session);
@@ -80,7 +80,7 @@ describe('schedule via actions', () => {
     expect((await new VisitGet().id(created.visit.id).run(session)).visit.status).toBe('confirmed');
   });
 
-  it('agenda: erros com reason (intervalo, inexistente, serviços)', async () => {
+  it('schedule: errors with reason (range, missing, services)', async () => {
     const session = await signIn();
     const range = await failureOf(new VisitQuery().unit(1).from('2026-01-01').to('2026-12-01').run(session));
     expect(range.is(VisitQuery.Errors.RangeMax)).toBe(true);
@@ -96,7 +96,7 @@ describe('schedule via actions', () => {
     expect(field.is(RestErrors.Validation)).toBe(true);
   });
 
-  it('serviços: categorias, listar, incluir (201), alterar, preços; perfil e inexistente', async () => {
+  it('services: categories, list, create (201), update, prices; profile and missing', async () => {
     const session = await signIn();
     const { categories } = await new ServiceCategoryQuery().run(session);
     expect(categories.length).toBeGreaterThan(0);
@@ -104,7 +104,7 @@ describe('schedule via actions', () => {
     expect(services.length).toBeGreaterThan(0);
     expect(services.every((s) => s.category === 'bath')).toBe(true);
     const prices = { S: 1000, M: 2000, L: 3000, XL: 4000 };
-    const created = await new ServiceCreate().fields({ category: 'bath', name: 'Hidratação', minutes: 40, prices }).run(session);
+    const created = await new ServiceCreate().fields({ category: 'bath', name: 'Hydration', minutes: 40, prices }).run(session);
     expect(created.status).toBe(201);
     expect(created.service.color).toMatch(/^#/);
     const updated = await new ServiceUpdate().id(created.service.id).minutes(50).run(session);

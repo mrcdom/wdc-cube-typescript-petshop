@@ -1,7 +1,7 @@
 /*
- * As ações dos assuntos `sales` e `cash` de ponta a ponta: o cliente das ações (`petshop-shared-api`, transporte padrão
- * sobre `fetch`) contra o servidor da rodada (worker em memória, SQL, Nest). Confere os Outcomes (página, exportação,
- * tarefa do pagamento, recibo como arquivo) e os erros estruturados (`is` pela `reason`), no idioma da sessão.
+ * The actions of the `sales` and `cash` subjects end to end: the actions client (`petshop-shared-api`, default
+ * transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcomes (page, export,
+ * payment task, receipt as a file) and the structured errors (`is` by `reason`), in the session's language.
  */
 import {
   CashMovementCreate,
@@ -53,7 +53,7 @@ async function failureOf(run: Promise<unknown>): Promise<RestError> {
   return caught;
 }
 
-/** Acompanha a tarefa até o fim. */
+/** Follows the task until it finishes. */
 async function finished(session: Session, taskId: number): Promise<TaskStatus> {
   for (;;) {
     const { task } = await new TaskGet().id(taskId).run(session);
@@ -63,7 +63,7 @@ async function finished(session: Session, taskId: number): Promise<TaskStatus> {
 }
 
 describe('sales via actions', () => {
-  it('rascunho → itens → pagamento (tarefa) → recibo (arquivo); lista e exportação', async () => {
+  it('draft → items → payment (task) → receipt (file); list and export', async () => {
     const session = await signIn();
     const created = await new SaleCreate().unit(1).customer(null).run(session);
     expect(created.status).toBe(201);
@@ -113,7 +113,7 @@ describe('sales via actions', () => {
     for (let i = 1; i < rows.items.length; i++) expect(rows.items[i - 1]!.total).toBeGreaterThanOrEqual(rows.items[i]!.total);
   });
 
-  it('erros estruturados com reason, no idioma da sessão', async () => {
+  it('structured errors with reason, in the session language', async () => {
     const session = await signIn();
     const missing = await failureOf(new SaleGet().id(999_999).run(session));
     expect(missing.is(SaleGet.Errors.NotFound)).toBe(true);
@@ -138,12 +138,12 @@ describe('sales via actions', () => {
     expect(cancelled.status).toBe('cancelled');
     const twice = await failureOf(new SaleUpdate().id(sale.id).cancel().run(session));
     expect(twice.is(SaleUpdate.Errors.AlreadyCancelled)).toBe(true);
-    expect(twice.is(SaleUpdate.Errors.DraftOnly)).toBe(false); // mesmo estado e código, outra reason
+    expect(twice.is(SaleUpdate.Errors.DraftOnly)).toBe(false); // same status and code, another reason
   });
 });
 
 describe('cash via actions', () => {
-  it('caixas: listar, ler, abrir repetido, sangria alta, fechamento com rascunho (vendas_em_rascunho) e force', async () => {
+  it('cash registers: list, read, repeated opening, withdrawal too high, closing with a draft (draft_sales) and force', async () => {
     const session = await signIn();
     const { registers } = await new CashRegisterQuery().unit(1).run(session);
     const open = registers.find((r) => r.closing === null)!;
@@ -165,11 +165,11 @@ describe('cash via actions', () => {
         .run(session),
     );
     expect(high.is(CashMovementCreate.Errors.WithdrawalTooHigh)).toBe(true);
-    const supply = await new CashMovementCreate().id(open.id).kind('top_up').amount(1000).note('troco').run(session);
+    const supply = await new CashMovementCreate().id(open.id).kind('top_up').amount(1000).note('change').run(session);
     expect(supply.status).toBe(201);
     expect(supply.register.expected).toBe(register.expected + 1000);
 
-    await new SaleCreate().unit(1).run(session); // um rascunho no dia
+    await new SaleCreate().unit(1).run(session); // a draft on the day
     const drafts = await failureOf(new CashRegisterClose().id(open.id).counted(supply.register.expected).run(session));
     expect(drafts.is(CashRegisterClose.Errors.DraftSales)).toBe(true);
     expect(drafts.toBody()).toMatchObject({ code: 'draft_sales', reason: 'cash.drafts_pending' });
