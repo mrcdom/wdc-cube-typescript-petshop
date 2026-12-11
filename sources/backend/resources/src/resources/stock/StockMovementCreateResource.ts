@@ -5,7 +5,7 @@
  * be negative, never zero); posts the movement. 201 with the resulting stock.
  */
 import { StockMovementCreate } from 'petshop-shared-api';
-import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { int, oneOf } from '../../validate';
@@ -19,7 +19,7 @@ export class StockMovementCreateResource extends StockMovementCreate {
 
   override async run(session: ServerSession): Promise<StockMovementCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const body = objectBody(this.body);
+    const body = this.fields;
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const productId = (await findProduct(caller, int(body, 'productId', { label: 'product' }))).id;

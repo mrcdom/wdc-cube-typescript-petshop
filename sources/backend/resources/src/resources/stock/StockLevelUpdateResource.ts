@@ -5,10 +5,10 @@
  * of the user's units; absent fields stay as they are.
  */
 import { StockLevelUpdate } from 'petshop-shared-api';
-import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
-import { int, str } from '../../validate';
+import { int, received, str } from '../../validate';
 import { saveStockLevel, stockLevelAt } from '../shared-data';
 
 export class StockLevelUpdateResource extends StockLevelUpdate {
@@ -18,11 +18,11 @@ export class StockLevelUpdateResource extends StockLevelUpdate {
 
   override async run(session: ServerSession): Promise<StockLevelUpdate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const unitId = pathId(this.pathParams['unitId']);
+    const unitId = this.unit;
     await assertUnit(caller, unitId);
-    const level = await stockLevelAt(caller.repo, pathId(this.pathParams['productId']), unitId);
+    const level = await stockLevelAt(caller.repo, this.product, unitId);
     if (!level) throw fail(StockLevelUpdate.Errors.NotFound, 'notFound.stock');
-    const body = objectBody(this.body);
+    const body = received(this.fields);
     const saved = await saveStockLevel(
       caller.repo,
       {

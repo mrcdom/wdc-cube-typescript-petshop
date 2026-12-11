@@ -5,38 +5,26 @@
  * descendants.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { query } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, flagOn } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { type StockRow } from './stock_types';
 
 /** The stock of a unit. */
-export class StockQuery extends RestAction<StockQuery.Outcome> {
+export class StockQuery extends RestAction<StockQuery.Outcome, StockQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/stock' };
+  static override readonly reply: Reply<StockQuery.Outcome> = Reply.body('rows');
 
-  /** The unit (one of the user's). */
-  unit(unit: number | undefined): this {
-    this.queryParams['unit'] = unit;
-    return this;
-  }
-
+  // prettier-ignore
+  /** The unit (one of the user's; default: the first). */
+  @query('unit', id)      unit?: number;
+  // prettier-ignore
   /** Only the low and zero ones. */
-  alertsOnly(alertsOnly: boolean | undefined): this {
-    this.queryParams['alert'] = alertsOnly ? 1 : undefined;
-    return this;
-  }
-
+  @query('alert', flagOn) alertsOnly?: boolean;
+  // prettier-ignore
   /** Only the category and its descendants. */
-  category(category: number | undefined): this {
-    this.queryParams['category'] = category;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): StockQuery.Outcome {
-    return this.decoded(reply, { rows: reply.body as StockRow[] });
-  }
-
-  override encode(outcome: StockQuery.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.rows };
-  }
+  @query('category', id)  category?: number;
 }
 
 export namespace StockQuery {

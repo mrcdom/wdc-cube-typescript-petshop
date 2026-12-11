@@ -107,12 +107,9 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     scope.failure = undefined;
     try {
       const delta = scope.delta;
-      await new StockMovementCreate()
-        .unitId(unitId)
-        .productId(scope.product)
-        .kind(scope.kind)
-        .quantity(scope.kind === 'adjustment' ? delta : Math.abs(delta))
-        .run(apiSession());
+      await new StockMovementCreate({
+        fields: { unitId, productId: scope.product, kind: scope.kind, quantity: scope.kind === 'adjustment' ? delta : Math.abs(delta) },
+      }).run(apiSession());
       this.screen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
       await new StockKeys(this.app).flip();
     } catch (caught) {
@@ -145,11 +142,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
     void this.deliver(
       Promise.all([
         new ProductGet({ id: productId }).run(apiSession()).then((o) => o.product),
-        new StockMovementQuery()
-          .unit(unitId)
-          .product(productId)
-          .run(apiSession())
-          .then((o) => o.movements),
+        new StockMovementQuery({ unit: unitId, product: productId }).run(apiSession()).then((o) => o.movements),
       ]),
       ([detail, movements]) => {
         if (token !== this.pending) return;

@@ -5,7 +5,7 @@
  * movement. Returns how many were adjusted.
  */
 import { InventoryCreate } from 'petshop-shared-api';
-import { fail, objectBody, type ResourceDeps } from '../../rest/resource';
+import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { int, objects } from '../../validate';
@@ -19,7 +19,7 @@ export class InventoryCreateResource extends InventoryCreate {
 
   override async run(session: ServerSession): Promise<InventoryCreate.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const body = objectBody(this.body);
+    const body = this.fields;
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     let adjusted = 0;

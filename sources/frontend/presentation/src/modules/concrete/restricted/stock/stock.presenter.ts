@@ -123,10 +123,7 @@ export class StockPresenter extends CubePresenter<RootPresenter, StockScope> {
     const token = ++this.pending;
     this.scope.loading = true;
     void this.deliver(
-      new StockQuery()
-        .unit(unitId)
-        .run(apiSession())
-        .then((o) => o.rows),
+      new StockQuery({ unit: unitId }).run(apiSession()).then((o) => o.rows),
       (rows) => {
         if (token !== this.pending) return;
         this.all = rows;

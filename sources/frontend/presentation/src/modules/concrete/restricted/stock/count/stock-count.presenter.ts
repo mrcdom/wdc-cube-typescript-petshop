@@ -112,10 +112,9 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     if (unitId === undefined || !divergent.length) return;
     this.scope.saving = true;
     try {
-      const { adjusted } = await new InventoryCreate()
-        .unitId(unitId)
-        .counts(divergent.map((row) => ({ productId: row.productId, quantity: row.counted! })))
-        .run(apiSession());
+      const { adjusted } = await new InventoryCreate({
+        fields: { unitId, counts: [...divergent.map((row) => ({ productId: row.productId, quantity: row.counted! }))] },
+      }).run(apiSession());
       this.screen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
       this.counts = new Map();
       this.loadedFor = undefined;
@@ -154,11 +153,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
     }
     this.scope.loading = true;
     void this.deliver(
-      new StockQuery()
-        .unit(unitId)
-        .category(category)
-        .run(apiSession())
-        .then((o) => o.rows),
+      new StockQuery({ unit: unitId, category }).run(apiSession()).then((o) => o.rows),
       (levels) => {
         if (token !== this.pending) return;
         this.levels = levels.sort((a, b) => I18n.INSTANCE.compare(a.productName, b.productName));

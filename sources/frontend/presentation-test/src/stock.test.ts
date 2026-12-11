@@ -68,7 +68,7 @@ describe('stock', () => {
     again.onSyncQuantity('5');
     await again.onSave();
     await h.settle();
-    expect(stock.move).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, productId: 1, kind: 'in', quantity: 5 } }));
+    expect(stock.move).toHaveBeenCalledWith(expect.objectContaining({ fields: { unitId: 1, productId: 1, kind: 'in', quantity: 5 } }));
     expect(h.history.token).toBe('/store/stock');
     expect(stock.levels).toHaveBeenCalledTimes(2);
     h.release();
@@ -123,7 +123,7 @@ describe('stock', () => {
     expect(dialog.summary).toBe('3 de 3 contados · 1 divergência · saldo +2 un.');
     await dialog.onApply();
     await h.settle();
-    expect(stock.count).toHaveBeenCalledWith(expect.objectContaining({ body: { unitId: 1, counts: [{ productId: 2, quantity: 5 }] } }));
+    expect(stock.count).toHaveBeenCalledWith(expect.objectContaining({ fields: { unitId: 1, counts: [{ productId: 2, quantity: 5 }] } }));
     expect(dialog.notice).toBe('1 produto ajustado.');
     expect(screen(h)).toBeInstanceOf(StockScope);
     h.release();

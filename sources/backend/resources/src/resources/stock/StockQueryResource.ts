@@ -8,9 +8,9 @@ import { StockQuery, type StockRow } from 'petshop-shared-api';
 import { fetchAll, ProductCriteria, StockLevelCriteria, type Product } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import type { ResourceDeps } from '../../rest/resource';
+import { requestedUnit } from '../../rest/params';
 import type { ServerSession } from '../../rest/server-session';
 import { categoryAndDescendants, readCategoryTree, stockLevelProjection, stockRowOf, supplierNames } from '../shared-data';
-import { queryId, queryText, queryUnit } from '../../rest/params';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -22,10 +22,9 @@ export class StockQueryResource extends StockQuery {
   override async run(session: ServerSession): Promise<StockQuery.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const d = caller.repo;
-    const query = this.queryParams;
-    const unitId = await queryUnit(caller, query);
-    const alert = queryText(query, 'alert') === '1' || queryText(query, 'alert') === 'true';
-    const categoryId = queryId(query, 'category');
+    const unitId = await requestedUnit(caller, this.unit);
+    const alert = this.alertsOnly === true;
+    const categoryId = this.category;
     const inCategory = categoryId === undefined ? undefined : await categoryAndDescendants(d, categoryId);
     // one query: the unit's levels (only the alerts, only the category's) with the product's data and the keys of its
     // category and supplier; the categories' and suppliers' names from their short lists

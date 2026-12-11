@@ -7,49 +7,23 @@
  *   const { level } = await new StockMovementCreate().unitId(1).productId(7).kind('in').quantity(10).run(session);
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { CatalogErrors } from '../catalog/catalog_types';
 import { StockErrors, type MovementKind, type StockLevel } from './stock_types';
 
 /** Posts a stock movement. */
-export class StockMovementCreate extends RestAction<StockMovementCreate.Outcome> {
+export class StockMovementCreate extends RestAction<StockMovementCreate.Outcome, StockMovementCreate> {
   static override readonly route: RestRoute = { method: 'POST', path: '/stock/movements' };
   static override readonly profiles: RestProfiles = ['manager', 'receptionist', 'cashier'] satisfies Profile[];
+  static override readonly reply: Reply<StockMovementCreate.Outcome> = Reply.body('level');
 
-  /** All the fields (replaces the body). */
-  fields(fields: StockMovementCreate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  /** The unit (one of the user's). */
-  unitId(unitId: number): this {
-    return this.bodyField('unitId', unitId);
-  }
-
-  /** The product. */
-  productId(productId: number): this {
-    return this.bodyField('productId', productId);
-  }
-
-  /** In, out or adjustment. */
-  kind(kind: MovementKind): this {
-    return this.bodyField('kind', kind);
-  }
-
-  /** Quantity (in an adjustment, may be negative; never zero). */
-  quantity(quantity: number): this {
-    return this.bodyField('quantity', quantity);
-  }
-
-  protected override decode(reply: RestReply): StockMovementCreate.Outcome {
-    return this.decoded(reply, { level: reply.body as StockLevel });
-  }
-
-  override encode(outcome: StockMovementCreate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.level };
-  }
+  // prettier-ignore
+  /** The movement: unit (one of the user's), product, kind and quantity. */
+  @body(object) fields!: StockMovementCreate.Fields;
 }
 
 export namespace StockMovementCreate {

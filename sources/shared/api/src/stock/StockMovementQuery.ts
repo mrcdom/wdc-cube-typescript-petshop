@@ -5,32 +5,23 @@
  * newest to the oldest.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { query } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id } from '../codecs/index';
+import type { RestOutcome, RestRoute } from '../rest_types';
 import { type StockMovement } from './stock_types';
 
 /** The last stock movements. */
-export class StockMovementQuery extends RestAction<StockMovementQuery.Outcome> {
+export class StockMovementQuery extends RestAction<StockMovementQuery.Outcome, StockMovementQuery> {
   static override readonly route: RestRoute = { method: 'GET', path: '/stock/movements' };
+  static override readonly reply: Reply<StockMovementQuery.Outcome> = Reply.body('movements');
 
-  /** The unit (one of the user's). */
-  unit(unit: number | undefined): this {
-    this.queryParams['unit'] = unit;
-    return this;
-  }
-
+  // prettier-ignore
+  /** The unit (one of the user's; default: the first). */
+  @query('unit', id)    unit?: number;
+  // prettier-ignore
   /** Only this product's movements. */
-  product(product: number | undefined): this {
-    this.queryParams['product'] = product;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): StockMovementQuery.Outcome {
-    return this.decoded(reply, { movements: reply.body as StockMovement[] });
-  }
-
-  override encode(outcome: StockMovementQuery.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.movements };
-  }
+  @query('product', id) product?: number;
 }
 
 export namespace StockMovementQuery {

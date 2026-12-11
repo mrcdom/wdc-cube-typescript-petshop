@@ -6,8 +6,8 @@
 import { StockMovementQuery } from 'petshop-shared-api';
 import { StockMovementCriteria, StockMovementOrderBy } from 'petshop-backend-domain';
 import type { ResourceDeps } from '../../rest/resource';
+import { requestedUnit } from '../../rest/params';
 import type { ServerSession } from '../../rest/server-session';
-import { queryId, queryUnit } from '../../rest/params';
 import { stockMovementOf } from '../shared-data';
 
 export class StockMovementQueryResource extends StockMovementQuery {
@@ -17,8 +17,8 @@ export class StockMovementQueryResource extends StockMovementQuery {
 
   override async run(session: ServerSession): Promise<StockMovementQuery.Outcome> {
     const caller = { repo: this.deps.repo, user: session.currentUser };
-    const unitId = await queryUnit(caller, this.queryParams);
-    const productId = queryId(this.queryParams, 'product');
+    const unitId = await requestedUnit(caller, this.unit);
+    const productId = this.product;
     // prettier-ignore
     const movements = await caller.repo.stockMovements.fetch(new StockMovementCriteria()
       .unitId().eq(unitId)

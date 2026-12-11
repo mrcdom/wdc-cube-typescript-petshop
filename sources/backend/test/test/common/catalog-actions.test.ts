@@ -168,43 +168,30 @@ describe('catalog via actions', () => {
 describe('stock via actions', () => {
   it('stock levels, movements, stock count and minimum; errors with reason', async () => {
     const ana = await signIn();
-    const { rows } = await new StockQuery().unit(1).run(ana);
+    const { rows } = await new StockQuery({ unit: 1 }).run(ana);
     const row = rows.find((r) => r.quantity > 2)!;
-    const moved = await new StockMovementCreate().unitId(1).productId(row.productId).kind('in').quantity(3).run(ana);
+    const moved = await new StockMovementCreate({ fields: { unitId: 1, productId: row.productId, kind: 'in', quantity: 3 } }).run(ana);
     expect(moved.status).toBe(201);
     expect(moved.level.quantity).toBe(row.quantity + 3);
-    const { movements } = await new StockMovementQuery().unit(1).product(row.productId).run(ana);
+    const { movements } = await new StockMovementQuery({ unit: 1, product: row.productId }).run(ana);
     expect(movements[0]).toMatchObject({ productId: row.productId, kind: 'in', quantity: 3 });
-    const { adjusted } = await new InventoryCreate()
-      .unitId(1)
-      .counts([{ productId: row.productId, quantity: row.quantity }])
-      .run(ana);
+    const { adjusted } = await new InventoryCreate({ fields: { unitId: 1, counts: [...[{ productId: row.productId, quantity: row.quantity }]] } }).run(ana);
     expect(adjusted).toBe(1);
-    const { level } = await new StockLevelUpdate().product(row.productId).unit(1).fields({ minimum: 7, expires: null }).run(ana);
+    const { level } = await new StockLevelUpdate({ product: row.productId, unit: 1, fields: { minimum: 7, expires: null } }).run(ana);
     expect(level).toMatchObject({ minimum: 7, expires: null, quantity: row.quantity });
 
     const short = await failureOf(
-      new StockMovementCreate()
-        .unitId(1)
-        .productId(row.productId)
-        .kind('out')
-        .quantity(row.quantity + 1)
-        .run(ana),
+      new StockMovementCreate({ fields: { unitId: 1, productId: row.productId, kind: 'out', quantity: row.quantity + 1 } }).run(ana),
     );
     expect(short.is(StockMovementCreate.Errors.Short)).toBe(true);
     expect(short.reason).toBe('stock.short');
-    const zero = await failureOf(new StockMovementCreate().unitId(1).productId(row.productId).kind('adjustment').quantity(0).run(ana));
+    const zero = await failureOf(new StockMovementCreate({ fields: { unitId: 1, productId: row.productId, kind: 'adjustment', quantity: 0 } }).run(ana));
     expect(zero.is(StockMovementCreate.Errors.QuantityZero)).toBe(true);
-    const noProduct = await failureOf(new StockMovementCreate().unitId(1).productId(999999).kind('in').quantity(1).run(ana));
+    const noProduct = await failureOf(new StockMovementCreate({ fields: { unitId: 1, productId: 999999, kind: 'in', quantity: 1 } }).run(ana));
     expect(noProduct.reason).toBe('catalog.product_not_found');
-    const noStock = await failureOf(
-      new InventoryCreate()
-        .unitId(1)
-        .counts([{ productId: 999999, quantity: 1 }])
-        .run(ana),
-    );
+    const noStock = await failureOf(new InventoryCreate({ fields: { unitId: 1, counts: [...[{ productId: 999999, quantity: 1 }]] } }).run(ana));
     expect(noStock.is(InventoryCreate.Errors.NoStock)).toBe(true);
-    const noLevel = await failureOf(new StockLevelUpdate().product(999999).unit(1).fields({ minimum: 1 }).run(ana));
+    const noLevel = await failureOf(new StockLevelUpdate({ product: 999999, unit: 1, fields: { minimum: 1 } }).run(ana));
     expect(noLevel.is(StockLevelUpdate.Errors.NotFound)).toBe(true);
   });
 });

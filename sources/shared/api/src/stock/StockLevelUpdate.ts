@@ -5,40 +5,28 @@
  * user's units (absent fields stay as they are). Managers only. Returns the saved stock level.
  */
 import { RestAction } from '../rest_action';
-import type { RestOutcome, RestProfiles, RestReply, RestResponse, RestRoute } from '../rest_types';
+import { body, path } from '../rest_fields';
+import { Reply } from '../rest_reply';
+import { id, object } from '../codecs/index';
+import type { RestOutcome, RestProfiles, RestRoute } from '../rest_types';
 import type { Profile } from '../session/session_types';
 import { StockErrors, type StockLevel, type StockLevelChanges } from './stock_types';
 
 /** Changes the stock level's minimum, batch and expiry. */
-export class StockLevelUpdate extends RestAction<StockLevelUpdate.Outcome> {
+export class StockLevelUpdate extends RestAction<StockLevelUpdate.Outcome, StockLevelUpdate> {
   static override readonly route: RestRoute = { method: 'PUT', path: '/stock/:productId/:unitId' };
   static override readonly profiles: RestProfiles = ['manager'] satisfies Profile[];
+  static override readonly reply: Reply<StockLevelUpdate.Outcome> = Reply.body('level');
 
+  // prettier-ignore
   /** The product. */
-  product(id: number): this {
-    this.pathParams['productId'] = id;
-    return this;
-  }
-
+  @path('productId', id) product!: number;
+  // prettier-ignore
   /** The unit (one of the user's). */
-  unit(id: number): this {
-    this.pathParams['unitId'] = id;
-    return this;
-  }
-
-  /** The changes (replaces the body). */
-  fields(fields: StockLevelUpdate.Fields): this {
-    this.body = fields;
-    return this;
-  }
-
-  protected override decode(reply: RestReply): StockLevelUpdate.Outcome {
-    return this.decoded(reply, { level: reply.body as StockLevel });
-  }
-
-  override encode(outcome: StockLevelUpdate.Outcome): RestResponse {
-    return { status: outcome.status, body: outcome.level };
-  }
+  @path('unitId', id)    unit!: number;
+  // prettier-ignore
+  /** The changes. */
+  @body(object)          fields!: StockLevelUpdate.Fields;
 }
 
 export namespace StockLevelUpdate {
