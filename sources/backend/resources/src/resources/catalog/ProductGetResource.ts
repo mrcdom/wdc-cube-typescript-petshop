@@ -16,12 +16,12 @@ export class ProductGetResource extends ProductGet {
   }
 
   override async run(_session: ServerSession): Promise<ProductGet.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const product = await findProduct(this.deps, pathId(this.pathParams['id']));
     const levels: ProductLevel[] = [];
-    for (const l of await data.stock.list(new StockLevelCriteria().productId().eq(product.id))) {
-      levels.push({ ...l, unitName: (await data.units.fetchById(l.unitId))?.name ?? '', status: stockStatus(l) });
+    for (const l of await repo.stock.list(new StockLevelCriteria().productId().eq(product.id))) {
+      levels.push({ ...l, unitName: (await repo.units.fetchById(l.unitId))?.name ?? '', status: stockStatus(l) });
     }
-    return this.outcome({ product: { ...(await productRow(data, product)), levels } });
+    return this.outcome({ product: { ...(await productRow(repo, product)), levels } });
   }
 }

@@ -19,9 +19,9 @@ export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
   }
 
   override async run(session: ServerSession): Promise<PurchaseOrderUpdate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const supplier = await findSupplier(caller, pathId(this.pathParams['id']));
-    const order = await caller.data.purchaseOrders.fetchById(pathId(this.pathParams['orderId']));
+    const order = await caller.repo.purchaseOrders.fetchById(pathId(this.pathParams['orderId']));
     if (!order || order.supplierId !== supplier.id) throw fail(PurchaseOrderUpdate.Errors.OrderNotFound, 'notFound.order');
     const body = objectBody(this.body);
     const status = oneOf(body, 'status', STATUSES, { label: 'status', required: false }) ?? order.status;
@@ -30,6 +30,6 @@ export class PurchaseOrderUpdateResource extends PurchaseOrderUpdate {
     const items = body['items'] !== undefined ? await readOrderItems(caller, body, supplier.id) : order.items;
     if (status === 'received' && order.status !== 'received')
       for (const item of items) await moveStock(caller, item.productId, order.unitId, 'in', item.quantity);
-    return this.outcome({ order: await caller.data.purchaseOrders.save({ ...order, status, items }) });
+    return this.outcome({ order: await caller.repo.purchaseOrders.save({ ...order, status, items }) });
   }
 }

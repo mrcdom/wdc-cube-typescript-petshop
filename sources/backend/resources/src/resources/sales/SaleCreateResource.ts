@@ -16,13 +16,13 @@ export class SaleCreateResource extends SaleCreate {
   }
 
   override async run(session: ServerSession): Promise<SaleCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data, user } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo, user } = caller;
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const customerId = await readCustomerId(caller, body);
-    const sale = await data.sales.create({
+    const sale = await repo.sales.create({
       unitId,
       cashId: null,
       sellerId: user.id,
@@ -31,7 +31,7 @@ export class SaleCreateResource extends SaleCreate {
       items: [],
       payments: [],
       total: 0,
-      at: data.context.now(),
+      at: repo.context.now(),
     });
     return this.outcome({ sale: await saleDetail(caller, sale) }, 201);
   }

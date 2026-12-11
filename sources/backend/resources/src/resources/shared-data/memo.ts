@@ -3,7 +3,7 @@
  *
  * Cache of computations over repositories: per version (`memo`) or per request.
  */
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import type { VersionStamp } from 'petshop-backend-domain';
 
 /** What `memo` needs from a repository: the version stamp, if the backend offers one. */
@@ -12,13 +12,13 @@ export interface Versioned {
 }
 
 const caches = new WeakMap<object, Map<string, { stamps: VersionStamp[]; value: Promise<unknown> }>>();
-/** Cache for a single request (the request's data, `PetshopData`): the one for backends without a version stamp. */
-const requestCaches = new WeakMap<PetshopData, Map<string, Promise<unknown>>>();
+/** Cache for a single request (the request repo, `PetshopRepo`): the one for backends without a version stamp. */
+const requestCaches = new WeakMap<PetshopRepo, Map<string, Promise<unknown>>>();
 
 /** Keeps the computation for as long as the request lasts (`data` belongs to one request); a failed computation leaves the cache. */
-function perRequest<T>(data: PetshopData, key: string, compute: () => Promise<T>): Promise<T> {
-  let cache = requestCaches.get(data);
-  if (!cache) requestCaches.set(data, (cache = new Map()));
+function perRequest<T>(repo: PetshopRepo, key: string, compute: () => Promise<T>): Promise<T> {
+  let cache = requestCaches.get(repo);
+  if (!cache) requestCaches.set(repo, (cache = new Map()));
   const hit = cache.get(key);
   if (hit) return hit as Promise<T>;
   const value = compute();
@@ -42,17 +42,17 @@ function perRequest<T>(data: PetshopData, key: string, compute: () => Promise<T>
  * `Promise.all` of rows, for example) wait for the same computation instead of each rereading the collections; a
  * failed computation leaves the cache.
  */
-export async function memo<T>(data: PetshopData, key: string, deps: readonly Versioned[], compute: () => Promise<T>): Promise<T> {
+export async function memo<T>(repo: PetshopRepo, key: string, deps: readonly Versioned[], compute: () => Promise<T>): Promise<T> {
   const stamps: VersionStamp[] = [];
   for (const dep of deps) {
     const stamp = dep.version?.();
-    if (!stamp) return perRequest(data, key, compute);
+    if (!stamp) return perRequest(repo, key, compute);
     stamps.push(stamp);
   }
   if (stamps.length === 0) return compute();
   let cache = caches.get(stamps[0]!.owner);
   if (!cache) caches.set(stamps[0]!.owner, (cache = new Map()));
-  const fullKey = `${data.context.locale}|${key}`;
+  const fullKey = `${repo.context.locale}|${key}`;
   const same = (a: VersionStamp[]) => a.length === stamps.length && a.every((s, i) => s.owner === stamps[i]!.owner && s.version === stamps[i]!.version);
   const hit = cache.get(fullKey);
   if (hit && same(hit.stamps)) return hit.value as Promise<T>;

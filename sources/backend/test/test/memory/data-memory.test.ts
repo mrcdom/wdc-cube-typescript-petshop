@@ -9,16 +9,16 @@ describe('in-memory journal', () => {
     const journal = new MemoryJournal();
     const backend = new MemoryBackend({ journal, today: () => '2026-12-04' });
     await backend.ready();
-    const data = backend.open({ locale: 'pt-BR', today: () => '2026-12-04', now: () => '2026-12-04T11:30', user: null });
-    const before = (await data.units.fetchById(1))!;
+    const repo = backend.open({ locale: 'pt-BR', today: () => '2026-12-04', now: () => '2026-12-04T11:30', user: null });
+    const before = (await repo.units.fetchById(1))!;
     await expect(
-      data.transactions.required(async () => {
-        await data.units.save({ ...before, name: 'Changed' });
+      repo.transactions.required(async () => {
+        await repo.units.save({ ...before, name: 'Changed' });
         throw new Error('failed midway');
       }),
     ).rejects.toThrow('failed midway');
     expect((await journal.size()).changes).toBe(0);
-    await data.transactions.required(() => data.units.save({ ...before, name: 'Committed' }));
+    await repo.transactions.required(() => repo.units.save({ ...before, name: 'Committed' }));
     const { changes } = await journal.load();
     expect(changes).toEqual([{ collection: 'units', key: 1, value: expect.objectContaining({ name: 'Committed' }) }]);
   });

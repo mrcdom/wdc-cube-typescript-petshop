@@ -25,9 +25,9 @@ export class VisitUpdateResource extends VisitUpdate {
   }
 
   override async run(session: ServerSession): Promise<VisitUpdate.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const user = session.currentUser;
-    const visit = await findVisit(data, this.pathParams['id']);
+    const visit = await findVisit(repo, this.pathParams['id']);
     const body = objectBody(this.body);
     const moving = body['start'] !== undefined || body['professionalId'] !== undefined || body['serviceIds'] !== undefined;
     let { start, end, professionalId, serviceIds } = visit;
@@ -36,15 +36,15 @@ export class VisitUpdateResource extends VisitUpdate {
       start = isoDate(body, 'start', { label: 'start', time: true, required: false }) ?? start;
       professionalId = int(body, 'professionalId', { label: 'professional', required: false }) ?? professionalId;
       serviceIds = ints(body, 'serviceIds', { label: 'services', required: false, min: 1 }) ?? serviceIds;
-      const professional = await data.users.fetchById(professionalId);
+      const professional = await repo.users.fetchById(professionalId);
       if (!professional) throw fail(VisitUpdate.Errors.ProfessionalMissing, 'schedule.professionalMissing');
-      end = await checkSlot(data, session.i18n, visit.unitId, await readServices(data, serviceIds), professional, start, visit.id);
+      end = await checkSlot(repo, session.i18n, visit.unitId, await readServices(repo, serviceIds), professional, start, visit.id);
     }
     const notes = str(body, 'notes', { label: 'remarks', required: false, max: 500 }) ?? visit.notes;
     const events =
       moving && start !== visit.start
-        ? [...visit.events, { at: data.context.now(), status: visit.status, userId: user.id, ...movedNote(visit.start, start) }]
+        ? [...visit.events, { at: repo.context.now(), status: visit.status, userId: user.id, ...movedNote(visit.start, start) }]
         : visit.events;
-    return this.outcome({ visit: await visitRow(data, await data.visits.save({ ...visit, start, end, professionalId, serviceIds, notes, events })) });
+    return this.outcome({ visit: await visitRow(repo, await repo.visits.save({ ...visit, start, end, professionalId, serviceIds, notes, events })) });
   }
 }

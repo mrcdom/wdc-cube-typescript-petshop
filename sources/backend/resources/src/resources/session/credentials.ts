@@ -7,7 +7,7 @@
  * the demo one, unless the user changed it.
  */
 import { DEMO_PASSWORD, type User } from 'petshop-shared-api';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import { hashText } from 'petshop-backend-domain/util/random';
 
 /** Password hash (demo: this is not cryptography). */
@@ -16,8 +16,8 @@ export function passwordHash(password: string): string {
 }
 
 /** Does the password match the user's? */
-export async function checkPassword(data: PetshopData, user: User, password: string): Promise<boolean> {
-  const stored = await data.passwords.fetchById(user.id);
+export async function checkPassword(repo: PetshopRepo, user: User, password: string): Promise<boolean> {
+  const stored = await repo.passwords.fetchById(user.id);
   return stored ? stored.hash === passwordHash(password) : password === DEMO_PASSWORD;
 }
 

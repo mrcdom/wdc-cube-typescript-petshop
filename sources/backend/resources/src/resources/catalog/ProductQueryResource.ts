@@ -40,8 +40,8 @@ export class ProductQueryResource extends ProductQuery {
   }
 
   override async run(session: ServerSession): Promise<ProductQuery.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const d = caller.data;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const d = caller.repo;
     const query = this.queryParams;
     const unitId = queryId(query, 'unit');
     if (unitId !== undefined) await assertUnit(caller, unitId);

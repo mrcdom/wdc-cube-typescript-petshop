@@ -14,7 +14,7 @@ export class SaleGetResource extends SaleGet {
   }
 
   override async run(session: ServerSession): Promise<SaleGet.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     return this.outcome({ sale: await saleDetail(caller, await findSale(caller, pathId(this.pathParams['id']))) });
   }
 }

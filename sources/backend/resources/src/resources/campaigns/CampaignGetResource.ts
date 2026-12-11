@@ -14,6 +14,6 @@ export class CampaignGetResource extends CampaignGet {
   }
 
   override async run(_session: ServerSession): Promise<CampaignGet.Outcome> {
-    return this.outcome({ campaign: await findCampaign(this.deps.data, pathId(this.pathParams['id'])) });
+    return this.outcome({ campaign: await findCampaign(this.deps.repo, pathId(this.pathParams['id'])) });
   }
 }

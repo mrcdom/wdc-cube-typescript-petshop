@@ -15,7 +15,7 @@ export class VisitGetResource extends VisitGet {
   }
 
   override async run(_session: ServerSession): Promise<VisitGet.Outcome> {
-    const { data } = this.deps;
-    return this.outcome({ visit: await visitRow(data, await findVisit(data, this.pathParams['id'])) });
+    const { repo } = this.deps;
+    return this.outcome({ visit: await visitRow(repo, await findVisit(repo, this.pathParams['id'])) });
   }
 }

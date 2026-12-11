@@ -16,13 +16,13 @@ export class PurchaseOrderCreateResource extends PurchaseOrderCreate {
   }
 
   override async run(session: ServerSession): Promise<PurchaseOrderCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const supplier = await findSupplier(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
     const items = await readOrderItems(caller, body, supplier.id);
-    const order = await caller.data.purchaseOrders.create({ supplierId: supplier.id, unitId, status: 'draft', items, createdAt: caller.data.context.now() });
+    const order = await caller.repo.purchaseOrders.create({ supplierId: supplier.id, unitId, status: 'draft', items, createdAt: caller.repo.context.now() });
     return this.outcome({ order }, 201);
   }
 }

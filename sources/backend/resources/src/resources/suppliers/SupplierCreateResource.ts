@@ -15,6 +15,6 @@ export class SupplierCreateResource extends SupplierCreate {
 
   override async run(_session: ServerSession): Promise<SupplierCreate.Outcome> {
     const fields = await readSupplier(this.deps, objectBody(this.body));
-    return this.outcome({ supplier: await supplierRow(this.deps, await this.deps.data.suppliers.create(fields)) }, 201);
+    return this.outcome({ supplier: await supplierRow(this.deps, await this.deps.repo.suppliers.create(fields)) }, 201);
   }
 }

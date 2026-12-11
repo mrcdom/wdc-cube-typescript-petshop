@@ -19,14 +19,14 @@ export class UnitUpdateResource extends UnitUpdate {
   }
 
   override async run(session: ServerSession): Promise<UnitUpdate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const id = pathId(this.pathParams['id']);
     const body = objectBody(this.body);
     const unit = await findUnit(caller, id);
     if (!caller.user.unitIds.includes(unit.id)) throw fail(UnitUpdate.Errors.NotYourUnit, 'request.notYourUnit');
     // absent fields stay as they are
     const holidays = body['holidays'] === undefined ? unit.holidays : readHolidays(body['holidays']);
-    const saved = await caller.data.units.save({
+    const saved = await caller.repo.units.save({
       ...unit,
       name: str(body, 'name', { label: 'name', required: false, max: 40 }) ?? unit.name,
       hours: body['hours'] === undefined ? unit.hours : readHours(body['hours']),

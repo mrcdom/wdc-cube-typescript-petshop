@@ -15,7 +15,7 @@ export class UnitLogoGetResource extends UnitLogoGet {
   }
 
   override async run(_session: ServerSession): Promise<UnitLogoGet.Outcome> {
-    const unit = await this.deps.data.units.fetchById(svgId(this.pathParams['file']));
+    const unit = await this.deps.repo.units.fetchById(svgId(this.pathParams['file']));
     if (!unit) throw fail(UnitLogoGet.Errors.NotFound, 'notFound.unit');
     return this.outcome({ image: svgBinary(unitLogoSvg(unit.id, unit.name)) });
   }

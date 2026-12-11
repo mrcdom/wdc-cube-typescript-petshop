@@ -14,9 +14,9 @@ export class CampaignUpdateResource extends CampaignUpdate {
   }
 
   override async run(_session: ServerSession): Promise<CampaignUpdate.Outcome> {
-    const { data } = this.deps;
-    const current = await findCampaign(data, pathId(this.pathParams['id']));
-    const campaign = await data.campaigns.save({ ...current, ...(await readCampaign(data, objectBody(this.body), current)) });
+    const { repo } = this.deps;
+    const current = await findCampaign(repo, pathId(this.pathParams['id']));
+    const campaign = await repo.campaigns.save({ ...current, ...(await readCampaign(repo, objectBody(this.body), current)) });
     return this.outcome({ campaign });
   }
 }

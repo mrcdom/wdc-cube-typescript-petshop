@@ -4,14 +4,14 @@
  * The neutral server: handles requests through the routes over a backend (`PetshopBackend`), simulates latency and
  * failures and keeps the slow tasks (import, payment authorization). It does not know where the data lives.
  *
- * One transaction per request: `dispatch` runs every non-GET route inside `data.transactions.required(...)`. A
+ * One transaction per request: `dispatch` runs every non-GET route inside `repo.transactions.required(...)`. A
  * request's writes are atomic: an error midway (including a validation `HttpError`) undoes everything the request
  * wrote; the commit writes to the backend's storage (the journal, in memory) before the response goes out. GET does
  * not open a transaction (it only reads).
  */
 import type { User } from 'petshop-shared-api';
 import type { DataContext } from 'petshop-backend-domain';
-import type { PetshopBackend, PetshopData } from 'petshop-backend-domain';
+import type { PetshopBackend, PetshopRepo } from 'petshop-backend-domain';
 import { failure, HttpError, json, noContent } from './http';
 import { negotiate, Translator, type Msg } from './i18n/i18n';
 import type { CompiledRoute, Ctx } from './route';
@@ -119,11 +119,11 @@ export class Server {
         if (!user) return failure(401, 'session', i18n.t('server.session'));
         if (compiled.profiles && !compiled.profiles.includes(user.profile)) return failure(403, 'forbidden', i18n.t('server.forbidden'));
       }
-      const data = this.backend.open(this.context(i18n, user));
-      const ctx: Ctx = { request, url, params, query: url.searchParams, data, server: this, user: user!, i18n };
+      const repo = this.backend.open(this.context(i18n, user));
+      const ctx: Ctx = { request, url, params, query: url.searchParams, repo, server: this, user: user!, i18n };
       try {
         const run = async () => compiled.run(ctx);
-        const result = request.method === 'GET' ? await run() : await data.transactions.required(run);
+        const result = request.method === 'GET' ? await run() : await repo.transactions.required(run);
         if (result instanceof Response) return result;
         return result === undefined ? noContent() : json(result);
       } catch (caught) {
@@ -146,7 +146,7 @@ export class Server {
 }
 
 /** The token's user (`demo.<id>.<random>`), if it exists in the database. */
-export async function userOfToken(data: PetshopData, request: Request): Promise<User | null> {
+export async function userOfToken(repo: PetshopRepo, request: Request): Promise<User | null> {
   const id = userIdOfToken(request.headers.get('Authorization'));
-  return id === null ? null : data.users.fetchById(id);
+  return id === null ? null : repo.users.fetchById(id);
 }

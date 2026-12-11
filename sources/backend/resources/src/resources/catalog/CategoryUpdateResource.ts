@@ -25,14 +25,14 @@ export class CategoryUpdateResource extends CategoryUpdate {
   }
 
   override async run(_session: ServerSession): Promise<CategoryUpdate.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const categories = await this.#read(listBody(this.body));
     const ids = new Set(categories.map((c) => c.id));
-    for (const c of await data.categories.list(new CategoryCriteria())) {
-      if (!ids.has(c.id)) await data.categories.delete(new CategoryCriteria().categoryId().eq(c.id));
+    for (const c of await repo.categories.list(new CategoryCriteria())) {
+      if (!ids.has(c.id)) await repo.categories.delete(new CategoryCriteria().categoryId().eq(c.id));
     }
     const saved: Category[] = [];
-    for (const c of categories) saved.push(await data.categories.save(c));
+    for (const c of categories) saved.push(await repo.categories.save(c));
     return this.outcome({ categories: saved });
   }
 
@@ -59,7 +59,7 @@ export class CategoryUpdateResource extends CategoryUpdate {
         seen.add(p);
       }
     }
-    for (const product of await this.deps.data.products.list(new ProductCriteria())) {
+    for (const product of await this.deps.repo.products.list(new ProductCriteria())) {
       if (!ids.has(product.categoryId)) throw fail(CategoryUpdate.Errors.CategoryInUse, 'catalog.categoryInUse', { id: product.categoryId });
     }
     return categories;

@@ -16,10 +16,10 @@ export class BannerImageGetResource extends BannerImageGet {
   }
 
   override async run(_session: ServerSession): Promise<BannerImageGet.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const id = svgId(this.pathParams['file']);
-    const [byBanner] = await data.campaigns.fetch(new CampaignCriteria().bannerId().eq(id), 0, 1);
-    const campaign = byBanner ?? (await data.campaigns.fetchById(id));
+    const [byBanner] = await repo.campaigns.fetch(new CampaignCriteria().bannerId().eq(id), 0, 1);
+    const campaign = byBanner ?? (await repo.campaigns.fetchById(id));
     const body = bannerSvg(id, campaign?.title ?? 'Patas & Cia');
     // `?w=` gives the display size (the drawing is the same): the TBanner shows the image at its natural size
     const width = Number(this.queryParams['w']);

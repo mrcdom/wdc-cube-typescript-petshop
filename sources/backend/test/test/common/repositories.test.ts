@@ -4,55 +4,55 @@
  * counts as a demo change).
  */
 import { describe, expect, it } from 'vitest';
-import { SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopData } from 'petshop-backend-domain';
+import { SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
 import { InvalidRequestException } from 'wdc-framework-domain';
 import { backendOn, newStore, TODAY } from '../support/backends';
 
 async function open(locale: Locale = 'pt-BR') {
   const backend = backendOn(newStore());
   await backend.ready();
-  const as = (other: Locale): PetshopData => backend.open({ locale: other, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
-  return { backend, data: as(locale), as };
+  const as = (other: Locale): PetshopRepo => backend.open({ locale: other, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
+  return { backend, repo: as(locale), as };
 }
 
 describe('repositories', () => {
   it('fetch follows the RowCap; list is the internal read, without a limit', async () => {
-    const { data } = await open();
+    const { repo } = await open();
     const paid = new SaleCriteria().status().eq('paid');
-    await expect(data.sales.fetch(paid)).rejects.toThrow(InvalidRequestException);
-    expect(await data.sales.fetch(paid, 0, 10)).toHaveLength(10);
-    const all = await data.sales.list(paid);
-    expect(all.length).toBe(await data.sales.count(paid));
+    await expect(repo.sales.fetch(paid)).rejects.toThrow(InvalidRequestException);
+    expect(await repo.sales.fetch(paid, 0, 10)).toHaveLength(10);
+    const all = await repo.sales.list(paid);
+    expect(all.length).toBe(await repo.sales.count(paid));
     expect(all.length).toBeGreaterThan(1000);
     // no order requested: the table's (insertion order, which is the ids' order)
     expect(all.map((s) => s.id)).toEqual([...all.map((s) => s.id)].sort((a, b) => a - b));
-    expect((await data.sales.fetch(paid, 10, 5)).map((s) => s.id)).toEqual(all.slice(10, 15).map((s) => s.id));
+    expect((await repo.sales.fetch(paid, 10, 5)).map((s) => s.id)).toEqual(all.slice(10, 15).map((s) => s.id));
   });
 
   it('list criterion: users of a unit', async () => {
-    const { data } = await open();
-    const users = await data.users.list(new UserCriteria().unitId().eq(3));
+    const { repo } = await open();
+    const users = await repo.users.list(new UserCriteria().unitId().eq(3));
     expect(users.length).toBeGreaterThan(0);
     expect(users.every((u) => u.unitIds.includes(3))).toBe(true);
-    expect(await data.users.count(new UserCriteria().unitId().in([3, 4]))).toBeGreaterThanOrEqual(users.length);
+    expect(await repo.users.count(new UserCriteria().unitId().in([3, 4]))).toBeGreaterThanOrEqual(users.length);
   });
 
   it('alternative groups (anyOf)', async () => {
-    const { data } = await open();
-    const either = await data.users.list(new UserCriteria().withAnyOf(new UserCriteria().login().eq('ana'), new UserCriteria().login().eq('davi')));
+    const { repo } = await open();
+    const either = await repo.users.list(new UserCriteria().withAnyOf(new UserCriteria().login().eq('ana'), new UserCriteria().login().eq('davi')));
     expect(either.map((u) => u.login)).toEqual(['ana', 'davi']);
   });
 
   it('stock: product × unit key', async () => {
-    const { data } = await open();
-    const level = await data.stock.fetchById({ productId: 7, unitId: 2 });
+    const { repo } = await open();
+    const level = await repo.stock.fetchById({ productId: 7, unitId: 2 });
     expect(level).toMatchObject({ productId: 7, unitId: 2 });
-    const [same] = await data.stock.fetch(new StockLevelCriteria().productId().eq(7).unitId().eq(2), 0, 1);
+    const [same] = await repo.stock.fetch(new StockLevelCriteria().productId().eq(7).unitId().eq(2), 0, 1);
     expect(same).toEqual(level);
-    const other = await data.stock.fetchById({ productId: 7, unitId: 1 });
-    await data.transactions.required(() => data.stock.save({ ...level!, quantity: level!.quantity + 3 }));
-    expect((await data.stock.fetchById({ productId: 7, unitId: 2 }))?.quantity).toBe(level!.quantity + 3);
-    expect(await data.stock.fetchById({ productId: 7, unitId: 1 })).toEqual(other);
+    const other = await repo.stock.fetchById({ productId: 7, unitId: 1 });
+    await repo.transactions.required(() => repo.stock.save({ ...level!, quantity: level!.quantity + 3 }));
+    expect((await repo.stock.fetchById({ productId: 7, unitId: 2 }))?.quantity).toBe(level!.quantity + 3);
+    expect(await repo.stock.fetchById({ productId: 7, unitId: 1 })).toEqual(other);
   });
 
   it('species come in insertion order; translatable text compares in the language', async () => {
@@ -85,19 +85,19 @@ describe('repositories', () => {
 
 describe('per-request transaction', () => {
   it('an error undoes the writes; only what is committed counts as a change', async () => {
-    const { backend, data } = await open();
-    const before = (await data.units.fetchById(1))!;
+    const { backend, repo } = await open();
+    const before = (await repo.units.fetchById(1))!;
     await expect(
-      data.transactions.required(async () => {
-        await data.units.save({ ...before, name: 'Changed' });
+      repo.transactions.required(async () => {
+        await repo.units.save({ ...before, name: 'Changed' });
         throw new Error('failed midway');
       }),
     ).rejects.toThrow('failed midway');
-    expect((await data.units.fetchById(1))?.name).toBe(before.name);
+    expect((await repo.units.fetchById(1))?.name).toBe(before.name);
     expect((await backend.demo.storage()).changes).toBe(0);
 
-    await data.transactions.required(() => data.units.save({ ...before, name: 'Committed' }));
-    expect((await data.units.fetchById(1))?.name).toBe('Committed');
+    await repo.transactions.required(() => repo.units.save({ ...before, name: 'Committed' }));
+    expect((await repo.units.fetchById(1))?.name).toBe('Committed');
     expect((await backend.demo.storage()).changes).toBe(1);
   });
 });

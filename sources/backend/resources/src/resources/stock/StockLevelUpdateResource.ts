@@ -16,13 +16,13 @@ export class StockLevelUpdateResource extends StockLevelUpdate {
   }
 
   override async run(session: ServerSession): Promise<StockLevelUpdate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const unitId = pathId(this.pathParams['unitId']);
     await assertUnit(caller, unitId);
-    const level = await caller.data.stock.fetchById({ productId: pathId(this.pathParams['productId']), unitId });
+    const level = await caller.repo.stock.fetchById({ productId: pathId(this.pathParams['productId']), unitId });
     if (!level) throw fail(StockLevelUpdate.Errors.NotFound, 'notFound.stock');
     const body = objectBody(this.body);
-    const saved = await caller.data.stock.save({
+    const saved = await caller.repo.stock.save({
       ...level,
       minimum: int(body, 'minimum', { label: 'minimum', min: 0, required: false }) ?? level.minimum,
       batch: str(body, 'batch', { label: 'batch', required: false, max: 20 }) ?? level.batch,

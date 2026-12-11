@@ -2,7 +2,7 @@
  * Stand-in names for records that no longer exist come from the API catalog, in the request's language.
  */
 import { describe, expect, it } from 'vitest';
-import { generate, LOCALES, type PetshopData } from 'petshop-backend-domain';
+import { generate, LOCALES, type PetshopRepo } from 'petshop-backend-domain';
 import { sharedData } from 'petshop-backend-resources';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 
@@ -11,7 +11,7 @@ const TODAY = '2026-12-04';
 const seeded = () => {
   const backend = new MemoryBackend();
   loadSeed(backend.tables, generate(TODAY));
-  return (locale: (typeof LOCALES)[number]): PetshopData => backend.open({ locale, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
+  return (locale: (typeof LOCALES)[number]): PetshopRepo => backend.open({ locale, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
 };
 
 const EXPECTED = {
@@ -24,12 +24,12 @@ describe('fallback names', () => {
   const open = seeded();
   for (const locale of LOCALES) {
     it(`deleted product, service and pet in ${locale}`, async () => {
-      const data = open(locale);
+      const repo = open(locale);
       const missing = 999_999;
-      expect(await sharedData.itemName(data, { kind: 'product', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].product);
-      expect(await sharedData.itemName(data, { kind: 'service', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].service);
-      const visit = (await data.visits.fetchById(1))!;
-      const row = await sharedData.visitRow(data, { ...visit, petId: missing });
+      expect(await sharedData.itemName(repo, { kind: 'product', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].product);
+      expect(await sharedData.itemName(repo, { kind: 'service', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].service);
+      const visit = (await repo.visits.fetchById(1))!;
+      const row = await sharedData.visitRow(repo, { ...visit, petId: missing });
       expect(row.petName).toBe(EXPECTED[locale].pet);
     });
   }

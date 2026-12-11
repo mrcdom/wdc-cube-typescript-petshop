@@ -17,20 +17,20 @@ export class CustomerHistoryGetResource extends CustomerHistoryGet {
   }
 
   override async run(_session: ServerSession): Promise<CustomerHistoryGet.Outcome> {
-    const caller = { data: this.deps.data };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo };
+    const { repo } = caller;
     const customer = await findCustomer(caller, pathId(this.pathParams['id']));
-    const perPet = await all(await petsOf(caller, customer.id), (p) => data.visits.list(new VisitCriteria().petId().eq(p.id)));
+    const perPet = await all(await petsOf(caller, customer.id), (p) => repo.visits.list(new VisitCriteria().petId().eq(p.id)));
     const visits = await all(
       perPet
         .flat()
         .sort((a, b) => b.start.localeCompare(a.start))
         .slice(0, 100),
-      (v) => visitRow(data, v),
+      (v) => visitRow(repo, v),
     );
     const sales = await saleRows(
-      data,
-      (await data.sales.list(new SaleCriteria().customerId().eq(customer.id))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100),
+      repo,
+      (await repo.sales.list(new SaleCriteria().customerId().eq(customer.id))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 100),
     );
     return this.outcome({ history: { visits, sales } });
   }

@@ -15,8 +15,8 @@ export class CashMovementCreateResource extends CashMovementCreate {
   }
 
   override async run(session: ServerSession): Promise<CashMovementCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo } = caller;
     const { Errors } = CashMovementCreate;
     const register = await findRegister(caller, pathId(this.pathParams['id']));
     if (register.closing !== null) throw fail(Errors.AlreadyClosed, 'sales.registerAlreadyClosed');
@@ -25,7 +25,7 @@ export class CashMovementCreateResource extends CashMovementCreate {
     const amount = int(body, 'amount', { label: 'amount', min: 1, max: 10_000_000 });
     if (kind === 'withdrawal' && amount > (await cashRow(caller, register)).expected) throw fail(Errors.WithdrawalTooHigh, 'sales.withdrawalTooHigh');
     const note = str(body, 'note', { label: 'remark', required: false, max: 200 }) ?? '';
-    const saved = await data.cashRegisters.save({ ...register, movements: [...register.movements, { kind, amount, at: data.context.now(), note }] });
+    const saved = await repo.cashRegisters.save({ ...register, movements: [...register.movements, { kind, amount, at: repo.context.now(), note }] });
     return this.outcome({ register: await cashRow(caller, saved) }, 201);
   }
 }

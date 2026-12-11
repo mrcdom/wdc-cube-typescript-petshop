@@ -13,10 +13,10 @@ export class FileGetResource extends FileGet {
   }
 
   override async run(_session: ServerSession): Promise<FileGet.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const id = pathId(this.pathParams['id']);
-    const record = await data.fileRecords.fetchById(id);
-    const blob = record && (await data.files.get(id));
+    const record = await repo.fileRecords.fetchById(id);
+    const blob = record && (await repo.files.get(id));
     if (!record || !blob) throw fail(FileGet.Errors.NotFound, 'notFound.file');
     return this.outcome({ content: { bytes: new Uint8Array(blob.data), contentType: record.type }, name: record.name });
   }

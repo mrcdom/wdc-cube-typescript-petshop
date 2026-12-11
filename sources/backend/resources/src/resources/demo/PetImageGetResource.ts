@@ -16,10 +16,10 @@ export class PetImageGetResource extends PetImageGet {
   }
 
   override async run(_session: ServerSession): Promise<PetImageGet.Outcome> {
-    const { data } = this.deps;
-    const pet = await data.pets.fetchById(svgId(this.pathParams['file']));
+    const { repo } = this.deps;
+    const pet = await repo.pets.fetchById(svgId(this.pathParams['file']));
     if (!pet) throw fail(PetImageGet.Errors.NotFound, 'notFound.pet');
-    const breed = pet.breedId ? await data.breeds.fetchById(pet.breedId) : null;
+    const breed = pet.breedId ? await repo.breeds.fetchById(pet.breedId) : null;
     const variant = Number(this.queryParams['v'] ?? 0) || 0;
     const svg = petSvg({
       id: pet.id,

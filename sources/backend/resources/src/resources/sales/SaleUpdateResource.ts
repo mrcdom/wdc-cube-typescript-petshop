@@ -17,8 +17,8 @@ export class SaleUpdateResource extends SaleUpdate {
   }
 
   override async run(session: ServerSession): Promise<SaleUpdate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data, user } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo, user } = caller;
     const sale = await findSale(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
     const status = oneOf(body, 'status', ['cancelled'] as const, { label: 'status', required: false });
@@ -28,19 +28,19 @@ export class SaleUpdateResource extends SaleUpdate {
         if (user.profile !== 'manager') throw fail(SaleUpdate.Errors.CancelManagerOnly, 'sales.cancelManagerOnly');
         for (const item of sale.items) {
           if (item.kind !== 'product') continue;
-          const level = await data.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
-          if (level) await data.stock.save({ ...level, quantity: level.quantity + item.quantity });
+          const level = await repo.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
+          if (level) await repo.stock.save({ ...level, quantity: level.quantity + item.quantity });
         }
         const onAccount = sale.payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
-        const customer = sale.customerId ? await data.customers.fetchById(sale.customerId) : null;
-        if (onAccount && customer) await data.customers.save({ ...customer, balance: customer.balance + onAccount });
+        const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId) : null;
+        if (onAccount && customer) await repo.customers.save({ ...customer, balance: customer.balance + onAccount });
       }
-      return this.outcome({ sale: await saleDetail(caller, await data.sales.save({ ...sale, status: 'cancelled' })) });
+      return this.outcome({ sale: await saleDetail(caller, await repo.sales.save({ ...sale, status: 'cancelled' })) });
     }
     if (sale.status !== 'draft') throw fail(SaleUpdate.Errors.DraftOnly, 'sales.draftOnly');
     let { items, customerId } = sale;
     if (body['items'] !== undefined) items = await readItems(caller, body, sale.items);
     if (body['customerId'] !== undefined) customerId = await readCustomerId(caller, body);
-    return this.outcome({ sale: await saleDetail(caller, await data.sales.save({ ...sale, items, customerId, total: totalOf(items) })) });
+    return this.outcome({ sale: await saleDetail(caller, await repo.sales.save({ ...sale, items, customerId, total: totalOf(items) })) });
   }
 }

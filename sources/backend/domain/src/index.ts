@@ -18,9 +18,9 @@ export {
   type DemoState,
   type FileStore,
   type PetshopBackend,
-  type PetshopData,
+  type PetshopRepo,
   type StoredBlob,
-} from './data/petshop-data';
+} from './data/petshop-repo';
 export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './data/schema';
 export type { FileRecord } from './data/file_record/file_record';
 export type { PasswordRecord } from './data/password/password_record';

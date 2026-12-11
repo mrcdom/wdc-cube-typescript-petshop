@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CustomerRow, Page } from 'petshop-shared-api';
-import { CustomerCriteria, PetCriteria, text, type PetshopData } from 'petshop-backend-domain';
+import { CustomerCriteria, PetCriteria, text, type PetshopRepo } from 'petshop-backend-domain';
 import { sharedData } from 'petshop-backend-resources';
 import { backendOn, newStore, TODAY } from '../support/backends';
 import { signedIn, testApi } from '../support/helpers';
@@ -37,45 +37,45 @@ async function open() {
   const store = newStore();
   const backend = backendOn(store);
   await backend.ready();
-  const data = backend.open({ locale: 'pt-BR', today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
-  return { store, data };
+  const repo = backend.open({ locale: 'pt-BR', today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
+  return { store, repo };
 }
 
 /** The reference rows: everyone's situation computed in the service. */
-async function reference(data: PetshopData): Promise<CustomerRow[]> {
-  return sharedData.customerRows(data, await data.customers.list(new CustomerCriteria()), TODAY);
+async function reference(repo: PetshopRepo): Promise<CustomerRow[]> {
+  return sharedData.customerRows(repo, await repo.customers.list(new CustomerCriteria()), TODAY);
 }
 
 describe('customer situation in the repository', () => {
   it('criterion: the same customers as the situation computed in the service', async () => {
-    const { data } = await open();
-    const rows = await reference(data);
+    const { repo } = await open();
+    const rows = await reference(repo);
     for (const situation of ['active', 'inactive', 'debtor'] as const) {
       const expected = rows.filter((r) => r.situation === situation).map((r) => r.id);
       expect(expected.length, situation).toBeGreaterThan(5);
       const criteria = new CustomerCriteria().on(TODAY).situation().eq(situation);
       expect(
-        (await data.customers.list(criteria)).map((c) => c.id),
+        (await repo.customers.list(criteria)).map((c) => c.id),
         situation,
       ).toEqual(expected);
-      expect(await data.customers.count(criteria)).toBe(expected.length);
+      expect(await repo.customers.count(criteria)).toBe(expected.length);
     }
     const some = rows.slice(0, 300).map((r) => r.id);
-    const notActive = await data.customers.list(new CustomerCriteria().on(TODAY).customerId().in(some).situation().ne('active').unitId().eq(2));
+    const notActive = await repo.customers.list(new CustomerCriteria().on(TODAY).customerId().in(some).situation().ne('active').unitId().eq(2));
     expect(notActive.map((c) => c.id)).toEqual(rows.filter((r) => some.includes(r.id) && r.situation !== 'active' && r.unitId === 2).map((r) => r.id));
   });
 
   it('order: situation, balance and creation date, ties broken by id', async () => {
-    const { data } = await open();
-    const rows = await reference(data);
+    const { repo } = await open();
+    const rows = await reference(repo);
     for (const sort of ['situation:asc', 'situation:desc,balance:asc', 'balance:desc,situation:asc', 'createdAt:desc', 'id:desc']) {
       const criteria = new CustomerCriteria().on(TODAY).withOrderBy(sort);
       expect(
-        (await data.customers.list(criteria)).map((c) => c.id),
+        (await repo.customers.list(criteria)).map((c) => c.id),
         sort,
       ).toEqual(sorted(rows, sort).map((r) => r.id));
       expect(
-        (await data.customers.fetch(criteria, 100, 25)).map((c) => c.id),
+        (await repo.customers.fetch(criteria, 100, 25)).map((c) => c.id),
         sort,
       ).toEqual(
         sorted(rows, sort)
@@ -83,19 +83,19 @@ describe('customer situation in the repository', () => {
           .map((r) => r.id),
       );
     }
-    await expect(data.customers.list(new CustomerCriteria().withOrderBy('situation:asc'))).rejects.toThrow(/reference day/);
-    await expect(data.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/unknown order/);
+    await expect(repo.customers.list(new CustomerCriteria().withOrderBy('situation:asc'))).rejects.toThrow(/reference day/);
+    await expect(repo.customers.list(new CustomerCriteria().on(TODAY).withOrderBy('name:asc'))).rejects.toThrow(/unknown order/);
   });
 
   it('the situation follows the writes (a visit today makes the customer active)', async () => {
-    const { data } = await open();
-    const inactive = (await data.customers.list(new CustomerCriteria().on(TODAY).situation().eq('inactive').unitId().eq(1)))[0]!;
-    const [pet] = await data.pets.list(new PetCriteria().customerId().eq(inactive.id));
+    const { repo } = await open();
+    const inactive = (await repo.customers.list(new CustomerCriteria().on(TODAY).situation().eq('inactive').unitId().eq(1)))[0]!;
+    const [pet] = await repo.pets.list(new PetCriteria().customerId().eq(inactive.id));
     if (!pet) throw new Error('inactive customer without a pet in the seed');
-    const active = () => data.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id).situation().eq('active'));
+    const active = () => repo.customers.count(new CustomerCriteria().on(TODAY).customerId().eq(inactive.id).situation().eq('active'));
     expect(await active()).toBe(0);
-    await data.transactions.required(async () => {
-      await data.visits.create({
+    await repo.transactions.required(async () => {
+      await repo.visits.create({
         unitId: 1,
         petId: pet.id,
         serviceIds: [1],
@@ -114,8 +114,8 @@ describe('customer situation in the repository', () => {
 
 describe('GET /customers with the situation in the query', () => {
   it('the same pages as the situation computed in the service', async () => {
-    const { store, data } = await open();
-    const rows = await reference(data);
+    const { store, repo } = await open();
+    const rows = await reference(repo);
     const client = await signedIn(testApi(store));
     const cases: { query: string; filter?: (r: CustomerRow) => boolean; sort?: string }[] = [
       { query: '' },

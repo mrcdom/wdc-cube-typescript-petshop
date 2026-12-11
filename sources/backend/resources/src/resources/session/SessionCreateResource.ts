@@ -18,7 +18,7 @@ export class SessionCreateResource extends SessionCreate {
   }
 
   override async run(_session: ServerSession): Promise<SessionCreate.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     // the action's own validation: both fields, as text
     const input = lenientBody(this.body);
     if (typeof input['login'] !== 'string' || typeof input['password'] !== 'string') {
@@ -26,10 +26,10 @@ export class SessionCreateResource extends SessionCreate {
     }
     // what depends on the data: the user exists and the password matches
     const login = input['login'].trim().toLowerCase();
-    const [user] = await data.users.fetch(new UserCriteria().login().eq(login), 0, 1);
-    if (!user || !(await checkPassword(data, user, input['password']))) {
+    const [user] = await repo.users.fetch(new UserCriteria().login().eq(login), 0, 1);
+    if (!user || !(await checkPassword(repo, user, input['password']))) {
       throw fail(SessionCreate.Errors.CredentialsInvalid, 'session.credentialsInvalid');
     }
-    return this.outcome({ session: await sessionOf(data, user, newToken(user)) });
+    return this.outcome({ session: await sessionOf(repo, user, newToken(user)) });
   }
 }

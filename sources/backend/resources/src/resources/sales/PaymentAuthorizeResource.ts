@@ -21,8 +21,8 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
   }
 
   override async run(session: ServerSession): Promise<PaymentAuthorize.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo } = caller;
     const { Errors } = PaymentAuthorize;
     const sale = await findSale(caller, pathId(this.pathParams['id']));
     if (sale.status !== 'draft') throw fail(Errors.AlreadyClosed, 'sales.alreadyClosed');
@@ -38,16 +38,16 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     if (!payments.length) throw fail(Errors.PaymentRequired, 'sales.paymentRequired');
     const paid = payments.reduce((s, p) => s + p.amount, 0);
     if (paid !== sale.total) throw fail(Errors.PaymentSum, 'sales.paymentSum', { paid: money(paid), total: money(sale.total) });
-    const customer = sale.customerId ? await data.customers.fetchById(sale.customerId) : null;
+    const customer = sale.customerId ? await repo.customers.fetchById(sale.customerId) : null;
     if (payments.some((p) => p.method === 'on_account') && !customer) throw fail(Errors.CreditNeedsCustomer, 'sales.creditNeedsCustomer');
-    const today = data.context.now().slice(0, 10);
+    const today = repo.context.now().slice(0, 10);
     const register = await openRegister(caller, sale.unitId, today);
     if (!register) throw fail(Errors.RegisterClosed, 'sales.registerClosed');
     for (const item of sale.items) {
       if (item.kind !== 'product') continue;
-      const level = await data.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
+      const level = await repo.stock.fetchById({ productId: item.refId, unitId: sale.unitId });
       if (!level || level.quantity < item.quantity)
-        throw fail(Errors.StockShort, 'sales.stockShort', { item: await itemName(data, item), quantity: level?.quantity ?? 0 });
+        throw fail(Errors.StockShort, 'sales.stockShort', { item: await itemName(repo, item), quantity: level?.quantity ?? 0 });
     }
     const card = payments.some((p) => p.method === 'credit' || p.method === 'debit');
     // simulation: a card with an amount ending in 13 cents is declined
@@ -60,12 +60,12 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     // apply right away (F5 midway does not lose the sale); the task only simulates waiting for the authorization
     for (const item of sale.items) {
       if (item.kind !== 'product') continue;
-      const level = (await data.stock.fetchById({ productId: item.refId, unitId: sale.unitId }))!;
-      await data.stock.save({ ...level, quantity: level.quantity - item.quantity });
+      const level = (await repo.stock.fetchById({ productId: item.refId, unitId: sale.unitId }))!;
+      await repo.stock.save({ ...level, quantity: level.quantity - item.quantity });
     }
     const onAccount = payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
-    if (onAccount && customer) await data.customers.save({ ...customer, balance: customer.balance - onAccount });
-    await data.sales.save({ ...sale, status: 'paid', payments, cashId: register.id, at: data.context.now() });
+    if (onAccount && customer) await repo.customers.save({ ...customer, balance: customer.balance - onAccount });
+    await repo.sales.save({ ...sale, status: 'paid', payments, cashId: register.id, at: repo.context.now() });
     // the task saves nothing when it completes (it only keeps the result): the sale is already paid in this transaction
     const task = this.deps.server.startTask('payment', duration, { saleId: sale.id, status: 'paid' });
     return this.outcome({ taskId: task.id }, 202);

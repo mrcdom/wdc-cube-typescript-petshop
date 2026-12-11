@@ -36,7 +36,7 @@ export class SessionGuard implements CanActivate {
     if (open) return true;
     const state = RequestContext.current();
     const id = userIdOfToken(context.switchToHttp().getRequest<Request>().headers.authorization);
-    const user = id === null ? null : await state.data.users.fetchById(id);
+    const user = id === null ? null : await state.repo.users.fetchById(id);
     if (!user) throw new HttpError(401, 'session', msg('server.session'));
     if (profiles && !profiles.includes(user.profile)) throw new HttpError(403, 'forbidden', msg('server.forbidden'));
     state.authenticate(user);

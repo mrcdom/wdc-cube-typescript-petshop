@@ -16,15 +16,15 @@ import { fail } from '../../rest/resource';
 export type ProductFields = Omit<Product, 'id' | 'sku'>;
 
 /** The product; otherwise, 404. */
-export async function findProduct(caller: Pick<Caller, 'data'>, id: number): Promise<Product> {
-  const product = await caller.data.products.fetchById(id);
+export async function findProduct(caller: Pick<Caller, 'repo'>, id: number): Promise<Product> {
+  const product = await caller.repo.products.fetchById(id);
   if (!product) throw fail(CatalogErrors.ProductNotFound, 'notFound.product');
   return product;
 }
 
 /** Reads and validates the product fields from the body; with `current`, absent ones stay as they are. */
-export async function readProduct(caller: Pick<Caller, 'data'>, body: Record<string, unknown>, current?: Product): Promise<ProductFields> {
-  const { data } = caller;
+export async function readProduct(caller: Pick<Caller, 'repo'>, body: Record<string, unknown>, current?: Product): Promise<ProductFields> {
+  const { repo: data } = caller;
   const partial = current !== undefined;
   const categoryId = int(body, 'categoryId', { label: 'category', required: !partial }) ?? current!.categoryId;
   const category = await data.categories.fetchById(categoryId);
@@ -53,8 +53,8 @@ export async function readProduct(caller: Pick<Caller, 'data'>, body: Record<str
 }
 
 /** Adds the product with a new SKU and zero stock in every unit. */
-export async function insertProduct(caller: Pick<Caller, 'data'>, fields: ProductFields): Promise<Product> {
-  const { data } = caller;
+export async function insertProduct(caller: Pick<Caller, 'repo'>, fields: ProductFields): Promise<Product> {
+  const { repo: data } = caller;
   const draft = await data.products.create({ ...fields, sku: '' });
   const product = await data.products.save({ ...draft, sku: `PC-${String(draft.id).padStart(5, '0')}` });
   for (const unit of await data.units.list(new UnitCriteria())) {

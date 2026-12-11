@@ -14,7 +14,7 @@ export class HealthController {
   @Public()
   @NoSimulation()
   async check(): Promise<{ status: 'ok'; units: number }> {
-    return { status: 'ok', units: await RequestContext.current().data.units.count(new UnitCriteria()) };
+    return { status: 'ok', units: await RequestContext.current().repo.units.count(new UnitCriteria()) };
   }
 }
 

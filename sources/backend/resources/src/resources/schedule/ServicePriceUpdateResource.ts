@@ -16,18 +16,18 @@ export class ServicePriceUpdateResource extends ServicePriceUpdate {
   }
 
   override async run(_session: ServerSession): Promise<ServicePriceUpdate.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     if (this.body === undefined || this.body === BAD_JSON) throw badRequest('request.badJson');
     if (!Array.isArray(this.body)) throw badRequest('request.notList');
     const list = objects({ list: this.body }, 'list', { label: 'prices' });
     const updates: Service[] = [];
     for (const o of list) {
-      const service = await data.services.fetchById(int(o, 'id', { label: 'service' }));
+      const service = await repo.services.fetchById(int(o, 'id', { label: 'service' }));
       if (!service) throw fail(ServicePriceUpdate.Errors.ServiceMissing, 'schedule.serviceMissing');
       updates.push({ ...service, prices: readPrices(o['prices']) });
     }
     const services: Service[] = [];
-    for (const s of updates) services.push(await data.services.save(s));
+    for (const s of updates) services.push(await repo.services.save(s));
     return this.outcome({ services });
   }
 }

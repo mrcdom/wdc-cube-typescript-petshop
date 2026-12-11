@@ -15,9 +15,9 @@ export class CustomerCreateResource extends CustomerCreate {
   }
 
   override async run(session: ServerSession): Promise<CustomerCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const fields = await readCustomer(caller, objectBody(this.body));
-    const customer = await caller.data.customers.create({ ...fields, balance: 0, createdAt: caller.data.context.now() });
-    return this.outcome({ customer: await customerRow(caller.data, customer, today(caller)) }, 201);
+    const customer = await caller.repo.customers.create({ ...fields, balance: 0, createdAt: caller.repo.context.now() });
+    return this.outcome({ customer: await customerRow(caller.repo, customer, today(caller)) }, 201);
   }
 }

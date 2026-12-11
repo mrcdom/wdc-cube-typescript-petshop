@@ -8,7 +8,7 @@
 import { ReportErrors, type QueryValue, type ReportTree } from 'petshop-shared-api';
 import type { Sale, User, Visit } from 'petshop-shared-api';
 import { CategoryCriteria, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest } from '../../http';
 import type { Translator } from '../../i18n/i18n';
 import { fail } from '../../rest/resource';
@@ -18,7 +18,7 @@ import { assertUnit, queryChoice, queryId } from '../../rest/params';
 
 /** What the subject's reads use: the data, the user, the language and the request query (text). */
 export interface ReportContext {
-  data: PetshopData;
+  repo: PetshopRepo;
   user: User;
   i18n: Translator;
   query: Record<string, QueryValue>;
@@ -34,7 +34,7 @@ export interface Scope {
 export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PERIODS)[number] = '30d'): Promise<Scope> {
   const unitId = queryId(ctx.query, 'unit');
   if (unitId !== undefined) await assertUnit(ctx, unitId);
-  const today = ctx.data.context.now().slice(0, 10);
+  const today = ctx.repo.context.now().slice(0, 10);
   const period = queryChoice(ctx.query, 'period', SALE_PERIODS) ?? defaultPeriod;
   return { units: unitId === undefined ? ctx.user.unitIds : [unitId], from: periodStart(period, today), to: today, today };
 }
@@ -43,7 +43,7 @@ export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PE
 export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[]> {
   const next = addDays(scope.to, 1);
   const perUnit = await Promise.all(
-    scope.units.map((u) => ctx.data.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paid').at().ge(scope.from).at().lt(next))),
+    scope.units.map((u) => ctx.repo.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paid').at().ge(scope.from).at().lt(next))),
   );
   return perUnit.flat();
 }
@@ -53,7 +53,7 @@ export async function visitsBetween(ctx: ReportContext, units: number[], from: s
   const perUnit = await Promise.all(
     units.map((u) => {
       const criteria = new VisitCriteria().unitId().eq(u).start().ge(from);
-      return ctx.data.visits.list(to === undefined ? criteria : criteria.start().lt(to));
+      return ctx.repo.visits.list(to === undefined ? criteria : criteria.start().lt(to));
     }),
   );
   return perUnit.flat();
@@ -79,7 +79,7 @@ export async function categoryTree(
   leafValue: (categoryId: number) => number,
   leafChildren?: (categoryId: number) => ReportTree[],
 ): Promise<ReportTree> {
-  const categories = await ctx.data.categories.list(new CategoryCriteria());
+  const categories = await ctx.repo.categories.list(new CategoryCriteria());
   const build = (parentId: number | null): ReportTree[] =>
     categories
       .filter((c) => c.parentId === parentId)

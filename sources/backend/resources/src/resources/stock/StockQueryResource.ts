@@ -17,8 +17,8 @@ export class StockQueryResource extends StockQuery {
   }
 
   override async run(session: ServerSession): Promise<StockQuery.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const d = caller.data;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const d = caller.repo;
     const query = this.queryParams;
     const unitId = await queryUnit(caller, query);
     const alert = queryText(query, 'alert') === '1' || queryText(query, 'alert') === 'true';

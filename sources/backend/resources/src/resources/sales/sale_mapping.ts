@@ -53,7 +53,7 @@ export function periodStart(period: SalePeriod, today: string): string {
 
 /** A sale of one of the user's units; otherwise, 404. */
 export async function findSale(caller: Caller, id: number): Promise<Sale> {
-  const sale = await caller.data.sales.fetchById(id);
+  const sale = await caller.repo.sales.fetchById(id);
   if (!sale || !caller.user.unitIds.includes(sale.unitId)) throw fail(SaleErrors.NotFound, 'notFound.sale');
   return sale;
 }
@@ -61,14 +61,14 @@ export async function findSale(caller: Caller, id: number): Promise<Sale> {
 /** The sale with its items (name and subtotal). */
 export async function saleDetail(caller: Caller, sale: Sale): Promise<SaleDetail> {
   const items = [];
-  for (const i of sale.items) items.push({ ...i, name: await itemName(caller.data, i), subtotal: i.price * i.quantity - i.discount });
-  return { ...(await saleRow(caller.data, sale)), items };
+  for (const i of sale.items) items.push({ ...i, name: await itemName(caller.repo, i), subtotal: i.price * i.quantity - i.discount });
+  return { ...(await saleRow(caller.repo, sale)), items };
 }
 
 /** The customer from the body (`customerId`): `null` without a customer; nonexistent, 422. */
 export async function readCustomerId(caller: Caller, body: Record<string, unknown>): Promise<number | null> {
   const customerId = body['customerId'] === undefined || body['customerId'] === null ? null : int(body, 'customerId', { label: 'buyer' });
-  if (customerId !== null && !(await caller.data.customers.fetchById(customerId))) throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
+  if (customerId !== null && !(await caller.repo.customers.fetchById(customerId))) throw fail(SaleErrors.CustomerMissing, 'sales.customerMissing');
   return customerId;
 }
 
@@ -85,11 +85,11 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
     const quantity = int(o, 'quantity', { label: 'quantity', min: 1, max: 999 });
     let price: number;
     if (kind === 'product') {
-      const product = await caller.data.products.fetchById(refId);
+      const product = await caller.repo.products.fetchById(refId);
       if (!product || !product.active) throw fail(SaleErrors.ProductMissing, 'sales.productMissing');
       price = product.price;
     } else {
-      const service = await caller.data.services.fetchById(refId);
+      const service = await caller.repo.services.fetchById(refId);
       if (!service) throw fail(SaleErrors.ServiceMissing, 'sales.serviceMissing');
       const size = oneOf(o, 'size', SIZES, { label: 'size', required: false });
       const before = current[index];
@@ -111,7 +111,7 @@ export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{
   const unitId = queryId(ctx, 'unit');
   if (unitId !== undefined) await assertUnit(caller, unitId);
   const units = unitId === undefined ? caller.user.unitIds : [unitId];
-  const today = caller.data.context.now().slice(0, 10);
+  const today = caller.repo.context.now().slice(0, 10);
   const period = queryChoice(ctx, 'period', SALE_PERIODS);
   const from = queryDate(ctx, 'from') ?? (period ? periodStart(period, today) : undefined);
   const to = queryDate(ctx, 'to');
@@ -129,9 +129,9 @@ export async function filteredSales(caller: Caller, ctx: QueryParams): Promise<{
     if (status) criteria.status().eq(status);
     else criteria.status().ne('draft');
     // the payment method is in the `payments` list: filtered here
-    for (const s of await caller.data.sales.list(criteria)) if (!method || s.payments.some((p) => p.method === method)) filtered.push(s);
+    for (const s of await caller.repo.sales.list(criteria)) if (!method || s.payments.some((p) => p.method === method)) filtered.push(s);
   }
-  const rows = await saleRows(caller.data, filtered);
+  const rows = await saleRows(caller.repo, filtered);
   const search = textFilter<SaleSummary>(queryText(ctx, 'q') ?? null, (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
   const sum = rows.reduce((acc, r) => acc + (r.status === 'paid' ? r.total : 0), 0);
   return { rows: search ? rows.filter(search) : rows, sum };

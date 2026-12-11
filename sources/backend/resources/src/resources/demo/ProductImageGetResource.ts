@@ -16,12 +16,12 @@ export class ProductImageGetResource extends ProductImageGet {
   }
 
   override async run(_session: ServerSession): Promise<ProductImageGet.Outcome> {
-    const { data } = this.deps;
-    const product = await data.products.fetchById(svgId(this.pathParams['file']));
+    const { repo } = this.deps;
+    const product = await repo.products.fetchById(svgId(this.pathParams['file']));
     if (!product) throw fail(ProductImageGet.Errors.NotFound, 'notFound.product');
     // the drawing is chosen by the root category in Portuguese (the same in every language); the brand is not translated
     const brand = BRANDS.find((b) => product.name.includes(b)) ?? product.name.split(' ')[0]!;
-    const root = (await categoryPath(data.withLocale('pt-BR'), product.categoryId))[0] ?? '';
+    const root = (await categoryPath(repo.withLocale('pt-BR'), product.categoryId))[0] ?? '';
     return this.outcome({ image: svgBinary(productSvg({ id: product.id, name: product.name, root, brand })) });
   }
 }

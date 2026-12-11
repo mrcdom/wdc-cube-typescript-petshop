@@ -7,7 +7,7 @@
  * with the common `reason` (`request.unit_missing`, `request.not_your_unit`).
  */
 import { PAGE_SIZES, RestErrors, type Page, type QueryValue, type SortTerm, type User } from 'petshop-shared-api';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest } from '../http';
 import { readSortParam, sortBy, type Sortable } from '../query';
 import { fail } from './resource';
@@ -15,9 +15,9 @@ import { fail } from './resource';
 /** The query parameters as the Resource receives them. */
 export type QueryParams = Readonly<Record<string, QueryValue>>;
 
-/** Who acts: the data in the request context and the authenticated user. */
+/** Who acts: the repo in the request context and the authenticated user. */
 export interface Caller {
-  data: PetshopData;
+  repo: PetshopRepo;
   user: User;
 }
 
@@ -86,7 +86,7 @@ export function queryPage<T, R = T>(
 
 /** Does the unit exist and belong to the user? Otherwise, 400 (`request.unit_missing`) or 403 (`request.not_your_unit`). */
 export async function assertUnit(caller: Caller, unitId: number): Promise<void> {
-  if (!(await caller.data.units.fetchById(unitId))) throw fail(RestErrors.UnitMissing, 'request.unitMissing');
+  if (!(await caller.repo.units.fetchById(unitId))) throw fail(RestErrors.UnitMissing, 'request.unitMissing');
   if (!caller.user.unitIds.includes(unitId)) throw fail(RestErrors.NotYourUnit, 'request.notYourUnit');
 }
 

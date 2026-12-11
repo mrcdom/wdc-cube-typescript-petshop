@@ -18,7 +18,7 @@ export class CampaignQueryResource extends CampaignQuery {
     const status = queryChoice(this.queryParams, 'status', CAMPAIGN_STATUSES);
     const criteria = new CampaignCriteria();
     if (status) criteria.status().eq(status);
-    const campaigns = (await this.deps.data.campaigns.list(criteria)).map(({ recipientIds, ...c }) => ({
+    const campaigns = (await this.deps.repo.campaigns.list(criteria)).map(({ recipientIds, ...c }) => ({
       ...c,
       recipientCount: recipientIds.length,
       bannerUrl: c.bannerId ? `img/banner/${c.bannerId}.svg` : null,

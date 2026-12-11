@@ -15,8 +15,8 @@ export class PetCreateResource extends PetCreate {
   }
 
   override async run(_session: ServerSession): Promise<PetCreate.Outcome> {
-    const caller = { data: this.deps.data };
+    const caller = { repo: this.deps.repo };
     const fields = await readPet(caller, objectBody(this.body));
-    return this.outcome({ pet: await petRow(caller.data, await caller.data.pets.create(fields)) }, 201);
+    return this.outcome({ pet: await petRow(caller.repo, await caller.repo.pets.create(fields)) }, 201);
   }
 }

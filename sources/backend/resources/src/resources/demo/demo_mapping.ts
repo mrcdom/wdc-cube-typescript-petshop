@@ -4,7 +4,7 @@
  * Reads shared by the generated images: the id of the `<id>.svg` file, the SVG as a `RestBinary` and the category path.
  */
 import { DemoErrors, type RestBinary } from 'petshop-shared-api';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 
 /** Id of the `<id>.svg` file; otherwise, 404. */
@@ -18,12 +18,12 @@ export function svgId(file: string | number | undefined): number {
 export const svgBinary = (body: string): RestBinary => ({ bytes: body, contentType: 'image/svg+xml', cache: true });
 
 /** Category path up to the root, through the repositories. */
-export async function categoryPath(data: PetshopData, categoryId: number): Promise<string[]> {
+export async function categoryPath(repo: PetshopRepo, categoryId: number): Promise<string[]> {
   const names: string[] = [];
-  let current = await data.categories.fetchById(categoryId);
+  let current = await repo.categories.fetchById(categoryId);
   for (let guard = 0; current && guard < 10; guard++) {
     names.unshift(current.name);
-    current = current.parentId === null ? null : await data.categories.fetchById(current.parentId);
+    current = current.parentId === null ? null : await repo.categories.fetchById(current.parentId);
   }
   return names;
 }

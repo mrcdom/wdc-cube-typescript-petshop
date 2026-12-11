@@ -12,11 +12,11 @@ import type { Caller } from '../../rest/params';
 import { BAD_JSON, fail } from '../../rest/resource';
 import { bool, int, ints, isoDate, oneOf, str } from '../../validate';
 
-type Data = Pick<Caller, 'data'>;
+type Repo = Pick<Caller, 'repo'>;
 
 /** The pet; otherwise, 404. */
-export async function findPet(caller: Data, id: number): Promise<Pet> {
-  const pet = await caller.data.pets.fetchById(id);
+export async function findPet(caller: Repo, id: number): Promise<Pet> {
+  const pet = await caller.repo.pets.fetchById(id);
   if (!pet) throw fail(PetErrors.NotFound, 'notFound.pet');
   return pet;
 }
@@ -36,32 +36,32 @@ export async function all<T, R>(items: readonly T[], f: (item: T) => Promise<R>)
 }
 
 /** The pet's offspring (it is the father or the mother), in table order. */
-export const childrenOf = (caller: Data, petId: number) =>
-  caller.data.pets.list(new PetCriteria().withAnyOf(new PetCriteria().fatherId().eq(petId), new PetCriteria().motherId().eq(petId)));
+export const childrenOf = (caller: Repo, petId: number) =>
+  caller.repo.pets.list(new PetCriteria().withAnyOf(new PetCriteria().fatherId().eq(petId), new PetCriteria().motherId().eq(petId)));
 
 /** The customer's pets. */
-export const petsOf = (caller: Data, customerId: number) => caller.data.pets.list(new PetCriteria().customerId().eq(customerId));
+export const petsOf = (caller: Repo, customerId: number) => caller.repo.pets.list(new PetCriteria().customerId().eq(customerId));
 
 /** The pet's vaccines, most recent first. */
-export const vaccinesOf = async (caller: Data, petId: number) =>
-  (await caller.data.vaccines.list(new VaccineCriteria().petId().eq(petId))).sort((a, b) => b.date.localeCompare(a.date));
+export const vaccinesOf = async (caller: Repo, petId: number) =>
+  (await caller.repo.vaccines.list(new VaccineCriteria().petId().eq(petId))).sort((a, b) => b.date.localeCompare(a.date));
 
 /** Deletes the pet with its vaccines and medical notes; the offspring lose their father or mother. */
-export async function removePet(caller: Data, pet: Pet): Promise<void> {
-  await caller.data.vaccines.delete(new VaccineCriteria().petId().eq(pet.id));
-  await caller.data.medicalNotes.delete(new MedicalNoteCriteria().petId().eq(pet.id));
+export async function removePet(caller: Repo, pet: Pet): Promise<void> {
+  await caller.repo.vaccines.delete(new VaccineCriteria().petId().eq(pet.id));
+  await caller.repo.medicalNotes.delete(new MedicalNoteCriteria().petId().eq(pet.id));
   for (const child of await childrenOf(caller, pet.id)) {
-    await caller.data.pets.save({
+    await caller.repo.pets.save({
       ...child,
       fatherId: child.fatherId === pet.id ? null : child.fatherId,
       motherId: child.motherId === pet.id ? null : child.motherId,
     });
   }
-  await caller.data.pets.delete(new PetCriteria().petId().eq(pet.id));
+  await caller.repo.pets.delete(new PetCriteria().petId().eq(pet.id));
 }
 
 async function readParent(
-  caller: Data,
+  caller: Repo,
   body: Record<string, unknown>,
   field: 'fatherId' | 'motherId',
   speciesId: string,
@@ -70,7 +70,7 @@ async function readParent(
   if (body[field] === undefined) return current?.[field] ?? null;
   if (body[field] === null) return null;
   const id = int(body, field, { label: field === 'fatherId' ? 'father' : 'mother' });
-  const parent = await caller.data.pets.fetchById(id);
+  const parent = await caller.repo.pets.fetchById(id);
   const sex = field === 'fatherId' ? 'M' : 'F';
   if (!parent || parent.id === current?.id || parent.speciesId !== speciesId || parent.sex !== sex) {
     throw invalid('customers.parentInvalid', { parent: field === 'fatherId' ? 'father' : 'mother', sex });
@@ -79,8 +79,8 @@ async function readParent(
 }
 
 /** Validates the pet fields; with `current`, absent ones stay as they are. */
-export async function readPet(caller: Data, body: Record<string, unknown>, current?: Pet): Promise<Omit<Pet, 'id'>> {
-  const { data } = caller;
+export async function readPet(caller: Repo, body: Record<string, unknown>, current?: Pet): Promise<Omit<Pet, 'id'>> {
+  const { repo: data } = caller;
   const partial = current !== undefined;
   const customerId = int(body, 'customerId', { label: 'customer', required: !partial }) ?? current!.customerId;
   if (!(await data.customers.fetchById(customerId))) throw invalid('customers.customerMissing');

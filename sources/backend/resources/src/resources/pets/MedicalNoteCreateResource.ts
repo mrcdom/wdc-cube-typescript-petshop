@@ -17,15 +17,15 @@ export class MedicalNoteCreateResource extends MedicalNoteCreate {
   }
 
   override async run(session: ServerSession): Promise<MedicalNoteCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data, user } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo, user } = caller;
     if (user.profile !== 'veterinarian' && user.profile !== 'manager') throw fail(MedicalNoteCreate.Errors.VetOnly, 'customers.recordVetOnly');
     const pet = await findPet(caller, pathId(this.pathParams['id']));
     const body = objectBody(this.body);
     const html = sanitizeHtml(str(body, 'html', { label: 'note', max: 50_000 }));
     const attachmentIds = ints(body, 'attachmentIds', { label: 'attachments', required: false }) ?? [];
-    for (const id of attachmentIds) if (!(await data.fileRecords.fetchById(id))) throw invalid('customers.attachmentMissing', { id });
-    const note = await data.medicalNotes.create({ petId: pet.id, date: data.context.now(), vetId: user.id, html, attachmentIds });
+    for (const id of attachmentIds) if (!(await repo.fileRecords.fetchById(id))) throw invalid('customers.attachmentMissing', { id });
+    const note = await repo.medicalNotes.create({ petId: pet.id, date: repo.context.now(), vetId: user.id, html, attachmentIds });
     return this.outcome({ note: { ...note, vetName: user.name } }, 201);
   }
 }

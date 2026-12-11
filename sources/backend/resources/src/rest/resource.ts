@@ -3,7 +3,7 @@
  *
  * The Resources infrastructure (`XxxVerbResource extends XxxVerb`), shared by the worker and Nest:
  *
- * - `ResourceDeps` — the dependencies every Resource receives in its constructor (the data in the request context
+ * - `ResourceDeps` — the dependencies every Resource receives in its constructor (the repo in the request context
  *   and the server: clock, slow tasks);
  * - `ResourceClass` — the class of a Resource: the route and the profiles are inherited from the action;
  * - input helpers (`objectBody`, `lenientBody`, `pathId`) with the usual responses (400, 404);
@@ -13,7 +13,7 @@
  */
 import { FileErrors, isRestBinary, type RestAction, type RestErrorDef, type RestOutcome, type RestResponse } from 'petshop-shared-api';
 import type { Profile } from 'petshop-shared-api';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import { badRequest, HttpError, json } from '../http';
 import { msg, type MessageKey, type MessageValue } from '../i18n/i18n';
 import type { Ctx, Route } from '../route';
@@ -22,8 +22,8 @@ import { ServerSession } from './server-session';
 
 /** The dependencies of every Resource. */
 export interface ResourceDeps {
-  /** The data in the request context (language, clock, user): repositories, transactions and files. */
-  data: PetshopData;
+  /** The repo in the request context (language, clock, user): repositories, transactions and files. */
+  repo: PetshopRepo;
   /** The neutral server: clock and slow tasks. */
   server: Server;
 }
@@ -150,7 +150,7 @@ export function actionRoute(Resource: ResourceClass): Route {
     simulate: Resource.simulated,
     ...(Array.isArray(profiles) && { profiles: profiles as readonly Profile[] }),
     async run(ctx: Ctx) {
-      const resource = new Resource({ data: ctx.data, server: ctx.server });
+      const resource = new Resource({ repo: ctx.repo, server: ctx.server });
       fillFromRequest(resource, ctx.params, ctx.query, await bodyOfRequest(ctx.request, Resource.textBody));
       const session = serverSessionOf(ctx);
       return responseOf(resource.encode(await resource.run(session)));

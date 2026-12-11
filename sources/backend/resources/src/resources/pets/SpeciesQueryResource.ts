@@ -15,12 +15,12 @@ export class SpeciesQueryResource extends SpeciesQuery {
   }
 
   override async run(_session: ServerSession): Promise<SpeciesQuery.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     return this.outcome({
-      species: await all(await data.species.list(new SpeciesCriteria()), async (s) => ({
+      species: await all(await repo.species.list(new SpeciesCriteria()), async (s) => ({
         ...s,
-        breedCount: await data.breeds.count(new BreedCriteria().speciesId().eq(s.id)),
-        petCount: await data.pets.count(new PetCriteria().speciesId().eq(s.id)),
+        breedCount: await repo.breeds.count(new BreedCriteria().speciesId().eq(s.id)),
+        petCount: await repo.pets.count(new PetCriteria().speciesId().eq(s.id)),
       })),
     });
   }

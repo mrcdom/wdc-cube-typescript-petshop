@@ -16,15 +16,15 @@ export class CustomerDeleteResource extends CustomerDelete {
   }
 
   override async run(_session: ServerSession): Promise<CustomerDelete.Outcome> {
-    const caller = { data: this.deps.data };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo };
+    const { repo } = caller;
     const customer = await findCustomer(caller, pathId(this.pathParams['id']));
     const pets = await petsOf(caller, customer.id);
-    const visits = pets.length > 0 && (await data.visits.count(new VisitCriteria().petId().in(pets.map((p) => p.id)))) > 0;
-    const sales = (await data.sales.count(new SaleCriteria().customerId().eq(customer.id))) > 0;
+    const visits = pets.length > 0 && (await repo.visits.count(new VisitCriteria().petId().in(pets.map((p) => p.id)))) > 0;
+    const sales = (await repo.sales.count(new SaleCriteria().customerId().eq(customer.id))) > 0;
     if (visits || sales) throw fail(CustomerDelete.Errors.InUse, 'customers.customerInUse');
     for (const pet of pets) await removePet(caller, pet);
-    await data.customers.delete(new CustomerCriteria().customerId().eq(customer.id));
+    await repo.customers.delete(new CustomerCriteria().customerId().eq(customer.id));
     return this.outcome({}, 204);
   }
 }

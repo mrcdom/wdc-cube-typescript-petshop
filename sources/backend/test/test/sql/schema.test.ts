@@ -3,7 +3,7 @@
  * memory would store, and the demo counts the changes and restores.
  */
 import { describe, expect, it } from 'vitest';
-import { COLLECTION_NAMES, SpeciesCriteria, type Locale, type PetshopData } from 'petshop-backend-domain';
+import { COLLECTION_NAMES, SpeciesCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
 import { SQL_TYPE, SqlBackend, TABLES } from 'petshop-backend-sql';
 import { backendOn, newStore, SqlStore, TODAY } from '../support/backends';
 
@@ -11,7 +11,7 @@ async function open() {
   const store = newStore() as SqlStore;
   const backend = backendOn(store) as SqlBackend;
   await backend.ready();
-  const as = (locale: Locale): PetshopData => backend.open({ locale, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
+  const as = (locale: Locale): PetshopRepo => backend.open({ locale, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
   const query = async (text: string, params: unknown[] = []) => (await backend.connections.query(text, params)).rows as Record<string, unknown>[];
   return { store, backend, as, query };
 }
@@ -46,8 +46,8 @@ describe('schema', () => {
   it('the migrations are applied; a 2nd startup on the same database does not load again', async () => {
     const { store, as, query } = await open();
     expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2]);
-    const data = as('pt-BR');
-    await data.transactions.required(async () => data.pets.save({ ...(await data.pets.fetchById(1))!, name: 'Kept' }));
+    const repo = as('pt-BR');
+    await repo.transactions.required(async () => repo.pets.save({ ...(await repo.pets.fetchById(1))!, name: 'Kept' }));
     const again = new SqlBackend({ pool: store.pool, today: () => '2027-01-01' });
     await again.ready();
     expect((await again.demo.state()).anchor).toBe(TODAY);
@@ -97,27 +97,27 @@ describe('demo', () => {
   it('counts the changed rows (not the loaded ones) and restore goes back to the seed', async () => {
     const { backend, as, query } = await open();
     expect(await backend.demo.storage()).toEqual({ changes: 0, blobBytes: 0 });
-    const data = as('pt-BR');
-    const pet = (await data.pets.fetchById(1))!;
-    await data.transactions.required(async () => {
-      await data.pets.save({ ...pet, name: 'Other' });
-      await data.pets.save({ ...pet, name: 'Other again' });
-      await data.files.put({ id: 1, type: 'text/plain', data: new TextEncoder().encode('abc').buffer as ArrayBuffer });
+    const repo = as('pt-BR');
+    const pet = (await repo.pets.fetchById(1))!;
+    await repo.transactions.required(async () => {
+      await repo.pets.save({ ...pet, name: 'Other' });
+      await repo.pets.save({ ...pet, name: 'Other again' });
+      await repo.files.put({ id: 1, type: 'text/plain', data: new TextEncoder().encode('abc').buffer as ArrayBuffer });
     });
     expect(await backend.demo.storage()).toEqual({ changes: 1, blobBytes: 3 });
     expect(await query(`SELECT collection, key FROM demo_change`)).toEqual([{ collection: 'pets', key: '1' }]);
     const counts = await backend.demo.counts();
-    await data.transactions.required(async () =>
-      data.customers.create({ ...(await data.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
+    await repo.transactions.required(async () =>
+      repo.customers.create({ ...(await repo.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
     );
     expect((await backend.demo.counts()).customers).toBe(counts.customers + 1);
-    await data.transactions.required(() => backend.demo.restore());
+    await repo.transactions.required(() => backend.demo.restore());
     expect(await backend.demo.storage()).toEqual({ changes: 0, blobBytes: 0 });
     expect(await backend.demo.counts()).toEqual(counts);
-    expect((await data.pets.fetchById(1))?.name).toBe(pet.name);
+    expect((await repo.pets.fetchById(1))?.name).toBe(pet.name);
     // the sequence restarts after the seed
-    const created = await data.transactions.required(async () =>
-      data.customers.create({ ...(await data.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
+    const created = await repo.transactions.required(async () =>
+      repo.customers.create({ ...(await repo.customers.fetchById(1))!, id: undefined, cpf: '529.982.247-25' } as never),
     );
     expect(created.id).toBe(counts.customers + 1);
   });

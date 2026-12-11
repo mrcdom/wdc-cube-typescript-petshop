@@ -17,7 +17,7 @@ export class InventoryCreateResource extends InventoryCreate {
   }
 
   override async run(session: ServerSession): Promise<InventoryCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
@@ -25,7 +25,7 @@ export class InventoryCreateResource extends InventoryCreate {
     for (const count of objects(body, 'counts', { label: 'counts' })) {
       const productId = int(count, 'productId', { label: 'product' });
       const quantity = int(count, 'quantity', { label: 'countedQuantity', min: 0 });
-      const level = await caller.data.stock.fetchById({ productId, unitId });
+      const level = await caller.repo.stock.fetchById({ productId, unitId });
       if (!level) throw fail(InventoryCreate.Errors.NoStock, 'catalog.noStock', { id: productId });
       if (level.quantity === quantity) continue;
       await moveStock(caller, productId, unitId, 'adjustment', quantity - level.quantity);

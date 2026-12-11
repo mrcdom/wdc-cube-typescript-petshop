@@ -5,23 +5,23 @@
  */
 import type { Product, ProductRow, StockLevel, StockStatus } from 'petshop-shared-api';
 import { CategoryCriteria, StockLevelCriteria, SupplierCriteria } from 'petshop-backend-domain';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 
 /** Category path up to the root ("Alimentação › Ração para cães › ..."). */
-export async function categoryPath(data: PetshopData, categoryId: number): Promise<string[]> {
+export async function categoryPath(repo: PetshopRepo, categoryId: number): Promise<string[]> {
   const names: string[] = [];
-  let current = await data.categories.fetchById(categoryId);
+  let current = await repo.categories.fetchById(categoryId);
   for (let guard = 0; current && guard < 10; guard++) {
     names.unshift(current.name);
-    current = current.parentId === null ? null : await data.categories.fetchById(current.parentId);
+    current = current.parentId === null ? null : await repo.categories.fetchById(current.parentId);
   }
   return names;
 }
 
 /** Ids of the category and all its descendants. */
-export async function categoryAndDescendants(data: PetshopData, categoryId: number): Promise<Set<number>> {
+export async function categoryAndDescendants(repo: PetshopRepo, categoryId: number): Promise<Set<number>> {
   const ids = new Set([categoryId]);
-  const all = await data.categories.list(new CategoryCriteria());
+  const all = await repo.categories.list(new CategoryCriteria());
   for (let grew = true; grew;) {
     grew = false;
     for (const c of all) if (c.parentId !== null && ids.has(c.parentId) && !ids.has(c.id)) (ids.add(c.id), (grew = true));
@@ -35,22 +35,22 @@ export function stockStatus(level: Pick<StockLevel, 'quantity' | 'minimum'>): St
 }
 
 /** A product's stock in one unit, or summed over the units. */
-export async function stockOf(data: PetshopData, product: Product, unitId?: number): Promise<{ quantity: number; minimum: number }> {
+export async function stockOf(repo: PetshopRepo, product: Product, unitId?: number): Promise<{ quantity: number; minimum: number }> {
   const criteria = new StockLevelCriteria().productId().eq(product.id);
   if (unitId !== undefined) criteria.unitId().eq(unitId);
-  const levels = await data.stock.list(criteria);
+  const levels = await repo.stock.list(criteria);
   return { quantity: levels.reduce((s, l) => s + l.quantity, 0), minimum: levels.reduce((s, l) => s + l.minimum, 0) };
 }
 
 /** Product row (stock of the unit, or of all units). */
-export async function productRow(data: PetshopData, product: Product, unitId?: number): Promise<ProductRow> {
-  const path = await categoryPath(data, product.categoryId);
-  const stock = await stockOf(data, product, unitId);
+export async function productRow(repo: PetshopRepo, product: Product, unitId?: number): Promise<ProductRow> {
+  const path = await categoryPath(repo, product.categoryId);
+  const stock = await stockOf(repo, product, unitId);
   return {
     ...product,
     categoryName: path.at(-1) ?? '',
     categoryPath: path,
-    supplierName: (await data.suppliers.fetchById(product.supplierId))?.name ?? '',
+    supplierName: (await repo.suppliers.fetchById(product.supplierId))?.name ?? '',
     stock: stock.quantity,
     minimum: stock.minimum,
     stockStatus: stockStatus(stock),
@@ -62,10 +62,10 @@ export async function productRow(data: PetshopData, product: Product, unitId?: n
  * Rows for several products (stock of the unit, or of all units): the same as `productRow`, reading categories,
  * suppliers and stock just once (instead of a few reads per product).
  */
-export async function productRowsOf(data: PetshopData, products: readonly Product[], unitId?: number): Promise<ProductRow[]> {
-  const categories = new Map((await data.categories.list(new CategoryCriteria())).map((c) => [c.id, c]));
-  const suppliers = new Map((await data.suppliers.list(new SupplierCriteria())).map((s) => [s.id, s.name]));
-  const levels = await data.stock.list(unitId === undefined ? new StockLevelCriteria() : new StockLevelCriteria().unitId().eq(unitId));
+export async function productRowsOf(repo: PetshopRepo, products: readonly Product[], unitId?: number): Promise<ProductRow[]> {
+  const categories = new Map((await repo.categories.list(new CategoryCriteria())).map((c) => [c.id, c]));
+  const suppliers = new Map((await repo.suppliers.list(new SupplierCriteria())).map((s) => [s.id, s.name]));
+  const levels = await repo.stock.list(unitId === undefined ? new StockLevelCriteria() : new StockLevelCriteria().unitId().eq(unitId));
   const stock = new Map<number, { quantity: number; minimum: number }>();
   for (const level of levels) {
     const sum = stock.get(level.productId) ?? { quantity: 0, minimum: 0 };

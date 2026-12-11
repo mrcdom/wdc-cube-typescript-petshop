@@ -16,16 +16,16 @@ export class PurchaseOrderQueryResource extends PurchaseOrderQuery {
   }
 
   override async run(_session: ServerSession): Promise<PurchaseOrderQuery.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const supplier = await findSupplier(this.deps, pathId(this.pathParams['id']));
-    const orders = (await data.purchaseOrders.list(new PurchaseOrderCriteria().supplierId().eq(supplier.id))).sort((a, b) =>
+    const orders = (await repo.purchaseOrders.list(new PurchaseOrderCriteria().supplierId().eq(supplier.id))).sort((a, b) =>
       b.createdAt.localeCompare(a.createdAt),
     );
     const result: OrderRow[] = [];
     for (const o of orders) {
       const items: OrderItemRow[] = [];
       for (const i of o.items) {
-        const product = await data.products.fetchById(i.productId);
+        const product = await repo.products.fetchById(i.productId);
         items.push({ ...i, productName: product?.name ?? '', sku: product?.sku ?? '' });
       }
       result.push({ ...o, total: o.items.reduce((s, i) => s + i.cost * i.quantity, 0), items });

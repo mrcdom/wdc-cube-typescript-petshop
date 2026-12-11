@@ -15,15 +15,15 @@ export class SupplierDeleteResource extends SupplierDelete {
   }
 
   override async run(_session: ServerSession): Promise<SupplierDelete.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const supplier = await findSupplier(this.deps, pathId(this.pathParams['id']));
     if (
-      (await data.products.count(new ProductCriteria().supplierId().eq(supplier.id))) > 0 ||
-      (await data.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id))) > 0
+      (await repo.products.count(new ProductCriteria().supplierId().eq(supplier.id))) > 0 ||
+      (await repo.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id))) > 0
     ) {
       throw fail(SupplierDelete.Errors.InUse, 'catalog.supplierInUse');
     }
-    await data.suppliers.delete(new SupplierCriteria().supplierId().eq(supplier.id));
+    await repo.suppliers.delete(new SupplierCriteria().supplierId().eq(supplier.id));
     return this.outcome({}, 204);
   }
 }

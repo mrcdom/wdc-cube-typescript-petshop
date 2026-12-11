@@ -17,15 +17,15 @@ export class UserDeleteResource extends UserDelete {
   }
 
   override async run(session: ServerSession): Promise<UserDelete.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo } = caller;
     const user = await findUser(caller, pathId(this.pathParams['id']));
     if (user.id === caller.user.id) throw fail(UserDelete.Errors.DeleteSelf, 'units.deleteSelf');
-    const now = absMinutes(data.context.now());
-    const visits = await data.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelled'));
+    const now = absMinutes(repo.context.now());
+    const visits = await repo.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelled'));
     if (visits.some((v) => absMinutes(v.start) > now)) throw fail(UserDelete.Errors.HasVisits, 'units.userHasVisits');
-    await data.users.delete(new UserCriteria().userId().eq(user.id));
-    await data.passwords.delete(new PasswordCriteria().userId().eq(user.id));
+    await repo.users.delete(new UserCriteria().userId().eq(user.id));
+    await repo.passwords.delete(new PasswordCriteria().userId().eq(user.id));
     return this.outcome({}, 204);
   }
 }

@@ -16,13 +16,13 @@ export class CampaignAudienceResource extends CampaignAudience {
   }
 
   override async run(_session: ServerSession): Promise<CampaignAudience.Outcome> {
-    const { data } = this.deps;
-    const campaign = await findCampaign(data, pathId(this.pathParams['id']));
+    const { repo } = this.deps;
+    const campaign = await findCampaign(repo, pathId(this.pathParams['id']));
     const body = lenientBody(this.body);
     const filter = typeof body['audienceFilter'] === 'string' ? body['audienceFilter'] : campaign.audienceFilter;
-    const list = await audienceOf(data, filter);
-    const today = data.context.today();
-    const sample = await Promise.all(list.slice(0, 50).map((c) => customerRow(data, c, today)));
+    const list = await audienceOf(repo, filter);
+    const today = repo.context.today();
+    const sample = await Promise.all(list.slice(0, 50).map((c) => customerRow(repo, c, today)));
     return this.outcome({ preview: { audienceFilter: filter, total: list.length, sample } });
   }
 }

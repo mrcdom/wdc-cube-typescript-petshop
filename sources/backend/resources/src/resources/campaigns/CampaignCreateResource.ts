@@ -14,8 +14,8 @@ export class CampaignCreateResource extends CampaignCreate {
   }
 
   override async run(_session: ServerSession): Promise<CampaignCreate.Outcome> {
-    const { data } = this.deps;
-    const campaign = await data.campaigns.create(await readCampaign(data, objectBody(this.body)));
+    const { repo } = this.deps;
+    const campaign = await repo.campaigns.create(await readCampaign(repo, objectBody(this.body)));
     return this.outcome({ campaign }, 201);
   }
 }

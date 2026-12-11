@@ -6,7 +6,7 @@
  *   @Put(':id')
  *   @Action(UnitUpdate)                                   // public route or profiles: read from the action by the guard
  *   update(@CurrentSession() session: ServerSession,      // token, validated user, language, clock
- *          @Deps() deps: ResourceDeps,                    // the data in the request context and the server
+ *          @Deps() deps: ResourceDeps,                    // the repo in the request context and the server
  *          @Param('id', IdPipe) id: number,
  *          @Body() body: unknown): Promise<Response> {
  *     return execute(new UnitUpdateResource(deps).id(id).changes(body as UnitChanges), session);
@@ -43,10 +43,10 @@ export const CurrentSession = createParamDecorator((_: unknown, context: Executi
   return new ServerSession({ authorization: req.headers.authorization, acceptLanguage: req.headers['accept-language'] }, state.user, state.server);
 });
 
-/** Parameter: the Resources' dependencies (the data in the request context and the server). */
+/** Parameter: the Resources' dependencies (the repo in the request context and the server). */
 export const Deps = createParamDecorator((): ResourceDeps => {
   const state = RequestContext.current();
-  return { data: state.data, server: state.server };
+  return { repo: state.repo, server: state.server };
 });
 
 /** Runs the Resource and returns the response of its Outcome. */

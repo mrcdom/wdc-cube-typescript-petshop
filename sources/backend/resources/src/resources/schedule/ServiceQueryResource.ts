@@ -18,6 +18,6 @@ export class ServiceQueryResource extends ServiceQuery {
     const category = queryText(this.queryParams, 'category');
     const criteria = new ServiceCriteria();
     if (category) criteria.category().eq(category);
-    return this.outcome({ services: await this.deps.data.services.list(criteria) });
+    return this.outcome({ services: await this.deps.repo.services.list(criteria) });
   }
 }

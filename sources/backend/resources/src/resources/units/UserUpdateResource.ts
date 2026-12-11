@@ -19,8 +19,8 @@ export class UserUpdateResource extends UserUpdate {
   }
 
   override async run(session: ServerSession): Promise<UserUpdate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo } = caller;
     const id = pathId(this.pathParams['id']);
     const body = objectBody(this.body);
     const user = await findUser(caller, id);
@@ -32,8 +32,8 @@ export class UserUpdateResource extends UserUpdate {
     if (self && profile !== user.profile) throw fail(UserUpdate.Errors.OwnProfile, 'units.ownProfile');
     const unitIds = manager && body['unitIds'] !== undefined ? await readUnitIds(caller, body) : user.unitIds;
     const password = readPassword(body);
-    if (password) await data.passwords.save({ id: user.id, hash: passwordHash(password) });
-    const saved = await data.users.save({ ...user, name, profile, unitIds, initials: initialsOf(name) });
+    if (password) await repo.passwords.save({ id: user.id, hash: passwordHash(password) });
+    const saved = await repo.users.save({ ...user, name, profile, unitIds, initials: initialsOf(name) });
     return this.outcome({ user: saved });
   }
 }

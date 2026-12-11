@@ -20,24 +20,24 @@ export class DashboardGetResource extends DashboardGet {
   }
 
   override async run(session: ServerSession): Promise<DashboardGet.Outcome> {
-    const { data } = this.deps;
-    const ctx: ReportContext = { data, user: session.currentUser, i18n: session.i18n, query: this.queryParams };
+    const { repo } = this.deps;
+    const ctx: ReportContext = { repo, user: session.currentUser, i18n: session.i18n, query: this.queryParams };
     const scope = await scopeOf(ctx, '30d');
-    const now = data.context.now();
+    const now = repo.context.now();
     const today = scope.today;
     const nowAbs = absMinutes(now);
     const tomorrow = addDays(today, 1);
     const todayVisits = await visitsBetween(ctx, scope.units, today, tomorrow);
     const count = (statuses: string[]) => todayVisits.filter((v) => statuses.includes(v.status)).length;
-    const categories = new Map((await data.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
-    const units = await Promise.all(scope.units.map(async (id) => (await data.units.fetchById(id))!));
+    const categories = new Map((await repo.services.list(new ServiceCriteria())).map((s) => [s.id, s.category]));
+    const units = await Promise.all(scope.units.map(async (id) => (await repo.units.fetchById(id))!));
     // occupancy: scheduled minutes ÷ the day's professionals' capacity
     let capacity = 0;
     let booked = 0;
     for (const unit of units) {
       const hours = openHours(unit, today);
       if (!hours) continue;
-      for (const user of await data.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinarian', 'groomer']))) {
+      for (const user of await repo.users.list(new UserCriteria().unitId().eq(unit.id).profile().in(['veterinarian', 'groomer']))) {
         if (workUnitOf(user, today) === unit.id) capacity += hours[1] - hours[0];
       }
     }
@@ -68,12 +68,12 @@ export class DashboardGetResource extends DashboardGet {
         top.set(i.refId, t);
       }
     }
-    const alerts = await memo(data, `alerts:${scope.units.join(',')}:${today}`, [data.stock], async () => {
+    const alerts = await memo(repo, `alerts:${scope.units.join(',')}:${today}`, [repo.stock], async () => {
       let lowStock = 0;
       let expiring = 0;
       const limit = addDays(today, 30);
       for (const u of scope.units) {
-        for (const l of await data.stock.list(new StockLevelCriteria().unitId().eq(u))) {
+        for (const l of await repo.stock.list(new StockLevelCriteria().unitId().eq(u))) {
           if (stockStatus(l) !== 'ok') lowStock++;
           if (l.expires && l.expires <= limit) expiring++;
         }
@@ -85,11 +85,11 @@ export class DashboardGetResource extends DashboardGet {
         .sort((a, b) => b[1].quantity - a[1].quantity)
         .slice(0, 20)
         .map(async ([id, t]) => {
-          const name = await itemName(data, { kind: 'product', refId: id, quantity: 0, price: 0, discount: 0 });
-          return { id, name, shortName: (await data.products.fetchById(id))?.line ?? name, ...t };
+          const name = await itemName(repo, { kind: 'product', refId: id, quantity: 0, price: 0, discount: 0 });
+          return { id, name, shortName: (await repo.products.fetchById(id))?.line ?? name, ...t };
         }),
     );
-    const campaigns = (await data.campaigns.list(new CampaignCriteria().status().ne('draft')))
+    const campaigns = (await repo.campaigns.list(new CampaignCriteria().status().ne('draft')))
       .filter((c) => c.bannerId)
       .map((c) => ({ id: c.id, title: c.title, bannerUrl: `img/banner/${c.bannerId}.svg` }));
     // after today = from the next day on (starts have minutes; no text sentinel, which SQL rejects)
@@ -100,7 +100,7 @@ export class DashboardGetResource extends DashboardGet {
         .filter((v) => (v.status === 'scheduled' || v.status === 'confirmed') && absMinutes(v.start) >= nowAbs)
         .sort((a, b) => a.start.localeCompare(b.start))
         .slice(0, 8)
-        .map((v) => visitRow(data, v)),
+        .map((v) => visitRow(repo, v)),
     );
     return this.outcome({
       dashboard: {

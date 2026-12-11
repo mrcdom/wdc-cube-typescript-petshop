@@ -15,14 +15,14 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** The unit; otherwise, 404. */
 export async function findUnit(caller: Caller, id: number): Promise<Unit> {
-  const unit = await caller.data.units.fetchById(id);
+  const unit = await caller.repo.units.fetchById(id);
   if (!unit) throw fail(UnitErrors.UnitNotFound, 'notFound.unit');
   return unit;
 }
 
 /** The user; otherwise, 404. */
 export async function findUser(caller: Caller, id: number): Promise<User> {
-  const user = await caller.data.users.fetchById(id);
+  const user = await caller.repo.users.fetchById(id);
   if (!user) throw fail(UnitErrors.UserNotFound, 'notFound.user');
   return user;
 }
@@ -48,7 +48,7 @@ export function readHolidays(value: unknown): string[] {
 /** The user's units: at least one, all existing, without repetition. */
 export async function readUnitIds(caller: Caller, body: Record<string, unknown>): Promise<number[]> {
   const unitIds = [...new Set(ints(body, 'unitIds', { label: 'units', min: 1 }))];
-  for (const id of unitIds) if (!(await caller.data.units.fetchById(id))) throw invalid('units.unitMissing', { id });
+  for (const id of unitIds) if (!(await caller.repo.units.fetchById(id))) throw invalid('units.unitMissing', { id });
   return unitIds;
 }
 

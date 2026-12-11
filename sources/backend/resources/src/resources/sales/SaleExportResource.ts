@@ -16,7 +16,7 @@ export class SaleExportResource extends SaleExport {
   }
 
   override async run(session: ServerSession): Promise<SaleExport.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const ctx = this.queryParams;
     const { rows, sum } = await filteredSales(caller, ctx);
     const terms = readSortParam(queryText(ctx, 'sort') ?? null, Object.keys(SALE_SORT));

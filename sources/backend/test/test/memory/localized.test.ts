@@ -3,7 +3,7 @@
  * erasing the others; a new record also applies to the default.
  */
 import { describe, expect, it } from 'vitest';
-import { generate, SpeciesCriteria, TRANSLATABLE, type CollectionName, type Locale, type PetshopData } from 'petshop-backend-domain';
+import { generate, SpeciesCriteria, TRANSLATABLE, type CollectionName, type Locale, type PetshopRepo } from 'petshop-backend-domain';
 import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 
 /** The seed data, with known species; `as(locale)` gives the repositories in a language, `stored` the stored row. */
@@ -17,7 +17,7 @@ const seed = () => {
       { id: 'cat', name: 'Cat', name_pt: 'Gato' },
     ],
   });
-  const as = (locale: Locale): PetshopData => backend.open({ locale, today: () => '2026-12-04', now: () => '2026-12-04T11:30', user: null });
+  const as = (locale: Locale): PetshopRepo => backend.open({ locale, today: () => '2026-12-04', now: () => '2026-12-04T11:30', user: null });
   const stored = <N extends CollectionName>(name: N, key: number | string) => backend.tables[name].get(key);
   return { as, stored };
 };

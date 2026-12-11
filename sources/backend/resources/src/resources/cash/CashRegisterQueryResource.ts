@@ -18,17 +18,17 @@ export class CashRegisterQueryResource extends CashRegisterQuery {
   }
 
   override async run(session: ServerSession): Promise<CashRegisterQuery.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data, user } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo, user } = caller;
     const ctx = this.queryParams;
     const unitId = queryId(ctx, 'unit') ?? user.unitIds[0]!;
     await assertUnit(caller, unitId);
     const date = queryDate(ctx, 'date');
-    const since = addDays(data.context.now().slice(0, 10), -30);
+    const since = addDays(repo.context.now().slice(0, 10), -30);
     const criteria = new CashRegisterCriteria().unitId().eq(unitId);
     if (date) criteria.date().eq(date);
     else criteria.date().ge(since);
-    const registers = (await data.cashRegisters.list(criteria)).sort((a, b) => b.date.localeCompare(a.date));
+    const registers = (await repo.cashRegisters.list(criteria)).sort((a, b) => b.date.localeCompare(a.date));
     const rows = [];
     for (const r of registers) rows.push(await cashRow(caller, r));
     return this.outcome({ registers: rows });

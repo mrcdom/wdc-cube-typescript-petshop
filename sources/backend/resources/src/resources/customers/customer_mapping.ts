@@ -14,14 +14,14 @@ import { isValidCpf, onlyDigits } from 'petshop-backend-domain/util/text';
 import { bool, int, str } from '../../validate';
 
 /** The customer; otherwise, 404. */
-export async function findCustomer(caller: Pick<Caller, 'data'>, id: number): Promise<Customer> {
-  const customer = await caller.data.customers.fetchById(id);
+export async function findCustomer(caller: Pick<Caller, 'repo'>, id: number): Promise<Customer> {
+  const customer = await caller.repo.customers.fetchById(id);
   if (!customer) throw fail(CustomerErrors.NotFound, 'notFound.customer');
   return customer;
 }
 
 /** Today's date (ISO) by the data clock. */
-export const today = (caller: Pick<Caller, 'data'>): string => caller.data.context.now().slice(0, 10);
+export const today = (caller: Pick<Caller, 'repo'>): string => caller.repo.context.now().slice(0, 10);
 
 /** Validates the customer fields; with `current`, absent ones stay as they are. */
 export async function readCustomer(caller: Caller, body: Record<string, unknown>, current?: Customer): Promise<Omit<Customer, 'id' | 'createdAt' | 'balance'>> {
@@ -33,7 +33,7 @@ export async function readCustomer(caller: Caller, body: Record<string, unknown>
     if (!isValidCpf(cpf)) throw invalid('customers.cpfInvalid');
     const same = new CustomerCriteria().cpf().eq(cpf);
     if (current) same.customerId().ne(current.id);
-    if ((await caller.data.customers.count(same)) > 0) throw fail(CustomerErrors.CpfTaken, 'customers.cpfTaken');
+    if ((await caller.repo.customers.count(same)) > 0) throw fail(CustomerErrors.CpfTaken, 'customers.cpfTaken');
   }
   let phones = current?.phones ?? [];
   if (body['phones'] !== undefined || !partial) {
@@ -54,10 +54,10 @@ export async function readCustomer(caller: Caller, body: Record<string, unknown>
   let referredBy = current?.referredBy ?? null;
   if (body['referredBy'] !== undefined) {
     referredBy = body['referredBy'] === null ? null : int(body, 'referredBy', { label: 'referredBy' });
-    if (referredBy !== null && (!(await caller.data.customers.fetchById(referredBy)) || referredBy === current?.id)) throw invalid('customers.referrerMissing');
+    if (referredBy !== null && (!(await caller.repo.customers.fetchById(referredBy)) || referredBy === current?.id)) throw invalid('customers.referrerMissing');
   }
   const marketing = bool(body, 'marketing', { label: 'acceptsMarketing', required: false }) ?? current?.marketing ?? false;
   const unitId = int(body, 'unitId', { label: 'unit', required: false }) ?? current?.unitId ?? caller.user.unitIds[0]!;
-  if (!(await caller.data.units.fetchById(unitId))) throw invalid('customers.unitMissing');
+  if (!(await caller.repo.units.fetchById(unitId))) throw invalid('customers.unitMissing');
   return { name, cpf, phones, email, cep, address, referredBy, marketing, unitId };
 }

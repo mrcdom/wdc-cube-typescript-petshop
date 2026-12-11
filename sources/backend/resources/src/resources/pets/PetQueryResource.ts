@@ -28,7 +28,7 @@ export class PetQueryResource extends PetQuery {
   }
 
   override async run(_session: ServerSession): Promise<PetQuery.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const query = this.queryParams;
     const speciesId = queryText(query, 'species');
     const size = queryChoice(query, 'animalSize', SIZES);
@@ -37,7 +37,7 @@ export class PetQueryResource extends PetQuery {
     if (speciesId) criteria.speciesId().eq(speciesId);
     if (size) criteria.size().eq(size);
     if (customerId !== undefined) criteria.customerId().eq(customerId);
-    const rows = await petRows(data, await data.pets.list(criteria));
+    const rows = await petRows(repo, await repo.pets.list(criteria));
     const search = textFilter<PetRow>(queryText(query, 'q'), (r) => `${r.name} ${r.customerName} ${r.breedName} ${r.speciesName}`);
     return this.outcome({ page: queryPage(query, search ? rows.filter(search) : rows, PET_SORT, [{ field: 'name', desc: false }]) });
   }

@@ -15,8 +15,8 @@ export class CustomerGetResource extends CustomerGet {
   }
 
   override async run(_session: ServerSession): Promise<CustomerGet.Outcome> {
-    const caller = { data: this.deps.data };
+    const caller = { repo: this.deps.repo };
     const customer = await findCustomer(caller, pathId(this.pathParams['id']));
-    return this.outcome({ customer: await customerRow(caller.data, customer, today(caller)) });
+    return this.outcome({ customer: await customerRow(caller.repo, customer, today(caller)) });
   }
 }

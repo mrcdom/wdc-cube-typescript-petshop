@@ -14,6 +14,6 @@ export class ServiceCreateResource extends ServiceCreate {
   }
 
   override async run(_session: ServerSession): Promise<ServiceCreate.Outcome> {
-    return this.outcome({ service: await this.deps.data.services.create(readService(objectBody(this.body))) }, 201);
+    return this.outcome({ service: await this.deps.repo.services.create(readService(objectBody(this.body))) }, 201);
   }
 }

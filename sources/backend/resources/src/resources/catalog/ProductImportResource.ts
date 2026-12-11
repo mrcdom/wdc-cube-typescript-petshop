@@ -77,7 +77,7 @@ export class ProductImportResource extends ProductImport {
       if (col(required) < 0) throw fail(ProductImport.Errors.ColumnMissing, 'catalog.columnMissing', { column: required });
     const money = (text: string) => Math.round(Number(text.replace(/\./g, '').replace(',', '.')) * 100);
     const result: ImportResult = { created: 0, updated: 0, errors: [] };
-    const bySku = new Map((await caller.data.products.list(new ProductCriteria())).map((p) => [p.sku, p]));
+    const bySku = new Map((await caller.repo.products.list(new ProductCriteria())).map((p) => [p.sku, p]));
     for (const [index, line] of lines.slice(1).entries()) {
       const cells = csvCells(line, sep);
       const get = (name: string) => (col(name) >= 0 ? (cells[col(name)] ?? '') : '');
@@ -100,7 +100,7 @@ export class ProductImportResource extends ProductImport {
         if (get('tags')) body['tags'] = get('tags').split('|');
         if (body['price'] !== undefined && !Number.isFinite(body['price'] as number)) throw invalid('catalog.priceInvalid');
         if (current) {
-          await caller.data.products.save({ ...current, ...(await readProduct(caller, body, current)) });
+          await caller.repo.products.save({ ...current, ...(await readProduct(caller, body, current)) });
           result.updated++;
         } else {
           await insertProduct(caller, await readProduct(caller, body));

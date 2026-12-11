@@ -15,7 +15,7 @@ export class FileCreateResource extends FileCreate {
   }
 
   override async run(session: ServerSession): Promise<FileCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     return this.outcome({ files: await storeUploads(caller, formBody(this.body)) }, 201);
   }
 }

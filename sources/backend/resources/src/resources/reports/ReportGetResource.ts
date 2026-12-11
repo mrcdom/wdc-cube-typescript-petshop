@@ -17,7 +17,7 @@ export class ReportGetResource extends ReportGet {
     const name = String(this.pathParams['name'] ?? '');
     const report = Object.hasOwn(REPORTS, name) ? REPORTS[name] : undefined;
     if (!report) throw fail(ReportGet.Errors.NotFound, 'notFound.report');
-    const ctx = { data: this.deps.data, user: session.currentUser, i18n: session.i18n, query: this.queryParams };
+    const ctx = { repo: this.deps.repo, user: session.currentUser, i18n: session.i18n, query: this.queryParams };
     return this.outcome({ report: (await report(ctx)) as ReportData });
   }
 }

@@ -16,11 +16,11 @@ export class PetPhotoCreateResource extends PetPhotoCreate {
   }
 
   override async run(session: ServerSession): Promise<PetPhotoCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const pet = await findPet(caller, pathId(this.pathParams['id']));
     const files = await storeUploads(caller, formBody(this.body), 'file', /^image\/(png|jpeg|gif|webp)$/);
     const photoIds = [...pet.photoIds, ...files.map((f) => f.id)];
-    const updated = await caller.data.pets.save({ ...pet, photoIds, mainPhotoId: pet.mainPhotoId ?? files[0]!.id });
-    return this.outcome({ files, pet: await petRow(caller.data, updated) }, 201);
+    const updated = await caller.repo.pets.save({ ...pet, photoIds, mainPhotoId: pet.mainPhotoId ?? files[0]!.id });
+    return this.outcome({ files, pet: await petRow(caller.repo, updated) }, 201);
   }
 }

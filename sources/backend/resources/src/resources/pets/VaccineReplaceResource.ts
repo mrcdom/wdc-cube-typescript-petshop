@@ -18,11 +18,11 @@ export class VaccineReplaceResource extends VaccineReplace {
   }
 
   override async run(_session: ServerSession): Promise<VaccineReplace.Outcome> {
-    const caller = { data: this.deps.data };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo };
+    const { repo } = caller;
     const pet = await findPet(caller, pathId(this.pathParams['id']));
     const list = listBody(this.body);
-    const current = await data.vaccines.list(new VaccineCriteria().petId().eq(pet.id));
+    const current = await repo.vaccines.list(new VaccineCriteria().petId().eq(pet.id));
     const items = list.map((raw) => {
       const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
       const id = int(o, 'id', { label: 'vaccineId', required: false });
@@ -41,10 +41,10 @@ export class VaccineReplaceResource extends VaccineReplace {
     });
     const keep = new Set(items.map((i) => i.id).filter((id) => id !== undefined));
     const drop = current.filter((v) => !keep.has(v.id)).map((v) => v.id);
-    if (drop.length) await data.vaccines.delete(new VaccineCriteria().vaccineId().in(drop));
+    if (drop.length) await repo.vaccines.delete(new VaccineCriteria().vaccineId().in(drop));
     for (const { id, ...fields } of items) {
-      if (id === undefined) await data.vaccines.create(fields);
-      else await data.vaccines.save({ id, ...fields } as Vaccine);
+      if (id === undefined) await repo.vaccines.create(fields);
+      else await repo.vaccines.save({ id, ...fields } as Vaccine);
     }
     return this.outcome({ vaccines: await vaccinesOf(caller, pet.id) });
   }

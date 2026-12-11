@@ -20,31 +20,31 @@ export class FreeSlotQueryResource extends FreeSlotQuery {
   }
 
   override async run(session: ServerSession): Promise<FreeSlotQuery.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const q = this.queryParams;
-    const unitId = await queryUnit({ data, user: session.currentUser }, q);
-    const date = queryDate(q, 'date') ?? data.context.now().slice(0, 10);
+    const unitId = await queryUnit({ repo, user: session.currentUser }, q);
+    const date = queryDate(q, 'date') ?? repo.context.now().slice(0, 10);
     const ids = (queryText(q, 'services') ?? '').split(',').filter(Boolean).map(Number);
     if (ids.some((id) => !Number.isInteger(id))) throw fail(FreeSlotQuery.Errors.ServicesParam, 'schedule.servicesParam');
-    const services = await readServices(data, ids);
+    const services = await readServices(repo, ids);
     const minutes = services.reduce((sum, s) => sum + s.minutes, 0);
     const profile = CATEGORY_PROFILE[services[0]!.category];
     const onlyId = queryId(q, 'professional');
-    const unit = (await data.units.fetchById(unitId))!;
+    const unit = (await repo.units.fetchById(unitId))!;
     const hours = openHours(unit, date);
     if (!hours) return this.outcome({ slots: [] });
     const dayStart = dayNumber(date) * 1440;
-    const now = absMinutes(data.context.now());
+    const now = absMinutes(repo.context.now());
     const slots: FreeSlot[] = [];
     const users = new UserCriteria().profile().eq(profile).unitId().eq(unitId);
     if (onlyId !== undefined) users.userId().eq(onlyId);
-    for (const user of await data.users.list(users)) {
+    for (const user of await repo.users.list(users)) {
       if (workUnitOf(user, date) !== unitId) continue;
-      const busy = profile !== 'receptionist' ? await activeVisitsOf(data, user.id) : [];
+      const busy = profile !== 'receptionist' ? await activeVisitsOf(repo, user.id) : [];
       for (let t = hours[0]; t + minutes <= hours[1]; t += 15) {
         const start = dayStart + t;
         if (start <= now) continue;
-        if (profile !== 'receptionist' && (await overlapping(data, busy, start, start + minutes))) continue;
+        if (profile !== 'receptionist' && (await overlapping(repo, busy, start, start + minutes))) continue;
         slots.push({ professionalId: user.id, professionalName: user.name, start: at(date, t), end: dateTimeOfAbs(start + minutes) });
       }
     }

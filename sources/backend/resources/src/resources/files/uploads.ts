@@ -26,14 +26,14 @@ export async function storeUploads(caller: Caller, form: FormData, field = 'file
     const type = file.type || 'application/octet-stream';
     if (!accept.test(type)) throw fail(FileErrors.BadType, 'files.type', { type });
     if (file.size > MAX_FILE_BYTES) throw fail(FileErrors.TooLarge, 'files.size', { name: file.name });
-    const record = await caller.data.fileRecords.create({
-      name: file.name || Translator.of(caller.data.context.locale).t('fallback.unnamedFile'),
+    const record = await caller.repo.fileRecords.create({
+      name: file.name || Translator.of(caller.repo.context.locale).t('fallback.unnamedFile'),
       type,
       size: file.size,
-      createdAt: caller.data.context.now(),
+      createdAt: caller.repo.context.now(),
       userId: caller.user.id,
     });
-    await caller.data.files.put({ id: record.id, type, data: await file.arrayBuffer() });
+    await caller.repo.files.put({ id: record.id, type, data: await file.arrayBuffer() });
     records.push(record);
   }
   return records;

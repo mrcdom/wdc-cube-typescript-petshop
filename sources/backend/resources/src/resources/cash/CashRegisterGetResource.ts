@@ -14,7 +14,7 @@ export class CashRegisterGetResource extends CashRegisterGet {
   }
 
   override async run(session: ServerSession): Promise<CashRegisterGet.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     return this.outcome({ register: await cashRow(caller, await findRegister(caller, pathId(this.pathParams['id']))) });
   }
 }

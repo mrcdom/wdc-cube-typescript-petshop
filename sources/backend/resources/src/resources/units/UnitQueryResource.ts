@@ -14,6 +14,6 @@ export class UnitQueryResource extends UnitQuery {
   }
 
   override async run(_session: ServerSession): Promise<UnitQuery.Outcome> {
-    return this.outcome({ units: await this.deps.data.units.list(new UnitCriteria()) });
+    return this.outcome({ units: await this.deps.repo.units.list(new UnitCriteria()) });
   }
 }

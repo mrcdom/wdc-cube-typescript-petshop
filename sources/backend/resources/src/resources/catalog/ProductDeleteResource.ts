@@ -16,16 +16,16 @@ export class ProductDeleteResource extends ProductDelete {
   }
 
   override async run(_session: ServerSession): Promise<ProductDelete.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const product = await findProduct(this.deps, pathId(this.pathParams['id']));
-    const sold = (await data.sales.list(new SaleCriteria())).some((s) => s.items.some((i) => i.kind === 'product' && i.refId === product.id));
+    const sold = (await repo.sales.list(new SaleCriteria())).some((s) => s.items.some((i) => i.kind === 'product' && i.refId === product.id));
     if (sold) {
       // with a sales history, the product is only deactivated
-      await data.products.save({ ...product, active: false });
+      await repo.products.save({ ...product, active: false });
       return this.outcome({ deactivated: true });
     }
-    await data.stock.delete(new StockLevelCriteria().productId().eq(product.id));
-    await data.products.delete(new ProductCriteria().productId().eq(product.id));
+    await repo.stock.delete(new StockLevelCriteria().productId().eq(product.id));
+    await repo.products.delete(new ProductCriteria().productId().eq(product.id));
     return this.outcome({ deactivated: false }, 204);
   }
 }

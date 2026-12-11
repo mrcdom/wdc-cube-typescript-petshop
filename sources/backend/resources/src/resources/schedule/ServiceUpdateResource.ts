@@ -14,9 +14,9 @@ export class ServiceUpdateResource extends ServiceUpdate {
   }
 
   override async run(_session: ServerSession): Promise<ServiceUpdate.Outcome> {
-    const { data } = this.deps;
-    const current = await data.services.fetchById(pathId(this.pathParams['id']));
+    const { repo } = this.deps;
+    const current = await repo.services.fetchById(pathId(this.pathParams['id']));
     if (!current) throw fail(ServiceUpdate.Errors.NotFound, 'notFound.service');
-    return this.outcome({ service: await data.services.save({ ...current, ...readService(objectBody(this.body), current) }) });
+    return this.outcome({ service: await repo.services.save({ ...current, ...readService(objectBody(this.body), current) }) });
   }
 }

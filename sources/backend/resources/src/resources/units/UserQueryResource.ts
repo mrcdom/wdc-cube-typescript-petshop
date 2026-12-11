@@ -14,6 +14,6 @@ export class UserQueryResource extends UserQuery {
   }
 
   override async run(_session: ServerSession): Promise<UserQuery.Outcome> {
-    return this.outcome({ users: await this.deps.data.users.list(new UserCriteria()) });
+    return this.outcome({ users: await this.deps.repo.users.list(new UserCriteria()) });
   }
 }

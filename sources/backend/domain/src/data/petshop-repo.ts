@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * What the services receive (`ctx.data`): the repositories in the request's context, the transactions and the
- * files. And what a backend hands to the router (`PetshopBackend`): the data per context, the turn to serve and the
+ * What the services receive (`ctx.repo`): the repositories in the request's context, the transactions and the
+ * files. And what a backend hands to the router (`PetshopBackend`): the repo per context, the turn to serve and the
  * demo controls.
  */
 import type { TransactionService } from 'wdc-framework-domain';
@@ -46,8 +46,8 @@ export interface FileStore {
   get(id: number): Promise<StoredBlob | undefined>;
 }
 
-/** The data of a request. */
-export interface PetshopData {
+/** The repositories of a request (the repo). */
+export interface PetshopRepo {
   readonly context: DataContext;
   readonly transactions: TransactionService;
   readonly files: FileStore;
@@ -74,8 +74,8 @@ export interface PetshopData {
   readonly campaigns: CampaignRepository;
   readonly fileRecords: FileRecordRepository;
 
-  /** The same data seen in another language (content generated in a fixed language, like the product drawing). */
-  withLocale(locale: Locale): PetshopData;
+  /** The same repo seen in another language (content generated in a fixed language, like the product drawing). */
+  withLocale(locale: Locale): PetshopRepo;
 }
 
 /** Demo configuration (persisted by the backend). */
@@ -122,7 +122,7 @@ export interface PetshopBackend {
    * flow); on a server, directly.
    */
   serve<T>(work: () => Promise<T>): Promise<T>;
-  /** The data in a request's context. */
-  open(context: DataContext): PetshopData;
+  /** The repo in a request's context. */
+  open(context: DataContext): PetshopRepo;
   readonly demo: DemoControl;
 }

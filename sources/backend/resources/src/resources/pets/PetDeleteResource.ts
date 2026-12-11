@@ -15,9 +15,9 @@ export class PetDeleteResource extends PetDelete {
   }
 
   override async run(_session: ServerSession): Promise<PetDelete.Outcome> {
-    const caller = { data: this.deps.data };
+    const caller = { repo: this.deps.repo };
     const pet = await findPet(caller, pathId(this.pathParams['id']));
-    if ((await caller.data.visits.count(new VisitCriteria().petId().eq(pet.id))) > 0) throw fail(PetDelete.Errors.InUse, 'customers.petInUse');
+    if ((await caller.repo.visits.count(new VisitCriteria().petId().eq(pet.id))) > 0) throw fail(PetDelete.Errors.InUse, 'customers.petInUse');
     await removePet(caller, pet);
     return this.outcome({}, 204);
   }

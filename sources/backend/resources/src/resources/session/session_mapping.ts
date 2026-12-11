@@ -4,12 +4,12 @@
  * Common mapping of the `session` subject: the registered user → the `UserSession` the API returns (sign in and reload).
  */
 import type { User, UserSession } from 'petshop-shared-api';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 
 /** A user's session with the given token: the user (without secrets) and their units, in their order. */
-export async function sessionOf(data: PetshopData, user: User, token: string): Promise<UserSession> {
+export async function sessionOf(repo: PetshopRepo, user: User, token: string): Promise<UserSession> {
   const { id, name, login, profile, initials, hue, unitIds } = user;
-  const units = await Promise.all(unitIds.map((unitId) => data.units.fetchById(unitId)));
+  const units = await Promise.all(unitIds.map((unitId) => repo.units.fetchById(unitId)));
   return {
     token,
     user: { id, name, login, profile, initials, hue, unitIds: [...unitIds] },

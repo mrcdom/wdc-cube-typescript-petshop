@@ -12,7 +12,7 @@ import { RequestContext } from '../request-context';
 export class TransactionInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     if (context.switchToHttp().getRequest<Request>().method === 'GET') return next.handle();
-    const { data } = RequestContext.current();
-    return from(data.transactions.required(() => lastValueFrom(next.handle(), { defaultValue: undefined })));
+    const { repo } = RequestContext.current();
+    return from(repo.transactions.required(() => lastValueFrom(next.handle(), { defaultValue: undefined })));
   }
 }

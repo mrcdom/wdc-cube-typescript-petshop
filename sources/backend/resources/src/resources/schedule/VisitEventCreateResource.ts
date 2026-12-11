@@ -26,17 +26,17 @@ export class VisitEventCreateResource extends VisitEventCreate {
   }
 
   override async run(session: ServerSession): Promise<VisitEventCreate.Outcome> {
-    const { data } = this.deps;
-    const visit = await findVisit(data, this.pathParams['id']);
+    const { repo } = this.deps;
+    const visit = await findVisit(repo, this.pathParams['id']);
     const body = objectBody(this.body);
     const status = oneOf(body, 'status', VISIT_STATUSES, { label: 'status' });
     if (!NEXT_STATUS[visit.status].includes(status)) throw fail(VisitEventCreate.Errors.Transition, 'schedule.transition', { from: visit.status, to: status });
     const note = str(body, 'note', { label: 'remark', required: false, max: 300 }) ?? '';
-    const saved = await data.visits.save({
+    const saved = await repo.visits.save({
       ...visit,
       status,
-      events: [...visit.events, { at: data.context.now(), status, userId: session.currentUser.id, note }],
+      events: [...visit.events, { at: repo.context.now(), status, userId: session.currentUser.id, note }],
     });
-    return this.outcome({ visit: await visitRow(data, saved) }, 201);
+    return this.outcome({ visit: await visitRow(repo, saved) }, 201);
   }
 }

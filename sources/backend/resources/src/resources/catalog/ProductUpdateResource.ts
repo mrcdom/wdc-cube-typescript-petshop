@@ -18,6 +18,6 @@ export class ProductUpdateResource extends ProductUpdate {
   override async run(_session: ServerSession): Promise<ProductUpdate.Outcome> {
     const current = await findProduct(this.deps, pathId(this.pathParams['id']));
     const fields = await readProduct(this.deps, objectBody(this.body), current);
-    return this.outcome({ product: await productRow(this.deps.data, await this.deps.data.products.save({ ...current, ...fields })) });
+    return this.outcome({ product: await productRow(this.deps.repo, await this.deps.repo.products.save({ ...current, ...fields })) });
   }
 }

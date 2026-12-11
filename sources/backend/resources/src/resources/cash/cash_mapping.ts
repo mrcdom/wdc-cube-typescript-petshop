@@ -12,21 +12,21 @@ import { cashOf, expectedCash } from 'petshop-backend-domain';
 
 /** The cash register of one of the user's units; otherwise, 404. */
 export async function findRegister(caller: Caller, id: number): Promise<CashRegister> {
-  const register = await caller.data.cashRegisters.fetchById(id);
+  const register = await caller.repo.cashRegisters.fetchById(id);
   if (!register || !caller.user.unitIds.includes(register.unitId)) throw fail(CashErrors.NotFound, 'notFound.register');
   return register;
 }
 
 /** The unit's open cash register on the day. */
 export async function openRegister(caller: Caller, unitId: number, date: string): Promise<CashRegister | undefined> {
-  const registers = await caller.data.cashRegisters.list(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date));
+  const registers = await caller.repo.cashRegisters.list(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date));
   return registers.find((r) => r.closing === null);
 }
 
 /** Cash register with the day's totals. */
 export async function cashRow(caller: Caller, register: CashRegister): Promise<CashSummary> {
-  const { data } = caller;
-  const sales = await data.sales.list(new SaleCriteria().cashId().eq(register.id).status().eq('paid'));
+  const { repo } = caller;
+  const sales = await repo.sales.list(new SaleCriteria().cashId().eq(register.id).status().eq('paid'));
   const byMethod = Object.fromEntries(PAYMENT_METHODS.map((m) => [m, 0])) as Record<PaymentMethod, number>;
   let saleCount = 0;
   let cashIn = 0;
@@ -37,7 +37,7 @@ export async function cashRow(caller: Caller, register: CashRegister): Promise<C
   }
   return {
     ...register,
-    unitName: (await data.units.fetchById(register.unitId))?.name ?? '',
+    unitName: (await repo.units.fetchById(register.unitId))?.name ?? '',
     saleCount,
     byMethod,
     cashSales: cashIn,

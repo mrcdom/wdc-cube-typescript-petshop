@@ -19,18 +19,18 @@ export class UserCreateResource extends UserCreate {
   }
 
   override async run(session: ServerSession): Promise<UserCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo } = caller;
     const body = objectBody(this.body);
     const name = str(body, 'name', { label: 'name', min: 3, max: 60 });
     const login = str(body, 'login', { label: 'login', min: 3, max: 20, pattern: /^[a-z0-9._-]+$/ }).toLowerCase();
-    if ((await data.users.count(new UserCriteria().login().eq(login))) > 0) throw fail(UserCreate.Errors.LoginTaken, 'units.loginTaken', { login });
+    if ((await repo.users.count(new UserCriteria().login().eq(login))) > 0) throw fail(UserCreate.Errors.LoginTaken, 'units.loginTaken', { login });
     const profile = oneOf(body, 'profile', PROFILES, { label: 'profile' });
     const unitIds = await readUnitIds(caller, body);
     const password = readPassword(body);
-    const draft = await data.users.create({ name, login, profile, unitIds, initials: initialsOf(name), hue: 0 });
-    const user = await data.users.save({ ...draft, hue: hueOf(draft.id) });
-    if (password) await data.passwords.save({ id: user.id, hash: passwordHash(password) });
+    const draft = await repo.users.create({ name, login, profile, unitIds, initials: initialsOf(name), hue: 0 });
+    const user = await repo.users.save({ ...draft, hue: hueOf(draft.id) });
+    if (password) await repo.passwords.save({ id: user.id, hash: passwordHash(password) });
     return this.outcome({ user }, 201);
   }
 }

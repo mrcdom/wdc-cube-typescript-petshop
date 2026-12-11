@@ -10,8 +10,8 @@ import type { Caller } from '../../rest/params';
 import { petPhotoUrl } from '../shared-data';
 import { childrenOf, findPet } from './pet_mapping';
 
-async function pedigree(caller: Pick<Caller, 'data'>, id: number | null, depth: number): Promise<PedigreeNode | null> {
-  const { data } = caller;
+async function pedigree(caller: Pick<Caller, 'repo'>, id: number | null, depth: number): Promise<PedigreeNode | null> {
+  const { repo: data } = caller;
   const pet = id === null ? null : await data.pets.fetchById(id);
   if (!pet) return null;
   return {
@@ -33,7 +33,7 @@ export class PedigreeGetResource extends PedigreeGet {
   }
 
   override async run(_session: ServerSession): Promise<PedigreeGet.Outcome> {
-    const caller = { data: this.deps.data };
+    const caller = { repo: this.deps.repo };
     const pet = await findPet(caller, pathId(this.pathParams['id']));
     const children = (await childrenOf(caller, pet.id)).map((p) => ({ id: p.id, name: p.name, sex: p.sex, birth: p.birth, photoUrl: petPhotoUrl(p) }));
     return this.outcome({ pedigree: { ...(await pedigree(caller, pet.id, 3))!, children } });

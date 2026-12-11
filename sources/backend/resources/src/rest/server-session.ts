@@ -3,7 +3,7 @@
  *
  * The server-side session: what a Resource receives in `run(session)`. It is the actions' `Session` (token and
  * language, read from the request headers) plus the already validated user (by the worker route or the Nest guard)
- * and the demo clock. The dependencies (data, server) are not here: they go into the Resource constructor.
+ * and the demo clock. The dependencies (repo, server) are not here: they go into the Resource constructor.
  */
 import type { Session, User } from 'petshop-shared-api';
 import { negotiate, Translator } from '../i18n/i18n';

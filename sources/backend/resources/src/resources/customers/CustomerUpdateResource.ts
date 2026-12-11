@@ -15,9 +15,9 @@ export class CustomerUpdateResource extends CustomerUpdate {
   }
 
   override async run(session: ServerSession): Promise<CustomerUpdate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const current = await findCustomer(caller, pathId(this.pathParams['id']));
     const fields = await readCustomer(caller, objectBody(this.body), current);
-    return this.outcome({ customer: await customerRow(caller.data, await caller.data.customers.save({ ...current, ...fields }), today(caller)) });
+    return this.outcome({ customer: await customerRow(caller.repo, await caller.repo.customers.save({ ...current, ...fields }), today(caller)) });
   }
 }

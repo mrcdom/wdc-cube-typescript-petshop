@@ -16,6 +16,6 @@ export class SupplierUpdateResource extends SupplierUpdate {
   override async run(_session: ServerSession): Promise<SupplierUpdate.Outcome> {
     const current = await findSupplier(this.deps, pathId(this.pathParams['id']));
     const fields = await readSupplier(this.deps, objectBody(this.body), current);
-    return this.outcome({ supplier: await supplierRow(this.deps, await this.deps.data.suppliers.save({ ...current, ...fields })) });
+    return this.outcome({ supplier: await supplierRow(this.deps, await this.deps.repo.suppliers.save({ ...current, ...fields })) });
   }
 }

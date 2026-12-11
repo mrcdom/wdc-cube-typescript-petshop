@@ -6,7 +6,7 @@
  */
 import type { Profile, User } from 'petshop-shared-api';
 import type { Translator } from './i18n/i18n';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import type { Server } from './server';
 
 /** The context of a request. */
@@ -16,8 +16,8 @@ export interface Ctx {
   /** Path parameters (`:id`). */
   params: Record<string, string>;
   query: URLSearchParams;
-  /** The data in the request context (language, clock, user): repositories, transactions and files. */
-  data: PetshopData;
+  /** The repo in the request context (language, clock, user): repositories, transactions and files. */
+  repo: PetshopRepo;
   server: Server;
   /** The token's user (always present on authenticated routes). */
   user: User;

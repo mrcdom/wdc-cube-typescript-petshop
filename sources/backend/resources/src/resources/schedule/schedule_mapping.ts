@@ -9,7 +9,7 @@
 import { ScheduleErrors, SIZES, type AnimalSize, type Service, type User, type Visit } from 'petshop-shared-api';
 import { badRequest } from '../../http';
 import { VisitCriteria } from 'petshop-backend-domain';
-import type { PetshopData } from 'petshop-backend-domain';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import type { Translator } from '../../i18n/i18n';
 import { assertUnit, type Caller } from '../../rest/params';
 import { fail, pathId } from '../../rest/resource';
@@ -21,32 +21,32 @@ import { int, oneOf, str } from '../../validate';
 
 // :: Visits
 
-const blocks = async (data: PetshopData, visit: Pick<Visit, 'serviceIds'>) => (await data.services.fetchById(visit.serviceIds[0]!))?.category !== 'boarding';
+const blocks = async (repo: PetshopRepo, visit: Pick<Visit, 'serviceIds'>) => (await repo.services.fetchById(visit.serviceIds[0]!))?.category !== 'boarding';
 
 /** The professional's non-cancelled visits (the basis of `overlapping`). */
-export function activeVisitsOf(data: PetshopData, professionalId: number): Promise<Visit[]> {
-  return data.visits.list(new VisitCriteria().professionalId().eq(professionalId).status().ne('cancelled'));
+export function activeVisitsOf(repo: PetshopRepo, professionalId: number): Promise<Visit[]> {
+  return repo.visits.list(new VisitCriteria().professionalId().eq(professionalId).status().ne('cancelled'));
 }
 
 /** A visit of the same professional that overlaps the interval, if any (`visits`: those from `activeVisitsOf`). */
-export async function overlapping(data: PetshopData, visits: Visit[], start: number, end: number, ignoreId?: number): Promise<Visit | undefined> {
+export async function overlapping(repo: PetshopRepo, visits: Visit[], start: number, end: number, ignoreId?: number): Promise<Visit | undefined> {
   for (const v of visits) {
-    if (v.id !== ignoreId && absMinutes(v.start) < end && absMinutes(v.end) > start && (await blocks(data, v))) return v;
+    if (v.id !== ignoreId && absMinutes(v.start) < end && absMinutes(v.end) > start && (await blocks(repo, v))) return v;
   }
   return undefined;
 }
 
 /** The visit from the path; otherwise, 404. */
-export async function findVisit(data: PetshopData, id: string | number | undefined): Promise<Visit> {
-  const visit = await data.visits.fetchById(pathId(id));
+export async function findVisit(repo: PetshopRepo, id: string | number | undefined): Promise<Visit> {
+  const visit = await repo.visits.fetchById(pathId(id));
   if (!visit) throw fail(ScheduleErrors.VisitNotFound, 'notFound.visit');
   return visit;
 }
 
 /** The requested services: at least one, all existing and of the same professional profile (422). */
-export async function readServices(data: PetshopData, ids: number[]): Promise<Service[]> {
+export async function readServices(repo: PetshopRepo, ids: number[]): Promise<Service[]> {
   if (!ids.length) throw fail(ScheduleErrors.ServiceRequired, 'schedule.serviceRequired');
-  const services = await Promise.all(ids.map((id) => data.services.fetchById(id)));
+  const services = await Promise.all(ids.map((id) => repo.services.fetchById(id)));
   if (services.some((s) => !s)) throw fail(ScheduleErrors.ServiceMissing, 'schedule.serviceMissing');
   const list = services as Service[];
   const profile = CATEGORY_PROFILE[list[0]!.category];
@@ -56,7 +56,7 @@ export async function readServices(data: PetshopData, ids: number[]): Promise<Se
 
 /** Checks the professional, opening hours and conflicts; returns the end. */
 export async function checkSlot(
-  data: PetshopData,
+  repo: PetshopRepo,
   i18n: Translator,
   unitId: number,
   services: Service[],
@@ -64,7 +64,7 @@ export async function checkSlot(
   start: string,
   ignoreId?: number,
 ): Promise<string> {
-  const unit = (await data.units.fetchById(unitId))!;
+  const unit = (await repo.units.fetchById(unitId))!;
   const profile = CATEGORY_PROFILE[services[0]!.category];
   if (professional.profile !== profile && !(profile === 'receptionist' && professional.profile === 'manager')) {
     throw fail(ScheduleErrors.NotProvided, 'schedule.notProvided', { professional: professional.name, service: services[0]!.name.toLowerCase() });
@@ -81,7 +81,7 @@ export async function checkSlot(
   const end = Math.min(begin + minutes, profile === 'receptionist' ? dayStart + hours[1] : Infinity);
   if (begin < dayStart + hours[0] || end > dayStart + hours[1]) throw fail(ScheduleErrors.OutsideHours, 'schedule.outsideHours');
   if (profile !== 'receptionist') {
-    const other = await overlapping(data, await activeVisitsOf(data, professional.id), begin, end, ignoreId);
+    const other = await overlapping(repo, await activeVisitsOf(repo, professional.id), begin, end, ignoreId);
     if (other)
       throw fail(ScheduleErrors.Overlap, 'schedule.overlap', { professional: professional.name, start: other.start.slice(11), end: other.end.slice(11) });
   }

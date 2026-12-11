@@ -59,7 +59,7 @@ api/src/
 ## Server: `XxxVerbResource`
 
 In `sources/backend/resources/src/resources/<subject>/XxxVerbResource.ts`:
-`class CustomerUpdateResource extends CustomerUpdate`, with the dependencies in the constructor (`PetshopData` and
+`class CustomerUpdateResource extends CustomerUpdate`, with the dependencies in the constructor (`PetshopRepo` and
 whatever else it needs) and `run(session: ServerSession)` which validates the input, maps the action's own values,
 checks what depends on the data (the user's unit, status...), acts on the repositories and returns the `Outcome`.
 Mappings of common types live in a common place of the subject
@@ -196,7 +196,7 @@ Example: `units` (already converted; copy from it). For each route of the subjec
    `Errors`. Export it in the subject's `index.ts` and in `sources/shared/api/src/index.ts`.
 3. **Resources** — `sources/backend/resources/src/resources/<subject>/<Action>Resource.ts`: `extends` the action,
    `constructor(private readonly deps: ResourceDeps)`, `override async run(session: ServerSession)`. Bring over the
-   body of the old `run(ctx)` function: `ctx.data` → `this.deps.data`, `ctx.user` → `session.currentUser`,
+   body of the old `run(ctx)` function: `ctx.repo` → `this.deps.repo`, `ctx.user` → `session.currentUser`,
    `ctx.server` → `this.deps.server`, `ctx.i18n` → `session.i18n`, `idParam(ctx)` → `pathId(this.pathParams['id'])`,
    `bodyOf(ctx)` → `objectBody(this.body)`, `ctx.request.formData()` → `formBody(this.body)`, `ctx.query.get('x')` →
    `this.queryParams['x']` (text). Declared errors: always `fail(Action.Errors.X, 'key')` (it carries the `reason`);
@@ -279,7 +279,7 @@ export class UnitUpdateResource extends UnitUpdate {
     super();
   }
   override async run(session: ServerSession): Promise<UnitUpdate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const id = pathId(this.pathParams['id']);
     const body = objectBody(this.body);
     const unit = await findUnit(caller, id);

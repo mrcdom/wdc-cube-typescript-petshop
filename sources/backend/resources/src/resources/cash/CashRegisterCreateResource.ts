@@ -17,17 +17,17 @@ export class CashRegisterCreateResource extends CashRegisterCreate {
   }
 
   override async run(session: ServerSession): Promise<CashRegisterCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo, user: session.currentUser };
+    const { repo } = caller;
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);
-    const date = data.context.now().slice(0, 10);
-    if ((await data.cashRegisters.count(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date))) > 0) {
+    const date = repo.context.now().slice(0, 10);
+    if ((await repo.cashRegisters.count(new CashRegisterCriteria().unitId().eq(unitId).date().eq(date))) > 0) {
       throw fail(CashRegisterCreate.Errors.AlreadyOpen, 'sales.registerAlreadyOpen');
     }
     const opening = int(body, 'opening', { label: 'opening', min: 0, max: 10_000_000 });
-    const register = await data.cashRegisters.create({ unitId, date, opening, movements: [], closing: null, difference: null });
+    const register = await repo.cashRegisters.create({ unitId, date, opening, movements: [], closing: null, difference: null });
     return this.outcome({ register: await cashRow(caller, register) }, 201);
   }
 }

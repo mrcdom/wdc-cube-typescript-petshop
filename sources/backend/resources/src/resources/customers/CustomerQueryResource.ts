@@ -47,7 +47,7 @@ export class CustomerQueryResource extends CustomerQuery {
   }
 
   override async run(_session: ServerSession): Promise<CustomerQuery.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const query = this.queryParams;
     const situation = queryChoice(query, 'situation', CUSTOMER_SITUATIONS);
     const unitId = queryId(query, 'unit');
@@ -55,7 +55,7 @@ export class CustomerQueryResource extends CustomerQuery {
     const terms = readSortParam(queryText(query, 'sort') ?? null, Object.keys(CUSTOMER_SORT));
     const order = terms.length ? terms : DEFAULT_ORDER;
     const { size, requested } = queryPaging(query);
-    const day = today({ data });
+    const day = today({ repo });
     const criteria = () => {
       const c = new CustomerCriteria().on(day);
       if (unitId !== undefined) c.unitId().eq(unitId);
@@ -66,24 +66,24 @@ export class CustomerQueryResource extends CustomerQuery {
     const situations = async (ids: readonly number[] | undefined): Promise<(c: Customer) => CustomerSituation> => {
       if (situation) return () => situation;
       const active = ids ? new CustomerCriteria().on(day).customerId().in(ids) : criteria();
-      const activeIds = new Set((await data.customers.list(active.situation().eq('active'))).map((c) => c.id));
+      const activeIds = new Set((await repo.customers.list(active.situation().eq('active'))).map((c) => c.id));
       return (c) => (c.balance < 0 ? 'debtor' : activeIds.has(c.id) ? 'active' : 'inactive');
     };
     const pageRows = async (customers: readonly Customer[]) =>
-      customers.length === 0 ? [] : customerRowsWith(data, customers, await situations(customers.map((c) => c.id)));
+      customers.length === 0 ? [] : customerRowsWith(repo, customers, await situations(customers.map((c) => c.id)));
 
     if (!search && order.every((t) => (CUSTOMER_ORDER_FIELDS as readonly string[]).includes(t.field))) {
-      const total = await data.customers.count(criteria());
+      const total = await repo.customers.count(criteria());
       const page = pageWithin(requested, total, size);
-      const customers = total === 0 ? [] : await data.customers.fetch(criteria().withOrderBy(customerOrderBy(order)), page * size, size);
+      const customers = total === 0 ? [] : await repo.customers.fetch(criteria().withOrderBy(customerOrderBy(order)), page * size, size);
       return this.outcome({ page: { items: await pageRows(customers), total, page, size } });
     }
 
-    const customers = (await data.customers.list(criteria())).filter((c) => !search || search(c));
+    const customers = (await repo.customers.list(criteria())).filter((c) => !search || search(c));
     const page = pageWithin(requested, customers.length, size);
     if (order.some((t) => ROW_FIELDS.has(t.field))) {
       // sort by the rows: all of them built (with everyone's situation, if there is no filter)
-      const rows = await customerRowsWith(data, customers, await situations(undefined));
+      const rows = await customerRowsWith(repo, customers, await situations(undefined));
       const sorted = sortBy(rows, order, CUSTOMER_SORT);
       return this.outcome({ page: { items: sorted.slice(page * size, page * size + size), total: sorted.length, page, size } });
     }

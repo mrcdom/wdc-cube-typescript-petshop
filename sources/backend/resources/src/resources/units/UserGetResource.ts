@@ -14,7 +14,7 @@ export class UserGetResource extends UserGet {
   }
 
   override async run(session: ServerSession): Promise<UserGet.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     return this.outcome({ user: await findUser(caller, pathId(this.pathParams['id'])) });
   }
 }

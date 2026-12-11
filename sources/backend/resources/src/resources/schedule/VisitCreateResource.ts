@@ -18,20 +18,20 @@ export class VisitCreateResource extends VisitCreate {
   }
 
   override async run(session: ServerSession): Promise<VisitCreate.Outcome> {
-    const { data } = this.deps;
+    const { repo } = this.deps;
     const user = session.currentUser;
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     if (!user.unitIds.includes(unitId)) throw fail(VisitCreate.Errors.NotYourUnit, 'schedule.notYourUnit');
-    const pet = await data.pets.fetchById(int(body, 'petId', { label: 'pet' }));
+    const pet = await repo.pets.fetchById(int(body, 'petId', { label: 'pet' }));
     if (!pet) throw fail(VisitCreate.Errors.PetMissing, 'schedule.petMissing');
-    const services = await readServices(data, ints(body, 'serviceIds', { label: 'services', min: 1 }));
-    const professional = await data.users.fetchById(int(body, 'professionalId', { label: 'professional' }));
+    const services = await readServices(repo, ints(body, 'serviceIds', { label: 'services', min: 1 }));
+    const professional = await repo.users.fetchById(int(body, 'professionalId', { label: 'professional' }));
     if (!professional) throw fail(VisitCreate.Errors.ProfessionalMissing, 'schedule.professionalMissing');
     const start = isoDate(body, 'start', { label: 'start', time: true });
-    if (absMinutes(start) < absMinutes(data.context.now()) - 15) throw fail(VisitCreate.Errors.Past, 'schedule.past');
-    const end = await checkSlot(data, session.i18n, unitId, services, professional, start);
-    const visit = await data.visits.create({
+    if (absMinutes(start) < absMinutes(repo.context.now()) - 15) throw fail(VisitCreate.Errors.Past, 'schedule.past');
+    const end = await checkSlot(repo, session.i18n, unitId, services, professional, start);
+    const visit = await repo.visits.create({
       unitId,
       petId: pet.id,
       serviceIds: services.map((s) => s.id),
@@ -40,8 +40,8 @@ export class VisitCreateResource extends VisitCreate {
       end,
       status: 'scheduled',
       notes: str(body, 'notes', { label: 'remarks', required: false, max: 500 }) ?? '',
-      events: [{ at: data.context.now(), status: 'scheduled', userId: user.id, note: '' }],
+      events: [{ at: repo.context.now(), status: 'scheduled', userId: user.id, note: '' }],
     });
-    return this.outcome({ visit: await visitRow(data, visit) }, 201);
+    return this.outcome({ visit: await visitRow(repo, visit) }, 201);
   }
 }

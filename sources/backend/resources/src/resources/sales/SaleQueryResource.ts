@@ -15,7 +15,7 @@ export class SaleQueryResource extends SaleQuery {
   }
 
   override async run(session: ServerSession): Promise<SaleQuery.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const ctx = this.queryParams;
     const { rows, sum } = await filteredSales(caller, ctx);
     return this.outcome({ page: { ...queryPage(ctx, rows, SALE_SORT, [{ field: 'at', desc: true }]), sum } });

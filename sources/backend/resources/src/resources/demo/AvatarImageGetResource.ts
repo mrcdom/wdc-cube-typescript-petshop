@@ -15,7 +15,7 @@ export class AvatarImageGetResource extends AvatarImageGet {
   }
 
   override async run(_session: ServerSession): Promise<AvatarImageGet.Outcome> {
-    const user = await this.deps.data.users.fetchById(svgId(this.pathParams['file']));
+    const user = await this.deps.repo.users.fetchById(svgId(this.pathParams['file']));
     if (!user) throw fail(AvatarImageGet.Errors.NotFound, 'notFound.user');
     return this.outcome({ image: svgBinary(avatarSvg(user.initials, user.hue, user.name)) });
   }

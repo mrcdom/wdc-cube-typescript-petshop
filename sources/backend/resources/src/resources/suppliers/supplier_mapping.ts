@@ -11,32 +11,32 @@ import { isValidCnpj, onlyDigits } from 'petshop-backend-domain/util/text';
 import { int, objects, str } from '../../validate';
 import { fail } from '../../rest/resource';
 
-type Data = Pick<Caller, 'data'>;
+type Repo = Pick<Caller, 'repo'>;
 
 /** The supplier row: with the count of products and open purchase orders. */
-export async function supplierRow(caller: Data, supplier: Supplier): Promise<SupplierRow> {
+export async function supplierRow(caller: Repo, supplier: Supplier): Promise<SupplierRow> {
   return {
     ...supplier,
-    productCount: await caller.data.products.count(new ProductCriteria().supplierId().eq(supplier.id)),
-    openOrders: await caller.data.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id).status().ne('received')),
+    productCount: await caller.repo.products.count(new ProductCriteria().supplierId().eq(supplier.id)),
+    openOrders: await caller.repo.purchaseOrders.count(new PurchaseOrderCriteria().supplierId().eq(supplier.id).status().ne('received')),
   };
 }
 
 /** The supplier; otherwise, 404. */
-export async function findSupplier(caller: Data, id: number): Promise<Supplier> {
-  const supplier = await caller.data.suppliers.fetchById(id);
+export async function findSupplier(caller: Repo, id: number): Promise<Supplier> {
+  const supplier = await caller.repo.suppliers.fetchById(id);
   if (!supplier) throw fail(SupplierErrors.NotFound, 'notFound.supplier');
   return supplier;
 }
 
 /** Reads the supplier fields; with `current`, absent ones stay as they are. Valid and unique CNPJ. */
-export async function readSupplier(caller: Data, body: Record<string, unknown>, current?: Supplier): Promise<Omit<Supplier, 'id'>> {
+export async function readSupplier(caller: Repo, body: Record<string, unknown>, current?: Supplier): Promise<Omit<Supplier, 'id'>> {
   const partial = current !== undefined;
   let cnpj = current?.cnpj ?? '';
   if (body['cnpj'] !== undefined || !partial) {
     cnpj = onlyDigits(str(body, 'cnpj', { label: 'cnpj' }));
     if (!isValidCnpj(cnpj)) throw fail(SupplierErrors.CnpjInvalid, 'catalog.cnpjInvalid');
-    if ((await caller.data.suppliers.list(new SupplierCriteria().cnpj().eq(cnpj))).some((s) => s.id !== current?.id))
+    if ((await caller.repo.suppliers.list(new SupplierCriteria().cnpj().eq(cnpj))).some((s) => s.id !== current?.id))
       throw fail(SupplierErrors.CnpjTaken, 'catalog.cnpjTaken');
   }
   const contacts =
@@ -56,10 +56,10 @@ export async function readSupplier(caller: Data, body: Record<string, unknown>, 
 }
 
 /** The order items: existing products of the supplier; without a cost, the product's. */
-export async function readOrderItems(caller: Data, body: Record<string, unknown>, supplierId: number): Promise<PurchaseOrder['items']> {
+export async function readOrderItems(caller: Repo, body: Record<string, unknown>, supplierId: number): Promise<PurchaseOrder['items']> {
   const items: PurchaseOrder['items'] = [];
   for (const o of objects(body, 'items', { label: 'items' })) {
-    const product = await caller.data.products.fetchById(int(o, 'productId', { label: 'product' }));
+    const product = await caller.repo.products.fetchById(int(o, 'productId', { label: 'product' }));
     if (!product) throw fail(SupplierErrors.ProductMissing, 'catalog.productMissing');
     if (product.supplierId !== supplierId) throw fail(SupplierErrors.ProductNotOfSupplier, 'catalog.productNotOfSupplier', { name: product.name });
     items.push({

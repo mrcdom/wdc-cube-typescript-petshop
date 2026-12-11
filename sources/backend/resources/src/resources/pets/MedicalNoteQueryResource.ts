@@ -16,14 +16,14 @@ export class MedicalNoteQueryResource extends MedicalNoteQuery {
   }
 
   override async run(_session: ServerSession): Promise<MedicalNoteQuery.Outcome> {
-    const caller = { data: this.deps.data };
-    const { data } = caller;
+    const caller = { repo: this.deps.repo };
+    const { repo } = caller;
     const pet = await findPet(caller, pathId(this.pathParams['id']));
-    const notes = await data.medicalNotes.list(new MedicalNoteCriteria().petId().eq(pet.id));
+    const notes = await repo.medicalNotes.list(new MedicalNoteCriteria().petId().eq(pet.id));
     return this.outcome({
       notes: await all(
         notes.sort((a, b) => b.date.localeCompare(a.date)),
-        async (n) => ({ ...n, vetName: await userName(data, n.vetId) }),
+        async (n) => ({ ...n, vetName: await userName(repo, n.vetId) }),
       ),
     });
   }

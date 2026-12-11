@@ -25,7 +25,7 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
   }
 
   override async run(session: ServerSession): Promise<SaleReceiptGet.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const html = await receiptHtml(caller, session.i18n, await findSale(caller, pathId(this.pathParams['id'])));
     this.#document = { bytes: html, contentType: HTML };
     return this.outcome({ receipt: { content: new Blob([html], { type: HTML }), contentType: HTML } });
@@ -38,12 +38,12 @@ export class SaleReceiptGetResource extends SaleReceiptGet {
 
 /** The receipt in HTML. */
 async function receiptHtml(caller: Caller, i18n: Translator, sale: Sale): Promise<string> {
-  const { data } = caller;
+  const { repo } = caller;
   const formatMoney = (cents: number) => i18n.money(cents);
-  const unit = (await data.units.fetchById(sale.unitId))!;
-  const row = await saleRow(data, sale);
+  const unit = (await repo.units.fetchById(sale.unitId))!;
+  const row = await saleRow(repo, sale);
   const names: string[] = [];
-  for (const i of sale.items) names.push(await itemName(data, i));
+  for (const i of sale.items) names.push(await itemName(repo, i));
   const lines = sale.items
     .map(
       (i, k) =>

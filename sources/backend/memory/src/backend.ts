@@ -17,7 +17,7 @@ import {
   type DemoState,
   type Locale,
   type PetshopBackend,
-  type PetshopData,
+  type PetshopRepo,
   type SeedData,
   type StockLevelKey,
   stockKey,
@@ -84,7 +84,7 @@ export class MemoryBackend implements PetshopBackend {
     });
   }
 
-  open(context: DataContext): PetshopData {
+  open(context: DataContext): PetshopRepo {
     const { locale } = context;
     let queries = this.#queries.get(locale);
     if (!queries) this.#queries.set(locale, (queries = buildQueries(this.tables, locale)));

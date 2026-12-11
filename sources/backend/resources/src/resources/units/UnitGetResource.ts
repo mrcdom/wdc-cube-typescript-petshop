@@ -14,7 +14,7 @@ export class UnitGetResource extends UnitGet {
   }
 
   override async run(session: ServerSession): Promise<UnitGet.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     return this.outcome({ unit: await findUnit(caller, pathId(this.pathParams['id'])) });
   }
 }

@@ -68,7 +68,7 @@ in-memory storage to `sources/backend/memory`. Today `sources/shared/api/` is a 
 core/          (today sources/backend/domain + sources/backend/resources) — neutral router (route.ts, router.ts, server.ts), http/query/validate, API i18n,
                util, images, seed (deterministic seed), resources (the routes)
   src/data/    context.ts (DataContext: language, today/now, user), criteria.ts (21 XxxCriteria),
-               repositories.ts (21 XxxRepository + common rules), petshop-data.ts (PetshopData, FileStore,
+               repositories.ts (21 XxxRepository + common rules), petshop-repo.ts (PetshopRepo, FileStore,
                PetshopBackend, DemoControl), schema.ts (stored rows, with translation columns), localized.ts
 sources/backend/memory/   petshop-backend-memory (worker.ts and idb-journal.ts today in sources/backend/worker) — tables.ts (MemoryTables + per-language criteria mapping),
                repository.ts (generic MemoryRepository), backend.ts (MemoryBackend: seed + journal, onCommit,
@@ -88,7 +88,7 @@ Decisions made in the base:
   replaces and returns the entity as the context sees it.
 - **Order:** without `orderBy`, the table's (insertion order), same as the previous `all()` — results do not change.
 - **Transaction per request:** in the core's `Server.dispatch`, every route that is not a GET runs in
-  `data.transactions.required(...)`. An error midway (including a validation `HttpError`) undoes what the request
+  `repo.transactions.required(...)`. An error midway (including a validation `HttpError`) undoes what the request
   wrote (before, it stayed written); the commit writes to the journal (`onCommit`) before the response goes out. The
   simulated latency happens outside the serving turn; in the worker, serving runs in `exclusive()`.
 - **Language:** `DataContext.locale` comes from `Accept-Language`; the repositories deliver and write in the language
@@ -102,7 +102,7 @@ Migrated areas: `session`, `units`, `demo`, `files`. Remaining: `customers`, `sc
 `campaigns` (each in `sources/backend/resources/src/resources/<area>.ts`). **All have already migrated** (the `ctx.db`
 adapter was removed); the walkthrough stays as a reference for new areas. Step by step for an area:
 
-1. **Replace `ctx.db` with `ctx.data` in the area's file.** Each collection has its repository
+1. **Replace `ctx.db` with `ctx.repo` in the area's file.** Each collection has its repository
    (`especies` → `species`, `racas` → `breeds`, `tutores` → `customers`, `vacinas` → `vaccines`,
    `prontuario` → `medicalNotes`, `servicos` → `services`, `atendimentos` → `visits`, `categorias` → `categories`,
    `fornecedores` → `suppliers`, `produtos` → `products`, `estoque` → `stock`, `movimentos` → `stockMovements`,
@@ -110,7 +110,7 @@ adapter was removed); the walkthrough stays as a reference for new areas. Step b
    `arquivos` → `fileRecords`, `unidades` → `units`, `usuarios` → `users`, `senhas` → `passwords`). Everything is
    asynchronous: `run` becomes `async run` and the helper functions return `Promise`.
 
-   | Before (`ctx.db`)                             | After (`ctx.data`)                                                                              |
+   | Before (`ctx.db`)                             | After (`ctx.repo`)                                                                              |
    | --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
    | `c('x').get(id)` (`undefined`)                | `await x.fetchById(id)` (`null`)                                                                |
    | `c('x').all()`                                | `await x.list(new XCriteria())`                                                                 |
@@ -120,16 +120,16 @@ adapter was removed); the walkthrough stays as a reference for new areas. Step b
    | `insert('x', fields)`                         | `await x.create(fields)`                                                                        |
    | `put('x', record)` / `patch(...)`             | `await x.save({ ...record, ...fields })`                                                        |
    | `remove('x', id)`                             | `await x.delete(new XCriteria().xId().eq(id))`                                                  |
-   | `ctx.server.now()` / `today()`                | `ctx.data.context.now()` / `today()`                                                            |
+   | `ctx.server.now()` / `today()`                | `ctx.repo.context.now()` / `today()`                                                            |
    | legacy `unitOf` / `assertUnit`                | `await unitOf(ctx)` / `await assertUnit(ctx, id)`                                               |
-   | `ctx.server.journal.putBlob/getBlob`          | `ctx.data.files.put/get`                                                                        |
+   | `ctx.server.journal.putBlob/getBlob`          | `ctx.repo.files.put/get`                                                                        |
 
 2. **Missing criterion:** add the method in `sources/backend/domain/src/data/criteria.ts` (in the entity's class) and
    the mapping in `sources/backend/memory/src/tables.ts` (`addCriterion(name, column)`; translatable text with
    `t('field')`; list with `anyItem`). A criterion that is set but has no mapping is refused (error), never ignored.
 3. **Common helpers: use `resources/shared-data.ts`** (`customerRow`, `petRow`, `visitRow`, `saleRow`, `productRow`,
-   `categoryPath`, `userName`, `lastActivity`, `memo`...): they take `ctx.data` and return `Promise`
-   (`await customerRow(ctx.data, c, today)`). `memo(data, key, [data.visits, ...], async () => ...)` caches by version
+   `categoryPath`, `userName`, `lastActivity`, `memo`...): they take `ctx.repo` and return `Promise`
+   (`await customerRow(ctx.repo, c, today)`). `memo(repo, key, [repo.visits, ...], async () => ...)` caches by version
    only if all the given repositories offer `version()` (the memory does; SQL does not, and then it always
    recomputes); list in `deps` every collection the computation reads. `memo` stores the promise: simultaneous calls
    (`Promise.all` of rows) share the same computation.
@@ -157,18 +157,18 @@ run(ctx) {
 async run(ctx) {
   const user = await getUser(ctx);
   if (user.id === ctx.user.id) throw conflict('units.deleteSelf');
-  const now = absMinutes(ctx.data.context.now());
-  const visits = await ctx.data.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelado'));
+  const now = absMinutes(ctx.repo.context.now());
+  const visits = await ctx.repo.visits.list(new VisitCriteria().professionalId().eq(user.id).status().ne('cancelado'));
   if (visits.some((v) => absMinutes(v.start) > now)) throw conflict('units.userHasVisits');
-  await ctx.data.users.delete(new UserCriteria().userId().eq(user.id));
-  await ctx.data.passwords.delete(new PasswordCriteria().userId().eq(user.id));
+  await ctx.repo.users.delete(new UserCriteria().userId().eq(user.id));
+  await ctx.repo.passwords.delete(new PasswordCriteria().userId().eq(user.id));
   return undefined;
 },
 ```
 
 And `POST /usuarios`: `ctx.db.c('usuarios').all().some((u) => u.login === login)` became
-`(await ctx.data.users.count(new UserCriteria().login().eq(login))) > 0`, and `ctx.db.insert('usuarios', {...})` became
-`await ctx.data.users.create({...})`.
+`(await ctx.repo.users.count(new UserCriteria().login().eq(login))) > 0`, and `ctx.db.insert('usuarios', {...})` became
+`await ctx.repo.users.create({...})`.
 
 ## Status of phase 2 (data-sql)
 
@@ -204,7 +204,7 @@ sources/backend/nest/  petshop-backend-nest
   src/create-app.ts                 createPetshopApp({ pool, ... }): SqlBackend + core Server + AppModule
   src/main.ts / seed.ts             startup (pg.Pool from DATABASE_URL, waits for the database, migrates/seeds) / seed again
   src/app.module.ts                 global providers, middleware, guard, interceptors and filter; areas in order
-  src/request-context.ts            AsyncLocalStorage: language, clock, user → DataContext → PetshopData
+  src/request-context.ts            AsyncLocalStorage: language, clock, user → DataContext → PetshopRepo
   src/request-context.middleware.ts opens the context and reads the body (Nest's parser is turned off)
   src/session.guard.ts              token `Bearer demo.<id>.<x>`, profiles (the action's in `@Action`, or `@Public`/`@Profiles`)
   src/interceptors.ts               Outcome's Response → Express; simulated latency/failure; `required` transaction
@@ -228,7 +228,7 @@ Decisions:
   extracting the services of every area at once would mean rewriting the core's ~100 routes (≈3 thousand lines) in a
   phase that is about infrastructure. It ended up like this:
   - `sources/backend/resources/src/services/` — functions `(caller: Caller, id: number, body: Body) → Promise<ContractType>`
-    with the validation and the rules; `Caller = { data, user }` (the neutral router's `Ctx` also works). Done:
+    with the validation and the rules; `Caller = { repo, user }` (the neutral router's `Ctx` also works). Done:
     **session** (`sessionService`) and **units/users** (`unitService`, with the profiles in `UNIT_PROFILES`). The
     neutral router of these areas became transport only (`resources/session.ts`, `resources/units.ts`), and Nest has
     its own controllers that call the same functions.
@@ -248,7 +248,7 @@ Decisions:
   with the user when the guard authenticates.
 - **Body:** Nest's parser is turned off; the middleware reads the whole body and tries JSON without looking at the
   `Content-Type` (the neutral router's rule). Only those that require an object reject malformed JSON.
-- **Transaction:** an interceptor; every request that is not a GET runs in `data.transactions.required` (the
+- **Transaction:** an interceptor; every request that is not a GET runs in `repo.transactions.required` (the
   framework's `TransactionServiceImpl`). The core's `Response` is only written to Express after the commit.
 - **Demo simulation** turned off by default on the server (`SERVER_DEMO_CONFIG`, only on the first load; the
   configuration stored in the database prevails).

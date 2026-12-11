@@ -18,7 +18,7 @@ export class StockMovementCreateResource extends StockMovementCreate {
   }
 
   override async run(session: ServerSession): Promise<StockMovementCreate.Outcome> {
-    const caller = { data: this.deps.data, user: session.currentUser };
+    const caller = { repo: this.deps.repo, user: session.currentUser };
     const body = objectBody(this.body);
     const unitId = int(body, 'unitId', { label: 'unit' });
     await assertUnit(caller, unitId);

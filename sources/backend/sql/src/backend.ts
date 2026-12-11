@@ -20,7 +20,7 @@ import {
   type DemoState,
   type FileStore,
   type PetshopBackend,
-  type PetshopData,
+  type PetshopRepo,
   type StoredBlob,
 } from 'petshop-backend-domain';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
@@ -89,7 +89,7 @@ export class SqlBackend implements PetshopBackend {
     return work();
   }
 
-  open(context: DataContext): PetshopData {
+  open(context: DataContext): PetshopRepo {
     const { locale } = context;
     const executor = this.executor;
     return {

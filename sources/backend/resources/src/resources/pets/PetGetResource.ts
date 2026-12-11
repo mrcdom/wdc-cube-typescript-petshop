@@ -15,7 +15,7 @@ export class PetGetResource extends PetGet {
   }
 
   override async run(_session: ServerSession): Promise<PetGet.Outcome> {
-    const caller = { data: this.deps.data };
-    return this.outcome({ pet: await petRow(caller.data, await findPet(caller, pathId(this.pathParams['id']))) });
+    const caller = { repo: this.deps.repo };
+    return this.outcome({ pet: await petRow(caller.repo, await findPet(caller, pathId(this.pathParams['id']))) });
   }
 }

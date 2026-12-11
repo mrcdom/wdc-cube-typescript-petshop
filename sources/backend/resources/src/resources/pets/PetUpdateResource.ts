@@ -15,9 +15,9 @@ export class PetUpdateResource extends PetUpdate {
   }
 
   override async run(_session: ServerSession): Promise<PetUpdate.Outcome> {
-    const caller = { data: this.deps.data };
+    const caller = { repo: this.deps.repo };
     const current = await findPet(caller, pathId(this.pathParams['id']));
     const fields = await readPet(caller, objectBody(this.body), current);
-    return this.outcome({ pet: await petRow(caller.data, await caller.data.pets.save({ ...current, ...fields })) });
+    return this.outcome({ pet: await petRow(caller.repo, await caller.repo.pets.save({ ...current, ...fields })) });
   }
 }
