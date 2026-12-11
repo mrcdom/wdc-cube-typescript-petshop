@@ -17,10 +17,9 @@ const PV = ProjectionValues.INSTANCE;
  *   pages it for the services that must scan a collection.
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
- * - Without `orderBy`, by key.
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - Without `orderBy`, by key; `PurchaseOrderOrderBy.MOST_RECENT_FIRST`: by `createdAt` descending.
+ * - The items are an owned list (`purchase_order_items`): `insert` writes them; `update` rewrites them when projected
+ *   and changed. `delete` requires a criterion (refuses to delete every order) and takes the items along.
  */
 export interface PurchaseOrderRepository extends Repository<PurchaseOrder, PurchaseOrderCriteria, number> {}
 
@@ -28,7 +27,7 @@ export interface PurchaseOrderRepository extends Repository<PurchaseOrder, Purch
 export const PurchaseOrderRepository = {
   /** The scalar fields and the foreign keys. */
   newProjection(): PurchaseOrder {
-    return { id: PV.i64, supplier: { id: PV.i64 }, unit: { id: PV.i64 }, status: 'draft', items: [], createdAt: PV.str };
+    return { id: PV.i64, supplier: { id: PV.i64 }, unit: { id: PV.i64 }, status: 'draft', createdAt: PV.str };
   },
 
   /** By key, with the projection (`null`: `newProjection()`); `null` when there is no row. */

@@ -9,11 +9,9 @@ import type {
   CashRegister as CashRegisterRecord,
   Category as CategoryRecord,
   Product as ProductRecord,
-  PurchaseOrder as PurchaseOrderRecord,
   Sale as SaleRecord,
   StockLevel as StockLevelRecord,
   StockMovement as StockMovementRecord,
-  Supplier as SupplierRecord,
 } from 'petshop-shared-api';
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from './locale';
@@ -32,15 +30,15 @@ import type { UserRepository } from './user/user_repository';
 import type { CampaignRepository } from './campaign/campaign_repository';
 import type { ServiceRepository } from './service/service_repository';
 import type { VisitRepository } from './visit/visit_repository';
+import type { SupplierRepository } from './supplier/supplier_repository';
+import type { PurchaseOrderRepository } from './purchase_order/purchase_order_repository';
 import type { CashRegisterCriteria } from './cash_register/cash_register_criteria';
 import type { CategoryCriteria } from './category/category_criteria';
 import type { ProductCriteria } from './product/product_criteria';
-import type { PurchaseOrderCriteria } from './purchase_order/purchase_order_criteria';
 import type { SaleCriteria } from './sale/sale_criteria';
 import type { StockLevelCriteria } from './stock_level/stock_level_criteria';
 import type { StockLevelKey } from './stock_level/stock_level_key';
 import type { StockMovementCriteria } from './stock_movement/stock_movement_criteria';
-import type { SupplierCriteria } from './supplier/supplier_criteria';
 import type { CollectionName } from './schema';
 
 /** Content of an uploaded file. */
@@ -79,14 +77,14 @@ export interface PetshopRepo {
   readonly campaigns: CampaignRepository;
   readonly services: ServiceRepository;
   readonly visits: VisitRepository;
+  readonly suppliers: SupplierRepository;
+  readonly purchaseOrders: PurchaseOrderRepository;
 
   // TEMPORARY: subject not converted yet (the generic repository over the API types; phase 2 converts each one)
   readonly categories: SequencedRepository<CategoryRecord, CategoryCriteria>;
-  readonly suppliers: SequencedRepository<SupplierRecord, SupplierCriteria>;
   readonly products: SequencedRepository<ProductRecord, ProductCriteria>;
   readonly stock: PetshopRepository<StockLevelRecord, StockLevelCriteria, StockLevelKey>;
   readonly stockMovements: SequencedRepository<StockMovementRecord, StockMovementCriteria>;
-  readonly purchaseOrders: SequencedRepository<PurchaseOrderRecord, PurchaseOrderCriteria>;
   readonly sales: SequencedRepository<SaleRecord, SaleCriteria>;
   readonly cashRegisters: SequencedRepository<CashRegisterRecord, CashRegisterCriteria>;
 

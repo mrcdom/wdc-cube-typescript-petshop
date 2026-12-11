@@ -10,8 +10,8 @@ import { Rng } from './rng';
 /** The demo's fixed seed. */
 export const SEED = 'patas-e-cia';
 
-/** Generation version: when the shape of the data changes, the number changes (the old journal is discarded). 5: lists in child tables. */
-export const SEED_VERSION = 5;
+/** Generation version: when the shape of the data changes, the number changes (the old journal is discarded). 5: lists in child tables; 6: supplier contacts and purchase order items in child tables. */
+export const SEED_VERSION = 6;
 
 /** Generation context. */
 export interface SeedContext {

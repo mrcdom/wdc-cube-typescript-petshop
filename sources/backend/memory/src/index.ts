@@ -33,3 +33,8 @@ export { ServiceRepositoryImpl } from './service/service_repository_impl';
 export { VisitRepositoryImpl } from './visit/visit_repository_impl';
 export { VisitServiceMapping } from './visit/visit_service_mapping';
 export { VisitEventMapping } from './visit/visit_event_mapping';
+export { SupplierRepositoryImpl } from './supplier/supplier_repository_impl';
+export { SupplierContactMapping } from './supplier/supplier_contact_mapping';
+export { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_repository_impl';
+export { PurchaseOrderItemMapping } from './purchase_order/purchase_order_item_mapping';
+export { ProductMapping } from './product/product_mapping';

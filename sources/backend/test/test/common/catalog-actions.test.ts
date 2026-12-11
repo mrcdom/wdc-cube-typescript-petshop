@@ -279,4 +279,27 @@ describe('suppliers via actions', () => {
     const missing = await failureOf(new PurchaseOrderUpdate().supplier(other.id).order(created.order.id).status('received').run(ana));
     expect(missing.reason).toBe('suppliers.order_not_found');
   });
+
+  it('purchase orders: an item whose product was deleted keeps its product id, without name and SKU', async () => {
+    const ana = await signIn();
+    const { categories } = await new CategoryQuery().run(ana);
+    const leaf = categories.find((c) => !categories.some((x) => x.parentId === c.id))!;
+    const { product } = await new ProductCreate().fields({ name: 'Short-lived', categoryId: leaf.id, supplierId: 1, price: 1000, cost: 600 }).run(ana);
+    const { page } = await new ProductQuery().supplier(1).size(25).run(ana);
+    const kept = page.items.find((p) => p.id !== product.id && p.active)!;
+    const { order } = await new PurchaseOrderCreate()
+      .supplier(1)
+      .unitId(1)
+      .items([
+        { productId: product.id, quantity: 2, cost: 100 },
+        { productId: kept.id, quantity: 1, cost: 50 },
+      ])
+      .run(ana);
+    expect(await new ProductDelete().id(product.id).run(ana)).toMatchObject({ status: 204, deactivated: false });
+    const { orders } = await new PurchaseOrderQuery().supplier(1).run(ana);
+    expect(orders.find((o) => o.id === order.id)!.items).toEqual([
+      { productId: product.id, quantity: 2, cost: 100, productName: '', sku: '' },
+      { productId: kept.id, quantity: 1, cost: 50, productName: kept.name, sku: kept.sku },
+    ]);
+  });
 });

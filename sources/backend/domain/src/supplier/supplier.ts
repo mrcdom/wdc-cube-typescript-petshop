@@ -2,6 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Product } from '../product/product';
+import type { PurchaseOrder } from '../purchase_order/purchase_order';
+import type { SupplierContact } from './supplier_contact';
 
 /**
  * A supplier.
@@ -13,9 +15,17 @@ import type { Product } from '../product/product';
 export class Supplier {
   declare id?: number;
   declare name?: string;
+  /** Digits only. */
   declare cnpj?: string;
-  /** A JSON value. */
-  declare contacts?: { name: string; phone: string; email: string }[];
+  /** Contacts, in order (child table `supplier_contacts`). */
+  declare contacts?: SupplierContact[];
   declare leadDays?: number;
+  /** The products it supplies (`products.supplier_id`). */
   declare products?: Product[];
+  /** Its purchase orders (`purchase_orders.supplier_id`). */
+  declare orders?: PurchaseOrder[];
+  /** Derived, read-only: how many products it supplies. */
+  declare productCount?: number;
+  /** Derived, read-only: how many of its purchase orders are not received yet. */
+  declare openOrderCount?: number;
 }

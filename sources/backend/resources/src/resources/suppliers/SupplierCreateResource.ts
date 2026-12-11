@@ -6,6 +6,7 @@
 import { SupplierCreate } from 'petshop-shared-api';
 import { objectBody, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
+import { supplierBeanOf } from '../shared-data';
 import { readSupplier, supplierRow } from './supplier_mapping';
 
 export class SupplierCreateResource extends SupplierCreate {
@@ -15,6 +16,8 @@ export class SupplierCreateResource extends SupplierCreate {
 
   override async run(_session: ServerSession): Promise<SupplierCreate.Outcome> {
     const fields = await readSupplier(this.deps, objectBody(this.body));
-    return this.outcome({ supplier: await supplierRow(this.deps, await this.deps.repo.suppliers.create(fields)) }, 201);
+    const supplier = supplierBeanOf(fields);
+    await this.deps.repo.suppliers.insert(supplier);
+    return this.outcome({ supplier: await supplierRow(this.deps, supplier.id!) }, 201);
   }
 }

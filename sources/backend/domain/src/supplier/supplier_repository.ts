@@ -18,9 +18,10 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - `productCount` and `openOrderCount` are derived (read-only): asked in a projection, ignored on write.
+ * - The contacts are an owned list (`supplier_contacts`): `insert` writes them; `update` rewrites them when projected
+ *   and changed. `delete` requires a criterion (refuses to delete every supplier) and takes the contacts along; the
+ *   caller checks the rest (products, purchase orders) before.
  */
 export interface SupplierRepository extends Repository<Supplier, SupplierCriteria, number> {}
 
@@ -28,7 +29,7 @@ export interface SupplierRepository extends Repository<Supplier, SupplierCriteri
 export const SupplierRepository = {
   /** The scalar fields and the foreign keys. */
   newProjection(): Supplier {
-    return { id: PV.i64, name: PV.str, cnpj: PV.str, contacts: [], leadDays: PV.i32 };
+    return { id: PV.i64, name: PV.str, cnpj: PV.str, leadDays: PV.i32 };
   },
 
   /** By key, with the projection (`null`: `newProjection()`); `null` when there is no row. */
