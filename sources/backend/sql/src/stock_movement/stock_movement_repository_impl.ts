@@ -3,7 +3,7 @@
  *
  * The stock movements over SQL: the product is not a foreign key (it may be deleted); no owned child table.
  */
-import { StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
+import { STOCK_MOVEMENT_KINDS, StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import {
   CriterionTranslator,
@@ -26,7 +26,6 @@ import { EN_STOCK_MOVEMENT, SQ_STOCK_MOVEMENT, type EnStockMovement } from './en
 const changed = Repository.changed;
 const { isoMinute } = SqlRepositoryBase;
 
-type Kind = NonNullable<StockMovement['kind']>;
 
 export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement, StockMovementCriteria, number> implements StockMovementRepository {
   // prettier-ignore
@@ -36,7 +35,7 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
     .setTableFactory((alias) => EN_STOCK_MOVEMENT.as(alias))
     .setOrdering((t, criteria, ctx) => StockMovementRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',       (t) => t.ID)
-    .addStr('kind',     (b) => b.kind, (b, v) => (b.kind = v as Kind), (t) => t.KIND)
+    .addEnm('kind',     STOCK_MOVEMENT_KINDS, (t) => t.KIND)
     .addI32('quantity', (t) => t.QUANTITY)
     .addStr('at',       (t) => isoMinute(t.AT))
     .lazy((qb) => qb

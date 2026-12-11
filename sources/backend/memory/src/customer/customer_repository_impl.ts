@@ -47,10 +47,10 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
     .addI32('petCount',  (r, ctx) => petCountOf(r, ctx))
     .addEnm('situation', CUSTOMER_SITUATION_VALUES, (r, ctx) => situationIn(ctx.ambient.db, ctx.ambient.day)(r))
     .lazy((qb) => qb
-      .addBeanField    ('unit',       UnitRepositoryImpl,     { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField    ('referredBy', CustomerRepositoryImpl, { parent: (r) => r.referredBy, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.referredBy))
-      .addBeanListField('phones',     CustomerPhoneMapping,   { parent: (r) => r.id, child: (r) => r['customerId'] })
-      .addBeanListField('pets',       PetRepositoryImpl,      { parent: (r) => r.id, child: (r) => r.customerId }))
+      .addBeanField    ('unit',       UnitRepositoryImpl,     { parent: (r) => r.unitId,     child: (r) => r.id            }, (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('referredBy', CustomerRepositoryImpl, { parent: (r) => r.referredBy, child: (r) => r.id            }, (k) => k.addI64('id', (r) => r.referredBy))
+      .addBeanListField('phones',     CustomerPhoneMapping,   { parent: (r) => r.id,         child: (r) => r['customerId'] })
+      .addBeanListField('pets',       PetRepositoryImpl,      { parent: (r) => r.id,         child: (r) => r.customerId    }))
     .lazy((qb) => CustomerRepositoryImpl.applyConditions(qb))
     .build();
 

@@ -36,7 +36,7 @@ export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, S
     .addStr('expires',  (r) => r.expires as string)
     .lazy((qb) => qb
       .addBeanField('product', ProductRepositoryImpl, { parent: (r) => r.productId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.productId))
-      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.unitId)))
+      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId,    child: (r) => r.id }, (k) => k.addI64('id', (r) => r.unitId)))
     .lazy((qb) => StockLevelRepositoryImpl.applyConditions(qb))
     .build();
 

@@ -23,7 +23,7 @@ export class VisitEventMapping {
     .addStr('note',     (r, ctx) => MemoryRepositoryBase.translated(r, 'note', ctx))
     .lazy((qb) => qb
       .addBeanField('visit', VisitRepositoryImpl, { parent: (r) => r['visitId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['visitId'] as number))
-      .addBeanField('user',  UserRepositoryImpl,  { parent: (r) => r['userId'], child: (r) => r.id },  (k) => k.addI64('id', (r) => r['userId'] as number)))
+      .addBeanField('user',  UserRepositoryImpl,  { parent: (r) => r['userId'],  child: (r) => r.id }, (k) => k.addI64('id', (r) => r['userId'] as number)))
     .build();
 
   /** The list order. */

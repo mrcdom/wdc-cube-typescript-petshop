@@ -3,7 +3,7 @@
  *
  * The users in memory, with their units (child table `user_units`, in cascade).
  */
-import { User, UserCriteria, UserRepository, type ChildRow, type UserUnit } from 'petshop-backend-domain';
+import { User, USER_PROFILES, UserCriteria, UserRepository, type ChildRow, type UserUnit } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
@@ -31,7 +31,7 @@ export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria,
     .addI64('id',       (r) => r.id)
     .addStr('name',     (r) => r.name)
     .addStr('login',    (r) => r.login)
-    .addStr('profile',  (b) => b.profile, (b, v) => (b.profile = v as NonNullable<User['profile']>), (r) => r.profile)
+    .addEnm('profile',  USER_PROFILES, (r) => r.profile)
     .addStr('initials', (r) => r.initials)
     .addI32('hue',      (r) => r.hue)
     .lazy((qb) => qb

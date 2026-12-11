@@ -3,7 +3,7 @@
  *
  * The users over SQL, with their units (child table `user_units`, in cascade).
  */
-import { User, UserCriteria, UserRepository, type UserUnit } from 'petshop-backend-domain';
+import { User, USER_PROFILES, UserCriteria, UserRepository, type UserUnit } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import { CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, nextval, noCondition, select, selectOne, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
@@ -27,7 +27,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     .addI64('id',       (t) => t.ID)
     .addStr('name',     (t) => t.NAME)
     .addStr('login',    (t) => t.LOGIN)
-    .addStr('profile',  (b) => b.profile, (b, v) => (b.profile = v as NonNullable<User['profile']>), (t) => t.PROFILE)
+    .addEnm('profile',  USER_PROFILES, (t) => t.PROFILE)
     .addStr('initials', (t) => t.INITIALS)
     .addI32('hue',      (t) => t.HUE)
     .lazy((qb) => qb

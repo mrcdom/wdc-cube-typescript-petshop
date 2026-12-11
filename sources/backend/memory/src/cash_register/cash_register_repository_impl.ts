@@ -40,9 +40,9 @@ export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegiste
     .addI32('closing',    (r) => r.closing)
     .addI32('difference', (r) => r.difference)
     .lazy((qb) => qb
-      .addBeanField    ('unit',      UnitRepositoryImpl,  { parent: (r) => r.unitId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanListField('movements', CashMovementMapping, { parent: (r) => r.id, child: (r) => r['cashRegisterId'] })
-      .addBeanListField('sales',     SaleRepositoryImpl,  { parent: (r) => r.id, child: (r) => r.cashId }))
+      .addBeanField    ('unit',      UnitRepositoryImpl,  { parent: (r) => r.unitId, child: (r) => r.id                }, (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanListField('movements', CashMovementMapping, { parent: (r) => r.id,     child: (r) => r['cashRegisterId'] })
+      .addBeanListField('sales',     SaleRepositoryImpl,  { parent: (r) => r.id,     child: (r) => r.cashId            }))
     .lazy((qb) => CashRegisterRepositoryImpl.applyConditions(qb))
     .build();
 

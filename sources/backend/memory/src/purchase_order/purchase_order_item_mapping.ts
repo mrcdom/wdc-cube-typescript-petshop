@@ -19,7 +19,7 @@ export class PurchaseOrderItemMapping {
     .addI32('quantity', (r) => r['quantity'] as number)
     .addI32('cost',     (r) => r['cost'] as number)
     .lazy((qb) => qb
-      .addBeanField('order',   PurchaseOrderRepositoryImpl, { parent: (r) => r['orderId'], child: (r) => r.id },   (k) => k.addI64('id', (r) => r['orderId'] as number))
+      .addBeanField('order',   PurchaseOrderRepositoryImpl, { parent: (r) => r['orderId'],   child: (r) => r.id }, (k) => k.addI64('id', (r) => r['orderId'] as number))
       .addBeanField('product', ProductRepositoryImpl,       { parent: (r) => r['productId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['productId'] as number)))
     .build();
 

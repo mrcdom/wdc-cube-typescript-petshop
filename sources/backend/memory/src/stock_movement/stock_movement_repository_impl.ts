@@ -3,7 +3,7 @@
  *
  * The stock movements in memory: the product is not a foreign key (it may be deleted); no owned child table.
  */
-import { StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
+import { STOCK_MOVEMENT_KINDS, StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-framework-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
@@ -13,7 +13,6 @@ import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 
 type MovementRow = StoredRow<'stock_movements'>;
-type Kind = NonNullable<StockMovement['kind']>;
 const changed = Repository.changed;
 
 export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovement, StockMovementCriteria, number> implements StockMovementRepository {
@@ -23,13 +22,13 @@ export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovem
     .setTable((ctx) => ctx.ambient.db.tables.stock_movements)
     .setOrdering((criteria) => StockMovementRepositoryImpl.orderingOf(criteria))
     .addI64('id',       (r) => r.id)
-    .addStr('kind',     (b) => b.kind, (b, v) => (b.kind = v as Kind), (r) => r.kind)
+    .addEnm('kind',     STOCK_MOVEMENT_KINDS, (r) => r.kind)
     .addI32('quantity', (r) => r.quantity)
     .addStr('at',       (r) => r.at)
     .lazy((qb) => qb
       .addBeanField('product', ProductRepositoryImpl, { parent: (r) => r.productId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.productId))
-      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField('user',    UserRepositoryImpl,    { parent: (r) => r.userId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.userId)))
+      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId,    child: (r) => r.id }, (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField('user',    UserRepositoryImpl,    { parent: (r) => r.userId,    child: (r) => r.id }, (k) => k.addI64('id', (r) => r.userId)))
     .lazy((qb) => StockMovementRepositoryImpl.applyConditions(qb))
     .build();
 

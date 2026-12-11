@@ -16,3 +16,5 @@ export const CATEGORY_RELATION_KINDS = ['is_a', 'compatible_with'] as const;
 export const PURCHASE_ORDER_STATUSES = ['draft', 'sent', 'received'] as const;
 export const CAMPAIGN_STATUS_VALUES = ['draft', 'scheduled', 'sent'] as const;
 export const CUSTOMER_SITUATION_VALUES = ['active', 'inactive', 'debtor'] as const;
+export const STOCK_MOVEMENT_KINDS = ['in', 'out', 'adjustment'] as const;
+export const USER_PROFILES = ['manager', 'receptionist', 'veterinarian', 'groomer', 'cashier'] as const;

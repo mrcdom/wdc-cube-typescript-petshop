@@ -74,12 +74,12 @@ export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria,
     // derived, read-only: the sum of the items' quantities
     .addI32('itemCount', (r, ctx) => itemCountOf(r, ctx))
     .lazy((qb) => qb
-      .addBeanField    ('unit',         UnitRepositoryImpl,         { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
-      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl, { parent: (r) => r.cashId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.cashId))
-      .addBeanField    ('seller',       UserRepositoryImpl,         { parent: (r) => r.sellerId, child: (r) => r.id },   (k) => k.addI64('id', (r) => r.sellerId))
-      .addBeanField    ('customer',     CustomerRepositoryImpl,     { parent: (r) => r.customerId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.customerId))
-      .addBeanListField('items',        SaleItemMapping,            { parent: (r) => r.id, child: (r) => r['saleId'] })
-      .addBeanListField('payments',     SalePaymentMapping,         { parent: (r) => r.id, child: (r) => r['saleId'] }))
+      .addBeanField    ('unit',         UnitRepositoryImpl,         { parent: (r) => r.unitId,     child: (r) => r.id        }, (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl, { parent: (r) => r.cashId,     child: (r) => r.id        }, (k) => k.addI64('id', (r) => r.cashId))
+      .addBeanField    ('seller',       UserRepositoryImpl,         { parent: (r) => r.sellerId,   child: (r) => r.id        }, (k) => k.addI64('id', (r) => r.sellerId))
+      .addBeanField    ('customer',     CustomerRepositoryImpl,     { parent: (r) => r.customerId, child: (r) => r.id        }, (k) => k.addI64('id', (r) => r.customerId))
+      .addBeanListField('items',        SaleItemMapping,            { parent: (r) => r.id,         child: (r) => r['saleId'] })
+      .addBeanListField('payments',     SalePaymentMapping,         { parent: (r) => r.id,         child: (r) => r['saleId'] }))
     .lazy((qb) => SaleRepositoryImpl.applyConditions(qb))
     .build();
 

@@ -23,7 +23,7 @@ export class SaleItemMapping {
     .addI32('price',    (r) => r['price'] as number)
     .addI32('discount', (r) => r['discount'] as number)
     .lazy((qb) => qb
-      .addBeanField('sale',    SaleRepositoryImpl,    { parent: (r) => r['saleId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['saleId'] as number))
+      .addBeanField('sale',    SaleRepositoryImpl,    { parent: (r) => r['saleId'],                                   child: (r) => r.id }, (k) => k.addI64('id', (r) => r['saleId'] as number))
       // the item's product or service, by kind (no key shortcut: `refId` is the key only for the item's kind)
       .addBeanField('product', ProductRepositoryImpl, { parent: (r) => (r['kind'] === 'product' ? r['refId'] : null), child: (r) => r.id })
       .addBeanField('service', ServiceRepositoryImpl, { parent: (r) => (r['kind'] === 'service' ? r['refId'] : null), child: (r) => r.id }))
