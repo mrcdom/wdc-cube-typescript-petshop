@@ -296,3 +296,24 @@ return this.outcome({ customer });
 | sales and cash | `Sale` (`SaleItem`, `SalePayment`), `CashRegister` (`CashMovement`)                               |
 | campaigns      | `Campaign` (`CampaignRecipient`)                                                                  |
 | reports        | no entity of their own: read through the projections of the others (`report_table.ts`, dashboard) |
+
+### Stock: done
+
+- `StockLevelRepositoryImpl` (key product × unit; relations `level.product`, `level.unit`) and
+  `StockMovementRepositoryImpl` (relations `movement.product`, `movement.unit`, `movement.user`;
+  `StockMovementOrderBy.MOST_RECENT_FIRST`), both backends; no owned child table. The product, its category and supplier
+  are read through TEMPORARY mappings (`ProductMapping`, `CategoryMapping`, `SupplierMapping`, like `UserMapping`), to
+  be replaced by the catalog's and suppliers' `XxxRepositoryImpl.QUERY`.
+- Criteria beyond the columns: `alert()` (derived: out of stock or below the minimum), `expires()`, `categoryId()` (the
+  product's): `/stock?alert=1`, `/stock?category=` and the dashboard's alerts (two `count`s) filter in the database.
+- `StockLevelRepository.totalsByProduct(criteria)`: the documented internal read (one aggregate, no `RowCap`) of the
+  catalog's rows and the stock value report; paging 5000 levels of a unit took 2.5 times one query on PGlite.
+- The fetch of the levels is cut over the composite key (`(product_id, unit_id) IN (keys)`), as `slice` does over one.
+- `memo` accepts any repository and uses `version()` when the implementation offers it (the in-memory levels do).
+- Measurements (Nest + PGlite, median of 15, before → after, alternated runs on the same machine): `/stock?unit=1`
+  73–78 → 64 ms; `?alert=1` 67–73 → 10–11 ms; `?category=1` 70–78 → 36–38 ms; `/stock/movements?unit=1` 3.0–3.5 →
+  2.2 ms; `/products?unit=1` 80–85 → 75 ms; `/products/7` 2.5 → 1.9 ms; `/dashboard` 187–192 → 118–119 ms;
+  `/reports/stock-value` 121 → 65 ms. The names of the category and supplier stay out of the stock row's projection
+  (they come from the short lists): as nested beans they cost a subselect per row, 97 ms instead of 58 ms for 5000 rows.
+- Framework gaps: `Select` has no `GROUP BY` (appended by a small `Statement`); no slice over a composite key; a nested
+  bean costs a correlated subselect per row even for a 60-row table.
