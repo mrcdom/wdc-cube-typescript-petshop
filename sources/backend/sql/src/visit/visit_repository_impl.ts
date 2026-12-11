@@ -14,7 +14,8 @@ import { VISIT_STATUS_VALUES, Visit,
   type VisitService,
   type VisitServiceLines, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, diffChildren, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { count, CriterionTranslator, deleteFrom, diffChildren, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, sql, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PET } from '../pet/en_pet';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
@@ -45,6 +46,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     .setAlias('v')
     .setBeanFactory(() => new Visit())
     .setTableFactory((alias) => EN_VISIT.as(alias))
+    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => VisitRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',     (t) => t.ID)
     .addStr('start',  (t) => isoMinute(t.START))
@@ -104,25 +106,21 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
 
   // :: Aggregates (the reports)
 
+  /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
   async countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
-    const rows = await VisitRepositoryImpl.QUERY.aggregate(
-      {
-        groupBy: {
-          day: { over: (t) => isoDate(t.START), kind: 'str' },
-          firstServiceId: {
-            over: (t) => sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`,
-            kind: 'i64',
-          },
-        },
-        measures: { count: Measure.count() },
-        where: (t, q, ctx) => q.where(VisitRepositoryImpl.conditions(t, criteria, ctx)),
-      },
-      this.options(),
-    );
+    const t = EN_VISIT.as('v');
+    const day = isoDate(t.START);
+    const firstService = sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`;
+    const rows = await select(day.as('day'), firstService.as('first_service_id'), count().as('count'))
+      .from(t)
+      .where(VisitRepositoryImpl.conditions(t, criteria, this.queryContext()))
+      .groupBy(inline('1'), inline('2'))
+      .orderBy(inline('1').asc(), inline('2').asc())
+      .fetch(this.executor);
     return rows.map((row) => ({
-      day: String(row.day),
-      firstServiceId: row.firstServiceId == null ? null : Number(row.firstServiceId),
-      count: Number(row.count),
+      day: String(row['day']),
+      firstServiceId: row['first_service_id'] == null ? null : Number(row['first_service_id']),
+      count: Number(row['count']),
     }));
   }
 

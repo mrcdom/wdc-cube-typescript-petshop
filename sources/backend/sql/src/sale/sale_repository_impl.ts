@@ -13,7 +13,8 @@ import { SALE_STATUSES, Sale,
   type SalePaymentTotals,
   type SaleProductTotals, } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, exists, inline, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { count, CriterionTranslator, deleteFrom, exists, insertInto, JsonQueryBuilder, Measure, nextval, noCondition, select, selectOne, sql, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
@@ -28,8 +29,6 @@ import { SalePaymentMapping } from './sale_payment_mapping';
 const changed = Repository.changed;
 const { isoDate, isoMinute } = SqlRepositoryBase;
 
-/** `productTotals`' first line as one number: sale key × `LINE_SPAN` + position (a sale has fewer lines). */
-const LINE_SPAN = 1_000_000;
 
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
 const itemsOf = (s: Sale) => s.items?.map((i) => [i.kind, i.refId, i.quantity, i.price, i.discount]);
@@ -47,6 +46,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     .setAlias('s')
     .setBeanFactory(() => new Sale())
     .setTableFactory((alias) => EN_SALE.as(alias))
+    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => SaleRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',        (t) => t.ID)
     .addEnm('status',    SALE_STATUSES, (t) => t.STATUS)
@@ -108,26 +108,24 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
 
   // :: Aggregates (the reports and the dashboard)
 
+  /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
   async totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
-    const rows = await SaleRepositoryImpl.QUERY.aggregate(
-      {
-        groupBy: {
-          day: { over: (t) => isoDate(t.AT), kind: 'str' },
-          unitId: { over: (t) => t.UNIT_ID, kind: 'i64' },
-          sellerId: { over: (t) => sql`COALESCE(${t.SELLER_ID}, 0)`, kind: 'i64' },
-        },
-        measures: { count: Measure.count(), total: Measure.sum('total'), firstSaleId: Measure.min('id') },
-        where: (t, q, ctx) => q.where(SaleRepositoryImpl.conditions(t, criteria, ctx)),
-      },
-      this.options(),
-    );
+    const t = EN_SALE.as('s');
+    const day = isoDate(t.AT);
+    const seller = sql`COALESCE(${t.SELLER_ID}, 0)`;
+    const rows = await select(day.as('day'), t.UNIT_ID, seller.as('seller_id'), count().as('count'), sql`COALESCE(sum(${t.TOTAL}), 0)`.as('total'), sql`min(${t.ID})`.as('first_sale_id'))
+      .from(t)
+      .where(SaleRepositoryImpl.conditions(t, criteria, this.queryContext()))
+      .groupBy(day, t.UNIT_ID, seller)
+      .orderBy(day.asc(), t.UNIT_ID.asc(), seller.asc())
+      .fetch(this.executor);
     return rows.map((row) => ({
-      day: String(row.day),
-      unitId: Number(row.unitId),
-      sellerId: Number(row.sellerId),
-      count: Number(row.count),
-      total: Number(row.total ?? 0),
-      firstSaleId: Number(row.firstSaleId),
+      day: String(row['day']),
+      unitId: Number(row['unit_id']),
+      sellerId: Number(row['seller_id']),
+      count: Number(row['count']),
+      total: Number(row['total']),
+      firstSaleId: Number(row['first_sale_id']),
     }));
   }
 
@@ -144,31 +142,35 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     return rows.map((row) => ({ method: String(row.method) as SalePaymentTotals['method'], amount: Number(row.amount ?? 0) }));
   }
 
+  /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
   async productTotals(criteria: SaleCriteria): Promise<SaleProductTotals[]> {
-    const s = EN_SALE.as('item_sale');
-    const rows = await SaleItemMapping.QUERY.aggregate(
-      {
-        groupBy: { unitId: { over: () => s.UNIT_ID, kind: 'i64' }, productId: { over: (i) => i.REF_ID, kind: 'i64' } },
-        measures: {
-          lines: Measure.count(),
-          quantity: Measure.sum('quantity'),
-          revenue: Measure.sum((i) => sql`${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}`),
-          // the first line in (sale, position) order, as one comparable number
-          firstLine: Measure.min((i) => sql`${s.ID}::bigint * ${inline(String(LINE_SPAN))} + ${i.POS}`),
-        },
-        where: (i, q, ctx) => q.join(s, i.SALE_ID.eq(s.ID)).where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(s, criteria, ctx)),
-        orderBy: [{ by: 'unitId' }, { by: 'firstLine' }],
-      },
-      this.options(),
-    );
+    const t = EN_SALE.as('s');
+    const i = EN_SALE_ITEM.as('i');
+    const firstSale = sql`min(${t.ID})`;
+    const firstPosition = sql`(array_agg(${i.POS} ORDER BY ${t.ID}, ${i.POS}))[1]`;
+    const rows = await select(
+      t.UNIT_ID,
+      i.REF_ID,
+      count().as('lines'),
+      sql`COALESCE(sum(${i.QUANTITY}), 0)`.as('quantity'),
+      sql`COALESCE(sum(${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}), 0)`.as('revenue'),
+      firstSale.as('first_sale_id'),
+      firstPosition.as('first_position'),
+    )
+      .from(i)
+      .join(t, i.SALE_ID.eq(t.ID))
+      .where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(t, criteria, this.queryContext()))
+      .groupBy(t.UNIT_ID, i.REF_ID)
+      .orderBy(t.UNIT_ID.asc(), firstSale.asc(), firstPosition.asc())
+      .fetch(this.executor);
     return rows.map((row) => ({
-      unitId: Number(row.unitId),
-      productId: Number(row.productId),
-      lines: Number(row.lines),
-      quantity: Number(row.quantity ?? 0),
-      revenue: Number(row.revenue ?? 0),
-      firstSaleId: Math.floor(Number(row.firstLine) / LINE_SPAN),
-      firstPosition: Number(row.firstLine) % LINE_SPAN,
+      unitId: Number(row['unit_id']),
+      productId: Number(row['ref_id']),
+      lines: Number(row['lines']),
+      quantity: Number(row['quantity']),
+      revenue: Number(row['revenue']),
+      firstSaleId: Number(row['first_sale_id']),
+      firstPosition: Number(row['first_position']),
     }));
   }
 

@@ -25,6 +25,21 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   and the API messages; it depends on the domain (and on the seed only for the demo's fake services: CEP lookup,
   drawings), never the other way around.
 
+## Mappings
+
+- A `static QUERY` block (SQL `JsonQueryBuilder`, memory `MemoryQueryBuilder`) is kept out of the formatter: it is
+  preceded by `// prettier-ignore`.
+- One line per field and per relation, the arguments aligned in columns; derived fields carry a comment above them.
+- Shorthands first: `addXxx(name, column)`, `addEnm(name, VALUES, column)` (the values in `column_values.ts`),
+  `addJson`, `addValueListField(name, { table, value, kind, where, orderBy })`; relations
+  `addBeanField/addBeanListField(name, XxxRepositoryImpl, join, key?)` with the join stating only the correlation
+  (`(cq) => cq.child.ID.eq(cq.parent.UNIT_ID)`; memory `{ parent, child }`). A relation given the repository applies
+  that repository's conditions (SQL `applyConditions`, memory its criterion mappings) to the criteria the relation
+  carries; child mappings (`XxxMapping`) have none. The long forms only for the exceptions (a property of another name,
+  a computed value).
+- Column getters, conditions and orderings read the request through the query's ambient values (`ctx.ambient`: the
+  language, the reference day, the memory database), never through a global.
+
 ## One unit per file
 
 - Each class, component, entity or action has its own file, named after it. A subject with several units becomes a

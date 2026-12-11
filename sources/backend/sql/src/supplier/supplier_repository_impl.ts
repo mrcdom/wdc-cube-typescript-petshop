@@ -6,6 +6,7 @@
 import { Supplier, SupplierCriteria, SupplierRepository, type SupplierContact } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from '../purchase_order/purchase_order_repository_impl';
@@ -25,6 +26,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     .setAlias('sp')
     .setBeanFactory(() => new Supplier())
     .setTableFactory((alias) => EN_SUPPLIER.as(alias))
+    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => SupplierRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => SupplierRepositoryImpl.checkProjection(projection))
     .addI64('id',             (t) => t.ID)

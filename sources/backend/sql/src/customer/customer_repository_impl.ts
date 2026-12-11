@@ -6,6 +6,7 @@
 import { CUSTOMER_SITUATION_VALUES, Customer, CustomerCriteria, CustomerRepository, customerOrderTerms, customerSituationDay, type CustomerPhone } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
 import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, nextval, noCondition, select, update, type ColumnSetter, type Condition, type Field, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -28,6 +29,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     .setAlias('c')
     .setBeanFactory(() => new Customer())
     .setTableFactory((alias) => EN_CUSTOMER.as(alias))
+    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => CustomerRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => CustomerRepositoryImpl.checkProjection(projection))
     .addI64('id',        (t) => t.ID)

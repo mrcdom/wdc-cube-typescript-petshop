@@ -5,7 +5,8 @@
  */
 import { StockLevel, StockLevelCriteria, StockLevelRepository, type StockLevelKey, type StockTotals } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository,} from 'wdc-framework-domain';
-import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, Measure, noCondition, sql, update, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { CriterionTranslator, deleteFrom, insertInto, JsonQueryBuilder, noCondition, select, sql, update, type Condition, type JsonChildQueryBuilder, type JsonQuery, type QueryContext, type SortField } from 'wdc-framework-sql';
+import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -20,6 +21,7 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     .setAlias('sl')
     .setBeanFactory(() => new StockLevel())
     .setTableFactory((alias) => EN_STOCK_LEVEL.as(alias))
+    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => StockLevelRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => StockLevelRepositoryImpl.checkProjection(projection))
     .addI32('quantity', (t) => t.QUANTITY)
@@ -78,20 +80,20 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     );
   }
 
+  /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
   async totalsByProduct(criteria: StockLevelCriteria): Promise<StockTotals[]> {
-    const rows = await StockLevelRepositoryImpl.QUERY.aggregate(
-      {
-        groupBy: { productId: { over: (t) => t.PRODUCT_ID, kind: 'i64' } },
-        measures: { quantity: Measure.sum('quantity'), minimum: Measure.sum('minimum'), positive: Measure.sum((t) => sql`greatest(${t.QUANTITY}, 0)`) },
-        where: (t, q, ctx) => q.where(StockLevelRepositoryImpl.conditions(t, criteria, ctx)),
-      },
-      this.options(),
-    );
+    const t = EN_STOCK_LEVEL.as('sl');
+    const rows = await select(t.PRODUCT_ID, sql`sum(${t.QUANTITY})`.as('quantity'), sql`sum(${t.MINIMUM})`.as('minimum'), sql`sum(greatest(${t.QUANTITY}, 0))`.as('positive'))
+      .from(t)
+      .where(StockLevelRepositoryImpl.conditions(t, criteria, this.queryContext()))
+      .groupBy(t.PRODUCT_ID)
+      .orderBy(t.PRODUCT_ID.asc())
+      .fetch(this.executor);
     return rows.map((row) => ({
-      productId: Number(row.productId),
-      quantity: Number(row.quantity),
-      minimum: Number(row.minimum),
-      positive: Number(row.positive),
+      productId: Number(row['product_id']),
+      quantity: Number(row['quantity']),
+      minimum: Number(row['minimum']),
+      positive: Number(row['positive']),
     }));
   }
 
