@@ -754,6 +754,79 @@ Measurements (MacBook; ana, pt-BR; median of 21 after 3 warm-ups; Nest in proces
   over the cached sums; caching the filtered list per criteria and version would bring back the 0.2 ms at the cost of
   a cache keyed by every criterion, for 0.4 ms. Left as is.
 
+### The stock read without aggregation (done)
+
+The stock filters still aggregated the 20 000 levels in each statement (the count and the slice, ≈2 ms each). The
+list no longer aggregates anything when it reads:
+
+- **One unit** (`stockOf(unitId)`): the key of `stock_levels` is `(product_id, unit_id)`, so a product has at most one
+  level in the unit: the level is joined by its key (`UNIT_LEVEL`, `LEFT JOIN stock_levels ON product_id = id AND
+unit_id = $unit`), `coalesce(…, 0)` without one, for the page's `stock`/`minimum`, the status, the alert and the
+  ordering. The "sum" of one row or none is that row's value or 0: the same results.
+- **Every unit**: the sums stored on the product, `products.stock_total` and `products.minimum_total` (migration 4,
+  `NOT NULL DEFAULT 0`, filled from the levels; `SEED_VERSION` 9). The page reads the columns; the filters and the
+  ordering by `stock` read them over the 5000 products (≈0.4 ms a statement).
+- **Kept in one place, in the write's transaction**: `StockLevelRepositoryImpl.insert`, `update` (when the quantity or
+  the minimum changed) and `delete` (the products of the deleted levels read before) recompute the touched products'
+  totals in one statement, `UPDATE products SET stock_total = (SELECT coalesce(sum(quantity), 0) FROM stock_levels tl
+WHERE tl.product_id = products.id), minimum_total = (…) WHERE id IN (…)` (the correlated form, not `UPDATE … FROM
+(SELECT … GROUP BY)`, so a product left without levels gets 0). Every stock write of the API goes through them: the
+  movements and stock counts (`setStockQuantity`), the level's edit, a sale paid and cancelled, a purchase order
+  received (`setStockQuantity`/`saveStockLevel`), a product created or imported (`insertProduct`: a level per unit),
+  a product deleted (`repo.stock.delete`). The seed loading (also the demo's reset) fills them after the levels
+  (`FILL_STOCK_TOTALS`).
+- **Not a change of the product**: the demo journal (`demo_change`) recorded every update of `products`; its trigger
+  is now `demo_track_update_except` (old and new transition tables), which journals a product only when a column
+  other than the totals changed. A stock movement journals its level and movement, as before and as memory.
+- **Memory** keeps its sums per product and unit cached per version of the levels (the same answers).
+- No index and no stored status: the filters scan 5000 narrow-enough rows in ≈0.4 ms; an index on
+  `(stock_total, id)` or a covering `stock_levels (unit_id, product_id) INCLUDE (quantity, minimum)` saved ≈0.2 ms.
+
+`?stock=alert&sort=stock:desc` (every unit), the slice (the count has the same condition, no join):
+
+```sql
+SELECT … FROM (
+  SELECT pr2.id AS _k1, pr2.stock_total AS _o1, pr2.id AS _o2 FROM products pr2
+  WHERE (CASE WHEN pr2.stock_total <= 0 THEN 'out_of_stock'
+              WHEN pr2.stock_total < pr2.minimum_total THEN 'low' ELSE 'ok' END <> 'ok') = $1
+  ORDER BY _o1 DESC, _o2 ASC LIMIT $2) k3
+JOIN products pr1 ON pr1.id = k3._k1 … ORDER BY k3._o1 DESC, k3._o2 ASC
+-- with ?unit=1: LEFT JOIN stock_levels pr2_stock ON pr2_stock.product_id = pr2.id AND pr2_stock.unit_id = $1,
+-- coalesce(pr2_stock.quantity, 0) and coalesce(pr2_stock.minimum, 0) in place of the totals
+```
+
+Responses identical: the 1 438 responses of the previous steps, byte for byte, on memory, PGlite and PostgreSQL 19.
+New test: `test/sql/stock-totals.test.ts` (PGlite and PostgreSQL): after the seed's load, a movement, a stock count,
+a level's edit, a sale paid and cancelled, a purchase order received, a product created, imported and deleted, the
+stored totals equal the levels' sums for every product; the touched product's `stock`/`minimum` in the list (every
+unit and the unit) and the counts and the alert page of each status equal the levels' aggregation; a movement journals
+no product.
+
+Measurements (MacBook; ana, pt-BR; median of 21 after 3 warm-ups; Nest in process; before and after run back to back;
+the writes on PostgreSQL the mean of three such pairs):
+
+| Route                                             | Nest + PGlite before | Nest + PGlite after | Nest + PostgreSQL before | Nest + PostgreSQL after |
+| ------------------------------------------------- | -------------------: | ------------------: | -----------------------: | ----------------------: |
+| `/products`                                       |               3.5 ms |              3.7 ms |                   4.1 ms |                  3.7 ms |
+| `/products?unit=1`                                |               3.8 ms |              3.8 ms |                   4.1 ms |                  3.9 ms |
+| `/products?q=ração`                               |               5.0 ms |              4.8 ms |                   4.5 ms |                  4.4 ms |
+| `/products?category=1`                            |               3.0 ms |              3.6 ms |                   3.4 ms |                  3.6 ms |
+| `/products?stock=alert&sort=stock:desc`           |              11.5 ms |              4.0 ms |                   7.2 ms |                  3.4 ms |
+| `/products?stock=low`                             |              11.1 ms |              3.5 ms |                   7.8 ms |                  3.2 ms |
+| `/products?sort=stock:asc`                        |               6.9 ms |              3.4 ms |                   4.9 ms |                  3.1 ms |
+| `/products?unit=1&stock=alert`                    |               7.8 ms |              6.0 ms |                   6.3 ms |                  5.3 ms |
+| `/products?unit=1&sort=stock:desc`                |               5.2 ms |              4.1 ms |                   5.1 ms |                  4.5 ms |
+| `/products?page=50`                               |               3.8 ms |              3.9 ms |                   4.4 ms |                  4.3 ms |
+| `POST /stock/movements`                           |               2.4 ms |              2.0 ms |                   3.8 ms |                  4.2 ms |
+| `POST /sales/:id/payments`                        |               2.6 ms |              2.7 ms |                   4.7 ms |                  5.2 ms |
+| `PUT /suppliers/:id/purchase-orders/:id` received |               2.1 ms |              2.2 ms |                   4.1 ms |                  4.4 ms |
+
+- The writes take one statement more per level written (the totals' `UPDATE`): ≈0.3 ms on PostgreSQL over TCP, lost
+  in the noise on PGlite.
+- `?unit=1&stock=alert` stays above the others: the unit's 5000 levels are joined (hashed) to the 5000 products in
+  the count and the slice (≈1.4 ms each on PostgreSQL), against ≈0.4 ms for the stored totals. Storing per unit would
+  be the levels themselves; left as is.
+
 ## Final structure
 
 - `backend/domain`: per subject (`customer/`...) the bean, its criteria, the repository interface with its defaults
