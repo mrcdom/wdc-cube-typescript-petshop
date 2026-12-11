@@ -62,7 +62,7 @@ export const UnitErrors = {
   /** A non-manager tried to change another user. */
   NotYourself: restError(403, 'forbidden', 'users.not_yourself', 'changing another user without being a manager'),
   /** Nobody changes their own profile. */
-  OwnProfile: restError(422, 'validation', 'users.own_profile', 'changing one\'s own profile'),
+  OwnProfile: restError(422, 'validation', 'users.own_profile', "changing one's own profile"),
   /** The login already belongs to another user. */
   LoginTaken: restError(409, 'conflict', 'users.login_taken', 'login already used'),
   /** Deleting oneself. */
