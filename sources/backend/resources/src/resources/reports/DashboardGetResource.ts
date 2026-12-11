@@ -11,7 +11,7 @@ import type { ServerSession } from '../../rest/server-session';
 import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
-import { itemName, memo, serviceList, stockStatus, unitsById, visitRowsOf } from '../shared-data';
+import { itemName, memo, serviceList, unitsById, visitRowsOf } from '../shared-data';
 import { usersOf } from '../shared-data/user_rows';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 import { fetchAll } from 'petshop-backend-domain';
@@ -75,15 +75,10 @@ export class DashboardGetResource extends DashboardGet {
       }
     }
     const alerts = await memo(repo, `alerts:${scope.units.join(',')}:${today}`, [repo.stock], async () => {
-      let lowStock = 0;
-      let expiring = 0;
-      const limit = addDays(today, 30);
-      for (const u of scope.units) {
-        for (const l of await repo.stock.list(new StockLevelCriteria().unitId().eq(u))) {
-          if (stockStatus(l) !== 'ok') lowStock++;
-          if (l.expires && l.expires <= limit) expiring++;
-        }
-      }
+      // counted by the repository: the alerts (status not ok) and the levels expiring within 30 days
+      const ofScope = () => new StockLevelCriteria().unitId().in(scope.units);
+      const lowStock = await repo.stock.count(ofScope().alert().eq(true));
+      const expiring = await repo.stock.count(ofScope().expires().le(addDays(today, 30)));
       return { lowStock, expiring };
     });
     const topProducts = await Promise.all(

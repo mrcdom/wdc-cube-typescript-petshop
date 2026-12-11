@@ -136,11 +136,10 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const values = new Map<number, number>();
     const costs = new ProductCriteria().withProjection({ id: PV.i64, category: { id: PV.i64 }, cost: PV.i32 });
     const products = new Map((await fetchAll(ctx.repo.products, costs)).map((p) => [p.id!, { categoryId: p.category!.id!, cost: p.cost ?? 0 }]));
-    for (const u of scope.units) {
-      for (const level of await ctx.repo.stock.list(new StockLevelCriteria().unitId().eq(u))) {
-        const p = products.get(level.productId);
-        if (p) values.set(p.categoryId, (values.get(p.categoryId) ?? 0) + Math.max(0, level.quantity) * p.cost);
-      }
+    // the stock that holds value, summed per product over the units (Σ max(0, quantity) × cost per category)
+    for (const totals of await ctx.repo.stock.totalsByProduct(new StockLevelCriteria().unitId().in(scope.units))) {
+      const p = products.get(totals.productId);
+      if (p) values.set(p.categoryId, (values.get(p.categoryId) ?? 0) + totals.positive * p.cost);
     }
     return { tree: await categoryTree(ctx, (id) => values.get(id) ?? 0) };
   },

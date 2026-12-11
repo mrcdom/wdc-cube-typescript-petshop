@@ -24,7 +24,7 @@ import {
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
 import { EN_STOCK_LEVEL } from '../stock_level/en_stock_level';
-import { StockLevelMapping } from '../stock_level/stock_level_mapping';
+import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_impl';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { EN_PRODUCT, SQ_PRODUCT, type EnProduct } from './en_product';
 
@@ -114,8 +114,8 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
         'stockLevels',
         (b) => b.stockLevels,
         (b, v) => (b.stockLevels = v),
-        StockLevelMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().PRODUCT_ID.eq(cq.getSuperTable().ID), StockLevelMapping.applyConditions(cq)),
+        StockLevelRepositoryImpl.QUERY,
+        (cq) => cq.where(cq.getChildTable().PRODUCT_ID.eq(cq.getSuperTable().ID), StockLevelRepositoryImpl.applyConditions(cq)),
       );
     })
     .build();

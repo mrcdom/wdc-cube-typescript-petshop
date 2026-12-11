@@ -3,7 +3,7 @@
  */
 import { Table } from 'wdc-framework-sql';
 
-/** The `stock_levels` table (key: product × unit). */
+/** The `stock_levels` table: key product × unit. */
 export class EnStockLevel extends Table {
   static readonly EN_STOCK_LEVEL = new EnStockLevel();
 
@@ -16,7 +16,7 @@ export class EnStockLevel extends Table {
   readonly QUANTITY = this.column<number>('quantity');
   readonly MINIMUM = this.column<number>('minimum');
   readonly BATCH = this.column<string>('batch');
-  /** `date`, written as `YYYY-MM-DD`. */
+  /** `date`, written as `YYYY-MM-DD`; `NULL` when none. */
   readonly EXPIRES = this.column<string>('expires');
 }
 

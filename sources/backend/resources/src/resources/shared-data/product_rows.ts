@@ -6,10 +6,11 @@
  * levels (of the unit, or of every unit) are fields of the projection (`Product.supplier`, `stockLevels`); the
  * category path comes from the tree (`category_rows.ts`), read once.
  */
-import type { Product as ProductDto, ProductRow, StockLevel as StockLevelDto, StockStatus } from 'petshop-shared-api';
+import type { Product as ProductDto, ProductRow } from 'petshop-shared-api';
 import { fetchAll, Product, ProductCriteria, StockLevelCriteria, type PetshopRepo } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { pathIn, readCategoryTree } from './category_rows';
+import { stockStatus } from './stock_rows';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -72,11 +73,6 @@ export function productBeanOf(product: Omit<ProductDto, 'id'> & { id?: number })
   bean.supplier = { id: product.supplierId };
   bean.active = product.active;
   return bean;
-}
-
-/** Status of a stock level (pure; the same as in `shared.ts`). */
-export function stockStatus(level: Pick<StockLevelDto, 'quantity' | 'minimum'>): StockStatus {
-  return level.quantity <= 0 ? 'out_of_stock' : level.quantity < level.minimum ? 'low' : 'ok';
 }
 
 /** The API's row of a product bean (fetched with `productRowProjection`), with the category path. */

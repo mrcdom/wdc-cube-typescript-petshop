@@ -13,6 +13,7 @@ import { isValidEan } from 'petshop-backend-domain/util/text';
 import { bool, int, str, strs } from '../../validate';
 import { fail } from '../../rest/resource';
 import { productBeanOf, productOf, productRecordProjection, unitsById } from '../shared-data';
+import { saveStockLevel } from '../shared-data/stock_rows';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -65,7 +66,7 @@ export async function insertProduct(caller: Pick<Caller, 'repo'>, fields: Produc
   // the SKU is made of the id the insert gave
   await data.products.update({ id, sku: `PC-${String(id).padStart(5, '0')}` }, { id, sku: '' }, { id: PV.i64, sku: PV.str });
   for (const unit of (await unitsById(data)).values()) {
-    await data.stock.save({ productId: id, unitId: unit.id, quantity: 0, minimum: 2, batch: '', expires: null });
+    await saveStockLevel(data, { productId: id, unitId: unit.id, quantity: 0, minimum: 2, batch: '', expires: null }, null);
   }
   return id;
 }

@@ -41,4 +41,5 @@ export { CategoryRepositoryImpl } from './category/category_repository_impl';
 export { CategoryAttributeMapping } from './category/category_attribute_mapping';
 export { CategoryRelationMapping } from './category/category_relation_mapping';
 export { ProductRepositoryImpl } from './product/product_repository_impl';
-export { StockLevelMapping } from './stock_level/stock_level_mapping';
+export { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
+export { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';

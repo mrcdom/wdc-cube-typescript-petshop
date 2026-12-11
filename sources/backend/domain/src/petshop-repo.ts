@@ -8,8 +8,6 @@
 import type {
   CashRegister as CashRegisterRecord,
   Sale as SaleRecord,
-  StockLevel as StockLevelRecord,
-  StockMovement as StockMovementRecord,
 } from 'petshop-shared-api';
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from './locale';
@@ -32,11 +30,10 @@ import type { ServiceRepository } from './service/service_repository';
 import type { VisitRepository } from './visit/visit_repository';
 import type { SupplierRepository } from './supplier/supplier_repository';
 import type { PurchaseOrderRepository } from './purchase_order/purchase_order_repository';
+import type { StockLevelRepository } from './stock_level/stock_level_repository';
+import type { StockMovementRepository } from './stock_movement/stock_movement_repository';
 import type { CashRegisterCriteria } from './cash_register/cash_register_criteria';
 import type { SaleCriteria } from './sale/sale_criteria';
-import type { StockLevelCriteria } from './stock_level/stock_level_criteria';
-import type { StockLevelKey } from './stock_level/stock_level_key';
-import type { StockMovementCriteria } from './stock_movement/stock_movement_criteria';
 import type { CollectionName } from './schema';
 
 /** Content of an uploaded file. */
@@ -79,10 +76,10 @@ export interface PetshopRepo {
   readonly purchaseOrders: PurchaseOrderRepository;
   readonly categories: CategoryRepository;
   readonly products: ProductRepository;
+  readonly stock: StockLevelRepository;
+  readonly stockMovements: StockMovementRepository;
 
   // TEMPORARY: subject not converted yet (the generic repository over the API types; phase 2 converts each one)
-  readonly stock: PetshopRepository<StockLevelRecord, StockLevelCriteria, StockLevelKey>;
-  readonly stockMovements: SequencedRepository<StockMovementRecord, StockMovementCriteria>;
   readonly sales: SequencedRepository<SaleRecord, SaleCriteria>;
   readonly cashRegisters: SequencedRepository<CashRegisterRecord, CashRegisterCriteria>;
 

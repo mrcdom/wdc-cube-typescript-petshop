@@ -10,7 +10,7 @@ import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { MemoryScope } from '../base/memory_scope';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
-import { StockLevelMapping } from '../stock_level/stock_level_mapping';
+import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_impl';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import type { StoredRow } from '../tables';
 
@@ -102,7 +102,7 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
         'stockLevels',
         (b) => b.stockLevels,
         (b, v) => (b.stockLevels = v),
-        StockLevelMapping.QUERY,
+        StockLevelRepositoryImpl.QUERY,
         { parent: (r) => r.id, child: (r) => r.productId },
       );
     })

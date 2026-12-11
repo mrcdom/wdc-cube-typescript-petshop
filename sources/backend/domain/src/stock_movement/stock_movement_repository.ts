@@ -17,10 +17,11 @@ const PV = ProjectionValues.INSTANCE;
  *   pages it for the services that must scan a collection.
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
- * - Without `orderBy`, by key.
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - Without `orderBy`, by key; `StockMovementOrderBy.MOST_RECENT_FIRST`: by `at` descending, ties by key.
+ * - The product is not a foreign key (it may be deleted): `movement.product` may find no row (the key alone still
+ *   comes from the column).
+ * - Writes: `insert` gives the sequence's next id; no owned child table. `delete` refuses criteria without any
+ *   criterion.
  */
 export interface StockMovementRepository extends Repository<StockMovement, StockMovementCriteria, number> {}
 

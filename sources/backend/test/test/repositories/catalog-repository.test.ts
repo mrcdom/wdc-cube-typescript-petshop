@@ -168,8 +168,8 @@ describe('ProductRepository', () => {
     for (const p of products) {
       expect(p.category!.name).toBe((await repo.categories.fetchById(p.category!.id!))!.name);
       expect(p.supplier!.name).toBe((await repo.suppliers.fetchById(p.supplier!.id!))!.name);
-      const levels = await repo.stock.list(new StockLevelCriteria().productId().eq(p.id!));
-      expect(p.stockLevels!.map((l) => [l.unit!.id, l.quantity, l.minimum])).toEqual(levels.map((l) => [l.unitId, l.quantity, l.minimum]));
+      const levels = await fetchAll(repo.stock, new StockLevelCriteria().productId().eq(p.id!));
+      expect(p.stockLevels!.map((l) => [l.unit!.id, l.quantity, l.minimum])).toEqual(levels.map((l) => [l.unit!.id, l.quantity, l.minimum]));
     }
     const [one] = await repo.products.fetch(
       new ProductCriteria()

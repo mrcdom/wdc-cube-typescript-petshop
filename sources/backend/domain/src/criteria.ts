@@ -31,7 +31,7 @@ export { CategoryCriteria } from './category/category_criteria';
 export { SupplierCriteria } from './supplier/supplier_criteria';
 export { ProductCriteria } from './product/product_criteria';
 export { StockLevelCriteria } from './stock_level/stock_level_criteria';
-export { StockMovementCriteria } from './stock_movement/stock_movement_criteria';
+export { StockMovementCriteria, StockMovementOrderBy } from './stock_movement/stock_movement_criteria';
 export { PurchaseOrderCriteria, PurchaseOrderOrderBy } from './purchase_order/purchase_order_criteria';
 export { SaleCriteria } from './sale/sale_criteria';
 export { CashRegisterCriteria } from './cash_register/cash_register_criteria';

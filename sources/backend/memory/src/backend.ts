@@ -19,8 +19,6 @@ import {
   type PetshopBackend,
   type PetshopRepo,
   type SeedData,
-  type StockLevelKey,
-  stockKey,
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
@@ -38,6 +36,8 @@ import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { ProductRepositoryImpl } from './product/product_repository_impl';
 import { MemoryRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
+import { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
+import { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
 import { PasswordRepositoryImpl } from './user/password_repository_impl';
@@ -145,9 +145,9 @@ export class MemoryBackend implements PetshopBackend {
       purchaseOrders: new PurchaseOrderRepositoryImpl(this.db, context),
       categories: new CategoryRepositoryImpl(this.db, context),
       products: new ProductRepositoryImpl(this.db, context),
+      stock: new StockLevelRepositoryImpl(this.db, context),
+      stockMovements: new StockMovementRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      stock: new MemoryRepository(repo('stock_levels'), (key: StockLevelKey) => stockKey(key.productId, key.unitId)),
-      stockMovements: new MemoryRepository(repo('stock_movements')),
       sales: new MemoryRepository(repo('sales')),
       cashRegisters: new MemoryRepository(repo('cash_registers')),
       withLocale: (other) => this.open({ ...context, locale: other }),

@@ -6,7 +6,10 @@
 import type { PetshopRepo } from 'petshop-backend-domain';
 import type { VersionStamp } from 'petshop-backend-domain';
 
-/** What `memo` needs from a repository: the version stamp, if the repository offers one (otherwise, per request). */
+/**
+ * What `memo` needs from a repository: the version stamp, if the backend offers one (a framework repository does not
+ * declare it; an implementation may offer it, like the in-memory stock levels').
+ */
 export interface Versioned {
   version?(): VersionStamp;
 }

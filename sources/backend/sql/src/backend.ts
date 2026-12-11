@@ -38,6 +38,8 @@ import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { ProductRepositoryImpl } from './product/product_repository_impl';
 import { SqlRepository } from './repository';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
+import { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
+import { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
 import { UnitRepositoryImpl } from './unit/unit_repository_impl';
 import { VaccineRepositoryImpl } from './vaccine/vaccine_repository_impl';
 import { PasswordRepositoryImpl } from './user/password_repository_impl';
@@ -129,9 +131,9 @@ export class SqlBackend implements PetshopBackend {
       purchaseOrders: new PurchaseOrderRepositoryImpl(executor, context),
       categories: new CategoryRepositoryImpl(executor, context),
       products: new ProductRepositoryImpl(executor, context),
+      stock: new StockLevelRepositoryImpl(executor, context),
+      stockMovements: new StockMovementRepositoryImpl(executor, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      stock: new SqlRepository('stock_levels', executor, locale),
-      stockMovements: new SqlRepository('stock_movements', executor, locale),
       sales: new SqlRepository('sales', executor, locale),
       cashRegisters: new SqlRepository('cash_registers', executor, locale),
       withLocale: (other) => this.open({ ...context, locale: other }),
