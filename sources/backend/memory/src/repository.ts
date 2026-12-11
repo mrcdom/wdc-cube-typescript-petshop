@@ -4,7 +4,7 @@
  * The in-memory repository, shared by the 21 collections: the criteria and the order through the collection's query
  * (`MemoryQuery`, see `tables.ts`), the rows through the `MemoryTable` (writes tracked by the transaction) and the
  * per-language view through the core's rules (`localize`/`delocalize`). The rules every backend follows are in
- * `petshop-backend-domain/src/data/repositories.ts`.
+ * `petshop-backend-domain/src/repo/repositories.ts`.
  */
 import { delocalize, keyOf, localize, type CollectionName, type Collections, type Key, type Locale, type PetshopRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';

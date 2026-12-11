@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Seed text in the three languages. The generation vocabulary is written as `tx(en, pt, it)`, and the record gets
- * the default column (English) and the translation ones (`name`, `name_pt`, `name_it`: see `data/localized.ts`).
+ * the default column (English) and the translation ones (`name`, `name_pt`, `name_it`: see `repo/localized.ts`).
  *
  * The generation draws ONCE and builds the three texts from the same draw: the database is the same in every
  * language.

@@ -10,7 +10,7 @@
  * not open a transaction (it only reads).
  */
 import type { User } from 'petshop-shared-api';
-import type { DataContext } from 'petshop-backend-domain';
+import type { RepoContext } from 'petshop-backend-domain';
 import type { PetshopBackend, PetshopRepo } from 'petshop-backend-domain';
 import { failure, HttpError, json, noContent } from './http';
 import { negotiate, Translator, type Msg } from './i18n/i18n';
@@ -86,7 +86,7 @@ export class Server {
   }
 
   /** The data context of a request. */
-  context(i18n: Translator, user: User | null): DataContext {
+  context(i18n: Translator, user: User | null): RepoContext {
     return { locale: i18n.locale, today: () => this.today(), now: () => this.now(), user };
   }
 

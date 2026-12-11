@@ -9,7 +9,7 @@ import type { User } from 'petshop-shared-api';
 import type { Locale } from '../locale';
 
 /** Data context of a request. */
-export interface DataContext {
+export interface RepoContext {
   /** Request language (`Accept-Language`): translatable texts arrive and are stored in it. */
   readonly locale: Locale;
   /** Today, `YYYY-MM-DD` (demo clock; the tests pin it). */

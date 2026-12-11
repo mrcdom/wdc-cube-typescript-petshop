@@ -67,7 +67,7 @@ in-memory storage to `sources/backend/memory`. Today `sources/shared/api/` is a 
 ```
 core/          (today sources/backend/domain + sources/backend/resources) — neutral router (route.ts, router.ts, server.ts), http/query/validate, API i18n,
                util, images, seed (deterministic seed), resources (the routes)
-  src/data/    context.ts (DataContext: language, today/now, user), criteria.ts (21 XxxCriteria),
+  src/repo/    context.ts (RepoContext: language, today/now, user), criteria.ts (21 XxxCriteria),
                repositories.ts (21 XxxRepository + common rules), petshop-repo.ts (PetshopRepo, FileStore,
                PetshopBackend, DemoControl), schema.ts (stored rows, with translation columns), localized.ts
 sources/backend/memory/   petshop-backend-memory (worker.ts and idb-journal.ts today in sources/backend/worker) — tables.ts (MemoryTables + per-language criteria mapping),
@@ -91,7 +91,7 @@ Decisions made in the base:
   `repo.transactions.required(...)`. An error midway (including a validation `HttpError`) undoes what the request
   wrote (before, it stayed written); the commit writes to the journal (`onCommit`) before the response goes out. The
   simulated latency happens outside the serving turn; in the worker, serving runs in `exclusive()`.
-- **Language:** `DataContext.locale` comes from `Accept-Language`; the repositories deliver and write in the language
+- **Language:** `RepoContext.locale` comes from `Accept-Language`; the repositories deliver and write in the language
   (the core's `localize`/`delocalize`). Criteria on translatable text compare in the language (the memory queries are
   built per language). `data.withLocale('pt-BR')` gives the same data in another language (content generated in a
   fixed language).
@@ -124,7 +124,7 @@ adapter was removed); the walkthrough stays as a reference for new areas. Step b
    | legacy `unitOf` / `assertUnit`                | `await unitOf(ctx)` / `await assertUnit(ctx, id)`                                               |
    | `ctx.server.journal.putBlob/getBlob`          | `ctx.repo.files.put/get`                                                                        |
 
-2. **Missing criterion:** add the method in `sources/backend/domain/src/data/criteria.ts` (in the entity's class) and
+2. **Missing criterion:** add the method in `sources/backend/domain/src/repo/criteria.ts` (in the entity's class) and
    the mapping in `sources/backend/memory/src/tables.ts` (`addCriterion(name, column)`; translatable text with
    `t('field')`; list with `anyItem`). A criterion that is set but has no mapping is refused (error), never ignored.
 3. **Common helpers: use `resources/shared-data.ts`** (`customerRow`, `petRow`, `visitRow`, `saleRow`, `productRow`,
@@ -204,7 +204,7 @@ sources/backend/nest/  petshop-backend-nest
   src/create-app.ts                 createPetshopApp({ pool, ... }): SqlBackend + core Server + AppModule
   src/main.ts / seed.ts             startup (pg.Pool from DATABASE_URL, waits for the database, migrates/seeds) / seed again
   src/app.module.ts                 global providers, middleware, guard, interceptors and filter; areas in order
-  src/request-context.ts            AsyncLocalStorage: language, clock, user → DataContext → PetshopRepo
+  src/request-context.ts            AsyncLocalStorage: language, clock, user → RepoContext → PetshopRepo
   src/request-context.middleware.ts opens the context and reads the body (Nest's parser is turned off)
   src/session.guard.ts              token `Bearer demo.<id>.<x>`, profiles (the action's in `@Action`, or `@Public`/`@Profiles`)
   src/interceptors.ts               Outcome's Response → Express; simulated latency/failure; `required` transaction
@@ -244,7 +244,7 @@ Decisions:
     (`{ status, type, body }`) or `@Res()` in the controller. The slow tasks (`Server.tasks`) and the demo
     (`backend.demo`) can become Nest providers. When all have migrated, the generic adapter goes away.
 - **Per-request context:** `AsyncLocalStorage` with the language (`Accept-Language`), the clock (from the core's
-  `Server`: the tests pin today/now) and the user; the data is opened in it (`backend.open(DataContext)`) and reopened
+  `Server`: the tests pin today/now) and the user; the data is opened in it (`backend.open(RepoContext)`) and reopened
   with the user when the guard authenticates.
 - **Body:** Nest's parser is turned off; the middleware reads the whole body and tries JSON without looking at the
   `Content-Type` (the neutral router's rule). Only those that require an object reject malformed JSON.

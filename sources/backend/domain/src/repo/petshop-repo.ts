@@ -7,7 +7,7 @@
  */
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from '../locale';
-import type { DataContext } from './context';
+import type { RepoContext } from './context';
 import type {
   BreedRepository,
   CampaignRepository,
@@ -48,7 +48,7 @@ export interface FileStore {
 
 /** The repositories of a request (the repo). */
 export interface PetshopRepo {
-  readonly context: DataContext;
+  readonly context: RepoContext;
   readonly transactions: TransactionService;
   readonly files: FileStore;
 
@@ -123,6 +123,6 @@ export interface PetshopBackend {
    */
   serve<T>(work: () => Promise<T>): Promise<T>;
   /** The repo in a request's context. */
-  open(context: DataContext): PetshopRepo;
+  open(context: RepoContext): PetshopRepo;
   readonly demo: DemoControl;
 }

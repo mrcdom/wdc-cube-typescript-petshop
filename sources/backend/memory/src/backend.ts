@@ -12,7 +12,7 @@ import {
   generate,
   SEED_VERSION,
   type CollectionName,
-  type DataContext,
+  type RepoContext,
   type DemoConfig,
   type DemoState,
   type Locale,
@@ -84,7 +84,7 @@ export class MemoryBackend implements PetshopBackend {
     });
   }
 
-  open(context: DataContext): PetshopRepo {
+  open(context: RepoContext): PetshopRepo {
     const { locale } = context;
     let queries = this.#queries.get(locale);
     if (!queries) this.#queries.set(locale, (queries = buildQueries(this.tables, locale)));

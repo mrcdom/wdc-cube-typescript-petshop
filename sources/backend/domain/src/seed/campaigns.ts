@@ -6,7 +6,7 @@
  * (active, inactive, debtor).
  */
 import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-shared-api';
-import type { Collections } from '../data/schema';
+import type { Collections } from '../repo/schema';
 import { columns, compose, type Text, tx } from './text';
 
 /** Situations, in reading order. */

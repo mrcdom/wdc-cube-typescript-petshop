@@ -6,7 +6,7 @@
  */
 import type { Customer, Pet } from 'petshop-shared-api';
 import { dayNumber } from '../util/dates';
-import type { SeedData } from '../data/schema';
+import type { SeedData } from '../repo/schema';
 import type { CustomerSituation } from 'petshop-shared-api';
 import { generateCampaigns } from './campaigns';
 import {

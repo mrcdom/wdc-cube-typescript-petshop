@@ -2,14 +2,14 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The context of a request, in an `AsyncLocalStorage`: the language (`Accept-Language`), the demo clock, the user
- * (set by the guard) and the repo opened in that context (`DataContext` → `PetshopRepo`). The middleware opens the
+ * (set by the guard) and the repo opened in that context (`RepoContext` → `PetshopRepo`). The middleware opens the
  * context; the guard completes it; controllers, filter and interceptors read it. It is what, in the worker, the
  * neutral router builds for each request.
  */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createParamDecorator } from '@nestjs/common';
 import type { User } from 'petshop-shared-api';
-import type { DataContext, PetshopBackend, PetshopRepo } from 'petshop-backend-domain';
+import type { RepoContext, PetshopBackend, PetshopRepo } from 'petshop-backend-domain';
 import type { Caller, Server, Translator } from 'petshop-backend-resources';
 
 /** The state of a request. */
@@ -25,7 +25,7 @@ export class RequestState {
     this.#repo = backend.open(this.#context(null));
   }
 
-  #context(user: User | null): DataContext {
+  #context(user: User | null): RepoContext {
     return { locale: this.i18n.locale, today: () => this.server.today(), now: () => this.server.now(), user };
   }
 

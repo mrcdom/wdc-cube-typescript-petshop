@@ -15,7 +15,7 @@ import {
   generate,
   SEED_VERSION,
   type CollectionName,
-  type DataContext,
+  type RepoContext,
   type DemoConfig,
   type DemoState,
   type FileStore,
@@ -89,7 +89,7 @@ export class SqlBackend implements PetshopBackend {
     return work();
   }
 
-  open(context: DataContext): PetshopRepo {
+  open(context: RepoContext): PetshopRepo {
     const { locale } = context;
     const executor = this.executor;
     return {

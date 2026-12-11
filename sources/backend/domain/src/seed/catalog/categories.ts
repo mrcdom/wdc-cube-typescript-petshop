@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Category } from 'petshop-shared-api';
-import type { WithTranslations } from '../../data/localized';
+import type { WithTranslations } from '../../repo/localized';
 import { columns, listColumns } from '../text';
 import type { Leaf, Node } from './leaf';
 import { RELATIONS } from './relations';

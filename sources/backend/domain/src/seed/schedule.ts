@@ -8,7 +8,7 @@ import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus
 import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber, minutesOf, weekday } from '../util/dates';
 import type { Rng } from '../util/random';
 import type { Locale } from '../locale';
-import type { Collections } from '../data/schema';
+import type { Collections } from '../repo/schema';
 import type { SeedContext } from './context';
 import { columns, compose, type Text, tx } from './text';
 

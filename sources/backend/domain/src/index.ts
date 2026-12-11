@@ -8,9 +8,9 @@
 
 // :: Data
 export { LOCALES, type Locale } from './locale';
-export type { DataContext } from './data/context';
-export * from './data/criteria';
-export type * from './data/repositories';
+export type { RepoContext } from './repo/context';
+export * from './repo/criteria';
+export type * from './repo/repositories';
 export {
   DEFAULT_CONFIG,
   type DemoConfig,
@@ -20,11 +20,11 @@ export {
   type PetshopBackend,
   type PetshopRepo,
   type StoredBlob,
-} from './data/petshop-repo';
-export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './data/schema';
-export type { FileRecord } from './data/file_record/file_record';
-export type { PasswordRecord } from './data/password/password_record';
-export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './data/localized';
+} from './repo/petshop-repo';
+export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './repo/schema';
+export type { FileRecord } from './repo/file_record/file_record';
+export type { PasswordRecord } from './repo/password/password_record';
+export { columnOf, DEFAULT_LOCALE, delocalize, localize, localizedValue, TRANSLATABLE, type WithTranslations } from './repo/localized';
 
 // :: Seed
 export { generate, INACTIVE_AFTER_DAYS, SEED, SEED_VERSION, situationFrom } from './seed/index';
