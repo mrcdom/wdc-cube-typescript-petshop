@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campaigns (12); sent and scheduled ones carry the recipients of their audience (see `rules/campaign`).
+ * Campaigns (12); sent and scheduled ones carry the recipients of their audience (see the domain's `campaign/campaign_audience.ts`).
  */
 import type { Campaign, Customer, CustomerSituation, Pet } from 'petshop-shared-api';
 import { type Collections, inAudience, parseAudience, type Text, tx } from 'petshop-backend-domain';

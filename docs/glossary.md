@@ -94,7 +94,7 @@ ambiguity notes).
 | `agendada` | `scheduled` |
 | `enviada`  | `sent`      |
 
-### 1.7 Customer situation — `CustomerSituation` (`customers/customer_types.ts`, domain `rules/customer/customer_situation.ts`, SQL `customer-situation.ts`)
+### 1.7 Customer situation — `CustomerSituation` (`customers/customer_types.ts`, domain `customer/customer_situation.ts`, SQL `customer-situation.ts`)
 
 | Old       | New        | Count |
 | --------- | ---------- | ----- |
@@ -139,7 +139,7 @@ Front-end URL filter codes (`CUSTOMER_STATUSES`, plural as the filter reads): `a
 | `produto` | `product` |
 | `servico` | `service` |
 
-### 1.12 Service category ids — domain `rules/schedule/service_categories.ts`, `SCHEDULE_KINDS`, `SERVICE_CATEGORY_IDS`, `CATEGORY_PROFILE`, `COUNTER_CATEGORIES_EXCLUDED`
+### 1.12 Service category ids — domain `service/service_categories.ts`, `SCHEDULE_KINDS`, `SERVICE_CATEGORY_IDS`, `CATEGORY_PROFILE`, `COUNTER_CATEGORIES_EXCLUDED`
 
 | Old          | New             | Note                                                                    |
 | ------------ | --------------- | ----------------------------------------------------------------------- |
@@ -212,7 +212,7 @@ Kebab-case is kept (it is a path segment).
 | `pagamento`         | `payment`        | PaymentAuthorizeResource |
 | `importar-produtos` | `product_import` | ProductImportResource    |
 
-### 1.19 Campaign audience filter (stored in `campaigns.audience_filter`, parsed in domain `rules/campaign/campaign_audience.ts`)
+### 1.19 Campaign audience filter (stored in `campaigns.audience_filter`, parsed in domain `campaign/campaign_audience.ts`)
 
 Syntax `key=value;key=value`. Keys and values are codes:
 

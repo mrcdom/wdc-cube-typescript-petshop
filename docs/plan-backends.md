@@ -16,8 +16,8 @@ with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cub
 > is `sources/backend/memory`, without the service worker, which went to `sources/backend/worker`; `data-sql` is
 > `sources/backend/sql`; `backend-nest` is `sources/backend/nest`; `api-test` is `sources/backend/test`. Later the
 > seed left the domain: the business rules and reference data it held (customer situation, campaign audience, service
-> categories, opening hours, sale and cash totals, tag labels, user avatar) went to `sources/backend/domain/src/rules`,
-> and the demo data generation became `sources/backend/seed` (`petshop-backend-seed`, depends on the domain; memory,
+> categories, opening hours, sale and cash totals, tag labels, user avatar) went to the domain (each one
+> now in its subject's folder, e.g. `sources/backend/domain/src/customer/customer_situation.ts`), and the demo data generation became `sources/backend/seed` (`petshop-backend-seed`, depends on the domain; memory,
 > SQL, the resources' fake services and the tests depend on it). The text below keeps the names of the time where it
 > tells the history.
 
@@ -71,7 +71,7 @@ in-memory storage to `sources/backend/memory`. Today `sources/shared/api/` is a 
 ```
 core/          (today sources/backend/domain + sources/backend/resources) — neutral router (route.ts, router.ts, server.ts), http/query/validate, API i18n,
                util, images, seed (deterministic seed), resources (the routes)
-  src/repo/    context.ts (RepoContext: language, today/now, user), criteria.ts (21 XxxCriteria),
+  src/         context.ts (RepoContext: language, today/now, user), criteria.ts (21 XxxCriteria),
                repositories.ts (21 XxxRepository + common rules), petshop-repo.ts (PetshopRepo, FileStore,
                PetshopBackend, DemoControl), schema.ts (stored rows, with translation columns), localized.ts
 sources/backend/memory/   petshop-backend-memory (worker.ts and idb-journal.ts today in sources/backend/worker) — tables.ts (MemoryTables + per-language criteria mapping),
@@ -128,7 +128,7 @@ adapter was removed); the walkthrough stays as a reference for new areas. Step b
    | legacy `unitOf` / `assertUnit`                | `await unitOf(ctx)` / `await assertUnit(ctx, id)`                                               |
    | `ctx.server.journal.putBlob/getBlob`          | `ctx.repo.files.put/get`                                                                        |
 
-2. **Missing criterion:** add the method in `sources/backend/domain/src/repo/criteria.ts` (in the entity's class) and
+2. **Missing criterion:** add the method in `sources/backend/domain/src/criteria.ts` (in the entity's class) and
    the mapping in `sources/backend/memory/src/tables.ts` (`addCriterion(name, column)`; translatable text with
    `t('field')`; list with `anyItem`). A criterion that is set but has no mapping is refused (error), never ignored.
 3. **Common helpers: use `resources/shared-data.ts`** (`customerRow`, `petRow`, `visitRow`, `saleRow`, `productRow`,

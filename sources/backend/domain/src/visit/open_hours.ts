@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Unit } from 'petshop-shared-api';
-import { minutesOf, weekday } from '../../util/dates';
+import { minutesOf, weekday } from '../util/dates';
 
 /** Is the unit open on that day? Returns the opening hours in minutes, or `undefined`. */
 export function openHours(unit: Unit, date: string): [number, number] | undefined {

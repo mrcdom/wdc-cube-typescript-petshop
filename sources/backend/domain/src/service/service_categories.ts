@@ -4,8 +4,8 @@
  * The service categories (the schedule's "type"): name and color of each one, and the profile that handles it.
  */
 import type { User } from 'petshop-shared-api';
-import type { Locale } from '../../locale';
-import { tx, type Text } from '../../repo/translated_text';
+import type { Locale } from '../locale';
+import { tx, type Text } from '../translated_text';
 
 /** Service categories (the schedule's "type"), with their color on the schedule. */
 export const SERVICE_CATEGORIES: readonly { id: string; name: Text; color: string }[] = [

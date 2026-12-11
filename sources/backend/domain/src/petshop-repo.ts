@@ -6,7 +6,7 @@
  * demo controls.
  */
 import type { TransactionService } from 'wdc-framework-domain';
-import type { Locale } from '../locale';
+import type { Locale } from './locale';
 import type { RepoContext } from './context';
 import type {
   BreedRepository,

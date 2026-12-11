@@ -18,16 +18,18 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   `petshop-backend-domain`. A `frontend` package never depends on a `backend` one (exception:
   `frontend/app-standalone`, which embeds `backend/worker`); `shared` depends on neither.
 - `backend/domain` describes and stores data (context, entities, criteria, repositories) and holds the business
-  rules and reference data that are not actions (`rules/`: customer situation, campaign audience, opening hours...);
-  it knows nothing of HTTP, session, actions or demo data. `backend/seed` is the demo data (the deterministic
-  generation and its vocabulary); it depends on the domain, never the other way around. `backend/resources` are the
-  server actions (`XxxVerbResource`), the router, validation and the API messages; it depends on the domain (and on
-  the seed only for the demo's fake services: CEP lookup, drawings), never the other way around.
+  rules and reference data that are not actions (customer situation, campaign audience, opening hours...), one folder
+  per subject (`customer/`: criteria, repository and its rules); it knows nothing of HTTP, session, actions or demo
+  data. `backend/seed` is the demo data (the deterministic generation and its vocabulary); it depends on the domain,
+  never the other way around. `backend/resources` are the server actions (`XxxVerbResource`), the router, validation
+  and the API messages; it depends on the domain (and on the seed only for the demo's fake services: CEP lookup,
+  drawings), never the other way around.
 
 ## One unit per file
 
 - Each class, component, entity or action has its own file, named after it. A subject with several units becomes a
-  folder (`data/customer/customer_criteria.ts`, `customer_repository.ts`; `v-pet-record/` with one file per tab).
+  folder (`customer/customer_criteria.ts`, `customer_repository.ts`, `customer_situation.ts`; `v-pet-record/` with
+  one file per tab).
 - Exception: small types that only make sense together (a type and its helpers; the constants of an enumeration) may
   share a file; an `index.ts` only re-exports.
 - CSS lives next to the component it styles (`v-pet-photos.css` beside `v-pet-photos.tsx`); what is theme and common

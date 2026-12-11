@@ -3,7 +3,7 @@
  *
  * The SQL repository, shared by the 21 collections, over the wdc-framework-sql typed model (`Table`/`Column`,
  * `select`, `insertInto`, `update`, `deleteFrom`) and the `CriterionTranslator`. The rules every backend follows are
- * in `petshop-backend-domain/src/repo/repositories.ts`; the behavioral reference is the in-memory repository:
+ * in `petshop-backend-domain/src/repositories.ts`; the behavioral reference is the in-memory repository:
  *
  * - **Order:** without `orderBy` (the core requests none), the table's: `ORDER BY` the key (the sequence yields
  *   increasing ids, like memory's insertion order); for species, the `pos` column (identity).

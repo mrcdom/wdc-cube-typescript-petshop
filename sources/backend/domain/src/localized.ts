@@ -10,7 +10,7 @@
  * extra columns. Whoever writes through the view writes to the request language's column; in a new record, the text
  * also counts for the default, so the other languages do not see it empty.
  */
-import type { Locale } from '../locale';
+import type { Locale } from './locale';
 import type { CollectionName } from './schema';
 
 /** The translatable fields of each collection (text, or a list of texts); `list[].field` is the field of each item. */

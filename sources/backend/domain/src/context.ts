@@ -6,7 +6,7 @@
  * requests are served one at a time, in Nest it travels in an `AsyncLocalStorage`.
  */
 import type { User } from 'petshop-shared-api';
-import type { Locale } from '../locale';
+import type { Locale } from './locale';
 
 /** Data context of a request. */
 export interface RepoContext {

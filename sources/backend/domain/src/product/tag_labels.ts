@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { same, tx, type Text } from '../../repo/translated_text';
+import { same, tx, type Text } from '../translated_text';
 
 /** The tags (codes, as the address carries them) and the name of each one. */
 export const TAG_LABELS: Record<string, Text> = {
