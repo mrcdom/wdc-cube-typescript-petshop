@@ -1,19 +1,20 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que se declara de cada coleção para o mapeamento SQL (ver `tables.ts`).
+ * What is declared for each collection for the SQL mapping (see `tables.ts`).
  */
 
-/** O mapeamento declarado de uma coleção. */
+/** The declared mapping of a collection. */
 export interface CollectionDef {
-  /** Campos da coleção, na ordem do contrato: `campo:tipo` (`?` = opcional); a chave primeiro. */
+  /** The collection's fields, in contract order: `field:type` (`?` = optional); the key first. */
   readonly fields: readonly string[];
-  /** A chave: `id`, salvo no estoque (produto × unidade). */
+  /** The key: `id`, except for stock (product × unit). */
   readonly keys?: readonly string[];
   /**
-   * Como os critérios da coleção (`XxxCriteria` do núcleo) chegam às colunas: o nome do critério → o campo do
-   * registro (a coluna dele). `anyItem:<campo>` = algum item da lista `jsonb` atende (`usuarios.unitId`: `unitIds`
-   * contém a unidade). `situation:` = a situação do tutor (`customer-situation.ts`). Texto traduzível compara no idioma do contexto (ver `repository.ts`).
+   * How the collection's criteria (the core's `XxxCriteria`) reach the columns: the criterion name → the record
+   * field (its column). `anyItem:<field>` = some item of the `jsonb` list matches (`users.unitId`: `unitIds` contains
+   * the unit). `situation:` = the customer's situation (`customer-situation.ts`). Translatable text is compared in
+   * the context's language (see `repository.ts`).
    */
   readonly criteria: Readonly<Record<string, string>>;
 }

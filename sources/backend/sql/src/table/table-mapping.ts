@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O mapeamento de uma coleção: as colunas (com as de tradução), a tabela tipada e a sequência.
+ * A collection's mapping: the columns (with the translation ones), the typed table and the sequence.
  */
 import { TRANSLATABLE, type CollectionName } from 'petshop-backend-domain';
 import { Sequence } from 'wdc-framework-sql';
@@ -11,7 +11,7 @@ import { PetshopTable, tableClass } from './petshop-table';
 
 const snake = (field: string) => field.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
 
-/** As colunas de uma coleção: as do registro e, logo depois de cada campo traduzível, as dos idiomas. */
+/** A collection's columns: the record's and, right after each translatable field, the language ones. */
 function columnsOf(name: CollectionName, def: CollectionDef): ColumnSpec[] {
   const translatable = new Set((TRANSLATABLE[name] ?? []).filter((spec) => !spec.includes('[]')));
   const keys = def.keys ?? ['id'];
@@ -28,23 +28,23 @@ function columnsOf(name: CollectionName, def: CollectionDef): ColumnSpec[] {
   return out;
 }
 
-/** O mapeamento de uma coleção. */
+/** A collection's mapping. */
 export interface TableMapping {
   readonly name: CollectionName;
   readonly specs: readonly ColumnSpec[];
-  /** As colunas da chave primária. */
+  /** The primary key columns. */
   readonly keys: readonly ColumnSpec[];
-  /** Os campos que o registro pode ter (os das colunas). */
+  /** The fields the record may have (those of the columns). */
   readonly fields: ReadonlySet<string>;
-  /** A tabela (sem apelido: a das escritas). */
+  /** The table (without alias: the one for writes). */
   readonly table: PetshopTable;
-  /** A tabela com um apelido (consultas). */
+  /** The table with an alias (queries). */
   as(alias: string): PetshopTable;
-  /** A sequência da chave numérica (`<tabela>_id_seq`); `undefined` nas de chave textual ou composta. */
+  /** The numeric key's sequence (`<table>_id_seq`); `undefined` for text or composite keys. */
   readonly sequence: Sequence | undefined;
 }
 
-/** O mapeamento de uma coleção a partir do declarado. */
+/** A collection's mapping from its declaration. */
 export function mapping(name: CollectionName, def: CollectionDef): TableMapping {
   const specs = columnsOf(name, def);
   const Class = tableClass(name, specs);

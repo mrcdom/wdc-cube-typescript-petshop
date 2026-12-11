@@ -1,13 +1,13 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 2 (controle da demonstração): `demo_meta`, `demo_change` e os gatilhos que a mantêm.
+ * Migration 2 (demo control): `demo_meta`, `demo_change` and the triggers that maintain it.
  */
 import type { CollectionName } from 'petshop-backend-domain';
 import { LOAD_ORDER } from '../tables';
 import { C } from './sql-helpers';
 
-/** A expressão da chave de uma linha (texto) na tabela de alterações. */
+/** The expression of a row's key (text) in the change table. */
 const KEY_TEXT: Partial<Record<CollectionName, string>> = { stock_levels: `product_id::text || '/' || unit_id::text` };
 
 export const DEMO: string[] = [
@@ -23,7 +23,7 @@ export const DEMO: string[] = [
     key text ${C} NOT NULL,
     PRIMARY KEY (collection, key)
   )`,
-  // um gatilho por comando: grava as chaves tocadas (as tabelas de transição dão as linhas); calado na carga
+  // one trigger per statement: records the touched keys (the transition tables give the rows); silent during the load
   `CREATE FUNCTION demo_track() RETURNS trigger LANGUAGE plpgsql AS $$
   BEGIN
     IF current_setting('petshop.seeding', true) = 'on' THEN

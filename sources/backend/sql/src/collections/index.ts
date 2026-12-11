@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O mapeamento declarado de cada coleção.
+ * The declared mapping of each collection.
  */
 import type { CollectionName } from 'petshop-backend-domain';
 import type { CollectionDef } from './collection-def';
@@ -29,7 +29,7 @@ import { files } from './files';
 
 export type { CollectionDef } from './collection-def';
 
-/** As coleções, por nome. */
+/** The collections, by name. */
 export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
   units,
   users,

@@ -1,13 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O backend SQL: os repositórios sobre a conexão da transação corrente (`TransactionAwareConnectionProvider`, com o
- * `DataGuard` à frente), as transações do `TransactionServiceImpl` (wdc-framework-persistence) e os controles da
- * demonstração. Na partida (`ready`), aplica as migrações e, com o banco vazio (ou a semente de outra versão),
- * carrega a semente do núcleo. Restaurar a demonstração esvazia as tabelas e recarrega a semente com a âncora de
- * hoje, numa transação.
+ * The SQL backend: the repositories over the current transaction's connection (`TransactionAwareConnectionProvider`,
+ * with the `DataGuard` in front), the transactions of `TransactionServiceImpl` (wdc-framework-persistence) and the
+ * demo controls. At startup (`ready`), it applies the migrations and, with an empty database (or a seed of another
+ * version), loads the core's seed. Restoring the demo empties the tables and reloads the seed with today's anchor, in
+ * one transaction.
  *
- * Os pedidos não precisam de vez (`serve` atende direto): cada um tem a sua transação, no seu fluxo assíncrono.
+ * Requests do not need to take turns (`serve` serves directly): each one has its own transaction, in its own
+ * asynchronous flow.
  */
 import {
   DEFAULT_CONFIG,
@@ -31,13 +32,13 @@ import { serialExecutor } from './serial-executor';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
 
-/** Opções do backend SQL. */
+/** Options of the SQL backend. */
 export interface SqlBackendOptions {
-  /** As conexões (um `PgConnectionPool` sobre um `pg.Pool`; nos testes, um pool sobre o PGlite). */
+  /** The connections (a `PgConnectionPool` over a `pg.Pool`; in the tests, a pool over PGlite). */
   pool: ConnectionPoolSource;
-  /** Data de hoje (`AAAA-MM-DD`) para a âncora da semente; padrão: o relógio local. */
+  /** Today's date (`YYYY-MM-DD`) for the seed anchor; default: the local clock. */
   today?: () => string;
-  /** Configuração inicial da demonstração (a gravada no banco prevalece). */
+  /** Initial demo configuration (the one stored in the database wins). */
   config?: Partial<DemoConfig>;
 }
 
@@ -46,13 +47,13 @@ const localToday = () => {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
 
-/** O backend SQL. */
+/** The SQL backend. */
 export class SqlBackend implements PetshopBackend {
   readonly transactions: TransactionServiceImpl;
   readonly connections: TransactionAwareConnectionProvider;
   /**
-   * O executor dos repositórios: a conexão da transação corrente (ou uma do pool, fora dela), guardada, com as
-   * consultas de cada conexão em fila (`serial-executor.ts`).
+   * The repositories' executor: the current transaction's connection (or one from the pool, outside it), guarded,
+   * with each connection's queries queued (`serial-executor.ts`).
    */
   readonly executor: SqlExecutor;
   readonly #options: SqlBackendOptions;
@@ -120,7 +121,7 @@ export class SqlBackend implements PetshopBackend {
     };
   }
 
-  /** Conteúdo dos arquivos: `file_contents` (`bytea`). */
+  /** File contents: `file_contents` (`bytea`). */
   readonly files: FileStore = {
     put: async (blob: StoredBlob): Promise<void> => {
       await this.executor.query(
@@ -167,9 +168,9 @@ export class SqlBackend implements PetshopBackend {
     },
   };
 
-  // :: Partida e carga
+  // :: Startup and loading
 
-  /** Migra e, se preciso, carrega a semente (numa transação, sob a trava do esquema). */
+  /** Migrates and, if needed, loads the seed (in one transaction, under the schema lock). */
   #boot(): Promise<DemoState> {
     return this.transactions.required(async () => {
       await migrate(this.executor);
@@ -182,13 +183,13 @@ export class SqlBackend implements PetshopBackend {
         const config = typeof meta['config'] === 'string' ? JSON.parse(meta['config']) : meta['config'];
         return { anchor: String(meta['anchor']), seedVersion: SEED_VERSION, seedMs: Number(meta['seed_ms']), config: config as DemoConfig };
       }
-      // banco vazio, ou semente de outra versão: carga nova (a configuração gravada vale)
+      // empty database, or a seed of another version: fresh load (the stored configuration applies)
       const stored = meta ? ((typeof meta['config'] === 'string' ? JSON.parse(meta['config']) : meta['config']) as DemoConfig) : undefined;
       return this.#seed(this.#today(), { ...DEFAULT_CONFIG, ...this.#options.config, ...stored });
     });
   }
 
-  /** Gera a semente da âncora e a carrega (na transação corrente); grava o estado da demonstração. */
+  /** Generates the anchor's seed and loads it (in the current transaction); stores the demo state. */
   async #seed(anchor: string, config: DemoConfig): Promise<DemoState> {
     const started = performance.now();
     await loadSeed(this.executor, generate(anchor));
@@ -202,7 +203,7 @@ export class SqlBackend implements PetshopBackend {
   }
 }
 
-/** A API sobre o SQL (o servidor neutro do núcleo + este backend). */
+/** The API over SQL (the core's neutral server + this backend). */
 export function createSqlApi(options: SqlBackendOptions & ServerOptions): PetshopApi & { backend: SqlBackend } {
   const backend = new SqlBackend(options);
   return { ...createApi(backend, options), backend };

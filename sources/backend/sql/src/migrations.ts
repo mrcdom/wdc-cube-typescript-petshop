@@ -1,55 +1,56 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O esquema SQL (PostgreSQL), em migrações versionadas: cada uma é uma lista de comandos (um por vez: o PGlite e o
- * protocolo estendido do `pg` não aceitam vários comandos com parâmetros), aplicada numa transação por `migrate`.
- * A versão aplicada fica em `schema_migrations`.
+ * The SQL schema (PostgreSQL), in versioned migrations: each one is a list of statements (one at a time: PGlite and
+ * the `pg` extended protocol do not accept several statements with parameters), applied in one transaction by
+ * `migrate`. The applied version is kept in `schema_migrations`.
  *
- * Decisões (ver também `tables.ts`):
+ * Decisions (see also `tables.ts`):
  *
- * - **Uma tabela por coleção**, com uma coluna por campo; a chave numérica é `bigint` com sequência própria
- *   (`<tabela>_id_seq`); o estoque tem chave composta (produto × unidade); as espécies, chave textual e uma coluna
- *   `pos` (identidade) que guarda a ordem de inclusão, a ordem da tabela na memória.
- * - **Listas e objetos aninhados em `jsonb`**, não em tabelas filhas: itens e pagamentos das vendas, eventos dos
- *   atendimentos, movimentos do caixa, pesos, telefones, contatos, relações das categorias, preços por porte... Os
- *   critérios do núcleo não filtram por nenhum campo deles (o único critério sobre lista, `usuarios.unitId`, é um
- *   `jsonb_array_elements`), os serviços sempre os leem e gravam com o registro inteiro, e a ordem e o formato dos
- *   itens voltam intactos. Tabelas filhas só custariam junções e regravações.
- * - **Texto `COLLATE "C"`**: ordena e compara por código, como a memória, qualquer que seja o locale do servidor.
- * - **Chaves estrangeiras** só onde o núcleo garante a integridade antes de apagar (pets → tutor, vacinas e prontuário
- *   → pet, atendimentos → pet, estoque → produto, produto → categoria e fornecedor, vendas → tutor e caixa...). Onde a
- *   memória deixa a referência órfã (usuário apagado com atendimentos passados, produto apagado com movimentos,
- *   indicação de um tutor apagado), não há chave estrangeira. A senha cai junto com o usuário (`ON DELETE CASCADE`).
- * - **Índices** nos campos que os critérios filtram.
- * - **Arquivos:** o registro em `files`, o conteúdo em `file_contents` (`bytea`).
- * - **Controle da demonstração:** `demo_meta` (âncora, versão da semente, configuração) e `demo_change` (as linhas
- *   alteradas depois da carga, por coleção e chave: o "tamanho do diário" de `/_demo/state`), mantida por gatilhos
- *   de comando (com tabelas de transição) que se calam durante a carga (`petshop.seeding = on`).
+ * - **One table per collection**, with one column per field; the numeric key is a `bigint` with its own sequence
+ *   (`<table>_id_seq`); stock has a composite key (product × unit); species, a text key and a `pos` column
+ *   (identity) that keeps the insertion order, the table order in memory.
+ * - **Lists and nested objects in `jsonb`**, not in child tables: sale items and payments, visit events, cash
+ *   register movements, weights, phones, contacts, category relations, prices per size... The core's criteria do not
+ *   filter on any of their fields (the only criterion over a list, `users.unitId`, is a `jsonb_array_elements`), the
+ *   services always read and write them with the whole record, and the order and format of the items come back
+ *   intact. Child tables would only cost joins and rewrites.
+ * - **Text `COLLATE "C"`**: sorts and compares by code point, like memory, whatever the server's locale.
+ * - **Foreign keys** only where the core guarantees integrity before deleting (pets → customer, vaccines and medical
+ *   notes → pet, visits → pet, stock → product, product → category and supplier, sales → customer and cash
+ *   register...). Where memory leaves the reference orphaned (a user deleted with past visits, a product deleted with
+ *   movements, a referral by a deleted customer), there is no foreign key. The password goes away with the user
+ *   (`ON DELETE CASCADE`).
+ * - **Indexes** on the fields the criteria filter on.
+ * - **Files:** the record in `files`, the content in `file_contents` (`bytea`).
+ * - **Demo control:** `demo_meta` (anchor, seed version, configuration) and `demo_change` (the rows changed after
+ *   the load, per collection and key: the "journal size" of `/_demo/state`), maintained by statement-level triggers
+ *   (with transition tables) that go silent during the load (`petshop.seeding = on`).
  */
 import type { SqlExecutor } from 'wdc-framework-sql';
 import { DEMO } from './schema/demo';
 import { SCHEMA } from './schema/schema';
 
-/** Uma migração: versão, nome e comandos. */
+/** A migration: version, name and statements. */
 export interface Migration {
   readonly version: number;
   readonly name: string;
   readonly statements: readonly string[];
 }
 
-/** As migrações, em ordem. */
+/** The migrations, in order. */
 export const MIGRATIONS: readonly Migration[] = [
-  { version: 1, name: 'esquema', statements: SCHEMA },
-  { version: 2, name: 'controle da demonstração', statements: DEMO },
+  { version: 1, name: 'schema', statements: SCHEMA },
+  { version: 2, name: 'demo control', statements: DEMO },
 ];
 
-/** Chave da trava (`pg_advisory_xact_lock`) que serializa migração e carga entre processos. */
+/** Key of the lock (`pg_advisory_xact_lock`) that serializes migration and loading across processes. */
 export const SCHEMA_LOCK = 7_211_946;
 
 /**
- * Aplica as migrações que faltam. Roda na transação corrente (quem chama abre uma: `TransactionService.required`),
- * sob a trava `SCHEMA_LOCK`, de modo que dois processos que partem juntos não migram duas vezes. Devolve as versões
- * aplicadas.
+ * Applies the missing migrations. Runs in the current transaction (the caller opens one:
+ * `TransactionService.required`), under the `SCHEMA_LOCK` lock, so two processes starting together do not migrate
+ * twice. Returns the applied versions.
  */
 export async function migrate(executor: SqlExecutor): Promise<number[]> {
   await executor.query(`SELECT pg_advisory_xact_lock(${SCHEMA_LOCK})`, []);

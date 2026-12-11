@@ -1,21 +1,21 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A situação do tutor como expressão SQL (o critério `situation` e a ordem por ela em `CustomerCriteria`): a mesma
- * regra de `situationFrom` e `lastActivity` do núcleo.
+ * The customer's situation as an SQL expression (the `situation` criterion and the ordering by it in
+ * `CustomerCriteria`): the same rule as the core's `situationFrom` and `lastActivity`.
  *
- * - `debtor`: saldo negativo;
- * - `active`: o mais recente entre o cadastro, o último atendimento não cancelado de um pet dele e a última venda paga
- *   a ele (os dois só até o dia de referência) tem no máximo `INACTIVE_AFTER_DAYS` dias;
- * - `inactive`: o resto.
+ * - `debtor`: negative balance;
+ * - `active`: the most recent of the registration, the last non-cancelled visit of one of their pets and the last paid
+ *   sale to them (the latter two only up to the reference day) is at most `INACTIVE_AFTER_DAYS` days old;
+ * - `inactive`: the rest.
  *
- * As duas subconsultas por tutor usam os índices `pets_customer`, `atendimentos_pet` e `vendas_customer`.
+ * The two per-customer subqueries use the indexes `pets_customer`, `visits_pet` and `sales_customer`.
  */
 import { INACTIVE_AFTER_DAYS } from 'petshop-backend-domain';
 import { inline, sql, type Field } from 'wdc-framework-sql';
 import type { PetshopTable } from './tables';
 
-/** A situação (`'active' | 'inactive' | 'debtor'`) do tutor da linha `t` no dia (`AAAA-MM-DD`). */
+/** The situation (`'active' | 'inactive' | 'debtor'`) of the customer in row `t` on the day (`YYYY-MM-DD`). */
 export function situationExpr(t: PetshopTable, day: string): Field<string> {
   const id = t.cols['id']!;
   const next = sql`(${day}::date + 1)`;

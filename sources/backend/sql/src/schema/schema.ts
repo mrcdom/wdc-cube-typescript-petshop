@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migração 1 (esquema): as tabelas na ordem de criação (as referenciadas antes) e, no fim, as sequências presas
- * às tabelas.
+ * Migration 1 (schema): the tables in creation order (the referenced ones first) and, at the end, the sequences
+ * owned by the tables.
  */
 import { ownSeq } from './sql-helpers';
 import { units } from './units';
@@ -27,7 +27,7 @@ import { sales } from './sales';
 import { campaigns } from './campaigns';
 import { files } from './files';
 
-/** Os comandos da migração 1. */
+/** The statements of migration 1. */
 export const SCHEMA: string[] = [
   ...units,
   ...users,
