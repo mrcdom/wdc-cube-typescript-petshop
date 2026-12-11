@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migration 1 (schema): the `pets` table.
+ * Migration 1 (schema): the `pets` table and its child tables `pet_weights` and `pet_photos`.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
@@ -21,8 +21,6 @@ export const pets: readonly string[] = [
     coat_it text ${C},
     birth date,
     neutered boolean NOT NULL,
-    weights jsonb NOT NULL,
-    photo_ids jsonb NOT NULL,
     main_photo_id bigint,
     father_id bigint REFERENCES pets (id),
     mother_id bigint REFERENCES pets (id),
@@ -35,4 +33,17 @@ export const pets: readonly string[] = [
   `CREATE INDEX pets_breed ON pets (breed_id)`,
   `CREATE INDEX pets_father ON pets (father_id)`,
   `CREATE INDEX pets_mother ON pets (mother_id)`,
+  `CREATE TABLE pet_weights (
+    pet_id bigint NOT NULL REFERENCES pets (id),
+    pos integer NOT NULL,
+    date date NOT NULL,
+    grams integer NOT NULL,
+    PRIMARY KEY (pet_id, pos)
+  )`,
+  `CREATE TABLE pet_photos (
+    pet_id bigint NOT NULL REFERENCES pets (id),
+    pos integer NOT NULL,
+    file_id bigint NOT NULL,
+    PRIMARY KEY (pet_id, pos)
+  )`,
 ];

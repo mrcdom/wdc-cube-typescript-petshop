@@ -10,7 +10,7 @@ export const customers: CollectionDef = {
     'id:id',
     'name:text',
     'cpf:text',
-    'phones:json',
+    'phones:child',
     'email:text',
     'cep:text',
     'address:text',
@@ -20,6 +20,7 @@ export const customers: CollectionDef = {
     'createdAt:ts',
     'unitId:ref',
   ],
+  children: { phones: ['phone:text'] },
   criteria: {
     customerId: 'id',
     unitId: 'unitId',

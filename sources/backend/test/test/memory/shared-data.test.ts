@@ -11,7 +11,7 @@ const TODAY = '2026-12-04';
 
 const seeded = () => {
   const backend = new MemoryBackend();
-  loadSeed(backend.tables, generate(TODAY));
+  loadSeed(backend.db, generate(TODAY));
   return (locale: (typeof LOCALES)[number]): PetshopRepo => backend.open({ locale, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
 };
 

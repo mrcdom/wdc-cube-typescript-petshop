@@ -1,19 +1,39 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The in-memory repository, shared by the 21 collections: the criteria and the order through the collection's query
- * (`MemoryQuery`, see `tables.ts`), the rows through the `MemoryTable` (writes tracked by the transaction) and the
- * per-language view through the core's rules (`localize`/`delocalize`). The rules every backend follows are in
+ * The generic in-memory repository: the criteria and the order through the collection's query (`MemoryQuery`, see
+ * `queries/build-queries.ts`) over the records with their lists (`AssembledSource`), the rows through the
+ * `MemoryTable`s (writes tracked by the transaction; the lists split into their child tables) and the per-language
+ * view through the core's rules (`localize`/`delocalize`). The rules every backend follows are in
  * `petshop-backend-domain/src/repositories.ts`.
+ *
+ * TEMPORARY: the bridge for the subjects not converted yet to the framework pattern (plan-repositories, phase 2);
+ * the converted ones have their `XxxRepositoryImpl`.
  */
-import { delocalize, keyOf, localize, type CollectionName, type Collections, type Key, type Locale, type PetshopRepository } from 'petshop-backend-domain';
+import {
+  CHILD_LISTS,
+  delocalize,
+  keyOf,
+  localize,
+  type CollectionName,
+  type Collections,
+  type Key,
+  type Locale,
+  type PetshopRepository,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';
 import { cloneRow, type MemoryQuery, type MemoryTable } from 'wdc-framework-memory';
+import { deleteChildren, storeRecord, type AssembledSource } from './assembled-source';
+import type { MemoryDb, StoredRow } from './tables';
 
 /** What a repository of collection `N` uses. */
 export interface RepositorySpec<N extends CollectionName> {
   readonly name: N;
-  readonly table: MemoryTable<Collections[N], Key>;
+  readonly db: MemoryDb;
+  /** The stored rows (without the lists). */
+  readonly table: MemoryTable<StoredRow<N>, Key>;
+  /** The records with their lists. */
+  readonly source: AssembledSource<N>;
   readonly query: MemoryQuery<Collections[N], Collections[N]>;
   readonly locale: Locale;
 }
@@ -52,7 +72,7 @@ export class MemoryRepository<N extends CollectionName, E extends object, C exte
   }
 
   async fetchById(id: K): Promise<E | null> {
-    const row = this.spec.table.get(this.tableKey(id));
+    const row = this.spec.source.get(this.tableKey(id));
     return row ? this.entity(row) : null;
   }
 
@@ -62,7 +82,9 @@ export class MemoryRepository<N extends CollectionName, E extends object, C exte
 
   /** Version stamp: the table (shared by the contexts) and its version (changes on every write). */
   version(): { owner: object; version: number } {
-    return { owner: this.spec.table, version: this.spec.table.version };
+    // the lists are in child tables: their writes count too (every version only grows, so the sum does as well)
+    const lists = (CHILD_LISTS[this.spec.name] ?? []).reduce((sum, list) => sum + this.spec.db.child(list.table).version, 0);
+    return { owner: this.spec.table, version: this.spec.table.version + lists };
   }
 
   /** The projection is the whole entity (see the core): the value is ignored. */
@@ -73,17 +95,23 @@ export class MemoryRepository<N extends CollectionName, E extends object, C exte
   async insert(bean: E): Promise<boolean> {
     const record = bean as unknown as Collections[N] & { id?: Key };
     if (record.id === undefined || record.id === 0) record.id = this.spec.table.nextId();
-    this.spec.table.insert(delocalize(this.spec.name, record, undefined, this.spec.locale));
+    this.#write(delocalize(this.spec.name, record, undefined, this.spec.locale), false);
     return true;
   }
 
   async update(newBean: E): Promise<boolean> {
     const key = keyOf(this.spec.name, newBean as unknown as Collections[N]);
     if (key === undefined || key === null) throw new InvalidRequestException(`update of ${this.spec.name} without the key`);
-    const stored = this.spec.table.get(key);
+    const stored = this.spec.source.get(key);
     if (!stored) return false;
     const seen = localize(this.spec.name, stored as Collections[N], this.spec.locale);
-    return this.spec.table.update(delocalize(this.spec.name, { ...seen, ...newBean } as Collections[N], stored as Collections[N], this.spec.locale));
+    return this.#write(delocalize(this.spec.name, { ...seen, ...newBean } as Collections[N], stored as Collections[N], this.spec.locale), true);
+  }
+
+  /** Writes a record: the row and its lists (on update, the lists replace the stored ones). */
+  #write(record: Collections[N], update: boolean): boolean {
+    const row = storeRecord(this.spec.db, this.spec.name, record, update) as unknown as StoredRow<N>;
+    return update ? this.spec.table.update(row) : (this.spec.table.insert(row), true);
   }
 
   async insertOrUpdate(newBean: E, oldBean?: E | null): Promise<boolean> {
@@ -92,17 +120,19 @@ export class MemoryRepository<N extends CollectionName, E extends object, C exte
 
   async delete(criteria: C): Promise<number> {
     let n = 0;
-    for (const row of this.spec.query.rows(criteria)) if (this.spec.table.delete(keyOf(this.spec.name, row as Collections[N]))) n++;
+    for (const row of this.spec.query.rows(criteria)) {
+      deleteChildren(this.spec.db, this.spec.name, (row as { id?: unknown }).id);
+      if (this.spec.table.delete(keyOf(this.spec.name, row as Collections[N]))) n++;
+    }
     return n;
   }
 
   async save(bean: E): Promise<E> {
     const key = keyOf(this.spec.name, bean as unknown as Collections[N]);
-    const stored = this.spec.table.get(key);
+    const stored = this.spec.source.get(key);
     const record = delocalize(this.spec.name, bean as unknown as Collections[N], stored as Collections[N] | undefined, this.spec.locale);
-    if (stored) this.spec.table.update(record);
-    else this.spec.table.insert(record);
-    return this.entity(this.spec.table.get(key)!);
+    this.#write(record, !!stored);
+    return this.entity(this.spec.source.get(key)!);
   }
 
   async create(fields: Omit<E, 'id'>): Promise<E> {

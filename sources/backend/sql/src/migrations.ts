@@ -10,11 +10,11 @@
  * - **One table per collection**, with one column per field; the numeric key is a `bigint` with its own sequence
  *   (`<table>_id_seq`); stock has a composite key (product × unit); species, a text key and a `pos` column
  *   (identity) that keeps the insertion order, the table order in memory.
- * - **Lists and nested objects in `jsonb`**, not in child tables: sale items and payments, visit events, cash
- *   register movements, weights, phones, contacts, category relations, prices per size... The core's criteria do not
- *   filter on any of their fields (the only criterion over a list, `users.unitId`, is a `jsonb_array_elements`), the
- *   services always read and write them with the whole record, and the order and format of the items come back
- *   intact. Child tables would only cost joins and rewrites.
+ * - **Lists in child tables** (plan-repositories §6, the domain's `CHILD_LISTS`): sale items and payments, visit
+ *   services and events, cash movements, customer phones, pet weights and photos, category attributes and relations,
+ *   campaign recipients, user units. One row per item, keyed by the parent and the position (`pos`, from 1). The other
+ *   lists and nested objects (unit hours and holidays, supplier contacts, purchase order items, service prices,
+ *   product tags, medical note attachments) stay in `jsonb`: nothing filters on them and they are read whole.
  * - **Text `COLLATE "C"`**: sorts and compares by code point, like memory, whatever the server's locale.
  * - **Foreign keys** only where the core guarantees integrity before deleting (pets → customer, vaccines and medical
  *   notes → pet, visits → pet, stock → product, product → category and supplier, sales → customer and cash
@@ -60,6 +60,13 @@ export async function migrate(executor: SqlExecutor): Promise<number[]> {
   );
   const { rows } = await executor.query(`SELECT coalesce(max(version), 0) AS version FROM schema_migrations`, []);
   const current = Number(rows[0]?.['version'] ?? 0);
+  if (current >= 1) {
+    // migration 1 was rewritten when the lists moved to child tables: a database created before it cannot be migrated
+    const { rows: tables } = await executor.query(`SELECT to_regclass('customer_phones') IS NOT NULL AS ok`, []);
+    if (!tables[0]?.['ok']) {
+      throw new Error('petshop: database created with the old schema (lists in jsonb); drop it and create it again (docker compose down -v)');
+    }
+  }
   const applied: number[] = [];
   for (const migration of MIGRATIONS) {
     if (migration.version <= current) continue;

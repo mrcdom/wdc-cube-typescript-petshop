@@ -3,8 +3,9 @@
  *
  * Migration 2 (demo control): `demo_meta`, `demo_change` and the triggers that maintain it.
  */
-import type { CollectionName } from 'petshop-backend-domain';
+import { CHILD_TABLES, type CollectionName } from 'petshop-backend-domain';
 import { LOAD_ORDER } from '../tables';
+import { snake } from '../table/table-mapping';
 import { C } from './sql-helpers';
 
 /** The expression of a row's key (text) in the change table. */
@@ -30,19 +31,27 @@ export const DEMO: string[] = [
       RETURN NULL;
     END IF;
     IF TG_OP = 'DELETE' THEN
-      EXECUTE format('INSERT INTO demo_change (collection, key) SELECT %L, %s FROM old_rows ON CONFLICT DO NOTHING', TG_TABLE_NAME, TG_ARGV[0]);
+      EXECUTE format('INSERT INTO demo_change (collection, key) SELECT %L, %s FROM old_rows ON CONFLICT DO NOTHING', TG_ARGV[0], TG_ARGV[1]);
     ELSE
-      EXECUTE format('INSERT INTO demo_change (collection, key) SELECT %L, %s FROM new_rows ON CONFLICT DO NOTHING', TG_TABLE_NAME, TG_ARGV[0]);
+      EXECUTE format('INSERT INTO demo_change (collection, key) SELECT %L, %s FROM new_rows ON CONFLICT DO NOTHING', TG_ARGV[0], TG_ARGV[1]);
     END IF;
     RETURN NULL;
   END
   $$`,
-  ...LOAD_ORDER.flatMap((table) => {
-    const key = (KEY_TEXT[table] ?? 'id::text').replaceAll("'", "''");
+  // a child table's rows count as a change of their parent record (`pet_weights` → `pets`, the pet's key)
+  ...[
+    ...LOAD_ORDER.map((table) => ({ table, collection: table, key: KEY_TEXT[table] ?? 'id::text' })),
+    ...CHILD_TABLES.map((child) => ({
+      table: child.table,
+      collection: child.collection,
+      key: `${snake(child.parent)}::text`,
+    })),
+  ].flatMap(({ table, collection, key }) => {
+    const args = `'${collection}', '${key.replaceAll("'", "''")}'`;
     return [
-      `CREATE TRIGGER ${table}_track_insert AFTER INSERT ON ${table} REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION demo_track('${key}')`,
-      `CREATE TRIGGER ${table}_track_update AFTER UPDATE ON ${table} REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION demo_track('${key}')`,
-      `CREATE TRIGGER ${table}_track_delete AFTER DELETE ON ${table} REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION demo_track('${key}')`,
+      `CREATE TRIGGER ${table}_track_insert AFTER INSERT ON ${table} REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION demo_track(${args})`,
+      `CREATE TRIGGER ${table}_track_update AFTER UPDATE ON ${table} REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION demo_track(${args})`,
+      `CREATE TRIGGER ${table}_track_delete AFTER DELETE ON ${table} REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION demo_track(${args})`,
     ];
   }),
 ];

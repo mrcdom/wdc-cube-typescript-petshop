@@ -6,11 +6,12 @@
  * in the tests, memory (MemoryJournal), which also simulates the "F5" (another API instance over the
  * same journal).
  */
-import type { CollectionName, DemoConfig, Key, StoredBlob } from 'petshop-backend-domain';
+import { CHILD_TABLES, type DemoConfig, type Key, type StoredBlob } from 'petshop-backend-domain';
 
-/** A change: the new record, or `null` if it was deleted. */
+/** A change: the new row, or `null` if it was deleted. */
 export interface Change {
-  collection: CollectionName;
+  /** The table: a collection's (`pets`) or a child table's (`pet_weights`). */
+  collection: string;
   key: Key;
   value: unknown;
 }
@@ -38,11 +39,23 @@ export interface Journal {
   getBlob(id: number): Promise<StoredBlob | undefined>;
   /** Erases changes and blobs (the demo state stays). */
   clear(): Promise<void>;
-  /** Approximate journal size (changes and blob bytes). */
+  /** Approximate journal size (changed records, a child row counting as its parent's, and blob bytes). */
   size(): Promise<{ changes: number; blobBytes: number }>;
 }
 
 const changeId = (change: { collection: string; key: Key }) => `${change.collection}/${String(change.key)}`;
+
+const PARENT_OF = new Map(CHILD_TABLES.map((child) => [child.table, child.collection]));
+
+/**
+ * The record a change belongs to (`collection/key`): a child table's row (`pet_weights/12/3`) counts as a change of
+ * its parent record (`pets/12`), as the SQL backend counts them.
+ */
+function recordId(id: string): string {
+  const [table, key] = id.split('/');
+  const parent = PARENT_OF.get(table ?? '');
+  return parent ? `${parent}/${key}` : id;
+}
 
 /** In-memory journal (tests; and fallback when there is no IndexedDB). */
 export class MemoryJournal implements Journal {
@@ -78,9 +91,9 @@ export class MemoryJournal implements Journal {
   async size(): Promise<{ changes: number; blobBytes: number }> {
     let blobBytes = 0;
     for (const blob of this.#blobs.values()) blobBytes += blob.data.byteLength;
-    return { changes: this.#changes.size, blobBytes };
+    return { changes: new Set([...this.#changes.keys()].map(recordId)).size, blobBytes };
   }
 }
 
-export { changeId };
+export { changeId, recordId };
 export type { DemoConfig, StoredBlob };

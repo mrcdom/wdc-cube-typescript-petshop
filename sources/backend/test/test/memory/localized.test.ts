@@ -11,7 +11,7 @@ import { loadSeed, MemoryBackend } from 'petshop-backend-memory';
 const seed = () => {
   const backend = new MemoryBackend();
   const data = generate('2026-12-04');
-  loadSeed(backend.tables, {
+  loadSeed(backend.db, {
     ...data,
     species: [
       { id: 'dog', name: 'Dog', name_pt: 'Cão', name_it: 'Cane' },

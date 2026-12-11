@@ -54,3 +54,6 @@ export const LOAD_ORDER: readonly CollectionName[] = [
   'campaigns',
   'files',
 ];
+
+/** Every table of the collections: each one followed by its child tables (`customers`, `customer_phones`...). */
+export const TABLE_NAMES: readonly string[] = LOAD_ORDER.flatMap((name) => [name, ...TABLES[name].children.map((c) => c.list.table)]);

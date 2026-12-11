@@ -9,4 +9,4 @@ export { createSqlApi, SqlBackend, type SqlBackendOptions } from './backend';
 export { loadSeed } from './load-seed';
 export { migrate, MIGRATIONS, SCHEMA_LOCK, type Migration } from './migrations';
 export { SqlRepository } from './repository';
-export { CRITERIA, LOAD_ORDER, PetshopTable, SQL_TYPE, TABLES, type ColumnSpec, type ColumnType, type TableMapping } from './tables';
+export { CRITERIA, LOAD_ORDER, PetshopTable, SQL_TYPE, TABLE_NAMES, TABLES, type ColumnSpec, type ColumnType, type TableMapping } from './tables';

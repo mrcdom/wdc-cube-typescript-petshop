@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Migration 1 (schema): the `campaigns` table.
+ * Migration 1 (schema): the `campaigns` table and its child table `campaign_recipients`.
  */
 import { C, seq, idColumn } from './sql-helpers';
 
@@ -18,7 +18,12 @@ export const campaigns: readonly string[] = [
     html_it text ${C},
     banner_id bigint,
     audience_filter text ${C} NOT NULL,
-    recipient_ids jsonb NOT NULL,
     status text ${C} NOT NULL
+  )`,
+  `CREATE TABLE campaign_recipients (
+    campaign_id bigint NOT NULL REFERENCES campaigns (id),
+    pos integer NOT NULL,
+    customer_id bigint NOT NULL,
+    PRIMARY KEY (campaign_id, pos)
   )`,
 ];

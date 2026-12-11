@@ -15,7 +15,7 @@ import {
   type SituationCriterion,
 } from 'petshop-backend-domain';
 import { InvalidRequestException, type Criteria } from 'wdc-framework-domain';
-import { CriterionTranslator, exists, fieldOf, quoteName, select, sql, type Condition, type Field, type SortField } from 'wdc-framework-sql';
+import { CriterionTranslator, exists, fieldOf, quoteName, selectOne, sql, type Condition, type Field, type SortField } from 'wdc-framework-sql';
 import { situationExpr } from './customer-situation';
 import { CRITERIA, TABLES, type PetshopTable } from './tables';
 
@@ -49,18 +49,11 @@ export function conditions(name: CollectionName, locale: Locale, t: PetshopTable
       // the customer's situation on the criterion's day (see customer-situation.ts)
       parts.push(CriterionTranslator.translate(situationExpr(t, (criterion as SituationCriterion<unknown>).day()), criterion as never));
     } else if (target.startsWith('anyItem:')) {
-      // some item of the jsonb list matches (the items are numbers: ids)
-      const list = t.cols[TABLES[name].specs.find((s) => s.field === target.slice(8))!.column]!;
-      const item = fieldOf<number>({ render: () => '(item.value)::bigint' });
-      const onItem = CriterionTranslator.translate(item, criterion as never);
-      parts.push(
-        onItem &&
-          exists(
-            select(sql`1`)
-              .from(sql`jsonb_array_elements_text(${list}) AS item`)
-              .where(onItem),
-          ),
-      );
+      // some item of the child list matches (the items are numbers: ids)
+      const child = TABLES[name].specs.find((s) => s.field === target.slice(8))!.child!;
+      const c = child.as(`${t.qualifier}_any`);
+      const onItem = CriterionTranslator.translate(c.cols[child.specs[0]!.column]!, criterion as never);
+      parts.push(onItem && exists(selectOne().from(c).where(c.cols[child.parentColumn]!.eq(t.cols['id']!), onItem)));
     } else {
       parts.push(CriterionTranslator.translate(fieldExpr(name, locale, t, target), criterion as never));
     }

@@ -13,8 +13,13 @@
  * - **Writing:** `update` merges with the stored row and writes the whole row; `save` inserts or replaces by key and
  *   rereads the row; `create` takes the next value of the table's sequence. A record field without a column is an
  *   error (memory would keep any field; here it would be silently lost).
+ * - **Lists in child tables** (`CHILD_LISTS`): read as a JSON array by a correlated subquery; written by deleting the
+ *   record's child rows and inserting the list again; deleted before the record.
+ *
+ * TEMPORARY: the bridge for the subjects not converted yet to the framework pattern (plan-repositories, phase 2);
+ * the converted ones have their `XxxRepositoryImpl`.
  */
-import { delocalize, localize, type CollectionName, type Collections, type Locale, type PetshopRepository } from 'petshop-backend-domain';
+import { childRowsOf, delocalize, localize, type CollectionName, type Collections, type Locale, type PetshopRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, ReadOnlyRepository, RowCap, type Criteria, type Page } from 'wdc-framework-domain';
 import {
   deleteFrom,
@@ -32,6 +37,7 @@ import {
 import { readExpr, toColumn } from './column-values';
 import { conditions, ordering } from './sql-conditions';
 import { checkColumns, keyCondition, storedOf, type Stored } from './stored-row';
+import { insertChildRows } from './table/child-rows';
 import { TABLES, type PetshopTable, type TableMapping } from './tables';
 
 const ALIAS = 't';
@@ -125,12 +131,25 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     checkColumns(this.name, this.#map, record);
     const statement = insertInto(this.#map.table);
     for (const spec of this.#map.specs) {
+      if (spec.child) continue;
       const value = record[spec.field];
       // a missing key gets the column default (the sequence)
       if (spec.key && (value === undefined || value === null)) continue;
       statement.set(this.#map.table.cols[spec.column] as Column<unknown>, toColumn(spec, value));
     }
     await statement.execute(this.executor);
+    await this.#writeChildren(record, false);
+  }
+
+  /** Writes the record's lists to their child tables (on update, replacing the rows the record had). */
+  async #writeChildren(record: Record<string, unknown>, replace: boolean): Promise<void> {
+    for (const child of this.#map.children) {
+      if (replace) {
+        const c = child.table;
+        await deleteFrom(c).where(c.cols[child.parentColumn]!.eq(record['id'])).execute(this.executor);
+      }
+      await insertChildRows(this.executor, child, childRowsOf(child.list, record['id'], record));
+    }
   }
 
   async #update(record: Record<string, unknown>): Promise<boolean> {
@@ -138,11 +157,13 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
     const t = this.#map.table;
     const statement = update(t);
     for (const spec of this.#map.specs) {
-      if (spec.key) continue;
+      if (spec.key || spec.child) continue;
       statement.set(t.cols[spec.column] as Column<unknown>, toColumn(spec, record[spec.field]));
     }
     statement.where(keyCondition(this.name, this.#map, t, record));
-    return (await statement.execute(this.executor)) > 0;
+    const updated = (await statement.execute(this.executor)) > 0;
+    if (updated) await this.#writeChildren(record, true);
+    return updated;
   }
 
   async insert(bean: E): Promise<boolean> {
@@ -167,6 +188,18 @@ export class SqlRepository<N extends CollectionName, E extends object, C extends
   async delete(criteria: C): Promise<number> {
     const t = this.#map.table;
     const where = this.#conditions(t, criteria);
+    for (const child of this.#map.children) {
+      const c = child.table;
+      await deleteFrom(c)
+        .where(
+          c.cols[child.parentColumn]!.in(
+            select(t.cols['id']!)
+              .from(t)
+              .where(where ?? noCondition()),
+          ),
+        )
+        .execute(this.executor);
+    }
     return deleteFrom(t)
       .where(where ?? noCondition())
       .execute(this.executor);

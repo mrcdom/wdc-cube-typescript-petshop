@@ -6,7 +6,7 @@
  * service worker has; the browser shuts it down after it goes idle, and the base is rebuilt from the seed plus
  * these changes.
  */
-import { changeId, type Change, type Journal, type JournalMeta, type StoredBlob } from 'petshop-backend-memory';
+import { changeId, recordId, type Change, type Journal, type JournalMeta, type StoredBlob } from 'petshop-backend-memory';
 
 const DB_NAME = 'petshop-shared-api';
 const META_KEY = 'meta';
@@ -96,7 +96,8 @@ export class IdbJournal implements Journal {
   async size(): Promise<{ changes: number; blobBytes: number }> {
     const db = await this.#open();
     const tx = db.transaction(['changes', 'blobs'], 'readonly');
-    const changes = await promised(tx.objectStore('changes').count());
+    const ids = await promised(tx.objectStore('changes').getAllKeys());
+    const changes = new Set(ids.map((id) => recordId(String(id)))).size;
     const blobs = await promised(tx.objectStore('blobs').getAll() as IDBRequest<StoredBlob[]>);
     return { changes, blobBytes: blobs.reduce((sum, blob) => sum + blob.data.byteLength, 0) };
   }

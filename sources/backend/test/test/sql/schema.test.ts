@@ -36,7 +36,7 @@ describe('schema', () => {
     );
     for (const name of COLLECTION_NAMES) {
       const columns = rows.filter((r) => r['table_name'] === name);
-      const mapped = TABLES[name].specs.map((s) => [s.column, INFO_TYPE[SQL_TYPE[s.type]]]);
+      const mapped = TABLES[name].specs.filter((s) => !s.child).map((s) => [s.column, INFO_TYPE[SQL_TYPE[s.type]]]);
       const extra = name === 'species' ? [['pos', 'bigint']] : [];
       expect(columns.map((c) => [c['column_name'], c['data_type']]).sort(), name).toEqual([...mapped, ...extra].sort());
       for (const c of columns.filter((c) => c['data_type'] === 'text')) expect(c['collation_name'], `${name}.${String(c['column_name'])}`).toBe('C');
@@ -85,11 +85,11 @@ describe('translation columns', () => {
     expect((await as('pt-BR').species.list(new SpeciesCriteria())).at(-1)?.id).toBe('amphibian');
   });
 
-  it('jsonb list items keep the translations inside the JSON', async () => {
+  it('child table items keep their translation columns', async () => {
     const { query } = await open();
-    const [visit] = await query(`SELECT events FROM visits WHERE id = 1`);
-    const events = visit!['events'] as Record<string, unknown>[];
-    expect(Object.keys(events[0]!)).toEqual(expect.arrayContaining(['note', 'note_pt', 'note_it']));
+    const [event] = await query(`SELECT note, note_pt, note_it FROM visit_events WHERE visit_id = 1 AND pos = 1`);
+    expect(Object.keys(event!)).toEqual(['note', 'note_pt', 'note_it']);
+    expect(event!['note_pt']).not.toBeNull();
   });
 });
 

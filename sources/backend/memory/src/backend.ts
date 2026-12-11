@@ -7,6 +7,8 @@
  * service has a single flow.
  */
 import {
+  CHILD_LISTS,
+  childRowsOf,
   COLLECTION_NAMES,
   DEFAULT_CONFIG,
   type CollectionName,
@@ -25,7 +27,8 @@ import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
 import { MemoryRepository } from './repository';
-import { buildQueries, createTables, type Queries, type Tables } from './tables';
+import { buildQueries, buildSources, type Queries, type Sources } from './queries/build-queries';
+import { MemoryDb, type Tables } from './tables';
 
 /** Options of the in-memory backend. */
 export interface MemoryBackendOptions {
@@ -46,7 +49,12 @@ const localToday = () => {
 export class MemoryBackend implements PetshopBackend {
   readonly journal: Journal;
   readonly transactions: MemoryTransactionService;
+  /** The database: the collections' tables and the child tables. */
+  readonly db: MemoryDb;
+  /** The collections' tables. */
   readonly tables: Tables;
+  /** TEMPORARY: the records with their lists, for the generic repositories of the subjects not converted yet. */
+  readonly #sources: Sources;
   readonly #queries = new Map<Locale, Queries>();
   readonly #options: MemoryBackendOptions;
   #state: Promise<DemoState> | undefined;
@@ -55,7 +63,9 @@ export class MemoryBackend implements PetshopBackend {
     this.#options = options;
     this.journal = options.journal ?? new MemoryJournal();
     this.transactions = new MemoryTransactionService({ onCommit: (changes) => this.journal.write(changes.map(toChange)) });
-    this.tables = createTables(this.transactions);
+    this.db = new MemoryDb(this.transactions);
+    this.tables = this.db.tables;
+    this.#sources = buildSources(this.db);
   }
 
   #today(): string {
@@ -86,8 +96,15 @@ export class MemoryBackend implements PetshopBackend {
   open(context: RepoContext): PetshopRepo {
     const { locale } = context;
     let queries = this.#queries.get(locale);
-    if (!queries) this.#queries.set(locale, (queries = buildQueries(this.tables, locale)));
-    const repo = <N extends CollectionName>(name: N) => ({ name, table: this.tables[name], query: queries[name], locale });
+    if (!queries) this.#queries.set(locale, (queries = buildQueries(this.db, this.#sources, locale)));
+    const repo = <N extends CollectionName>(name: N) => ({
+      name,
+      db: this.db,
+      table: this.tables[name],
+      source: this.#sources[name],
+      query: queries[name],
+      locale,
+    });
     const journal = this.journal;
     return {
       context,
@@ -162,9 +179,9 @@ export class MemoryBackend implements PetshopBackend {
   /** Loads the anchor's seed into the tables and applies the journal's changes (outside a transaction). */
   #load(meta: JournalMeta, changes: readonly Change[]): DemoState {
     const started = performance.now();
-    loadSeed(this.tables, generate(meta.anchor));
+    loadSeed(this.db, generate(meta.anchor));
     for (const change of changes) {
-      this.tables[change.collection]?.replay({
+      this.db.table(change.collection)?.replay({
         table: change.collection,
         op: change.value === null ? 'delete' : 'update',
         key: change.key,
@@ -175,14 +192,24 @@ export class MemoryBackend implements PetshopBackend {
   }
 }
 
-/** Loads the seed into the tables (replaces the content). */
-export function loadSeed(tables: Tables, seed: SeedData): void {
-  for (const name of COLLECTION_NAMES) tables[name].load(seed[name] as never[]);
+/** Loads the seed into the tables (replaces the content): each collection's rows, and its lists into the child tables. */
+export function loadSeed(db: MemoryDb, seed: SeedData): void {
+  for (const name of COLLECTION_NAMES) {
+    const lists = CHILD_LISTS[name] ?? [];
+    const records = seed[name] as unknown as Record<string, unknown>[];
+    if (lists.length === 0) {
+      db.tables[name].load(records as never[]);
+      continue;
+    }
+    const drop = new Set(lists.flatMap((l) => [l.field, `${l.field}_pt`, `${l.field}_it`]));
+    db.tables[name].load(records.map((record) => Object.fromEntries(Object.entries(record).filter(([field]) => !drop.has(field)))) as never[]);
+    for (const list of lists) db.child(list.table).load(records.flatMap((record) => childRowsOf(list, record['id'], record)));
+  }
 }
 
 /** A commit's change, as the journal keeps it (the last value per collection and key; `null` = deleted). */
 function toChange(change: MemoryChange): Change {
-  return { collection: change.table as CollectionName, key: change.key as Change['key'], value: change.op === 'delete' ? null : change.row };
+  return { collection: change.table, key: change.key as Change['key'], value: change.op === 'delete' ? null : change.row };
 }
 
 /** The API over the in-memory data (the core's neutral server + this backend). */
