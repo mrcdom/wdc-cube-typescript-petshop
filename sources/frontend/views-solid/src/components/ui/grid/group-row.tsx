@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linha de grupo (recolhível, com somas) da grade no cliente.
+ * Group row (collapsible, with sums) of the client-side grid.
  */
 import { For, Show, type Element } from 'solid-js';
 import { Icon } from '../icon/icon';

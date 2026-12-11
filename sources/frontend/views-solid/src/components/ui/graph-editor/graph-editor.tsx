@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Editor de grafo (Cytoscape.js), carregado sob demanda: o Cytoscape e as extensões só são baixados na primeira vez
- * que a tela de categorias abre.
+ * Graph editor (Cytoscape.js), loaded on demand: Cytoscape and the extensions are only downloaded the first time
+ * the categories screen opens.
  */
 import { lazy, Loading, type Element } from 'solid-js';
 
@@ -13,9 +13,9 @@ export type GraphMenuItem = { code: string; label: string; danger?: boolean };
 export type GraphEditorProps = {
   nodes: readonly GraphNode[];
   edges: readonly GraphEdge[];
-  /** Nó realçado (o em foco). */
+  /** Highlighted node (the one in focus). */
   selected?: string | undefined;
-  /** Rótulo das arestas da hierarquia (linha cheia, sem texto; o layout em árvore só considera estas). */
+  /** Label of the hierarchy edges (solid line, no text; the tree layout only considers these). */
   treeLabel?: string;
   readOnly?: boolean;
   menu?: readonly GraphMenuItem[];
@@ -24,11 +24,11 @@ export type GraphEditorProps = {
   onConnect?: (from: string, to: string) => void;
   onRename?: (id: string, name: string) => void;
   onMenu?: (code: string, id: string) => void;
-  /** Sem posições (todas em 0,0): o editor organiza em árvore ao desenhar. */
+  /** No positions (all at 0,0): the editor lays out as a tree when drawing. */
   autoLayout?: boolean;
-  /** Muda a cada pedido de "Organizar em árvore"; as posições novas voltam por `onMove`. */
+  /** Changes on each "Arrange as tree" request; the new positions come back through `onMove`. */
   arrangeRequest?: number;
-  /** Muda quando o grafo é trocado inteiro: o desenho é refeito e enquadrado. */
+  /** Changes when the whole graph is replaced: the drawing is rebuilt and fitted. */
   version?: unknown;
   class?: string;
   ariaLabel?: string;
@@ -36,7 +36,7 @@ export type GraphEditorProps = {
 
 const GraphEditorImpl = lazy(() => import('./graph-editor-impl'));
 
-/** O editor; enquanto o Cytoscape chega (só na primeira vez), o quadro vazio com o aviso. */
+/** The editor; while Cytoscape arrives (only the first time), the empty frame with the notice. */
 export function GraphEditor(props: GraphEditorProps): Element {
   return (
     <Loading fallback={<div class={['graph-editor', 'lazy-loading', props.class]} aria-busy="true" />}>

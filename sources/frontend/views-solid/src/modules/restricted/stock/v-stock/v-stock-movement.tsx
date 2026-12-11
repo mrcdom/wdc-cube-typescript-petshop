@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -9,7 +9,7 @@ import { Slot } from '../../../../components/slot';
 import { Button, RadioGroup, TextField } from '../../../../components/ui';
 import { quantity } from './helpers';
 
-/** Movimento de estoque (diálogo). */
+/** Stock movement (dialog). */
 export function StockMovementView(props: ViewProps<StockMovementScope>): Element {
   const s = props.scope;
   return (

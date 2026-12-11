@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A porta da loja: entrar e recuperar a senha. Um cartão central sobre o fundo da marca.
+ * The store's door: sign in and recover the password. A centered card over the brand background.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { ForgotPasswordScope, SignInScope } from 'petshop-frontend-presentation/account';
@@ -12,7 +12,7 @@ import './account.css';
 export { SignInView } from './v-account/v-sign-in';
 export { ForgotPasswordView } from './v-account/v-forgot-password';
 
-/** Registra as views da conta. */
+/** Registers the account views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(SignInScope, SignInView);
   rv(ForgotPasswordScope, ForgotPasswordView);

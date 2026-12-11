@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Grade de dados no modo controlado, sobre o TanStack Table (`@tanstack/table-core`, MIT): as linhas, a ordem e a
- * página vêm do scope; a grade só desenha e pede (`onSort`, `onPage`). Serve às listas paginadas no servidor.
+ * Data grid in controlled mode, on top of TanStack Table (`@tanstack/table-core`, MIT): the rows, the sorting and the
+ * page come from the scope; the grid only draws and asks (`onSort`, `onPage`). It serves the server-paginated lists.
  *
- * A tabela do TanStack é um valor derivado do scope, refeito quando as linhas ou a ordem mudam: ela cuida das
- * definições de coluna, dos cabeçalhos e do modelo de linhas, e não guarda estado nenhum (`manualSorting`; a ordem
- * é navegação, do endereço). A identidade de cada linha na tela vem de `rowKey`, não do objeto da tabela.
+ * The TanStack table is a value derived from the scope, rebuilt when the rows or the sorting change: it takes care of the
+ * column definitions, the headers and the row model, and keeps no state at all (`manualSorting`; the sorting
+ * is navigation, from the address). The identity of each row on screen comes from `rowKey`, not from the table object.
  */
 import { constructTable, rowSortingFeature, tableFeatures, type ColumnDef, type RowData, type SortingState } from '@tanstack/table-core';
 import { flexRender } from '@tanstack/table-core/flex-render';
@@ -15,17 +15,17 @@ import { createMemo, For, Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button } from '../form/button';
 
-/** Um termo de ordenação (a forma do `SortTerm` do domínio). */
+/** A sort term (the shape of the domain's `SortTerm`). */
 export type GridSort = { field: string; desc: boolean };
 
 export type GridColumn<T> = {
-  /** Identidade da coluna; nas ordenáveis, o código de ordenação da apresentação. */
+  /** Column identity; in sortable ones, the presentation's sort code. */
   id: string;
   header: string;
   cell: (row: T) => Element;
   sortable?: boolean;
   align?: 'left' | 'right' | 'center';
-  /** Largura CSS (`120px`, `2fr`, `minmax(160px, 1fr)`). Padrão: `1fr`. */
+  /** CSS width (`120px`, `2fr`, `minmax(160px, 1fr)`). Default: `1fr`. */
   width?: string;
 };
 
@@ -39,18 +39,18 @@ export type DataGridProps<T> = {
   error?: string | undefined;
   onRetry?: () => void;
   empty?: string;
-  /** Rodapé (paginação, totais). */
+  /** Footer (pagination, totals). */
   footer?: Element;
   class?: string;
   ariaLabel?: string;
   /**
-   * Identidade da linha (o id do registro). Com ela, uma carga que traz objetos novos para os mesmos registros
-   * atualiza as linhas no lugar, em vez de apagar e redesenhar todas.
+   * Row identity (the record id). With it, a load that brings new objects for the same records
+   * updates the rows in place, instead of deleting and redrawing them all.
    */
   rowKey?: (row: T) => string | number;
 };
 
-/** Próximo estado da ordem ao clicar num cabeçalho: crescente → decrescente → sem ordem. */
+/** Next sort state when clicking a header: ascending → descending → unsorted. */
 function nextSort(current: readonly GridSort[], field: string): GridSort[] {
   const term = current.find((t) => t.field === field);
   if (!term) return [{ field, desc: false }];
@@ -60,10 +60,10 @@ function nextSort(current: readonly GridSort[], field: string): GridSort[] {
 
 const features = tableFeatures({ coreReactivityFeature: storeReactivityBindings(), rowSortingFeature });
 
-/** Desenha um modelo de cabeçalho ou célula do TanStack (texto ou função). */
+/** Renders a TanStack header or cell template (text or function). */
 const render = (template: unknown, context: object) => flexRender(template, context) as Element;
 
-/** A grade. */
+/** The grid. */
 export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
   const template = () => props.columns.map((c) => c.width ?? 'minmax(80px, 1fr)').join(' ');
   const sortOf = (id: string) => props.sort?.find((t) => t.field === id);
@@ -82,7 +82,7 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
       columns,
       data: props.rows as T[],
       state: { sorting },
-      // as linhas chegam ordenadas e paginadas pelo servidor; a ordem é pedida ao scope, não guardada aqui
+      // the rows arrive sorted and paginated by the server; the sorting is requested from the scope, not kept here
       manualSorting: true,
       onSortingChange: () => undefined,
     });

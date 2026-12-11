@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Barra de abas.
+ * Tab bar.
  */
 import { Tabs as KTabs } from '@kobalte/core/tabs';
 import { For, type Element } from 'solid-js';
@@ -9,8 +9,8 @@ import { For, type Element } from 'solid-js';
 export type TabItem = { value: string; label: string };
 
 /**
- * Barra de abas. Só a barra: o conteúdo da aba ativa é um scope (o presenter troca), desenhado pelo dono abaixo
- * da barra. A aba ativa é parâmetro do endereço, por isso `value` vem do scope e a troca é pedida (`onChange`).
+ * Tab bar. Only the bar: the content of the active tab is a scope (the presenter swaps it), drawn by the owner below
+ * the bar. The active tab is an address parameter, so `value` comes from the scope and the switch is requested (`onChange`).
  */
 export function TabBar(props: { tabs: readonly TabItem[]; value: string; onChange: (value: string) => void; class?: string; ariaLabel?: string }): Element {
   return (

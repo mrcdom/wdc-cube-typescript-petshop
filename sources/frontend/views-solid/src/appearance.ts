@@ -1,16 +1,16 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Aplicar a aparência é da plataforma: a apresentação decide e guarda (`settings/appearance`); aqui ela vira
- * atributos e variáveis do documento (`data-theme`, `data-density`, fonte, idioma) e escolhe o idioma da
- * interface (`I18n`). "O do sistema" acompanha o
- * `prefers-color-scheme` enquanto estiver escolhido.
+ * Applying the appearance is the platform's job: the presentation decides and stores it (`settings/appearance`); here it
+ * becomes document attributes and variables (`data-theme`, `data-density`, font, language) and picks the interface
+ * language (`I18n`). "The system's" follows
+ * `prefers-color-scheme` while it is selected.
  */
 import { createSignal } from 'solid-js';
 import { I18n } from 'petshop-frontend-presentation/i18n';
 import { AppearanceService, readAppearance, type Appearance } from 'petshop-frontend-presentation/settings';
 
-/** Idioma dos componentes (o `I18nProvider` do Kobalte, na raiz, o lê). */
+/** Language of the components (Kobalte's `I18nProvider`, at the root, reads it). */
 const [locale, setLocale] = createSignal('pt-BR');
 export { locale };
 
@@ -26,17 +26,17 @@ function paint(): void {
   else delete root.dataset['density'];
   if (current.fontSize) root.style.setProperty('--font-size', `${current.fontSize}px`);
   else root.style.removeProperty('--font-size');
-  // a primeira família é a do tema: não sobrepõe
+  // the first family is the theme's: do not override it
   if (current.fontFamily.startsWith("'Inter'")) root.style.removeProperty('--font');
   else root.style.setProperty('--font', current.fontFamily);
   root.lang = current.locale;
   setLocale(current.locale);
 }
 
-/** Aplica a aparência dada. */
+/** Applies the given appearance. */
 export function applyAppearance(appearance: Appearance): void {
-  // o idioma é escolhido na partida; trocá-lo recarrega a página, e as telas se escrevem de novo no idioma novo
-  // (a preferência já está guardada quando a apresentação chama `apply`)
+  // the language is picked at startup; changing it reloads the page, and the screens render again in the new language
+  // (the preference is already stored when the presentation calls `apply`)
   if (current && appearance.locale !== current.locale) {
     location.reload();
     return;
@@ -45,9 +45,9 @@ export function applyAppearance(appearance: Appearance): void {
   paint();
 }
 
-/** Na partida: aplica a guardada, instala o serviço e passa a acompanhar o tema do sistema. */
+/** At startup: applies the stored one, installs the service and starts following the system theme. */
 export function startAppearance(): void {
-  // os idiomas do navegador decidem o idioma de quem ainda não escolheu um
+  // the browser languages decide the language of whoever has not picked one yet
   AppearanceService.INSTANCE.install(applyAppearance, navigator.languages ?? [navigator.language]);
   I18n.INSTANCE.use(readAppearance().locale);
   dark.addEventListener('change', paint);

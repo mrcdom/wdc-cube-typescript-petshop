@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { SalesScope } from 'petshop-frontend-presentation/sales';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -7,7 +7,7 @@ import { type GridColumn } from '../../../../components/ui';
 
 type SaleLine = SalesScope['rows'][number];
 
-/** Colunas da lista (função: o texto sai no idioma escolhido na partida). */
+/** List columns (a function: the text comes out in the language picked at startup). */
 export const columns = (): GridColumn<SaleLine>[] => [
   { id: 'id', header: t('sales.col.number'), sortable: true, align: 'right', width: '80px', cell: (r) => r.id },
   { id: 'at', header: t('sales.col.date'), sortable: true, width: '150px', cell: (r) => r.atLabel },

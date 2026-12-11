@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Tema da Patas & Cia: tokens (variáveis CSS) e base. Os componentes usam só os tokens; trocar de tema é trocar
- * as variáveis em :root[data-theme].
+ * Patas & Cia theme: tokens (CSS variables) and base. The components use only the tokens; switching theme is switching
+ * the variables in :root[data-theme].
  */
 
 :root {
-  /* marca */
+  /* brand */
   --brand-900: #0b3d3a;
   --brand-800: #0f5752;
   --brand-700: #13706a;
@@ -14,7 +14,7 @@
   --brand-100: #dcefec;
   --brand-50: #eef7f6;
 
-  /* neutros */
+  /* neutrals */
   --ink: #1d2a28;
   --ink-soft: #4b5a57;
   --ink-mute: #7b8886;
@@ -25,7 +25,7 @@
   --surface-3: #e9efed;
   --backdrop: rgb(10 30 28 / 0.42);
 
-  /* semânticas */
+  /* semantic */
   --ok: #0a7a4b;
   --ok-bg: #e3f5ec;
   --warn: #b45309;
@@ -35,7 +35,7 @@
   --info: #1d5fbf;
   --info-bg: #e7effb;
 
-  /* tipos de serviço */
+  /* service types */
   --svc-bath: #3b82c4;
   --svc-grooming: #8257c9;
   --svc-bath-grooming: #26a69a;
@@ -44,7 +44,7 @@
   --svc-vaccination: #d64545;
   --svc-boarding: #6f9a2f;
 
-  /* forma */
+  /* shape */
   --radius-sm: 6px;
   --radius: 10px;
   --radius-lg: 14px;
@@ -52,7 +52,7 @@
   --shadow-2: 0 8px 28px rgb(16 40 38 / 0.18);
   --focus: 0 0 0 3px rgb(23 138 130 / 0.35);
 
-  /* tipografia */
+  /* typography */
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size: 14px;
   --control-h: 36px;
@@ -142,7 +142,7 @@ h3 {
   height: 100%;
 }
 
-/* utilitários pequenos */
+/* small utilities */
 .muted {
   color: var(--ink-mute);
 }

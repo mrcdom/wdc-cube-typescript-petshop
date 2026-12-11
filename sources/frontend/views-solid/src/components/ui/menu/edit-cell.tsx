@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Célula editável por duplo clique (número lido pelo @internationalized/number).
+ * Cell editable by double click (number read by @internationalized/number).
  */
 import { useLocale } from '@kobalte/core/i18n';
 import { NumberFormatter, NumberParser } from '@internationalized/number';
@@ -9,11 +9,11 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { createMemo, createSignal, Show, type Element } from 'solid-js';
 
 export type EditCellProps = {
-  /** Valor cru (número). */
+  /** Raw value (number). */
   value: number;
-  /** Texto de leitura. */
+  /** Read-mode text. */
   display: string;
-  /** Formato do campo ao editar (casas decimais, mínimo); o idioma é o do documento (pt-BR). */
+  /** Field format while editing (decimal places, minimum); the language is the document's (pt-BR). */
   formatOptions?: Intl.NumberFormatOptions;
   minValue?: number;
   onCommit: (value: number) => void;
@@ -22,8 +22,8 @@ export type EditCellProps = {
 };
 
 /**
- * Célula que mostra o valor e, com duplo clique (ou Enter/F2 com foco), vira um campo cujo número é lido e formatado
- * pelo `@internationalized/number` (o mesmo motor do Kobalte), no idioma dos componentes. Esc desiste; Enter ou sair grava (se o valor mudou).
+ * Cell that shows the value and, on double click (or Enter/F2 with focus), becomes a field whose number is read and formatted
+ * by `@internationalized/number` (the same engine as Kobalte), in the components' language. Esc gives up; Enter or leaving saves (if the value changed).
  */
 export function EditCell(props: EditCellProps): Element {
   const [editing, setEditing] = createSignal(false);
@@ -72,7 +72,7 @@ export function EditCell(props: EditCellProps): Element {
         inputmode="decimal"
         aria-label={props.label}
         value={formatter().format(props.value)}
-        // não controlado enquanto se digita; o número é lido pelo NumberParser (vírgula decimal, milhar do idioma)
+        // uncontrolled while typing; the number is read by the NumberParser (decimal comma, the language's thousands separator)
         onInput={(event) => {
           const text = event.currentTarget.value;
           setDraft(text.trim() === '' ? Number.NaN : parser().parse(text));

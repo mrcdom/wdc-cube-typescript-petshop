@@ -1,6 +1,6 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
-/* cartões */
+/* cards */
 .visit {
   position: absolute;
   z-index: 1;
@@ -19,7 +19,7 @@
 .visit-movable {
   cursor: grab;
 }
-/* o original fica esmaecido enquanto a prévia do navegador acompanha o ponteiro */
+/* the original stays faded while the browser preview follows the pointer */
 .visit-dragging {
   opacity: 0.35;
 }

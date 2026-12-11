@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Grupo de campos com legenda.
+ * Field group with a legend.
  */
 import { type Element } from 'solid-js';
 
-/** Grupo de campos com legenda. */
+/** Field group with a legend. */
 export function Fieldset(props: { legend: string; class?: string; children?: Element }): Element {
   return (
     <fieldset class={['fieldset', props.class]}>

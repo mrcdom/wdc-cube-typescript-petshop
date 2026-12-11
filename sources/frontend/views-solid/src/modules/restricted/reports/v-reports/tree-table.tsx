@@ -1,14 +1,14 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { createSignal, For, Show, untrack, type Element } from 'solid-js';
 import { type ChartNode } from 'petshop-frontend-presentation/reports';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Icon } from '../../../../components/ui';
 
-/** Grade em árvore: nome, valor e participação, com ramos que abrem e fecham. */
+/** Tree grid: name, value and share, with branches that open and close. */
 export function TreeTable(props: { root: ChartNode }): Element {
-  // começa com a raiz aberta (valor inicial: lido uma vez, de propósito)
+  // starts with the root open (initial value: read once, on purpose)
   const [open, setOpen] = createSignal<ReadonlySet<string>>(new Set([untrack(() => props.root.id)]));
   const toggle = (id: string) => {
     const next = new Set(open());

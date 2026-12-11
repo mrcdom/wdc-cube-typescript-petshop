@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -60,4 +60,4 @@ export function ReferralsReportView(props: ViewProps<ReferralsReportScope>): Ele
   );
 }
 
-// :: Comprados juntos
+// :: Bought together

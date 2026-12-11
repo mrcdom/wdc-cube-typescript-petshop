@@ -1,13 +1,13 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Arrastar um atendimento para outra coluna ou outro horário, com o `@atlaskit/pragmatic-drag-and-drop`
- * (Apache-2.0): agnóstico de framework, liga-se aos elementos do DOM e avisa por callbacks — o mesmo padrão do
- * showcase do wdc-cube. Usa o arrastar nativo do navegador, que no toque começa com o toque longo.
+ * Dragging a visit to another column or another time, with `@atlaskit/pragmatic-drag-and-drop`
+ * (Apache-2.0): framework-agnostic, it binds to DOM elements and reports through callbacks — the same pattern as the
+ * wdc-cube showcase. It uses the browser's native drag, which on touch starts with a long press.
  *
- * O que chega à apresentação é o id do atendimento e o minuto do dia onde o cartão foi solto; nada de ponteiro,
- * elemento ou arrasto. As limpezas são registradas pelo gancho, no corpo do componente (o Solid 2 recusa
- * `onCleanup` dentro de um ref).
+ * What reaches the presentation is the visit id and the minute of the day where the card was dropped; no pointer,
+ * element or drag. The cleanups are registered by the hook, in the component body (Solid 2 refuses
+ * `onCleanup` inside a ref).
  */
 import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element';
 import { combine } from '@atlaskit/pragmatic-drag-and-drop/combine';
@@ -16,12 +16,12 @@ import { preserveOffsetOnSource } from '@atlaskit/pragmatic-drag-and-drop/utils/
 import { setCustomNativeDragPreview } from '@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview';
 import { createSignal, onCleanup, type Accessor } from 'solid-js';
 
-/** O que viaja no arrasto: o atendimento e onde, no cartão, ele foi pego (px a partir do topo). */
+/** What travels in the drag: the visit and where, on the card, it was grabbed (px from the top). */
 type Payload = { visitId: number; grabY: number };
 
 const isPayload = (data: Record<string | symbol, unknown>): data is Payload => typeof data['visitId'] === 'number' && typeof data['grabY'] === 'number';
 
-/** Torna um cartão arrastável (quando `movable`), e diz enquanto ele é arrastado. */
+/** Makes a card draggable (when `movable`), and says while it is being dragged. */
 export function useDraggableVisit(visitId: () => number, movable: () => boolean) {
   const [dragging, setDragging] = createSignal(false);
   let stop: (() => void) | undefined;
@@ -33,7 +33,7 @@ export function useDraggableVisit(visitId: () => number, movable: () => boolean)
       element,
       canDrag: () => movable(),
       getInitialData: ({ input }) => ({ visitId: visitId(), grabY: input.clientY - element.getBoundingClientRect().top }),
-      // a prévia sai do ponto onde o cartão foi pego, sem saltar para o canto
+      // the preview comes from the point where the card was grabbed, without jumping to the corner
       onGenerateDragPreview: ({ nativeSetDragImage, location }) =>
         setCustomNativeDragPreview({
           nativeSetDragImage,
@@ -53,8 +53,8 @@ export function useDraggableVisit(visitId: () => number, movable: () => boolean)
 }
 
 /**
- * Torna uma coluna alvo de soltar. Ao soltar, converte a posição do ponteiro (menos o ponto onde o cartão foi pego)
- * em minutos a partir do topo da coluna e devolve ao dono.
+ * Makes a column a drop target. On drop, converts the pointer position (minus the point where the card was grabbed)
+ * into minutes from the top of the column and hands it to the owner.
  */
 export function useDropColumn(canDrop: () => boolean, pxPerMinute: number, onReceive: (visitId: number, minutesFromTop: number) => void) {
   const [over, setOver] = createSignal(false);
@@ -80,13 +80,13 @@ export function useDropColumn(canDrop: () => boolean, pxPerMinute: number, onRec
   return { attach, over: over as Accessor<boolean> };
 }
 
-/** A área que rola sozinha quando o cartão chega perto da borda. */
+/** The area that scrolls by itself when the card gets near the edge. */
 export function useAutoScroll() {
   let stop: (() => void) | undefined;
   onCleanup(() => stop?.());
   let frame = 0;
   onCleanup(() => cancelAnimationFrame(frame));
-  // no ref o elemento ainda não está no documento (sem o `overflow` do CSS): liga no quadro seguinte
+  // in the ref the element is not in the document yet (without the CSS `overflow`): bind on the next frame
   return (element: HTMLElement) => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {

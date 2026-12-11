@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Frame } from './frame';
 import { linkAction } from './helpers';
 
-/** Alertas de estoque. */
+/** Stock alerts. */
 export function AlertsCardView(props: ViewProps<AlertsCardScope>): Element {
   const s = props.scope;
   return (

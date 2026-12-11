@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -9,7 +9,7 @@ import { Chart, cssVar, type ChartOption } from '../../../../components/ui';
 import { Frame } from './frame';
 import { linkAction } from './helpers';
 
-/** Faturamento: hoje e as barras do período. */
+/** Revenue: today and the period's bars. */
 export function SalesCardView(props: ViewProps<SalesCardScope>): Element {
   const s = props.scope;
   const option = (): ChartOption => ({

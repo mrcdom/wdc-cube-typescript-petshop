@@ -2,9 +2,9 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    // As props do Kobalte não declaram `undefined` nos opcionais.
+    // Kobalte props do not declare `undefined` on optional ones.
     "exactOptionalPropertyTypes": false,
-    // Views sem decoradores; o JSX do Solid 2 é compilado pelo @solidjs/vite-plugin.
+    // Views without decorators; Solid 2 JSX is compiled by @solidjs/vite-plugin.
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
     "types": ["vite/client"]

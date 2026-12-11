@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -14,7 +14,7 @@ const STATUS_ORDER = ['scheduled', 'confirmed', 'in_progress', 'ready', 'picked_
 
 const viewLabel = (view: string) => (view === 'week' ? t('schedule.bar.weekView') : t('schedule.bar.day'));
 
-/** A agenda. */
+/** The schedule. */
 export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
   const s = props.scope;
   const hours = () => {

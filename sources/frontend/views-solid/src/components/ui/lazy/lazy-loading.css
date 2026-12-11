@@ -1,6 +1,6 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
-/* ---------- componente carregado sob demanda (a primeira vez) ---------- */
+/* ---------- component loaded on demand (the first time) ---------- */
 .lazy-loading {
   position: relative;
   min-height: 120px;

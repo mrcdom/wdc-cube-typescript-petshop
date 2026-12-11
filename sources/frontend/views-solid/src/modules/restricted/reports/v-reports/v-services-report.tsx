@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -53,4 +53,4 @@ export function ServicesReportView(props: ViewProps<ServicesReportScope>): Eleme
   );
 }
 
-// :: Indicações
+// :: Referrals

@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Ícones: os desenhos do Lucide (ISC), em SVG inline. A apresentação dá nomes do domínio ("schedule", "pos"); o mapa
- * abaixo traduz para o desenho. Nome desconhecido desenha um círculo, para a falta aparecer na tela.
+ * Icons: the Lucide drawings (ISC), as inline SVG. The presentation gives domain names ("schedule", "pos"); the map
+ * below translates them to the drawing. An unknown name draws a circle, so the gap shows up on screen.
  */
 import {
   BarChart3,
@@ -40,7 +40,7 @@ import {
 import { For, type Element } from 'solid-js';
 
 const ICONS: Record<string, IconNode> = {
-  // seções da loja (nomes da apresentação, ver restricted/sections.ts)
+  // store sections (presentation names, see restricted/sections.ts)
   dashboard: LayoutDashboard,
   schedule: Calendar,
   customers: Users,
@@ -56,7 +56,7 @@ const ICONS: Record<string, IconNode> = {
   reports: BarChart3,
   breeds: Dog,
   settings: Settings,
-  // gerais
+  // general
   menu: Menu,
   close: X,
   check: Check,
@@ -78,11 +78,11 @@ export type IconProps = {
   name: string;
   size?: number;
   class?: string;
-  /** Texto para leitores de tela; sem ele o ícone é decorativo. */
+  /** Text for screen readers; without it the icon is decorative. */
   label?: string;
 };
 
-/** Um ícone do catálogo. */
+/** An icon from the catalog. */
 export function Icon(props: IconProps): Element {
   const node = () => ICONS[props.name] ?? Circle;
   return (

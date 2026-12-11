@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -9,7 +9,7 @@ import { Button, Card, Select } from '../../../../components/ui';
 import { indexed } from './helpers';
 import { Section } from './section';
 
-/** Aparência. */
+/** Appearance. */
 export function AppearanceSectionView(props: ViewProps<AppearanceSectionScope>): Element {
   const s = props.scope;
   return (

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Button, TabBar } from '../../../../components/ui';
 
-/** A ficha. */
+/** The record. */
 export function PetRecordView(props: ViewProps<PetRecordScope>): Element {
   const s = props.scope;
   return (

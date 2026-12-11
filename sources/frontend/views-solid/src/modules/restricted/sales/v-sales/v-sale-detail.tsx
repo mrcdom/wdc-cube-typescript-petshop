@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -12,7 +12,7 @@ type SaleItemLine = SaleDetailScope['items'][number];
 
 const STATUS_TONES: Record<string, Tone> = { paid: 'ok', cancelled: 'danger', draft: 'warn' };
 
-/** Colunas dos itens da venda. */
+/** Columns of the sale items. */
 const itemColumns = (): GridColumn<SaleItemLine>[] => [
   { id: 'name', header: t('sales.col.item'), width: 'minmax(200px, 3fr)', cell: (i) => <span>{i.name}</span> },
   { id: 'kind', header: t('sales.col.kind'), width: '100px', cell: (i) => i.kindLabel },
@@ -22,7 +22,7 @@ const itemColumns = (): GridColumn<SaleItemLine>[] => [
   { id: 'subtotal', header: t('sales.col.subtotal'), align: 'right', width: '110px', cell: (i) => i.subtotalLabel },
 ];
 
-/** Detalhe da venda (diálogo). Com o recibo aberto, o diálogo mostra o recibo e o botão de imprimir. */
+/** Sale detail (dialog). With the receipt open, the dialog shows the receipt and the print button. */
 export function SaleDetailView(props: ViewProps<SaleDetailScope>): Element {
   const s = props.scope;
   let frame: HTMLIFrameElement | undefined;
@@ -31,7 +31,7 @@ export function SaleDetailView(props: ViewProps<SaleDetailScope>): Element {
       when={!s.receiptHtml}
       fallback={
         <div class="stack">
-          {/* sandbox sem scripts: o recibo é HTML montado pela apresentação, só para ler e imprimir */}
+          {/* sandbox without scripts: the receipt is HTML assembled by the presentation, only to read and print */}
           <iframe
             ref={(el) => (frame = el)}
             class="receipt-frame"

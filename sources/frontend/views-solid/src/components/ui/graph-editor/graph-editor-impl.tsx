@@ -1,15 +1,15 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Implementação do editor de grafo (carregada sob demanda pelo `GraphEditor` de `graph-editor.tsx`), sobre o
- * Cytoscape.js (MIT), com `cytoscape-edgehandles` (MIT) para ligar e `cytoscape-dagre`
- * (MIT) para organizar em árvore. Conceitos são caixas; relações, setas com rótulo.
+ * Graph editor implementation (loaded on demand by the `GraphEditor` in `graph-editor.tsx`), on top of
+ * Cytoscape.js (MIT), with `cytoscape-edgehandles` (MIT) for linking and `cytoscape-dagre`
+ * (MIT) for the tree layout. Concepts are boxes; relations, labeled arrows.
  *
- * Gestos: arrastar uma caixa a move; com "Ligar" ativo, arrastar de uma caixa até outra as liga; duplo clique
- * renomeia; botão direito abre o menu; arrastar o fundo desloca e a roda aproxima.
+ * Gestures: dragging a box moves it; with "Link" on, dragging from one box to another links them; double click
+ * renames; right button opens the menu; dragging the background pans and the wheel zooms.
  *
- * O grafo desenhado é espelho das props: a cada versão nova, os elementos do Cytoscape são refeitos. Gestos que
- * mudam o modelo não ficam no Cytoscape: viram pedido (`onConnect`, `onRename`, `onMove`), e o dono redesenha.
+ * The drawn graph mirrors the props: on each new version, the Cytoscape elements are rebuilt. Gestures that
+ * change the model do not stay in Cytoscape: they become requests (`onConnect`, `onRename`, `onMove`), and the owner redraws.
  */
 import cytoscape, { type Core, type ElementDefinition, type NodeSingular } from 'cytoscape';
 import dagre from 'cytoscape-dagre';
@@ -23,7 +23,7 @@ cytoscape.use(dagre);
 
 import type { GraphEdge, GraphEditorProps, GraphNode } from './graph-editor';
 
-/** O editor. */
+/** The editor. */
 export default function GraphEditor(props: GraphEditorProps): Element {
   let host!: HTMLDivElement;
   let cy: Core | undefined;
@@ -46,7 +46,7 @@ export default function GraphEditor(props: GraphEditorProps): Element {
     })),
   ];
 
-  /** Organiza em árvore (esquerda → direita), só pelas arestas da hierarquia. */
+  /** Lays out as a tree (left → right), by the hierarchy edges only. */
   const arrange = (report: boolean) => {
     const c = cy;
     if (!c) return;
@@ -64,7 +64,7 @@ export default function GraphEditor(props: GraphEditorProps): Element {
 
   const fit = () => cy?.fit(undefined, 20);
 
-  /** Refaz o desenho a partir das props. */
+  /** Rebuilds the drawing from the props. */
   const paint = () => {
     const c = cy;
     if (!c) return;
@@ -83,17 +83,17 @@ export default function GraphEditor(props: GraphEditorProps): Element {
     cy = c;
     c.autoungrabify(!!props.readOnly);
 
-    // ligar: o edgehandles cria a aresta; ela vira pedido e sai (o dono redesenha com a relação, se aceitar)
+    // link: edgehandles creates the edge; it becomes a request and is removed (the owner redraws with the relation, if accepted)
     handles = c.edgehandles({ canConnect: (source, target) => !source.same(target), snap: true, hoverDelay: 80 });
     c.on('ehcomplete', (_event, source: NodeSingular, target: NodeSingular, added) => {
       (added as cytoscape.EdgeCollection).remove();
       props.onConnect?.(source.id(), target.id());
     });
 
-    // mover: avisa o centro da caixa solta
+    // move: reports the center of the dropped box
     c.on('dragfree', 'node', (event) => emitMove(event.target as NodeSingular));
 
-    // escolher: toque simples (o duplo, que renomeia, cancela o simples pendente)
+    // pick: single tap (the double one, which renames, cancels the pending single one)
     let pendingSelect: ReturnType<typeof setTimeout> | undefined;
     c.on('tap', 'node', (event) => {
       setMenuAt(undefined);
@@ -109,11 +109,11 @@ export default function GraphEditor(props: GraphEditorProps): Element {
       const box = node.renderedBoundingBox();
       setEditing({ id: node.id(), name: node.data('label') as string, x: box.x1, y: box.y1, w: Math.max(160, box.w) });
     });
-    // menu de contexto (botão direito / toque longo)
+    // context menu (right button / long press)
     c.on('cxttap', 'node', (event) => {
       if (!props.menu?.length) return;
       const p = event.renderedPosition;
-      // perto da borda, o menu abre para dentro (altura estimada pelos itens)
+      // near the edge, the menu opens inward (height estimated from the items)
       const width = 180;
       const height = props.menu.length * 36 + 10;
       const x = p.x + width > host.clientWidth ? Math.max(0, p.x - width) : p.x;
@@ -121,7 +121,7 @@ export default function GraphEditor(props: GraphEditorProps): Element {
       setMenuAt({ id: (event.target as NodeSingular).id(), x, y });
     });
     c.on('viewport', () => setMenuAt(undefined));
-    // dica com os atributos
+    // tooltip with the attributes
     c.on('mouseover', 'node', (event) => (host.title = (event.target as NodeSingular).data('detail') || (event.target as NodeSingular).data('label')));
     c.on('mouseout', 'node', () => (host.title = ''));
 
@@ -134,12 +134,12 @@ export default function GraphEditor(props: GraphEditorProps): Element {
     };
   });
 
-  // grafo novo, foco novo: redesenha (o desenho lê as props inteiras de propósito; dispara pela versão e pelo foco)
+  // new graph, new focus: redraw (the drawing reads the whole props on purpose; it fires on the version and the focus)
   createEffect(
     () => [props.version, props.selected] as const,
     () => untrack(paint),
   );
-  // "Organizar em árvore": organiza e devolve as posições
+  // "Arrange as tree": lays out and returns the positions
   createEffect(
     () => props.arrangeRequest,
     (request) => {
@@ -149,7 +149,7 @@ export default function GraphEditor(props: GraphEditorProps): Element {
       }
     },
   );
-  // modo de ligar: arrastar de uma caixa cria a ligação em vez de mover
+  // link mode: dragging from a box creates the link instead of moving
   createEffect(
     () => linking(),
     (on) => {

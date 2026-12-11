@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { HoursSectionScope } from 'petshop-frontend-presentation/settings';
 import { Button, Card, Checkbox, MiniCalendar } from '../../../../components/ui';
 import { Section } from './section';
 
-/** Horários e feriados. */
+/** Hours and holidays. */
 export function HoursSectionView(props: ViewProps<HoursSectionScope>): Element {
   const s = props.scope;
   const today = new Date();

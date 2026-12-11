@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Estoque: indicadores, agrupamento e "só com alerta"; grade no cliente com filtros por coluna, grupos com
- * soma, totais e ações por linha. Diálogos de movimento (entrada, saída, ajuste) e de inventário.
+ * Stock: indicators, grouping and "alerts only"; client-side grid with per-column filters, groups with
+ * sums, totals and per-row actions. Dialogs for movement (in, out, adjustment) and stock count.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { StockCountScope, StockMovementScope, StockScope } from 'petshop-frontend-presentation/stock';
@@ -17,7 +17,7 @@ export { StockView } from './v-stock/v-stock';
 export { StockMovementView } from './v-stock/v-stock-movement';
 export { StockCountView } from './v-stock/v-stock-count';
 
-/** Registra as views do estoque. */
+/** Registers the stock views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(StockScope, StockView);
   rv(StockMovementScope, StockMovementView);

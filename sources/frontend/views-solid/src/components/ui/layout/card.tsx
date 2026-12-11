@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cartão.
+ * Card.
  */
 import { Show, type Element } from 'solid-js';
 
-/** Cartão com título opcional e ações no canto. */
+/** Card with an optional title and actions in the corner. */
 export function Card(props: { title?: string | undefined; actions?: Element; class?: string; children?: Element }): Element {
   return (
     <section class={['card', props.class]}>

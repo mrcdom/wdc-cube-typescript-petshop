@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -7,7 +7,7 @@ import { CashWithdrawalScope } from 'petshop-frontend-presentation/cash';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, RadioGroup, TextField } from '../../../../components/ui';
 
-/** Sangria ou suprimento (diálogo). */
+/** Withdrawal or deposit (dialog). */
 export function CashWithdrawalView(props: ViewProps<CashWithdrawalScope>): Element {
   const s = props.scope;
   return (

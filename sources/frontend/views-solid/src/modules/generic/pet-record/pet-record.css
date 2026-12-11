@@ -1,4 +1,4 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
 .pet-head {
   display: flex;
@@ -26,7 +26,7 @@
   align-items: flex-end;
 }
 
-/* resumo e fotos */
+/* summary and photos */
 .pet-summary,
 .pet-photos {
   display: grid;
@@ -67,7 +67,7 @@
   color: var(--ink-mute);
 }
 
-/* dados */
+/* data */
 .pet-form {
   max-width: 1000px;
 }
@@ -81,7 +81,7 @@
   padding-bottom: 8px;
 }
 
-/* vacinas */
+/* vaccines */
 .vaccine-edit {
   display: flex;
   flex-direction: column;
@@ -92,7 +92,7 @@
   max-height: 50vh;
 }
 
-/* prontuário */
+/* medical notes */
 .notes-attach {
   display: grid;
   grid-template-columns: minmax(240px, 360px) 1fr;
@@ -117,7 +117,7 @@
   margin: 0 0 6px;
 }
 
-/* peso */
+/* weight */
 .weight-bottom {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
@@ -128,7 +128,7 @@
   max-height: 320px;
 }
 
-/* genealogia: cada ramo é o nó e, à direita, a coluna dos pais, ligados por traços */
+/* pedigree: each branch is the node and, to the right, the parents' column, joined by lines */
 .pedigree {
   overflow: auto;
   padding: 24px;
@@ -216,7 +216,7 @@
   gap: 10px;
 }
 
-/* galeria */
+/* gallery */
 .gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

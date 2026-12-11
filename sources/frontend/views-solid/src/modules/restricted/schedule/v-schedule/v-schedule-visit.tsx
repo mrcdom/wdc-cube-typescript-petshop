@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -7,7 +7,7 @@ import { ScheduleVisitScope } from 'petshop-frontend-presentation/schedule';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button, TextField } from '../../../../components/ui';
 
-/** Atendimento (diálogo). */
+/** Visit (dialog). */
 export function ScheduleVisitView(props: ViewProps<ScheduleVisitScope>): Element {
   const s = props.scope;
   return (

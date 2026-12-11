@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campo de busca com sugestões (autocompletar).
+ * Search field with suggestions (autocomplete).
  */
 import { createSignal, For, onCleanup, Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -12,13 +12,13 @@ export type AutocompleteOption = { id: number; label: string };
 export type AutocompleteProps = {
   label?: string;
   placeholder?: string;
-  /** Texto digitado (espelho no scope). */
+  /** Typed text (mirrored in the scope). */
   text: string;
   onText: (text: string) => void;
-  /** A escolha atual, se houver. */
+  /** The current choice, if any. */
   selectedId: number | undefined;
   selectedLabel: string;
-  /** Busca (da apresentação); a view só espera e mostra. */
+  /** Search (from the presentation); the view only waits and shows. */
   find: (text: string) => Promise<AutocompleteOption[]>;
   onPick: (id: number) => void;
   onClear: () => void;
@@ -28,8 +28,8 @@ export type AutocompleteProps = {
 };
 
 /**
- * Busca com sugestões. Com uma escolha, mostra o rótulo dela e um "x" para limpar; sem, um campo que consulta
- * `find` 250 ms depois da última tecla. A lista aberta e o item destacado são estado da view.
+ * Search with suggestions. With a choice, shows its label and an "x" to clear it; without, a field that queries
+ * `find` 250 ms after the last key. The open list and the highlighted item are view state.
  */
 export function Autocomplete(props: AutocompleteProps): Element {
   const [options, setOptions] = createSignal<AutocompleteOption[]>([]);

@@ -3,17 +3,17 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => ({
   plugins: [solid()],
-  // os arquivos públicos (mapa, ícone) são das views, comuns aos dois aplicativos
+  // the public files (map, icon) belong to the views, shared by both applications
   publicDir: '../views-solid/public',
-  // GitHub Pages serve o projeto em `/<repo>/`; em desenvolvimento, na raiz.
+  // GitHub Pages serves the project at `/<repo>/`; in development, at the root.
   base: process.env.PUBLIC_BASE_PATH ?? '/',
-  // O Logger do wdc-cube liga debug/info com NODE_ENV === 'development'.
+  // The wdc-cube Logger turns debug/info on when NODE_ENV === 'development'.
   define: { 'process.env.NODE_ENV': JSON.stringify(mode) },
   server: {
     host: '127.0.0.1',
     port: 5182,
     strictPort: true,
-    // a API é o backend NestJS (porta 3000): o Vite repassa `/api`, e a página fala com a própria origem
+    // the API is the NestJS backend (port 3000): Vite forwards `/api`, and the page talks to its own origin
     proxy: { '/api': { target: process.env.PETSHOP_API ?? 'http://127.0.0.1:3000', changeOrigin: true } },
   },
   build: { outDir: 'build', sourcemap: true },

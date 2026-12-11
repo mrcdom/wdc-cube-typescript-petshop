@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Collapsible } from '@kobalte/core/collapsible';
 import { For, Show, type Element } from 'solid-js';
@@ -21,7 +21,7 @@ import {
 } from '../../../../components/ui';
 import { CategoryTree } from './category-tree';
 
-/** Lista de produtos. */
+/** Product list. */
 export function ProductListView(props: ViewProps<ProductListScope>): Element {
   const s = props.scope;
   const maxTag = () => Math.max(1, ...s.tags.map((tag) => tag.count));
@@ -201,4 +201,4 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
   );
 }
 
-// :: Ficha
+// :: Record

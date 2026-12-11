@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -9,7 +9,7 @@ import { Slot } from '../../../components/slot';
 import { Button, Icon, Select } from '../../../components/ui';
 import { NavItem } from './nav-item';
 
-/** A casca. */
+/** The shell. */
 export function RestrictedView(props: ViewProps<RestrictedScope>): Element {
   const s = props.scope;
   const unitOptions = () => s.units.map((unit) => ({ value: String(unit.id), label: unit.label }));

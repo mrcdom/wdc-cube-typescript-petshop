@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Match, Show, Switch, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -7,7 +7,7 @@ import { CustomerDeleteScope } from 'petshop-frontend-presentation/customers';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button } from '../../../../components/ui';
 
-/** Confirmação de exclusão (diálogo). */
+/** Delete confirmation (dialog). */
 export function CustomerDeleteView(props: ViewProps<CustomerDeleteScope>): Element {
   const s = props.scope;
   return (

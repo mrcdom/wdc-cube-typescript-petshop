@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { createSignal, For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -107,4 +107,4 @@ export function UnitsReportView(props: ViewProps<UnitsReportScope>): Element {
   );
 }
 
-// :: Árvores
+// :: Trees

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Caixa de seleção.
+ * Checkbox.
  */
 import { Checkbox as KCheckbox } from '@kobalte/core/checkbox';
 import { type Element } from 'solid-js';
@@ -15,7 +15,7 @@ export type CheckboxProps = {
   class?: string;
 };
 
-/** Caixa de seleção com rótulo. */
+/** Checkbox with a label. */
 export function Checkbox(props: CheckboxProps): Element {
   return (
     <KCheckbox class={['checkbox', props.class]} checked={props.checked} onChange={(value) => props.onChange(value)} disabled={props.disabled}>

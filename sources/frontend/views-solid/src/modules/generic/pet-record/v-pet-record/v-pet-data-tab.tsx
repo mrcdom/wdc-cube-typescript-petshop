@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -10,7 +10,7 @@ import { Button, Checkbox, DateField, Fieldset, RadioGroup, Select, TextField } 
 
 const indexOptions = (labels: readonly string[]) => labels.map((label, index) => ({ value: String(index), label }));
 
-/** Dados (cadastro e edição). */
+/** Data (registration and editing). */
 export function PetDataTabView(props: ViewProps<PetDataTabScope>): Element {
   const s = props.scope;
   return (

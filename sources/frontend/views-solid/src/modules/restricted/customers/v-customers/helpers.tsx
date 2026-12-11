@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { CustomerRowScope } from 'petshop-frontend-presentation/customers';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -8,7 +8,7 @@ import { type GridColumn } from '../../../../components/ui';
 export const columns = (): GridColumn<CustomerRowScope>[] => [
   { id: 'name', header: t('customers.columns.name'), sortable: true, width: 'minmax(200px, 2fr)', cell: (r) => <span>{r.name}</span> },
   { id: 'cpf', header: t('customers.columns.cpf'), sortable: true, width: '140px', cell: (r) => r.cpfLabel },
-  { id: 'telefone', header: t('customers.columns.phone'), width: '150px', cell: (r) => r.phoneLabel },
+  { id: 'phone', header: t('customers.columns.phone'), width: '150px', cell: (r) => r.phoneLabel },
   { id: 'email', header: t('customers.columns.email'), width: 'minmax(180px, 2fr)', cell: (r) => <span>{r.email}</span> },
   { id: 'unit', header: t('customers.columns.unit'), sortable: true, width: '140px', cell: (r) => r.unitName },
   { id: 'pets', header: t('customers.columns.pets'), sortable: true, align: 'right', width: '80px', cell: (r) => r.petCount },

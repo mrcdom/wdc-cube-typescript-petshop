@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campanhas: filtro por situação e os cartões com banner; o editor (diálogo) com as abas Conteúdo (título e
- * e-mail no editor rico), Público (filtros, total, amostra e quem recebe o teste) e Prévia.
+ * Campaigns: filter by status and the cards with banner; the editor (dialog) with the tabs Content (title and
+ * e-mail in the rich editor), Audience (filters, total, sample and who receives the test) and Preview.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { CampaignEditorScope, CampaignsScope } from 'petshop-frontend-presentation/campaigns';
@@ -14,7 +14,7 @@ import './campaigns.css';
 export { CampaignsView } from './v-campaigns/v-campaigns';
 export { CampaignEditorView } from './v-campaigns/v-campaign-editor';
 
-/** Registra as views de campanhas. */
+/** Registers the campaign views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(CampaignsScope, CampaignsView);
   rv(CampaignEditorScope, CampaignEditorView);

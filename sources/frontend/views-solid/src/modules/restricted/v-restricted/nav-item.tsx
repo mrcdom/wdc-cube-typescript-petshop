@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import { NavItemScope } from 'petshop-frontend-presentation/restricted';
 import { Icon } from '../../../components/ui';
 
-/** Item do menu. É um link com endereço próprio? Não: a seção é destino de um flip, pedido pela ação. */
+/** Menu item. Is it a link with its own address? No: the section is the target of a flip, requested by the action. */
 export function NavItem(props: { scope: NavItemScope; collapsed: boolean }): Element {
   return (
     <a

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { createSignal, For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Button, Dropzone, Fieldset, Icon, RichEditor } from '../../../../components/ui';
 
-/** Prontuário: nova anotação (texto rico + anexos) e a lista das anotações. */
+/** Medical notes: new note (rich text + attachments) and the list of notes. */
 export function PetNotesTabView(props: ViewProps<PetNotesTabScope>): Element {
   const s = props.scope;
   const [uploading, setUploading] = createSignal(0);

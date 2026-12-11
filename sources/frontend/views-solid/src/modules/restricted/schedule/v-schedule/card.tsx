@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import { VisitCardScope } from 'petshop-frontend-presentation/schedule';
@@ -8,7 +8,7 @@ import { MenuButton } from '../../../../components/ui';
 import { useDraggableVisit } from '../dnd';
 import { PX_PER_MIN } from './helpers';
 
-/** Um cartão de atendimento na grade. */
+/** A visit card in the grid. */
 export function Card(props: { card: VisitCardScope; dayStart: number }): Element {
   const v = props.card;
   const top = () => (v.startMinute - props.dayStart) * PX_PER_MIN;
@@ -58,4 +58,4 @@ export function Card(props: { card: VisitCardScope; dayStart: number }): Element
   );
 }
 
-// :: Novo agendamento
+// :: New booking

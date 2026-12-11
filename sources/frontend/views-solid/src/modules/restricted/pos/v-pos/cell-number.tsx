@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 
-/** Campo numérico curto da grade: devolve o número quando o caixa sai do campo ou tecla Enter. */
+/** Short numeric field of the grid: returns the number when the cashier leaves the field or presses Enter. */
 export function CellNumber(props: { value: number; min: number; step: number; label: string; onCommit: (value: number) => void }): Element {
   const commit = (input: HTMLInputElement) => {
     const value = Number(input.value.replace(',', '.'));

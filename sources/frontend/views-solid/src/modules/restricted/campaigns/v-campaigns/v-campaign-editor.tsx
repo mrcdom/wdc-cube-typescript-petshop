@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -14,7 +14,7 @@ const tabs = () => [
   { value: 'preview', label: t('campaigns.editor.tabPreview') },
 ];
 
-/** O editor de campanha (diálogo). */
+/** The campaign editor (dialog). */
 export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Element {
   const s = props.scope;
   const indexed = (labels: readonly string[]) => labels.map((label, index) => ({ value: String(index), label }));
@@ -120,7 +120,7 @@ export function CampaignEditorView(props: ViewProps<CampaignEditorScope>): Eleme
         </Show>
 
         <Show when={s.tab === 'preview'}>
-          {/* sem scripts: só ler o e-mail (a mesma origem, para as imagens servidas pelo service worker) */}
+          {/* no scripts: only read the e-mail (same origin, for the images served by the service worker) */}
           <iframe class="campaign-preview" title={t('campaigns.editor.preview')} sandbox="allow-same-origin" srcdoc={s.previewHtml} />
         </Show>
       </Show>

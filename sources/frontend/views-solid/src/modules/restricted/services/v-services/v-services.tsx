@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -8,9 +8,9 @@ import { formatMoney } from 'petshop-frontend-presentation/domain';
 import { formatMinutes, ServicesScope, type ServiceField, type ServiceGridRow } from 'petshop-frontend-presentation/services';
 import { Button, DataGrid, EditCell, PageHeader, TabBar, TextField, type GridColumn } from '../../../../components/ui';
 
-const reais = (value: number) => formatMoney(Math.round(value * 100));
+const brl = (value: number) => formatMoney(Math.round(value * 100));
 
-/** Tela de serviços. */
+/** Services screen. */
 export function ServicesView(props: ViewProps<ServicesScope>): Element {
   const s = props.scope;
   const edit = (row: ServiceGridRow, field: ServiceField, label: string, display: string) => (
@@ -45,10 +45,10 @@ export function ServicesView(props: ViewProps<ServicesScope>): Element {
       width: '110px',
       cell: (r) => edit(r, 'minutes', t('services.colMinutes'), formatMinutes(r.minutes)),
     },
-    { id: 'S', header: t('services.sizes.S'), align: 'right', width: '120px', cell: (r) => edit(r, 'S', t('services.sizePrices.S'), reais(r.S)) },
-    { id: 'M', header: t('services.sizes.M'), align: 'right', width: '120px', cell: (r) => edit(r, 'M', t('services.sizePrices.M'), reais(r.M)) },
-    { id: 'L', header: t('services.sizes.L'), align: 'right', width: '120px', cell: (r) => edit(r, 'L', t('services.sizePrices.L'), reais(r.L)) },
-    { id: 'XL', header: t('services.sizes.XL'), align: 'right', width: '120px', cell: (r) => edit(r, 'XL', t('services.sizePrices.XL'), reais(r.XL)) },
+    { id: 'S', header: t('services.sizes.S'), align: 'right', width: '120px', cell: (r) => edit(r, 'S', t('services.sizePrices.S'), brl(r.S)) },
+    { id: 'M', header: t('services.sizes.M'), align: 'right', width: '120px', cell: (r) => edit(r, 'M', t('services.sizePrices.M'), brl(r.M)) },
+    { id: 'L', header: t('services.sizes.L'), align: 'right', width: '120px', cell: (r) => edit(r, 'L', t('services.sizePrices.L'), brl(r.L)) },
+    { id: 'XL', header: t('services.sizes.XL'), align: 'right', width: '120px', cell: (r) => edit(r, 'XL', t('services.sizePrices.XL'), brl(r.XL)) },
   ];
   const tabValue = (id: string | undefined) => id ?? '*';
   return (

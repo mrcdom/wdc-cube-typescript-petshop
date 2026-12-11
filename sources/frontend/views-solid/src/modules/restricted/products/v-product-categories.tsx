@@ -1,16 +1,16 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Modelo de categorias: a árvore à esquerda, o editor de grafo (Cytoscape.js) no meio (ramo da categoria em foco ou catálogo
- * inteiro; arrastar de um conceito a outro relaciona, duplo clique renomeia, botão direito abre o menu,
- * "Organizar em árvore") e o painel da categoria em foco à direita. Descartar / Gravar modelo.
+ * Category model: the tree on the left, the graph editor (Cytoscape.js) in the middle (branch of the category in focus or the whole
+ * catalog; dragging from one concept to another relates them, double click renames, right button opens the menu,
+ * "Arrange as tree") and the panel of the category in focus on the right. Discard / Save model.
  */
 import { createSignal, For, Show, type Element } from 'solid-js';
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
 import { GRAPH_VIEWS, ProductCategoriesScope } from 'petshop-frontend-presentation/products';
 import { Button, Card, GraphEditor, PageHeader, Segmented, Select, TextField } from '../../../components/ui';
-/* o CSS de produtos inteiro, na mesma ordem da lista (a cascata é uma só) */
+/* the whole products CSS, in the same order as the list (there is a single cascade) */
 import './v-products/v-product-list.css';
 import './v-products/category-tree.css';
 import './v-products/v-product-list-filters.css';
@@ -18,7 +18,7 @@ import './v-products/v-product-detail.css';
 import './v-products/v-product-import.css';
 import './v-product-categories.css';
 
-// funções, e não constantes: o idioma é escolhido depois da importação
+// functions, not constants: the language is picked after the import
 const menu = () => [
   { code: 'focus', label: t('products.categories.menu.focus') },
   { code: 'add_child', label: t('products.categories.menu.add_child') },
@@ -26,11 +26,11 @@ const menu = () => [
   { code: 'delete', label: t('products.categories.menu.delete'), danger: true },
 ];
 
-/** A tela do modelo de categorias. */
+/** The category model screen. */
 export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>): Element {
   const s = props.scope;
   const conceptOf = (id: number | undefined) => (id === undefined ? undefined : `c${id}`);
-  /** Pedidos de "Organizar em árvore" (o editor organiza com o dagre e devolve as posições). */
+  /** "Arrange as tree" requests (the editor lays out with dagre and returns the positions). */
   const [arrangeRequest, setArrangeRequest] = createSignal(0);
   const nodes = () =>
     s.graph.concepts.map((c) => ({
@@ -200,7 +200,7 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
   );
 }
 
-/** Registra a view do modelo de categorias. */
+/** Registers the category model view. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(ProductCategoriesScope, ProductCategoriesView);
 }

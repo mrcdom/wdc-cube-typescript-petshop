@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Implementação do gráfico (carregada sob demanda pelo `Chart` de `chart.tsx`): uma ponte fina para o Apache ECharts (Apache-2.0), com import modular — só os tipos de gráfico
- * registrados aqui entram no pacote. A opção é derivada do scope pela view; o componente só aplica, redimensiona e
- * libera.
+ * Chart implementation (loaded on demand by the `Chart` in `chart.tsx`): a thin bridge to Apache ECharts (Apache-2.0), with modular import — only the chart types
+ * registered here go into the bundle. The option is derived from the scope by the view; the component only applies, resizes and
+ * releases it.
  */
 import { BarChart, GaugeChart, GraphChart, LineChart, MapChart, PieChart, SunburstChart, TreeChart, TreemapChart } from 'echarts/charts';
 import { DataZoomComponent, GeoComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent, VisualMapComponent } from 'echarts/components';
@@ -36,15 +36,15 @@ import { CHART_COLORS, type ChartProps } from './chart';
 const maps = new Map<string, Promise<void>>();
 
 /**
- * Carrega e registra um mapa (GeoJSON servido em `public/`), uma vez por nome. Devolve quando o mapa pode ser
- * usado num `series: [{ type: 'map', map: nome }]`.
+ * Loads and registers a map (GeoJSON served from `public/`), once per name. Resolves when the map can be
+ * used in a `series: [{ type: 'map', map: name }]`.
  */
 export function loadMap(name: string, url: string): Promise<void> {
   let loading = maps.get(name);
   if (!loading) {
     loading = fetch(url)
       .then((response) => {
-        if (!response.ok) throw new Error(`Mapa ${name}: HTTP ${response.status}`);
+        if (!response.ok) throw new Error(`Map ${name}: HTTP ${response.status}`);
         return response.json();
       })
       .then((geo) => echarts.registerMap(name, geo));
@@ -54,7 +54,7 @@ export function loadMap(name: string, url: string): Promise<void> {
   return loading;
 }
 
-/** O gráfico. */
+/** The chart. */
 export default function Chart(props: ChartProps): Element {
   let host!: HTMLDivElement;
   let chart: echarts.ECharts | undefined;

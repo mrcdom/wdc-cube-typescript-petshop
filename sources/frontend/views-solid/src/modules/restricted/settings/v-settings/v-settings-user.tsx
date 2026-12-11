@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { SettingsUserScope } from 'petshop-frontend-presentation/settings';
 import { Button, Checkbox, Select, TextField } from '../../../../components/ui';
 import { indexed } from './helpers';
 
-/** Usuário (diálogo). */
+/** User (dialog). */
 export function SettingsUserView(props: ViewProps<SettingsUserScope>): Element {
   const s = props.scope;
   return (

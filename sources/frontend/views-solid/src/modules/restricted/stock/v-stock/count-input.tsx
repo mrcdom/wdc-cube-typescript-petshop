@@ -1,11 +1,11 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { type CountRow } from 'petshop-frontend-presentation/stock';
 
-/** Contagem de um produto: vazio apaga; Enter ou sair grava. */
+/** Count of one product: empty clears; Enter or leaving saves. */
 export function CountInput(props: { row: CountRow; onCount: (value: number | null) => void }): Element {
   const commit = (input: HTMLInputElement) => {
     const text = input.value.trim();

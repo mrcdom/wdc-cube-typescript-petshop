@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,8 +8,8 @@ import { ProductPickerScope } from 'petshop-frontend-presentation/components';
 import { Autocomplete } from '../../ui';
 
 /**
- * Seletor de produto. Aqui a busca é do presenter (`onSearch` preenche `options`); a view espera a ação e mostra
- * o que ficou no scope.
+ * Product picker. Here the search belongs to the presenter (`onSearch` fills `options`); the view awaits the action and
+ * shows what was left in the scope.
  */
 export function ProductPickerView(props: ViewProps<ProductPickerScope>): Element {
   const s = props.scope;

@@ -1,6 +1,6 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
-/* ---------- barra de filtros ---------- */
+/* ---------- filter bar ---------- */
 .toolbar {
   display: flex;
   flex-wrap: wrap;

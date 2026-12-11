@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import { type DashCardScope } from 'petshop-frontend-presentation/dashboard';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Icon } from '../../../../components/ui';
 
-/** A moldura comum: título e as ações de arrumar a pilha. */
+/** The shared frame: title and the actions that arrange the stack. */
 export function Frame(props: { card: DashCardScope; class?: string; action?: Element; children?: Element }): Element {
   const c = props.card;
   return (

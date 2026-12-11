@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Seletor de uma opção sobre o Kobalte.
+ * Single-option select on top of Kobalte.
  */
 import { Select as KSelect } from '@kobalte/core/select';
 import { Show, type Element } from 'solid-js';
@@ -17,12 +17,12 @@ export type SelectProps = {
   placeholder?: string;
   disabled?: boolean;
   class?: string;
-  /** Rótulo acessível, quando não há `label` visível. */
+  /** Accessible label, when there is no visible `label`. */
   ariaLabel?: string;
   error?: string | undefined;
 };
 
-/** Seletor de uma opção, por valor (texto). */
+/** Single-option select, by value (text). */
 export function Select(props: SelectProps): Element {
   const selected = () => props.options.find((option) => option.value === props.value) ?? null;
   return (

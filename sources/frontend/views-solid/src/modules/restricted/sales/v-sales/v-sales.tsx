@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -9,7 +9,7 @@ import { Slot } from '../../../../components/slot';
 import { Button, DataGrid, PageHeader, Pagination, Select } from '../../../../components/ui';
 import { columns } from './helpers';
 
-/** Lista de vendas. */
+/** Sales list. */
 export function SalesView(props: ViewProps<SalesScope>): Element {
   const s = props.scope;
   const indexOptions = (labels: readonly string[]) => labels.map((label, index) => ({ value: String(index), label }));

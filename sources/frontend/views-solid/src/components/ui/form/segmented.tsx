@@ -1,12 +1,12 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Alternância segmentada.
+ * Segmented toggle.
  */
 import { For, type Element } from 'solid-js';
 import { type ChoiceOption } from './radio-group';
 
-/** Alternância segmentada (Cartões | Grade). */
+/** Segmented toggle (Cards | Grid). */
 export function Segmented(props: { options: readonly ChoiceOption[]; value: string; onChange: (value: string) => void; ariaLabel?: string }): Element {
   return (
     <div class="segmented" role="radiogroup" aria-label={props.ariaLabel}>

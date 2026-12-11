@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pets: lista em cartões ou em grade, com busca, espécie e porte.
+ * Pets: list as cards or as a grid, with search, species and size.
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
@@ -26,7 +26,7 @@ const columns = (): GridColumn<PetCardScope>[] => [
   { id: 'owner', header: t('pets.list.columns.owner'), width: 'minmax(180px, 2fr)', cell: (p) => <span>{p.customerName}</span> },
 ];
 
-/** Lista de pets. */
+/** Pet list. */
 export function PetListView(props: ViewProps<PetListScope>): Element {
   const s = props.scope;
   const pagination = () => <Pagination page={s.page} pageSize={s.pageSize} total={s.total} onPage={(page) => void s.onPage(page)} />;
@@ -117,7 +117,7 @@ export function PetListView(props: ViewProps<PetListScope>): Element {
   );
 }
 
-/** Registra as views de pets. */
+/** Registers the pet views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(PetListScope, PetListView);
 }

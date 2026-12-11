@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { SupplierListScope } from 'petshop-frontend-presentation/suppliers';
 import { Button, DataGrid, PageHeader, Pagination, TextField } from '../../../../components/ui';
 import { columns } from './helpers';
 
-/** Lista de fornecedores. */
+/** Supplier list. */
 export function SupplierListView(props: ViewProps<SupplierListScope>): Element {
   const s = props.scope;
   const page = () => s.query.pageIndex + 1;

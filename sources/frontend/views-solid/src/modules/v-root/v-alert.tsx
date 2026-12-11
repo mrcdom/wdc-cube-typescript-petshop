@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { t } from 'petshop-frontend-presentation/i18n';
 import { type Element } from 'solid-js';
@@ -7,7 +7,7 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { AlertScope } from 'petshop-frontend-presentation/root';
 import { Button, DialogFrame } from '../../components/ui';
 
-/** Aviso ao usuário. */
+/** Alert to the user. */
 export function AlertView(props: ViewProps<AlertScope>): Element {
   const tone = () =>
     props.scope.severity === 'error' ? 'danger' : props.scope.severity === 'warning' ? 'warn' : props.scope.severity === 'success' ? 'ok' : 'info';

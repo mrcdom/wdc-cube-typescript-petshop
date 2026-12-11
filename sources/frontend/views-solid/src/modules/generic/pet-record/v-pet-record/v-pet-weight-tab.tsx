@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -7,7 +7,7 @@ import { PetWeightTabScope, type WeightPoint } from 'petshop-frontend-presentati
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import { Button, Chart, cssVar, DataGrid, DateField, Icon, TextField, type ChartOption, type GridColumn } from '../../../../components/ui';
 
-/** Peso: gráfico, nova pesagem e a lista. */
+/** Weight: chart, new weighing and the list. */
 export function PetWeightTabView(props: ViewProps<PetWeightTabScope>): Element {
   const s = props.scope;
   const dayMonth = new Intl.DateTimeFormat(I18n.INSTANCE.locale, { day: '2-digit', month: '2-digit' });

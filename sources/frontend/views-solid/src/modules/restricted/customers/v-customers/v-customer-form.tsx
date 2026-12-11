@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -9,7 +9,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Button, Checkbox, Fieldset, Select, TextField } from '../../../../components/ui';
 
-/** Formulário do tutor (ficha e novo). */
+/** Customer form (record and new). */
 export function CustomerFormView(props: ViewProps<CustomerFormScope>): Element {
   const s = props.scope;
   const units = () => s.units.map((unit) => ({ value: String(unit.id), label: unit.label }));

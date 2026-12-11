@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pet shop como SPA comum: as views falam com o backend (NestJS + PostgreSQL) em `/api`, na mesma origem — em
- * desenvolvimento, pelo proxy do Vite; em produção, pelo servidor que entrega a página.
+ * Pet shop as a regular SPA: the views talk to the backend (NestJS + PostgreSQL) at `/api`, on the same origin — in
+ * development, through the Vite proxy; in production, through the server that delivers the page.
  */
 import { startPetshop } from 'petshop-frontend-views-solid/start';
 

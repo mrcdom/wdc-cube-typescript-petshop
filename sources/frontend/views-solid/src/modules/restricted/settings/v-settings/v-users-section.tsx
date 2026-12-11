@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -15,7 +15,7 @@ const userColumns = (): GridColumn<UserRow>[] => [
   { id: 'units', header: t('settings.users.units'), width: 'minmax(160px, 2fr)', cell: (u) => <span>{u.units}</span> },
 ];
 
-/** Usuários e perfis. */
+/** Users and profiles. */
 export function UsersSectionView(props: ViewProps<UsersSectionScope>): Element {
   const s = props.scope;
   return (

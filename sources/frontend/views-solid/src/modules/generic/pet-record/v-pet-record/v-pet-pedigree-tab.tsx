@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Button } from '../../../../components/ui';
 import { PedigreeNode } from './pedigree-node';
 
-/** Genealogia: ascendentes em árvore (o pet à esquerda, os pais à direita) e os filhos. */
+/** Pedigree: ancestors as a tree (the pet on the left, the parents on the right) and the offspring. */
 export function PetPedigreeTabView(props: ViewProps<PetPedigreeTabScope>): Element {
   const s = props.scope;
   return (

@@ -1,4 +1,4 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
 .shell {
   --sidebar-w: 216px;
@@ -15,7 +15,7 @@
   --sidebar-w: 64px;
 }
 
-/* ---------- barra ---------- */
+/* ---------- bar ---------- */
 .topbar {
   grid-area: top;
   display: flex;
@@ -119,7 +119,7 @@
   display: none;
 }
 
-/* ---------- corpo ---------- */
+/* ---------- body ---------- */
 .shell-body {
   grid-area: body;
   min-width: 0;

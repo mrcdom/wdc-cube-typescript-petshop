@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Área de soltar arquivos.
+ * File drop area.
  */
 import { createSignal, Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -12,13 +12,13 @@ export type DropzoneProps = {
   accept?: string;
   multiple?: boolean;
   disabled?: boolean;
-  /** Tamanho máximo por arquivo, em bytes; os maiores são recusados com aviso. */
+  /** Maximum size per file, in bytes; larger ones are refused with a warning. */
   maxBytes?: number;
   onFiles: (files: File[]) => void;
   class?: string;
 };
 
-/** Área de soltar arquivos (ou clicar para escolher). */
+/** File drop area (or click to choose). */
 export function Dropzone(props: DropzoneProps): Element {
   const [over, setOver] = createSignal(false);
   const [refused, setRefused] = createSignal('');

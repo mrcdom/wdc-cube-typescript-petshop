@@ -1,6 +1,6 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
-/* semana: colunas largas (rolagem lateral) e cartões estreitos só com o essencial */
+/* week: wide columns (side scrolling) and narrow cards with only the essentials */
 .agenda-week .agenda-head,
 .agenda-week .agenda-body {
   grid-template-columns: var(--gutter) repeat(var(--cols), minmax(260px, 1fr));

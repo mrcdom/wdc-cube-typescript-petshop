@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -82,4 +82,4 @@ export function SalesReportView(props: ViewProps<SalesReportScope>): Element {
   );
 }
 
-// :: Unidades (mapa do Brasil por estado; malha do IBGE, dados públicos)
+// :: Units (map of Brazil by state; IBGE mesh, public data)

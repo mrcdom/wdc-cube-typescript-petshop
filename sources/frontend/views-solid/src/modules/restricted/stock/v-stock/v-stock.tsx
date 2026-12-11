@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -9,9 +9,9 @@ import { STOCK_GROUPINGS, StockScope, type StockGridRow } from 'petshop-frontend
 import { Button, Checkbox, ClientGrid, MenuButton, PageHeader, Select, type ClientColumn } from '../../../../components/ui';
 import { quantity } from './helpers';
 
-const reais = (value: number) => formatMoney(Math.round(value * 100));
+const brl = (value: number) => formatMoney(Math.round(value * 100));
 
-/** Tela do estoque. */
+/** Stock screen. */
 export function StockView(props: ViewProps<StockScope>): Element {
   const s = props.scope;
   const columns: ClientColumn<StockGridRow>[] = [
@@ -29,8 +29,8 @@ export function StockView(props: ViewProps<StockScope>): Element {
       value: (r) => r.statusLabel,
       cell: (r) => <strong class={`stock-${r.status}`}>{r.statusLabel}</strong>,
     },
-    { id: 'cost', header: t('stock.col.cost'), align: 'right', width: '110px', value: (r) => r.cost, format: reais },
-    { id: 'value', header: t('stock.col.value'), align: 'right', width: '130px', value: (r) => r.value, format: reais, sum: true },
+    { id: 'cost', header: t('stock.col.cost'), align: 'right', width: '110px', value: (r) => r.cost, format: brl },
+    { id: 'value', header: t('stock.col.value'), align: 'right', width: '130px', value: (r) => r.value, format: brl, sum: true },
     { id: 'batch', header: t('stock.col.batch'), width: '100px', value: (r) => r.batch },
     { id: 'expires', header: t('stock.col.expires'), width: '110px', value: (r) => r.expires },
     {

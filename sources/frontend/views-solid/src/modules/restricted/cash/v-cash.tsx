@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Caixa: o dia escolhido, os passos do dia (abrir → receber → fechar) como passos verticais, os quadros de
- * valores, sangrias e suprimentos, os últimos dias; os diálogos de sangria/suprimento e do fechamento
- * (assistente com contagem de cédulas e moedas).
+ * Cash register: the picked day, the day's steps (open → receive → close) as vertical steps, the panels of
+ * amounts, withdrawals and deposits, the last days; the withdrawal/deposit dialogs and the closing one
+ * (wizard with a count of bills and coins).
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { CashClosingScope, CashScope, CashWithdrawalScope } from 'petshop-frontend-presentation/cash';
@@ -16,7 +16,7 @@ export { CashView } from './v-cash/v-cash';
 export { CashWithdrawalView } from './v-cash/v-cash-withdrawal';
 export { CashClosingView } from './v-cash/v-cash-closing';
 
-/** Registra as views do caixa. */
+/** Registers the cash register views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(CashScope, CashView);
   rv(CashWithdrawalScope, CashWithdrawalView);

@@ -1,15 +1,15 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O estilo do Cytoscape no editor de grafo, tirado das variáveis do tema. Só é importado por `graph-editor-impl.tsx`
- * (carregado sob demanda), para ficar fora do pacote principal.
+ * The Cytoscape style in the graph editor, taken from the theme variables. Only imported by `graph-editor-impl.tsx`
+ * (loaded on demand), to stay out of the main bundle.
  */
 import type { StylesheetJson } from 'cytoscape';
 import { cssVar } from '../chart/chart';
 
-/** As regras: conceitos, a raiz, o foco, as arestas da árvore e das relações, e a linha provisória do edgehandles. */
+/** The rules: concepts, the root, the focus, the tree and relation edges, and the edgehandles provisional line. */
 export const graphStyle = (): StylesheetJson => [
-  // só os conceitos (o edgehandles cria um nó provisório, sem esses dados)
+  // concepts only (edgehandles creates a provisional node, without this data)
   {
     selector: 'node[label]',
     style: {
@@ -20,7 +20,7 @@ export const graphStyle = (): StylesheetJson => [
       'text-valign': 'center',
       'text-halign': 'center',
       'font-size': 13,
-      // o Cytoscape não aceita aspas na família: os nomes vão sem elas
+      // Cytoscape does not accept quotes in the family: the names go without them
       'font-family': (cssVar('--font') || 'sans-serif').replace(/['"]/g, ''),
       color: cssVar('--ink'),
       'background-color': cssVar('--surface'),
@@ -57,7 +57,7 @@ export const graphStyle = (): StylesheetJson => [
       'text-background-padding': '2px',
     },
   },
-  // edgehandles: a linha provisória enquanto liga
+  // edgehandles: the provisional line while linking
   {
     selector: '.eh-ghost-edge, .eh-preview',
     style: { 'line-color': cssVar('--brand-600'), 'target-arrow-color': cssVar('--brand-600'), 'line-style': 'dashed' },

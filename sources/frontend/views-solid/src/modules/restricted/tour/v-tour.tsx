@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Boas-vindas: o conteúdo do diálogo (o quadro e o título são da raiz). Páginas com ícone, título e parágrafos,
- * e a navegação entre elas.
+ * Welcome: the dialog content (the frame and the title belong to the root). Pages with icon, title and paragraphs,
+ * and the navigation between them.
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewFactory, ViewProps } from 'wdc-cube-solid';
@@ -11,7 +11,7 @@ import { TourScope } from 'petshop-frontend-presentation/tour';
 import { Button } from '../../../components/ui';
 import './tour.css';
 
-/** O tour. */
+/** The tour. */
 export function TourView(props: ViewProps<TourScope>): Element {
   const s = props.scope;
   const current = () => s.pages[s.page - 1];
@@ -63,7 +63,7 @@ export function TourView(props: ViewProps<TourScope>): Element {
   );
 }
 
-/** Registra a view do tour. */
+/** Registers the tour view. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(TourScope, TourView);
 }

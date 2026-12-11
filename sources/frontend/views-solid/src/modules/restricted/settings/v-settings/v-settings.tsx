@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -10,7 +10,7 @@ import { PageHeader } from '../../../../components/ui';
 
 const SECTION_IDS = ['unit', 'hours', 'users', 'appearance', 'api'] as const;
 
-/** A tela de configurações. */
+/** The settings screen. */
 export function SettingsView(props: ViewProps<SettingsScope>): Element {
   const s = props.scope;
   const scopeOf = (id: (typeof SECTION_IDS)[number]) => s[id];

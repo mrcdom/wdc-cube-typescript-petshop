@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campo de texto sobre o Kobalte: rótulo, descrição e erro. Validação e formatação ficam na apresentação.
+ * Text field on top of Kobalte: label, description and error. Validation and formatting stay in the presentation.
  */
 import { TextField as KTextField } from '@kobalte/core/text-field';
 import { Show, type Element } from 'solid-js';
@@ -9,7 +9,7 @@ import { Show, type Element } from 'solid-js';
 export type TextFieldProps = {
   label?: string;
   value: string;
-  /** Espelho da digitação (`scope.onSyncX`). */
+  /** Mirror of the typing (`scope.onSyncX`). */
   onInput?: (value: string) => void;
   placeholder?: string;
   type?: 'text' | 'password' | 'email' | 'search' | 'tel';
@@ -20,12 +20,12 @@ export type TextFieldProps = {
   description?: string;
   multiline?: boolean;
   class?: string;
-  /** Enter no campo (não vale para o multilinha). */
+  /** Enter in the field (does not apply to the multiline one). */
   onEnter?: () => void;
   autofocus?: boolean;
 };
 
-/** Campo de texto com rótulo, descrição e erro. */
+/** Text field with label, description and error. */
 export function TextField(props: TextFieldProps): Element {
   return (
     <KTextField

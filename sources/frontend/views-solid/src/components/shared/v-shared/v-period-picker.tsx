@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -7,7 +7,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { PeriodPickerScope } from 'petshop-frontend-presentation/components';
 import { Select } from '../../ui';
 
-/** Seletor de período ("Últimos 30 dias"). */
+/** Period picker ("Last 30 days"). */
 export function PeriodPickerView(props: ViewProps<PeriodPickerScope>): Element {
   const s = props.scope;
   return (

@@ -1,9 +1,9 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Implementação do editor rico (carregada sob demanda pelo `RichEditor` de `rich-editor.tsx`), sobre o Tiptap (MIT): negrito, itálico, sublinhado, títulos, listas, link, tabela e imagem,
- * com a opção de ver e editar o HTML. O conteúdo é do scope (`value`); a view avisa cada mudança (`onChange`) e,
- * quando o scope muda por fora (gravou, descartou), o editor recebe o valor novo.
+ * Rich editor implementation (loaded on demand by the `RichEditor` in `rich-editor.tsx`), on top of Tiptap (MIT): bold, italic, underline, headings, lists, link, table and image,
+ * with the option to view and edit the HTML. The content belongs to the scope (`value`); the view reports each change (`onChange`) and,
+ * when the scope changes from outside (saved, discarded), the editor receives the new value.
  */
 import { Editor } from '@tiptap/core';
 import Image from '@tiptap/extension-image';
@@ -17,7 +17,7 @@ import type { RichEditorProps } from './rich-editor';
 
 type Tool = { label: string; title: string; run: (e: Editor) => void; active?: (e: Editor) => boolean };
 
-/** As ferramentas, com os títulos no idioma atual. */
+/** The tools, with the titles in the current language. */
 const tools = (): Tool[][] => [
   [
     { label: 'B', title: t('components.rich.bold'), run: (e) => e.chain().focus().toggleBold().run(), active: (e) => e.isActive('bold') },
@@ -57,12 +57,12 @@ const tools = (): Tool[][] => [
   ],
 ];
 
-/** O editor. */
+/** The editor. */
 export default function RichEditor(props: RichEditorProps): Element {
   let host!: HTMLDivElement;
   let editor: Editor | undefined;
   const [source, setSource] = createSignal(false);
-  // muda a cada transação: as marcas de "ativo" da barra releem o editor
+  // changes on each transaction: the toolbar's "active" marks re-read the editor
   const [tick, setTick] = createSignal(0);
 
   onSettled(() => {
@@ -81,7 +81,7 @@ export default function RichEditor(props: RichEditorProps): Element {
   });
   onCleanup(() => editor?.destroy());
 
-  // valor novo vindo do scope (gravou, descartou): o editor acompanha, sem eco do que ele mesmo mandou
+  // new value coming from the scope (saved, discarded): the editor follows, without echoing what it sent itself
   createEffect(
     () => props.value,
     (value) => {

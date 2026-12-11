@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
@@ -7,7 +7,7 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { ProductImportScope } from 'petshop-frontend-presentation/products';
 import { Button, Dropzone, Icon } from '../../../../components/ui';
 
-/** Importação de planilha (diálogo). */
+/** Spreadsheet import (dialog). */
 export function ProductImportView(props: ViewProps<ProductImportScope>): Element {
   const s = props.scope;
   return (

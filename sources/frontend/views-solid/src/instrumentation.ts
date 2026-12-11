@@ -1,8 +1,8 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Entrega ao Solid a instrumentação de todos os scopes, ANTES de existir algum: `@Observable` instala
- * os acessores na primeira instância de cada classe. Importado primeiro pelo main.tsx.
+ * Hands Solid the instrumentation of all scopes, BEFORE any exists: `@Observable` installs
+ * the accessors on the first instance of each class. Imported first by main.tsx.
  */
 import { useSolidScopes } from 'wdc-cube-solid';
 

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A casca da loja: barra da marca (menu, unidade, tour, usuário, sair), menu de seções e o corpo da seção.
+ * The store shell: brand bar (menu, unit, tour, user, sign out), section menu and the section body.
  */
 import type { ViewFactory } from 'wdc-cube-solid';
 import { RestrictedScope } from 'petshop-frontend-presentation/restricted';
@@ -10,7 +10,7 @@ import './restricted.css';
 
 export { RestrictedView } from './v-restricted/v-restricted';
 
-/** Registra as views da casca. */
+/** Registers the shell views. */
 export function registerViews(rv: typeof ViewFactory.register): void {
   rv(RestrictedScope, RestrictedView);
 }

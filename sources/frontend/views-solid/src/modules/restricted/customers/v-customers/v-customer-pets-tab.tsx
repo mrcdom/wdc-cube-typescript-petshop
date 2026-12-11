@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { For, Show, type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -8,7 +8,7 @@ import { t } from 'petshop-frontend-presentation/i18n';
 import { Slot } from '../../../../components/slot';
 import { Button } from '../../../../components/ui';
 
-/** Aba Pets do tutor. */
+/** The customer's Pets tab. */
 export function CustomerPetsTabView(props: ViewProps<CustomerPetsTabScope>): Element {
   const s = props.scope;
   return (

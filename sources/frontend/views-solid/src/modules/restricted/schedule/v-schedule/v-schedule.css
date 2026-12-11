@@ -1,4 +1,4 @@
-/* Copyright (c) WeDoCode. Licença MIT (ver LICENSE). */
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
 
 .schedule {
   display: flex;
@@ -50,7 +50,7 @@
   gap: 8px;
 }
 
-/* legendas e pílulas de situação */
+/* legends and status pills */
 .legend {
   list-style: none;
   margin: 4px 0 0;
@@ -110,7 +110,7 @@
   text-decoration: line-through;
 }
 
-/* faixa de hospedagem */
+/* boarding strip */
 .lodging {
   display: flex;
   flex-wrap: wrap;

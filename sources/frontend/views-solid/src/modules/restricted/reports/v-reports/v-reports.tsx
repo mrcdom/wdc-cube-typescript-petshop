@@ -1,5 +1,5 @@
 /*
- * Copyright (c) WeDoCode. Licença MIT (ver LICENSE).
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { type Element } from 'solid-js';
 import type { ViewProps } from 'wdc-cube-solid';
@@ -7,7 +7,7 @@ import { ReportsScope } from 'petshop-frontend-presentation/reports';
 import { Slot } from '../../../../components/slot';
 import { PageHeader, TabBar } from '../../../../components/ui';
 
-/** A tela de relatórios. */
+/** The reports screen. */
 export function ReportsView(props: ViewProps<ReportsScope>): Element {
   const s = props.scope;
   return (
