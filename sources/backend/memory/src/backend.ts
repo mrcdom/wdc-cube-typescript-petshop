@@ -20,7 +20,7 @@ import {
   type SeedData,
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
-import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
+import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-business';
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';

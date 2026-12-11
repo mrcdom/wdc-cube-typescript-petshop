@@ -22,7 +22,7 @@ import {
   type StoredBlob,
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
-import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-resources';
+import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-business';
 import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-framework-persistence';
 import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';

@@ -1,6 +1,6 @@
 /*
- * Compiles the domain, the seed, the resources, the data (memory and SQL) and the Nest backend (lib/) before the
- * tests; tsc -b follows the references (API, domain, seed, resources) and is incremental.
+ * Compiles the domain, the seed, the business layer, the data (memory and SQL) and the Nest backend (lib/) before the
+ * tests; tsc -b follows the references (API, domain, seed, business) and is incremental.
  */
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

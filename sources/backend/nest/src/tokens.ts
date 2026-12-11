@@ -6,7 +6,7 @@
 import { SetMetadata } from '@nestjs/common';
 import type { Profile } from 'petshop-shared-api';
 import type { PetshopBackend } from 'petshop-backend-domain';
-import type { Server, ServerOptions } from 'petshop-backend-resources';
+import type { Server, ServerOptions } from 'petshop-backend-business';
 
 /** The data backend (`PersistenceBackend`). */
 export const BACKEND = Symbol('PetshopBackend');

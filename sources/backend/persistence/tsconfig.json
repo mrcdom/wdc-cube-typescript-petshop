@@ -15,5 +15,5 @@
     "types": []
   },
   "include": ["src"],
-  "references": [{ "path": "../domain" }, { "path": "../seed" }, { "path": "../resources" }]
+  "references": [{ "path": "../domain" }, { "path": "../seed" }, { "path": "../business" }]
 }

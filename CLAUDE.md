@@ -21,9 +21,10 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   rules and reference data that are not actions (customer situation, campaign audience, opening hours...), one folder
   per subject (`customer/`: criteria, repository and its rules); it knows nothing of HTTP, session, actions or demo
   data. `backend/seed` is the demo data (the deterministic generation and its vocabulary); it depends on the domain,
-  never the other way around. `backend/resources` are the server actions (`XxxVerbResource`), the router, validation
-  and the API messages; it depends on the domain (and on the seed only for the demo's fake services: CEP lookup,
-  drawings), never the other way around.
+  never the other way around. `backend/business` is the backend's business layer, structured as actions: the server
+  actions (`XxxVerbResource`, the class that actually performs a business operation ends in `Resource`), the router,
+  validation and the API messages; the name says the role, not the technique. It depends on the domain (and on the
+  seed only for the demo's fake services: CEP lookup, drawings), never the other way around.
 - `backend/persistence` is the pet shop's persistence mechanisms: today repositories over a relational database
   (PostgreSQL / PGlite through `wdc-framework-sql`), tomorrow possibly over other technologies (Elasticsearch,
   Cassandra...), each with its framework support library. The name says the purpose, not a technology.

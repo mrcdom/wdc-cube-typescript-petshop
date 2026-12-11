@@ -16,7 +16,7 @@ with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cub
 
 > **Folders and packages (reorganization):** the projects are in `sources/{shared,backend,frontend}`. The old `core`
 > (`petshop-core`) was split into `sources/backend/domain` (`petshop-backend-domain`: data, criteria, repositories,
-> seed) and `sources/backend/resources` (`petshop-backend-resources`: Resources, router, session, i18n); `data-memory`
+> seed) and `sources/backend/business` (`petshop-backend-business`: Resources, router, session, i18n); `data-memory`
 > is `sources/backend/memory`, without the service worker, which went to `sources/backend/worker`; `data-sql` is
 > `sources/backend/persistence`; `backend-nest` is `sources/backend/nest`; `api-test` is `sources/backend/test`. Later the
 > seed left the domain: the business rules and reference data it held (customer situation, campaign audience, service
@@ -73,7 +73,7 @@ in-memory storage to `sources/backend/memory`. Today `sources/shared/api/` is a 
 ## Status of phase 1 (base ready)
 
 ```
-core/          (today sources/backend/domain + sources/backend/resources) — neutral router (route.ts, router.ts, server.ts), http/query/validate, API i18n,
+core/          (today sources/backend/domain + sources/backend/business) — neutral router (route.ts, router.ts, server.ts), http/query/validate, API i18n,
                util, images, seed (deterministic seed), resources (the routes)
   src/         context.ts (RepoContext: language, today/now, user), criteria.ts (21 XxxCriteria),
                repositories.ts (21 XxxRepository + common rules), petshop-repo.ts (PetshopRepo, FileStore,
@@ -107,7 +107,7 @@ Decisions made in the base:
 ## How to migrate an area
 
 Migrated areas: `session`, `units`, `demo`, `files`. Remaining: `customers`, `schedule`, `catalog`, `sales`, `reports`,
-`campaigns` (each in `sources/backend/resources/src/resources/<area>.ts`). **All have already migrated** (the `ctx.db`
+`campaigns` (each in `sources/backend/business/src/resources/<area>.ts`). **All have already migrated** (the `ctx.db`
 adapter was removed); the walkthrough stays as a reference for new areas. Step by step for an area:
 
 1. **Replace `ctx.db` with `ctx.repo` in the area's file.** Each collection has its repository
@@ -235,7 +235,7 @@ Decisions:
   action with a Resource in the core and a method in a Nest controller; the generic adapter went away).** In phase 3,
   extracting the services of every area at once would mean rewriting the core's ~100 routes (≈3 thousand lines) in a
   phase that is about infrastructure. It ended up like this:
-  - `sources/backend/resources/src/services/` — functions `(caller: Caller, id: number, body: Body) → Promise<ContractType>`
+  - `sources/backend/business/src/services/` — functions `(caller: Caller, id: number, body: Body) → Promise<ContractType>`
     with the validation and the rules; `Caller = { repo, user }` (the neutral router's `Ctx` also works). Done:
     **session** (`sessionService`) and **units/users** (`unitService`, with the profiles in `UNIT_PROFILES`). The
     neutral router of these areas became transport only (`resources/session.ts`, `resources/units.ts`), and Nest has

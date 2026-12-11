@@ -1,6 +1,6 @@
 {
   // Demo data: compiled by tsc into lib/. Depends on the domain; nothing depends on it but the backends, the
-  // resources' fake services and the tests.
+  // business layer's fake services and the tests.
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",

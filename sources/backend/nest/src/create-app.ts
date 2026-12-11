@@ -9,7 +9,7 @@ import type { INestApplication, LogLevel } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import { type DemoConfig } from 'petshop-backend-domain';
-import { Server, type ServerOptions } from 'petshop-backend-resources';
+import { Server, type ServerOptions } from 'petshop-backend-business';
 import { PersistenceBackend, type PersistenceBackendOptions } from 'petshop-backend-persistence';
 import { AppModule } from './app.module';
 

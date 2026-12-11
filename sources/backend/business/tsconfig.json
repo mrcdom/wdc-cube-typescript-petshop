@@ -1,5 +1,5 @@
 {
-  // Server resources: compiled by tsc into lib/, like the contract. Uses the Fetch API types (Request, Response,
+  // Business layer: compiled by tsc into lib/, like the contract. Uses the Fetch API types (Request, Response,
   // FormData), which TypeScript declares in the DOM library; nothing from the document is used at runtime.
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {

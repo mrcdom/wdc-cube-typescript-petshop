@@ -4,7 +4,7 @@
 import { DEMO_PASSWORD } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from 'petshop-backend-domain';
-import { money, negotiate, ptBR, Translator, type MessageKey } from 'petshop-backend-resources';
+import { money, negotiate, ptBR, Translator, type MessageKey } from 'petshop-backend-business';
 import { signedIn, testApi } from '../support/helpers';
 
 async function login(language: string | undefined, password = 'wrong') {

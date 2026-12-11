@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { COLLECTION_NAMES, fetchAll, SpeciesCriteria, type Locale, type PetshopRepo, type Service, type Visit, type VisitEvent } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
-import { sharedData } from 'petshop-backend-resources';
+import { sharedData } from 'petshop-backend-business';
 import { SQL_TYPE, PersistenceBackend, TABLES } from 'petshop-backend-persistence';
 import { backendOn, newStore, SqlStore, TODAY } from '../support/backends';
 

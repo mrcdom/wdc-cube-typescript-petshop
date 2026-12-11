@@ -6,7 +6,7 @@
  */
 import { Controller, Get, Module, Post } from '@nestjs/common';
 import { FileCreate, FileGet } from 'petshop-shared-api';
-import { FileCreateResource, FileGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-resources';
+import { FileCreateResource, FileGetResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
 import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
 
 @Controller('files')

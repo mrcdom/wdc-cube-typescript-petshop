@@ -1,7 +1,7 @@
 # Pet shop API (NestJS). Context: the repository root (see compose.yaml). Before the build:
 # `pnpm docker:prepare` (packs the framework libraries into vendor/).
 #
-# 1. build: installs the workspace (with the libraries from vendor/), compiles the domain, the seed, the resources,
+# 1. build: installs the workspace (with the libraries from vendor/), compiles the domain, the seed, the business layer,
 #    the data and the backend, and bundles the server into a single file (dist/main.js, with Nest, Express and pg inside);
 # 2. final: just Node and the dist/ folder, as an unprivileged user.
 

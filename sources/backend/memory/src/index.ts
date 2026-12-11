@@ -4,7 +4,7 @@
  * Pet shop data in memory (wdc-framework-memory): the backend (tables, repositories, journal) and the ready-made
  * API over it. The service worker lives in `petshop-backend-worker`.
  */
-export type { PetshopApi } from 'petshop-backend-resources';
+export type { PetshopApi } from 'petshop-backend-business';
 export { createMemoryApi, loadSeed, MemoryBackend, type MemoryBackendOptions } from './backend';
 export { changeId, MemoryJournal, recordId, type Change, type Journal, type JournalMeta, type StoredBlob } from './journal';
 export { childKey, MemoryDb, type ChildTables, type StoredRow, type Tables } from './tables';

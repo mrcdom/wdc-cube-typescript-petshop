@@ -10,7 +10,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createParamDecorator } from '@nestjs/common';
 import type { User } from 'petshop-shared-api';
 import type { RepoContext, PetshopBackend, PetshopRepo } from 'petshop-backend-domain';
-import type { Caller, Server, Translator } from 'petshop-backend-resources';
+import type { Caller, Server, Translator } from 'petshop-backend-business';
 
 /** The state of a request. */
 export class RequestState {

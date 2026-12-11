@@ -11,7 +11,7 @@
 import { Inject, Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { type PetshopBackend } from 'petshop-backend-domain';
-import { BAD_FORM, BAD_JSON, negotiate, Translator, type Server } from 'petshop-backend-resources';
+import { BAD_FORM, BAD_JSON, negotiate, Translator, type Server } from 'petshop-backend-business';
 import { RequestContext, RequestState } from './request-context';
 import { BACKEND, CORE_SERVER } from './tokens';
 
