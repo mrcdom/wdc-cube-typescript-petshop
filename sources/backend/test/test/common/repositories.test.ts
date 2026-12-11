@@ -23,11 +23,11 @@ describe('repositories', () => {
     const paid = new SaleCriteria().status().eq('paid');
     await expect(repo.sales.fetch(paid)).rejects.toThrow(InvalidRequestException);
     expect(await repo.sales.fetch(paid, 0, 10)).toHaveLength(10);
-    const all = await repo.sales.list(paid);
+    const all = await fetchAll(repo.sales, paid);
     expect(all.length).toBe(await repo.sales.count(paid));
     expect(all.length).toBeGreaterThan(1000);
     // no order requested: the table's (insertion order, which is the ids' order)
-    expect(all.map((s) => s.id)).toEqual([...all.map((s) => s.id)].sort((a, b) => a - b));
+    expect(all.map((s) => s.id)).toEqual([...all.map((s) => s.id!)].sort((a, b) => a - b));
     expect((await repo.sales.fetch(paid, 10, 5)).map((s) => s.id)).toEqual(all.slice(10, 15).map((s) => s.id));
   });
 

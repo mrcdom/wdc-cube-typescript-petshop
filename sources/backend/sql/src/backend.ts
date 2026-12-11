@@ -28,6 +28,7 @@ import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 import { CategoryRepositoryImpl } from './category/category_repository_impl';
+import { CashRegisterRepositoryImpl } from './cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { ServiceRepositoryImpl } from './service/service_repository_impl';
@@ -36,7 +37,7 @@ import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repositor
 import { migrate } from './migrations';
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { ProductRepositoryImpl } from './product/product_repository_impl';
-import { SqlRepository } from './repository';
+import { SaleRepositoryImpl } from './sale/sale_repository_impl';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
 import { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
@@ -108,7 +109,6 @@ export class SqlBackend implements PetshopBackend {
   }
 
   open(context: RepoContext): PetshopRepo {
-    const { locale } = context;
     const executor = this.executor;
     return {
       context,
@@ -133,9 +133,8 @@ export class SqlBackend implements PetshopBackend {
       products: new ProductRepositoryImpl(executor, context),
       stock: new StockLevelRepositoryImpl(executor, context),
       stockMovements: new StockMovementRepositoryImpl(executor, context),
-      // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      sales: new SqlRepository('sales', executor, locale),
-      cashRegisters: new SqlRepository('cash_registers', executor, locale),
+      sales: new SaleRepositoryImpl(executor, context),
+      cashRegisters: new CashRegisterRepositoryImpl(executor, context),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
   }

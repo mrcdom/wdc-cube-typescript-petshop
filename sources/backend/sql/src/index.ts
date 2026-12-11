@@ -43,3 +43,8 @@ export { CategoryRelationMapping } from './category/category_relation_mapping';
 export { ProductRepositoryImpl } from './product/product_repository_impl';
 export { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
 export { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
+export { SaleRepositoryImpl } from './sale/sale_repository_impl';
+export { SaleItemMapping } from './sale/sale_item_mapping';
+export { SalePaymentMapping } from './sale/sale_payment_mapping';
+export { CashRegisterRepositoryImpl } from './cash_register/cash_register_repository_impl';
+export { CashMovementMapping } from './cash_register/cash_movement_mapping';

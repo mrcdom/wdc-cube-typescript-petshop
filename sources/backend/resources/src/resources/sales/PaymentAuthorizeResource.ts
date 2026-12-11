@@ -12,13 +12,24 @@ import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf } from '../../validate';
 import { openRegister } from '../cash/cash_mapping';
-import { itemName } from '../shared-data';
+import { itemName, saleOf, saleRecordProjection } from '../shared-data';
 import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
 import { findSale } from './sale_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
+import type { Sale } from 'petshop-backend-domain';
+
+const PV = ProjectionValues.INSTANCE;
 
 /** The customer's balance: what an on-account payment reads and writes. */
-const BALANCE = { id: ProjectionValues.INSTANCE.i64, balance: ProjectionValues.INSTANCE.i32 };
+const BALANCE = { id: PV.i64, balance: PV.i32 };
+
+/** What the payment writes: the status, the payments, the cash register and the moment. */
+const PAID: Sale = {
+  status: 'paid',
+  payments: PV.singletonList({ method: 'cash' as const, amount: PV.i32, installments: PV.i32 }),
+  cashRegister: { id: PV.i64 },
+  at: PV.str,
+};
 
 export class PaymentAuthorizeResource extends PaymentAuthorize {
   constructor(private readonly deps: ResourceDeps) {
@@ -29,7 +40,8 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
     const { Errors } = PaymentAuthorize;
-    const sale = await findSale(caller, pathId(this.pathParams['id']));
+    const bean = await findSale(caller, pathId(this.pathParams['id']), saleRecordProjection());
+    const sale = saleOf(bean);
     if (sale.status !== 'draft') throw fail(Errors.AlreadyClosed, 'sales.alreadyClosed');
     if (!sale.items.length) throw fail(Errors.NoItems, 'sales.noItems');
     const body = objectBody(this.body);
@@ -70,7 +82,7 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     }
     const onAccount = payments.filter((p) => p.method === 'on_account').reduce((s, p) => s + p.amount, 0);
     if (onAccount && customer) await repo.customers.update({ id: customer.id, balance: customer.balance! - onAccount }, customer, BALANCE);
-    await repo.sales.save({ ...sale, status: 'paid', payments, cashId: register.id, at: repo.context.now() });
+    await repo.sales.update({ id: sale.id, status: 'paid', payments, cashRegister: { id: register.id! }, at: repo.context.now() }, bean, PAID);
     // the task saves nothing when it completes (it only keeps the result): the sale is already paid in this transaction
     const task = this.deps.server.startTask('payment', duration, { saleId: sale.id, status: 'paid' });
     return this.outcome({ taskId: task.id }, 202);

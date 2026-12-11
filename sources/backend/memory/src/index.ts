@@ -7,8 +7,6 @@
 export type { PetshopApi } from 'petshop-backend-resources';
 export { createMemoryApi, loadSeed, MemoryBackend, type MemoryBackendOptions } from './backend';
 export { changeId, MemoryJournal, recordId, type Change, type Journal, type JournalMeta, type StoredBlob } from './journal';
-export { MemoryRepository, type RepositorySpec } from './repository';
-export { buildQueries, buildSources, type Queries, type Sources } from './queries/build-queries';
 export { childKey, MemoryDb, type ChildTables, type StoredRow, type Tables } from './tables';
 
 // :: The framework pattern (plan-repositories): the base and the converted subjects' repositories
@@ -43,3 +41,8 @@ export { CategoryRelationMapping } from './category/category_relation_mapping';
 export { ProductRepositoryImpl } from './product/product_repository_impl';
 export { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
 export { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
+export { SaleRepositoryImpl } from './sale/sale_repository_impl';
+export { SaleItemMapping } from './sale/sale_item_mapping';
+export { SalePaymentMapping } from './sale/sale_payment_mapping';
+export { CashRegisterRepositoryImpl } from './cash_register/cash_register_repository_impl';
+export { CashMovementMapping } from './cash_register/cash_movement_mapping';

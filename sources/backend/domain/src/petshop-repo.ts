@@ -6,8 +6,6 @@
  * demo controls.
  */
 import type {
-  CashRegister as CashRegisterRecord,
-  Sale as SaleRecord,
 } from 'petshop-shared-api';
 import type { TransactionService } from 'wdc-framework-domain';
 import type { Locale } from './locale';
@@ -32,8 +30,8 @@ import type { SupplierRepository } from './supplier/supplier_repository';
 import type { PurchaseOrderRepository } from './purchase_order/purchase_order_repository';
 import type { StockLevelRepository } from './stock_level/stock_level_repository';
 import type { StockMovementRepository } from './stock_movement/stock_movement_repository';
-import type { CashRegisterCriteria } from './cash_register/cash_register_criteria';
-import type { SaleCriteria } from './sale/sale_criteria';
+import type { SaleRepository } from './sale/sale_repository';
+import type { CashRegisterRepository } from './cash_register/cash_register_repository';
 import type { CollectionName } from './schema';
 
 /** Content of an uploaded file. */
@@ -78,10 +76,8 @@ export interface PetshopRepo {
   readonly products: ProductRepository;
   readonly stock: StockLevelRepository;
   readonly stockMovements: StockMovementRepository;
-
-  // TEMPORARY: subject not converted yet (the generic repository over the API types; phase 2 converts each one)
-  readonly sales: SequencedRepository<SaleRecord, SaleCriteria>;
-  readonly cashRegisters: SequencedRepository<CashRegisterRecord, CashRegisterCriteria>;
+  readonly sales: SaleRepository;
+  readonly cashRegisters: CashRegisterRepository;
 
   /** The same repo seen in another language (content generated in a fixed language, like the product drawing). */
   withLocale(locale: Locale): PetshopRepo;

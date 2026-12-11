@@ -18,10 +18,11 @@ const PV = ProjectionValues.INSTANCE;
  * - The criteria carry the projection (`withProjection`); without one, `newProjection()`: the scalar fields and the
  *   foreign keys (`{ id }`), no lists.
  * - Without `orderBy`, by key.
- * - The movements are an owned list (`cash_movements`).
- *
- * Phase 2: the backends still serve this subject through the generic repositories (see `PetshopRepo`); the interface
- * settles the shape the subject converts to.
+ * - The movements are an owned list (`cash_movements`, translatable note): `insert` writes them; `update` diffs them by
+ *   position when projected and changed (a new item writes the note to the default column too; a changed one only to
+ *   the language's, the other translations are kept).
+ * - `delete` refuses empty criteria and a register with sales (`sales.cash_id`); the movements go with the register.
+ * - `sales` is the collection of the register's sales, filtered by the `SaleCriteria` the projection carries.
  */
 export interface CashRegisterRepository extends Repository<CashRegister, CashRegisterCriteria, number> {}
 

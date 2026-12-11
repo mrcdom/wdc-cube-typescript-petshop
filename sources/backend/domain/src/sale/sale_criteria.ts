@@ -1,8 +1,15 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
+import type { PaymentMethod } from 'petshop-shared-api';
 import { PetshopCriteria } from '../petshop_criteria';
 import type { Sale } from './sale';
+
+/** The provisioned orderings (`withOrderBy`); each breaks ties by the key. */
+export const SaleOrderBy = {
+  /** Most recent first (`at` descending; the customer's history). */
+  MOST_RECENT_FIRST: 'MOST_RECENT_FIRST',
+} as const;
 
 export class SaleCriteria extends PetshopCriteria<Sale> {
   readonly #saleId = this.comparable<number>('saleId');
@@ -12,6 +19,8 @@ export class SaleCriteria extends PetshopCriteria<Sale> {
   readonly #customerId = this.comparable<number>('customerId');
   readonly #status = this.comparable<string>('status');
   readonly #at = this.comparable<string>('at');
+  readonly #productId = this.comparable<number>('productId');
+  readonly #paymentMethod = this.comparable<PaymentMethod>('paymentMethod');
   saleId() {
     return this.#saleId;
   }
@@ -32,5 +41,13 @@ export class SaleCriteria extends PetshopCriteria<Sale> {
   }
   at() {
     return this.#at;
+  }
+  /** Sales with an item of the product (`sale_items`, kind `product`). */
+  productId() {
+    return this.#productId;
+  }
+  /** Sales with a payment of the method (`sale_payments`). */
+  paymentMethod() {
+    return this.#paymentMethod;
   }
 }

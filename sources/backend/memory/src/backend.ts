@@ -27,6 +27,7 @@ import { MemoryJournal, type Change, type Journal, type JournalMeta } from './jo
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 import { CategoryRepositoryImpl } from './category/category_repository_impl';
+import { CashRegisterRepositoryImpl } from './cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { ServiceRepositoryImpl } from './service/service_repository_impl';
@@ -34,7 +35,7 @@ import { VisitRepositoryImpl } from './visit/visit_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
 import { PetRepositoryImpl } from './pet/pet_repository_impl';
 import { ProductRepositoryImpl } from './product/product_repository_impl';
-import { MemoryRepository } from './repository';
+import { SaleRepositoryImpl } from './sale/sale_repository_impl';
 import { SpeciesRepositoryImpl } from './species/species_repository_impl';
 import { StockLevelRepositoryImpl } from './stock_level/stock_level_repository_impl';
 import { StockMovementRepositoryImpl } from './stock_movement/stock_movement_repository_impl';
@@ -44,8 +45,6 @@ import { PasswordRepositoryImpl } from './user/password_repository_impl';
 import { UserRepositoryImpl } from './user/user_repository_impl';
 import { SupplierRepositoryImpl } from './supplier/supplier_repository_impl';
 import { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_repository_impl';
-import { buildQueries, buildSources, type Queries, type Sources } from './queries/build-queries';
-import type { BridgedName } from './queries';
 import { MemoryDb, type Tables } from './tables';
 
 /** Options of the in-memory backend. */
@@ -71,9 +70,6 @@ export class MemoryBackend implements PetshopBackend {
   readonly db: MemoryDb;
   /** The collections' tables. */
   readonly tables: Tables;
-  /** TEMPORARY: the records with their lists, for the generic repositories of the subjects not converted yet. */
-  readonly #sources: Sources;
-  readonly #queries = new Map<Locale, Queries>();
   readonly #options: MemoryBackendOptions;
   #state: Promise<DemoState> | undefined;
 
@@ -83,7 +79,6 @@ export class MemoryBackend implements PetshopBackend {
     this.transactions = new MemoryTransactionService({ onCommit: (changes) => this.journal.write(changes.map(toChange)) });
     this.db = new MemoryDb(this.transactions);
     this.tables = this.db.tables;
-    this.#sources = buildSources(this.db);
   }
 
   #today(): string {
@@ -112,17 +107,6 @@ export class MemoryBackend implements PetshopBackend {
   }
 
   open(context: RepoContext): PetshopRepo {
-    const { locale } = context;
-    let queries = this.#queries.get(locale);
-    if (!queries) this.#queries.set(locale, (queries = buildQueries(this.db, this.#sources, locale)));
-    const repo = <N extends BridgedName>(name: N) => ({
-      name,
-      db: this.db,
-      table: this.tables[name],
-      source: this.#sources[name],
-      query: queries[name],
-      locale,
-    });
     const journal = this.journal;
     return {
       context,
@@ -147,9 +131,8 @@ export class MemoryBackend implements PetshopBackend {
       products: new ProductRepositoryImpl(this.db, context),
       stock: new StockLevelRepositoryImpl(this.db, context),
       stockMovements: new StockMovementRepositoryImpl(this.db, context),
-      // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
-      sales: new MemoryRepository(repo('sales')),
-      cashRegisters: new MemoryRepository(repo('cash_registers')),
+      sales: new SaleRepositoryImpl(this.db, context),
+      cashRegisters: new CashRegisterRepositoryImpl(this.db, context),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
   }

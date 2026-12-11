@@ -17,6 +17,7 @@ import { addDays } from 'petshop-backend-domain/util/dates';
 import { periodStart, SALE_PERIODS } from '../sales/sale_mapping';
 import { assertUnit, queryChoice, queryId } from '../../rest/params';
 import { readCategoryTree } from '../shared-data/category_rows';
+import { saleOf, saleRecordProjection } from '../shared-data';
 
 /** What the subject's reads use: the data, the user, the language and the request query (text). */
 export interface ReportContext {
@@ -45,9 +46,11 @@ export async function scopeOf(ctx: ReportContext, defaultPeriod: (typeof SALE_PE
 export async function paidSales(ctx: ReportContext, scope: Scope): Promise<Sale[]> {
   const next = addDays(scope.to, 1);
   const perUnit = await Promise.all(
-    scope.units.map((u) => ctx.repo.sales.list(new SaleCriteria().unitId().eq(u).status().eq('paid').at().ge(scope.from).at().lt(next))),
+    scope.units.map((u) =>
+      fetchAll(ctx.repo.sales, new SaleCriteria().unitId().eq(u).status().eq('paid').at().ge(scope.from).at().lt(next).withProjection(saleRecordProjection())),
+    ),
   );
-  return perUnit.flat();
+  return perUnit.flat().map(saleOf);
 }
 
 /** A visit as the reports read it: the fields they aggregate. */

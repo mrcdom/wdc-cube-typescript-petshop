@@ -32,4 +32,6 @@ export class Sale {
   declare total?: number;
   /** `YYYY-MM-DDTHH:MM`. */
   declare at?: string;
+  /** Derived, read-only: the sum of the items' quantities. */
+  declare itemCount?: number;
 }
