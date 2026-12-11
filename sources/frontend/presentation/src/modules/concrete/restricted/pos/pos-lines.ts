@@ -1,54 +1,54 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Linhas do PDV: o resultado da busca e os atalhos de serviços.
+ * POS lines: the search result and the service shortcuts.
  */
 import { formatMoney, type AnimalSize, type Service } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
 import type { ProductRow } from 'petshop-shared-api';
 
-/** Produto encontrado na busca do PDV (o que o PDV lê da linha de produto). */
+/** Product found in the POS search (what the POS reads from the product row). */
 export type PosProductHit = Pick<ProductRow, 'id' | 'name' | 'sku' | 'ean' | 'price' | 'stock' | 'active' | 'categoryName'>;
 
-/** Categorias de serviço vendidas no balcão (hospedagem tem fluxo próprio). */
+/** Service categories sold at the counter (boarding has its own flow). */
 const COUNTER_CATEGORIES_EXCLUDED = ['boarding'];
 
-/** Quantos atalhos de serviço o PDV mostra. */
+/** How many service shortcuts the POS shows. */
 export const SHORTCUT_COUNT = 8;
 
-/** Um item encontrado na busca (produto ou serviço). */
+/** An item found in the search (product or service). */
 export interface SearchHit {
-  /** `p<id>` ou `s<id>`: id da linha. */
+  /** `p<id>` or `s<id>`: row id. */
   readonly key: string;
   readonly kind: 'product' | 'service';
   readonly refId: number;
   readonly name: string;
-  /** SKU e categoria, ou a duração do serviço. */
+  /** SKU and category, or the service duration. */
   readonly detail: string;
-  /** Centavos (do serviço, no porte escolhido). */
+  /** Cents (of the service, at the chosen size). */
   readonly price: number;
   readonly priceLabel: string;
   readonly stockLabel: string;
-  /** Pode entrar no carrinho (produto com estoque; serviço sempre). */
+  /** Can go into the cart (a product with stock; a service always). */
   readonly available: boolean;
 }
 
-/** Atalho de um serviço (botão do teclado de atalhos). */
+/** Shortcut of a service (button of the shortcut keypad). */
 export interface ShortcutLine {
   readonly refId: number;
   readonly name: string;
   readonly category: string;
-  /** Cor do serviço na agenda (o botão usa a mesma). */
+  /** Color of the service in the schedule (the button uses the same). */
   readonly color: string;
   readonly priceLabel: string;
 }
 
-/** Texto sem acento e sem caixa, para comparar. */
+/** Text without accents and without case, for comparing. */
 export function plain(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
-/** Serviço vendido no balcão. */
+/** Service sold at the counter. */
 export function isCounterService(service: Service): boolean {
   return !COUNTER_CATEGORIES_EXCLUDED.includes(service.category) && service.prices.M > 0;
 }
@@ -69,7 +69,7 @@ export function productHitOf(product: PosProductHit): SearchHit {
   };
 }
 
-/** O serviço encontrado, como linha, com o preço do porte. */
+/** The service found, as a row, with the size's price. */
 export function serviceHitOf(service: Service, size: AnimalSize): SearchHit {
   return {
     key: `s${service.id}`,
@@ -84,7 +84,7 @@ export function serviceHitOf(service: Service, size: AnimalSize): SearchHit {
   };
 }
 
-/** Os atalhos: os primeiros serviços de balcão, um de cada categoria antes de repetir. */
+/** The shortcuts: the first counter services, one of each category before repeating. */
 export function shortcutsOf(services: readonly Service[], size: AnimalSize): ShortcutLine[] {
   const counter = services.filter(isCounterService);
   const firsts: Service[] = [];

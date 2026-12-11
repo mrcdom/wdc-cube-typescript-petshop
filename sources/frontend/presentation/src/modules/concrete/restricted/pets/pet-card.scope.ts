@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cartão de um pet (lista de pets e aba de pets da ficha do tutor).
+ * Card of a pet (pet list and the pets tab of the customer record).
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { AnimalSize } from '../../../../domain/index';
 
-/** Cartão de um pet, reaproveitado por identidade entre as cargas (regra 16). */
+/** Card of a pet, reused by identity across loads (rule 16). */
 @Observable
 export class PetCardScope extends Scope {
   @observe() name = '';
@@ -18,10 +18,10 @@ export class PetCardScope extends Scope {
   @observe() size: AnimalSize = 'M';
   @observe() sizeLabel = '';
   @observe() customerName = '';
-  /** Endereço absoluto da foto principal (ou do retrato gerado). */
+  /** Absolute address of the main photo (or of the generated portrait). */
   @observe() photoUrl = '';
   @observe() neutered = false;
 
-  /** Abre a ficha do pet. */
+  /** Opens the pet record. */
   onOpen = Scope.ASYNC_ACTION;
 }

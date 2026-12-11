@@ -1,10 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope do conceito `/store/pets`: vazio (o conceito não desenha).
+ * Scope of the `/store/pets` concept: empty (the concept does not draw).
  */
 import { Observable, Scope } from 'wdc-cube';
 
-/** Scope do conceito pets: não é publicado em slot nenhum. */
+/** Scope of the pets concept: not published in any slot. */
 @Observable
 export class PetsScope extends Scope {}

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/customers/list`: os filtros (do conceito), a página da grade e as linhas.
+ * Scope of `/store/customers/list`: the filters (from the concept), the grid page and the rows.
  */
 import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -9,13 +9,13 @@ import type { SortTerm } from '../../../../../domain/index';
 import { CUSTOMER_PAGE_SIZE, CUSTOMER_STATUS_CODES, CUSTOMER_STATUS_LABELS, type CustomerStatus } from '../customers-table';
 import type { CustomerSituation } from 'petshop-shared-api';
 
-/** Pedido de consulta vindo da grade: ordem (códigos das colunas) e página (a partir de 1). */
+/** Query request coming from the grid: order (column codes) and page (from 1). */
 export interface CustomerGridQuery {
   sort: SortTerm[];
   page: number;
 }
 
-/** Uma linha da lista (um tutor), reaproveitada por identidade entre as cargas. */
+/** A row of the list (a customer), reused by identity across loads. */
 @Observable
 export class CustomerRowScope extends Scope {
   @observe() name = '';
@@ -26,54 +26,54 @@ export class CustomerRowScope extends Scope {
   @observe() petCount = 0;
   @observe() situation: CustomerSituation = 'active';
   @observe() situationLabel = '';
-  /** Centavos (cru, para ordenar ou somar). */
+  /** Cents (raw, for sorting or adding up). */
   @observe() balance = 0;
   @observe() balanceLabel = '';
   @observe() sinceLabel = '';
 
-  /** Abre a ficha do tutor. */
+  /** Opens the customer record. */
   onOpen = Scope.ASYNC_ACTION;
 }
 
-/** Tela de tutores (`/store/customers/list`). */
+/** Customers screen (`/store/customers/list`). */
 @Observable
 export class CustomerListScope extends Scope {
-  /** O que a busca mostra enquanto se digita (espelho da digitação). */
+  /** What the search shows while typing (mirror of the typing). */
   @observe() searchText = '';
-  /** A busca aplicada (do conceito, no endereço). */
+  /** The applied search (from the concept, in the address). */
   @observe() search?: string;
   @observe() status?: CustomerStatus;
   @observe() page = 1;
-  /** Ordem: códigos das colunas (`name`, `since`...). */
+  /** Order: column codes (`name`, `since`...). */
   @observe() sort: SortTerm[] = [];
   @observe() rows: CustomerRowScope[] = [];
-  /** Total de tutores que atendem aos filtros. */
+  /** Total of customers matching the filters. */
   @observe() total = 0;
   @observe() loading = false;
-  /** Falha da última carga, para a tela (com "tentar de novo"). */
+  /** Failure of the last load, for the screen (with "try again"). */
   @observe() error?: string;
-  /** O perfil pode cadastrar tutores. */
+  /** The profile can register customers. */
   @observe() canCreate = false;
 
   /** Rows per page. */
   readonly pageSize = CUSTOMER_PAGE_SIZE;
 
-  /** Espelho da digitação da busca (sem guarda); a busca sai sozinha quando a digitação para. */
+  /** Mirror of the search typing (no guard); the search goes out on its own when the typing stops. */
   onSyncSearch = Scope.SYNC_ACTION_STRING;
-  /** Aplica a busca já (Enter). */
+  /** Applies the search now (Enter). */
   onSearch = Scope.ASYNC_ACTION;
-  /** Troca o filtro de situação (`undefined` = todos). */
+  /** Switches the situation filter (`undefined` = all). */
   onStatus = Scope.ASYNC_ACTION_ONE<CustomerStatus | undefined>();
-  /** A grade pediu outra ordem ou página. */
+  /** The grid asked for another order or page. */
   onQuery = Scope.ASYNC_ACTION_ONE<CustomerGridQuery>();
-  /** Limpa busca e situação. */
+  /** Clears search and situation. */
   onClearFilters = Scope.ASYNC_ACTION;
-  /** Tenta carregar de novo, depois de uma falha. */
+  /** Tries to load again, after a failure. */
   onRetry = Scope.ASYNC_ACTION;
-  /** Abre o cadastro de um tutor novo. */
+  /** Opens the registration of a new customer. */
   onNew = Scope.ASYNC_ACTION;
 
-  /** As escolhas do filtro de situação, com "Todos" na frente. */
+  /** The choices of the situation filter, with "All" in front. */
   get statusOptions(): { code: CustomerStatus | undefined; label: string }[] {
     return [
       { code: undefined, label: t('customers.list.allStatuses') },
@@ -81,17 +81,17 @@ export class CustomerListScope extends Scope {
     ];
   }
 
-  /** Posição do filtro de situação nas escolhas. */
+  /** Position of the situation filter among the choices. */
   get statusIndex(): number {
     return this.status ? CUSTOMER_STATUS_CODES.indexOf(this.status) + 1 : 0;
   }
 
-  /** Há filtro aplicado. */
+  /** There is a filter applied. */
   get filtered(): boolean {
     return !!this.search || !!this.status;
   }
 
-  /** Resumo da contagem ("2.398 tutores"). */
+  /** Summary of the count ("2.398 tutores"). */
   get countLabel(): string {
     if (this.loading && this.rows.length === 0) return t('customers.loading');
     return t('customers.list.count', { count: this.total, total: I18n.INSTANCE.number(this.total) });

@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/customers/list/new` (Novo tutor): o formulário do tutor num diálogo sobre a
- * lista. Salvar leva à ficha do tutor novo, na aba de pets (o passo seguinte é cadastrar o pet);
- * cancelar volta à lista como estava, sem recarregar (regra 17).
+ * Presenter of `/store/customers/list/new` (New customer): the customer form in a dialog over the
+ * list. Saving leads to the new customer's record, on the pets tab (the next step is registering the pet);
+ * cancelling goes back to the list as it was, without reloading (rule 17).
  */
 import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
@@ -16,7 +16,7 @@ import { CustomerNewScope } from './customer-new.scope';
 import { apiSession } from '../../../../../../infra/index';
 import { CustomerCreate } from 'petshop-shared-api';
 
-/** Diálogo novo tutor. */
+/** New customer dialog. */
 export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerNewScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
@@ -69,10 +69,10 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
       const keys = new CustomerDetailKeys(this.app);
       keys.customer = created.id;
       keys.tab = 'pets';
-      keys.row = created; // atributo: a ficha abre sem esperar a rede
+      keys.row = created; // attribute: the record opens without waiting for the network
       await keys.flip();
     } catch (caught) {
-      // conflito (CPF repetido) e campo recusado ficam no formulário; o resto é inesperado
+      // conflict (repeated CPF) and refused field stay in the form; the rest is unexpected
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422 || caught.status === 400)) {
         form.error = caught.message;
       } else {

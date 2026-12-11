@@ -6,7 +6,7 @@
 import type { RootPresenter } from '../../../../root.presenter';
 import { PetsKeys } from '../pets.key';
 
-// Sem nomes próprios por enquanto; prefixo reservado no plano: 'pl'.
+// No names of its own for now; prefix reserved in the plan: 'pl'.
 
 /** Keys of `/store/pets/list`. */
 export class PetListKeys extends PetsKeys {

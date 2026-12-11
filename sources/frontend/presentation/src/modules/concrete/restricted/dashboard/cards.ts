@@ -1,18 +1,18 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os cartões do painel: ids (o vocabulário do endereço), nomes e o conjunto padrão.
+ * The dashboard cards: ids (the address vocabulary), names and the default set.
  */
 import { t } from '../../../../i18n/i18n';
 import type { Period } from '../../../../components/period-picker/period';
 
-/** Ids dos cartões, na ordem do menu "Adicionar cartão". */
+/** Card ids, in the order of the "Add card" menu. */
 export const CARD_IDS = ['schedule', 'sales', 'goals', 'campaigns', 'products', 'alerts'] as const;
 
-/** Cartão do painel. */
+/** Dashboard card. */
 export type CardId = (typeof CARD_IDS)[number];
 
-/** Nome de cada cartão. */
+/** Name of each card. */
 export const CARD_LABELS: Record<CardId, string> = {
   get schedule() {
     return t('dashboard.cards.schedule');
@@ -34,8 +34,8 @@ export const CARD_LABELS: Record<CardId, string> = {
   },
 };
 
-/** Os cartões de quem não escolheu. */
+/** The cards of whoever did not choose. */
 export const DEFAULT_CARDS: readonly CardId[] = CARD_IDS;
 
-/** Período dos agregados de quem não escolheu. */
+/** Period of the aggregates for whoever did not choose. */
 export const DEFAULT_PERIOD: Period = '30d';

@@ -23,7 +23,7 @@ export class PosPaymentKeys extends PosKeys {
     return new PosPaymentPresenter(app);
   });
 
-  /** Forma: escolha fechada (vocabulário do domínio). */
+  /** Method: closed choice (domain vocabulary). */
   get method(): PaymentMethod | undefined {
     return readChoice(this._intent.getParameterAsString(P.method), PAYMENT_METHODS);
   }

@@ -14,9 +14,9 @@ const PREFIX = 'pn';
 
 /** Parameters: go to the address. Local code unique in THIS file. */
 const P = {
-  /** Período dos agregados (faturamento diário, mais vendidos). */
+  /** Period of the aggregates (daily revenue, best sellers). */
   period: `${PREFIX}a`,
-  /** Cartões abertos, na ordem (segmentos empilhados, padrão 9.3). */
+  /** Open cards, in order (stacked segments, pattern 9.3). */
   cards: `${PREFIX}b`,
 } as const;
 
@@ -37,7 +37,7 @@ export class DashboardKeys extends RestrictedKeys {
   }
 
   /**
-   * Cartões: só os conhecidos, sem repetidos, na ordem pedida. Sem o parâmetro, os padrão; com ele vazio
+   * Cards: only the known ones, without repeats, in the requested order. Without the parameter, the defaults; with it empty
    * (`pnb=-`), nenhum.
    */
   get cards(): CardId[] {
@@ -54,5 +54,5 @@ export class DashboardKeys extends RestrictedKeys {
   }
 }
 
-/** Marca de "nenhum cartão" (a ausência do parâmetro é o padrão). */
+/** Mark of "no card" (the absence of the parameter is the default). */
 const NONE = '-';

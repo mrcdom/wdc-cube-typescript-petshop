@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Montagem do pet-record no conceito de pets: irmã da lista, no corpo da casca. O cadastro de um pet
- * novo escolhe o tutor (seletor sob demanda).
+ * Mount of the pet-record in the pets concept: sibling of the list, in the shell's body. Registering a new
+ * pet chooses the customer (on-demand picker).
  */
 import { t } from '../../../../../i18n/i18n';
 import { PetRecordPresenter } from '../../../../generic/pet-record/pet-record.presenter';
@@ -29,7 +29,7 @@ const MOUNT: PetRecordMount = {
   },
 };
 
-/** Ficha do pet aberta da lista de pets. */
+/** Pet record opened from the pet list. */
 export class PetDetailPresenter extends PetRecordPresenter {
   protected override get mount(): PetRecordMount {
     return MOUNT;

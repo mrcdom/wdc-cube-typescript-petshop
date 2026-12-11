@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Scope de `/store/pos/payment` (Pagamento): forma, parcelas, troco e a autorização em andamento.
+ * Scope of `/store/pos/payment` (Payment): method, installments, change and the authorization in progress.
  */
 import { Observable, observe, Scope } from 'wdc-cube';
 import { formatMoney, PAYMENT_METHODS, type PaymentMethod } from '../../../../../domain/index';
@@ -9,51 +9,51 @@ import { parseMoneyText } from '../../sales/money-text';
 import { t } from '../../../../../i18n/i18n';
 import { paymentMethodOptions } from '../../sales/sales.vocab';
 
-/** Maior número de parcelas no crédito. */
+/** Largest number of installments on credit. */
 export const MAX_INSTALLMENTS = 12;
 
-/** Menor parcela aceita, em centavos (R$ 10,00). */
+/** Smallest accepted installment, in cents (R$ 10,00). */
 export const MIN_INSTALLMENT = 1000;
 
-/** Diálogo de pagamento (`/store/pos/payment`). */
+/** Payment dialog (`/store/pos/payment`). */
 @Observable
 export class PosPaymentScope extends Scope {
   @observe() title = t('pos.payment.title');
-  /** Venda (do endereço, a do PDV). */
+  /** Sale (from the address, the POS's one). */
   @observe() sale?: number;
-  /** Forma (do endereço); sem ela, nenhuma escolhida. */
+  /** Method (from the address); without it, none chosen. */
   @observe() method?: PaymentMethod;
   @observe() loading = false;
-  /** Falha da carga, recusa do cartão ou recusa do servidor. */
+  /** Load failure, card declined or server refusal. */
   @observe() error = '';
 
-  /** Total da venda, em centavos. */
+  /** Sale total, in cents. */
   @observe() total = 0;
   @observe() itemCount = 0;
   @observe() customerName = '';
-  /** Parcelas (crédito). */
+  /** Installments (credit). */
   @observe() installments = 1;
-  /** Valor recebido em dinheiro (espelho). */
+  /** Amount received in cash (mirror). */
   @observe() receivedText = '';
 
-  /** Autorização em andamento (a janela de progresso aparece). */
+  /** Authorization in progress (the progress window shows). */
   @observe() authorizing = false;
-  /** Andamento da autorização, de 0 a 1. */
+  /** Progress of the authorization, from 0 to 1. */
   @observe() progress = 0;
 
   onSelectMethod = Scope.ASYNC_ACTION_NUMBER;
   onSelectInstallments = Scope.ASYNC_ACTION_NUMBER;
   onSyncReceived = Scope.SYNC_ACTION_STRING;
   onConfirm = Scope.ASYNC_ACTION;
-  /** Fecha o diálogo (volta ao carrinho). */
+  /** Closes the dialog (back to the cart). */
   onClose = Scope.ASYNC_ACTION;
 
-  /** Formas, como rótulos. */
+  /** Methods, as labels. */
   get methodOptions(): readonly string[] {
     return paymentMethodOptions();
   }
 
-  /** Posição da forma em {@link methodOptions}; -1 sem forma. */
+  /** Position of the method in {@link methodOptions}; -1 without a method. */
   get methodIndex(): number {
     return this.method ? PAYMENT_METHODS.indexOf(this.method) : -1;
   }
@@ -62,19 +62,19 @@ export class PosPaymentScope extends Scope {
     return formatMoney(this.total);
   }
 
-  /** Resumo da venda ("Venda nº 12 · 3 itens · Cliente: Ana"). */
+  /** Sale summary ("Venda nº 12 · 3 itens · Cliente: Ana"). */
   get summary(): string {
     const items = t('pos.items', { count: this.itemCount });
     const sale = this.sale ? t('pos.saleNumber', { id: String(this.sale) }) : '';
     return [sale, items, this.customerName && t('pos.customer', { name: this.customerName })].filter(Boolean).join(' · ');
   }
 
-  /** Parcelas possíveis (1 até a menor parcela aceita). */
+  /** Possible installments (1 up to the smallest accepted installment). */
   get maxInstallments(): number {
     return Math.max(1, Math.min(MAX_INSTALLMENTS, Math.floor(this.total / MIN_INSTALLMENT)));
   }
 
-  /** Opções de parcelamento ("3x de R$ 40,00"). */
+  /** Installment options ("3x de R$ 40,00"). */
   get installmentOptions(): string[] {
     return Array.from({ length: this.maxInstallments }, (_, index) => {
       const n = index + 1;
@@ -84,12 +84,12 @@ export class PosPaymentScope extends Scope {
     });
   }
 
-  /** Recebido em dinheiro, em centavos. */
+  /** Received in cash, in cents. */
   get received(): number | undefined {
     return parseMoneyText(this.receivedText);
   }
 
-  /** Troco, para leitura. */
+  /** Change, for display. */
   get changeLabel(): string {
     const received = this.received;
     if (received === undefined) return '';
@@ -97,12 +97,12 @@ export class PosPaymentScope extends Scope {
     return t('pos.payment.change', { amount: formatMoney(received - this.total) });
   }
 
-  /** Fiado sem cliente não pode. */
+  /** On account without a customer is not allowed. */
   get needsCustomer(): boolean {
     return this.method === 'on_account' && !this.customerName;
   }
 
-  /** O que impede confirmar, para leitura; vazio se pode. */
+  /** What prevents confirming, for display; empty if it can. */
   get blocker(): string {
     if (this.loading || this.total <= 0) return '';
     if (!this.method) return t('pos.payment.chooseMethod');
@@ -120,14 +120,14 @@ export class PosPaymentScope extends Scope {
     return !this.loading && !this.authorizing && this.total > 0 && !!this.method && !this.blocker;
   }
 
-  /** Situação da autorização, para leitura. */
+  /** Status of the authorization, for display. */
   get authStatus(): string {
     if (this.progress < 0.35) return t('pos.payment.connecting');
     if (this.progress < 0.75) return t('pos.payment.waiting');
     return t('pos.payment.confirming');
   }
 
-  /** Texto da janela de autorização. */
+  /** Text of the authorization window. */
   get authMessage(): string {
     const card = this.method === 'credit' || this.method === 'debit';
     const amount = formatMoney(this.total);

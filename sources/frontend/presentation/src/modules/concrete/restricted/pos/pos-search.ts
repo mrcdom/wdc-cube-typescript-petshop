@@ -1,14 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A busca do PDV e o catálogo de serviços, como colaborador do {@link PosPresenter}.
+ * The POS search and the service catalog, as a collaborator of the {@link PosPresenter}.
  *
- * Decisão sobre quem muda o scope: este colaborador RECEBE o scope do presenter, explicitamente no
- * construtor, e escreve nele só a parte da busca (`results`, `searching`, `shortcuts`, o aviso de
- * falha). As ações continuam sendo do presenter (`this.action(...)`), que chama os métodos daqui de
- * dentro da sua vez; as respostas fora da vez entram pelo `deliver` do presenter (regra 19). O estado
- * próprio (fichas, o texto a que o resultado responde, o catálogo) é o mesmo que o presenter guardava
- * fora do diário: fichas só contam para cima (regra 18) e o resto é cache, não identidade.
+ * Decision on who changes the scope: this collaborator RECEIVES the presenter's scope, explicitly in the
+ * constructor, and writes to it only the search part (`results`, `searching`, `shortcuts`, the failure
+ * notice). The actions still belong to the presenter (`this.action(...)`), which calls the methods here from
+ * within its turn; responses outside the turn come in through the presenter's `deliver` (rule 19). The
+ * collaborator's own state (tickets, the text the result answers, the catalog) is the same one the presenter kept
+ * outside the journal: tickets only count up (rule 18) and the rest is cache, not identity.
  */
 import type { AnimalSize, Service } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
@@ -18,18 +18,18 @@ import { MIN_SEARCH, resultsResized, searchResultsOf } from './pos-cart';
 import { serviceHitOf, shortcutsOf, type PosProductHit, type SearchHit } from './pos-lines';
 import type { PosScope } from './pos.scope';
 
-/** O que a busca usa do presenter: a vez para as respostas e a unidade da casca. */
+/** What the search uses from the presenter: the turn for the responses and the shell's unit. */
 export interface PosSearchHost {
   deliver<T>(answer: PromiseLike<T>, apply: (value: T) => unknown, fail?: (caught: unknown) => unknown): Promise<void>;
   unitId(): number;
 }
 
-/** Busca do PDV (produtos e serviços de balcão) e atalhos de serviços. */
+/** POS search (products and counter services) and service shortcuts. */
 export class PosSearch {
   private pending = 0;
-  /** O texto (aparado) a que {@link PosScope.results} responde: o Enter confere antes de pôr o primeiro. */
+  /** The (trimmed) text {@link PosScope.results} answers: Enter checks it before adding the first one. */
   private resultsFor = '';
-  /** O catálogo de serviços (carregado uma vez). */
+  /** The service catalog (loaded once). */
   private services: Service[] = [];
 
   constructor(
@@ -38,8 +38,8 @@ export class PosSearch {
   ) {}
 
   /**
-   * Busca sem segurar a vez: a resposta chega por `deliver` (regra 19), e o caixa pode continuar
-   * mexendo no carrinho enquanto ela não vem. A ficha descarta a resposta de uma digitação velha.
+   * Searches without holding the turn: the response arrives through `deliver` (rule 19), and the cashier can keep
+   * working on the cart while it does not come. The ticket discards the response to an old typing.
    */
   search(text: string): void {
     const token = ++this.pending;
@@ -52,7 +52,7 @@ export class PosSearch {
     void this.host.deliver(
       searchProducts(this.host.unitId(), query),
       (page) => {
-        if (token !== this.pending) return; // digitação mais nova venceu (regra 6)
+        if (token !== this.pending) return; // a newer typing won (rule 6)
         this.show(query, page.items);
       },
       (caught) => {
@@ -62,12 +62,12 @@ export class PosSearch {
   }
 
   /**
-   * Garante que o resultado à mostra é o de `query`, buscando agora se não é (quem chama já tem a
-   * vez). Devolve `false` se não há resultado dele para usar (texto curto, corrida perdida, falha).
+   * Makes sure the result on show is the one for `query`, searching now if it is not (the caller already has the
+   * turn). Returns `false` if there is no result of it to use (short text, lost race, failure).
    */
   async ensureFor(query: string): Promise<boolean> {
     if (query === this.resultsFor) return true;
-    const token = ++this.pending; // a busca da pausa, se ainda vier, fica quieta
+    const token = ++this.pending; // the pause's search, if it still comes, stays quiet
     if (query.length < MIN_SEARCH) {
       this.show(query, []);
       return false;
@@ -84,19 +84,19 @@ export class PosSearch {
     }
   }
 
-  /** O serviço de um atalho, como item da busca, no porte escolhido. */
+  /** The service of a shortcut, as a search item, at the chosen size. */
   serviceHit(serviceId: number): SearchHit | undefined {
     const service = this.services.find((candidate) => candidate.id === serviceId);
     return service ? serviceHitOf(service, this.scope.size) : undefined;
   }
 
-  /** O porte mudou: atalhos e serviços da busca no preço dele. */
+  /** The size changed: shortcuts and search services at its price. */
   resize(size: AnimalSize): void {
     this.scope.shortcuts = shortcutsOf(this.services, size);
     this.scope.results = resultsResized(this.scope.results, this.services, size);
   }
 
-  /** Serviços (atalhos e busca): uma vez, depois do flip. */
+  /** Services (shortcuts and search): once, after the flip. */
   loadServices(): void {
     void this.host.deliver(
       fetchServices(),
@@ -105,13 +105,13 @@ export class PosSearch {
         this.scope.shortcuts = shortcutsOf(services, this.scope.size);
       },
       (caught) => {
-        // sem o catálogo de serviços, o PDV segue só com produtos
+        // without the service catalog, the POS carries on with products only
         if (apiFailureMessage(caught) === undefined) throw caught;
       },
     );
   }
 
-  /** O resultado da busca de `query`. */
+  /** The result of the search for `query`. */
   private show(query: string, items: readonly PosProductHit[]): void {
     this.resultsFor = query;
     this.scope.searching = false;

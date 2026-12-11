@@ -18,7 +18,7 @@ const P = {
   search: `${PREFIX}a`,
   /** Species. */
   species: `${PREFIX}b`,
-  /** Porte. */
+  /** Size. */
   size: `${PREFIX}c`,
   /** Page. */
   page: `${PREFIX}d`,
@@ -32,7 +32,7 @@ const A = {
   concept: `${PREFIX}f`,
 } as const;
 
-/** Valores de `view` (visão). */
+/** Values of `view`. */
 export const PET_VIEWS = ['cards', 'grid'] as const;
 
 /** View. */
@@ -54,7 +54,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.search, value);
   }
 
-  /** Espécie: escolha fechada (as espécies atendidas). */
+  /** Species: closed choice (the species served). */
   get species(): SpeciesId | undefined {
     return readChoice(this._intent.getParameterAsString(P.species), SPECIES_IDS);
   }
@@ -63,7 +63,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.species, value);
   }
 
-  /** Porte: escolha fechada (vocabulário do domínio). */
+  /** Size: closed choice (domain vocabulary). */
   get size(): AnimalSize | undefined {
     return readChoice(this._intent.getParameterAsString(P.size), SIZES);
   }
@@ -81,7 +81,7 @@ export class PetsKeys extends RestrictedKeys {
     this._intent.setParameter(P.page, value > 1 ? value : undefined);
   }
 
-  /** Visão: escolha fechada. */
+  /** View: closed choice. */
   get view(): PetListView {
     return readChoice(this._intent.getParameterAsString(P.view), PET_VIEWS) ?? 'cards';
   }

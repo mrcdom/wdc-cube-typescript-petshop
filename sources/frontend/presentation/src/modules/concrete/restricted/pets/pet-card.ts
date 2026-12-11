@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Montagem do cartão do pet: a leitura (espécie, raça, sexo, idade, porte) num lugar só (regra 13).
+ * Assembly of the pet card: the display (species, breed, sex, age, size) in a single place (rule 13).
  */
 import type { Scope } from 'wdc-cube';
 import { PetCardScope } from './pet-card.scope';
@@ -10,8 +10,8 @@ import { apiUrl } from '../../../../infra/index';
 import type { PetRow } from 'petshop-shared-api';
 
 /**
- * Preenche o cartão (reaproveitado, se houver) com TODOS os campos (regra 16). A ação de abrir é
- * ligada só no cartão novo: a identidade é o id do pet, e o cartão reaproveitado é do mesmo pet.
+ * Fills the card (reused, if any) with ALL the fields (rule 16). The open action is
+ * bound only on the new card: the identity is the pet id, and the reused card is for the same pet.
  */
 export function petCardOf(
   row: PetRow,

@@ -1,23 +1,23 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Cálculos puros do PDV: os itens do carrinho como a API os recebe, a busca montada em linhas e a
- * reconciliação das linhas por identidade. Nada aqui muda o scope: o presenter recebe o valor e o põe.
+ * Pure POS calculations: the cart items as the API receives them, the search assembled into rows and the
+ * reconciliation of the rows by identity. Nothing here changes the scope: the presenter receives the value and puts it there.
  */
 import type { AnimalSize, Service } from '../../../../domain/index';
 import type { SaleItemLine } from '../sales/sale-lines';
 import type { SaleItemInput } from '../sales/sales.types';
 import { isCounterService, plain, productHitOf, type PosProductHit, serviceHitOf, type SearchHit } from './pos-lines';
 
-/** Texto mínimo para buscar. */
+/** Minimum text to search. */
 export const MIN_SEARCH = 2;
 
-/** Os itens do carrinho, como a API os recebe. */
+/** The cart items, as the API receives them. */
 export function cartItemsOf(lines: readonly SaleItemLine[]): SaleItemInput[] {
   return lines.map((line) => ({ kind: line.kind, refId: line.refId, quantity: line.quantity, discount: line.discount }));
 }
 
-/** Os itens com mais um: um produto que já está no carrinho soma 1; o serviço também, se no mesmo preço. */
+/** The items with one more: a product already in the cart adds 1; a service too, if at the same price. */
 export function itemsWithHit(lines: readonly SaleItemLine[], hit: SearchHit, size: AnimalSize): SaleItemInput[] {
   const items = cartItemsOf(lines);
   const index = lines.findIndex((line) => line.kind === hit.kind && line.refId === hit.refId && (hit.kind === 'product' || line.price === hit.price));
@@ -26,27 +26,27 @@ export function itemsWithHit(lines: readonly SaleItemLine[], hit: SearchHit, siz
   return items;
 }
 
-/** Quantidade digitada, inteira entre 1 e 999. */
+/** Typed quantity, an integer between 1 and 999. */
 export function cartQuantity(quantity: number): number {
   return Math.min(Math.max(1, Math.trunc(quantity) || 1), 999);
 }
 
-/** Desconto digitado em reais, em centavos (nunca negativo). */
+/** Discount typed in reais, in cents (never negative). */
 export function cartDiscount(discountAmount: number): number {
   return Math.max(0, Math.round((Number(discountAmount) || 0) * 100));
 }
 
-/** Os itens com a linha `key` editada. */
+/** The items with the line `key` edited. */
 export function itemsEdited(lines: readonly SaleItemLine[], key: string, quantity: number, discount: number): SaleItemInput[] {
   return cartItemsOf(lines).map((item, index) => (String(index) === key ? { ...item, quantity, discount } : item));
 }
 
-/** Os itens sem a linha `key`. */
+/** The items without the line `key`. */
 export function itemsWithout(lines: readonly SaleItemLine[], key: string): SaleItemInput[] {
   return cartItemsOf(lines).filter((_, index) => String(index) !== key);
 }
 
-/** O resultado da busca de `query`: produtos (código de barras exato primeiro) e serviços de balcão. */
+/** The result of the search for `query`: products (exact barcode first) and counter services. */
 export function searchResultsOf(query: string, items: readonly PosProductHit[], services: readonly Service[], size: AnimalSize): SearchHit[] {
   if (query.length < MIN_SEARCH) return [];
   const wanted = plain(query);
@@ -55,7 +55,7 @@ export function searchResultsOf(query: string, items: readonly PosProductHit[], 
   return [...products, ...counter];
 }
 
-/** O resultado da busca com os serviços no preço de outro porte (produtos ficam como estão). */
+/** The search result with the services at another size's price (products stay as they are). */
 export function resultsResized(results: readonly SearchHit[], services: readonly Service[], size: AnimalSize): SearchHit[] {
   return results.map((hit) => {
     const service = hit.kind === 'service' ? services.find((candidate) => candidate.id === hit.refId) : undefined;
@@ -63,7 +63,7 @@ export function resultsResized(results: readonly SearchHit[], services: readonly
   });
 }
 
-/** As linhas novas, reaproveitando as antigas iguais (mesma identidade na tela: a view não as redesenha). */
+/** The new lines, reusing the equal old ones (same identity on screen: the view does not redraw them). */
 export function reuseLines(before: readonly SaleItemLine[], after: SaleItemLine[]): SaleItemLine[] {
   const old = new Map(before.map((line) => [line.key, line]));
   return after.map((line) => {

@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/pets/list`: os pets da rede em cartões (ou grade), com busca, espécie, porte e
- * página. Os filtros são do conceito: a lista muda o estado, devolve-o com `moveTo` e chama
- * `updateHistory` (padrão do conceito).
+ * Presenter of `/store/pets/list`: the network's pets as cards (or grid), with search, species, size and
+ * page. The filters belong to the concept: the list changes the state, hands it back with `moveTo` and calls
+ * `updateHistory` (concept pattern).
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -19,16 +19,16 @@ import { PET_PAGE_SIZE, PetListScope } from './pet-list.scope';
 import { PetQuery, type PetRow } from 'petshop-shared-api';
 import { apiSession } from '../../../../../infra/index';
 
-/** Espera da digitação antes de buscar. */
+/** Wait for the typing before searching. */
 const TYPING_DELAY = 400;
 
-/** Perfis que cadastram pets. */
+/** Profiles that register pets. */
 const WRITERS = ['manager', 'receptionist', 'veterinarian'];
 
-/** O que define a página em mãos (a visão não muda os dados). */
+/** What defines the page at hand (the view does not change the data). */
 const signatureOf = (where: PetsWhere) => JSON.stringify([where.search, where.species, where.size, where.page]);
 
-/** Lista de pets. */
+/** Pet list. */
 export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope> {
   private concept: PetsPresenter | undefined;
   private pending = 0;
@@ -52,7 +52,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new PetListKeys(this.app, intent);
-    // em toda chamada: quem decide o conceito (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides the concept (and the slot, used straight from the keys) (rule 1)
     this.concept = keys.concept;
     if (initialization) {
       this.searchNow = this.action(this.onSearch);
@@ -120,7 +120,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
 
   protected async onView(view: PetListView): Promise<void> {
     if (view === this.scope.view) return;
-    // só a visão: os dados em mãos servem (sem recarga)
+    // only the view: the data at hand serves (no reload)
     const where = { ...this.where(), view };
     this.show(where);
     this.concept?.moveTo(where);
@@ -138,7 +138,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
 
   protected async onNew(): Promise<void> {
     const keys = new PetDetailKeys(this.app);
-    keys.petId = undefined; // sem pet: cadastro de um novo
+    keys.petId = undefined; // no pet: registering a new one
     keys.recordTab = undefined;
     await keys.flip();
   }
@@ -151,7 +151,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
   }
 
   private show(where: PetsWhere): void {
-    // o que vem do endereço (ou do estado) é parte da viagem: no diário (um flip que falha devolve)
+    // what comes from the address (or the state) is part of the trip: in the journal (a failed flip gives it back)
     if (where.search !== this.scope.search || !this.scope.searchText) this.scope.searchText = where.search ?? '';
     this.scope.search = where.search;
     this.scope.species = where.species;
@@ -229,7 +229,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
     const keys = new PetDetailKeys(this.app); // from the state: the list comes back filtered
     keys.petId = petId;
     keys.recordTab = undefined;
-    keys.pet = this.rawRows.get(petId); // atributo: a ficha mostra o cabeçalho sem esperar
+    keys.pet = this.rawRows.get(petId); // attribute: the record shows the header without waiting
     await keys.flip();
   }
 }

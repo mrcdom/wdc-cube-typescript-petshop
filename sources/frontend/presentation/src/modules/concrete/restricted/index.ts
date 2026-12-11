@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Superfície pública da área restrita (a casca).
+ * Public surface of the restricted area (the shell).
  */
 export { RestrictedKeys } from './restricted.key';
 export { RestrictedPresenter } from './restricted.presenter';

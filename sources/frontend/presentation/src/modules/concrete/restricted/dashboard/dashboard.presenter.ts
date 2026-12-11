@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Presenter de `/store/dashboard` (Painel): cartões empilhados pelo leitor (padrão 9.3; quais e em que ordem
- * vão no endereço, então um link abre igual), o seletor de período (componente, padrão 9.4) e a carga dos
- * indicadores, num pedido só, entregue a cada cartão.
+ * Presenter of `/store/dashboard` (Dashboard): cards stacked by the reader (pattern 9.3; which ones and in what order
+ * go in the address, so a link opens the same), the period picker (component, pattern 9.4) and the load of the
+ * indicators, in a single request, handed to each card.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
@@ -17,33 +17,33 @@ import { CARD_IDS, CARD_LABELS, DEFAULT_CARDS, type CardId } from './cards';
 import { DashboardKeys } from './dashboard.key';
 import { DashboardScope } from './dashboard.scope';
 
-/** Um cartão vivo na pilha. */
+/** A live card in the stack. */
 interface StackEntry {
   id: CardId;
   card: DashboardCard;
 }
 
-/** Tela painel. */
+/** Dashboard screen. */
 export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardScope> {
-  /** Token das cargas (regra 6): só cresce, fica fora do diário. */
+  /** Load token (rule 6): only grows, stays outside the journal. */
   private pending = 0;
   private picker!: PeriodPickerPresenter;
 
-  // Estado que o flip muda, no diário (regra 18): um flip que falha devolve a pilha e a assinatura.
-  /** Os cartões vivos, na ordem (trocado, nunca mudado no lugar). */
+  // State the flip changes, in the journal (rule 18): a failed flip gives back the stack and the signature.
+  /** The live cards, in order (replaced, never changed in place). */
   private readonly stack = Scope.property(this.scope, [] as StackEntry[]);
-  /** Período mostrado. */
+  /** Period shown. */
   private readonly period = Scope.property<Period>(this.scope, '30d');
-  /** Unidade mostrada (a da casca). */
+  /** Unit shown (the shell's). */
   private readonly unit = Scope.property(this.scope, 0);
-  /** O dia de hoje: os períodos contam a partir dele (a virada do dia muda os dados). */
+  /** Today: the periods count from it (the day turnover changes the data). */
   private readonly day = Scope.property(this.scope, '');
-  /** Assinatura do que está carregado (ou pedido): unidade, período e dia (regra 17). */
+  /** Signature of what is loaded (or requested): unit, period and day (rule 17). */
   private readonly loaded = Scope.property(this.scope, '');
   /** Cancels the subscription to the day turnover. */
   private stopWatchingDay = () => {};
 
-  /** Os últimos dados (para um cartão acrescentado depois da carga). */
+  /** The latest data (for a card added after the load). */
   private data: DashboardData | undefined;
 
   constructor(app: RootPresenter) {
@@ -56,7 +56,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
 
   override async applyParameters(intent: FlipIntent, initialization: boolean, _last: boolean): Promise<boolean> {
     const keys = new DashboardKeys(this.app, intent);
-    // em toda chamada: quem decide quem é a casca (e o slot, usado direto das keys) é o nível de cima (regra 1)
+    // on every call: the level above decides who the shell is (and the slot, used straight from the keys) (rule 1)
     const shell = keys.owner;
     if (!shell || !(await shell.allowEntry('dashboard', intent))) return false;
 
@@ -77,10 +77,10 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     this.arrange(keys.cards);
     keys.parentSlot(this.scope);
 
-    // passar pelo caminho não é recarregar (regra 17): só se a unidade ou o período mudaram
+    // passing through the path is not reloading (rule 17): only if the unit or the period changed
     if (this.signature() !== this.loaded()) {
       this.markLoading();
-      // a carga começa depois do commit; o flip termina já (regras 1 e 15)
+      // the load starts after the commit; the flip ends right away (rules 1 and 15)
       this.afterCommit(() => this.load());
     }
     return true;
@@ -94,11 +94,11 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
 
   override release(): void {
     this.stopWatchingDay();
-    // os cartões (ChildPresenter) são liberados com o dono
+    // the cards (ChildPresenter) are released with the owner
     super.release();
   }
 
-  /** Endereço de uma imagem da API (`img/banner/1.svg`). */
+  /** Address of an API image (`img/banner/1.svg`). */
   imageUrl(path: string): string {
     return apiUrl(path);
   }
@@ -112,7 +112,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     this.reload();
   }
 
-  /** O dia virou com o painel aberto: os números de "hoje" e dos períodos são de outro dia. */
+  /** The day turned over with the dashboard open: the numbers of "today" and of the periods are from another day. */
   protected async onNewDay(today: string): Promise<void> {
     if (this.app.lastPlace !== DashboardKeys.place) return;
     this.day(today);
@@ -150,13 +150,13 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     this.updateHistory();
   }
 
-  // :: Pilha (padrão 9.3)
+  // :: Stack (pattern 9.3)
 
   private ids(): CardId[] {
     return this.stack().map((entry) => entry.id);
   }
 
-  /** Reaproveita os que ficam, cria os que entram, solta os que saem (depois do commit) e publica. */
+  /** Reuses those that stay, creates those that come in, drops those that leave (after the commit) and publishes. */
   private arrange(wanted: CardId[]): void {
     const current = this.stack();
     for (const entry of current) {
@@ -183,7 +183,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
 
   private newCard(id: CardId): DashboardCard {
     const card = createCard(id, this);
-    // as ações de arrumar são do dono; ligadas uma vez por cartão (regra 2), fora do diário (objeto novo)
+    // the arranging actions belong to the owner; bound once per card (rule 2), outside the journal (new object)
     untracked(() => {
       card.scope.onMoveUp = this.action(() => this.move(id, -1));
       card.scope.onMoveDown = this.action(() => this.move(id, 1));
@@ -205,7 +205,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
     this.scope.error = '';
   }
 
-  /** Dentro de uma ação: marca e pede (a resposta chega por `deliver`, num turno próprio). */
+  /** Inside an action: marks and requests (the response arrives through `deliver`, on its own turn). */
   private reload(): void {
     this.markLoading();
     void this.load();
@@ -230,7 +230,7 @@ export class DashboardPresenter extends CubePresenter<RootPresenter, DashboardSc
       (caught) => {
         if (token !== this.pending) return;
         this.scope.loading = false;
-        // a falha fica no painel (com "tentar de novo"), e a assinatura volta: outra passada recarrega
+        // the failure stays in the dashboard (with "try again"), and the signature goes back: another pass reloads
         this.scope.error = caught instanceof Error ? caught.message : String(caught);
         this.loaded('');
       },
