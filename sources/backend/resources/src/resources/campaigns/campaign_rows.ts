@@ -16,9 +16,14 @@ function campaignFields(): Campaign {
   return { id: PV.i64, title: PV.str, html: PV.str, banner: { id: PV.i64 }, audienceFilter: PV.str, status: 'draft' };
 }
 
-/** The record's fields, with the recipients' customers (keys): what the API's `Campaign` has. */
+/** The record's fields, with the recipients' customers (keys): what the API's `Campaign` has; the writes' projection. */
 export function campaignRecordProjection(): Campaign {
   return { ...campaignFields(), recipients: PV.singletonList({ customer: { id: PV.i64 } }) };
+}
+
+/** The record to read: the recipients' keys as one flat list (`recipientIds`), not an object per recipient. */
+export function campaignReadProjection(): Campaign {
+  return { ...campaignFields(), recipientIds: [] };
 }
 
 /** The list row: the record's scalars and the recipient count. */
@@ -31,7 +36,7 @@ export function bannerUrlOf(bannerId: number | null | undefined): string | null 
   return bannerId ? `img/banner/${bannerId}.svg` : null;
 }
 
-/** The API's record of a campaign bean (fetched with `campaignRecordProjection`). */
+/** The API's record of a campaign bean (fetched with `campaignReadProjection`, or built for a write). */
 export function campaignOf(campaign: Campaign): CampaignDto {
   return {
     id: campaign.id!,
@@ -39,7 +44,7 @@ export function campaignOf(campaign: Campaign): CampaignDto {
     html: campaign.html ?? '',
     bannerId: campaign.banner?.id ?? null,
     audienceFilter: campaign.audienceFilter ?? '',
-    recipientIds: (campaign.recipients ?? []).map((r) => r.customer!.id!),
+    recipientIds: campaign.recipientIds ?? (campaign.recipients ?? []).map((r) => r.customer!.id!),
     status: campaign.status ?? 'draft',
   };
 }

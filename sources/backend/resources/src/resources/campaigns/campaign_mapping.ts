@@ -13,13 +13,13 @@ import { fail } from '../../rest/resource';
 import { inAudience, parseAudience } from 'petshop-backend-domain';
 import { sanitizeHtml } from 'petshop-backend-domain/util/text';
 import { int, oneOf, str } from '../../validate';
-import { campaignOf, campaignRecordProjection } from './campaign_rows';
+import { campaignOf, campaignReadProjection } from './campaign_rows';
 
 const PV = ProjectionValues.INSTANCE;
 
-/** The campaign's record (one query: the recipients come in the projection); otherwise, 404. */
+/** The campaign's record (one query: the recipients' keys come in the projection); otherwise, 404. */
 export async function findCampaign(repo: PetshopRepo, id: number): Promise<Campaign> {
-  const campaign = await repo.campaigns.fetchById(id, campaignRecordProjection());
+  const campaign = await repo.campaigns.fetchById(id, campaignReadProjection());
   if (!campaign) throw fail(CampaignErrors.NotFound, 'notFound.campaign');
   return campaignOf(campaign);
 }

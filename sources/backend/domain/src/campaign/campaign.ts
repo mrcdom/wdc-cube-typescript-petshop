@@ -24,5 +24,10 @@ export class Campaign {
   declare recipients?: CampaignRecipient[];
   /** Derived, read-only: how many recipients (the size of `recipients`, without reading them). */
   declare recipientCount?: number;
+  /**
+   * Derived, read-only: the recipients' customer keys, in order (what `recipients[].customer.id` holds, read as one
+   * flat list: cheaper than an object per recipient for the record). The writes go through `recipients`.
+   */
+  declare recipientIds?: number[];
   declare status?: CampaignStatus;
 }

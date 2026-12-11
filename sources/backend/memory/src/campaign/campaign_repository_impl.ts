@@ -68,6 +68,19 @@ export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, Campa
       (b, v) => (b.recipientCount = v),
       (r) => recipientsByCampaign.get(r.id).length,
     )
+    // derived, read-only: the recipients' keys in order
+    .addField(
+      'recipientIds',
+      (b) => b.recipientIds,
+      (b, v) => (b.recipientIds = v),
+      (r) =>
+        recipientsByCampaign
+          .get(r.id)
+          .slice()
+          .sort((a, b) => (a['pos'] as number) - (b['pos'] as number))
+          .map((c) => c['customerId'] as number),
+      [],
+    )
     .lazy((qb) => {
       qb.addBeanField(
         'banner',

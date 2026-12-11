@@ -32,7 +32,7 @@ import { EN_CAMPAIGN_RECIPIENT, type EnCampaignRecipient } from './en_campaign_r
 type CampaignStatus = NonNullable<Campaign['status']>;
 
 const changed = Repository.changed;
-const { translated } = SqlRepositoryBase;
+const { json, translated } = SqlRepositoryBase;
 const titleOf = (t: EnCampaign): TranslatedColumns => [t.TITLE, t.TITLE_PT, t.TITLE_IT];
 const htmlOf = (t: EnCampaign): TranslatedColumns => [t.HTML, t.HTML_PT, t.HTML_IT];
 
@@ -45,6 +45,11 @@ const parseStatus = (text: string): CampaignStatus | null => (text === 'draft' |
 /** How many recipients the campaign in row `t` has (the child table's key starts with the campaign). */
 function recipientCountExpr(t: EnCampaign): Field<number> {
   return sql<number>`(SELECT count(*) FROM campaign_recipients recipient_count_r WHERE recipient_count_r.campaign_id = ${t.ID})`;
+}
+
+/** The customer keys of the recipients of the campaign in row `t`, in order, as JSON text (`[]` when none). */
+function recipientIdsExpr(t: EnCampaign): Field<string> {
+  return sql<string>`(SELECT COALESCE(json_agg(recipient_ids_r.customer_id ORDER BY recipient_ids_r.pos), '[]')::text FROM campaign_recipients recipient_ids_r WHERE recipient_ids_r.campaign_id = ${t.ID})`;
 }
 
 export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, CampaignCriteria, number> implements CampaignRepository {
@@ -92,6 +97,13 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
       (b) => b.recipientCount,
       (b, v) => (b.recipientCount = v),
       (t) => recipientCountExpr(t),
+    )
+    // derived, read-only: the recipients' keys in order, as one JSON array
+    .addStr(
+      'recipientIds',
+      (b) => (b.recipientIds == null ? undefined : '[]'),
+      (b, v) => (b.recipientIds = json(v)),
+      (t) => recipientIdsExpr(t),
     )
     .lazy((qb) => {
       qb.addBeanField(

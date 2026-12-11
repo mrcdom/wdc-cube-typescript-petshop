@@ -13,7 +13,7 @@ import { CustomerCriteria, ProductCriteria, SpeciesCriteria, StockLevelCriteria,
 import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
-import { productNames, serviceList, unitsById, userName } from '../shared-data';
+import { memo, productNames, serviceList, unitsById, userName } from '../shared-data';
 import { ProjectionValues } from 'wdc-framework-domain';
 import { categoryTree, inScopeOrder, paidSales, productSums, prune, scopeOf, scopeVisits, type ReportContext } from './report_mapping';
 import { queryId } from '../../rest/params';
@@ -104,11 +104,12 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const scope = await scopeOf(ctx);
     const byProduct = new Map<number, number>();
     for (const [id, sums] of await productSums(ctx, scope, paidSales(scope))) byProduct.set(id, sums.revenue);
-    const sold = new ProductCriteria()
-      .productId()
-      .in([...byProduct.keys()])
-      .withProjection({ id: PV.i64, name: PV.str, category: { id: PV.i64 } });
-    const products = new Map((await fetchAll(ctx.repo.products, sold)).map((p) => [p.id!, { name: p.name ?? '', categoryId: p.category!.id! }]));
+    // the catalog's names and categories (thousands of products sold: the whole catalog costs the same in SQL as an
+    // IN of their keys, and in memory an IN is a linear search per row; cached per version in memory)
+    const products = await memo(ctx.repo, 'reports:productCategories', [ctx.repo.products], async () => {
+      const all = new ProductCriteria().withProjection({ id: PV.i64, name: PV.str, category: { id: PV.i64 } });
+      return new Map((await fetchAll(ctx.repo.products, all)).map((p) => [p.id!, { name: p.name ?? '', categoryId: p.category!.id! }]));
+    });
     const byCategory = new Map<number, { id: number; value: number }[]>();
     for (const [id, value] of byProduct) {
       const p = products.get(id);
