@@ -1,12 +1,12 @@
 /*
- * O roteador no Node (paginação, ordenação e filtros no servidor), com Request/Response nativos e o diário em memória.
+ * The router on Node (server-side paging, sorting and filters), with native Request/Response and the in-memory journal.
  */
 import { type Page } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';
 import { signedIn } from '../support/helpers';
 
-describe('paginação, ordenação e filtros no servidor', () => {
-  it('produtos: página, tamanho, ordem e teto da página', async () => {
+describe('server-side paging, sorting and filters', () => {
+  it('products: page, size, order and page cap', async () => {
     const client = await signedIn();
     const page = await client.json<Page<{ price: number; name: string }>>('GET', '/products?page=2&size=50&sort=price:desc');
     expect(page).toMatchObject({ total: 5000, page: 2, size: 50 });
@@ -20,22 +20,22 @@ describe('paginação, ordenação e filtros no servidor', () => {
     expect(last.items).toHaveLength(100);
   });
 
-  it('erros de paginação e ordenação: 400', async () => {
+  it('paging and sorting errors: 400', async () => {
     const client = await signedIn();
     expect((await client.call('GET', '/products?size=30')).status).toBe(400);
-    expect((await client.call('GET', '/products?sort=senha:asc')).status).toBe(400);
+    expect((await client.call('GET', '/products?sort=password:asc')).status).toBe(400);
     expect((await client.call('GET', '/products?sort=price')).status).toBe(400);
     expect((await client.call('GET', '/products?page=-1')).status).toBe(400);
   });
 
-  it('busca sem acento e sem caixa; categoria com as descendentes; tags; faixa de preço; estoque', async () => {
+  it('accent- and case-insensitive search; category with its descendants; tags; price range; stock', async () => {
     const client = await signedIn();
-    const racao = await client.json<Page<{ name: string; categoryPath: string[]; tags: string[]; price: number; stockStatus: string }>>(
+    const kibble = await client.json<Page<{ name: string; categoryPath: string[]; tags: string[]; price: number; stockStatus: string }>>(
       'GET',
       '/products?q=RACAO%20filhotes&size=100',
     );
-    expect(racao.total).toBeGreaterThan(0);
-    expect(racao.items.every((p) => /ração/i.test(p.name) && /filhote/i.test(`${p.name} ${p.categoryPath.join(' ')}`))).toBe(true);
+    expect(kibble.total).toBeGreaterThan(0);
+    expect(kibble.items.every((p) => /ração/i.test(p.name) && /filhote/i.test(`${p.name} ${p.categoryPath.join(' ')}`))).toBe(true);
     const categories = await client.json<{ id: number; name: string; parentId: number | null }[]>('GET', '/categories');
     const food = categories.find((c) => c.name === 'Alimentação')!;
     const inFood = await client.json<Page<{ categoryPath: string[] }>>('GET', `/products?category=${food.id}&size=100`);
@@ -51,7 +51,7 @@ describe('paginação, ordenação e filtros no servidor', () => {
     expect(alerts.items.every((p) => p.stockStatus !== 'ok')).toBe(true);
   });
 
-  it('tutores e pets: busca, situação e ordem por coluna juntada', async () => {
+  it('customers and pets: search, situation and order by a joined column', async () => {
     const client = await signedIn();
     const debtors = await client.json<Page<{ situation: string; balance: number }>>('GET', '/customers?situation=debtor&size=100');
     expect(debtors.total).toBeGreaterThan(10);
@@ -62,7 +62,7 @@ describe('paginação, ordenação e filtros no servidor', () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })));
   });
 
-  it('vendas: período, forma e soma', async () => {
+  it('sales: period, method and sum', async () => {
     const client = await signedIn();
     const pix = await client.json<Page<{ methods: string[]; at: string }> & { sum: number }>('GET', '/sales?period=7d&method=pix&size=100');
     expect(pix.total).toBeGreaterThan(50);
