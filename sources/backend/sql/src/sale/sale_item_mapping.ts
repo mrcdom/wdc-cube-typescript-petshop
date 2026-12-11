@@ -7,6 +7,8 @@
 import { SaleItem } from 'petshop-backend-domain';
 import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
 import { EN_SALE_ITEM, type EnSaleItem } from './en_sale_item';
+import { ProductRepositoryImpl } from '../product/product_repository_impl';
+import { ServiceRepositoryImpl } from '../service/service_repository_impl';
 import { SaleRepositoryImpl } from './sale_repository_impl';
 
 const kindOf = (text: string) => (text === 'product' || text === 'service' ? text : null);
@@ -63,6 +65,23 @@ export class SaleItemMapping {
         SaleRepositoryImpl.QUERY,
         (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SALE_ID)),
         (key) => key.addI64('id', (t) => t.SALE_ID),
+      );
+      // the item's product or service, by kind (no key shortcut: `ref_id` is the key only for the item's kind)
+      qb.addBeanField(
+        'product',
+        (b) => b.product,
+        (b, v) => (b.product = v),
+        ProductRepositoryImpl.QUERY,
+        (cq) =>
+          cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('product'), ProductRepositoryImpl.applyConditions(cq)),
+      );
+      qb.addBeanField(
+        'service',
+        (b) => b.service,
+        (b, v) => (b.service = v),
+        ServiceRepositoryImpl.QUERY,
+        (cq) =>
+          cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('service'), ServiceRepositoryImpl.applyConditions(cq)),
       );
     })
     .build();

@@ -5,13 +5,14 @@
  * of the period, the best-selling products, the campaigns with a banner, the upcoming visits and the stock alerts.
  */
 import { DashboardGet } from 'petshop-shared-api';
-import { CampaignCriteria, StockLevelCriteria, UserCriteria } from 'petshop-backend-domain';
+import { CampaignCriteria, ProductCriteria, StockLevelCriteria, UserCriteria } from 'petshop-backend-domain';
+import { Translator } from '../../i18n/i18n';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, addDays, dayNumber, isoOfDay, minutesOf } from 'petshop-backend-domain/util/dates';
-import { itemName, memo, serviceList, unitsById, visitRowsOf } from '../shared-data';
+import { memo, serviceList, unitsById, visitRowsOf } from '../shared-data';
 import { usersOf } from '../shared-data/user_rows';
 import { paidSales, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 import { fetchAll } from 'petshop-backend-domain';
@@ -81,16 +82,16 @@ export class DashboardGetResource extends DashboardGet {
       const expiring = await repo.stock.count(ofScope().expires().le(addDays(today, 30)));
       return { lowStock, expiring };
     });
-    const topProducts = await Promise.all(
-      [...top]
-        .sort((a, b) => b[1].quantity - a[1].quantity)
-        .slice(0, 20)
-        .map(async ([id, t]) => {
-          const name = await itemName(repo, { kind: 'product', refId: id, quantity: 0, price: 0, discount: 0 });
-          const product = await repo.products.fetchById(id, { id: PV.i64, line: PV.str });
-          return { id, name, shortName: product?.line ?? name, ...t };
-        }),
-    );
+    const best = [...top].sort((a, b) => b[1].quantity - a[1].quantity).slice(0, 20);
+    // the best sellers' names and lines in one query (a deleted product: the fallback name)
+    const named = best.length === 0 ? [] : await fetchAll(repo.products, new ProductCriteria().productId().in(best.map(([id]) => id)).withProjection({ id: PV.i64, name: PV.str, line: PV.str }));
+    const byId = new Map(named.map((p) => [p.id!, p]));
+    const deleted = Translator.of(repo.context.locale).t('fallback.deletedProduct');
+    const topProducts = best.map(([id, t]) => {
+      const product = byId.get(id);
+      const name = product?.name ?? deleted;
+      return { id, name, shortName: product?.line ?? name, ...t };
+    });
     const campaigns = (
       await fetchAll(
         repo.campaigns,

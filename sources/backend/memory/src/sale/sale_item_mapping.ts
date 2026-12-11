@@ -7,6 +7,8 @@
 import { SaleItem, type ChildRow } from 'petshop-backend-domain';
 import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
 import { MemoryScope } from '../base/memory_scope';
+import { ProductRepositoryImpl } from '../product/product_repository_impl';
+import { ServiceRepositoryImpl } from '../service/service_repository_impl';
 import { SaleRepositoryImpl } from './sale_repository_impl';
 
 export class SaleItemMapping {
@@ -59,6 +61,21 @@ export class SaleItemMapping {
         SaleRepositoryImpl.QUERY,
         { parent: (r) => r['saleId'], child: (r) => r.id },
         (key) => key.addI64('id', (r) => r['saleId'] as number),
+      );
+      // the item's product or service, by kind (no key shortcut: `refId` is the key only for the item's kind)
+      qb.addBeanField(
+        'product',
+        (b) => b.product,
+        (b, v) => (b.product = v),
+        ProductRepositoryImpl.QUERY,
+        { parent: (r) => (r['kind'] === 'product' ? r['refId'] : null), child: (r) => r.id },
+      );
+      qb.addBeanField(
+        'service',
+        (b) => b.service,
+        (b, v) => (b.service = v),
+        ServiceRepositoryImpl.QUERY,
+        { parent: (r) => (r['kind'] === 'service' ? r['refId'] : null), child: (r) => r.id },
       );
     })
     .build();

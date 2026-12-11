@@ -13,7 +13,7 @@ import { pathId, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import type { Caller } from '../../rest/params';
 import { escapeXml } from 'petshop-backend-domain/util/text';
-import { itemName, saleDetailProjection, saleOf, saleRowOf } from '../shared-data';
+import { saleDetailProjection, saleItemName, saleOf, saleRowOf } from '../shared-data';
 import { findSale } from './sale_mapping';
 
 const HTML = 'text/html';
@@ -49,8 +49,7 @@ async function receiptHtml(caller: Caller, i18n: Translator, bean: Sale): Promis
   const unit = { name: bean.unit?.name ?? '', city: bean.unit?.city ?? '', state: bean.unit?.state ?? '' };
   const sale = saleOf(bean);
   const row = saleRowOf(bean);
-  const names: string[] = [];
-  for (const i of sale.items) names.push(await itemName(repo, i));
+  const names = (bean.items ?? []).map((i) => saleItemName(i, repo.context.locale));
   const lines = sale.items
     .map(
       (i, k) =>

@@ -23,7 +23,7 @@ import { textFilter } from '../../query';
 import { assertUnit, queryChoice, queryDate, queryId, queryText, type Caller, type QueryParams } from '../../rest/params';
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { int, objects, oneOf } from '../../validate';
-import { itemName, saleDetailProjection, saleItemOf, saleRowOf, saleRowsOf, serviceById } from '../shared-data';
+import { saleDetailProjection, saleItemName, saleItemOf, saleRowOf, saleRowsOf, serviceById } from '../shared-data';
 import { ProjectionValues } from 'wdc-framework-domain';
 
 const PV = ProjectionValues.INSTANCE;
@@ -72,8 +72,10 @@ export async function findSale(caller: Caller, id: number, projection: Sale = sa
 
 /** The sale with its items (name and subtotal), from a bean fetched with `saleDetailProjection`. */
 export async function saleDetail(caller: Caller, sale: Sale): Promise<SaleDetail> {
-  const items = [];
-  for (const i of (sale.items ?? []).map(saleItemOf)) items.push({ ...i, name: await itemName(caller.repo, i), subtotal: i.price * i.quantity - i.discount });
+  const items = (sale.items ?? []).map((bean) => {
+    const i = saleItemOf(bean);
+    return { ...i, name: saleItemName(bean, caller.repo.context.locale), subtotal: i.price * i.quantity - i.discount };
+  });
   return { ...saleRowOf(sale), items };
 }
 

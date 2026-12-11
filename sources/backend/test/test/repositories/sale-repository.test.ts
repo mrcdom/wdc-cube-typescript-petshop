@@ -116,6 +116,32 @@ describe('SaleRepository', () => {
     expect(byMethod.map((s) => s.id)).toEqual(all.filter((s) => s.payments!.some((p) => p.method === method)).map((s) => s.id));
   });
 
+  it("the items' product or service by kind (no foreign key: the relation follows the item's kind)", async () => {
+    const { as } = await openRepo();
+    const repo = as('en-US');
+    const named = PV.singletonList({
+      kind: 'product' as const,
+      refId: PV.i64,
+      product: { id: PV.i64, name: PV.str },
+      service: { id: PV.i64, name: PV.str },
+    });
+    const sales = await repo.sales.fetch(new SaleCriteria().status().eq('paid').withProjection({ id: PV.i64, items: named }), 0, 200);
+    const all = sales.flatMap((s) => s.items!);
+    expect(all.some((i) => i.kind === 'product')).toBe(true);
+    expect(all.some((i) => i.kind === 'service')).toBe(true);
+    for (const item of all) {
+      if (item.kind === 'product') {
+        expect(item.service).toBeUndefined();
+        expect(item.product!.id).toBe(item.refId);
+        expect(item.product!.name).toBe((await repo.products.fetchById(item.refId!, { id: PV.i64, name: PV.str }))!.name);
+      } else {
+        expect(item.product).toBeUndefined();
+        expect(item.service!.id).toBe(item.refId);
+        expect(item.service!.name).toBe((await repo.services.fetchById(item.refId!, { id: PV.i64, name: PV.str }))!.name);
+      }
+    }
+  });
+
   it('ordering (most recent first, then the key), paging and the RowCap', async () => {
     const { repo } = await openRepo();
     const criteria = () => new SaleCriteria().unitId().eq(2).withOrderBy(SaleOrderBy.MOST_RECENT_FIRST).withProjection({ id: PV.i64, at: PV.str });

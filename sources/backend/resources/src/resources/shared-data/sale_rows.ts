@@ -4,9 +4,10 @@
  * The sale as the API sees it: the projections the resources fetch with, and the bean → DTO conversion (the record,
  * `Sale`, and the list row, `SaleSummary`). The row comes from a single query: the names of the seller, the customer
  * and the unit and the item count are fields of the projection (`Sale.seller`, `customer`, `unit`, `itemCount`), not
- * reads joined here. And the name of an item (product or service).
+ * reads joined here. The items' names come from their relations (`SaleItem.product` / `service`, by kind).
  */
 import { Translator } from '../../i18n/i18n';
+import type { Locale } from 'petshop-backend-domain';
 import type { Sale as SaleDto, SaleItem as SaleItemDto, SaleSummary } from 'petshop-shared-api';
 import { fetchAll, type PetshopRepo, type Sale, type SaleCriteria, type SaleItem } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-framework-domain';
@@ -15,6 +16,19 @@ const PV = ProjectionValues.INSTANCE;
 
 /** The payments' fields. */
 const paymentsProjection = () => PV.singletonList({ method: 'cash' as const, amount: PV.i32, installments: PV.i32 });
+
+/** The items with the names of their product or service (the relations by kind). */
+export function saleItemsNamedProjection(): SaleItem[] {
+  return PV.singletonList({
+    kind: 'product' as const,
+    refId: PV.i64,
+    quantity: PV.i32,
+    price: PV.i32,
+    discount: PV.i32,
+    product: { id: PV.i64, name: PV.str },
+    service: { id: PV.i64, name: PV.str },
+  });
+}
 
 /** The record's fields (with the items, the payments and the keys of the relations): what the API's `Sale` has. */
 export function saleRecordProjection(): Sale {
@@ -50,7 +64,7 @@ export function saleRowProjection(): Sale {
 
 /** The detail: the row with the items. */
 export function saleDetailProjection(): Sale {
-  return { ...saleRowProjection(), items: saleRecordProjection().items! };
+  return { ...saleRowProjection(), items: saleItemsNamedProjection() };
 }
 
 /** The API's item of a bean. */
@@ -92,9 +106,8 @@ export async function saleRowsOf(repo: PetshopRepo, criteria: SaleCriteria): Pro
   return (await fetchAll(repo.sales, criteria.withProjection(saleRowProjection()))).map(saleRowOf);
 }
 
-/** Name of the sale item (product or service). */
-export async function itemName(repo: PetshopRepo, item: SaleItemDto): Promise<string> {
-  return item.kind === 'product'
-    ? ((await repo.products.fetchById(item.refId, { id: PV.i64, name: PV.str }))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedProduct'))
-    : ((await repo.services.fetchById(item.refId, { id: PV.i64, name: PV.str }))?.name ?? Translator.of(repo.context.locale).t('fallback.deletedService'));
+/** Name of a sale item fetched with `saleItemsNamedProjection` (product or service; a deleted one, the fallback). */
+export function saleItemName(item: SaleItem, locale: Locale): string {
+  const name = item.kind === 'service' ? item.service?.name : item.product?.name;
+  return name ?? Translator.of(locale).t(item.kind === 'service' ? 'fallback.deletedService' : 'fallback.deletedProduct');
 }

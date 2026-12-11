@@ -27,8 +27,9 @@ describe('fallback names', () => {
     it(`deleted product, service and pet in ${locale}`, async () => {
       const repo = open(locale);
       const missing = 999_999;
-      expect(await sharedData.itemName(repo, { kind: 'product', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].product);
-      expect(await sharedData.itemName(repo, { kind: 'service', refId: missing, quantity: 1, price: 0, discount: 0 })).toBe(EXPECTED[locale].service);
+      // an item whose product or service is gone comes without the relation
+      expect(sharedData.saleItemName({ kind: 'product', refId: missing }, locale)).toBe(EXPECTED[locale].product);
+      expect(sharedData.saleItemName({ kind: 'service', refId: missing }, locale)).toBe(EXPECTED[locale].service);
       const visit = (await repo.visits.fetchById(1, sharedData.visitRowProjection()))!;
       const row = sharedData.visitRowOf({ ...visit, pet: { id: missing } }, locale);
       expect(row.petName).toBe(EXPECTED[locale].pet);

@@ -12,7 +12,7 @@ import { fail, objectBody, pathId, type ResourceDeps } from '../../rest/resource
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf } from '../../validate';
 import { openRegister } from '../cash/cash_mapping';
-import { itemName, saleOf, saleRecordProjection } from '../shared-data';
+import { saleItemName, saleItemsNamedProjection, saleOf, saleRecordProjection } from '../shared-data';
 import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
 import { findSale } from './sale_mapping';
 import { ProjectionValues } from 'wdc-framework-domain';
@@ -40,7 +40,7 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     const caller = { repo: this.deps.repo, user: session.currentUser };
     const { repo } = caller;
     const { Errors } = PaymentAuthorize;
-    const bean = await findSale(caller, pathId(this.pathParams['id']), saleRecordProjection());
+    const bean = await findSale(caller, pathId(this.pathParams['id']), { ...saleRecordProjection(), items: saleItemsNamedProjection() });
     const sale = saleOf(bean);
     if (sale.status !== 'draft') throw fail(Errors.AlreadyClosed, 'sales.alreadyClosed');
     if (!sale.items.length) throw fail(Errors.NoItems, 'sales.noItems');
@@ -60,11 +60,11 @@ export class PaymentAuthorizeResource extends PaymentAuthorize {
     const today = repo.context.now().slice(0, 10);
     const register = await openRegister(caller, sale.unitId, today);
     if (!register) throw fail(Errors.RegisterClosed, 'sales.registerClosed');
-    for (const item of sale.items) {
+    for (const [k, item] of sale.items.entries()) {
       if (item.kind !== 'product') continue;
       const level = await stockLevelAt(repo, item.refId, sale.unitId);
       if (!level || level.quantity < item.quantity)
-        throw fail(Errors.StockShort, 'sales.stockShort', { item: await itemName(repo, item), quantity: level?.quantity ?? 0 });
+        throw fail(Errors.StockShort, 'sales.stockShort', { item: saleItemName(bean.items![k]!, repo.context.locale), quantity: level?.quantity ?? 0 });
     }
     const card = payments.some((p) => p.method === 'credit' || p.method === 'debit');
     // simulation: a card with an amount ending in 13 cents is declined
