@@ -1,18 +1,18 @@
 /*
- * Os backends da suíte: a mesma suíte roda sobre cada um (o projeto do Vitest escolhe por `PETSHOP_BACKEND`).
+ * The suite's backends: the same suite runs over each one (the Vitest project picks by `PETSHOP_BACKEND`).
  *
- * - `memory`: o `MemoryBackend` sobre um diário em memória (`MemoryJournal`).
- * - `pglite`: o `SqlBackend` sobre um PGlite. A semente é carregada uma vez por arquivo de teste num banco modelo;
- *   cada base nova é uma cópia dele (`dumpDataDir` → `loadDataDir`).
- * - `pg`: o `SqlBackend` sobre um PostgreSQL real (`PETSHOP_PG_URL`). O modelo é um banco semeado uma vez por
- *   arquivo; cada base nova é um `CREATE DATABASE ... TEMPLATE` dele.
+ * - `memory`: the `MemoryBackend` over an in-memory journal (`MemoryJournal`).
+ * - `pglite`: the `SqlBackend` over a PGlite. The seed is loaded once per test file into a template database;
+ *   each new store is a copy of it (`dumpDataDir` → `loadDataDir`).
+ * - `pg`: the `SqlBackend` over a real PostgreSQL (`PETSHOP_PG_URL`). The template is a database seeded once per
+ *   file; each new store is a `CREATE DATABASE ... TEMPLATE` of it.
  *
- * - `nest-pglite` / `nest-pg`: as mesmas bases SQL, mas a API é o aplicativo NestJS (`petshop-backend-nest`) em
- *   processo, escutando numa porta livre; `handle(Request)` repassa o pedido por HTTP de verdade (`fetch`).
+ * - `nest-pglite` / `nest-pg`: the same SQL databases, but the API is the NestJS application (`petshop-backend-nest`)
+ *   in process, listening on a free port; `handle(Request)` forwards the request over real HTTP (`fetch`).
  *
- * A "base" (`Store`) é o que sobrevive entre instâncias da API: o diário na memória, o banco no SQL. Duas APIs sobre
- * a mesma base simulam o F5 (ou o worker / o servidor reiniciado). As bases criadas num teste são fechadas (e, no
- * PostgreSQL, apagadas) depois dele.
+ * The "store" (`Store`) is what survives between API instances: the journal in memory, the database in SQL. Two APIs
+ * over the same store simulate F5 (or the worker / the server restarted). Stores created in a test are closed (and,
+ * on PostgreSQL, dropped) after it.
  */
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
@@ -28,19 +28,19 @@ import { createPetshopApp } from 'petshop-backend-nest';
 import type { AddressInfo } from 'node:net';
 import type { Server as HttpServer } from 'node:http';
 
-/** Data-âncora dos testes. */
+/** The tests' anchor date. */
 export const TODAY = '2026-12-04';
 
-/** O backend desta rodada. */
+/** This run's backend. */
 export const BACKEND = (process.env['PETSHOP_BACKEND'] ?? 'memory') as 'memory' | 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg';
 
-/** Configuração da demo nos testes: sem latência. */
+/** Demo configuration in the tests: no latency. */
 const CONFIG = { latencyMin: 0, latencyMax: 0 };
 
-/** Uma base: o diário (memória) ou o banco (SQL). */
+/** A store: the journal (memory) or the database (SQL). */
 export type Store = MemoryJournal | SqlStore;
 
-/** Um banco SQL de teste: o pool fica pronto quando a cópia do modelo termina. */
+/** A test SQL database: the pool is ready when the template copy finishes. */
 export class SqlStore {
   readonly pool: ConnectionPool;
   constructor(readonly ready: Promise<ConnectionPool>) {
@@ -54,12 +54,12 @@ afterEach(async () => {
   await Promise.all(pending.map((cleanup) => cleanup().catch(() => undefined)));
 });
 
-// :: Consultas concorrentes na mesma conexão
+// :: Concurrent queries on the same connection
 
 /**
- * O `pg` avisa (e deixa de aceitar no pg 9) uma consulta pedida a um cliente que já tem outra na fila: a mesma
- * condição do aviso (`_queryQueue.length > 0` fora do modo pipeline), conferida em toda consulta, e não só na
- * primeira do processo (o aviso do Node sai uma vez). Cada teste sobre o PostgreSQL falha se alguma aconteceu.
+ * `pg` warns about (and stops accepting in pg 9) a query issued to a client that already has another one queued: the
+ * same condition as the warning (`_queryQueue.length > 0` outside pipeline mode), checked on every query, not only on
+ * the first one in the process (Node's warning is emitted once). Each test over PostgreSQL fails if any happened.
  */
 const concurrent: string[] = [];
 const clientProto = pg.Client.prototype as unknown as { query: (...args: unknown[]) => unknown };
@@ -74,14 +74,14 @@ process.on('warning', (warning) => {
 });
 afterEach(() => {
   const found = concurrent.splice(0);
-  expect(found, 'consultas concorrentes na mesma conexão do pg').toEqual([]);
+  expect(found, 'concurrent queries on the same pg connection').toEqual([]);
 });
 
 // :: PGlite
 
 let pgliteTemplate: Promise<File | Blob> | undefined;
 
-/** O banco modelo do PGlite: migrado e semeado (uma vez por arquivo de teste). */
+/** The PGlite template database: migrated and seeded (once per test file). */
 function pgliteModel(): Promise<File | Blob> {
   pgliteTemplate ??= (async () => {
     const db = await PGlite.create();
@@ -118,7 +118,7 @@ function admin(): pg.Pool {
   return pgAdmin;
 }
 
-/** O banco modelo no PostgreSQL: criado, migrado e semeado uma vez por arquivo; sem conexões depois (é o TEMPLATE). */
+/** The PostgreSQL template database: created, migrated and seeded once per file; no connections afterwards (it is the TEMPLATE). */
 function pgModel(): Promise<string> {
   pgTemplate ??= (async () => {
     const name = `petshop_tpl_${tag}`;
@@ -140,7 +140,7 @@ function pgStore(): SqlStore {
   const pool = pgModel().then(async (template) => {
     await admin().query(`CREATE DATABASE ${name} TEMPLATE ${template}`);
     const created = new pg.Pool({ connectionString: urlOf(name), max: 8 });
-    // a limpeza apaga o banco com FORCE: os clientes ociosos caem com 57P01, o que é esperado
+    // cleanup drops the database with FORCE: idle clients drop with 57P01, which is expected
     created.on('error', () => undefined);
     return created;
   });
@@ -157,9 +157,9 @@ afterAll(async () => {
   await pgAdmin.end();
 });
 
-// :: Comum
+// :: Common
 
-/** Uma base nova (a semente da âncora dos testes, sem alterações). */
+/** A new store (the seed at the tests' anchor, unchanged). */
 export function newStore(): Store {
   switch (BACKEND) {
     case 'memory':
@@ -169,22 +169,22 @@ export function newStore(): Store {
       return pgliteStore();
     case 'pg':
     case 'nest-pg':
-      if (!PG_URL) throw new Error('PETSHOP_BACKEND=pg pede PETSHOP_PG_URL');
+      if (!PG_URL) throw new Error('PETSHOP_BACKEND=pg requires PETSHOP_PG_URL');
       return pgStore();
   }
 }
 
-/** Opções da API de teste além das fixas (relógio, espera). */
+/** Test API options beyond the fixed ones (clock, sleep). */
 export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep'>;
 
-/** A API sobre uma base, com o relógio fixo e sem latência. */
+/** The API over a store, with a fixed clock and no latency. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra };
   if (store instanceof MemoryJournal) return createMemoryApi({ journal: store, ...options });
   return BACKEND.startsWith('nest-') ? nestApi(store, options) : createSqlApi({ pool: store.pool, ...options });
 }
 
-/** O backend sobre uma base (para os testes dos repositórios). */
+/** The backend over a store (for the repository tests). */
 export function backendOn(store: Store): PetshopBackend {
   return store instanceof MemoryJournal
     ? new MemoryBackend({ journal: store, today: () => TODAY, config: CONFIG })
@@ -193,7 +193,7 @@ export function backendOn(store: Store): PetshopBackend {
 
 // :: Nest
 
-/** A API sobre o aplicativo Nest em processo: o pedido vai por HTTP (`fetch`) a uma porta livre do 127.0.0.1. */
+/** The API over the in-process Nest application: the request goes over HTTP (`fetch`) to a free port on 127.0.0.1. */
 function nestApi(store: SqlStore, options: ServerOptions & { config: typeof CONFIG }): PetshopApi {
   const started = (async () => {
     const nest = await createPetshopApp({ pool: store.pool, logger: ['error'], ...options });
@@ -205,10 +205,10 @@ function nestApi(store: SqlStore, options: ServerOptions & { config: typeof CONF
     });
     return { nest, origin: `http://127.0.0.1:${(http.address() as AddressInfo).port}` };
   })();
-  // o servidor do núcleo (tarefas, relógio) só existe depois da partida; quem o usa nos testes espera um pedido antes
+  // the core server (tasks, clock) only exists after startup; tests that use it wait for a request first
   const api: PetshopApi = {
     get server(): never {
-      throw new Error('API do Nest: use os purchase_orders HTTP');
+      throw new Error('Nest API: use HTTP requests');
     },
     async handle(request) {
       const { origin } = await started;

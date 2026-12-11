@@ -1,7 +1,7 @@
 /*
- * Um `ConnectionPool` (wdc-framework-persistence) sobre o PGlite. O PGlite é uma sessão só: o pool a empresta a um
- * de cada vez e os outros esperam na fila. Por isso um `requiresNew` dentro de uma transação aberta (uma 2ª conexão
- * enquanto a 1ª está presa) esperaria para sempre; o núcleo não usa `requiresNew`.
+ * A `ConnectionPool` (wdc-framework-persistence) over PGlite. PGlite is a single session: the pool lends it to one
+ * caller at a time and the others wait in line. That is why a `requiresNew` inside an open transaction (a 2nd
+ * connection while the 1st is held) would wait forever; the core does not use `requiresNew`.
  */
 import type { PGlite } from '@electric-sql/pglite';
 import type { Connection, ConnectionPool, QueryResult } from 'wdc-framework-persistence';
@@ -29,7 +29,7 @@ class PgliteConnection implements Connection {
   ) {}
 
   async query<R>(sql: string, params?: readonly unknown[]): Promise<QueryResult<R>> {
-    if (this.#released) throw new Error('conexão usada depois de devolvida');
+    if (this.#released) throw new Error('connection used after being released');
     const result = await this.db.query<R>(sql, params as unknown[] | undefined);
     return { rows: result.rows, rowCount: result.affectedRows ?? result.rows.length };
   }
@@ -37,7 +37,7 @@ class PgliteConnection implements Connection {
   release(destroy?: boolean): void {
     if (this.#released) return;
     this.#released = true;
-    // uma sessão só não se encerra: desfaz o que estiver pendente antes de passar adiante
+    // a single session is never closed: roll back whatever is pending before handing it on
     if (destroy) void this.db.query('ROLLBACK').then(this.free, this.free);
     else this.free();
   }

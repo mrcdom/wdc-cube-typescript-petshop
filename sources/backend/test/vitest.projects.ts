@@ -1,8 +1,8 @@
 /*
- * Os projetos da suíte da API, um por backend: a mesma suíte comum (`test/common`) roda sobre a memória (sempre),
- * o SQL no PGlite (sempre) e o SQL num PostgreSQL real quando `PETSHOP_PG_URL` está definida. `test/memory` e
- * `test/sql` são os testes próprios de cada backend. Os projetos `nest-*` rodam a suíte comum contra o aplicativo NestJS
- * (`sources/backend/nest`), em processo, sobre as mesmas bases SQL.
+ * The API suite projects, one per backend: the same common suite (`test/common`) runs over memory (always), SQL on
+ * PGlite (always) and SQL on a real PostgreSQL when `PETSHOP_PG_URL` is set. `test/memory` and `test/sql` are
+ * each backend's own tests. The `nest-*` projects run the common suite against the NestJS application
+ * (`sources/backend/nest`), in process, over the same SQL databases.
  */
 import { fileURLToPath } from 'node:url';
 import type { TestProjectInlineConfiguration } from 'vitest/config';
@@ -14,14 +14,14 @@ function project(backend: 'memory' | 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg'
     root,
     test: {
       name: `petshop-backend-test (${label})`,
-      // O roteador é puro: Request/Response nativos do Node.
+      // The router is pure: Node's native Request/Response.
       environment: 'node',
       include: ['test/common/**/*.test.ts', ...(own ? [`test/${own}/**/*.test.ts`] : [])],
-      // o núcleo e os dados são lidos compilados (lib/)
+      // the core and the data are read compiled (lib/)
       globalSetup: ['./global-setup.ts'],
       env: { PETSHOP_BACKEND: backend },
-      // cada arquivo monta o seu backend (semente, banco, aplicativo Nest): com muitos arquivos em paralelo, o tempo de um
-      // teste depende da carga dos outros. O limite é folgado em todos os backends; o que mede velocidade são as rotas
+      // each file builds its own backend (seed, database, Nest application): with many files in parallel, one test's
+      // time depends on the load of the others. The limit is generous on every backend; what measures speed are the routes
       ...(backend === 'memory' ? { testTimeout: 30_000, hookTimeout: 60_000 } : { testTimeout: 60_000, hookTimeout: 120_000 }),
     },
   };
@@ -29,7 +29,7 @@ function project(backend: 'memory' | 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg'
 
 export function apiProjects(): TestProjectInlineConfiguration[] {
   return [
-    project('memory', 'memória', 'memory'),
+    project('memory', 'memory', 'memory'),
     project('pglite', 'PGlite', 'sql'),
     project('nest-pglite', 'Nest + PGlite'),
     ...(process.env['PETSHOP_PG_URL'] ? [project('pg', 'PostgreSQL', 'sql'), project('nest-pg', 'Nest + PostgreSQL')] : []),
