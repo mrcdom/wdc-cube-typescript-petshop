@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * A base inteira, gerada de forma determinística a partir da semente e da data-âncora: mesma âncora,
- * mesmos dados.
+ * The whole database, generated deterministically from the seed and the anchor date: same anchor,
+ * same data.
  */
 import type { Customer, Pet } from 'petshop-shared-api';
 import { dayNumber } from '../util/dates';
@@ -27,12 +27,12 @@ import { BREED_RECORDS, SPECIES_RECORDS } from './taxonomy';
 import { unitsFor } from './units';
 import { USERS } from './users';
 
-/** Dias sem atendimento nem compra para o tutor ser "inativo". */
+/** Days without a visit or a purchase for the customer to be "inactive". */
 export const INACTIVE_AFTER_DAYS = 90;
 
 /**
- * Situação de um tutor pelo saldo e pelo dia da última atividade (`undefined` = nunca). O cadastro conta como
- * atividade: um tutor recém-cadastrado é ativo, não "inativo" por ainda não ter atendimento nem compra.
+ * A customer's situation from the balance and the day of the last activity (`undefined` = never). Registration
+ * counts as activity: a newly registered customer is active, not "inactive" for not having a visit or purchase yet.
  */
 export function situationFrom(balance: number, lastActivityDay: number | undefined, todayDay: number, createdDay?: number): CustomerSituation {
   if (balance < 0) return 'debtor';
@@ -40,7 +40,7 @@ export function situationFrom(balance: number, lastActivityDay: number | undefin
   return todayDay - last <= INACTIVE_AFTER_DAYS ? 'active' : 'inactive';
 }
 
-/** Gera a base para a data-âncora (`AAAA-MM-DD`). */
+/** Generates the database for the anchor date (`YYYY-MM-DD`). */
 export function generate(anchor: string, seed = SEED): SeedData {
   const ctx = seedContext(anchor, seed);
   const units = unitsFor(anchor);
@@ -59,7 +59,7 @@ export function generate(anchor: string, seed = SEED): SeedData {
   const { orders, movements } = generateOrders(ctx, units, users, suppliers, products);
   const { sales, cash } = generateSales(ctx, units, users, customers, products, services, pop);
 
-  // última atividade de cada tutor (atendimento ou compra), para a situação e o público das campanhas
+  // last activity of each customer (visit or purchase), for the situation and the campaigns' audience
   const todayDay = dayNumber(anchor);
   const ownerOf = new Map(pets.map((p) => [p.id, p.customerId]));
   const last = new Map<number, number>();

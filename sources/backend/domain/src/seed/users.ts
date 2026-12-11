@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Os 24 usuários da demonstração: os 5 da tela de login (`DEMO_USERS`, ids 1 a 5) e mais 19, para
- * cada unidade ter gerente, recepção, caixa, veterinário e banho e tosa.
+ * The demo's 24 users: the 5 from the login screen (`DEMO_USERS`, ids 1 to 5) plus 19 more, so that
+ * each unit has a manager, receptionist, cashier, veterinarian and groomer.
  */
 import { DEMO_USERS, type DemoUser, type User } from 'petshop-shared-api';
 
@@ -28,18 +28,18 @@ const MORE_USERS: readonly DemoUser[] = [
   { login: 'zeca', name: 'Zeca Machado', profile: 'groomer', unitIds: [4] },
 ];
 
-/** Iniciais do primeiro e do último nome. */
+/** Initials of the first and last names. */
 export function initialsOf(name: string): string {
   const parts = name.split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase();
 }
 
-/** Matiz do avatar de um id. */
+/** Avatar hue of an id. */
 export function hueOf(id: number): number {
   return ((id - 1) * 67 + 200) % 360;
 }
 
-/** Os usuários (ids a partir de 1). */
+/** The users (ids starting at 1). */
 export const USERS: readonly User[] = [...DEMO_USERS, ...MORE_USERS].map((demo, index) => ({
   id: index + 1,
   name: demo.name,

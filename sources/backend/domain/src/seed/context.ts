@@ -1,33 +1,33 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * O que todos os geradores recebem: a data-âncora (o "hoje" da base), o período gerado e um gerador
- * aleatório por domínio.
+ * What every generator receives: the anchor date (the database's "today"), the generated period and one random
+ * generator per domain.
  */
 import { addDays, at } from '../util/dates';
 import { Rng } from '../util/random';
 
-/** Semente fixa da demonstração. */
+/** The demo's fixed seed. */
 export const SEED = 'patas-e-cia';
 
-/** Versão da geração: mudou a forma dos dados, muda o número (o diário antigo é descartado). */
+/** Generation version: when the shape of the data changes, the number changes (the old journal is discarded). */
 export const SEED_VERSION = 4;
 
-/** Contexto da geração. */
+/** Generation context. */
 export interface SeedContext {
-  /** Data-âncora (`AAAA-MM-DD`). */
+  /** Anchor date (`YYYY-MM-DD`). */
   anchor: string;
-  /** O instante "agora" da base: a âncora às 11:00 (o dia já começou, ainda há horários livres). */
+  /** The database's "now": the anchor at 11:00 (the day has already started, there are still free slots). */
   now: string;
-  /** Primeiro dia gerado (6 meses antes da âncora). */
+  /** First generated day (6 months before the anchor). */
   first: string;
-  /** Último dia da agenda (1 mês depois da âncora). */
+  /** Last day of the schedule (1 month after the anchor). */
   last: string;
-  /** Gerador do domínio. */
+  /** The domain's generator. */
   rng(domain: string): Rng;
 }
 
-/** Monta o contexto para uma âncora. */
+/** Builds the context for an anchor. */
 export function seedContext(anchor: string, seed = SEED): SeedContext {
   return {
     anchor,

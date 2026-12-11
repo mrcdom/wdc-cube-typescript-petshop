@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Vendas (~20 mil, ~60 mil itens) e caixas (1 por unidade por dia aberto), dos 6 meses até a
- * data-âncora. O saldo (fiado) dos tutores sai das vendas fiado recentes.
+ * Sales (~20 thousand, ~60 thousand items) and cash registers (1 per unit per open day), over the 6 months up to
+ * the anchor date. The customers' (on-account) balance comes from the recent on-account sales.
  */
 import type { CashRegister, Customer, PaymentMethod, Product, Sale, Service, Unit, User } from 'petshop-shared-api';
 import { addDays, at, dayNumber, minutesOf } from '../util/dates';
@@ -14,18 +14,18 @@ import { columns, tx } from './text';
 const CHANGE_FUND = tx('Change fund', 'Troco', 'Fondo cassa');
 const SAFE_DEPOSIT = tx('Deposit to safe', 'Depósito no cofre', 'Versamento in cassaforte');
 
-/** Abertura padrão do caixa (R$ 200,00). */
+/** Default cash register opening amount (R$ 200.00). */
 export const CASH_OPENING = 20_000;
 
 const UNIT_FACTOR: Record<number, number> = { 1: 1.35, 2: 0.8, 3: 0.95, 4: 0.9 };
 const SALES_PER_DAY = 35.5;
 
-/** Valor em dinheiro de uma venda (o que entra na gaveta). */
+/** Cash amount of a sale (what goes into the drawer). */
 export function cashOf(sale: Sale): number {
   return sale.status === 'paid' ? sale.payments.filter((p) => p.method === 'cash').reduce((sum, p) => sum + p.amount, 0) : 0;
 }
 
-/** Total de uma venda pelos itens. */
+/** Total of a sale from its items. */
 export function totalOf(items: Sale['items']): number {
   return items.reduce((sum, item) => sum + item.price * item.quantity - item.discount, 0);
 }
@@ -47,7 +47,7 @@ function sampler(rng: Rng, weights: Float64Array): () => number {
   };
 }
 
-/** Gera vendas e caixas; ajusta o saldo dos tutores (fiado). */
+/** Generates sales and cash registers; adjusts the customers' balance (on account). */
 export function generateSales(
   ctx: SeedContext,
   units: readonly Unit[],
@@ -155,7 +155,7 @@ export function generateSales(
     }
   }
 
-  // caixas: sangrias quando a gaveta enche; fechamento com divergência ocasional
+  // cash registers: withdrawals when the drawer fills up; closing with an occasional discrepancy
   const cashByRegister = new Map<number, number>();
   for (const sale of sales) if (sale.cashId) cashByRegister.set(sale.cashId, (cashByRegister.get(sale.cashId) ?? 0) + cashOf(sale));
   for (const register of cash) {
@@ -176,17 +176,17 @@ export function generateSales(
     register.closing = expected + register.difference;
   }
 
-  // fiado dos últimos 60 dias vira saldo devedor; alguns têm crédito
+  // on-account sales from the last 60 days become a debt balance; some customers have credit
   for (const sale of sales) {
     if (sale.status !== 'paid' || !sale.customerId || anchorDay - dayNumber(sale.at) > 60) continue;
-    const fiado = sale.payments.filter((p) => p.method === 'on_account').reduce((sum, p) => sum + p.amount, 0);
-    if (fiado) customers[sale.customerId - 1]!.balance -= fiado;
+    const onAccount = sale.payments.filter((p) => p.method === 'on_account').reduce((sum, p) => sum + p.amount, 0);
+    if (onAccount) customers[sale.customerId - 1]!.balance -= onAccount;
   }
   for (const customer of customers) if (customer.balance === 0 && rng.chance(0.02)) customer.balance = rng.int(1, 10) * 1000;
   return { sales, cash };
 }
 
-/** Dinheiro esperado na gaveta: abertura + vendas em dinheiro + suprimentos − sangrias. */
+/** Cash expected in the drawer: opening + cash sales + top-ups − withdrawals. */
 export function expectedCash(register: CashRegister, cashIn: number): number {
   let total = register.opening + cashIn;
   for (const m of register.movements) total += m.kind === 'top_up' ? m.amount : -m.amount;
