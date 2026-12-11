@@ -26,6 +26,7 @@ import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-
 import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-framework-persistence';
 import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
+import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
@@ -115,6 +116,7 @@ export class SqlBackend implements PetshopBackend {
       fileRecords: new FileRecordRepositoryImpl(executor, context),
       users: new UserRepositoryImpl(executor, context),
       passwords: new PasswordRepositoryImpl(executor, context),
+      campaigns: new CampaignRepositoryImpl(executor, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       services: new SqlRepository('services', executor, locale),
       visits: new SqlRepository('visits', executor, locale),
@@ -126,7 +128,6 @@ export class SqlBackend implements PetshopBackend {
       purchaseOrders: new SqlRepository('purchase_orders', executor, locale),
       sales: new SqlRepository('sales', executor, locale),
       cashRegisters: new SqlRepository('cash_registers', executor, locale),
-      campaigns: new SqlRepository('campaigns', executor, locale),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
   }

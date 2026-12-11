@@ -27,6 +27,7 @@ import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-
 import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
+import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { MedicalNoteRepositoryImpl } from './medical_note/medical_note_repository_impl';
@@ -131,6 +132,7 @@ export class MemoryBackend implements PetshopBackend {
       fileRecords: new FileRecordRepositoryImpl(this.db, context),
       users: new UserRepositoryImpl(this.db, context),
       passwords: new PasswordRepositoryImpl(this.db, context),
+      campaigns: new CampaignRepositoryImpl(this.db, context),
       // TEMPORARY: subject not converted yet (the generic repository, over the same tables)
       services: new MemoryRepository(repo('services')),
       visits: new MemoryRepository(repo('visits')),
@@ -142,7 +144,6 @@ export class MemoryBackend implements PetshopBackend {
       purchaseOrders: new MemoryRepository(repo('purchase_orders')),
       sales: new MemoryRepository(repo('sales')),
       cashRegisters: new MemoryRepository(repo('cash_registers')),
-      campaigns: new MemoryRepository(repo('campaigns')),
       withLocale: (other) => this.open({ ...context, locale: other }),
     };
   }

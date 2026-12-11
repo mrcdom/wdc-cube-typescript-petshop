@@ -22,5 +22,7 @@ export class Campaign {
   declare audienceFilter?: string;
   /** Frozen when scheduled or sent, in order (child table `campaign_recipients`). */
   declare recipients?: CampaignRecipient[];
+  /** Derived, read-only: how many recipients (the size of `recipients`, without reading them). */
+  declare recipientCount?: number;
   declare status?: CampaignStatus;
 }
