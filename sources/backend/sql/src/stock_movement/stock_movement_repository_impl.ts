@@ -30,61 +30,20 @@ const { isoMinute } = SqlRepositoryBase;
 type Kind = NonNullable<StockMovement['kind']>;
 
 export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement, StockMovementCriteria, number> implements StockMovementRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<StockMovement, EnStockMovement> = new JsonQueryBuilder<StockMovement, EnStockMovement>()
     .setAlias('sm')
     .setBeanFactory(() => new StockMovement())
     .setTableFactory((alias) => EN_STOCK_MOVEMENT.as(alias))
     .setOrdering((t, criteria) => StockMovementRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'kind',
-      (b) => b.kind,
-      (b, v) => (b.kind = v as Kind),
-      (t) => t.KIND,
-    )
-    .addI32(
-      'quantity',
-      (b) => b.quantity,
-      (b, v) => (b.quantity = v),
-      (t) => t.QUANTITY,
-    )
-    .addStr(
-      'at',
-      (b) => b.at,
-      (b, v) => (b.at = v),
-      (t) => isoMinute(t.AT),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'product',
-        (b) => b.product,
-        (b, v) => (b.product = v),
-        ProductRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PRODUCT_ID), ProductRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.PRODUCT_ID),
-      );
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.UNIT_ID),
-      );
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().USER_ID), UserRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.USER_ID),
-      );
-    })
+    .addI64('id',       (t) => t.ID)
+    .addStr('kind',     (b) => b.kind, (b, v) => (b.kind = v as Kind), (t) => t.KIND)
+    .addI32('quantity', (t) => t.QUANTITY)
+    .addStr('at',       (t) => isoMinute(t.AT))
+    .lazy((qb) => qb
+      .addBeanField('product', ProductRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), (k) => k.addI64('id', (t) => t.PRODUCT_ID))
+      .addBeanField('unit',    UnitRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),    (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField('user',    UserRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.USER_ID),    (k) => k.addI64('id', (t) => t.USER_ID)))
     .build();
 
   /** `MOST_RECENT_FIRST`: by date and time, most recent first; none: by key. Ties by key. */
@@ -144,7 +103,7 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
     if (movement.quantity != null) step.set(EN_STOCK_MOVEMENT.QUANTITY, movement.quantity);
     if (movement.at != null) step.set(EN_STOCK_MOVEMENT.AT, movement.at);
     if (movement.user?.id != null) step.set(EN_STOCK_MOVEMENT.USER_ID, movement.user.id);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: StockMovement, oldBean?: StockMovement | null, projection?: StockMovement | null): Promise<boolean> {
@@ -180,12 +139,12 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_STOCK_MOVEMENT.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_STOCK_MOVEMENT.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: StockMovementCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of StockMovement without any criterion');
-    return this.execute(() => deleteFrom(EN_STOCK_MOVEMENT).where(StockMovementRepositoryImpl.conditions(EN_STOCK_MOVEMENT, criteria)));
+    return this.execute(deleteFrom(EN_STOCK_MOVEMENT).where(StockMovementRepositoryImpl.conditions(EN_STOCK_MOVEMENT, criteria)));
   }
 }
 

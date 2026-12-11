@@ -17,53 +17,18 @@ const changed = Repository.changed;
 const { translated } = MemoryRepositoryBase;
 
 export class MedicalNoteRepositoryImpl extends MemoryRepositoryBase<MedicalNote, MedicalNoteCriteria, number> implements MedicalNoteRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<MedicalNote, NoteRow> = new MemoryQueryBuilder<MedicalNote, NoteRow>()
     .setBeanFactory(() => new MedicalNote())
-    .setTable(MemoryScope.source((db) => db.tables.medical_notes))
+    .setTable((ctx) => ctx.ambient.db.tables.medical_notes)
     .setOrdering((criteria) => MedicalNoteRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'date',
-      (b) => b.date,
-      (b, v) => (b.date = v),
-      (r) => r.date,
-    )
-    .addStr(
-      'html',
-      (b) => b.html,
-      (b, v) => (b.html = v),
-      (r) => translated(r, 'html'),
-    )
-    .addField(
-      'attachmentIds',
-      (b) => b.attachmentIds,
-      (b, v) => (b.attachmentIds = v),
-      (r) => r.attachmentIds,
-      [],
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        { parent: (r) => r.petId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.petId),
-      );
-      qb.addBeanField(
-        'vet',
-        (b) => b.vet,
-        (b, v) => (b.vet = v),
-        UserRepositoryImpl.QUERY,
-        { parent: (r) => r.vetId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.vetId),
-      );
-    })
+    .addI64('id',             (r) => r.id)
+    .addStr('date',           (r) => r.date)
+    .addStr('html',           (r, ctx) => translated(r, 'html', ctx))
+    .addJson('attachmentIds', (r) => r.attachmentIds, /*TODO-FIELD []*/)
+    .lazy((qb) => qb
+      .addBeanField('pet', PetRepositoryImpl,  { parent: (r) => r.petId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.petId))
+      .addBeanField('vet', UserRepositoryImpl, { parent: (r) => r.vetId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.vetId)))
     .lazy((qb) => MedicalNoteRepositoryImpl.applyConditions(qb))
     .build();
 

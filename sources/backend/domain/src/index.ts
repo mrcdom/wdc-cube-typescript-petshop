@@ -11,6 +11,7 @@
 // :: Data
 export { LOCALES, type Locale } from './locale';
 export type { RepoContext } from './context';
+export * from './query_ambient';
 export * from './criteria';
 export * from './beans';
 export * from './repositories';
@@ -45,3 +46,4 @@ export { same, textKey, tx, type Text } from './translated_text';
 // :: Utilities (also for the resources and the test suite)
 export * as dates from './util/dates';
 export * as text from './util/text';
+export * from './column_values';

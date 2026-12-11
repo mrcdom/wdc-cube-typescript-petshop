@@ -61,90 +61,24 @@ function salesWith(table: 'sale_items' | 'sale_payments', matches: (row: ChildRo
 }
 
 export class SaleRepositoryImpl extends MemoryRepositoryBase<Sale, SaleCriteria, number> implements SaleRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Sale, SaleRow> = new MemoryQueryBuilder<Sale, SaleRow>()
     .setBeanFactory(() => new Sale())
-    .setTable(MemoryScope.source((db) => db.tables.sales))
+    .setTable((ctx) => ctx.ambient.db.tables.sales)
     .setOrdering((criteria) => SaleRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      (r) => r.status,
-      'draft',
-    )
-    .addI32(
-      'total',
-      (b) => b.total,
-      (b, v) => (b.total = v),
-      (r) => r.total,
-    )
-    .addStr(
-      'at',
-      (b) => b.at,
-      (b, v) => (b.at = v),
-      (r) => r.at,
-    )
+    .addI64('id',        (r) => r.id)
+    .addEnm('status',    SALE_STATUSES, (r) => r.status)
+    .addI32('total',     (r) => r.total)
+    .addStr('at',        (r) => r.at)
     // derived, read-only: the sum of the items' quantities
-    .addI32(
-      'itemCount',
-      (b) => b.itemCount,
-      (b, v) => (b.itemCount = v),
-      (r) => itemCountOf(r),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        { parent: (r) => r.unitId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.unitId),
-      );
-      qb.addBeanField(
-        'cashRegister',
-        (b) => b.cashRegister,
-        (b, v) => (b.cashRegister = v),
-        CashRegisterRepositoryImpl.QUERY,
-        { parent: (r) => r.cashId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.cashId),
-      );
-      qb.addBeanField(
-        'seller',
-        (b) => b.seller,
-        (b, v) => (b.seller = v),
-        UserRepositoryImpl.QUERY,
-        { parent: (r) => r.sellerId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.sellerId),
-      );
-      qb.addBeanField(
-        'customer',
-        (b) => b.customer,
-        (b, v) => (b.customer = v),
-        CustomerRepositoryImpl.QUERY,
-        { parent: (r) => r.customerId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.customerId),
-      );
-      qb.addBeanListField(
-        'items',
-        (b) => b.items,
-        (b, v) => (b.items = v),
-        SaleItemMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['saleId'] },
-      );
-      qb.addBeanListField(
-        'payments',
-        (b) => b.payments,
-        (b, v) => (b.payments = v),
-        SalePaymentMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['saleId'] },
-      );
-    })
+    .addI32('itemCount', (r) => itemCountOf(r))
+    .lazy((qb) => qb
+      .addBeanField    ('unit',         UnitRepositoryImpl,         { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl, { parent: (r) => r.cashId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.cashId))
+      .addBeanField    ('seller',       UserRepositoryImpl,         { parent: (r) => r.sellerId, child: (r) => r.id },   (k) => k.addI64('id', (r) => r.sellerId))
+      .addBeanField    ('customer',     CustomerRepositoryImpl,     { parent: (r) => r.customerId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.customerId))
+      .addBeanListField('items',        SaleItemMapping,            { parent: (r) => r.id, child: (r) => r['saleId'] })
+      .addBeanListField('payments',     SalePaymentMapping,         { parent: (r) => r.id, child: (r) => r['saleId'] }))
     .lazy((qb) => SaleRepositoryImpl.applyConditions(qb))
     .build();
 

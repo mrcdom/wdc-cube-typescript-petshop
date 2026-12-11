@@ -16,44 +16,17 @@ const changed = Repository.changed;
 const { translated } = MemoryRepositoryBase;
 
 export class BreedRepositoryImpl extends MemoryRepositoryBase<Breed, BreedCriteria, number> implements BreedRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Breed, BreedRow> = new MemoryQueryBuilder<Breed, BreedRow>()
     .setBeanFactory(() => new Breed())
-    .setTable(MemoryScope.source((db) => db.tables.breeds as never))
+    .setTable((ctx) => ctx.ambient.db.tables.breeds as never)
     .setOrdering((criteria) => BreedRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'group',
-      (b) => b.group,
-      (b, v) => (b.group = v),
-      (r) => translated(r, 'group'),
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => translated(r, 'name'),
-    )
-    .addStr(
-      'size',
-      (b) => b.size,
-      (b, v) => (b.size = v),
-      (r) => r.size,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'species',
-        (b) => b.species,
-        (b, v) => (b.species = v),
-        SpeciesRepositoryImpl.QUERY,
-        { parent: (r) => r.speciesId, child: (r) => r.id },
-        (key) => key.addStr('id', (r) => r.speciesId),
-      );
-    })
+    .addI64('id',    (r) => r.id)
+    .addStr('group', (r, ctx) => translated(r, 'group', ctx))
+    .addStr('name',  (r, ctx) => translated(r, 'name', ctx))
+    .addStr('size',  (r) => r.size)
+    .lazy((qb) => qb
+      .addBeanField('species', SpeciesRepositoryImpl, { parent: (r) => r.speciesId, child: (r) => r.id }, (k) => k.addStr('id', (r) => r.speciesId)))
     .lazy((qb) => BreedRepositoryImpl.applyConditions(qb))
     .build();
 

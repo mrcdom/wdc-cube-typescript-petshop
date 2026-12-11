@@ -27,51 +27,19 @@ const { isoDate, translated } = SqlRepositoryBase;
 const nameOf = (t: EnVaccine): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 
 export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCriteria, number> implements VaccineRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Vaccine, EnVaccine> = new JsonQueryBuilder<Vaccine, EnVaccine>()
     .setAlias('va')
     .setBeanFactory(() => new Vaccine())
     .setTableFactory((alias) => EN_VACCINE.as(alias))
     .setOrdering((t, criteria) => VaccineRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => translated(nameOf(t)),
-    )
-    .addStr(
-      'date',
-      (b) => b.date,
-      (b, v) => (b.date = v),
-      (t) => isoDate(t.DATE),
-    )
-    .addStr(
-      'batch',
-      (b) => b.batch,
-      (b, v) => (b.batch = v),
-      (t) => t.BATCH,
-    )
-    .addStr(
-      'next',
-      (b) => b.next,
-      (b, v) => (b.next = v),
-      (t) => isoDate(t.NEXT),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PET_ID), PetRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.PET_ID),
-      );
-    })
+    .addI64('id',    (t) => t.ID)
+    .addStr('name',  (t, ctx) => translated(nameOf(t), ctx))
+    .addStr('date',  (t) => isoDate(t.DATE))
+    .addStr('batch', (t) => t.BATCH)
+    .addStr('next',  (t) => isoDate(t.NEXT))
+    .lazy((qb) => qb
+      .addBeanField('pet', PetRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.PET_ID), (k) => k.addI64('id', (t) => t.PET_ID)))
     .build();
 
   /** `MOST_RECENT_FIRST`: by date, most recent first; none: by key. Ties by key. */
@@ -130,7 +98,7 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
     if (vaccine.date != null) step.set(EN_VACCINE.DATE, vaccine.date);
     if (vaccine.batch != null) step.set(EN_VACCINE.BATCH, vaccine.batch);
     step.set(EN_VACCINE.NEXT, vaccine.next ?? null);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: Vaccine, oldBean?: Vaccine | null, projection?: Vaccine | null): Promise<boolean> {
@@ -162,12 +130,12 @@ export class VaccineRepositoryImpl extends SqlRepositoryBase<Vaccine, VaccineCri
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_VACCINE.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_VACCINE.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: VaccineCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Vaccine without any criterion');
-    return this.execute(() => deleteFrom(EN_VACCINE).where(VaccineRepositoryImpl.conditions(EN_VACCINE, criteria)));
+    return this.execute(deleteFrom(EN_VACCINE).where(VaccineRepositoryImpl.conditions(EN_VACCINE, criteria)));
   }
 }
 

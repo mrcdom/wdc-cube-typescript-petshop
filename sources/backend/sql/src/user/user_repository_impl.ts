@@ -33,57 +33,21 @@ const changed = Repository.changed;
 const unitIdsOf = (u: User) => u.units?.map((x) => x.unit?.id);
 
 export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, number> implements UserRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<User, EnUser> = new JsonQueryBuilder<User, EnUser>()
     .setAlias('us')
     .setBeanFactory(() => new User())
     .setTableFactory((alias) => EN_USER.as(alias))
     .setOrdering((t, criteria) => UserRepositoryImpl.orderingOf(t, criteria))
     .setProjectionCheck((projection) => UserRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => t.NAME,
-    )
-    .addStr(
-      'login',
-      (b) => b.login,
-      (b, v) => (b.login = v),
-      (t) => t.LOGIN,
-    )
-    .addStr(
-      'profile',
-      (b) => b.profile,
-      (b, v) => (b.profile = v as NonNullable<User['profile']>),
-      (t) => t.PROFILE,
-    )
-    .addStr(
-      'initials',
-      (b) => b.initials,
-      (b, v) => (b.initials = v),
-      (t) => t.INITIALS,
-    )
-    .addI32(
-      'hue',
-      (b) => b.hue,
-      (b, v) => (b.hue = v),
-      (t) => t.HUE,
-    )
-    .lazy((qb) => {
-      qb.addBeanListField(
-        'units',
-        (b) => b.units,
-        (b, v) => (b.units = v),
-        UserUnitMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().USER_ID.eq(cq.getSuperTable().ID)),
-      );
-    })
+    .addI64('id',       (t) => t.ID)
+    .addStr('name',     (t) => t.NAME)
+    .addStr('login',    (t) => t.LOGIN)
+    .addStr('profile',  (b) => b.profile, (b, v) => (b.profile = v as NonNullable<User['profile']>), (t) => t.PROFILE)
+    .addStr('initials', (t) => t.INITIALS)
+    .addI32('hue',      (t) => t.HUE)
+    .lazy((qb) => qb
+      .addBeanListField('units', UserUnitMapping, (cq) => cq.child.USER_ID.eq(cq.parent.ID)))
     .build();
 
   /** What a query that starts from the users must not be asked for: a unit's user with the user's units again. */
@@ -147,7 +111,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     if (user.profile != null) step.set(EN_USER.PROFILE, user.profile);
     if (user.initials != null) step.set(EN_USER.INITIALS, user.initials);
     if (user.hue != null) step.set(EN_USER.HUE, user.hue);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) await this.insertChildren(EN_USER_UNIT, (t) => t.USER_ID, user.id, user.units, setUnit);
     return inserted;
   }
@@ -180,7 +144,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
       step.set(EN_USER.HUE, newBean.hue ?? null);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_USER.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_USER.ID.eq(id)))) > 0;
     // the units: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, unitIdsOf)) {
       await this.replaceChildren(EN_USER_UNIT, (t) => t.USER_ID, id, newBean.units, setUnit);
@@ -196,15 +160,15 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     await this.deleteChildrenWhere(
       EN_USER_UNIT,
       (t) => t.USER_ID,
-      () => select(EN_USER.ID).from(EN_USER).where(where()),
+      select(EN_USER.ID).from(EN_USER).where(where()),
     );
     // the changed password goes with the user: `passwords` references it `ON DELETE CASCADE`
-    return this.execute(() => deleteFrom(EN_USER).where(where()));
+    return this.execute(deleteFrom(EN_USER).where(where()));
   }
 }
 
 /** A unit's columns. */
-function setUnit(step: Insert, t: EnUserUnit, unit: UserUnit): void {
+function setUnit(step: InsertRow, t: EnUserUnit, unit: UserUnit): void {
   step.set(t.UNIT_ID, SqlRepositoryBase.requireKey(unit.unit?.id, 'unit of a User'));
 }
 

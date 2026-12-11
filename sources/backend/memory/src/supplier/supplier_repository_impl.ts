@@ -22,71 +22,23 @@ const contactsOf = (s: Supplier) => s.contacts?.map((c) => [c.name, c.phone, c.e
 const contactRow = (contact: SupplierContact) => ({ name: contact.name ?? '', phone: contact.phone ?? '', email: contact.email ?? '' });
 
 export class SupplierRepositoryImpl extends MemoryRepositoryBase<Supplier, SupplierCriteria, number> implements SupplierRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Supplier, SupplierRow> = new MemoryQueryBuilder<Supplier, SupplierRow>()
     .setBeanFactory(() => new Supplier())
-    .setTable(MemoryScope.source((db) => db.tables.suppliers))
+    .setTable((ctx) => ctx.ambient.db.tables.suppliers)
     .setOrdering((criteria) => SupplierRepositoryImpl.orderingOf(criteria))
     .setProjectionCheck((projection) => SupplierRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => r.name,
-    )
-    .addStr(
-      'cnpj',
-      (b) => b.cnpj,
-      (b, v) => (b.cnpj = v),
-      (r) => r.cnpj,
-    )
-    .addI32(
-      'leadDays',
-      (b) => b.leadDays,
-      (b, v) => (b.leadDays = v),
-      (r) => r.leadDays,
-    )
+    .addI64('id',             (r) => r.id)
+    .addStr('name',           (r) => r.name)
+    .addStr('cnpj',           (r) => r.cnpj)
+    .addI32('leadDays',       (r) => r.leadDays)
     // derived, read-only: the product count and the open (not received) order count
-    .addI32(
-      'productCount',
-      (b) => b.productCount,
-      (b, v) => (b.productCount = v),
-      (r) => productCountOf(r),
-    )
-    .addI32(
-      'openOrderCount',
-      (b) => b.openOrderCount,
-      (b, v) => (b.openOrderCount = v),
-      (r) => openOrderCountOf(r),
-    )
-    .lazy((qb) => {
-      qb.addBeanListField(
-        'contacts',
-        (b) => b.contacts,
-        (b, v) => (b.contacts = v),
-        SupplierContactMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['supplierId'] },
-      );
-      qb.addBeanListField(
-        'products',
-        (b) => b.products,
-        (b, v) => (b.products = v),
-        ProductRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.supplierId },
-      );
-      qb.addBeanListField(
-        'orders',
-        (b) => b.orders,
-        (b, v) => (b.orders = v),
-        PurchaseOrderRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.supplierId },
-      );
-    })
+    .addI32('productCount',   (r) => productCountOf(r))
+    .addI32('openOrderCount', (r) => openOrderCountOf(r))
+    .lazy((qb) => qb
+      .addBeanListField('contacts', SupplierContactMapping,      { parent: (r) => r.id, child: (r) => r['supplierId'] })
+      .addBeanListField('products', ProductRepositoryImpl,       { parent: (r) => r.id, child: (r) => r.supplierId })
+      .addBeanListField('orders',   PurchaseOrderRepositoryImpl, { parent: (r) => r.id, child: (r) => r.supplierId }))
     .lazy((qb) => SupplierRepositoryImpl.applyConditions(qb))
     .build();
 

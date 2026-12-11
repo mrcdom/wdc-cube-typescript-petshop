@@ -53,75 +53,25 @@ function recipientIdsExpr(t: EnCampaign): Field<string> {
 }
 
 export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, CampaignCriteria, number> implements CampaignRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Campaign, EnCampaign> = new JsonQueryBuilder<Campaign, EnCampaign>()
     .setAlias('cam')
     .setBeanFactory(() => new Campaign())
     .setTableFactory((alias) => EN_CAMPAIGN.as(alias))
     .setOrdering((t, criteria) => CampaignRepositoryImpl.orderingOf(t, criteria))
     .setProjectionCheck((projection) => CampaignRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'title',
-      (b) => b.title,
-      (b, v) => (b.title = v),
-      (t) => translated(titleOf(t)),
-    )
-    .addStr(
-      'html',
-      (b) => b.html,
-      (b, v) => (b.html = v),
-      (t) => translated(htmlOf(t)),
-    )
-    .addStr(
-      'audienceFilter',
-      (b) => b.audienceFilter,
-      (b, v) => (b.audienceFilter = v),
-      (t) => t.AUDIENCE_FILTER,
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      'draft',
-      parseStatus,
-      (t) => t.STATUS,
-    )
+    .addI64('id',             (t) => t.ID)
+    .addStr('title',          (t, ctx) => translated(titleOf(t), ctx))
+    .addStr('html',           (t, ctx) => translated(htmlOf(t), ctx))
+    .addStr('audienceFilter', (t) => t.AUDIENCE_FILTER)
+    .addEnm('status',         CAMPAIGN_STATUS_VALUES, (t) => t.STATUS)
     // derived, read-only: the size of the recipient list
-    .addI32(
-      'recipientCount',
-      (b) => b.recipientCount,
-      (b, v) => (b.recipientCount = v),
-      (t) => recipientCountExpr(t),
-    )
+    .addI32('recipientCount', (t) => recipientCountExpr(t))
     // derived, read-only: the recipients' keys in order, as one JSON array
-    .addStr(
-      'recipientIds',
-      (b) => (b.recipientIds == null ? undefined : '[]'),
-      (b, v) => (b.recipientIds = json(v)),
-      (t) => recipientIdsExpr(t),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'banner',
-        (b) => b.banner,
-        (b, v) => (b.banner = v),
-        FileRecordRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().BANNER_ID), FileRecordRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.BANNER_ID),
-      );
-      qb.addBeanListField(
-        'recipients',
-        (b) => b.recipients,
-        (b, v) => (b.recipients = v),
-        CampaignRecipientMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().CAMPAIGN_ID.eq(cq.getSuperTable().ID)),
-      );
-    })
+    .addStr('recipientIds',   (b) => (b.recipientIds == null ? undefined : '[]'), (b, v) => (b.recipientIds = json(v)), (t) => recipientIdsExpr(t))
+    .lazy((qb) => qb
+      .addBeanField    ('banner',     FileRecordRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.BANNER_ID), (k) => k.addI64('id', (t) => t.BANNER_ID))
+      .addBeanListField('recipients', CampaignRecipientMapping, (cq) => cq.child.CAMPAIGN_ID.eq(cq.parent.ID)))
     .build();
 
   /**
@@ -190,7 +140,7 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
     if (campaign.banner?.id != null) step.set(EN_CAMPAIGN.BANNER_ID, campaign.banner.id);
     if (campaign.audienceFilter != null) step.set(EN_CAMPAIGN.AUDIENCE_FILTER, campaign.audienceFilter);
     if (campaign.status != null) step.set(EN_CAMPAIGN.STATUS, campaign.status);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) await this.insertChildren(EN_CAMPAIGN_RECIPIENT, (t) => t.CAMPAIGN_ID, campaign.id, campaign.recipients, setRecipient);
     return inserted;
   }
@@ -223,7 +173,7 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
       step.set(EN_CAMPAIGN.STATUS, newBean.status ?? null);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_CAMPAIGN.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_CAMPAIGN.ID.eq(id)))) > 0;
     // the recipients: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, recipientsOf)) {
       await this.replaceChildren(EN_CAMPAIGN_RECIPIENT, (t) => t.CAMPAIGN_ID, id, newBean.recipients, setRecipient);
@@ -239,14 +189,14 @@ export class CampaignRepositoryImpl extends SqlRepositoryBase<Campaign, Campaign
     await this.deleteChildrenWhere(
       EN_CAMPAIGN_RECIPIENT,
       (t) => t.CAMPAIGN_ID,
-      () => select(EN_CAMPAIGN.ID).from(EN_CAMPAIGN).where(where()),
+      select(EN_CAMPAIGN.ID).from(EN_CAMPAIGN).where(where()),
     );
-    return this.execute(() => deleteFrom(EN_CAMPAIGN).where(where()));
+    return this.execute(deleteFrom(EN_CAMPAIGN).where(where()));
   }
 }
 
 /** A recipient's columns. */
-function setRecipient(step: Insert, t: EnCampaignRecipient, recipient: CampaignRecipient): void {
+function setRecipient(step: InsertRow, t: EnCampaignRecipient, recipient: CampaignRecipient): void {
   step.set(t.CUSTOMER_ID, SqlRepositoryBase.requireKey(recipient.customer?.id, 'recipient of Campaign'));
 }
 

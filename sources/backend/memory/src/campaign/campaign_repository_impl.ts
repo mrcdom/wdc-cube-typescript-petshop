@@ -25,79 +25,24 @@ const recipientRow = (recipient: CampaignRecipient) => ({ customerId: MemoryRepo
 const recipientsByCampaign = MemoryScope.source((db) => db.child('campaign_recipients')).index!((r) => r['campaignId']);
 
 export class CampaignRepositoryImpl extends MemoryRepositoryBase<Campaign, CampaignCriteria, number> implements CampaignRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Campaign, CampaignRow> = new MemoryQueryBuilder<Campaign, CampaignRow>()
     .setBeanFactory(() => new Campaign())
-    .setTable(MemoryScope.source((db) => db.tables.campaigns))
+    .setTable((ctx) => ctx.ambient.db.tables.campaigns)
     .setOrdering((criteria) => CampaignRepositoryImpl.orderingOf(criteria))
     .setProjectionCheck((projection) => CampaignRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'title',
-      (b) => b.title,
-      (b, v) => (b.title = v),
-      (r) => translated(r, 'title'),
-    )
-    .addStr(
-      'html',
-      (b) => b.html,
-      (b, v) => (b.html = v),
-      (r) => translated(r, 'html'),
-    )
-    .addStr(
-      'audienceFilter',
-      (b) => b.audienceFilter,
-      (b, v) => (b.audienceFilter = v),
-      (r) => r.audienceFilter,
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      (r) => r.status,
-      'draft',
-    )
+    .addI64('id',             (r) => r.id)
+    .addStr('title',          (r, ctx) => translated(r, 'title', ctx))
+    .addStr('html',           (r, ctx) => translated(r, 'html', ctx))
+    .addStr('audienceFilter', (r) => r.audienceFilter)
+    .addEnm('status',         CAMPAIGN_STATUS_VALUES, (r) => r.status)
     // derived, read-only: the size of the recipient list
-    .addI32(
-      'recipientCount',
-      (b) => b.recipientCount,
-      (b, v) => (b.recipientCount = v),
-      (r) => recipientsByCampaign.get(r.id).length,
-    )
+    .addI32('recipientCount', (r) => recipientsByCampaign.get(r.id).length)
     // derived, read-only: the recipients' keys in order
-    .addField(
-      'recipientIds',
-      (b) => b.recipientIds,
-      (b, v) => (b.recipientIds = v),
-      (r) =>
-        recipientsByCampaign
-          .get(r.id)
-          .slice()
-          .sort((a, b) => (a['pos'] as number) - (b['pos'] as number))
-          .map((c) => c['customerId'] as number),
-      [],
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'banner',
-        (b) => b.banner,
-        (b, v) => (b.banner = v),
-        FileRecordRepositoryImpl.QUERY,
-        { parent: (r) => r.bannerId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.bannerId),
-      );
-      qb.addBeanListField(
-        'recipients',
-        (b) => b.recipients,
-        (b, v) => (b.recipients = v),
-        CampaignRecipientMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['campaignId'] },
-      );
-    })
+    .addJson('recipientIds',  (r) => recipientsByCampaign .get(r.id) .slice() .sort((a, b) => (a['pos'] as number) - (b['pos'] as number)) .map((c) => c['customerId'] as number), /*TODO-FIELD []*/)
+    .lazy((qb) => qb
+      .addBeanField    ('banner',     FileRecordRepositoryImpl, { parent: (r) => r.bannerId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.bannerId))
+      .addBeanListField('recipients', CampaignRecipientMapping, { parent: (r) => r.id, child: (r) => r['campaignId'] }))
     .lazy((qb) => CampaignRepositoryImpl.applyConditions(qb))
     .build();
 

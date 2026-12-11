@@ -52,68 +52,22 @@ function productCountExpr(t: EnCategory): Field<number> {
 }
 
 export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, CategoryCriteria, number> implements CategoryRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Category, EnCategory> = new JsonQueryBuilder<Category, EnCategory>()
     .setAlias('ca')
     .setBeanFactory(() => new Category())
     .setTableFactory((alias) => EN_CATEGORY.as(alias))
     .setOrdering((t, criteria) => CategoryRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => translated(nameOf(t)),
-    )
+    .addI64('id',           (t) => t.ID)
+    .addStr('name',         (t, ctx) => translated(nameOf(t), ctx))
     // derived, read-only: the category's own products (not its descendants')
-    .addI32(
-      'productCount',
-      (b) => b.productCount,
-      (b, v) => (b.productCount = v),
-      (t) => productCountExpr(t),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'parent',
-        (b) => b.parent,
-        (b, v) => (b.parent = v),
-        CategoryRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PARENT_ID), CategoryRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.PARENT_ID),
-      );
-      qb.addBeanListField(
-        'attributes',
-        (b) => b.attributes,
-        (b, v) => (b.attributes = v),
-        CategoryAttributeMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().CATEGORY_ID.eq(cq.getSuperTable().ID), CategoryAttributeMapping.inLanguage(cq.getChildTable())),
-      );
-      qb.addBeanListField(
-        'relations',
-        (b) => b.relations,
-        (b, v) => (b.relations = v),
-        CategoryRelationMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().CATEGORY_ID.eq(cq.getSuperTable().ID)),
-      );
-      qb.addBeanListField(
-        'children',
-        (b) => b.children,
-        (b, v) => (b.children = v),
-        CategoryRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().PARENT_ID.eq(cq.getSuperTable().ID), CategoryRepositoryImpl.applyConditions(cq)),
-      );
-      qb.addBeanListField(
-        'products',
-        (b) => b.products,
-        (b, v) => (b.products = v),
-        ProductRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().CATEGORY_ID.eq(cq.getSuperTable().ID), ProductRepositoryImpl.applyConditions(cq)),
-      );
-    })
+    .addI32('productCount', (t) => productCountExpr(t))
+    .lazy((qb) => qb
+      .addBeanField    ('parent',     CategoryRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.PARENT_ID), (k) => k.addI64('id', (t) => t.PARENT_ID))
+      .addBeanListField('attributes', CategoryAttributeMapping, (cq) => cq.where(cq.child.CATEGORY_ID.eq(cq.parent.ID), CategoryAttributeMapping.inLanguage(cq.child)))
+      .addBeanListField('relations',  CategoryRelationMapping,  (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID))
+      .addBeanListField('children',   CategoryRepositoryImpl,   (cq) => cq.child.PARENT_ID.eq(cq.parent.ID))
+      .addBeanListField('products',   ProductRepositoryImpl,    (cq) => cq.child.CATEGORY_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -169,7 +123,7 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     const step = insertInto(EN_CATEGORY).set(EN_CATEGORY.ID, id);
     if (category.parent?.id != null) step.set(EN_CATEGORY.PARENT_ID, category.parent.id);
     this.setTranslated(step, nameOf(EN_CATEGORY), category.name ?? '', true);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) {
       // a new list counts for the default language too (the rules of localized.ts)
       const own = this.languageColumn(attributeColumnsOf(EN_CATEGORY_ATTRIBUTE));
@@ -204,7 +158,7 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
       this.setTranslated(step, nameOf(EN_CATEGORY), newBean.name ?? '', false);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_CATEGORY.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_CATEGORY.ID.eq(id)))) > 0;
     // the owned lists: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, attributesOf)) {
       await this.#rewriteAttributes(id, newBean.attributes ?? []);
@@ -262,12 +216,12 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     if ((await this.executor.query(statement.sql, statement.params)).rows.length > 0) throw new InvalidRequestException('delete of a Category with products');
     await this.deleteChildrenWhere(EN_CATEGORY_ATTRIBUTE, (t) => t.CATEGORY_ID, keys);
     await this.deleteChildrenWhere(EN_CATEGORY_RELATION, (t) => t.CATEGORY_ID, keys);
-    return this.execute(() => deleteFrom(EN_CATEGORY).where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria)));
+    return this.execute(deleteFrom(EN_CATEGORY).where(CategoryRepositoryImpl.conditions(EN_CATEGORY, criteria)));
   }
 }
 
 /** A relation's columns. */
-function setRelation(step: Insert, t: EnCategoryRelation, relation: CategoryRelation): void {
+function setRelation(step: InsertRow, t: EnCategoryRelation, relation: CategoryRelation): void {
   step.set(t.KIND, relation.kind ?? null).set(t.TARGET_ID, relation.target?.id ?? null);
 }
 

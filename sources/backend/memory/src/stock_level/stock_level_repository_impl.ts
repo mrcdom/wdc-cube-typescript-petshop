@@ -25,53 +25,19 @@ type LevelRow = StoredRow<'stock_levels'>;
 const changed = Repository.changed;
 
 export class StockLevelRepositoryImpl extends MemoryRepositoryBase<StockLevel, StockLevelCriteria, StockLevelKey> implements StockLevelRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<StockLevel, LevelRow> = new MemoryQueryBuilder<StockLevel, LevelRow>()
     .setBeanFactory(() => new StockLevel())
-    .setTable(MemoryScope.source((db) => db.tables.stock_levels))
+    .setTable((ctx) => ctx.ambient.db.tables.stock_levels)
     .setOrdering((criteria) => StockLevelRepositoryImpl.orderingOf(criteria))
     .setProjectionCheck((projection) => StockLevelRepositoryImpl.checkProjection(projection))
-    .addI32(
-      'quantity',
-      (b) => b.quantity,
-      (b, v) => (b.quantity = v),
-      (r) => r.quantity,
-    )
-    .addI32(
-      'minimum',
-      (b) => b.minimum,
-      (b, v) => (b.minimum = v),
-      (r) => r.minimum,
-    )
-    .addStr(
-      'batch',
-      (b) => b.batch,
-      (b, v) => (b.batch = v),
-      (r) => r.batch,
-    )
-    .addStr(
-      'expires',
-      (b) => b.expires,
-      (b, v) => (b.expires = v),
-      (r) => r.expires as string,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'product',
-        (b) => b.product,
-        (b, v) => (b.product = v),
-        ProductRepositoryImpl.QUERY,
-        { parent: (r) => r.productId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.productId),
-      );
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        { parent: (r) => r.unitId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.unitId),
-      );
-    })
+    .addI32('quantity', (r) => r.quantity)
+    .addI32('minimum',  (r) => r.minimum)
+    .addStr('batch',    (r) => r.batch)
+    .addStr('expires',  (r) => r.expires as string)
+    .lazy((qb) => qb
+      .addBeanField('product', ProductRepositoryImpl, { parent: (r) => r.productId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.productId))
+      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.unitId)))
     .lazy((qb) => StockLevelRepositoryImpl.applyConditions(qb))
     .build();
 

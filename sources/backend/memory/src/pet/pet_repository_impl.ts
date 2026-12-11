@@ -29,138 +29,30 @@ const weightRow = (weight: PetWeight) => ({ date: weight.date ?? null, grams: we
 const photoRow = (photo: PetPhoto) => ({ fileId: photo.file?.id ?? null });
 
 export class PetRepositoryImpl extends MemoryRepositoryBase<Pet, PetCriteria, number> implements PetRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Pet, PetRow> = new MemoryQueryBuilder<Pet, PetRow>()
     .setBeanFactory(() => new Pet())
-    .setTable(MemoryScope.source((db) => db.tables.pets))
+    .setTable((ctx) => ctx.ambient.db.tables.pets)
     .setOrdering((criteria) => PetRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => r.name,
-    )
-    .addEnm(
-      'size',
-      (b) => b.size,
-      (b, v) => (b.size = v),
-      (r) => r.size,
-      'M',
-    )
-    .addEnm(
-      'sex',
-      (b) => b.sex,
-      (b, v) => (b.sex = v),
-      (r) => r.sex,
-      'M',
-    )
-    .addStr(
-      'coat',
-      (b) => b.coat,
-      (b, v) => (b.coat = v),
-      (r) => translated(r, 'coat'),
-    )
-    .addDate(
-      'birth',
-      (b) => b.birth,
-      (b, v) => (b.birth = v),
-      (r) => r.birth,
-    )
-    .addBit(
-      'neutered',
-      (b) => b.neutered,
-      (b, v) => (b.neutered = v),
-      (r) => r.neutered,
-    )
-    .addStr(
-      'allergies',
-      (b) => b.allergies,
-      (b, v) => (b.allergies = v),
-      (r) => translated(r, 'allergies'),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'customer',
-        (b) => b.customer,
-        (b, v) => (b.customer = v),
-        CustomerRepositoryImpl.QUERY,
-        { parent: (r) => r.customerId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.customerId),
-      );
-      qb.addBeanField(
-        'species',
-        (b) => b.species,
-        (b, v) => (b.species = v),
-        SpeciesRepositoryImpl.QUERY,
-        { parent: (r) => r.speciesId, child: (r) => r.id },
-        (key) => key.addStr('id', (r) => r.speciesId),
-      );
-      qb.addBeanField(
-        'breed',
-        (b) => b.breed,
-        (b, v) => (b.breed = v),
-        BreedRepositoryImpl.QUERY,
-        { parent: (r) => r.breedId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.breedId),
-      );
-      qb.addBeanField(
-        'mainPhoto',
-        (b) => b.mainPhoto,
-        (b, v) => (b.mainPhoto = v),
-        FileRecordRepositoryImpl.QUERY,
-        { parent: (r) => r.mainPhotoId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.mainPhotoId),
-      );
-      qb.addBeanField(
-        'father',
-        (b) => b.father,
-        (b, v) => (b.father = v),
-        PetRepositoryImpl.QUERY,
-        { parent: (r) => r.fatherId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.fatherId),
-      );
-      qb.addBeanField(
-        'mother',
-        (b) => b.mother,
-        (b, v) => (b.mother = v),
-        PetRepositoryImpl.QUERY,
-        { parent: (r) => r.motherId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.motherId),
-      );
-      qb.addBeanListField(
-        'weights',
-        (b) => b.weights,
-        (b, v) => (b.weights = v),
-        PetWeightMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['petId'] },
-      );
-      qb.addBeanListField(
-        'photos',
-        (b) => b.photos,
-        (b, v) => (b.photos = v),
-        PetPhotoMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['petId'] },
-      );
-      qb.addBeanListField(
-        'vaccines',
-        (b) => b.vaccines,
-        (b, v) => (b.vaccines = v),
-        VaccineRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.petId },
-      );
-      qb.addBeanListField(
-        'medicalNotes',
-        (b) => b.medicalNotes,
-        (b, v) => (b.medicalNotes = v),
-        MedicalNoteRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.petId },
-      );
-    })
+    .addI64('id',        (r) => r.id)
+    .addStr('name',      (r) => r.name)
+    .addEnm('size',      PET_SIZES, (r) => r.size)
+    .addEnm('sex',       PET_SEXES, (r) => r.sex)
+    .addStr('coat',      (r, ctx) => translated(r, 'coat', ctx))
+    .addDate('birth',    (r) => r.birth)
+    .addBit('neutered',  (r) => r.neutered)
+    .addStr('allergies', (r, ctx) => translated(r, 'allergies', ctx))
+    .lazy((qb) => qb
+      .addBeanField    ('customer',     CustomerRepositoryImpl,    { parent: (r) => r.customerId, child: (r) => r.id },  (k) => k.addI64('id', (r) => r.customerId))
+      .addBeanField    ('species',      SpeciesRepositoryImpl,     { parent: (r) => r.speciesId, child: (r) => r.id },   (k) => k.addStr('id', (r) => r.speciesId))
+      .addBeanField    ('breed',        BreedRepositoryImpl,       { parent: (r) => r.breedId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.breedId))
+      .addBeanField    ('mainPhoto',    FileRecordRepositoryImpl,  { parent: (r) => r.mainPhotoId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.mainPhotoId))
+      .addBeanField    ('father',       PetRepositoryImpl,         { parent: (r) => r.fatherId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.fatherId))
+      .addBeanField    ('mother',       PetRepositoryImpl,         { parent: (r) => r.motherId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.motherId))
+      .addBeanListField('weights',      PetWeightMapping,          { parent: (r) => r.id, child: (r) => r['petId'] })
+      .addBeanListField('photos',       PetPhotoMapping,           { parent: (r) => r.id, child: (r) => r['petId'] })
+      .addBeanListField('vaccines',     VaccineRepositoryImpl,     { parent: (r) => r.id, child: (r) => r.petId })
+      .addBeanListField('medicalNotes', MedicalNoteRepositoryImpl, { parent: (r) => r.id, child: (r) => r.petId }))
     .lazy((qb) => PetRepositoryImpl.applyConditions(qb))
     .build();
 

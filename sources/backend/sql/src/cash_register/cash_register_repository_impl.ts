@@ -37,66 +37,22 @@ const movementOf = (m: CashMovement | undefined) => (m ? [m.kind, m.amount, m.at
 const movementsOf = (c: CashRegister) => c.movements?.map(movementOf);
 
 export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, CashRegisterCriteria, number> implements CashRegisterRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<CashRegister, EnCashRegister> = new JsonQueryBuilder<CashRegister, EnCashRegister>()
     .setAlias('cr')
     .setBeanFactory(() => new CashRegister())
     .setTableFactory((alias) => EN_CASH_REGISTER.as(alias))
     .setOrdering((t, criteria) => CashRegisterRepositoryImpl.orderingOf(t, criteria))
     .setProjectionCheck((projection) => CashRegisterRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'date',
-      (b) => b.date,
-      (b, v) => (b.date = v),
-      (t) => isoDate(t.DATE),
-    )
-    .addI32(
-      'opening',
-      (b) => b.opening,
-      (b, v) => (b.opening = v),
-      (t) => t.OPENING,
-    )
-    .addI32(
-      'closing',
-      (b) => b.closing,
-      (b, v) => (b.closing = v),
-      (t) => t.CLOSING,
-    )
-    .addI32(
-      'difference',
-      (b) => b.difference,
-      (b, v) => (b.difference = v),
-      (t) => t.DIFFERENCE,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.UNIT_ID),
-      );
-      qb.addBeanListField(
-        'movements',
-        (b) => b.movements,
-        (b, v) => (b.movements = v),
-        CashMovementMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().CASH_REGISTER_ID.eq(cq.getSuperTable().ID)),
-      );
-      qb.addBeanListField(
-        'sales',
-        (b) => b.sales,
-        (b, v) => (b.sales = v),
-        SaleRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().CASH_ID.eq(cq.getSuperTable().ID), SaleRepositoryImpl.applyConditions(cq)),
-      );
-    })
+    .addI64('id',         (t) => t.ID)
+    .addStr('date',       (t) => isoDate(t.DATE))
+    .addI32('opening',    (t) => t.OPENING)
+    .addI32('closing',    (t) => t.CLOSING)
+    .addI32('difference', (t) => t.DIFFERENCE)
+    .lazy((qb) => qb
+      .addBeanField    ('unit',      UnitRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.UNIT_ID), (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanListField('movements', CashMovementMapping, (cq) => cq.child.CASH_REGISTER_ID.eq(cq.parent.ID))
+      .addBeanListField('sales',     SaleRepositoryImpl,  (cq) => cq.child.CASH_ID.eq(cq.parent.ID)))
     .build();
 
   /**
@@ -166,7 +122,7 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
     if (register.opening != null) step.set(EN_CASH_REGISTER.OPENING, register.opening);
     if (register.closing != null) step.set(EN_CASH_REGISTER.CLOSING, register.closing);
     if (register.difference != null) step.set(EN_CASH_REGISTER.DIFFERENCE, register.difference);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) await this.insertChildren(EN_CASH_MOVEMENT, (t) => t.CASH_REGISTER_ID, register.id, register.movements, this.#setMovement(true));
     return inserted;
   }
@@ -199,7 +155,7 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
       step.set(EN_CASH_REGISTER.DIFFERENCE, newBean.difference ?? null);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_CASH_REGISTER.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_CASH_REGISTER.ID.eq(id)))) > 0;
     // the movements: diffed by position when projected and changed (the notes' other translations are kept)
     if (changed(newBean, oldBean, projection, movementsOf)) {
       await this.#writeMovements(id, newBean.movements ?? [], oldBean?.movements);
@@ -216,7 +172,7 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
     const withSales = await this.countWhere(EN_SALE, (s) => s.CASH_ID.in(keys()));
     if (withSales > 0) throw new InvalidRequestException('delete of CashRegister with sales');
     await this.deleteChildrenWhere(EN_CASH_MOVEMENT, (t) => t.CASH_REGISTER_ID, keys);
-    return this.execute(() => deleteFrom(EN_CASH_REGISTER).where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria)));
+    return this.execute(deleteFrom(EN_CASH_REGISTER).where(CashRegisterRepositoryImpl.conditions(EN_CASH_REGISTER, criteria)));
   }
 
   /**
@@ -236,7 +192,7 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
       if (!old) {
         const step = insertInto(t).set(t.CASH_REGISTER_ID, id).set(t.POS, position);
         this.#setMovement(true)(step, t, item);
-        await this.execute(() => step);
+        await this.execute(step);
         continue;
       }
       if (JSON.stringify(movementOf(item)) === JSON.stringify(movementOf(old))) continue;
@@ -245,13 +201,13 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
         .set(t.AMOUNT, item.amount ?? null)
         .set(t.AT, item.at ?? null);
       if (item.note !== old.note) this.setTranslated(step, noteOf(t), item.note ?? '', false);
-      await this.execute(() => step.where(t.CASH_REGISTER_ID.eq(id).and(t.POS.eq(position))));
+      await this.execute(step.where(t.CASH_REGISTER_ID.eq(id).and(t.POS.eq(position))));
     }
-    if (before.length > items.length) await this.execute(() => deleteFrom(t).where(t.CASH_REGISTER_ID.eq(id).and(t.POS.gt(items.length))));
+    if (before.length > items.length) await this.execute(deleteFrom(t).where(t.CASH_REGISTER_ID.eq(id).and(t.POS.gt(items.length))));
   }
 
   /** A movement's columns (`inserting`: the note also goes to the default column). */
-  #setMovement(inserting: boolean): (step: Insert, t: EnCashMovement, movement: CashMovement) => void {
+  #setMovement(inserting: boolean): (step: InsertRow, t: EnCashMovement, movement: CashMovement) => void {
     return (step, t, movement) => {
       step
         .set(t.KIND, movement.kind ?? null)

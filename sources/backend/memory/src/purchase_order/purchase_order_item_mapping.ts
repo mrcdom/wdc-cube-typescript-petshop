@@ -11,46 +11,17 @@ import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from './purchase_order_repository_impl';
 
 export class PurchaseOrderItemMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<PurchaseOrderItem, ChildRow> = new MemoryQueryBuilder<PurchaseOrderItem, ChildRow>()
     .setBeanFactory(() => new PurchaseOrderItem())
-    .setTable(MemoryScope.source((db) => db.child('purchase_order_items')))
+    .setTable((ctx) => ctx.ambient.db.child('purchase_order_items'))
     .setOrdering(() => PurchaseOrderItemMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .addI32(
-      'quantity',
-      (b) => b.quantity,
-      (b, v) => (b.quantity = v),
-      (r) => r['quantity'] as number,
-    )
-    .addI32(
-      'cost',
-      (b) => b.cost,
-      (b, v) => (b.cost = v),
-      (r) => r['cost'] as number,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'order',
-        (b) => b.order,
-        (b, v) => (b.order = v),
-        PurchaseOrderRepositoryImpl.QUERY,
-        { parent: (r) => r['orderId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['orderId'] as number),
-      );
-      qb.addBeanField(
-        'product',
-        (b) => b.product,
-        (b, v) => (b.product = v),
-        ProductRepositoryImpl.QUERY,
-        { parent: (r) => r['productId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['productId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .addI32('quantity', (r) => r['quantity'] as number)
+    .addI32('cost',     (r) => r['cost'] as number)
+    .lazy((qb) => qb
+      .addBeanField('order',   PurchaseOrderRepositoryImpl, { parent: (r) => r['orderId'], child: (r) => r.id },   (k) => k.addI64('id', (r) => r['orderId'] as number))
+      .addBeanField('product', ProductRepositoryImpl,       { parent: (r) => r['productId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['productId'] as number)))
     .build();
 
   /** The list order. */

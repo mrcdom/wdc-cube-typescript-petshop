@@ -11,39 +11,17 @@ import { EN_PET_WEIGHT, type EnPetWeight } from './en_pet_weight';
 import { PetRepositoryImpl } from './pet_repository_impl';
 
 export class PetWeightMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<PetWeight, EnPetWeight> = new JsonQueryBuilder<PetWeight, EnPetWeight>()
     .setAlias('pw')
     .setBeanFactory(() => new PetWeight())
     .setTableFactory((alias) => EN_PET_WEIGHT.as(alias))
     .setOrdering((t) => PetWeightMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .addStr(
-      'date',
-      (b) => b.date,
-      (b, v) => (b.date = v),
-      (t) => SqlRepositoryBase.isoDate(t.DATE),
-    )
-    .addI32(
-      'grams',
-      (b) => b.grams,
-      (b, v) => (b.grams = v),
-      (t) => t.GRAMS,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PET_ID)),
-        (key) => key.addI64('id', (t) => t.PET_ID),
-      );
-    })
+    .addI32('position', (t) => t.POS)
+    .addStr('date',     (t) => SqlRepositoryBase.isoDate(t.DATE))
+    .addI32('grams',    (t) => t.GRAMS)
+    .lazy((qb) => qb
+      .addBeanField('pet', PetRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.PET_ID), (k) => k.addI64('id', (t) => t.PET_ID)))
     .build();
 
   /** The list order. */

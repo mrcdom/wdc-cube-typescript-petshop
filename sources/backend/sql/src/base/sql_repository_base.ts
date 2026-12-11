@@ -4,58 +4,51 @@
  * The base of the SQL repositories (`XxxRepositoryImpl extends SqlRepositoryBase implements XxxRepository`), what the
  * Java `BaseRepositoryImpl` offers and what TypeScript needs besides:
  *
- * - **The executor and the request's context**: each repository instance belongs to one request (`SqlBackend.open`):
- *   the current transaction's connection (`executor`) and the language and today of the context. The mapping
- *   (`static QUERY`) is shared by every request.
- * - **Running a statement**: `fetchBeans`, `countWhere`, `aggregate` and `execute` build and render the statement inside the
- *   request's `QueryScope` (the language of the translatable columns, the reference day) and run it on the executor.
- *   `slice` filters, orders and cuts a fetch over the key, so only the rows that stay are projected.
- * - **Value helpers**: `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`, and the text of the date
- *   columns (`isoDate`, `isoMinute`) and of the JSON ones (`jsonText`).
- * - **Translatable columns** (`name`, `name_pt`, `name_it`): `translated` is the read expression in the request's
+ * - **The executor and the request's context**: each repository instance belongs to one request
+ *   (`SqlBackend.open`): the current transaction's connection (`executor`) and the language and today of the context.
+ *   The mapping (`static QUERY`) is shared by every request; the request reaches it as the query's ambient values
+ *   (`QueryAmbient`: the language of the translatable columns, the reference day), passed with every query.
+ * - **Running a query**: `fetchWhere` (filtered, ordered and sliced by the library, which cuts the slice over the key
+ *   before projecting), `countWhere`, `execute` (a write).
+ * - **Value helpers**: `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`, and the text of the date columns
+ *   (`isoDate`, `isoMinute`).
+ * - **Translatable columns** (`name`, `name_pt`, `name_it`): `translated` is the read expression in the query's
  *   language (`COALESCE(NULLIF(name_pt, ''), name)`); `setTranslated` writes the language's column (a new record also
  *   the default one: the rules of `localized.ts`).
- * - **Cascade over owned child tables** (phones, weights...): `insertChildren`, `replaceChildren`,
- *   `deleteChildrenWhere`.
+ * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
+ *   `replaceChildren`, `deleteChildrenWhere`.
  * - The framework defaults: `fetchPage` and `insertOrUpdate`.
  */
 import type { Locale, PetshopCriteria, RepoContext } from 'petshop-backend-domain';
-import { InvalidRequestException, ProjectionValues, ReadOnlyRepository, Repository, type Criteria, type Page } from 'wdc-framework-domain';
+import {
+  InvalidRequestException,
+  ProjectionValues,
+  ReadOnlyRepository,
+  Repository,
+  RowCap,
+  type Criteria,
+  type Page,
+  type QueryAmbient,
+} from 'wdc-framework-domain';
 import {
   deleteFrom,
   insertInto,
-  JsonNumber,
-  select,
+  QueryContext,
   sql,
   type Column,
   type Condition,
   type Field,
+  type InsertRow,
   type Insert,
   type JsonQuery,
-  type JsonText,
+  type OrderFunction,
+  type QueryOptions,
   type Select,
-  type SortField,
   type SqlExecutor,
   type Statement,
   type Table,
   type Update,
-  type WhereClause,
 } from 'wdc-framework-sql';
-import { GroupedSelect } from './grouped_select';
-import { QueryScope } from './query_scope';
-
-/** A value parsed by `JSON.parse` as the framework's `JsonText`: each number wrapped as a `JsonNumber` (in place). */
-function jsonText(value: unknown): JsonText {
-  if (typeof value === 'number') return new JsonNumber(String(value));
-  if (value === null || typeof value !== 'object') return value as JsonText;
-  if (Array.isArray(value)) {
-    for (let i = 0; i < value.length; i++) value[i] = jsonText(value[i]);
-    return value as JsonText;
-  }
-  const object = value as Record<string, unknown>;
-  for (const key in object) object[key] = jsonText(object[key]);
-  return object as JsonText;
-}
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -100,86 +93,56 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
 
   // :: Running statements
 
-  /** The scope of this request's statements; `day` overrides today (a criteria's reference day). */
-  protected scope(day?: string): QueryScope {
+  /** The ambient values of this request's queries; `day` overrides today (a criteria's reference day). */
+  protected ambient(day?: string): QueryAmbient {
     return { locale: this.context.locale, day: day ?? this.context.now().slice(0, 10) };
   }
 
-  /** Builds and renders a statement in the request's scope. */
-  protected render(statement: () => Statement, day?: string): { sql: string; params: readonly unknown[] } {
-    return QueryScope.run(this.scope(day), () => statement().toSql());
+  /** The options of a query of this request: its ambient values and the executor. */
+  protected options(day?: string): QueryOptions {
+    return { ambient: this.ambient(day), executor: this.executor };
+  }
+
+  /** A query context with this request's ambient values, for the conditions of a statement built by hand (a write). */
+  protected queryContext(day?: string): QueryContext {
+    return new QueryContext(undefined, this.ambient(day));
   }
 
   /**
-   * The rows of an aggregate (the repositories' documented internal reads: `totalsByProduct`, `totalsByDay`...): the
-   * select list, tables and conditions, grouped and ordered by positions of the list (see `GroupedSelect`).
+   * The beans of a query: the rows the condition selects, in the order, sliced (`offset`, `limit` under the `RowCap`
+   * rules; the library cuts the slice over the key before projecting).
    */
-  protected async aggregate(select: () => Select, groupBy: readonly number[], orderBy: readonly string[]): Promise<Record<string, unknown>[]> {
-    const statement = this.render(() => new GroupedSelect(select(), groupBy, orderBy));
-    const { rows } = await this.executor.query(statement.sql, statement.params);
-    return rows as Record<string, unknown>[];
-  }
-
-  /**
-   * The beans of a query (the JSON of each row read into a bean), built in the request's scope.
-   *
-   * The row's JSON is read with the native `JSON.parse` and its numbers wrapped as `JsonNumber` (`jsonText`), what
-   * `JsonQuery.fromJson` reads: about twice as fast as the framework's `parseJsonText` (four times in the bundled
-   * Nest server), which keeps each number's exact text. The pet shop has no decimal field (`addDec`), the only kind
-   * that needs the text: every number here is an integer or a coordinate, exact in a `number`.
-   */
-  protected async fetchBeans<B, T extends Table>(query: JsonQuery<B, T>, projection: B, where: WhereClause<T>, day?: string): Promise<B[]> {
-    const statement = this.render(() => query.select(projection, where), day);
-    const { rows } = await this.executor.query(statement.sql, statement.params);
-    return rows.map((row) => {
-      const json = Object.values(row)[0];
-      const bean = query.fromJson(jsonText(typeof json === 'string' ? JSON.parse(json) : json));
-      if (bean === null) throw new SyntaxError('JSON parse error: not an object');
-      return bean;
-    });
-  }
-
-  /**
-   * The where, order and slice of a fetch, cut over the key: the rows that stay are chosen by a subquery that only
-   * reads the key (filtered, ordered, `LIMIT`/`OFFSET`), and the projection is computed for them alone.
-   *
-   * Why: with the plain `ORDER BY ... LIMIT ... OFFSET` on the root query, PostgreSQL builds the JSON of every row it
-   * reads, also the ones the offset skips and, when the order is not an index's, every row before sorting (the page
-   * of 1000 pets at offset 2600 took 38 ms; cut over the key, 12 ms). `JsonQueryBuilder` cuts the child collections
-   * this way (`selectOrdered`), not the root query.
-   */
-  protected slice<T extends Table>(
-    t: T,
-    q: Select,
-    key: (t: T) => Column<unknown>,
-    where: (t: T) => Condition,
-    ordering: (t: T) => readonly SortField[],
+  protected async fetchWhere<B, T extends Table>(
+    query: JsonQuery<B, T>,
+    projection: B,
+    condition: (t: T, ctx: QueryContext) => Condition,
+    orderBy: OrderFunction<T>,
     offset: number,
     limit: number,
-  ): void {
-    const k = t.as(`${t.qualifier}_key`);
-    const keys = select(key(k)).from(k).where(where(k)).orderBy(ordering(k)).limit(limit);
-    if (offset > 0) keys.offset(offset);
-    q.where(key(t).in(keys));
-    q.orderBy(ordering(t));
+    day?: string,
+  ): Promise<B[]> {
+    const rows = await query.fetch(projection, (t, q, ctx) => q.where(condition(t, ctx)), {
+      orderBy,
+      offset,
+      limit: RowCap.queryLimit(offset, limit),
+      ...this.options(day),
+    });
+    return RowCap.fetched(limit, rows);
   }
 
-  /** How many rows of the table match (the condition built in the request's scope). */
-  protected async countWhere<T extends Table>(table: T, condition: (t: T) => Condition, day?: string): Promise<number> {
-    const statement = this.render(
-      () =>
-        select(sql`count(*)`.as('count'))
-          .from(table)
-          .where(condition(table)),
-      day,
-    );
-    const { rows } = await this.executor.query(statement.sql, statement.params);
-    return Number(rows[0]?.['count'] ?? 0);
+  /** How many rows of the mapping the condition selects (and the projection's filtered relations, when given). */
+  protected countWhere<B, T extends Table>(
+    query: JsonQuery<B, T>,
+    condition: (t: T, ctx: QueryContext) => Condition,
+    day?: string,
+    projection?: B | null,
+  ): Promise<number> {
+    return query.fetchCount((t, q, ctx) => q.where(condition(t, ctx)), { projection, ...this.options(day) });
   }
 
-  /** Runs a write (built in the request's scope); how many rows it touched. */
-  protected async execute(statement: () => Statement): Promise<number> {
-    const rendered = this.render(statement);
+  /** Runs a write; how many rows it touched. */
+  protected async execute(statement: Statement): Promise<number> {
+    const rendered = statement.toSql();
     const result = await this.executor.query(rendered.sql, rendered.params);
     return result.rowCount ?? result.rows.length;
   }
@@ -219,27 +182,14 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return sql<string>`to_char(${column}, 'YYYY-MM-DD"T"HH24:MI')`;
   }
 
-  /**
-   * A `jsonb` column read as its text (the builder has no JSON field kind: the bean's setter parses it, see
-   * `json`). For values that are not child tables: unit hours, medical note attachments.
-   */
-  static jsonText(column: Field<unknown>): Field<string> {
-    return sql<string>`${column}::text`;
-  }
-
-  /** The value of a `jsonText` field (the JSON parsed). */
-  static json<V>(text: string): V {
-    return JSON.parse(text) as V;
-  }
-
   // :: Translatable columns
 
   /**
-   * A translatable text read in the request's language: the language's column when filled, otherwise the default
-   * one. Compared the same way by the criteria (`CriterionTranslator.translate(translated(...), criterion)`).
+   * A translatable text read in the query's language: the language's column when filled, otherwise the default one.
+   * Compared the same way by the criteria (`CriterionTranslator.translate(translated(...), criterion)`).
    */
-  static translated([base, pt, it]: TranslatedColumns): Field<string> {
-    const { locale } = QueryScope.current();
+  static translated([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string> {
+    const { locale } = ctx.ambient;
     const own = locale === 'pt-BR' ? pt : locale === 'it-IT' ? it : undefined;
     return own ? sql<string>`COALESCE(NULLIF(${own}, ''), ${base})` : base;
   }
@@ -253,31 +203,32 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
    * Writes a translatable text: to the language's column; on insert, also to the default one (so the other languages
    * do not see it empty).
    */
-  protected setTranslated(step: Insert | Update, columns: TranslatedColumns, value: string | null | undefined, inserting: boolean): void {
+  protected setTranslated(step: Insert | Update | InsertRow, columns: TranslatedColumns, value: string | null | undefined, inserting: boolean): void {
     const own = this.languageColumn(columns);
     step.set(own, value ?? null);
-    if (inserting && own !== columns[0]) (step as Insert).set(columns[0], value ?? null);
+    if (inserting && own !== columns[0]) step.set(columns[0], value ?? null);
   }
 
   // :: Cascade over owned child tables
 
   /**
-   * Inserts the rows of an owned list: one per item, with the parent key and the position (from 1); `set` writes the
-   * item's columns.
+   * Inserts the rows of an owned list in one statement: one per item, with the parent key and the position (from 1);
+   * `set` writes the item's columns.
    */
   protected async insertChildren<T extends ChildTable, I>(
     table: T,
     parentColumn: (t: T) => Column<unknown>,
     parentKey: unknown,
     items: readonly I[] | null | undefined,
-    set: (step: Insert, t: T, item: I) => void,
+    set: (row: InsertRow, t: T, item: I) => void,
   ): Promise<void> {
-    let position = 0;
-    for (const item of items ?? []) {
-      const step = insertInto(table).set(parentColumn(table), parentKey).set(table.POS, ++position);
-      set(step, table, item);
-      await this.execute(() => step);
-    }
+    if (!items?.length) return;
+    await this.execute(
+      insertInto(table).values(items, (row, item, i) => {
+        row.set(parentColumn(table), parentKey).set(table.POS, i + 1);
+        set(row, table, item);
+      }),
+    );
   }
 
   /** Rewrites an owned list: deletes the parent's rows and inserts the items again. */
@@ -286,14 +237,14 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     parentColumn: (t: T) => Column<unknown>,
     parentKey: unknown,
     items: readonly I[] | null | undefined,
-    set: (step: Insert, t: T, item: I) => void,
+    set: (row: InsertRow, t: T, item: I) => void,
   ): Promise<void> {
-    await this.execute(() => deleteFrom(table).where(parentColumn(table).eq(parentKey)));
+    await this.execute(deleteFrom(table).where(parentColumn(table).eq(parentKey)));
     await this.insertChildren(table, parentColumn, parentKey, items, set);
   }
 
   /** Deletes the rows of an owned list whose parents match (`parentKeys`: the select of the parents' keys). */
-  protected deleteChildrenWhere<T extends ChildTable>(table: T, parentColumn: (t: T) => Column<unknown>, parentKeys: () => Select): Promise<number> {
-    return this.execute(() => deleteFrom(table).where(parentColumn(table).in(parentKeys())));
+  protected deleteChildrenWhere<T extends ChildTable>(table: T, parentColumn: (t: T) => Column<unknown>, parentKeys: Select): Promise<number> {
+    return this.execute(deleteFrom(table).where(parentColumn(table).in(parentKeys)));
   }
 }

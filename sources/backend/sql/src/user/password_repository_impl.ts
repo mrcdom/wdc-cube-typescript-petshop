@@ -24,27 +24,15 @@ import { UserRepositoryImpl } from './user_repository_impl';
 const changed = Repository.changed;
 
 export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, PasswordCriteria, number> implements PasswordRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Password, EnPassword> = new JsonQueryBuilder<Password, EnPassword>()
     .setAlias('pw')
     .setBeanFactory(() => new Password())
     .setTableFactory((alias) => EN_PASSWORD.as(alias))
     .setOrdering((t, criteria) => PasswordRepositoryImpl.orderingOf(t, criteria))
-    .addStr(
-      'hash',
-      (b) => b.hash,
-      (b, v) => (b.hash = v),
-      (t) => t.HASH,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().ID), UserRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.ID),
-      );
-    })
+    .addStr('hash', (t) => t.HASH)
+    .lazy((qb) => qb
+      .addBeanField('user', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.ID), (k) => k.addI64('id', (t) => t.ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -97,7 +85,7 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
     const id = SqlRepositoryBase.requireKey(password?.user?.id, 'insert of Password');
     const step = insertInto(EN_PASSWORD).set(EN_PASSWORD.ID, id);
     if (password.hash != null) step.set(EN_PASSWORD.HASH, password.hash);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: Password, oldBean?: Password | null, projection?: Password | null): Promise<boolean> {
@@ -108,8 +96,7 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
     }
     if (!changed(newBean, oldBean, projection, (p) => p.hash)) return false;
     return (
-      (await this.execute(() =>
-        update(EN_PASSWORD)
+      (await this.execute(update(EN_PASSWORD)
           .set(EN_PASSWORD.HASH, newBean.hash ?? null)
           .where(EN_PASSWORD.ID.eq(id)),
       )) > 0
@@ -118,7 +105,7 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
 
   async delete(criteria: PasswordCriteria): Promise<number> {
     if (criteria == null || !criteria.userId().isSet()) throw new InvalidRequestException('delete of Password without the key (userId)');
-    return this.execute(() => deleteFrom(EN_PASSWORD).where(PasswordRepositoryImpl.conditions(EN_PASSWORD, criteria)));
+    return this.execute(deleteFrom(EN_PASSWORD).where(PasswordRepositoryImpl.conditions(EN_PASSWORD, criteria)));
   }
 }
 

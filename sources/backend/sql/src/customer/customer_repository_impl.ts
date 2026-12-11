@@ -21,7 +21,6 @@ import {
   type JsonQuery,
   type SortField,
 } from 'wdc-framework-sql';
-import { QueryScope } from '../base/query_scope';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -36,114 +35,34 @@ const { isoMinute } = SqlRepositoryBase;
 /** The phones as values (what `update` compares to decide whether to rewrite them). */
 const phonesOf = (c: Customer) => c.phones?.map((p) => p.phone);
 
+/** The situations (the first is the projection's sentinel). */
+const SITUATIONS = ['active', 'inactive', 'debtor'] as const;
+
 export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, CustomerCriteria, number> implements CustomerRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Customer, EnCustomer> = new JsonQueryBuilder<Customer, EnCustomer>()
     .setAlias('c')
     .setBeanFactory(() => new Customer())
     .setTableFactory((alias) => EN_CUSTOMER.as(alias))
     .setOrdering((t, criteria) => CustomerRepositoryImpl.orderingOf(t, criteria))
     .setProjectionCheck((projection) => CustomerRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => t.NAME,
-    )
-    .addStr(
-      'cpf',
-      (b) => b.cpf,
-      (b, v) => (b.cpf = v),
-      (t) => t.CPF,
-    )
-    .addStr(
-      'email',
-      (b) => b.email,
-      (b, v) => (b.email = v),
-      (t) => t.EMAIL,
-    )
-    .addStr(
-      'cep',
-      (b) => b.cep,
-      (b, v) => (b.cep = v),
-      (t) => t.CEP,
-    )
-    .addStr(
-      'address',
-      (b) => b.address,
-      (b, v) => (b.address = v),
-      (t) => t.ADDRESS,
-    )
-    .addBit(
-      'marketing',
-      (b) => b.marketing,
-      (b, v) => (b.marketing = v),
-      (t) => t.MARKETING,
-    )
-    .addI32(
-      'balance',
-      (b) => b.balance,
-      (b, v) => (b.balance = v),
-      (t) => t.BALANCE,
-    )
-    .addStr(
-      'createdAt',
-      (b) => b.createdAt,
-      (b, v) => (b.createdAt = v),
-      (t) => isoMinute(t.CREATED_AT),
-    )
-    // derived, read-only: the pet count and the situation on the reference day (the request's scope)
-    .addI32(
-      'petCount',
-      (b) => b.petCount,
-      (b, v) => (b.petCount = v),
-      (t) => petCountExpr(t),
-    )
-    .addEnm(
-      'situation',
-      (b) => b.situation,
-      (b, v) => (b.situation = v),
-      'active',
-      (text) => (text === 'active' || text === 'inactive' || text === 'debtor' ? text : null),
-      (t) => situationExpr(t, QueryScope.current().day),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.UNIT_ID),
-      );
-      qb.addBeanField(
-        'referredBy',
-        (b) => b.referredBy,
-        (b, v) => (b.referredBy = v),
-        CustomerRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REFERRED_BY), CustomerRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.REFERRED_BY),
-      );
-      qb.addBeanListField(
-        'phones',
-        (b) => b.phones,
-        (b, v) => (b.phones = v),
-        CustomerPhoneMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().CUSTOMER_ID.eq(cq.getSuperTable().ID)),
-      );
-      qb.addBeanListField(
-        'pets',
-        (b) => b.pets,
-        (b, v) => (b.pets = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().CUSTOMER_ID.eq(cq.getSuperTable().ID), PetRepositoryImpl.applyConditions(cq)),
-      );
-    })
+    .addI64('id',        (t) => t.ID)
+    .addStr('name',      (t) => t.NAME)
+    .addStr('cpf',       (t) => t.CPF)
+    .addStr('email',     (t) => t.EMAIL)
+    .addStr('cep',       (t) => t.CEP)
+    .addStr('address',   (t) => t.ADDRESS)
+    .addBit('marketing', (t) => t.MARKETING)
+    .addI32('balance',   (t) => t.BALANCE)
+    .addStr('createdAt', (t) => isoMinute(t.CREATED_AT))
+    // derived, read-only: the pet count, and the situation on the reference day (the query's ambient)
+    .addI32('petCount',  (t) => petCountExpr(t))
+    .addEnm('situation', CUSTOMER_SITUATION_VALUES, (t, ctx) => situationExpr(t, ctx.ambient.day))
+    .lazy((qb) => qb
+      .addBeanField    ('unit',       UnitRepositoryImpl,     (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField    ('referredBy', CustomerRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.REFERRED_BY), (k) => k.addI64('id', (t) => t.REFERRED_BY))
+      .addBeanListField('phones',     CustomerPhoneMapping,   (cq) => cq.child.CUSTOMER_ID.eq(cq.parent.ID))
+      .addBeanListField('pets',       PetRepositoryImpl,      (cq) => cq.child.CUSTOMER_ID.eq(cq.parent.ID)))
     .build();
 
   /**
@@ -179,7 +98,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
   // :: Conditions (also for the mappings that filter a collection of customers)
 
   static applyConditions(cq: JsonChildQueryBuilder<unknown, EnCustomer>): Condition {
-    return cq.criteria instanceof CustomerCriteria ? CustomerRepositoryImpl.conditions(cq.getChildTable(), cq.criteria) : noCondition();
+    return cq.criteria instanceof CustomerCriteria ? CustomerRepositoryImpl.conditions(cq.child, cq.criteria) : noCondition();
   }
 
   static conditions(t: EnCustomer, criteria: CustomerCriteria | null | undefined): Condition {
@@ -197,28 +116,19 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
   }
 
   count(criteria: CustomerCriteria): Promise<number> {
-    return this.countWhere(EN_CUSTOMER, (t) => CustomerRepositoryImpl.conditions(t, criteria), criteria?.situationDay);
+    return this.countWhere(CustomerRepositoryImpl.QUERY, (t) => CustomerRepositoryImpl.conditions(t, criteria), criteria?.situationDay);
   }
 
-  async fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
-    const queryLimit = RowCap.queryLimit(offset, limit);
-    const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
-    const rows = await this.fetchBeans(
+  fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
+    return this.fetchWhere(
       CustomerRepositoryImpl.QUERY,
-      projection,
-      (t, q) =>
-        this.slice(
-          t,
-          q,
-          (x) => x.ID,
-          (x) => CustomerRepositoryImpl.conditions(x, criteria),
-          (x) => CustomerRepositoryImpl.orderingOf(x, criteria),
-          offset,
-          queryLimit,
-        ),
+      SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection()),
+      (t) => CustomerRepositoryImpl.conditions(t, criteria),
+      (t) => CustomerRepositoryImpl.orderingOf(t, criteria),
+      offset,
+      limit,
       criteria?.situationDay,
     );
-    return RowCap.fetched(limit, rows);
   }
 
   async insert(customer: Customer): Promise<boolean> {
@@ -234,7 +144,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     if (customer.balance != null) step.set(EN_CUSTOMER.BALANCE, customer.balance);
     if (customer.createdAt != null) step.set(EN_CUSTOMER.CREATED_AT, customer.createdAt);
     if (customer.unit?.id != null) step.set(EN_CUSTOMER.UNIT_ID, customer.unit.id);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) await this.insertChildren(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, customer.id, customer.phones, setPhone);
     return inserted;
   }
@@ -287,7 +197,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
       step.set(EN_CUSTOMER.UNIT_ID, newBean.unit?.id ?? null);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_CUSTOMER.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_CUSTOMER.ID.eq(id)))) > 0;
     // the phones: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, phonesOf)) {
       await this.replaceChildren(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, id, newBean.phones, setPhone);
@@ -303,14 +213,14 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     await this.deleteChildrenWhere(
       EN_CUSTOMER_PHONE,
       (t) => t.CUSTOMER_ID,
-      () => select(EN_CUSTOMER.ID).from(EN_CUSTOMER).where(where()),
+      select(EN_CUSTOMER.ID).from(EN_CUSTOMER).where(where()),
     );
-    return this.execute(() => deleteFrom(EN_CUSTOMER).where(where()));
+    return this.execute(deleteFrom(EN_CUSTOMER).where(where()));
   }
 }
 
 /** A phone's columns. */
-function setPhone(step: Insert, t: EnCustomerPhone, phone: CustomerPhone): void {
+function setPhone(step: InsertRow, t: EnCustomerPhone, phone: CustomerPhone): void {
   step.set(t.PHONE, phone.phone ?? null);
 }
 

@@ -25,65 +25,21 @@ const changed = Repository.changed;
 const { json, jsonText } = SqlRepositoryBase;
 
 export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, number> implements UnitRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Unit, EnUnit> = new JsonQueryBuilder<Unit, EnUnit>()
     .setAlias('u')
     .setBeanFactory(() => new Unit())
     .setTableFactory((alias) => EN_UNIT.as(alias))
     .setOrdering((t, criteria) => UnitRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => t.NAME,
-    )
-    .addStr(
-      'city',
-      (b) => b.city,
-      (b, v) => (b.city = v),
-      (t) => t.CITY,
-    )
-    .addStr(
-      'state',
-      (b) => b.state,
-      (b, v) => (b.state = v),
-      (t) => t.STATE,
-    )
-    .addF64(
-      'lat',
-      (b) => b.lat,
-      (b, v) => (b.lat = v),
-      (t) => t.LAT,
-    )
-    .addF64(
-      'long',
-      (b) => b.long,
-      (b, v) => (b.long = v),
-      (t) => t.LONG,
-    )
-    .addStr(
-      'hours',
-      (b) => (b.hours == null ? undefined : '[]'),
-      (b, v) => (b.hours = json(v)),
-      (t) => jsonText(t.HOURS),
-    )
-    .addStr(
-      'holidays',
-      (b) => (b.holidays == null ? undefined : '[]'),
-      (b, v) => (b.holidays = json(v)),
-      (t) => jsonText(t.HOLIDAYS),
-    )
-    .addI32(
-      'monthlyGoal',
-      (b) => b.monthlyGoal,
-      (b, v) => (b.monthlyGoal = v),
-      (t) => t.MONTHLY_GOAL,
-    )
+    .addI64('id',          (t) => t.ID)
+    .addStr('name',        (t) => t.NAME)
+    .addStr('city',        (t) => t.CITY)
+    .addStr('state',       (t) => t.STATE)
+    .addF64('lat',         (t) => t.LAT)
+    .addF64('long',        (t) => t.LONG)
+    .addStr('hours',       (b) => (b.hours == null ? undefined : '[]'), (b, v) => (b.hours = json(v)), (t) => jsonText(t.HOURS))
+    .addStr('holidays',    (b) => (b.holidays == null ? undefined : '[]'), (b, v) => (b.holidays = json(v)), (t) => jsonText(t.HOLIDAYS))
+    .addI32('monthlyGoal', (t) => t.MONTHLY_GOAL)
     .build();
 
   /** No ordering provisioned: by key. */
@@ -143,7 +99,7 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     step.set(EN_UNIT.HOURS, JSON.stringify(unit.hours ?? []));
     step.set(EN_UNIT.HOLIDAYS, JSON.stringify(unit.holidays ?? []));
     if (unit.monthlyGoal != null) step.set(EN_UNIT.MONTHLY_GOAL, unit.monthlyGoal);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: Unit, oldBean?: Unit | null, projection?: Unit | null): Promise<boolean> {
@@ -187,12 +143,12 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_UNIT.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_UNIT.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: UnitCriteria): Promise<number> {
     if (criteria == null || !criteria.unitId().isSet()) throw new InvalidRequestException('delete of Unit without the key (unitId)');
-    return this.execute(() => deleteFrom(EN_UNIT).where(UnitRepositoryImpl.conditions(EN_UNIT, criteria)));
+    return this.execute(deleteFrom(EN_UNIT).where(UnitRepositoryImpl.conditions(EN_UNIT, criteria)));
   }
 }
 

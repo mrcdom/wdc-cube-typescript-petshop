@@ -16,55 +16,19 @@ import { VisitRepositoryImpl } from './visit_repository_impl';
 export const eventNoteOf = (t: EnVisitEvent): TranslatedColumns => [t.NOTE, t.NOTE_PT, t.NOTE_IT];
 
 export class VisitEventMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<VisitEvent, EnVisitEvent> = new JsonQueryBuilder<VisitEvent, EnVisitEvent>()
     .setAlias('ve')
     .setBeanFactory(() => new VisitEvent())
     .setTableFactory((alias) => EN_VISIT_EVENT.as(alias))
     .setOrdering((t) => VisitEventMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .addStr(
-      'at',
-      (b) => b.at,
-      (b, v) => (b.at = v),
-      (t) => SqlRepositoryBase.isoMinute(t.AT),
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      'scheduled',
-      visitStatusOf,
-      (t) => t.STATUS,
-    )
-    .addStr(
-      'note',
-      (b) => b.note,
-      (b, v) => (b.note = v),
-      (t) => SqlRepositoryBase.translated(eventNoteOf(t)),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'visit',
-        (b) => b.visit,
-        (b, v) => (b.visit = v),
-        VisitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().VISIT_ID)),
-        (key) => key.addI64('id', (t) => t.VISIT_ID),
-      );
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().USER_ID), UserRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.USER_ID),
-      );
-    })
+    .addI32('position', (t) => t.POS)
+    .addStr('at',       (t) => SqlRepositoryBase.isoMinute(t.AT))
+    .addEnm('status',   VISIT_STATUS_VALUES, (t) => t.STATUS)
+    .addStr('note',     (t, ctx) => SqlRepositoryBase.translated(eventNoteOf(t), ctx))
+    .lazy((qb) => qb
+      .addBeanField('visit', VisitRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.VISIT_ID), (k) => k.addI64('id', (t) => t.VISIT_ID))
+      .addBeanField('user',  UserRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.USER_ID),  (k) => k.addI64('id', (t) => t.USER_ID)))
     .build();
 
   /** The list order. */

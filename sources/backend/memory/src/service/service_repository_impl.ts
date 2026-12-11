@@ -15,47 +15,17 @@ const changed = Repository.changed;
 const { translated } = MemoryRepositoryBase;
 
 export class ServiceRepositoryImpl extends MemoryRepositoryBase<Service, ServiceCriteria, number> implements ServiceRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Service, ServiceRow> = new MemoryQueryBuilder<Service, ServiceRow>()
     .setBeanFactory(() => new Service())
-    .setTable(MemoryScope.source((db) => db.tables.services))
+    .setTable((ctx) => ctx.ambient.db.tables.services)
     .setOrdering((criteria) => ServiceRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'category',
-      (b) => b.category,
-      (b, v) => (b.category = v),
-      (r) => r.category,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => translated(r, 'name'),
-    )
-    .addI32(
-      'minutes',
-      (b) => b.minutes,
-      (b, v) => (b.minutes = v),
-      (r) => r.minutes,
-    )
-    .addField(
-      'prices',
-      (b) => b.prices,
-      (b, v) => (b.prices = v),
-      (r) => r.prices,
-      { S: 0, M: 0, L: 0, XL: 0 },
-    )
-    .addStr(
-      'color',
-      (b) => b.color,
-      (b, v) => (b.color = v),
-      (r) => r.color,
-    )
+    .addI64('id',       (r) => r.id)
+    .addStr('category', (r) => r.category)
+    .addStr('name',     (r, ctx) => translated(r, 'name', ctx))
+    .addI32('minutes',  (r) => r.minutes)
+    .addJson('prices',  (r) => r.prices, /*TODO-FIELD { S: 0, M: 0, L: 0, XL: 0 }*/)
+    .addStr('color',    (r) => r.color)
     .lazy((qb) => ServiceRepositoryImpl.applyConditions(qb))
     .build();
 

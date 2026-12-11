@@ -12,34 +12,15 @@ import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
 import { CampaignRepositoryImpl } from './campaign_repository_impl';
 
 export class CampaignRecipientMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<CampaignRecipient, ChildRow> = new MemoryQueryBuilder<CampaignRecipient, ChildRow>()
     .setBeanFactory(() => new CampaignRecipient())
-    .setTable(MemoryScope.source((db) => db.child('campaign_recipients')))
+    .setTable((ctx) => ctx.ambient.db.child('campaign_recipients'))
     .setOrdering(() => CampaignRecipientMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'campaign',
-        (b) => b.campaign,
-        (b, v) => (b.campaign = v),
-        CampaignRepositoryImpl.QUERY,
-        { parent: (r) => r['campaignId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['campaignId'] as number),
-      );
-      qb.addBeanField(
-        'customer',
-        (b) => b.customer,
-        (b, v) => (b.customer = v),
-        CustomerRepositoryImpl.QUERY,
-        { parent: (r) => r['customerId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['customerId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .lazy((qb) => qb
+      .addBeanField('campaign', CampaignRepositoryImpl, { parent: (r) => r['campaignId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['campaignId'] as number))
+      .addBeanField('customer', CustomerRepositoryImpl, { parent: (r) => r['customerId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['customerId'] as number)))
     .build();
 
   /** The list order. */

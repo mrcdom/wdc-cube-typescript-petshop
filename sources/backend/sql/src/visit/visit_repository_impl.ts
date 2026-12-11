@@ -54,83 +54,23 @@ const eventsOf = (v: Visit) => v.events?.map(eventValue);
 const eventValue = (e: VisitEvent) => [e.at, e.status, e.user?.id, e.note];
 
 export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria, number> implements VisitRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Visit, EnVisit> = new JsonQueryBuilder<Visit, EnVisit>()
     .setAlias('v')
     .setBeanFactory(() => new Visit())
     .setTableFactory((alias) => EN_VISIT.as(alias))
     .setOrdering((t, criteria) => VisitRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'start',
-      (b) => b.start,
-      (b, v) => (b.start = v),
-      (t) => isoMinute(t.START),
-    )
-    .addStr(
-      'end',
-      (b) => b.end,
-      (b, v) => (b.end = v),
-      (t) => isoMinute(t.END),
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      'scheduled',
-      visitStatusOf,
-      (t) => t.STATUS,
-    )
-    .addStr(
-      'notes',
-      (b) => b.notes,
-      (b, v) => (b.notes = v),
-      (t) => translated(notesOf(t)),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.UNIT_ID),
-      );
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PET_ID), PetRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.PET_ID),
-      );
-      qb.addBeanField(
-        'professional',
-        (b) => b.professional,
-        (b, v) => (b.professional = v),
-        UserRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PROFESSIONAL_ID), UserRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.PROFESSIONAL_ID),
-      );
-      qb.addBeanListField(
-        'services',
-        (b) => b.services,
-        (b, v) => (b.services = v),
-        VisitServiceMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().VISIT_ID.eq(cq.getSuperTable().ID), VisitServiceMapping.applyConditions(cq)),
-      );
-      qb.addBeanListField(
-        'events',
-        (b) => b.events,
-        (b, v) => (b.events = v),
-        VisitEventMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().VISIT_ID.eq(cq.getSuperTable().ID)),
-      );
-    })
+    .addI64('id',     (t) => t.ID)
+    .addStr('start',  (t) => isoMinute(t.START))
+    .addStr('end',    (t) => isoMinute(t.END))
+    .addEnm('status', VISIT_STATUS_VALUES, (t) => t.STATUS)
+    .addStr('notes',  (t, ctx) => translated(notesOf(t), ctx))
+    .lazy((qb) => qb
+      .addBeanField    ('unit',         UnitRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),         (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField    ('pet',          PetRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.PET_ID),          (k) => k.addI64('id', (t) => t.PET_ID))
+      .addBeanField    ('professional', UserRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.PROFESSIONAL_ID), (k) => k.addI64('id', (t) => t.PROFESSIONAL_ID))
+      .addBeanListField('services',     VisitServiceMapping, (cq) => cq.child.VISIT_ID.eq(cq.parent.ID))
+      .addBeanListField('events',       VisitEventMapping,   (cq) => cq.child.VISIT_ID.eq(cq.parent.ID)))
     .build();
 
   /** By key; `BY_START`: by start, then by professional. */
@@ -257,7 +197,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     if (visit.end != null) step.set(EN_VISIT.END, visit.end);
     if (visit.status != null) step.set(EN_VISIT.STATUS, visit.status);
     this.setTranslated(step, notesOf(EN_VISIT), visit.notes ?? '', true);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) {
       await this.insertChildren(EN_VISIT_SERVICE, (t) => t.VISIT_ID, visit.id, visit.services, setService);
       await this.insertChildren(
@@ -307,7 +247,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       this.setTranslated(step, notesOf(EN_VISIT), newBean.notes ?? '', false);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_VISIT.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_VISIT.ID.eq(id)))) > 0;
     // the owned lists: the services rewritten when projected and changed; the events compared by position
     if (changed(newBean, oldBean, projection, servicesOf)) {
       await this.replaceChildren(EN_VISIT_SERVICE, (t) => t.VISIT_ID, id, newBean.services, setService);
@@ -326,7 +266,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     const keys = () => select(EN_VISIT.ID).from(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria));
     await this.deleteChildrenWhere(EN_VISIT_SERVICE, (t) => t.VISIT_ID, keys);
     await this.deleteChildrenWhere(EN_VISIT_EVENT, (t) => t.VISIT_ID, keys);
-    return this.execute(() => deleteFrom(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria)));
+    return this.execute(deleteFrom(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria)));
   }
 
   // :: The timeline
@@ -353,24 +293,24 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       const event = events[i];
       const old = before[i];
       if (event === undefined) {
-        await this.execute(() => deleteFrom(t).where(t.VISIT_ID.eq(id), t.POS.eq(position)));
+        await this.execute(deleteFrom(t).where(t.VISIT_ID.eq(id), t.POS.eq(position)));
       } else if (old === undefined) {
         const step = insertInto(t).set(t.VISIT_ID, id).set(t.POS, position);
         this.setEvent(step, t, event);
-        await this.execute(() => step);
+        await this.execute(step);
       } else if (JSON.stringify(eventValue(event)) !== JSON.stringify(eventValue(old))) {
         const step = update(t)
           .set(t.AT, event.at ?? null)
           .set(t.STATUS, event.status ?? null)
           .set(t.USER_ID, event.user?.id ?? null);
         if (event.note !== old.note) this.setTranslated(step, eventNoteOf(t), event.note ?? '', false);
-        await this.execute(() => step.where(t.VISIT_ID.eq(id), t.POS.eq(position)));
+        await this.execute(step.where(t.VISIT_ID.eq(id), t.POS.eq(position)));
       }
     }
   }
 
   /** An event's columns (a note in the three languages, `noteTexts`, goes to the three columns). */
-  private setEvent(step: Insert, t: EnVisitEvent, event: VisitEvent): void {
+  private setEvent(step: InsertRow, t: EnVisitEvent, event: VisitEvent): void {
     step
       .set(t.AT, event.at ?? null)
       .set(t.STATUS, event.status ?? null)
@@ -381,7 +321,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
 }
 
 /** A service line's columns. */
-function setService(step: Insert, t: EnVisitService, item: VisitService): void {
+function setService(step: InsertRow, t: EnVisitService, item: VisitService): void {
   step.set(t.SERVICE_ID, item.service?.id ?? null);
 }
 

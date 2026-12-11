@@ -26,51 +26,19 @@ const changed = Repository.changed;
 const { isoMinute } = SqlRepositoryBase;
 
 export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, FileRecordCriteria, number> implements FileRecordRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<FileRecord, EnFileRecord> = new JsonQueryBuilder<FileRecord, EnFileRecord>()
     .setAlias('f')
     .setBeanFactory(() => new FileRecord())
     .setTableFactory((alias) => EN_FILE_RECORD.as(alias))
     .setOrdering((t, criteria) => FileRecordRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => t.NAME,
-    )
-    .addStr(
-      'type',
-      (b) => b.type,
-      (b, v) => (b.type = v),
-      (t) => t.TYPE,
-    )
-    .addI32(
-      'size',
-      (b) => b.size,
-      (b, v) => (b.size = v),
-      (t) => t.SIZE,
-    )
-    .addStr(
-      'createdAt',
-      (b) => b.createdAt,
-      (b, v) => (b.createdAt = v),
-      (t) => isoMinute(t.CREATED_AT),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().USER_ID), UserRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.USER_ID),
-      );
-    })
+    .addI64('id',        (t) => t.ID)
+    .addStr('name',      (t) => t.NAME)
+    .addStr('type',      (t) => t.TYPE)
+    .addI32('size',      (t) => t.SIZE)
+    .addStr('createdAt', (t) => isoMinute(t.CREATED_AT))
+    .lazy((qb) => qb
+      .addBeanField('user', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.USER_ID), (k) => k.addI64('id', (t) => t.USER_ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -127,7 +95,7 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
     if (file.size != null) step.set(EN_FILE_RECORD.SIZE, file.size);
     if (file.createdAt != null) step.set(EN_FILE_RECORD.CREATED_AT, file.createdAt);
     if (file.user?.id != null) step.set(EN_FILE_RECORD.USER_ID, file.user.id);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: FileRecord, oldBean?: FileRecord | null, projection?: FileRecord | null): Promise<boolean> {
@@ -159,12 +127,12 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_FILE_RECORD.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_FILE_RECORD.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: FileRecordCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of FileRecord without any criterion');
-    return this.execute(() => deleteFrom(EN_FILE_RECORD).where(FileRecordRepositoryImpl.conditions(EN_FILE_RECORD, criteria)));
+    return this.execute(deleteFrom(EN_FILE_RECORD).where(FileRecordRepositoryImpl.conditions(EN_FILE_RECORD, criteria)));
   }
 }
 

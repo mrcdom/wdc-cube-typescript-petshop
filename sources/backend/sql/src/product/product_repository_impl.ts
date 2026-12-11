@@ -34,90 +34,25 @@ const nameOf = (t: EnProduct): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_I
 const lineOf = (t: EnProduct): TranslatedColumns => [t.LINE, t.LINE_PT, t.LINE_IT];
 
 export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCriteria, number> implements ProductRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Product, EnProduct> = new JsonQueryBuilder<Product, EnProduct>()
     .setAlias('pr')
     .setBeanFactory(() => new Product())
     .setTableFactory((alias) => EN_PRODUCT.as(alias))
     .setOrdering((t, criteria) => ProductRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'sku',
-      (b) => b.sku,
-      (b, v) => (b.sku = v),
-      (t) => t.SKU,
-    )
-    .addStr(
-      'ean',
-      (b) => b.ean,
-      (b, v) => (b.ean = v),
-      (t) => t.EAN,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => translated(nameOf(t)),
-    )
-    .addStr(
-      'line',
-      (b) => b.line,
-      (b, v) => (b.line = v),
-      (t) => translated(lineOf(t)),
-    )
-    .addStr(
-      'tags',
-      (b) => (b.tags == null ? undefined : '[]'),
-      (b, v) => (b.tags = json(v)),
-      (t) => jsonText(t.TAGS),
-    )
-    .addI32(
-      'price',
-      (b) => b.price,
-      (b, v) => (b.price = v),
-      (t) => t.PRICE,
-    )
-    .addI32(
-      'cost',
-      (b) => b.cost,
-      (b, v) => (b.cost = v),
-      (t) => t.COST,
-    )
-    .addBit(
-      'active',
-      (b) => b.active,
-      (b, v) => (b.active = v),
-      (t) => t.ACTIVE,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'category',
-        (b) => b.category,
-        (b, v) => (b.category = v),
-        CategoryRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().CATEGORY_ID), CategoryRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.CATEGORY_ID),
-      );
-      qb.addBeanField(
-        'supplier',
-        (b) => b.supplier,
-        (b, v) => (b.supplier = v),
-        SupplierRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SUPPLIER_ID), SupplierRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.SUPPLIER_ID),
-      );
-      qb.addBeanListField(
-        'stockLevels',
-        (b) => b.stockLevels,
-        (b, v) => (b.stockLevels = v),
-        StockLevelRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().PRODUCT_ID.eq(cq.getSuperTable().ID), StockLevelRepositoryImpl.applyConditions(cq)),
-      );
-    })
+    .addI64('id',     (t) => t.ID)
+    .addStr('sku',    (t) => t.SKU)
+    .addStr('ean',    (t) => t.EAN)
+    .addStr('name',   (t, ctx) => translated(nameOf(t), ctx))
+    .addStr('line',   (t, ctx) => translated(lineOf(t), ctx))
+    .addStr('tags',   (b) => (b.tags == null ? undefined : '[]'), (b, v) => (b.tags = json(v)), (t) => jsonText(t.TAGS))
+    .addI32('price',  (t) => t.PRICE)
+    .addI32('cost',   (t) => t.COST)
+    .addBit('active', (t) => t.ACTIVE)
+    .lazy((qb) => qb
+      .addBeanField    ('category',    CategoryRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID))
+      .addBeanField    ('supplier',    SupplierRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
+      .addBeanListField('stockLevels', StockLevelRepositoryImpl, (cq) => cq.child.PRODUCT_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -180,7 +115,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     step.set(EN_PRODUCT.COST, product.cost ?? 0);
     if (product.supplier?.id != null) step.set(EN_PRODUCT.SUPPLIER_ID, product.supplier.id);
     step.set(EN_PRODUCT.ACTIVE, product.active ?? true);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: Product, oldBean?: Product | null, projection?: Product | null): Promise<boolean> {
@@ -231,7 +166,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
       step.set(EN_PRODUCT.ACTIVE, newBean.active ?? true);
       hasChanges = true;
     }
-    return hasChanges && (await this.execute(() => step.where(EN_PRODUCT.ID.eq(id)))) > 0;
+    return hasChanges && (await this.execute(step.where(EN_PRODUCT.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: ProductCriteria): Promise<number> {
@@ -242,7 +177,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     const statement = this.render(() => selectOne().from(EN_STOCK_LEVEL).where(EN_STOCK_LEVEL.PRODUCT_ID.in(keys())).limit(1));
     if ((await this.executor.query(statement.sql, statement.params)).rows.length > 0)
       throw new InvalidRequestException('delete of a Product with stock levels');
-    return this.execute(() => deleteFrom(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria)));
+    return this.execute(deleteFrom(EN_PRODUCT).where(ProductRepositoryImpl.conditions(EN_PRODUCT, criteria)));
   }
 }
 

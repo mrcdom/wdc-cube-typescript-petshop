@@ -15,26 +15,14 @@ type PasswordRow = StoredRow<'passwords'>;
 const changed = Repository.changed;
 
 export class PasswordRepositoryImpl extends MemoryRepositoryBase<Password, PasswordCriteria, number> implements PasswordRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Password, PasswordRow> = new MemoryQueryBuilder<Password, PasswordRow>()
     .setBeanFactory(() => new Password())
-    .setTable(MemoryScope.source((db) => db.tables.passwords))
+    .setTable((ctx) => ctx.ambient.db.tables.passwords)
     .setOrdering(() => PasswordRepositoryImpl.orderingOf())
-    .addStr(
-      'hash',
-      (b) => b.hash,
-      (b, v) => (b.hash = v),
-      (r) => r.hash,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.id),
-      );
-    })
+    .addStr('hash', (r) => r.hash)
+    .lazy((qb) => qb
+      .addBeanField('user', UserRepositoryImpl, { parent: (r) => r.id, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.id)))
     .lazy((qb) => PasswordRepositoryImpl.applyConditions(qb))
     .build();
 

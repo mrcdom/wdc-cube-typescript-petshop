@@ -60,92 +60,25 @@ function itemCountExpr(t: EnSale): Field<number> {
 }
 
 export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, number> implements SaleRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Sale, EnSale> = new JsonQueryBuilder<Sale, EnSale>()
     .setAlias('s')
     .setBeanFactory(() => new Sale())
     .setTableFactory((alias) => EN_SALE.as(alias))
     .setOrdering((t, criteria) => SaleRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      'draft',
-      statusOf,
-      (t) => t.STATUS,
-    )
-    .addI32(
-      'total',
-      (b) => b.total,
-      (b, v) => (b.total = v),
-      (t) => t.TOTAL,
-    )
-    .addStr(
-      'at',
-      (b) => b.at,
-      (b, v) => (b.at = v),
-      (t) => isoMinute(t.AT),
-    )
+    .addI64('id',        (t) => t.ID)
+    .addEnm('status',    SALE_STATUSES, (t) => t.STATUS)
+    .addI32('total',     (t) => t.TOTAL)
+    .addStr('at',        (t) => isoMinute(t.AT))
     // derived, read-only: the sum of the items' quantities
-    .addI32(
-      'itemCount',
-      (b) => b.itemCount,
-      (b, v) => (b.itemCount = v),
-      (t) => itemCountExpr(t),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.UNIT_ID),
-      );
-      qb.addBeanField(
-        'cashRegister',
-        (b) => b.cashRegister,
-        (b, v) => (b.cashRegister = v),
-        CashRegisterRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().CASH_ID), CashRegisterRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.CASH_ID),
-      );
-      qb.addBeanField(
-        'seller',
-        (b) => b.seller,
-        (b, v) => (b.seller = v),
-        UserRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SELLER_ID), UserRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.SELLER_ID),
-      );
-      qb.addBeanField(
-        'customer',
-        (b) => b.customer,
-        (b, v) => (b.customer = v),
-        CustomerRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().CUSTOMER_ID), CustomerRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.CUSTOMER_ID),
-      );
-      qb.addBeanListField(
-        'items',
-        (b) => b.items,
-        (b, v) => (b.items = v),
-        SaleItemMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().SALE_ID.eq(cq.getSuperTable().ID)),
-      );
-      qb.addBeanListField(
-        'payments',
-        (b) => b.payments,
-        (b, v) => (b.payments = v),
-        SalePaymentMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().SALE_ID.eq(cq.getSuperTable().ID)),
-      );
-    })
+    .addI32('itemCount', (t) => itemCountExpr(t))
+    .lazy((qb) => qb
+      .addBeanField    ('unit',         UnitRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanField    ('cashRegister', CashRegisterRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CASH_ID),     (k) => k.addI64('id', (t) => t.CASH_ID))
+      .addBeanField    ('seller',       UserRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.SELLER_ID),   (k) => k.addI64('id', (t) => t.SELLER_ID))
+      .addBeanField    ('customer',     CustomerRepositoryImpl,     (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), (k) => k.addI64('id', (t) => t.CUSTOMER_ID))
+      .addBeanListField('items',        SaleItemMapping,            (cq) => cq.child.SALE_ID.eq(cq.parent.ID))
+      .addBeanListField('payments',     SalePaymentMapping,         (cq) => cq.child.SALE_ID.eq(cq.parent.ID)))
     .build();
 
   /** The provisioned ordering (`SaleOrderBy`), with the key as tie-breaker; none: by key. */
@@ -279,7 +212,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     if (sale.status != null) step.set(EN_SALE.STATUS, sale.status);
     if (sale.total != null) step.set(EN_SALE.TOTAL, sale.total);
     if (sale.at != null) step.set(EN_SALE.AT, sale.at);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) {
       await this.insertChildren(EN_SALE_ITEM, (t) => t.SALE_ID, sale.id, sale.items, setItem);
       await this.insertChildren(EN_SALE_PAYMENT, (t) => t.SALE_ID, sale.id, sale.payments, setPayment);
@@ -323,7 +256,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
       step.set(EN_SALE.AT, newBean.at ?? null);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_SALE.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_SALE.ID.eq(id)))) > 0;
     // the owned lists: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, itemsOf)) {
       await this.replaceChildren(EN_SALE_ITEM, (t) => t.SALE_ID, id, newBean.items, setItem);
@@ -342,12 +275,12 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     const keys = () => select(EN_SALE.ID).from(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria));
     await this.deleteChildrenWhere(EN_SALE_ITEM, (t) => t.SALE_ID, keys);
     await this.deleteChildrenWhere(EN_SALE_PAYMENT, (t) => t.SALE_ID, keys);
-    return this.execute(() => deleteFrom(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria)));
+    return this.execute(deleteFrom(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria)));
   }
 }
 
 /** An item's columns. */
-function setItem(step: Insert, t: EnSaleItem, item: SaleItem): void {
+function setItem(step: InsertRow, t: EnSaleItem, item: SaleItem): void {
   step
     .set(t.KIND, item.kind ?? null)
     .set(t.REF_ID, item.refId ?? null)
@@ -357,7 +290,7 @@ function setItem(step: Insert, t: EnSaleItem, item: SaleItem): void {
 }
 
 /** A payment's columns. */
-function setPayment(step: Insert, t: EnSalePayment, payment: SalePayment): void {
+function setPayment(step: InsertRow, t: EnSalePayment, payment: SalePayment): void {
   step
     .set(t.METHOD, payment.method ?? null)
     .set(t.AMOUNT, payment.amount ?? null)

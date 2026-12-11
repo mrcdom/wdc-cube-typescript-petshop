@@ -19,56 +19,20 @@ const unitIdsOf = (u: User) => u.units?.map((x) => x.unit?.id);
 const unitRow = (unit: UserUnit) => ({ unitId: MemoryRepositoryBase.requireKey(unit.unit?.id, 'unit of a User') });
 
 export class UserRepositoryImpl extends MemoryRepositoryBase<User, UserCriteria, number> implements UserRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<User, UserRow> = new MemoryQueryBuilder<User, UserRow>()
     .setBeanFactory(() => new User())
-    .setTable(MemoryScope.source((db) => db.tables.users))
+    .setTable((ctx) => ctx.ambient.db.tables.users)
     .setOrdering(() => UserRepositoryImpl.orderingOf())
     .setProjectionCheck((projection) => UserRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => r.name,
-    )
-    .addStr(
-      'login',
-      (b) => b.login,
-      (b, v) => (b.login = v),
-      (r) => r.login,
-    )
-    .addStr(
-      'profile',
-      (b) => b.profile,
-      (b, v) => (b.profile = v as NonNullable<User['profile']>),
-      (r) => r.profile,
-    )
-    .addStr(
-      'initials',
-      (b) => b.initials,
-      (b, v) => (b.initials = v),
-      (r) => r.initials,
-    )
-    .addI32(
-      'hue',
-      (b) => b.hue,
-      (b, v) => (b.hue = v),
-      (r) => r.hue,
-    )
-    .lazy((qb) => {
-      qb.addBeanListField(
-        'units',
-        (b) => b.units,
-        (b, v) => (b.units = v),
-        UserUnitMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['userId'] },
-      );
-    })
+    .addI64('id',       (r) => r.id)
+    .addStr('name',     (r) => r.name)
+    .addStr('login',    (r) => r.login)
+    .addStr('profile',  (b) => b.profile, (b, v) => (b.profile = v as NonNullable<User['profile']>), (r) => r.profile)
+    .addStr('initials', (r) => r.initials)
+    .addI32('hue',      (r) => r.hue)
+    .lazy((qb) => qb
+      .addBeanListField('units', UserUnitMapping, { parent: (r) => r.id, child: (r) => r['userId'] }))
     .lazy((qb) => UserRepositoryImpl.applyConditions(qb))
     .build();
 

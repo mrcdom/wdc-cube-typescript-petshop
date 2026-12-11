@@ -27,67 +27,21 @@ const relationRow = (relation: CategoryRelation) => ({ kind: relation.kind ?? nu
 const productsOf = MemoryScope.source((db) => db.tables.products).index!((r) => r.categoryId);
 
 export class CategoryRepositoryImpl extends MemoryRepositoryBase<Category, CategoryCriteria, number> implements CategoryRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Category, CategoryRow> = new MemoryQueryBuilder<Category, CategoryRow>()
     .setBeanFactory(() => new Category())
-    .setTable(MemoryScope.source((db) => db.tables.categories))
+    .setTable((ctx) => ctx.ambient.db.tables.categories)
     .setOrdering((criteria) => CategoryRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => translated(r, 'name'),
-    )
+    .addI64('id',           (r) => r.id)
+    .addStr('name',         (r, ctx) => translated(r, 'name', ctx))
     // derived, read-only: the category's own products (not its descendants')
-    .addI32(
-      'productCount',
-      (b) => b.productCount,
-      (b, v) => (b.productCount = v),
-      (r) => productsOf.get(r.id).length,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'parent',
-        (b) => b.parent,
-        (b, v) => (b.parent = v),
-        CategoryRepositoryImpl.QUERY,
-        { parent: (r) => r.parentId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.parentId),
-      );
-      qb.addBeanListField(
-        'attributes',
-        (b) => b.attributes,
-        (b, v) => (b.attributes = v),
-        CategoryAttributeMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['categoryId'] },
-      );
-      qb.addBeanListField(
-        'relations',
-        (b) => b.relations,
-        (b, v) => (b.relations = v),
-        CategoryRelationMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['categoryId'] },
-      );
-      qb.addBeanListField(
-        'children',
-        (b) => b.children,
-        (b, v) => (b.children = v),
-        CategoryRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.parentId },
-      );
-      qb.addBeanListField(
-        'products',
-        (b) => b.products,
-        (b, v) => (b.products = v),
-        ProductRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.categoryId },
-      );
-    })
+    .addI32('productCount', (r) => productsOf.get(r.id).length)
+    .lazy((qb) => qb
+      .addBeanField    ('parent',     CategoryRepositoryImpl,   { parent: (r) => r.parentId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.parentId))
+      .addBeanListField('attributes', CategoryAttributeMapping, { parent: (r) => r.id, child: (r) => r['categoryId'] })
+      .addBeanListField('relations',  CategoryRelationMapping,  { parent: (r) => r.id, child: (r) => r['categoryId'] })
+      .addBeanListField('children',   CategoryRepositoryImpl,   { parent: (r) => r.id, child: (r) => r.parentId })
+      .addBeanListField('products',   ProductRepositoryImpl,    { parent: (r) => r.id, child: (r) => r.categoryId }))
     .lazy((qb) => CategoryRepositoryImpl.applyConditions(qb))
     .build();
 

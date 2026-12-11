@@ -16,33 +16,16 @@ import { CategoryRepositoryImpl } from './category_repository_impl';
 import { EN_CATEGORY_ATTRIBUTE, type EnCategoryAttribute } from './en_category_attribute';
 
 export class CategoryAttributeMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<CategoryAttribute, EnCategoryAttribute> = new JsonQueryBuilder<CategoryAttribute, EnCategoryAttribute>()
     .setAlias('cat')
     .setBeanFactory(() => new CategoryAttribute())
     .setTableFactory((alias) => EN_CATEGORY_ATTRIBUTE.as(alias))
     .setOrdering((t) => CategoryAttributeMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => CategoryAttributeMapping.nameOf(t),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'category',
-        (b) => b.category,
-        (b, v) => (b.category = v),
-        CategoryRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().CATEGORY_ID)),
-        (key) => key.addI64('id', (t) => t.CATEGORY_ID),
-      );
-    })
+    .addI32('position', (t) => t.POS)
+    .addStr('name',     (t) => CategoryAttributeMapping.nameOf(t))
+    .lazy((qb) => qb
+      .addBeanField('category', CategoryRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID)))
     .build();
 
   /** The list order. */

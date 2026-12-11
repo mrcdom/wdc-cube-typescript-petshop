@@ -27,32 +27,16 @@ const { translated } = SqlRepositoryBase;
 const nameOf = (t: EnSpecies): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 
 export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCriteria, string> implements SpeciesRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Species, EnSpecies> = new JsonQueryBuilder<Species, EnSpecies>()
     .setAlias('sp')
     .setBeanFactory(() => new Species())
     .setTableFactory((alias) => EN_SPECIES.as(alias))
     .setOrdering((t, criteria) => SpeciesRepositoryImpl.orderingOf(t, criteria))
-    .addStr(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => translated(nameOf(t)),
-    )
-    .lazy((qb) => {
-      qb.addBeanListField(
-        'breeds',
-        (b) => b.breeds,
-        (b, v) => (b.breeds = v),
-        BreedRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().SPECIES_ID.eq(cq.getSuperTable().ID), BreedRepositoryImpl.applyConditions(cq)),
-      );
-    })
+    .addStr('id',   (t) => t.ID)
+    .addStr('name', (t, ctx) => translated(nameOf(t), ctx))
+    .lazy((qb) => qb
+      .addBeanListField('breeds', BreedRepositoryImpl, (cq) => cq.child.SPECIES_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: the insertion order (`pos`). */
@@ -105,7 +89,7 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     const id = SqlRepositoryBase.requireKey(species.id, 'insert of Species');
     const step = insertInto(EN_SPECIES).set(EN_SPECIES.ID, id);
     this.setTranslated(step, nameOf(EN_SPECIES), species.name, true);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: Species, oldBean?: Species | null, projection?: Species | null): Promise<boolean> {
@@ -117,12 +101,12 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     if (!changed(newBean, oldBean, projection, (s) => s.name)) return false;
     const step = update(EN_SPECIES);
     this.setTranslated(step, nameOf(EN_SPECIES), newBean.name, false);
-    return (await this.execute(() => step.where(EN_SPECIES.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_SPECIES.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: SpeciesCriteria): Promise<number> {
     if (criteria == null || !criteria.speciesId().isSet()) throw new InvalidRequestException('delete of Species without the key (speciesId)');
-    return this.execute(() => deleteFrom(EN_SPECIES).where(SpeciesRepositoryImpl.conditions(EN_SPECIES, criteria)));
+    return this.execute(deleteFrom(EN_SPECIES).where(SpeciesRepositoryImpl.conditions(EN_SPECIES, criteria)));
   }
 }
 

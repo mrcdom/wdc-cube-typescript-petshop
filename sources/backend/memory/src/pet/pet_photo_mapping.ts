@@ -11,34 +11,15 @@ import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_
 import { PetRepositoryImpl } from './pet_repository_impl';
 
 export class PetPhotoMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<PetPhoto, ChildRow> = new MemoryQueryBuilder<PetPhoto, ChildRow>()
     .setBeanFactory(() => new PetPhoto())
-    .setTable(MemoryScope.source((db) => db.child('pet_photos')))
+    .setTable((ctx) => ctx.ambient.db.child('pet_photos'))
     .setOrdering(() => PetPhotoMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        { parent: (r) => r['petId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['petId'] as number),
-      );
-      qb.addBeanField(
-        'file',
-        (b) => b.file,
-        (b, v) => (b.file = v),
-        FileRecordRepositoryImpl.QUERY,
-        { parent: (r) => r['fileId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['fileId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .lazy((qb) => qb
+      .addBeanField('pet',  PetRepositoryImpl,        { parent: (r) => r['petId'], child: (r) => r.id },  (k) => k.addI64('id', (r) => r['petId'] as number))
+      .addBeanField('file', FileRecordRepositoryImpl, { parent: (r) => r['fileId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['fileId'] as number)))
     .build();
 
   /** The list order. */

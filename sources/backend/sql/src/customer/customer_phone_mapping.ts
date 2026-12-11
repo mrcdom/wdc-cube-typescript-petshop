@@ -10,33 +10,16 @@ import { CustomerRepositoryImpl } from './customer_repository_impl';
 import { EN_CUSTOMER_PHONE, type EnCustomerPhone } from './en_customer_phone';
 
 export class CustomerPhoneMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<CustomerPhone, EnCustomerPhone> = new JsonQueryBuilder<CustomerPhone, EnCustomerPhone>()
     .setAlias('cph')
     .setBeanFactory(() => new CustomerPhone())
     .setTableFactory((alias) => EN_CUSTOMER_PHONE.as(alias))
     .setOrdering((t) => CustomerPhoneMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .addStr(
-      'phone',
-      (b) => b.phone,
-      (b, v) => (b.phone = v),
-      (t) => t.PHONE,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'customer',
-        (b) => b.customer,
-        (b, v) => (b.customer = v),
-        CustomerRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().CUSTOMER_ID)),
-        (key) => key.addI64('id', (t) => t.CUSTOMER_ID),
-      );
-    })
+    .addI32('position', (t) => t.POS)
+    .addStr('phone',    (t) => t.PHONE)
+    .lazy((qb) => qb
+      .addBeanField('customer', CustomerRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID), (k) => k.addI64('id', (t) => t.CUSTOMER_ID)))
     .build();
 
   /** The list order. */

@@ -13,53 +13,18 @@ import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { VisitRepositoryImpl } from './visit_repository_impl';
 
 export class VisitEventMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<VisitEvent, ChildRow> = new MemoryQueryBuilder<VisitEvent, ChildRow>()
     .setBeanFactory(() => new VisitEvent())
-    .setTable(MemoryScope.source((db) => db.child('visit_events')))
+    .setTable((ctx) => ctx.ambient.db.child('visit_events'))
     .setOrdering(() => VisitEventMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .addStr(
-      'at',
-      (b) => b.at,
-      (b, v) => (b.at = v),
-      (r) => r['at'] as string,
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      (r) => r['status'] as VisitStatus,
-      'scheduled',
-    )
-    .addStr(
-      'note',
-      (b) => b.note,
-      (b, v) => (b.note = v),
-      (r) => MemoryRepositoryBase.translated(r, 'note'),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'visit',
-        (b) => b.visit,
-        (b, v) => (b.visit = v),
-        VisitRepositoryImpl.QUERY,
-        { parent: (r) => r['visitId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['visitId'] as number),
-      );
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        { parent: (r) => r['userId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['userId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .addStr('at',       (r) => r['at'] as string)
+    .addEnm('status',   VISIT_STATUS_VALUES, (r) => r['status'] as VisitStatus)
+    .addStr('note',     (r, ctx) => MemoryRepositoryBase.translated(r, 'note', ctx))
+    .lazy((qb) => qb
+      .addBeanField('visit', VisitRepositoryImpl, { parent: (r) => r['visitId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['visitId'] as number))
+      .addBeanField('user',  UserRepositoryImpl,  { parent: (r) => r['userId'], child: (r) => r.id },  (k) => k.addI64('id', (r) => r['userId'] as number)))
     .build();
 
   /** The list order. */

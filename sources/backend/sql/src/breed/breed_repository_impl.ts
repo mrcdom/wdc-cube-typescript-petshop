@@ -28,45 +28,18 @@ const groupOf = (t: EnBreed): TranslatedColumns => [t.GROUP, t.GROUP_PT, t.GROUP
 const nameOf = (t: EnBreed): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 
 export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria, number> implements BreedRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Breed, EnBreed> = new JsonQueryBuilder<Breed, EnBreed>()
     .setAlias('br')
     .setBeanFactory(() => new Breed())
     .setTableFactory((alias) => EN_BREED.as(alias))
     .setOrdering((t, criteria) => BreedRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'group',
-      (b) => b.group,
-      (b, v) => (b.group = v),
-      (t) => translated(groupOf(t)),
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => translated(nameOf(t)),
-    )
-    .addStr(
-      'size',
-      (b) => b.size,
-      (b, v) => (b.size = v),
-      (t) => t.SIZE,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'species',
-        (b) => b.species,
-        (b, v) => (b.species = v),
-        SpeciesRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SPECIES_ID), SpeciesRepositoryImpl.applyConditions(cq)),
-        (key) => key.addStr('id', (t) => t.SPECIES_ID),
-      );
-    })
+    .addI64('id',    (t) => t.ID)
+    .addStr('group', (t, ctx) => translated(groupOf(t), ctx))
+    .addStr('name',  (t, ctx) => translated(nameOf(t), ctx))
+    .addStr('size',  (t) => t.SIZE)
+    .lazy((qb) => qb
+      .addBeanField('species', SpeciesRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.SPECIES_ID), (k) => k.addStr('id', (t) => t.SPECIES_ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -122,7 +95,7 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
     this.setTranslated(step, groupOf(EN_BREED), breed.group, true);
     this.setTranslated(step, nameOf(EN_BREED), breed.name, true);
     if (breed.size != null) step.set(EN_BREED.SIZE, breed.size);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: Breed, oldBean?: Breed | null, projection?: Breed | null): Promise<boolean> {
@@ -150,12 +123,12 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_BREED.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_BREED.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: BreedCriteria): Promise<number> {
     if (criteria == null || !criteria.breedId().isSet()) throw new InvalidRequestException('delete of Breed without the key (breedId)');
-    return this.execute(() => deleteFrom(EN_BREED).where(BreedRepositoryImpl.conditions(EN_BREED, criteria)));
+    return this.execute(deleteFrom(EN_BREED).where(BreedRepositoryImpl.conditions(EN_BREED, criteria)));
   }
 }
 

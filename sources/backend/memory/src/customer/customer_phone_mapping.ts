@@ -10,32 +10,15 @@ import { MemoryScope } from '../base/memory_scope';
 import { CustomerRepositoryImpl } from './customer_repository_impl';
 
 export class CustomerPhoneMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<CustomerPhone, ChildRow> = new MemoryQueryBuilder<CustomerPhone, ChildRow>()
     .setBeanFactory(() => new CustomerPhone())
-    .setTable(MemoryScope.source((db) => db.child('customer_phones')))
+    .setTable((ctx) => ctx.ambient.db.child('customer_phones'))
     .setOrdering(() => CustomerPhoneMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .addStr(
-      'phone',
-      (b) => b.phone,
-      (b, v) => (b.phone = v),
-      (r) => r['phone'] as string,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'customer',
-        (b) => b.customer,
-        (b, v) => (b.customer = v),
-        CustomerRepositoryImpl.QUERY,
-        { parent: (r) => r['customerId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['customerId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .addStr('phone',    (r) => r['phone'] as string)
+    .lazy((qb) => qb
+      .addBeanField('customer', CustomerRepositoryImpl, { parent: (r) => r['customerId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['customerId'] as number)))
     .build();
 
   /** The list order. */

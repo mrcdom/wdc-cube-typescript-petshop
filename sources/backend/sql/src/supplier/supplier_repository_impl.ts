@@ -34,72 +34,24 @@ const changed = Repository.changed;
 const contactsOf = (s: Supplier) => s.contacts?.map((c) => [c.name, c.phone, c.email]);
 
 export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, SupplierCriteria, number> implements SupplierRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Supplier, EnSupplier> = new JsonQueryBuilder<Supplier, EnSupplier>()
     .setAlias('sp')
     .setBeanFactory(() => new Supplier())
     .setTableFactory((alias) => EN_SUPPLIER.as(alias))
     .setOrdering((t, criteria) => SupplierRepositoryImpl.orderingOf(t, criteria))
     .setProjectionCheck((projection) => SupplierRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => t.NAME,
-    )
-    .addStr(
-      'cnpj',
-      (b) => b.cnpj,
-      (b, v) => (b.cnpj = v),
-      (t) => t.CNPJ,
-    )
-    .addI32(
-      'leadDays',
-      (b) => b.leadDays,
-      (b, v) => (b.leadDays = v),
-      (t) => t.LEAD_DAYS,
-    )
+    .addI64('id',             (t) => t.ID)
+    .addStr('name',           (t) => t.NAME)
+    .addStr('cnpj',           (t) => t.CNPJ)
+    .addI32('leadDays',       (t) => t.LEAD_DAYS)
     // derived, read-only: the product count and the open (not received) order count
-    .addI32(
-      'productCount',
-      (b) => b.productCount,
-      (b, v) => (b.productCount = v),
-      (t) => productCountExpr(t),
-    )
-    .addI32(
-      'openOrderCount',
-      (b) => b.openOrderCount,
-      (b, v) => (b.openOrderCount = v),
-      (t) => openOrderCountExpr(t),
-    )
-    .lazy((qb) => {
-      qb.addBeanListField(
-        'contacts',
-        (b) => b.contacts,
-        (b, v) => (b.contacts = v),
-        SupplierContactMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID)),
-      );
-      qb.addBeanListField(
-        'products',
-        (b) => b.products,
-        (b, v) => (b.products = v),
-        ProductRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID), ProductRepositoryImpl.applyConditions(cq)),
-      );
-      qb.addBeanListField(
-        'orders',
-        (b) => b.orders,
-        (b, v) => (b.orders = v),
-        PurchaseOrderRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().SUPPLIER_ID.eq(cq.getSuperTable().ID), PurchaseOrderRepositoryImpl.applyConditions(cq)),
-      );
-    })
+    .addI32('productCount',   (t) => productCountExpr(t))
+    .addI32('openOrderCount', (t) => openOrderCountExpr(t))
+    .lazy((qb) => qb
+      .addBeanListField('contacts', SupplierContactMapping,      (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID))
+      .addBeanListField('products', ProductRepositoryImpl,       (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID))
+      .addBeanListField('orders',   PurchaseOrderRepositoryImpl, (cq) => cq.child.SUPPLIER_ID.eq(cq.parent.ID)))
     .build();
 
   /**
@@ -169,7 +121,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     if (supplier.name != null) step.set(EN_SUPPLIER.NAME, supplier.name);
     if (supplier.cnpj != null) step.set(EN_SUPPLIER.CNPJ, supplier.cnpj);
     if (supplier.leadDays != null) step.set(EN_SUPPLIER.LEAD_DAYS, supplier.leadDays);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) await this.insertChildren(EN_SUPPLIER_CONTACT, (t) => t.SUPPLIER_ID, supplier.id, supplier.contacts, setContact);
     return inserted;
   }
@@ -194,7 +146,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
       step.set(EN_SUPPLIER.LEAD_DAYS, newBean.leadDays ?? null);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_SUPPLIER.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_SUPPLIER.ID.eq(id)))) > 0;
     // the contacts: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, contactsOf)) {
       await this.replaceChildren(EN_SUPPLIER_CONTACT, (t) => t.SUPPLIER_ID, id, newBean.contacts, setContact);
@@ -210,14 +162,14 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     await this.deleteChildrenWhere(
       EN_SUPPLIER_CONTACT,
       (t) => t.SUPPLIER_ID,
-      () => select(EN_SUPPLIER.ID).from(EN_SUPPLIER).where(where()),
+      select(EN_SUPPLIER.ID).from(EN_SUPPLIER).where(where()),
     );
-    return this.execute(() => deleteFrom(EN_SUPPLIER).where(where()));
+    return this.execute(deleteFrom(EN_SUPPLIER).where(where()));
   }
 }
 
 /** A contact's columns. */
-function setContact(step: Insert, t: EnSupplierContact, contact: SupplierContact): void {
+function setContact(step: InsertRow, t: EnSupplierContact, contact: SupplierContact): void {
   step
     .set(t.NAME, contact.name ?? '')
     .set(t.PHONE, contact.phone ?? '')

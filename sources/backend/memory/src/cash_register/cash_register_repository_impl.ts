@@ -29,65 +29,21 @@ const movementOf = (m: CashMovement | undefined) => (m ? [m.kind, m.amount, m.at
 const movementsOf = (c: CashRegister) => c.movements?.map(movementOf);
 
 export class CashRegisterRepositoryImpl extends MemoryRepositoryBase<CashRegister, CashRegisterCriteria, number> implements CashRegisterRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<CashRegister, CashRegisterRow> = new MemoryQueryBuilder<CashRegister, CashRegisterRow>()
     .setBeanFactory(() => new CashRegister())
-    .setTable(MemoryScope.source((db) => db.tables.cash_registers))
+    .setTable((ctx) => ctx.ambient.db.tables.cash_registers)
     .setOrdering((criteria) => CashRegisterRepositoryImpl.orderingOf(criteria))
     .setProjectionCheck((projection) => CashRegisterRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'date',
-      (b) => b.date,
-      (b, v) => (b.date = v),
-      (r) => r.date,
-    )
-    .addI32(
-      'opening',
-      (b) => b.opening,
-      (b, v) => (b.opening = v),
-      (r) => r.opening,
-    )
-    .addI32(
-      'closing',
-      (b) => b.closing,
-      (b, v) => (b.closing = v),
-      (r) => r.closing,
-    )
-    .addI32(
-      'difference',
-      (b) => b.difference,
-      (b, v) => (b.difference = v),
-      (r) => r.difference,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        { parent: (r) => r.unitId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.unitId),
-      );
-      qb.addBeanListField(
-        'movements',
-        (b) => b.movements,
-        (b, v) => (b.movements = v),
-        CashMovementMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['cashRegisterId'] },
-      );
-      qb.addBeanListField(
-        'sales',
-        (b) => b.sales,
-        (b, v) => (b.sales = v),
-        SaleRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.cashId },
-      );
-    })
+    .addI64('id',         (r) => r.id)
+    .addStr('date',       (r) => r.date)
+    .addI32('opening',    (r) => r.opening)
+    .addI32('closing',    (r) => r.closing)
+    .addI32('difference', (r) => r.difference)
+    .lazy((qb) => qb
+      .addBeanField    ('unit',      UnitRepositoryImpl,  { parent: (r) => r.unitId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanListField('movements', CashMovementMapping, { parent: (r) => r.id, child: (r) => r['cashRegisterId'] })
+      .addBeanListField('sales',     SaleRepositoryImpl,  { parent: (r) => r.id, child: (r) => r.cashId }))
     .lazy((qb) => CashRegisterRepositoryImpl.applyConditions(qb))
     .build();
 

@@ -16,47 +16,18 @@ const METHODS: readonly PaymentMethod[] = ['cash', 'pix', 'debit', 'credit', 'on
 const methodOf = (text: string) => METHODS.find((m) => m === text) ?? null;
 
 export class SalePaymentMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<SalePayment, EnSalePayment> = new JsonQueryBuilder<SalePayment, EnSalePayment>()
     .setAlias('sp')
     .setBeanFactory(() => new SalePayment())
     .setTableFactory((alias) => EN_SALE_PAYMENT.as(alias))
     .setOrdering((t) => SalePaymentMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .addEnm<PaymentMethod>(
-      'method',
-      (b) => b.method,
-      (b, v) => (b.method = v),
-      'cash',
-      methodOf,
-      (t) => t.METHOD,
-    )
-    .addI32(
-      'amount',
-      (b) => b.amount,
-      (b, v) => (b.amount = v),
-      (t) => t.AMOUNT,
-    )
-    .addI32(
-      'installments',
-      (b) => b.installments,
-      (b, v) => (b.installments = v),
-      (t) => t.INSTALLMENTS,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'sale',
-        (b) => b.sale,
-        (b, v) => (b.sale = v),
-        SaleRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SALE_ID)),
-        (key) => key.addI64('id', (t) => t.SALE_ID),
-      );
-    })
+    .addI32('position',     (t) => t.POS)
+    .addEnm('method',       PAYMENT_METHOD_VALUES, (t) => t.METHOD)
+    .addI32('amount',       (t) => t.AMOUNT)
+    .addI32('installments', (t) => t.INSTALLMENTS)
+    .lazy((qb) => qb
+      .addBeanField('sale', SaleRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.SALE_ID), (k) => k.addI64('id', (t) => t.SALE_ID)))
     .build();
 
   /** The list order. */

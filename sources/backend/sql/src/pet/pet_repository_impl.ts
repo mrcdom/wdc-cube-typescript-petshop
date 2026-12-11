@@ -47,141 +47,31 @@ const sizeOf = (text: string) => SIZES.find((s) => s === text) ?? null;
 const sexOf = (text: string) => (text === 'M' || text === 'F' ? text : null);
 
 export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, number> implements PetRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Pet, EnPet> = new JsonQueryBuilder<Pet, EnPet>()
     .setAlias('p')
     .setBeanFactory(() => new Pet())
     .setTableFactory((alias) => EN_PET.as(alias))
     .setOrdering((t, criteria) => PetRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => t.NAME,
-    )
-    .addEnm(
-      'size',
-      (b) => b.size,
-      (b, v) => (b.size = v),
-      'M',
-      sizeOf,
-      (t) => t.SIZE,
-    )
-    .addEnm(
-      'sex',
-      (b) => b.sex,
-      (b, v) => (b.sex = v),
-      'M',
-      sexOf,
-      (t) => t.SEX,
-    )
-    .addStr(
-      'coat',
-      (b) => b.coat,
-      (b, v) => (b.coat = v),
-      (t) => translated(coatOf(t)),
-    )
-    .addStr(
-      'birth',
-      (b) => b.birth,
-      (b, v) => (b.birth = v),
-      (t) => isoDate(t.BIRTH),
-    )
-    .addBit(
-      'neutered',
-      (b) => b.neutered,
-      (b, v) => (b.neutered = v),
-      (t) => t.NEUTERED,
-    )
-    .addStr(
-      'allergies',
-      (b) => b.allergies,
-      (b, v) => (b.allergies = v),
-      (t) => translated(allergiesOf(t)),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'customer',
-        (b) => b.customer,
-        (b, v) => (b.customer = v),
-        CustomerRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().CUSTOMER_ID), CustomerRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.CUSTOMER_ID),
-      );
-      qb.addBeanField(
-        'species',
-        (b) => b.species,
-        (b, v) => (b.species = v),
-        SpeciesRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SPECIES_ID), SpeciesRepositoryImpl.applyConditions(cq)),
-        (key) => key.addStr('id', (t) => t.SPECIES_ID),
-      );
-      qb.addBeanField(
-        'breed',
-        (b) => b.breed,
-        (b, v) => (b.breed = v),
-        BreedRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().BREED_ID), BreedRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.BREED_ID),
-      );
-      qb.addBeanField(
-        'mainPhoto',
-        (b) => b.mainPhoto,
-        (b, v) => (b.mainPhoto = v),
-        FileRecordRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().MAIN_PHOTO_ID), FileRecordRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.MAIN_PHOTO_ID),
-      );
-      qb.addBeanField(
-        'father',
-        (b) => b.father,
-        (b, v) => (b.father = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().FATHER_ID), PetRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.FATHER_ID),
-      );
-      qb.addBeanField(
-        'mother',
-        (b) => b.mother,
-        (b, v) => (b.mother = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().MOTHER_ID), PetRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.MOTHER_ID),
-      );
-      qb.addBeanListField(
-        'weights',
-        (b) => b.weights,
-        (b, v) => (b.weights = v),
-        PetWeightMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().PET_ID.eq(cq.getSuperTable().ID)),
-      );
-      qb.addBeanListField(
-        'photos',
-        (b) => b.photos,
-        (b, v) => (b.photos = v),
-        PetPhotoMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().PET_ID.eq(cq.getSuperTable().ID)),
-      );
-      qb.addBeanListField(
-        'vaccines',
-        (b) => b.vaccines,
-        (b, v) => (b.vaccines = v),
-        VaccineRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().PET_ID.eq(cq.getSuperTable().ID), VaccineRepositoryImpl.applyConditions(cq)),
-      );
-      qb.addBeanListField(
-        'medicalNotes',
-        (b) => b.medicalNotes,
-        (b, v) => (b.medicalNotes = v),
-        MedicalNoteRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().PET_ID.eq(cq.getSuperTable().ID), MedicalNoteRepositoryImpl.applyConditions(cq)),
-      );
-    })
+    .addI64('id',        (t) => t.ID)
+    .addStr('name',      (t) => t.NAME)
+    .addEnm('size',      PET_SIZES, (t) => t.SIZE)
+    .addEnm('sex',       PET_SEXES, (t) => t.SEX)
+    .addStr('coat',      (t, ctx) => translated(coatOf(t), ctx))
+    .addStr('birth',     (t) => isoDate(t.BIRTH))
+    .addBit('neutered',  (t) => t.NEUTERED)
+    .addStr('allergies', (t, ctx) => translated(allergiesOf(t), ctx))
+    .lazy((qb) => qb
+      .addBeanField    ('customer',     CustomerRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.CUSTOMER_ID),   (k) => k.addI64('id', (t) => t.CUSTOMER_ID))
+      .addBeanField    ('species',      SpeciesRepositoryImpl,     (cq) => cq.child.ID.eq(cq.parent.SPECIES_ID),    (k) => k.addStr('id', (t) => t.SPECIES_ID))
+      .addBeanField    ('breed',        BreedRepositoryImpl,       (cq) => cq.child.ID.eq(cq.parent.BREED_ID),      (k) => k.addI64('id', (t) => t.BREED_ID))
+      .addBeanField    ('mainPhoto',    FileRecordRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.MAIN_PHOTO_ID), (k) => k.addI64('id', (t) => t.MAIN_PHOTO_ID))
+      .addBeanField    ('father',       PetRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.FATHER_ID),     (k) => k.addI64('id', (t) => t.FATHER_ID))
+      .addBeanField    ('mother',       PetRepositoryImpl,         (cq) => cq.child.ID.eq(cq.parent.MOTHER_ID),     (k) => k.addI64('id', (t) => t.MOTHER_ID))
+      .addBeanListField('weights',      PetWeightMapping,          (cq) => cq.child.PET_ID.eq(cq.parent.ID))
+      .addBeanListField('photos',       PetPhotoMapping,           (cq) => cq.child.PET_ID.eq(cq.parent.ID))
+      .addBeanListField('vaccines',     VaccineRepositoryImpl,     (cq) => cq.child.PET_ID.eq(cq.parent.ID))
+      .addBeanListField('medicalNotes', MedicalNoteRepositoryImpl, (cq) => cq.child.PET_ID.eq(cq.parent.ID)))
     .build();
 
   /** No ordering provisioned: by key. */
@@ -247,7 +137,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     if (pet.father?.id != null) step.set(EN_PET.FATHER_ID, pet.father.id);
     if (pet.mother?.id != null) step.set(EN_PET.MOTHER_ID, pet.mother.id);
     this.setTranslated(step, allergiesOf(EN_PET), pet.allergies ?? '', true);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) {
       await this.insertChildren(EN_PET_WEIGHT, (t) => t.PET_ID, pet.id, pet.weights, setWeight);
       await this.insertChildren(EN_PET_PHOTO, (t) => t.PET_ID, pet.id, pet.photos, setPhoto);
@@ -315,7 +205,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
       this.setTranslated(step, allergiesOf(EN_PET), newBean.allergies ?? '', false);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_PET.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_PET.ID.eq(id)))) > 0;
     // the owned lists: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, weightsOf)) {
       await this.replaceChildren(EN_PET_WEIGHT, (t) => t.PET_ID, id, newBean.weights, setWeight);
@@ -334,17 +224,17 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     const keys = () => select(EN_PET.ID).from(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria));
     await this.deleteChildrenWhere(EN_PET_WEIGHT, (t) => t.PET_ID, keys);
     await this.deleteChildrenWhere(EN_PET_PHOTO, (t) => t.PET_ID, keys);
-    return this.execute(() => deleteFrom(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria)));
+    return this.execute(deleteFrom(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria)));
   }
 }
 
 /** A weighing's columns. */
-function setWeight(step: Insert, t: EnPetWeight, weight: PetWeight): void {
+function setWeight(step: InsertRow, t: EnPetWeight, weight: PetWeight): void {
   step.set(t.DATE, weight.date ?? null).set(t.GRAMS, weight.grams ?? null);
 }
 
 /** A photo's columns. */
-function setPhoto(step: Insert, t: EnPetPhoto, photo: PetPhoto): void {
+function setPhoto(step: InsertRow, t: EnPetPhoto, photo: PetPhoto): void {
   step.set(t.FILE_ID, photo.file?.id ?? null);
 }
 

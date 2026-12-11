@@ -22,90 +22,24 @@ const { translated } = MemoryRepositoryBase;
 const levelsOf = MemoryScope.source((db) => db.tables.stock_levels).index!((r) => r.productId);
 
 export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, ProductCriteria, number> implements ProductRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Product, ProductRow> = new MemoryQueryBuilder<Product, ProductRow>()
     .setBeanFactory(() => new Product())
-    .setTable(MemoryScope.source((db) => db.tables.products))
+    .setTable((ctx) => ctx.ambient.db.tables.products)
     .setOrdering((criteria) => ProductRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'sku',
-      (b) => b.sku,
-      (b, v) => (b.sku = v),
-      (r) => r.sku,
-    )
-    .addStr(
-      'ean',
-      (b) => b.ean,
-      (b, v) => (b.ean = v),
-      (r) => r.ean,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => translated(r, 'name'),
-    )
-    .addStr(
-      'line',
-      (b) => b.line,
-      (b, v) => (b.line = v),
-      (r) => translated(r, 'line'),
-    )
-    .addField(
-      'tags',
-      (b) => b.tags,
-      (b, v) => (b.tags = v),
-      (r) => r.tags,
-      [],
-    )
-    .addI32(
-      'price',
-      (b) => b.price,
-      (b, v) => (b.price = v),
-      (r) => r.price,
-    )
-    .addI32(
-      'cost',
-      (b) => b.cost,
-      (b, v) => (b.cost = v),
-      (r) => r.cost,
-    )
-    .addBit(
-      'active',
-      (b) => b.active,
-      (b, v) => (b.active = v),
-      (r) => r.active,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'category',
-        (b) => b.category,
-        (b, v) => (b.category = v),
-        CategoryRepositoryImpl.QUERY,
-        { parent: (r) => r.categoryId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.categoryId),
-      );
-      qb.addBeanField(
-        'supplier',
-        (b) => b.supplier,
-        (b, v) => (b.supplier = v),
-        SupplierRepositoryImpl.QUERY,
-        { parent: (r) => r.supplierId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.supplierId),
-      );
-      qb.addBeanListField(
-        'stockLevels',
-        (b) => b.stockLevels,
-        (b, v) => (b.stockLevels = v),
-        StockLevelRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.productId },
-      );
-    })
+    .addI64('id',     (r) => r.id)
+    .addStr('sku',    (r) => r.sku)
+    .addStr('ean',    (r) => r.ean)
+    .addStr('name',   (r, ctx) => translated(r, 'name', ctx))
+    .addStr('line',   (r, ctx) => translated(r, 'line', ctx))
+    .addJson('tags',  (r) => r.tags, /*TODO-FIELD []*/)
+    .addI32('price',  (r) => r.price)
+    .addI32('cost',   (r) => r.cost)
+    .addBit('active', (r) => r.active)
+    .lazy((qb) => qb
+      .addBeanField    ('category',    CategoryRepositoryImpl,   { parent: (r) => r.categoryId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.categoryId))
+      .addBeanField    ('supplier',    SupplierRepositoryImpl,   { parent: (r) => r.supplierId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.supplierId))
+      .addBeanListField('stockLevels', StockLevelRepositoryImpl, { parent: (r) => r.id, child: (r) => r.productId }))
     .lazy((qb) => ProductRepositoryImpl.applyConditions(qb))
     .build();
 

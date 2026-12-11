@@ -12,51 +12,18 @@ import { MemoryScope } from '../base/memory_scope';
 import { CashRegisterRepositoryImpl } from './cash_register_repository_impl';
 
 export class CashMovementMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<CashMovement, ChildRow> = new MemoryQueryBuilder<CashMovement, ChildRow>()
     .setBeanFactory(() => new CashMovement())
-    .setTable(MemoryScope.source((db) => db.child('cash_movements')))
+    .setTable((ctx) => ctx.ambient.db.child('cash_movements'))
     .setOrdering(() => CashMovementMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .addEnm(
-      'kind',
-      (b) => b.kind,
-      (b, v) => (b.kind = v),
-      (r) => r['kind'] as NonNullable<CashMovement['kind']>,
-      'withdrawal',
-    )
-    .addI32(
-      'amount',
-      (b) => b.amount,
-      (b, v) => (b.amount = v),
-      (r) => r['amount'] as number,
-    )
-    .addStr(
-      'at',
-      (b) => b.at,
-      (b, v) => (b.at = v),
-      (r) => r['at'] as string,
-    )
-    .addStr(
-      'note',
-      (b) => b.note,
-      (b, v) => (b.note = v),
-      (r) => MemoryRepositoryBase.translated(r, 'note'),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'cashRegister',
-        (b) => b.cashRegister,
-        (b, v) => (b.cashRegister = v),
-        CashRegisterRepositoryImpl.QUERY,
-        { parent: (r) => r['cashRegisterId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['cashRegisterId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .addEnm('kind',     CASH_MOVEMENT_KINDS, (r) => r['kind'] as NonNullable<CashMovement['kind']>)
+    .addI32('amount',   (r) => r['amount'] as number)
+    .addStr('at',       (r) => r['at'] as string)
+    .addStr('note',     (r, ctx) => MemoryRepositoryBase.translated(r, 'note', ctx))
+    .lazy((qb) => qb
+      .addBeanField('cashRegister', CashRegisterRepositoryImpl, { parent: (r) => r['cashRegisterId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['cashRegisterId'] as number)))
     .build();
 
   /** The list order. */

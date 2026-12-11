@@ -13,43 +13,17 @@ import { EN_CATEGORY_RELATION, type EnCategoryRelation } from './en_category_rel
 const kindOf = (text: string) => (text === 'is_a' || text === 'compatible_with' ? text : null);
 
 export class CategoryRelationMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<CategoryRelation, EnCategoryRelation> = new JsonQueryBuilder<CategoryRelation, EnCategoryRelation>()
     .setAlias('crl')
     .setBeanFactory(() => new CategoryRelation())
     .setTableFactory((alias) => EN_CATEGORY_RELATION.as(alias))
     .setOrdering((t) => CategoryRelationMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .addEnm(
-      'kind',
-      (b) => b.kind,
-      (b, v) => (b.kind = v),
-      'is_a',
-      kindOf,
-      (t) => t.KIND,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'category',
-        (b) => b.category,
-        (b, v) => (b.category = v),
-        CategoryRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().CATEGORY_ID)),
-        (key) => key.addI64('id', (t) => t.CATEGORY_ID),
-      );
-      qb.addBeanField(
-        'target',
-        (b) => b.target,
-        (b, v) => (b.target = v),
-        CategoryRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().TARGET_ID), CategoryRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.TARGET_ID),
-      );
-    })
+    .addI32('position', (t) => t.POS)
+    .addEnm('kind',     CATEGORY_RELATION_KINDS, (t) => t.KIND)
+    .lazy((qb) => qb
+      .addBeanField('category', CategoryRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.CATEGORY_ID), (k) => k.addI64('id', (t) => t.CATEGORY_ID))
+      .addBeanField('target',   CategoryRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.TARGET_ID),   (k) => k.addI64('id', (t) => t.TARGET_ID)))
     .build();
 
   /** The list order. */

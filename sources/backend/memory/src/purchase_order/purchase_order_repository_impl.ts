@@ -21,55 +21,19 @@ const itemsOf = (o: PurchaseOrder) => o.items?.map((i) => [i.product?.id, i.quan
 const itemRow = (item: PurchaseOrderItem) => ({ productId: item.product?.id ?? null, quantity: item.quantity ?? null, cost: item.cost ?? null });
 
 export class PurchaseOrderRepositoryImpl extends MemoryRepositoryBase<PurchaseOrder, PurchaseOrderCriteria, number> implements PurchaseOrderRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<PurchaseOrder, PurchaseOrderRow> = new MemoryQueryBuilder<PurchaseOrder, PurchaseOrderRow>()
     .setBeanFactory(() => new PurchaseOrder())
-    .setTable(MemoryScope.source((db) => db.tables.purchase_orders))
+    .setTable((ctx) => ctx.ambient.db.tables.purchase_orders)
     .setOrdering((criteria) => PurchaseOrderRepositoryImpl.orderingOf(criteria))
     .setProjectionCheck((projection) => PurchaseOrderRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      (r) => r.status,
-      'draft',
-    )
-    .addStr(
-      'createdAt',
-      (b) => b.createdAt,
-      (b, v) => (b.createdAt = v),
-      (r) => r.createdAt,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'supplier',
-        (b) => b.supplier,
-        (b, v) => (b.supplier = v),
-        SupplierRepositoryImpl.QUERY,
-        { parent: (r) => r.supplierId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.supplierId),
-      );
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        { parent: (r) => r.unitId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.unitId),
-      );
-      qb.addBeanListField(
-        'items',
-        (b) => b.items,
-        (b, v) => (b.items = v),
-        PurchaseOrderItemMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['orderId'] },
-      );
-    })
+    .addI64('id',        (r) => r.id)
+    .addEnm('status',    PURCHASE_ORDER_STATUSES, (r) => r.status)
+    .addStr('createdAt', (r) => r.createdAt)
+    .lazy((qb) => qb
+      .addBeanField    ('supplier', SupplierRepositoryImpl,   { parent: (r) => r.supplierId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.supplierId))
+      .addBeanField    ('unit',     UnitRepositoryImpl,       { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanListField('items',    PurchaseOrderItemMapping, { parent: (r) => r.id, child: (r) => r['orderId'] }))
     .lazy((qb) => PurchaseOrderRepositoryImpl.applyConditions(qb))
     .build();
 

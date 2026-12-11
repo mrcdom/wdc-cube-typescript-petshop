@@ -15,50 +15,18 @@ type FileRow = StoredRow<'files'>;
 const changed = Repository.changed;
 
 export class FileRecordRepositoryImpl extends MemoryRepositoryBase<FileRecord, FileRecordCriteria, number> implements FileRecordRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<FileRecord, FileRow> = new MemoryQueryBuilder<FileRecord, FileRow>()
     .setBeanFactory(() => new FileRecord())
-    .setTable(MemoryScope.source((db) => db.tables.files))
+    .setTable((ctx) => ctx.ambient.db.tables.files)
     .setOrdering((criteria) => FileRecordRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => r.name,
-    )
-    .addStr(
-      'type',
-      (b) => b.type,
-      (b, v) => (b.type = v),
-      (r) => r.type,
-    )
-    .addI32(
-      'size',
-      (b) => b.size,
-      (b, v) => (b.size = v),
-      (r) => r.size,
-    )
-    .addStr(
-      'createdAt',
-      (b) => b.createdAt,
-      (b, v) => (b.createdAt = v),
-      (r) => r.createdAt,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        { parent: (r) => r.userId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.userId),
-      );
-    })
+    .addI64('id',        (r) => r.id)
+    .addStr('name',      (r) => r.name)
+    .addStr('type',      (r) => r.type)
+    .addI32('size',      (r) => r.size)
+    .addStr('createdAt', (r) => r.createdAt)
+    .lazy((qb) => qb
+      .addBeanField('user', UserRepositoryImpl, { parent: (r) => r.userId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.userId)))
     .lazy((qb) => FileRecordRepositoryImpl.applyConditions(qb))
     .build();
 

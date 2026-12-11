@@ -32,54 +32,20 @@ const changed = Repository.changed;
 const { isoDate } = SqlRepositoryBase;
 
 export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, StockLevelCriteria, StockLevelKey> implements StockLevelRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<StockLevel, EnStockLevel> = new JsonQueryBuilder<StockLevel, EnStockLevel>()
     .setAlias('sl')
     .setBeanFactory(() => new StockLevel())
     .setTableFactory((alias) => EN_STOCK_LEVEL.as(alias))
     .setOrdering((t, criteria) => StockLevelRepositoryImpl.orderingOf(t, criteria))
     .setProjectionCheck((projection) => StockLevelRepositoryImpl.checkProjection(projection))
-    .addI32(
-      'quantity',
-      (b) => b.quantity,
-      (b, v) => (b.quantity = v),
-      (t) => t.QUANTITY,
-    )
-    .addI32(
-      'minimum',
-      (b) => b.minimum,
-      (b, v) => (b.minimum = v),
-      (t) => t.MINIMUM,
-    )
-    .addStr(
-      'batch',
-      (b) => b.batch,
-      (b, v) => (b.batch = v),
-      (t) => t.BATCH,
-    )
-    .addStr(
-      'expires',
-      (b) => b.expires,
-      (b, v) => (b.expires = v),
-      (t) => isoDate(t.EXPIRES),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'product',
-        (b) => b.product,
-        (b, v) => (b.product = v),
-        ProductRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PRODUCT_ID), ProductRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.PRODUCT_ID),
-      );
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.UNIT_ID),
-      );
-    })
+    .addI32('quantity', (t) => t.QUANTITY)
+    .addI32('minimum',  (t) => t.MINIMUM)
+    .addStr('batch',    (t) => t.BATCH)
+    .addStr('expires',  (t) => isoDate(t.EXPIRES))
+    .lazy((qb) => qb
+      .addBeanField('product', ProductRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.PRODUCT_ID), (k) => k.addI64('id', (t) => t.PRODUCT_ID))
+      .addBeanField('unit',    UnitRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),    (k) => k.addI64('id', (t) => t.UNIT_ID)))
     .build();
 
   /** A level's product does not bring the product's levels again. */
@@ -163,7 +129,7 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     step.set(EN_STOCK_LEVEL.MINIMUM, level.minimum ?? 0);
     step.set(EN_STOCK_LEVEL.BATCH, level.batch ?? '');
     if (level.expires != null) step.set(EN_STOCK_LEVEL.EXPIRES, level.expires);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: StockLevel, oldBean?: StockLevel | null, projection?: StockLevel | null): Promise<boolean> {
@@ -191,12 +157,12 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_STOCK_LEVEL.PRODUCT_ID.eq(key.productId), EN_STOCK_LEVEL.UNIT_ID.eq(key.unitId)))) > 0;
+    return (await this.execute(step.where(EN_STOCK_LEVEL.PRODUCT_ID.eq(key.productId), EN_STOCK_LEVEL.UNIT_ID.eq(key.unitId)))) > 0;
   }
 
   async delete(criteria: StockLevelCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of StockLevel without any criterion');
-    return this.execute(() => deleteFrom(EN_STOCK_LEVEL).where(StockLevelRepositoryImpl.conditions(EN_STOCK_LEVEL, criteria)));
+    return this.execute(deleteFrom(EN_STOCK_LEVEL).where(StockLevelRepositoryImpl.conditions(EN_STOCK_LEVEL, criteria)));
   }
 
   /** The key of a level (`product.id` × `unit.id`): both required. */

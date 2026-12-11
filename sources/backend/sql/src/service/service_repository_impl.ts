@@ -29,47 +29,18 @@ const { json, jsonText, translated } = SqlRepositoryBase;
 const nameOf = (t: EnService): TranslatedColumns => [t.NAME, t.NAME_PT, t.NAME_IT];
 
 export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCriteria, number> implements ServiceRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<Service, EnService> = new JsonQueryBuilder<Service, EnService>()
     .setAlias('sv')
     .setBeanFactory(() => new Service())
     .setTableFactory((alias) => EN_SERVICE.as(alias))
     .setOrdering((t, criteria) => ServiceRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'category',
-      (b) => b.category,
-      (b, v) => (b.category = v),
-      (t) => t.CATEGORY,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (t) => translated(nameOf(t)),
-    )
-    .addI32(
-      'minutes',
-      (b) => b.minutes,
-      (b, v) => (b.minutes = v),
-      (t) => t.MINUTES,
-    )
-    .addStr(
-      'prices',
-      (b) => (b.prices == null ? undefined : '{}'),
-      (b, v) => (b.prices = json<NonNullable<Service['prices']>>(v)),
-      (t) => jsonText(t.PRICES),
-    )
-    .addStr(
-      'color',
-      (b) => b.color,
-      (b, v) => (b.color = v),
-      (t) => t.COLOR,
-    )
+    .addI64('id',       (t) => t.ID)
+    .addStr('category', (t) => t.CATEGORY)
+    .addStr('name',     (t, ctx) => translated(nameOf(t), ctx))
+    .addI32('minutes',  (t) => t.MINUTES)
+    .addStr('prices',   (b) => (b.prices == null ? undefined : '{}'), (b, v) => (b.prices = json<NonNullable<Service['prices']>>(v)), (t) => jsonText(t.PRICES))
+    .addStr('color',    (t) => t.COLOR)
     .build();
 
   /** No ordering provisioned: by key. */
@@ -127,7 +98,7 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
     if (service.minutes != null) step.set(EN_SERVICE.MINUTES, service.minutes);
     if (service.prices != null) step.set(EN_SERVICE.PRICES, JSON.stringify(service.prices));
     if (service.color != null) step.set(EN_SERVICE.COLOR, service.color);
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: Service, oldBean?: Service | null, projection?: Service | null): Promise<boolean> {
@@ -159,7 +130,7 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_SERVICE.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_SERVICE.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: ServiceCriteria): Promise<number> {
@@ -170,7 +141,7 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
       CriterionTranslator.and([ServiceRepositoryImpl.conditions(t, criteria), exists(selectOne().from(vs).where(vs.SERVICE_ID.eq(t.ID)))]),
     );
     if (inUse > 0) throw new InvalidRequestException('delete of Service used by a visit');
-    return this.execute(() => deleteFrom(EN_SERVICE).where(ServiceRepositoryImpl.conditions(EN_SERVICE, criteria)));
+    return this.execute(deleteFrom(EN_SERVICE).where(ServiceRepositoryImpl.conditions(EN_SERVICE, criteria)));
   }
 }
 

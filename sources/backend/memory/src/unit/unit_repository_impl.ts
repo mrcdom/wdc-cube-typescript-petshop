@@ -14,66 +14,20 @@ type UnitRow = StoredRow<'units'>;
 const changed = Repository.changed;
 
 export class UnitRepositoryImpl extends MemoryRepositoryBase<Unit, UnitCriteria, number> implements UnitRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Unit, UnitRow> = new MemoryQueryBuilder<Unit, UnitRow>()
     .setBeanFactory(() => new Unit())
-    .setTable(MemoryScope.source((db) => db.tables.units))
+    .setTable((ctx) => ctx.ambient.db.tables.units)
     .setOrdering((criteria) => UnitRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => r.name,
-    )
-    .addStr(
-      'city',
-      (b) => b.city,
-      (b, v) => (b.city = v),
-      (r) => r.city,
-    )
-    .addStr(
-      'state',
-      (b) => b.state,
-      (b, v) => (b.state = v),
-      (r) => r.state,
-    )
-    .addF64(
-      'lat',
-      (b) => b.lat,
-      (b, v) => (b.lat = v),
-      (r) => r.lat,
-    )
-    .addF64(
-      'long',
-      (b) => b.long,
-      (b, v) => (b.long = v),
-      (r) => r.long,
-    )
-    .addField(
-      'hours',
-      (b) => b.hours,
-      (b, v) => (b.hours = v),
-      (r) => r.hours,
-      [],
-    )
-    .addField(
-      'holidays',
-      (b) => b.holidays,
-      (b, v) => (b.holidays = v),
-      (r) => r.holidays,
-      [],
-    )
-    .addI32(
-      'monthlyGoal',
-      (b) => b.monthlyGoal,
-      (b, v) => (b.monthlyGoal = v),
-      (r) => r.monthlyGoal,
-    )
+    .addI64('id',          (r) => r.id)
+    .addStr('name',        (r) => r.name)
+    .addStr('city',        (r) => r.city)
+    .addStr('state',       (r) => r.state)
+    .addF64('lat',         (r) => r.lat)
+    .addF64('long',        (r) => r.long)
+    .addJson('hours',      (r) => r.hours, /*TODO-FIELD []*/)
+    .addJson('holidays',   (r) => r.holidays, /*TODO-FIELD []*/)
+    .addI32('monthlyGoal', (r) => r.monthlyGoal)
     .lazy((qb) => UnitRepositoryImpl.applyConditions(qb))
     .build();
 

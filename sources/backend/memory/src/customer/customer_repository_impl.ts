@@ -31,111 +31,29 @@ const phonesOf = (c: Customer) => c.phones?.map((p) => p.phone);
 const phoneRow = (phone: CustomerPhone) => ({ phone: phone.phone ?? null });
 
 export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, CustomerCriteria, number> implements CustomerRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Customer, CustomerRow> = new MemoryQueryBuilder<Customer, CustomerRow>()
     .setBeanFactory(() => new Customer())
-    .setTable(MemoryScope.source((db) => db.tables.customers))
+    .setTable((ctx) => ctx.ambient.db.tables.customers)
     .setOrdering((criteria) => CustomerRepositoryImpl.orderingOf(criteria))
     .setProjectionCheck((projection) => CustomerRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => r.name,
-    )
-    .addStr(
-      'cpf',
-      (b) => b.cpf,
-      (b, v) => (b.cpf = v),
-      (r) => r.cpf,
-    )
-    .addStr(
-      'email',
-      (b) => b.email,
-      (b, v) => (b.email = v),
-      (r) => r.email,
-    )
-    .addStr(
-      'cep',
-      (b) => b.cep,
-      (b, v) => (b.cep = v),
-      (r) => r.cep,
-    )
-    .addStr(
-      'address',
-      (b) => b.address,
-      (b, v) => (b.address = v),
-      (r) => r.address,
-    )
-    .addBit(
-      'marketing',
-      (b) => b.marketing,
-      (b, v) => (b.marketing = v),
-      (r) => r.marketing,
-    )
-    .addI32(
-      'balance',
-      (b) => b.balance,
-      (b, v) => (b.balance = v),
-      (r) => r.balance,
-    )
-    .addStr(
-      'createdAt',
-      (b) => b.createdAt,
-      (b, v) => (b.createdAt = v),
-      (r) => r.createdAt,
-    )
+    .addI64('id',        (r) => r.id)
+    .addStr('name',      (r) => r.name)
+    .addStr('cpf',       (r) => r.cpf)
+    .addStr('email',     (r) => r.email)
+    .addStr('cep',       (r) => r.cep)
+    .addStr('address',   (r) => r.address)
+    .addBit('marketing', (r) => r.marketing)
+    .addI32('balance',   (r) => r.balance)
+    .addStr('createdAt', (r) => r.createdAt)
     // derived, read-only: the pet count and the situation on the reference day (the request's scope)
-    .addI32(
-      'petCount',
-      (b) => b.petCount,
-      (b, v) => (b.petCount = v),
-      (r) => petCountOf(r),
-    )
-    .addEnm(
-      'situation',
-      (b) => b.situation,
-      (b, v) => (b.situation = v),
-      (r) => situationIn(MemoryScope.current().day)(r),
-      'active',
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        { parent: (r) => r.unitId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.unitId),
-      );
-      qb.addBeanField(
-        'referredBy',
-        (b) => b.referredBy,
-        (b, v) => (b.referredBy = v),
-        CustomerRepositoryImpl.QUERY,
-        { parent: (r) => r.referredBy, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.referredBy),
-      );
-      qb.addBeanListField(
-        'phones',
-        (b) => b.phones,
-        (b, v) => (b.phones = v),
-        CustomerPhoneMapping.QUERY,
-        { parent: (r) => r.id, child: (r) => r['customerId'] },
-      );
-      qb.addBeanListField(
-        'pets',
-        (b) => b.pets,
-        (b, v) => (b.pets = v),
-        PetRepositoryImpl.QUERY,
-        { parent: (r) => r.id, child: (r) => r.customerId },
-      );
-    })
+    .addI32('petCount',  (r) => petCountOf(r))
+    .addEnm('situation', CUSTOMER_SITUATION_VALUES, (r, ctx) => situationIn(ctx.ambient.day)(r))
+    .lazy((qb) => qb
+      .addBeanField    ('unit',       UnitRepositoryImpl,     { parent: (r) => r.unitId, child: (r) => r.id },     (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField    ('referredBy', CustomerRepositoryImpl, { parent: (r) => r.referredBy, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.referredBy))
+      .addBeanListField('phones',     CustomerPhoneMapping,   { parent: (r) => r.id, child: (r) => r['customerId'] })
+      .addBeanListField('pets',       PetRepositoryImpl,      { parent: (r) => r.id, child: (r) => r.customerId }))
     .lazy((qb) => CustomerRepositoryImpl.applyConditions(qb))
     .build();
 

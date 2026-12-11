@@ -34,57 +34,20 @@ const { isoMinute } = SqlRepositoryBase;
 const itemsOf = (o: PurchaseOrder) => o.items?.map((i) => [i.product?.id, i.quantity, i.cost]);
 
 export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder, PurchaseOrderCriteria, number> implements PurchaseOrderRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<PurchaseOrder, EnPurchaseOrder> = new JsonQueryBuilder<PurchaseOrder, EnPurchaseOrder>()
     .setAlias('po')
     .setBeanFactory(() => new PurchaseOrder())
     .setTableFactory((alias) => EN_PURCHASE_ORDER.as(alias))
     .setOrdering((t, criteria) => PurchaseOrderRepositoryImpl.orderingOf(t, criteria))
     .setProjectionCheck((projection) => PurchaseOrderRepositoryImpl.checkProjection(projection))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addEnm(
-      'status',
-      (b) => b.status,
-      (b, v) => (b.status = v),
-      'draft',
-      (text) => (text === 'draft' || text === 'sent' || text === 'received' ? text : null),
-      (t) => t.STATUS,
-    )
-    .addStr(
-      'createdAt',
-      (b) => b.createdAt,
-      (b, v) => (b.createdAt = v),
-      (t) => isoMinute(t.CREATED_AT),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'supplier',
-        (b) => b.supplier,
-        (b, v) => (b.supplier = v),
-        SupplierRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SUPPLIER_ID), SupplierRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.SUPPLIER_ID),
-      );
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().UNIT_ID), UnitRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.UNIT_ID),
-      );
-      qb.addBeanListField(
-        'items',
-        (b) => b.items,
-        (b, v) => (b.items = v),
-        PurchaseOrderItemMapping.QUERY,
-        (cq) => cq.where(cq.getChildTable().ORDER_ID.eq(cq.getSuperTable().ID)),
-      );
-    })
+    .addI64('id',        (t) => t.ID)
+    .addEnm('status',    PURCHASE_ORDER_STATUSES, (t) => t.STATUS)
+    .addStr('createdAt', (t) => isoMinute(t.CREATED_AT))
+    .lazy((qb) => qb
+      .addBeanField    ('supplier', SupplierRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.SUPPLIER_ID), (k) => k.addI64('id', (t) => t.SUPPLIER_ID))
+      .addBeanField    ('unit',     UnitRepositoryImpl,       (cq) => cq.child.ID.eq(cq.parent.UNIT_ID),     (k) => k.addI64('id', (t) => t.UNIT_ID))
+      .addBeanListField('items',    PurchaseOrderItemMapping, (cq) => cq.child.ORDER_ID.eq(cq.parent.ID)))
     .build();
 
   /** What a query that starts from the orders must not be asked for: the order's supplier with its orders again. */
@@ -147,7 +110,7 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
     if (order.unit?.id != null) step.set(EN_PURCHASE_ORDER.UNIT_ID, order.unit.id);
     if (order.status != null) step.set(EN_PURCHASE_ORDER.STATUS, order.status);
     if (order.createdAt != null) step.set(EN_PURCHASE_ORDER.CREATED_AT, order.createdAt);
-    const inserted = (await this.execute(() => step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
     if (inserted) await this.insertChildren(EN_PURCHASE_ORDER_ITEM, (t) => t.ORDER_ID, order.id, order.items, setItem);
     return inserted;
   }
@@ -176,7 +139,7 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
       step.set(EN_PURCHASE_ORDER.CREATED_AT, newBean.createdAt ?? null);
       hasChanges = true;
     }
-    let updated = hasChanges && (await this.execute(() => step.where(EN_PURCHASE_ORDER.ID.eq(id)))) > 0;
+    let updated = hasChanges && (await this.execute(step.where(EN_PURCHASE_ORDER.ID.eq(id)))) > 0;
     // the items: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, itemsOf)) {
       await this.replaceChildren(EN_PURCHASE_ORDER_ITEM, (t) => t.ORDER_ID, id, newBean.items, setItem);
@@ -192,14 +155,14 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
     await this.deleteChildrenWhere(
       EN_PURCHASE_ORDER_ITEM,
       (t) => t.ORDER_ID,
-      () => select(EN_PURCHASE_ORDER.ID).from(EN_PURCHASE_ORDER).where(where()),
+      select(EN_PURCHASE_ORDER.ID).from(EN_PURCHASE_ORDER).where(where()),
     );
-    return this.execute(() => deleteFrom(EN_PURCHASE_ORDER).where(where()));
+    return this.execute(deleteFrom(EN_PURCHASE_ORDER).where(where()));
   }
 }
 
 /** An item's columns. */
-function setItem(step: Insert, t: EnPurchaseOrderItem, item: PurchaseOrderItem): void {
+function setItem(step: InsertRow, t: EnPurchaseOrderItem, item: PurchaseOrderItem): void {
   step
     .set(t.PRODUCT_ID, item.product?.id ?? null)
     .set(t.QUANTITY, item.quantity ?? null)

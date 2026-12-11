@@ -28,53 +28,19 @@ const { isoMinute, json, jsonText, translated } = SqlRepositoryBase;
 const htmlOf = (t: EnMedicalNote): TranslatedColumns => [t.HTML, t.HTML_PT, t.HTML_IT];
 
 export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, MedicalNoteCriteria, number> implements MedicalNoteRepository {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<MedicalNote, EnMedicalNote> = new JsonQueryBuilder<MedicalNote, EnMedicalNote>()
     .setAlias('mn')
     .setBeanFactory(() => new MedicalNote())
     .setTableFactory((alias) => EN_MEDICAL_NOTE.as(alias))
     .setOrdering((t, criteria) => MedicalNoteRepositoryImpl.orderingOf(t, criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (t) => t.ID,
-    )
-    .addStr(
-      'date',
-      (b) => b.date,
-      (b, v) => (b.date = v),
-      (t) => isoMinute(t.DATE),
-    )
-    .addStr(
-      'html',
-      (b) => b.html,
-      (b, v) => (b.html = v),
-      (t) => translated(htmlOf(t)),
-    )
-    .addStr(
-      'attachmentIds',
-      (b) => (b.attachmentIds == null ? undefined : '[]'),
-      (b, v) => (b.attachmentIds = json(v)),
-      (t) => jsonText(t.ATTACHMENT_IDS),
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PET_ID), PetRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.PET_ID),
-      );
-      qb.addBeanField(
-        'vet',
-        (b) => b.vet,
-        (b, v) => (b.vet = v),
-        UserRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().VET_ID), UserRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.VET_ID),
-      );
-    })
+    .addI64('id',            (t) => t.ID)
+    .addStr('date',          (t) => isoMinute(t.DATE))
+    .addStr('html',          (t, ctx) => translated(htmlOf(t), ctx))
+    .addStr('attachmentIds', (b) => (b.attachmentIds == null ? undefined : '[]'), (b, v) => (b.attachmentIds = json(v)), (t) => jsonText(t.ATTACHMENT_IDS))
+    .lazy((qb) => qb
+      .addBeanField('pet', PetRepositoryImpl,  (cq) => cq.child.ID.eq(cq.parent.PET_ID), (k) => k.addI64('id', (t) => t.PET_ID))
+      .addBeanField('vet', UserRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.VET_ID), (k) => k.addI64('id', (t) => t.VET_ID)))
     .build();
 
   /** `MOST_RECENT_FIRST`: by date, most recent first; none: by key. Ties by key. */
@@ -133,7 +99,7 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
     if (note.vet?.id != null) step.set(EN_MEDICAL_NOTE.VET_ID, note.vet.id);
     this.setTranslated(step, htmlOf(EN_MEDICAL_NOTE), note.html, true);
     step.set(EN_MEDICAL_NOTE.ATTACHMENT_IDS, JSON.stringify(note.attachmentIds ?? []));
-    return (await this.execute(() => step)) > 0;
+    return (await this.execute(step)) > 0;
   }
 
   async update(newBean: MedicalNote, oldBean?: MedicalNote | null, projection?: MedicalNote | null): Promise<boolean> {
@@ -165,12 +131,12 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(() => step.where(EN_MEDICAL_NOTE.ID.eq(id)))) > 0;
+    return (await this.execute(step.where(EN_MEDICAL_NOTE.ID.eq(id)))) > 0;
   }
 
   async delete(criteria: MedicalNoteCriteria): Promise<number> {
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of MedicalNote without any criterion');
-    return this.execute(() => deleteFrom(EN_MEDICAL_NOTE).where(MedicalNoteRepositoryImpl.conditions(EN_MEDICAL_NOTE, criteria)));
+    return this.execute(deleteFrom(EN_MEDICAL_NOTE).where(MedicalNoteRepositoryImpl.conditions(EN_MEDICAL_NOTE, criteria)));
   }
 }
 

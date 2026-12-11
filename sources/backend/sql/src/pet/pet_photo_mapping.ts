@@ -11,35 +11,16 @@ import { EN_PET_PHOTO, type EnPetPhoto } from './en_pet_photo';
 import { PetRepositoryImpl } from './pet_repository_impl';
 
 export class PetPhotoMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<PetPhoto, EnPetPhoto> = new JsonQueryBuilder<PetPhoto, EnPetPhoto>()
     .setAlias('pph')
     .setBeanFactory(() => new PetPhoto())
     .setTableFactory((alias) => EN_PET_PHOTO.as(alias))
     .setOrdering((t) => PetPhotoMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().PET_ID)),
-        (key) => key.addI64('id', (t) => t.PET_ID),
-      );
-      qb.addBeanField(
-        'file',
-        (b) => b.file,
-        (b, v) => (b.file = v),
-        FileRecordRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().FILE_ID)),
-        (key) => key.addI64('id', (t) => t.FILE_ID),
-      );
-    })
+    .addI32('position', (t) => t.POS)
+    .lazy((qb) => qb
+      .addBeanField('pet',  PetRepositoryImpl,        (cq) => cq.child.ID.eq(cq.parent.PET_ID),  (k) => k.addI64('id', (t) => t.PET_ID))
+      .addBeanField('file', FileRecordRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.FILE_ID), (k) => k.addI64('id', (t) => t.FILE_ID)))
     .build();
 
   /** The list order. */

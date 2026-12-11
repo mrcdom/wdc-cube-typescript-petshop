@@ -12,34 +12,15 @@ import { ServiceRepositoryImpl } from '../service/service_repository_impl';
 import { VisitRepositoryImpl } from './visit_repository_impl';
 
 export class VisitServiceMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<VisitService, ChildRow> = new MemoryQueryBuilder<VisitService, ChildRow>()
     .setBeanFactory(() => new VisitService())
-    .setTable(MemoryScope.source((db) => db.child('visit_services')))
+    .setTable((ctx) => ctx.ambient.db.child('visit_services'))
     .setOrdering(() => VisitServiceMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'visit',
-        (b) => b.visit,
-        (b, v) => (b.visit = v),
-        VisitRepositoryImpl.QUERY,
-        { parent: (r) => r['visitId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['visitId'] as number),
-      );
-      qb.addBeanField(
-        'service',
-        (b) => b.service,
-        (b, v) => (b.service = v),
-        ServiceRepositoryImpl.QUERY,
-        { parent: (r) => r['serviceId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['serviceId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .lazy((qb) => qb
+      .addBeanField('visit',   VisitRepositoryImpl,   { parent: (r) => r['visitId'], child: (r) => r.id },   (k) => k.addI64('id', (r) => r['visitId'] as number))
+      .addBeanField('service', ServiceRepositoryImpl, { parent: (r) => r['serviceId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['serviceId'] as number)))
     .lazy((qb) => VisitServiceMapping.applyConditions(qb))
     .build();
 

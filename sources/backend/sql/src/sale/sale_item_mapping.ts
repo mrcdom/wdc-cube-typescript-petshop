@@ -14,74 +14,23 @@ import { SaleRepositoryImpl } from './sale_repository_impl';
 const kindOf = (text: string) => (text === 'product' || text === 'service' ? text : null);
 
 export class SaleItemMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<SaleItem, EnSaleItem> = new JsonQueryBuilder<SaleItem, EnSaleItem>()
     .setAlias('si')
     .setBeanFactory(() => new SaleItem())
     .setTableFactory((alias) => EN_SALE_ITEM.as(alias))
     .setOrdering((t) => SaleItemMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .addEnm(
-      'kind',
-      (b) => b.kind,
-      (b, v) => (b.kind = v),
-      'product',
-      kindOf,
-      (t) => t.KIND,
-    )
-    .addI64(
-      'refId',
-      (b) => b.refId,
-      (b, v) => (b.refId = v),
-      (t) => t.REF_ID,
-    )
-    .addI32(
-      'quantity',
-      (b) => b.quantity,
-      (b, v) => (b.quantity = v),
-      (t) => t.QUANTITY,
-    )
-    .addI32(
-      'price',
-      (b) => b.price,
-      (b, v) => (b.price = v),
-      (t) => t.PRICE,
-    )
-    .addI32(
-      'discount',
-      (b) => b.discount,
-      (b, v) => (b.discount = v),
-      (t) => t.DISCOUNT,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'sale',
-        (b) => b.sale,
-        (b, v) => (b.sale = v),
-        SaleRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SALE_ID)),
-        (key) => key.addI64('id', (t) => t.SALE_ID),
-      );
+    .addI32('position', (t) => t.POS)
+    .addEnm('kind',     SALE_ITEM_KINDS, (t) => t.KIND)
+    .addI64('refId',    (t) => t.REF_ID)
+    .addI32('quantity', (t) => t.QUANTITY)
+    .addI32('price',    (t) => t.PRICE)
+    .addI32('discount', (t) => t.DISCOUNT)
+    .lazy((qb) => qb
+      .addBeanField('sale',    SaleRepositoryImpl,    (cq) => cq.child.ID.eq(cq.parent.SALE_ID), (k) => k.addI64('id', (t) => t.SALE_ID))
       // the item's product or service, by kind (no key shortcut: `ref_id` is the key only for the item's kind)
-      qb.addBeanField(
-        'product',
-        (b) => b.product,
-        (b, v) => (b.product = v),
-        ProductRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('product'), ProductRepositoryImpl.applyConditions(cq)),
-      );
-      qb.addBeanField(
-        'service',
-        (b) => b.service,
-        (b, v) => (b.service = v),
-        ServiceRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().REF_ID), cq.getSuperTable().KIND.eq('service'), ServiceRepositoryImpl.applyConditions(cq)),
-      );
-    })
+      .addBeanField('product', ProductRepositoryImpl, (cq) => cq.where(cq.child.ID.eq(cq.parent.REF_ID), cq.parent.KIND.eq('product')))
+      .addBeanField('service', ServiceRepositoryImpl, (cq) => cq.where(cq.child.ID.eq(cq.parent.REF_ID), cq.parent.KIND.eq('service'))))
     .build();
 
   /** The list order. */

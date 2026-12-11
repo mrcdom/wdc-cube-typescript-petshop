@@ -18,60 +18,19 @@ type Kind = NonNullable<StockMovement['kind']>;
 const changed = Repository.changed;
 
 export class StockMovementRepositoryImpl extends MemoryRepositoryBase<StockMovement, StockMovementCriteria, number> implements StockMovementRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<StockMovement, MovementRow> = new MemoryQueryBuilder<StockMovement, MovementRow>()
     .setBeanFactory(() => new StockMovement())
-    .setTable(MemoryScope.source((db) => db.tables.stock_movements))
+    .setTable((ctx) => ctx.ambient.db.tables.stock_movements)
     .setOrdering((criteria) => StockMovementRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'kind',
-      (b) => b.kind,
-      (b, v) => (b.kind = v as Kind),
-      (r) => r.kind,
-    )
-    .addI32(
-      'quantity',
-      (b) => b.quantity,
-      (b, v) => (b.quantity = v),
-      (r) => r.quantity,
-    )
-    .addStr(
-      'at',
-      (b) => b.at,
-      (b, v) => (b.at = v),
-      (r) => r.at,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'product',
-        (b) => b.product,
-        (b, v) => (b.product = v),
-        ProductRepositoryImpl.QUERY,
-        { parent: (r) => r.productId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.productId),
-      );
-      qb.addBeanField(
-        'unit',
-        (b) => b.unit,
-        (b, v) => (b.unit = v),
-        UnitRepositoryImpl.QUERY,
-        { parent: (r) => r.unitId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.unitId),
-      );
-      qb.addBeanField(
-        'user',
-        (b) => b.user,
-        (b, v) => (b.user = v),
-        UserRepositoryImpl.QUERY,
-        { parent: (r) => r.userId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.userId),
-      );
-    })
+    .addI64('id',       (r) => r.id)
+    .addStr('kind',     (b) => b.kind, (b, v) => (b.kind = v as Kind), (r) => r.kind)
+    .addI32('quantity', (r) => r.quantity)
+    .addStr('at',       (r) => r.at)
+    .lazy((qb) => qb
+      .addBeanField('product', ProductRepositoryImpl, { parent: (r) => r.productId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.productId))
+      .addBeanField('unit',    UnitRepositoryImpl,    { parent: (r) => r.unitId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.unitId))
+      .addBeanField('user',    UserRepositoryImpl,    { parent: (r) => r.userId, child: (r) => r.id },    (k) => k.addI64('id', (r) => r.userId)))
     .lazy((qb) => StockMovementRepositoryImpl.applyConditions(qb))
     .build();
 

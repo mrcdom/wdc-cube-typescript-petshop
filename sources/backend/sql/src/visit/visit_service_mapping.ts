@@ -22,35 +22,16 @@ import { EN_VISIT_SERVICE, type EnVisitService } from './en_visit_service';
 import { VisitRepositoryImpl } from './visit_repository_impl';
 
 export class VisitServiceMapping {
+  // prettier-ignore
   static readonly QUERY: JsonQuery<VisitService, EnVisitService> = new JsonQueryBuilder<VisitService, EnVisitService>()
     .setAlias('vs')
     .setBeanFactory(() => new VisitService())
     .setTableFactory((alias) => EN_VISIT_SERVICE.as(alias))
     .setOrdering((t) => VisitServiceMapping.orderingOf(t))
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (t) => t.POS,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'visit',
-        (b) => b.visit,
-        (b, v) => (b.visit = v),
-        VisitRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().VISIT_ID)),
-        (key) => key.addI64('id', (t) => t.VISIT_ID),
-      );
-      qb.addBeanField(
-        'service',
-        (b) => b.service,
-        (b, v) => (b.service = v),
-        ServiceRepositoryImpl.QUERY,
-        (cq) => cq.where(cq.getChildTable().ID.eq(cq.getSuperTable().SERVICE_ID), ServiceRepositoryImpl.applyConditions(cq)),
-        (key) => key.addI64('id', (t) => t.SERVICE_ID),
-      );
-    })
+    .addI32('position', (t) => t.POS)
+    .lazy((qb) => qb
+      .addBeanField('visit',   VisitRepositoryImpl,   (cq) => cq.child.ID.eq(cq.parent.VISIT_ID),   (k) => k.addI64('id', (t) => t.VISIT_ID))
+      .addBeanField('service', ServiceRepositoryImpl, (cq) => cq.child.ID.eq(cq.parent.SERVICE_ID), (k) => k.addI64('id', (t) => t.SERVICE_ID)))
     .build();
 
   /** The list order. */

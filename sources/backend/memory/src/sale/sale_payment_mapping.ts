@@ -11,45 +11,17 @@ import { MemoryScope } from '../base/memory_scope';
 import { SaleRepositoryImpl } from './sale_repository_impl';
 
 export class SalePaymentMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<SalePayment, ChildRow> = new MemoryQueryBuilder<SalePayment, ChildRow>()
     .setBeanFactory(() => new SalePayment())
-    .setTable(MemoryScope.source((db) => db.child('sale_payments')))
+    .setTable((ctx) => ctx.ambient.db.child('sale_payments'))
     .setOrdering(() => SalePaymentMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .addEnm(
-      'method',
-      (b) => b.method,
-      (b, v) => (b.method = v),
-      (r) => r['method'] as PaymentMethod,
-      'cash',
-    )
-    .addI32(
-      'amount',
-      (b) => b.amount,
-      (b, v) => (b.amount = v),
-      (r) => r['amount'] as number,
-    )
-    .addI32(
-      'installments',
-      (b) => b.installments,
-      (b, v) => (b.installments = v),
-      (r) => r['installments'] as number,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'sale',
-        (b) => b.sale,
-        (b, v) => (b.sale = v),
-        SaleRepositoryImpl.QUERY,
-        { parent: (r) => r['saleId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['saleId'] as number),
-      );
-    })
+    .addI32('position',     (r) => r['pos'] as number)
+    .addEnm('method',       PAYMENT_METHOD_VALUES, (r) => r['method'] as PaymentMethod)
+    .addI32('amount',       (r) => r['amount'] as number)
+    .addI32('installments', (r) => r['installments'] as number)
+    .lazy((qb) => qb
+      .addBeanField('sale', SaleRepositoryImpl, { parent: (r) => r['saleId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['saleId'] as number)))
     .build();
 
   /** The list order. */

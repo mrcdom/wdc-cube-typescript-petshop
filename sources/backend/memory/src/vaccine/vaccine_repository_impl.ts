@@ -16,50 +16,18 @@ const changed = Repository.changed;
 const { translated } = MemoryRepositoryBase;
 
 export class VaccineRepositoryImpl extends MemoryRepositoryBase<Vaccine, VaccineCriteria, number> implements VaccineRepository {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<Vaccine, VaccineRow> = new MemoryQueryBuilder<Vaccine, VaccineRow>()
     .setBeanFactory(() => new Vaccine())
-    .setTable(MemoryScope.source((db) => db.tables.vaccines))
+    .setTable((ctx) => ctx.ambient.db.tables.vaccines)
     .setOrdering((criteria) => VaccineRepositoryImpl.orderingOf(criteria))
-    .addI64(
-      'id',
-      (b) => b.id,
-      (b, v) => (b.id = v),
-      (r) => r.id,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => translated(r, 'name'),
-    )
-    .addDate(
-      'date',
-      (b) => b.date,
-      (b, v) => (b.date = v),
-      (r) => r.date,
-    )
-    .addStr(
-      'batch',
-      (b) => b.batch,
-      (b, v) => (b.batch = v),
-      (r) => r.batch,
-    )
-    .addDate(
-      'next',
-      (b) => b.next,
-      (b, v) => (b.next = v),
-      (r) => r.next,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'pet',
-        (b) => b.pet,
-        (b, v) => (b.pet = v),
-        PetRepositoryImpl.QUERY,
-        { parent: (r) => r.petId, child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r.petId),
-      );
-    })
+    .addI64('id',    (r) => r.id)
+    .addStr('name',  (r, ctx) => translated(r, 'name', ctx))
+    .addDate('date', (r) => r.date)
+    .addStr('batch', (r) => r.batch)
+    .addDate('next', (r) => r.next)
+    .lazy((qb) => qb
+      .addBeanField('pet', PetRepositoryImpl, { parent: (r) => r.petId, child: (r) => r.id }, (k) => k.addI64('id', (r) => r.petId)))
     .lazy((qb) => VaccineRepositoryImpl.applyConditions(qb))
     .build();
 

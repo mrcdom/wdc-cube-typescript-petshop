@@ -39,32 +39,15 @@ const attributes: RowSource<ChildRow> = {
 };
 
 export class CategoryAttributeMapping {
+  // prettier-ignore
   static readonly QUERY: MemoryQuery<CategoryAttribute, ChildRow> = new MemoryQueryBuilder<CategoryAttribute, ChildRow>()
     .setBeanFactory(() => new CategoryAttribute())
     .setTable(attributes)
     .setOrdering(() => CategoryAttributeMapping.orderingOf())
-    .addI32(
-      'position',
-      (b) => b.position,
-      (b, v) => (b.position = v),
-      (r) => r['pos'] as number,
-    )
-    .addStr(
-      'name',
-      (b) => b.name,
-      (b, v) => (b.name = v),
-      (r) => r['name'] as string,
-    )
-    .lazy((qb) => {
-      qb.addBeanField(
-        'category',
-        (b) => b.category,
-        (b, v) => (b.category = v),
-        CategoryRepositoryImpl.QUERY,
-        { parent: (r) => r['categoryId'], child: (r) => r.id },
-        (key) => key.addI64('id', (r) => r['categoryId'] as number),
-      );
-    })
+    .addI32('position', (r) => r['pos'] as number)
+    .addStr('name',     (r) => r['name'] as string)
+    .lazy((qb) => qb
+      .addBeanField('category', CategoryRepositoryImpl, { parent: (r) => r['categoryId'], child: (r) => r.id }, (k) => k.addI64('id', (r) => r['categoryId'] as number)))
     .build();
 
   /** The list order. */
