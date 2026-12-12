@@ -9,5 +9,5 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts", "vite.sw.config.ts"]
+  "include": ["src", "vite.config.ts", "vite.sw.config.ts", "vite.disk.config.ts"]
 }

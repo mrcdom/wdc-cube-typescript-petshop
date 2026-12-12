@@ -16,7 +16,7 @@
     "typecheck": "pnpm --filter petshop-frontend-presentation --filter petshop-backend-worker run build && pnpm -r --if-present run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "clean": "rimraf -g \"sources/*/*/lib\" \"sources/*/*/build\" \"sources/*/*/dist\" \"sources/*/*/*.tsbuildinfo\"",
+    "clean": "rimraf -g \"sources/*/*/lib\" \"sources/*/*/build\" \"sources/*/*/build-disk\" \"sources/*/*/dist\" \"sources/*/*/*.tsbuildinfo\"",
     "docker:prepare": "node scripts/docker-prepare.mjs",
     "docker:up": "node scripts/docker-prepare.mjs && docker compose up -d --build",
     "package:standalone": "node scripts/package-standalone.mjs",

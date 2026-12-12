@@ -2,7 +2,7 @@
   "name": "petshop-backend-worker",
   "version": "0.0.0",
   "private": true,
-  "description": "The service worker of the self-contained distribution: the pet shop API over the in-memory data, with the journal in IndexedDB.",
+  "description": "The API of the self-contained distribution: the pet shop API over the in-memory data, with the journal in IndexedDB, in a service worker (served) or in the page itself (opened from the disk).",
   "type": "module",
   "sideEffects": [
     "./lib/worker.js"
@@ -11,6 +11,10 @@
     ".": {
       "types": "./lib/worker.d.ts",
       "default": "./lib/worker.js"
+    },
+    "./in-page-api": {
+      "types": "./lib/in-page-api.d.ts",
+      "default": "./lib/in-page-api.js"
     },
     "./idb-journal": {
       "types": "./lib/idb-journal.d.ts",

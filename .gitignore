@@ -1,6 +1,7 @@
 node_modules/
 lib/
 build/
+build-disk/
 dist/
 coverage/
 *.tsbuildinfo
