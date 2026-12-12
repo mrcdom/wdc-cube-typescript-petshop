@@ -41,7 +41,10 @@ export async function startPageApi(apiBase: string): Promise<PageApi> {
   const resolve = (address: string) => new URL(address, document.baseURI).href;
   const owns = (address: string) => resolve(address).startsWith(root);
 
+  let closed = false;
   const routed = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    // another tab took the database over: this one answers nothing more (the notice covers the page)
+    if (closed) return Promise.resolve(new Response(null, { status: 503 }));
     const url = `${VIRTUAL_ORIGIN}${ROUTER_BASE}${resolve(addressOf(input)).slice(root.length)}`;
     const request = input instanceof Request ? new Request(url, input) : new Request(url, init);
     if (request.method !== 'GET' && request.method !== 'HEAD') writes.forEach((listener) => listener());
@@ -56,7 +59,15 @@ export async function startPageApi(apiBase: string): Promise<PageApi> {
     return file ? Promise.resolve(file) : nativeFetch(input, init);
   };
 
-  return { owns, fetch: routed, storage, close };
+  return {
+    owns,
+    fetch: routed,
+    storage,
+    close: () => {
+      closed = true;
+      return close();
+    },
+  };
 }
 
 const writes = new Set<() => void>();
