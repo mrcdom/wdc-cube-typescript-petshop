@@ -77,7 +77,7 @@ export class DashboardGetResource extends DashboardGet {
     }
     const top = new Map<number, { quantity: number; revenue: number }>();
     for (const [id, sums] of await productSums(ctx, scope, paidSales(scope))) top.set(id, { quantity: sums.quantity, revenue: sums.revenue });
-    const alerts = await memo(repo, `alerts:${scope.units.join(',')}:${today}`, [repo.stock], async () => {
+    const alerts = await memo(repo, `alerts:${scope.units.join(',')}:${today}`, async () => {
       // counted by the repository: the alerts (status not ok) and the levels expiring within 30 days
       // prettier-ignore
       const lowStock = await repo.stock.count(new StockLevelCriteria()

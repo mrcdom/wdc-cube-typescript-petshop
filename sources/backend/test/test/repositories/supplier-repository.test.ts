@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of `SupplierRepository` and `PurchaseOrderRepository` (memory and SQL): projections at several depths,
+ * Conformance of `SupplierRepository` and `PurchaseOrderRepository` (on each SQL database): projections at several depths,
  * relations both ways (order → supplier, unit, items → product; supplier → contacts, products, orders), the orders'
  * conditions reused in a supplier's collection, ordering, paging, insert/update with projection and the contacts and
  * items in cascade, rollback, delete guards, the projection check.

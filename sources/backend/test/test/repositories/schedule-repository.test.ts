@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of `ServiceRepository` and `VisitRepository` (memory and SQL): the visit's row in one projection (pet
+ * Conformance of `ServiceRepository` and `VisitRepository` (on each SQL database): the visit's row in one projection (pet
  * with its customer, services, professional, timeline with the users), the services' conditions reused in a visit's
  * collection, the relations back from the child rows, ordering, paging and the RowCap, the translatable name and
  * notes, insert/update with the services and the events in cascade (the timeline by position), rollback, delete

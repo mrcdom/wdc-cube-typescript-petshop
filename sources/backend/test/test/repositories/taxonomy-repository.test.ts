@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of the species, breeds, units, vaccines and file records (memory and SQL): the species' insertion order
+ * Conformance of the species, breeds, units, vaccines and file records (on each SQL database): the species' insertion order
  * and their breeds as a collection, the translatable texts, the vaccines' ordering, writes and delete guards.
  */
 import { describe, expect, it } from 'vitest';

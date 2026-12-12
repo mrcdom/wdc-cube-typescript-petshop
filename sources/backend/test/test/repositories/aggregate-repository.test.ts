@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of the repositories' aggregates (memory and SQL): `SaleRepository.totalsByDay`, `paymentTotals`,
+ * Conformance of the repositories' aggregates (on each SQL database): `SaleRepository.totalsByDay`, `paymentTotals`,
  * `productTotals` and `VisitRepository.countsByDay`, `serviceLines`, `visitedPetsByBreed`. Each one against the same
  * sums made here over the beans (`fetchAll` with a projection), with its order; criteria that match nothing; a write
  * seen by the next aggregate.

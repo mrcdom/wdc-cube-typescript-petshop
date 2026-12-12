@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of `CategoryRepository` and `ProductRepository` (memory and SQL): the tree both ways (parent, children),
+ * Conformance of `CategoryRepository` and `ProductRepository` (on each SQL database): the tree both ways (parent, children),
  * the attributes as a translatable list and the relations (child tables, in cascade), the derived product count, the
  * product's category, supplier and stock levels, the products' conditions reused in a category's collection, paging
  * and the RowCap, insert/update with projection, rollback and the delete guards.

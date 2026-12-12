@@ -1,22 +1,22 @@
 /*
- * SQL from the inside: the migrations' schema matches the table mapping (`TABLES`), the translation columns store what
- * memory would store, and the demo counts the changes and restores.
+ * SQL from the inside: the migrations' schema matches the table mapping (`TABLES`), each language reads and writes its
+ * translation column, and the demo counts the committed changes and restores.
  */
 import { describe, expect, it } from 'vitest';
 import { COLLECTION_NAMES, fetchAll, SpeciesCriteria, type Locale, type PetshopRepo, type Service, type Visit, type VisitEvent } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-persistence-domain';
 import { sharedData } from 'petshop-backend-business';
-import { SQL_TYPE, PersistenceBackend, TABLES } from 'petshop-backend-persistence';
-import { backendOn, newStore, SqlStore, TODAY } from '../support/backends';
+import { SQL_TYPE, TABLES } from 'petshop-backend-persistence';
+import { backendOn, newStore, TODAY } from '../support/backends';
 
 const PV = ProjectionValues.INSTANCE;
 
 async function open() {
-  const store = newStore() as SqlStore;
-  const backend = backendOn(store) as PersistenceBackend;
+  const store = newStore();
+  const backend = backendOn(store);
   await backend.ready();
   const as = (locale: Locale): PetshopRepo => backend.open({ locale, today: () => TODAY, now: () => `${TODAY}T11:30`, user: null });
-  const query = async (text: string, params: unknown[] = []) => (await backend.connections.query(text, params)).rows as Record<string, unknown>[];
+  const query = async (text: string, params: unknown[] = []) => (await backend.executor.query(text, params)).rows as Record<string, unknown>[];
   return { store, backend, as, query };
 }
 
@@ -61,7 +61,7 @@ describe('schema', () => {
     expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4]);
     const repo = as('pt-BR');
     await repo.transactions.required(async () => repo.pets.update({ id: 1, name: 'Kept' }));
-    const again = new PersistenceBackend({ pool: store.pool, today: () => '2027-01-01' });
+    const again = backendOn(store, '2027-01-01');
     await again.ready();
     expect((await again.demo.state()).anchor).toBe(TODAY);
     expect((await again.open({ locale: 'pt-BR', today: () => TODAY, now: () => `${TODAY}T11:30`, user: null }).pets.fetchById(1))?.name).toBe('Kept');
@@ -69,6 +69,19 @@ describe('schema', () => {
 });
 
 describe('translation columns', () => {
+  it('each language reads its own column, or the default (English); a text criterion compares in the context language', async () => {
+    const { as, query } = await open();
+    await query(`UPDATE species SET name = 'Dog', name_pt = 'Cão', name_it = 'Cane' WHERE id = 'dog'`);
+    await query(`UPDATE species SET name = 'Cat', name_pt = 'Gato', name_it = NULL WHERE id = 'cat'`);
+    expect(await as('en-US').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Dog' });
+    expect(await as('pt-BR').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Cão' });
+    expect(await as('it-IT').species.fetchById('dog')).toEqual({ id: 'dog', name: 'Cane' });
+    // no Italian: the English one
+    expect((await as('it-IT').species.fetchById('cat'))?.name).toBe('Cat');
+    expect(await as('it-IT').species.count(new SpeciesCriteria().name().eq('Cat'))).toBe(1);
+    expect(await as('pt-BR').species.count(new SpeciesCriteria().name().eq('Cat'))).toBe(0);
+  });
+
   it('saving in pt-BR changes only name_pt; a new record in it-IT saves name and name_it', async () => {
     const { as, query } = await open();
     const [before] = await query(`SELECT name, name_pt, name_it FROM species WHERE id = 'dog'`);
@@ -120,6 +133,22 @@ describe('translation columns', () => {
 });
 
 describe('demo', () => {
+  it('only what was committed counts as a change', async () => {
+    const { backend, as, query } = await open();
+    const repo = as('pt-BR');
+    const before = (await repo.units.fetchById(1))!;
+    await expect(
+      repo.transactions.required(async () => {
+        await repo.units.update({ ...before, name: 'Changed' }, before);
+        throw new Error('failed midway');
+      }),
+    ).rejects.toThrow('failed midway');
+    expect(await backend.demo.storage()).toEqual({ changes: 0, blobBytes: 0 });
+    expect((await repo.units.fetchById(1))?.name).toBe(before.name);
+    await repo.transactions.required(() => repo.units.update({ ...before, name: 'Committed' }, before));
+    expect(await query(`SELECT collection, key FROM demo_change`)).toEqual([{ collection: 'units', key: '1' }]);
+  });
+
   it('counts the changed rows (not the loaded ones) and restore goes back to the seed', async () => {
     const { backend, as, query } = await open();
     expect(await backend.demo.storage()).toEqual({ changes: 0, blobBytes: 0 });

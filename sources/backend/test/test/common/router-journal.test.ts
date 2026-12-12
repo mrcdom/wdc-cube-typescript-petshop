@@ -1,5 +1,5 @@
 /*
- * The router on Node (persistence (journal)), with native Request/Response and the in-memory journal.
+ * The router on Node (persistence (journal)), with native Request/Response, over the run's database.
  */
 import { describe, expect, it } from 'vitest';
 import { Client, newStore, signedIn, testApi } from '../support/helpers';

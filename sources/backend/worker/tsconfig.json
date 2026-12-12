@@ -1,5 +1,6 @@
 {
-  // Service worker: compiled by tsc into lib/. Uses the Fetch API and IndexedDB types (DOM library).
+  // The browser host (service worker and in-page API): compiled by tsc into lib/. Uses the Fetch API and IndexedDB types
+  // (DOM library).
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "target": "ES2022",
@@ -14,5 +15,5 @@
     "types": []
   },
   "include": ["src"],
-  "references": [{ "path": "../memory" }]
+  "references": [{ "path": "../seed" }, { "path": "../business" }, { "path": "../persistence" }]
 }

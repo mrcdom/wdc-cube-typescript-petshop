@@ -1,5 +1,5 @@
 /*
- * The router on Node (session), with native Request/Response and the in-memory journal.
+ * The router on Node (session), with native Request/Response, over the run's database.
  */
 import { DEMO_PASSWORD, type UserSession } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';

@@ -2,7 +2,7 @@
   "name": "petshop-backend-test",
   "version": "0.0.0",
   "private": true,
-  "description": "Common HTTP suite of the pet shop API: runs against the core router over the in-memory data and over SQL (PGlite always; PostgreSQL with PETSHOP_PG_URL).",
+  "description": "Common HTTP suite of the pet shop API: runs against the core router over SQL (PGlite always, as the browser runs it; PostgreSQL with PETSHOP_PG_URL) and against the Nest application.",
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "petshop-backend-domain": "workspace:*",
-    "petshop-backend-memory": "workspace:*",
     "petshop-backend-nest": "workspace:*",
     "petshop-backend-business": "workspace:*",
     "petshop-backend-seed": "workspace:*",

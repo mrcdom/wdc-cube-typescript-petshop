@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of `PetRepository` (memory and SQL): the pedigree through `father`/`mother`, the anyOf groups, the
+ * Conformance of `PetRepository` (on each SQL database): the pedigree through `father`/`mother`, the anyOf groups, the
  * translatable columns, insert/update with the weighings and photos in cascade, delete guards.
  */
 import { describe, expect, it } from 'vitest';

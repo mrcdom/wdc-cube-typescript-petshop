@@ -1,5 +1,5 @@
 /*
- * The router on Node (server-side paging, sorting and filters), with native Request/Response and the in-memory journal.
+ * The router on Node (server-side paging, sorting and filters), with native Request/Response, over the run's database.
  */
 import { type Page } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';

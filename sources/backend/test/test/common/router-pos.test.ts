@@ -1,5 +1,5 @@
 /*
- * The router on Node (POS), with native Request/Response and the in-memory journal.
+ * The router on Node (POS), with native Request/Response, over the run's database.
  */
 import { type Page } from 'petshop-shared-api';
 import { describe, expect, it } from 'vitest';

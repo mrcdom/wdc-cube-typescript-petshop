@@ -1,6 +1,6 @@
 /*
  * The `schedule` subject (schedule and services) via actions, end to end: the actions client (`petshop-shared-api`,
- * with the default transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcome
+ * with the default transport over `fetch`) against the run's server (SQL on PGlite or PostgreSQL, Nest). Checks the Outcome
  * and the structured errors (`is` and `reason`).
  */
 import {

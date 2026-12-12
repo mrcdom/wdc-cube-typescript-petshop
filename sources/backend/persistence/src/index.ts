@@ -2,10 +2,14 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Pet shop data in SQL (PostgreSQL, wdc-persistence-sql): the schema (migrations), the typed tables, the core
- * repositories, the seed loading and the backend over the wdc-persistence-node transactions.
+ * repositories, the seed loading and the backend over a database: one PGlite session (`pgliteDatabase`, here) or a Node
+ * connection pool (`nodeDatabase`, in `petshop-backend-persistence/node`).
  */
 export type { PetshopApi } from 'petshop-backend-business';
 export { createPersistenceApi, PersistenceBackend, type PersistenceBackendOptions } from './backend';
+export type { SqlDatabase } from './database/sql_database';
+export { pgliteDatabase } from './database/pglite_database';
+export { buildPgliteImage, PGLITE_IMAGE_OPTIONS, type PgliteImageInfo } from './database/pglite_image';
 export { loadSeed } from './load-seed';
 export { migrate, MIGRATIONS, SCHEMA_LOCK, type Migration } from './migrations';
 export { LOAD_ORDER, SQL_TYPE, TABLE_NAMES, TABLES, type ColumnSpec, type ColumnType, type TableMapping } from './tables';

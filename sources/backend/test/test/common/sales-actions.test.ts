@@ -1,6 +1,6 @@
 /*
  * The actions of the `sales` and `cash` subjects end to end: the actions client (`petshop-shared-api`, default
- * transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcomes (page, export,
+ * transport over `fetch`) against the run's server (SQL on PGlite or PostgreSQL, Nest). Checks the Outcomes (page, export,
  * payment task, receipt as a file) and the structured errors (`is` by `reason`), in the session's language.
  */
 import {

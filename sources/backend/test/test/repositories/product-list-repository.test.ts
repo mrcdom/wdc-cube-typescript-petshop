@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of the product list's criteria and orderings (memory and SQL): the derived stock sums (of a unit or of
+ * Conformance of the product list's criteria and orderings (on each SQL database): the derived stock sums (of a unit or of
  * every unit), the stock status and alert, the tags (all of them), the price range, the search words (name, SKU, EAN
  * and category name, in the language) and the ordering by every `PRODUCT_ORDER_FIELDS` field both ways. Each one
  * against the same computation made here over the beans (`fetchAll` with the levels, the category's and supplier's

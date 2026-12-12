@@ -5,7 +5,6 @@
  * stock, minimum and status as the levels' aggregation; keeping them is not journaled as a change of the product.
  */
 import type { Page } from 'petshop-shared-api';
-import type { PersistenceBackend } from 'petshop-backend-persistence';
 import { describe, expect, it } from 'vitest';
 import { backendOn, newStore } from '../support/backends';
 import { signedIn, testApi } from '../support/helpers';
@@ -19,9 +18,9 @@ const STATUS = `CASE WHEN s.stock <= 0 THEN 'out_of_stock' WHEN s.stock < s.mini
 
 async function open() {
   const store = newStore();
-  const backend = backendOn(store) as PersistenceBackend;
+  const backend = backendOn(store);
   await backend.ready();
-  const query = async (text: string, params: unknown[] = []) => (await backend.connections.query(text, params)).rows as Record<string, unknown>[];
+  const query = async (text: string, params: unknown[] = []) => (await backend.executor.query(text, params)).rows as Record<string, unknown>[];
   const client = await signedIn(testApi(store), 'ana');
 
   /** The products whose stored totals differ from the levels' sums: none. */

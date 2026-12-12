@@ -1,14 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The SQL backend: the repositories over the current transaction's connection (`TransactionAwareConnectionProvider`,
- * with the `DataGuard` in front), the transactions of `TransactionServiceImpl` (wdc-persistence-node) and the
- * demo controls. At startup (`ready`), it applies the migrations and, with an empty database (or a seed of another
- * version), loads the core's seed. Restoring the demo empties the tables and reloads the seed with today's anchor, in
- * one transaction.
- *
- * Requests do not need to take turns (`serve` serves directly): each one has its own transaction, in its own
- * asynchronous flow.
+ * The SQL backend: the repositories over the database's executor (with the `DataGuard` in front), its transactions and
+ * the demo controls. The database (`SqlDatabase`) is a Node connection pool (`petshop-backend-persistence/node`:
+ * PostgreSQL in Nest, PGlite in the tests) or one PGlite session (`pgliteDatabase`: the browser), which also says how
+ * requests are served (side by side, or one at a time). At startup (`ready`), it applies the migrations and, with an
+ * empty database (or a seed of another version), loads the core's seed. Restoring the demo empties the tables and
+ * reloads the seed with today's anchor, in one transaction.
  */
 import {
   DEFAULT_CONFIG,
@@ -23,7 +21,7 @@ import {
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-business';
-import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-persistence-node';
+import type { TransactionService } from 'wdc-persistence-domain';
 import { DataGuard, type SqlExecutor } from 'wdc-persistence-sql';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
@@ -47,14 +45,14 @@ import { PasswordRepositoryImpl } from './user/password_repository_impl';
 import { UserRepositoryImpl } from './user/user_repository_impl';
 import { SupplierRepositoryImpl } from './supplier/supplier_repository_impl';
 import { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_repository_impl';
-import { serialExecutor } from './serial-executor';
+import type { SqlDatabase } from './database/sql_database';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
 
 /** Options of the SQL backend. */
 export interface PersistenceBackendOptions {
-  /** The connections (a `PgConnectionPool` over a `pg.Pool`; in the tests, a pool over PGlite). */
-  pool: ConnectionPoolSource;
+  /** The database: `nodeDatabase(pool)` (petshop-backend-persistence/node) or `pgliteDatabase(session)`. */
+  database: SqlDatabase;
   /** Today's date (`YYYY-MM-DD`) for the seed anchor; default: the local clock. */
   today?: () => string;
   /** Initial demo configuration (the one stored in the database wins). */
@@ -68,21 +66,18 @@ const localToday = () => {
 
 /** The SQL backend. */
 export class PersistenceBackend implements PetshopBackend {
-  readonly transactions: TransactionServiceImpl;
-  readonly connections: TransactionAwareConnectionProvider;
-  /**
-   * The repositories' executor: the current transaction's connection (or one from the pool, outside it), guarded,
-   * with each connection's queries queued (`serial-executor.ts`).
-   */
+  readonly transactions: TransactionService;
+  /** The repositories' executor: the database's (in the current transaction, or on its own), guarded. */
   readonly executor: SqlExecutor;
+  readonly #database: SqlDatabase;
   readonly #options: PersistenceBackendOptions;
   #state: Promise<DemoState> | undefined;
 
   constructor(options: PersistenceBackendOptions) {
     this.#options = options;
-    this.transactions = new TransactionServiceImpl(options.pool);
-    this.connections = new TransactionAwareConnectionProvider(options.pool);
-    this.executor = DataGuard.wrap(serialExecutor(this.connections));
+    this.#database = options.database;
+    this.transactions = options.database.transactions;
+    this.executor = DataGuard.wrap(options.database.executor);
   }
 
   #today(): string {
@@ -103,9 +98,11 @@ export class PersistenceBackend implements PetshopBackend {
     return this.#state;
   }
 
-  async serve<T>(work: () => Promise<T>): Promise<T> {
-    await this.#ready();
-    return work();
+  serve<T>(work: () => Promise<T>): Promise<T> {
+    return this.#database.serve(async () => {
+      await this.#ready();
+      return work();
+    });
   }
 
   open(context: RepoContext): PetshopRepo {

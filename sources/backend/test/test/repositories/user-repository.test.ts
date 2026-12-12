@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of `UserRepository` and `PasswordRepository` (memory and SQL): projections with the units (child table)
+ * Conformance of `UserRepository` and `PasswordRepository` (on each SQL database): projections with the units (child table)
  * and their units, the criteria (the units' one over the child table), ordering, paging and the RowCap, insert/update
  * with projection and the units in cascade, rollback, delete guards, the projection check; the password by the user's
  * key, with the user as a relation.

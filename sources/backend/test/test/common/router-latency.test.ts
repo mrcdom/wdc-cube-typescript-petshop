@@ -1,5 +1,5 @@
 /*
- * The router on Node (simulated latency and failures), with native Request/Response and the in-memory journal.
+ * The router on Node (simulated latency and failures), with native Request/Response, over the run's database.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { newStore, signedIn, testApi } from '../support/helpers';

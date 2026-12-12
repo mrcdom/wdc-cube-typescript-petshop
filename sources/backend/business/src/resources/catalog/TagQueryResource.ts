@@ -20,7 +20,7 @@ export class TagQueryResource extends TagQuery {
 
   override async run(_session: ServerSession): Promise<TagQuery.Outcome> {
     const d = this.deps.repo;
-    const counts = await memo(d, 'tags', [d.products], async () => {
+    const counts = await memo(d, 'tags', async () => {
       const map = new Map<string, number>();
       // prettier-ignore
       const products = await fetchAll(d.products, new ProductCriteria()

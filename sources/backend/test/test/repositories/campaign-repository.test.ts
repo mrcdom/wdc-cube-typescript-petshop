@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of the campaigns (memory and SQL): the projections (the recipients with their customers, the derived
+ * Conformance of the campaigns (on each SQL database): the projections (the recipients with their customers, the derived
  * recipient count, the banner), the translatable title, the criteria, paging and the RowCap, the writes with the
  * recipients in cascade, rollback, the delete guard and the projection check.
  */

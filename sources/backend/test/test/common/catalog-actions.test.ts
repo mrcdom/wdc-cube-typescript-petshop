@@ -1,6 +1,6 @@
 /*
  * The catalog, stock and supplier actions (subjects `catalog`, `stock` and `suppliers`) end to end: the actions
- * client against the run's server (in-memory worker, SQL, Nest). Checks the Outcome, the structured errors (`is` and
+ * client against the run's server (SQL on PGlite or PostgreSQL, Nest). Checks the Outcome, the structured errors (`is` and
  * `reason`) and the messages in the session's language.
  */
 import {

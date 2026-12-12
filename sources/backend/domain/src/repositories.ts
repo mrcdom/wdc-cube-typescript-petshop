@@ -3,11 +3,10 @@
  *
  * The repositories of each entity: the framework interfaces (`XxxRepository extends Repository<Xxx, XxxCriteria, K>`,
  * one per entity, in the subject's folder, with the defaults of the Java interfaces in a namesake object), and the
- * helpers over any of them (`fetchByKey`, `fetchAll`, `fetchOne`). The implementations are in petshop-backend-persistence and
- * petshop-backend-memory (`XxxRepositoryImpl`).
+ * helpers over any of them (`fetchByKey`, `fetchAll`, `fetchOne`). The implementations are in petshop-backend-persistence
+ * (`XxxRepositoryImpl`, over SQL).
  */
 
-export type { VersionStamp } from './version_stamp';
 export type { StockLevelKey } from './stock_level/stock_level_key';
 export type { StockTotals } from './stock_level/stock_totals';
 export type { SaleDayTotals } from './sale/sale_day_totals';

@@ -111,7 +111,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     for (const [id, sums] of await productSums(ctx, scope, paidSales(scope))) byProduct.set(id, sums.revenue);
     // the catalog's names and categories, cached per version in memory: the whole list read once costs less than an
     // IN of the keys sold, now indexed in memory too (≈2 000 of 2 243 products sold); in SQL both cost the same
-    const products = await memo(ctx.repo, 'reports:productCategories', [ctx.repo.products], async () => {
+    const products = await memo(ctx.repo, 'reports:productCategories', async () => {
       // prettier-ignore
       const all = await fetchAll(ctx.repo.products, new ProductCriteria()
         .withProjection({ id: PV.i64, name: PV.str, category: { id: PV.i64 } }));

@@ -4,7 +4,7 @@
  * What several resources read, over the repositories (`ctx.repo`): per subject, the projections (`xxxRowProjection`:
  * the fields a row or record reads, relations included), the bean → DTO conversions (`xxxOf`, `xxxRowOf`), the DTO →
  * bean ones for the writes (`xxxBeanOf`) and the small lookups several subjects share (names by id, a unit, the
- * services); plus the per-version cache (`memo`). The row shapes (`XxxRow`) are in the API types
+ * services); plus the per-request cache (`memo`). The row shapes (`XxxRow`) are in the API types
  * (`petshop-shared-api`).
  *
  * Translatable texts (species, service, category names...) come out in the language of the `data` context.

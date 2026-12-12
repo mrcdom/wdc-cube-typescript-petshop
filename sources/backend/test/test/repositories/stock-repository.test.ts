@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of the stock levels and movements (memory and SQL): the composite key, the projections at several
+ * Conformance of the stock levels and movements (on each SQL database): the composite key, the projections at several
  * depths (the product with its category and supplier, the unit, the user), the derived and related criteria (alerts,
  * expiry, the product's category), the movements' ordering, paging and the RowCap, writes with projection, rollback
  * and the delete guards.

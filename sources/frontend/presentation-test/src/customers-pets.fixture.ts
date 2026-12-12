@@ -1,14 +1,17 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The pet shop API IN PROCESS for the customer and pet tests (batch A): the core router
- * over `petshop-backend-memory` serves the `HttpClient`'s `fetch`, with the generated database (real data, the same
- * 404/409/422 rules) and no latency. Session storage has a test double on `globalThis` (O§8).
+ * The pet shop API IN PROCESS for the customer and pet tests (batch A): the core router over the server's SQL
+ * repositories on PGlite, as the self-contained build runs them in the browser (`petshop-backend-persistence`, one
+ * session), serves the `HttpClient`'s `fetch`, with the generated database (real data, the same 404/409/422 rules) and
+ * no latency. The database is the ready one the build ships (`buildPgliteImage`), made once per test file; each API is
+ * a copy of it. Session storage has a test double on `globalThis` (O§8).
  */
-import { createMemoryApi, MemoryJournal, type PetshopApi } from 'petshop-backend-memory';
+import { PGlite } from '@electric-sql/pglite';
+import { buildPgliteImage, createPersistenceApi, PGLITE_IMAGE_OPTIONS, pgliteDatabase, type PetshopApi } from 'petshop-backend-persistence';
 import { DEMO_PASSWORD, type Session } from 'petshop-frontend-presentation/domain';
 import { HttpClient } from 'petshop-frontend-presentation/infra';
-import { vi } from 'vitest';
+import { afterAll, vi } from 'vitest';
 import { settle } from 'wdc-cube-test';
 import { startPetshop, type Harness } from './harness';
 
@@ -55,13 +58,35 @@ let shared: PetshopApi | undefined;
 /** Requests in flight on the in-process API. */
 let inflight = 0;
 
+const CONFIG = { latencyMin: 0, latencyMax: 0, failRate: 0 };
+
+let template: Promise<Blob> | undefined;
+const opened: Promise<PGlite>[] = [];
+afterAll(async () => {
+  await Promise.all(opened.splice(0).map(async (db) => (await db).close()));
+});
+
+/** A copy of the ready database (made once per test file), as a PGlite session ready when the copy is. */
+function newDatabase() {
+  template ??= (async () => {
+    const db = await PGlite.create(PGLITE_IMAGE_OPTIONS);
+    await buildPgliteImage(db, { today: () => TODAY, config: CONFIG });
+    const dump = await db.dumpDataDir('none');
+    await db.close();
+    return dump;
+  })();
+  const db = template.then((dump) => PGlite.create({ loadDataDir: dump }));
+  opened.push(db);
+  return pgliteDatabase({ query: async <R>(sql: string, params?: unknown[]) => (await db).query<R>(sql, params) });
+}
+
 /**
  * Wires `fetch` to the in-process API. With `fresh`, a new database (for tests that change data);
- * without it, the suite's database, generated once.
+ * without it, the file's shared database.
  */
 export function useInProcessApi(fresh = false): InProcessApi {
-  const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: { latencyMin: 0, latencyMax: 0, failRate: 0 } };
-  const api = fresh || !shared ? createMemoryApi({ journal: new MemoryJournal(), ...options }) : shared;
+  const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG };
+  const api = fresh || !shared ? createPersistenceApi({ database: newDatabase(), ...options }) : shared;
   if (!fresh) shared = api;
   const calls: string[] = [];
   vi.stubGlobal('sessionStorage', new MemoryStorage());

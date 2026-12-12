@@ -1,5 +1,5 @@
 /*
- * The router on Node (routing), with native Request/Response and the in-memory journal.
+ * The router on Node (routing), with native Request/Response, over the run's database.
  */
 import { describe, expect, it } from 'vitest';
 import { signedIn, testApi } from '../support/helpers';

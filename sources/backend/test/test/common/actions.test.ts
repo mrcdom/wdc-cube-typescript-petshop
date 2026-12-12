@@ -1,6 +1,6 @@
 /*
  * The actions of the converted subjects (session, units) end to end: the actions client (`petshop-shared-api`, with
- * the default transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcome, the
+ * the default transport over `fetch`) against the run's server (SQL on PGlite or PostgreSQL, Nest). Checks the Outcome, the
  * structured errors (`error.is(...)`) and the messages in the session's language; and, on the server side, the
  * conversion of `RestBinary` into a response.
  */

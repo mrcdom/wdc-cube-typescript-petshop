@@ -1,6 +1,6 @@
 /*
  * The `customers` and `pets` subjects via actions, end to end: the actions client (`petshop-shared-api`, default
- * transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcomes, the statuses
+ * transport over `fetch`) against the run's server (SQL on PGlite or PostgreSQL, Nest). Checks the Outcomes, the statuses
  * (201, 204) and the structured errors (`is` and `reason`).
  */
 import {

@@ -26,7 +26,7 @@ export class CategoryQueryResource extends CategoryQuery {
 
   override async run(_session: ServerSession): Promise<CategoryQuery.Outcome> {
     const d = this.deps.repo;
-    const categories = await memo(d, 'categories', [d.products, d.categories], async () => {
+    const categories = await memo(d, 'categories', async () => {
       // prettier-ignore
       const all = await fetchAll(d.categories, new CategoryCriteria()
         .withProjection({ ...categoryRecordProjection(), productCount: ProjectionValues.INSTANCE.i32 }));

@@ -1,6 +1,6 @@
 /*
  * The `campaigns` and `reports` subjects via actions, end to end: the actions client (`petshop-shared-api`, default
- * transport over `fetch`) against the run's server (in-memory worker, SQL, Nest). Checks the Outcome, the structured
+ * transport over `fetch`) against the run's server (SQL on PGlite or PostgreSQL, Nest). Checks the Outcome, the structured
  * errors (`is` and `reason`), the messages in the session's language and the raw response (the same as before, with
  * the extra `reason`).
  */

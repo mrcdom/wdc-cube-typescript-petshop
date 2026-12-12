@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The conformance suite of the repositories in the framework pattern (plan-repositories): the same checks over the
- * memory backend and each SQL database (PGlite always, PostgreSQL with `PETSHOP_PG_URL`), on the seed at the tests'
+ * The conformance suite of the repositories in the framework pattern (plan-repositories): the same checks over each
+ * SQL database (PGlite always, PostgreSQL with `PETSHOP_PG_URL`), on the seed at the tests'
  * anchor. Each test opens its own store.
  */
 import type { Locale, PetshopRepo } from 'petshop-backend-domain';

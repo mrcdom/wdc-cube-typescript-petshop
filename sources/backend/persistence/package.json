@@ -2,12 +2,17 @@
   "name": "petshop-backend-persistence",
   "version": "0.0.0",
   "private": true,
-  "description": "Pet shop data in SQL (PostgreSQL, wdc-persistence-sql): the schema (migrations), the typed tables, the core repositories, the seed loading and the backend over the wdc-persistence-node transaction service.",
+  "description": "Pet shop data in SQL (PostgreSQL, wdc-persistence-sql): the schema (migrations), the typed tables, the core repositories, the seed loading and the backend over a database: one PGlite session (wdc-persistence-pglite, the browser) or a Node connection pool (wdc-persistence-node, the `./node` entry).",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
+    },
+    "./node": {
+      "types": "./lib/node.d.ts",
+      "default": "./lib/node.js"
     }
   },
   "scripts": {
@@ -16,11 +21,12 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "petshop-backend-domain": "workspace:*",
     "petshop-backend-business": "workspace:*",
+    "petshop-backend-domain": "workspace:*",
     "petshop-backend-seed": "workspace:*",
     "wdc-persistence-domain": "link:../../../../wdc-cube-typescript/libs/persistence-domain",
     "wdc-persistence-node": "link:../../../../wdc-cube-typescript/libs/persistence-node",
+    "wdc-persistence-pglite": "link:../../../../wdc-cube-typescript/libs/persistence-pglite",
     "wdc-persistence-sql": "link:../../../../wdc-cube-typescript/libs/persistence-sql"
   },
   "license": "MIT"

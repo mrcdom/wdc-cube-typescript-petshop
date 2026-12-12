@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of `SaleRepository` and `CashRegisterRepository` (memory and SQL): projections at several depths, the
+ * Conformance of `SaleRepository` and `CashRegisterRepository` (on each SQL database): projections at several depths, the
  * relations (unit, seller, customer, cash register; the register's sales), the sales' conditions reused in a register's
  * collection, the criteria over the child lists, the orderings, paging, insert/update with projection and the items,
  * payments and movements in cascade (the movements' translations kept), rollback, delete guards, the projection check.

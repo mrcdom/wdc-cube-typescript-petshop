@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Conformance of `CustomerRepository` (memory and SQL): projections at several depths, relations, the conditions of
+ * Conformance of `CustomerRepository` (on each SQL database): projections at several depths, relations, the conditions of
  * the pets reused in a customer's collection, ordering, paging, insert/update with projection and the phones in
  * cascade, delete guards.
  */

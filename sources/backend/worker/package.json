@@ -2,11 +2,9 @@
   "name": "petshop-backend-worker",
   "version": "0.0.0",
   "private": true,
-  "description": "The API of the self-contained distribution: the pet shop API over the in-memory data, with the journal in IndexedDB, in a service worker (served) or in the page itself (opened from the disk).",
+  "description": "The API of the self-contained distribution, in the browser: the server's router and SQL repositories (petshop-backend-persistence) over PGlite kept in IndexedDB, created from the ready database the build ships (lib/image), in a service worker (served) or in the page itself (opened from the disk).",
   "type": "module",
-  "sideEffects": [
-    "./lib/worker.js"
-  ],
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./lib/worker.d.ts",
@@ -16,19 +14,22 @@
       "types": "./lib/in-page-api.d.ts",
       "default": "./lib/in-page-api.js"
     },
-    "./idb-journal": {
-      "types": "./lib/idb-journal.d.ts",
-      "default": "./lib/idb-journal.js"
-    }
+    "./image/petshop.tar.gz": "./lib/image/petshop.tar.gz",
+    "./image/petshop.json": "./lib/image/petshop.json"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node build-image.mjs",
     "watch": "tsc -b -w --preserveWatchOutput",
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "petshop-backend-domain": "workspace:*",
-    "petshop-backend-memory": "workspace:*"
+    "@electric-sql/pglite": "^0.6.3",
+    "petshop-backend-business": "workspace:*",
+    "petshop-backend-persistence": "workspace:*",
+    "petshop-backend-seed": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   },
   "license": "MIT"
 }
