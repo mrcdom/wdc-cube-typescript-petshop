@@ -833,6 +833,38 @@ the products screen filtered by "with alert" (542 at São Paulo), a stock moveme
 list showing 51 and the alert count 541, every product's totals equal to its levels' sums, and the demo journal with
 the level and the movement only.
 
+## The page and the total in one read (done)
+
+The libraries were renamed (`wdc-framework-*` → `wdc-persistence-*`; `framework-persistence` is now
+`persistence-node`) and `ReadOnlyRepository` gained `fetchAndCount(criteria, offset, limit)`: the slice and the total
+in one go. The bases answer it with the default (`count`, then `fetch`); the product and customer repositories, the
+ones a list pages, override it with the libraries' single read (SQL `SqlRepositoryBase.fetchAndCountWhere` over
+`JsonQuery.fetchAndCount`: the count as a scalar subquery in the page's select list; memory
+`MemoryQuery.fetchAndCount`: one pass over the rows).
+
+`GET /products` and `GET /customers` (when the order is one the repository reproduces) read the requested page and
+the total at once; a page past the last still becomes the last, read again only in that case. The responses are
+byte-for-byte the same. Medians of 21 requests (ms; the median of three runs each), Nest in process:
+
+| Route                                                       | PostgreSQL 19 before → after | PGlite before → after |
+| ----------------------------------------------------------- | ---------------------------: | --------------------: |
+| `/products`                                                 |                  4.46 → 4.21 |           4.36 → 4.27 |
+| `/products?stock=alert&sort=stock:desc`                     |                   4.19 → 3.8 |           4.53 → 4.22 |
+| `/products?q=ração`                                         |                  5.56 → 5.08 |            5.9 → 5.77 |
+| `/customers?sort=balance:desc`                              |                   3.23 → 2.9 |           3.26 → 3.05 |
+| `/customers?situation=debtor&sort=createdAt:desc&page=1`    |                44.08 → 42.89 |         60.08 → 57.67 |
+| `/customers` (name order: sorted in the service, unchanged) |                 9.97 → 10.41 |         12.45 → 12.25 |
+| `/products?page=999` (past the last page)                   |                   4.96 → 7.2 |           5.04 → 7.77 |
+
+The past-the-end case pays one more statement (the empty slice, then the count again and the last page), the price
+of not counting first; every in-range page is one statement fewer.
+
+`wdc-persistence-pglite` (`PgliteTransactionService`) is not adopted: the tests' `PglitePool` is a `ConnectionPool`
+under the server's own `TransactionServiceImpl` (`AsyncLocalStorage`, one connection per transaction) so that the
+PGlite runs exercise the same stack as PostgreSQL, Nest included; the library replaces the transaction service itself
+with a single flow for the browser, where a concurrent request joins the running one. The standalone build keeps
+its memory backend.
+
 ## Final structure
 
 - `backend/domain`: per subject (`customer/`...) the bean, its criteria, the repository interface with its defaults
