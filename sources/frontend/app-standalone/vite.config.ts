@@ -1,8 +1,12 @@
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { browserFiles } from './vite-browser-files.ts';
 
 export default defineConfig(({ mode }) => ({
-  plugins: [solid()],
+  // PGlite's files and the ready database next to the page, for the service worker (vite-browser-files.ts)
+  plugins: [solid(), browserFiles('served', { emit: true })],
+  // PGlite finds its files next to its own module: it is not pre-bundled (the worker passes them anyway)
+  optimizeDeps: { exclude: ['@electric-sql/pglite'] },
   // the public files (map, icon) belong to the views, shared by both applications
   publicDir: '../views-solid/public',
   // GitHub Pages serves the project at `/<repo>/`; in development, at the root.

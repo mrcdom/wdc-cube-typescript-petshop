@@ -1,6 +1,6 @@
 {
   "name": "petshop-frontend-app-standalone",
-  "description": "Self-contained pet shop: views + API in the browser (in-memory data, journal in IndexedDB). Served: the API in a service worker (build/); from the disk (file://): the API in the page (build-disk/).",
+  "description": "Self-contained pet shop: views + API in the browser (the server's SQL repositories over PGlite in IndexedDB, created from the ready database the build ships). Served: the API in a service worker (build/); from the disk (file://): the API in the page (build-disk/).",
   "version": "0.0.0",
   "private": true,
   "type": "module",

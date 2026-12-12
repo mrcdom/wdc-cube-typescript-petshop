@@ -1,0 +1,36 @@
+/*
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
+ *
+ * The notices about the tab that holds the database (tab-notice.ts).
+ */
+
+.tab-notice {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--backdrop);
+}
+
+.tab-notice-panel {
+  max-width: 440px;
+  padding: 24px 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+}
+
+.tab-notice-panel h1 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.tab-notice-panel p {
+  margin: 0 0 20px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}

@@ -99,5 +99,10 @@ export const pt = {
     failed: 'O pet shop não pôde começar: {error}',
     noServiceWorker: 'Este navegador não tem service worker.',
     swNotControlling: 'O service worker não assumiu a página.',
+    inUseTitle: 'O pet shop está aberto em outra aba',
+    inUseText: 'Os dados ficam no próprio navegador e só uma aba pode usá-los por vez.',
+    useHere: 'Usar nesta aba',
+    takenOverTitle: 'O pet shop passou para outra aba',
+    takenOverText: 'Esta aba fechou os dados para que a outra possa usá-los.',
   },
 };

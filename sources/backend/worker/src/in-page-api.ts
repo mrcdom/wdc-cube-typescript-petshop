@@ -15,6 +15,8 @@ import { BrowserMeta } from './browser-meta';
 import type { PgliteArtifacts } from './browser-database';
 import { createBrowserHost } from './browser-host';
 
+export type { PgliteArtifacts } from './browser-database';
+
 /** The API in the page and where its data is kept. */
 export interface InPageApi {
   readonly api: PetshopApi;

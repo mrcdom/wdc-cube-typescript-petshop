@@ -102,5 +102,10 @@ export const en = {
     failed: 'The pet shop could not start: {error}',
     noServiceWorker: 'This browser has no service worker support.',
     swNotControlling: 'The service worker did not take over the page.',
+    inUseTitle: 'The pet shop is open in another tab',
+    inUseText: 'The data lives in the browser itself and only one tab can use it at a time.',
+    useHere: 'Use it in this tab',
+    takenOverTitle: 'The pet shop moved to another tab',
+    takenOverText: 'This tab closed the data so the other one can use it.',
   },
 } satisfies Shape<typeof pt>;

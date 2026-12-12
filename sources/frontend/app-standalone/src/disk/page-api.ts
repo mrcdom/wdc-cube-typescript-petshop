@@ -7,6 +7,7 @@
  * (`./api/...`): it does not know where the API runs.
  */
 import { createInPageApi, type InPageApi } from 'petshop-backend-worker/in-page-api';
+import { databaseImage, pgliteArtifacts } from './browser-files';
 import { pageFile } from './page-files';
 
 /** The made-up origin of the requests handed to the router (it reads the path of an ordinary URL). */
@@ -21,6 +22,8 @@ export interface PageApi {
   fetch(address: string, init?: RequestInit): Promise<Response>;
   /** Where the data is kept. */
   readonly storage: InPageApi['storage'];
+  /** Closes the database for good (another tab takes it over): the API answers no more. */
+  close(): Promise<void>;
 }
 
 function addressOf(input: RequestInfo | URL): string {
@@ -33,7 +36,7 @@ function addressOf(input: RequestInfo | URL): string {
  * @param apiBase - the API base as the presentation uses it (`HttpClient.baseUrl`, e.g. `./api`).
  */
 export async function startPageApi(apiBase: string): Promise<PageApi> {
-  const { api, storage } = await createInPageApi();
+  const { api, storage, close } = await createInPageApi({ artifacts: pgliteArtifacts, image: databaseImage });
   const root = new URL(`${apiBase.replace(/\/$/, '')}/`, document.baseURI).href;
   const resolve = (address: string) => new URL(address, document.baseURI).href;
   const owns = (address: string) => resolve(address).startsWith(root);
@@ -53,7 +56,7 @@ export async function startPageApi(apiBase: string): Promise<PageApi> {
     return file ? Promise.resolve(file) : nativeFetch(input, init);
   };
 
-  return { owns, fetch: routed, storage };
+  return { owns, fetch: routed, storage, close };
 }
 
 const writes = new Set<() => void>();

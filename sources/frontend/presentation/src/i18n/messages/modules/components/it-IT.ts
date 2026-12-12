@@ -102,5 +102,10 @@ export const it = {
     failed: 'Il pet shop non è riuscito ad avviarsi: {error}',
     noServiceWorker: 'Questo browser non supporta il service worker.',
     swNotControlling: 'Il service worker non ha preso il controllo della pagina.',
+    inUseTitle: "Il pet shop è aperto in un'altra scheda",
+    inUseText: 'I dati sono nel browser stesso e solo una scheda alla volta può usarli.',
+    useHere: 'Usalo in questa scheda',
+    takenOverTitle: "Il pet shop è passato a un'altra scheda",
+    takenOverText: "Questa scheda ha chiuso i dati perché l'altra possa usarli.",
   },
 } satisfies Shape<typeof pt>;

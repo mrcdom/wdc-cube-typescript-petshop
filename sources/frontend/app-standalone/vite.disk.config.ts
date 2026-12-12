@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin } from 'vite';
+import { browserFiles } from './vite-browser-files.ts';
 
 /**
  * The disk build: a folder that opens straight from the disk (`index.html` by double click, `file://`), with no server.
@@ -10,11 +11,12 @@ import { defineConfig, type Plugin } from 'vite';
  * - `base: './'`: every address relative to the folder;
  * - a single classic script (IIFE, the dynamic imports inlined): browsers refuse ES module scripts from `file://`;
  * - images and fonts inlined (data URLs), no `crossorigin`, no module preload;
- * - no service worker (there is none on `file://`): the entry is `src/disk/main.tsx`, which runs the API in the page.
+ * - no service worker (there is none on `file://`): the entry is `src/disk/main.tsx`, which runs the API in the page;
+ * - PGlite's files and the ready database inside the script, gzip-compressed in base64 (vite-browser-files.ts).
  */
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [solid(), diskEntry(), classicScript()],
+  plugins: [solid(), diskEntry(), classicScript(), browserFiles('disk')],
   // no public folder: the icon is emitted next to the page, and the map the reports draw goes inside the script
   // (`fetch` does not read files from `file://`: the page answers it, see src/disk/page-files.ts)
   publicDir: false,

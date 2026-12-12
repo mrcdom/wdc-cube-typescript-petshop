@@ -2,6 +2,8 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    // the Vite configs import the plugin by its file name (vite-browser-files.ts)
+    "allowImportingTsExtensions": true,
     // Kobalte props do not declare `undefined` on optional ones.
     "exactOptionalPropertyTypes": false,
     // Views without decorators; Solid 2 JSX is compiled by @solidjs/vite-plugin.
@@ -9,5 +11,5 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts", "vite.sw.config.ts", "vite.disk.config.ts"]
+  "include": ["src", "vite.config.ts", "vite.sw.config.ts", "vite.disk.config.ts", "vite-browser-files.ts"]
 }
