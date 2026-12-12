@@ -29,6 +29,11 @@ pnpm dev        # builds the presentation and the in-memory data, keeps the tsc 
 
 Open <http://127.0.0.1:5181/>. Nothing but the browser: the API runs in the service worker.
 
+To distribute it, `pnpm package:standalone` builds it into `dist/petshop-standalone/` (without the source maps), ready
+for any static server; `--zip` also writes `dist/petshop-standalone.zip`, and `--base /path/` builds it for a subfolder
+of the site (default: the root). It does not open from the disk (`file://`): the browser registers a service worker only
+over http(s) or on localhost — e.g. `python3 -m http.server 8080` inside the folder.
+
 ### Client-server in Docker (Colima works)
 
 ```bash
