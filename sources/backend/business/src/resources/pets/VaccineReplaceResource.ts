@@ -5,7 +5,7 @@
  */
 import { VaccineReplace } from 'petshop-shared-api';
 import { fetchAll, VaccineCriteria, VaccineRepository, type Vaccine } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { invalid } from '../../http';
 import { type ResourceDeps } from '../../rest/resource';
 import { int, isoDate, str } from '../../validate';

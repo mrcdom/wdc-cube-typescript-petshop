@@ -5,7 +5,7 @@
  * files. And what a backend hands to the router (`PetshopBackend`): the repo per context, the turn to serve and the
  * demo controls.
  */
-import type { TransactionService } from 'wdc-framework-domain';
+import type { TransactionService } from 'wdc-persistence-domain';
 import type { Locale } from './locale';
 import type { RepoContext } from './context';
 import type { BreedRepository } from './breed/breed_repository';

@@ -10,7 +10,7 @@
  * chosen text as the row's `name`.
  */
 import { CategoryAttribute, columnOf, type ChildRow, type Locale } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type RowSource, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type RowSource, type SortKey } from 'wdc-persistence-memory';
 import { tableIndex } from '../base/table_index';
 import { CategoryRepositoryImpl } from './category_repository_impl';
 

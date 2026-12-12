@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Criterion, InvalidRequestException } from 'wdc-framework-domain';
+import { Criterion, InvalidRequestException } from 'wdc-persistence-domain';
 import { normalize } from './util/text';
 
 /**

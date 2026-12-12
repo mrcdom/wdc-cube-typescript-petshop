@@ -14,7 +14,7 @@ import type { ServerSession } from '../../rest/server-session';
 import { findUnit, readHolidays, readHours } from './unit_mapping';
 import { unitById } from '../shared-data';
 import type { Unit } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

@@ -4,7 +4,7 @@
  * The suppliers over SQL, with their contacts (child table, in cascade) and the derived product and open order counts.
  */
 import { Supplier, SupplierCriteria, SupplierRepository, type SupplierContact } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -20,7 +20,7 @@ import {
   type JsonQuery,
   type QueryContext,
   type SortField,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';

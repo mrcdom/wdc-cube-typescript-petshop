@@ -5,7 +5,7 @@
  */
 import { BreedQuery } from 'petshop-shared-api';
 import { BreedCriteria, BreedRepository, fetchAll, PetCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { type ResourceDeps } from '../../rest/resource';
 import { all } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';

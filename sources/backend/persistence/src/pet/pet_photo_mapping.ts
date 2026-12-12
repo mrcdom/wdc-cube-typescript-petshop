@@ -5,7 +5,7 @@
  * the pet's projection, written by `PetRepositoryImpl` in cascade).
  */
 import { PetPhoto } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { EN_PET_PHOTO, type EnPetPhoto } from './en_pet_photo';
 import { PetRepositoryImpl } from './pet_repository_impl';

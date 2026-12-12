@@ -5,7 +5,7 @@
  */
 import { BannerImageGet } from 'petshop-shared-api';
 import { CampaignCriteria, fetchOne } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { bannerSvg } from '../../images/svg';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

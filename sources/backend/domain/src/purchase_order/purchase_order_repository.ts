@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { ProjectionValues, type Repository } from 'wdc-framework-domain';
+import { ProjectionValues, type Repository } from 'wdc-persistence-domain';
 import { fetchByKey } from '../repository_defaults';
 import type { PurchaseOrder } from './purchase_order';
 import { PurchaseOrderCriteria } from './purchase_order_criteria';
@@ -9,9 +9,9 @@ import { PurchaseOrderCriteria } from './purchase_order_criteria';
 const PV = ProjectionValues.INSTANCE;
 
 /**
- * The PurchaseOrder repository: the framework's `Repository` over the `PurchaseOrder` bean (wdc-framework-domain).
+ * The PurchaseOrder repository: the framework's `Repository` over the `PurchaseOrder` bean (wdc-persistence-domain).
  *
- * Rules of every repository of the pet shop (the framework's contract, wdc-framework-domain `Repository`):
+ * Rules of every repository of the pet shop (the framework's contract, wdc-persistence-domain `Repository`):
  *
  * - `fetch` follows the `RowCap` (without `limit`, more than 1000 rows is an error); `fetchAll` (repository_defaults)
  *   pages it for the services that must scan a collection.

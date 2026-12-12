@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Table } from 'wdc-framework-sql';
+import { Table } from 'wdc-persistence-sql';
 
 /**
  * The `category_attributes` child table (owned by the category): a translatable list, one row per position; a

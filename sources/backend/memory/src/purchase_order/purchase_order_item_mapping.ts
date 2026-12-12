@@ -5,7 +5,7 @@
  * its own; read through the order's projection, written by `PurchaseOrderRepositoryImpl` in cascade).
  */
 import { PurchaseOrderItem, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from './purchase_order_repository_impl';
 

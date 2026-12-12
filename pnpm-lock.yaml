@@ -47,18 +47,18 @@ importers:
       petshop-shared-api:
         specifier: workspace:*
         version: link:../../shared/api
-      wdc-framework-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../../../wdc-cube-typescript/libs/framework-domain
+      wdc-persistence-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
 
   sources/backend/domain:
     dependencies:
       petshop-shared-api:
         specifier: workspace:*
         version: link:../../shared/api
-      wdc-framework-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../../../wdc-cube-typescript/libs/framework-domain
+      wdc-persistence-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
 
   sources/backend/memory:
     dependencies:
@@ -74,12 +74,12 @@ importers:
       petshop-shared-api:
         specifier: workspace:*
         version: link:../../shared/api
-      wdc-framework-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../../../wdc-cube-typescript/libs/framework-domain
-      wdc-framework-memory:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-memory
-        version: link:../../../../wdc-cube-typescript/libs/framework-memory
+      wdc-persistence-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+      wdc-persistence-memory:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-memory
+        version: link:../../../../wdc-cube-typescript/libs/persistence-memory
 
   sources/backend/nest:
     dependencies:
@@ -113,9 +113,9 @@ importers:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
-      wdc-framework-persistence:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-persistence
-        version: link:../../../../wdc-cube-typescript/libs/framework-persistence
+      wdc-persistence-node:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
+        version: link:../../../../wdc-cube-typescript/libs/persistence-node
     devDependencies:
       '@types/express':
         specifier: ^5.0.6
@@ -141,15 +141,15 @@ importers:
       petshop-backend-seed:
         specifier: workspace:*
         version: link:../seed
-      wdc-framework-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../../../wdc-cube-typescript/libs/framework-domain
-      wdc-framework-persistence:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-persistence
-        version: link:../../../../wdc-cube-typescript/libs/framework-persistence
-      wdc-framework-sql:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-sql
-        version: link:../../../../wdc-cube-typescript/libs/framework-sql
+      wdc-persistence-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+      wdc-persistence-node:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
+        version: link:../../../../wdc-cube-typescript/libs/persistence-node
+      wdc-persistence-sql:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-sql
+        version: link:../../../../wdc-cube-typescript/libs/persistence-sql
 
   sources/backend/seed:
     dependencies:
@@ -183,12 +183,12 @@ importers:
       petshop-shared-api:
         specifier: workspace:*
         version: link:../../shared/api
-      wdc-framework-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-domain
-        version: link:../../../../wdc-cube-typescript/libs/framework-domain
-      wdc-framework-persistence:
-        specifier: link:../../../../wdc-cube-typescript/libs/framework-persistence
-        version: link:../../../../wdc-cube-typescript/libs/framework-persistence
+      wdc-persistence-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+      wdc-persistence-node:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
+        version: link:../../../../wdc-cube-typescript/libs/persistence-node
     devDependencies:
       '@electric-sql/pglite':
         specifier: ^0.6.3

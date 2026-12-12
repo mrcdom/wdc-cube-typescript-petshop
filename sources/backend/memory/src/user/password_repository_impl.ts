@@ -4,8 +4,8 @@
  * The changed passwords in memory (key: the user's id; no row: the demo password applies).
  */
 import { Password, PasswordCriteria, PasswordRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import type { StoredRow } from '../tables';
 import { UserRepositoryImpl } from './user_repository_impl';

@@ -1,10 +1,10 @@
 /*
- * A `ConnectionPool` (wdc-framework-persistence) over PGlite. PGlite is a single session: the pool lends it to one
+ * A `ConnectionPool` (wdc-persistence-node) over PGlite. PGlite is a single session: the pool lends it to one
  * caller at a time and the others wait in line. That is why a `requiresNew` inside an open transaction (a 2nd
  * connection while the 1st is held) would wait forever; the core does not use `requiresNew`.
  */
 import type { PGlite } from '@electric-sql/pglite';
-import type { Connection, ConnectionPool, QueryResult } from 'wdc-framework-persistence';
+import type { Connection, ConnectionPool, QueryResult } from 'wdc-persistence-node';
 
 export class PglitePool implements ConnectionPool {
   #tail: Promise<void> = Promise.resolve();

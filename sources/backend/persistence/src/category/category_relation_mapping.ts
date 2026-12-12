@@ -6,7 +6,7 @@
  * cascade).
  */
 import { CATEGORY_RELATION_KINDS, CategoryRelation } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { CategoryRepositoryImpl } from './category_repository_impl';
 import { EN_CATEGORY_RELATION, type EnCategoryRelation } from './en_category_relation';
 

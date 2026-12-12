@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Table } from 'wdc-framework-sql';
+import { Table } from 'wdc-persistence-sql';
 
 /** The `customer_phones` child table (owned by the customer). */
 export class EnCustomerPhone extends Table {

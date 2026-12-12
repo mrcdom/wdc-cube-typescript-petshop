@@ -5,7 +5,7 @@
  * own; read through the supplier's projection, written by `SupplierRepositoryImpl` in cascade).
  */
 import { SupplierContact, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { SupplierRepositoryImpl } from './supplier_repository_impl';
 
 export class SupplierContactMapping {

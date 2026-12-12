@@ -9,7 +9,8 @@
  *   The mapping (`static QUERY`) is shared by every request; the request reaches it as the query's ambient values
  *   (`QueryAmbient`: the language of the translatable columns, the reference day), passed with every query.
  * - **Running a query**: `fetchWhere` (filtered, ordered and sliced by the library, which cuts the slice over the key
- *   before projecting), `countWhere`, `execute` (a write).
+ *   before projecting), `countWhere`, `fetchAndCountWhere` (the slice and the total in one statement), `execute` (a
+ *   write).
  * - **Value helpers**: `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`, and the text of the date columns
  *   (`isoDate`, `isoMinute`).
  * - **Translatable columns** (`name`, `name_pt`, `name_it`): `translated` is the read expression in the query's
@@ -18,7 +19,8 @@
  *   (`setCollated`, `translatedOf`).
  * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
  *   `replaceChildren`, `deleteChildrenWhere`.
- * - The framework defaults: `fetchPage` and `insertOrUpdate`.
+ * - The framework defaults: `fetchAndCount` (`count`, then `fetch`: a repository that pages overrides it with
+ *   `fetchAndCountWhere`), `fetchPage` and `insertOrUpdate`.
  */
 import type { Locale, PetshopCriteria, RepoContext } from 'petshop-backend-domain';
 import { collatedValue } from '../table/collated';
@@ -28,10 +30,11 @@ import {
   ReadOnlyRepository,
   Repository,
   RowCap,
+  type Counted,
   type Criteria,
   type Page,
   type QueryAmbient,
-} from 'wdc-framework-domain';
+} from 'wdc-persistence-domain';
 import {
   deleteFrom,
   insertInto,
@@ -48,7 +51,7 @@ import {
   type SqlExecutor,
   type Statement,
   type Table,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 
 const PV = ProjectionValues.INSTANCE;
 
@@ -91,6 +94,10 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
   abstract insert(bean: E): Promise<boolean>;
   abstract update(newBean: E, oldBean?: E | null, projection?: E | null): Promise<boolean>;
   abstract delete(criteria: C): Promise<number>;
+
+  fetchAndCount(criteria: C, offset?: number, limit?: number): Promise<Counted<E>> {
+    return ReadOnlyRepository.fetchAndCount(this, criteria, offset, limit);
+  }
 
   fetchPage(criteria: C, page: number, pageSize: number): Promise<Page<E>> {
     return ReadOnlyRepository.fetchPage(this, criteria, page, pageSize);
@@ -141,6 +148,29 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
       ...this.options(day, extra),
     });
     return RowCap.fetched(limit, rows);
+  }
+
+  /**
+   * The beans of `fetchWhere` and the count of `countWhere` (under the same projection) in one statement: the count is
+   * a scalar subquery in the page's select list (`JsonQuery.fetchAndCount`); a slice past the last row asks again.
+   */
+  protected async fetchAndCountWhere<B, T extends Table>(
+    query: JsonQuery<B, T>,
+    projection: B,
+    condition: (t: T, ctx: QueryContext) => Condition,
+    orderBy: OrderFunction<T>,
+    offset: number,
+    limit: number,
+    day?: string,
+    extra?: Partial<QueryAmbient>,
+  ): Promise<Counted<B>> {
+    const { items, totalItems } = await query.fetchAndCount(projection, (t, q, ctx) => q.where(condition(t, ctx)), {
+      orderBy,
+      offset,
+      limit: RowCap.queryLimit(offset, limit),
+      ...this.options(day, extra),
+    });
+    return { items: RowCap.fetched(limit, items as B[]), totalItems };
   }
 
   /** How many rows of the mapping the condition selects (and the projection's filtered relations, when given). */

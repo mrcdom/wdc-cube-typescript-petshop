@@ -10,7 +10,7 @@
  * - Of every unit: the totals stored on the product (`stock_total`, `minimum_total`), kept by the levels' writes
  *   (`StockLevelRepositoryImpl`).
  */
-import { and, JsonJoin, sql, type Field, type QueryContext } from 'wdc-framework-sql';
+import { and, JsonJoin, sql, type Field, type QueryContext } from 'wdc-persistence-sql';
 import { EN_STOCK_LEVEL } from '../stock_level/en_stock_level';
 import type { EnProduct } from './en_product';
 

@@ -16,7 +16,7 @@
 import { CUSTOMER_SORT_FIELDS, CustomerQuery, PAGE_SIZES } from 'petshop-shared-api';
 import type { CustomerRow, SortTerm } from 'petshop-shared-api';
 import { CUSTOMER_ORDER_FIELDS, Customer, CustomerCriteria, customerOrderBy, fetchAll } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { normalize } from 'petshop-backend-domain/util/text';
 import { sortBy, textFilter, type SortableFields } from '../../query';
 import { pageWithin } from '../../rest/params';

@@ -6,7 +6,7 @@
  * cascade).
  */
 import { CATEGORY_RELATION_KINDS, CategoryRelation, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { CategoryRepositoryImpl } from './category_repository_impl';
 
 export class CategoryRelationMapping {

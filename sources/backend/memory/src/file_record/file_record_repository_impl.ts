@@ -4,8 +4,8 @@
  * The records of the uploaded files in memory (the contents are in the journal's blobs).
  */
 import { FileRecord, FileRecordCriteria, FileRecordRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import type { StoredRow } from '../tables';
 import { UserRepositoryImpl } from '../user/user_repository_impl';

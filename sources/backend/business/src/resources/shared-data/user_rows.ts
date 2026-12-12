@@ -6,7 +6,7 @@
  */
 import type { User as UserDto } from 'petshop-shared-api';
 import { fetchAll, User, UserCriteria, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

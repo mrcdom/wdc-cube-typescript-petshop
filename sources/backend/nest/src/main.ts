@@ -15,7 +15,7 @@
  */
 import { Logger } from '@nestjs/common';
 import pg from 'pg';
-import { PgConnectionPool } from 'wdc-framework-persistence/pg';
+import { PgConnectionPool } from 'wdc-persistence-node/pg';
 import { createPetshopApp } from './create-app';
 
 const logger = new Logger('petshop');

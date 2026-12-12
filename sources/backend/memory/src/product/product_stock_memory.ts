@@ -7,7 +7,7 @@
  * under the minimum).
  */
 import type { StockStatus } from 'petshop-shared-api';
-import type { MemoryQueryContext } from 'wdc-framework-memory';
+import type { MemoryQueryContext } from 'wdc-persistence-memory';
 import type { StoredRow, Tables } from '../tables';
 
 /** A product's sums. */

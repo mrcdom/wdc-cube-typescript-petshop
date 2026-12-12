@@ -4,7 +4,7 @@
  * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
  */
 import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -20,7 +20,7 @@ import {
   type JsonQuery,
   type QueryContext,
   type SortField,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';

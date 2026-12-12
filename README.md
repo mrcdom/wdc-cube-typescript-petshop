@@ -3,16 +3,16 @@
 Fictional internal system of a pet shop chain with 4 branches, used as the reference application of the
 [wdc-cube](https://www.npmjs.com/package/wdc-cube) architecture (places, presenters, scopes, address derived from
 state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules in `sources/backend`: `domain` and
-`resources`) has two backends, on top of the WDC persistence framework (`wdc-framework-*`, via local link to
+`resources`) has two backends, on top of the WDC persistence framework (`wdc-persistence-*`, via local link to
 `../wdc-cube-typescript/libs`). See [docs/plan-backends.md](docs/plan-backends.md).
 
 ## Two distributions
 
-|               | Self-contained (`app-standalone`)                                  | Client-server (`app-spa` + `backend-nest`)                              |
-| ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| API           | in the browser: a service worker (served) or the page (from disk)  | NestJS 12 (Node)                                                        |
-| Data          | memory (`wdc-framework-memory`), changes in a journal in IndexedDB | PostgreSQL 19 (`wdc-framework-sql` + `wdc-framework-persistence`, `pg`) |
-| How to run it | `pnpm dev`; `pnpm package:standalone` (double-click `index.html`)  | `docker compose up` (or local Nest + `pnpm dev:spa`)                    |
+|               | Self-contained (`app-standalone`)                                    | Client-server (`app-spa` + `backend-nest`)                           |
+| ------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| API           | in the browser: a service worker (served) or the page (from disk)    | NestJS 12 (Node)                                                     |
+| Data          | memory (`wdc-persistence-memory`), changes in a journal in IndexedDB | PostgreSQL 19 (`wdc-persistence-sql` + `wdc-persistence-node`, `pg`) |
+| How to run it | `pnpm dev`; `pnpm package:standalone` (double-click `index.html`)    | `docker compose up` (or local Nest + `pnpm dev:spa`)                 |
 
 Users (password **`petshop`**): `ana` (manager), `bruno` (front desk), `carla` (veterinarian), `davi` (bath and
 grooming), `elisa` (cashier).
@@ -88,7 +88,7 @@ server secret, see [Security notes](#security-notes); compose passes the host's,
 failure start turned off on the server (they are turned on in Settings → Demo).
 `pnpm --filter petshop-backend-nest seed` seeds the database again.
 
-**Framework libraries in Docker.** While `wdc-framework-*` are not on npm, the packages request them via
+**Framework libraries in Docker.** While `wdc-persistence-*` are not on npm, the packages request them via
 `link:../../../../wdc-cube-typescript/libs/...`, outside the build context. `pnpm docker:prepare`
 (`scripts/docker-prepare.mjs`) runs `pnpm pack` on each one into `vendor/<name>.tgz` (ignored by git; `WDC_LIBS`
 changes the source folder), and the Dockerfiles add, only inside the image, an `overrides` that swaps each library for
@@ -169,12 +169,12 @@ sources/
                          from a seed and an anchor date, and its vocabulary (CEP directory, brands, coat colors)
     business/            petshop-backend-business — the server: the Resources (one per action), server session,
                          neutral router (Request → Response), validation, API messages (en/pt/it), SVG images
-    memory/              petshop-backend-memory — in-memory repositories (wdc-framework-memory: MemoryRepositoryBase,
+    memory/              petshop-backend-memory — in-memory repositories (wdc-persistence-memory: MemoryRepositoryBase,
                          one XxxRepositoryImpl per entity with its static QUERY), the tables and child tables,
                          journal (interface and in-memory version), the ready API on top of them
     persistence/         petshop-backend-persistence — PostgreSQL schema (migrations, child tables), typed tables and
-                         repositories on wdc-framework-sql (SqlRepositoryBase, one XxxRepositoryImpl per entity
-                         with its static QUERY), seed loading, backend on wdc-framework-persistence
+                         repositories on wdc-persistence-sql (SqlRepositoryBase, one XxxRepositoryImpl per entity
+                         with its static QUERY), seed loading, backend on wdc-persistence-node
     worker/              petshop-backend-worker — the API of the self-contained distribution (journal in IndexedDB):
                          the service worker, and the same API run in the page (`in-page-api`, opened from the disk)
     nest/                petshop-backend-nest — NestJS application on SQL: one controller per subject (the same

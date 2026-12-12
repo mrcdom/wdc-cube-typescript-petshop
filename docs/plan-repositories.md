@@ -2,7 +2,7 @@
 
 The data layer is rewritten to follow the pattern of the WDC framework (Java reference:
 `wdc-cube-java/fontes/br.com.wdc.store/br.com.wdc.store.{domain,persistence}`; TypeScript port:
-`wdc-cube-typescript/libs/framework-{domain,sql,memory,persistence}`). Today the data layer uses one generic
+`wdc-cube-typescript/libs/persistence-{domain,sql,memory,node}`). Today the data layer uses one generic
 repository per backend, driven by field lists; entities are the flat API types; nested lists are stored as `jsonb`.
 
 ## Decisions (approved by the owner)
@@ -12,7 +12,7 @@ repository per backend, driven by field lists; entities are the flat API types; 
    `Sale.items: SaleItem[]`). The API contract types (`CustomerRow`, `SaleSummary`...) stay in `shared/api` as DTOs;
    resources convert bean → DTO.
 2. **Framework repository interface only.** Each `XxxRepository extends Repository<Xxx, XxxCriteria, K>` from
-   `wdc-framework-domain`: `count`, `fetch(criteria, offset, limit)`, `fetchPage`, `fetchById(id, projection)`,
+   `wdc-persistence-domain`: `count`, `fetch(criteria, offset, limit)`, `fetchPage`, `fetchById(id, projection)`,
    `newProjection()`, `insert`, `update(newBean, oldBean, projection)`, `insertOrUpdate`, `delete(criteria)`. The
    criteria carry the projection (`withProjection`), as in Java. Our `list`/`save`/`create` go away; reading beyond
    `RowCap` is done by paging, or by a specific, documented repository method when a report needs it.
@@ -668,7 +668,7 @@ Measurements (MacBook; ana, pt-BR; median of 21 after 3 warm-ups; Nest in proces
 The stock filters (`stock=ok|low|out_of_stock|alert`) and the orderings by `stock`, `categoryName` and `supplierName`
 evaluated a correlated subquery per product over the 5000 products, in the count and in the slice. They now read the
 other side once, and only in the statements that ask for it, through **joins on demand**, added to the framework
-(`wdc-framework-sql`):
+(`wdc-persistence-sql`):
 
 - `new JsonJoin(name, (t, ctx, alias) => ({ table, on }))` declares a table joined to the mapping's row; a column
   getter, condition or ordering asks for it with `ctx.join(t, JOIN)`, and the library joins it (`LEFT JOIN … ON …`)

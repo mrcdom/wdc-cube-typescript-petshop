@@ -33,7 +33,7 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   validation and the API messages; the name says the role, not the technique. It depends on the domain (and on the
   seed only for the demo's fake services: CEP lookup, drawings), never the other way around.
 - `backend/persistence` is the pet shop's persistence mechanisms: today repositories over a relational database
-  (PostgreSQL / PGlite through `wdc-framework-sql`), tomorrow possibly over other technologies (Elasticsearch,
+  (PostgreSQL / PGlite through `wdc-persistence-sql`), tomorrow possibly over other technologies (Elasticsearch,
   Cassandra...), each with its framework support library. The name says the purpose, not a technology.
 
 ## Mappings

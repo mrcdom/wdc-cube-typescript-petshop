@@ -20,7 +20,7 @@ import {
   type PetshopRepo,
   type VisitEvent,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, RowCap } from 'wdc-persistence-domain';
 import { TODAY } from '../support/backends';
 import { openRepo, PV } from './support';
 

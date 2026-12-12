@@ -10,7 +10,7 @@ import { type ResourceDeps } from '../../rest/resource';
 import { medicalNoteRowOf } from './medical_note_mapping';
 
 import { findPet } from './pet_mapping';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { ServerSession } from '../../rest/server-session';
 
 const PV = ProjectionValues.INSTANCE;

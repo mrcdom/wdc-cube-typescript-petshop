@@ -5,7 +5,7 @@
  * the user's projection, written by `UserRepositoryImpl` in cascade).
  */
 import { UserUnit } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { EN_USER_UNIT, type EnUserUnit } from './en_user_unit';
 import { UserRepositoryImpl } from './user_repository_impl';

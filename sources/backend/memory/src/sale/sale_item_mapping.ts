@@ -5,7 +5,7 @@
  * the sale's projection, written by `SaleRepositoryImpl` in cascade).
  */
 import { SALE_ITEM_KINDS, SaleItem, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { ServiceRepositoryImpl } from '../service/service_repository_impl';
 import { SaleRepositoryImpl } from './sale_repository_impl';

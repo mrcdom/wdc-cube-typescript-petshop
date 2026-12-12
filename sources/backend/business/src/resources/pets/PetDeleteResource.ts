@@ -5,7 +5,7 @@
  */
 import { PetDelete } from 'petshop-shared-api';
 import { VisitCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import { findPet, removePet } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';

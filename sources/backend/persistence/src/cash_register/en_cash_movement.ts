@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Table } from 'wdc-framework-sql';
+import { Table } from 'wdc-persistence-sql';
 
 /** The `cash_movements` child table (owned by the cash register); the note is translatable. */
 export class EnCashMovement extends Table {

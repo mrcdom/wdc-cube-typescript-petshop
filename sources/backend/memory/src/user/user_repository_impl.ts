@@ -4,8 +4,8 @@
  * The users in memory, with their units (child table `user_units`, in cascade).
  */
 import { User, USER_PROFILES, UserCriteria, UserRepository, type ChildRow, type UserUnit } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { tableIndex } from '../base/table_index';
 import type { StoredRow } from '../tables';

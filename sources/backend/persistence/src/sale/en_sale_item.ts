@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Table } from 'wdc-framework-sql';
+import { Table } from 'wdc-persistence-sql';
 
 /** The `sale_items` child table (owned by the sale). */
 export class EnSaleItem extends Table {

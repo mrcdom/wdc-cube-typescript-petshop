@@ -6,7 +6,7 @@
  */
 import { PROFILES, UserCreate } from 'petshop-shared-api';
 import { UserCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { hueOf, initialsOf } from 'petshop-backend-domain';
 import { oneOf, received, str } from '../../validate';
 import { fail, type ResourceDeps } from '../../rest/resource';

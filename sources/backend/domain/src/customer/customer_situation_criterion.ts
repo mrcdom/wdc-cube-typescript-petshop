@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { CustomerSituation } from 'petshop-shared-api';
-import { Criterion } from 'wdc-framework-domain';
+import { Criterion } from 'wdc-persistence-domain';
 
 /**
  * The customer's situation (`active`, `inactive`, `debtor`) on the criteria's reference day (`CustomerCriteria.on`):

@@ -10,7 +10,7 @@ import { petIdsOf } from '../pets/pet_mapping';
 import { saleRowOf, saleRowProjection, visitRows } from '../shared-data';
 import { findCustomer } from './customer_mapping';
 import type { ServerSession } from '../../rest/server-session';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 export class CustomerHistoryGetResource extends CustomerHistoryGet {
   constructor(private readonly deps: ResourceDeps) {

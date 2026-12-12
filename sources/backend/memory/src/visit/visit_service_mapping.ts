@@ -6,7 +6,7 @@
  * services' criteria through the line's relation: `service: ProjectionValues.filtered(projection, serviceCriteria)`.
  */
 import { VisitService, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { ServiceRepositoryImpl } from '../service/service_repository_impl';
 import { VisitRepositoryImpl } from './visit_repository_impl';
 

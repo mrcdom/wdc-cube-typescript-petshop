@@ -7,7 +7,7 @@
  */
 import { CategoryUpdate, type Category } from 'petshop-shared-api';
 import { CategoryCriteria, fetchAll, fetchOne, ProductCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { int, objects, oneOf, str, strs } from '../../validate';

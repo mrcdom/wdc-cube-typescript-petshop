@@ -5,7 +5,7 @@
  * read through the customer's projection, written by `CustomerRepositoryImpl` in cascade).
  */
 import { CustomerPhone, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { CustomerRepositoryImpl } from './customer_repository_impl';
 
 export class CustomerPhoneMapping {

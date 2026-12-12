@@ -4,7 +4,7 @@
  * `GET /pets/:id/vaccines` on the server: the pet's vaccines, most recent first.
  */
 import { VaccineQuery } from 'petshop-shared-api';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { type ResourceDeps } from '../../rest/resource';
 import { findPet, vaccinesOf } from './pet_mapping';
 import type { ServerSession } from '../../rest/server-session';

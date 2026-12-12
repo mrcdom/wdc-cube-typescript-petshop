@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Pet shop data in memory (wdc-framework-memory): the backend (tables, repositories, journal) and the ready-made
+ * Pet shop data in memory (wdc-persistence-memory): the backend (tables, repositories, journal) and the ready-made
  * API over it. The service worker lives in `petshop-backend-worker`.
  */
 export type { PetshopApi } from 'petshop-backend-business';

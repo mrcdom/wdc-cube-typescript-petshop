@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fetchAll, MedicalNoteCriteria, MedicalNoteOrderBy, Pet, PetCriteria, PetRepository } from 'petshop-backend-domain';
-import { InvalidRequestException } from 'wdc-framework-domain';
+import { InvalidRequestException } from 'wdc-persistence-domain';
 import { TODAY } from '../support/backends';
 import { openRepo, PV } from './support';
 

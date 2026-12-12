@@ -11,7 +11,7 @@
 import { PAGE_SIZES, PET_SORT_FIELDS, PetQuery } from 'petshop-shared-api';
 import { SIZES, type PetRow } from 'petshop-shared-api';
 import { BreedCriteria, fetchAll, PetCriteria, SpeciesCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { sortBy, textFilter, type SortableFields } from '../../query';
 import { pageWithin } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';

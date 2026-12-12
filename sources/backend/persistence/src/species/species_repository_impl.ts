@@ -4,7 +4,7 @@
  * The species over SQL: text key, insertion order (`pos`), translatable name.
  */
 import { Species, SpeciesCriteria, SpeciesRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, ProjectionValues, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, ProjectionValues, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -17,7 +17,7 @@ import {
   type JsonQuery,
   type SortField,
   type QueryContext,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';

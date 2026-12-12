@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fetchAll, MedicalNoteCriteria, PasswordCriteria, PasswordRepository, UserCriteria, UserRepository, type User } from 'petshop-backend-domain';
-import { InvalidRequestException, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, RowCap } from 'wdc-persistence-domain';
 import { openRepo, PV } from './support';
 
 const units = PV.singletonList({ position: PV.i32, unit: { id: PV.i64 } });

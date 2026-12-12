@@ -6,7 +6,7 @@
  */
 import type { Service as ServiceDto } from 'petshop-shared-api';
 import { fetchAll, Service, ServiceCriteria, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

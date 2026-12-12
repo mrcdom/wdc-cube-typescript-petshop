@@ -2,7 +2,7 @@
   "name": "petshop-backend-nest",
   "version": "0.0.0",
   "private": true,
-  "description": "Pet shop NestJS backend: the core REST API over PostgreSQL (petshop-backend-persistence), with session and profile guard, per-request language, exception filter and wdc-framework-persistence transactions.",
+  "description": "Pet shop NestJS backend: the core REST API over PostgreSQL (petshop-backend-persistence), with session and profile guard, per-request language, exception filter and wdc-persistence-node transactions.",
   "type": "module",
   "exports": {
     ".": {
@@ -29,7 +29,7 @@
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "wdc-framework-persistence": "link:../../../../wdc-cube-typescript/libs/framework-persistence"
+    "wdc-persistence-node": "link:../../../../wdc-cube-typescript/libs/persistence-node"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The SQL backend: the repositories over the current transaction's connection (`TransactionAwareConnectionProvider`,
- * with the `DataGuard` in front), the transactions of `TransactionServiceImpl` (wdc-framework-persistence) and the
+ * with the `DataGuard` in front), the transactions of `TransactionServiceImpl` (wdc-persistence-node) and the
  * demo controls. At startup (`ready`), it applies the migrations and, with an empty database (or a seed of another
  * version), loads the core's seed. Restoring the demo empties the tables and reloads the seed with today's anchor, in
  * one transaction.
@@ -23,8 +23,8 @@ import {
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-business';
-import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-framework-persistence';
-import { DataGuard, type SqlExecutor } from 'wdc-framework-sql';
+import { TransactionAwareConnectionProvider, TransactionServiceImpl, type ConnectionPoolSource } from 'wdc-persistence-node';
+import { DataGuard, type SqlExecutor } from 'wdc-persistence-sql';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 import { CategoryRepositoryImpl } from './category/category_repository_impl';

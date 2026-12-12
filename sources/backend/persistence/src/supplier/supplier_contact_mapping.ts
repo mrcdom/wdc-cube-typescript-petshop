@@ -5,7 +5,7 @@
  * own; read through the supplier's projection, written by `SupplierRepositoryImpl` in cascade).
  */
 import { SupplierContact } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { EN_SUPPLIER_CONTACT, type EnSupplierContact } from './en_supplier_contact';
 import { SupplierRepositoryImpl } from './supplier_repository_impl';
 

@@ -13,7 +13,7 @@ import { purchaseOrderRowOf } from '../shared-data';
 const PV = ProjectionValues.INSTANCE;
 
 import { findSupplier } from './supplier_mapping';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 export class PurchaseOrderQueryResource extends PurchaseOrderQuery {
   constructor(private readonly deps: ResourceDeps) {

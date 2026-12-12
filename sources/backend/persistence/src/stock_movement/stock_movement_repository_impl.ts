@@ -4,7 +4,7 @@
  * The stock movements over SQL: the product is not a foreign key (it may be deleted); no owned child table.
  */
 import { STOCK_MOVEMENT_KINDS, StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -18,7 +18,7 @@ import {
   type JsonQuery,
   type SortField,
   type QueryContext,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';

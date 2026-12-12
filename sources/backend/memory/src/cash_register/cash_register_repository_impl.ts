@@ -12,8 +12,8 @@ import {
   type CashMovement,
   type ChildRow,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { diffChildren, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { diffChildren, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { SaleRepositoryImpl } from '../sale/sale_repository_impl';
 import { type StoredRow } from '../tables';

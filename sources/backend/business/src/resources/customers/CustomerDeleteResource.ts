@@ -5,7 +5,7 @@
  */
 import { CustomerDelete } from 'petshop-shared-api';
 import { CustomerCriteria, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import { petIdsOf, removePet } from '../pets/pet_mapping';
 import { findCustomer } from './customer_mapping';

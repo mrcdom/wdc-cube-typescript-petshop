@@ -4,7 +4,7 @@
  * A user's name.
  */
 import type { PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

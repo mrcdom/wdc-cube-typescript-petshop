@@ -21,7 +21,7 @@ import {
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-business';
-import { MemoryTransactionService, type MemoryChange } from 'wdc-framework-memory';
+import { MemoryTransactionService, type MemoryChange } from 'wdc-persistence-memory';
 import { MemoryJournal, type Change, type Journal, type JournalMeta } from './journal';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';

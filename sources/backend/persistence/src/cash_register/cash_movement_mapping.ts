@@ -6,7 +6,7 @@
  * translatable.
  */
 import { CASH_MOVEMENT_KINDS, CashMovement } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from './cash_register_repository_impl';
 import { EN_CASH_MOVEMENT, type EnCashMovement } from './en_cash_movement';

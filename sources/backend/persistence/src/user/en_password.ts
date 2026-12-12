@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Table } from 'wdc-framework-sql';
+import { Table } from 'wdc-persistence-sql';
 
 /** The `passwords` table: a user's changed password (key: the user's id). */
 export class EnPassword extends Table {

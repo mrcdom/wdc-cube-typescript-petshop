@@ -4,7 +4,7 @@
  * The indexes a repository reads outside its mapping (a delete guard, an aggregate's lookup): one per table and per
  * value function, built on first use and kept with the table (a `MemoryIndex` follows the table's writes).
  */
-import type { MemoryIndex, MemoryTable } from 'wdc-framework-memory';
+import type { MemoryIndex, MemoryTable } from 'wdc-persistence-memory';
 
 const indexes = new WeakMap<object, Map<unknown, MemoryIndex<never, unknown, unknown>>>();
 

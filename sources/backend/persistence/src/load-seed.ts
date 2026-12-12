@@ -10,7 +10,7 @@
  * the same: the translation columns as the seed writes them, the lists split into their child tables.
  */
 import { childRowsOf, type ChildRow, type SeedData } from 'petshop-backend-domain';
-import type { SqlExecutor } from 'wdc-framework-sql';
+import type { SqlExecutor } from 'wdc-persistence-sql';
 import { bulkInsertText, bulkRows, childColumns } from './table/child-rows';
 import { FILL_STOCK_TOTALS } from './schema/stock_totals';
 import { LOAD_ORDER, TABLE_NAMES, TABLES } from './tables';

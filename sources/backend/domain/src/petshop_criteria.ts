@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { ComparableCriterion, Criterion, TextCriterion, type Criteria } from 'wdc-framework-domain';
+import { ComparableCriterion, Criterion, TextCriterion, type Criteria } from 'wdc-persistence-domain';
 
 type AnyCriterion = Criterion<unknown, unknown>;
 

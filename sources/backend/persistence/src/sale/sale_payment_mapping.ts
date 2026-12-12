@@ -5,7 +5,7 @@
  * through the sale's projection, written by `SaleRepositoryImpl` in cascade).
  */
 import { PAYMENT_METHOD_VALUES, SalePayment } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { EN_SALE_PAYMENT, type EnSalePayment } from './en_sale_payment';
 import { SaleRepositoryImpl } from './sale_repository_impl';
 

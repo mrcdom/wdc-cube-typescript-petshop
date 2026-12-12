@@ -13,7 +13,7 @@ import { int, ints, isoDate, received, str } from '../../validate';
 import { visitRow } from '../shared-data';
 import { userById } from '../shared-data/user_rows';
 import { checkSlot, readServices } from './schedule_mapping';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

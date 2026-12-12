@@ -6,7 +6,7 @@
  */
 import { SupplierErrors, type PurchaseOrder, type Supplier, type SupplierRow } from 'petshop-shared-api';
 import { fetchAll, SupplierCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { Caller } from '../../rest/params';
 import { isValidCnpj, onlyDigits } from 'petshop-backend-domain/util/text';
 import { int, objects, str } from '../../validate';

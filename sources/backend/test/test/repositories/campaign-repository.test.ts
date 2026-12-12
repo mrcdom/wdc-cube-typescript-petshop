@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { CampaignCriteria, CampaignRepository, fetchAll, type Campaign } from 'petshop-backend-domain';
-import { InvalidRequestException, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, RowCap } from 'wdc-persistence-domain';
 import { openRepo, PV } from './support';
 
 /** A campaign of the seed with recipients (sent or scheduled). */

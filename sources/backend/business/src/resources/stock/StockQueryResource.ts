@@ -6,7 +6,7 @@
  */
 import { StockQuery, type StockRow } from 'petshop-shared-api';
 import { fetchAll, ProductCriteria, StockLevelCriteria, type Product } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import { requestedUnit } from '../../rest/params';
 import type { ServerSession } from '../../rest/server-session';

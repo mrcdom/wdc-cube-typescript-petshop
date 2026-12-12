@@ -16,7 +16,7 @@ import { saleItemName, saleItemsNamedProjection, saleOf } from '../shared-data';
 
 import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
 import { findSale } from './sale_mapping';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { Sale } from 'petshop-backend-domain';
 
 const PV = ProjectionValues.INSTANCE;

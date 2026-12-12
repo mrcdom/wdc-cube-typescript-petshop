@@ -17,7 +17,7 @@ import {
   ProductRepository,
   StockLevelCriteria,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, RowCap } from 'wdc-framework-domain';
+import { InvalidRequestException, RowCap } from 'wdc-persistence-domain';
 import { openRepo, PV } from './support';
 
 const attributes = PV.singletonList({ position: PV.i32, name: PV.str });

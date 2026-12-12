@@ -4,7 +4,7 @@
  * The changed passwords over SQL (key: the user's id; no row: the demo password applies).
  */
 import { Password, PasswordCriteria, PasswordRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -17,7 +17,7 @@ import {
   type JsonQuery,
   type SortField,
   type QueryContext,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_PASSWORD, type EnPassword } from './en_password';

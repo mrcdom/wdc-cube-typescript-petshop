@@ -6,7 +6,7 @@
  */
 import { TagQuery } from 'petshop-shared-api';
 import { fetchAll, ProductCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { TAG_LABELS } from 'petshop-backend-domain';

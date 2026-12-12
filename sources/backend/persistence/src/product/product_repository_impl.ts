@@ -8,7 +8,7 @@
  * supplier's sort keys) is joined on demand (`JsonJoin`): read once per query, not once per product.
  */
 import { Product, ProductCriteria, ProductRepository, productOrderTerms } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   and,
   condition,
@@ -30,7 +30,7 @@ import {
   type JsonQuery,
   type SortField,
   type QueryContext,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { SqlRepositoryBase, type TranslatedCollated, type TranslatedColumns } from '../base/sql_repository_base';
 import { CategoryRepositoryImpl } from '../category/category_repository_impl';
 import { EN_CATEGORY, type EnCategory } from '../category/en_category';

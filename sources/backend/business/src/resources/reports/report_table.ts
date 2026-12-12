@@ -14,7 +14,7 @@ import { fail } from '../../rest/resource';
 import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
 import { memo, productNames, serviceList, unitsById, userName } from '../shared-data';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { categoryTree, inScopeOrder, paidSales, productSums, prune, scopeOf, scopeVisits, type ReportContext } from './report_mapping';
 
 const PV = ProjectionValues.INSTANCE;

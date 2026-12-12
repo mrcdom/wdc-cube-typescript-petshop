@@ -10,11 +10,11 @@
  * is already executing a query") and stops accepting it in pg 9. Queuing here gives the same result and the same time
  * (the connection was already sequential), without forcing the core to know whether it is in a transaction.
  *
- * The natural place would be the `wdc-framework-persistence` connection (`PgConnection.query`), which could serialize
+ * The natural place would be the `wdc-persistence-node` connection (`PgConnection.query`), which could serialize
  * its own queries; until it does, the pet shop serializes them here.
  */
-import type { Connection, TransactionAwareConnectionProvider } from 'wdc-framework-persistence';
-import type { SqlExecutor } from 'wdc-framework-sql';
+import type { Connection, TransactionAwareConnectionProvider } from 'wdc-persistence-node';
+import type { SqlExecutor } from 'wdc-persistence-sql';
 
 /** The last work queued on each connection (the queue is the promise chain). */
 const tails = new WeakMap<Connection, Promise<unknown>>();

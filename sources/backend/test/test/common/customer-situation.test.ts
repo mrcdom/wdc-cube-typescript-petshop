@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { CustomerRow, Page } from 'petshop-shared-api';
 import { CustomerCriteria, dates, fetchAll, PetCriteria, SaleCriteria, situationFrom, text, VisitCriteria, type PetshopRepo } from 'petshop-backend-domain';
 import { sharedData } from 'petshop-backend-business';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 import { backendOn, newStore, TODAY } from '../support/backends';

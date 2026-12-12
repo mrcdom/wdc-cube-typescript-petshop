@@ -7,7 +7,7 @@
  */
 import type { Visit as VisitDto, VisitRow } from 'petshop-shared-api';
 import { fetchAll, Visit, VisitCriteria, type Locale, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { Translator } from '../../i18n/i18n';
 
 const PV = ProjectionValues.INSTANCE;

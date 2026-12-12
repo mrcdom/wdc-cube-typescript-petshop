@@ -9,7 +9,7 @@ import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { COAT_COLORS, groupInPortuguese } from 'petshop-backend-seed';
 import { svgBinary } from './demo_mapping';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

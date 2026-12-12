@@ -14,14 +14,24 @@
  *   new record also the default one: the rules of `localized.ts`).
  * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (`insertAll`), `replaceChildren`,
  *   `deleteChildren`.
- * - The framework defaults: `fetchPage` and `insertOrUpdate`.
+ * - The framework defaults: `fetchAndCount` (`count`, then `fetch`: a repository that pages overrides it with the
+ *   mapping's one-pass `MemoryQuery.fetchAndCount`), `fetchPage` and `insertOrUpdate`.
  */
 import { columnOf, localizedValue, type ChildRow, type Locale, type PetshopCriteria, type RepoContext } from 'petshop-backend-domain';
-import { InvalidRequestException, ProjectionValues, ReadOnlyRepository, Repository, type Criteria, type Page, type QueryAmbient } from 'wdc-framework-domain';
-import type { MemoryQueryContext, MemoryQueryOptions, MemoryTable } from 'wdc-framework-memory';
+import {
+  InvalidRequestException,
+  ProjectionValues,
+  ReadOnlyRepository,
+  Repository,
+  type Counted,
+  type Criteria,
+  type Page,
+  type QueryAmbient,
+} from 'wdc-persistence-domain';
+import type { MemoryQueryContext, MemoryQueryOptions, MemoryTable } from 'wdc-persistence-memory';
 import { childKey, type MemoryDb } from '../tables';
 
-declare module 'wdc-framework-domain' {
+declare module 'wdc-persistence-domain' {
   interface QueryAmbient {
     /** The database of the backend serving the request (the memory mappings' row sources). */
     readonly db: MemoryDb;
@@ -52,6 +62,10 @@ export abstract class MemoryRepositoryBase<E, C extends PetshopCriteria<E>, K> i
   abstract insert(bean: E): Promise<boolean>;
   abstract update(newBean: E, oldBean?: E | null, projection?: E | null): Promise<boolean>;
   abstract delete(criteria: C): Promise<number>;
+
+  fetchAndCount(criteria: C, offset?: number, limit?: number): Promise<Counted<E>> {
+    return ReadOnlyRepository.fetchAndCount(this, criteria, offset, limit);
+  }
 
   fetchPage(criteria: C, page: number, pageSize: number): Promise<Page<E>> {
     return ReadOnlyRepository.fetchPage(this, criteria, page, pageSize);

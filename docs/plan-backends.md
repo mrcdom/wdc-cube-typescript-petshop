@@ -7,7 +7,7 @@ The pet shop now has two distributions with the same REST API and the same rules
   (Docker, via Colima on this machine).
 
 The business rules exist only once (`core`), on top of repository interfaces. Each backend implements the repositories
-with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cube-typescript/libs`, branch
+with a library of the framework ported from Java (`wdc-persistence-*`, in `wdc-cube-typescript/libs`, branch
 `persistence-port`).
 
 > **Data layer (superseded):** the generic repositories described below (`SqlRepository`, the in-memory one,
@@ -31,14 +31,14 @@ with a library of the framework ported from Java (`wdc-framework-*`, in `wdc-cub
 
 ## Packages
 
-| Package                                                    | Contents                                                                                                                                                                                                                                                                                                             | Depends on                                |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `api` (`petshop-shared-api`)                               | the action-based REST API (replaced `contract`; see `docs/plan-action-api.md`)                                                                                                                                                                                                                                       | —                                         |
-| `presentation`, `views-solid`, `app-standalone`, `app-spa` | as today                                                                                                                                                                                                                                                                                                             | api                                       |
-| `core` (`petshop-core`)                                    | persistent entities, `XxxCriteria` and `XxxRepository` per entity; services (the rules of today's resources, asynchronous, in a transaction); input validation; API messages (en/pt/it); seed generation; the Resources (one per action of `petshop-shared-api`) and the `Request → Response` router                 | api, wdc-framework-domain                 |
-| `sources/backend/memory`                                   | repositories on `wdc-framework-memory`, journal (IndexedDB and memory), the service worker                                                                                                                                                                                                                           | core, wdc-framework-memory                |
-| `sources/backend/persistence`                              | SQL schema (migrations), typed tables, repositories on `wdc-framework-sql`, seed loading                                                                                                                                                                                                                             | core, wdc-framework-sql                   |
-| `sources/backend/nest`                                     | NestJS application: per-area controllers that call the `core` services, session and role guard, language (`Accept-Language`), exception filter → `{ code, message }`; transactions through `wdc-framework-persistence` (`pg`); `Dockerfile` and `compose.yaml` (postgres:19 + backend + nginx serving the `app-spa`) | core, data-sql, wdc-framework-persistence |
+| Package                                                    | Contents                                                                                                                                                                                                                                                                                                        | Depends on                           |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `api` (`petshop-shared-api`)                               | the action-based REST API (replaced `contract`; see `docs/plan-action-api.md`)                                                                                                                                                                                                                                  | —                                    |
+| `presentation`, `views-solid`, `app-standalone`, `app-spa` | as today                                                                                                                                                                                                                                                                                                        | api                                  |
+| `core` (`petshop-core`)                                    | persistent entities, `XxxCriteria` and `XxxRepository` per entity; services (the rules of today's resources, asynchronous, in a transaction); input validation; API messages (en/pt/it); seed generation; the Resources (one per action of `petshop-shared-api`) and the `Request → Response` router            | api, wdc-persistence-domain          |
+| `sources/backend/memory`                                   | repositories on `wdc-persistence-memory`, journal (IndexedDB and memory), the service worker                                                                                                                                                                                                                    | core, wdc-persistence-memory         |
+| `sources/backend/persistence`                              | SQL schema (migrations), typed tables, repositories on `wdc-persistence-sql`, seed loading                                                                                                                                                                                                                      | core, wdc-persistence-sql            |
+| `sources/backend/nest`                                     | NestJS application: per-area controllers that call the `core` services, session and role guard, language (`Accept-Language`), exception filter → `{ code, message }`; transactions through `wdc-persistence-node` (`pg`); `Dockerfile` and `compose.yaml` (postgres:19 + backend + nginx serving the `app-spa`) | core, data-sql, wdc-persistence-node |
 
 The `sources/shared/api/` of that time (the in-memory server) ceased to exist: what was a rule went to `core`, the
 in-memory storage to `sources/backend/memory`. Today `sources/shared/api/` is a different package, `petshop-shared-api`
@@ -181,7 +181,7 @@ And `POST /usuarios`: `ctx.db.c('usuarios').all().some((u) => u.login === login)
 ## Status of phase 2 (data-sql)
 
 `sources/backend/persistence/` (petshop-backend-persistence): `migrations.ts` (schema in versioned migrations, `migrate(executor)`),
-`tables.ts` (wdc-framework-sql typed tables, field ↔ column mapping and criteria), `repository.ts` (`SqlRepository`,
+`tables.ts` (wdc-persistence-sql typed tables, field ↔ column mapping and criteria), `repository.ts` (`SqlRepository`,
 the same behavior as the in-memory repository), `backend.ts` (`PersistenceBackend`: transactions from
 `TransactionServiceImpl`, executor from `TransactionAwareConnectionProvider` with `DataGuard`, seed loading, demo,
 `bytea` files).
@@ -288,7 +288,7 @@ The other GET routes stayed below 0.1 s. Solved later:
   `PersistenceBackend` executor now queues the queries of each connection (`sources/backend/persistence/src/serial-executor.ts`): the
   core stays neutral (outside a transaction the parallelism through the pool is real), and the time does not change
   (the connection was already sequential; pg queued by itself). The natural place would be the `PgConnection` of
-  `wdc-framework-persistence`. The suite on PostgreSQL fails if pg receives a query with another in the queue
+  `wdc-persistence-node`. The suite on PostgreSQL fails if pg receives a query with another in the queue
   (`sources/backend/test/test/support/backends.ts`).
 - **Customer situation in the query.** `CustomerCriteria.situation()` (on the day of `on(day)`) and the `orderBy`
   order (`situation`, `balance`, `createdAt`, `id`, with the id as tiebreaker): SQL translates it into an expression

@@ -5,7 +5,7 @@
  * with the levels and their units' names).
  */
 import { CatalogErrors, ProductGet, type ProductLevel } from 'petshop-shared-api';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { categoryPath, productRowOf, productRowProjection, stockStatus } from '../shared-data';

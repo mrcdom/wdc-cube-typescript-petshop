@@ -5,8 +5,8 @@
  * cascade, each one a customer) and the derived recipient count.
  */
 import { CAMPAIGN_STATUS_VALUES, Campaign, CampaignCriteria, CampaignRepository, type CampaignRecipient, type ChildRow } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { tableIndex } from '../base/table_index';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';

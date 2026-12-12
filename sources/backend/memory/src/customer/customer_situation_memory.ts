@@ -6,7 +6,7 @@
  */
 import { dates, situationFrom } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
-import type { MemoryQueryContext } from 'wdc-framework-memory';
+import type { MemoryQueryContext } from 'wdc-persistence-memory';
 import { tableIndex } from '../base/table_index';
 import type { MemoryDb, StoredRow, Tables } from '../tables';
 

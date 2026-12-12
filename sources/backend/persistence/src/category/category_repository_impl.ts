@@ -5,7 +5,7 @@
  * relations (child tables, in cascade) and the derived count of their own products.
  */
 import { Category, CategoryCriteria, CategoryRepository, type CategoryAttribute, type CategoryRelation } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -25,7 +25,7 @@ import {
   type JsonQuery,
   type QueryContext,
   type SortField,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedCollated, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PRODUCT } from '../product/en_product';

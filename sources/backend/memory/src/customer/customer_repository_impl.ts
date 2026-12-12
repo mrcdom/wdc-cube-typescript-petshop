@@ -14,8 +14,8 @@ import {
   type SituationCriterion,
 } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
-import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
-import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository, type Criterion } from 'wdc-persistence-domain';
+import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import type { StoredRow } from '../tables';

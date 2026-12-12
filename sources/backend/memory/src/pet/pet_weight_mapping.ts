@@ -5,7 +5,7 @@
  * through the pet's projection, written by `PetRepositoryImpl` in cascade).
  */
 import { PetWeight, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { PetRepositoryImpl } from './pet_repository_impl';
 
 export class PetWeightMapping {

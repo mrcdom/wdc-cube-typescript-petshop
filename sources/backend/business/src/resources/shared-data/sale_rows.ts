@@ -10,7 +10,7 @@ import { Translator } from '../../i18n/i18n';
 import type { Locale } from 'petshop-backend-domain';
 import type { Sale as SaleDto, SaleItem as SaleItemDto, SaleSummary } from 'petshop-shared-api';
 import { fetchAll, type PetshopRepo, type Sale, type SaleCriteria, type SaleItem } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

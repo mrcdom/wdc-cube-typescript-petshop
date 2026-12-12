@@ -4,7 +4,7 @@
  * `GET /img/avatar/:file` on the server: the user's initials and color.
  */
 import { AvatarImageGet } from 'petshop-shared-api';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { avatarSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

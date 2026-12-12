@@ -7,7 +7,7 @@
  */
 import type { Pet as PetDto, PetRow } from 'petshop-shared-api';
 import { Pet, PetCriteria, fetchAll, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { FileUrls } from '../files/file_urls';
 
 const PV = ProjectionValues.INSTANCE;

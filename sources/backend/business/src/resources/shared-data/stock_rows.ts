@@ -10,7 +10,7 @@
  */
 import type { StockLevel as StockLevelDto, StockMovement as StockMovementDto, StockRow, StockStatus } from 'petshop-shared-api';
 import { StockLevel, StockMovement, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

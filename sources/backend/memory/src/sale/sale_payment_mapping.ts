@@ -6,7 +6,7 @@
  */
 import { PAYMENT_METHOD_VALUES, SalePayment, type ChildRow } from 'petshop-backend-domain';
 import type { PaymentMethod } from 'petshop-shared-api';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { SaleRepositoryImpl } from './sale_repository_impl';
 
 export class SalePaymentMapping {

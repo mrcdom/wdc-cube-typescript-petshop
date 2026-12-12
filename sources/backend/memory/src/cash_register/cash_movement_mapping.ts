@@ -6,7 +6,7 @@
  * translatable.
  */
 import { CASH_MOVEMENT_KINDS, CashMovement, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { CashRegisterRepositoryImpl } from './cash_register_repository_impl';
 

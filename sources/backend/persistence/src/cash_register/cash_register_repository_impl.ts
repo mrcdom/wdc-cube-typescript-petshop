@@ -4,7 +4,7 @@
  * The cash registers over SQL, with their movements (child table, in cascade; translatable note) and their sales.
  */
 import { CashRegister, CashRegisterCriteria, CashRegisterOrderBy, CashRegisterRepository, type CashMovement } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -22,7 +22,7 @@ import {
   type JsonQuery,
   type QueryContext,
   type SortField,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 

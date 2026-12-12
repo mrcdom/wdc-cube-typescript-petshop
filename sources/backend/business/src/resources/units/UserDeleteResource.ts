@@ -6,7 +6,7 @@
  */
 import { UserDelete } from 'petshop-shared-api';
 import { fetchAll, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { absMinutes } from 'petshop-backend-domain/util/dates';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

@@ -7,7 +7,7 @@
  */
 import { SaleReceiptGet, type RestBinary, type RestResponse } from 'petshop-shared-api';
 import type { Sale } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { money, type Translator } from '../../i18n/i18n';
 import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

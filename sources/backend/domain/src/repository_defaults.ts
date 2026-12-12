@@ -4,7 +4,7 @@
  * What the repository interfaces share: the lookup by key of the Java `fetchById` default, and the internal read of
  * every row by paging (the `RowCap` holds for every `fetch`).
  */
-import { RowCap, type Criteria, type ReadOnlyRepository } from 'wdc-framework-domain';
+import { RowCap, type Criteria, type ReadOnlyRepository } from 'wdc-persistence-domain';
 import type { PetshopCriteria } from './petshop_criteria';
 
 /**

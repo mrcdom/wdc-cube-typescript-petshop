@@ -6,7 +6,7 @@
  * services' criteria through the line's relation: `service: ProjectionValues.filtered(projection, serviceCriteria)`.
  */
 import { VisitService } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { ServiceRepositoryImpl } from '../service/service_repository_impl';
 import { EN_VISIT_SERVICE, type EnVisitService } from './en_visit_service';
 import { VisitRepositoryImpl } from './visit_repository_impl';

@@ -6,7 +6,7 @@
  * language. Cached per stored row and language: a write replaces the row, so a cached value never outlives it.
  */
 import type { Locale } from 'petshop-backend-domain';
-import type { MemoryQueryContext } from 'wdc-framework-memory';
+import type { MemoryQueryContext } from 'wdc-persistence-memory';
 import { searchTextOf, sortKeyOf } from '../base/collation_cache';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import type { StoredRow } from '../tables';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The search criteria of each entity (`XxxCriteria implements Criteria`, from wdc-framework-domain). Each method
+ * The search criteria of each entity (`XxxCriteria implements Criteria`, from wdc-persistence-domain). Each method
  * returns the field's criterion, fluently: `new VisitCriteria().unitId().eq(1).start().between(from, to)`.
  *
  * The criterion names (`unitId`, `status`...) are the ones the repositories map: in memory, through

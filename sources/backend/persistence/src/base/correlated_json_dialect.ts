@@ -10,7 +10,7 @@
  * once per parent row (`/visits` for a week: 11 → 20 ms; a month on PGlite: 38 → 101 ms), and a one-row read pays the
  * planning of the joins (`/visits/1`, `/sales/1`, `/customers/1/history`). See docs/plan-repositories.md, phase 4.
  */
-import { PostgresJsonDialect, type JsonDialect } from 'wdc-framework-sql';
+import { PostgresJsonDialect, type JsonDialect } from 'wdc-persistence-sql';
 
 const PG = PostgresJsonDialect.INSTANCE;
 

@@ -6,7 +6,7 @@
  * anchor. Each test opens its own store.
  */
 import type { Locale, PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { backendOn, newStore, TODAY } from '../support/backends';
 
 export const PV = ProjectionValues.INSTANCE;

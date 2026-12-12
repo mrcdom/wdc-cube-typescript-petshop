@@ -7,7 +7,7 @@
  */
 import { PROFILES, UserUpdate } from 'petshop-shared-api';
 import { initialsOf } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { oneOf, str } from '../../validate';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';

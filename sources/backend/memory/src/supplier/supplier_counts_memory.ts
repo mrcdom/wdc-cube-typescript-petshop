@@ -4,7 +4,7 @@
  * The supplier's derived counts in memory (the projected `productCount` and `openOrderCount`), the same as SQL's
  * expressions: over indexes of the query's tables by supplier.
  */
-import type { MemoryQueryContext } from 'wdc-framework-memory';
+import type { MemoryQueryContext } from 'wdc-persistence-memory';
 import { tableIndex } from '../base/table_index';
 import type { StoredRow } from '../tables';
 

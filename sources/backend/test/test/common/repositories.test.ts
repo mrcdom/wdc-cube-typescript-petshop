@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fetchAll, SaleCriteria, SpeciesCriteria, StockLevelCriteria, UserCriteria, type Locale, type PetshopRepo, type Service } from 'petshop-backend-domain';
-import { InvalidRequestException, ProjectionValues } from 'wdc-framework-domain';
+import { InvalidRequestException, ProjectionValues } from 'wdc-persistence-domain';
 import { backendOn, newStore, TODAY } from '../support/backends';
 
 const PV = ProjectionValues.INSTANCE;

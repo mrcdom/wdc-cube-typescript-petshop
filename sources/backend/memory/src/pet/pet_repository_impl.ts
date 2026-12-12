@@ -4,8 +4,8 @@
  * The pets in memory, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
  */
 import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';

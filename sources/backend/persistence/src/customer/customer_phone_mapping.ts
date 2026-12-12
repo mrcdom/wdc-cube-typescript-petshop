@@ -5,7 +5,7 @@
  * read through the customer's projection, written by `CustomerRepositoryImpl` in cascade).
  */
 import { CustomerPhone } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { CustomerRepositoryImpl } from './customer_repository_impl';
 import { EN_CUSTOMER_PHONE, type EnCustomerPhone } from './en_customer_phone';
 

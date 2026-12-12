@@ -15,7 +15,7 @@ import {
   type SalePaymentTotals,
   type SaleProductTotals,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   count,
   CriterionTranslator,
@@ -37,7 +37,7 @@ import {
   type JsonQuery,
   type QueryContext,
   type SortField,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';

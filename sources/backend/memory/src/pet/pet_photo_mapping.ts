@@ -5,7 +5,7 @@
  * the pet's projection, written by `PetRepositoryImpl` in cascade).
  */
 import { PetPhoto, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { PetRepositoryImpl } from './pet_repository_impl';
 

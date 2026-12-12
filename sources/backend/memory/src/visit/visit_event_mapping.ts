@@ -6,7 +6,7 @@
  */
 import type { VisitStatus } from 'petshop-shared-api';
 import { VISIT_STATUS_VALUES, VisitEvent, type ChildRow } from 'petshop-backend-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { VisitRepositoryImpl } from './visit_repository_impl';

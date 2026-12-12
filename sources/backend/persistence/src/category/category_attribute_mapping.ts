@@ -21,7 +21,7 @@ import {
   type JsonQuery,
   type QueryContext,
   type SortField,
-} from 'wdc-framework-sql';
+} from 'wdc-persistence-sql';
 import { CategoryRepositoryImpl } from './category_repository_impl';
 import { EN_CATEGORY_ATTRIBUTE, type EnCategoryAttribute } from './en_category_attribute';
 

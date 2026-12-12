@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Sequence, Table } from 'wdc-framework-sql';
+import { Sequence, Table } from 'wdc-persistence-sql';
 
 /** The `customers` table. */
 export class EnCustomer extends Table {

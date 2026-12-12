@@ -8,7 +8,7 @@
  */
 import { CashErrors, PAYMENT_METHODS, type CashRegister as CashRegisterDto, type CashSummary, type PaymentMethod } from 'petshop-shared-api';
 import { CashRegisterCriteria, fetchOne, SaleCriteria, type CashRegister } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { fail } from '../../rest/resource';
 import type { Caller } from '../../rest/params';
 import { cashOf, expectedCash } from 'petshop-backend-domain';

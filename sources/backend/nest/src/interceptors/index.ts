@@ -7,7 +7,7 @@
  *    Express only here, after the commit.
  * 2. `SimulationInterceptor` — the demo's simulated latency and failure (`/_demo/config`); off by default on the
  *    server (the initial configuration is zero), the demo routes never suffer them.
- * 3. `TransactionInterceptor` — every request that is not a GET runs in `required` (the wdc-framework-persistence
+ * 3. `TransactionInterceptor` — every request that is not a GET runs in `required` (the wdc-persistence-node
  *    `TransactionServiceImpl`): an error midway undoes what the request wrote; the response goes out after the commit.
  */
 export { WebResponseInterceptor } from './web-response.interceptor';

@@ -7,7 +7,7 @@
  */
 import { CatalogErrors, type Product } from 'petshop-shared-api';
 import { CategoryCriteria, fetchAll, ProductCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { Caller } from '../../rest/params';
 import { isValidEan } from 'petshop-backend-domain/util/text';
 import { bool, int, str, strs } from '../../validate';

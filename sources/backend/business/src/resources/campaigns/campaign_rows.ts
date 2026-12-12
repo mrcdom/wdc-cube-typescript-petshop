@@ -7,7 +7,7 @@
  */
 import type { Campaign as CampaignDto, CampaignSummary } from 'petshop-shared-api';
 import { Campaign } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

@@ -16,7 +16,7 @@ import {
   type FileRecord,
   type Vaccine,
 } from 'petshop-backend-domain';
-import { InvalidRequestException } from 'wdc-framework-domain';
+import { InvalidRequestException } from 'wdc-persistence-domain';
 import { TODAY } from '../support/backends';
 import { openRepo, PV } from './support';
 

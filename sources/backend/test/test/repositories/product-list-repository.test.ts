@@ -9,7 +9,7 @@
  * a sort key or a search text (a product's name and SKU, a category's and a supplier's name).
  */
 import { describe, expect, it } from 'vitest';
-import { InvalidRequestException } from 'wdc-framework-domain';
+import { InvalidRequestException } from 'wdc-persistence-domain';
 import {
   fetchAll,
   PRODUCT_ORDER_FIELDS,

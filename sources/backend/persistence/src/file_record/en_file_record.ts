@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Sequence, Table } from 'wdc-framework-sql';
+import { Sequence, Table } from 'wdc-persistence-sql';
 
 /** The `files` table (the records; the contents are in `file_contents`). */
 export class EnFileRecord extends Table {

@@ -5,7 +5,7 @@
  * its own; read through the order's projection, written by `PurchaseOrderRepositoryImpl` in cascade).
  */
 import { PurchaseOrderItem } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { EN_PURCHASE_ORDER_ITEM, type EnPurchaseOrderItem } from './en_purchase_order_item';
 import { PurchaseOrderRepositoryImpl } from './purchase_order_repository_impl';

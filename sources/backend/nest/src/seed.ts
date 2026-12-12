@@ -6,7 +6,7 @@
  */
 import pg from 'pg';
 import { PersistenceBackend } from 'petshop-backend-persistence';
-import { PgConnectionPool } from 'wdc-framework-persistence/pg';
+import { PgConnectionPool } from 'wdc-persistence-node/pg';
 import { SERVER_DEMO_CONFIG } from './create-app';
 
 const pool = new pg.Pool({ connectionString: process.env['DATABASE_URL'] ?? 'postgres://postgres:petshop@127.0.0.1:5432/petshop', max: 2 });

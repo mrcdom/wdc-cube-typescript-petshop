@@ -25,7 +25,7 @@ import { assertUnit, type Caller } from '../../rest/params';
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { int, objects, oneOf } from '../../validate';
 import { saleDetailProjection, saleItemName, saleItemOf, saleRowOf, saleRowsOf, serviceById } from '../shared-data';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

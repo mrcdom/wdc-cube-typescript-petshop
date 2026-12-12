@@ -4,8 +4,8 @@
  * The medical notes in memory: translatable HTML; the attachments are a value of the row.
  */
 import { MedicalNote, MedicalNoteCriteria, MedicalNoteOrderBy, MedicalNoteRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import type { StoredRow } from '../tables';

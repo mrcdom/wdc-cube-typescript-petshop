@@ -5,7 +5,7 @@
  * through the pet's projection, written by `PetRepositoryImpl` in cascade).
  */
 import { PetWeight } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_PET_WEIGHT, type EnPetWeight } from './en_pet_weight';
 import { PetRepositoryImpl } from './pet_repository_impl';

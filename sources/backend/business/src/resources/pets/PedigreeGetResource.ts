@@ -7,7 +7,7 @@
 import { PedigreeGet, PetErrors } from 'petshop-shared-api';
 import type { PedigreeNode } from 'petshop-shared-api';
 import type { Pet } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import { petPhotoUrl } from '../shared-data';
 import { childrenOf } from './pet_mapping';

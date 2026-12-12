@@ -18,7 +18,7 @@ import { memo, serviceList, unitsById, visitRowsOf } from '../shared-data';
 import { usersOf } from '../shared-data/user_rows';
 import { paidSales, productSums, scopeOf, visitsBetween, type ReportContext } from './report_mapping';
 import { fetchAll } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

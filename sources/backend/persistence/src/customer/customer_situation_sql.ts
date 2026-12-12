@@ -13,7 +13,7 @@
  * sales are subjects not converted yet: the subqueries name their tables directly.
  */
 import { INACTIVE_AFTER_DAYS } from 'petshop-backend-domain';
-import { inline, sql, type Field } from 'wdc-framework-sql';
+import { inline, sql, type Field } from 'wdc-persistence-sql';
 import type { EnCustomer } from './en_customer';
 
 /** The situation (`'active' | 'inactive' | 'debtor'`) of the customer in row `t` on the day (`YYYY-MM-DD`). */

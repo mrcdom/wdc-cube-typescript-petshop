@@ -5,7 +5,7 @@
  * subqueries over the indexes `products_supplier` and `purchase_orders_supplier`. The products are a subject not
  * converted yet: the subquery names its table directly.
  */
-import { sql, type Field } from 'wdc-framework-sql';
+import { sql, type Field } from 'wdc-persistence-sql';
 import type { EnSupplier } from './en_supplier';
 
 /** How many products the supplier in row `t` supplies. */

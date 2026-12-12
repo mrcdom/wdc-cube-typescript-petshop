@@ -10,7 +10,7 @@
 import { type ReportPeriod, type ReportTree } from 'petshop-shared-api';
 import type { User, Visit } from 'petshop-shared-api';
 import { fetchAll, SaleCriteria, VisitCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import type { Translator } from '../../i18n/i18n';
 import { addDays } from 'petshop-backend-domain/util/dates';

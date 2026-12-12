@@ -28,7 +28,7 @@
  *   (with transition tables) that go silent during the load (`petshop.seeding = on`).
  */
 import { CHILD_TABLES } from 'petshop-backend-domain';
-import type { SqlExecutor } from 'wdc-framework-sql';
+import type { SqlExecutor } from 'wdc-persistence-sql';
 import { COLLATED_COLUMNS } from './schema/collated_columns';
 import { DEMO } from './schema/demo';
 import { SCHEMA } from './schema/schema';

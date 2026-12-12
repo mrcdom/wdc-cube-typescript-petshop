@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Sequence, Table } from 'wdc-framework-sql';
+import { Sequence, Table } from 'wdc-persistence-sql';
 
 /** The `products` table. */
 export class EnProduct extends Table {

@@ -1,5 +1,5 @@
 /*
- * `pnpm docker:prepare` — packs the framework libraries (wdc-framework-*) for the Docker build.
+ * `pnpm docker:prepare` — packs the framework libraries (wdc-persistence-*) for the Docker build.
  *
  * While they are not published on npm, they enter the repository via `link:` to outside of it
  * (../wdc-cube-typescript/libs), which the Docker context cannot see. This script builds each one and packs it with

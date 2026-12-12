@@ -7,7 +7,7 @@
  */
 import type { OrderRow, PurchaseOrder as PurchaseOrderDto } from 'petshop-shared-api';
 import { PurchaseOrder, type PurchaseOrderItem } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

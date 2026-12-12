@@ -4,7 +4,7 @@
  * Writing the rows of a child table in bulk: one `INSERT ... SELECT` with the rows in a single JSON parameter
  * (`jsonb_to_recordset`). Used by the seed load.
  */
-import { quoteName } from 'wdc-framework-sql';
+import { quoteName } from 'wdc-persistence-sql';
 import { SQL_TYPE, type ChildMapping, type ColumnSpec } from './column-spec';
 
 /** The columns of a child table: the parent key, the position and the item's. */

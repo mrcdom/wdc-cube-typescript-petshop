@@ -12,7 +12,7 @@ import { oneOf, received } from '../../validate';
 import { findSale, readCustomerId, readItems, saleDetailById } from './sale_mapping';
 import { saleOf } from '../shared-data';
 import { setStockQuantity, stockLevelAt } from '../shared-data/stock_rows';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { Sale } from 'petshop-backend-domain';
 
 const PV = ProjectionValues.INSTANCE;

@@ -6,7 +6,7 @@
  * a customer (`recipient.customer`).
  */
 import { CampaignRecipient } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
 import { CampaignRepositoryImpl } from './campaign_repository_impl';
 import { EN_CAMPAIGN_RECIPIENT, type EnCampaignRecipient } from './en_campaign_recipient';

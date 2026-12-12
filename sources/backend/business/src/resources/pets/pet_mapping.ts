@@ -7,7 +7,7 @@
  */
 import { PetErrors, SIZES, type Pet, type Vaccine as VaccineDto } from 'petshop-shared-api';
 import { fetchAll, MedicalNoteCriteria, PetCriteria, VaccineCriteria, VaccineOrderBy, type Pet as PetBean, type Vaccine } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { invalid } from '../../http';
 import type { Caller } from '../../rest/params';
 import { fail } from '../../rest/resource';

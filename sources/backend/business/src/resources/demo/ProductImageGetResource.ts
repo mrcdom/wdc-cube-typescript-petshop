@@ -8,7 +8,7 @@ import { productSvg } from '../../images/svg';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { BRANDS } from 'petshop-backend-seed';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { categoryPath } from '../shared-data';
 import { svgBinary } from './demo_mapping';
 

@@ -16,7 +16,7 @@ import {
   type SalePaymentTotals,
   type SaleProductTotals,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, type Criterion } from 'wdc-framework-domain';
+import { InvalidRequestException, Repository, type Criterion } from 'wdc-persistence-domain';
 import {
   Measure,
   MemoryCriterionTranslator,
@@ -25,7 +25,7 @@ import {
   type MemoryQuery,
   type MemoryQueryContext,
   type SortKey,
-} from 'wdc-framework-memory';
+} from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { tableIndex } from '../base/table_index';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';

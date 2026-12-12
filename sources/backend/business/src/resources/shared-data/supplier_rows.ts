@@ -7,7 +7,7 @@
  */
 import type { Supplier as SupplierDto, SupplierRow } from 'petshop-shared-api';
 import { fetchAll, Supplier, SupplierCriteria, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

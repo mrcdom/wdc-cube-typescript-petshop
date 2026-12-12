@@ -4,8 +4,8 @@
  * The stock movements in memory: the product is not a foreign key (it may be deleted); no owned child table.
  */
 import { STOCK_MOVEMENT_KINDS, StockMovement, StockMovementCriteria, StockMovementOrderBy, StockMovementRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-framework-domain';
-import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import type { StoredRow } from '../tables';

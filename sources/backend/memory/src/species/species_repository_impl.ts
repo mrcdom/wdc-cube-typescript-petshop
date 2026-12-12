@@ -4,8 +4,8 @@
  * The species in memory: text key, insertion order, translatable name.
  */
 import { Species, SpeciesCriteria, SpeciesRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, ProjectionValues, Repository } from 'wdc-framework-domain';
-import { MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-framework-memory';
+import { InvalidRequestException, ProjectionValues, Repository } from 'wdc-persistence-domain';
+import { MemoryQueryBuilder, type MemoryQuery, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import type { StoredRow } from '../tables';

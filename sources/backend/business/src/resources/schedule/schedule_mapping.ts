@@ -14,7 +14,7 @@ import { fail } from '../../rest/resource';
 import { openHours } from 'petshop-backend-domain';
 import { CATEGORY_PROFILE, SERVICE_CATEGORIES, workUnitOf } from 'petshop-backend-domain';
 import { absMinutes, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { int, oneOf, str } from '../../validate';
 import { serviceList, unitById, visitRecordProjection } from '../shared-data';
 

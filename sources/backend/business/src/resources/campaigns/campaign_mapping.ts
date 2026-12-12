@@ -6,7 +6,7 @@
  */
 import { CAMPAIGN_STATUSES, CampaignErrors, type Campaign } from 'petshop-shared-api';
 import { CustomerCriteria, fetchAll, PetCriteria } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import type { PetshopRepo } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 import { inAudience, parseAudience } from 'petshop-backend-domain';

@@ -7,7 +7,7 @@
  */
 import type { Category as CategoryDto } from 'petshop-shared-api';
 import { Category, CategoryCriteria, fetchAll, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 

@@ -7,7 +7,7 @@
  * key, the position (`pos`, from 1) and the item's fields, keyed by `<parent>/<pos>`.
  */
 import { CHILD_TABLES, COLLECTION_NAMES, keyOf, type ChildRow, type CollectionName, type Collections, type Key } from 'petshop-backend-domain';
-import type { MemoryTable, MemoryTransactionService } from 'wdc-framework-memory';
+import type { MemoryTable, MemoryTransactionService } from 'wdc-persistence-memory';
 
 /** The list fields of each collection that live in child tables. */
 interface ChildFields {

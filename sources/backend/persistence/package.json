@@ -2,7 +2,7 @@
   "name": "petshop-backend-persistence",
   "version": "0.0.0",
   "private": true,
-  "description": "Pet shop data in SQL (PostgreSQL, wdc-framework-sql): the schema (migrations), the typed tables, the core repositories, the seed loading and the backend over the wdc-framework-persistence transaction service.",
+  "description": "Pet shop data in SQL (PostgreSQL, wdc-persistence-sql): the schema (migrations), the typed tables, the core repositories, the seed loading and the backend over the wdc-persistence-node transaction service.",
   "type": "module",
   "exports": {
     ".": {
@@ -19,9 +19,9 @@
     "petshop-backend-domain": "workspace:*",
     "petshop-backend-business": "workspace:*",
     "petshop-backend-seed": "workspace:*",
-    "wdc-framework-domain": "link:../../../../wdc-cube-typescript/libs/framework-domain",
-    "wdc-framework-persistence": "link:../../../../wdc-cube-typescript/libs/framework-persistence",
-    "wdc-framework-sql": "link:../../../../wdc-cube-typescript/libs/framework-sql"
+    "wdc-persistence-domain": "link:../../../../wdc-cube-typescript/libs/persistence-domain",
+    "wdc-persistence-node": "link:../../../../wdc-cube-typescript/libs/persistence-node",
+    "wdc-persistence-sql": "link:../../../../wdc-cube-typescript/libs/persistence-sql"
   },
   "license": "MIT"
 }

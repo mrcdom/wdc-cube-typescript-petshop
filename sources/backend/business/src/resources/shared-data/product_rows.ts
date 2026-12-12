@@ -9,7 +9,7 @@
  */
 import type { Product as ProductDto, ProductRow } from 'petshop-shared-api';
 import { fetchAll, Product, ProductCriteria, type PetshopRepo } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { pathIn, readCategoryTree } from './category_rows';
 import { stockStatus } from './stock_rows';
 

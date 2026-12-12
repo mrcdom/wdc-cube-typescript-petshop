@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Criterion, InvalidRequestException } from 'wdc-framework-domain';
+import { Criterion, InvalidRequestException } from 'wdc-persistence-domain';
 
 /**
  * A criterion over a list field (a product's tags): each `EQ` request asks that the list holds the value, and the

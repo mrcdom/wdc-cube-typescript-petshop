@@ -5,7 +5,7 @@
  * the sale's projection, written by `SaleRepositoryImpl` in cascade).
  */
 import { SALE_ITEM_KINDS, SaleItem } from 'petshop-backend-domain';
-import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-framework-sql';
+import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
 import { EN_SALE_ITEM, type EnSaleItem } from './en_sale_item';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { ServiceRepositoryImpl } from '../service/service_repository_impl';

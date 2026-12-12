@@ -5,7 +5,7 @@
  */
 import { MedicalNoteCreate } from 'petshop-shared-api';
 import type { MedicalNote } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { invalid } from '../../http';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import { sanitizeHtml } from 'petshop-backend-domain/util/text';

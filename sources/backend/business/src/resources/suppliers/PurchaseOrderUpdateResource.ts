@@ -6,7 +6,7 @@
  */
 import { PurchaseOrderUpdate } from 'petshop-shared-api';
 import type { PurchaseOrder } from 'petshop-backend-domain';
-import { ProjectionValues } from 'wdc-framework-domain';
+import { ProjectionValues } from 'wdc-persistence-domain';
 import { fail, type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { oneOf } from '../../validate';
