@@ -6,7 +6,7 @@
  * (`name_pt`, `name_it`), optional.
  *
  * The services do not know about this: the repositories' mappings read the field already in the language (the
- * language's column, if it has a value; otherwise the default: `localizedValue` in memory, `COALESCE` in SQL) and
+ * language's column, if it has a value; otherwise the default: `COALESCE` in SQL) and
  * without the extra columns. A write goes to the request language's column (`columnOf`); in a new record, the text
  * also counts for the default, so the other languages do not see it empty.
  */

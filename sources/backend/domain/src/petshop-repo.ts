@@ -119,8 +119,8 @@ export interface PetshopBackend {
   /** Prepares the database (generates or loads it the first time). */
   ready(): Promise<void>;
   /**
-   * Serves a request. In memory, inside `exclusive()` (one request at a time: the transaction service has a single
-   * flow); on a server, directly.
+   * Serves a request. On one PGlite session (the browser), inside `exclusive()` (one request at a time: the
+   * transaction service has a single flow); on a server, directly.
    */
   serve<T>(work: () => Promise<T>): Promise<T>;
   /** The repo in a request's context. */

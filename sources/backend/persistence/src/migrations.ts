@@ -9,16 +9,16 @@
  *
  * - **One table per collection**, with one column per field; the numeric key is a `bigint` with its own sequence
  *   (`<table>_id_seq`); stock has a composite key (product × unit); species, a text key and a `pos` column
- *   (identity) that keeps the insertion order, the table order in memory.
+ *   (identity) that keeps the insertion order.
  * - **Lists in child tables** (plan-repositories §6, the domain's `CHILD_LISTS`): sale items and payments, visit
  *   services and events, cash movements, customer phones, pet weights and photos, category attributes and relations,
  *   campaign recipients, user units, supplier contacts, purchase order items. One row per item, keyed by the parent
  *   and the position (`pos`, from 1). The other lists and nested objects (unit hours and holidays, service prices,
  *   product tags, medical note attachments) stay in `jsonb`: nothing filters on them and they are read whole.
- * - **Text `COLLATE "C"`**: sorts and compares by code point, like memory, whatever the server's locale.
+ * - **Text `COLLATE "C"`**: sorts and compares by code point (as JavaScript does), whatever the server's locale.
  * - **Foreign keys** only where the core guarantees integrity before deleting (pets → customer, vaccines and medical
  *   notes → pet, visits → pet, stock → product, product → category and supplier, sales → customer and cash
- *   register...). Where memory leaves the reference orphaned (a user deleted with past visits, a product deleted with
+ *   register...). Where the reference may stay orphaned (a user deleted with past visits, a product deleted with
  *   movements, a referral by a deleted customer), there is no foreign key. The password goes away with the user
  *   (`ON DELETE CASCADE`).
  * - **Indexes** on the fields the criteria filter on.

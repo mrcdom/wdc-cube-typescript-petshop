@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Self-contained pet shop: the API (rules, in-memory data and the journal in IndexedDB) runs in a service worker of the
- * page itself; there is no server.
+ * Self-contained pet shop: the API (the server's rules and SQL repositories, over PGlite kept in IndexedDB) runs in a
+ * service worker of the page itself; there is no server.
  */
 import { t } from 'petshop-frontend-presentation/i18n';
 import { startPetshop } from 'petshop-frontend-views-solid/start';

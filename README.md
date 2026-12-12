@@ -3,16 +3,17 @@
 Fictional internal system of a pet shop chain with 4 branches, used as the reference application of the
 [wdc-cube](https://www.npmjs.com/package/wdc-cube) architecture (places, presenters, scopes, address derived from
 state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules in `sources/backend`: `domain` and
-`resources`) has two backends, on top of the WDC persistence framework (`wdc-persistence-*`, via local link to
-`../wdc-cube-typescript/libs`). See [docs/plan-backends.md](docs/plan-backends.md).
+`resources`) runs the same SQL repositories in two places, on top of the WDC persistence framework
+(`wdc-persistence-*`, via local link to `../wdc-cube-typescript/libs`): in the browser over PGlite (PostgreSQL in
+WebAssembly) and in a server over PostgreSQL. See [docs/plan-backends.md](docs/plan-backends.md).
 
 ## Two distributions
 
-|               | Self-contained (`app-standalone`)                                    | Client-server (`app-spa` + `backend-nest`)                           |
-| ------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| API           | in the browser: a service worker (served) or the page (from disk)    | NestJS 12 (Node)                                                     |
-| Data          | memory (`wdc-persistence-memory`), changes in a journal in IndexedDB | PostgreSQL 19 (`wdc-persistence-sql` + `wdc-persistence-node`, `pg`) |
-| How to run it | `pnpm dev`; `pnpm package:standalone` (double-click `index.html`)    | `docker compose up` (or local Nest + `pnpm dev:spa`)                 |
+|               | Self-contained (`app-standalone`)                                                                                      | Client-server (`app-spa` + `backend-nest`)                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| API           | in the browser: a service worker (served) or the page (from disk)                                                      | NestJS 12 (Node)                                                     |
+| Data          | PGlite in IndexedDB (`wdc-persistence-sql` + `wdc-persistence-pglite`), the ready database copied at the first opening | PostgreSQL 19 (`wdc-persistence-sql` + `wdc-persistence-node`, `pg`) |
+| How to run it | `pnpm dev`; `pnpm package:standalone` (double-click `index.html`)                                                      | `docker compose up` (or local Nest + `pnpm dev:spa`)                 |
 
 Users (password **`petshop`**): `ana` (manager), `bruno` (front desk), `carla` (veterinarian), `davi` (bath and
 grooming), `elisa` (cashier).
@@ -24,10 +25,28 @@ grooming), `elisa` (cashier).
 
 ```bash
 pnpm install
-pnpm dev        # builds the presentation and the in-memory data, keeps the tsc -w running and starts Vite
+pnpm dev        # builds the presentation and the browser API (with the ready database), keeps tsc -w running and starts Vite
 ```
 
 Open <http://127.0.0.1:5181/>. Nothing but the browser: the API runs in the service worker.
+
+**How the data works in the browser.** The API is the server's: the same router, Resources and SQL repositories
+(`petshop-backend-persistence`), over [PGlite](https://pglite.dev) (PostgreSQL in WebAssembly) with the
+`wdc-persistence-pglite` transactions. The browser does not generate the seed: the build makes a **ready database**
+(`petshop-backend-worker`, `build-image.mjs`: migrated and seeded with the build day as the anchor, the WAL in 1 MB
+segments, `VACUUM FULL`; ≈10 MB gzip, ≈58 MB uncompressed) and the first opening copies it into IndexedDB
+(`idb://petshop-v<seed version>`, a few hundred milliseconds); afterwards the database is resumed from IndexedDB. A
+build with another seed version replaces the browser database with its own ready one (as the SQL backend reloads a seed
+of another version); _Settings → Demo API → Restore the data_ generates the seed again in the browser, with today as the
+anchor (a few seconds). PGlite is one PostgreSQL session: the host serves one request at a time
+(`transactions.exclusive`), so simultaneous requests never share a transaction.
+
+- **Served** (`pnpm dev`, `build/`): PGlite runs **inside the service worker**, one database for every tab of the site.
+  PGlite's files (`pglite.wasm`, `pglite.data`, `initdb.wasm`) and the ready database go next to the page, under
+  `assets/` (`vite-browser-files.ts`). When the browser stops the idle worker, the next request starts it again and
+  waits for PGlite to read the database back (≈0.2 s).
+- **From the disk** (below): PGlite runs in the page. Two tabs cannot hold the same database: a second tab says the pet
+  shop is open in another one and offers to take it over; the first then closes its database and says it moved.
 
 #### Self-contained folder (opens without a server)
 
@@ -43,13 +62,15 @@ dev`, `build/`):
 - **one classic script** (`petshop.js`, IIFE, the dynamic imports inlined, images and fonts inlined, relative
   addresses): browsers refuse ES module scripts from `file://`;
 - **the API runs in the page** (there is no service worker on `file://`): `fetch` of `./api/...` goes to the in-page
-  router (`petshop-backend-worker/in-page-api`, the same router and in-memory data as the worker);
+  router (`petshop-backend-worker/in-page-api`, the same host as the worker), with PGlite's files and the ready
+  database inside the script, gzip-compressed in base64 (`fetch` does not read files from `file://`);
+- **one tab at a time** holds the database (Web Locks): a second tab shows the notice and the take-over button;
 - **images and files through it**: an `<img>` pointing at the API (generated drawings, signed photo addresses) gets the
   image as a blob address, taken where the view sets its `src`; the images inside `<iframe srcdoc>` (the campaign
   preview) become data addresses; a click on a link to the API (note attachments) downloads the file. The
   presentation and the views keep the API's addresses: only the platform layer (`src/disk/`) knows where the API runs;
-- **storage**: the journal and the server secret in IndexedDB, as in the worker; where the browser blocks it for local
-  files, in memory (the data and the secret start over each time the page opens). The session token and the address
+- **storage**: the database and the server secret in IndexedDB, as in the worker; where the browser blocks it for
+  local files, in memory (the ready database copied at each opening: the data and the secret start over). The session token and the address
   key stay in `sessionStorage`; the sealed screen addresses (`#/...?_e=`) work the same.
 
 The served build (`pnpm --filter petshop-frontend-app-standalone build` → `build/`, the API in `sw.js`) stays for
@@ -114,10 +135,11 @@ pnpm test       # presentation (no DOM) and the API HTTP suite (Node) over each 
 pnpm build
 ```
 
-The API suite (`sources/backend/test`) runs the same battery (`test/common`) over each backend: the core router with
-memory and with SQL on PGlite, and the **Nest application** (in process, over HTTP) on PGlite — always; and SQL and
-Nest on a real PostgreSQL 19 when `PETSHOP_PG_URL` is set (each test works on a copy of a seeded template database,
-dropped at the end):
+The API suite (`sources/backend/test`) runs the same battery (`test/common`) over each backend: the core router over
+SQL on PGlite as the browser runs it (one session, `wdc-persistence-pglite`; each test on a copy of the ready database
+the build ships), and the **Nest application** (in process, over HTTP) on PGlite — always; and SQL and Nest on a real
+PostgreSQL 19 when `PETSHOP_PG_URL` is set (each test works on a copy of a seeded template database, dropped at the
+end). The presentation tests also run their in-process API on a copy of the ready database:
 
 ```bash
 docker run -d --rm --name petshop-pg -e POSTGRES_PASSWORD=petshop -p 55433:5432 postgres:19
@@ -169,24 +191,26 @@ sources/
                          from a seed and an anchor date, and its vocabulary (CEP directory, brands, coat colors)
     business/            petshop-backend-business — the server: the Resources (one per action), server session,
                          neutral router (Request → Response), validation, API messages (en/pt/it), SVG images
-    memory/              petshop-backend-memory — in-memory repositories (wdc-persistence-memory: MemoryRepositoryBase,
-                         one XxxRepositoryImpl per entity with its static QUERY), the tables and child tables,
-                         journal (interface and in-memory version), the ready API on top of them
     persistence/         petshop-backend-persistence — PostgreSQL schema (migrations, child tables), typed tables and
                          repositories on wdc-persistence-sql (SqlRepositoryBase, one XxxRepositoryImpl per entity
-                         with its static QUERY), seed loading, backend on wdc-persistence-node
-    worker/              petshop-backend-worker — the API of the self-contained distribution (journal in IndexedDB):
-                         the service worker, and the same API run in the page (`in-page-api`, opened from the disk)
+                         with its static QUERY), seed loading, the ready database (buildPgliteImage); the backend
+                         over a database: one PGlite session (wdc-persistence-pglite) or a Node pool (`./node`,
+                         wdc-persistence-node)
+    worker/              petshop-backend-worker — the API of the self-contained distribution, in the browser: the
+                         persistence backend over PGlite in IndexedDB, created from the ready database it builds
+                         (build-image.mjs → lib/image); the service worker, and the same API run in the page
+                         (`in-page-api`, opened from the disk)
     nest/                petshop-backend-nest — NestJS application on SQL: one controller per subject (the same
                          actions and Resources), session and role guard, per-request context, exception filter,
                          transactions; Dockerfile
-    test/                petshop-backend-test — common HTTP suite (router over memory and SQL; Nest)
+    test/                petshop-backend-test — common HTTP suite (router over SQL on PGlite and PostgreSQL; Nest)
   frontend/
     presentation/        petshop-frontend-presentation — places, keys, presenters, scopes, domain (.ts only, no view)
     presentation-test/   petshop-frontend-presentation-test — presentation tests, no DOM (Vitest + wdc-cube-test)
     views-solid/         petshop-frontend-views-solid — Solid 2 + Kobalte views and the common startup (source code)
     app-standalone/      petshop-frontend-app-standalone — self-contained: views + API in the service worker
-                         (`pnpm dev`, port 5181); the disk build (`vite.disk.config.ts`): the API in the page
+                         (`pnpm dev`, port 5181); the disk build (`vite.disk.config.ts`): the API in the page;
+                         PGlite's files and the ready database (`vite-browser-files.ts`)
     app-spa/             petshop-frontend-app-spa — regular SPA: views + backend at /api (`pnpm dev:spa`, port 5182);
                          Dockerfile and nginx.conf of the `web` image
 scripts/                 docker-prepare.mjs / docker-overrides.mjs (framework libraries in the Docker build);

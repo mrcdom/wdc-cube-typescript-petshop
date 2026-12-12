@@ -2,8 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Storing uploaded files, the common rule of the `files` subject (also used by the pet photos): the record goes to
- * the `fileRecords` repository, the content to the backend's `FileStore` (in the worker, the journal's blobs in
- * IndexedDB).
+ * the `fileRecords` repository, the content to the backend's `FileStore` (the `file_contents` table).
  */
 import { Translator } from '../../i18n/i18n';
 import { FileErrors, type Upload } from 'petshop-shared-api';

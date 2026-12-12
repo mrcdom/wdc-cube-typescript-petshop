@@ -5,7 +5,7 @@
  *
  * The situation (active, inactive, debtor) is a repository criterion and a derived field of the projection
  * (`CustomerCriteria.situation`, `Customer.situation`, as of today): the backend filters, sorts and delivers it in the
- * query (SQL in an expression; memory with the stored last activity).
+ * query (an SQL expression).
  *
  * - **No search and an order the repository reproduces** (`CUSTOMER_ORDER_FIELDS`: id, situation, balance,
  *   registration): the repository delivers the page, with the row projection, and the total in one read

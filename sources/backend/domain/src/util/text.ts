@@ -60,7 +60,7 @@ const SORT_MAP: ReadonlyMap<string, string> = (() => {
  * texts compare in the Portuguese collation the lists sort by (`Intl.Collator('pt-BR', { sensitivity: 'base',
  * numeric: true })`): case and accents ignored, punctuation before the numbers and the numbers before the letters, a
  * run of digits by its value. Equal keys = texts the collation finds equal. The SQL backend stores it next to the
- * column (`name_sort`), the memory backend computes it.
+ * column (`name_sort`).
  *
  * - Punctuation and spaces: one code below the digits per class of the collation (`PUNCTUATION_CLASSES`).
  * - Letters: the lowercase base letter (Latin), and the collation's expansions (`ß` → `ss`, `æ` → `ae`).

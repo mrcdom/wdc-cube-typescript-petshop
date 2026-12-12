@@ -5,8 +5,8 @@ import { Criterion, InvalidRequestException } from 'wdc-persistence-domain';
 
 /**
  * A criterion over a list field (a product's tags): each `EQ` request asks that the list holds the value, and the
- * requests combine with `AND` (with `or()`, any of them). The backends translate each request (SQL: `jsonb`
- * containment; memory: `includes`); no other operator applies.
+ * requests combine with `AND` (with `or()`, any of them). The repositories translate each request (`jsonb`
+ * containment); no other operator applies.
  */
 export class ContainsAllCriterion<C, T> extends Criterion<C, T> {
   /** The list holds every one of the values. `null`/`undefined` (or none) adds no request. */

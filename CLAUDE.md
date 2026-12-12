@@ -22,8 +22,9 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
 
 - Projects with TypeScript sources live in `sources/<role>/<project>`, with the role in the package name: `shared`
   (backend and frontend), `backend` (server/worker only), `frontend` (browser only). E.g.: `sources/backend/domain` →
-  `petshop-backend-domain`. A `frontend` package never depends on a `backend` one (exception:
-  `frontend/app-standalone`, which embeds `backend/worker`); `shared` depends on neither.
+  `petshop-backend-domain`. A `frontend` package never depends on a `backend` one (exceptions:
+  `frontend/app-standalone`, which embeds `backend/worker`, and `frontend/presentation-test`, which runs the API in
+  process over `backend/persistence`); `shared` depends on neither.
 - `backend/domain` describes and stores data (context, entities, criteria, repositories) and holds the business
   rules and reference data that are not actions (customer situation, campaign audience, opening hours...), one folder
   per subject (`customer/`: criteria, repository and its rules); it knows nothing of HTTP, session, actions or demo
@@ -34,22 +35,25 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   seed only for the demo's fake services: CEP lookup, drawings), never the other way around.
 - `backend/persistence` is the pet shop's persistence mechanisms: today repositories over a relational database
   (PostgreSQL / PGlite through `wdc-persistence-sql`), tomorrow possibly over other technologies (Elasticsearch,
-  Cassandra...), each with its framework support library. The name says the purpose, not a technology.
+  Cassandra...), each with its framework support library. The name says the purpose, not a technology. The same
+  repositories run on the server (a Node pool, `wdc-persistence-node`: the `./node` entry, kept out of the browser
+  builds) and in the browser (one PGlite session, `wdc-persistence-pglite`: each request one flow,
+  `transactions.exclusive`). There is no in-memory backend.
+- `backend/worker` is the browser host of the self-contained distribution: the persistence backend over PGlite in
+  IndexedDB, created from the ready database it builds (`build-image.mjs`), in the service worker or in the page.
 
 ## Mappings
 
-- A `static QUERY` block (SQL `JsonQueryBuilder`, memory `MemoryQueryBuilder`) is kept out of the formatter: it is
-  preceded by `// prettier-ignore`.
+- A `static QUERY` block (SQL `JsonQueryBuilder`) is kept out of the formatter: it is preceded by `// prettier-ignore`.
 - One line per field and per relation, the arguments aligned in columns; derived fields carry a comment above them.
 - Shorthands first: `addXxx(name, column)`, `addEnm(name, VALUES, column)` (the values in `column_values.ts`),
   `addJson`, `addValueListField(name, { table, value, kind, where, orderBy })`; relations
   `addBeanField/addBeanListField(name, XxxRepositoryImpl, join, key?)` with the join stating only the correlation
-  (`(cq) => cq.child.ID.eq(cq.parent.UNIT_ID)`; memory `{ parent, child }`). A relation given the repository applies
-  that repository's conditions (SQL `applyConditions`, memory its criterion mappings) to the criteria the relation
-  carries; child mappings (`XxxMapping`) have none. The long forms only for the exceptions (a property of another name,
-  a computed value).
+  (`(cq) => cq.child.ID.eq(cq.parent.UNIT_ID)`). A relation given the repository applies that repository's conditions
+  (`applyConditions`) to the criteria the relation carries; child mappings (`XxxMapping`) have none. The long forms
+  only for the exceptions (a property of another name, a computed value).
 - Column getters, conditions and orderings read the request through the query's ambient values (`ctx.ambient`: the
-  language, the reference day, the memory database), never through a global.
+  language, the reference day), never through a global.
 
 ## Reading from a repository
 

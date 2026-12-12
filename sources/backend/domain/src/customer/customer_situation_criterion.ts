@@ -8,8 +8,7 @@ import { Criterion } from 'wdc-persistence-domain';
  * The customer's situation (`active`, `inactive`, `debtor`) on the criteria's reference day (`CustomerCriteria.on`):
  * debtor if the balance is negative; otherwise active if the last activity (a non-cancelled visit of one of their
  * pets or a paid sale, up to that day) or the registration is at most `INACTIVE_AFTER_DAYS` days old; otherwise
- * inactive (`situationFrom`). The backends compute it in the query (SQL in an expression; memory with the last
- * activity cached per version).
+ * inactive (`situationFrom`). The repository computes it in the query (an SQL expression).
  */
 export class SituationCriterion<C> extends Criterion<C, CustomerSituation> {
   readonly #dayOf: () => string | undefined;

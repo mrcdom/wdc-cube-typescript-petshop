@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The API router: `Request` → `Response`, neutral. Runs over any backend (`PetshopBackend`): in-memory data
- * (service worker, tests) or a server. The routes come from each resource.
+ * The API router: `Request` → `Response`, neutral. Runs over any backend (`PetshopBackend`): the SQL backend in the
+ * browser (service worker, page; PGlite), in the tests or in a server. The routes come from each resource.
  */
 import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';

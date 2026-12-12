@@ -4,7 +4,7 @@
  * SQL snippets shared by the migrations.
  */
 
-/** Text compared by code point, like memory. */
+/** Text compared by code point (as JavaScript does). */
 export const C = 'COLLATE "C"';
 
 /** Sequence of a table's numeric key. */

@@ -1,5 +1,8 @@
 # Plan: repositories following the WDC framework pattern
 
+> **Update:** the in-memory backend (`sources/backend/memory`, `wdc-persistence-memory`) was removed; the SQL
+> repositories run on the server and, over PGlite, in the browser. What this plan says about memory tells the history.
+
 The data layer is rewritten to follow the pattern of the WDC framework (Java reference:
 `wdc-cube-java/fontes/br.com.wdc.store/br.com.wdc.store.{domain,persistence}`; TypeScript port:
 `wdc-cube-typescript/libs/persistence-{domain,sql,memory,node}`). Today the data layer uses one generic

@@ -21,8 +21,8 @@ const PV = ProjectionValues.INSTANCE;
  * - The units are an owned list (`user_units`): written with the user (cascade); `update` rewrites them when they are
  *   projected and changed.
  * - `delete` only by key (`userId`): the other subjects keep the user's id (visits, sales, notes, files); the action
- *   checks what must not be orphaned. The user's changed password goes with it, in both backends (SQL: the
- *   `ON DELETE CASCADE` of `passwords`; memory: the repository deletes it).
+ *   checks what must not be orphaned. The user's changed password goes with it (the `ON DELETE CASCADE` of
+ *   `passwords`).
  */
 export interface UserRepository extends Repository<User, UserCriteria, number> {}
 

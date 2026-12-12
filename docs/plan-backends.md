@@ -10,6 +10,13 @@ The business rules exist only once (`core`), on top of repository interfaces. Ea
 with a library of the framework ported from Java (`wdc-persistence-*`, in `wdc-cube-typescript/libs`, branch
 `persistence-port`).
 
+> **Self-contained on PGlite (current):** the in-memory backend (`sources/backend/memory`, `wdc-persistence-memory`)
+> was removed. The self-contained distribution runs the server's SQL repositories (`sources/backend/persistence`) over
+> PGlite in the browser, with the `wdc-persistence-pglite` transactions: in the service worker (served) or in the page
+> (from the disk), from a ready database the build makes (migrated and seeded, copied into IndexedDB at the first
+> opening). Where the text below speaks of memory, the journal or the IndexedDB journal, it tells the history; the
+> README describes how it works now.
+
 > **Data layer (superseded):** the generic repositories described below (`SqlRepository`, the in-memory one,
 > `localize`/`delocalize`, the field lists with their criteria) were replaced by one repository per entity in the
 > framework pattern and removed; see [plan-repositories.md](plan-repositories.md).

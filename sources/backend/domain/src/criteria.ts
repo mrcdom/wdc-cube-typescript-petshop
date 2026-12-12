@@ -4,8 +4,8 @@
  * The search criteria of each entity (`XxxCriteria implements Criteria`, from wdc-persistence-domain). Each method
  * returns the field's criterion, fluently: `new VisitCriteria().unitId().eq(1).start().between(from, to)`.
  *
- * The criterion names (`unitId`, `status`...) are the ones the repositories map: in memory, through
- * `MemoryQueryBuilder.addCriterion(name, column)`; in SQL, through the `JsonQueryBuilder`. A criterion that is set
+ * The criterion names (`unitId`, `status`...) are the ones the repositories map, through the SQL `JsonQueryBuilder`.
+ * A criterion that is set
  * but not mapped is rejected (never ignored). Translatable text (breed `name`, product...) is compared in the
  * context's language.
  *

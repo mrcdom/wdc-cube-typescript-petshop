@@ -6,8 +6,7 @@
  * (`customer.phones`); the backends split them into the child table when loading and writing, and gather them back
  * when reading.
  *
- * The names here are the row fields (camelCase); SQL turns them into snake_case columns (`customer_id`), memory keeps
- * them as they are. Lists that are not here (unit hours and holidays, service prices, product tags, medical note
+ * The names here are the row fields (camelCase); SQL turns them into snake_case columns (`customer_id`). Lists that are not here (unit hours and holidays, service prices, product tags, medical note
  * attachments) stay as a JSON value in the record.
  */
 import type { CollectionName } from './schema';

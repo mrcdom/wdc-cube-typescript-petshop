@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The products' derived stock as SQL expressions, of one unit or of every unit (the query's ambient `stockUnitId`).
- * The same rule as the memory backend and as the levels' status (out of stock at zero or below, low under the
+ * The same rule as the levels' status (out of stock at zero or below, low under the
  * minimum). Nothing is aggregated when reading:
  *
  * - Of one unit: the product has at most one level there (the key is product × unit), joined on demand by its key

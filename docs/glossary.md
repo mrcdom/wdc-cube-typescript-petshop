@@ -28,7 +28,7 @@ ambiguity notes).
   as the `/store/schedule` screen, but it is not a REST resource.
 - **Mass nouns** keep the singular where English does: `/stock`, `/session`, `/dashboard`.
 - **Query parameters**: camelCase, same word as the field in the API types (`unit`, `status`, `from`, `to`).
-- **SQL / memory**: table = collection name, `snake_case` plural (`customers`, `purchase_orders`). Columns are
+- **SQL**: table = collection name, `snake_case` plural (`customers`, `purchase_orders`). Columns are
   already English and do not change.
 
 ---
@@ -607,9 +607,9 @@ recommendation is to leave them.
 The JSON stored under `petshop:appearance` holds `THEMES`/`DENSITIES` codes (1.20). Old keys are simply ignored
 after the rename (preferences reset once); no reader for the old key.
 
-> Note: the IndexedDB database of the worker journal is named `'petshop-shared-api'` (`worker/src/idb-journal.ts`):
-> English but misleading; optional rename to `petshop-demo-journal` (resets the demo journal, which the seed-version
-> bump does anyway).
+> Note: the IndexedDB database `'petshop-shared-api'` (`worker/src/browser-meta.ts`) once held the in-memory
+> backend's journal; it now keeps only the server secret and the mark of the browser database (PGlite keeps its own,
+> `/pglite/petshop-v<seed version>`). The name stays so the secret survives the update.
 
 ---
 

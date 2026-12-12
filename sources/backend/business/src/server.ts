@@ -6,8 +6,8 @@
  *
  * One transaction per request: `dispatch` runs every non-GET route inside `repo.transactions.required(...)`. A
  * request's writes are atomic: an error midway (including a validation `HttpError`) undoes everything the request
- * wrote; the commit writes to the backend's storage (the journal, in memory) before the response goes out. GET does
- * not open a transaction (it only reads).
+ * wrote; the commit reaches the backend's storage (PostgreSQL; in the browser, PGlite's IndexedDB) before the response
+ * goes out. GET does not open a transaction (it only reads).
  */
 import type { User } from 'petshop-shared-api';
 import type { RepoContext } from 'petshop-backend-domain';

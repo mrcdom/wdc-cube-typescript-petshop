@@ -1,10 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The ambient values of a query (`QueryAmbient` of wdc-persistence-domain), declared once for both backends: what the
- * static mappings (`XxxRepositoryImpl.QUERY`) read from the request while a query runs (`ctx.ambient`). Each
- * repository passes them with every query (`{ ambient }`); the memory backend adds its database
- * (`petshop-backend-memory`).
+ * The ambient values of a query (`QueryAmbient` of wdc-persistence-domain): what the static mappings
+ * (`XxxRepositoryImpl.QUERY`) read from the request while a query runs (`ctx.ambient`). Each repository passes them
+ * with every query (`{ ambient }`).
  */
 import type { Locale } from './locale';
 

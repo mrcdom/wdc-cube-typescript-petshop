@@ -33,7 +33,7 @@ export class ProductQueryResource extends ProductQuery {
     const terms = this.sort;
     const size = this.size ?? PAGE_SIZES[0];
     const requested = this.page ?? 0;
-    // the tree: cached while the categories do not change (memory), read once per request (SQL)
+    // the tree: read once per request
     const tree = await memo(d, 'categories:tree', () => readCategoryTree(d));
 
     // prettier-ignore

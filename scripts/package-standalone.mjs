@@ -3,8 +3,9 @@
  * `index.html` (`file://`), no server and no internet.
  *
  * Builds the packages app-standalone depends on and its disk build (`vite.disk.config.ts`: one classic script with
- * the images inlined, the API running in the page itself, the data in the browser's IndexedDB — or in memory where the
- * browser blocks it for local files), then copies it to `dist/petshop-standalone/` with a README.txt. With `--zip`,
+ * the images inlined, the API running in the page itself over PGlite, with PGlite's files and the ready database
+ * inside the script; the data in the browser's IndexedDB — or in memory where the browser blocks it for local files),
+ * then copies it to `dist/petshop-standalone/` with a README.txt. With `--zip`,
  * also writes `dist/petshop-standalone.zip` (the folder `petshop-standalone/` inside it).
  *
  *   --zip   also writes the zip
@@ -75,9 +76,10 @@ Users (password for everyone: petshop)
   davi   bath and grooming
   elisa  cashier
 
-The data is generated and kept in the browser itself (IndexedDB). Where the browser does not keep data for files
-opened from the disk, it stays in memory and starts over each time the page is opened. To go back to the original
-data: Settings > Demo API > Restore the data.
+The data is a PostgreSQL database (PGlite) kept in the browser itself (IndexedDB), copied at the first opening from
+the ready database inside petshop.js. Where the browser does not keep data for files opened from the disk, it stays in
+memory and starts over each time the page is opened. Only one tab at a time can use the data: a second tab offers to
+take it over. To go back to the original data: Settings > Demo API > Restore the data.
 `.replace(/\n/g, process.platform === 'win32' ? '\r\n' : '\n'),
 );
 
