@@ -20,8 +20,9 @@ const PROBE_TIMEOUT_MS = 5000;
 
 /** The journal in IndexedDB, if the browser opens it here (reading the server secret is the probe); otherwise `undefined`. */
 async function idbJournal(): Promise<{ journal: IdbJournal; secret: Uint8Array } | undefined> {
-  if (typeof indexedDB === 'undefined') return undefined;
   try {
+    // reading `indexedDB` itself may throw where storage is blocked
+    if (typeof indexedDB === 'undefined') return undefined;
     const journal = new IdbJournal();
     const secret = await Promise.race([
       journal.secret(),
