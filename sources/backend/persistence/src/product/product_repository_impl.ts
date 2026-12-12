@@ -8,7 +8,7 @@
  * supplier's sort keys) is joined on demand (`JsonJoin`): read once per query, not once per product.
  */
 import { Product, ProductCriteria, ProductRepository, productOrderTerms } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { InvalidRequestException, Repository, type Counted } from 'wdc-persistence-domain';
 import {
   and,
   condition,
@@ -161,6 +161,21 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
     return this.fetchWhere(
+      ProductRepositoryImpl.QUERY,
+      projection,
+      (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => ProductRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
+      undefined,
+      { stockUnitId: criteria?.stockUnitId },
+    );
+  }
+
+  /** The page and the total in one statement (the products list). */
+  override fetchAndCount(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Counted<Product>> {
+    const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
+    return this.fetchAndCountWhere(
       ProductRepositoryImpl.QUERY,
       projection,
       (t, ctx) => ProductRepositoryImpl.conditions(t, criteria, ctx),

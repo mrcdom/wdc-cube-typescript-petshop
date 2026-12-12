@@ -3,8 +3,9 @@
  *
  * `GET /products` on the server: the filters, the order and the page go to the repository (`ProductCriteria`: the
  * category and its descendants, the tags, the price range, the stock status of the unit or of every unit, active,
- * supplier, the search words; `ProductOrderBy` terms, default by name): one count and the page's rows (with the stock
- * sums and the supplier's name), plus the category tree for the paths.
+ * supplier, the search words; `ProductOrderBy` terms, default by name): the page's rows (with the stock sums and the
+ * supplier's name) and the total in one read (`fetchAndCount`), plus the category tree for the paths. A page past the
+ * last becomes the last: read again, only in that case.
  */
 import { PAGE_SIZES, ProductQuery } from 'petshop-shared-api';
 import { ProductCriteria, productOrderBy } from 'petshop-backend-domain';
@@ -45,16 +46,15 @@ export class ProductQueryResource extends ProductQuery {
       .active().eq(active)
       .supplierId().eq(supplierId)
       .search().words(this.search)
-      .stockOf(unitId);
+      .stockOf(unitId)
+      .withOrderBy(productOrderBy(terms.length ? terms : [{ field: 'name', desc: false }]))
+      .withProjection(productRowProjection());
 
     // prettier-ignore
-    const total = await d.products.count(criteria);
-
+    let { items: products, totalItems: total } = await d.products.fetchAndCount(criteria, requested * size, size);
     const page = pageWithin(requested, total, size);
     // prettier-ignore
-    const products = await d.products.fetch(criteria
-      .withOrderBy(productOrderBy(terms.length ? terms : [{ field: 'name', desc: false }]))
-      .withProjection(productRowProjection()), page * size, size);
+    if (page !== requested) products = await d.products.fetch(criteria, page * size, size);
 
     const items = products.map((product) => productRowOf(product, pathIn(tree, product.category?.id ?? 0)));
     return this.outcome({ page: { items, total, page, size } });

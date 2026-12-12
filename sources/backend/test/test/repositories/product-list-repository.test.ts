@@ -200,6 +200,23 @@ describe('ProductRepository: the list', () => {
     await expect(repo.products.fetch(new ProductCriteria().withOrderBy('color:asc'), 0, 10)).rejects.toThrow(/unknown order/);
   });
 
+  it('fetchAndCount: the slice of fetch and the total of count in one read, a slice past the last row included', async () => {
+    const { repo } = await openRepo();
+    for (const unitId of [undefined, 1]) {
+      // prettier-ignore
+      const criteria = () => new ProductCriteria()
+        .alert().eq(true)
+        .stockOf(unitId)
+        .withOrderBy('stock:desc')
+        .withProjection({ id: PV.i64, stock: PV.i32 });
+      const total = await repo.products.count(criteria());
+      for (const offset of [0, 20, total, total + 40]) {
+        const counted = await repo.products.fetchAndCount(criteria(), offset, 20);
+        expect(counted, `${unitId} ${offset}`).toEqual({ items: await repo.products.fetch(criteria(), offset, 20), totalItems: total });
+      }
+    }
+  });
+
   it('writes keep the sort keys and search texts: a product, a category and a supplier renamed', async () => {
     const { repo, as } = await openRepo();
     const product = Object.assign(new Product(), {

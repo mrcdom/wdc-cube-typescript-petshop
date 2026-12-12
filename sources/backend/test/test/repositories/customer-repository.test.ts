@@ -118,6 +118,23 @@ describe('CustomerRepository', () => {
     await expect(repo.customers.fetch(criteria(), 0, RowCap.MAX_ROWS + 1)).rejects.toThrow(InvalidRequestException);
   });
 
+  it('fetchAndCount: the slice of fetch and the total of count in one read, a slice past the last row included', async () => {
+    const { repo } = await openRepo();
+    // prettier-ignore
+    const criteria = () => new CustomerCriteria()
+      .on(TODAY)
+      .situation().eq('debtor')
+      .withOrderBy('createdAt:desc')
+      .withProjection({ id: PV.i64, createdAt: PV.str, situation: 'active' });
+    const total = await repo.customers.count(criteria());
+    expect(total).toBeGreaterThan(0);
+    for (const offset of [0, 25, total, total + 50]) {
+      const counted = await repo.customers.fetchAndCount(criteria(), offset, 25);
+      expect(counted, `${offset}`).toEqual({ items: await repo.customers.fetch(criteria(), offset, 25), totalItems: total });
+    }
+    await expect(repo.customers.fetchAndCount(criteria(), 0, RowCap.MAX_ROWS + 1)).rejects.toThrow(InvalidRequestException);
+  });
+
   it('derived fields: the pet count and the situation agree with the criteria', async () => {
     const { repo } = await openRepo();
     const customers = await repo.customers.fetch(new CustomerCriteria().on(TODAY).withProjection({ id: PV.i64, petCount: PV.i32, situation: 'active' }), 0, 40);

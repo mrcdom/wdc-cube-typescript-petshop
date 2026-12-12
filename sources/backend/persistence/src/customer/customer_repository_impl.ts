@@ -12,7 +12,7 @@ import {
   customerSituationDay,
   type CustomerPhone,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
+import { InvalidRequestException, Repository, type Counted } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
@@ -136,6 +136,19 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
 
   fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
     return this.fetchWhere(
+      CustomerRepositoryImpl.QUERY,
+      SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection()),
+      (t, ctx) => CustomerRepositoryImpl.conditions(t, criteria, ctx),
+      (t, ctx) => CustomerRepositoryImpl.orderingOf(t, criteria, ctx),
+      offset,
+      limit,
+      criteria?.situationDay,
+    );
+  }
+
+  /** The page and the total in one statement (the customers list). */
+  override fetchAndCount(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Counted<Customer>> {
+    return this.fetchAndCountWhere(
       CustomerRepositoryImpl.QUERY,
       SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection()),
       (t, ctx) => CustomerRepositoryImpl.conditions(t, criteria, ctx),

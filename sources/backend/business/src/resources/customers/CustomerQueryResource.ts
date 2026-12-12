@@ -8,7 +8,8 @@
  * query (SQL in an expression; memory with the stored last activity).
  *
  * - **No search and an order the repository reproduces** (`CUSTOMER_ORDER_FIELDS`: id, situation, balance,
- *   registration): the repository counts and delivers only the page, with the row projection (one query).
+ *   registration): the repository delivers the page, with the row projection, and the total in one read
+ *   (`fetchAndCount`); a page past the last becomes the last, read again only then.
  * - **Otherwise** (accent-insensitive search, name/CPF in Portuguese order, pet count, unit): the filtered customers
  *   (unit and situation in the repository) come with only the fields the search and the order read, are sorted and
  *   paged here, and the page's rows come in one more query.
@@ -79,12 +80,15 @@ export class CustomerQueryResource extends CustomerQuery {
 
     if (!search && order.every((t) => (CUSTOMER_ORDER_FIELDS as readonly string[]).includes(t.field))) {
       // prettier-ignore
-      const total = await repo.customers.count(criteria());
+      const sorted = criteria()
+        .withOrderBy(customerOrderBy(order))
+        .withProjection(customerRowProjection());
+      // the page and the total in one read; a page past the last becomes the last (read again, only then)
+      // prettier-ignore
+      let { items: customers, totalItems: total } = await repo.customers.fetchAndCount(sorted, requested * size, size);
       const page = pageWithin(requested, total, size);
       // prettier-ignore
-      const customers = total === 0 ? [] : await repo.customers.fetch(criteria()
-        .withOrderBy(customerOrderBy(order))
-        .withProjection(customerRowProjection()), page * size, size);
+      if (page !== requested) customers = await repo.customers.fetch(sorted, page * size, size);
       return this.outcome({ page: { items: customers.map(customerRowOf), total, page, size } });
     }
 

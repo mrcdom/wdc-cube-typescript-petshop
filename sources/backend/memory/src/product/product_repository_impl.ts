@@ -14,7 +14,7 @@ import {
   WordsCriterion,
   type VersionStamp,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, type Criterion } from 'wdc-persistence-domain';
+import { InvalidRequestException, Repository, type Counted, type Criterion } from 'wdc-persistence-domain';
 import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-persistence-memory';
 import { sortKeyOf } from '../base/collation_cache';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
@@ -178,6 +178,16 @@ export class ProductRepositoryImpl extends MemoryRepositoryBase<Product, Product
   async fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
     return ProductRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options(undefined, { stockUnitId: criteria?.stockUnitId }) });
+  }
+
+  /** The page and the total in one pass over the rows (the products list). */
+  override async fetchAndCount(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Counted<Product>> {
+    const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
+    return ProductRepositoryImpl.QUERY.fetchAndCount(criteria, projection, {
+      offset,
+      limit,
+      ...this.options(undefined, { stockUnitId: criteria?.stockUnitId }),
+    });
   }
 
   /** The version stamp of the products (the caches of the resources, `memo`). */

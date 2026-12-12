@@ -14,7 +14,7 @@ import {
   type SituationCriterion,
 } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
-import { InvalidRequestException, Repository, type Criterion } from 'wdc-persistence-domain';
+import { InvalidRequestException, Repository, type Counted, type Criterion } from 'wdc-persistence-domain';
 import { MemoryCriterionTranslator, MemoryOrder, MemoryQueryBuilder, type MemoryQuery, type MemoryQueryContext, type SortKey } from 'wdc-persistence-memory';
 import { MemoryRepositoryBase } from '../base/memory_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
@@ -123,6 +123,12 @@ export class CustomerRepositoryImpl extends MemoryRepositoryBase<Customer, Custo
   async fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
     const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
     return CustomerRepositoryImpl.QUERY.fetch(criteria, projection, { offset, limit, ...this.options(criteria?.situationDay) });
+  }
+
+  /** The page and the total in one pass over the rows (the customers list). */
+  override async fetchAndCount(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Counted<Customer>> {
+    const projection = MemoryRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
+    return CustomerRepositoryImpl.QUERY.fetchAndCount(criteria, projection, { offset, limit, ...this.options(criteria?.situationDay) });
   }
 
   async insert(customer: Customer): Promise<boolean> {
