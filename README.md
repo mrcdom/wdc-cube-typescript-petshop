@@ -10,9 +10,9 @@ state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules 
 
 |               | Self-contained (`app-standalone`)                                  | Client-server (`app-spa` + `backend-nest`)                              |
 | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| API           | the browser's own service worker                                   | NestJS 12 (Node)                                                        |
+| API           | in the browser: a service worker (served) or the page (from disk)  | NestJS 12 (Node)                                                        |
 | Data          | memory (`wdc-framework-memory`), changes in a journal in IndexedDB | PostgreSQL 19 (`wdc-framework-sql` + `wdc-framework-persistence`, `pg`) |
-| How to run it | `pnpm dev`                                                         | `docker compose up` (or local Nest + `pnpm dev:spa`)                    |
+| How to run it | `pnpm dev`; `pnpm package:standalone` (double-click `index.html`)  | `docker compose up` (or local Nest + `pnpm dev:spa`)                    |
 
 Users (password **`petshop`**): `ana` (manager), `bruno` (front desk), `carla` (veterinarian), `davi` (bath and
 grooming), `elisa` (cashier).
@@ -29,10 +29,31 @@ pnpm dev        # builds the presentation and the in-memory data, keeps the tsc 
 
 Open <http://127.0.0.1:5181/>. Nothing but the browser: the API runs in the service worker.
 
-To distribute it, `pnpm package:standalone` builds it into `dist/petshop-standalone/` (without the source maps), ready
-for any static server; `--zip` also writes `dist/petshop-standalone.zip`, and `--base /path/` builds it for a subfolder
-of the site (default: the root). It does not open from the disk (`file://`): the browser registers a service worker only
-over http(s) or on localhost — e.g. `python3 -m http.server 8080` inside the folder.
+#### Self-contained folder (opens without a server)
+
+```bash
+pnpm package:standalone --zip
+```
+
+Builds `dist/petshop-standalone/` (and `dist/petshop-standalone.zip` with `--zip`): unzip it and open `index.html` with
+a double click (`file://`) — no server, no internet. Tested in Chromium; meant for Chrome, Edge, Firefox and Safari. It
+is the disk build of `app-standalone` (`vite.disk.config.ts`, `src/disk/`), which differs from the served one (`pnpm
+dev`, `build/`):
+
+- **one classic script** (`petshop.js`, IIFE, the dynamic imports inlined, images and fonts inlined, relative
+  addresses): browsers refuse ES module scripts from `file://`;
+- **the API runs in the page** (there is no service worker on `file://`): `fetch` of `./api/...` goes to the in-page
+  router (`petshop-backend-worker/in-page-api`, the same router and in-memory data as the worker);
+- **images and files through it**: an `<img>` pointing at the API (generated drawings, signed photo addresses) gets the
+  image as a blob address, taken where the view sets its `src`; the images inside `<iframe srcdoc>` (the campaign
+  preview) become data addresses; a click on a link to the API (note attachments) downloads the file. The
+  presentation and the views keep the API's addresses: only the platform layer (`src/disk/`) knows where the API runs;
+- **storage**: the journal and the server secret in IndexedDB, as in the worker; where the browser blocks it for local
+  files, in memory (the data and the secret start over each time the page opens). The session token and the address
+  key stay in `sessionStorage`; the sealed screen addresses (`#/...?_e=`) work the same.
+
+The served build (`pnpm --filter petshop-frontend-app-standalone build` → `build/`, the API in `sw.js`) stays for
+`pnpm dev` and for publishing on a static site (`PUBLIC_BASE_PATH=/path/` for a subfolder).
 
 ### Client-server in Docker (Colima works)
 
@@ -125,7 +146,7 @@ would:
   tampered or expired signature answers 403 (`files.forbidden`). The API responses carry the addresses (uploads, pet
   photos, note attachments, the pedigree); the client never builds one.
 - **The server secret** signs both: `PETSHOP_URL_SECRET` in Nest/Docker; in the self-contained build the service
-  worker draws one and keeps it in its IndexedDB; elsewhere (tests, a quick run) a random one per process. It never
+  worker (or the page, opened from the disk) draws one and keeps it in its IndexedDB; elsewhere (tests, a quick run) a random one per process. It never
   reaches the client.
 - **Out of scope:** the demo's generated drawings (`/img/pet/…`, `/img/banner/…`, the unit logos) stay public: they are
   pictures derived from the seed, not uploaded content.
@@ -154,8 +175,8 @@ sources/
     persistence/         petshop-backend-persistence — PostgreSQL schema (migrations, child tables), typed tables and
                          repositories on wdc-framework-sql (SqlRepositoryBase, one XxxRepositoryImpl per entity
                          with its static QUERY), seed loading, backend on wdc-framework-persistence
-    worker/              petshop-backend-worker — the service worker of the self-contained distribution (journal in
-                         IndexedDB)
+    worker/              petshop-backend-worker — the API of the self-contained distribution (journal in IndexedDB):
+                         the service worker, and the same API run in the page (`in-page-api`, opened from the disk)
     nest/                petshop-backend-nest — NestJS application on SQL: one controller per subject (the same
                          actions and Resources), session and role guard, per-request context, exception filter,
                          transactions; Dockerfile
@@ -165,10 +186,11 @@ sources/
     presentation-test/   petshop-frontend-presentation-test — presentation tests, no DOM (Vitest + wdc-cube-test)
     views-solid/         petshop-frontend-views-solid — Solid 2 + Kobalte views and the common startup (source code)
     app-standalone/      petshop-frontend-app-standalone — self-contained: views + API in the service worker
-                         (`pnpm dev`, port 5181)
+                         (`pnpm dev`, port 5181); the disk build (`vite.disk.config.ts`): the API in the page
     app-spa/             petshop-frontend-app-spa — regular SPA: views + backend at /api (`pnpm dev:spa`, port 5182);
                          Dockerfile and nginx.conf of the `web` image
-scripts/                 docker-prepare.mjs / docker-overrides.mjs (framework libraries in the Docker build)
+scripts/                 docker-prepare.mjs / docker-overrides.mjs (framework libraries in the Docker build);
+                         package-standalone.mjs (the self-contained folder that opens from the disk)
 compose.yaml             db (postgres:19) + api (Nest) + web (nginx)
 ```
 

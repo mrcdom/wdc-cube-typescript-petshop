@@ -47,8 +47,7 @@ export function bridgeApiFrames(api: PageApi): void {
   };
 
   /** The API addresses of the HTML's images. */
-  const addressesOf = (html: string) =>
-    [...html.matchAll(IMG_SRC)].map((match) => unescaped(match[3]!)).filter((address) => api.owns(address));
+  const addressesOf = (html: string) => [...html.matchAll(IMG_SRC)].map((match) => unescaped(match[3]!)).filter((address) => api.owns(address));
 
   /** The HTML with each API image address replaced (`undefined`: the pixel). */
   const rewrite = (html: string, resolved: Map<string, string>) =>

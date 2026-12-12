@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -13,9 +15,9 @@ import { defineConfig, type Plugin } from 'vite';
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [solid(), diskEntry(), classicScript()],
-  // the public files (map, icon) belong to the views; the map is also inside the script (`fetch` does not read
-  // files from `file://`: the page answers it, see src/disk/page-files.ts)
-  publicDir: '../views-solid/public',
+  // no public folder: the icon is emitted next to the page, and the map the reports draw goes inside the script
+  // (`fetch` does not read files from `file://`: the page answers it, see src/disk/page-files.ts)
+  publicDir: false,
   define: {
     'process.env.NODE_ENV': JSON.stringify(mode),
     // a classic script has no `import.meta`: the base of a `new URL(resource, import.meta.url)` is the page
@@ -42,7 +44,7 @@ export default defineConfig(({ mode }) => ({
   },
 }));
 
-/** The page's entry becomes the disk one (`src/disk/main.tsx`). */
+/** The page's entry becomes the disk one (`src/disk/main.tsx`), and the views' icon goes next to the page. */
 function diskEntry(): Plugin {
   return {
     name: 'petshop-disk-entry',
@@ -50,6 +52,9 @@ function diskEntry(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler: (html) => html.replace('/src/main.tsx', '/src/disk/main.tsx'),
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'favicon.svg', source: readFileSync(resolve(import.meta.dirname, '../views-solid/public/favicon.svg')) });
     },
   };
 }

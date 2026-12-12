@@ -27,7 +27,13 @@ async function download(api: PageApi, address: string, text: string): Promise<vo
   const response = await api.fetch(address);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   // the link's text without the leading icon (`📎 Attachment 1`)
-  const fallback = text.replace(/^[^\p{L}\p{N}]+/u, '').trim() || address.replace(/[?#].*$/, '').split('/').pop() || 'file';
+  const fallback =
+    text.replace(/^[^\p{L}\p{N}]+/u, '').trim() ||
+    address
+      .replace(/[?#].*$/, '')
+      .split('/')
+      .pop() ||
+    'file';
   save(fileNameOf(response.headers.get('Content-Disposition')) ?? fallback, await response.blob());
 }
 

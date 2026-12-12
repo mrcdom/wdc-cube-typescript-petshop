@@ -1,17 +1,16 @@
 /*
- * `pnpm package:standalone [--zip] [--base /path/]` — the self-contained version (app-standalone: the screens and the
- * API in a service worker), ready to be served by any static server.
+ * `pnpm package:standalone [--zip]` — the self-contained version that opens straight from the disk: unzip, double-click
+ * `index.html` (`file://`), no server and no internet.
  *
- * Builds app-standalone and the packages it depends on, then copies its build (without the source maps) to
- * `dist/petshop-standalone/`. With `--zip`, also writes `dist/petshop-standalone.zip` (the folder's content at the
- * zip's root).
+ * Builds the packages app-standalone depends on and its disk build (`vite.disk.config.ts`: one classic script with
+ * the images inlined, the API running in the page itself, the data in the browser's IndexedDB — or in memory where the
+ * browser blocks it for local files), then copies it to `dist/petshop-standalone/` with a README.txt. With `--zip`,
+ * also writes `dist/petshop-standalone.zip` (the folder `petshop-standalone/` inside it).
  *
- *   --zip           also writes the zip
- *   --base /path/   the address the version is served from (default `/`, the site root); the same as
- *                   PUBLIC_BASE_PATH
+ *   --zip   also writes the zip
  *
- * Opening `index.html` from the disk (`file://`) does not work: the browser registers a service worker only over
- * http(s) or on localhost. Serve the folder, e.g. `python3 -m http.server 8080` inside it.
+ * The addresses are relative to the folder, so it also works from any static server, at any path. The served build
+ * with the API in a service worker (`pnpm dev`, app-standalone's `build/`, `PUBLIC_BASE_PATH`) is not packaged here.
  */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -20,59 +19,67 @@ import { fileURLToPath } from 'node:url';
 import { zipSync } from 'fflate';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const build = join(root, 'sources', 'frontend', 'app-standalone', 'build');
+const build = join(root, 'sources', 'frontend', 'app-standalone', 'build-disk');
 const dist = join(root, 'dist');
-const folder = join(dist, 'petshop-standalone');
-const zipFile = join(dist, 'petshop-standalone.zip');
+const name = 'petshop-standalone';
+const folder = join(dist, name);
+const zipFile = join(dist, `${name}.zip`);
 
 // :: Arguments
 
 const args = process.argv.slice(2);
 let zip = false;
-let base = process.env.PUBLIC_BASE_PATH;
-for (let i = 0; i < args.length; i++) {
-  const arg = args[i];
+for (const arg of args) {
   if (arg === '--zip') zip = true;
-  else if (arg === '--base') base = args[++i];
-  else if (arg.startsWith('--base=')) base = arg.slice('--base='.length);
   else if (arg === '--help' || arg === '-h') {
-    console.log('pnpm package:standalone [--zip] [--base /path/]');
+    console.log('pnpm package:standalone [--zip]');
     process.exit(0);
   } else {
-    console.error(`package:standalone: unknown argument "${arg}" (use --zip, --base /path/)`);
+    console.error(`package:standalone: unknown argument "${arg}" (use --zip)`);
     process.exit(1);
   }
 }
-if (base !== undefined) {
-  if (!base) {
-    console.error('package:standalone: --base needs a path, e.g. --base /petshop/');
-    process.exit(1);
-  }
-  // vite wants the base with the slashes at both ends
-  base = `/${base.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
-}
 
-// :: Build (app-standalone and what it depends on, in dependency order)
+// :: Build (what app-standalone depends on, in dependency order; then its disk build)
 
-const env = { ...process.env, ...(base !== undefined && { PUBLIC_BASE_PATH: base }) };
-console.log(`Building the self-contained version (base ${base ?? '/'})...`);
-execFileSync('pnpm', ['--filter', 'petshop-frontend-app-standalone...', 'run', 'build'], {
-  cwd: root,
-  env,
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-});
-if (!existsSync(join(build, 'index.html')) || !existsSync(join(build, 'sw.js'))) {
-  console.error(`package:standalone: the build did not produce index.html and sw.js in ${relative(root, build)}`);
+const run = (...pnpmArgs) =>
+  execFileSync('pnpm', pnpmArgs, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' });
+
+console.log('Building the self-contained version (opens from the disk)...');
+run('--filter', 'petshop-frontend-app-standalone^...', 'run', 'build');
+run('--filter', 'petshop-frontend-app-standalone', 'run', 'build:disk');
+if (!existsSync(join(build, 'index.html')) || !existsSync(join(build, 'petshop.js'))) {
+  console.error(`package:standalone: the build did not produce index.html and petshop.js in ${relative(root, build)}`);
   process.exit(1);
 }
 
-// :: The folder (without the source maps)
+// :: The folder
 
 rmSync(folder, { recursive: true, force: true });
 rmSync(zipFile, { force: true });
 mkdirSync(dist, { recursive: true });
-cpSync(build, folder, { recursive: true, filter: (source) => !source.endsWith('.map') });
+cpSync(build, folder, { recursive: true });
+writeFileSync(
+  join(folder, 'README.txt'),
+  `Patas & Cia — wdc-cube demonstration pet shop
+
+How to open it
+  1. Unzip the file.
+  2. Open index.html in this folder with a double click (Chrome, Edge, Firefox or Safari).
+     No server and no internet needed.
+
+Users (password for everyone: petshop)
+  ana    manager (sees everything)
+  bruno  front desk
+  carla  veterinarian
+  davi   bath and grooming
+  elisa  cashier
+
+The data is generated and kept in the browser itself (IndexedDB). Where the browser does not keep data for files
+opened from the disk, it stays in memory and starts over each time the page is opened. To go back to the original
+data: Settings > Demo API > Restore the data.
+`.replace(/\n/g, process.platform === 'win32' ? '\r\n' : '\n'),
+);
 
 /** The folder's files, relative to it, with `/` as separator (the zip's paths). */
 function filesOf(dir) {
@@ -85,17 +92,20 @@ function filesOf(dir) {
   return files;
 }
 
+const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 const files = filesOf(folder);
 const size = files.reduce((total, file) => total + statSync(file).size, 0);
-console.log(`\n${relative(root, folder)}${sep}: ${files.length} files, ${(size / 1024 / 1024).toFixed(1)} MB`);
+console.log(`\n${relative(root, folder)}${sep}: ${files.length} files, ${mb(size)}`);
 
 // :: The zip (optional)
 
 if (zip) {
   const entries = {};
-  for (const file of files) entries[relative(folder, file).split(sep).join('/')] = [readFileSync(file), { mtime: statSync(file).mtime }];
+  for (const file of files) {
+    entries[`${name}/${relative(folder, file).split(sep).join('/')}`] = [readFileSync(file), { mtime: statSync(file).mtime }];
+  }
   writeFileSync(zipFile, zipSync(entries, { level: 9 }));
-  console.log(`${relative(root, zipFile)}: ${(statSync(zipFile).size / 1024 / 1024).toFixed(1)} MB`);
+  console.log(`${relative(root, zipFile)}: ${mb(statSync(zipFile).size)}`);
 }
 
-console.log(`\nServe it with any static server, e.g.: cd ${relative(root, folder)} && python3 -m http.server 8080`);
+console.log(`\nOpen ${relative(root, join(folder, 'index.html'))} with a double click (file://), no server needed.`);

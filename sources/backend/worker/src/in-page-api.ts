@@ -41,9 +41,7 @@ async function idbJournal(): Promise<{ journal: IdbJournal; secret: Uint8Array }
  */
 export async function createInPageApi(): Promise<InPageApi> {
   const stored = await idbJournal();
-  const api = stored
-    ? createMemoryApi({ journal: stored.journal, secret: stored.secret })
-    : createMemoryApi({ journal: new MemoryJournal() });
+  const api = stored ? createMemoryApi({ journal: stored.journal, secret: stored.secret }) : createMemoryApi({ journal: new MemoryJournal() });
   await api.server.ready();
   return { api, storage: stored ? 'indexeddb' : 'memory' };
 }
