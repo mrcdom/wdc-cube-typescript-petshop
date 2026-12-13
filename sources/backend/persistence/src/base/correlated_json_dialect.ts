@@ -15,8 +15,9 @@ import { PostgresJsonDialect, type JsonDialect } from 'wdc-persistence-sql';
 const PG = PostgresJsonDialect.INSTANCE;
 
 export const CORRELATED_JSON_DIALECT: JsonDialect = {
-  jsonObject: (entries) => PG.jsonObject(entries),
+  jsonObject: (entries, options) => PG.jsonObject(entries, options),
   jsonValue: (field, type) => PG.jsonValue(field, type),
+  jsonText: (json) => PG.jsonText(json),
   jsonArrayAgg: (element, order) => PG.jsonArrayAgg(element, order),
   supportsOrderedAggregation: () => PG.supportsOrderedAggregation(),
   supportsCorrelatedDerivedTable: () => PG.supportsCorrelatedDerivedTable(),
