@@ -20,7 +20,7 @@
  * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
  *   `replaceChildren`, `deleteChildrenWhere`.
  * - The framework defaults: `fetchAndCount` (`count`, then `fetch`: a repository that pages overrides it with
- *   `fetchAndCountWhere`), `fetchPage` and `insertOrUpdate`.
+ *   `fetchAndCountWhere`), `fetchPage`, `fetchAfter` (by offset), `stream` and `insertOrUpdate`.
  */
 import type { Locale, PetshopCriteria, RepoContext } from 'petshop-backend-domain';
 import { collatedValue } from '../table/collated';
@@ -34,6 +34,8 @@ import {
   type Criteria,
   type Page,
   type QueryAmbient,
+  type Slice,
+  type StreamOptions,
 } from 'wdc-persistence-domain';
 import {
   deleteFrom,
@@ -101,6 +103,14 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
 
   fetchPage(criteria: C, page: number, pageSize: number): Promise<Page<E>> {
     return ReadOnlyRepository.fetchPage(this, criteria, page, pageSize);
+  }
+
+  fetchAfter(criteria: C, cursor: string | null, limit: number): Promise<Slice<E>> {
+    return ReadOnlyRepository.fetchAfter(this, criteria, cursor, limit);
+  }
+
+  stream(criteria: C, options: StreamOptions): AsyncIterable<E> {
+    return ReadOnlyRepository.stream(this, criteria, options);
   }
 
   insertOrUpdate(newBean: E, oldBean?: E | null): Promise<boolean> {
