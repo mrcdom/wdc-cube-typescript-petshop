@@ -92,6 +92,9 @@ importers:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
+      wdc-persistence-domain:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
       wdc-persistence-node:
         specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
         version: link:../../../../wdc-cube-typescript/libs/persistence-node
