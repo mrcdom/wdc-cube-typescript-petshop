@@ -8,11 +8,11 @@
  * A request reads, awaits and writes; served on its own, another request could start in one of its gaps and see, or
  * join, its transaction. So each request is one flow: `serve` runs it inside `transactions.exclusive(...)`.
  */
-import { PgliteTransactionService, type PgliteSession } from 'wdc-persistence-pglite';
+import { PgliteTransactionService, type PendingDatabase, type PgliteSession } from 'wdc-persistence-pglite';
 import type { SqlDatabase } from './sql_database';
 
-/** The database over a PGlite session (`PGlite`, or anything with its `query(sql, params)`). */
-export function pgliteDatabase(session: PgliteSession): SqlDatabase {
+/** The database over a PGlite session (`PGlite`, or anything with its `query(sql, params)`), or one opened later. */
+export function pgliteDatabase(session: PgliteSession | PendingDatabase<PgliteSession>): SqlDatabase {
   const transactions = new PgliteTransactionService(session);
   return {
     transactions,

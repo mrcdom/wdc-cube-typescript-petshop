@@ -48,10 +48,7 @@ export function createBrowserHost(options: BrowserHostOptions): BrowserHost {
     return opening;
   };
 
-  const session = {
-    query: async <R>(sql: string, params?: unknown[]) => (await database()).db.query<R>(sql, params),
-  };
-  const sql = pgliteDatabase(session);
+  const sql = pgliteDatabase(async () => (await database()).db);
   const api = createPersistenceApi({ database: sql, ...(options.secret && { secret: options.secret }) });
 
   return {

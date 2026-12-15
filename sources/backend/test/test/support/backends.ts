@@ -107,11 +107,10 @@ function pgliteModel(): Promise<Blob> {
 function pgliteStore(): Store {
   const db = pgliteModel().then((dump) => PGlite.create({ loadDataDir: dump }));
   cleanups.push(async () => (await db).close());
-  // the session is ready when the copy is: its statements wait for it. Nest runs on a pool over it instead
-  const session = { query: async <R>(sql: string, params?: unknown[]) => (await db).query<R>(sql, params) };
+  // the database is ready when the copy is: its statements wait for it. Nest runs on a pool over it instead
   return new Store(
     db.then((ready) => new PglitePool(ready)),
-    BACKEND === 'pglite' ? pgliteDatabase(session) : undefined,
+    BACKEND === 'pglite' ? pgliteDatabase(db) : undefined,
   );
 }
 
