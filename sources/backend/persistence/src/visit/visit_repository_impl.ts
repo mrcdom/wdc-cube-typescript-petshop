@@ -38,7 +38,6 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PET } from '../pet/en_pet';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
@@ -68,7 +67,6 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     .setAlias('v')
     .setBeanFactory(() => new Visit())
     .setTableFactory((alias) => EN_VISIT.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => VisitRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',     (t) => t.ID)
     .addStr('start',  (t) => isoMinute(t.START))

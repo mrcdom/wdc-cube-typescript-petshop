@@ -19,7 +19,6 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
@@ -35,7 +34,6 @@ export class MedicalNoteRepositoryImpl extends SqlRepositoryBase<MedicalNote, Me
     .setAlias('mn')
     .setBeanFactory(() => new MedicalNote())
     .setTableFactory((alias) => EN_MEDICAL_NOTE.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => MedicalNoteRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',            (t) => t.ID)
     .addStr('date',          (t) => isoMinute(t.DATE))

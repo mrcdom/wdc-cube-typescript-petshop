@@ -18,7 +18,6 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_PASSWORD, type EnPassword } from './en_password';
 import { UserRepositoryImpl } from './user_repository_impl';
@@ -31,7 +30,6 @@ export class PasswordRepositoryImpl extends SqlRepositoryBase<Password, Password
     .setAlias('pw')
     .setBeanFactory(() => new Password())
     .setTableFactory((alias) => EN_PASSWORD.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => PasswordRepositoryImpl.orderingOf(t, criteria, ctx))
     .addStr('hash', (t) => t.HASH)
     .lazy((qb) => qb

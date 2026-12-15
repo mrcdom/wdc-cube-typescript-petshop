@@ -21,7 +21,6 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
@@ -50,7 +49,6 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     .setAlias('p')
     .setBeanFactory(() => new Pet())
     .setTableFactory((alias) => EN_PET.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => PetRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',        (t) => t.ID)
     .addStr('name',      (t) => t.NAME)

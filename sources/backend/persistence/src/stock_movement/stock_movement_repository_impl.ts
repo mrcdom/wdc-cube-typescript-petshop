@@ -19,7 +19,6 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -35,7 +34,6 @@ export class StockMovementRepositoryImpl extends SqlRepositoryBase<StockMovement
     .setAlias('sm')
     .setBeanFactory(() => new StockMovement())
     .setTableFactory((alias) => EN_STOCK_MOVEMENT.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => StockMovementRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',       (t) => t.ID)
     .addEnm('kind',     STOCK_MOVEMENT_KINDS, (t) => t.KIND)

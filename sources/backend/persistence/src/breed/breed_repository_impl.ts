@@ -19,7 +19,6 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { SpeciesRepositoryImpl } from '../species/species_repository_impl';
 import { EN_BREED, SQ_BREED, type EnBreed } from './en_breed';
@@ -35,7 +34,6 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
     .setAlias('br')
     .setBeanFactory(() => new Breed())
     .setTableFactory((alias) => EN_BREED.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => BreedRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',    (t) => t.ID)
     .addStr('group', (t, ctx) => translated(groupOf(t), ctx))

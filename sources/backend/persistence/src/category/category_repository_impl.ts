@@ -26,7 +26,6 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedCollated, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_PRODUCT } from '../product/en_product';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
@@ -65,7 +64,6 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     .setAlias('ca')
     .setBeanFactory(() => new Category())
     .setTableFactory((alias) => EN_CATEGORY.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => CategoryRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',           (t) => t.ID)
     .addStr('name',         (t, ctx) => translated(nameOf(t), ctx))

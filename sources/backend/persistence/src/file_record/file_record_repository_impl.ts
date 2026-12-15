@@ -19,7 +19,6 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_FILE_RECORD, SQ_FILE_RECORD, type EnFileRecord } from './en_file_record';
@@ -33,7 +32,6 @@ export class FileRecordRepositoryImpl extends SqlRepositoryBase<FileRecord, File
     .setAlias('f')
     .setBeanFactory(() => new FileRecord())
     .setTableFactory((alias) => EN_FILE_RECORD.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => FileRecordRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',        (t) => t.ID)
     .addStr('name',      (t) => t.NAME)

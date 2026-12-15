@@ -21,7 +21,6 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { EN_VISIT_SERVICE } from '../visit/en_visit_service';
 import { EN_SERVICE, SQ_SERVICE, type EnService } from './en_service';
@@ -36,7 +35,6 @@ export class ServiceRepositoryImpl extends SqlRepositoryBase<Service, ServiceCri
     .setAlias('sv')
     .setBeanFactory(() => new Service())
     .setTableFactory((alias) => EN_SERVICE.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => ServiceRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',       (t) => t.ID)
     .addStr('category', (t) => t.CATEGORY)

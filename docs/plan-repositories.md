@@ -534,11 +534,14 @@ serviceCriteria)` (the line mapping's hand-made `EXISTS` and the memory criterio
   gains (`/products` 70 → 53 ms on PostgreSQL), but a relation inside a collection becomes a hash join run once per
   parent row (`/visits` for a week 10.5 → 19.6 ms on PostgreSQL; a month on PGlite 38 → 101 ms) and a one-row read pays
   the planning of the joins (`/visits/1`, `/sales/1`, `/customers/1/history`: +0.3 to 1.5 ms).
+  Since the framework reads a relation inside a collection, and every relation of a one-row read (`limit: 1`, as
+  `fetchById` and `fetchOne` ask), as a correlated subquery — the lateral join only for the rows of a list or a page
+  (wdc-cube-typescript #85) — the correlated dialect is gone and every mapping uses the framework's dialect.
 
 ### Framework observations (proposals)
 
-1. **Lateral joins inside collections**: render a to-one relation inside a collection's correlated subquery as a
-   correlated scalar subquery (the lateral join only at the root), or make the choice a fetch option.
+1. **Lateral joins inside collections** — done in the framework (#85): a to-one relation inside a collection, and in a
+   one-row read, is a correlated scalar subquery; the lateral join only for the rows of a list or a page.
 2. **`aggregate()` reads one JSON object per group**: plain columns would avoid the JSON built per group and parsed per
    row (3–5 ms at 8 000 groups). A group key given as an expression reads as raw JSON unless its `kind` is given: a
    text key needs `{ over, kind: 'str' }`.

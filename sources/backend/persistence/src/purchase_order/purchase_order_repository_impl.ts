@@ -28,7 +28,6 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -48,7 +47,6 @@ export class PurchaseOrderRepositoryImpl extends SqlRepositoryBase<PurchaseOrder
     .setAlias('po')
     .setBeanFactory(() => new PurchaseOrder())
     .setTableFactory((alias) => EN_PURCHASE_ORDER.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => PurchaseOrderRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => PurchaseOrderRepositoryImpl.checkProjection(projection))
     .addI64('id',        (t) => t.ID)

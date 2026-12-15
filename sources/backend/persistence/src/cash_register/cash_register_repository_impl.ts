@@ -23,7 +23,6 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 
 import { SaleRepositoryImpl } from '../sale/sale_repository_impl';
@@ -45,7 +44,6 @@ export class CashRegisterRepositoryImpl extends SqlRepositoryBase<CashRegister, 
     .setAlias('cr')
     .setBeanFactory(() => new CashRegister())
     .setTableFactory((alias) => EN_CASH_REGISTER.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => CashRegisterRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => CashRegisterRepositoryImpl.checkProjection(projection))
     .addI64('id',         (t) => t.ID)

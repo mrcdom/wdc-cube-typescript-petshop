@@ -19,7 +19,6 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { EN_UNIT, SQ_UNIT, type EnUnit } from './en_unit';
 
@@ -31,7 +30,6 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     .setAlias('u')
     .setBeanFactory(() => new Unit())
     .setTableFactory((alias) => EN_UNIT.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => UnitRepositoryImpl.orderingOf(t, criteria, ctx))
     .addI64('id',          (t) => t.ID)
     .addStr('name',        (t) => t.NAME)

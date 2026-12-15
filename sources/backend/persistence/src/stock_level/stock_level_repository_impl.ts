@@ -23,7 +23,6 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { CORRELATED_JSON_DIALECT } from '../base/correlated_json_dialect';
 import { EN_PRODUCT } from '../product/en_product';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
@@ -39,7 +38,6 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
     .setAlias('sl')
     .setBeanFactory(() => new StockLevel())
     .setTableFactory((alias) => EN_STOCK_LEVEL.as(alias))
-    .setDialect(CORRELATED_JSON_DIALECT)
     .setOrdering((t, criteria, ctx) => StockLevelRepositoryImpl.orderingOf(t, criteria, ctx))
     .setProjectionCheck((projection) => StockLevelRepositoryImpl.checkProjection(projection))
     .addI32('quantity', (t) => t.QUANTITY)
