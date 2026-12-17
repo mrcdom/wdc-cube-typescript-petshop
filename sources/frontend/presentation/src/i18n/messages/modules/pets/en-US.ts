@@ -26,6 +26,7 @@ export const en = {
     count: '{count, plural, =1 {1 pet} other {{total} pets}}',
     allSpecies: 'All species',
     allSizes: 'All',
+    withCount: '{label} ({qty})',
     viewAria: 'Display mode',
     cards: 'Cards',
     grid: 'Grid',

@@ -10,6 +10,7 @@ import {
   PedigreeGet,
   PetCreate,
   PetDelete,
+  PetFacetsGet,
   PetGet,
   PetPhotoCreate,
   PetQuery,
@@ -26,6 +27,14 @@ export class PetsController {
   @Action(PetQuery)
   async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
     const action = filled(new PetQuery(), input);
+    return replyOf(action, await action.run(session));
+  }
+
+  // the fixed paths before `:id`
+  @Get('facets')
+  @Action(PetFacetsGet)
+  async facets(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetFacetsGet(), input);
     return replyOf(action, await action.run(session));
   }
 

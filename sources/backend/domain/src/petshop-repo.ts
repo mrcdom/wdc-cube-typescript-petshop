@@ -11,9 +11,11 @@ import type { RepoContext } from './context';
 import type { BreedRepository } from './breed/breed_repository';
 import type { CategoryRepository } from './category/category_repository';
 import type { CustomerRepository } from './customer/customer_repository';
+import type { CustomerListRepository } from './customer/customer_list_repository';
 import type { FileRecordRepository } from './file_record/file_record_repository';
 import type { MedicalNoteRepository } from './medical_note/medical_note_repository';
 import type { PetRepository } from './pet/pet_repository';
+import type { PetListRepository } from './pet/pet_list_repository';
 import type { ProductRepository } from './product/product_repository';
 import type { ProductListRepository } from './product/product_list_repository';
 import type { SpeciesRepository } from './species/species_repository';
@@ -58,7 +60,17 @@ export interface PetshopRepo {
   readonly species: SpeciesRepository;
   readonly breeds: BreedRepository;
   readonly customers: CustomerRepository;
+  /**
+   * The customers as the list reads them (the list, its panel, the customer picker): the search index when the backend
+   * has a search side, the SQL repository (`customers`) otherwise; the same criteria and answers.
+   */
+  readonly customerList: CustomerListRepository;
   readonly pets: PetRepository;
+  /**
+   * The pets as the list reads them (the list, its panel): the search index when the backend has a search side, the
+   * SQL repository (`pets`) otherwise; the same criteria and answers.
+   */
+  readonly petList: PetListRepository;
   readonly vaccines: VaccineRepository;
   readonly medicalNotes: MedicalNoteRepository;
   readonly fileRecords: FileRecordRepository;

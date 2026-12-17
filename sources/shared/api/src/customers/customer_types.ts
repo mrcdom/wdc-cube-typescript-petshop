@@ -42,6 +42,17 @@ export type CustomerRow = Customer & {
 };
 
 /**
+ * The facets of the customer list (`/customers/facets`), each counted under the other filters: the situations on
+ * today, in the order of {@link CUSTOMER_SITUATIONS}, and every unit, in the order of their names (a count of 0 kept).
+ */
+export interface CustomerFacets {
+  /** The customers every filter selects (the list's total). */
+  total: number;
+  situations: { situation: CustomerSituation; count: number }[];
+  units: { id: number; name: string; count: number }[];
+}
+
+/**
  * The customer's history (`/customers/:id/history`): visits and purchases, most recent first (the rows of the
  * `schedule` and `sales` subjects).
  */

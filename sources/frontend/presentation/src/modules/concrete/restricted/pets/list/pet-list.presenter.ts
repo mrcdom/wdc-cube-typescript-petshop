@@ -3,7 +3,9 @@
  *
  * Presenter of `/store/pets/list`: the network's pets as cards (or grid), with search, species, size and
  * page. The filters belong to the concept: the list changes the state, hands it back with `moveTo` and calls
- * `updateHistory` (concept pattern).
+ * `updateHistory` (concept pattern). Beside the page, the filters' counts (the facets: each species' and each size's
+ * pets under the other filters), asked for only when the filters change, the newest winning; a failure drops the
+ * counts, never the list.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -16,7 +18,7 @@ import type { PetListView } from '../pets.key';
 import type { PetsPresenter, PetsWhere } from '../pets.presenter';
 import { PetListKeys } from './pet-list.key';
 import { PET_PAGE_SIZE, PetListScope } from './pet-list.scope';
-import { PetQuery, type PetRow } from 'petshop-shared-api';
+import { PetFacetsGet, PetQuery, type PetFacets, type PetRow } from 'petshop-shared-api';
 import { apiSession } from '../../../../../infra/index';
 
 /** Wait for the typing before searching. */
@@ -28,11 +30,17 @@ const WRITERS = ['manager', 'receptionist', 'veterinarian'];
 /** What defines the page at hand (the view does not change the data). */
 const signatureOf = (where: PetsWhere) => JSON.stringify([where.search, where.species, where.size, where.page]);
 
+/** What the facets depend on: the filters (not the page or the view). */
+const facetsSignatureOf = (where: PetsWhere) => JSON.stringify([where.search, where.species, where.size]);
+
 /** Pet list. */
 export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope> {
   private concept: PetsPresenter | undefined;
   private pending = 0;
   private loadedFor: string | undefined;
+  /** The filters whose facets are in hand (or on the way); their ticket (rule 6). */
+  private facetsFor: string | undefined;
+  private facetsPending = 0;
   private rawRows = new Map<number, PetRow>();
   private typingTimer: ReturnType<typeof setTimeout> | undefined;
   private searchNow: () => Promise<void> = async () => {};
@@ -72,6 +80,7 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
     keys.parentSlot(this.scope);
     if (signatureOf(where) !== this.loadedFor) {
       this.afterCommit(() => {
+        this.reloadFacets(where);
         const token = this.begin(where);
         return this.deliver(
           this.query(where),
@@ -188,7 +197,34 @@ export class PetListPresenter extends CubePresenter<RootPresenter, PetListScope>
     return ++this.pending;
   }
 
+  /**
+   * Requests the facets of the filters, unless those are in hand (or on the way): beside the page, through the queue,
+   * the newest winning. A failure drops the counts (the filters show none), never the list.
+   */
+  private reloadFacets(where: PetsWhere): void {
+    const signature = facetsSignatureOf(where);
+    if (signature === this.facetsFor) return;
+    this.facetsFor = signature;
+    const token = ++this.facetsPending;
+    const answer = new PetFacetsGet({ search: where.search || undefined, species: where.species || undefined, animalSize: where.size || undefined })
+      .run(apiSession())
+      .then((outcome) => outcome.facets);
+    void this.deliver(
+      answer,
+      (facets: PetFacets) => {
+        if (token !== this.facetsPending) return; // lost the race: stays quiet
+        this.scope.facets = facets;
+      },
+      () => {
+        if (token !== this.facetsPending) return;
+        this.facetsFor = undefined;
+        this.scope.facets = undefined;
+      },
+    );
+  }
+
   private async reload(where: PetsWhere): Promise<void> {
+    this.reloadFacets(where);
     const token = this.begin(where);
     try {
       this.apply(token, await this.query(where));

@@ -191,6 +191,98 @@ SQL, PGlite + Orama and PostgreSQL + Elasticsearch: each facet without its own f
   phase's `fold` subfields change the mapping, which cannot change in place, so a server boots onto a new index,
   created and filled from SQL; the old one is dropped by hand.
 
+## Phase 3 in detail: customers and pets
+
+The two lists (`GET /customers`, `GET /pets`) read through `PetshopRepo.customerList` and `PetshopRepo.petList`, as
+the products do: the index when there is a search side, SQL otherwise, with the same answers. Today both sort some
+fields in memory (names and CPF in the Portuguese order, pet count, unit name; the pets' relation names): over the
+index every order of the contract is the index's.
+
+**The customer document** (`customers` index): id, name, CPF, e-mail, the phones (a list), the unit (id and name),
+created at, balance, pet count, the referrer's id, marketing; sort keys (`sortKey`) of name, CPF and unit name; search
+texts (`Words.fold`) of name, CPF, e-mail and each phone. **The situation is not stored**: it depends on the reference
+day (`CustomerCriteria.on(day)`), so it changes with the days, not with writes. The document keeps what it is
+computed from — the balance and the last activity (the latest of the non-cancelled visits of its pets, the paid sales
+and the registration, as `situationExpr` reads them) — and the repository turns a situation into conditions on them for
+the day: `debtor` is `balance < 0`; `active`, `balance >= 0` and the last activity on or after the day minus
+`INACTIVE_AFTER_DAYS`; `inactive`, the rest. The row's situation is computed the same way from the two values read.
+Ordering by situation orders by the same rule (the repository's order of the three; an order term that the index cannot
+express may fall back to SQL, documented).
+
+**The pet document** (`pets` index): id, name, size, sex, birth, the customer (id and name), the species (id, name ×3)
+and the breed (id, name ×3); sort keys of the pet's, the customer's, the species' and the breed's names in each
+language; search texts of the same.
+
+**Searches** keep today's meaning on every engine (each word a folded substring of one of the texts,
+`containingFolded`), so the lists answer as over SQL.
+
+**Panels** (new actions, the catalog's pattern, each facet without its own filter): `CustomerFacetsGet` — the
+situations (on the day) and the units; `PetFacetsGet` — the species and the sizes. The screens show the counts in their
+filters. The customer picker (sales, schedule) reads the customer list, now over the index.
+
+**Keeping them in step:** customers — their writes and phones, their pets (count), the visits (last activity) and the
+sales (last activity, balance) of their pets and themselves, a unit renamed; pets — their writes, their customer
+renamed, a species or a breed renamed.
+
+**Tests:** the routes against an oracle over every row (each order field both ways, each filter, the search, the
+facets, in each language and on several reference days) in every backend project; the index follows each kind of
+write; presentation tests of the panels.
+
+### Phase 3 as built: what changed from the above
+
+- **The activity is a list of days, not the last one.** A visit scheduled ahead is the latest activity, but SQL's
+  `situationExpr` reads only the activity up to the reference day. So the customer document keeps the days of the
+  non-cancelled visits of their pets and of the paid sales (`activity: [{ day }]`, nested, each day once), the
+  registration's day (`createdDay`) and the balance. On a day D: `debtor` is `balance < 0`. `active` is `balance >= 0`
+  and either `createdDay >= D - INACTIVE_AFTER_DAYS` or an activity day in `[D - INACTIVE_AFTER_DAYS, D]` (a `nested`
+  range). `inactive` is the rest. The row's situation is computed the same way (`customerSituationOf`). Without
+  `CustomerCriteria.on`, the day is the request's today, as SQL's query ambient.
+- **The customer document holds the whole row** (also the CEP and the address), so the list answers in one read, as
+  the products do. The phones are searched in one folded text, the phones separated by a space (a word never holds
+  one).
+- **Ordering by the situation** reads the three situations one after the other: a count each, then the slice cut
+  across them, each part in the order of the other terms. This works only when the situation is the first term. The
+  list repositories say which orders they answer (`CustomerListRepository.orders`, `PetListRepository.orders`). Over
+  the index, every term (the situation only first). Over SQL, the customers' `CUSTOMER_ORDER_FIELDS` and none for the
+  pets. Any other order takes today's path: every filtered row from SQL, sorted in the service. With an index, that is
+  only the situation after another term.
+- **The pet document holds what the list searches and orders by** (and the sex): the names, the size and its rank,
+  the birth, the customer, the species and the breed in the three languages. The index gives the page's keys and the
+  total. The rows come by key from SQL (`petRowsOf`, as before), because the photos, the weighings, the coat and the
+  allergies are not worth Orama's memory.
+- **The writes report what each document depends on** (`SearchKeys`, typed per report: the species' keys are texts):
+  `customers` (a customer written; a pet created, moved or deleted, its old and new customer; a visit written or
+  deleted, its pet's customer; a sale written or deleted, its old and new customer); `customerNames` (their pets);
+  `pets`; `unitNames` (their customers); `species` and `breeds` renamed (their pets). A key that a write is about to
+  lose (a row deleted, a relation moved) is read before it (`SqlRepositoryBase.changedOf`), only with a search side.
+- **The facets are counts**, one per value: a few values, which every engine answers, so no `distinctValues`.
+  `CustomerFacets` has the total, the three situations on today and every unit (by name, a count of 0 kept).
+  `PetFacets` has the total, every species (by its name in the language) and the four sizes.
+- **The customers' screen gained a unit filter** (`clf` in the address, `CustomersKeys.unitFilter`: the shell's unit
+  is another thing), its choices from the facets. The situation, unit, species and size choices show their counts. A
+  failure drops the counts, never the list. The customer picker (sales, schedule) still reads `CustomerQuery` by name,
+  so it reads the index too.
+- **One index version for the three indexes** (`indexVersion` hashes the three mappings): a change to any of them
+  builds them all again under new names. The tests' cleanup deletes the three.
+- **Measured** (the in-process API, a warm median of 15 requests, the seed's 2 400 customers and 3 600 pets; PGlite
+  and Orama in Node, PostgreSQL 19 and Elasticsearch 9.5.7 in local containers). On SQL, an order by a name reads every
+  filtered row and sorts it in the service; on an index, every order is the index's.
+
+  | Request                                           | PGlite | PGlite + Orama | PostgreSQL | PostgreSQL + Elasticsearch |
+  | ------------------------------------------------- | -----: | -------------: | ---------: | -------------------------: |
+  | `/customers?sort=name:asc`                        |  11 ms |           5 ms |      11 ms |                       5 ms |
+  | `/customers?q=silva`                              |  19 ms |           4 ms |      17 ms |                       5 ms |
+  | `/customers?situation=inactive&sort=balance:desc` |  58 ms |           3 ms |      44 ms |                       4 ms |
+  | `/customers?sort=situation:asc,name:asc&page=40`  |  41 ms |          12 ms |      34 ms |                       7 ms |
+  | `/customers/facets?q=silva` (1 + 3 + 3 counts)    |  86 ms |          25 ms |      30 ms |                       7 ms |
+  | `/pets?sort=name:asc`                             |  24 ms |           8 ms |      20 ms |                       5 ms |
+  | `/pets?q=labrador`                                |   7 ms |           7 ms |      10 ms |                       7 ms |
+  | `/pets?species=cat&sort=customerName:asc`         |  10 ms |           3 ms |      10 ms |                       6 ms |
+  | `/pets/facets?q=silva` (1 + 6 + 4 counts)         |  28 ms |          46 ms |      19 ms |                       8 ms |
+
+  The index's pages include the rows read by key from SQL (the pets) or not (the customers). Orama's facets of the
+  pets are its slowest answer: eleven searches, each a folded `*text*` pattern over every document.
+
 ## Limits and open points
 
 - **Orama has no aggregates** (`aggregate` is refused by name). In the browser, phase 4 answers over SQL (PGlite) —

@@ -12,11 +12,11 @@
  * reading them again is harmless. A failure to index is the after-commit tasks' to report (`AfterCommitTasks`): the
  * committed write stands, and the next full indexing writes the key.
  */
-import type { SearchChanges, SearchedCollection } from 'petshop-backend-domain';
+import type { SearchChanges, SearchedCollection, SearchKeys } from 'petshop-backend-domain';
 import type { TransactionService } from 'wdc-persistence-domain';
 
 export class WrittenKeys {
-  #pending = new Map<SearchedCollection, Set<number>>();
+  #pending = new Map<SearchedCollection, Set<number | string>>();
 
   constructor(
     readonly transactions: TransactionService,
@@ -25,7 +25,7 @@ export class WrittenKeys {
   ) {}
 
   /** Keys a write touched; flushed after the commit of the current transaction (right away without one). */
-  add(collection: SearchedCollection, keys: Iterable<number>): void {
+  add<C extends SearchedCollection>(collection: C, keys: Iterable<SearchKeys[C]>): void {
     let own = this.#pending.get(collection);
     if (!own) this.#pending.set(collection, (own = new Set()));
     for (const key of keys) own.add(key);
@@ -36,6 +36,7 @@ export class WrittenKeys {
     if (this.#pending.size === 0) return;
     const changes = this.#pending;
     this.#pending = new Map();
-    await this.flush(changes);
+    // each collection's set holds the keys of its type (`add`)
+    await this.flush(changes as SearchChanges);
   }
 }

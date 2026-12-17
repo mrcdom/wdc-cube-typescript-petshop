@@ -35,7 +35,7 @@ import {
 } from 'petshop-backend-persistence';
 import { nodeDatabase } from 'petshop-backend-persistence/node';
 import type { SearchBackend } from 'petshop-backend-domain';
-import { oramaSearch, PRODUCTS_INDEX } from 'petshop-backend-search';
+import { CUSTOMERS_INDEX, oramaSearch, PETS_INDEX, PRODUCTS_INDEX } from 'petshop-backend-search';
 import { elasticSearch, indexVersion } from 'petshop-backend-search/node';
 import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-persistence-node';
@@ -91,7 +91,8 @@ function newSearch(): SearchBackend | undefined {
       const client = (esClient ??= new EsClient({ node: ES_URL }));
       const prefix = `petshop-t-${tag}-${++esCount}-`;
       cleanups.push(async () => {
-        await client.indices.delete({ index: `${prefix}${PRODUCTS_INDEX}-${indexVersion()}`, ignore_unavailable: true });
+        const indices = [PRODUCTS_INDEX, CUSTOMERS_INDEX, PETS_INDEX].map((name) => `${prefix}${name}-${indexVersion()}`);
+        await client.indices.delete({ index: indices, ignore_unavailable: true });
       });
       return elasticSearch({ client, indexPrefix: prefix });
     }
@@ -230,8 +231,8 @@ export function newStore(): Store {
   }
 }
 
-/** Test API options beyond the fixed ones (clock, sleep). */
-export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep' | 'secret'>;
+/** Test API options beyond the fixed ones (clock, sleep, secret; the demo's today and now, the fixed ones by default). */
+export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep' | 'secret' | 'today' | 'now'>;
 
 /** The API over a store, with a fixed clock and no latency. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {

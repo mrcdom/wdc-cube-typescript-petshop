@@ -10,15 +10,19 @@
  * The search is a repository criterion too (`CustomerCriteria.search`: each word in the name, the CPF, the e-mail or
  * a phone, accents and case aside, in the query).
  *
- * - **An order the repository reproduces** (`CUSTOMER_ORDER_FIELDS`: id, situation, balance, registration): the
- *   repository delivers the page, with the row projection, and the total in one read (`fetchAndCount`); a page past
- *   the last becomes the last, read again only then.
- * - **Otherwise** (name/CPF in Portuguese order, pet count, unit): the filtered customers come with only the fields
- *   the order reads, are sorted and paged here, and the page's rows come in one more query.
+ * The list reads `PetshopRepo.customerList`: the search index when the backend has one, SQL otherwise.
+ *
+ * - **An order the list reproduces** (`customerList.orders`: over the index, every field, the situation as the first
+ *   term; over SQL, `CUSTOMER_ORDER_FIELDS`: id, situation, balance, registration): the list delivers the page, with
+ *   the row projection, and the total in one read (`fetchAndCount`); a page past the last becomes the last, read again
+ *   only then.
+ * - **Otherwise** (over SQL: name/CPF in Portuguese order, pet count, unit; over the index: the situation after
+ *   another term): the filtered customers come from SQL with only the fields the order reads, are sorted and paged
+ *   here, and the page's rows come in one more query.
  */
 import { CUSTOMER_SORT_FIELDS, CustomerQuery, PAGE_SIZES } from 'petshop-shared-api';
 import type { CustomerRow, SortTerm } from 'petshop-shared-api';
-import { CUSTOMER_ORDER_FIELDS, Customer, CustomerCriteria, customerOrderBy, fetchAll } from 'petshop-backend-domain';
+import { Customer, CustomerCriteria, customerOrderBy, fetchAll } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-persistence-domain';
 import { sortBy, type SortableFields } from '../../query';
 import { pageWithin } from '../../rest/params';
@@ -77,17 +81,18 @@ export class CustomerQueryImpl extends ApiImpl<CustomerQuery> {
       .situation().eq(situation)
       .search().words(action.search);
 
-    if (order.every((t) => (CUSTOMER_ORDER_FIELDS as readonly string[]).includes(t.field))) {
+    const orderBy = customerOrderBy(order);
+    if (repo.customerList.orders(orderBy)) {
       // prettier-ignore
       const sorted = criteria()
-        .withOrderBy(customerOrderBy(order))
+        .withOrderBy(orderBy)
         .withProjection(customerRowProjection());
       // the page and the total in one read; a page past the last becomes the last (read again, only then)
       // prettier-ignore
-      let { items: customers, totalItems: total } = await repo.customers.fetchAndCount(sorted, requested * size, size);
+      let { items: customers, totalItems: total } = await repo.customerList.fetchAndCount(sorted, requested * size, size);
       const page = pageWithin(requested, total, size);
       // prettier-ignore
-      if (page !== requested) customers = await repo.customers.fetch(sorted, page * size, size);
+      if (page !== requested) customers = await repo.customerList.fetch(sorted, page * size, size);
       return action.outcome({ page: { items: customers.map(customerRowOf), total, page, size } });
     }
 

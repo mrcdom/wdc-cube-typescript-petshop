@@ -15,6 +15,17 @@ export type AnimalSize = (typeof SIZES)[number];
 /** The pet list's sortable fields. */
 export const PET_SORT_FIELDS = ['id', 'name', 'customerName', 'speciesName', 'breedName', 'birth', 'size'] as const;
 
+/**
+ * The facets of the pet list (`/pets/facets`), each counted under the other filters: every species, in the order of
+ * their names in the request's language, and the sizes, in the order of {@link SIZES} (a count of 0 kept).
+ */
+export interface PetFacets {
+  /** The pets every filter selects (the list's total). */
+  total: number;
+  species: { id: string; count: number }[];
+  sizes: { size: AnimalSize; count: number }[];
+}
+
 /** Species. */
 export interface Species {
   id: string;

@@ -8,6 +8,7 @@ import { BreedQueryImpl } from './BreedQueryImpl';
 import { MedicalNoteCreateImpl } from './MedicalNoteCreateImpl';
 import { MedicalNoteQueryImpl } from './MedicalNoteQueryImpl';
 import { PedigreeGetImpl } from './PedigreeGetImpl';
+import { PetFacetsGetImpl } from './PetFacetsGetImpl';
 import { PetCreateImpl } from './PetCreateImpl';
 import { PetDeleteImpl } from './PetDeleteImpl';
 import { PetGetImpl } from './PetGetImpl';
@@ -24,6 +25,7 @@ export {
   MedicalNoteQueryImpl,
   PedigreeGetImpl,
   PetCreateImpl,
+  PetFacetsGetImpl,
   PetDeleteImpl,
   PetGetImpl,
   PetPhotoCreateImpl,
@@ -37,6 +39,7 @@ export {
 /** The subject's implementations, in the router's lookup order. */
 export const PET_API: readonly ApiImpl[] = [
   new PetQueryImpl(),
+  new PetFacetsGetImpl(),
   new PetGetImpl(),
   new PetCreateImpl(),
   new PetUpdateImpl(),

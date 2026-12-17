@@ -7,6 +7,7 @@ import type { ApiImpl } from '../../rest/api-impl';
 import { CepGetImpl } from './CepGetImpl';
 import { CustomerCreateImpl } from './CustomerCreateImpl';
 import { CustomerDeleteImpl } from './CustomerDeleteImpl';
+import { CustomerFacetsGetImpl } from './CustomerFacetsGetImpl';
 import { CustomerGetImpl } from './CustomerGetImpl';
 import { CustomerHistoryGetImpl } from './CustomerHistoryGetImpl';
 import { CustomerPetQueryImpl } from './CustomerPetQueryImpl';
@@ -17,6 +18,7 @@ export {
   CepGetImpl,
   CustomerCreateImpl,
   CustomerDeleteImpl,
+  CustomerFacetsGetImpl,
   CustomerGetImpl,
   CustomerHistoryGetImpl,
   CustomerPetQueryImpl,
@@ -27,6 +29,7 @@ export {
 /** The subject's implementations, in the router's lookup order. */
 export const CUSTOMER_API: readonly ApiImpl[] = [
   new CustomerQueryImpl(),
+  new CustomerFacetsGetImpl(),
   new CustomerGetImpl(),
   new CustomerCreateImpl(),
   new CustomerUpdateImpl(),

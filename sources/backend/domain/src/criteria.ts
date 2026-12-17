@@ -18,7 +18,16 @@ export { customerSituationDay, SituationCriterion } from './customer/customer_si
 export { ContainsAllCriterion } from './contains_all_criterion';
 export { WordsCriterion } from './words_criterion';
 export { PRODUCT_ORDER_FIELDS, productOrderBy, productOrderTerms, type ProductOrderField } from './product/product_order';
-export { CUSTOMER_ORDER_FIELDS, customerOrderBy, customerOrderTerms, type CustomerOrderField } from './customer/customer_order';
+export {
+  CUSTOMER_LIST_ORDER_FIELDS,
+  CUSTOMER_ORDER_FIELDS,
+  customerListOrderTerms,
+  customerOrderBy,
+  customerOrderTerms,
+  type CustomerListOrderField,
+  type CustomerOrderField,
+} from './customer/customer_order';
+export { PET_LIST_ORDER_FIELDS, petListOrderTerms, petOrderBy, type PetListOrderField } from './pet/pet_order';
 export { UnitCriteria } from './unit/unit_criteria';
 export { UserCriteria } from './user/user_criteria';
 export { PasswordCriteria } from './password/password_criteria';

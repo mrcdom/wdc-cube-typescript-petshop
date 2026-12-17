@@ -21,12 +21,14 @@ export interface CustomersWhere {
   sort: SortTerm[];
   /** Situation. */
   status: CustomerStatus | undefined;
+  /** Unit. */
+  unit: number | undefined;
 }
 
 /** Customers concept: guards, checks the section and leads to the list when it is the end of the path. */
 export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersScope> {
   // In a Scope.property: a failed flip gives the value back (rule 18).
-  private readonly at = Scope.property<CustomersWhere>(this.scope, { search: undefined, page: 1, sort: [], status: undefined });
+  private readonly at = Scope.property<CustomersWhere>(this.scope, { search: undefined, page: 1, sort: [], status: undefined, unit: undefined });
 
   constructor(app: RootPresenter) {
     super(
@@ -39,7 +41,7 @@ export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersSc
     const keys = new CustomersKeys(this.app, intent);
     if (!(await keys.owner?.allowEntry('customers', intent))) return false;
     keys.concept = this;
-    this.at({ search: keys.search, page: keys.page, sort: keys.sort, status: keys.status });
+    this.at({ search: keys.search, page: keys.page, sort: keys.sort, status: keys.status, unit: keys.unitFilter });
     if (last) {
       // stopping at the concept is not a state: goes to the default composition, with the intent in transit
       await this.app.flipToIntent(intent.redirect(CustomerListKeys.place));
@@ -55,6 +57,7 @@ export class CustomersPresenter extends CubePresenter<RootPresenter, CustomersSc
     keys.page = at.page;
     keys.sort = at.sort;
     keys.status = at.status;
+    keys.unitFilter = at.unit;
   }
 
   /** What the concept holds now. */

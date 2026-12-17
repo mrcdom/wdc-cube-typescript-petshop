@@ -3,7 +3,9 @@
  *
  * Presenter of `/store/customers/list`: the customer grid on the server. The filters, the page and the order
  * belong to the concept (owner of the parameters): the list changes the state, hands it back to the concept with `moveTo` and
- * calls `updateHistory` — it has no `publishParameters` of its own (concept pattern).
+ * calls `updateHistory` — it has no `publishParameters` of its own (concept pattern). Beside the page, the filters'
+ * counts (the facets: each situation's and each unit's customers under the other filters), asked for only when the
+ * filters change, the newest winning; a failure drops the counts, never the grid.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -15,7 +17,7 @@ import { CustomerDetailKeys } from '../detail/customer-detail.key';
 import { CustomerListKeys } from './customer-list.key';
 import { CustomerListScope, CustomerRowScope, type CustomerGridQuery } from './customer-list.scope';
 import { CustomerNewKeys } from './new/customer-new.key';
-import { CustomerQuery, type CustomerRow } from 'petshop-shared-api';
+import { CustomerFacetsGet, CustomerQuery, type CustomerFacets, type CustomerRow } from 'petshop-shared-api';
 import { apiSession } from '../../../../../infra/index';
 
 /** Wait for the typing before searching. */
@@ -25,7 +27,10 @@ const TYPING_DELAY = 400;
 const WRITERS = ['manager', 'receptionist'];
 
 /** Signature of a query: the same signature, the same list (rule 17). */
-const signatureOf = (where: CustomersWhere) => JSON.stringify([where.search, where.status, where.page, where.sort]);
+const signatureOf = (where: CustomersWhere) => JSON.stringify([where.search, where.status, where.unit, where.page, where.sort]);
+
+/** What the facets depend on: the filters (not the page or the order). */
+const facetsSignatureOf = (where: CustomersWhere) => JSON.stringify([where.search, where.status, where.unit]);
 
 /** Customer list. */
 export class CustomerListPresenter extends CubePresenter<RootPresenter, CustomerListScope> {
@@ -34,6 +39,9 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
   private pending = 0;
   /** The query of the list at hand (or in progress); `undefined` until the first response, or after a failure. */
   private loadedFor: string | undefined;
+  /** The filters whose facets are in hand (or on the way); their ticket (rule 6). */
+  private facetsFor: string | undefined;
+  private facetsPending = 0;
   /** The raw rows of the last page (they go as an attribute to the record). */
   private rawRows = new Map<number, CustomerRow>();
   private typingTimer: ReturnType<typeof setTimeout> | undefined;
@@ -62,6 +70,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
       this.scope.onSearch = this.searchNow;
       this.scope.onSyncSearch = (text) => this.onSyncSearch(text);
       this.scope.onStatus = this.action(this.onStatus);
+      this.scope.onUnit = this.action(this.onUnit);
       this.scope.onQuery = this.action(this.onQuery);
       this.scope.onClearFilters = this.action(this.onClearFilters);
       this.scope.onRetry = this.action(this.onRetry);
@@ -69,7 +78,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
       this.scope.canCreate = WRITERS.includes(this.app.session?.user.profile ?? '');
     }
 
-    const where: CustomersWhere = { search: keys.search, status: keys.status, page: keys.page, sort: keys.sort };
+    const where: CustomersWhere = { search: keys.search, status: keys.status, unit: keys.unitFilter, page: keys.page, sort: keys.sort };
     this.show(where);
     keys.parentSlot(this.scope);
 
@@ -77,6 +86,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     // reloading would make the list flicker (rule 17).
     if (signatureOf(where) !== this.loadedFor) {
       this.afterCommit(() => {
+        this.reloadFacets(where);
         const token = this.begin(where);
         return this.deliver(
           this.query(where),
@@ -88,8 +98,9 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     return true;
   }
 
-  /** Reloads the current page (whoever changed the data notifies; cancelling does not notify). */
+  /** Reloads the current page and the counts (whoever changed the data notifies; cancelling does not notify). */
   async refresh(): Promise<void> {
+    this.facetsFor = undefined;
     await this.reload(this.where());
   }
 
@@ -119,6 +130,11 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     await this.moveTo({ ...this.where(), status, page: 1 });
   }
 
+  protected async onUnit(unit: number | undefined): Promise<void> {
+    if (unit === this.scope.unit) return;
+    await this.moveTo({ ...this.where(), unit, page: 1 });
+  }
+
   protected async onQuery(query: CustomerGridQuery): Promise<void> {
     const sort = query.sort.filter((term) => CUSTOMER_SORT_CODES.includes(term.field as CustomerSortCode)).slice(0, 4);
     const sameSort = JSON.stringify(sort) === JSON.stringify(this.scope.sort);
@@ -129,7 +145,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
 
   protected async onClearFilters(): Promise<void> {
     untracked(() => (this.scope.searchText = ''));
-    await this.moveTo({ ...this.where(), search: undefined, status: undefined, page: 1 });
+    await this.moveTo({ ...this.where(), search: undefined, status: undefined, unit: undefined, page: 1 });
   }
 
   protected async onRetry(): Promise<void> {
@@ -144,7 +160,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
 
   /** The list's state, as the concept keeps it. */
   private where(): CustomersWhere {
-    return { search: this.scope.search, status: this.scope.status, page: this.scope.page, sort: this.scope.sort };
+    return { search: this.scope.search, status: this.scope.status, unit: this.scope.unit, page: this.scope.page, sort: this.scope.sort };
   }
 
   private show(where: CustomersWhere): void {
@@ -152,6 +168,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     if (where.search !== this.scope.search || !this.scope.searchText) this.scope.searchText = where.search ?? '';
     this.scope.search = where.search;
     this.scope.status = where.status;
+    this.scope.unit = where.unit;
     this.scope.page = where.page;
     if (JSON.stringify(where.sort) !== JSON.stringify(this.scope.sort)) this.scope.sort = where.sort;
   }
@@ -170,6 +187,7 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     return new CustomerQuery({
       search: where.search || undefined,
       situation: where.status,
+      unit: where.unit,
       page: Math.max(0, where.page - 1),
       size: CUSTOMER_PAGE_SIZE,
       sort: customerSortToApi(where.sort as SortTerm[]),
@@ -184,8 +202,40 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     return ++this.pending;
   }
 
+  /**
+   * Requests the facets of the filters, unless those are in hand (or on the way): beside the page, through the queue,
+   * the newest winning. A failure drops the counts (the filters show none), never the grid.
+   */
+  private reloadFacets(where: CustomersWhere): void {
+    const signature = facetsSignatureOf(where);
+    if (signature === this.facetsFor) return;
+    this.facetsFor = signature;
+    const token = ++this.facetsPending;
+    const answer = new CustomerFacetsGet({ search: where.search || undefined, situation: where.status, unit: where.unit })
+      .run(apiSession())
+      .then((outcome) => outcome.facets);
+    void this.deliver(
+      answer,
+      (facets) => this.applyFacets(token, facets),
+      () => {
+        if (token !== this.facetsPending) return;
+        this.facetsFor = undefined;
+        this.scope.facets = undefined;
+      },
+    );
+  }
+
+  private applyFacets(token: number, facets: CustomerFacets): void {
+    if (token !== this.facetsPending) return; // lost the race: stays quiet
+    this.scope.facets = facets;
+    // the units the filter offers: those the last facets brought (kept when a later request fails)
+    const units = facets.units.map((u) => ({ id: u.id, name: u.name }));
+    if (JSON.stringify(units) !== JSON.stringify(this.scope.units)) this.scope.units = units;
+  }
+
   /** Loading inside an action: writes directly (the action already has the turn, rule 19). */
   private async reload(where: CustomersWhere): Promise<void> {
+    this.reloadFacets(where);
     const token = this.begin(where);
     try {
       this.apply(token, await this.query(where));

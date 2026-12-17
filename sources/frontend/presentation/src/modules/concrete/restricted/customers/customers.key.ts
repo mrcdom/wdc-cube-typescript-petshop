@@ -3,7 +3,7 @@
  *
  * Keys of `/store/customers` (Customers): the place and the names it reads and writes.
  */
-import { readChoice, readPage, readSort, readText, writeSort, type SortTerm } from '../../../../domain/index';
+import { readChoice, readId, readPage, readSort, readText, writeSort, type SortTerm } from '../../../../domain/index';
 import { CUSTOMER_SORT_CODES, CUSTOMER_STATUS_CODES, type CustomerStatus } from './customers-table';
 import type { RootPresenter } from '../../../root.presenter';
 import type { CustomersPresenter } from './customers.presenter';
@@ -22,6 +22,8 @@ const P = {
   sort: `${PREFIX}c`,
   /** Situation. */
   status: `${PREFIX}d`,
+  /** The list's unit filter. */
+  unit: `${PREFIX}f`,
 } as const;
 
 /** Attributes: do not go to the address. */
@@ -71,6 +73,15 @@ export class CustomersKeys extends RestrictedKeys {
 
   set status(value: CustomerStatus | undefined) {
     this._intent.setParameter(P.status, value);
+  }
+
+  /** The list's unit filter (not the shell's unit): a positive id; without it, every unit. */
+  get unitFilter(): number | undefined {
+    return readId(this._intent.getParameterAsString(P.unit));
+  }
+
+  set unitFilter(value: number | undefined) {
+    this._intent.setParameter(P.unit, value);
   }
 
   /** The concept (attribute), read by the inner screens. */

@@ -6,6 +6,7 @@
 import {
   CUSTOMER_SITUATION_VALUES,
   Customer,
+  type CustomerListRepository,
   CustomerCriteria,
   CustomerRepository,
   customerOrderTerms,
@@ -49,7 +50,7 @@ const phonesOf = (c: Customer) => c.phones?.map((p) => p.phone);
 
 /** The situations (the first is the projection's sentinel). */
 
-export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, CustomerCriteria, number> implements CustomerRepository {
+export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, CustomerCriteria, number> implements CustomerRepository, CustomerListRepository {
   // prettier-ignore
   static readonly QUERY: JsonQuery<Customer, EnCustomer> = new JsonQueryBuilder<Customer, EnCustomer>()
     .setAlias('c')
@@ -118,6 +119,16 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
 
   // :: CustomerRepository
 
+  /** The terms of `CUSTOMER_ORDER_FIELDS` (the others are ordered by the search index, or in the service). */
+  orders(orderBy: string): boolean {
+    try {
+      customerOrderTerms(orderBy);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   newProjection(): Customer {
     return CustomerRepository.newProjection();
   }
@@ -174,7 +185,10 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     if (customer.createdAt != null) step.set(EN_CUSTOMER.CREATED_AT, customer.createdAt);
     if (customer.unit?.id != null) step.set(EN_CUSTOMER.UNIT_ID, customer.unit.id);
     const inserted = (await this.execute(step)) > 0;
-    if (inserted) await this.insertChildren(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, customer.id, customer.phones, setPhone);
+    if (inserted) {
+      await this.insertChildren(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, customer.id, customer.phones, setPhone);
+      this.changed('customers', [customer.id]);
+    }
     return inserted;
   }
 
@@ -186,7 +200,8 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     }
     const step = update(EN_CUSTOMER).set(EN_CUSTOMER.ID, id);
     let hasChanges = false;
-    if (changed(newBean, oldBean, projection, (c) => c.name)) {
+    const renamed = changed(newBean, oldBean, projection, (c) => c.name);
+    if (renamed) {
       step.set(EN_CUSTOMER.NAME, newBean.name ?? null);
       hasChanges = true;
     }
@@ -232,6 +247,9 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
       await this.replaceChildren(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, id, newBean.phones, setPhone);
       updated = true;
     }
+    if (updated) this.changed('customers', [id]);
+    // the customer's pets hold the name
+    if (updated && renamed) this.changed('customerNames', [id]);
     return updated;
   }
 
@@ -239,6 +257,8 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     // customers go by any of their fields, but not by none: empty criteria would delete every customer
     if (!SqlRepositoryBase.hasAnyCriterion(criteria)) throw new InvalidRequestException('delete of Customer without any criterion');
     const where = () => CustomerRepositoryImpl.conditions(EN_CUSTOMER, criteria, this.queryContext());
+    // the keys the search side deletes, read before they go
+    await this.changedOf('customers', select(EN_CUSTOMER.ID).from(EN_CUSTOMER).where(where()));
     await this.deleteChildrenWhere(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, select(EN_CUSTOMER.ID).from(EN_CUSTOMER).where(where()));
     return this.execute(deleteFrom(EN_CUSTOMER).where(where()));
   }

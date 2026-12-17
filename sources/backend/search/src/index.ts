@@ -15,3 +15,15 @@ export { PRODUCT_LEVEL, productDocuments, PRODUCTS_INDEX, PRODUCTS_INDEX_SETTING
 export { DOC_LANGUAGE, productEntries, type DocLanguage } from './product/product_entries';
 export { ProductIndexer } from './product/product_indexer';
 export { ProductSearchRepository } from './product/product_search_repository';
+export type { CustomerActivity } from './customer/customer_activity';
+export type { CustomerDocument } from './customer/customer_document';
+export { CUSTOMER_ACTIVITY, customerDocuments, CUSTOMERS_INDEX, CUSTOMERS_INDEX_SETTINGS, CUSTOMERS_MAX_RESULT_WINDOW } from './customer/customer_documents';
+export { customerSituationOf } from './customer/customer_entry_beans';
+export { CustomerIndexer } from './customer/customer_indexer';
+export { CustomerSearchRepository } from './customer/customer_search_repository';
+export type { PetDocument } from './pet/pet_document';
+export type { PetEntry } from './pet/pet_entry';
+export { petDocuments, PETS_INDEX, PETS_INDEX_SETTINGS, PETS_MAX_RESULT_WINDOW } from './pet/pet_documents';
+export { petEntries } from './pet/pet_entries';
+export { PetIndexer } from './pet/pet_indexer';
+export { PetSearchRepository } from './pet/pet_search_repository';

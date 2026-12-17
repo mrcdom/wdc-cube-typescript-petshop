@@ -26,6 +26,7 @@ export const it = {
     count: '{count, plural, =1 {1 animale} other {{total} animali}}',
     allSpecies: 'Tutte le specie',
     allSizes: 'Tutte',
+    withCount: '{label} ({qty})',
     viewAria: 'Modalità di visualizzazione',
     cards: 'Schede',
     grid: 'Griglia',

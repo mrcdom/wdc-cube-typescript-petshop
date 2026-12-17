@@ -24,7 +24,7 @@
  * - The framework defaults: `fetchAndCount` (`count`, then `fetch`: a repository that pages overrides it with
  *   `fetchAndCountWhere`), `fetchPage`, `fetchAfter` (by offset), `stream` and `insertOrUpdate`.
  */
-import type { Locale, PetshopCriteria, RepoContext, SearchedCollection } from 'petshop-backend-domain';
+import type { Locale, PetshopCriteria, RepoContext, SearchedCollection, SearchKeys } from 'petshop-backend-domain';
 import { collatedValue } from '../table/collated';
 import type { WrittenKeys } from './written_keys';
 import {
@@ -64,6 +64,9 @@ const PV = ProjectionValues.INSTANCE;
 export interface ChildTable extends Table {
   readonly POS: Column<number>;
 }
+
+/** What a write reports with numeric keys (all but the species). */
+type NumberKeyed = { [C in SearchedCollection]: SearchKeys[C] extends number ? C : never }[SearchedCollection];
 
 /** The three columns of a translatable text: the default (English) and the languages'. */
 export type TranslatedColumns = readonly [Column<string>, Column<string>, Column<string>];
@@ -129,8 +132,24 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
   }
 
   /** Reports the keys a write touched, indexed after the commit (a stock level's write reports its products). */
-  protected changed(collection: SearchedCollection, keys: Iterable<number>): void {
+  protected changed<C extends SearchedCollection>(collection: C, keys: Iterable<SearchKeys[C]>): void {
     this.written?.add(collection, keys);
+  }
+
+  /**
+   * Reports the keys a select reads (its one column, `NULL`s left out), when the writes report: those a write is about
+   * to lose (a row deleted, a relation moved), read before it, or reached through another table (a visit's customer).
+   */
+  protected async changedOf(collection: NumberKeyed, keys: Select): Promise<void> {
+    if (!this.reporting) return;
+    const rows = await keys.fetch(this.executor);
+    this.changed(
+      collection,
+      rows.flatMap((row) => {
+        const value = Object.values(row)[0];
+        return value == null ? [] : [Number(value)];
+      }),
+    );
   }
 
   // :: Running statements

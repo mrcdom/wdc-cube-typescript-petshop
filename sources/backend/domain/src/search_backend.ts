@@ -6,19 +6,54 @@
  * same answers as the SQL repositories. The engine (Elasticsearch, Orama) is the implementation's business
  * (petshop-backend-search): nothing here names it.
  */
+import type { CustomerListRepository } from './customer/customer_list_repository';
+import type { PetListRepository } from './pet/pet_list_repository';
 import type { PetshopRepo } from './petshop-repo';
 import type { ProductListRepository } from './product/product_list_repository';
-import type { CollectionName } from './schema';
 
-/** The collections whose writes the index follows (a stock level's write reports its product). */
-export type SearchedCollection = Extract<CollectionName, 'products' | 'categories' | 'suppliers' | 'units'>;
+/**
+ * What the writes report to the index, and the type of each one's keys: the keys a write touched in a collection the
+ * index follows, or of a change it follows (a name read by other documents).
+ */
+export interface SearchKeys {
+  /** Products written (a stock level's write reports its product). */
+  products: number;
+  /** Categories renamed (their products). */
+  categories: number;
+  /** Suppliers renamed (their products). */
+  suppliers: number;
+  /** Units created or deleted (every product holds a level per unit). */
+  units: number;
+  /** Units renamed (their customers hold the unit's name). */
+  unitNames: number;
+  /**
+   * Customers whose document changed: their record or phones, their pets (the count), the visits of their pets and
+   * their sales (the activity days).
+   */
+  customers: number;
+  /** Customers renamed (their pets hold the customer's name). */
+  customerNames: number;
+  /** Pets written. */
+  pets: number;
+  /** Species renamed (their pets). */
+  species: string;
+  /** Breeds renamed (their pets). */
+  breeds: number;
+}
 
-/** The keys a committed transaction wrote, by collection. */
-export type SearchChanges = ReadonlyMap<SearchedCollection, ReadonlySet<number>>;
+/** What a write reports to the index. */
+export type SearchedCollection = keyof SearchKeys;
+
+/** The keys a committed transaction wrote, by what they were reported as. */
+export interface SearchChanges {
+  get<C extends SearchedCollection>(collection: C): ReadonlySet<SearchKeys[C]> | undefined;
+}
 
 /** The reads the index answers, in a request's context. */
 export interface SearchReaders {
   readonly productList: ProductListRepository;
+  readonly customerList: CustomerListRepository;
+  readonly petList: PetListRepository;
 }
 
 /** The search side a backend may have (`PersistenceBackendOptions.search`). */

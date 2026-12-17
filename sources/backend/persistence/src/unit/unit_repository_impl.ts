@@ -109,7 +109,8 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     }
     const step = update(EN_UNIT).set(EN_UNIT.ID, id);
     let hasChanges = false;
-    if (changed(newBean, oldBean, projection, (u) => u.name)) {
+    const renamed = changed(newBean, oldBean, projection, (u) => u.name);
+    if (renamed) {
       step.set(EN_UNIT.NAME, newBean.name ?? null);
       hasChanges = true;
     }
@@ -142,7 +143,10 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(step.where(EN_UNIT.ID.eq(id)))) > 0;
+    const updated = (await this.execute(step.where(EN_UNIT.ID.eq(id)))) > 0;
+    // the unit's customers hold its name
+    if (updated && renamed) this.changed('unitNames', [id]);
+    return updated;
   }
 
   async delete(criteria: UnitCriteria): Promise<number> {

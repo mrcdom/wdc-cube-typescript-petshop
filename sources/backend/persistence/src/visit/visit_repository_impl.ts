@@ -36,6 +36,7 @@ import {
   type JsonChildQueryBuilder,
   type JsonQuery,
   type QueryContext,
+  type Select,
   type SortField,
 } from 'wdc-persistence-sql';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
@@ -203,6 +204,8 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     if (visit.status != null) step.set(EN_VISIT.STATUS, visit.status);
     this.setTranslated(step, notesOf(EN_VISIT), visit.notes ?? '', true);
     const inserted = (await this.execute(step)) > 0;
+    // the activity days of the pet's customer
+    if (inserted && visit.pet?.id != null) await this.changedOwner(visit.pet.id);
     if (inserted) {
       await this.insertChildren(EN_VISIT_SERVICE, (t) => t.VISIT_ID, visit.id, visit.services, setService);
       await this.insertChildren(
@@ -224,6 +227,11 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     }
     const step = update(EN_VISIT).set(EN_VISIT.ID, id);
     let hasChanges = false;
+    // the activity days of the customer of the visit's pet (read before: the pet may change), and of the new pet's
+    const fields: ((v: Visit) => unknown)[] = [(v) => v.pet?.id, (v) => v.start, (v) => v.status];
+    const touches = fields.some((field) => changed(newBean, oldBean, projection, field));
+    if (touches) await this.changedOwners(select(EN_VISIT.ID).from(EN_VISIT).where(EN_VISIT.ID.eq(id)));
+    if (touches && newBean.pet?.id != null) await this.changedOwner(newBean.pet.id);
     if (changed(newBean, oldBean, projection, (v) => v.unit?.id)) {
       step.set(EN_VISIT.UNIT_ID, newBean.unit?.id ?? null);
       hasChanges = true;
@@ -272,9 +280,24 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       select(EN_VISIT.ID)
         .from(EN_VISIT)
         .where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext()));
+    // the activity days of the customers of the visits' pets, read before they go
+    await this.changedOwners(keys());
     await this.deleteChildrenWhere(EN_VISIT_SERVICE, (t) => t.VISIT_ID, keys());
     await this.deleteChildrenWhere(EN_VISIT_EVENT, (t) => t.VISIT_ID, keys());
     return this.execute(deleteFrom(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext())));
+  }
+
+  // :: The search side: a visit is activity of its pet's customer
+
+  /** Reports the customer of a pet. */
+  private changedOwner(petId: number): Promise<void> {
+    return this.changedOf('customers', select(EN_PET.CUSTOMER_ID).from(EN_PET).where(EN_PET.ID.eq(petId)));
+  }
+
+  /** Reports the customers of the pets of some visits (`visits`: the select of their keys), read before a write. */
+  private changedOwners(visits: Select): Promise<void> {
+    const pets = select(EN_VISIT.PET_ID).from(EN_VISIT).where(EN_VISIT.ID.in(visits));
+    return this.changedOf('customers', select(EN_PET.CUSTOMER_ID).from(EN_PET).where(EN_PET.ID.in(pets)));
   }
 
   // :: The timeline

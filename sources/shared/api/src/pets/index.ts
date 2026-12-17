@@ -8,6 +8,7 @@ export { BreedQuery } from './BreedQuery';
 export { MedicalNoteCreate } from './MedicalNoteCreate';
 export { MedicalNoteQuery } from './MedicalNoteQuery';
 export { PedigreeGet } from './PedigreeGet';
+export { PetFacetsGet } from './PetFacetsGet';
 export { PetCreate } from './PetCreate';
 export { PetDelete } from './PetDelete';
 export { PetGet } from './PetGet';

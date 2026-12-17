@@ -3,7 +3,7 @@
  *
  * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
  */
-import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
+import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetListRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
@@ -49,7 +49,7 @@ const allergiesOf = (t: EnPet): TranslatedColumns => [t.ALLERGIES, t.ALLERGIES_P
 const weightsOf = (p: Pet) => p.weights?.map((w) => [w.date, w.grams]);
 const photosOf = (p: Pet) => p.photos?.map((f) => f.file?.id);
 
-export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, number> implements PetRepository {
+export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, number> implements PetRepository, PetListRepository {
   // prettier-ignore
   static readonly QUERY: JsonQuery<Pet, EnPet> = new JsonQueryBuilder<Pet, EnPet>()
     .setAlias('p')
@@ -95,6 +95,11 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
 
   // :: PetRepository
 
+  /** None: the pet list orders in the service (or over the search index). */
+  orders(_orderBy: string): boolean {
+    return false;
+  }
+
   newProjection(): Pet {
     return PetRepository.newProjection();
   }
@@ -139,6 +144,9 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     if (inserted) {
       await this.insertChildren(EN_PET_WEIGHT, (t) => t.PET_ID, pet.id, pet.weights, setWeight);
       await this.insertChildren(EN_PET_PHOTO, (t) => t.PET_ID, pet.id, pet.photos, setPhoto);
+      this.changed('pets', [pet.id]);
+      // the customer's pet count
+      if (pet.customer?.id != null) this.changed('customers', [pet.customer.id]);
     }
     return inserted;
   }
@@ -152,6 +160,9 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     const step = update(EN_PET).set(EN_PET.ID, id);
     let hasChanges = false;
     if (changed(newBean, oldBean, projection, (p) => p.customer?.id)) {
+      // the pet count and the activity of the customer it leaves (read before) and of the one it joins
+      await this.changedOf('customers', select(EN_PET.CUSTOMER_ID).from(EN_PET).where(EN_PET.ID.eq(id)));
+      if (newBean.customer?.id != null) this.changed('customers', [newBean.customer.id]);
       step.set(EN_PET.CUSTOMER_ID, newBean.customer?.id ?? null);
       hasChanges = true;
     }
@@ -213,6 +224,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
       await this.replaceChildren(EN_PET_PHOTO, (t) => t.PET_ID, id, newBean.photos, setPhoto);
       updated = true;
     }
+    if (updated) this.changed('pets', [id]);
     return updated;
   }
 
@@ -223,6 +235,9 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
       select(EN_PET.ID)
         .from(EN_PET)
         .where(PetRepositoryImpl.conditions(EN_PET, criteria, this.queryContext()));
+    // the keys the search side deletes, and their customers' (the pet count), read before they go
+    await this.changedOf('pets', keys());
+    await this.changedOf('customers', select(EN_PET.CUSTOMER_ID).from(EN_PET).where(EN_PET.ID.in(keys())));
     await this.deleteChildrenWhere(EN_PET_WEIGHT, (t) => t.PET_ID, keys());
     await this.deleteChildrenWhere(EN_PET_PHOTO, (t) => t.PET_ID, keys());
     return this.execute(deleteFrom(EN_PET).where(PetRepositoryImpl.conditions(EN_PET, criteria, this.queryContext())));

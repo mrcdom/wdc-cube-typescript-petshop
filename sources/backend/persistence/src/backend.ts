@@ -8,10 +8,10 @@
  * empty database (or a seed of another version), loads the core's seed. Restoring the demo empties the tables and
  * reloads the seed with today's anchor, in one transaction.
  *
- * With a search side (`search`), the product list reads the index (`PetshopRepo.productList`), and the writes keep it
- * in step: the repositories report the keys they touch (`WrittenKeys`, one per request), indexed after the commit. The
- * index is prepared at the start (created when missing, built when empty) and built again after a seed's load and a
- * demo restore.
+ * With a search side (`search`), the lists of products, customers and pets read the index (`PetshopRepo.productList`,
+ * `customerList`, `petList`), and the writes keep it in step: the repositories report the keys they touch
+ * (`WrittenKeys`, one per request), indexed after the commit. The index is prepared at the start (created when
+ * missing, built when empty) and built again after a seed's load and a demo restore.
  */
 import {
   DEFAULT_CONFIG,
@@ -21,6 +21,8 @@ import {
   type DemoState,
   type FileStore,
   type PetshopBackend,
+  type CustomerListRepository,
+  type PetListRepository,
   type PetshopRepo,
   type ProductListRepository,
   type SearchBackend,
@@ -66,8 +68,8 @@ export interface PersistenceBackendOptions {
   /** Initial demo configuration (the one stored in the database wins). */
   config?: Partial<DemoConfig>;
   /**
-   * The search side (petshop-backend-search): an index beside SQL that answers the product list, kept in step with the
-   * writes. Absent: everything over SQL.
+   * The search side (petshop-backend-search): an index beside SQL that answers the lists of products, customers and
+   * pets, kept in step with the writes. Absent: everything over SQL.
    */
   search?: SearchBackend;
 }
@@ -131,7 +133,11 @@ export class PersistenceBackend implements PetshopBackend {
   #open(context: RepoContext, written: WrittenKeys | undefined): PetshopRepo {
     const executor = this.executor;
     const products = new ProductRepositoryImpl(executor, context, written);
+    const customers = new CustomerRepositoryImpl(executor, context, written);
+    const pets = new PetRepositoryImpl(executor, context, written);
     let productList: ProductListRepository = products;
+    let customerList: CustomerListRepository = customers;
+    let petList: PetListRepository = pets;
     const repo: PetshopRepo = {
       context,
       transactions: this.transactions,
@@ -139,8 +145,14 @@ export class PersistenceBackend implements PetshopBackend {
       units: new UnitRepositoryImpl(executor, context, written),
       species: new SpeciesRepositoryImpl(executor, context, written),
       breeds: new BreedRepositoryImpl(executor, context, written),
-      customers: new CustomerRepositoryImpl(executor, context, written),
-      pets: new PetRepositoryImpl(executor, context, written),
+      customers,
+      get customerList() {
+        return customerList;
+      },
+      pets,
+      get petList() {
+        return petList;
+      },
       vaccines: new VaccineRepositoryImpl(executor, context, written),
       medicalNotes: new MedicalNoteRepositoryImpl(executor, context, written),
       fileRecords: new FileRecordRepositoryImpl(executor, context, written),
@@ -162,7 +174,7 @@ export class PersistenceBackend implements PetshopBackend {
       cashRegisters: new CashRegisterRepositoryImpl(executor, context, written),
       withLocale: (other) => this.#open({ ...context, locale: other }, written),
     };
-    if (this.#search) productList = this.#search.open(repo).productList;
+    if (this.#search) ({ productList, customerList, petList } = this.#search.open(repo));
     return repo;
   }
 

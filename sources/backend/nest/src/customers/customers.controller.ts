@@ -4,7 +4,16 @@
  * `/customers` (subject `customers`; see `customers.module.ts`).
  */
 import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
-import { CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate } from 'petshop-shared-api';
+import {
+  CustomerCreate,
+  CustomerDelete,
+  CustomerFacetsGet,
+  CustomerGet,
+  CustomerHistoryGet,
+  CustomerPetQuery,
+  CustomerQuery,
+  CustomerUpdate,
+} from 'petshop-shared-api';
 import { type ServerSession } from 'petshop-backend-business';
 import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
@@ -14,6 +23,14 @@ export class CustomersController {
   @Action(CustomerQuery)
   async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
     const action = filled(new CustomerQuery(), input);
+    return replyOf(action, await action.run(session));
+  }
+
+  // the fixed paths before `:id`
+  @Get('facets')
+  @Action(CustomerFacetsGet)
+  async facets(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CustomerFacetsGet(), input);
     return replyOf(action, await action.run(session));
   }
 

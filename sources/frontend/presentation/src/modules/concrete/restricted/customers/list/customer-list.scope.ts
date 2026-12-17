@@ -7,7 +7,7 @@ import { I18n, t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
 import type { SortTerm } from '../../../../../domain/index';
 import { CUSTOMER_PAGE_SIZE, CUSTOMER_STATUS_CODES, CUSTOMER_STATUS_LABELS, type CustomerStatus } from '../customers-table';
-import type { CustomerSituation } from 'petshop-shared-api';
+import type { CustomerFacets, CustomerSituation } from 'petshop-shared-api';
 
 /** Query request coming from the grid: order (column codes) and page (from 1). */
 export interface CustomerGridQuery {
@@ -35,6 +35,11 @@ export class CustomerRowScope extends Scope {
   onOpen = Scope.ASYNC_ACTION;
 }
 
+/** A filter's label with its count, when known ("Ativos (1.204)"). */
+function withCount(label: string, count: number | undefined): string {
+  return count === undefined ? label : t('customers.list.withCount', { label, qty: I18n.INSTANCE.number(count) });
+}
+
 /** Customers screen (`/store/customers/list`). */
 @Observable
 export class CustomerListScope extends Scope {
@@ -43,6 +48,8 @@ export class CustomerListScope extends Scope {
   /** The applied search (from the concept, in the address). */
   @observe() search?: string;
   @observe() status?: CustomerStatus;
+  /** The unit filter (from the concept, in the address); `undefined`: every unit. */
+  @observe() unit?: number;
   @observe() page = 1;
   /** Order: column codes (`name`, `since`...). */
   @observe() sort: SortTerm[] = [];
@@ -54,6 +61,10 @@ export class CustomerListScope extends Scope {
   @observe() error?: string;
   /** The profile can register customers. */
   @observe() canCreate = false;
+  /** Each situation's and each unit's customers under the other filters; `undefined` before them, or after a failure. */
+  @observe() facets?: CustomerFacets;
+  /** The units the filter offers (from the last facets). */
+  @observe() units: { id: number; name: string }[] = [];
 
   /** Rows per page. */
   readonly pageSize = CUSTOMER_PAGE_SIZE;
@@ -64,6 +75,8 @@ export class CustomerListScope extends Scope {
   onSearch = Scope.ASYNC_ACTION;
   /** Switches the situation filter (`undefined` = all). */
   onStatus = Scope.ASYNC_ACTION_ONE<CustomerStatus | undefined>();
+  /** Switches the unit filter (`undefined` = every unit). */
+  onUnit = Scope.ASYNC_ACTION_ONE<number | undefined>();
   /** The grid asked for another order or page. */
   onQuery = Scope.ASYNC_ACTION_ONE<CustomerGridQuery>();
   /** Clears search and situation. */
@@ -73,11 +86,23 @@ export class CustomerListScope extends Scope {
   /** Opens the registration of a new customer. */
   onNew = Scope.ASYNC_ACTION;
 
-  /** The choices of the situation filter, with "All" in front. */
+  /** The choices of the situation filter, with "All" in front, each with its customers under the other filters when known. */
   get statusOptions(): { code: CustomerStatus | undefined; label: string }[] {
+    const counts = this.facets?.situations;
+    const all = counts?.reduce((sum, c) => sum + c.count, 0);
     return [
-      { code: undefined, label: t('customers.list.allStatuses') },
-      ...CUSTOMER_STATUS_CODES.map((code) => ({ code, label: CUSTOMER_STATUS_LABELS[code] })),
+      { code: undefined, label: withCount(t('customers.list.allStatuses'), all) },
+      ...CUSTOMER_STATUS_CODES.map((code) => ({ code, label: withCount(CUSTOMER_STATUS_LABELS[code], counts?.find((c) => c.situation === code)?.count) })),
+    ];
+  }
+
+  /** The choices of the unit filter, with "All" in front, each with its customers under the other filters when known. */
+  get unitOptions(): { code: number | undefined; label: string }[] {
+    const counts = this.facets?.units;
+    const all = counts?.reduce((sum, c) => sum + c.count, 0);
+    return [
+      { code: undefined, label: withCount(t('customers.list.allUnits'), all) },
+      ...this.units.map((unit) => ({ code: unit.id, label: withCount(unit.name, counts?.find((c) => c.id === unit.id)?.count) })),
     ];
   }
 
@@ -88,7 +113,7 @@ export class CustomerListScope extends Scope {
 
   /** There is a filter applied. */
   get filtered(): boolean {
-    return !!this.search || !!this.status;
+    return !!this.search || !!this.status || this.unit !== undefined;
   }
 
   /** Summary of the count ("2.398 tutores"). */

@@ -1,15 +1,17 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The search side over Elasticsearch 9. Each index's name carries the version of what it declares (a hash of its
- * mapping and settings: `petshop-products-3f9a1c2e`): an index's mapping cannot change in place, so a release that
- * changes it (a new field, a subfield) finds no index of its version at the boot, creates it and fills it from SQL
- * (`ready`), and the old one is left to be dropped by hand.
+ * The search side over Elasticsearch 9. Each index's name carries the version of what they declare (a hash of every
+ * index's mapping and settings: `petshop-products-3f9a1c2e`, `petshop-customers-3f9a1c2e`): an index's mapping cannot
+ * change in place, so a release that changes one (a new field, a subfield) finds no index of its version at the boot,
+ * creates them and fills them from SQL (`ready`), and the old ones are left to be dropped by hand.
  */
 import { createHash } from 'node:crypto';
 import { Client } from '@elastic/elasticsearch';
 import { elasticExecutor, type EsExecutor } from 'wdc-persistence-elastic';
 import { PetshopSearchBackend } from './petshop_search_backend';
+import { customerDocuments, CUSTOMERS_INDEX_SETTINGS } from './customer/customer_documents';
+import { petDocuments, PETS_INDEX_SETTINGS } from './pet/pet_documents';
 import { PRODUCTS_INDEX_SETTINGS, productDocuments } from './product/product_documents';
 
 /** Options of the search side over Elasticsearch. */
@@ -22,10 +24,19 @@ export interface ElasticSearchOptions {
   readonly indexPrefix?: string;
 }
 
-/** The version of the indexes' declaration: the first 8 hex digits of the hash of their mappings and settings. */
+/**
+ * The version of the indexes' declaration (products, customers, pets): the first 8 hex digits of the hash of their
+ * mappings and settings. One version for all of them: a release that changes one builds them all again.
+ */
 export function indexVersion(): string {
-  // the mapping is read from the declaration, with no search sent: no executor is needed
-  const declared = { products: { mapping: productDocuments(undefined as unknown as EsExecutor).toIndexMapping(), settings: PRODUCTS_INDEX_SETTINGS } };
+  // the mappings are read from the declarations, with no search sent: no executor is needed
+  const none = undefined as unknown as EsExecutor;
+  // prettier-ignore
+  const declared = {
+    products:  { mapping: productDocuments(none).toIndexMapping(),  settings: PRODUCTS_INDEX_SETTINGS },
+    customers: { mapping: customerDocuments(none).toIndexMapping(), settings: CUSTOMERS_INDEX_SETTINGS },
+    pets:      { mapping: petDocuments(none).toIndexMapping(),      settings: PETS_INDEX_SETTINGS },
+  };
   return createHash('sha256').update(JSON.stringify(declared)).digest('hex').slice(0, 8);
 }
 

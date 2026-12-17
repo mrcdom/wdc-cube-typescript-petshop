@@ -216,6 +216,8 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     if (sale.total != null) step.set(EN_SALE.TOTAL, sale.total);
     if (sale.at != null) step.set(EN_SALE.AT, sale.at);
     const inserted = (await this.execute(step)) > 0;
+    // the customer's activity days
+    if (inserted && sale.customer?.id != null) this.changed('customers', [sale.customer.id]);
     if (inserted) {
       await this.insertChildren(EN_SALE_ITEM, (t) => t.SALE_ID, sale.id, sale.items, setItem);
       await this.insertChildren(EN_SALE_PAYMENT, (t) => t.SALE_ID, sale.id, sale.payments, setPayment);
@@ -231,6 +233,12 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     }
     const step = update(EN_SALE).set(EN_SALE.ID, id);
     let hasChanges = false;
+    // the activity days of the sale's customer (read before: it may change) and of the new one
+    const fields: ((s: Sale) => unknown)[] = [(s) => s.customer?.id, (s) => s.status, (s) => s.at];
+    if (fields.some((field) => changed(newBean, oldBean, projection, field))) {
+      await this.changedOf('customers', select(EN_SALE.CUSTOMER_ID).from(EN_SALE).where(EN_SALE.ID.eq(id)));
+      if (newBean.customer?.id != null) this.changed('customers', [newBean.customer.id]);
+    }
     if (changed(newBean, oldBean, projection, (s) => s.unit?.id)) {
       step.set(EN_SALE.UNIT_ID, newBean.unit?.id ?? null);
       hasChanges = true;
@@ -279,6 +287,8 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
       select(EN_SALE.ID)
         .from(EN_SALE)
         .where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext()));
+    // the activity days of the sales' customers, read before they go
+    await this.changedOf('customers', select(EN_SALE.CUSTOMER_ID).from(EN_SALE).where(EN_SALE.ID.in(keys())));
     await this.deleteChildrenWhere(EN_SALE_ITEM, (t) => t.SALE_ID, keys());
     await this.deleteChildrenWhere(EN_SALE_PAYMENT, (t) => t.SALE_ID, keys());
     return this.execute(deleteFrom(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext())));

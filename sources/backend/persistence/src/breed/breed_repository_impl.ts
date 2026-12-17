@@ -110,7 +110,8 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
       this.setTranslated(step, groupOf(EN_BREED), newBean.group, false);
       hasChanges = true;
     }
-    if (changed(newBean, oldBean, projection, (b) => b.name)) {
+    const renamed = changed(newBean, oldBean, projection, (b) => b.name);
+    if (renamed) {
       this.setTranslated(step, nameOf(EN_BREED), newBean.name, false);
       hasChanges = true;
     }
@@ -119,7 +120,10 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
       hasChanges = true;
     }
     if (!hasChanges) return false;
-    return (await this.execute(step.where(EN_BREED.ID.eq(id)))) > 0;
+    const updated = (await this.execute(step.where(EN_BREED.ID.eq(id)))) > 0;
+    // the breed's pets hold its name
+    if (updated && renamed) this.changed('breeds', [id]);
+    return updated;
   }
 
   async delete(criteria: BreedCriteria): Promise<number> {

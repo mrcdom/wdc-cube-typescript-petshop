@@ -97,7 +97,10 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     if (!changed(newBean, oldBean, projection, (s) => s.name)) return false;
     const step = update(EN_SPECIES);
     this.setTranslated(step, nameOf(EN_SPECIES), newBean.name, false);
-    return (await this.execute(step.where(EN_SPECIES.ID.eq(id)))) > 0;
+    const updated = (await this.execute(step.where(EN_SPECIES.ID.eq(id)))) > 0;
+    // the species' pets hold its name
+    if (updated) this.changed('species', [id]);
+    return updated;
   }
 
   async delete(criteria: SpeciesCriteria): Promise<number> {

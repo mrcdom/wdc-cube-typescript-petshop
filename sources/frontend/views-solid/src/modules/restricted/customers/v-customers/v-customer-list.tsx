@@ -12,6 +12,7 @@ import { columns } from './helpers';
 export function CustomerListView(props: ViewProps<CustomerListScope>): Element {
   const s = props.scope;
   const statusOptions = () => s.statusOptions.map((option) => ({ value: option.code ?? '*', label: option.label }));
+  const unitOptions = () => s.unitOptions.map((option) => ({ value: option.code === undefined ? '*' : String(option.code), label: option.label }));
   return (
     <div class="page-fill">
       <PageHeader
@@ -39,6 +40,12 @@ export function CustomerListView(props: ViewProps<CustomerListScope>): Element {
           options={statusOptions()}
           value={s.status ?? '*'}
           onChange={(value) => void s.onStatus((value === '*' ? undefined : value) as CustomerListScope['status'])}
+        />
+        <Select
+          ariaLabel={t('customers.list.unitAria')}
+          options={unitOptions()}
+          value={s.unit === undefined ? '*' : String(s.unit)}
+          onChange={(value) => void s.onUnit(value === '*' ? undefined : Number(value))}
         />
         <Button disabled={!s.filtered} onClick={() => void s.onClearFilters()}>
           {t('customers.list.clearFilters')}

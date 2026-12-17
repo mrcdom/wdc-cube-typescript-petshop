@@ -23,6 +23,7 @@ export const pt = {
     count: '{count, plural, =1 {1 pet} other {{total} pets}}',
     allSpecies: 'Todas as espécies',
     allSizes: 'Todos',
+    withCount: '{label} ({qty})',
     viewAria: 'Modo de exibição',
     cards: 'Cartões',
     grid: 'Grade',
