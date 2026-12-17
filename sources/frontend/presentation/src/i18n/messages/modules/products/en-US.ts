@@ -35,6 +35,13 @@ export const en = {
     empty: 'No products match these filters.',
     pageSize: 'Rows per page',
     perPage: '{count} per page',
+    withCount: '{label} ({qty})',
+    priceBuckets: 'Price ranges',
+    priceUpTo: 'Up to {max}',
+    tagNone: 'No product with the other filters',
+    suggestions: 'Suggestions',
+    suggestionName: 'Name',
+    suggestionSku: 'SKU',
   },
   col: {
     sku: 'SKU',

@@ -8,6 +8,8 @@
  * - The sort keys are plain keywords: they order by code point, as SQL orders them (`COLLATE "C"`).
  * - The search texts are already folded (`Words.fold`); a `fold` subfield (the `wdc_sort` normalizer) is where the
  *   folded pattern (`containingFolded`) looks, on Elasticsearch and on Orama.
+ * - The name (each language's) and the SKU have a `fold` subfield too: where the search box's suggestions
+ *   (`distinctValues` by a text) look, the values still read as they are.
  */
 import { DocElementBuilder, DocMappingBuilder, type DocElement, type DocQuery, type EsExecutor } from 'wdc-persistence-elastic';
 import type { ProductDocument } from './product_document';
@@ -45,7 +47,7 @@ export function productDocuments(executor: EsExecutor): DocQuery<ProductDocument
     .setMaxResultWindow(PRODUCTS_MAX_RESULT_WINDOW)
     .setId('id')
     .addI64       ('id')
-    .addStr       ('sku')
+    .addStr       ('sku',              'sku',               { fold: 'sku.fold' })
     .addStr       ('ean')
     .addStrList   ('tags')
     .addI32       ('price')
@@ -54,9 +56,9 @@ export function productDocuments(executor: EsExecutor): DocQuery<ProductDocument
     .addI64       ('categoryId')
     .addI64       ('supplierId')
     .addStr       ('supplierName')
-    .addStr       ('nameEn',           'name.en')
-    .addStr       ('namePt',           'name.pt')
-    .addStr       ('nameIt',           'name.it')
+    .addStr       ('nameEn',           'name.en',           { fold: 'name.en.fold' })
+    .addStr       ('namePt',           'name.pt',           { fold: 'name.pt.fold' })
+    .addStr       ('nameIt',           'name.it',           { fold: 'name.it.fold' })
     .addStr       ('lineEn',           'line.en')
     .addStr       ('linePt',           'line.pt')
     .addStr       ('lineIt',           'line.it')

@@ -36,7 +36,7 @@ import {
 import { nodeDatabase } from 'petshop-backend-persistence/node';
 import type { SearchBackend } from 'petshop-backend-domain';
 import { oramaSearch, PRODUCTS_INDEX } from 'petshop-backend-search';
-import { elasticSearch } from 'petshop-backend-search/node';
+import { elasticSearch, indexVersion } from 'petshop-backend-search/node';
 import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-persistence-node';
 import { PgConnectionPool } from 'wdc-persistence-node/pg';
@@ -91,7 +91,7 @@ function newSearch(): SearchBackend | undefined {
       const client = (esClient ??= new EsClient({ node: ES_URL }));
       const prefix = `petshop-t-${tag}-${++esCount}-`;
       cleanups.push(async () => {
-        await client.indices.delete({ index: `${prefix}${PRODUCTS_INDEX}`, ignore_unavailable: true });
+        await client.indices.delete({ index: `${prefix}${PRODUCTS_INDEX}-${indexVersion()}`, ignore_unavailable: true });
       });
       return elasticSearch({ client, indexPrefix: prefix });
     }

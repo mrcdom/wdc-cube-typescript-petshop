@@ -5,6 +5,8 @@
 import {
   CategoryQuery,
   InventoryCreate,
+  PRICE_BUCKETS,
+  ProductFacetsGet,
   ProductGet,
   ProductQuery,
   PurchaseOrderCreate,
@@ -21,6 +23,7 @@ import {
 } from 'petshop-shared-api';
 import type { Page, Service } from 'petshop-frontend-presentation/domain';
 import type { CategoryRow, ProductDetail, ProductRow, TagRow } from 'petshop-frontend-presentation/products';
+import type { ProductFacets } from 'petshop-shared-api';
 import type { ServiceCategory } from 'petshop-frontend-presentation/services';
 import type { StockRow } from 'petshop-frontend-presentation/stock';
 import type { OrderRow, SupplierRow } from 'petshop-frontend-presentation/suppliers';
@@ -60,6 +63,23 @@ export const TAGS: TagRow[] = [
   { tag: 'caes', label: 'Cães', count: 3 },
   { tag: 'premium', label: 'Premium', count: 1 },
 ];
+
+/** The facets of the test catalog: each category's own products (2 under "Ração para cães", 1 under "Petiscos"). */
+export const FACETS: ProductFacets = {
+  total: 3,
+  categories: [
+    { id: 2, count: 2 },
+    { id: 3, count: 1 },
+  ],
+  tags: [{ tag: 'caes', count: 3 }],
+  stock: [
+    { status: 'ok', count: 2 },
+    { status: 'low', count: 1 },
+    { status: 'out_of_stock', count: 0 },
+    { status: 'alert', count: 1 },
+  ],
+  prices: PRICE_BUCKETS.map((bucket, i) => ({ ...bucket, count: i === 0 ? 1 : i === 1 ? 2 : 0 })),
+};
 
 export function productRow(id: number, extra: Partial<ProductRow> = {}): ProductRow {
   return {
@@ -113,6 +133,7 @@ export function mockProducts(total = 60) {
     get: mockAction(ProductGet, (action) => ({ product: productDetail(action.id) })),
     categories: mockAction(CategoryQuery, () => ({ categories: CATEGORIES })),
     tags: mockAction(TagQuery, () => ({ tags: TAGS })),
+    facets: mockAction(ProductFacetsGet, () => ({ facets: FACETS })),
     ...(!supplied && {
       suppliers: mockAction(SupplierQuery, () => ({ page: { items: [{ ...supplierRow(7), name: 'Casa Aurora' }], total: 1, page: 0, size: 100 } })),
     }),

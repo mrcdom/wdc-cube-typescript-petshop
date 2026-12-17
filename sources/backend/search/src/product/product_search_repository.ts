@@ -14,8 +14,16 @@
  * - A slice past the last product answers nothing, as SQL does, also where it would end past the index's window (the
  *   list's page past the last: the total first, then the last page).
  */
-import { Product, ProductCriteria, productOrderTerms, type ProductListRepository, type ProductOrderField } from 'petshop-backend-domain';
-import { RowCap, TextCriterion, Words, type Counted } from 'wdc-persistence-domain';
+import {
+  Product,
+  PRODUCT_DISTINCT_FIELDS,
+  ProductCriteria,
+  productOrderTerms,
+  type ProductDistinctField,
+  type ProductListRepository,
+  type ProductOrderField,
+} from 'petshop-backend-domain';
+import { InvalidRequestException, RowCap, TextCriterion, Words, type Counted, type DistinctValues, type DistinctValuesOptions } from 'wdc-persistence-domain';
 import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import { PRODUCTS_MAX_RESULT_WINDOW } from './product_documents';
 import type { ProductEntry } from './product_entry';
@@ -53,6 +61,22 @@ export class ProductSearchRepository implements ProductListRepository {
       limit:   RowCap.queryLimit(offset, limit),
     });
     return { items: RowCap.fetched(limit, [...items]).map((entry) => productOfEntry(entry, projection, criteria?.stockUnitId)), totalItems };
+  }
+
+  /**
+   * The domains of the list's panel and search box: the framework's `distinctValues` over the documents in the
+   * language (`categoryId`, each tag of `tags`, the `name` and the `sku`, those two by a text on their `fold`
+   * subfields), with the answers of `DistinctValuesRule`, as SQL gives them.
+   */
+  async distinctValues(field: string, criteria: ProductCriteria | null | undefined, options: DistinctValuesOptions): Promise<DistinctValues> {
+    if (!PRODUCT_DISTINCT_FIELDS.includes(field as ProductDistinctField)) {
+      throw new InvalidRequestException(`distinct values of products.${field}: only ${PRODUCT_DISTINCT_FIELDS.join(', ')}`);
+    }
+    if (field === 'categoryId' && options.text !== undefined) {
+      throw new InvalidRequestException('distinct values of products.categoryId by a text need a text field');
+    }
+    const { values, more } = await this.entries.distinctValues(field as ProductDistinctField, this.#where(criteria), options);
+    return { values: values.map(({ value, count }) => ({ value, count })), more };
   }
 
   /** Whether the slice ends past the index's window (the engine refuses it). */

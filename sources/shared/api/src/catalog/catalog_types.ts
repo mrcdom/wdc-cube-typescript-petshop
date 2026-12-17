@@ -81,6 +81,56 @@ export type StockFilter = StockStatus | 'alert';
 /** The product list's sortable fields. */
 export const PRODUCT_SORT_FIELDS = ['id', 'sku', 'name', 'categoryName', 'price', 'cost', 'stock', 'supplierName', 'active'] as const;
 
+/** A price range of the product list's panel, in cents, both ends included. */
+export interface PriceBucket {
+  min: number;
+  max: number;
+}
+
+/**
+ * The price ranges the product list's panel counts and offers as quick picks, in cents: disjoint, both ends included,
+ * within the list's price filter (up to R$ 600).
+ */
+export const PRICE_BUCKETS: readonly PriceBucket[] = [
+  { min: 0, max: 1999 },
+  { min: 2000, max: 4999 },
+  { min: 5000, max: 9999 },
+  { min: 10000, max: 19999 },
+  { min: 20000, max: 60000 },
+];
+
+/**
+ * The facets of the product list (`GET /products/facets`): how many products each choice of the panel gives, each
+ * facet counted over the products the **other** filters select (its own filter left out).
+ */
+export interface ProductFacets {
+  /** The products every filter selects (the list's total). */
+  total: number;
+  /** Each category's own products (not its descendants'); a category with none is absent. */
+  categories: { id: number; count: number }[];
+  /** Each tag's products; a tag with none is absent. */
+  tags: { tag: string; count: number }[];
+  /** Each stock filter (`ok`, `low`, `out_of_stock` and `alert`), of the unit's stock or of every unit's. */
+  stock: { status: StockFilter; count: number }[];
+  /** Each of the {@link PRICE_BUCKETS}, in its order. */
+  prices: (PriceBucket & { count: number })[];
+}
+
+/** What a suggestion of the product search box completes: a product's name (in the language) or a SKU. */
+export type ProductSuggestionKind = 'name' | 'sku';
+
+/** A suggestion of the product search box (`GET /products/suggest`). */
+export interface ProductSuggestion {
+  kind: ProductSuggestionKind;
+  /** The name or the SKU, as it reads. */
+  value: string;
+  /** The products that hold it (under the filters). */
+  count: number;
+}
+
+/** How many suggestions the search box gets at most. */
+export const PRODUCT_SUGGESTIONS_MAX = 8;
+
 /** Category with the product count (its own and its descendants'). */
 export interface CategoryRow extends Category {
   productCount: number;

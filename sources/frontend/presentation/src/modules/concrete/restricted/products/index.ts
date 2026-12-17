@@ -4,7 +4,7 @@
  * Public surface of the `products` area (package subpath).
  */
 export * from './catalog-format';
-export { productQuery, type ProductFilters } from './products.query';
+export { productFacetsQuery, productQuery, productSuggestQuery, type ProductFilters } from './products.query';
 export { ProductsKeys } from './products.key';
 export { NO_FILTERS, ProductsPresenter, type ProductsWhere } from './products.presenter';
 export { ProductsScope } from './products.scope';
@@ -28,6 +28,23 @@ export { parseGraphView, parsePositions } from './categories/category-preference
 export { categoryOptions, draftOf, emptyForm, formChanged, formOf, levelRows, supplierOptions, type FormValues } from './detail/product-detail-form';
 export { ProductListKeys } from './list/product-list.key';
 export { ProductListPresenter } from './list/product-list.presenter';
+export {
+  bucketRange,
+  categoryOptionsOf,
+  countsWithDescendants,
+  priceBucketOptions,
+  tagOptionsOf,
+  type CategoryCount,
+  type PriceBucketOption,
+} from './list/product-facets';
+export {
+  ProductSearchBoxPresenter,
+  SUGGEST_DELAY_MS,
+  SUGGEST_MIN_LENGTH,
+  type ProductSearchBoxHandlers,
+  type SuggestFilters,
+} from './list/search-box/product-search-box.presenter';
+export { ProductSearchBoxScope, suggestionOptions, type SuggestionOption } from './list/search-box/product-search-box.scope';
 export { ProductListScope, type ActiveFilter, type CategoryOption, type TagOption } from './list/product-list.scope';
 export { ProductImportKeys } from './list/import/product-import.key';
 export { IMPORT_POLL_MS, importTemplateCsv, ProductImportPresenter } from './list/import/product-import.presenter';

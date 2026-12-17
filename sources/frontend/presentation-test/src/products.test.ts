@@ -61,20 +61,20 @@ describe('product list', () => {
     mockProducts();
     const h = await start('/store/products/list?pra=racao');
     const list = listOf(h);
-    list.onSyncSearch('osso');
+    list.searchBox!.onSyncText('osso');
     await list.onImport();
     await h.settle();
     expect(h.scope.dialog).toBeInstanceOf(ProductImportScope);
-    expect(list.searchText).toBe('osso');
+    expect(list.searchBox!.text).toBe('osso');
     await (h.scope.dialog as ProductImportScope).onClose();
     await h.settle();
     expect(listOf(h)).toBe(list);
-    expect(list.searchText).toBe('osso');
+    expect(list.searchBox!.text).toBe('osso');
     expect(h.history.token).toBe('/store/products/list?pra=racao');
     // applying and removing the search rewrite the field
     await list.onRemoveFilter('search');
     await h.settle();
-    expect(list.searchText).toBe('');
+    expect(list.searchBox!.text).toBe('');
     h.release();
   });
 
@@ -118,8 +118,8 @@ describe('product list', () => {
     await list.onToggleTag('caes');
     await list.onPriceRange({ min: 20, max: 600 });
     await list.onStockFilter('out_of_stock');
-    list.onSyncSearch('  osso ');
-    await list.onSearch();
+    list.searchBox!.onSyncText('  osso ');
+    await list.searchBox!.onSearch();
     await h.settle();
     expect(h.history.token).toBe('/store/products/list?pra=osso&prb=3&prc=caes&prd=20..600&pre=out_of_stock');
     expect(list.tags.find((t) => t.tag === 'caes')!.selected).toBe(true);

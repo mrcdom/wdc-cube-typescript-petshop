@@ -8,7 +8,7 @@
  * supplier's sort keys) is joined on demand (`JsonJoin`): read once per query, not once per product.
  */
 import { Product, ProductCriteria, ProductRepository, productOrderTerms } from 'petshop-backend-domain';
-import { InvalidRequestException, Repository, Words, type Counted } from 'wdc-persistence-domain';
+import { InvalidRequestException, Repository, Words, type Counted, type DistinctValues, type DistinctValuesOptions } from 'wdc-persistence-domain';
 import {
   and,
   condition,
@@ -40,6 +40,7 @@ import { StockLevelRepositoryImpl } from '../stock_level/stock_level_repository_
 import { SupplierRepositoryImpl } from '../supplier/supplier_repository_impl';
 import { EN_PRODUCT, SQ_PRODUCT, type EnProduct } from './en_product';
 import { stockMinimum, stockQuantity, stockStatus } from './product_stock_sql';
+import { productDistinctValues } from './product_distinct_values';
 
 const changed = Repository.changed;
 const { translated, translatedOf, setCollated } = SqlRepositoryBase;
@@ -181,6 +182,11 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
       undefined,
       { stockUnitId: criteria?.stockUnitId },
     );
+  }
+
+  /** The domains of the list's panel and search box (`ProductListRepository`): `product_distinct_values.ts`. */
+  distinctValues(field: string, criteria: ProductCriteria | null | undefined, options: DistinctValuesOptions): Promise<DistinctValues> {
+    return productDistinctValues(field, criteria, options, { ...this.options(undefined, { stockUnitId: criteria?.stockUnitId }), executor: this.executor });
   }
 
   async insert(product: Product): Promise<boolean> {

@@ -8,11 +8,12 @@
  * last becomes the last: read again, only in that case.
  */
 import { PAGE_SIZES, ProductQuery } from 'petshop-shared-api';
-import { ProductCriteria, productOrderBy } from 'petshop-backend-domain';
+import { productOrderBy } from 'petshop-backend-domain';
 import { ApiImpl } from '../../rest/api-impl';
 import type { ServerSession } from '../../rest/server-session';
-import { descendantsIn, memo, pathIn, productRowOf, productRowProjection, readCategoryTree } from '../shared-data';
+import { memo, pathIn, productRowOf, productRowProjection, readCategoryTree } from '../shared-data';
 import { assertUnit, pageWithin } from '../../rest/params';
+import { productListCriteria } from './product_list_criteria';
 
 export class ProductQueryImpl extends ApiImpl<ProductQuery> {
   constructor() {
@@ -24,12 +25,6 @@ export class ProductQueryImpl extends ApiImpl<ProductQuery> {
     const d = caller.repo;
     const unitId = action.unit;
     if (unitId !== undefined) await assertUnit(caller, unitId);
-    const categoryId = action.category;
-    const tags = action.tags;
-    const range = action.price;
-    const stock = action.stock;
-    const active = action.active;
-    const supplierId = action.supplier;
     const terms = action.sort;
     const size = action.size ?? PAGE_SIZES[0];
     const requested = action.page ?? 0;
@@ -37,16 +32,7 @@ export class ProductQueryImpl extends ApiImpl<ProductQuery> {
     const tree = await memo(d, 'categories:tree', () => readCategoryTree(d));
 
     // prettier-ignore
-    const criteria = new ProductCriteria()
-      .categoryId().in(categoryId === undefined ? undefined : descendantsIn(tree, categoryId))
-      .tags().all([...tags])
-      .price().between(range?.min, range?.max)
-      .stockStatus().eq(stock === 'alert' ? undefined : stock)
-      .alert().eq(stock === 'alert' ? true : undefined)
-      .active().eq(active)
-      .supplierId().eq(supplierId)
-      .search().words(action.search)
-      .stockOf(unitId)
+    const criteria = productListCriteria(action, tree)
       .withOrderBy(productOrderBy(terms.length ? terms : [{ field: 'name', desc: false }]))
       .withProjection(productRowProjection());
 

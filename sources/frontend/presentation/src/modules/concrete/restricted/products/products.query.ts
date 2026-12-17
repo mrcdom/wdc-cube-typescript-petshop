@@ -2,9 +2,10 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The product list query as the presentation keeps it (filters, page, order) and the action that takes it to the
- * server (`ProductQuery`). Used by the list, the product picker and whoever else lists products.
+ * server (`ProductQuery`), its facets (`ProductFacetsGet`) and the search box's suggestions (`ProductSuggest`). Used
+ * by the list, the product picker and whoever else lists products.
  */
-import { ProductQuery, type PageSize } from 'petshop-shared-api';
+import { ProductFacetsGet, ProductQuery, ProductSuggest, type PageSize } from 'petshop-shared-api';
 import type { NumberRange, SortTerm } from '../../../../domain/index';
 import type { StockFilter } from './catalog-format';
 
@@ -29,6 +30,38 @@ export interface ProductFilters {
   supplierId?: number | undefined;
 }
 
+/** The price range in cents, as the actions carry it. */
+function centsOf(price: NumberRange | undefined): { min: number; max: number } | undefined {
+  return price && { min: Math.round(price.min * 100), max: Math.round(price.max * 100) };
+}
+
+/** The `GET /products/facets` action for the filters (no order, no page). */
+export function productFacetsQuery(filters: Omit<ProductFilters, 'page' | 'size' | 'sort'>): ProductFacetsGet {
+  return new ProductFacetsGet({
+    search: filters.search,
+    category: filters.category,
+    tags: filters.tags ?? [],
+    stock: filters.stock,
+    active: filters.active,
+    unit: filters.unitId,
+    supplier: filters.supplierId,
+    price: centsOf(filters.price),
+  });
+}
+
+/** The `GET /products/suggest` action: the text typed, over the list's other filters. */
+export function productSuggestQuery(text: string, filters: Omit<ProductFilters, 'page' | 'size' | 'sort' | 'search' | 'active'>): ProductSuggest {
+  return new ProductSuggest({
+    search: text,
+    category: filters.category,
+    tags: filters.tags ?? [],
+    stock: filters.stock,
+    unit: filters.unitId,
+    supplier: filters.supplierId,
+    price: centsOf(filters.price),
+  });
+}
+
 /** The `GET /products` action for the given filters (the price range goes in cents). */
 export function productQuery(filters: ProductFilters): ProductQuery {
   const { price } = filters;
@@ -43,6 +76,6 @@ export function productQuery(filters: ProductFilters): ProductQuery {
     sort: filters.sort ?? [],
     unit: filters.unitId,
     supplier: filters.supplierId,
-    price: price && { min: Math.round(price.min * 100), max: Math.round(price.max * 100) },
+    price: centsOf(price),
   });
 }

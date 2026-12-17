@@ -1,9 +1,18 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import type { Counted } from 'wdc-persistence-domain';
+import type { Counted, DistinctValues, DistinctValuesOptions, DistinctValuesRepository } from 'wdc-persistence-domain';
 import type { Product } from './product';
 import type { ProductCriteria } from './product_criteria';
+
+/**
+ * The fields of the products' domains (`ProductListRepository.distinctValues`): the category's id, each tag of the
+ * list, the name (in the request's language) and the SKU — those by a text too.
+ */
+export const PRODUCT_DISTINCT_FIELDS = ['categoryId', 'tags', 'name', 'sku'] as const;
+
+/** A field of the products' domains. */
+export type ProductDistinctField = (typeof PRODUCT_DISTINCT_FIELDS)[number];
 
 /**
  * The products as the list reads them (`PetshopRepo.productList`): the reads of `ProductRepository` the list and the
@@ -13,10 +22,16 @@ import type { ProductCriteria } from './product_criteria';
  *
  * The projection holds the row's fields: the record's (`id`, `sku`, `ean`, `name`, `line`, `category.id`, `tags`,
  * `price`, `cost`, `supplier.id`, `active`), the supplier's name and the derived `stock` and `minimum`.
+ *
+ * The domains of the list's panel and search box (`distinctValues`): the values of a {@link PRODUCT_DISTINCT_FIELDS}
+ * field with their counts — a product counted once per value it holds (a tag of its list) — in the order and by the
+ * rules of `DistinctValuesRule`, every backend the same; another field is refused (`InvalidRequestException`).
  */
-export interface ProductListRepository {
+export interface ProductListRepository extends DistinctValuesRepository<ProductCriteria> {
   count(criteria: ProductCriteria): Promise<number>;
   fetch(criteria: ProductCriteria, offset?: number, limit?: number): Promise<Product[]>;
   /** The slice and the total of the criteria in one read. */
   fetchAndCount(criteria: ProductCriteria, offset?: number, limit?: number): Promise<Counted<Product>>;
+  /** The values of a {@link ProductDistinctField} under the criteria, with their counts. */
+  distinctValues(field: string, criteria: ProductCriteria | null | undefined, options: DistinctValuesOptions): Promise<DistinctValues>;
 }

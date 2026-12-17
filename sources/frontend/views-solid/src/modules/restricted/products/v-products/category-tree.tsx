@@ -74,7 +74,9 @@ export function CategoryTree(props: {
         </div>
         <Show when={branch() && isOpen(c().id)}>
           <ul role="group">
-            <For each={nodeProps.node.children}>{(child) => <Node node={child} depth={nodeProps.depth + 1} />}</For>
+            <For each={nodeProps.node.children} keyed={(child: TreeNode) => child.category.id}>
+              {(child) => <Node node={child()} depth={nodeProps.depth + 1} />}
+            </For>
           </ul>
         </Show>
       </li>
@@ -87,7 +89,10 @@ export function CategoryTree(props: {
         <span class="tree-count">{I18n.INSTANCE.number(tree().reduce((sum, node) => sum + node.category.count, 0))}</span>
       </button>
       <ul role="tree" aria-label={t('products.list.categories')}>
-        <For each={tree()}>{(node) => <Node node={node} depth={0} />}</For>
+        {/* by id: the counts change with the filters, the nodes stay */}
+        <For each={tree()} keyed={(node: TreeNode) => node.category.id}>
+          {(node) => <Node node={node()} depth={0} />}
+        </For>
       </ul>
     </div>
   );

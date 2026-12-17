@@ -128,7 +128,7 @@ async function expectInStep(backend: PersistenceBackend, what: string, touched: 
       ...words.map((q): [string, () => ProductCriteria] => [`search ${q}`, () => new ProductCriteria().search().words(q).withOrderBy('name:asc')]),
     ];
     for (const [name, criteria] of pages) {
-      const over = (list: PetshopRepo['productList']) => list.fetchAndCount(criteria().withProjection(ROW()), 0, 50);
+      const over = (list: Pick<PetshopRepo['productList'], 'fetchAndCount'>) => list.fetchAndCount(criteria().withProjection(ROW()), 0, 50);
       expect(plain(await over(repo.productList)), `${what}: ${name}, ${locale}`).toEqual(plain(await over(repo.products)));
     }
   }

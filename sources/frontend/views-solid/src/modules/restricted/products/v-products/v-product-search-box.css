@@ -1,0 +1,52 @@
+/* Copyright (c) WeDoCode. MIT License (see LICENSE). */
+
+/* the search box and its suggestions */
+.product-search-box {
+  position: relative;
+}
+.product-search-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(560px, 90vw);
+  max-height: 340px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+.product-search-list[hidden] {
+  display: none;
+}
+.product-search-option {
+  gap: 16px;
+}
+.product-search-active {
+  background: var(--brand-50);
+}
+.product-search-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.product-search-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.82em;
+  color: var(--ink-mute);
+}
+.product-search-kind {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.product-search-count {
+  font-variant-numeric: tabular-nums;
+}

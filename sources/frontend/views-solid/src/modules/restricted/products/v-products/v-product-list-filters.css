@@ -26,6 +26,27 @@
 .tag-on:hover {
   background: var(--brand-800);
 }
+.tag-count {
+  margin-left: 3px;
+  font-size: 0.72em;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.tag-on .tag-count {
+  color: inherit;
+  opacity: 0.8;
+}
+/* no product under the other filters: greyed out (still removable when chosen) */
+.tag-empty {
+  color: var(--ink-mute);
+  opacity: 0.55;
+}
+.tag:disabled {
+  cursor: default;
+}
+.tag:disabled:hover {
+  background: none;
+}
 
 /* advanced filters and chips */
 .advanced {
@@ -54,6 +75,46 @@
 }
 .advanced-price {
   width: 320px;
+}
+.price-buckets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.price-bucket {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+.price-bucket:hover:not(:disabled) {
+  background: var(--brand-50);
+}
+.price-bucket-on,
+.price-bucket-on:hover:not(:disabled) {
+  border-color: var(--brand-700);
+  background: var(--brand-700);
+  color: #fff;
+}
+.price-bucket:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.price-bucket-count {
+  font-size: 0.85em;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.price-bucket-on .price-bucket-count {
+  color: inherit;
+  opacity: 0.85;
 }
 .chips {
   display: flex;

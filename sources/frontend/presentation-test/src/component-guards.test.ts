@@ -6,6 +6,7 @@
  * application's `unexpected` (the visual handling of any action), without escaping to the view.
  */
 import { CustomerQuery, DashboardGet, ServiceQuery } from 'petshop-shared-api';
+import { ProductListPresenter, type ProductListScope } from 'petshop-frontend-presentation/products';
 import { DashboardPresenter, type DashboardScope } from 'petshop-frontend-presentation/dashboard';
 import { PosPresenter, type PosScope } from 'petshop-frontend-presentation/pos';
 import { StockMovementPresenter, type StockMovementScope } from 'petshop-frontend-presentation/stock';
@@ -68,6 +69,20 @@ describe("guard of the owner's functions in components", () => {
     const owner = failOwner(StockMovementPresenter.prototype, 'onPickProduct', boom);
     await expectReported(h, () => picker.onPick(1), boom);
     expect(owner).toHaveBeenCalledWith(1);
+    h.release();
+  });
+
+  it('search box (product list): the failure of onApply is reported', async () => {
+    mockProducts();
+    const h = await startPetshop('/store/products/list', { session: sessionOf('manager') });
+    const box = (screenOf(h) as ProductListScope).searchBox!;
+    const boom = new Error('owner failure (search)');
+    const owner = vi.spyOn(ProductListPresenter.prototype as unknown as Record<string, () => void>, 'go').mockImplementation(() => {
+      throw boom;
+    });
+    box.onSyncText('pc-0001');
+    await expectReported(h, () => box.onSearch(), boom);
+    expect(owner).toHaveBeenCalledWith({ search: 'pc-0001' });
     h.release();
   });
 });

@@ -6,19 +6,8 @@ import { For, Show, type Element } from 'solid-js';
 import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import type { ViewProps } from 'wdc-cube-solid';
 import { ProductListScope, type ProductGridRow } from 'petshop-frontend-presentation/products';
-import {
-  Badge,
-  Button,
-  DataGrid,
-  Icon,
-  PageHeader,
-  Pagination,
-  RangeSlider,
-  Select,
-  TextField,
-  type GridColumn,
-  type GridSort,
-} from '../../../../components/ui';
+import { Badge, Button, DataGrid, Icon, PageHeader, Pagination, RangeSlider, Select, type GridColumn, type GridSort } from '../../../../components/ui';
+import { Slot } from '../../../../components/slot';
 import { CategoryTree } from './category-tree';
 
 /** Product list. */
@@ -81,13 +70,19 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
               {(tag) => (
                 <button
                   type="button"
-                  class={['tag', tag().selected && 'tag-on']}
+                  class={['tag', tag().selected && 'tag-on', tag().empty && 'tag-empty']}
                   aria-pressed={tag().selected ? 'true' : 'false'}
+                  // a tag with no product under the other filters: only removable, when chosen
+                  disabled={tag().empty && !tag().selected}
                   style={{ 'font-size': `${0.8 + (tag().count / maxTag()) * 0.55}em` }}
-                  title={t('products.tagCount', { count: tag().count, qty: I18n.INSTANCE.number(tag().count) })}
+                  title={tag().empty ? t('products.list.tagNone') : t('products.count', { count: tag().count, qty: I18n.INSTANCE.number(tag().count) })}
+                  aria-label={t('products.list.withCount', { label: `#${tag().label}`, qty: I18n.INSTANCE.number(tag().count) })}
                   onClick={() => void s.onToggleTag(tag().tag)}
                 >
                   #{tag().label}
+                  <span class="tag-count" aria-hidden="true">
+                    {I18n.INSTANCE.number(tag().count)}
+                  </span>
                 </button>
               )}
             </For>
@@ -112,16 +107,7 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
           }
         />
         <div class="toolbar">
-          <TextField
-            class="toolbar-search"
-            type="search"
-            label={t('products.list.search')}
-            placeholder={t('products.list.searchPlaceholder')}
-            value={s.searchText}
-            onInput={s.onSyncSearch}
-            onEnter={() => void s.onSearch()}
-          />
-          <Button onClick={() => void s.onSearch()}>{t('products.list.search')}</Button>
+          <Slot scope={s.searchBox} />
         </div>
         <Collapsible class="advanced" defaultOpen={s.hasAdvancedFilters}>
           <Collapsible.Trigger class="advanced-trigger">
@@ -139,6 +125,31 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
               valueLabel={s.priceShownLabel}
               onCommit={(range) => void s.onPriceRange(range)}
             />
+            <div class="price-buckets" role="group" aria-label={t('products.list.priceBuckets')}>
+              <For each={s.priceBuckets} keyed={(bucket: (typeof s.priceBuckets)[number]) => bucket.index}>
+                {(bucket) => (
+                  <button
+                    type="button"
+                    class={['price-bucket', bucket().selected && 'price-bucket-on']}
+                    aria-pressed={bucket().selected ? 'true' : 'false'}
+                    aria-label={
+                      bucket().count === undefined
+                        ? bucket().label
+                        : t('products.list.withCount', { label: bucket().label, qty: I18n.INSTANCE.number(bucket().count!) })
+                    }
+                    disabled={bucket().count === 0 && !bucket().selected}
+                    onClick={() => void s.onPriceBucket(bucket().index)}
+                  >
+                    <span>{bucket().label}</span>
+                    <Show when={bucket().count !== undefined}>
+                      <span class="price-bucket-count" aria-hidden="true">
+                        {I18n.INSTANCE.number(bucket().count ?? 0)}
+                      </span>
+                    </Show>
+                  </button>
+                )}
+              </For>
+            </div>
             <Select
               label={t('products.list.stock')}
               options={s.stockLabels.map((label, index) => ({ value: String(index), label }))}

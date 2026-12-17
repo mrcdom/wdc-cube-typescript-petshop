@@ -133,6 +133,64 @@ compose --profile search` adds Elasticsearch 9.5.7.
   `test/search/index-follows-writes.test.ts` compares the list over the index with the list over SQL after each kind of
   write (also a product renamed in Italian, a product deleted and a level edited).
 
+## Phase 2 in detail: the catalog's panel
+
+The product list already offers a category tree and a tag cloud with counts, but the counts are fixed (every
+product). The panel becomes faceted: each count is of the products the **other** filters select, so it reads "how many
+I get if I add this one". And the search box suggests.
+
+**Contract (`petshop-shared-api`, catalog):**
+
+- `ProductFacetsGet` — `GET /products/facets`, the same filter fields as `ProductQuery` (unit, category, tags, price,
+  stock, active, supplier, q), no order or page. Answers `{ total, categories: { id, count }[], tags: { tag, count }[],
+stock: { status, count }[], prices: { min, max, count }[] }`. Each facet leaves its own filter out
+  (`Criteria.without`); `categories` holds each category's own products (the presentation sums the descendants for the
+  tree); `stock` the statuses of the unit's stock (or every unit's) plus `alert`; `prices` the buckets of a fixed list
+  in the contract (`PRICE_BUCKETS`, in cents).
+- `ProductSuggest` — `GET /products/suggest?q=…&unit=…`: up to 8 suggestions `{ kind: 'name' | 'sku', value, count }`
+  for the search box: names (in the request's language) and SKUs that start with the text, then those that have it
+  (the domain's `distinctValues` with `text`), over the active products of the unit's other filters.
+
+**Domain and repositories:** `ProductListRepository` gains `distinctValues` (the domain's `DistinctValuesRepository`)
+over `categoryId`, `tags`, `name` and `sku`, and keeps `count`. The search repository answers them with the
+framework's `distinctValues` (Orama and Elasticsearch); the SQL repository with the framework's SQL `distinctValues`,
+and the tags (a JSON list in SQL) by a statement of its own over `jsonb_array_elements_text`. The stock statuses and
+the price buckets are counts (one per status, one per bucket), which every engine answers — Orama has no aggregates
+and no distinct values inside a nested list.
+
+**Presentation and views:** the list loads the facets beside the page (one more request, in parallel, the newest
+winning); the tree shows each category's count with its descendants, the tag cloud the tag counts (a tag with none
+greyed out, still removable when selected), the stock choice its counts, the price filter its buckets as quick picks
+with counts; the search box offers the suggestions as the person types (debounced, the newest winning; Enter or a
+click applies). Messages in the three catalogs. Presentation tests over the in-process API.
+
+**Tests:** the facets and the suggestions against an oracle computed over every row (the route test's pattern), on
+SQL, PGlite + Orama and PostgreSQL + Elasticsearch: each facet without its own filter, in each language.
+
+### Phase 2 as built: what changed from the above
+
+- **`PRICE_BUCKETS`** are disjoint, both ends included, in cents (up to R$ 19,99; 20–49,99; 50–99,99; 100–199,99;
+  200–600), within the list's price filter; a quick pick sets the price filter to the bucket.
+- **`ProductSuggest`** takes the list's other filters (unit, category, tags, price, stock, supplier) besides `q`, and
+  always reads the active products. The names and the SKUs are merged by rank (starts with the text, then has it), the
+  names first within a rank.
+- **`ProductListRepository.distinctValues`** answers `PRODUCT_DISTINCT_FIELDS` (`categoryId`, `tags`, `name`, `sku`)
+  and refuses any other. On SQL, `name` and `sku` go through the framework's `distinctValues`. `categoryId` goes
+  through `aggregate`, because the mapping reads the category as a relation. `tags` has a statement of its own
+  (`product_distinct_values.ts`). On the index, the name (each language's) and the SKU gained a `fold` subfield: an
+  index built before needs a rebuild.
+- **The facets** run as twelve reads side by side: the total, two domains, four stock counts and five bucket counts.
+  Categories and tags leave their own filter out with `Criteria.without`. The stock and the price facets build the
+  criteria again with the facet's value in its place.
+- **Presentation:** the list asks for the facets only when the filters or the unit change, not the page, the size or
+  the order. A failure drops the counts, and the panel falls back to the catalog's counts; the grid is untouched. The
+  search box is a dedicated child (`ProductSearchBoxPresenter`). It asks for suggestions 250 ms after the last key
+  (2 characters at least), and each key, an applied search or Escape silences the older answers. The highlighted
+  option is view state.
+- **The Elasticsearch index carries its version** (`petshop-products-<hash of its mapping and settings>`): this
+  phase's `fold` subfields change the mapping, which cannot change in place, so a server boots onto a new index,
+  created and filled from SQL; the old one is dropped by hand.
+
 ## Limits and open points
 
 - **Orama has no aggregates** (`aggregate` is refused by name). In the browser, phase 4 answers over SQL (PGlite) —

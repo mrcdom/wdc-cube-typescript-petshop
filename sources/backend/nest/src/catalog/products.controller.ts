@@ -4,7 +4,7 @@
  * `/products` (subject `catalog`; see `catalog.module.ts`).
  */
 import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
-import { ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate } from 'petshop-shared-api';
+import { ProductCreate, ProductDelete, ProductFacetsGet, ProductGet, ProductImport, ProductQuery, ProductSuggest, ProductUpdate } from 'petshop-shared-api';
 import { type ServerSession } from 'petshop-backend-business';
 import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
@@ -14,6 +14,21 @@ export class ProductsController {
   @Action(ProductQuery)
   async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
     const action = filled(new ProductQuery(), input);
+    return replyOf(action, await action.run(session));
+  }
+
+  // the fixed paths before `:id`
+  @Get('facets')
+  @Action(ProductFacetsGet)
+  async facets(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductFacetsGet(), input);
+    return replyOf(action, await action.run(session));
+  }
+
+  @Get('suggest')
+  @Action(ProductSuggest)
+  async suggest(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductSuggest(), input);
     return replyOf(action, await action.run(session));
   }
 

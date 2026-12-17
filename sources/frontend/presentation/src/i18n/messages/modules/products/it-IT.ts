@@ -35,6 +35,13 @@ export const it = {
     empty: 'Nessun prodotto con questi filtri.',
     pageSize: 'Righe per pagina',
     perPage: '{count} per pagina',
+    withCount: '{label} ({qty})',
+    priceBuckets: 'Fasce di prezzo',
+    priceUpTo: 'Fino a {max}',
+    tagNone: 'Nessun prodotto con gli altri filtri',
+    suggestions: 'Suggerimenti',
+    suggestionName: 'Nome',
+    suggestionSku: 'SKU',
   },
   col: {
     sku: 'SKU',

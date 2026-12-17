@@ -2,7 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope of `/store/products/list`: filters (category tree, tags, price range, stock,
- * search) and the server's product grid, in controlled mode (the query belongs to the presenter).
+ * search) and the server's product grid, in controlled mode (the query belongs to the presenter); the panel's counts
+ * (the facets: each choice's products under the other filters) and the search box's suggestions.
  */
 import { t } from '../../../../../i18n/i18n';
 import { Observable, observe, Scope } from 'wdc-cube';
@@ -18,13 +19,16 @@ import {
   type StockFilter,
 } from '../catalog-format';
 import type { ProductGridRow } from '../products-table';
+import { PRICE_BUCKETS, type ProductFacets } from 'petshop-shared-api';
+import { priceBucketOptions, type PriceBucketOption } from './product-facets';
+import type { ProductSearchBoxScope } from './search-box/product-search-box.scope';
 
 /** A category in the filter tree. */
 export interface CategoryOption {
   id: number;
   parentId: number | null;
   name: string;
-  /** Products of the category and its descendants. */
+  /** Products of the category and its descendants (under the other filters, once the facets arrived). */
   count: number;
 }
 
@@ -32,9 +36,12 @@ export interface CategoryOption {
 export interface TagOption {
   tag: string;
   label: string;
+  /** Products with the tag (under the other filters, once the facets arrived). */
   count: number;
   /** Is in the filter. */
   selected: boolean;
+  /** No product with the tag under the other filters: greyed out, and only removable (when selected). */
+  empty: boolean;
 }
 
 /** A filter in use (the "chip" removed with a click). */
@@ -58,8 +65,8 @@ export class ProductListScope extends Scope {
   /** The grid query (order and page), from the address. */
   @observe() query: GridQuery = gridQueryOf(1, 25, []);
 
-  /** Text typed in the search (mirror of the typing). */
-  @observe() searchText = '';
+  /** The search box (its own presenter: the text typed, the suggestions). */
+  @observe() searchBox?: ProductSearchBoxScope;
   /** Applied search (from the address). */
   @observe() search?: string;
   /** Chosen category (from the address). */
@@ -76,20 +83,21 @@ export class ProductListScope extends Scope {
   @observe() stock?: StockFilter;
   /** Name of the unit whose stock the grid shows. */
   @observe() unitName = '';
+  /** The counts of the panel for the filters in use (the newest that arrived); `undefined` before the first. */
+  @observe() facets?: ProductFacets;
 
   /** The stock filters, in the choice's order. */
   readonly stockChoices = STOCK_FILTERS;
   /** Limits of the price range. */
   readonly priceBounds = PRICE_BOUNDS;
 
-  onSyncSearch = Scope.SYNC_ACTION_STRING;
-  /** Aplica a busca digitada. */
-  onSearch = Scope.ASYNC_ACTION;
   onSelectCategory = Scope.ASYNC_ACTION_ONE<number | undefined>();
   onToggleTag = Scope.ASYNC_ACTION_STRING;
   /** Price range; the full range (or `undefined`) removes the filter. */
   onPriceRange = Scope.ASYNC_ACTION_ONE<NumberRange | undefined>();
   onStockFilter = Scope.ASYNC_ACTION_ONE<StockFilter | undefined>();
+  /** A price bucket as the price filter (`PriceBucketOption.index`); the chosen one again removes it. */
+  onPriceBucket = Scope.ASYNC_ACTION_NUMBER;
   /** Removes a filter in use (`ActiveFilter.id`). */
   onRemoveFilter = Scope.ASYNC_ACTION_STRING;
   onClearFilters = Scope.ASYNC_ACTION;
@@ -143,9 +151,22 @@ export class ProductListScope extends Scope {
     return this.stock ? STOCK_FILTERS.indexOf(this.stock) + 1 : 0;
   }
 
-  /** Labels of the stock choice (the first one is "all"). */
+  /** Labels of the stock choice (the first one is "all"), each with its products under the other filters when known. */
   get stockLabels(): string[] {
-    return [t('products.list.all'), ...STOCK_FILTERS.map((filter) => STOCK_FILTER_LABELS[filter])];
+    const counts = this.facets?.stock;
+    const withCount = (label: string, count: number | undefined) =>
+      count === undefined ? label : t('products.list.withCount', { label, qty: formatQuantity(count) });
+    const statuses = counts?.filter((c) => c.status !== 'alert');
+    const all = statuses && statuses.reduce((sum, c) => sum + c.count, 0);
+    return [
+      withCount(t('products.list.all'), all),
+      ...STOCK_FILTERS.map((filter) => withCount(STOCK_FILTER_LABELS[filter], counts?.find((c) => c.status === filter)?.count)),
+    ];
+  }
+
+  /** The price buckets as quick picks, with their counts and the chosen one marked. */
+  get priceBuckets(): PriceBucketOption[] {
+    return priceBucketOptions(PRICE_BUCKETS, this.facets, this.price);
   }
 
   /** The range shown (the chosen one or the full one). */
