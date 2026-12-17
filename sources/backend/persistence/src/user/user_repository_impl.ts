@@ -120,7 +120,8 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     }
     const step = update(EN_USER).set(EN_USER.ID, id);
     let hasChanges = false;
-    if (changed(newBean, oldBean, projection, (u) => u.name)) {
+    const renamed = changed(newBean, oldBean, projection, (u) => u.name);
+    if (renamed) {
       step.set(EN_USER.NAME, newBean.name ?? null);
       hasChanges = true;
     }
@@ -141,6 +142,8 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
       hasChanges = true;
     }
     let updated = hasChanges && (await this.execute(step.where(EN_USER.ID.eq(id)))) > 0;
+    // their sales hold the seller's name
+    if (updated && renamed) this.changed('userNames', [id]);
     // the units: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, unitIdsOf)) {
       await this.replaceChildren(EN_USER_UNIT, (t) => t.USER_ID, id, newBean.units, setUnit);

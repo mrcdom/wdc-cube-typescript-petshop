@@ -11,12 +11,16 @@ import {
   CampaignGet,
   CampaignQuery,
   CampaignUpdate,
+  CategoryQuery,
   DashboardGet,
   DEMO_PASSWORD,
+  ProductGet,
   ReportGet,
   ReportQuery,
   RestError,
   RestErrors,
+  SaleGet,
+  SaleQuery,
   SessionCreate,
   type CampaignStatus,
   type Session,
@@ -130,5 +134,63 @@ describe('reports via actions', () => {
     const unit = await failureOf(new DashboardGet({ unit: 999 }).run(ana));
     expect(unit.is(DashboardGet.Errors.UnitMissing)).toBe(true);
     expect([unit.status, unit.code, unit.reason]).toEqual([400, 'bad_request', 'request.unit_missing']);
+  });
+
+  it('top products: the first products of each top category by revenue, against the paid sales read one by one', async () => {
+    const ana = await signIn('ana');
+    // the oracle: every paid sale of the scope, its product items, each product's top category
+    const sales = [];
+    for (let page = 0; ; page++) {
+      const { page: slice } = await new SaleQuery({ unit: 2, period: '7d', status: 'paid', page, size: 100 }).run(ana);
+      sales.push(...slice.items);
+      if (sales.length >= slice.total || slice.items.length === 0) break;
+    }
+    expect(sales.length).toBeGreaterThan(20);
+    const { categories } = await new CategoryQuery().run(ana);
+    const parents = new Map(categories.map((c) => [c.id, c.parentId]));
+    const rootOf = (id: number): number => {
+      const parent = parents.get(id);
+      return parent == null ? id : rootOf(parent);
+    };
+    const categoryOf = new Map<number, number>();
+    const byRoot = new Map<number, { revenue: number; customers: Set<number>; products: Map<number, number> }>();
+    for (const row of sales) {
+      const { sale } = await new SaleGet({ id: row.id }).run(ana);
+      for (const item of sale.items.filter((i) => i.kind === 'product')) {
+        if (!categoryOf.has(item.refId)) categoryOf.set(item.refId, (await new ProductGet({ id: item.refId }).run(ana)).product.categoryId);
+        const root = rootOf(categoryOf.get(item.refId)!);
+        const sums = byRoot.get(root) ?? { revenue: 0, customers: new Set<number>(), products: new Map<number, number>() };
+        sums.revenue += item.subtotal;
+        if (sale.customerId !== null) sums.customers.add(sale.customerId);
+        sums.products.set(item.refId, (sums.products.get(item.refId) ?? 0) + item.subtotal);
+        byRoot.set(root, sums);
+      }
+    }
+    const expected = [...byRoot]
+      .sort(([a, x], [b, y]) => y.revenue - x.revenue || a - b)
+      .slice(0, 8)
+      .map(([root, sums]) => ({
+        id: `c${root}`,
+        value: sums.revenue,
+        customers: sums.customers.size,
+        children: [...sums.products]
+          .sort(([a, x], [b, y]) => y - x || a - b)
+          .slice(0, 5)
+          .map(([id, value]) => ({ id: `p${id}`, value })),
+      }));
+
+    const { report } = await new ReportGet({ name: 'top-products', unit: 2, period: '7d' }).run(ana);
+    const { tree } = report as TreeReport;
+    expect(tree.name).toBe('Mais vendidos por categoria');
+    expect(tree.value).toBe(expected.reduce((sum, c) => sum + c.value, 0));
+    expect(tree.children!.map((c) => ({ id: c.id, value: c.value, children: c.children!.map((p) => ({ id: p.id, value: p.value })) }))).toEqual(
+      expected.map(({ customers: _customers, ...c }) => c),
+    );
+    // each category's name says how many customers bought in it
+    for (const [i, c] of tree.children!.entries()) {
+      const name = categories.find((k) => `c${k.id}` === c.id)!.name;
+      expect(c.name).toBe(`${name} · ${expected[i]!.customers} clientes`);
+    }
+    expect(tree.children!.flatMap((c) => c.children!).every((p) => p.name !== '')).toBe(true);
   });
 });

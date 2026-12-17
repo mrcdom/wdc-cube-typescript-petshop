@@ -14,6 +14,7 @@ import {
   type SaleFilters,
   type SaleItem,
   type SalePeriod,
+  type SaleStatus,
   type SaleSummary,
 } from 'petshop-shared-api';
 import { SIZES } from 'petshop-shared-api';
@@ -128,12 +129,11 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
   return result;
 }
 
-/**
- * Sales of the action's filters (`unit`, `period` or `from`/`to`, `seller`, `method`, `status`, `customer`) and the
- * search (`SaleCriteria.search`, in the query); `sum` is the total of the paid ones, before the search: of the rows
- * when there is no search, otherwise summed by the repository (`totalsByDay`) without reading the sales.
- */
-export async function filteredSales(caller: Caller, filters: SaleFilters<RestOutcome, unknown>): Promise<{ rows: SaleSummary[]; sum: number }> {
+/** The criteria of the action's filters over the user's units (or the unit asked for, checked), but the status and the search. */
+export async function saleFilterCriteria(
+  caller: Caller,
+  filters: SaleFilters<RestOutcome, unknown>,
+): Promise<{ units: number[]; ofUnit: (u: number | number[]) => SaleCriteria }> {
   const unitId = filters.unit;
   if (unitId !== undefined) await assertUnit(caller, unitId);
   const units = unitId === undefined ? caller.user.unitIds : [unitId];
@@ -142,33 +142,39 @@ export async function filteredSales(caller: Caller, filters: SaleFilters<RestOut
   const from = filters.from ?? (period ? periodStart(period, today) : undefined);
   const to = filters.to;
   const toNext = to ? addDays(to, 1) : undefined;
-  const sellerId = filters.seller;
-  const method = filters.method;
-  const status = filters.status;
-  const customerId = filters.customer;
-  // the filters of a unit but the status
+  // the filters of a unit (or of some units) but the status
   // prettier-ignore
-  const ofUnit = (u: number) => new SaleCriteria()
-    .unitId().eq(u)
+  const ofUnit = (u: number | number[]) => (Array.isArray(u) ? new SaleCriteria().unitId().in(u) : new SaleCriteria().unitId().eq(u))
     .at().ge(from)
     .at().lt(toNext)
-    .sellerId().eq(sellerId)
-    .customerId().eq(customerId)
-    .paymentMethod().eq(method || undefined);
+    .sellerId().eq(filters.seller)
+    .customerId().eq(filters.customer)
+    .paymentMethod().eq(filters.method || undefined);
+  return { units, ofUnit };
+}
+
+/** The status of the action's filters: the one asked for, or every one but drafts. */
+export function withStatus(criteria: SaleCriteria, status: SaleStatus | undefined): SaleCriteria {
+  return status ? criteria.status().eq(status) : criteria.status().ne('draft');
+}
+
+/**
+ * Sales of the action's filters (`unit`, `period` or `from`/`to`, `seller`, `method`, `status`, `customer`) and the
+ * search (`SaleCriteria.search`, in the query); `sum` is the total of the paid ones, before the search: of the rows
+ * when there is no search, otherwise summed by the analytics (`saleTotalsByDay`) without reading the sales.
+ */
+export async function filteredSales(caller: Caller, filters: SaleFilters<RestOutcome, unknown>): Promise<{ rows: SaleSummary[]; sum: number }> {
+  const { units, ofUnit } = await saleFilterCriteria(caller, filters);
+  const status = filters.status;
   const searching = !!filters.search?.trim();
   // one query per unit, in unit order (the same as before, which breaks sorting ties); the rows with their names
   const rows: SaleSummary[] = [];
-  for (const u of units) {
-    const criteria = ofUnit(u).search().words(filters.search);
-    if (status) criteria.status().eq(status);
-    else criteria.status().ne('draft');
-    rows.push(...(await saleRowsOf(caller.repo, criteria)));
-  }
+  for (const u of units) rows.push(...(await saleRowsOf(caller.repo, withStatus(ofUnit(u).search().words(filters.search), status))));
   if (!searching) return { rows, sum: rows.reduce((acc, r) => acc + (r.status === 'paid' ? r.total : 0), 0) };
   // the paid ones of the filters (none when the status asked for is another)
   let sum = 0;
   if (!status || status === 'paid') {
-    for (const u of units) for (const day of await caller.repo.sales.totalsByDay(ofUnit(u).status().eq('paid'))) sum += day.total;
+    for (const u of units) for (const day of await caller.repo.analytics.saleTotalsByDay(ofUnit(u).status().eq('paid'))) sum += day.total;
   }
   return { rows, sum };
 }

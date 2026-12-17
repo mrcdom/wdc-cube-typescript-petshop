@@ -19,6 +19,7 @@ export type ReportName =
   | 'sales-by-seller'
   | 'states'
   | 'catalog'
+  | 'top-products'
   | 'referrals'
   | 'stock-value'
   | 'service-revenue'

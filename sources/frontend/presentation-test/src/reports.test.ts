@@ -50,6 +50,26 @@ function answer(name: ReportName, extra: Record<string, string | number>): unkno
         links: [{ source: center, target: 8, weight: 3 }],
       };
     }
+    case 'top-products':
+      return {
+        tree: {
+          id: 'root',
+          name: 'Mais vendidos por categoria',
+          value: 5000,
+          children: [
+            {
+              id: 'c1',
+              name: 'Cães · 12 clientes',
+              value: 4000,
+              children: [
+                { id: 'p7', name: 'Ração', value: 3000 },
+                { id: 'p8', name: 'Coleira', value: 500 },
+              ],
+            },
+            { id: 'c2', name: 'Gatos · 3 clientes', value: 1000, children: [{ id: 'p9', name: 'Areia', value: 1000 }] },
+          ],
+        },
+      };
     default:
       return { tree };
   }
@@ -77,7 +97,7 @@ describe('reports', () => {
     const { h, load, screen } = await start('/store/reports');
     expect(h.history.token).toBe('/store/reports');
     expect(screen().activeTab).toBe('sales');
-    expect(screen().tabs).toHaveLength(8);
+    expect(screen().tabs).toHaveLength(9);
     const sales = screen().body as SalesReportScope;
     expect(sales).toBeInstanceOf(SalesReportScope);
     expect(sales.loading).toBe(false);
@@ -137,6 +157,23 @@ describe('reports', () => {
     expect(h.history.token).toBe('/store/reports?rea=stock');
     expect((reports.body as TreeReportScope).kind).toBe('stock');
     expect((reports.body as TreeReportScope).tree!.children[0]!.hint).toMatch(/Rações: R\$\s10,00 \(100%\)/);
+    h.release();
+  });
+
+  it('best sellers: the link opens the tab, which loads the top products within each top category', async () => {
+    const { h, load, screen } = await start('/store/reports?rea=top&reb=7d');
+    const top = screen().body as TreeReportScope;
+    expect(top).toBeInstanceOf(TreeReportScope);
+    expect(top.kind).toBe('top');
+    expect(load).toHaveBeenLastCalledWith('top-products', 1, '7d');
+    expect(top.caption).toMatch(/^Os 5 produtos de maior receita/);
+    expect(top.totalLabel).toMatch(/R\$\s50,00/);
+    expect(top.tree!.children.map((c) => c.name)).toEqual(['Cães · 12 clientes', 'Gatos · 3 clientes']);
+    expect(top.tree!.children[0]!.children.map((p) => p.hint)).toEqual([
+      expect.stringMatching(/^Ração: R\$\s30,00 \(60%\)$/),
+      expect.stringMatching(/^Coleira: R\$\s5,00 \(10%\)$/),
+    ]);
+    expect(h.history.token).toBe('/store/reports?rea=top&reb=7d');
     h.release();
   });
 

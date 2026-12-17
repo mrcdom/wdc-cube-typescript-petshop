@@ -14,6 +14,7 @@ export const en = {
     services: 'Services',
     pets: 'Pets served',
     catalog: 'Catalog',
+    top: 'Best sellers',
     stock: 'Stock',
     referrals: 'Referrals',
     basket: 'Bought together',
@@ -31,6 +32,7 @@ export const en = {
   },
   captions: {
     catalog: 'Sales by category and product in the period (the top 8 sellers in each category).',
+    top: 'The 5 highest-revenue products in each top-level category (up to 8, those that sold the most in the period); beside each category, how many customers bought in it.',
     stock: 'Value tied up in stock (quantity × cost) by category.',
     pets: 'Pets served in the period by species and breed.',
   },

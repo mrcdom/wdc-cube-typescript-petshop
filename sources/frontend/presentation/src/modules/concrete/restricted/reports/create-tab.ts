@@ -23,6 +23,7 @@ export function createTab(tab: ReportTab, owner: ReportsPresenter): ReportTabPre
     case 'services':
       return new ServicesTab(owner);
     case 'catalog':
+    case 'top':
     case 'stock':
     case 'pets':
       return new TreeTab(owner, tab);

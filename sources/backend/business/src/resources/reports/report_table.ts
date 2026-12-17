@@ -2,10 +2,11 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The reports of `GET /reports/:name`, by name: chart-ready aggregates, computed on the server. The sums over the
- * large tables (sales and their items and payments, visits and their services) come from the repositories'
- * aggregates (`SaleRepository.totalsByDay`, `paymentTotals`, `productTotals`; `VisitRepository.countsByDay`,
- * `serviceLines`, `visitedPetsByBreed`; `StockLevelRepository.totalsByProduct`); the small lookups (units, services,
- * names, the category tree) are projections.
+ * large tables (sales and their items and payments, visits and their services) come from the analytics
+ * (`PetshopRepo.analytics`: `saleTotalsByDay`, `salePaymentTotals`, `saleProductTotals`, `saleCategoryTotals`,
+ * `topProductsByCategory`; `visitCountsByDay`, `visitServiceLines`, `visitedPetsByBreed` — over the index when the
+ * search side holds the facts, SQL otherwise) and the stock's (`StockLevelRepository.totalsByProduct`); the small
+ * lookups (units, services, names, the category tree) are projections.
  */
 import { ReportErrors } from 'petshop-shared-api';
 import { PAYMENT_METHODS, type PaymentMethod, type ReportTree } from 'petshop-shared-api';
@@ -15,9 +16,15 @@ import { SERVICE_CATEGORIES, serviceCategories } from 'petshop-backend-domain';
 import { dayNumber, isoOfDay } from 'petshop-backend-domain/util/dates';
 import { memo, productNames, serviceList, unitsById, userName } from '../shared-data';
 import { ProjectionValues } from 'wdc-persistence-domain';
+import { readCategoryTree } from '../shared-data/category_rows';
 import { categoryTree, inScopeOrder, paidSales, productSums, prune, scopeOf, scopeVisits, type ReportContext } from './report_mapping';
 
 const PV = ProjectionValues.INSTANCE;
+
+/** The top categories `top-products` shows, by revenue. */
+const TOP_CATEGORIES = 8;
+/** The products `top-products` shows within each category, by revenue. */
+const TOP_PRODUCTS = 5;
 
 export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> = {
   async 'sales-by-unit'(ctx) {
@@ -27,7 +34,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const byDay = new Map<string, Record<string, number | string>>();
     for (let d = dayNumber(scope.from); d <= dayNumber(scope.to); d++)
       byDay.set(isoOfDay(d), { date: isoOfDay(d), ...Object.fromEntries(units.map((u) => [`u${u.id}`, 0])) });
-    for (const t of await ctx.repo.sales.totalsByDay(paidSales(scope))) {
+    for (const t of await ctx.repo.analytics.saleTotalsByDay(paidSales(scope))) {
       const row = byDay.get(t.day)!;
       row[`u${t.unitId}`] = (row[`u${t.unitId}`] as number) + t.total;
     }
@@ -35,7 +42,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   },
   async 'sales-by-method'(ctx) {
     const totals = new Map<PaymentMethod, number>(PAYMENT_METHODS.map((m) => [m, 0]));
-    for (const p of await ctx.repo.sales.paymentTotals(paidSales(await scopeOf(ctx)))) totals.set(p.method, totals.get(p.method)! + p.amount);
+    for (const p of await ctx.repo.analytics.salePaymentTotals(paidSales(await scopeOf(ctx)))) totals.set(p.method, totals.get(p.method)! + p.amount);
     return {
       columns: [
         { key: 'label', label: ctx.i18n.field('method') },
@@ -50,7 +57,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     // which the rows meet ties when sorted by value
     const totals = new Map<number, { value: number; count: number }>();
     const first = new Map<number, [number, number]>();
-    for (const t of await ctx.repo.sales.totalsByDay(paidSales(scope))) {
+    for (const t of await ctx.repo.analytics.saleTotalsByDay(paidSales(scope))) {
       const sum = totals.get(t.sellerId) ?? { value: 0, count: 0 };
       sum.value += t.total;
       sum.count += t.count;
@@ -95,7 +102,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
       row.customers += count;
       byState.set(stateOf(unitId), row);
     }
-    for (const t of await ctx.repo.sales.totalsByDay(paidSales(scope))) byState.get(stateOf(t.unitId))!.revenue += t.total;
+    for (const t of await ctx.repo.analytics.saleTotalsByDay(paidSales(scope))) byState.get(stateOf(t.unitId))!.revenue += t.total;
     return {
       columns: [
         { key: 'state', label: ctx.i18n.field('state') },
@@ -133,6 +140,27 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
             .map((p) => ({ id: `p${p.id}`, name: products.get(p.id)!.name, value: p.value })),
       ),
     };
+  },
+  async 'top-products'(ctx) {
+    const scope = await scopeOf(ctx);
+    // the top categories by revenue (with their distinct customers), and the first products of each by revenue: a
+    // top-N within each category, one aggregate
+    const categories = (await ctx.repo.analytics.saleCategoryTotals(paidSales(scope))).slice(0, TOP_CATEGORIES);
+    const products = await ctx.repo.analytics.topProductsByCategory(paidSales(scope), TOP_PRODUCTS);
+    const tree = await readCategoryTree(ctx.repo);
+    const names = await productNames(
+      ctx.repo,
+      products.map((p) => p.productId),
+    );
+    const children = categories.map((c) => ({
+      id: `c${c.categoryId}`,
+      name: ctx.i18n.t('reports.topCategory', { name: tree.get(c.categoryId)?.name ?? '', customers: c.customers }),
+      value: c.revenue,
+      children: products
+        .filter((p) => p.categoryId === c.categoryId)
+        .map((p) => ({ id: `p${p.productId}`, name: names.get(p.productId) ?? '', value: p.revenue })),
+    }));
+    return { tree: { id: 'root', name: ctx.i18n.t('reports.topProducts'), value: children.reduce((sum, c) => sum + c.value, 0), children } };
   },
   async referrals(ctx) {
     const scope = await scopeOf(ctx);
@@ -175,7 +203,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     // the done visits' service lines per service and pet size (one aggregate), in the order of first appearance
     const done = scopeVisits(scope).status().in(['picked_up', 'ready']);
     const byService = new Map<number, Map<string, number>>();
-    for (const line of inScopeOrder(scope, await ctx.repo.visits.serviceLines(done))) {
+    for (const line of inScopeOrder(scope, await ctx.repo.analytics.visitServiceLines(done))) {
       const s = serviceById.get(line.serviceId);
       if (!s) continue;
       const sizes = byService.get(line.serviceId) ?? new Map<string, number>();
@@ -205,7 +233,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
   async 'pets-by-species'(ctx) {
     const scope = await scopeOf(ctx);
     // the different pets of the visits (not cancelled), per breed: one aggregate
-    const visited = await ctx.repo.visits.visitedPetsByBreed(scopeVisits(scope).status().ne('cancelled'));
+    const visited = await ctx.repo.analytics.visitedPetsByBreed(scopeVisits(scope).status().ne('cancelled'));
     const counts = new Map(visited.map((b) => [b.breedId, b.pets]));
     // the species with their breeds: one query (the breeds are a collection of the species' projection)
     // prettier-ignore
@@ -232,7 +260,7 @@ export const REPORTS: Record<string, (ctx: ReportContext) => Promise<unknown>> =
     const categories = new Map((await serviceList(ctx.repo)).map((s) => [s.id, s.category]));
     const weeks = new Map<string, Record<string, number | string>>();
     // the visits (not cancelled) per day and first service: one aggregate
-    for (const t of await ctx.repo.visits.countsByDay(scopeVisits(scope).status().ne('cancelled'))) {
+    for (const t of await ctx.repo.analytics.visitCountsByDay(scopeVisits(scope).status().ne('cancelled'))) {
       const day = dayNumber(t.day);
       const monday = isoOfDay(day - ((day + 3) % 7));
       const row = weeks.get(monday) ?? { week: monday, ...Object.fromEntries(SERVICE_CATEGORIES.map((c) => [c.id, 0])) };

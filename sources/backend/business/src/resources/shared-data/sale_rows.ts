@@ -9,7 +9,7 @@
 import { Translator } from '../../i18n/i18n';
 import type { Locale } from 'petshop-backend-domain';
 import type { Sale as SaleDto, SaleItem as SaleItemDto, SaleSummary } from 'petshop-shared-api';
-import { fetchAll, type PetshopRepo, type Sale, type SaleCriteria, type SaleItem } from 'petshop-backend-domain';
+import { fetchAll, SaleRepository, type PetshopRepo, type Sale, type SaleCriteria, type SaleItem } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
@@ -29,21 +29,9 @@ export function saleItemsNamedProjection(): SaleItem[] {
 };
 
 /** The list row: the record without the items, plus the names of the seller, the customer and the unit and the item count. */
-// prettier-ignore
 export function saleRowProjection(): Sale {
-  return {
-    id:           PV.i64,
-    unit:         { id: PV.i64, name: PV.str },
-    cashRegister: { id: PV.i64 },
-    seller:       { id: PV.i64, name: PV.str },
-    customer:     { id: PV.i64, name: PV.str },
-    status:       'draft',
-    payments:     PV.singletonList({ method: 'cash' as const, amount: PV.i32, installments: PV.i32 }),
-    total:        PV.i32,
-    at:           PV.str,
-    itemCount:    PV.i32,
-  };
-};
+  return SaleRepository.rowProjection();
+}
 
 /** The detail: the row with the items. */
 // prettier-ignore

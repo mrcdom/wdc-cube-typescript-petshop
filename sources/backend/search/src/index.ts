@@ -6,7 +6,7 @@
  * interfaces over the index). This entry runs anywhere (Orama in memory); the Elasticsearch client is in
  * `petshop-backend-search/node`.
  */
-export { PetshopSearchBackend } from './petshop_search_backend';
+export { PetshopSearchBackend, type PetshopSearchOptions } from './petshop_search_backend';
 export { oramaSearch, type OramaSearchOptions } from './orama_search';
 export type { ProductDocument } from './product/product_document';
 export type { ProductEntry } from './product/product_entry';
@@ -27,3 +27,15 @@ export { petDocuments, PETS_INDEX, PETS_INDEX_SETTINGS, PETS_MAX_RESULT_WINDOW }
 export { petEntries } from './pet/pet_entries';
 export { PetIndexer } from './pet/pet_indexer';
 export { PetSearchRepository } from './pet/pet_search_repository';
+export type { SaleDocument } from './sale/sale_document';
+export type { SaleItemFact } from './sale/sale_item_fact';
+export type { SalePaymentFact } from './sale/sale_payment_fact';
+export { LINE_SPAN, saleDocuments, SALE_ITEM, SALE_PAYMENT, SALES_INDEX, SALES_INDEX_SETTINGS } from './sale/sale_documents';
+export { SaleConditions } from './sale/sale_conditions';
+export { SaleIndexer } from './sale/sale_indexer';
+export type { VisitDocument } from './visit/visit_document';
+export type { VisitServiceFact } from './visit/visit_service_fact';
+export { visitDocuments, VISIT_SERVICE, VISITS_INDEX, VISITS_INDEX_SETTINGS } from './visit/visit_documents';
+export { VisitConditions } from './visit/visit_conditions';
+export { VisitIndexer } from './visit/visit_indexer';
+export { SearchAnalytics } from './analytics/search_analytics';

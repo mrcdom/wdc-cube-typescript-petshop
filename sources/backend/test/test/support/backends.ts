@@ -14,7 +14,9 @@
  *
  * - The search side (`PETSHOP_SEARCH`): `orama` (an index in memory) or `elastic` (an index of its own on
  *   `PETSHOP_ES_URL`, deleted after the test), one per store: it lives beside the database, so the APIs over a store
- *   share it; built from the database at the first start. `none`: everything over SQL.
+ *   share it; built from the database at the first start — on Elasticsearch, cloned from the indexes built once per
+ *   file with the template database (the five indexes of every store, built each time, weighed on the node with the
+ *   projects side by side). `none`: everything over SQL.
  *
  * The "store" (`Store`) is the database, which survives between API instances: two APIs over the same store simulate
  * F5 (or the worker / the server restarted). Stores created in a test are closed (and, on PostgreSQL, dropped) after
@@ -35,7 +37,7 @@ import {
 } from 'petshop-backend-persistence';
 import { nodeDatabase } from 'petshop-backend-persistence/node';
 import type { SearchBackend } from 'petshop-backend-domain';
-import { CUSTOMERS_INDEX, oramaSearch, PETS_INDEX, PRODUCTS_INDEX } from 'petshop-backend-search';
+import { CUSTOMERS_INDEX, oramaSearch, PETS_INDEX, PRODUCTS_INDEX, SALES_INDEX, VISITS_INDEX } from 'petshop-backend-search';
 import { elasticSearch, indexVersion } from 'petshop-backend-search/node';
 import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-persistence-node';
@@ -79,7 +81,19 @@ const ES_URL = process.env['PETSHOP_ES_URL'];
 let esClient: EsClient | undefined;
 let esCount = 0;
 
-/** A new search side of the run's kind (an Elasticsearch one has indices of its own, deleted after the test). */
+/** The indexes of a search side over Elasticsearch: the products, the customers, the pets, the sales and the visits. */
+function esIndices(prefix: string): string[] {
+  return [PRODUCTS_INDEX, CUSTOMERS_INDEX, PETS_INDEX, SALES_INDEX, VISITS_INDEX].map((name) => `${prefix}${name}-${indexVersion()}`);
+}
+
+/** The prefix of the indexes built once per file over the template database (`pgModel`), cloned for each store. */
+const ES_TEMPLATE = () => `petshop-tpl-${tag}-`;
+
+/**
+ * A new search side of the run's kind (an Elasticsearch one has indices of its own, deleted after the test). Over
+ * PostgreSQL, the indexes of a new store are clones of the template's (built once per file with the template
+ * database, as the store is a copy of it): its start finds them full, as a copy of the database finds the seed.
+ */
 function newSearch(): SearchBackend | undefined {
   switch (SEARCH) {
     case 'none':
@@ -90,16 +104,38 @@ function newSearch(): SearchBackend | undefined {
       if (!ES_URL) throw new Error('PETSHOP_SEARCH=elastic requires PETSHOP_ES_URL');
       const client = (esClient ??= new EsClient({ node: ES_URL }));
       const prefix = `petshop-t-${tag}-${++esCount}-`;
+      const side = elasticSearch({ client, indexPrefix: prefix });
+      let cloned: Promise<void> | undefined;
+      const clone = () =>
+        (cloned ??= (async () => {
+          if (BACKEND !== 'pg' && BACKEND !== 'nest-pg') return;
+          await pgModel();
+          const targets = esIndices(prefix);
+          await Promise.all(
+            esIndices(ES_TEMPLATE()).map((index, i) =>
+              client.indices.clone({ index, target: targets[i]!, settings: { 'index.blocks.write': false } as never }),
+            ),
+          );
+        })());
       cleanups.push(async () => {
-        const indices = [PRODUCTS_INDEX, CUSTOMERS_INDEX, PETS_INDEX].map((name) => `${prefix}${name}-${indexVersion()}`);
-        await client.indices.delete({ index: indices, ignore_unavailable: true });
+        await cloned?.catch(() => undefined);
+        await client.indices.delete({ index: esIndices(prefix), ignore_unavailable: true });
       });
-      return elasticSearch({ client, indexPrefix: prefix });
+      return {
+        open: (repo) => side.open(repo),
+        ready: async (repo) => {
+          await clone();
+          await side.ready(repo);
+        },
+        changed: (repo, changes) => side.changed(repo, changes),
+        rebuild: (repo) => side.rebuild(repo),
+      };
     }
   }
 }
 
 afterAll(async () => {
+  if (esTemplateBuilt) await esClient?.indices.delete({ index: esIndices(ES_TEMPLATE()), ignore_unavailable: true });
   await esClient?.close();
 });
 
@@ -165,6 +201,8 @@ const tag = `${process.pid}_${Math.random().toString(36).slice(2, 8)}`;
 let pgAdmin: pg.Pool | undefined;
 let pgTemplate: Promise<string> | undefined;
 let pgCount = 0;
+/** Whether this file built the template's indexes (deleted after it). */
+let esTemplateBuilt = false;
 
 const urlOf = (database: string) => {
   const url = new URL(PG_URL!);
@@ -185,7 +223,17 @@ function pgModel(): Promise<string> {
     await admin().query(`CREATE DATABASE ${name}`);
     const pool = new pg.Pool({ connectionString: urlOf(name), max: 4 });
     try {
-      await new PersistenceBackend({ database: nodeDatabase(new PgConnectionPool(pool)), today: () => TODAY, config: CONFIG }).ready();
+      // with Elasticsearch, the indexes the stores clone, built from the template
+      const search = SEARCH === 'elastic' ? elasticSearch({ client: (esClient ??= new EsClient({ node: ES_URL! })), indexPrefix: ES_TEMPLATE() }) : undefined;
+      esTemplateBuilt ||= search !== undefined;
+      await new PersistenceBackend({
+        database: nodeDatabase(new PgConnectionPool(pool)),
+        today: () => TODAY,
+        config: CONFIG,
+        ...(search && { search }),
+      }).ready();
+      // a clone's source takes no writes
+      if (search) await esClient!.indices.putSettings({ index: esIndices(ES_TEMPLATE()), settings: { 'index.blocks.write': true } });
     } finally {
       await pool.end();
     }

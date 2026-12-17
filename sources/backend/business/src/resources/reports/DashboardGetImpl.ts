@@ -3,8 +3,8 @@
  *
  * `GET /dashboard` on the server: the day's indicators (visits, occupancy, sales), the month's goal, the daily series
  * of the period, the best-selling products, the campaigns with a banner, the upcoming visits and the stock alerts.
- * The sales are summed by the repository (`SaleRepository.totalsByDay`, `productTotals`); the day's visits, the next
- * ones, the professionals and the campaigns are small projections.
+ * The sales are summed by the analytics (`PetshopRepo.analytics`: `saleTotalsByDay`, `saleProductTotals`, over the
+ * index or SQL); the day's visits, the next ones, the professionals and the campaigns are small projections.
  */
 import { DashboardGet } from 'petshop-shared-api';
 import { CampaignCriteria, ProductCriteria, StockLevelCriteria, UserCriteria, VisitCriteria } from 'petshop-backend-domain';
@@ -57,7 +57,7 @@ export class DashboardGetImpl extends ApiImpl<DashboardGet> {
     // the paid sales per day (one aggregate from the earlier of the period's and the month's start): today's, the
     // month's and the period's daily series
     const monthStart = `${today.slice(0, 8)}01`;
-    const days = await repo.sales.totalsByDay(paidSales(scope, monthStart < scope.from ? monthStart : scope.from));
+    const days = await repo.analytics.saleTotalsByDay(paidSales(scope, monthStart < scope.from ? monthStart : scope.from));
     let todayCount = 0;
     let revenue = 0;
     let monthRevenue = 0;

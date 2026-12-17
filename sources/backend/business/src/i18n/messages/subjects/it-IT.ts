@@ -135,6 +135,8 @@ export const subjectsItIT = {
     catalog: 'Catalogo',
     services: 'Servizi',
     pets: 'Animali serviti',
+    topProducts: 'Più venduti per categoria',
+    topCategory: '{name} · {customers} clienti',
     size: 'Taglia {size}',
     methods: {
       cash: 'Contanti',

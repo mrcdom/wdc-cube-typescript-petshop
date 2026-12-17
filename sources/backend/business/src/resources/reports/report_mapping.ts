@@ -2,8 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Common reads of the `reports` subject (dashboard and reports): the request scope (units and period, from the
- * query), the criteria of the scope's paid sales and visits (the reports sum them through the repositories'
- * aggregates: `SaleRepository.totalsByDay`...), the product totals in the order of first appearance, the visits of a
+ * query), the criteria of the scope's paid sales and visits (the reports sum them through the analytics' aggregates:
+ * `PetshopRepo.analytics.saleTotalsByDay`..., over the index or SQL), the product totals in the order of first appearance, the visits of a
  * day, and the category tree. The requested unit is checked with the subject's errors (400 nonexistent, 403 another
  * user's).
  */
@@ -78,12 +78,12 @@ export interface ProductSums {
 
 /**
  * The product items of the sales that match, per product, in the order of first appearance (the scope's unit order,
- * then the sale's key and the item's position): one aggregate (`SaleRepository.productTotals`).
+ * then the sale's key and the item's position): one aggregate (`PetshopAnalytics.saleProductTotals`).
  */
 export async function productSums(ctx: ReportContext, scope: Scope, criteria: SaleCriteria): Promise<Map<number, ProductSums>> {
   const sums = new Map<number, ProductSums>();
   if (scope.units.length === 0) return sums;
-  for (const t of inScopeOrder(scope, await ctx.repo.sales.productTotals(criteria))) {
+  for (const t of inScopeOrder(scope, await ctx.repo.analytics.saleProductTotals(criteria))) {
     const sum = sums.get(t.productId) ?? { lines: 0, quantity: 0, revenue: 0 };
     sum.lines += t.lines;
     sum.quantity += t.quantity;

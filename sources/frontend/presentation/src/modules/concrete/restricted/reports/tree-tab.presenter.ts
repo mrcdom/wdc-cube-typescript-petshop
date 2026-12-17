@@ -1,21 +1,32 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Reports tab with a tree: catalog, stock or pets.
+ * Reports tab with a tree: catalog, best sellers, stock or pets.
  */
-import { type TreeReport } from 'petshop-shared-api';
+import { type ReportName, type TreeReport } from 'petshop-shared-api';
 import { formatMoney } from '../../../../domain/index';
 import { t } from '../../../../i18n/i18n';
-import { TreeReportScope } from './report-tab.scope';
+import { TreeReportScope, type TreeKind } from './report-tab.scope';
 import type { ReportsPresenter } from './reports.presenter';
 import { loadReport, count, chartTree } from './report-tab.helpers';
 import { ReportTabPresenter, type TabContext } from './report-tab.presenter';
 
-/** Tab with a tree: catalog (sales per product), stock (tied-up value) or pets (served per breed). */
+/** The report of each tree. */
+const REPORT_OF: Record<TreeKind, ReportName> = {
+  catalog: 'catalog',
+  top: 'top-products',
+  stock: 'stock-value',
+  pets: 'pets-by-species',
+};
+
+/**
+ * Tab with a tree: catalog (sales per product), best sellers (the top products of each top category), stock (tied-up
+ * value) or pets (served per breed).
+ */
 export class TreeTab extends ReportTabPresenter<TreeReportScope> {
   constructor(
     owner: ReportsPresenter,
-    private readonly kind: 'catalog' | 'stock' | 'pets',
+    private readonly kind: TreeKind,
   ) {
     super(owner, () => {
       const scope = new TreeReportScope();
@@ -26,8 +37,7 @@ export class TreeTab extends ReportTabPresenter<TreeReportScope> {
   }
 
   protected fetch({ unit, period }: TabContext) {
-    const name = this.kind === 'catalog' ? 'catalog' : this.kind === 'stock' ? 'stock-value' : 'pets-by-species';
-    return loadReport<TreeReport>(name, unit, period);
+    return loadReport<TreeReport>(REPORT_OF[this.kind], unit, period);
   }
 
   protected fill(data: unknown): void {

@@ -206,6 +206,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     const inserted = (await this.execute(step)) > 0;
     // the activity days of the pet's customer
     if (inserted && visit.pet?.id != null) await this.changedOwner(visit.pet.id);
+    if (inserted) this.changed('visits', [visit.id]);
     if (inserted) {
       await this.insertChildren(EN_VISIT_SERVICE, (t) => t.VISIT_ID, visit.id, visit.services, setService);
       await this.insertChildren(
@@ -270,6 +271,8 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       await this.writeEvents(id, newBean.events ?? [], oldBean?.events);
       updated = true;
     }
+    // the visit's facts
+    if (updated) this.changed('visits', [id]);
     return updated;
   }
 
@@ -280,8 +283,9 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       select(EN_VISIT.ID)
         .from(EN_VISIT)
         .where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext()));
-    // the activity days of the customers of the visits' pets, read before they go
+    // the activity days of the customers of the visits' pets, and the facts the search side deletes, read before they go
     await this.changedOwners(keys());
+    await this.changedOf('visits', keys());
     await this.deleteChildrenWhere(EN_VISIT_SERVICE, (t) => t.VISIT_ID, keys());
     await this.deleteChildrenWhere(EN_VISIT_EVENT, (t) => t.VISIT_ID, keys());
     return this.execute(deleteFrom(EN_VISIT).where(VisitRepositoryImpl.conditions(EN_VISIT, criteria, this.queryContext())));

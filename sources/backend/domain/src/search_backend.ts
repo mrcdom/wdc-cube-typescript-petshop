@@ -6,6 +6,7 @@
  * same answers as the SQL repositories. The engine (Elasticsearch, Orama) is the implementation's business
  * (petshop-backend-search): nothing here names it.
  */
+import type { PetshopAnalytics } from './analytics/petshop_analytics';
 import type { CustomerListRepository } from './customer/customer_list_repository';
 import type { PetListRepository } from './pet/pet_list_repository';
 import type { PetshopRepo } from './petshop-repo';
@@ -39,6 +40,16 @@ export interface SearchKeys {
   species: string;
   /** Breeds renamed (their pets). */
   breeds: number;
+  /** Sales written (their items and payments too). */
+  sales: number;
+  /** Visits written (their services too). */
+  visits: number;
+  /** Users renamed (their sales hold the seller's name). */
+  userNames: number;
+  /** Products moved to another category (their sales' items hold the category). */
+  productCategories: number;
+  /** Categories moved under another parent (the sales' items of their products hold the top category). */
+  categoryParents: number;
 }
 
 /** What a write reports to the index. */
@@ -54,6 +65,8 @@ export interface SearchReaders {
   readonly productList: ProductListRepository;
   readonly customerList: CustomerListRepository;
   readonly petList: PetListRepository;
+  /** The aggregates of the dashboard and the reports, and the sale export; absent when the index has no facts (SQL answers). */
+  readonly analytics?: PetshopAnalytics;
 }
 
 /** The search side a backend may have (`PersistenceBackendOptions.search`). */

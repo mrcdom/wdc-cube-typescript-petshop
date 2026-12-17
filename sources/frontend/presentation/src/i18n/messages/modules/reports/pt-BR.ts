@@ -11,6 +11,7 @@ export const pt = {
     services: 'Serviços',
     pets: 'Pets atendidos',
     catalog: 'Catálogo',
+    top: 'Mais vendidos',
     stock: 'Estoque',
     referrals: 'Indicações',
     basket: 'Comprados juntos',
@@ -28,6 +29,7 @@ export const pt = {
   },
   captions: {
     catalog: 'Vendas por categoria e produto no período (os 8 mais vendidos de cada categoria).',
+    top: 'Os 5 produtos de maior receita em cada categoria principal (até 8, as que mais venderam no período); ao lado de cada categoria, quantos clientes compraram nela.',
     stock: 'Valor imobilizado em estoque (quantidade × custo) por categoria.',
     pets: 'Pets atendidos no período por espécie e raça.',
   },

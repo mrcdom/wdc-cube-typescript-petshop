@@ -25,6 +25,7 @@ export {
   type PetshopRepo,
   type StoredBlob,
 } from './petshop-repo';
+export type { PetshopAnalytics } from './analytics/petshop_analytics';
 export type { SearchBackend, SearchChanges, SearchedCollection, SearchKeys, SearchReaders } from './search_backend';
 export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './schema';
 export { CHILD_LISTS, CHILD_TABLES, childRowsOf, listOf, type ChildList, type ChildRow } from './child_lists';
@@ -41,6 +42,8 @@ export { openHours } from './visit/open_hours';
 export { cashOf, totalOf } from './sale/sale_totals';
 export { expectedCash } from './cash_register/expected_cash';
 export { TAG_LABELS } from './product/tag_labels';
+export { categoryRoots } from './category/category_roots';
+export { SALE_ROW_VALUES, type SaleRowField, type SaleRowOrder } from './sale/sale_row_order';
 export { hueOf, initialsOf } from './user/user_avatar';
 export { same, textKey, tx, type Text } from './translated_text';
 

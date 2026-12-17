@@ -33,6 +33,7 @@ import type { StockMovementRepository } from './stock_movement/stock_movement_re
 import type { SaleRepository } from './sale/sale_repository';
 import type { CashRegisterRepository } from './cash_register/cash_register_repository';
 import type { CollectionName } from './schema';
+import type { PetshopAnalytics } from './analytics/petshop_analytics';
 
 /** Content of an uploaded file. */
 export interface StoredBlob {
@@ -92,6 +93,11 @@ export interface PetshopRepo {
   readonly stockMovements: StockMovementRepository;
   readonly sales: SaleRepository;
   readonly cashRegisters: CashRegisterRepository;
+  /**
+   * The aggregates of the dashboard and the reports, and the sale export: the search index when the backend's search
+   * side holds the sales and the visits (Elasticsearch), SQL otherwise; the same criteria and answers.
+   */
+  readonly analytics: PetshopAnalytics;
 
   /** The same repo seen in another language (content generated in a fixed language, like the product drawing). */
   withLocale(locale: Locale): PetshopRepo;

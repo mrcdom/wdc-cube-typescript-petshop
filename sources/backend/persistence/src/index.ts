@@ -15,6 +15,7 @@ export { migrate, MIGRATIONS, SCHEMA_LOCK, type Migration } from './migrations';
 export { LOAD_ORDER, SQL_TYPE, TABLE_NAMES, TABLES, type ColumnSpec, type ColumnType, type TableMapping } from './tables';
 
 // :: The framework pattern (plan-repositories): the base and the converted subjects' repositories
+export { SqlAnalytics } from './analytics/sql_analytics';
 export { SqlRepositoryBase, type ChildTable, type TranslatedColumns } from './base/sql_repository_base';
 export { UnitRepositoryImpl } from './unit/unit_repository_impl';
 export { UserRepositoryImpl } from './user/user_repository_impl';

@@ -148,7 +148,8 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     }
     const step = update(EN_CATEGORY).set(EN_CATEGORY.ID, id);
     let hasChanges = false;
-    if (changed(newBean, oldBean, projection, (c) => c.parent?.id)) {
+    const moved = changed(newBean, oldBean, projection, (c) => c.parent?.id);
+    if (moved) {
       step.set(EN_CATEGORY.PARENT_ID, newBean.parent?.id ?? null);
       hasChanges = true;
     }
@@ -160,6 +161,8 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     let updated = hasChanges && (await this.execute(step.where(EN_CATEGORY.ID.eq(id)))) > 0;
     // its products' category name (the search side resolves them)
     if (updated && renamed) this.changed('categories', [id]);
+    // the top category of its products' sale items
+    if (updated && moved) this.changed('categoryParents', [id]);
     // the owned lists: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, attributesOf)) {
       await this.#rewriteAttributes(id, newBean.attributes ?? []);

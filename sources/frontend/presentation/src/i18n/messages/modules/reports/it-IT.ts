@@ -14,6 +14,7 @@ export const it = {
     services: 'Servizi',
     pets: 'Animali serviti',
     catalog: 'Catalogo',
+    top: 'Più venduti',
     stock: 'Magazzino',
     referrals: 'Segnalazioni',
     basket: 'Acquistati insieme',
@@ -31,6 +32,7 @@ export const it = {
   },
   captions: {
     catalog: 'Vendite per categoria e prodotto nel periodo (gli 8 più venduti di ogni categoria).',
+    top: 'I 5 prodotti con più ricavi in ogni categoria principale (fino a 8, quelle che hanno venduto di più nel periodo); accanto a ogni categoria, quanti clienti vi hanno comprato.',
     stock: 'Valore immobilizzato in magazzino (quantità × costo) per categoria.',
     pets: 'Animali serviti nel periodo per specie e razza.',
   },

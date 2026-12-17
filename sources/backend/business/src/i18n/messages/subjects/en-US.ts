@@ -135,6 +135,8 @@ export const subjectsEnUS = {
     catalog: 'Catalog',
     services: 'Services',
     pets: 'Pets served',
+    topProducts: 'Best sellers by category',
+    topCategory: '{name} · {customers} customers',
     size: 'Size {size}',
     methods: {
       cash: 'Cash',

@@ -233,7 +233,8 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
       this.setTranslated(step, lineOf(EN_PRODUCT), newBean.line ?? null, false);
       hasChanges = true;
     }
-    if (changed(newBean, oldBean, projection, (p) => p.category?.id)) {
+    const moved = changed(newBean, oldBean, projection, (p) => p.category?.id);
+    if (moved) {
       step.set(EN_PRODUCT.CATEGORY_ID, newBean.category?.id ?? null);
       hasChanges = true;
     }
@@ -259,6 +260,8 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     }
     const updated = hasChanges && (await this.execute(step.where(EN_PRODUCT.ID.eq(id)))) > 0;
     if (updated) this.changed('products', [id]);
+    // its sales' items hold the category
+    if (updated && moved) this.changed('productCategories', [id]);
     return updated;
   }
 

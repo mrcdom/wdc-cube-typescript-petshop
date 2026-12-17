@@ -18,6 +18,10 @@
       "types": "./lib/util/hash.d.ts",
       "default": "./lib/util/hash.js"
     },
+    "./util/sort": {
+      "types": "./lib/util/sort.d.ts",
+      "default": "./lib/util/sort.js"
+    },
     "./util/text": {
       "types": "./lib/util/text.d.ts",
       "default": "./lib/util/text.js"

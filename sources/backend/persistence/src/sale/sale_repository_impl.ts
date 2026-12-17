@@ -9,6 +9,8 @@ import {
   SaleCriteria,
   SaleOrderBy,
   SaleRepository,
+  type SaleCategoryProductTotals,
+  type SaleCategoryTotals,
   type SaleDayTotals,
   type SaleItem,
   type SalePayment,
@@ -22,6 +24,7 @@ import {
   CriterionTranslator,
   deleteFrom,
   exists,
+  inline,
   insertInto,
   JsonQueryBuilder,
   Measure,
@@ -44,6 +47,7 @@ import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
 import { EN_CUSTOMER } from '../customer/en_customer';
+import { EN_PRODUCT } from '../product/en_product';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
 import { EN_USER } from '../user/en_user';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
@@ -59,6 +63,16 @@ const { isoDate, isoMinute } = SqlRepositoryBase;
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
 const itemsOf = (s: Sale) => s.items?.map((i) => [i.kind, i.refId, i.quantity, i.price, i.discount]);
 const paymentsOf = (s: Sale) => s.payments?.map((p) => [p.method, p.amount, p.installments]);
+
+/**
+ * The top category of a product's category (`roots`), as one expression: `CASE category WHEN … THEN … END` with the
+ * keys inline (tens of categories); `NULL` for a category `roots` does not have.
+ */
+function rootOf(category: Field<unknown>, roots: ReadonlyMap<number, number>): Field<unknown> {
+  if (roots.size === 0) return inline('NULL::bigint');
+  const whens = [...roots].map(([id, root]) => `WHEN ${Math.trunc(id)} THEN ${Math.trunc(root)}`).join(' ');
+  return sql`(CASE ${category} ${inline(whens)} END)::bigint`;
+}
 
 /** The sum of the quantities of the sale in row `t` (primary key of `sale_items`). */
 function itemCountExpr(t: EnSale): Field<number> {
@@ -205,6 +219,74 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     }));
   }
 
+  async categoryTotals(criteria: SaleCriteria, roots: ReadonlyMap<number, number>): Promise<SaleCategoryTotals[]> {
+    const s = EN_SALE.as('category_sale');
+    const p = EN_PRODUCT.as('category_product');
+    const root = rootOf(p.CATEGORY_ID, roots);
+    const rows = await SaleItemMapping.QUERY.aggregate(
+      {
+        groupBy: { categoryId: { over: () => root, kind: 'i64' } },
+        measures: {
+          lines: Measure.count(),
+          quantity: Measure.sum('quantity'),
+          revenue: Measure.sum((i) => sql`${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}`),
+          customers: Measure.countDistinct(() => s.CUSTOMER_ID),
+        },
+        // the items of the products still there (an inner join)
+        where: (i, q, ctx) =>
+          q
+            .join(s, i.SALE_ID.eq(s.ID))
+            .join(p, p.ID.eq(i.REF_ID))
+            .where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(s, criteria, ctx)),
+        orderBy: [{ by: 'revenue', desc: true }, { by: 'categoryId' }],
+      },
+      this.options(),
+    );
+    return rows
+      .filter((row) => row.categoryId !== null)
+      .map((row) => ({
+        categoryId: Number(row.categoryId),
+        lines: Number(row.lines),
+        quantity: Number(row.quantity ?? 0),
+        revenue: Number(row.revenue ?? 0),
+        customers: Number(row.customers),
+      }));
+  }
+
+  /** A top-N within each top category: the aggregate's `per` (`row_number() OVER (PARTITION BY category …)`). */
+  async topProductsByCategory(criteria: SaleCriteria, roots: ReadonlyMap<number, number>, perCategory: number): Promise<SaleCategoryProductTotals[]> {
+    const s = EN_SALE.as('top_sale');
+    const p = EN_PRODUCT.as('top_product');
+    const root = rootOf(p.CATEGORY_ID, roots);
+    const rows = await SaleItemMapping.QUERY.aggregate(
+      {
+        groupBy: { categoryId: { over: () => root, kind: 'i64' }, productId: 'refId' },
+        measures: {
+          quantity: Measure.sum('quantity'),
+          revenue: Measure.sum((i) => sql`${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}`),
+        },
+        where: (i, q, ctx) =>
+          q
+            .join(s, i.SALE_ID.eq(s.ID))
+            .join(p, p.ID.eq(i.REF_ID))
+            .where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(s, criteria, ctx)),
+        orderBy: [{ by: 'revenue', desc: true }, { by: 'productId' }],
+        limit: perCategory,
+        per: ['categoryId'],
+      },
+      this.options(),
+    );
+    return rows
+      .filter((row) => row.categoryId !== null)
+      .map((row) => ({
+        categoryId: Number(row.categoryId),
+        productId: Number(row.productId),
+        quantity: Number(row.quantity ?? 0),
+        revenue: Number(row.revenue ?? 0),
+      }))
+      .sort((a, b) => a.categoryId - b.categoryId || b.revenue - a.revenue || a.productId - b.productId);
+  }
+
   async insert(sale: Sale): Promise<boolean> {
     sale.id ??= await nextval(this.executor, SQ_SALE);
     const step = insertInto(EN_SALE).set(EN_SALE.ID, sale.id);
@@ -216,8 +298,9 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     if (sale.total != null) step.set(EN_SALE.TOTAL, sale.total);
     if (sale.at != null) step.set(EN_SALE.AT, sale.at);
     const inserted = (await this.execute(step)) > 0;
-    // the customer's activity days
+    // the customer's activity days; the sale's facts
     if (inserted && sale.customer?.id != null) this.changed('customers', [sale.customer.id]);
+    if (inserted) this.changed('sales', [sale.id]);
     if (inserted) {
       await this.insertChildren(EN_SALE_ITEM, (t) => t.SALE_ID, sale.id, sale.items, setItem);
       await this.insertChildren(EN_SALE_PAYMENT, (t) => t.SALE_ID, sale.id, sale.payments, setPayment);
@@ -277,6 +360,8 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
       await this.replaceChildren(EN_SALE_PAYMENT, (t) => t.SALE_ID, id, newBean.payments, setPayment);
       updated = true;
     }
+    // the sale's facts
+    if (updated) this.changed('sales', [id]);
     return updated;
   }
 
@@ -287,8 +372,9 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
       select(EN_SALE.ID)
         .from(EN_SALE)
         .where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext()));
-    // the activity days of the sales' customers, read before they go
+    // the activity days of the sales' customers, and the facts the search side deletes, read before they go
     await this.changedOf('customers', select(EN_SALE.CUSTOMER_ID).from(EN_SALE).where(EN_SALE.ID.in(keys())));
+    await this.changedOf('sales', keys());
     await this.deleteChildrenWhere(EN_SALE_ITEM, (t) => t.SALE_ID, keys());
     await this.deleteChildrenWhere(EN_SALE_PAYMENT, (t) => t.SALE_ID, keys());
     return this.execute(deleteFrom(EN_SALE).where(SaleRepositoryImpl.conditions(EN_SALE, criteria, this.queryContext())));

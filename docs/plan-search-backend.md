@@ -283,12 +283,120 @@ write; presentation tests of the panels.
   The index's pages include the rows read by key from SQL (the pets) or not (the customers). Orama's facets of the
   pets are its slowest answer: eleven searches, each a folded `*text*` pattern over every document.
 
+## Phase 4 in detail: analytics
+
+The dashboard and the reports read the sales and the visits through aggregates (today the SQL repositories'
+`totalsByDay`, `paymentTotals`, `productTotals` and the report readers). They move behind a domain reader,
+`PetshopRepo.analytics` — the index when the backend's search side has the facts (Elasticsearch), SQL otherwise
+(`none`, and the browser: Orama has no aggregates and the 20 000 sales do not fit it) — with the same answers.
+
+**The facts:** a `sales` index — one document per sale (unit, cash register, seller and customer with their names,
+status, date and time, total, the payments' methods and amounts as a nested list, the items as a nested list: kind,
+product or service, its category (and the category's ancestors, for a tree's totals), quantity, price, discount,
+revenue) — and a `visits` index — one per visit (unit, pet, customer, professional, the services and their categories,
+status, start and end, price). Kept in step after each write of sales, payments, cash registers, visits and the renames
+they denormalize, as the other indexes.
+
+**The readers over the framework's `aggregate`:** totals by day (`Group.day`, `date_histogram`), by payment method
+(over the nested payments), product totals (over the nested items: quantity, revenue, lines, the first sale), visits
+by status, service category, professional and day; `sumOf` where a measure adds fields; distinct customers by
+`countDistinct`; and a new report, **top products within each category** (a top-N within a top-N: `per`), offered in
+the reports' list in the three languages. Exports of sales (`SaleExport`) read the index by `stream`.
+
+**Tests:** the dashboard and every report against SQL (the oracle is the SQL path's answer for the same data) in the
+backend projects with Elasticsearch, over several periods and units, and after writes (a sale paid and cancelled, a
+visit done and cancelled) the analytics follow.
+
+### Phase 4 as built: what changed from the above
+
+- **The reader:** `PetshopAnalytics` (domain, `PetshopRepo.analytics`) has the reads the dashboard, the reports and the
+  export use: `saleTotalsByDay`, `salePaymentTotals`, `saleProductTotals`, `saleCategoryTotals`,
+  `topProductsByCategory`, `saleCount`, `saleRows` (the export), `visitCountsByDay`, `visitServiceLines` and
+  `visitedPetsByBreed`. Over SQL, `SqlAnalytics` (persistence) hands each to the repositories' aggregates, unchanged,
+  and the two new ones are aggregates of `SaleRepository` too. Over the index, `SearchAnalytics` (search) makes one
+  `aggregate` each. The search side has the facts only when built with `facts` (`elasticSearch` does; `oramaSearch`
+  does not), and then `SearchReaders.analytics` is present; without it the backend opens `SqlAnalytics`.
+  `DashboardGetImpl`, `REPORTS`, `filteredSales` (the list's sum) and `SaleExportImpl` read through it. The stock's
+  aggregate (`stock-value`) and the small projections (the day's visits, the occupancy, the next visits, the alerts,
+  the campaigns, the names) stay on SQL: they are rows, not sums over the facts.
+- **The facts:** `sales`: the export's row (the unit, the cash register, the seller and the customer with their names,
+  sort keys and folded search texts, the status, `at`, the total, the item count), `day` (a date, what `Group.day`
+  groups by), the items and the payments as nested lists. `visits`: the unit, the pet with its customer, breed and size
+  (today's, as SQL joins them), the professional, `start`/`end`, `day`, the status, the first service and the service
+  lines as a nested list. `at` and `start` are keywords: their ranges are the text's, as SQL's over the minute.
+  - **An element says again what its aggregate groups by:** an aggregate over a nested list reads only the elements'
+    fields, so each item holds the sale's unit and customer, the product's category and top category, its revenue
+    (`price × quantity − discount`) and its line (`sale key × 1 000 000 + position`: the first line of a group is a
+    `min`); each service line holds the visit's unit and the pet's size.
+  - **The product and the method criteria are on the document**, as keyword lists (`productIds`, `methods`), not on
+    the nested lists: a clause over a nested list is said again inside the aggregation over it, and `bought-together`
+    sums every item of the sales that have the product.
+  - **No `sumOf`:** no measure adds fields (the revenue subtracts the discount; it is stored per item).
+  - **No service categories in the visits:** the reports map the services to their categories from the service list,
+    as before.
+- **The aggregates over the index:** by day `Group.day('day')` (a `date_histogram`), with the unit and the seller under
+  it; over the nested payments by method; over the nested items (the items of products: a nested clause the
+  aggregation says again) by unit and product, by top category with `countDistinct` of the customers (exact), and
+  the top-N within each top category by `per` (exact: every group read, then cut, as SQL's `row_number()`). Over the
+  visits by day and first service, over the nested lines by unit, service and size, and `countDistinct` of the pets per
+  breed. The keys with few values are bounded (`groupsPerKey`: units 64, sellers 512, methods 16, first services 256,
+  categories 128, breeds 1 024, products 8 192): read by `terms`, and read again by the composite aggregation when a
+  key passes its bound. The product totals went from 25 to 15 ms (90 days) with the bounds. The rows are sorted in
+  SQL's order, and the null groups SQL has no row for are mapped as SQL does (a sale without a seller is seller 0).
+- **The new report** `top-products` ("best sellers"): the top categories (the root of the product's category path,
+  `categoryRoots`) by revenue, up to 8 (the seed has 6), each with its distinct customers in its name, and within each
+  the 5 products of most revenue, as a tree. Over SQL it is the framework's aggregate with `per` too, the top category
+  an inline `CASE` of the tree (tens of categories). The screen shows it in a new tab of the reports (`top`), on the
+  tree tab (`TreeTab`, treemap and detail table): the report table and the tree tab are generic, so no new view.
+- **The export** reads `saleRows(criteria, order, first)` (the index by `stream`: a point in time, `search_after`, in
+  the order of the sort keys, the ties by key; SQL reads the rows and sorts them in the service, as before, by the
+  domain's `util/sort`, moved from the business's `query.ts`), `saleCount` and the paid sum by `saleTotalsByDay`. One
+  criteria over the scope's units (`unitId in`) instead of one read per unit: the ties are by key, so the rows are the
+  same.
+- **Keeping the facts in step:** new reports `sales` and `visits` (their writes and deletes), `userNames` (a seller
+  renamed), `productCategories` (a product moved to another category) and `categoryParents` (a category moved: the top
+  category of its products); the sales follow `unitNames` and `customerNames` too, and the products written that are no
+  longer there (their items lose their category); the visits follow `pets` (size, breed, customer). The Orama side
+  receives the keys and has nothing to do with them.
+- **One index version for the five indexes:** the version now hashes the sales' and the visits' mappings too, so this
+  phase builds all five again under new names.
+- **Tests:** `test/search/analytics-over-index.test.ts` (PostgreSQL + Elasticsearch only) asks an API over the index
+  and an API over SQL on one database the same requests — the dashboard and twelve reports in seven scopes (periods
+  from `today` to `6m`, the whole scope and single units), eleven exports (orders, filters, searches, every sale) —, and
+  again after a sale paid and cancelled, a visit scheduled, done and cancelled, a customer, a seller and a unit renamed
+  and a product moved to another top category. The new report is checked on every backend
+  (`campaigns-actions.test.ts`) against an oracle of the paid sales read one by one; the tab in
+  `presentation-test/reports.test.ts`. Over PostgreSQL the tests build the Elasticsearch indexes once per file with
+  the template database and clone them for each store (`indices.clone`), as the store copies the database: building
+  the five for every store, with the projects side by side, timed out three Nest + Elasticsearch tests.
+- **Measured** (the in-process API, a warm median of 15 requests, 5 for the sorted export; the seed's 20 107 sales and
+  24 575 visits; PostgreSQL 19 and Elasticsearch 9.5.7 in local containers, the same database):
+
+  | Request                               | PostgreSQL | PostgreSQL + Elasticsearch |
+  | ------------------------------------- | ---------: | -------------------------: |
+  | `/dashboard?period=30d`               |      27 ms |                      27 ms |
+  | `/dashboard?period=90d`               |      40 ms |                      36 ms |
+  | `/reports/sales-by-seller?period=90d` |       8 ms |                       7 ms |
+  | `/reports/catalog?period=90d`         |      41 ms |                      38 ms |
+  | `/reports/top-products?period=90d`    |      73 ms |                      17 ms |
+  | `/reports/service-revenue?period=6m`  |      13 ms |                       4 ms |
+  | `/sales/export?period=90d`            |     120 ms |                     124 ms |
+  | `/sales/export?sort=customerName:asc` |     276 ms |                     294 ms |
+
+  The dashboard and the catalog spend most of their time in SQL's projections and the product names; the export in
+  the rows themselves (up to 20 000), on either side. The full rebuild from PostgreSQL: products 0.6 s, customers
+  0.35 s, pets 0.2 s, sales 1.35 s, visits 0.7 s — 3.2 s for the five (1.2 s for the three before).
+
+- **Open:** the full rebuild deletes the documents of the rows no longer there by a `terms` of every key, which takes
+  up to 65 536 keys (`index.max_terms_count`): past that many sales or visits it needs another way (a rebuild
+  generation, or an index swapped by alias).
+
 ## Limits and open points
 
-- **Orama has no aggregates** (`aggregate` is refused by name). In the browser, phase 4 answers over SQL (PGlite) —
-  the mode chooses per feature — unless the framework gains aggregates in its Orama executor (computing the groups in
-  memory, as it already counts `distinctValues`), which would be a framework change of its own. To decide before
-  phase 4.
+- **Orama has no aggregates** (`aggregate` is refused by name). In the browser, phase 4 answers over SQL (PGlite):
+  the Orama side holds no facts, so `PetshopRepo.analytics` is `SqlAnalytics` there. Aggregates in the framework's
+  Orama executor (computing the groups in memory, as it already counts `distinctValues`) would be a framework change of
+  its own.
 - **Orama's memory:** about 7 MB per thousand short documents, 5 000 per index by default. Products (5 000), customers
   (2 400) and pets (3 600) fit with lean documents; the 20 000 sales do not, so the sales stay on SQL in the browser.
   To measure in phase 5.
@@ -302,5 +410,4 @@ write; presentation tests of the panels.
 1. The configuration is `search: 'none' | 'elastic' | 'orama'`; the Nest server uses `elastic` when `PETSHOP_ES_URL`
    is set, `none` otherwise; the self-contained build uses `orama`.
 2. Phases 2 and 3 change the frontend (a facet panel, autocompletes): new actions and screens, in the three languages.
-3. In the browser the analytics answer over SQL (PGlite) for now; Orama aggregates in the framework are revisited
-   before phase 4.
+3. In the browser the analytics answer over SQL (PGlite): the facts are only on Elasticsearch (phase 4).

@@ -9,9 +9,11 @@
  * reloads the seed with today's anchor, in one transaction.
  *
  * With a search side (`search`), the lists of products, customers and pets read the index (`PetshopRepo.productList`,
- * `customerList`, `petList`), and the writes keep it in step: the repositories report the keys they touch
- * (`WrittenKeys`, one per request), indexed after the commit. The index is prepared at the start (created when
- * missing, built when empty) and built again after a seed's load and a demo restore.
+ * `customerList`, `petList`), and so do the dashboard's and the reports' aggregates when it holds the sales and the
+ * visits (`PetshopRepo.analytics`: Elasticsearch; SQL otherwise, `SqlAnalytics`). The writes keep it in step: the
+ * repositories report the keys they touch (`WrittenKeys`, one per request), indexed after the commit. The index is
+ * prepared at the start (created when missing, built when empty) and built again after a seed's load and a demo
+ * restore.
  */
 import {
   DEFAULT_CONFIG,
@@ -23,6 +25,7 @@ import {
   type PetshopBackend,
   type CustomerListRepository,
   type PetListRepository,
+  type PetshopAnalytics,
   type PetshopRepo,
   type ProductListRepository,
   type SearchBackend,
@@ -58,6 +61,7 @@ import type { SqlDatabase } from './database/sql_database';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
 import { WrittenKeys } from './base/written_keys';
+import { SqlAnalytics } from './analytics/sql_analytics';
 
 /** Options of the SQL backend. */
 export interface PersistenceBackendOptions {
@@ -138,6 +142,7 @@ export class PersistenceBackend implements PetshopBackend {
     let productList: ProductListRepository = products;
     let customerList: CustomerListRepository = customers;
     let petList: PetListRepository = pets;
+    let analytics: PetshopAnalytics | undefined;
     const repo: PetshopRepo = {
       context,
       transactions: this.transactions,
@@ -172,9 +177,16 @@ export class PersistenceBackend implements PetshopBackend {
       stockMovements: new StockMovementRepositoryImpl(executor, context, written),
       sales: new SaleRepositoryImpl(executor, context, written),
       cashRegisters: new CashRegisterRepositoryImpl(executor, context, written),
+      get analytics() {
+        // set right after the repo is built
+        return analytics!;
+      },
       withLocale: (other) => this.#open({ ...context, locale: other }, written),
     };
-    if (this.#search) ({ productList, customerList, petList } = this.#search.open(repo));
+    const readers = this.#search?.open(repo);
+    if (readers) ({ productList, customerList, petList } = readers);
+    // the facts' aggregates: the index when the search side holds them (Elasticsearch), SQL otherwise
+    analytics = readers?.analytics ?? new SqlAnalytics(repo);
     return repo;
   }
 

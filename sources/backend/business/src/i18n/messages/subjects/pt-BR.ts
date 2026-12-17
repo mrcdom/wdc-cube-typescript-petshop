@@ -135,6 +135,8 @@ export const subjectsPtBR = {
     catalog: 'Catálogo',
     services: 'Serviços',
     pets: 'Pets atendidos',
+    topProducts: 'Mais vendidos por categoria',
+    topCategory: '{name} · {customers} clientes',
     size: 'Porte {size}',
     methods: {
       cash: 'Dinheiro',

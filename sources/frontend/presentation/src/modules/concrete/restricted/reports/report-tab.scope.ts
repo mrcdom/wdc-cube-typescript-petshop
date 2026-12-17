@@ -97,7 +97,10 @@ export class UnitsReportScope extends ReportTabScope {
   }
 }
 
-/** Tab with a tree (catalog, stock, pets). */
+/** The trees of the tree tab: sales per category and product, the best sellers per top category, stock, pets. */
+export type TreeKind = 'catalog' | 'top' | 'stock' | 'pets';
+
+/** Tab with a tree (catalog, best sellers, stock, pets). */
 @Observable
 export class TreeReportScope extends ReportTabScope {
   @observe() tree?: ChartNode;
@@ -106,7 +109,7 @@ export class TreeReportScope extends ReportTabScope {
   /** Explanation of the chart. */
   @observe() caption = '';
   /** Which chart (the view picks the widget). */
-  @observe() kind: 'catalog' | 'stock' | 'pets' = 'catalog';
+  @observe() kind: TreeKind = 'catalog';
 }
 
 /** A week of visits per category. */
