@@ -216,7 +216,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     if (product.supplier?.id != null) step.set(EN_PRODUCT.SUPPLIER_ID, product.supplier.id);
     step.set(EN_PRODUCT.ACTIVE, product.active ?? true);
     const inserted = (await this.execute(step)) > 0;
-    if (inserted) this.changed('products', [product.id]);
+    if (inserted) await this.changed('products', [product.id]);
     return inserted;
   }
 
@@ -271,9 +271,9 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
       hasChanges = true;
     }
     const updated = hasChanges && (await this.execute(step.where(EN_PRODUCT.ID.eq(id)))) > 0;
-    if (updated) this.changed('products', [id]);
+    if (updated) await this.changed('products', [id]);
     // its sales' items hold the category
-    if (updated && moved) this.changed('productCategories', [id]);
+    if (updated && moved) await this.changed('productCategories', [id]);
     return updated;
   }
 
@@ -291,7 +291,7 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     if (withStock.length > 0) throw new InvalidRequestException('delete of a Product with stock levels');
     // the keys the search side deletes, read before they go
     if (this.reporting)
-      this.changed(
+      await this.changed(
         'products',
         (await keys().fetch(this.executor)).map((row) => Number(row['id'])),
       );

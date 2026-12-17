@@ -14,32 +14,46 @@
  * - The search: each word, folded (`Words.fold`), inside the folded name, CPF, e-mail or one of the phones
  *   (`containingFolded` on their `fold` subfields), as SQL's folded patterns.
  * - A slice past the last customer answers nothing, as SQL does, also where it would end past the index's window.
+ * - The index answers the keys of the slice and the total; the rows come from SQL by key (`rowsByKey`), with the
+ *   projection asked for and the situation on the criteria's day, as the SQL repository reads them.
  */
 import {
   Customer,
   CustomerCriteria,
   customerListOrderTerms,
   dates,
+  fetchAll,
+  INACTIVE_AFTER_DAYS,
   type CountGroup,
   type CustomerListOrderField,
   type CustomerListRepository,
+  type CustomerRepository,
 } from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
-import { InvalidRequestException, RowCap, TextCriterion, Words, type Counted, type Predicate } from 'wdc-persistence-domain';
+import { InvalidRequestException, ProjectionValues, RowCap, TextCriterion, Words, type Counted, type Predicate } from 'wdc-persistence-domain';
 import { countEachOver } from '../count_each';
 import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import type { CustomerDocument } from './customer_document';
 import { CUSTOMERS_MAX_RESULT_WINDOW } from './customer_documents';
-import { activeSince, customerEntryProjection, customerOfEntry } from './customer_entry_beans';
+import { asksKeyOnly, rowsByKey } from '../rows_by_key';
+
+const PV = ProjectionValues.INSTANCE;
 
 /** The situations in the order SQL orders them (by name). */
 const SITUATION_ORDER: readonly CustomerSituation[] = ['active', 'debtor', 'inactive'];
+
+/** The first day of the window a customer active on `day` has activity in (`INACTIVE_AFTER_DAYS` before it). */
+function activeSince(day: number): number {
+  return day - INACTIVE_AFTER_DAYS;
+}
 
 export class CustomerSearchRepository implements CustomerListRepository {
   constructor(
     readonly entries: DocQuery<CustomerDocument>,
     /** The request's today (`YYYY-MM-DD`): the situation's day when the criteria have none, as SQL's query ambient. */
     readonly today: () => string,
+    /** The request's SQL repository: the rows by key. */
+    readonly rows: CustomerRepository,
   ) {}
 
   /** Every term of `CUSTOMER_LIST_ORDER_FIELDS`, the situation only as the first one. */
@@ -67,14 +81,13 @@ export class CustomerSearchRepository implements CustomerListRepository {
   async fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
     if (this.#bySituation(criteria)) return [...(await this.#situationSlice(criteria, offset, limit)).items];
     if (this.#pastWindow(offset, limit) && offset >= (await this.count(criteria))) return [];
-    const projection = criteria?.projection;
     // prettier-ignore
-    const rows = await this.entries.fetch(customerEntryProjection(projection), this.#where(criteria), {
+    const keys = await this.entries.fetch({ id: PV.i64 }, this.#where(criteria), {
       orderBy: this.#order(criteria),
       offset,
       limit:   RowCap.queryLimit(offset, limit),
     });
-    return RowCap.fetched(limit, rows).map((entry) => customerOfEntry(entry, projection, this.#day(criteria)));
+    return this.#rowsOf(RowCap.fetched(limit, keys), criteria);
   }
 
   async fetchAndCount(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Counted<Customer>> {
@@ -83,19 +96,27 @@ export class CustomerSearchRepository implements CustomerListRepository {
       const totalItems = await this.count(criteria);
       if (offset >= totalItems) return { items: [], totalItems };
     }
-    const projection = criteria?.projection;
     // prettier-ignore
-    const { items, totalItems } = await this.entries.fetchAndCount(customerEntryProjection(projection), this.#where(criteria), {
+    const { items, totalItems } = await this.entries.fetchAndCount({ id: PV.i64 }, this.#where(criteria), {
       orderBy: this.#order(criteria),
       offset,
       limit:   RowCap.queryLimit(offset, limit),
     });
-    return { items: RowCap.fetched(limit, [...items]).map((entry) => customerOfEntry(entry, projection, this.#day(criteria))), totalItems };
+    return { items: await this.#rowsOf(RowCap.fetched(limit, [...items]), criteria), totalItems };
   }
 
-  /** The reference day of the row's situation: the criteria's, or today. */
-  #day(criteria: CustomerCriteria | null | undefined): number {
-    return dates.dayNumber(criteria?.situationDay ?? this.today());
+  /** The rows of the keys the index answered, in its order: from SQL, with the projection and the situation's day asked for. */
+  #rowsOf(keys: readonly CustomerDocument[], criteria: CustomerCriteria | null | undefined): Promise<Customer[]> {
+    const ids = keys.map((entry) => entry.id!);
+    const projection = criteria?.projection;
+    if (asksKeyOnly(projection)) return Promise.resolve(ids.map((id) => Object.assign(new Customer(), { id })));
+    return rowsByKey(ids, (step) =>
+      // prettier-ignore
+      fetchAll(this.rows, new CustomerCriteria()
+        .on(criteria?.situationDay ?? this.today())
+        .customerId().in([...step])
+        .withProjection(projection ?? undefined)),
+    );
   }
 
   /** Whether the order starts by the situation. */
@@ -116,16 +137,15 @@ export class CustomerSearchRepository implements CustomerListRepository {
     const counts = await Promise.all(wheres.map((w) => this.entries.fetchCount(w)));
     const totalItems = counts.reduce((sum, c) => sum + c, 0);
     const end = offset + RowCap.queryLimit(offset, limit);
-    const projection = criteria.projection;
     const order = [...rest.map(({ field, desc }) => this.#sortOf(field, desc)), this.entries.field('id').asc()];
-    const rows: CustomerDocument[] = [];
+    const keys: CustomerDocument[] = [];
     let start = 0;
     for (let i = 0; i < groups.length; i++) {
       const from = Math.max(offset, start);
       const to = Math.min(end, start + counts[i]!);
       if (to > from) {
         // prettier-ignore
-        rows.push(...(await this.entries.fetch(customerEntryProjection(projection), wheres[i], {
+        keys.push(...(await this.entries.fetch({ id: PV.i64 }, wheres[i], {
           orderBy: order,
           offset:  from - start,
           limit:   to - from,
@@ -133,7 +153,7 @@ export class CustomerSearchRepository implements CustomerListRepository {
       }
       start += counts[i]!;
     }
-    return { items: RowCap.fetched(limit, rows).map((entry) => customerOfEntry(entry, projection, day)), totalItems };
+    return { items: await this.#rowsOf(RowCap.fetched(limit, keys), criteria), totalItems };
   }
 
   /** Whether the slice ends past the index's window (the engine refuses it). */
@@ -248,7 +268,7 @@ class ApplyConditions {
         pattern.containingFolded(word);
         return T.translate(this.entries.field(name), pattern);
       };
-      return T.or([inside('nameSearch'), inside('cpfSearch'), inside('emailSearch'), inside('phonesSearch')]);
+      return T.or([inside('name'), inside('cpf'), inside('email'), inside('phonesSearch')]);
     });
     return criterion.disjunctive() ? T.or(each) : T.and(each);
   }

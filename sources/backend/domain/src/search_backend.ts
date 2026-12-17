@@ -99,13 +99,14 @@ export interface SearchBackend {
   /** The readers over the index, in the context of the request's repo (its language). */
   open(repo: PetshopRepo): SearchReaders;
   /**
-   * Prepares the index at the backend's start: creates it when missing and builds it from SQL (`repo`) when it is
-   * empty. Answers the indexes it built (none when every one was full).
+   * Prepares the index at the backend's start: builds it from SQL (`repo`) when it is missing, empty or (an engine
+   * that keeps it) of another version. Answers the indexes it built (none when every one was ready).
    */
   ready(repo: PetshopRepo): Promise<readonly IndexBuilt[]>;
   /**
-   * Brings the index in step with what a transaction wrote, after its commit: reads the documents touched from SQL
-   * (`repo`) and writes them, seen by the next read. A failure is the caller's to log: the committed write stands.
+   * Brings the index in step with what transactions wrote, after their commit (the outbox's rows): reads the documents
+   * touched from SQL (`repo`) and writes them, seen by the next read. A failure is the caller's: the committed write
+   * stands, and its keys are retried.
    */
   changed(repo: PetshopRepo, changes: SearchChanges): Promise<void>;
   /** Writes the whole index again from SQL (after the seed's load, a demo restore); answers each index built. */

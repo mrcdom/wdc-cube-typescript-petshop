@@ -6,6 +6,10 @@
  * and the visits too, whose aggregates the dashboard and the reports read. The index's writes go one after the other
  * (`#serial`): two transactions committed one after the other are indexed in that order, each reading SQL after its
  * commit. Each build is timed (`IndexBuilt`).
+ *
+ * A full build: with an index store (`IndexStore`: Elasticsearch's aliases) it fills a new physical index and moves the
+ * alias onto it, the old one deleted; the readers read the old one until then. Without (Orama), it writes over the
+ * index in place and deletes the documents of the rows no longer there (`dropAbsent`).
  */
 import type { IndexBuilt, Locale, PetshopRepo, SearchBackend, SearchChanges, SearchReaders } from 'petshop-backend-domain';
 import type { DocQuery, EsExecutor } from 'wdc-persistence-elastic';
@@ -14,11 +18,13 @@ import { customerDocuments, CUSTOMERS_INDEX, CUSTOMERS_INDEX_SETTINGS } from './
 import { CustomerIndexer } from './customer/customer_indexer';
 import { CustomerSearchRepository } from './customer/customer_search_repository';
 import type { PetDocument } from './pet/pet_document';
+import type { PetEntry } from './pet/pet_entry';
 import { petDocuments, PETS_INDEX, PETS_INDEX_SETTINGS } from './pet/pet_documents';
 import { petEntries } from './pet/pet_entries';
 import { PetIndexer } from './pet/pet_indexer';
 import { PetSearchRepository } from './pet/pet_search_repository';
 import type { ProductDocument } from './product/product_document';
+import type { ProductEntry } from './product/product_entry';
 import { productDocuments, PRODUCTS_INDEX, PRODUCTS_INDEX_SETTINGS } from './product/product_documents';
 import { DOC_LANGUAGE, productEntries } from './product/product_entries';
 import { ProductIndexer } from './product/product_indexer';
@@ -30,6 +36,8 @@ import { SaleIndexer } from './sale/sale_indexer';
 import type { VisitDocument } from './visit/visit_document';
 import { visitDocuments, VISITS_INDEX, VISITS_INDEX_SETTINGS } from './visit/visit_documents';
 import { VisitIndexer } from './visit/visit_indexer';
+import { dropAbsent } from './drop_absent';
+import type { IndexStore } from './index_store';
 
 /** Options of the search side. */
 export interface PetshopSearchOptions {
@@ -40,14 +48,19 @@ export interface PetshopSearchOptions {
    * aggregates: Elasticsearch; Orama when asked (`oramaSearch({ facts })`). Without: the analytics stay on SQL.
    */
   readonly facts?: boolean;
+  /** Where the physical indexes live (Elasticsearch: an alias over each); none: built in place (Orama). */
+  readonly store?: IndexStore;
 }
 
 /** An index: its documents, its settings and its indexer. */
 interface SearchIndex {
   readonly name: string;
-  readonly documents: DocQuery<object>;
+  readonly documents: DocQuery<{ id?: number }>;
   readonly settings: { readonly [key: string]: unknown };
-  readonly indexer: { rebuild(repo: PetshopRepo): Promise<number>; reindex(repo: PetshopRepo, changes: SearchChanges): Promise<void> };
+  readonly indexer: {
+    writeAll(repo: PetshopRepo, executor?: EsExecutor): Promise<number[]>;
+    reindex(repo: PetshopRepo, changes: SearchChanges): Promise<void>;
+  };
 }
 
 export class PetshopSearchBackend implements SearchBackend {
@@ -64,9 +77,10 @@ export class PetshopSearchBackend implements SearchBackend {
   /** The visits' documents (with `facts`). */
   readonly visits: DocQuery<VisitDocument> | undefined;
   readonly #analytics: SearchAnalytics | undefined;
-  readonly #productLists: Readonly<Record<Locale, ProductSearchRepository>>;
-  readonly #petLists: Readonly<Record<Locale, PetSearchRepository>>;
+  readonly #productEntries: Readonly<Record<Locale, DocQuery<ProductEntry>>>;
+  readonly #petEntries: Readonly<Record<Locale, DocQuery<PetEntry>>>;
   readonly #indexes: readonly SearchIndex[];
+  readonly #store: IndexStore | undefined;
   #queue: Promise<unknown> = Promise.resolve();
 
   constructor(
@@ -75,16 +89,17 @@ export class PetshopSearchBackend implements SearchBackend {
   ) {
     this.engine = options.engine;
     this.facts = options.facts ?? false;
+    this.#store = options.store;
     this.products = productDocuments(executor);
     this.customers = customerDocuments(executor);
     this.pets = petDocuments(executor);
     this.sales = options.facts ? saleDocuments(executor) : undefined;
     this.visits = options.facts ? visitDocuments(executor) : undefined;
     this.#analytics = this.sales && this.visits && new SearchAnalytics(this.sales, this.visits);
-    const productList = (locale: Locale) => new ProductSearchRepository(productEntries(DOC_LANGUAGE[locale], executor));
-    this.#productLists = { 'pt-BR': productList('pt-BR'), 'en-US': productList('en-US'), 'it-IT': productList('it-IT') };
-    const petList = (locale: Locale) => new PetSearchRepository(petEntries(DOC_LANGUAGE[locale], executor));
-    this.#petLists = { 'pt-BR': petList('pt-BR'), 'en-US': petList('en-US'), 'it-IT': petList('it-IT') };
+    const products = (locale: Locale) => productEntries(DOC_LANGUAGE[locale], executor);
+    this.#productEntries = { 'pt-BR': products('pt-BR'), 'en-US': products('en-US'), 'it-IT': products('it-IT') };
+    const pets = (locale: Locale) => petEntries(DOC_LANGUAGE[locale], executor);
+    this.#petEntries = { 'pt-BR': pets('pt-BR'), 'en-US': pets('en-US'), 'it-IT': pets('it-IT') };
     this.#indexes = [
       { name: PRODUCTS_INDEX, documents: this.products, settings: PRODUCTS_INDEX_SETTINGS, indexer: new ProductIndexer(this.products) },
       { name: CUSTOMERS_INDEX, documents: this.customers, settings: CUSTOMERS_INDEX_SETTINGS, indexer: new CustomerIndexer(this.customers) },
@@ -100,11 +115,12 @@ export class PetshopSearchBackend implements SearchBackend {
 
   open(repo: PetshopRepo): SearchReaders {
     const { locale } = repo.context;
+    // the keys from the index, the rows from the request's SQL repositories
     return {
-      productList: this.#productLists[locale],
+      productList: new ProductSearchRepository(this.#productEntries[locale], repo.products),
       // the situation's day by default: the request's today, as SQL's query ambient
-      customerList: new CustomerSearchRepository(this.customers, () => repo.context.now().slice(0, 10)),
-      petList: this.#petLists[locale],
+      customerList: new CustomerSearchRepository(this.customers, () => repo.context.now().slice(0, 10), repo.customers),
+      petList: new PetSearchRepository(this.#petEntries[locale], repo.pets),
       ...(this.#analytics && { analytics: this.#analytics }),
     };
   }
@@ -113,9 +129,10 @@ export class PetshopSearchBackend implements SearchBackend {
     return this.#serial(async () => {
       const built: IndexBuilt[] = [];
       for (const index of this.#indexes) {
-        await index.documents.createIndex({ settings: index.settings });
-        if ((await index.documents.fetchCount(null)) === 0) built.push(await this.#build(index, repo));
+        if (await this.#current(index)) continue;
+        built.push(await this.#build(index, repo));
       }
+      await this.#store?.sweep(this.#indexes.map((index) => index.name));
       return built;
     });
   }
@@ -129,19 +146,46 @@ export class PetshopSearchBackend implements SearchBackend {
   rebuild(repo: PetshopRepo): Promise<readonly IndexBuilt[]> {
     return this.#serial(async () => {
       const built: IndexBuilt[] = [];
-      for (const index of this.#indexes) {
-        await index.documents.createIndex({ settings: index.settings });
-        built.push(await this.#build(index, repo));
-      }
+      for (const index of this.#indexes) built.push(await this.#build(index, repo));
+      await this.#store?.sweep(this.#indexes.map((index) => index.name));
       return built;
     });
   }
 
-  /** Builds an index from SQL, timed. */
-  async #build({ name, indexer }: SearchIndex, repo: PetshopRepo): Promise<IndexBuilt> {
+  /**
+   * Whether an index needs no build at the start: of this version (the alias's, on Elasticsearch; created when missing
+   * in place) and not empty.
+   */
+  async #current({ documents, settings, name }: SearchIndex): Promise<boolean> {
+    if (this.#store) {
+      if ((await this.#store.check(name)) === 'build') return false;
+    } else {
+      await documents.createIndex({ settings });
+    }
+    return (await documents.fetchCount(null)) > 0;
+  }
+
+  /** Builds an index from SQL, timed: into a new physical index behind the alias, or over the index in place. */
+  async #build({ name, documents, settings, indexer }: SearchIndex, repo: PetshopRepo): Promise<IndexBuilt> {
     const started = performance.now();
-    const documents = await indexer.rebuild(repo);
-    return { index: name, documents, ms: Math.round(performance.now() - started) };
+    let written: number;
+    if (this.#store) {
+      const fresh = this.#store.fresh(name);
+      try {
+        await documents.createIndex({ settings, executor: fresh.executor });
+        written = (await indexer.writeAll(repo, fresh.executor)).length;
+        await fresh.publish();
+      } catch (caught) {
+        await fresh.discard().catch(() => undefined);
+        throw caught;
+      }
+    } else {
+      await documents.createIndex({ settings });
+      const ids = await indexer.writeAll(repo);
+      await dropAbsent(documents, ids);
+      written = ids.length;
+    }
+    return { index: name, documents: written, ms: Math.round(performance.now() - started) };
   }
 
   /** Runs the work after the index's writes already asked for (a failure does not stop the next ones). */

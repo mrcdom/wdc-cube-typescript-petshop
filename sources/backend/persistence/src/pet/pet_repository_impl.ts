@@ -156,9 +156,9 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     if (inserted) {
       await this.insertChildren(EN_PET_WEIGHT, (t) => t.PET_ID, pet.id, pet.weights, setWeight);
       await this.insertChildren(EN_PET_PHOTO, (t) => t.PET_ID, pet.id, pet.photos, setPhoto);
-      this.changed('pets', [pet.id]);
+      await this.changed('pets', [pet.id]);
       // the customer's pet count
-      if (pet.customer?.id != null) this.changed('customers', [pet.customer.id]);
+      if (pet.customer?.id != null) await this.changed('customers', [pet.customer.id]);
     }
     return inserted;
   }
@@ -174,7 +174,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
     if (changed(newBean, oldBean, projection, (p) => p.customer?.id)) {
       // the pet count and the activity of the customer it leaves (read before) and of the one it joins
       await this.changedOf('customers', select(EN_PET.CUSTOMER_ID).from(EN_PET).where(EN_PET.ID.eq(id)));
-      if (newBean.customer?.id != null) this.changed('customers', [newBean.customer.id]);
+      if (newBean.customer?.id != null) await this.changed('customers', [newBean.customer.id]);
       step.set(EN_PET.CUSTOMER_ID, newBean.customer?.id ?? null);
       hasChanges = true;
     }
@@ -236,7 +236,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
       await this.replaceChildren(EN_PET_PHOTO, (t) => t.PET_ID, id, newBean.photos, setPhoto);
       updated = true;
     }
-    if (updated) this.changed('pets', [id]);
+    if (updated) await this.changed('pets', [id]);
     return updated;
   }
 

@@ -10,19 +10,22 @@ how it is built and why; the plan and the phases' records are in [plan-search-ba
 sale lowers the stock and enters the cash register, a register closes, stock totals are kept in the same transaction,
 keys are unique, pets belong to customers). A search engine has no transaction across documents, no join, and reads a
 write only after a refresh. So every write goes to PostgreSQL (PGlite in the browser), in its transaction, and the
-index follows after the commit. A failure to index is logged and never undoes the committed write.
+index follows after the commit, through a transactional outbox: a failure to index never undoes the committed write,
+and is retried until it succeeds.
 
 The screens and the API do not know the engine. The business layer reads through the domain's contract (criteria,
 projections, `distinctValues`, `aggregate`, `fetchAfter`, `stream`); the backend chooses which repository answers:
 
-| `PetshopRepo` reader | What reads it                                                | With a search side                        | Without |
-| -------------------- | ------------------------------------------------------------ | ----------------------------------------- | ------- |
-| `productList`        | the catalog's list, its panel and search box, the POS search | `ProductSearchRepository`                 | SQL     |
-| `customerList`       | the customers' list and panel, the customer picker           | `CustomerSearchRepository`                | SQL     |
-| `petList`            | the pets' list and panel                                     | `PetSearchRepository` (the rows from SQL) | SQL     |
-| `analytics`          | the dashboard, the reports, the sales list's sum, the export | `SearchAnalytics`, with the facts only    | SQL     |
+| `PetshopRepo` reader | What reads it                                                | With a search side                     | Without |
+| -------------------- | ------------------------------------------------------------ | -------------------------------------- | ------- |
+| `productList`        | the catalog's list, its panel and search box, the POS search | `ProductSearchRepository`              | SQL     |
+| `customerList`       | the customers' list and panel, the customer picker           | `CustomerSearchRepository`             | SQL     |
+| `petList`            | the pets' list and panel                                     | `PetSearchRepository`                  | SQL     |
+| `analytics`          | the dashboard, the reports, the sales list's sum, the export | `SearchAnalytics`, with the facts only | SQL     |
 
-Every feature the index serves also works over SQL, with the same answers: the SQL path is the oracle of the tests.
+Every feature the index serves also works over SQL, with the same answers: the SQL path is the oracle of the tests. A
+list read over the index takes the slice's keys and the total from the index and the rows from SQL by key, as the SQL
+repository reads them (`rowsByKey`): the documents hold only what the lists search, filter, count and order by.
 
 ## The layers
 
@@ -31,36 +34,44 @@ Every feature the index serves also works over SQL, with the same answers: the S
   where the side stands (`SearchStatus`, `DemoControl.search`). `CountEachRepository.countEach` is the panels' "how
   many of each value" (below). Nothing names an engine.
 - **Persistence** (`backend/persistence`): `PersistenceBackendOptions.search` opens the repos with the readers; the
-  repositories report the keys they write (`SqlRepositoryBase.changed` → `WrittenKeys`, one per request), flushed after
-  the commit. With `searchInBackground` (the browser) the index is built after the start, not waited for (below).
+  repositories report the keys they write (`SqlRepositoryBase.changed` → `SearchOutbox`: rows of `search_outbox` in
+  the write's transaction), drained after the commit. With `searchInBackground` (the browser) the index is built after
+  the start, not waited for; on the server too when its build fails (below).
 - **Search** (`backend/search`): one folder per subject — the document and its mapping (`DocMappingBuilder` of
   `wdc-persistence-elastic`), the entries read in a language, the indexer (SQL → documents, through the domain's
   repositories, never the tables) and the search repository. `PetshopSearchBackend` holds the indexes, serialises their
-  writes and times their builds. `oramaSearch()` (main entry: Orama in memory, `wdc-persistence-orama`) and
-  `elasticSearch()` (`./node` entry: the Elasticsearch client, kept out of the browser builds).
+  writes and times their builds; an `IndexStore` (Elasticsearch's aliases) says where a full build writes.
+  `oramaSearch()` (main entry: Orama in memory, `wdc-persistence-orama`) and `elasticSearch()` (`./node` entry: the
+  Elasticsearch client, kept out of the browser builds).
 - **Hosts**: Nest's `main.ts` builds `elasticSearch` when `PETSHOP_ES_URL` is set; the browser host
   (`backend/worker/browser-host.ts`, the service worker and the disk build's page) builds `oramaSearch`; the tests pick
   by `PETSHOP_SEARCH`.
 
 ## The documents
 
-| Index       | One per  | Holds                                                                                                                                        | Engines                     |
-| ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `products`  | product  | the row in the three languages, sort keys and folded search texts, the stock of each unit (nested `levels`) and the totals                   | Elasticsearch, Orama        |
-| `customers` | customer | the whole row, the phones, the unit, the balance and the activity days (the situation is computed for the day asked)                         | Elasticsearch, Orama        |
-| `pets`      | pet      | what the list searches and orders by (names, size, birth, customer, species and breed in three languages); the rows are read from SQL by key | Elasticsearch, Orama        |
-| `sales`     | sale     | the export's row, `day`, `minute`, the items and the payments (nested, each element with what its aggregates group by)                       | Elasticsearch (the "facts") |
-| `visits`    | visit    | the unit, the pet with its customer, breed and size, the professional, `day`, `minute`, the service lines (nested)                           | Elasticsearch (the "facts") |
+| Index       | One per  | Holds                                                                                                                                                     | Engines                     |
+| ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `products`  | product  | the record's filters, the name in the three languages, the sort keys, the category's folded name, the stock of each unit (nested `levels`) and the totals | Elasticsearch, Orama        |
+| `customers` | customer | name, CPF, e-mail, the phones' folded text, the unit, the referrer, the balance, the pet count, the sort keys and the activity days                       | Elasticsearch, Orama        |
+| `pets`      | pet      | name, size, birth, the customer, the species and the breed (their sort keys and folded names in three languages)                                          | Elasticsearch, Orama        |
+| `sales`     | sale     | the export's row, `day`, `minute`, the items and the payments (nested, each element with what its aggregates group by)                                    | Elasticsearch (the "facts") |
+| `visits`    | visit    | the unit, the pet with its customer, breed and size, the professional, `day`, `minute`, the service lines (nested)                                        | Elasticsearch (the "facts") |
 
+- **The lists' documents hold what the lists search, filter, count and order by**, nothing they only show: the rows
+  (the products' line, supplier and minimums; the customers' CEP, address, phones and unit name; the pets' sex,
+  photos, the names of the customer, species and breed) come from SQL by key, one statement per page. The situation of
+  a customer is computed from the balance, the registration's day and the activity days for the day asked.
 - **Texts** order by sort keys (`sortKey`: SQL's collation rule as code points) and are searched on folded subfields
-  (`Words.fold`, `containingFolded`), each word a folded substring — the meaning SQL's `wdc_fold` gives them.
+  (`containingFolded`), each word a folded substring — the meaning SQL's `wdc_fold` gives them. A text the document
+  holds as it is (a name, a SKU) is searched on its own `fold` subfield (lowercase and ASCII folding, as `Words.fold`);
+  one it holds only to search (a category's or a breed's name) is kept already folded (`Words.fold`).
 - **Moments** (`at`, `start`: `YYYY-MM-DDTHH:MM` texts) are compared over `minute`, the minutes since 1970 of the text
   (`text_minute.ts`): a day alone (`2026-12-04`) becomes the half minute before its first, so every comparison answers
   as SQL's over the texts. A range over a keyword is the text's on Elasticsearch, but Orama compares only numbers and
   dates.
-- **One version for every index** on Elasticsearch: the names carry a hash of all the mappings and settings
-  (`petshop-products-<version>`). A release that changes one builds them all again under new names at the boot; the old
-  ones are dropped by hand.
+- **Aliases** on Elasticsearch: each logical index is an alias (`petshop-products`) over a physical index named after
+  the version — a hash of all the mappings and settings, one for every index — and the moment of its build
+  (`petshop-products-<version>-<stamp>`). The readers and the writes name the alias.
 
 ## Keeping the index in step
 
@@ -68,11 +79,24 @@ Every feature the index serves also works over SQL, with the same answers: the S
   a category or supplier renamed, a unit created); a customer (its record, phones, pets, the visits and sales of the
   activity); a pet (and its customer, species or breed renamed); a sale, a visit, a seller renamed, a product moved to
   another category. A key a write is about to lose (a row deleted, a relation moved) is read before it.
-- **After each commit** the first after-commit task of the request takes every key reported (`WrittenKeys`), reads the
-  documents touched from SQL and writes them in one `bulk` (`refresh: 'wait_for'`): the next screen reads its own
-  write. The index's writes go one at a time, in the commits' order.
-- **Full builds**: at the start when an index is empty (`ready`), after the seed's load and a demo restore
-  (`rebuild`), by steps of 1 000 keys.
+- **A transactional outbox** (`search_outbox`, migration 7): each report is rows of the table, written in the write's
+  own transaction — a rolled-back write leaves none. After the commit the rows due are drained: their documents are
+  read from SQL and written in one `bulk` (`refresh: 'wait_for'`), and the rows deleted; the request waits for it, so
+  the next screen reads its own write. A failure to index leaves the rows: the attempt is counted, the next one put
+  off (1 s, doubled each time up to 60 s: `searchRetry`) and scheduled; the start drains every row left, by a process
+  that stopped or another one over the same database. One drain at a time per process, and the index's writes in the
+  commits' order. No unique key: a write never waits for another's row, and a key reported while it was being indexed
+  stays for the next drain (a drain deletes only the rows it read).
+- **Full builds**: at the start when an index is missing, empty or (Elasticsearch) of another version, after the seed's
+  load and a demo restore, by steps of 1 000 keys. On Elasticsearch a build fills a new physical index, then moves the
+  alias onto it and deletes the old one in one atomic `_aliases` call (`add` + `remove_index`): the readers read the
+  old index until then, and a mapping changes that way. After each start and full build, the physical indexes of the
+  prefix that no alias points at (an older version, the names of before the aliases, a build that failed) are deleted.
+  On Orama the build writes over the index in place, then deletes the documents of the rows no longer there — read
+  from the index only when it holds more documents than the keys written (`dropAbsent`): no query names every key.
+- **With the index down at the start** (Elasticsearch not answering): the server starts anyway, the lists answer over
+  SQL and the writes' rows wait in the outbox; the build is retried in the background with the same backoff, and at its
+  end the outbox is drained and the repos read the index (phase 5's mechanism, below).
 
 ### In the browser: built in the background
 
@@ -80,24 +104,29 @@ Orama lives in memory, so the indexes are built from PGlite each time the host s
 worker started again by the browser after it stopped it when idle). The build does not hold the first screen:
 
 1. The backend starts (migrations, seed check) and answers at once; `demo.search()` says `building`.
-2. Until the build ends, every repo reads SQL — the same answers — and the keys written meanwhile are held
-   (`HeldChanges`).
+2. Until the build ends, every repo reads SQL — the same answers — and the keys written meanwhile wait in the outbox.
 3. The build's statements take turns with the requests, one statement at a time (`SqlDatabase.serve`: PGlite is one
    session; a request waits for one statement, never for the whole build, and never joins its reads).
-4. At the end the held keys are indexed, and the repos opened from then on read the index (`ready`). A restore builds
+4. At the end the outbox is drained, and the repos opened from then on read the index (`ready`). A restore builds
    it again the same way. The host logs each build (`[pet shop] search index (orama) ready in 1745 ms: products 5000 in
 810 ms, …`), and `GET /_demo/state` answers `search: { engine, facts, state, indexes, ms }`: the probe of which engine
    answers.
 
+A request never waits for a drain that takes turns with the requests (on one session it would wait for itself): a
+commit during one leaves its rows for one more drain after it.
+
 `test/search/index-built-in-background.test.ts` holds the build back and checks each step: SQL answers the lists,
-panels, suggestions and dashboard while building, a write made meanwhile is in the index at the end, the answers stay
-the same after, and a restore goes through `building` again.
+panels, suggestions and dashboard while building, a write made meanwhile waits in the outbox and is in the index at the
+end, the answers stay the same after, and a restore goes through `building` again. `search-outbox.test.ts` checks the
+outbox (a failing index write, its retry, a rollback, a restart), `index-down-at-start.test.ts` the server started with
+its index refused, and `elastic-aliases.test.ts` the aliases (an older version rebuilt, the leftovers swept, a
+restore's swap, a restart that builds nothing).
 
 ## Engines and modes
 
 | Where                      | Search side                                                  | The lists | The analytics |
 | -------------------------- | ------------------------------------------------------------ | --------- | ------------- |
-| Nest, `PETSHOP_ES_URL` set | `elasticSearch` (with the facts)                             | the index | the index     |
+| Nest, `PETSHOP_ES_URL` set | `elasticSearch` (with the facts); SQL until built            | the index | the index     |
 | Nest, no `PETSHOP_ES_URL`  | none                                                         | SQL       | SQL           |
 | Browser (served and disk)  | `oramaSearch()`, built in the background, without facts      | the index | SQL (PGlite)  |
 | Tests, `PGlite + Orama`    | `oramaSearch()`, waited for at the start                     | the index | SQL           |
@@ -106,7 +135,8 @@ the same after, and a restore goes through `building` again.
 `docker compose --profile search` adds Elasticsearch 9.5.7 (see the README).
 
 **The facts in the browser** were measured in Chrome (below): the three lists' indexes cost about 100 MB of the
-worker's heap and build in 1.7 s; the sales and the visits would add about 210 MB and 4 s — past the browser's budget
+worker's heap and build in 1.7 s (about 65 MB since the documents hold only what the lists search, filter and order
+by); the sales and the visits would add about 210 MB and 4 s — past the browser's budget
 (the search side well under 150 MB) — so the browser's dashboard and reports stay on PGlite (`BROWSER_FACTS`). Orama
 answers them the same (`oramaSearch({ facts: true })`: the analytics' oracle test passed on it).
 
@@ -124,18 +154,20 @@ every document its condition matches.
 
 ## Limits
 
-- **Orama's memory**: in Chrome, about 9 KB of heap per document of the lists on average (~98 MB for the 11 000), and
-  about 4.7 KB per sale or visit (~210 MB for the 44 000 facts). The index lives in each host: a second tab of the disk
+- **Orama's memory**: in Chrome, about 6 KB of heap per document of the lists on average (~66 MB for the 11 000; 9 KB
+  before the documents were slimmed), and about 4.7 KB per sale or visit (~210 MB for the 44 000 facts). The index lives in each host: a second tab of the disk
   build does not hold one (one tab holds the database), and the service worker builds it again after each restart.
 - **A write makes the next read slower on Orama**: the framework never removes a document from Orama (Orama 3.1's index
   of numbers loses documents when removals and insertions alternate); an overwrite marks the index stale and the next
   search builds it again from the documents it keeps. The first product list after a product's write took 211 ms in
   Chrome (33 ms the next one).
-- **The index versions** (Elasticsearch): a mapping change builds every index again under new names; the old ones are
-  dropped by hand.
-- **The full rebuild deletes the documents of rows no longer there by a `terms` of every key**, up to 65 536
-  (`index.max_terms_count`): past that many sales or visits it needs another way (a rebuild generation, or an index
-  swapped by alias).
+- **A list page over the index reads SQL too**: the rows by key, one statement (the page's keys) after the index's
+  search.
+- **The outbox's drains are per process**: two servers over one database may index the same rows twice (harmless: the
+  documents are read from SQL); a retry scheduled by one process is not seen by the other until its next commit or
+  start.
+- **Elasticsearch down at the start delays it** by the client's own retries before the first failure (about 8 s with
+  its defaults), then the server answers over SQL.
 - **Orama refuses** `like`/`containing` without a folded subfield, ranges over keywords and Painless scripts: the
   mappings declare `fold` and sort subfields, and the moments' numbers, where the screens need them.
 
@@ -198,7 +230,18 @@ Orama without a search, a filtered count per case read 52 ms for the six species
 | products, customers, pets     |  107 MB | 1.7 s (products 0.8 s, customers 0.6 s, pets 0.35 s) |
 | the same and the facts        |  316 MB | 5.8 s (… and sales 2.25 s, visits 1.6 s)             |
 
-PGlite's memory is apart (about 72 MB of array buffers in every case). The disk build (the page holds the views too):
+PGlite's memory is apart (about 72 MB of array buffers in every case).
+
+**Closing the open points — the documents slimmed** (Chrome, the served build, the service worker's heap after a
+collection by CDP; the same machine and seed, three runs each, the build of before kept from phase 5):
+
+| Served build (service worker) | JS heap | Build of the indexes                                         |
+| ----------------------------- | ------: | ------------------------------------------------------------ |
+| before (phase 5)              |  102 MB | 1.75–1.83 s (products 0.83 s, customers 0.58 s, pets 0.34 s) |
+| after                         | 75.5 MB | 1.63–1.78 s (products 0.75 s, customers 0.57 s, pets 0.30 s) |
+
+The search side's share went from about 93 MB to 66 MB (−29 %). Nine requests (the lists, the panels, the
+suggestions, by search, unit, order and page) answered the same, byte for byte, on both builds. The disk build (the page holds the views too):
 126 MB after a collection, the indexes built in 2.5 s. A restore's build, taking turns with the requests: 5.3 s. In
 Chrome, warm, over Orama: `/products?q=racao&unit=1&sort=stock:desc` 32 ms, `/products/facets` 21 ms,
 `/products/facets?q=racao&unit=1` 118 ms, `/products/suggest?q=ra` 43 ms, `/customers?q=silva` 11 ms,

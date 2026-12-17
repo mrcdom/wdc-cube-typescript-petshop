@@ -160,9 +160,9 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
     }
     let updated = hasChanges && (await this.execute(step.where(EN_CATEGORY.ID.eq(id)))) > 0;
     // its products' category name (the search side resolves them)
-    if (updated && renamed) this.changed('categories', [id]);
+    if (updated && renamed) await this.changed('categories', [id]);
     // the top category of its products' sale items
-    if (updated && moved) this.changed('categoryParents', [id]);
+    if (updated && moved) await this.changed('categoryParents', [id]);
     // the owned lists: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, attributesOf)) {
       await this.#rewriteAttributes(id, newBean.attributes ?? []);

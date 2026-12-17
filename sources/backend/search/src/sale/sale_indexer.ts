@@ -19,7 +19,7 @@ import {
 } from 'petshop-backend-domain';
 import { sortKey } from 'petshop-backend-domain/util/text';
 import { ProjectionValues, RowCap, Words } from 'wdc-persistence-domain';
-import type { DocQuery } from 'wdc-persistence-elastic';
+import type { DocQuery, EsExecutor } from 'wdc-persistence-elastic';
 import type { SaleDocument } from './sale_document';
 import { LINE_SPAN } from './sale_documents';
 import { minuteOf } from '../text_minute';
@@ -50,8 +50,8 @@ interface Categories {
 export class SaleIndexer {
   constructor(readonly documents: DocQuery<SaleDocument>) {}
 
-  /** Writes every sale again, then deletes the documents of the sales no longer there. */
-  async rebuild(repo: PetshopRepo): Promise<number> {
+  /** Writes every sale, through `executor` (the index's own by default); the keys written. */
+  async writeAll(repo: PetshopRepo, executor?: EsExecutor): Promise<number[]> {
     // prettier-ignore
     const ids = (await fetchAll(repo.sales, new SaleCriteria()
       .withProjection({ id: PV.i64 }))).map((s) => s.id!);
@@ -59,15 +59,13 @@ export class SaleIndexer {
     const categories = await this.#categories(repo);
     for (let i = 0; i < ids.length; i += STEP) {
       const docs = await this.#read(repo, ids.slice(i, i + STEP), categories);
-      // the last step makes every one visible (and to the deletion of the others, which searches)
+      // the last step makes every one visible
       await this.documents.bulk(
         docs.map((doc) => ({ save: doc })),
-        { refresh: i + STEP >= ids.length },
+        { refresh: i + STEP >= ids.length, ...(executor && { executor }) },
       );
     }
-    const keep = { terms: { [this.documents.field('id').exact]: ids } };
-    await this.documents.deleteWhere(ids.length === 0 ? null : { bool: { must_not: [keep] } }, { refresh: true });
-    return ids.length;
+    return ids;
   }
 
   /**

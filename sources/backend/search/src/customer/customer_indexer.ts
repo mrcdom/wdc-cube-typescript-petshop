@@ -2,9 +2,12 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * SQL → the `customers` index. The customers are read through the domain's repositories (no table is known here),
- * with projections: the record with the phones, the unit's name and the pet count; the activity days from the
- * non-cancelled visits of their pets and the paid sales to them (each day once, as `dates.dayNumber`). The derived
- * texts follow the SQL rules: the sort key (`sortKey`) and the search text (`Words.fold`), absent for an empty text.
+ * with projections: what the list searches, filters and orders by — the record with the phones, the unit's name and the
+ * pet count; the activity days from the non-cancelled visits of their pets and the paid sales to them (each day once,
+ * as `dates.dayNumber`). The derived texts follow the SQL rules: the sort key (`sortKey`) and the phones' search text
+ * (`Words.fold`), absent for an empty text.
+ *
+ * A full build writes every customer (`writeAll`), into the index the backend gives, and answers their keys.
  */
 import {
   CustomerCriteria,
@@ -19,7 +22,7 @@ import {
 } from 'petshop-backend-domain';
 import { sortKey } from 'petshop-backend-domain/util/text';
 import { ProjectionValues, RowCap, Words } from 'wdc-persistence-domain';
-import type { DocQuery } from 'wdc-persistence-elastic';
+import type { DocQuery, EsExecutor } from 'wdc-persistence-elastic';
 import type { CustomerDocument } from './customer_document';
 
 const PV = ProjectionValues.INSTANCE;
@@ -32,11 +35,6 @@ function sortOf(text: string | null | undefined): string | undefined {
   return text ? sortKey(text) : undefined;
 }
 
-/** The search text of a text, absent when empty (`Words.fold`). */
-function searchOf(text: string | null | undefined): string | undefined {
-  return (text && Words.fold(text)) || undefined;
-}
-
 /** A text as read, absent when there is none. */
 function textOf(text: string | null | undefined): string | undefined {
   return text ?? undefined;
@@ -46,23 +44,21 @@ function textOf(text: string | null | undefined): string | undefined {
 export class CustomerIndexer {
   constructor(readonly documents: DocQuery<CustomerDocument>) {}
 
-  /** Writes every customer again, then deletes the documents of the customers no longer there. */
-  async rebuild(repo: PetshopRepo): Promise<number> {
+  /** Writes every customer, through `executor` (the index's own by default); the keys written. */
+  async writeAll(repo: PetshopRepo, executor?: EsExecutor): Promise<number[]> {
     // prettier-ignore
     const ids = (await fetchAll(repo.customers, new CustomerCriteria()
       .withProjection({ id: PV.i64 }))).map((c) => c.id!);
 
     for (let i = 0; i < ids.length; i += STEP) {
       const docs = await this.#read(repo, ids.slice(i, i + STEP));
-      // the last step makes every one visible (and to the deletion of the others, which searches)
+      // the last step makes every one visible
       await this.documents.bulk(
         docs.map((doc) => ({ save: doc })),
-        { refresh: i + STEP >= ids.length },
+        { refresh: i + STEP >= ids.length, ...(executor && { executor }) },
       );
     }
-    const keep = { terms: { [this.documents.field('id').exact]: ids } };
-    await this.documents.deleteWhere(ids.length === 0 ? null : { bool: { must_not: [keep] } }, { refresh: true });
-    return ids.length;
+    return ids;
   }
 
   /**
@@ -101,23 +97,16 @@ export class CustomerIndexer {
         name: textOf(c.name),
         cpf: textOf(c.cpf),
         email: textOf(c.email),
-        cep: textOf(c.cep),
-        address: textOf(c.address),
-        phones,
         referredBy: c.referredBy?.id ?? undefined,
         marketing: c.marketing,
         balance: c.balance ?? 0,
         createdAt: textOf(c.createdAt),
         createdDay: c.createdAt ? dates.dayNumber(c.createdAt) : undefined,
         unitId: c.unit?.id ?? undefined,
-        unitName: textOf(c.unit?.name),
         petCount: c.petCount ?? 0,
         nameSort: sortOf(c.name),
         cpfSort: sortOf(c.cpf),
         unitSort: sortOf(c.unit?.name),
-        nameSearch: searchOf(c.name),
-        cpfSearch: searchOf(c.cpf),
-        emailSearch: searchOf(c.email),
         phonesSearch: phones.map((phone) => Words.fold(phone)).join(' ') || undefined,
         activity: [...(activity.get(id) ?? [])].sort((a, b) => a - b).map((day) => ({ day })),
       };
@@ -135,8 +124,6 @@ export class CustomerIndexer {
         cpf:        PV.str,
         phones:     PV.singletonList({ phone: PV.str }),
         email:      PV.str,
-        cep:        PV.str,
-        address:    PV.str,
         referredBy: { id: PV.i64 },
         marketing:  PV.bool,
         balance:    PV.i32,

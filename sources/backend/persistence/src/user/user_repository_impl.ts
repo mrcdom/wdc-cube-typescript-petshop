@@ -143,7 +143,7 @@ export class UserRepositoryImpl extends SqlRepositoryBase<User, UserCriteria, nu
     }
     let updated = hasChanges && (await this.execute(step.where(EN_USER.ID.eq(id)))) > 0;
     // their sales hold the seller's name
-    if (updated && renamed) this.changed('userNames', [id]);
+    if (updated && renamed) await this.changed('userNames', [id]);
     // the units: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, unitIdsOf)) {
       await this.replaceChildren(EN_USER_UNIT, (t) => t.USER_ID, id, newBean.units, setUnit);

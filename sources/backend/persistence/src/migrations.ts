@@ -27,6 +27,8 @@
  * - **Demo control:** `demo_meta` (anchor, seed version, configuration) and `demo_change` (the rows changed after
  *   the load, per collection and key: the "journal size" of `/_demo/state`), maintained by statement-level triggers
  *   (with transition tables) that go silent during the load (`petshop.seeding = on`).
+ * - **The search side's outbox:** `search_outbox` (migration 7), the keys the writes touched, written in their
+ *   transaction and deleted once indexed (`base/search_outbox.ts`).
  */
 import { CHILD_TABLES } from 'petshop-backend-domain';
 import type { SqlExecutor } from 'wdc-persistence-sql';
@@ -35,6 +37,7 @@ import { DEMO } from './schema/demo';
 import { foldedSearch } from './schema/folded_search';
 import { GENERATED_SEARCH } from './schema/generated_search';
 import { SCHEMA } from './schema/schema';
+import { SEARCH_OUTBOX } from './schema/search_outbox';
 import { STOCK_TOTALS } from './schema/stock_totals';
 
 /** A migration: version, name and statements. */
@@ -59,6 +62,7 @@ export const MIGRATIONS: readonly Migration[] = [
     },
   },
   { version: 6, name: 'generated search texts', statements: GENERATED_SEARCH },
+  { version: 7, name: 'search outbox', statements: SEARCH_OUTBOX },
 ];
 
 /** Key of the lock (`pg_advisory_xact_lock`) that serializes migration and loading across processes. */

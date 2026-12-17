@@ -18,7 +18,6 @@ export { ProductSearchRepository } from './product/product_search_repository';
 export type { CustomerActivity } from './customer/customer_activity';
 export type { CustomerDocument } from './customer/customer_document';
 export { CUSTOMER_ACTIVITY, customerDocuments, CUSTOMERS_INDEX, CUSTOMERS_INDEX_SETTINGS, CUSTOMERS_MAX_RESULT_WINDOW } from './customer/customer_documents';
-export { customerSituationOf } from './customer/customer_entry_beans';
 export { CustomerIndexer } from './customer/customer_indexer';
 export { CustomerSearchRepository } from './customer/customer_search_repository';
 export type { PetDocument } from './pet/pet_document';
@@ -39,3 +38,4 @@ export { visitDocuments, VISIT_SERVICE, VISITS_INDEX, VISITS_INDEX_SETTINGS } fr
 export { VisitConditions } from './visit/visit_conditions';
 export { VisitIndexer } from './visit/visit_indexer';
 export { SearchAnalytics } from './analytics/search_analytics';
+export type { FreshIndex, IndexStore } from './index_store';

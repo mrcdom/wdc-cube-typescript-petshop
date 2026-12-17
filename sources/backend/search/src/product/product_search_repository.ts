@@ -11,10 +11,13 @@
  *   descending (SQL's `NULL`); every order ends with the id.
  * - The search: each word, folded (`Words.fold`), inside the folded name, SKU, EAN or category name
  *   (`containingFolded` on their `fold` subfields), as SQL's `strpos` over the generated search texts.
+ * - The index answers the keys of the slice and the total; the rows come from SQL by key (`rowsByKey`), with the
+ *   projection asked for and the criteria's unit (`stockOf`), as the SQL repository reads them.
  * - A slice past the last product answers nothing, as SQL does, also where it would end past the index's window (the
  *   list's page past the last: the total first, then the last page).
  */
 import {
+  fetchAll,
   Product,
   PRODUCT_DISTINCT_FIELDS,
   ProductCriteria,
@@ -22,17 +25,33 @@ import {
   type ProductDistinctField,
   type ProductListRepository,
   type ProductOrderField,
+  type ProductRepository,
   type CountGroup,
 } from 'petshop-backend-domain';
-import { InvalidRequestException, RowCap, TextCriterion, Words, type Counted, type DistinctValues, type DistinctValuesOptions } from 'wdc-persistence-domain';
+import {
+  InvalidRequestException,
+  ProjectionValues,
+  RowCap,
+  TextCriterion,
+  Words,
+  type Counted,
+  type DistinctValues,
+  type DistinctValuesOptions,
+} from 'wdc-persistence-domain';
 import { countEachOver } from '../count_each';
 import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import { PRODUCTS_MAX_RESULT_WINDOW } from './product_documents';
 import type { ProductEntry } from './product_entry';
-import { productEntryProjection, productOfEntry } from './product_entry_beans';
+import { asksKeyOnly, rowsByKey } from '../rows_by_key';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class ProductSearchRepository implements ProductListRepository {
-  constructor(readonly entries: DocQuery<ProductEntry>) {}
+  constructor(
+    readonly entries: DocQuery<ProductEntry>,
+    /** The request's SQL repository: the rows by key. */
+    readonly rows: ProductRepository,
+  ) {}
 
   count(criteria: ProductCriteria): Promise<number> {
     return this.entries.fetchCount(this.#where(criteria));
@@ -50,14 +69,13 @@ export class ProductSearchRepository implements ProductListRepository {
 
   async fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
     if (this.#pastWindow(offset, limit) && offset >= (await this.count(criteria))) return [];
-    const projection = criteria?.projection;
     // prettier-ignore
-    const rows = await this.entries.fetch(productEntryProjection(projection, criteria?.stockUnitId), this.#where(criteria), {
+    const keys = await this.entries.fetch({ id: PV.i64 }, this.#where(criteria), {
       orderBy: this.#order(criteria),
       offset,
       limit:   RowCap.queryLimit(offset, limit),
     });
-    return RowCap.fetched(limit, rows).map((entry) => productOfEntry(entry, projection, criteria?.stockUnitId));
+    return this.#rowsOf(RowCap.fetched(limit, keys), criteria);
   }
 
   async fetchAndCount(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Counted<Product>> {
@@ -65,14 +83,27 @@ export class ProductSearchRepository implements ProductListRepository {
       const totalItems = await this.count(criteria);
       if (offset >= totalItems) return { items: [], totalItems };
     }
-    const projection = criteria?.projection;
     // prettier-ignore
-    const { items, totalItems } = await this.entries.fetchAndCount(productEntryProjection(projection, criteria?.stockUnitId), this.#where(criteria), {
+    const { items, totalItems } = await this.entries.fetchAndCount({ id: PV.i64 }, this.#where(criteria), {
       orderBy: this.#order(criteria),
       offset,
       limit:   RowCap.queryLimit(offset, limit),
     });
-    return { items: RowCap.fetched(limit, [...items]).map((entry) => productOfEntry(entry, projection, criteria?.stockUnitId)), totalItems };
+    return { items: await this.#rowsOf(RowCap.fetched(limit, [...items]), criteria), totalItems };
+  }
+
+  /** The rows of the keys the index answered, in its order: from SQL, with the projection and the unit asked for. */
+  #rowsOf(keys: readonly ProductEntry[], criteria: ProductCriteria | null | undefined): Promise<Product[]> {
+    const ids = keys.map((entry) => entry.id!);
+    const projection = criteria?.projection;
+    if (asksKeyOnly(projection)) return Promise.resolve(ids.map((id) => Object.assign(new Product(), { id })));
+    return rowsByKey(ids, (step) =>
+      // prettier-ignore
+      fetchAll(this.rows, new ProductCriteria()
+        .productId().in([...step])
+        .stockOf(criteria?.stockUnitId)
+        .withProjection(projection ?? undefined)),
+    );
   }
 
   /**
@@ -187,7 +218,7 @@ class ApplyConditions {
         pattern.containingFolded(word);
         return T.translate(this.entries.field(name), pattern);
       };
-      return T.or([inside('nameSearch'), inside('skuSearch'), inside('eanSearch'), inside('categorySearch')]);
+      return T.or([inside('name'), inside('sku'), inside('ean'), inside('categorySearch')]);
     });
     return criterion.disjunctive() ? T.or(each) : T.and(each);
   }

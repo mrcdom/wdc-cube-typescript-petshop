@@ -5,9 +5,10 @@ import type { CustomerActivity } from './customer_activity';
 
 /**
  * A customer as the index stores it (one document per customer, the `customers` index), written from SQL
- * (`CustomerIndexer`): the list's row (the record, the phones, the unit's name, the pet count), the texts' sort keys
- * (`sortKey`) and search texts (`Words.fold`), absent where the text is empty. No text is translated: one mapping
- * serves every language.
+ * (`CustomerIndexer`): only what the list and its panel search, filter, count and order by — the row itself (the CEP,
+ * the address, the phones, the unit's name) is read from SQL by key. The texts the list orders by keep their sort keys
+ * (`sortKey`), absent where the text is empty; the name, the CPF and the e-mail are searched on their `fold`
+ * subfields, the phones by one folded text. No text is translated: one mapping serves every language.
  *
  * The situation is not stored: it depends on the reference day. The document keeps what it is computed from — the
  * balance, the registration's day and the activity days — and the search repository turns a situation into conditions
@@ -18,10 +19,6 @@ export interface CustomerDocument {
   name?: string;
   cpf?: string;
   email?: string;
-  cep?: string;
-  address?: string;
-  /** Digits only, in order. */
-  phones?: string[];
   referredBy?: number;
   marketing?: boolean;
   /** Cents; negative: the customer owes. */
@@ -31,16 +28,12 @@ export interface CustomerDocument {
   /** The registration's day (`dates.dayNumber`): activity too. */
   createdDay?: number;
   unitId?: number;
-  unitName?: string;
   petCount?: number;
 
   nameSort?: string;
   cpfSort?: string;
   unitSort?: string;
 
-  nameSearch?: string;
-  cpfSearch?: string;
-  emailSearch?: string;
   /** The phones' search texts, one after the other, separated by a space (a word never holds one). */
   phonesSearch?: string;
 

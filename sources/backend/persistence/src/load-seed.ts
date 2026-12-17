@@ -26,7 +26,7 @@ const BATCH = 4000;
  */
 export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<void> {
   await executor.query(`SELECT set_config('petshop.seeding', 'on', true)`, []);
-  await executor.query(`TRUNCATE ${[...TABLE_NAMES, 'file_contents', 'demo_change'].join(', ')} RESTART IDENTITY CASCADE`, []);
+  await executor.query(`TRUNCATE ${[...TABLE_NAMES, 'file_contents', 'demo_change', 'search_outbox'].join(', ')} RESTART IDENTITY CASCADE`, []);
   const batches = async (table: string, specs: Parameters<typeof bulkRows>[0], rows: readonly Record<string, unknown>[]) => {
     const text = bulkInsertText(table, specs);
     for (let start = 0; start < rows.length; start += BATCH) {

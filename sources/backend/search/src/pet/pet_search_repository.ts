@@ -11,17 +11,34 @@
  * - The search: each word, folded (`Words.fold`), inside the folded name, the customer's name, or the species' or the
  *   breed's name in the language (`containingFolded` on their `fold` subfields), as SQL's folded patterns.
  * - A slice past the last pet answers nothing, as SQL does, also where it would end past the index's window.
+ * - The index answers the keys of the slice and the total; the rows come from SQL by key (`rowsByKey`), with the
+ *   projection asked for, as the SQL repository reads them.
  */
-import { Pet, PetCriteria, petListOrderTerms, type CountGroup, type PetListOrderField, type PetListRepository } from 'petshop-backend-domain';
-import { InvalidRequestException, RowCap, TextCriterion, Words, type Counted } from 'wdc-persistence-domain';
+import {
+  fetchAll,
+  Pet,
+  PetCriteria,
+  petListOrderTerms,
+  type CountGroup,
+  type PetListOrderField,
+  type PetListRepository,
+  type PetRepository,
+} from 'petshop-backend-domain';
+import { InvalidRequestException, ProjectionValues, RowCap, TextCriterion, Words, type Counted } from 'wdc-persistence-domain';
 import { countEachOver } from '../count_each';
 import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import { PETS_MAX_RESULT_WINDOW } from './pet_documents';
 import type { PetEntry } from './pet_entry';
-import { petEntryProjection, petOfEntry } from './pet_entry_beans';
+import { asksKeyOnly, rowsByKey } from '../rows_by_key';
+
+const PV = ProjectionValues.INSTANCE;
 
 export class PetSearchRepository implements PetListRepository {
-  constructor(readonly entries: DocQuery<PetEntry>) {}
+  constructor(
+    readonly entries: DocQuery<PetEntry>,
+    /** The request's SQL repository: the rows by key. */
+    readonly rows: PetRepository,
+  ) {}
 
   /** Every term of `PET_LIST_ORDER_FIELDS`. */
   orders(orderBy: string): boolean {
@@ -45,14 +62,13 @@ export class PetSearchRepository implements PetListRepository {
 
   async fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {
     if (this.#pastWindow(offset, limit) && offset >= (await this.count(criteria))) return [];
-    const projection = criteria?.projection;
     // prettier-ignore
-    const rows = await this.entries.fetch(petEntryProjection(projection), this.#where(criteria), {
+    const keys = await this.entries.fetch({ id: PV.i64 }, this.#where(criteria), {
       orderBy: this.#order(criteria),
       offset,
       limit:   RowCap.queryLimit(offset, limit),
     });
-    return RowCap.fetched(limit, rows).map((entry) => petOfEntry(entry, projection));
+    return this.#rowsOf(RowCap.fetched(limit, keys), criteria);
   }
 
   async fetchAndCount(criteria: PetCriteria, offset = 0, limit = 0): Promise<Counted<Pet>> {
@@ -60,14 +76,26 @@ export class PetSearchRepository implements PetListRepository {
       const totalItems = await this.count(criteria);
       if (offset >= totalItems) return { items: [], totalItems };
     }
-    const projection = criteria?.projection;
     // prettier-ignore
-    const { items, totalItems } = await this.entries.fetchAndCount(petEntryProjection(projection), this.#where(criteria), {
+    const { items, totalItems } = await this.entries.fetchAndCount({ id: PV.i64 }, this.#where(criteria), {
       orderBy: this.#order(criteria),
       offset,
       limit:   RowCap.queryLimit(offset, limit),
     });
-    return { items: RowCap.fetched(limit, [...items]).map((entry) => petOfEntry(entry, projection)), totalItems };
+    return { items: await this.#rowsOf(RowCap.fetched(limit, [...items]), criteria), totalItems };
+  }
+
+  /** The rows of the keys the index answered, in its order: from SQL, with the projection asked for. */
+  #rowsOf(keys: readonly PetEntry[], criteria: PetCriteria | null | undefined): Promise<Pet[]> {
+    const ids = keys.map((entry) => entry.id!);
+    const projection = criteria?.projection;
+    if (asksKeyOnly(projection)) return Promise.resolve(ids.map((id) => Object.assign(new Pet(), { id })));
+    return rowsByKey(ids, (step) =>
+      // prettier-ignore
+      fetchAll(this.rows, new PetCriteria()
+        .petId().in([...step])
+        .withProjection(projection ?? undefined)),
+    );
   }
 
   /** Whether the slice ends past the index's window (the engine refuses it). */
@@ -137,7 +165,7 @@ class ApplyConditions {
         pattern.containingFolded(word);
         return T.translate(this.entries.field(name), pattern);
       };
-      return T.or([inside('nameSearch'), inside('customerSearch'), inside('speciesSearch'), inside('breedSearch')]);
+      return T.or([inside('name'), inside('customerSearch'), inside('speciesSearch'), inside('breedSearch')]);
     });
     return criterion.disjunctive() ? T.or(each) : T.and(each);
   }

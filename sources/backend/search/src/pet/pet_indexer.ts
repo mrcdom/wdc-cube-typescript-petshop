@@ -5,12 +5,14 @@
  * projections: the record and the customer's name in English (the default language), the species' and the breed's
  * names in each language (`repo.withLocale`: the fallbacks the SQL reads apply). The derived texts follow the SQL
  * rules: the sort key (`sortKey`) and the search text (`Words.fold`), absent for an empty text.
+ *
+ * A full build writes every pet (`writeAll`), into the index the backend gives, and answers their keys.
  */
 import { fetchAll, PetCriteria, type Locale, type Pet, type PetshopRepo, type SearchChanges } from 'petshop-backend-domain';
 import { sortKey } from 'petshop-backend-domain/util/text';
 import { SIZES } from 'petshop-shared-api';
 import { ProjectionValues, RowCap, Words } from 'wdc-persistence-domain';
-import type { DocQuery } from 'wdc-persistence-elastic';
+import type { DocQuery, EsExecutor } from 'wdc-persistence-elastic';
 import type { PetDocument } from './pet_document';
 
 const PV = ProjectionValues.INSTANCE;
@@ -37,23 +39,21 @@ function textOf(text: string | null | undefined): string | undefined {
 export class PetIndexer {
   constructor(readonly documents: DocQuery<PetDocument>) {}
 
-  /** Writes every pet again, then deletes the documents of the pets no longer there. */
-  async rebuild(repo: PetshopRepo): Promise<number> {
+  /** Writes every pet, through `executor` (the index's own by default); the keys written. */
+  async writeAll(repo: PetshopRepo, executor?: EsExecutor): Promise<number[]> {
     // prettier-ignore
     const ids = (await fetchAll(repo.pets, new PetCriteria()
       .withProjection({ id: PV.i64 }))).map((p) => p.id!);
 
     for (let i = 0; i < ids.length; i += STEP) {
       const docs = await this.#read(repo, ids.slice(i, i + STEP));
-      // the last step makes every one visible (and to the deletion of the others, which searches)
+      // the last step makes every one visible
       await this.documents.bulk(
         docs.map((doc) => ({ save: doc })),
-        { refresh: i + STEP >= ids.length },
+        { refresh: i + STEP >= ids.length, ...(executor && { executor }) },
       );
     }
-    const keep = { terms: { [this.documents.field('id').exact]: ids } };
-    await this.documents.deleteWhere(ids.length === 0 ? null : { bool: { must_not: [keep] } }, { refresh: true });
-    return ids.length;
+    return ids;
   }
 
   /**
@@ -101,18 +101,10 @@ export class PetIndexer {
         name: textOf(p.name),
         size: p.size,
         sizeRank: p.size === undefined ? undefined : SIZES.indexOf(p.size),
-        sex: p.sex,
         birth: textOf(p.birth),
         customerId: p.customer?.id ?? undefined,
-        customerName: textOf(p.customer?.name),
         speciesId: textOf(p.species?.id),
         breedId: p.breed?.id ?? undefined,
-        speciesNameEn: textOf(p.species?.name),
-        speciesNamePt: textOf(ptp?.species?.name),
-        speciesNameIt: textOf(itp?.species?.name),
-        breedNameEn: textOf(breed(p)),
-        breedNamePt: textOf(breed(ptp)),
-        breedNameIt: textOf(breed(itp)),
         nameSort: sortOf(p.name),
         customerSort: sortOf(p.customer?.name),
         speciesSortEn: sortOf(p.species?.name),
@@ -121,7 +113,6 @@ export class PetIndexer {
         breedSortEn: sortOf(breed(p)),
         breedSortPt: sortOf(breed(ptp)),
         breedSortIt: sortOf(breed(itp)),
-        nameSearch: searchOf(p.name),
         customerSearch: searchOf(p.customer?.name),
         speciesSearchEn: searchOf(p.species?.name),
         speciesSearchPt: searchOf(ptp?.species?.name),
@@ -133,7 +124,7 @@ export class PetIndexer {
     });
   }
 
-  /** The records in the default language: every field the document keeps, the customer's name. */
+  /** The records in the default language: what the document is made of, the customer's name. */
   async #records(repo: PetshopRepo, ids: readonly number[]): Promise<Pet[]> {
     // prettier-ignore
     return fetchAll(repo.pets, new PetCriteria()
@@ -142,7 +133,6 @@ export class PetIndexer {
         id:       PV.i64,
         name:     PV.str,
         size:     'M',
-        sex:      'M',
         birth:    PV.str,
         customer: { id: PV.i64, name: PV.str },
         species:  { id: PV.str, name: PV.str },

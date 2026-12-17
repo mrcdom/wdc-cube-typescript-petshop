@@ -299,8 +299,8 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     if (sale.at != null) step.set(EN_SALE.AT, sale.at);
     const inserted = (await this.execute(step)) > 0;
     // the customer's activity days; the sale's facts
-    if (inserted && sale.customer?.id != null) this.changed('customers', [sale.customer.id]);
-    if (inserted) this.changed('sales', [sale.id]);
+    if (inserted && sale.customer?.id != null) await this.changed('customers', [sale.customer.id]);
+    if (inserted) await this.changed('sales', [sale.id]);
     if (inserted) {
       await this.insertChildren(EN_SALE_ITEM, (t) => t.SALE_ID, sale.id, sale.items, setItem);
       await this.insertChildren(EN_SALE_PAYMENT, (t) => t.SALE_ID, sale.id, sale.payments, setPayment);
@@ -320,7 +320,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     const fields: ((s: Sale) => unknown)[] = [(s) => s.customer?.id, (s) => s.status, (s) => s.at];
     if (fields.some((field) => changed(newBean, oldBean, projection, field))) {
       await this.changedOf('customers', select(EN_SALE.CUSTOMER_ID).from(EN_SALE).where(EN_SALE.ID.eq(id)));
-      if (newBean.customer?.id != null) this.changed('customers', [newBean.customer.id]);
+      if (newBean.customer?.id != null) await this.changed('customers', [newBean.customer.id]);
     }
     if (changed(newBean, oldBean, projection, (s) => s.unit?.id)) {
       step.set(EN_SALE.UNIT_ID, newBean.unit?.id ?? null);
@@ -361,7 +361,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
       updated = true;
     }
     // the sale's facts
-    if (updated) this.changed('sales', [id]);
+    if (updated) await this.changed('sales', [id]);
     return updated;
   }
 

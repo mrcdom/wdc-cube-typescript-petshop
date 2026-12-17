@@ -206,7 +206,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     const inserted = (await this.execute(step)) > 0;
     // the activity days of the pet's customer
     if (inserted && visit.pet?.id != null) await this.changedOwner(visit.pet.id);
-    if (inserted) this.changed('visits', [visit.id]);
+    if (inserted) await this.changed('visits', [visit.id]);
     if (inserted) {
       await this.insertChildren(EN_VISIT_SERVICE, (t) => t.VISIT_ID, visit.id, visit.services, setService);
       await this.insertChildren(
@@ -272,7 +272,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
       updated = true;
     }
     // the visit's facts
-    if (updated) this.changed('visits', [id]);
+    if (updated) await this.changed('visits', [id]);
     return updated;
   }
 

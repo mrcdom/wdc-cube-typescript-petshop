@@ -19,14 +19,15 @@
  *   `translatedOf` reads a derived column (a sort key, a search text the database generates) in the language.
  * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
  *   `replaceChildren`, `deleteChildrenWhere`.
- * - **The search side's keys**: `changed(collection, keys)` reports what a write touched (`WrittenKeys`), indexed after
- *   the commit; a repository without a search side (no `written`) reports to no one.
+ * - **The search side's keys**: `changed(collection, keys)` reports what a write touched: rows of the outbox
+ *   (`SearchOutbox`) in the write's transaction, indexed after the commit; a repository without a search side (no
+ *   `written`) reports to no one.
  * - The framework defaults: `fetchAndCount` (`count`, then `fetch`: a repository that pages overrides it with
  *   `fetchAndCountWhere`), `fetchPage`, `fetchAfter` (by offset), `stream` and `insertOrUpdate`.
  */
 import type { Locale, PetshopCriteria, RepoContext, SearchedCollection, SearchKeys } from 'petshop-backend-domain';
 import { collatedValue } from '../table/collated';
-import type { WrittenKeys } from './written_keys';
+import type { SearchOutbox } from './search_outbox';
 import {
   InvalidRequestException,
   ProjectionValues,
@@ -85,8 +86,8 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     protected readonly executor: SqlExecutor,
     /** The request's data context (language, today, user). */
     protected readonly context: RepoContext,
-    /** Where the writes report the keys they touched, for the search side; absent without one. */
-    protected readonly written?: WrittenKeys,
+    /** Where the writes report the keys they touched, for the search side (the outbox); absent without one. */
+    protected readonly written?: SearchOutbox,
   ) {}
 
   /** The request's language. */
@@ -131,9 +132,12 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return this.written !== undefined;
   }
 
-  /** Reports the keys a write touched, indexed after the commit (a stock level's write reports its products). */
-  protected changed<C extends SearchedCollection>(collection: C, keys: Iterable<SearchKeys[C]>): void {
-    this.written?.add(collection, keys);
+  /**
+   * Reports the keys a write touched (a stock level's write reports its products): rows of the outbox in the current
+   * transaction, indexed after the commit.
+   */
+  protected async changed<C extends SearchedCollection>(collection: C, keys: Iterable<SearchKeys[C]>): Promise<void> {
+    await this.written?.add(this.executor, collection, keys);
   }
 
   /**
@@ -143,7 +147,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
   protected async changedOf(collection: NumberKeyed, keys: Select): Promise<void> {
     if (!this.reporting) return;
     const rows = await keys.fetch(this.executor);
-    this.changed(
+    await this.changed(
       collection,
       rows.flatMap((row) => {
         const value = Object.values(row)[0];

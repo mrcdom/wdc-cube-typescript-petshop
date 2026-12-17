@@ -6,10 +6,11 @@
  * declare the same paths with the same options, one language each.
  *
  * - The sort keys are plain keywords: they order by code point, as SQL orders them (`COLLATE "C"`).
- * - The search texts are already folded (`Words.fold`); a `fold` subfield (the `wdc_sort` normalizer) is where the
- *   folded pattern (`containingFolded`) looks, on Elasticsearch and on Orama.
- * - The name (each language's) and the SKU have a `fold` subfield too: where the search box's suggestions
- *   (`distinctValues` by a text) look, the values still read as they are.
+ * - The name (each language's), the SKU and the EAN have a `fold` subfield (the `wdc_sort` normalizer: no accents, no
+ *   case): where the search's folded pattern (`containingFolded`) and the search box's suggestions (`distinctValues` by
+ *   a text) look, on Elasticsearch and on Orama, the values still read as they are. The category's name is kept only
+ *   folded (`categorySearch`, with its `fold` subfield): nothing reads it as it is.
+ * - Only what the list searches, filters, counts and orders by: the row is read from SQL by key (`rowsByKey`).
  */
 import { DocElementBuilder, DocMappingBuilder, type DocElement, type DocQuery, type EsExecutor } from 'wdc-persistence-elastic';
 import type { ProductDocument } from './product_document';
@@ -32,7 +33,6 @@ export const PRODUCT_LEVEL: DocElement<ProductLevel> = new DocElementBuilder<Pro
   .setBeanFactory(() => ({}))
   .addI64('unitId')
   .addI32('quantity')
-  .addI32('minimum')
   .addStr('status')
   .addBit('alert')
   .build();
@@ -48,20 +48,16 @@ export function productDocuments(executor: EsExecutor): DocQuery<ProductDocument
     .setId('id')
     .addI64       ('id')
     .addStr       ('sku',              'sku',               { fold: 'sku.fold' })
-    .addStr       ('ean')
+    .addStr       ('ean',              'ean',               { fold: 'ean.fold' })
     .addStrList   ('tags')
     .addI32       ('price')
     .addI32       ('cost')
     .addBit       ('active')
     .addI64       ('categoryId')
     .addI64       ('supplierId')
-    .addStr       ('supplierName')
     .addStr       ('nameEn',           'name.en',           { fold: 'name.en.fold' })
     .addStr       ('namePt',           'name.pt',           { fold: 'name.pt.fold' })
     .addStr       ('nameIt',           'name.it',           { fold: 'name.it.fold' })
-    .addStr       ('lineEn',           'line.en')
-    .addStr       ('linePt',           'line.pt')
-    .addStr       ('lineIt',           'line.it')
     .addStr       ('nameSortEn',       'nameSort.en')
     .addStr       ('nameSortPt',       'nameSort.pt')
     .addStr       ('nameSortIt',       'nameSort.it')
@@ -70,17 +66,11 @@ export function productDocuments(executor: EsExecutor): DocQuery<ProductDocument
     .addStr       ('categorySortPt',   'categorySort.pt')
     .addStr       ('categorySortIt',   'categorySort.it')
     .addStr       ('supplierSort')
-    .addStr       ('nameSearchEn',     'nameSearch.en',     { fold: 'nameSearch.en.fold' })
-    .addStr       ('nameSearchPt',     'nameSearch.pt',     { fold: 'nameSearch.pt.fold' })
-    .addStr       ('nameSearchIt',     'nameSearch.it',     { fold: 'nameSearch.it.fold' })
-    .addStr       ('skuSearch',        'skuSearch',         { fold: 'skuSearch.fold' })
-    .addStr       ('eanSearch',        'eanSearch',         { fold: 'eanSearch.fold' })
     .addStr       ('categorySearchEn', 'categorySearch.en', { fold: 'categorySearch.en.fold' })
     .addStr       ('categorySearchPt', 'categorySearch.pt', { fold: 'categorySearch.pt.fold' })
     .addStr       ('categorySearchIt', 'categorySearch.it', { fold: 'categorySearch.it.fold' })
     .addNestedList('levels',           PRODUCT_LEVEL)
     .addI32       ('stockTotal')
-    .addI32       ('minimumTotal')
     .addStr       ('status')
     .addBit       ('alert')
     .build();

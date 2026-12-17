@@ -18,20 +18,14 @@ export interface ProductEntry {
   active?: boolean;
   categoryId?: number;
   supplierId?: number;
-  supplierName?: string;
   name?: string;
-  line?: string;
   nameSort?: string;
   skuSort?: string;
   categorySort?: string;
   supplierSort?: string;
-  nameSearch?: string;
-  skuSearch?: string;
-  eanSearch?: string;
   categorySearch?: string;
   levels?: ProductLevel[];
   stockTotal?: number;
-  minimumTotal?: number;
   status?: StockStatus;
   alert?: boolean;
 }

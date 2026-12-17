@@ -122,11 +122,13 @@ failure start turned off on the server (they are turned on in Settings → Demo)
 `pnpm --filter petshop-backend-nest seed` seeds the database again.
 
 **The search side in Docker.** `PETSHOP_ES_URL=http://search:9200 docker compose --profile search up -d --build` adds
-Elasticsearch 9.5.7 (`search`, volume `esdata`): the API creates its indexes when missing and builds them from
-PostgreSQL when empty (a few seconds), then keeps them in step with the writes. `PETSHOP_ES_URL` and
-`PETSHOP_ES_INDEX_PREFIX` (default `petshop-`) are the API's; unset, everything is answered over SQL. The indexes'
-names carry the version of their mappings: a release that changes one builds them all again under new names (drop the
-old ones by hand). See [docs/search.md](docs/search.md).
+Elasticsearch 9.5.7 (`search`, volume `esdata`): the API builds its indexes from PostgreSQL when missing, empty or of
+another version (a few seconds), then keeps them in step with the writes through a table of the database
+(`search_outbox`). `PETSHOP_ES_URL` and `PETSHOP_ES_INDEX_PREFIX` (default `petshop-`) are the API's; unset, everything
+is answered over SQL. Each index is an alias (`petshop-products`) over a physical index named after the version of the
+mappings: a release that changes one builds them all again into new indexes, moves the aliases onto them and deletes
+the old ones. With Elasticsearch down, the API starts anyway, answers over SQL and builds the indexes once it answers.
+See [docs/search.md](docs/search.md).
 
 **Framework libraries in Docker.** While `wdc-persistence-*` are not on npm, the packages request them via
 `link:../../../../wdc-cube-typescript/libs/...`, outside the build context. `pnpm docker:prepare`

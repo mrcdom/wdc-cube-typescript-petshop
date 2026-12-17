@@ -10,16 +10,25 @@
  *
  * With a search side (`search`), the lists of products, customers and pets read the index (`PetshopRepo.productList`,
  * `customerList`, `petList`), and so do the dashboard's and the reports' aggregates when it holds the sales and the
- * visits (`PetshopRepo.analytics`: Elasticsearch; SQL otherwise, `SqlAnalytics`). The writes keep it in step: the
- * repositories report the keys they touch (`WrittenKeys`, one per request), indexed after the commit. The index is
- * prepared at the start (created when missing, built when empty) and built again after a seed's load and a demo
+ * visits (`PetshopRepo.analytics`: Elasticsearch; SQL otherwise, `SqlAnalytics`). The index is prepared at the start
+ * (created when missing, built when empty or of another version) and built again after a seed's load and a demo
  * restore.
  *
- * In the browser the index is built **in the background** (`searchInBackground`): the start does not wait for it, so the
- * first screen does not either. Until it is built, the repos read SQL (the same answers) and the writes' keys are held
- * (`HeldChanges`), indexed once the build is done; then the repos opened from that moment read the index. The build's
- * statements take turns with the requests, one at a time (`SqlDatabase.serve`), so a request waits for one statement,
- * not for the build. A restore builds it again the same way. `demo.search()` says where it stands.
+ * **Keeping it in step: a transactional outbox.** The repositories report the keys they touch as rows of
+ * `search_outbox`, in the write's transaction (`SearchOutbox`): a rolled-back write leaves none. After the commit the
+ * rows due are indexed and deleted (`#drain`), waited for by the request, so the next screen reads its own write. A
+ * failure to index leaves them: their attempts are counted, their next one put off (a backoff, `searchRetry`), and a
+ * retry is scheduled; the start drains every row left (another process's, or before a restart). Drains run one at a
+ * time.
+ *
+ * **Built in the background.** In the browser (`searchInBackground`) the start does not wait for the index, so the
+ * first screen does not either; on the server the start waits, but when the build fails (Elasticsearch down) the server
+ * starts anyway and builds it in the background, retrying with a backoff until it answers. Until it is built, the repos
+ * read SQL (the same answers) and the writes' rows wait in the outbox; at the end of the build they are drained, then
+ * the repos opened from that moment read the index. In the browser the build's statements take turns with the
+ * requests, one at a time (`SqlDatabase.serve`), so a request waits for one statement, not for the build, and a
+ * request never waits for a drain that takes turns. A restore builds it again the same way. `demo.search()` says where
+ * it stands.
  */
 import {
   DEFAULT_CONFIG,
@@ -36,7 +45,6 @@ import {
   type PetshopRepo,
   type ProductListRepository,
   type SearchBackend,
-  type SearchChanges,
   type SearchStatus,
   type StoredBlob,
 } from 'petshop-backend-domain';
@@ -69,8 +77,7 @@ import { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_rep
 import type { SqlDatabase } from './database/sql_database';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
-import { HeldChanges } from './base/held_changes';
-import { WrittenKeys } from './base/written_keys';
+import { outbox, OutboxChanges, SearchOutbox } from './base/search_outbox';
 import { SqlAnalytics } from './analytics/sql_analytics';
 
 /** Options of the SQL backend. */
@@ -93,6 +100,22 @@ export interface PersistenceBackendOptions {
   searchInBackground?: boolean;
   /** Called at the end of each build of the search side (ready or failed): the browser host logs its times. */
   onSearchBuilt?: (status: SearchStatus) => void;
+  /**
+   * The retries of the search side — of a build that failed, and of the outbox's rows whose indexing failed: the first
+   * after `firstMs`, each next one twice as late, up to `maxMs`. Default: 1 s and 60 s.
+   */
+  searchRetry?: { readonly firstMs?: number; readonly maxMs?: number };
+}
+
+/** How many outbox rows one `changed` indexes. */
+const OUTBOX_STEP = 5_000;
+
+/** Waits `ms` without holding a Node process up. */
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms) as { unref?: () => void };
+    timer.unref?.();
+  });
 }
 
 const localToday = () => {
@@ -113,10 +136,16 @@ export class PersistenceBackend implements PetshopBackend {
   #searchStatus: SearchStatus | undefined;
   /** The background build running, if any. */
   #building: Promise<SearchStatus> | undefined;
-  /** The keys written during a background build. */
-  readonly #held = new HeldChanges();
   /** A restore during a background build: build again from the start. */
   #restart = false;
+  /** The builds that failed in a row (the backoff of the next one). */
+  #buildFailures = 0;
+  /** The outbox's drain running or queued, if any (one at a time). */
+  #draining: Promise<void> | undefined;
+  /** A commit's drain left to the build or to the drain running: drain once more after them. */
+  #again = false;
+  /** The retry of the outbox's rows, scheduled. */
+  #retry: { readonly at: number; readonly timer: ReturnType<typeof setTimeout> } | undefined;
 
   constructor(options: PersistenceBackendOptions) {
     this.#options = options;
@@ -152,15 +181,8 @@ export class PersistenceBackend implements PetshopBackend {
   }
 
   open(context: RepoContext): PetshopRepo {
-    const search = this.#search;
-    const written =
-      search &&
-      new WrittenKeys(this.transactions, async (changes) => {
-        // during a background build, held for the end of it
-        if (this.#searchStatus?.state === 'building' && this.#options.searchInBackground) this.#held.add(changes);
-        else await search.changed(repo, changes);
-      });
-    const repo = this.#open(context, written, this.executor);
+    const outboxOf = this.#search && new SearchOutbox(this.transactions, () => this.#committed(repo));
+    const repo = this.#open(context, outboxOf, this.executor);
     return repo;
   }
 
@@ -177,7 +199,7 @@ export class PersistenceBackend implements PetshopBackend {
   }
 
   /** The repo of a context over `executor`, its writes reported to `written` (shared by the languages of one request). */
-  #open(context: RepoContext, written: WrittenKeys | undefined, executor: SqlExecutor): PetshopRepo {
+  #open(context: RepoContext, written: SearchOutbox | undefined, executor: SqlExecutor): PetshopRepo {
     const products = new ProductRepositoryImpl(executor, context, written);
     const customers = new CustomerRepositoryImpl(executor, context, written);
     const pets = new PetRepositoryImpl(executor, context, written);
@@ -225,9 +247,8 @@ export class PersistenceBackend implements PetshopBackend {
       },
       withLocale: (other) => this.#open({ ...context, locale: other }, written, executor),
     };
-    // built in the background: SQL answers until the index is ready
-    const searching = this.#search && (!this.#options.searchInBackground || this.#searchStatus?.state === 'ready');
-    const readers = searching ? this.#search!.open(repo) : undefined;
+    // SQL answers until the index is ready (built in the background, or again after a build that failed)
+    const readers = this.#search && this.#searchStatus?.state === 'ready' ? this.#search.open(repo) : undefined;
     if (readers) ({ productList, customerList, petList } = readers);
     // the facts' aggregates: the index when the search side holds them (Elasticsearch), SQL otherwise
     analytics = readers?.analytics ?? new SqlAnalytics(repo);
@@ -263,9 +284,10 @@ export class PersistenceBackend implements PetshopBackend {
       const state = await this.transactions.required(() => this.#seed(this.#today(), config));
       this.#state = Promise.resolve(state);
       if (this.#search) {
-        if (!this.#options.searchInBackground) this.#searched(await this.#search.rebuild(this.#system()), 0);
-        else if (this.#searchStatus?.state === 'building') this.#restart = true;
-        else this.#buildInBackground(true);
+        // a build running or waiting for its retry: it builds again from the start
+        if (this.#building) this.#restart = true;
+        else if (this.#options.searchInBackground) this.#buildInBackground(true);
+        else await this.#rebuildNow();
       }
       return state;
     },
@@ -291,7 +313,7 @@ export class PersistenceBackend implements PetshopBackend {
 
   /**
    * Boots the database, then prepares the search side: built again when the seed was loaded now; in the background
-   * (`searchInBackground`), not waited for.
+   * (`searchInBackground`), not waited for; on the server, waited for, and in the background when it fails.
    */
   async #start(): Promise<DemoState> {
     const { state, seeded } = await this.#boot();
@@ -301,57 +323,180 @@ export class PersistenceBackend implements PetshopBackend {
     } else if (search) {
       this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'building', indexes: [], ms: 0 };
       const started = performance.now();
-      const indexes = await (seeded ? search.rebuild(this.#system()) : search.ready(this.#system()));
-      this.#searched(indexes, started);
+      try {
+        const repo = this.#system();
+        const indexes = await (seeded ? search.rebuild(repo) : search.ready(repo));
+        // the rows left by another process, or before a restart
+        await this.#drain(repo, this.executor, true);
+        this.#searched(indexes, started);
+      } catch (caught) {
+        this.#buildFailed(caught, started);
+        this.#buildInBackground(seeded, this.#backoff(this.#buildFailures));
+      }
     }
     return state;
+  }
+
+  /** A restore's build on the server (waited for): in the background when it fails. */
+  async #rebuildNow(): Promise<void> {
+    const started = performance.now();
+    try {
+      this.#searched(await this.#search!.rebuild(this.#system()), 0);
+    } catch (caught) {
+      this.#buildFailed(caught, started);
+      this.#buildInBackground(true, this.#backoff(this.#buildFailures));
+    }
   }
 
   /** The search side is ready, its last build `indexes` (begun at `started`, or 0: not timed). */
   #searched(indexes: readonly IndexBuilt[], started: number): void {
     const search = this.#search!;
     const ms = started > 0 ? Math.round(performance.now() - started) : indexes.reduce((sum, built) => sum + built.ms, 0);
+    this.#buildFailures = 0;
     this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'ready', indexes, ms };
     this.#options.onSearchBuilt?.(this.#searchStatus);
   }
 
-  /**
-   * Builds the search side in the background (`full`: every index, else the empty ones), then indexes the writes held
-   * meanwhile; the repos read it from then on. Started again from the beginning by a restore during it.
-   */
-  #buildInBackground(full: boolean): void {
+  /** A build failed (begun at `started`): SQL answers, and the next one waits longer. */
+  #buildFailed(caught: unknown, started: number): void {
     const search = this.#search!;
-    const repo = this.#background();
-    this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'building', indexes: [], ms: 0 };
+    this.#buildFailures++;
+    const delay = this.#backoff(this.#buildFailures);
+    console.error(`[pet shop] the search index was not built; the lists answer over SQL, and it is built again in ${delay} ms.`, caught);
+    this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'failed', indexes: [], ms: Math.round(performance.now() - started) };
+    this.#options.onSearchBuilt?.(this.#searchStatus);
+  }
+
+  /** The wait before the `attempt`th retry: `firstMs`, doubled each time, up to `maxMs`. */
+  #backoff(attempt: number): number {
+    const first = this.#options.searchRetry?.firstMs ?? 1_000;
+    const max = this.#options.searchRetry?.maxMs ?? 60_000;
+    return Math.min(max, first * 2 ** Math.max(0, attempt - 1));
+  }
+
+  /**
+   * Builds the search side in the background (`full`: every index, else those not ready), after `delay` ms (a retry),
+   * then drains the outbox (the writes made meanwhile); the repos read it from then on. Started again from the beginning
+   * by a restore during it; after a failure, again later (`#backoff`).
+   */
+  #buildInBackground(full: boolean, delay = 0): void {
+    const search = this.#search!;
+    const { repo, executor } = this.#background();
+    const building = (): SearchStatus => ({ engine: search.engine, facts: search.facts, state: 'building', indexes: [], ms: 0 });
+    if (delay === 0) this.#searchStatus = building();
     const run = async (): Promise<SearchStatus> => {
-      const started = performance.now();
-      try {
-        let indexes = await (full ? search.rebuild(repo) : search.ready(repo));
-        for (;;) {
-          if (this.#restart) {
-            this.#restart = false;
-            // the restore's data replaces what was held
-            this.#held.take();
-            indexes = await search.rebuild(repo);
-          } else if (this.#held.size > 0) {
-            await search.changed(repo, this.#held.take() as SearchChanges);
-          } else {
-            break;
-          }
+      for (let wait = delay; ; wait = this.#backoff(this.#buildFailures)) {
+        if (wait > 0) {
+          await pause(wait);
+          this.#searchStatus = building();
         }
-        // nothing awaited since the last check: no write is left held
-        this.#searched(indexes, started);
-      } catch (caught) {
-        console.error('[pet shop] the search index was not built; the lists answer over SQL.', caught);
-        this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'failed', indexes: [], ms: Math.round(performance.now() - started) };
-        this.#options.onSearchBuilt?.(this.#searchStatus);
+        const started = performance.now();
+        try {
+          let indexes = await (full ? search.rebuild(repo) : search.ready(repo));
+          for (;;) {
+            if (this.#restart) {
+              this.#restart = false;
+              full = true;
+              indexes = await search.rebuild(repo);
+              continue;
+            }
+            // the rows written meanwhile (a commit during the drain asks for one more)
+            this.#again = false;
+            await this.#drain(repo, executor, true);
+            if (!this.#again && !this.#restart) break;
+          }
+          // nothing awaited since the last drain: a commit from now on drains its own rows
+          this.#searched(indexes, started);
+          return this.#searchStatus!;
+        } catch (caught) {
+          this.#buildFailed(caught, started);
+          // the next attempt: a restore meanwhile builds everything
+          full ||= this.#restart;
+          this.#restart = false;
+        }
       }
-      return this.#searchStatus!;
     };
-    const building: Promise<SearchStatus> = run().finally(() => {
-      if (this.#building === building) this.#building = undefined;
+    const running: Promise<SearchStatus> = run().finally(() => {
+      if (this.#building === running) this.#building = undefined;
     });
-    this.#building = building;
+    this.#building = running;
+  }
+
+  // :: The outbox
+
+  /**
+   * After a commit that reported keys (`SearchOutbox`): drains the outbox, waited for by the request — but not while the
+   * index is being built (the build drains it at its end), nor, on one session (the browser), while a drain that takes
+   * turns with the requests runs (it would wait for this request): then once more after it.
+   */
+  async #committed(repo: PetshopRepo): Promise<void> {
+    if (this.#searchStatus?.state !== 'ready' || (this.#options.searchInBackground && this.#draining)) {
+      this.#again = true;
+      return;
+    }
+    await this.#queueDrain(repo, this.executor, false);
+  }
+
+  /** Drains the outbox after the drain running, if any (one at a time); then once more if a commit asked meanwhile. */
+  #queueDrain(repo: PetshopRepo, executor: SqlExecutor, all: boolean): Promise<void> {
+    const run = (this.#draining ?? Promise.resolve()).then(() => this.#drain(repo, executor, all));
+    const tracked = run
+      .catch(() => undefined)
+      .finally(() => {
+        if (this.#draining !== tracked) return;
+        this.#draining = undefined;
+        if (this.#again && this.#searchStatus?.state === 'ready') {
+          this.#again = false;
+          this.#drainInBackground();
+        }
+      });
+    this.#draining = tracked;
+    return run;
+  }
+
+  /** A drain of every row left, with the backend's own repo (a retry, or one more after a drain): not waited for. */
+  #drainInBackground(): void {
+    if (this.#searchStatus?.state !== 'ready') return;
+    const { repo, executor } = this.#background();
+    this.#queueDrain(repo, executor, true).catch((caught: unknown) => console.warn('[pet shop] the search outbox was not drained.', caught));
+  }
+
+  /**
+   * Indexes the outbox's rows due (every row with `all`) through `repo`, a step at a time, and deletes them. A failure
+   * to index leaves them: their attempts counted, their next one put off by the backoff, and a retry scheduled.
+   */
+  async #drain(repo: PetshopRepo, executor: SqlExecutor, all: boolean): Promise<void> {
+    const search = this.#search!;
+    for (;;) {
+      const rows = await outbox.due(executor, OUTBOX_STEP, all);
+      if (rows.length === 0) return;
+      const ids = rows.map((row) => row.id);
+      try {
+        await search.changed(repo, new OutboxChanges(rows));
+      } catch (caught) {
+        const attempt = Math.max(...rows.map((row) => row.attempts)) + 1;
+        const delay = this.#backoff(attempt);
+        await outbox.failed(executor, ids, delay, caught instanceof Error ? caught.message : String(caught));
+        console.warn(`[pet shop] ${rows.length} key(s) of the search outbox not indexed (attempt ${attempt}); again in ${delay} ms.`, caught);
+        this.#retryIn(delay);
+        return;
+      }
+      await outbox.done(executor, ids);
+      if (rows.length < OUTBOX_STEP) return;
+    }
+  }
+
+  /** Schedules a drain of the outbox in `delay` ms (unless one comes sooner). */
+  #retryIn(delay: number): void {
+    const at = Date.now() + delay;
+    if (this.#retry && this.#retry.at <= at) return;
+    if (this.#retry) clearTimeout(this.#retry.timer);
+    const timer = setTimeout(() => {
+      this.#retry = undefined;
+      this.#drainInBackground();
+    }, delay) as ReturnType<typeof setTimeout> & { unref?: () => void };
+    timer.unref?.();
+    this.#retry = { at, timer };
   }
 
   /** The repo of the backend's own work (the index's builds): no user, the default language. */
@@ -360,13 +505,14 @@ export class PersistenceBackend implements PetshopBackend {
   }
 
   /**
-   * The repo of a background build: each statement takes its turn with the requests (`SqlDatabase.serve`: on one
-   * PGlite session, outside any request's transaction), and its reads report nothing.
+   * The repo of the backend's work in the background (a build, a drain of the outbox) and its executor: each statement
+   * takes its turn with the requests (`SqlDatabase.serve`: on one PGlite session, outside any request's transaction), and
+   * its reads report nothing.
    */
-  #background(): PetshopRepo {
+  #background(): { repo: PetshopRepo; executor: SqlExecutor } {
     const database = this.#database;
     const executor = DataGuard.wrap({ query: (sql, params) => database.serve(() => database.executor.query(sql, params)) });
-    return this.#open(this.#systemContext(), undefined, executor);
+    return { repo: this.#open(this.#systemContext(), undefined, executor), executor };
   }
 
   #systemContext(): RepoContext {

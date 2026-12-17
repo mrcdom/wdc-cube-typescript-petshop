@@ -90,7 +90,7 @@ describe('schema', () => {
 
   it('the migrations are applied; a 2nd startup on the same database does not load again', async () => {
     const { store, as, query } = await open();
-    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4, 5, 6]);
+    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4, 5, 6, 7]);
     const repo = as('pt-BR');
     await repo.transactions.required(async () => repo.pets.update({ id: 1, name: 'Kept' }));
     const again = backendOn(store, '2027-01-01');

@@ -10,9 +10,11 @@
  *   least 16 characters; without it, a random one per process (whatever was signed dies with a restart, and every
  *   replica would sign differently).
  * - `PETSHOP_ES_URL` — Elasticsearch 9 (e.g. `http://127.0.0.1:9200`): the lists of products, customers and pets, their
- *   panels, the dashboard and the reports read its indexes, kept in step with the writes (created when missing, built
- *   when empty; docs/search.md); unset, everything over SQL;
- * - `PETSHOP_ES_INDEX_PREFIX` — before the indices' names (default `petshop-`).
+ *   panels, the dashboard and the reports read its indexes, kept in step with the writes through the database's
+ *   outbox (each index an alias, built when missing, empty or of another version; docs/search.md); unset, everything
+ *   over SQL. With Elasticsearch down at the start, the server starts anyway: the lists answer over SQL, and the
+ *   indexes are built in the background, retried with a backoff until it answers;
+ * - `PETSHOP_ES_INDEX_PREFIX` — before the indices' names (default `petshop-`: the aliases `petshop-products`…).
  *
  * On startup the database is migrated and, if empty (or from another seed version), seeded. While the database does
  * not accept connections (the container still starting), it retries.

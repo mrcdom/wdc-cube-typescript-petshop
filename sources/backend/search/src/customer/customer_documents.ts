@@ -6,8 +6,10 @@
  *
  * - The sort keys are plain keywords: they order by code point, as the service's Portuguese collation orders the texts
  *   (`sortKey`).
- * - The search texts are already folded (`Words.fold`); a `fold` subfield (the `wdc_sort` normalizer) is where the
- *   folded pattern (`containingFolded`) looks, on Elasticsearch and on Orama.
+ * - The name, the CPF and the e-mail have a `fold` subfield (the `wdc_sort` normalizer: no accents, no case), where
+ *   the search's folded pattern (`containingFolded`) looks, on Elasticsearch and on Orama; the phones are one text
+ *   already folded (`Words.fold`), with its `fold` subfield.
+ * - Only what the list searches, filters, counts and orders by: the row is read from SQL by key (`rowsByKey`).
  * - The activity days are a nested list: "one of them within the window" is a `nested` range.
  */
 import { DocElementBuilder, DocMappingBuilder, type DocElement, type DocQuery, type EsExecutor } from 'wdc-persistence-elastic';
@@ -42,26 +44,19 @@ export function customerDocuments(executor: EsExecutor): DocQuery<CustomerDocume
     .setMaxResultWindow(CUSTOMERS_MAX_RESULT_WINDOW)
     .setId('id')
     .addI64       ('id')
-    .addStr       ('name')
-    .addStr       ('cpf')
-    .addStr       ('email')
-    .addStr       ('cep')
-    .addStr       ('address')
-    .addStrList   ('phones')
+    .addStr       ('name',         'name',         { fold: 'name.fold' })
+    .addStr       ('cpf',          'cpf',          { fold: 'cpf.fold' })
+    .addStr       ('email',        'email',        { fold: 'email.fold' })
     .addI64       ('referredBy')
     .addBit       ('marketing')
     .addI32       ('balance')
     .addStr       ('createdAt')
     .addI32       ('createdDay')
     .addI64       ('unitId')
-    .addStr       ('unitName')
     .addI32       ('petCount')
     .addStr       ('nameSort')
     .addStr       ('cpfSort')
     .addStr       ('unitSort')
-    .addStr       ('nameSearch',   'nameSearch',   { fold: 'nameSearch.fold' })
-    .addStr       ('cpfSearch',    'cpfSearch',    { fold: 'cpfSearch.fold' })
-    .addStr       ('emailSearch',  'emailSearch',  { fold: 'emailSearch.fold' })
     .addStr       ('phonesSearch', 'phonesSearch', { fold: 'phonesSearch.fold' })
     .addNestedList('activity',     CUSTOMER_ACTIVITY)
     .build();

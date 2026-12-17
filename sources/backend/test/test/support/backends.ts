@@ -12,11 +12,12 @@
  *   in process, listening on a free port; `handle(Request)` forwards the request over real HTTP (`fetch`). Nest runs on
  *   a Node pool (on PGlite, a pool that lends the one session, `pglite-pool.ts`).
  *
- * - The search side (`PETSHOP_SEARCH`): `orama` (an index in memory) or `elastic` (an index of its own on
- *   `PETSHOP_ES_URL`, deleted after the test), one per store: it lives beside the database, so the APIs over a store
- *   share it; built from the database at the first start — on Elasticsearch, cloned from the indexes built once per
- *   file with the template database (the five indexes of every store, built each time, weighed on the node with the
- *   projects side by side). `none`: everything over SQL.
+ * - The search side (`PETSHOP_SEARCH`): `orama` (an index in memory) or `elastic` (indexes of its own on
+ *   `PETSHOP_ES_URL`, under a prefix of its own: every index of the prefix is deleted after the test), one per store:
+ *   it lives beside the database, so the APIs over a store share it; built from the database at the first start — on
+ *   Elasticsearch, cloned from the indexes built once per file with the template database (the physical index behind
+ *   each of the template's aliases, cloned with the store's alias; the five indexes of every store, built each time,
+ *   weighed on the node with the projects side by side). `none`: everything over SQL.
  *
  * The "store" (`Store`) is the database, which survives between API instances: two APIs over the same store simulate
  * F5 (or the worker / the server restarted). Stores created in a test are closed (and, on PostgreSQL, dropped) after
@@ -38,12 +39,12 @@ import {
 import { nodeDatabase } from 'petshop-backend-persistence/node';
 import type { SearchBackend } from 'petshop-backend-domain';
 import { CUSTOMERS_INDEX, oramaSearch, PETS_INDEX, PRODUCTS_INDEX, SALES_INDEX, VISITS_INDEX } from 'petshop-backend-search';
-import { elasticSearch, indexVersion } from 'petshop-backend-search/node';
+import { elasticSearch, indexAlias, indexVersion, physicalIndex } from 'petshop-backend-search/node';
 import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-persistence-node';
 import { PgConnectionPool } from 'wdc-persistence-node/pg';
 import { PglitePool } from './pglite-pool';
-import { createPetshopApp } from 'petshop-backend-nest';
+import { createPetshopApp, type PetshopNestAppOptions } from 'petshop-backend-nest';
 import type { AddressInfo } from 'node:net';
 import type { Server as HttpServer } from 'node:http';
 
@@ -81,9 +82,18 @@ const ES_URL = process.env['PETSHOP_ES_URL'];
 let esClient: EsClient | undefined;
 let esCount = 0;
 
-/** The indexes of a search side over Elasticsearch: the products, the customers, the pets, the sales and the visits. */
-function esIndices(prefix: string): string[] {
-  return [PRODUCTS_INDEX, CUSTOMERS_INDEX, PETS_INDEX, SALES_INDEX, VISITS_INDEX].map((name) => `${prefix}${name}-${indexVersion()}`);
+/** The logical indexes of a search side over Elasticsearch: the products, the customers, the pets, the sales and the visits. */
+const ES_KEYS = [PRODUCTS_INDEX, CUSTOMERS_INDEX, PETS_INDEX, SALES_INDEX, VISITS_INDEX];
+
+/** Every physical index of a prefix (behind an alias or not). */
+async function esIndicesOf(client: EsClient, prefix: string): Promise<string[]> {
+  return Object.keys(await client.indices.get({ index: `${prefix}*`, features: ['aliases'] }));
+}
+
+/** Deletes every index of a prefix. */
+export async function deleteEsIndices(client: EsClient, prefix: string): Promise<void> {
+  const names = await esIndicesOf(client, prefix);
+  if (names.length > 0) await client.indices.delete({ index: names, ignore_unavailable: true });
 }
 
 /** The prefix of the indexes built once per file over the template database (`pgModel`), cloned for each store. */
@@ -110,16 +120,22 @@ function newSearch(): SearchBackend | undefined {
         (cloned ??= (async () => {
           if (BACKEND !== 'pg' && BACKEND !== 'nest-pg') return;
           await pgModel();
-          const targets = esIndices(prefix);
+          const version = indexVersion();
           await Promise.all(
-            esIndices(ES_TEMPLATE()).map((index, i) =>
-              client.indices.clone({ index, target: targets[i]!, settings: { 'index.blocks.write': false } as never }),
-            ),
+            ES_KEYS.map(async (key) => {
+              const [source] = Object.keys(await client.indices.getAlias({ name: indexAlias(ES_TEMPLATE(), key) }));
+              await client.indices.clone({
+                index: source!,
+                target: physicalIndex(prefix, key, version, Date.now()),
+                settings: { 'index.blocks.write': false } as never,
+                aliases: { [indexAlias(prefix, key)]: {} },
+              });
+            }),
           );
         })());
       cleanups.push(async () => {
         await cloned?.catch(() => undefined);
-        await client.indices.delete({ index: esIndices(prefix), ignore_unavailable: true });
+        await deleteEsIndices(client, prefix);
       });
       return {
         engine: side.engine,
@@ -137,7 +153,7 @@ function newSearch(): SearchBackend | undefined {
 }
 
 afterAll(async () => {
-  if (esTemplateBuilt) await esClient?.indices.delete({ index: esIndices(ES_TEMPLATE()), ignore_unavailable: true });
+  if (esTemplateBuilt && esClient) await deleteEsIndices(esClient, ES_TEMPLATE());
   await esClient?.close();
 });
 
@@ -235,7 +251,8 @@ function pgModel(): Promise<string> {
         ...(search && { search }),
       }).ready();
       // a clone's source takes no writes
-      if (search) await esClient!.indices.putSettings({ index: esIndices(ES_TEMPLATE()), settings: { 'index.blocks.write': true } });
+      if (search)
+        await esClient!.indices.putSettings({ index: ES_KEYS.map((key) => indexAlias(ES_TEMPLATE(), key)), settings: { 'index.blocks.write': true } });
     } finally {
       await pool.end();
     }
@@ -301,23 +318,51 @@ export function backendOn(store: Store, today = TODAY): PersistenceBackend {
 
 /** The API over the in-process Nest application: the request goes over HTTP (`fetch`) to a free port on 127.0.0.1. */
 function nestApi(store: Store, options: ServerOptions & { config: typeof CONFIG }): PetshopApi {
-  const started = (async () => {
-    const nest = await createPetshopApp({ pool: store.pool, logger: ['error'], ...(store.search && { search: store.search }), ...options });
-    const http = nest.app.getHttpServer() as HttpServer;
-    await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve));
-    cleanups.unshift(async () => {
-      http.closeAllConnections();
-      await nest.app.close();
-    });
-    return { nest, origin: `http://127.0.0.1:${(http.address() as AddressInfo).port}` };
-  })();
+  const started = startNest(store, { ...options, ...(store.search && { search: store.search }) });
   // the core server (tasks, clock) only exists after startup; tests that use it wait for a request first
-  const api: PetshopApi = {
+  return {
     get server(): never {
       throw new Error('Nest API: use HTTP requests');
     },
     async handle(request) {
-      const { origin } = await started;
+      return (await started).handle(request);
+    },
+  };
+}
+
+/** The options of `nestOn`: a search side of the test's own, and the backoff of its retries. */
+export type NestTestOptions = TestOptions & Pick<PetshopNestAppOptions, 'search' | 'searchRetry'>;
+
+/** The in-process Nest application over a store, with the test's options; its API (over HTTP) and its backend. */
+export async function nestOn(store: Store, extra: NestTestOptions = {}): Promise<{ api: PetshopApi; backend: PersistenceBackend }> {
+  const nest = await startNest(store, { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra });
+  return {
+    api: {
+      get server(): never {
+        throw new Error('Nest API: use HTTP requests');
+      },
+      handle: (request) => nest.handle(request),
+    },
+    backend: nest.backend,
+  };
+}
+
+/** Starts the Nest application over a store, listening on a free port (closed after the test). */
+async function startNest(
+  store: Store,
+  options: Omit<PetshopNestAppOptions, 'pool' | 'logger'>,
+): Promise<{ backend: PersistenceBackend; handle: (request: Request) => Promise<Response> }> {
+  const nest = await createPetshopApp({ pool: store.pool, logger: ['error'], ...options });
+  const http = nest.app.getHttpServer() as HttpServer;
+  await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve));
+  cleanups.unshift(async () => {
+    http.closeAllConnections();
+    await nest.app.close();
+  });
+  const origin = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
+  return {
+    backend: nest.backend,
+    async handle(request) {
       const url = new URL(request.url);
       const body = request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
       return fetch(`${origin}${url.pathname}${url.search}`, {
@@ -328,5 +373,4 @@ function nestApi(store: Store, options: ServerOptions & { config: typeof CONFIG 
       });
     },
   };
-  return api;
 }

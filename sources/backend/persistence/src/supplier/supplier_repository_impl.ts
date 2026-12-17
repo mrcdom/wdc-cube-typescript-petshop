@@ -150,7 +150,7 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     }
     let updated = hasChanges && (await this.execute(step.where(EN_SUPPLIER.ID.eq(id)))) > 0;
     // its products' supplier name (the search side resolves them)
-    if (updated && renamed) this.changed('suppliers', [id]);
+    if (updated && renamed) await this.changed('suppliers', [id]);
     // the contacts: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, contactsOf)) {
       await this.replaceChildren(EN_SUPPLIER_CONTACT, (t) => t.SUPPLIER_ID, id, newBean.contacts, setContact);

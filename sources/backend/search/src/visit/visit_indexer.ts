@@ -7,7 +7,7 @@
  */
 import { fetchAll, VisitCriteria, type PetshopRepo, type SearchChanges, type Visit } from 'petshop-backend-domain';
 import { ProjectionValues, RowCap } from 'wdc-persistence-domain';
-import type { DocQuery } from 'wdc-persistence-elastic';
+import type { DocQuery, EsExecutor } from 'wdc-persistence-elastic';
 import { LINE_SPAN } from '../sale/sale_documents';
 import { minuteOf } from '../text_minute';
 import type { VisitDocument } from './visit_document';
@@ -21,23 +21,21 @@ const STEP = RowCap.MAX_ROWS;
 export class VisitIndexer {
   constructor(readonly documents: DocQuery<VisitDocument>) {}
 
-  /** Writes every visit again, then deletes the documents of the visits no longer there. */
-  async rebuild(repo: PetshopRepo): Promise<number> {
+  /** Writes every visit, through `executor` (the index's own by default); the keys written. */
+  async writeAll(repo: PetshopRepo, executor?: EsExecutor): Promise<number[]> {
     // prettier-ignore
     const ids = (await fetchAll(repo.visits, new VisitCriteria()
       .withProjection({ id: PV.i64 }))).map((v) => v.id!);
 
     for (let i = 0; i < ids.length; i += STEP) {
       const docs = await this.#read(repo, ids.slice(i, i + STEP));
-      // the last step makes every one visible (and to the deletion of the others, which searches)
+      // the last step makes every one visible
       await this.documents.bulk(
         docs.map((doc) => ({ save: doc })),
-        { refresh: i + STEP >= ids.length },
+        { refresh: i + STEP >= ids.length, ...(executor && { executor }) },
       );
     }
-    const keep = { terms: { [this.documents.field('id').exact]: ids } };
-    await this.documents.deleteWhere(ids.length === 0 ? null : { bool: { must_not: [keep] } }, { refresh: true });
-    return ids.length;
+    return ids;
   }
 
   /**

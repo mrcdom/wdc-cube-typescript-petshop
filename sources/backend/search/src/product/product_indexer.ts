@@ -2,11 +2,14 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * SQL → the `products` index. The products are read through the domain's repositories (no table is known here), with
- * projections: the record, the supplier's name and the stored stock totals in English (the default language), the
- * name, the line and the category's name in each language (`repo.withLocale`: the fallbacks the SQL reads apply), the
- * stock levels of the products and the units (a level per unit). The derived texts follow the SQL columns' rules: the
- * sort key (`sortKey`, as `*_sort`) and the search text (`Words.fold`, as the generated `*_search`), absent for an
- * empty text.
+ * projections: what the list searches, filters and orders by — the record, the supplier's name and the stored stock
+ * totals in English (the default language), the name and the category's name in each language (`repo.withLocale`: the
+ * fallbacks the SQL reads apply), the stock levels of the products and the units (a level per unit). The derived texts
+ * follow the SQL columns' rules: the sort key (`sortKey`, as `*_sort`) and the category's search text (`Words.fold`,
+ * as the generated `*_search`), absent for an empty text.
+ *
+ * A full build writes every product (`writeAll`), into the index the backend gives (a new one behind the alias, on
+ * Elasticsearch), and answers their keys; the backend drops the documents of the products no longer there.
  */
 import {
   fetchAll,
@@ -20,7 +23,8 @@ import {
 } from 'petshop-backend-domain';
 import { sortKey } from 'petshop-backend-domain/util/text';
 import { ProjectionValues, RowCap, Words } from 'wdc-persistence-domain';
-import type { DocQuery } from 'wdc-persistence-elastic';
+import type { DocQuery, EsExecutor } from 'wdc-persistence-elastic';
+import { dropAbsent } from '../drop_absent';
 import type { ProductDocument } from './product_document';
 import { stockStatusOf, type ProductLevel } from './product_level';
 
@@ -48,8 +52,11 @@ function textOf(text: string | null | undefined): string | undefined {
 export class ProductIndexer {
   constructor(readonly documents: DocQuery<ProductDocument>) {}
 
-  /** Writes every product again, then deletes the documents of the products no longer there. */
-  async rebuild(repo: PetshopRepo): Promise<number> {
+  /**
+   * Writes every product, through `executor` (the index's own by default); the keys written. The last step makes every
+   * one visible.
+   */
+  async writeAll(repo: PetshopRepo, executor?: EsExecutor): Promise<number[]> {
     // prettier-ignore
     const ids = (await fetchAll(repo.products, new ProductCriteria()
       .withProjection({ id: PV.i64 }))).map((p) => p.id!);
@@ -57,15 +64,12 @@ export class ProductIndexer {
     const units = await this.#units(repo);
     for (let i = 0; i < ids.length; i += STEP) {
       const docs = await this.#read(repo, ids.slice(i, i + STEP), units);
-      // the last step makes every one visible (and to the deletion of the others, which searches)
       await this.documents.bulk(
         docs.map((doc) => ({ save: doc })),
-        { refresh: i + STEP >= ids.length },
+        { refresh: i + STEP >= ids.length, ...(executor && { executor }) },
       );
     }
-    const keep = { terms: { [this.documents.field('id').exact]: ids } };
-    await this.documents.deleteWhere(ids.length === 0 ? null : { bool: { must_not: [keep] } }, { refresh: true });
-    return ids.length;
+    return ids;
   }
 
   /**
@@ -74,7 +78,7 @@ export class ProductIndexer {
    */
   async reindex(repo: PetshopRepo, changes: SearchChanges): Promise<void> {
     if ((changes.get('units')?.size ?? 0) > 0) {
-      await this.rebuild(repo);
+      await dropAbsent(this.documents, await this.writeAll(repo));
       return;
     }
     // the products of the categories and suppliers written (`in([])`: none)
@@ -122,8 +126,7 @@ export class ProductIndexer {
       const ptp = pt.get(id);
       const itp = it.get(id);
       const own = levels.get(id);
-      const total = { quantity: p.stock ?? 0, minimum: p.minimum ?? 0 };
-      const status = stockStatusOf(total.quantity, total.minimum);
+      const status = stockStatusOf(p.stock ?? 0, p.minimum ?? 0);
       return {
         id,
         sku: textOf(p.sku),
@@ -134,13 +137,9 @@ export class ProductIndexer {
         active: p.active,
         categoryId: p.category?.id ?? undefined,
         supplierId: p.supplier?.id ?? undefined,
-        supplierName: textOf(p.supplier?.name),
         nameEn: textOf(p.name),
         namePt: textOf(ptp?.name),
         nameIt: textOf(itp?.name),
-        lineEn: textOf(p.line),
-        linePt: textOf(ptp?.line),
-        lineIt: textOf(itp?.line),
         nameSortEn: sortOf(p.name),
         nameSortPt: sortOf(ptp?.name),
         nameSortIt: sortOf(itp?.name),
@@ -149,21 +148,15 @@ export class ProductIndexer {
         categorySortPt: sortOf(ptp?.category?.name),
         categorySortIt: sortOf(itp?.category?.name),
         supplierSort: sortOf(p.supplier?.name),
-        nameSearchEn: searchOf(p.name),
-        nameSearchPt: searchOf(ptp?.name),
-        nameSearchIt: searchOf(itp?.name),
-        skuSearch: searchOf(p.sku),
-        eanSearch: searchOf(p.ean),
         categorySearchEn: searchOf(p.category?.name),
         categorySearchPt: searchOf(ptp?.category?.name),
         categorySearchIt: searchOf(itp?.category?.name),
         levels: units.map((unitId): ProductLevel => {
           const level = own?.get(unitId) ?? { quantity: 0, minimum: 0 };
           const levelStatus = stockStatusOf(level.quantity, level.minimum);
-          return { unitId, quantity: level.quantity, minimum: level.minimum, status: levelStatus, alert: levelStatus !== 'ok' };
+          return { unitId, quantity: level.quantity, status: levelStatus, alert: levelStatus !== 'ok' };
         }),
-        stockTotal: total.quantity,
-        minimumTotal: total.minimum,
+        stockTotal: p.stock ?? 0,
         status,
         alert: status !== 'ok',
       };
@@ -180,7 +173,6 @@ export class ProductIndexer {
         sku:      PV.str,
         ean:      PV.str,
         name:     PV.str,
-        line:     PV.str,
         category: { id: PV.i64, name: PV.str },
         tags:     [],
         price:    PV.i32,
@@ -197,7 +189,7 @@ export class ProductIndexer {
     // prettier-ignore
     const found = await fetchAll(repo.products, new ProductCriteria()
       .productId().in(ids)
-      .withProjection({ id: PV.i64, name: PV.str, line: PV.str, category: { id: PV.i64, name: PV.str } }));
+      .withProjection({ id: PV.i64, name: PV.str, category: { id: PV.i64, name: PV.str } }));
 
     return new Map(found.map((p) => [p.id!, p]));
   }

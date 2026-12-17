@@ -97,7 +97,7 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     if (unit.monthlyGoal != null) step.set(EN_UNIT.MONTHLY_GOAL, unit.monthlyGoal);
     const inserted = (await this.execute(step)) > 0;
     // every product has a level per unit in the index
-    if (inserted) this.changed('units', [unit.id]);
+    if (inserted) await this.changed('units', [unit.id]);
     return inserted;
   }
 
@@ -145,7 +145,7 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     if (!hasChanges) return false;
     const updated = (await this.execute(step.where(EN_UNIT.ID.eq(id)))) > 0;
     // the unit's customers hold its name
-    if (updated && renamed) this.changed('unitNames', [id]);
+    if (updated && renamed) await this.changed('unitNames', [id]);
     return updated;
   }
 
@@ -154,7 +154,7 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     const where = () => UnitRepositoryImpl.conditions(EN_UNIT, criteria, this.queryContext());
     // every product has a level per unit in the index: the keys the search side follows, read before they go
     if (this.reporting)
-      this.changed(
+      await this.changed(
         'units',
         (await select(EN_UNIT.ID).from(EN_UNIT).where(where()).fetch(this.executor)).map((row) => Number(row['id'])),
       );

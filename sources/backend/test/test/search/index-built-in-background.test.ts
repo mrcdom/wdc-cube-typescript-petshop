@@ -3,8 +3,8 @@
  *
  * The search side built in the background, as the browser host builds it (`searchInBackground`, over one PGlite
  * session): the start does not wait for it; until it is built the lists, the panels and the reports answer over SQL
- * (the repos read the SQL repositories), the writes made meanwhile are held and indexed at the end, and then the repos
- * read the index — the same answers all along. `/_demo/state` tells where it stands. A restore builds it again the same
+ * (the repos read the SQL repositories), the keys of the writes made meanwhile wait in the outbox and are indexed at the
+ * end, and then the repos read the index — the same answers all along. `/_demo/state` tells where it stands. A restore builds it again the same
  * way. The build is held back by a gate, so the requests surely run before it.
  */
 import { createPersistenceApi } from 'petshop-backend-persistence';
@@ -68,9 +68,11 @@ describe.runIf(BACKEND === 'pglite' && SEARCH === 'orama')('the search index bui
     const building = await client.json('GET', '/_demo/state');
     expect(building.search).toMatchObject({ engine: 'orama', state: 'building', indexes: [] });
 
-    // a write while building: held, and indexed at the end of the build
+    // a write while building: its keys wait in the outbox, indexed at the end of the build
+    const outbox = async () => Number((await api.backend.executor.query(`SELECT count(*) AS n FROM search_outbox`, [])).rows[0]!['n']);
     await client.json('PUT', '/products/1', { name: 'Zqxwv held' });
     expect(api.backend.demo.search()?.state).toBe('building');
+    expect(await outbox()).toBeGreaterThan(0);
 
     open();
     const built = await api.backend.searchBuilt();
@@ -81,6 +83,7 @@ describe.runIf(BACKEND === 'pglite' && SEARCH === 'orama')('the search index bui
       ['pets', true],
     ]);
     expect(repo().productList).toBeInstanceOf(ProductSearchRepository);
+    expect(await outbox()).toBe(0);
     const held = await client.json('GET', '/products?q=zqxwv');
     expect(held.total).toBe(1);
     expect(held).toEqual(await sql.json('GET', '/products?q=zqxwv'));
@@ -90,6 +93,7 @@ describe.runIf(BACKEND === 'pglite' && SEARCH === 'orama')('the search index bui
 
     // a write after the build: indexed after its commit, as on the server
     await client.json('PUT', '/products/2', { name: 'Zqxwv after' });
+    expect(await outbox()).toBe(0);
     expect((await client.json('GET', '/products?q=zqxwv')).total).toBe(2);
 
     // a restore builds it again in the background: SQL answers meanwhile

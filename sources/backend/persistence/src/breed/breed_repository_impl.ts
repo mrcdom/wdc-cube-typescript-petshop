@@ -122,7 +122,7 @@ export class BreedRepositoryImpl extends SqlRepositoryBase<Breed, BreedCriteria,
     if (!hasChanges) return false;
     const updated = (await this.execute(step.where(EN_BREED.ID.eq(id)))) > 0;
     // the breed's pets hold its name
-    if (updated && renamed) this.changed('breeds', [id]);
+    if (updated && renamed) await this.changed('breeds', [id]);
     return updated;
   }
 

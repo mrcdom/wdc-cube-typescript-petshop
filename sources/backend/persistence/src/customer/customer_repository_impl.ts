@@ -199,7 +199,7 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
     const inserted = (await this.execute(step)) > 0;
     if (inserted) {
       await this.insertChildren(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, customer.id, customer.phones, setPhone);
-      this.changed('customers', [customer.id]);
+      await this.changed('customers', [customer.id]);
     }
     return inserted;
   }
@@ -259,9 +259,9 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
       await this.replaceChildren(EN_CUSTOMER_PHONE, (t) => t.CUSTOMER_ID, id, newBean.phones, setPhone);
       updated = true;
     }
-    if (updated) this.changed('customers', [id]);
+    if (updated) await this.changed('customers', [id]);
     // the customer's pets hold the name
-    if (updated && renamed) this.changed('customerNames', [id]);
+    if (updated && renamed) await this.changed('customerNames', [id]);
     return updated;
   }
 

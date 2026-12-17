@@ -483,12 +483,89 @@ numbers.
   the 60 s limit: two in one full run of PostgreSQL + Elasticsearch, one in a run of Nest + PostgreSQL +
   Elasticsearch. Each passed when run again, so their time failed, not their answers.
 
+## Closing the open points
+
+After phase 5, the open points are taken in one round (the framework's in a PR of its own):
+
+1. **The documents' memory** (about 100 MB of heap for the three list indexes in the browser): each document keeps
+   only what the screens search, filter, order and show from the index; what a row shows and the index does not need
+   comes from SQL by key (as the pets' rows already do). Measured again in Chrome.
+2. **Old Elasticsearch indexes, and the rebuild's cleanup:** each logical index is an **alias** over a physical index
+   (`petshop-products` → `petshop-products-<version>-<stamp>`). A rebuild (a new version, a demo restore) fills a new
+   physical index, moves the alias in one atomic `_aliases` call and deletes the old one — no index left to drop by hand,
+   and no cleanup by a `terms` of every key (the 65 536 keys limit).
+3. **The Nest server with Elasticsearch down:** the server boots anyway, the lists answer over SQL, and the search side
+   is built in the background (phase 5's mechanism), retrying with a backoff until Elasticsearch answers.
+4. **A failure to index after the commit:** a transactional outbox. The keys a write touches go to a table in the same
+   transaction (`search_outbox`); after the commit they are indexed and their rows deleted; what fails stays and is
+   retried (with a backoff, and at the boot), so no change is lost, not even across a restart.
+5. **Orama** (framework): the folded patterns no longer scan every value, and a write no longer rebuilds the whole
+   index of its kind on the next read.
+
+### Closing the open points — as built (items 1 to 4)
+
+1. **The documents slimmed.** The products' documents lost the line (×3), the supplier's name, the minimums (the
+   totals' and each level's) and the search texts of the name (×3), the SKU and the EAN; the customers' the CEP, the
+   address, the phones (the folded text stays), the unit's name and the search texts of the name, the CPF and the
+   e-mail; the pets' the sex, the names of the customer, the species (×3) and the breed (×3) and the name's search text.
+   A text the document still holds as it is (a name, a SKU, an EAN, a CPF, an e-mail) is searched on its own `fold`
+   subfield; the category's, the customer's, the species' and the breed's names stay only folded (and as sort keys).
+   The three search repositories read the slice's keys and the total from the index and the rows from SQL by key, with
+   the projection asked for (`rowsByKey`; the product's unit by `stockOf`, the customer's situation on the criteria's
+   day; a projection of the key alone reads no SQL), so the business layer did not change and the answers are the SQL
+   repository's. The oracle tests are unchanged and green. **Measured in Chrome** (the served build, the service
+   worker's heap after a collection by CDP, three runs, against phase 5's build): 102 MB → 75.5 MB (the search side's
+   share about 93 → 66 MB, −29 %); the build 1.75–1.83 s → 1.63–1.78 s. Nine requests answered the same byte for byte
+   on both builds.
+2. **Aliases on Elasticsearch.** `elasticSearch` resolves each logical index to an alias (`<prefix><kind>`), and an
+   `IndexStore` (`index_store.ts`; `ElasticIndexStore`) builds over physical indexes `<prefix><kind>-<version>-<stamp>`:
+   `check` (the alias over this version), `fresh` (a new physical index and an executor that writes into it: the
+   framework's `executor` option of `createIndex` and `bulk`), `publish` (one `_aliases` call: `add` the alias,
+   `remove_index` the old), `discard` (a build that failed), and `sweep` (the physical indexes of the prefix no alias
+   points at, of the five kinds: older versions, the names of before the aliases, a failed build; nothing else). A
+   start builds an index missing, empty or of another version; a restore builds all five anew; both sweep at the end.
+   The indexers' `rebuild` became `writeAll(repo, executor?)`, which answers the keys written, and the `terms` of every
+   key is gone: on Orama (no store) the backend deletes the documents absent by reading the index's keys only when it
+   holds more documents than the keys (`dropAbsent`, a `stream` by id; Orama refuses the index's order). The tests
+   clone the template's physical index under the store's alias and delete every index of their prefix;
+   `elastic-aliases.test.ts` checks an alias of an older version rebuilt, the leftovers swept (an unrelated index
+   kept), a restore's swap and a restart that builds nothing. No test index was left behind.
+3. **The server with Elasticsearch down.** The server's start no longer fails with the search side: a build that
+   fails sets the state `failed`, logs, and goes on in the background (`#buildInBackground`, phase 5's mechanism, now on
+   any host), retried with a backoff (`searchRetry`, 1 s doubled up to 60 s; one promise across the attempts, so
+   `searchBuilt` waits for the success). Meanwhile the repos read SQL (the readers open only when the state is
+   `ready`, on every host) and a restore restarts the build. A restore's build that fails on the server goes the same
+   way. `index-down-at-start.test.ts` starts the Nest application with a search side over `http://127.0.0.1:9` (a
+   client without its own retries), compares four requests with an API over SQL, writes, sees the build retried at
+   least three times, then lets the run's index answer: the state becomes `ready`, the outbox empty, the write found.
+   With the client's defaults, each refused attempt takes about 8 s (its own retries).
+4. **The transactional outbox.** Migration 7 creates `search_outbox` (`id`, `collection`, `key` as text, `attempts`,
+   `due_at`, `error`; no unique key). `SqlRepositoryBase.changed` became async and writes the rows through the
+   repository's executor, in the write's transaction (`SearchOutbox`, one per request's repo), and asks for a drain
+   after the commit. The backend drains (`#drain`): the rows due, up to 5 000 at a time, in one `changed`, then deleted;
+   a failure counts the attempt, puts `due_at` off by the backoff and schedules a retry (a timer, `unref`'d, which
+   drains every row). The request waits for its drain (read-your-own-write) unless the index is not ready (the build
+   drains at its end) or, on one session, a drain that takes turns runs (then one more after it). The start drains
+   every row (a restart, another process). The seed's load empties the table. `WrittenKeys` and `HeldChanges` are
+   gone: the background build's held keys are the outbox's rows. `search-outbox.test.ts`: a failing index write leaves
+   the rows (one attempt counted) and the retry indexes them; a rolled-back transaction leaves none; a new backend over
+   the same database indexes the rows an earlier one left. The background build's test checks the outbox too.
+
+**Tests:** `pnpm test` 917 passed, 6 skipped (the API base 37, the presentation 400, PGlite 253, Nest + PGlite 104 + 2
+skipped, PGlite + Orama 123 + 4 skipped); with PostgreSQL 19 and Elasticsearch 9.5.7, one project at a time,
+PostgreSQL 243, Nest + PostgreSQL 104 (2 skipped), PostgreSQL + Elasticsearch 126 (1 skipped), Nest + PostgreSQL +
+Elasticsearch 104 (2 skipped).
+
+**Open:** the outbox's drains are per process (two servers may index a row twice, harmlessly, and see each other's
+retries only at their next commit or start); Elasticsearch down delays the server's start by the client's retries
+(about 8 s with its defaults).
+
 ## Limits and open points
 
 - **Orama's aggregates** (wdc-cube-typescript #104) answer the analytics as Elasticsearch does, but the browser holds no
   facts: the memory (phase 5 as built), so `PetshopRepo.analytics` is `SqlAnalytics` there.
 - **Orama's memory:** measured in Chrome in phase 5, about 100 MB for the three lists' indexes and 210 MB more for the
-  facts.
+  facts; the lists' documents slimmed when closing the open points: about 66 MB.
 - **Patterns:** Orama refuses `like`/`containing` without a folded subfield; the mappings declare `fold` or `sort`
   subfields where the screens use folded patterns.
 - **Elasticsearch in the tests:** the suites that need it run only with `PETSHOP_ES_URL` (as the framework's), so the

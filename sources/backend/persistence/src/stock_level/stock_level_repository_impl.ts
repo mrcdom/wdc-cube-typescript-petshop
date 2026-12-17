@@ -178,7 +178,7 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
    */
   private async keepTotals(productIds: readonly number[]): Promise<void> {
     if (productIds.length === 0) return;
-    this.changed('products', productIds);
+    await this.changed('products', productIds);
     const p = EN_PRODUCT;
     const l = EN_STOCK_LEVEL.as('tl');
     const sumOf = (column: Field<number>) =>

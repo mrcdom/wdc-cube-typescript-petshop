@@ -2,13 +2,14 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The `pets` index as the indexer writes it: every field of the document, the three languages' texts each at its own
- * path (`speciesName.en`, `speciesName.pt`, `speciesName.it`). Its `toIndexMapping()` is the index's; the readers
+ * path (`speciesSort.en`, `speciesSort.pt`, `speciesSort.it`). Its `toIndexMapping()` is the index's; the readers
  * (`petEntries`) declare the same paths with the same options, one language each.
  *
  * - The sort keys are plain keywords: they order by code point, as the service's Portuguese collation orders the texts
  *   (`sortKey`).
  * - The search texts are already folded (`Words.fold`); a `fold` subfield (the `wdc_sort` normalizer) is where the
- *   folded pattern (`containingFolded`) looks, on Elasticsearch and on Orama.
+ *   folded pattern (`containingFolded`) looks, on Elasticsearch and on Orama — the pet's name has one of its own.
+ * - Only what the list searches, filters, counts and orders by: the row is read from SQL by key (`rowsByKey`).
  */
 import { DocMappingBuilder, type DocQuery, type EsExecutor } from 'wdc-persistence-elastic';
 import type { PetDocument } from './pet_document';
@@ -34,21 +35,13 @@ export function petDocuments(executor: EsExecutor): DocQuery<PetDocument> {
     .setMaxResultWindow(PETS_MAX_RESULT_WINDOW)
     .setId('id')
     .addI64('id')
-    .addStr('name')
+    .addStr('name',            'name',              { fold: 'name.fold' })
     .addStr('size')
     .addI32('sizeRank')
-    .addStr('sex')
     .addStr('birth')
     .addI64('customerId')
-    .addStr('customerName')
     .addStr('speciesId')
     .addI64('breedId')
-    .addStr('speciesNameEn',   'speciesName.en')
-    .addStr('speciesNamePt',   'speciesName.pt')
-    .addStr('speciesNameIt',   'speciesName.it')
-    .addStr('breedNameEn',     'breedName.en')
-    .addStr('breedNamePt',     'breedName.pt')
-    .addStr('breedNameIt',     'breedName.it')
     .addStr('nameSort')
     .addStr('customerSort')
     .addStr('speciesSortEn',   'speciesSort.en')
@@ -57,7 +50,6 @@ export function petDocuments(executor: EsExecutor): DocQuery<PetDocument> {
     .addStr('breedSortEn',     'breedSort.en')
     .addStr('breedSortPt',     'breedSort.pt')
     .addStr('breedSortIt',     'breedSort.it')
-    .addStr('nameSearch',      'nameSearch',        { fold: 'nameSearch.fold' })
     .addStr('customerSearch',  'customerSearch',    { fold: 'customerSearch.fold' })
     .addStr('speciesSearchEn', 'speciesSearch.en',  { fold: 'speciesSearch.en.fold' })
     .addStr('speciesSearchPt', 'speciesSearch.pt',  { fold: 'speciesSearch.pt.fold' })

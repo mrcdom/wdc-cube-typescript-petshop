@@ -99,7 +99,7 @@ export class SpeciesRepositoryImpl extends SqlRepositoryBase<Species, SpeciesCri
     this.setTranslated(step, nameOf(EN_SPECIES), newBean.name, false);
     const updated = (await this.execute(step.where(EN_SPECIES.ID.eq(id)))) > 0;
     // the species' pets hold its name
-    if (updated) this.changed('species', [id]);
+    if (updated) await this.changed('species', [id]);
     return updated;
   }
 
