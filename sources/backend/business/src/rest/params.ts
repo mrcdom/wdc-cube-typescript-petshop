@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * What the Resources share around the action's fields: the page of a list (by its `sort`, `size` and `page` fields)
+ * What the implementations share around the action's fields: the page of a list (by its `sort`, `size` and `page` fields)
  * and the check of the requested unit (a nonexistent unit = 400 and another user's = 403, with the common `reason`:
  * `request.unit_missing`, `request.not_your_unit`). The fields themselves are read and validated by their codecs.
  */

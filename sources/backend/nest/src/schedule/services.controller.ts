@@ -6,45 +6,44 @@
 import { Controller, Get, Patch, Post, Put } from '@nestjs/common';
 import { ServiceCategoryQuery, ServiceCreate, ServicePriceUpdate, ServiceQuery, ServiceUpdate } from 'petshop-shared-api';
 import {
-  ServiceCategoryQueryResource,
-  ServiceCreateResource,
-  ServicePriceUpdateResource,
-  ServiceQueryResource,
-  ServiceUpdateResource,
-  type ResourceDeps,
+  ServiceCategoryQueryImpl,
+  ServiceCreateImpl,
+  ServicePriceUpdateImpl,
+  ServiceQueryImpl,
+  ServiceUpdateImpl,
   type ServerSession,
 } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('services')
 export class ServicesController {
   @Get('categories')
   @Action(ServiceCategoryQuery)
-  categories(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new ServiceCategoryQueryResource(deps), session, input);
+  categories(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new ServiceCategoryQueryImpl(), session, input);
   }
 
   @Get()
   @Action(ServiceQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new ServiceQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new ServiceQueryImpl(), session, input);
   }
 
   @Post()
   @Action(ServiceCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new ServiceCreateResource(deps), session, input);
+  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new ServiceCreateImpl(), session, input);
   }
 
   @Patch('prices')
   @Action(ServicePriceUpdate)
-  prices(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new ServicePriceUpdateResource(deps), session, input);
+  prices(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new ServicePriceUpdateImpl(), session, input);
   }
 
   @Put(':id')
   @Action(ServiceUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new ServiceUpdateResource(deps), session, input);
+  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new ServiceUpdateImpl(), session, input);
   }
 }

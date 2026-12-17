@@ -10,7 +10,7 @@ import type { Server, ServerOptions } from 'petshop-backend-business';
 
 /** The data backend (`PersistenceBackend`). */
 export const BACKEND = Symbol('PetshopBackend');
-/** The neutral core server: clock, slow tasks, what the Resources receive in `ResourceDeps`. */
+/** The neutral core server: clock, slow tasks, what the `ServerSession` carries to the implementations. */
 export const CORE_SERVER = Symbol('CoreServer');
 /** Server options (clock, simulated latency wait). */
 export const SERVER_OPTIONS = Symbol('ServerOptions');

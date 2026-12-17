@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads and mappings of the `catalog` subject, used by more than one Resource (and by the import): finding the
+ * Common reads and mappings of the `catalog` subject, used by more than one implementation (and by the import): finding the
  * product (404), reading and validating the product fields (422/409 with the usual messages), adding a product with a
- * new SKU and zero stock and saving the changed fields. What belongs to a single action stays in its Resource.
+ * new SKU and zero stock and saving the changed fields. What belongs to a single action stays in its implementation.
  */
 import { CatalogErrors, type Product } from 'petshop-shared-api';
 import { CategoryCriteria, fetchAll, ProductCriteria } from 'petshop-backend-domain';

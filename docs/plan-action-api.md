@@ -1,8 +1,9 @@
-# Plan: action-based API (XxxVerb / XxxVerbResource)
+# Plan: action-based API (XxxVerb / XxxVerbImpl)
 
 The pet shop's REST API stops being described by loose types (`contract/`) and per-subject access objects
 (`presentation/**/*.api.ts`) and becomes described by **one class per action**. The same class is the client (in the
-presenter) and the server base (`XxxVerbResource`, in the worker and in Nest). The API semantics do not change: the
+presenter) and the server base (`XxxVerbResource`, in the worker and in Nest; since the listener step,
+`XxxVerbImpl` — see the last section). The API semantics do not change: the
 routes, bodies and responses remain today's; what changes is how they are declared and called.
 
 > **Names in English:** the routes, profiles and codes quoted below (`/unidades/:id`, `'gerente'`, `/tutores`…) are
@@ -392,3 +393,25 @@ Presentation test, before:
 `files` is already converted (reference for multipart and for `RestUrlAction`). The `{ run(ctx) }` routes that store
 uploads (`POST /pets/:id/fotos`) use `saveUploads(ctx)`; when converting, switch to
 `storeUploads(caller, this.files)` from `sources/backend/business/src/resources/files/uploads.ts`.
+
+## The listener step: implementations instead of subclasses
+
+The Resources (`XxxVerbResource extends XxxVerb`, constructor `(deps)`, overriding `run`) became the actions'
+implementations, as in the Java version's `ApiImpl`:
+
+- **The action runs through a listener.** `RestAction.run(session)` hands the action to its class's listener
+  (`static listener`). On the client it is the network (`HTTP_LISTENER`: `remote(session)`, the `HttpClient`), so
+  the frontend did not change.
+- **The server installs its implementations at its boot**, first thing (`installServerApi()`, in `createApi` and in
+  Nest's `createPetshopApp`): `XxxVerb.listener = new XxxVerbImpl()` for every action (`SERVER_API`).
+- **`ApiImpl<A>`** (`backend/business/src/rest/api-impl.ts`) holds what the implementations share: the listener
+  (`run`: a `ServerSession` executes in the process; a client session in the server's JavaScript context — the disk
+  build's page API, the tests — goes on over the network), the request (`respond`: a new action filled by the codecs,
+  executed, encoded; `encode` overridable for what the Outcome does not carry), the worker's route (`route`) and
+  `install`. The implementation is stateless (one for every request) and works in `execute(action, session)`.
+- **The context travels in the session.** The `ServerSession` carries the request's repo (language, clock, user, its
+  transaction) and the server; the `(deps)` constructor went away.
+- **The server's code runs the actions in the process**: `new CampaignGet({ id }).run(session)` inside an
+  implementation is a call, not a request — trusted code, so neither the profiles nor the codecs are checked again,
+  and the implementation's errors (`HttpError`) arrive as thrown. `CampaignAudienceImpl` reads its campaign this way.
+- **Nest**: `implement(new XxxVerbImpl(), session, input)`, with no `@Deps`.

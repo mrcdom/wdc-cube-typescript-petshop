@@ -1,10 +1,10 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads and rules of the `schedule` subject, used by more than one Resource: finding the visit (404), reading
+ * Common reads and rules of the `schedule` subject, used by more than one implementation: finding the visit (404), reading
  * the requested services, checking the professional, opening hours and conflicts, reading the price table and the
  * service from the body, and the query parameters (text) with the usual responses. What belongs to a single action
- * stays in its Resource.
+ * stays in its implementation.
  */
 import { ScheduleErrors, SIZES, type AnimalSize, type Service, type User } from 'petshop-shared-api';
 import { fetchAll, ServiceCriteria, VisitCriteria, type Visit } from 'petshop-backend-domain';

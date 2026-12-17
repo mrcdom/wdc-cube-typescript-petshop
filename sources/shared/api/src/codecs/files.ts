@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `files` — the files of a `multipart/form-data` body under a name (one or more parts). A body that is not a form:
- * 400 `files.multipart`. Whether there must be at least one, and of which type, the Resource decides.
+ * 400 `files.multipart`. Whether there must be at least one, and of which type, the implementation decides.
  * `file` — the single, optional file of a body that may also come as text (the spreadsheet import).
  */
 import { FileErrors } from '../files/file_types';

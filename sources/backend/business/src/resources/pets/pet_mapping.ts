@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads and mappings of the `pets` subject, used by more than one Resource (also by the customer deletion):
+ * Common reads and mappings of the `pets` subject, used by more than one implementation (also by the customer deletion):
  * finding the pet (404), reading the record fields (422 with the usual messages), a customer's pets, the offspring,
- * the vaccines and the deletion with what goes along. What belongs to a single action stays in its Resource.
+ * the vaccines and the deletion with what goes along. What belongs to a single action stays in its implementation.
  */
 import { PetErrors, SIZES, type Pet, type Vaccine as VaccineDto } from 'petshop-shared-api';
 import { fetchAll, MedicalNoteCriteria, PetCriteria, VaccineCriteria, VaccineOrderBy, type Pet as PetBean, type Vaccine } from 'petshop-backend-domain';

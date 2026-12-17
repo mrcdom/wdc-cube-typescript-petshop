@@ -15,67 +15,66 @@ import {
   SupplierUpdate,
 } from 'petshop-shared-api';
 import {
-  PurchaseOrderCreateResource,
-  PurchaseOrderQueryResource,
-  PurchaseOrderUpdateResource,
-  SupplierCreateResource,
-  SupplierDeleteResource,
-  SupplierGetResource,
-  SupplierQueryResource,
-  SupplierUpdateResource,
-  type ResourceDeps,
+  PurchaseOrderCreateImpl,
+  PurchaseOrderQueryImpl,
+  PurchaseOrderUpdateImpl,
+  SupplierCreateImpl,
+  SupplierDeleteImpl,
+  SupplierGetImpl,
+  SupplierQueryImpl,
+  SupplierUpdateImpl,
   type ServerSession,
 } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('suppliers')
 export class SuppliersController {
   @Get()
   @Action(SupplierQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new SupplierQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new SupplierQueryImpl(), session, input);
   }
 
   @Get(':id')
   @Action(SupplierGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new SupplierGetResource(deps), session, input);
+  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new SupplierGetImpl(), session, input);
   }
 
   @Post()
   @Action(SupplierCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new SupplierCreateResource(deps), session, input);
+  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new SupplierCreateImpl(), session, input);
   }
 
   @Put(':id')
   @Action(SupplierUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new SupplierUpdateResource(deps), session, input);
+  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new SupplierUpdateImpl(), session, input);
   }
 
   @Delete(':id')
   @Action(SupplierDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new SupplierDeleteResource(deps), session, input);
+  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new SupplierDeleteImpl(), session, input);
   }
 
   @Get(':id/purchase-orders')
   @Action(PurchaseOrderQuery)
-  orders(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PurchaseOrderQueryResource(deps), session, input);
+  orders(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PurchaseOrderQueryImpl(), session, input);
   }
 
   @Post(':id/purchase-orders')
   @Action(PurchaseOrderCreate)
-  createOrder(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PurchaseOrderCreateResource(deps), session, input);
+  createOrder(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PurchaseOrderCreateImpl(), session, input);
   }
 
   @Put(':id/purchase-orders/:orderId')
   @Action(PurchaseOrderUpdate)
-  updateOrder(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PurchaseOrderUpdateResource(deps), session, input);
+  updateOrder(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PurchaseOrderUpdateImpl(), session, input);
   }
 }
 

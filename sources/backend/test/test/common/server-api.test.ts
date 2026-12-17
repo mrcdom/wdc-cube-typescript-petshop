@@ -6,7 +6,7 @@
  * implementation calls another one in the process (`CampaignAudience` reads the campaign with `CampaignGet`).
  */
 import { CampaignAudience, CampaignCreate, CampaignGet, DEMO_PASSWORD, HTTP_LISTENER, SessionCreate, type Session } from 'petshop-shared-api';
-import { ApiImpl, CampaignGetImpl, HttpError, ServerSession, Translator } from 'petshop-backend-business';
+import { ApiImpl, CampaignGetImpl, HttpError, SERVER_API, ServerSession, Translator } from 'petshop-backend-business';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BACKEND, testApi } from '../support/helpers';
 
@@ -56,8 +56,10 @@ describe('the actions run by the server, in the process', () => {
     await signIn();
     expect(CampaignGet.listener).toBeInstanceOf(CampaignGetImpl);
     expect(CampaignAudience.listener).toBeInstanceOf(ApiImpl);
-    // an action without an implementation yet keeps the network
-    expect(SessionCreate.listener).toBe(HTTP_LISTENER);
+    // every action has its implementation, one per action, installed as its listener
+    expect(new Set(SERVER_API.map((impl) => impl.action)).size).toBe(SERVER_API.length);
+    for (const impl of SERVER_API) expect(impl.action.listener, impl.action.name).toBe(impl);
+    expect(SERVER_API.some((impl) => impl.action.listener === HTTP_LISTENER)).toBe(false);
   });
 
   it.runIf(coreServer)("a server session runs the implementation with no request: the same Outcome, the implementation's errors", async () => {

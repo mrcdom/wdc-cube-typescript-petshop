@@ -61,7 +61,7 @@ export const BAD_FORM: unique symbol = Symbol('BAD_FORM');
 
 /**
  * A parameter that did not decode: the structured error, the message key (in the server's catalog) and its values. The
- * server turns it into the response in the request's language, when the Resource reads the field.
+ * server turns it into the response in the request's language, when the implementation reads the field.
  */
 export class ParamError extends Error {
   constructor(

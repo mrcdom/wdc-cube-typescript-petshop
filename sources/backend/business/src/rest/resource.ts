@@ -1,15 +1,14 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The Resources infrastructure (`XxxVerbResource extends XxxVerb`), shared by the worker and Nest:
+ * What the actions' implementations (`ApiImpl`) share with the worker and Nest, around a request:
  *
- * - `ResourceDeps` — the dependencies every Resource receives in its constructor (the repo in the request context
- *   and the server: clock, slow tasks);
- * - `ResourceClass` — the class of a Resource: the route and the profiles are inherited from the action;
+ * - `ResourceDeps` — the call's dependencies (the repo in the request context and the server: clock, slow tasks),
+ *   which the `ServerSession` carries;
  * - `fillFromRequest` — the action's fields from the request, each one through its codec (the worker and Nest);
  * - `fail(def, key)` — throws a structured action error with the message translated into the request language;
  * - `responseOf` — the `RestResponse` from `encode` as a `Response` (JSON, no body, or a `RestBinary` file);
- * - `actionRoute` — the Resource as a route of the neutral router (the worker), in place of the `{ run(ctx) }` routes.
+ * - `bodyOfRequest`, `serverSessionOf` — the body and the `ServerSession` of a neutral router request (the worker).
  */
 import {
   BAD_FORM,
@@ -30,24 +29,12 @@ import type { Ctx, Route } from '../route';
 import type { Server } from '../server';
 import { ServerSession } from './server-session';
 
-/** The dependencies of every Resource. */
+/** The dependencies of a call: what the `ServerSession` carries besides the request's headers and user. */
 export interface ResourceDeps {
   /** The repo in the request context (language, clock, user): repositories, transactions and files. */
   repo: PetshopRepo;
   /** The neutral server: clock and slow tasks. */
   server: Server;
-}
-
-/** A Resource: the action with `run` over the data. */
-export type Resource<O extends RestOutcome = RestOutcome> = RestAction<O> & { run(session: ServerSession): Promise<O> };
-
-/** The class of a Resource (route, profiles and accepted input inherited from the action). */
-export interface ResourceClass<R extends Resource = Resource> {
-  new (deps: ResourceDeps): R;
-  readonly name: string;
-  readonly route: RestAction['definition']['route'];
-  readonly profiles: RestAction['definition']['profiles'];
-  readonly simulated: boolean;
 }
 
 // :: Errors
@@ -78,8 +65,8 @@ export function readsTextBody(actionClass: object): boolean {
 
 /**
  * Fills the action's fields with what came in the request, each one through its codec. A value that does not decode
- * becomes the field's failure: the error is thrown when the Resource reads the field, so the order of the responses
- * stays the Resource's (the record exists → the body → the fields). Absent values keep the field's initial value.
+ * becomes the field's failure: the error is thrown when the implementation reads the field, so the order of the
+ * responses stays the implementation's (the record exists → the body → the fields). Absent values keep the field's initial value.
  */
 export function fillFromRequest(resource: RestAction, input: ActionInput): void {
   const fields = resource as unknown as Record<string, unknown>;
@@ -131,9 +118,9 @@ export function responseOf(reply: RestResponse): Response {
   return response;
 }
 
-// :: The worker: the Resource as a route of the neutral router
+// :: The worker: a request of the neutral router
 
-/** The request body as the Resource receives it: JSON as it came (or `BAD_JSON`), `FormData` (or `BAD_FORM`), or nothing. */
+/** The request body as the action's fields receive it: JSON as it came (or `BAD_JSON`), `FormData` (or `BAD_FORM`), or nothing. */
 export async function bodyOfRequest(request: Request, textBody = false): Promise<unknown> {
   if (request.method === 'GET' || request.method === 'HEAD') return undefined;
   if ((request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) return request.formData().catch(() => BAD_FORM);
@@ -147,29 +134,6 @@ export async function bodyOfRequest(request: Request, textBody = false): Promise
   } catch {
     return BAD_JSON;
   }
-}
-
-/**
- * The Resource as a route of the neutral router: the route and the profiles come from the action (`'public'` = no
- * session); on each request, a new Resource with the dependencies, its fields filled and the `ServerSession`
- * built from the headers and the user the router validated.
- */
-export function actionRoute(Resource: ResourceClass): Route {
-  const { route, profiles } = Resource;
-  return {
-    method: route.method,
-    path: route.path,
-    auth: profiles !== 'public',
-    simulate: Resource.simulated,
-    ...(Array.isArray(profiles) && { profiles: profiles as readonly Profile[] }),
-    async run(ctx: Ctx) {
-      const resource = new Resource({ repo: ctx.repo, server: ctx.server });
-      const body = await bodyOfRequest(ctx.request, readsTextBody(Resource));
-      fillFromRequest(resource, { path: (name) => ctx.params[name], query: (name) => ctx.query.getAll(name), body });
-      const session = serverSessionOf(ctx);
-      return responseOf(resource.encode(await resource.run(session)));
-    },
-  };
 }
 
 /** The `ServerSession` of a neutral router request. */

@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * `GET /sales/:id/receipt` — the sale's receipt, in HTML (a whole document), in the session's language. A file that
- * comes down: on the client, a `RestFile` (`(await action.run(session)).receipt.content.text()`); on the server, the Resource
+ * comes down: on the client, a `RestFile` (`(await action.run(session)).receipt.content.text()`); on the server, the implementation
  * delivers a `RestBinary` (see `SaleReceiptGetResource`).
  */
 import { RestAction } from '../rest_action';
@@ -23,7 +23,7 @@ export class SaleReceiptGet extends RestAction<SaleReceiptGet.Outcome, SaleRecei
     return this.decoded(reply, { receipt: reply.body as RestFile });
   }
 
-  /** On the server, the Resource overrides it (the body is the `RestBinary` it built). */
+  /** On the server, the implementation's `encode` takes its place (the body is the `RestBinary` it built). */
   override encode(outcome: SaleReceiptGet.Outcome): RestResponse {
     return { status: outcome.status };
   }

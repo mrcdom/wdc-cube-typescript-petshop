@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Subject `demo`: generated images (`/img`), progress of slow tasks (`/tasks`) and the demo controls
- * (`/_demo`). Public route and simulation come from the action (`@Action`); validation, from the Resource.
+ * (`/_demo`). Public route and simulation come from the action (`@Action`); validation, from the implementation.
  */
 import { Module } from '@nestjs/common';
 import { ImagesController } from './images.controller';

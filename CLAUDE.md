@@ -30,7 +30,8 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   per subject (`customer/`: criteria, repository and its rules); it knows nothing of HTTP, session, actions or demo
   data. `backend/seed` is the demo data (the deterministic generation and its vocabulary); it depends on the domain,
   never the other way around. `backend/business` is the backend's business layer, structured as actions: the server
-  actions (`XxxVerbResource`, the class that actually performs a business operation ends in `Resource`), the router,
+  actions' implementations (`XxxVerbImpl extends ApiImpl<XxxVerb>`, the class that actually performs a business
+  operation ends in `Impl`), the router,
   validation and the API messages; the name says the role, not the technique. It depends on the domain (and on the
   seed only for the demo's fake services: CEP lookup, drawings), never the other way around.
 - `backend/persistence` is the pet shop's persistence mechanisms: today repositories over a relational database
@@ -78,9 +79,18 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   (`Reply.body('page')`, `Reply.empty()`, `Reply.task('taskId')`); override `decode`/`encode` only for another shape.
 - The class passes itself as the second type parameter (`extends RestAction<X.Outcome, X>`), so the caller gives the
   fields in the constructor: `new ProductQuery({ search, unit: 1, size: 50 }).run(session)` (no setters).
-- The Resource (`XxxVerbResource extends XxxVerb`, constructor `(deps)`) reads only `this.<field>`: the conversion and
-  the validation of the request live in the codecs (a field that does not decode fails when it is read). The JSON body
-  is validated through `received(this.fields)`. The worker and Nest (`@Input()` + `execute`) fill the fields.
+- `run(session)` hands the action to its class's listener: the network on the client (nothing changes in the
+  frontend); on a server, its implementation, installed first thing at the boot (`installServerApi`, in `createApi`
+  and `createPetshopApp`). The implementation (`XxxVerbImpl extends ApiImpl<XxxVerb>`, constructor `super(XxxVerb)`,
+  stateless: one for every request) does its work in `execute(action, session)`, reading only `action.<field>` and
+  its context from the `ServerSession` (`session.repo`, `session.server`); it answers with `action.outcome(...)`.
+- The conversion and the validation of the request live in the codecs (a field that does not decode fails when it is
+  read); the JSON body is validated through `received(action.fields)`. The worker (`ApiImpl.route`) and Nest
+  (`@Input()` + `implement(new XxxVerbImpl(), session, input)`) fill a new action from the request.
+- The server's own code runs other actions as the client does, in the process: `new XxxVerb({ … }).run(session)` with
+  its `ServerSession` — no request, no profile check, no codecs again, in the caller's context (its transaction). A
+  client session in the server's JavaScript context (the disk build's page API, the tests) still goes over the
+  network.
 - A list's allowed values and sortable fields live in the contract (`PRODUCT_SORT_FIELDS`, `SALE_STATUSES`...).
 
 ## One unit per file

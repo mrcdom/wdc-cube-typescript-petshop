@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
+ *
+ * `GET /sales/export` on the server: all rows of the query, sorted, up to the cap.
+ */
+import { SaleExport } from 'petshop-shared-api';
+import { sortBy } from '../../query';
+import { ApiImpl } from '../../rest/api-impl';
+import type { ServerSession } from '../../rest/server-session';
+import { filteredSales, SALE_EXPORT_LIMIT, SALE_SORT } from './sale_mapping';
+
+export class SaleExportImpl extends ApiImpl<SaleExport> {
+  constructor() {
+    super(SaleExport);
+  }
+
+  async execute(action: SaleExport, session: ServerSession): Promise<SaleExport.Outcome> {
+    const caller = { repo: session.repo, user: session.currentUser };
+    const { rows, sum } = await filteredSales(caller, action);
+    const terms = action.sort;
+    const sorted = sortBy(rows, terms.length ? terms : [{ field: 'at', desc: true }], SALE_SORT);
+    return action.outcome({ rows: { items: sorted.slice(0, SALE_EXPORT_LIMIT), total: sorted.length, sum } });
+  }
+}

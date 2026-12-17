@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The server-side session: what an action's implementation (`ApiImpl`) and a Resource receive in `run(session)`. It is
+ * The server-side session: what an action's implementation (`ApiImpl`) receives in `execute(action, session)`. It is
  * the actions' `Session` (token and language, read from the request headers) plus the already validated user (by the
  * worker route or the Nest guard) and the call's context: the repo opened for the request (language, clock, user,
  * its transaction) and the server. An action the server's own code runs with it (`new XxxVerb(…).run(session)`) runs

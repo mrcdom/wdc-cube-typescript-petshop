@@ -24,7 +24,7 @@ export interface PetshopRequest extends Request {
 }
 
 /**
- * The body as the Resource receives it (the same shape as the worker): `multipart/form-data` becomes a Fetch API
+ * The body as the action's fields receive it (the same shape as the worker): `multipart/form-data` becomes a Fetch API
  * `FormData` (read from the bytes by a `Request`; unreadable = `BAD_FORM`), the rest is JSON if it parses
  * (`BAD_JSON` if not).
  */

@@ -1,7 +1,7 @@
 /*
  * The actions' fields on the server: each one is filled from the request through its codec, and a value that does not
- * decode fails when the Resource reads the field. The responses keep the Resource's order (the record exists, then the
- * body, then the fields), and a parameter the Resource does not read never fails.
+ * decode fails when the implementation reads the field. The responses keep the implementation's order (the record exists, then the
+ * body, then the fields), and a parameter the implementation does not read never fails.
  */
 import { describe, expect, it } from 'vitest';
 import { signedIn } from '../support/helpers';

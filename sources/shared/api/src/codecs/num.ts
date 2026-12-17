@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `num` — a number read leniently, never an error: the Resource ignores what is not valid (`NaN` when the text is
+ * `num` — a number read leniently, never an error: the implementation ignores what is not valid (`NaN` when the text is
  * not a number or the name came more than once). The image sizes and variants, the task id.
  */
 import type { ParamCodec } from '../rest_codec';

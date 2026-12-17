@@ -10,9 +10,9 @@
  *   @body(object)                   fields!: ProductUpdate.Fields;
  *   @part('file', files)            files: Upload[] = [];
  *
- * The decorators (standard, TS 5) record each field on the class's metadata (`fieldsOf`), which the Resource subclass
+ * The decorators (standard, TS 5) record each field on the class's metadata (`fieldsOf`), which a subclass
  * inherits: the client builds the request from the fields (`RestAction.request`) and the server fills the same fields
- * from the request (the worker's router and Nest).
+ * of a new action from the request (the worker's router and Nest), which its implementation reads.
  *
  * The constructor's object (`new ProductQuery({ search: 'food', size: 50 })`) is applied by the fields themselves: a
  * class field's initializer runs after the base constructor, so an `Object.assign` there would be overwritten by

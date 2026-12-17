@@ -207,10 +207,10 @@ Kebab-case is kept (it is a path segment).
 
 ### 1.18 Task kinds (`server.startTask`)
 
-| Old                 | New              | Where                    |
-| ------------------- | ---------------- | ------------------------ |
-| `pagamento`         | `payment`        | PaymentAuthorizeResource |
-| `importar-produtos` | `product_import` | ProductImportResource    |
+| Old                 | New              | Where                |
+| ------------------- | ---------------- | -------------------- |
+| `pagamento`         | `payment`        | PaymentAuthorizeImpl |
+| `importar-produtos` | `product_import` | ProductImportImpl    |
 
 ### 1.19 Campaign audience filter (stored in `campaigns.audience_filter`, parsed in domain `campaign/campaign_audience.ts`)
 

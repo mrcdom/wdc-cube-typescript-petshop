@@ -5,14 +5,14 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { BreedQuery } from 'petshop-shared-api';
-import { BreedQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { BreedQueryImpl, type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('breeds')
 export class BreedsController {
   @Get()
   @Action(BreedQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new BreedQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new BreedQueryImpl(), session, input);
   }
 }

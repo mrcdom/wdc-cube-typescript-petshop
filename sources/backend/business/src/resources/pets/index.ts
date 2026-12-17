@@ -1,52 +1,52 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The `pets` subject on the server: the Resources for pets, vaccines, medical notes, photos, pedigree, species and breeds.
+ * The `pets` subject on the server: the implementations for pets, vaccines, medical notes, photos, pedigree, species and breeds.
  */
-import type { ResourceClass } from '../../rest/resource';
-import { BreedQueryResource } from './BreedQueryResource';
-import { MedicalNoteCreateResource } from './MedicalNoteCreateResource';
-import { MedicalNoteQueryResource } from './MedicalNoteQueryResource';
-import { PedigreeGetResource } from './PedigreeGetResource';
-import { PetCreateResource } from './PetCreateResource';
-import { PetDeleteResource } from './PetDeleteResource';
-import { PetGetResource } from './PetGetResource';
-import { PetPhotoCreateResource } from './PetPhotoCreateResource';
-import { PetQueryResource } from './PetQueryResource';
-import { PetUpdateResource } from './PetUpdateResource';
-import { SpeciesQueryResource } from './SpeciesQueryResource';
-import { VaccineQueryResource } from './VaccineQueryResource';
-import { VaccineReplaceResource } from './VaccineReplaceResource';
+import type { ApiImpl } from '../../rest/api-impl';
+import { BreedQueryImpl } from './BreedQueryImpl';
+import { MedicalNoteCreateImpl } from './MedicalNoteCreateImpl';
+import { MedicalNoteQueryImpl } from './MedicalNoteQueryImpl';
+import { PedigreeGetImpl } from './PedigreeGetImpl';
+import { PetCreateImpl } from './PetCreateImpl';
+import { PetDeleteImpl } from './PetDeleteImpl';
+import { PetGetImpl } from './PetGetImpl';
+import { PetPhotoCreateImpl } from './PetPhotoCreateImpl';
+import { PetQueryImpl } from './PetQueryImpl';
+import { PetUpdateImpl } from './PetUpdateImpl';
+import { SpeciesQueryImpl } from './SpeciesQueryImpl';
+import { VaccineQueryImpl } from './VaccineQueryImpl';
+import { VaccineReplaceImpl } from './VaccineReplaceImpl';
 
 export {
-  BreedQueryResource,
-  MedicalNoteCreateResource,
-  MedicalNoteQueryResource,
-  PedigreeGetResource,
-  PetCreateResource,
-  PetDeleteResource,
-  PetGetResource,
-  PetPhotoCreateResource,
-  PetQueryResource,
-  PetUpdateResource,
-  SpeciesQueryResource,
-  VaccineQueryResource,
-  VaccineReplaceResource,
+  BreedQueryImpl,
+  MedicalNoteCreateImpl,
+  MedicalNoteQueryImpl,
+  PedigreeGetImpl,
+  PetCreateImpl,
+  PetDeleteImpl,
+  PetGetImpl,
+  PetPhotoCreateImpl,
+  PetQueryImpl,
+  PetUpdateImpl,
+  SpeciesQueryImpl,
+  VaccineQueryImpl,
+  VaccineReplaceImpl,
 };
 
-/** The subject's Resources, in the router's lookup order. */
-export const PET_RESOURCES: readonly ResourceClass[] = [
-  PetQueryResource,
-  PetGetResource,
-  PetCreateResource,
-  PetUpdateResource,
-  PetDeleteResource,
-  VaccineQueryResource,
-  VaccineReplaceResource,
-  MedicalNoteQueryResource,
-  MedicalNoteCreateResource,
-  PetPhotoCreateResource,
-  PedigreeGetResource,
-  SpeciesQueryResource,
-  BreedQueryResource,
+/** The subject's implementations, in the router's lookup order. */
+export const PET_API: readonly ApiImpl[] = [
+  new PetQueryImpl(),
+  new PetGetImpl(),
+  new PetCreateImpl(),
+  new PetUpdateImpl(),
+  new PetDeleteImpl(),
+  new VaccineQueryImpl(),
+  new VaccineReplaceImpl(),
+  new MedicalNoteQueryImpl(),
+  new MedicalNoteCreateImpl(),
+  new PetPhotoCreateImpl(),
+  new PedigreeGetImpl(),
+  new SpeciesQueryImpl(),
+  new BreedQueryImpl(),
 ];

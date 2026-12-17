@@ -174,7 +174,7 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
 
 /**
  * An action the client does not run: it only builds the address (`url(session)`) for the browser to fetch — an image in an
- * `<img src>`, a file in a link. On the server it is an action like the others: the Resource returns a `RestBinary`.
+ * `<img src>`, a file in a link. On the server it is an action like the others: its implementation returns a `RestBinary`.
  *
  * The `<img>` sends no headers: the address does not carry the token. That is why these actions are public
  * (`profiles = 'public'`), like today's images and files; the language is not sent either (what the image shows

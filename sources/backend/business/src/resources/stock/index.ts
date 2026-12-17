@@ -1,22 +1,22 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The `stock` subject on the server: the Resources for stock, movements and inventory (the table the worker router uses).
+ * The `stock` subject on the server: the implementations for stock, movements and inventory (the table the worker router uses).
  */
-import type { ResourceClass } from '../../rest/resource';
-import { InventoryCreateResource } from './InventoryCreateResource';
-import { StockLevelUpdateResource } from './StockLevelUpdateResource';
-import { StockMovementCreateResource } from './StockMovementCreateResource';
-import { StockMovementQueryResource } from './StockMovementQueryResource';
-import { StockQueryResource } from './StockQueryResource';
+import type { ApiImpl } from '../../rest/api-impl';
+import { InventoryCreateImpl } from './InventoryCreateImpl';
+import { StockLevelUpdateImpl } from './StockLevelUpdateImpl';
+import { StockMovementCreateImpl } from './StockMovementCreateImpl';
+import { StockMovementQueryImpl } from './StockMovementQueryImpl';
+import { StockQueryImpl } from './StockQueryImpl';
 
-export { InventoryCreateResource, StockLevelUpdateResource, StockMovementCreateResource, StockMovementQueryResource, StockQueryResource };
+export { InventoryCreateImpl, StockLevelUpdateImpl, StockMovementCreateImpl, StockMovementQueryImpl, StockQueryImpl };
 
-/** The subject's Resources, in the router's lookup order. */
-export const STOCK_RESOURCES: readonly ResourceClass[] = [
-  StockQueryResource,
-  StockMovementQueryResource,
-  StockMovementCreateResource,
-  InventoryCreateResource,
-  StockLevelUpdateResource,
+/** The subject's implementations, in the router's lookup order. */
+export const STOCK_API: readonly ApiImpl[] = [
+  new StockQueryImpl(),
+  new StockMovementQueryImpl(),
+  new StockMovementCreateImpl(),
+  new InventoryCreateImpl(),
+  new StockLevelUpdateImpl(),
 ];

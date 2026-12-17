@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The neutral router's route and the request context. Every route comes from a Resource (`actionRoute`, in
- * rest/resource.ts); the non-GET ones run inside a transaction (`required`) opened by the server.
+ * The neutral router's route and the request context. Every route comes from an action's implementation (`ApiImpl.route`, in
+ * rest/api-impl.ts); the non-GET ones run inside a transaction (`required`) opened by the server.
  */
 import type { Profile, User } from 'petshop-shared-api';
 import type { Translator } from './i18n/i18n';

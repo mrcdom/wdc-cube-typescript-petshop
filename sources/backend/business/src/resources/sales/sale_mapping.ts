@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads and mappings of the `sales` subject, used by more than one Resource: finding the sale (404), the detail
+ * Common reads and mappings of the `sales` subject, used by more than one implementation: finding the sale (404), the detail
  * with the items, the body's items with the catalog price, the periods and the query of the list and the export. What
- * belongs to a single action stays in its Resource.
+ * belongs to a single action stays in its implementation.
  */
 import {
   SALE_PERIODS,

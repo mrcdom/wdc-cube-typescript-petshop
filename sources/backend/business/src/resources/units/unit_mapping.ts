@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads and mappings of the `units` subject, used by more than one Resource: finding the unit and the user
+ * Common reads and mappings of the `units` subject, used by more than one implementation: finding the unit and the user
  * (404), reading hours, holidays, units and password from the body (422 with the usual messages). What belongs to a
- * single action stays in its Resource.
+ * single action stays in its implementation.
  */
 import { UnitErrors, type Unit, type User } from 'petshop-shared-api';
 import { invalid } from '../../http';

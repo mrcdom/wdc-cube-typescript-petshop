@@ -18,87 +18,86 @@ import {
   VaccineReplace,
 } from 'petshop-shared-api';
 import {
-  MedicalNoteCreateResource,
-  MedicalNoteQueryResource,
-  PedigreeGetResource,
-  PetCreateResource,
-  PetDeleteResource,
-  PetGetResource,
-  PetPhotoCreateResource,
-  PetQueryResource,
-  PetUpdateResource,
-  VaccineQueryResource,
-  VaccineReplaceResource,
-  type ResourceDeps,
+  MedicalNoteCreateImpl,
+  MedicalNoteQueryImpl,
+  PedigreeGetImpl,
+  PetCreateImpl,
+  PetDeleteImpl,
+  PetGetImpl,
+  PetPhotoCreateImpl,
+  PetQueryImpl,
+  PetUpdateImpl,
+  VaccineQueryImpl,
+  VaccineReplaceImpl,
   type ServerSession,
 } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('pets')
 export class PetsController {
   @Get()
   @Action(PetQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PetQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PetQueryImpl(), session, input);
   }
 
   @Get(':id')
   @Action(PetGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PetGetResource(deps), session, input);
+  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PetGetImpl(), session, input);
   }
 
   @Post()
   @Action(PetCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PetCreateResource(deps), session, input);
+  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PetCreateImpl(), session, input);
   }
 
   @Put(':id')
   @Action(PetUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PetUpdateResource(deps), session, input);
+  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PetUpdateImpl(), session, input);
   }
 
   @Delete(':id')
   @Action(PetDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PetDeleteResource(deps), session, input);
+  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PetDeleteImpl(), session, input);
   }
 
   @Get(':id/vaccines')
   @Action(VaccineQuery)
-  vaccines(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new VaccineQueryResource(deps), session, input);
+  vaccines(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new VaccineQueryImpl(), session, input);
   }
 
   @Put(':id/vaccines')
   @Action(VaccineReplace)
-  saveVaccines(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new VaccineReplaceResource(deps), session, input);
+  saveVaccines(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new VaccineReplaceImpl(), session, input);
   }
 
   @Get(':id/medical-notes')
   @Action(MedicalNoteQuery)
-  notes(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new MedicalNoteQueryResource(deps), session, input);
+  notes(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new MedicalNoteQueryImpl(), session, input);
   }
 
   @Post(':id/medical-notes')
   @Action(MedicalNoteCreate)
-  addNote(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new MedicalNoteCreateResource(deps), session, input);
+  addNote(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new MedicalNoteCreateImpl(), session, input);
   }
 
   @Post(':id/photos')
   @Action(PetPhotoCreate)
-  photos(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PetPhotoCreateResource(deps), session, input);
+  photos(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PetPhotoCreateImpl(), session, input);
   }
 
   @Get(':id/pedigree')
   @Action(PedigreeGet)
-  pedigree(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new PedigreeGetResource(deps), session, input);
+  pedigree(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new PedigreeGetImpl(), session, input);
   }
 }

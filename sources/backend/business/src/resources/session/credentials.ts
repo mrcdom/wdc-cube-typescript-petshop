@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Password and token, the common rules of the `session` subject (also used by the router, the Nest guard and the
- * user Resources). The token is stateless (`demo.<user id>.<random>`): the browser shuts the service worker down
+ * user implementations). The token is stateless (`demo.<user id>.<random>`): the browser shuts the service worker down
  * after it goes idle, and the session must survive that. It is a demo: the token protects nothing. The password is
  * the demo one, unless the user changed it.
  *

@@ -16,7 +16,7 @@
  * The code of the server runs the actions as the client does (`new CampaignGet({ id }).run(session)`): code of the
  * server, trusted, so neither the profiles nor the request's codecs are checked again.
  */
-import type { ActionListener, RestAction, RestActionClass, RestOutcome, Session } from 'petshop-shared-api';
+import type { ActionListener, RestAction, RestActionClass, RestOutcome, RestResponse, Session } from 'petshop-shared-api';
 import type { Profile } from 'petshop-shared-api';
 import type { Route } from '../route';
 import { bodyOfRequest, fillFromRequest, readsTextBody, responseOf, serverSessionOf, type ActionInput } from './resource';
@@ -48,11 +48,19 @@ export abstract class ApiImpl<A extends RestAction = RestAction> implements Acti
     this.action.listener = this;
   }
 
+  /**
+   * The response of an Outcome: the action's `encode`. An implementation that delivers what the Outcome does not carry
+   * (a document it built) overrides it, keeping that per action (the implementation is one for every request).
+   */
+  encode(action: A, outcome: OutcomeOf<A>): RestResponse {
+    return action.encode(outcome);
+  }
+
   /** A request: a new action filled from what came, executed, its Outcome as the response. */
   async respond(input: ActionInput, session: ServerSession): Promise<Response> {
     const action = new this.action();
     fillFromRequest(action, input);
-    return responseOf(action.encode(await this.execute(action, session)));
+    return responseOf(this.encode(action, await this.execute(action, session)));
   }
 
   /** The action as a route of the neutral router (the worker): the route and the profiles are the action's. */

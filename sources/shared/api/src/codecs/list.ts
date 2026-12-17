@@ -16,7 +16,7 @@ export interface ListItem<T> {
 /** The items as they are (text). */
 export const asText: ListItem<string> = { read: (text) => text, write: (value) => value };
 
-/** The items as numbers (`NaN` when not a number: the Resource finds nothing). */
+/** The items as numbers (`NaN` when not a number: the implementation finds nothing). */
 export const asNumber: ListItem<number> = { read: Number, write: String };
 
 export function list<T>(item: ListItem<T>, options: { empty?: boolean } = {}): ParamCodec<readonly T[]> {

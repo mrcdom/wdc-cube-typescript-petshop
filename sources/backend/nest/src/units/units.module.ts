@@ -2,9 +2,9 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Units and users (subject `units`, Settings). One controller per resource of the subject; each method
- * instantiates the core Resource with the dependencies, fills its fields from the request (`@Input`) and
- * returns the Outcome as the response (`execute`). Profiles come from the action (`@Action`); rules and
- * validation, from the Resource.
+ * hands the request (`@Input`) to the action's implementation in the core (`implement`), which returns its
+ * Outcome as the response. Profiles come from the action (`@Action`); rules and validation, from the
+ * implementation.
  */
 import { Module } from '@nestjs/common';
 import { UnitsController } from './units.controller';

@@ -1,22 +1,22 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The `cash` subject on the server: the Resources for the day's cash register (the table the worker router uses).
+ * The `cash` subject on the server: the implementations for the day's cash register (the table the worker router uses).
  */
-import type { ResourceClass } from '../../rest/resource';
-import { CashMovementCreateResource } from './CashMovementCreateResource';
-import { CashRegisterCloseResource } from './CashRegisterCloseResource';
-import { CashRegisterCreateResource } from './CashRegisterCreateResource';
-import { CashRegisterGetResource } from './CashRegisterGetResource';
-import { CashRegisterQueryResource } from './CashRegisterQueryResource';
+import type { ApiImpl } from '../../rest/api-impl';
+import { CashMovementCreateImpl } from './CashMovementCreateImpl';
+import { CashRegisterCloseImpl } from './CashRegisterCloseImpl';
+import { CashRegisterCreateImpl } from './CashRegisterCreateImpl';
+import { CashRegisterGetImpl } from './CashRegisterGetImpl';
+import { CashRegisterQueryImpl } from './CashRegisterQueryImpl';
 
-export { CashMovementCreateResource, CashRegisterCloseResource, CashRegisterCreateResource, CashRegisterGetResource, CashRegisterQueryResource };
+export { CashMovementCreateImpl, CashRegisterCloseImpl, CashRegisterCreateImpl, CashRegisterGetImpl, CashRegisterQueryImpl };
 
-/** The subject's Resources, in the router's lookup order (the same as the old routes). */
-export const CASH_RESOURCES: readonly ResourceClass[] = [
-  CashRegisterQueryResource,
-  CashRegisterGetResource,
-  CashRegisterCreateResource,
-  CashMovementCreateResource,
-  CashRegisterCloseResource,
+/** The subject's implementations, in the router's lookup order (the same as the old routes). */
+export const CASH_API: readonly ApiImpl[] = [
+  new CashRegisterQueryImpl(),
+  new CashRegisterGetImpl(),
+  new CashRegisterCreateImpl(),
+  new CashMovementCreateImpl(),
+  new CashRegisterCloseImpl(),
 ];

@@ -1,6 +1,6 @@
 /*
  * The actions' typed fields: the constructor object (and the initializer pitfall: a class field's initializer runs after
- * the base constructor), the declared fields inherited by a Resource subclass, the codecs (what the client sends, what
+ * the base constructor), the declared fields inherited by a subclass, the codecs (what the client sends, what
  * the server reads and the structured errors) and the common response shapes (`Reply`).
  */
 import { describe, expect, it } from 'vitest';
@@ -52,16 +52,16 @@ describe('the constructor object', () => {
     expect(new ProductQuery({ search: 'x' }).tags).toEqual([]);
   });
 
-  it('a subclass with its own constructor (the Resource) keeps the initial values and inherits the declared fields', () => {
-    class ProductQueryResource extends ProductQuery {
+  it('a subclass with its own constructor keeps the initial values and inherits the declared fields', () => {
+    class ExtendedProductQuery extends ProductQuery {
       constructor(readonly deps: { repo: string }) {
         super();
       }
     }
-    const resource = new ProductQueryResource({ repo: 'r' });
+    const resource = new ExtendedProductQuery({ repo: 'r' });
     expect(resource.sort).toEqual([]);
     expect(resource.deps).toEqual({ repo: 'r' });
-    expect(fieldsOf(ProductQueryResource)).toBe(fieldsOf(ProductQuery));
+    expect(fieldsOf(ExtendedProductQuery)).toBe(fieldsOf(ProductQuery));
     expect(fieldsOf(ProductQuery).map((f) => `${f.location}:${f.name}>${f.key}`)).toEqual([
       'query:unit>unit',
       'query:category>category',

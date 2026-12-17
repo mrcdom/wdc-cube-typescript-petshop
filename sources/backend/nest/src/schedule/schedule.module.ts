@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Schedule and services (subject `schedule`). One controller per prefix; each method instantiates the core Resource
- * with the dependencies, fills its fields from the request (`@Input`) and returns the Outcome as the
- * response (`execute`). Profiles come from the action (`@Action`); rules and validation, from the Resource. Fixed
+ * Schedule and services (subject `schedule`). One controller per prefix; each method hands the request (`@Input`)
+ * to the action's implementation in the core (`implement`), which returns its Outcome as the response. Profiles
+ * come from the action (`@Action`); rules and validation, from the implementation. Fixed
  * routes come before parameterized ones (`free-slots` before `:id`, `categories` and `prices` before `:id`).
  */
 import { Module } from '@nestjs/common';

@@ -1,39 +1,39 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The `customers` subject on the server: the customer and CEP Resources (the table the worker router uses).
+ * The `customers` subject on the server: the customer and CEP action implementations (the listeners installed at the server's boot, and the routes the worker's router uses).
  */
-import type { ResourceClass } from '../../rest/resource';
-import { CepGetResource } from './CepGetResource';
-import { CustomerCreateResource } from './CustomerCreateResource';
-import { CustomerDeleteResource } from './CustomerDeleteResource';
-import { CustomerGetResource } from './CustomerGetResource';
-import { CustomerHistoryGetResource } from './CustomerHistoryGetResource';
-import { CustomerPetQueryResource } from './CustomerPetQueryResource';
-import { CustomerQueryResource } from './CustomerQueryResource';
-import { CustomerUpdateResource } from './CustomerUpdateResource';
+import type { ApiImpl } from '../../rest/api-impl';
+import { CepGetImpl } from './CepGetImpl';
+import { CustomerCreateImpl } from './CustomerCreateImpl';
+import { CustomerDeleteImpl } from './CustomerDeleteImpl';
+import { CustomerGetImpl } from './CustomerGetImpl';
+import { CustomerHistoryGetImpl } from './CustomerHistoryGetImpl';
+import { CustomerPetQueryImpl } from './CustomerPetQueryImpl';
+import { CustomerQueryImpl } from './CustomerQueryImpl';
+import { CustomerUpdateImpl } from './CustomerUpdateImpl';
 
 export {
-  CepGetResource,
-  CustomerCreateResource,
-  CustomerDeleteResource,
-  CustomerGetResource,
-  CustomerHistoryGetResource,
-  CustomerPetQueryResource,
-  CustomerQueryResource,
-  CustomerUpdateResource,
+  CepGetImpl,
+  CustomerCreateImpl,
+  CustomerDeleteImpl,
+  CustomerGetImpl,
+  CustomerHistoryGetImpl,
+  CustomerPetQueryImpl,
+  CustomerQueryImpl,
+  CustomerUpdateImpl,
 };
 
-/** The subject's Resources, in the router's lookup order. */
-export const CUSTOMER_RESOURCES: readonly ResourceClass[] = [
-  CustomerQueryResource,
-  CustomerGetResource,
-  CustomerCreateResource,
-  CustomerUpdateResource,
-  CustomerDeleteResource,
-  CustomerPetQueryResource,
-  CustomerHistoryGetResource,
+/** The subject's implementations, in the router's lookup order. */
+export const CUSTOMER_API: readonly ApiImpl[] = [
+  new CustomerQueryImpl(),
+  new CustomerGetImpl(),
+  new CustomerCreateImpl(),
+  new CustomerUpdateImpl(),
+  new CustomerDeleteImpl(),
+  new CustomerPetQueryImpl(),
+  new CustomerHistoryGetImpl(),
 ];
 
 /** The CEP (at the end of the table, as before). */
-export const CEP_RESOURCES: readonly ResourceClass[] = [CepGetResource];
+export const CEP_API: readonly ApiImpl[] = [new CepGetImpl()];

@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads and mappings of the `customers` subject, used by more than one Resource: finding the customer (404),
+ * Common reads and mappings of the `customers` subject, used by more than one implementation: finding the customer (404),
  * reading the record fields (422/409 with the usual messages), today's date and the query of the list actions. What
- * belongs to a single action stays in its Resource.
+ * belongs to a single action stays in its implementation.
  */
 import { CustomerErrors, type Customer } from 'petshop-shared-api';
 import { CustomerCriteria, type Customer as CustomerBean } from 'petshop-backend-domain';

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Common reads of the `campaigns` subject, used by more than one Resource: finding the campaign (404), a filter's
+ * Common reads of the `campaigns` subject, used by more than one implementation: finding the campaign (404), a filter's
  * audience and reading the body to save (422 with the usual messages; 409 if the campaign was already sent).
  */
 import { CAMPAIGN_STATUSES, CampaignErrors, type Campaign } from 'petshop-shared-api';

@@ -6,59 +6,58 @@
 import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import { CustomerCreate, CustomerDelete, CustomerGet, CustomerHistoryGet, CustomerPetQuery, CustomerQuery, CustomerUpdate } from 'petshop-shared-api';
 import {
-  CustomerCreateResource,
-  CustomerDeleteResource,
-  CustomerGetResource,
-  CustomerHistoryGetResource,
-  CustomerPetQueryResource,
-  CustomerQueryResource,
-  CustomerUpdateResource,
-  type ResourceDeps,
+  CustomerCreateImpl,
+  CustomerDeleteImpl,
+  CustomerGetImpl,
+  CustomerHistoryGetImpl,
+  CustomerPetQueryImpl,
+  CustomerQueryImpl,
+  CustomerUpdateImpl,
   type ServerSession,
 } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('customers')
 export class CustomersController {
   @Get()
   @Action(CustomerQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CustomerQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CustomerQueryImpl(), session, input);
   }
 
   @Get(':id')
   @Action(CustomerGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CustomerGetResource(deps), session, input);
+  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CustomerGetImpl(), session, input);
   }
 
   @Post()
   @Action(CustomerCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CustomerCreateResource(deps), session, input);
+  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CustomerCreateImpl(), session, input);
   }
 
   @Put(':id')
   @Action(CustomerUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CustomerUpdateResource(deps), session, input);
+  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CustomerUpdateImpl(), session, input);
   }
 
   @Delete(':id')
   @Action(CustomerDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CustomerDeleteResource(deps), session, input);
+  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CustomerDeleteImpl(), session, input);
   }
 
   @Get(':id/pets')
   @Action(CustomerPetQuery)
-  pets(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CustomerPetQueryResource(deps), session, input);
+  pets(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CustomerPetQueryImpl(), session, input);
   }
 
   @Get(':id/history')
   @Action(CustomerHistoryGet)
-  history(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CustomerHistoryGetResource(deps), session, input);
+  history(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CustomerHistoryGetImpl(), session, input);
   }
 }

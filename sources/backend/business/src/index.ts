@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The pet shop server resources: the actions (Resources), the server session, the neutral router (Request →
+ * The pet shop server: the actions' implementations (`ApiImpl`), the server session, the neutral router (Request →
  * Response) and the API messages. The data (context, repositories) and the business rules live in
  * petshop-backend-domain; the demo data in petshop-backend-seed.
  */
@@ -12,25 +12,12 @@ export * from './rest/params';
 
 export { HttpError, badRequest, failure, json, notFound } from './http';
 
-// :: Action-based API: the server session, the implementations (`ApiImpl`), the Resources infrastructure and the subjects
+// :: Action-based API: the server session, the implementations (`ApiImpl`), the request infrastructure and the subjects
 export { ServerSession, type ServerClock, type SessionHeaders } from './rest/server-session';
 export { ApiImpl, type ImplementedAction, type OutcomeOf } from './rest/api-impl';
 export { installServerApi, SERVER_API } from './server-api';
 export { randomSecret, ServerSecret, type SecretSource } from './rest/server-secret';
-export {
-  actionRoute,
-  BAD_FORM,
-  BAD_JSON,
-  fail,
-  fillFromRequest,
-  readsTextBody,
-  responseOf,
-  serverSessionOf,
-  type ActionInput,
-  type Resource,
-  type ResourceClass,
-  type ResourceDeps,
-} from './rest/resource';
+export { BAD_FORM, BAD_JSON, fail, fillFromRequest, readsTextBody, responseOf, serverSessionOf, type ActionInput, type ResourceDeps } from './rest/resource';
 export * from './resources/session/index';
 export * from './resources/units/index';
 export * from './resources/files/index';

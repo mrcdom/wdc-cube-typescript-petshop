@@ -5,33 +5,21 @@
  *
  *   @Put(':id')
  *   @Action(UnitUpdate)                                   // public route or profiles: read from the action by the guard
- *   update(@CurrentSession() session: ServerSession,      // token, validated user, language, clock
- *          @Deps() deps: ResourceDeps,                    // the repo in the request context and the server
+ *   update(@CurrentSession() session: ServerSession,      // token, validated user, language, clock, the request's repo
  *          @Input() input: NestInput): Promise<Response> {    // path, query and body as they came
- *     return execute(new UnitUpdateResource(deps), session, input);
+ *     return implement(new UnitUpdateImpl(), session, input);
  *   }
  *
- * A subject whose actions have implementations (`ApiImpl`) hands them the request instead, with no `@Deps` (the
- * context travels in the session): `return implement(new CampaignGetImpl(), session, input)`.
- *
- * `execute` fills the Resource's fields from the request (each field's codec, as in the worker), runs it and returns
- * the Outcome's `Response` (the action's `encode`: status, headers, JSON or file). The one that writes it to Express is
+ * `implement` hands the request to the action's implementation (`ApiImpl.respond`): a new action filled from it (each
+ * field's codec, as in the worker), executed, and the Outcome's `Response` (the action's `encode`: status, headers,
+ * JSON or file). The one that writes it to Express is
  * the `WebResponseInterceptor`, the outermost, after the transaction commits; that is why `@Action` also tells Nest the
  * response is not its own (the same effect as a `@Res()`).
  */
 import { createParamDecorator, Res, SetMetadata, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 import type { RestActionClass } from 'petshop-shared-api';
-import {
-  fillFromRequest,
-  readsTextBody,
-  responseOf,
-  ServerSession,
-  type ActionInput,
-  type ApiImpl,
-  type Resource,
-  type ResourceDeps,
-} from 'petshop-backend-business';
+import { readsTextBody, ServerSession, type ActionInput, type ApiImpl } from 'petshop-backend-business';
 import { RequestContext } from './request-context';
 import type { PetshopRequest } from './request-context.middleware';
 
@@ -57,12 +45,6 @@ export const CurrentSession = createParamDecorator((_: unknown, context: Executi
     repo: state.repo,
     server: state.server,
   });
-});
-
-/** Parameter: the Resources' dependencies (the repo in the request context and the server). */
-export const Deps = createParamDecorator((): ResourceDeps => {
-  const state = RequestContext.current();
-  return { repo: state.repo, server: state.server };
 });
 
 /** What came in the request: the path, the query and the body (parsed by the middleware) and the body's text. */
@@ -91,12 +73,6 @@ function inputOf(actionClass: object, input: NestInput): ActionInput {
   const { body } = input;
   const text = readsTextBody(actionClass) && !(body instanceof FormData) && typeof body !== 'string';
   return text ? { path: input.path, query: input.query, body: input.text } : input;
-}
-
-/** Fills the Resource's fields from the request, runs it and returns the response of its Outcome. */
-export async function execute<R extends Resource>(resource: R, session: ServerSession, input: NestInput): Promise<Response> {
-  fillFromRequest(resource, inputOf(resource.definition, input));
-  return responseOf(resource.encode(await resource.run(session)));
 }
 
 /** Hands the request to the action's implementation (a new action, filled from it) and returns its response. */

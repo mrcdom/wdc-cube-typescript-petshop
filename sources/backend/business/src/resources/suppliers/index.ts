@@ -1,37 +1,37 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The `suppliers` subject on the server: the supplier and purchase order Resources (the table the worker router uses).
+ * The `suppliers` subject on the server: the supplier and purchase order action implementations (the listeners installed at the server's boot, and the routes the worker's router uses).
  */
-import type { ResourceClass } from '../../rest/resource';
-import { PurchaseOrderCreateResource } from './PurchaseOrderCreateResource';
-import { PurchaseOrderQueryResource } from './PurchaseOrderQueryResource';
-import { PurchaseOrderUpdateResource } from './PurchaseOrderUpdateResource';
-import { SupplierCreateResource } from './SupplierCreateResource';
-import { SupplierDeleteResource } from './SupplierDeleteResource';
-import { SupplierGetResource } from './SupplierGetResource';
-import { SupplierQueryResource } from './SupplierQueryResource';
-import { SupplierUpdateResource } from './SupplierUpdateResource';
+import type { ApiImpl } from '../../rest/api-impl';
+import { PurchaseOrderCreateImpl } from './PurchaseOrderCreateImpl';
+import { PurchaseOrderQueryImpl } from './PurchaseOrderQueryImpl';
+import { PurchaseOrderUpdateImpl } from './PurchaseOrderUpdateImpl';
+import { SupplierCreateImpl } from './SupplierCreateImpl';
+import { SupplierDeleteImpl } from './SupplierDeleteImpl';
+import { SupplierGetImpl } from './SupplierGetImpl';
+import { SupplierQueryImpl } from './SupplierQueryImpl';
+import { SupplierUpdateImpl } from './SupplierUpdateImpl';
 
 export {
-  PurchaseOrderCreateResource,
-  PurchaseOrderQueryResource,
-  PurchaseOrderUpdateResource,
-  SupplierCreateResource,
-  SupplierDeleteResource,
-  SupplierGetResource,
-  SupplierQueryResource,
-  SupplierUpdateResource,
+  PurchaseOrderCreateImpl,
+  PurchaseOrderQueryImpl,
+  PurchaseOrderUpdateImpl,
+  SupplierCreateImpl,
+  SupplierDeleteImpl,
+  SupplierGetImpl,
+  SupplierQueryImpl,
+  SupplierUpdateImpl,
 };
 
-/** The subject's Resources, in the router's lookup order. */
-export const SUPPLIER_RESOURCES: readonly ResourceClass[] = [
-  SupplierQueryResource,
-  SupplierGetResource,
-  SupplierCreateResource,
-  SupplierUpdateResource,
-  SupplierDeleteResource,
-  PurchaseOrderQueryResource,
-  PurchaseOrderCreateResource,
-  PurchaseOrderUpdateResource,
+/** The subject's implementations, in the router's lookup order. */
+export const SUPPLIER_API: readonly ApiImpl[] = [
+  new SupplierQueryImpl(),
+  new SupplierGetImpl(),
+  new SupplierCreateImpl(),
+  new SupplierUpdateImpl(),
+  new SupplierDeleteImpl(),
+  new PurchaseOrderQueryImpl(),
+  new PurchaseOrderCreateImpl(),
+  new PurchaseOrderUpdateImpl(),
 ];

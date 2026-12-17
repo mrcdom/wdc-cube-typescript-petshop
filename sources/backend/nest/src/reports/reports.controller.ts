@@ -5,20 +5,20 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { ReportGet, ReportQuery } from 'petshop-shared-api';
-import { ReportGetResource, ReportQueryResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { ReportGetImpl, ReportQueryImpl, type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('reports')
 export class ReportsController {
   @Get()
   @Action(ReportQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new ReportQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new ReportQueryImpl(), session, input);
   }
 
   @Get(':name')
   @Action(ReportGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new ReportGetResource(deps), session, input);
+  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new ReportGetImpl(), session, input);
   }
 }

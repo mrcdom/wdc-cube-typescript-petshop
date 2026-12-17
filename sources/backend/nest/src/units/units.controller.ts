@@ -5,26 +5,26 @@
  */
 import { Controller, Get, Put } from '@nestjs/common';
 import { UnitGet, UnitQuery, UnitUpdate } from 'petshop-shared-api';
-import { UnitGetResource, UnitQueryResource, UnitUpdateResource, type ResourceDeps, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { UnitGetImpl, UnitQueryImpl, UnitUpdateImpl, type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('units')
 export class UnitsController {
   @Get()
   @Action(UnitQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new UnitQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new UnitQueryImpl(), session, input);
   }
 
   @Get(':id')
   @Action(UnitGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new UnitGetResource(deps), session, input);
+  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new UnitGetImpl(), session, input);
   }
 
   @Put(':id')
   @Action(UnitUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new UnitUpdateResource(deps), session, input);
+  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new UnitUpdateImpl(), session, input);
   }
 }
