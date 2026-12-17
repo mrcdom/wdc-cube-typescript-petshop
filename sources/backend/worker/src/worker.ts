@@ -25,6 +25,8 @@ export interface BrowserFiles {
   readonly initdbWasm: string;
   /** PGlite's file system bundle (`pglite.data`). */
   readonly fsBundle: string;
+  /** The `pg_trgm` extension's bundle (`pg_trgm.tar.gz`). */
+  readonly trigram: string;
 }
 
 interface ExtendableEventLike extends Event {
@@ -70,7 +72,8 @@ export function startServiceWorker(files: BrowserFiles): void {
         wasm(at(files.initdbWasm)),
         fetched(at(files.fsBundle)).then((response) => response.blob()),
       ]);
-      return { pgliteWasmModule, initdbWasmModule, fsBundle };
+      // the extension's bundle is fetched by PGlite itself, from its address
+      return { pgliteWasmModule, initdbWasmModule, fsBundle, trigram: at(files.trigram) };
     },
     // the secret of what the server signs: kept in IndexedDB, so it survives the browser shutting the worker down
     secret: () => meta.secret(),

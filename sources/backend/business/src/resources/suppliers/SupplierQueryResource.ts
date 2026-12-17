@@ -1,12 +1,12 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * `GET /suppliers` on the server: search in name, CNPJ and contacts; rows with the counts (one query: the row
- * projection); order and page.
+ * `GET /suppliers` on the server: search in name, CNPJ and contacts (a repository criterion: `SupplierCriteria.search`);
+ * rows with the counts (one query: the row projection); order and page.
  */
 import { SUPPLIER_SORT_FIELDS, SupplierQuery, type SupplierRow } from 'petshop-shared-api';
 import { fetchAll, SupplierCriteria } from 'petshop-backend-domain';
-import { textFilter, type SortableFields } from '../../query';
+import { type SortableFields } from '../../query';
 import type { ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
 import { supplierRowOf, supplierRowProjection } from '../shared-data';
@@ -27,12 +27,12 @@ export class SupplierQueryResource extends SupplierQuery {
   }
 
   override async run(_session: ServerSession): Promise<SupplierQuery.Outcome> {
-    const search = textFilter<SupplierRow>(this.search, (s) => `${s.name} ${s.cnpj} ${s.contacts.map((c) => c.name).join(' ')}`);
     // prettier-ignore
     const suppliers = await fetchAll(this.deps.repo.suppliers, new SupplierCriteria()
+      .search().words(this.search)
       .withProjection(supplierRowProjection()));
 
-    const rows = suppliers.map(supplierRowOf).filter((s) => !search || search(s));
+    const rows = suppliers.map(supplierRowOf);
     return this.outcome({ page: listPage(this, rows, SUPPLIER_SORT, [{ field: 'name', desc: false }]) });
   }
 }

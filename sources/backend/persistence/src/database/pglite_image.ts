@@ -20,7 +20,12 @@ import type { PgliteSession } from 'wdc-persistence-pglite';
 import { PersistenceBackend } from '../backend';
 import { pgliteDatabase } from './pglite_database';
 
-/** The options to create the PGlite the image is made in (`PGlite.create(PGLITE_IMAGE_OPTIONS)`). */
+/**
+ * The options to create the PGlite the image is made in (`PGlite.create({ ...PGLITE_IMAGE_OPTIONS, extensions })`). The
+ * schema needs the `pg_trgm` extension (the trigram indexes of migration 5): every PGlite that opens the database —
+ * the image's, a copy of it — loads it (`extensions: { pg_trgm }`, `@electric-sql/pglite/contrib/pg_trgm`; in the
+ * browser, from the address the build gives).
+ */
 export const PGLITE_IMAGE_OPTIONS = {
   initDbStartParams: ['--wal-segsize=1'],
   postgresqlconf: ['wal_recycle = off', 'min_wal_size = 2MB', 'max_wal_size = 32MB'],

@@ -69,8 +69,9 @@ await build({
 
 const started = performance.now();
 const { PGlite } = await import('@electric-sql/pglite');
+const { pg_trgm } = await import('@electric-sql/pglite/contrib/pg_trgm');
 const { buildPgliteImage, PGLITE_IMAGE_OPTIONS } = await import(pathToFileURL(entry).href);
-const db = await PGlite.create(PGLITE_IMAGE_OPTIONS);
+const db = await PGlite.create({ ...PGLITE_IMAGE_OPTIONS, extensions: { pg_trgm } });
 const made = await buildPgliteImage(db, { today: () => today });
 const dump = await db.dumpDataDir('gzip');
 const raw = await db.dumpDataDir('none');

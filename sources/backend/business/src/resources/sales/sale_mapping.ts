@@ -20,7 +20,6 @@ import { SIZES } from 'petshop-shared-api';
 import { SaleCriteria, type Sale } from 'petshop-backend-domain';
 import { fail } from '../../rest/resource';
 import type { SortableFields } from '../../query';
-import { textFilter } from '../../query';
 import { assertUnit, type Caller } from '../../rest/params';
 import { addDays } from 'petshop-backend-domain/util/dates';
 import { int, objects, oneOf } from '../../validate';
@@ -131,7 +130,8 @@ export async function readItems(caller: Caller, body: Record<string, unknown>, c
 
 /**
  * Sales of the action's filters (`unit`, `period` or `from`/`to`, `seller`, `method`, `status`, `customer`) and the
- * search; `sum` is the total of the paid ones, before the search.
+ * search (`SaleCriteria.search`, in the query); `sum` is the total of the paid ones, before the search: of the rows
+ * when there is no search, otherwise summed by the repository (`totalsByDay`) without reading the sales.
  */
 export async function filteredSales(caller: Caller, filters: SaleFilters<RestOutcome, unknown>): Promise<{ rows: SaleSummary[]; sum: number }> {
   const unitId = filters.unit;
@@ -146,18 +146,29 @@ export async function filteredSales(caller: Caller, filters: SaleFilters<RestOut
   const method = filters.method;
   const status = filters.status;
   const customerId = filters.customer;
+  // the filters of a unit but the status
+  // prettier-ignore
+  const ofUnit = (u: number) => new SaleCriteria()
+    .unitId().eq(u)
+    .at().ge(from)
+    .at().lt(toNext)
+    .sellerId().eq(sellerId)
+    .customerId().eq(customerId)
+    .paymentMethod().eq(method || undefined);
+  const searching = !!filters.search?.trim();
   // one query per unit, in unit order (the same as before, which breaks sorting ties); the rows with their names
   const rows: SaleSummary[] = [];
   for (const u of units) {
-    const criteria = new SaleCriteria().unitId().eq(u).at().ge(from).at().lt(toNext);
-    if (sellerId !== undefined) criteria.sellerId().eq(sellerId);
-    if (customerId !== undefined) criteria.customerId().eq(customerId);
+    const criteria = ofUnit(u).search().words(filters.search);
     if (status) criteria.status().eq(status);
     else criteria.status().ne('draft');
-    if (method) criteria.paymentMethod().eq(method);
     rows.push(...(await saleRowsOf(caller.repo, criteria)));
   }
-  const search = textFilter<SaleSummary>(filters.search, (r) => `${r.id} ${r.customerName} ${r.sellerName}`);
-  const sum = rows.reduce((acc, r) => acc + (r.status === 'paid' ? r.total : 0), 0);
-  return { rows: search ? rows.filter(search) : rows, sum };
+  if (!searching) return { rows, sum: rows.reduce((acc, r) => acc + (r.status === 'paid' ? r.total : 0), 0) };
+  // the paid ones of the filters (none when the status asked for is another)
+  let sum = 0;
+  if (!status || status === 'paid') {
+    for (const u of units) for (const day of await caller.repo.sales.totalsByDay(ofUnit(u).status().eq('paid'))) sum += day.total;
+  }
+  return { rows, sum };
 }

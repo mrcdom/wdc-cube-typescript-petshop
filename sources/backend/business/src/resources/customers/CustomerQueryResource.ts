@@ -7,19 +7,20 @@
  * (`CustomerCriteria.situation`, `Customer.situation`, as of today): the backend filters, sorts and delivers it in the
  * query (an SQL expression).
  *
- * - **No search and an order the repository reproduces** (`CUSTOMER_ORDER_FIELDS`: id, situation, balance,
- *   registration): the repository delivers the page, with the row projection, and the total in one read
- *   (`fetchAndCount`); a page past the last becomes the last, read again only then.
- * - **Otherwise** (accent-insensitive search, name/CPF in Portuguese order, pet count, unit): the filtered customers
- *   (unit and situation in the repository) come with only the fields the search and the order read, are sorted and
- *   paged here, and the page's rows come in one more query.
+ * The search is a repository criterion too (`CustomerCriteria.search`: each word in the name, the CPF, the e-mail or
+ * a phone, accents and case aside, in the query).
+ *
+ * - **An order the repository reproduces** (`CUSTOMER_ORDER_FIELDS`: id, situation, balance, registration): the
+ *   repository delivers the page, with the row projection, and the total in one read (`fetchAndCount`); a page past
+ *   the last becomes the last, read again only then.
+ * - **Otherwise** (name/CPF in Portuguese order, pet count, unit): the filtered customers come with only the fields
+ *   the order reads, are sorted and paged here, and the page's rows come in one more query.
  */
 import { CUSTOMER_SORT_FIELDS, CustomerQuery, PAGE_SIZES } from 'petshop-shared-api';
 import type { CustomerRow, SortTerm } from 'petshop-shared-api';
 import { CUSTOMER_ORDER_FIELDS, Customer, CustomerCriteria, customerOrderBy, fetchAll } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-persistence-domain';
-import { normalize } from 'petshop-backend-domain/util/text';
-import { sortBy, textFilter, type SortableFields } from '../../query';
+import { sortBy, type SortableFields } from '../../query';
 import { pageWithin } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';
 import type { ServerSession } from '../../rest/server-session';
@@ -28,7 +29,7 @@ import { today } from './customer_mapping';
 
 const PV = ProjectionValues.INSTANCE;
 
-/** What the search and the order read of a customer (the row's fields that were asked for). */
+/** What the order reads of a customer (the row's fields that were asked for). */
 type SortRow = Pick<CustomerRow, 'id'> & Partial<CustomerRow>;
 
 const CUSTOMER_SORT: SortableFields<SortRow, typeof CUSTOMER_SORT_FIELDS> = {
@@ -42,7 +43,7 @@ const CUSTOMER_SORT: SortableFields<SortRow, typeof CUSTOMER_SORT_FIELDS> = {
   situation: (r) => r.situation,
 };
 
-/** The projection of each field the search and the order may read. */
+/** The projection of each field the order may read. */
 const FIELD_PROJECTION: Record<string, Customer> = {
   name: { name: PV.str },
   cpf: { cpf: PV.str },
@@ -51,8 +52,6 @@ const FIELD_PROJECTION: Record<string, Customer> = {
   petCount: { petCount: PV.i32 },
   unitName: { unit: { id: PV.i64, name: PV.str } },
   situation: { situation: 'active' },
-  email: { email: PV.str },
-  phones: { phones: PV.singletonList({ phone: PV.str }) },
 };
 
 const DEFAULT_ORDER: readonly SortTerm[] = [{ field: 'name', desc: false }];
@@ -66,7 +65,6 @@ export class CustomerQueryResource extends CustomerQuery {
     const { repo } = this.deps;
     const situation = this.situation;
     const unitId = this.unit;
-    const search = textFilter<SortRow>(this.search, (c) => `${c.name} ${c.cpf} ${c.email} ${(c.phones ?? []).join(' ')}`);
     const terms = this.sort;
     const order = terms.length ? terms : DEFAULT_ORDER;
     const size = this.size ?? PAGE_SIZES[0];
@@ -76,9 +74,10 @@ export class CustomerQueryResource extends CustomerQuery {
     const criteria = () => new CustomerCriteria()
       .on(day)
       .unitId().eq(unitId)
-      .situation().eq(situation);
+      .situation().eq(situation)
+      .search().words(this.search);
 
-    if (!search && order.every((t) => (CUSTOMER_ORDER_FIELDS as readonly string[]).includes(t.field))) {
+    if (order.every((t) => (CUSTOMER_ORDER_FIELDS as readonly string[]).includes(t.field))) {
       // prettier-ignore
       const sorted = criteria()
         .withOrderBy(customerOrderBy(order))
@@ -92,14 +91,8 @@ export class CustomerQueryResource extends CustomerQuery {
       return this.outcome({ page: { items: customers.map(customerRowOf), total, page, size } });
     }
 
-    // every filtered customer, with only what the search and the order read; then the page's rows. The phones (digits
-    // only) are read only when a searched word is a number: a word with a letter never matches inside a phone
-    const words = normalize(this.search ?? '')
-      .split(' ')
-      .filter(Boolean);
-    const searched = search ? ['name', 'cpf', 'email', ...(words.some((w) => /^\d+$/.test(w)) ? ['phones'] : [])] : [];
-    const fields = [...order.map((t) => t.field), ...searched];
-    const projection: Customer = Object.assign({ id: PV.i64 }, ...fields.map((f) => FIELD_PROJECTION[f] ?? {}));
+    // every filtered customer, with only what the order reads; then the page's rows
+    const projection: Customer = Object.assign({ id: PV.i64 }, ...order.map((t) => FIELD_PROJECTION[t.field] ?? {}));
     // prettier-ignore
     const customers = await fetchAll(repo.customers, criteria()
       .withProjection(projection));
@@ -108,16 +101,13 @@ export class CustomerQueryResource extends CustomerQuery {
       id: c.id!,
       name: c.name,
       cpf: c.cpf,
-      email: c.email,
-      phones: c.phones?.map((p) => p.phone ?? ''),
       createdAt: c.createdAt,
       balance: c.balance,
       petCount: c.petCount,
       unitName: c.unit?.name,
       situation: c.situation,
     }));
-    const found = search ? rows.filter(search) : rows;
-    const sorted = sortBy(found, order, CUSTOMER_SORT);
+    const sorted = sortBy(rows, order, CUSTOMER_SORT);
     const page = pageWithin(requested, sorted.length, size);
     const ids = sorted.slice(page * size, page * size + size).map((r) => r.id);
     return this.outcome({ page: { items: await customerRowsOf(repo, ids, day), total: sorted.length, page, size } });

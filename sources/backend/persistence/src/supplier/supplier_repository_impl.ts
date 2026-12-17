@@ -8,11 +8,13 @@ import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
+  exists,
   insertInto,
   JsonQueryBuilder,
   nextval,
   noCondition,
   select,
+  selectOne,
   update,
   type ColumnSetter,
   type Condition,
@@ -21,6 +23,7 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
+import { containsFolded, foldedWords } from '../base/folded_words';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { PurchaseOrderRepositoryImpl } from '../purchase_order/purchase_order_repository_impl';
@@ -184,7 +187,21 @@ class ApplyConditions {
       CriterionTranslator.translate(t.ID, criteria.supplierId()),
       CriterionTranslator.translate(t.NAME, criteria.name()),
       CriterionTranslator.translate(t.CNPJ, criteria.cnpj()),
+      this.search(criteria),
       CriterionTranslator.anyOf(criteria.anyOf() as SupplierCriteria[], (group) => this.apply(group)),
     ]);
+  }
+
+  /** Each word in the name, the CNPJ or a contact's name (folded patterns: the trigram indexes of migration 5). */
+  private search(criteria: SupplierCriteria): Condition | null {
+    const t = this.t;
+    return foldedWords(criteria.search(), (word) => {
+      const c = EN_SUPPLIER_CONTACT.as(this.ctx.alias('sco'));
+      return [
+        containsFolded(t.NAME, word),
+        containsFolded(t.CNPJ, word),
+        exists(selectOne().from(c).where(c.SUPPLIER_ID.eq(t.ID), containsFolded(c.NAME, word))),
+      ];
+    });
   }
 }

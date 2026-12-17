@@ -8,11 +8,13 @@ import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   CriterionTranslator,
   deleteFrom,
+  exists,
   insertInto,
   JsonQueryBuilder,
   nextval,
   noCondition,
   select,
+  selectOne,
   update,
   type ColumnSetter,
   type Condition,
@@ -21,11 +23,15 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
+import { containsFolded, foldedWords } from '../base/folded_words';
 import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
+import { EN_BREED } from '../breed/en_breed';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
+import { EN_CUSTOMER } from '../customer/en_customer';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { MedicalNoteRepositoryImpl } from '../medical_note/medical_note_repository_impl';
+import { EN_SPECIES } from '../species/en_species';
 import { SpeciesRepositoryImpl } from '../species/species_repository_impl';
 import { VaccineRepositoryImpl } from '../vaccine/vaccine_repository_impl';
 import { EN_PET, SQ_PET, type EnPet } from './en_pet';
@@ -252,7 +258,29 @@ class ApplyConditions {
       CriterionTranslator.translate(t.SIZE, criteria.size()),
       CriterionTranslator.translate(t.FATHER_ID, criteria.fatherId()),
       CriterionTranslator.translate(t.MOTHER_ID, criteria.motherId()),
+      this.search(criteria),
       CriterionTranslator.anyOf(criteria.anyOf() as PetCriteria[], (group) => this.apply(group)),
     ]);
+  }
+
+  /**
+   * Each word in the name, the customer's name, the breed's or the species' name (in the query's language), as folded
+   * patterns (the trigram indexes of migration 5 on the pets' and the customers' names).
+   */
+  private search(criteria: PetCriteria): Condition | null {
+    const { t, ctx } = this;
+    return foldedWords(criteria.search(), (word) => {
+      const c = EN_CUSTOMER.as(ctx.alias('scu'));
+      const b = EN_BREED.as(ctx.alias('sbr'));
+      const s = EN_SPECIES.as(ctx.alias('ssp'));
+      const breedName = translated([b.NAME, b.NAME_PT, b.NAME_IT], ctx);
+      const speciesName = translated([s.NAME, s.NAME_PT, s.NAME_IT], ctx);
+      return [
+        containsFolded(t.NAME, word),
+        exists(selectOne().from(c).where(c.ID.eq(t.CUSTOMER_ID), containsFolded(c.NAME, word))),
+        exists(selectOne().from(b).where(b.ID.eq(t.BREED_ID), containsFolded(breedName, word))),
+        exists(selectOne().from(s).where(s.ID.eq(t.SPECIES_ID), containsFolded(speciesName, word))),
+      ];
+    });
   }
 }

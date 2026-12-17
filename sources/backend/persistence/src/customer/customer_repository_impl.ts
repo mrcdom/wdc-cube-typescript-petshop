@@ -16,11 +16,13 @@ import { InvalidRequestException, Repository, type Counted } from 'wdc-persisten
 import {
   CriterionTranslator,
   deleteFrom,
+  exists,
   insertInto,
   JsonQueryBuilder,
   nextval,
   noCondition,
   select,
+  selectOne,
   update,
   type ColumnSetter,
   type Condition,
@@ -30,6 +32,7 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
+import { containsFolded, foldedWords } from '../base/folded_words';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -269,7 +272,22 @@ class ApplyConditions {
       CriterionTranslator.translate(t.MARKETING, criteria.marketing()),
       // the situation on the criterion's reference day (an expression, not a column)
       situation.isSet() ? CriterionTranslator.translate(situationExpr(t, situation.day()), situation) : null,
+      this.search(criteria),
       CriterionTranslator.anyOf(criteria.anyOf() as CustomerCriteria[], (group) => this.apply(group)),
     ]);
+  }
+
+  /** Each word in the name, the CPF, the e-mail or a phone (folded patterns: the trigram indexes of migration 5). */
+  private search(criteria: CustomerCriteria): Condition | null {
+    const t = this.t;
+    return foldedWords(criteria.search(), (word) => {
+      const p = EN_CUSTOMER_PHONE.as(this.ctx.alias('cph'));
+      return [
+        containsFolded(t.NAME, word),
+        containsFolded(t.CPF, word),
+        containsFolded(t.EMAIL, word),
+        exists(selectOne().from(p).where(p.CUSTOMER_ID.eq(t.ID), containsFolded(p.PHONE, word))),
+      ];
+    });
   }
 }

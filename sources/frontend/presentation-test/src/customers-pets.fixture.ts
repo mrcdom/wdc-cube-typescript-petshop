@@ -8,6 +8,7 @@
  * a copy of it. Session storage has a test double on `globalThis` (O§8).
  */
 import { PGlite } from '@electric-sql/pglite';
+import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import { buildPgliteImage, createPersistenceApi, PGLITE_IMAGE_OPTIONS, pgliteDatabase, type PetshopApi } from 'petshop-backend-persistence';
 import { DEMO_PASSWORD, type Session } from 'petshop-frontend-presentation/domain';
 import { HttpClient } from 'petshop-frontend-presentation/infra';
@@ -69,13 +70,13 @@ afterAll(async () => {
 /** A copy of the ready database (made once per test file), as a PGlite session ready when the copy is. */
 function newDatabase() {
   template ??= (async () => {
-    const db = await PGlite.create(PGLITE_IMAGE_OPTIONS);
+    const db = await PGlite.create({ ...PGLITE_IMAGE_OPTIONS, extensions: { pg_trgm } });
     await buildPgliteImage(db, { today: () => TODAY, config: CONFIG });
     const dump = await db.dumpDataDir('none');
     await db.close();
     return dump;
   })();
-  const db = template.then((dump) => PGlite.create({ loadDataDir: dump }));
+  const db = template.then((dump) => PGlite.create({ loadDataDir: dump, extensions: { pg_trgm } }));
   opened.push(db);
   return pgliteDatabase({ query: async <R>(sql: string, params?: unknown[]) => (await db).query<R>(sql, params) });
 }

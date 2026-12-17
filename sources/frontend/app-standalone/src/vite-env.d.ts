@@ -10,5 +10,6 @@ declare module 'virtual:petshop-browser-files' {
     readonly pgliteWasm: string;
     readonly initdbWasm: string;
     readonly fsBundle: string;
+    readonly trigram: string;
   };
 }

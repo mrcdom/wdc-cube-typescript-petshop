@@ -2,6 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import { PetshopCriteria } from '../petshop_criteria';
+import { WordsCriterion } from '../words_criterion';
 import type { Customer } from './customer';
 import { SituationCriterion } from './customer_situation_criterion';
 
@@ -17,6 +18,7 @@ export class CustomerCriteria extends PetshopCriteria<Customer> {
   readonly #createdAt = this.comparable<string>('createdAt');
   readonly #balance = this.comparable<number>('balance');
   readonly #marketing = this.comparable<boolean>('marketing');
+  readonly #search = this.own(new WordsCriterion<this>(this, 'search'));
   readonly #situation = this.own(new SituationCriterion<this>(this, 'situation', () => this.situationDay));
   marketing() {
     return this.#marketing;
@@ -44,6 +46,13 @@ export class CustomerCriteria extends PetshopCriteria<Customer> {
   }
   balance() {
     return this.#balance;
+  }
+  /**
+   * Every word appears in the name, the CPF, the e-mail or one of the phones, accent- and case-insensitive
+   * (`words(text)`).
+   */
+  search() {
+    return this.#search;
   }
   /** The situation on the day given by `on(day)`. */
   situation() {

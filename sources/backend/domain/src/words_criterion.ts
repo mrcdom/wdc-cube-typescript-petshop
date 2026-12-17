@@ -7,8 +7,9 @@ import { normalize } from './util/text';
 /**
  * A text search: each `EQ` request is a normalized word (`normalize`: no accents, lowercase) that has to appear in the
  * searched texts, normalized the same way (the requests combine with `AND`: every word appears). The entity's
- * criteria document which texts are searched; the repositories compare the normalized texts by substring (the stored
- * `*_search` columns, `strpos`).
+ * criteria document which texts are searched; the repositories compare by substring, folded in the query
+ * (`containingFolded`: `wdc_fold(column) LIKE wdc_fold('%word%')`) or, for the products and categories, over the
+ * stored `*_search` columns (`strpos`).
  */
 export class WordsCriterion<C> extends Criterion<C, string> {
   /** Every word of the text (normalized, split by spaces). An empty or blank text adds no request. */

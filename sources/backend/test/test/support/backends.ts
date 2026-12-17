@@ -17,6 +17,7 @@
  * it.
  */
 import { PGlite } from '@electric-sql/pglite';
+import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import pg from 'pg';
 import type { PetshopApi, ServerOptions } from 'petshop-backend-business';
 import {
@@ -95,7 +96,7 @@ let pgliteTemplate: Promise<Blob> | undefined;
 /** The ready database (the self-contained build's image, at the tests' anchor): made once per test file. */
 function pgliteModel(): Promise<Blob> {
   pgliteTemplate ??= (async () => {
-    const db = await PGlite.create(PGLITE_IMAGE_OPTIONS);
+    const db = await PGlite.create({ ...PGLITE_IMAGE_OPTIONS, extensions: { pg_trgm } });
     await buildPgliteImage(db, { today: () => TODAY, config: CONFIG });
     const dump = await db.dumpDataDir('none');
     await db.close();
@@ -105,7 +106,7 @@ function pgliteModel(): Promise<Blob> {
 }
 
 function pgliteStore(): Store {
-  const db = pgliteModel().then((dump) => PGlite.create({ loadDataDir: dump }));
+  const db = pgliteModel().then((dump) => PGlite.create({ loadDataDir: dump, extensions: { pg_trgm } }));
   cleanups.push(async () => (await db).close());
   // the database is ready when the copy is: its statements wait for it. Nest runs on a pool over it instead
   return new Store(

@@ -1,8 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The files the API in the browser needs besides the code: PGlite's (its WebAssembly modules and its file system
- * bundle) and the ready database the worker package builds (`petshop-backend-worker`, `lib/image/petshop.tar.gz`).
+ * The files the API in the browser needs besides the code: PGlite's (its WebAssembly modules, its file system bundle
+ * and the `pg_trgm` extension's bundle) and the ready database the worker package builds (`petshop-backend-worker`, `lib/image/petshop.tar.gz`).
  *
  * - **Served** (`browserFiles('served')`, the page's and the service worker's builds, and `pnpm dev`): the files go
  *   next to the page, under `assets/`, with the content's hash in the name; `virtual:petshop-browser-files` tells the
@@ -32,7 +32,7 @@ const pgliteDist = dirname(createRequire(join(workerDir, 'package.json')).resolv
 
 /** A file: where it comes from, its name in the build, and whether it is already compressed. */
 interface BrowserFile {
-  readonly key: 'image' | 'pgliteWasm' | 'initdbWasm' | 'fsBundle';
+  readonly key: 'image' | 'pgliteWasm' | 'initdbWasm' | 'fsBundle' | 'trigram';
   readonly source: string;
   readonly type: string;
   readonly gzipped: boolean;
@@ -43,6 +43,7 @@ const FILES: readonly BrowserFile[] = [
   { key: 'pgliteWasm', source: join(pgliteDist, 'pglite.wasm'), type: 'application/wasm', gzipped: false },
   { key: 'initdbWasm', source: join(pgliteDist, 'initdb.wasm'), type: 'application/wasm', gzipped: false },
   { key: 'fsBundle', source: join(pgliteDist, 'pglite.data'), type: 'application/octet-stream', gzipped: false },
+  { key: 'trigram', source: join(pgliteDist, 'pg_trgm.tar.gz'), type: 'application/octet-stream', gzipped: true },
 ];
 
 function read(file: BrowserFile): Buffer {

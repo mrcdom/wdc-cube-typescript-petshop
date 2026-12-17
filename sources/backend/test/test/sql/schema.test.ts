@@ -56,9 +56,33 @@ describe('schema', () => {
     }
   });
 
+  it('the searched texts have trigram indexes of the folded text, which a folded pattern uses', async () => {
+    const { query } = await open();
+    const indexes = await query(`SELECT indexname FROM pg_indexes WHERE schemaname = current_schema() AND indexname LIKE '%\\_folded' ORDER BY indexname`);
+    expect(indexes.map((r) => r['indexname'])).toEqual([
+      'customer_phones_phone_folded',
+      'customers_cpf_folded',
+      'customers_email_folded',
+      'customers_name_folded',
+      'pets_name_folded',
+      'supplier_contacts_name_folded',
+      'suppliers_cnpj_folded',
+      'suppliers_name_folded',
+      'users_name_folded',
+    ]);
+    // the seed's tables are small, so the planner would read them whole: the index is asked for to show it matches
+    await query('SET enable_seqscan = off');
+    try {
+      const plan = await query(`EXPLAIN SELECT id FROM customers WHERE wdc_fold(name) LIKE wdc_fold($1)`, ['%conceição%']);
+      expect(plan.map((r) => r['QUERY PLAN']).join('\n')).toContain('customers_name_folded');
+    } finally {
+      await query('RESET enable_seqscan');
+    }
+  });
+
   it('the migrations are applied; a 2nd startup on the same database does not load again', async () => {
     const { store, as, query } = await open();
-    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4]);
+    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4, 5]);
     const repo = as('pt-BR');
     await repo.transactions.required(async () => repo.pets.update({ id: 1, name: 'Kept' }));
     const again = backendOn(store, '2027-01-01');

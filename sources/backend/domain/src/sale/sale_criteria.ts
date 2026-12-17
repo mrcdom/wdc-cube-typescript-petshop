@@ -3,6 +3,7 @@
  */
 import type { PaymentMethod } from 'petshop-shared-api';
 import { PetshopCriteria } from '../petshop_criteria';
+import { WordsCriterion } from '../words_criterion';
 import type { Sale } from './sale';
 
 /** The provisioned orderings (`withOrderBy`); each breaks ties by the key. */
@@ -21,6 +22,14 @@ export class SaleCriteria extends PetshopCriteria<Sale> {
   readonly #at = this.comparable<string>('at');
   readonly #productId = this.comparable<number>('productId');
   readonly #paymentMethod = this.comparable<PaymentMethod>('paymentMethod');
+  readonly #search = this.own(new WordsCriterion<this>(this, 'search'));
+  /**
+   * Every word appears in the sale's number, the customer's name or the seller's name, accent- and case-insensitive
+   * (`words(text)`).
+   */
+  search() {
+    return this.#search;
+  }
   saleId() {
     return this.#saleId;
   }

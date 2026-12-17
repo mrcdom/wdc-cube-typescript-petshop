@@ -23,8 +23,8 @@ export async function fetchByKey<E, C extends PetshopCriteria<E>>(
 /**
  * INTERNAL server read of every row that matches, page by page (`RowCap.MAX_ROWS` each), in the criteria's order (by
  * key when none: a stable order is what makes the pages add up). For the services that scan a collection to sort or
- * filter what the repository does not (text in Portuguese collation, accent-insensitive search): never hand the result
- * to the client without paging it.
+ * filter what the repository does not (text in Portuguese collation): never hand the result to the client without
+ * paging it.
  */
 export async function fetchAll<E, C extends Criteria>(repository: Pick<ReadOnlyRepository<E, C, unknown>, 'fetch'>, criteria: C): Promise<E[]> {
   const out: E[] = [];

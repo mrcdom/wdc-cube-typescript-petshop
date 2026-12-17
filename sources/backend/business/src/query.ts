@@ -1,12 +1,11 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Server-side sorting and search (for the TDataGrid controlled mode): the terms of the action's `sort` field (the codec
- * accepts only the action's fields), `q` accent- and case-insensitive. Paging by the action's fields is `listPage`
- * (rest/params.ts).
+ * Server-side sorting (for the TDataGrid controlled mode): the terms of the action's `sort` field (the codec accepts
+ * only the action's fields). The text searches are repository criteria (`search().words(q)`, in the query). Paging
+ * by the action's fields is `listPage` (rest/params.ts).
  */
 import type { SortTerm } from 'petshop-shared-api';
-import { normalize } from 'petshop-backend-domain/util/text';
 
 /** Sortable value. */
 export type SortValue = string | number | boolean | null | undefined;
@@ -42,23 +41,4 @@ export function sortBy<T>(items: readonly T[], terms: readonly SortTerm[], sorta
     return id(x.record) - id(y.record);
   });
   return keyed.map((k) => k.record);
-}
-
-const searchCache = new WeakMap<object, string>();
-
-/** Normalized search text of a record (cached while the record does not change). */
-export function searchTextOf<T extends object>(record: T, build: (record: T) => string): string {
-  let text = searchCache.get(record);
-  if (text === undefined) searchCache.set(record, (text = normalize(build(record))));
-  return text;
-}
-
-/** Search filter: every word of `q` appears in the text. `undefined` = no filter. */
-export function textFilter<T extends object>(q: string | null | undefined, build: (record: T) => string): ((record: T) => boolean) | undefined {
-  const words = q ? normalize(q).split(' ').filter(Boolean) : [];
-  if (!words.length) return undefined;
-  return (record) => {
-    const text = searchTextOf(record, build);
-    return words.every((w) => text.includes(w));
-  };
 }

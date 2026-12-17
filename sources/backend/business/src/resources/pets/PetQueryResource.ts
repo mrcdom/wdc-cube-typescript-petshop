@@ -3,16 +3,17 @@
  *
  * `GET /pets` on the server: species, size, customer and search; sorting and page (default: name).
  *
- * The filters by species, size and customer are criteria. The accent-insensitive search and the Portuguese collation
- * order stay here: every filtered pet comes with only what they read (the name, the birth, the size and the keys of
- * the customer, the species and the breed, whose names come in one read each, instead of a subquery per pet), and
- * the page's rows come in one more query with the row projection.
+ * The filters by species, size and customer and the search (`PetCriteria.search`: each word in the pet's, the
+ * customer's, the breed's or the species' name, accents and case aside) are criteria. The Portuguese collation order
+ * stays here: every filtered pet comes with only what it reads (the name, the birth, the size and the keys of the
+ * customer, the species and the breed, whose names come in one read each, instead of a subquery per pet), and the
+ * page's rows come in one more query with the row projection.
  */
 import { PAGE_SIZES, PET_SORT_FIELDS, PetQuery } from 'petshop-shared-api';
 import { SIZES, type PetRow } from 'petshop-shared-api';
 import { BreedCriteria, fetchAll, PetCriteria, SpeciesCriteria } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-persistence-domain';
-import { sortBy, textFilter, type SortableFields } from '../../query';
+import { sortBy, type SortableFields } from '../../query';
 import { pageWithin } from '../../rest/params';
 import { type ResourceDeps } from '../../rest/resource';
 import { customerNames, petRowsOf } from '../shared-data';
@@ -20,7 +21,7 @@ import type { ServerSession } from '../../rest/server-session';
 
 const PV = ProjectionValues.INSTANCE;
 
-/** What the search and the order read of a pet. */
+/** What the order reads of a pet. */
 type SortRow = Pick<PetRow, 'id' | 'name' | 'customerName' | 'speciesName' | 'breedName' | 'birth' | 'size'>;
 
 const PET_SORT: SortableFields<SortRow, typeof PET_SORT_FIELDS> = {
@@ -52,6 +53,7 @@ export class PetQueryResource extends PetQuery {
       .speciesId().eq(speciesId)
       .size().eq(size)
       .customerId().eq(customerId)
+      .search().words(this.search)
       .withProjection({
         id:       PV.i64,
         name:     PV.str,
@@ -62,9 +64,8 @@ export class PetQueryResource extends PetQuery {
         breed:    { id: PV.i64 },
       }));
 
-    // the names of the relations, only when the search or the order reads them
-    const q = this.search;
-    const reads = (field: keyof SortRow) => !!q || terms.some((t) => t.field === field);
+    // the names of the relations, only when the order reads them
+    const reads = (field: keyof SortRow) => terms.some((t) => t.field === field);
     const [customerName, species, breeds] = await Promise.all([
       reads('customerName') ? customerNames(repo, [...new Set(pets.map((p) => p.customer!.id!))]) : new Map<number, string>(),
       // prettier-ignore
@@ -85,8 +86,7 @@ export class PetQueryResource extends PetQuery {
       birth: p.birth ?? null,
       size: p.size ?? 'M',
     }));
-    const search = textFilter<SortRow>(q, (r) => `${r.name} ${r.customerName} ${r.breedName} ${r.speciesName}`);
-    const sorted = sortBy(search ? rows.filter(search) : rows, terms.length ? terms : [{ field: 'name', desc: false }], PET_SORT);
+    const sorted = sortBy(rows, terms.length ? terms : [{ field: 'name', desc: false }], PET_SORT);
     const page = pageWithin(requested, sorted.length, pageSize);
     const ids = sorted.slice(page * pageSize, page * pageSize + pageSize).map((r) => r.id);
     return this.outcome({ page: { items: await petRowsOf(repo, ids, this.deps.server.fileUrls), total: sorted.length, page, size: pageSize } });

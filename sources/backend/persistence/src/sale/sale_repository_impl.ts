@@ -18,6 +18,7 @@ import {
 import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   count,
+  condition,
   CriterionTranslator,
   deleteFrom,
   exists,
@@ -38,10 +39,13 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
+import { containsFolded, foldedWords } from '../base/folded_words';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
+import { EN_CUSTOMER } from '../customer/en_customer';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
+import { EN_USER } from '../user/en_user';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_SALE, SQ_SALE, type EnSale } from './en_sale';
 import { EN_SALE_ITEM, type EnSaleItem } from './en_sale_item';
@@ -319,8 +323,26 @@ class ApplyConditions {
       CriterionTranslator.translate(t.AT, criteria.at()),
       this.withItem(criteria),
       this.withPayment(criteria),
+      this.search(criteria),
       CriterionTranslator.anyOf(criteria.anyOf() as SaleCriteria[], (group) => this.apply(group)),
     ]);
+  }
+
+  /**
+   * Each word in the sale's number (a substring of it), the customer's or the seller's name (folded patterns: the
+   * trigram indexes of migration 5 on those names).
+   */
+  private search(criteria: SaleCriteria): Condition | null {
+    const { t, ctx } = this;
+    return foldedWords(criteria.search(), (word) => {
+      const c = EN_CUSTOMER.as(ctx.alias('scu'));
+      const u = EN_USER.as(ctx.alias('sus'));
+      return [
+        condition`strpos(${t.ID}::text, ${word}) > 0`,
+        exists(selectOne().from(c).where(c.ID.eq(t.CUSTOMER_ID), containsFolded(c.NAME, word))),
+        exists(selectOne().from(u).where(u.ID.eq(t.SELLER_ID), containsFolded(u.NAME, word))),
+      ];
+    });
   }
 
   /** An item of the product (index `sale_items_ref`). */

@@ -21,7 +21,8 @@
  *   register...). Where the reference may stay orphaned (a user deleted with past visits, a product deleted with
  *   movements, a referral by a deleted customer), there is no foreign key. The password goes away with the user
  *   (`ON DELETE CASCADE`).
- * - **Indexes** on the fields the criteria filter on.
+ * - **Indexes** on the fields the criteria filter on; the searched texts of the lists, by trigram indexes of the
+ *   folded text (migration 5, `wdc_fold` and `pg_trgm`).
  * - **Files:** the record in `files`, the content in `file_contents` (`bytea`).
  * - **Demo control:** `demo_meta` (anchor, seed version, configuration) and `demo_change` (the rows changed after
  *   the load, per collection and key: the "journal size" of `/_demo/state`), maintained by statement-level triggers
@@ -31,6 +32,7 @@ import { CHILD_TABLES } from 'petshop-backend-domain';
 import type { SqlExecutor } from 'wdc-persistence-sql';
 import { COLLATED_COLUMNS } from './schema/collated_columns';
 import { DEMO } from './schema/demo';
+import { foldedSearch } from './schema/folded_search';
 import { SCHEMA } from './schema/schema';
 import { STOCK_TOTALS } from './schema/stock_totals';
 
@@ -47,6 +49,14 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 2, name: 'demo control', statements: DEMO },
   { version: 3, name: 'collated columns', statements: COLLATED_COLUMNS },
   { version: 4, name: 'stock totals', statements: STOCK_TOTALS },
+  {
+    version: 5,
+    name: 'folded search',
+    // made only when the migration runs (see folded_search.ts)
+    get statements() {
+      return foldedSearch();
+    },
+  },
 ];
 
 /** Key of the lock (`pg_advisory_xact_lock`) that serializes migration and loading across processes. */

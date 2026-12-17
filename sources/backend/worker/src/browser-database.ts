@@ -14,18 +14,26 @@
  * - **Without IndexedDB** (a browser that blocks it for files opened from the disk): in memory, from the image, at
  *   each opening.
  *
- * PGlite's own files (the WebAssembly modules and the file system bundle) come from the caller: the service worker
- * fetches them from the site, the disk build carries them inside its script.
+ * PGlite's own files (the WebAssembly modules, the file system bundle and the `pg_trgm` extension's bundle, which the
+ * schema's trigram indexes need) come from the caller: the service worker fetches them from the site, the disk build
+ * carries them inside its script.
  */
 import { PGlite } from '@electric-sql/pglite';
 import { SEED_VERSION } from 'petshop-backend-seed';
 import type { BrowserMeta } from './browser-meta';
 
-/** PGlite's files, ready (`PGlite.create` options). */
+/** PGlite's files, ready. */
 export interface PgliteArtifacts {
   readonly pgliteWasmModule: WebAssembly.Module;
   readonly initdbWasmModule: WebAssembly.Module;
   readonly fsBundle: Blob;
+  /** The `pg_trgm` extension's bundle (gzip): its address on the site, or a `data:` address in the disk build. */
+  readonly trigram: URL;
+}
+
+/** The `PGlite.create` options of the files: the extension by its bundle's address. */
+function optionsOf({ trigram, ...files }: PgliteArtifacts) {
+  return { ...files, extensions: { pg_trgm: trigram } };
 }
 
 /** How to open the browser database. */
@@ -76,7 +84,7 @@ async function dropDatabases(): Promise<void> {
 export async function openBrowserDatabase(options: BrowserDatabaseOptions): Promise<BrowserDatabase> {
   const started = performance.now();
   const since = (from: number) => Math.round(performance.now() - from);
-  const artifacts = await options.artifacts();
+  const artifacts = optionsOf(await options.artifacts());
   const artifactsMs = since(started);
   const result = (db: PGlite, opened: BrowserDatabase['opened'], image: number, open: number): BrowserDatabase => ({
     db,
