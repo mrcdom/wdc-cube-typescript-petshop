@@ -81,7 +81,7 @@ export function readsTextBody(actionClass: object): boolean {
  * becomes the field's failure: the error is thrown when the Resource reads the field, so the order of the responses
  * stays the Resource's (the record exists → the body → the fields). Absent values keep the field's initial value.
  */
-export function fillFromRequest(resource: Resource, input: ActionInput): void {
+export function fillFromRequest(resource: RestAction, input: ActionInput): void {
   const fields = resource as unknown as Record<string, unknown>;
   for (const spec of fieldsOf(resource.definition)) {
     let value: unknown;
@@ -134,7 +134,7 @@ export function responseOf(reply: RestResponse): Response {
 // :: The worker: the Resource as a route of the neutral router
 
 /** The request body as the Resource receives it: JSON as it came (or `BAD_JSON`), `FormData` (or `BAD_FORM`), or nothing. */
-async function bodyOfRequest(request: Request, textBody = false): Promise<unknown> {
+export async function bodyOfRequest(request: Request, textBody = false): Promise<unknown> {
   if (request.method === 'GET' || request.method === 'HEAD') return undefined;
   if ((request.headers.get('Content-Type') ?? '').startsWith('multipart/form-data')) return request.formData().catch(() => BAD_FORM);
   const text = await request.text();
@@ -175,5 +175,8 @@ export function actionRoute(Resource: ResourceClass): Route {
 /** The `ServerSession` of a neutral router request. */
 export function serverSessionOf(ctx: Ctx): ServerSession {
   const headers = ctx.request.headers;
-  return new ServerSession({ authorization: headers.get('Authorization'), acceptLanguage: headers.get('Accept-Language') }, ctx.user ?? null, ctx.server);
+  return new ServerSession({ authorization: headers.get('Authorization'), acceptLanguage: headers.get('Accept-Language') }, ctx.user ?? null, {
+    repo: ctx.repo,
+    server: ctx.server,
+  });
 }

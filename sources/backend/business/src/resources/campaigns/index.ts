@@ -1,24 +1,25 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The `campaigns` subject on the server: the campaign Resources (the table the worker router uses).
+ * The `campaigns` subject on the server: the implementations of the campaign actions (the listeners installed at the
+ * server's boot, and the routes the worker's router uses).
  */
-import type { ResourceClass } from '../../rest/resource';
-import { CampaignAudienceResource } from './CampaignAudienceResource';
-import { CampaignCreateResource } from './CampaignCreateResource';
-import { CampaignDeleteResource } from './CampaignDeleteResource';
-import { CampaignGetResource } from './CampaignGetResource';
-import { CampaignQueryResource } from './CampaignQueryResource';
-import { CampaignUpdateResource } from './CampaignUpdateResource';
+import type { ApiImpl } from '../../rest/api-impl';
+import { CampaignAudienceImpl } from './CampaignAudienceImpl';
+import { CampaignCreateImpl } from './CampaignCreateImpl';
+import { CampaignDeleteImpl } from './CampaignDeleteImpl';
+import { CampaignGetImpl } from './CampaignGetImpl';
+import { CampaignQueryImpl } from './CampaignQueryImpl';
+import { CampaignUpdateImpl } from './CampaignUpdateImpl';
 
-export { CampaignAudienceResource, CampaignCreateResource, CampaignDeleteResource, CampaignGetResource, CampaignQueryResource, CampaignUpdateResource };
+export { CampaignAudienceImpl, CampaignCreateImpl, CampaignDeleteImpl, CampaignGetImpl, CampaignQueryImpl, CampaignUpdateImpl };
 
-/** The subject's Resources, in the router's lookup order. */
-export const CAMPAIGN_RESOURCES: readonly ResourceClass[] = [
-  CampaignQueryResource,
-  CampaignGetResource,
-  CampaignCreateResource,
-  CampaignUpdateResource,
-  CampaignDeleteResource,
-  CampaignAudienceResource,
+/** The subject's implementations, in the router's lookup order. */
+export const CAMPAIGN_API: readonly ApiImpl[] = [
+  new CampaignQueryImpl(),
+  new CampaignGetImpl(),
+  new CampaignCreateImpl(),
+  new CampaignUpdateImpl(),
+  new CampaignDeleteImpl(),
+  new CampaignAudienceImpl(),
 ];

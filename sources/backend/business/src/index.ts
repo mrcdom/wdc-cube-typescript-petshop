@@ -12,8 +12,10 @@ export * from './rest/params';
 
 export { HttpError, badRequest, failure, json, notFound } from './http';
 
-// :: Action-based API: the server session, the Resources infrastructure and the converted subjects
+// :: Action-based API: the server session, the implementations (`ApiImpl`), the Resources infrastructure and the subjects
 export { ServerSession, type ServerClock, type SessionHeaders } from './rest/server-session';
+export { ApiImpl, type ImplementedAction, type OutcomeOf } from './rest/api-impl';
+export { installServerApi, SERVER_API } from './server-api';
 export { randomSecret, ServerSecret, type SecretSource } from './rest/server-secret';
 export {
   actionRoute,

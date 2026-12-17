@@ -1,60 +1,60 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campaigns (subject `campaigns`). Each method instantiates the core Resource with the dependencies, fills its fields
- * from the request (`@Input`) and returns the Outcome as the response (`execute`). Profiles
- * come from the action (`@Action`); rules and validation, from the Resource.
+ * Campaigns (subject `campaigns`). Each method hands the request (`@Input`) to the action's implementation in the core,
+ * which fills a new action from it and returns its Outcome as the response (`implement`); the context (the repo in
+ * the request context, the server) travels in the session. Profiles come from the action (`@Action`); rules and
+ * validation, from the implementation.
  */
 import { Controller, Delete, Get, Module, Post, Put } from '@nestjs/common';
 import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate } from 'petshop-shared-api';
 import {
-  CampaignAudienceResource,
-  CampaignCreateResource,
-  CampaignDeleteResource,
-  CampaignGetResource,
-  CampaignQueryResource,
-  CampaignUpdateResource,
-  type ResourceDeps,
+  CampaignAudienceImpl,
+  CampaignCreateImpl,
+  CampaignDeleteImpl,
+  CampaignGetImpl,
+  CampaignQueryImpl,
+  CampaignUpdateImpl,
   type ServerSession,
 } from 'petshop-backend-business';
-import { Action, CurrentSession, Deps, execute, Input, type NestInput } from '../actions';
+import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
 
 @Controller('campaigns')
 export class CampaignsController {
   @Get()
   @Action(CampaignQuery)
-  list(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CampaignQueryResource(deps), session, input);
+  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CampaignQueryImpl(), session, input);
   }
 
   @Get(':id')
   @Action(CampaignGet)
-  get(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CampaignGetResource(deps), session, input);
+  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CampaignGetImpl(), session, input);
   }
 
   @Post()
   @Action(CampaignCreate)
-  create(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CampaignCreateResource(deps), session, input);
+  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CampaignCreateImpl(), session, input);
   }
 
   @Put(':id')
   @Action(CampaignUpdate)
-  update(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CampaignUpdateResource(deps), session, input);
+  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CampaignUpdateImpl(), session, input);
   }
 
   @Delete(':id')
   @Action(CampaignDelete)
-  remove(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CampaignDeleteResource(deps), session, input);
+  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CampaignDeleteImpl(), session, input);
   }
 
   @Post(':id/audience')
   @Action(CampaignAudience)
-  audience(@CurrentSession() session: ServerSession, @Deps() deps: ResourceDeps, @Input() input: NestInput): Promise<Response> {
-    return execute(new CampaignAudienceResource(deps), session, input);
+  audience(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    return implement(new CampaignAudienceImpl(), session, input);
   }
 }
 

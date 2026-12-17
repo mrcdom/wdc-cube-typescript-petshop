@@ -6,7 +6,7 @@
  */
 import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';
-import { CAMPAIGN_RESOURCES } from './resources/campaigns/index';
+import { CAMPAIGN_API } from './resources/campaigns/index';
 import { CATALOG_RESOURCES } from './resources/catalog/index';
 import { CEP_RESOURCES, CUSTOMER_RESOURCES } from './resources/customers/index';
 import { DEMO_RESOURCES } from './resources/demo/index';
@@ -22,13 +22,15 @@ import { SESSION_RESOURCES } from './resources/session/index';
 import { UNIT_RESOURCES } from './resources/units/index';
 import { actionRoute } from './rest/resource';
 import { compile, type Route } from './route';
+import { installServerApi } from './server-api';
 import type { PetshopBackend } from 'petshop-backend-domain';
 import { Server, type ServerOptions } from './server';
 
 /**
  * All routes, in lookup order (fixed ones before parameterized ones with the same prefix). Subjects converted to
- * actions come in through their Resources (`actionRoute`: the action's route and profiles, a new Resource per
- * request); the others, through the old `{ run(ctx) }` routes, until they are converted.
+ * actions come in through their implementations (`ApiImpl.route`: the action's route and profiles, a new action
+ * per request, filled and handed to the implementation) or, until they are converted, their Resources
+ * (`actionRoute`: a new Resource per request).
  */
 export const ROUTES: readonly Route[] = [
   ...SESSION_RESOURCES.map(actionRoute),
@@ -42,7 +44,7 @@ export const ROUTES: readonly Route[] = [
   ...SUPPLIER_RESOURCES.map(actionRoute),
   ...SALE_RESOURCES.map(actionRoute),
   ...CASH_RESOURCES.map(actionRoute),
-  ...CAMPAIGN_RESOURCES.map(actionRoute),
+  ...CAMPAIGN_API.map((impl) => impl.route()),
   ...REPORT_RESOURCES.map(actionRoute),
   ...FILE_RESOURCES.map(actionRoute),
   ...DEMO_RESOURCES.map(actionRoute),
@@ -62,6 +64,8 @@ export interface PetshopApi {
 
 /** Creates the API over a backend. */
 export function createApi(backend: PetshopBackend, options: ServerOptions = {}): PetshopApi {
+  // first of all: the actions the server's code runs go to their implementations, in the process
+  installServerApi();
   const server = new Server(backend, options);
   server.setRoutes(ROUTES.map(compile));
   return {

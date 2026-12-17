@@ -7,9 +7,11 @@
  *
  *   const { user } = await new UserUpdate({ id: 7, fields: { name: 'Ana' } }).run(session);
  *
- * The same class is the server's base: `UserUpdateResource extends UserUpdate` (in the core) overrides `run` to
- * act on the data instead of going to the network; the worker and Nest fill its fields from the request (each
- * field's codec converts and validates) and use its route, profiles and `encode`. The Resource reads only its fields.
+ * `run` hands the action to its class's listener (`ActionListener`). On the client the listener is the network
+ * (`HTTP_LISTENER`: `remote`, through the `HttpClient`), and nothing else changes. A server installs, at its boot,
+ * its implementation of each action as the listener (`ApiImpl` in the core): the worker and Nest fill a new action
+ * from the request (each field's codec converts and validates) and hand it to the implementation, and the server's
+ * own code runs the same actions in the process (`new UserGet({ id }).run(serverSession)`), with no network.
  */
 import { HttpClient } from './http/HttpClient';
 import { fieldsInOrder, keepInit } from './rest_fields';
@@ -32,8 +34,20 @@ export interface RestActionClass<A extends RestAction = RestAction> {
   readonly accept: RestAccept;
   readonly simulated: boolean;
   readonly reply: Reply<RestOutcome> | undefined;
+  /** Who runs the class's actions: the network on the client; the server's implementation, installed at its boot. */
+  listener: ActionListener;
   readonly prototype: A;
 }
+
+/** Runs an action: what `run(session)` hands the action to. */
+export interface ActionListener {
+  run(action: RestAction, session: Session): Promise<RestOutcome>;
+}
+
+/** The client's listener: the request through the `HttpClient`, the response decoded (`remote`). */
+export const HTTP_LISTENER: ActionListener = {
+  run: (action, session) => action.remote(session),
+};
 
 const clock = (): number => (globalThis as { performance?: { now(): number } }).performance?.now() ?? Date.now();
 
@@ -55,6 +69,11 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
   static readonly simulated: boolean = true;
   /** The shape of the success response (`Reply.body('page')`...); absent: the action overrides `decode` and `encode`. */
   static readonly reply: Reply<any> | undefined = undefined;
+  /**
+   * Who runs the actions (see `ActionListener`): the network, unless a server installed its implementation in the
+   * action's class (`XxxVerb.listener = …`, at its boot).
+   */
+  static listener: ActionListener = HTTP_LISTENER;
 
   /** When the action was created: on the server, the start of the execution (the Outcome's `elapsedMs`). */
   readonly #started = clock();
@@ -113,11 +132,13 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
     return `${session.baseUrl ?? HttpClient.INSTANCE.baseUrl}${this.request().path}`;
   }
 
-  /**
-   * Runs: on the client, sends through `HttpClient.INSTANCE` and returns the Outcome; a failure is thrown as `RestError`.
-   * On the server, the Resource overrides it (it receives the `ServerSession`).
-   */
-  async run(session: Session): Promise<O> {
+  /** Runs: hands the action to its class's listener (the network on the client, the implementation on a server). */
+  run(session: Session): Promise<O> {
+    return this.definition.listener.run(this, session) as Promise<O>;
+  }
+
+  /** Over the network: sends through `HttpClient.INSTANCE` and returns the Outcome; a failure is thrown as `RestError`. */
+  async remote(session: Session): Promise<O> {
     const reply = await HttpClient.INSTANCE.send(this.request(), session);
     return this.decode(reply);
   }
@@ -146,7 +167,7 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
   }
 
   /** Server: the Outcome with the given fields, the status and the time since the action was created. */
-  protected outcome(fields: OutcomeFields<O>, status = 200): O {
+  outcome(fields: OutcomeFields<O>, status = 200): O {
     return { ...fields, status, elapsedMs: Math.round(clock() - this.#started) } as O;
   }
 }
@@ -164,8 +185,8 @@ export abstract class RestUrlAction<O extends RestOutcome = RestOutcome, A = unk
   static override readonly accept: RestAccept = 'binary';
   static override readonly simulated: boolean = false;
 
-  /** Not run on the client: use `url(session)`. */
-  override async run(_session: Session): Promise<O> {
+  /** Not sent by the client: use `url(session)`. */
+  override async remote(_session: Session): Promise<O> {
     throw new Error(`${this.definition.name}: address action; use url(session)`);
   }
 

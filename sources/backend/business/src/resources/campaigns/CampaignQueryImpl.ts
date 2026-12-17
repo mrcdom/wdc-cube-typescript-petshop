@@ -6,28 +6,28 @@
  */
 import { CampaignQuery } from 'petshop-shared-api';
 import { CampaignCriteria, fetchAll } from 'petshop-backend-domain';
-import type { ResourceDeps } from '../../rest/resource';
+import { ApiImpl } from '../../rest/api-impl';
 import type { ServerSession } from '../../rest/server-session';
 import { campaignFields, campaignSummaryOf } from './campaign_rows';
 import { ProjectionValues } from 'wdc-persistence-domain';
 
 const PV = ProjectionValues.INSTANCE;
 
-export class CampaignQueryResource extends CampaignQuery {
-  constructor(private readonly deps: ResourceDeps) {
-    super();
+export class CampaignQueryImpl extends ApiImpl<CampaignQuery> {
+  constructor() {
+    super(CampaignQuery);
   }
 
-  override async run(_session: ServerSession): Promise<CampaignQuery.Outcome> {
-    const status = this.status;
+  async execute(action: CampaignQuery, session: ServerSession): Promise<CampaignQuery.Outcome> {
+    const status = action.status;
     // the list row: the record's scalars and the recipient count (the recipients are not read)
     // prettier-ignore
-    const campaigns = await fetchAll(this.deps.repo.campaigns, new CampaignCriteria()
+    const campaigns = await fetchAll(session.repo.campaigns, new CampaignCriteria()
       .status().eq(status)
       .withProjection({
         ...campaignFields(),
         recipientCount: PV.i32,
       }));
-    return this.outcome({ campaigns: campaigns.map(campaignSummaryOf) });
+    return action.outcome({ campaigns: campaigns.map(campaignSummaryOf) });
   }
 }

@@ -5,20 +5,21 @@
  */
 import { CampaignDelete } from 'petshop-shared-api';
 import { CampaignCriteria } from 'petshop-backend-domain';
-import { fail, type ResourceDeps } from '../../rest/resource';
+import { fail } from '../../rest/resource';
+import { ApiImpl } from '../../rest/api-impl';
 import type { ServerSession } from '../../rest/server-session';
 import { findCampaign } from './campaign_mapping';
 
-export class CampaignDeleteResource extends CampaignDelete {
-  constructor(private readonly deps: ResourceDeps) {
-    super();
+export class CampaignDeleteImpl extends ApiImpl<CampaignDelete> {
+  constructor() {
+    super(CampaignDelete);
   }
 
-  override async run(_session: ServerSession): Promise<CampaignDelete.Outcome> {
-    const { repo } = this.deps;
-    const campaign = await findCampaign(repo, this.id);
+  async execute(action: CampaignDelete, session: ServerSession): Promise<CampaignDelete.Outcome> {
+    const { repo } = session;
+    const campaign = await findCampaign(repo, action.id);
     if (campaign.status === 'sent') throw fail(CampaignDelete.Errors.SentDelete, 'campaigns.sentDelete');
     await repo.campaigns.delete(new CampaignCriteria().campaignId().eq(campaign.id));
-    return this.outcome({}, 204);
+    return action.outcome({}, 204);
   }
 }

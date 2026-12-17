@@ -1,12 +1,17 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The server-side session: what a Resource receives in `run(session)`. It is the actions' `Session` (token and
- * language, read from the request headers) plus the already validated user (by the worker route or the Nest guard)
- * and the demo clock. The dependencies (repo, server) are not here: they go into the Resource constructor.
+ * The server-side session: what an action's implementation (`ApiImpl`) and a Resource receive in `run(session)`. It is
+ * the actions' `Session` (token and language, read from the request headers) plus the already validated user (by the
+ * worker route or the Nest guard) and the call's context: the repo opened for the request (language, clock, user,
+ * its transaction) and the server. An action the server's own code runs with it (`new XxxVerb(…).run(session)`) runs
+ * in the process, in that same context.
  */
 import type { Session, User } from 'petshop-shared-api';
+import type { PetshopRepo } from 'petshop-backend-domain';
 import { negotiate, Translator } from '../i18n/i18n';
+import type { ResourceDeps } from './resource';
+import type { Server } from '../server';
 
 /** The demo clock (the `Server` has it). */
 export interface ServerClock {
@@ -29,15 +34,27 @@ export class ServerSession implements Session {
   /** The request language: messages and documents generated for the person. */
   readonly i18n: Translator;
 
+  /** The repo opened for the request: repositories, transactions and files, in its context. */
+  readonly repo: PetshopRepo;
+  /** The server: the demo clock, slow tasks, signed file addresses. */
+  readonly server: Server;
+
   constructor(
     headers: SessionHeaders,
     /** The token's user; `null` in public actions. */
     readonly user: User | null,
-    readonly clock: ServerClock,
+    deps: ResourceDeps,
   ) {
+    this.repo = deps.repo;
+    this.server = deps.server;
     const authorization = headers.authorization ?? '';
     this.token = authorization.startsWith('Bearer ') ? authorization.slice('Bearer '.length) : undefined;
     this.i18n = Translator.of(negotiate(headers.acceptLanguage));
+  }
+
+  /** The demo clock. */
+  get clock(): ServerClock {
+    return this.server;
   }
 
   get locale(): string {

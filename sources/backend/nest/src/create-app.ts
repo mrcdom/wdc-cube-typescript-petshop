@@ -9,7 +9,7 @@ import type { INestApplication, LogLevel } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import { type DemoConfig } from 'petshop-backend-domain';
-import { Server, type ServerOptions } from 'petshop-backend-business';
+import { installServerApi, Server, type ServerOptions } from 'petshop-backend-business';
 import { PersistenceBackend } from 'petshop-backend-persistence';
 import { nodeDatabase } from 'petshop-backend-persistence/node';
 import type { ConnectionPoolSource } from 'wdc-persistence-node';
@@ -37,6 +37,8 @@ export interface PetshopNestApp {
 
 /** Creates the application (without listening). The database is migrated and seeded, if empty, before the application is ready. */
 export async function createPetshopApp(options: PetshopNestAppOptions): Promise<PetshopNestApp> {
+  // first of all: the actions the server's code runs go to their implementations, in the process
+  installServerApi();
   const { pool, config, logger, ...serverOptions } = options;
   const backend = new PersistenceBackend({
     database: nodeDatabase(pool),

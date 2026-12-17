@@ -5,7 +5,7 @@
  */
 export * from './rest_types';
 export * from './rest_error';
-export { RestAction, RestUrlAction, type ActionInit, type RestActionClass } from './rest_action';
+export { HTTP_LISTENER, RestAction, RestUrlAction, type ActionInit, type ActionListener, type RestActionClass } from './rest_action';
 export { Reply, type OutcomeFields } from './rest_reply';
 export { body, fieldsOf, part, path, query, type FieldSpec } from './rest_fields';
 export { BAD_FORM, BAD_JSON, ParamError, type BodyCodec, type ParamCodec, type ParamLocation, type PartCodec, type Upload } from './rest_codec';

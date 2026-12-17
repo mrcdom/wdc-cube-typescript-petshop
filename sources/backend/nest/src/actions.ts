@@ -11,6 +11,9 @@
  *     return execute(new UnitUpdateResource(deps), session, input);
  *   }
  *
+ * A subject whose actions have implementations (`ApiImpl`) hands them the request instead, with no `@Deps` (the
+ * context travels in the session): `return implement(new CampaignGetImpl(), session, input)`.
+ *
  * `execute` fills the Resource's fields from the request (each field's codec, as in the worker), runs it and returns
  * the Outcome's `Response` (the action's `encode`: status, headers, JSON or file). The one that writes it to Express is
  * the `WebResponseInterceptor`, the outermost, after the transaction commits; that is why `@Action` also tells Nest the
@@ -19,7 +22,16 @@
 import { createParamDecorator, Res, SetMetadata, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 import type { RestActionClass } from 'petshop-shared-api';
-import { fillFromRequest, readsTextBody, responseOf, ServerSession, type ActionInput, type Resource, type ResourceDeps } from 'petshop-backend-business';
+import {
+  fillFromRequest,
+  readsTextBody,
+  responseOf,
+  ServerSession,
+  type ActionInput,
+  type ApiImpl,
+  type Resource,
+  type ResourceDeps,
+} from 'petshop-backend-business';
 import { RequestContext } from './request-context';
 import type { PetshopRequest } from './request-context.middleware';
 
@@ -37,11 +49,14 @@ export function Action(action: Pick<RestActionClass, 'name' | 'route' | 'profile
   };
 }
 
-/** Parameter: the request's `ServerSession` (headers, user validated by the guard, server clock). */
+/** Parameter: the request's `ServerSession` (headers, user validated by the guard, the repo in the request context, server). */
 export const CurrentSession = createParamDecorator((_: unknown, context: ExecutionContext): ServerSession => {
   const req = context.switchToHttp().getRequest<Request>();
   const state = RequestContext.current();
-  return new ServerSession({ authorization: req.headers.authorization, acceptLanguage: req.headers['accept-language'] }, state.user, state.server);
+  return new ServerSession({ authorization: req.headers.authorization, acceptLanguage: req.headers['accept-language'] }, state.user, {
+    repo: state.repo,
+    server: state.server,
+  });
 });
 
 /** Parameter: the Resources' dependencies (the repo in the request context and the server). */
@@ -71,11 +86,20 @@ export const Input = createParamDecorator((_: unknown, context: ExecutionContext
   };
 });
 
+/** What the action reads of the request: the spreadsheet without a form is the body as it came (its bytes as text). */
+function inputOf(actionClass: object, input: NestInput): ActionInput {
+  const { body } = input;
+  const text = readsTextBody(actionClass) && !(body instanceof FormData) && typeof body !== 'string';
+  return text ? { path: input.path, query: input.query, body: input.text } : input;
+}
+
 /** Fills the Resource's fields from the request, runs it and returns the response of its Outcome. */
 export async function execute<R extends Resource>(resource: R, session: ServerSession, input: NestInput): Promise<Response> {
-  // the spreadsheet without a form: the body as it came (a JSON text, parsed; anything else, its bytes)
-  const { body } = input;
-  const text = readsTextBody(resource.definition) && !(body instanceof FormData) && typeof body !== 'string';
-  fillFromRequest(resource, text ? { path: input.path, query: input.query, body: input.text } : input);
+  fillFromRequest(resource, inputOf(resource.definition, input));
   return responseOf(resource.encode(await resource.run(session)));
+}
+
+/** Hands the request to the action's implementation (a new action, filled from it) and returns its response. */
+export function implement(impl: ApiImpl, session: ServerSession, input: NestInput): Promise<Response> {
+  return impl.respond(inputOf(impl.action, input), session);
 }
