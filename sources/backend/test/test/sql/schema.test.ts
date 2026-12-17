@@ -36,22 +36,30 @@ describe('schema', () => {
   it('each collection has its table, with the mapping\'s columns and types; text in COLLATE "C"', async () => {
     const { query } = await open();
     const rows = await query(
-      `SELECT table_name, column_name, data_type, collation_name FROM information_schema.columns WHERE table_schema = current_schema() ORDER BY table_name, ordinal_position`,
+      `SELECT table_name, column_name, data_type, collation_name, is_generated FROM information_schema.columns WHERE table_schema = current_schema() ORDER BY table_name, ordinal_position`,
     );
     for (const name of COLLECTION_NAMES) {
       const columns = rows.filter((r) => r['table_name'] === name);
       const mapped = TABLES[name].specs.filter((s) => !s.child).map((s) => [s.column, INFO_TYPE[SQL_TYPE[s.type]]]);
-      // species: the insertion order; products: the stock totals the levels' writes keep (not a field of the record)
+      // species: the insertion order; products: the stock totals the levels' writes keep (not a field of the record);
+      // products and categories: the search texts the database generates (migration 6)
+      const searched = (...columns: string[]) => columns.map((c) => [`${c}_search`, 'text']);
       const extra =
         name === 'species'
           ? [['pos', 'bigint']]
           : name === 'products'
-            ? [
-                ['stock_total', 'integer'],
-                ['minimum_total', 'integer'],
-              ]
-            : [];
+            ? [['stock_total', 'integer'], ['minimum_total', 'integer'], ...searched('name', 'name_pt', 'name_it', 'sku', 'ean')]
+            : name === 'categories'
+              ? searched('name', 'name_pt', 'name_it')
+              : [];
       expect(columns.map((c) => [c['column_name'], c['data_type']]).sort(), name).toEqual([...mapped, ...extra].sort());
+      const generated = columns.filter((c) => c['is_generated'] === 'ALWAYS').map((c) => c['column_name']);
+      expect(generated.sort(), name).toEqual(
+        extra
+          .filter(([column]) => column!.endsWith('_search'))
+          .map(([column]) => column)
+          .sort(),
+      );
       for (const c of columns.filter((c) => c['data_type'] === 'text')) expect(c['collation_name'], `${name}.${String(c['column_name'])}`).toBe('C');
     }
   });
@@ -82,7 +90,7 @@ describe('schema', () => {
 
   it('the migrations are applied; a 2nd startup on the same database does not load again', async () => {
     const { store, as, query } = await open();
-    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4, 5]);
+    expect((await query(`SELECT version FROM schema_migrations ORDER BY version`)).map((r) => r['version'])).toEqual([1, 2, 3, 4, 5, 6]);
     const repo = as('pt-BR');
     await repo.transactions.required(async () => repo.pets.update({ id: 1, name: 'Kept' }));
     const again = backendOn(store, '2027-01-01');

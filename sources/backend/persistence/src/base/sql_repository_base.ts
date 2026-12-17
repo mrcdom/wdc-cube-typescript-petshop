@@ -15,8 +15,8 @@
  *   (`isoDate`, `isoMinute`).
  * - **Translatable columns** (`name`, `name_pt`, `name_it`): `translated` is the read expression in the query's
  *   language (`COALESCE(NULLIF(name_pt, ''), name)`); `setTranslated` writes the language's column (a new record also
- *   the default one: the rules of `localized.ts`), with the text's stored sort key and search text when it has them
- *   (`setCollated`, `translatedOf`).
+ *   the default one: the rules of `localized.ts`), with the text's stored sort key when it has one (`setCollated`);
+ *   `translatedOf` reads a derived column (a sort key, a search text the database generates) in the language.
  * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
  *   `replaceChildren`, `deleteChildrenWhere`.
  * - The framework defaults: `fetchAndCount` (`count`, then `fetch`: a repository that pages overrides it with
@@ -65,10 +65,9 @@ export interface ChildTable extends Table {
 /** The three columns of a translatable text: the default (English) and the languages'. */
 export type TranslatedColumns = readonly [Column<string>, Column<string>, Column<string>];
 
-/** The stored derived columns of a text column: its sort key and its search text (`table/collated.ts`). */
+/** The stored derived columns a text column writes: its sort key (`table/collated.ts`). */
 export interface CollatedColumns {
   readonly sort?: Column<string>;
-  readonly search?: Column<string>;
 }
 
 /** The derived columns of each of a translatable text's columns (the default, then the languages'). */
@@ -258,10 +257,9 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return own ? sql<string>`COALESCE(${own}, ${base})` : base;
   }
 
-  /** Writes a text's stored sort key and search text (`NULL` for an empty text), with the text. */
+  /** Writes a text's stored sort key (`NULL` for an empty text), with the text. */
   static setCollated(step: ColumnSetter, columns: CollatedColumns, value: string | null | undefined): void {
     if (columns.sort) step.set(columns.sort, collatedValue('sort', value));
-    if (columns.search) step.set(columns.search, collatedValue('search', value));
   }
 
   /** The index of the column the request's language writes (0, the default one, in English). */
@@ -276,7 +274,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
 
   /**
    * Writes a translatable text: to the language's column; on insert, also to the default one (so the other languages
-   * do not see it empty). With `collated`, the stored sort keys and search texts of the columns written, too.
+   * do not see it empty). With `collated`, the stored sort keys of the columns written, too.
    */
   protected setTranslated(
     step: ColumnSetter,

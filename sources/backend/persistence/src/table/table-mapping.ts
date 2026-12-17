@@ -48,7 +48,7 @@ function columnsOf(name: CollectionName, def: CollectionDef): ColumnSpec[] {
     for (const suffix of languages) {
       out.push({ field: `${spec.field}_${suffix}`, column: `${spec.column}_${suffix}`, type: spec.type, optional: true, ...(child && { child, suffix }) });
     }
-    // the stored sort keys and search texts of the field and of each of its languages
+    // the stored sort keys of the field and of each of its languages
     for (const kind of def.collated?.[spec.field] ?? []) {
       for (const [field, column] of [[spec.field, spec.column], ...languages.map((l) => [`${spec.field}_${l}`, `${spec.column}_${l}`])] as const) {
         out.push({

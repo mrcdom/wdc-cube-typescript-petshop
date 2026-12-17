@@ -33,6 +33,7 @@ import type { SqlExecutor } from 'wdc-persistence-sql';
 import { COLLATED_COLUMNS } from './schema/collated_columns';
 import { DEMO } from './schema/demo';
 import { foldedSearch } from './schema/folded_search';
+import { GENERATED_SEARCH } from './schema/generated_search';
 import { SCHEMA } from './schema/schema';
 import { STOCK_TOTALS } from './schema/stock_totals';
 
@@ -57,6 +58,7 @@ export const MIGRATIONS: readonly Migration[] = [
       return foldedSearch();
     },
   },
+  { version: 6, name: 'generated search texts', statements: GENERATED_SEARCH },
 ];
 
 /** Key of the lock (`pg_advisory_xact_lock`) that serializes migration and loading across processes. */
