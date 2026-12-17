@@ -2,6 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Counted } from 'wdc-persistence-domain';
+import type { CountEachRepository } from '../count_each';
 import type { Pet } from './pet';
 import type { PetCriteria } from './pet_criteria';
 
@@ -18,7 +19,7 @@ import type { PetCriteria } from './pet_criteria';
  * The order (`PET_LIST_ORDER_FIELDS` terms): each repository says which terms it orders by (`orders`); the SQL one
  * none (the list orders in the service), the index every term.
  */
-export interface PetListRepository {
+export interface PetListRepository extends CountEachRepository<PetCriteria> {
   count(criteria: PetCriteria): Promise<number>;
   fetch(criteria: PetCriteria, offset?: number, limit?: number): Promise<Pet[]>;
   /** The slice and the total of the criteria in one read. */

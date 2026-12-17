@@ -2,7 +2,7 @@
   "name": "petshop-backend-worker",
   "version": "0.0.0",
   "private": true,
-  "description": "The API of the self-contained distribution, in the browser: the server's router and SQL repositories (petshop-backend-persistence) over PGlite kept in IndexedDB, created from the ready database the build ships (lib/image), in a service worker (served) or in the page itself (opened from the disk).",
+  "description": "The API of the self-contained distribution, in the browser: the server's router and SQL repositories (petshop-backend-persistence) over PGlite kept in IndexedDB, created from the ready database the build ships (lib/image), with the search side over Orama in memory (petshop-backend-search), built in the background, in a service worker (served) or in the page itself (opened from the disk).",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -25,7 +25,9 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "petshop-backend-business": "workspace:*",
+    "petshop-backend-domain": "workspace:*",
     "petshop-backend-persistence": "workspace:*",
+    "petshop-backend-search": "workspace:*",
     "petshop-backend-seed": "workspace:*"
   },
   "devDependencies": {

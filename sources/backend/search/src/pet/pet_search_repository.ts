@@ -12,8 +12,9 @@
  *   breed's name in the language (`containingFolded` on their `fold` subfields), as SQL's folded patterns.
  * - A slice past the last pet answers nothing, as SQL does, also where it would end past the index's window.
  */
-import { Pet, PetCriteria, petListOrderTerms, type PetListOrderField, type PetListRepository } from 'petshop-backend-domain';
+import { Pet, PetCriteria, petListOrderTerms, type CountGroup, type PetListOrderField, type PetListRepository } from 'petshop-backend-domain';
 import { InvalidRequestException, RowCap, TextCriterion, Words, type Counted } from 'wdc-persistence-domain';
+import { countEachOver } from '../count_each';
 import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import { PETS_MAX_RESULT_WINDOW } from './pet_documents';
 import type { PetEntry } from './pet_entry';
@@ -34,6 +35,12 @@ export class PetSearchRepository implements PetListRepository {
 
   count(criteria: PetCriteria): Promise<number> {
     return this.entries.fetchCount(this.#where(criteria));
+  }
+
+  /** The count of each case with the criteria (`countEachOver`): with a group, one aggregate by the field. */
+  countEach<K extends string>(criteria: PetCriteria, cases: { readonly [P in K]: PetCriteria }, group?: CountGroup): Promise<Record<K, number>> {
+    const conditions = Object.fromEntries(Object.entries<PetCriteria>(cases).map(([key, which]) => [key, this.#where(which)])) as Record<K, EsQuery | null>;
+    return countEachOver(this.entries, this.#where(criteria), conditions, group);
   }
 
   async fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {

@@ -2,6 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Counted } from 'wdc-persistence-domain';
+import type { CountEachRepository } from '../count_each';
 import type { Customer } from './customer';
 import type { CustomerCriteria } from './customer_criteria';
 
@@ -18,7 +19,7 @@ import type { CustomerCriteria } from './customer_criteria';
  * The order (`CUSTOMER_LIST_ORDER_FIELDS` terms): each repository says which terms it orders by (`orders`); the SQL one
  * those of `CUSTOMER_ORDER_FIELDS`, the index every term, the situation only as the first one.
  */
-export interface CustomerListRepository {
+export interface CustomerListRepository extends CountEachRepository<CustomerCriteria> {
   count(criteria: CustomerCriteria): Promise<number>;
   fetch(criteria: CustomerCriteria, offset?: number, limit?: number): Promise<Customer[]>;
   /** The slice and the total of the criteria in one read. */

@@ -9,6 +9,7 @@ import { fetchAll, VisitCriteria, type PetshopRepo, type SearchChanges, type Vis
 import { ProjectionValues, RowCap } from 'wdc-persistence-domain';
 import type { DocQuery } from 'wdc-persistence-elastic';
 import { LINE_SPAN } from '../sale/sale_documents';
+import { minuteOf } from '../text_minute';
 import type { VisitDocument } from './visit_document';
 
 const PV = ProjectionValues.INSTANCE;
@@ -98,6 +99,7 @@ export class VisitIndexer {
       petSize,
       professionalId: v.professional?.id ?? undefined,
       start,
+      minute: minuteOf(start),
       end: v.end || undefined,
       day: start.slice(0, 10),
       status: v.status ?? 'scheduled',

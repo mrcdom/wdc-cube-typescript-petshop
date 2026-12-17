@@ -155,6 +155,18 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     });
   }
 
+  /** One count of each case with the criteria (`CountEachRepository`; the group is the index's), under the criteria's unit. */
+  countEach<K extends string>(criteria: ProductCriteria, cases: { readonly [P in K]: ProductCriteria }): Promise<Record<K, number>> {
+    // prettier-ignore
+    return SqlRepositoryBase.countsOfCases(cases, (which) => this.countWhere(
+      ProductRepositoryImpl.QUERY,
+      (t, ctx) => and(ProductRepositoryImpl.conditions(t, criteria, ctx), ProductRepositoryImpl.conditions(t, which, ctx)),
+      undefined,
+      criteria?.projection,
+      { stockUnitId: criteria?.stockUnitId },
+    ));
+  }
+
   fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
     const projection = SqlRepositoryBase.projectionFrom(criteria?.projection, () => this.newProjection());
     return this.fetchWhere(

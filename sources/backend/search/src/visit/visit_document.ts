@@ -21,6 +21,8 @@ export interface VisitDocument {
   professionalId?: number;
   /** `YYYY-MM-DDTHH:MM`. */
   start?: string;
+  /** The minutes of `start` (`minuteOf`): what its ranges compare. */
+  minute?: number;
   /** `YYYY-MM-DDTHH:MM`. */
   end?: string;
   /** The day of `start` (`YYYY-MM-DD`): the date the aggregates group by. */

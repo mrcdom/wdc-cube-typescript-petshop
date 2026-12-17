@@ -8,16 +8,21 @@
  * - the total, every filter applied;
  * - each category's own products (`distinctValues('categoryId')`; the presentation sums the descendants);
  * - each tag's products (`distinctValues('tags')`);
- * - each stock filter's (`ok`, `low`, `out_of_stock` and `alert`) and each price bucket's (`PRICE_BUCKETS`): one count
- *   each, which every engine answers.
+ * - each stock filter's (`ok`, `low`, `out_of_stock` and `alert`) and each price bucket's (`PRICE_BUCKETS`): the
+ *   counts of each value under the other filters (`countEach`: the totals' statuses in one aggregate over the index;
+ *   the rest, and everything over SQL, one count each).
  */
-import { PRICE_BUCKETS, ProductFacetsGet, STOCK_FILTERS, type ProductFacets } from 'petshop-shared-api';
+import { PRICE_BUCKETS, ProductFacetsGet, STOCK_FILTERS, type ProductFacets, type StockStatus } from 'petshop-shared-api';
+import { ProductCriteria } from 'petshop-backend-domain';
 import { Criteria, DistinctValuesRule } from 'wdc-persistence-domain';
 import { ApiImpl } from '../../rest/api-impl';
 import type { ServerSession } from '../../rest/server-session';
 import { assertUnit } from '../../rest/params';
 import { memo, readCategoryTree } from '../shared-data';
 import { productListCriteria, type ProductListFilters } from './product_list_criteria';
+
+/** The statuses of a stock (`STOCK_FILTERS` but `alert`). */
+const STOCK_STATUSES: readonly StockStatus[] = ['ok', 'low', 'out_of_stock'];
 
 export class ProductFacetsGetImpl extends ApiImpl<ProductFacetsGet> {
   constructor() {
@@ -42,6 +47,14 @@ export class ProductFacetsGetImpl extends ApiImpl<ProductFacetsGet> {
     };
     const criteria = productListCriteria(filters, tree);
     const every = { limit: DistinctValuesRule.MAX_LIMIT, blank: false };
+    // each stock status and each price bucket alone, under the unit's stock (the cases of `countEach`, the statuses the
+    // values of `stockStatus`); `alert` is every status but `ok`, as its criterion reads it
+    const stockCases = Object.fromEntries(
+      STOCK_STATUSES.map((status) => [status, new ProductCriteria().stockStatus().eq(status).stockOf(action.unit)]),
+    ) as Record<StockStatus, ProductCriteria>;
+    const priceCases = Object.fromEntries(
+      PRICE_BUCKETS.map((bucket, i) => [String(i), new ProductCriteria().price().between(bucket.min, bucket.max).stockOf(action.unit)]),
+    );
 
     // the facets side by side: each one a read of its own
     // prettier-ignore
@@ -49,16 +62,16 @@ export class ProductFacetsGetImpl extends ApiImpl<ProductFacetsGet> {
       d.productList.count(criteria),
       d.productList.distinctValues('categoryId', Criteria.without(criteria, 'categoryId'), every),
       d.productList.distinctValues('tags',       Criteria.without(criteria, 'tags'),       every),
-      Promise.all(STOCK_FILTERS.map((status) => d.productList.count(productListCriteria({ ...filters, stock: status }, tree)))),
-      Promise.all(PRICE_BUCKETS.map((bucket) => d.productList.count(productListCriteria({ ...filters, price: bucket }, tree)))),
+      d.productList.countEach(productListCriteria({ ...filters, stock: undefined }, tree), stockCases, 'stockStatus'),
+      d.productList.countEach(productListCriteria({ ...filters, price: undefined }, tree), priceCases),
     ]);
 
     const facets: ProductFacets = {
       total,
       categories: categories.values.map((v) => ({ id: Number(v.value), count: v.count })),
       tags: tags.values.map((v) => ({ tag: String(v.value), count: v.count })),
-      stock: STOCK_FILTERS.map((status, i) => ({ status, count: stock[i]! })),
-      prices: PRICE_BUCKETS.map((bucket, i) => ({ ...bucket, count: prices[i]! })),
+      stock: STOCK_FILTERS.map((status) => ({ status, count: status === 'alert' ? stock.low + stock.out_of_stock : stock[status] })),
+      prices: PRICE_BUCKETS.map((bucket, i) => ({ ...bucket, count: prices[String(i)] ?? 0 })),
     };
     return action.outcome({ facets });
   }

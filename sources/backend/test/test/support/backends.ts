@@ -122,10 +122,12 @@ function newSearch(): SearchBackend | undefined {
         await client.indices.delete({ index: esIndices(prefix), ignore_unavailable: true });
       });
       return {
+        engine: side.engine,
+        facts: side.facts,
         open: (repo) => side.open(repo),
         ready: async (repo) => {
           await clone();
-          await side.ready(repo);
+          return side.ready(repo);
         },
         changed: (repo, changes) => side.changed(repo, changes),
         rebuild: (repo) => side.rebuild(repo),

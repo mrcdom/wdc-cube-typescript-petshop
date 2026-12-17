@@ -8,6 +8,7 @@
 import type { TransactionService } from 'wdc-persistence-domain';
 import type { Locale } from './locale';
 import type { RepoContext } from './context';
+import type { SearchStatus } from './search_backend';
 import type { BreedRepository } from './breed/breed_repository';
 import type { CategoryRepository } from './category/category_repository';
 import type { CustomerRepository } from './customer/customer_repository';
@@ -136,6 +137,8 @@ export interface DemoControl {
   counts(): Promise<Record<CollectionName, number>>;
   /** Size of what was written beyond the seed. */
   storage(): Promise<{ changes: number; blobBytes: number }>;
+  /** Where the search side stands; `undefined` without one (everything over SQL). */
+  search(): SearchStatus | undefined;
 }
 
 /** A backend: what the neutral router needs. */

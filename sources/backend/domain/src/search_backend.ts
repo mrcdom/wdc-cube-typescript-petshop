@@ -69,20 +69,45 @@ export interface SearchReaders {
   readonly analytics?: PetshopAnalytics;
 }
 
+/** An index built from SQL (`SearchBackend.ready`, `rebuild`): its name, how many documents and how long it took. */
+export interface IndexBuilt {
+  readonly index: string;
+  readonly documents: number;
+  readonly ms: number;
+}
+
+/**
+ * Where a backend's search side stands (`DemoControl.search`): `building` — the readers answer over SQL, the writes
+ * wait to be indexed after the build; `ready` — the index answers; `failed` — the build failed, SQL answers.
+ */
+export interface SearchStatus {
+  readonly engine: string;
+  readonly facts: boolean;
+  readonly state: 'building' | 'ready' | 'failed';
+  /** The indexes the last build wrote (none when the index was already full). */
+  readonly indexes: readonly IndexBuilt[];
+  /** How long the last build took, the writes made meanwhile included (ms); 0 while building. */
+  readonly ms: number;
+}
+
 /** The search side a backend may have (`PersistenceBackendOptions.search`). */
 export interface SearchBackend {
+  /** Which engine answers (`orama`, `elasticsearch`), for the logs and the demo's state. */
+  readonly engine: string;
+  /** Whether the index holds the facts (the sales and the visits) and answers the analytics (`SearchReaders.analytics`). */
+  readonly facts: boolean;
   /** The readers over the index, in the context of the request's repo (its language). */
   open(repo: PetshopRepo): SearchReaders;
   /**
    * Prepares the index at the backend's start: creates it when missing and builds it from SQL (`repo`) when it is
-   * empty.
+   * empty. Answers the indexes it built (none when every one was full).
    */
-  ready(repo: PetshopRepo): Promise<void>;
+  ready(repo: PetshopRepo): Promise<readonly IndexBuilt[]>;
   /**
    * Brings the index in step with what a transaction wrote, after its commit: reads the documents touched from SQL
    * (`repo`) and writes them, seen by the next read. A failure is the caller's to log: the committed write stands.
    */
   changed(repo: PetshopRepo, changes: SearchChanges): Promise<void>;
-  /** Writes the whole index again from SQL (after the seed's load, a demo restore). */
-  rebuild(repo: PetshopRepo): Promise<void>;
+  /** Writes the whole index again from SQL (after the seed's load, a demo restore); answers each index built. */
+  rebuild(repo: PetshopRepo): Promise<readonly IndexBuilt[]>;
 }

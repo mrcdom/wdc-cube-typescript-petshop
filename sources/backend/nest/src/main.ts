@@ -9,8 +9,9 @@
  * - `PETSHOP_URL_SECRET` — the secret of what the server signs (file addresses, the sessions' address keys), at
  *   least 16 characters; without it, a random one per process (whatever was signed dies with a restart, and every
  *   replica would sign differently).
- * - `PETSHOP_ES_URL` — Elasticsearch 9 (e.g. `http://127.0.0.1:9200`): the product list reads its index, kept in step
- *   with the writes (created when missing, built when empty); unset, everything over SQL;
+ * - `PETSHOP_ES_URL` — Elasticsearch 9 (e.g. `http://127.0.0.1:9200`): the lists of products, customers and pets, their
+ *   panels, the dashboard and the reports read its indexes, kept in step with the writes (created when missing, built
+ *   when empty; docs/search.md); unset, everything over SQL;
  * - `PETSHOP_ES_INDEX_PREFIX` — before the indices' names (default `petshop-`).
  *
  * On startup the database is migrated and, if empty (or from another seed version), seeded. While the database does

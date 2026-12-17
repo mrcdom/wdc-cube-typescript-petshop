@@ -15,6 +15,7 @@ export class DemoStateGetImpl extends ApiImpl<DemoStateGet> {
   async execute(action: DemoStateGet, session: ServerSession): Promise<DemoStateGet.Outcome> {
     const { demo } = session.server.backend;
     const state = await demo.state();
+    const search = demo.search();
     return action.outcome({
       state: {
         anchor: state.anchor,
@@ -23,6 +24,7 @@ export class DemoStateGetImpl extends ApiImpl<DemoStateGet> {
         config: state.config,
         counts: await demo.counts(),
         journal: await demo.storage(),
+        ...(search && { search: { ...search, indexes: search.indexes.map((built) => ({ ...built })) } }),
       },
     });
   }

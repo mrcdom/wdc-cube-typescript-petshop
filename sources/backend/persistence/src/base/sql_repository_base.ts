@@ -229,6 +229,16 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return query.fetchCount((t, q, ctx) => q.where(condition(t, ctx)), { projection, ...this.options(day, extra) });
   }
 
+  /**
+   * The counts of `CountEachRepository.countEach` over SQL: one count of each case (`count`, the criteria and the
+   * case together), side by side.
+   */
+  protected static async countsOfCases<C, K extends string>(cases: { readonly [P in K]: C }, count: (which: C) => Promise<number>): Promise<Record<K, number>> {
+    const keys = Object.keys(cases) as K[];
+    const counts = await Promise.all(keys.map((key) => count(cases[key])));
+    return Object.fromEntries(keys.map((key, i) => [key, counts[i]!])) as Record<K, number>;
+  }
+
   /** Runs a write; how many rows it touched. */
   protected async execute(statement: Statement): Promise<number> {
     const rendered = statement.toSql();

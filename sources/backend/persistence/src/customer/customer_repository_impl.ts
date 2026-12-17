@@ -15,6 +15,7 @@ import {
 } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, type Counted } from 'wdc-persistence-domain';
 import {
+  and,
   CriterionTranslator,
   deleteFrom,
   exists,
@@ -135,6 +136,17 @@ export class CustomerRepositoryImpl extends SqlRepositoryBase<Customer, Customer
 
   fetchById(id: number, projection?: Customer | null): Promise<Customer | null> {
     return CustomerRepository.fetchById(this, id, projection);
+  }
+
+  /** One count of each case with the criteria (`CountEachRepository`; the group is the index's), on the criteria's day. */
+  countEach<K extends string>(criteria: CustomerCriteria, cases: { readonly [P in K]: CustomerCriteria }): Promise<Record<K, number>> {
+    // prettier-ignore
+    return SqlRepositoryBase.countsOfCases(cases, (which) => this.countWhere(
+      CustomerRepositoryImpl.QUERY,
+      (t, ctx) => and(CustomerRepositoryImpl.conditions(t, criteria, ctx), CustomerRepositoryImpl.conditions(t, which, ctx)),
+      criteria?.situationDay,
+      criteria?.projection,
+    ));
   }
 
   count(criteria: CustomerCriteria): Promise<number> {

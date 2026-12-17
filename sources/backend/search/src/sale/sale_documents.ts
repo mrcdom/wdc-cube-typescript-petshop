@@ -2,10 +2,11 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The `sales` index: every field of the document (no text is translated, so the writes and the reads share one
- * mapping). Only on Elasticsearch: the facts are for its aggregates, which Orama does not have.
+ * mapping). With the facts (Elasticsearch; Orama where the browser holds them): they are for the aggregates.
  *
- * - `at` is a keyword (`YYYY-MM-DDTHH:MM`): its ranges and its order are those of the text, as SQL's over the minute;
- *   `day` is the date the aggregates group by (`Group.day`, a `date_histogram`).
+ * - `at` is a keyword (`YYYY-MM-DDTHH:MM`): its order is the text's, as SQL's over the minute; its ranges are over
+ *   `minute` (`text_minute.ts`: the same answers, also on Orama, which compares no texts). `day` is the date the
+ *   aggregates group by (`Group.day`, a `date_histogram`).
  * - The sort keys are plain keywords (`sortKey`: the Portuguese collation as code points); the search texts are folded
  *   (`Words.fold`), looked for on their `fold` subfield (`containingFolded`).
  * - The items and the payments are nested lists: the aggregates over them read their elements.
@@ -76,6 +77,7 @@ export function saleDocuments(executor: EsExecutor): DocQuery<SaleDocument> {
     .addStr       ('status',         'status',         REQUIRED)
     .addI32       ('total',          'total',          REQUIRED)
     .addStr       ('at',             'at',             REQUIRED)
+    .addF64       ('minute',         'minute',         REQUIRED)
     .addDate      ('day',            'day',            { required: true, format: 'yyyy-MM-dd' })
     .addI32       ('itemCount',      'itemCount',      REQUIRED)
     .addStr       ('unitSort')

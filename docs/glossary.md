@@ -652,3 +652,25 @@ message catalogs `messages/<subject>/<locale>.ts`).
 | Old      | New      | Where                                                                 |
 | -------- | -------- | --------------------------------------------------------------------- |
 | `'raiz'` | `'root'` | id of the root node of report trees and of the breeds tree (contract) |
+
+## The search side's terms
+
+New English terms of the search side ([search.md](search.md)); no Portuguese name was ever in the code.
+
+| Term                    | Meaning                                                                                                           | Where                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| search side             | the index beside SQL, a read model of it, kept in step with the writes                                            | `SearchBackend` (domain), `petshop-backend-search`    |
+| read model              | data written from the source of truth (SQL) for reading only; never written by the screens                        | docs/search.md                                        |
+| document                | one indexed record (`ProductDocument`, `CustomerDocument`…), written from SQL                                     | `search/src/<subject>/<subject>_document.ts`          |
+| entry                   | a document as read in one language (`ProductEntry`, `PetEntry`)                                                   | `search/src/<subject>/<subject>_entries.ts`           |
+| indexer                 | reads SQL through the domain's repositories and writes the documents (`rebuild`, `reindex`)                       | `XxxIndexer`                                          |
+| search repository       | the domain's list reader over the index (`ProductSearchRepository`…), with the SQL repository's answers           | `XxxSearchRepository`                                 |
+| list reader             | what a list reads: `PetshopRepo.productList`, `customerList`, `petList` (the index or SQL)                        | domain `XxxListRepository`                            |
+| facts                   | the sales and the visits as documents, for the dashboard's and the reports' aggregates (Elasticsearch)            | `PetshopSearchOptions.facts`, `PetshopRepo.analytics` |
+| written keys            | the keys a request's writes touched, by what they report (`SearchKeys`), indexed after the commit                 | `WrittenKeys`, `SqlRepositoryBase.changed`            |
+| held changes            | the written keys kept while the index is built in the background, indexed at its end                              | `HeldChanges`                                         |
+| built in the background | the browser's build of the index after the start, the readers on SQL until it ends                                | `PersistenceBackendOptions.searchInBackground`        |
+| index version           | the hash of every index's mapping and settings in the Elasticsearch names (`petshop-products-<version>`)          | `indexVersion()`                                      |
+| count each              | the panels' count of each value of a filter under the others, in one call (`group`: one aggregate over the index) | `CountEachRepository.countEach`                       |
+| moment's minute         | the minutes since 1970 of a `YYYY-MM-DDTHH:MM` text, what the index's ranges over `at` and `start` compare        | `text_minute.ts`, the `minute` field                  |
+| oracle                  | the SQL path's answer, which the tests compare the index's with                                                   | `test/search`, `test/common`                          |

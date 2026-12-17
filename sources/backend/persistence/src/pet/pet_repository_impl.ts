@@ -6,6 +6,7 @@
 import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetListRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
+  and,
   CriterionTranslator,
   deleteFrom,
   exists,
@@ -110,6 +111,17 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
 
   count(criteria: PetCriteria): Promise<number> {
     return this.countWhere(PetRepositoryImpl.QUERY, (t, ctx) => PetRepositoryImpl.conditions(t, criteria, ctx), undefined, criteria?.projection);
+  }
+
+  /** One count of each case with the criteria (`CountEachRepository`; the group is the index's). */
+  countEach<K extends string>(criteria: PetCriteria, cases: { readonly [P in K]: PetCriteria }): Promise<Record<K, number>> {
+    // prettier-ignore
+    return SqlRepositoryBase.countsOfCases(cases, (which) => this.countWhere(
+      PetRepositoryImpl.QUERY,
+      (t, ctx) => and(PetRepositoryImpl.conditions(t, criteria, ctx), PetRepositoryImpl.conditions(t, which, ctx)),
+      undefined,
+      criteria?.projection,
+    ));
   }
 
   fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {

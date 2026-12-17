@@ -7,12 +7,17 @@ state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules 
 (`wdc-persistence-*`, via local link to `../wdc-cube-typescript/libs`): in the browser over PGlite (PostgreSQL in
 WebAssembly) and in a server over PostgreSQL. See [docs/plan-backends.md](docs/plan-backends.md).
 
+Beside SQL, an optional **search side** — a read model of SQL kept in step with the writes — answers the lists of
+products, customers and pets, their panels and search boxes and, on Elasticsearch, the dashboard and the reports:
+Elasticsearch 9 on the server, Orama in memory in the browser. See [docs/search.md](docs/search.md).
+
 ## Two distributions
 
 |               | Self-contained (`app-standalone`)                                                                                      | Client-server (`app-spa` + `backend-nest`)                           |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | API           | in the browser: a service worker (served) or the page (from disk)                                                      | NestJS 12 (Node)                                                     |
 | Data          | PGlite in IndexedDB (`wdc-persistence-sql` + `wdc-persistence-pglite`), the ready database copied at the first opening | PostgreSQL 19 (`wdc-persistence-sql` + `wdc-persistence-node`, `pg`) |
+| Search        | Orama in memory (`wdc-persistence-orama`): the lists and their panels; built in the background at each start           | Elasticsearch 9 (`--profile search`), or none (everything over SQL)  |
 | How to run it | `pnpm dev`; `pnpm package:standalone` (double-click `index.html`)                                                      | `docker compose up` (or local Nest + `pnpm dev:spa`)                 |
 
 Users (password **`petshop`**): `ana` (manager), `bruno` (front desk), `carla` (veterinarian), `davi` (bath and
@@ -40,6 +45,13 @@ build with another seed version replaces the browser database with its own ready
 of another version); _Settings → Demo API → Restore the data_ generates the seed again in the browser, with today as the
 anchor (a few seconds). PGlite is one PostgreSQL session: the host serves one request at a time
 (`transactions.exclusive`), so simultaneous requests never share a transaction.
+
+**The search index in the browser.** The lists of products, customers and pets, their panels and the search boxes
+read an Orama index in memory (`petshop-backend-search`), built from PGlite each time the API starts, **in the
+background**: the first screen does not wait; until it is built (≈2 s, the console logs each index's time) the same
+screens answer over SQL, with the same answers, and the writes made meanwhile are indexed at the end. The dashboard and
+the reports stay on SQL in the browser (the sales and the visits would take ≈210 MB more). `GET /api/_demo/state`
+tells which engine answers (`search.engine`, `search.state`).
 
 - **Served** (`pnpm dev`, `build/`): PGlite runs **inside the service worker**, one database for every tab of the site.
   PGlite's files (`pglite.wasm`, `pglite.data`, `initdb.wasm`) and the ready database go next to the page, under
@@ -109,6 +121,13 @@ server secret, see [Security notes](#security-notes); compose passes the host's,
 failure start turned off on the server (they are turned on in Settings → Demo).
 `pnpm --filter petshop-backend-nest seed` seeds the database again.
 
+**The search side in Docker.** `PETSHOP_ES_URL=http://search:9200 docker compose --profile search up -d --build` adds
+Elasticsearch 9.5.7 (`search`, volume `esdata`): the API creates its indexes when missing and builds them from
+PostgreSQL when empty (a few seconds), then keeps them in step with the writes. `PETSHOP_ES_URL` and
+`PETSHOP_ES_INDEX_PREFIX` (default `petshop-`) are the API's; unset, everything is answered over SQL. The indexes'
+names carry the version of their mappings: a release that changes one builds them all again under new names (drop the
+old ones by hand). See [docs/search.md](docs/search.md).
+
 **Framework libraries in Docker.** While `wdc-persistence-*` are not on npm, the packages request them via
 `link:../../../../wdc-cube-typescript/libs/...`, outside the build context. `pnpm docker:prepare`
 (`scripts/docker-prepare.mjs`) runs `pnpm pack` on each one into `vendor/<name>.tgz` (ignored by git; `WDC_LIBS`
@@ -139,12 +158,21 @@ The API suite (`sources/backend/test`) runs the same battery (`test/common`) ove
 SQL on PGlite as the browser runs it (one session, `wdc-persistence-pglite`; each test on a copy of the ready database
 the build ships), and the **Nest application** (in process, over HTTP) on PGlite — always; and SQL and Nest on a real
 PostgreSQL 19 when `PETSHOP_PG_URL` is set (each test works on a copy of a seeded template database, dropped at the
-end). The presentation tests also run their in-process API on a copy of the ready database:
+end). The presentation tests also run their in-process API on a copy of the ready database.
+
+With a search side the same battery runs again: **PGlite + Orama** always (and `test/search`: the index follows each
+kind of write, the build in the background), and with `PETSHOP_PG_URL` and `PETSHOP_ES_URL` **PostgreSQL +
+Elasticsearch** and **Nest + PostgreSQL + Elasticsearch** (each store with indexes of its own, deleted after the test;
+`test/search/analytics-over-index.test.ts` compares the dashboard, the reports and the export over the index with
+SQL's):
 
 ```bash
 docker run -d --rm --name petshop-pg -e POSTGRES_PASSWORD=petshop -p 55433:5432 postgres:19
-PETSHOP_PG_URL=postgres://postgres:petshop@127.0.0.1:55433/postgres pnpm test
-docker stop petshop-pg
+docker run -d --rm --name petshop-es -e discovery.type=single-node -e xpack.security.enabled=false \
+  -e ES_JAVA_OPTS="-Xms512m -Xmx512m" -p 59200:9200 docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+export PETSHOP_PG_URL=postgres://postgres:petshop@127.0.0.1:55433/postgres PETSHOP_ES_URL=http://127.0.0.1:59200
+pnpm test        # or one project at a time: npx vitest run --project 'petshop-backend-test (PostgreSQL + Elasticsearch)'
+docker stop petshop-pg petshop-es
 ```
 
 ## Security notes
@@ -196,14 +224,18 @@ sources/
                          with its static QUERY), seed loading, the ready database (buildPgliteImage); the backend
                          over a database: one PGlite session (wdc-persistence-pglite) or a Node pool (`./node`,
                          wdc-persistence-node)
+    search/              petshop-backend-search — the search side, a read model of SQL: the documents and their
+                         mappings, the indexers (SQL → documents) and the search repositories, one folder per
+                         subject; over Orama in memory (main entry) or Elasticsearch (`./node`). See docs/search.md
     worker/              petshop-backend-worker — the API of the self-contained distribution, in the browser: the
                          persistence backend over PGlite in IndexedDB, created from the ready database it builds
-                         (build-image.mjs → lib/image); the service worker, and the same API run in the page
-                         (`in-page-api`, opened from the disk)
+                         (build-image.mjs → lib/image), with the Orama search side built in the background; the
+                         service worker, and the same API run in the page (`in-page-api`, opened from the disk)
     nest/                petshop-backend-nest — NestJS application on SQL: one controller per subject (the same
                          actions and Resources), session and role guard, per-request context, exception filter,
                          transactions; Dockerfile
-    test/                petshop-backend-test — common HTTP suite (router over SQL on PGlite and PostgreSQL; Nest)
+    test/                petshop-backend-test — common HTTP suite (router over SQL on PGlite and PostgreSQL; Nest;
+                         with Orama and Elasticsearch), the search side's own tests (test/search)
   frontend/
     presentation/        petshop-frontend-presentation — places, keys, presenters, scopes, domain (.ts only, no view)
     presentation-test/   petshop-frontend-presentation-test — presentation tests, no DOM (Vitest + wdc-cube-test)
@@ -215,7 +247,7 @@ sources/
                          Dockerfile and nginx.conf of the `web` image
 scripts/                 docker-prepare.mjs / docker-overrides.mjs (framework libraries in the Docker build);
                          package-standalone.mjs (the self-contained folder that opens from the disk)
-compose.yaml             db (postgres:19) + api (Nest) + web (nginx)
+compose.yaml             db (postgres:19) + api (Nest) + web (nginx); `--profile search`: Elasticsearch 9
 ```
 
 - The **presentation** compiles with `tsc -b` to `lib/` (wdc-cube legacy decorators); the renderer and the tests read

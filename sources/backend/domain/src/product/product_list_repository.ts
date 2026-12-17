@@ -2,6 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
 import type { Counted, DistinctValues, DistinctValuesOptions, DistinctValuesRepository } from 'wdc-persistence-domain';
+import type { CountEachRepository } from '../count_each';
 import type { Product } from './product';
 import type { ProductCriteria } from './product_criteria';
 
@@ -25,9 +26,10 @@ export type ProductDistinctField = (typeof PRODUCT_DISTINCT_FIELDS)[number];
  *
  * The domains of the list's panel and search box (`distinctValues`): the values of a {@link PRODUCT_DISTINCT_FIELDS}
  * field with their counts — a product counted once per value it holds (a tag of its list) — in the order and by the
- * rules of `DistinctValuesRule`, every backend the same; another field is refused (`InvalidRequestException`).
+ * rules of `DistinctValuesRule`, every backend the same; another field is refused (`InvalidRequestException`). The
+ * panel's counts of each stock status and price bucket: `countEach`.
  */
-export interface ProductListRepository extends DistinctValuesRepository<ProductCriteria> {
+export interface ProductListRepository extends DistinctValuesRepository<ProductCriteria>, CountEachRepository<ProductCriteria> {
   count(criteria: ProductCriteria): Promise<number>;
   fetch(criteria: ProductCriteria, offset?: number, limit?: number): Promise<Product[]>;
   /** The slice and the total of the criteria in one read. */

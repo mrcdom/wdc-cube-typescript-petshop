@@ -20,8 +20,8 @@ export class WrittenKeys {
 
   constructor(
     readonly transactions: TransactionService,
-    /** Writes the keys to the index (after the commit, outside the transaction). */
-    readonly flush: (changes: SearchChanges) => Promise<void>,
+    /** Writes the keys to the index (after the commit, outside the transaction); a map is the changes by collection. */
+    readonly flush: (changes: SearchChanges & ReadonlyMap<SearchedCollection, ReadonlySet<number | string>>) => Promise<void>,
   ) {}
 
   /** Keys a write touched; flushed after the commit of the current transaction (right away without one). */
@@ -37,6 +37,6 @@ export class WrittenKeys {
     const changes = this.#pending;
     this.#pending = new Map();
     // each collection's set holds the keys of its type (`add`)
-    await this.flush(changes as SearchChanges);
+    await this.flush(changes as SearchChanges & typeof changes);
   }
 }

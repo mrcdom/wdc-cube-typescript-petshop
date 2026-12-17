@@ -53,5 +53,5 @@ export function elasticSearch(options: ElasticSearchOptions): PetshopSearchBacke
   const prefix = options.indexPrefix ?? 'petshop-';
   const version = indexVersion();
   // the facts too: Elasticsearch answers the analytics' aggregates
-  return new PetshopSearchBackend(elasticExecutor(client, { resolveIndex: (key) => `${prefix}${key}-${version}` }), { facts: true });
+  return new PetshopSearchBackend(elasticExecutor(client, { resolveIndex: (key) => `${prefix}${key}-${version}` }), { engine: 'elasticsearch', facts: true });
 }

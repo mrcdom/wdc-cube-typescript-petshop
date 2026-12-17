@@ -9,7 +9,8 @@
  * - each situation's (on today, as the list reads it);
  * - each unit's, every unit (in the order of their names).
  *
- * One count each: a few values, which every engine answers.
+ * The counts of each value under the other filters (`countEach`: one aggregate over the index, one count each over
+ * SQL).
  */
 import { CUSTOMER_SITUATIONS, CustomerFacetsGet, type CustomerFacets, type CustomerSituation } from 'petshop-shared-api';
 import { CustomerCriteria, fetchAll, UnitCriteria } from 'petshop-backend-domain';
@@ -49,18 +50,19 @@ export class CustomerFacetsGetImpl extends ApiImpl<CustomerFacetsGet> {
       .withProjection({ id: PV.i64, name: PV.str })))
       .sort((a, b) => compareValues(a.name, b.name) || a.id! - b.id!);
 
-    // the facets side by side: each one a count of its own
-    const count = (f: CustomerListFilters) => repo.customerList.count(criteria(f));
+    // the facets side by side: the total, then each value of a filter alone under the others (on the same day)
+    const situationCases = Object.fromEntries(CUSTOMER_SITUATIONS.map((situation) => [situation, new CustomerCriteria().on(day).situation().eq(situation)]));
+    const unitCases = Object.fromEntries(units.map((unit) => [String(unit.id), new CustomerCriteria().on(day).unitId().eq(unit.id!)]));
     const [total, situations, perUnit] = await Promise.all([
-      count(filters),
-      Promise.all(CUSTOMER_SITUATIONS.map((situation) => count({ ...filters, situation }))),
-      Promise.all(units.map((unit) => count({ ...filters, unit: unit.id! }))),
+      repo.customerList.count(criteria(filters)),
+      repo.customerList.countEach(criteria({ ...filters, situation: undefined }), situationCases),
+      repo.customerList.countEach(criteria({ ...filters, unit: undefined }), unitCases, 'unitId'),
     ]);
 
     const facets: CustomerFacets = {
       total,
-      situations: CUSTOMER_SITUATIONS.map((situation, i) => ({ situation, count: situations[i]! })),
-      units: units.map((unit, i) => ({ id: unit.id!, name: unit.name ?? '', count: perUnit[i]! })),
+      situations: CUSTOMER_SITUATIONS.map((situation) => ({ situation, count: situations[situation] ?? 0 })),
+      units: units.map((unit) => ({ id: unit.id!, name: unit.name ?? '', count: perUnit[String(unit.id)] ?? 0 })),
     };
     return action.outcome({ facets });
   }

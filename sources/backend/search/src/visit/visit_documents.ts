@@ -1,9 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The `visits` index: every field of the document. Only on Elasticsearch, as the sales: the facts are for its
- * aggregates. `start` is a keyword (`YYYY-MM-DDTHH:MM`: its ranges are the text's, as SQL's over the minute); `day` is
- * the date the aggregates group by. The service lines are a nested list.
+ * The `visits` index: every field of the document. With the facts, as the sales: they are for the aggregates. `start`
+ * is a keyword (`YYYY-MM-DDTHH:MM`), its ranges over `minute` (`text_minute.ts`: the text's answers, as SQL's over the
+ * minute); `day` is the date the aggregates group by. The service lines are a nested list.
  */
 import { DocElementBuilder, DocMappingBuilder, type DocElement, type DocQuery, type EsExecutor } from 'wdc-persistence-elastic';
 import type { VisitDocument } from './visit_document';
@@ -46,6 +46,7 @@ export function visitDocuments(executor: EsExecutor): DocQuery<VisitDocument> {
     .addStr       ('petSize')
     .addI64       ('professionalId')
     .addStr       ('start',          'start',  REQUIRED)
+    .addF64       ('minute',         'minute', REQUIRED)
     .addStr       ('end')
     .addDate      ('day',            'day',    { required: true, format: 'yyyy-MM-dd' })
     .addStr       ('status',         'status', REQUIRED)

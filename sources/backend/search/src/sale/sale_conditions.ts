@@ -4,6 +4,7 @@
 import type { SaleCriteria } from 'petshop-backend-domain';
 import { TextCriterion, Words } from 'wdc-persistence-domain';
 import { EsCriterionTranslator as T, type DocQuery, type EsQuery } from 'wdc-persistence-elastic';
+import { minuteOfCriterion } from '../text_minute';
 import type { SaleDocument } from './sale_document';
 
 /**
@@ -25,7 +26,8 @@ export class SaleConditions {
       T.translate(f('sellerId'), criteria.sellerId()),
       T.translate(f('customerId'), criteria.customerId()),
       T.translate(f('status'), criteria.status()),
-      T.translate(f('at'), criteria.at()),
+      // the moment's ranges over its minutes: the text's answers (text_minute.ts)
+      T.translate(f('minute'), criteria.at(), minuteOfCriterion),
       T.translate(f('productIds'), criteria.productId()),
       T.translate(f('methods'), criteria.paymentMethod()),
       this.search(criteria.search()),

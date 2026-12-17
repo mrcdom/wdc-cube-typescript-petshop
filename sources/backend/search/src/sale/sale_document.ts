@@ -26,6 +26,8 @@ export interface SaleDocument {
   total?: number;
   /** `YYYY-MM-DDTHH:MM`. */
   at?: string;
+  /** The minutes of `at` (`minuteOf`): what its ranges compare. */
+  minute?: number;
   /** The day of `at` (`YYYY-MM-DD`): the date the aggregates group by. */
   day?: string;
   itemCount?: number;

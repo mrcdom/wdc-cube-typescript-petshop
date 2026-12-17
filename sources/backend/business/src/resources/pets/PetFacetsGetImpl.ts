@@ -9,7 +9,8 @@
  * - each species' (every species, in the order of their names in the request's language);
  * - each size's (in the order of `SIZES`).
  *
- * One count each: a few values, which every engine answers.
+ * The counts of each value under the other filters (`countEach`: one aggregate over the index, one count each over
+ * SQL).
  */
 import { PetFacetsGet, SIZES, type AnimalSize, type PetFacets } from 'petshop-shared-api';
 import { fetchAll, PetCriteria, SpeciesCriteria } from 'petshop-backend-domain';
@@ -48,18 +49,19 @@ export class PetFacetsGetImpl extends ApiImpl<PetFacetsGet> {
       .withProjection({ id: PV.str, name: PV.str })))
       .sort((a, b) => compareValues(a.name, b.name) || compareValues(a.id, b.id));
 
-    // the facets side by side: each one a count of its own
-    const count = (f: PetListFilters) => repo.petList.count(criteria(f));
+    // the facets side by side: the total, then each value of a filter alone under the others
+    const speciesCases = Object.fromEntries(species.map((s) => [s.id!, new PetCriteria().speciesId().eq(s.id!)]));
+    const sizeCases = Object.fromEntries(SIZES.map((size) => [size, new PetCriteria().size().eq(size)]));
     const [total, perSpecies, perSize] = await Promise.all([
-      count(filters),
-      Promise.all(species.map((s) => count({ ...filters, species: s.id! }))),
-      Promise.all(SIZES.map((size) => count({ ...filters, size }))),
+      repo.petList.count(criteria(filters)),
+      repo.petList.countEach(criteria({ ...filters, species: undefined }), speciesCases, 'speciesId'),
+      repo.petList.countEach(criteria({ ...filters, size: undefined }), sizeCases, 'size'),
     ]);
 
     const facets: PetFacets = {
       total,
-      species: species.map((s, i) => ({ id: s.id!, count: perSpecies[i]! })),
-      sizes: SIZES.map((size, i) => ({ size, count: perSize[i]! })),
+      species: species.map((s) => ({ id: s.id!, count: perSpecies[s.id!] ?? 0 })),
+      sizes: SIZES.map((size) => ({ size, count: perSize[size] ?? 0 })),
     };
     return action.outcome({ facets });
   }

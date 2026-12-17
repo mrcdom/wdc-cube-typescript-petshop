@@ -14,6 +14,12 @@
  * repositories report the keys they touch (`WrittenKeys`, one per request), indexed after the commit. The index is
  * prepared at the start (created when missing, built when empty) and built again after a seed's load and a demo
  * restore.
+ *
+ * In the browser the index is built **in the background** (`searchInBackground`): the start does not wait for it, so the
+ * first screen does not either. Until it is built, the repos read SQL (the same answers) and the writes' keys are held
+ * (`HeldChanges`), indexed once the build is done; then the repos opened from that moment read the index. The build's
+ * statements take turns with the requests, one at a time (`SqlDatabase.serve`), so a request waits for one statement,
+ * not for the build. A restore builds it again the same way. `demo.search()` says where it stands.
  */
 import {
   DEFAULT_CONFIG,
@@ -21,6 +27,7 @@ import {
   type RepoContext,
   type DemoConfig,
   type DemoState,
+  type IndexBuilt,
   type FileStore,
   type PetshopBackend,
   type CustomerListRepository,
@@ -29,6 +36,8 @@ import {
   type PetshopRepo,
   type ProductListRepository,
   type SearchBackend,
+  type SearchChanges,
+  type SearchStatus,
   type StoredBlob,
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
@@ -60,6 +69,7 @@ import { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_rep
 import type { SqlDatabase } from './database/sql_database';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
+import { HeldChanges } from './base/held_changes';
 import { WrittenKeys } from './base/written_keys';
 import { SqlAnalytics } from './analytics/sql_analytics';
 
@@ -76,6 +86,13 @@ export interface PersistenceBackendOptions {
    * pets, kept in step with the writes. Absent: everything over SQL.
    */
   search?: SearchBackend;
+  /**
+   * Whether the search side is built after the start, in the background (the browser): see the file's comment.
+   * Default: the start waits for it (the server, the tests).
+   */
+  searchInBackground?: boolean;
+  /** Called at the end of each build of the search side (ready or failed): the browser host logs its times. */
+  onSearchBuilt?: (status: SearchStatus) => void;
 }
 
 const localToday = () => {
@@ -92,6 +109,14 @@ export class PersistenceBackend implements PetshopBackend {
   readonly #options: PersistenceBackendOptions;
   readonly #search: SearchBackend | undefined;
   #state: Promise<DemoState> | undefined;
+  /** Where the search side stands (with one). */
+  #searchStatus: SearchStatus | undefined;
+  /** The background build running, if any. */
+  #building: Promise<SearchStatus> | undefined;
+  /** The keys written during a background build. */
+  readonly #held = new HeldChanges();
+  /** A restore during a background build: build again from the start. */
+  #restart = false;
 
   constructor(options: PersistenceBackendOptions) {
     this.#options = options;
@@ -128,14 +153,31 @@ export class PersistenceBackend implements PetshopBackend {
 
   open(context: RepoContext): PetshopRepo {
     const search = this.#search;
-    const written = search && new WrittenKeys(this.transactions, (changes) => search.changed(repo, changes));
-    const repo = this.#open(context, written);
+    const written =
+      search &&
+      new WrittenKeys(this.transactions, async (changes) => {
+        // during a background build, held for the end of it
+        if (this.#searchStatus?.state === 'building' && this.#options.searchInBackground) this.#held.add(changes);
+        else await search.changed(repo, changes);
+      });
+    const repo = this.#open(context, written, this.executor);
     return repo;
   }
 
-  /** The repo of a context, its writes reported to `written` (shared by the languages of one request). */
-  #open(context: RepoContext, written: WrittenKeys | undefined): PetshopRepo {
-    const executor = this.executor;
+  /** Waits for the search side's background build (right away when built, or without one). */
+  async searchBuilt(): Promise<SearchStatus | undefined> {
+    await this.#ready();
+    while (this.#building) {
+      const building = this.#building;
+      await building;
+      // a restore may have started another one meanwhile
+      if (this.#building === building) break;
+    }
+    return this.#searchStatus;
+  }
+
+  /** The repo of a context over `executor`, its writes reported to `written` (shared by the languages of one request). */
+  #open(context: RepoContext, written: WrittenKeys | undefined, executor: SqlExecutor): PetshopRepo {
     const products = new ProductRepositoryImpl(executor, context, written);
     const customers = new CustomerRepositoryImpl(executor, context, written);
     const pets = new PetRepositoryImpl(executor, context, written);
@@ -181,9 +223,11 @@ export class PersistenceBackend implements PetshopBackend {
         // set right after the repo is built
         return analytics!;
       },
-      withLocale: (other) => this.#open({ ...context, locale: other }, written),
+      withLocale: (other) => this.#open({ ...context, locale: other }, written, executor),
     };
-    const readers = this.#search?.open(repo);
+    // built in the background: SQL answers until the index is ready
+    const searching = this.#search && (!this.#options.searchInBackground || this.#searchStatus?.state === 'ready');
+    const readers = searching ? this.#search!.open(repo) : undefined;
     if (readers) ({ productList, customerList, petList } = readers);
     // the facts' aggregates: the index when the search side holds them (Elasticsearch), SQL otherwise
     analytics = readers?.analytics ?? new SqlAnalytics(repo);
@@ -218,7 +262,11 @@ export class PersistenceBackend implements PetshopBackend {
       const { config } = await this.#ready();
       const state = await this.transactions.required(() => this.#seed(this.#today(), config));
       this.#state = Promise.resolve(state);
-      await this.#search?.rebuild(this.#system());
+      if (this.#search) {
+        if (!this.#options.searchInBackground) this.#searched(await this.#search.rebuild(this.#system()), 0);
+        else if (this.#searchStatus?.state === 'building') this.#restart = true;
+        else this.#buildInBackground(true);
+      }
       return state;
     },
     counts: async (): Promise<Record<CollectionName, number>> => {
@@ -236,20 +284,93 @@ export class PersistenceBackend implements PetshopBackend {
       );
       return { changes: Number(rows[0]?.['changes'] ?? 0), blobBytes: Number(rows[0]?.['bytes'] ?? 0) };
     },
+    search: (): SearchStatus | undefined => this.#searchStatus,
   };
 
   // :: Startup and loading
 
-  /** Boots the database, then prepares the search side: built again when the seed was loaded now. */
+  /**
+   * Boots the database, then prepares the search side: built again when the seed was loaded now; in the background
+   * (`searchInBackground`), not waited for.
+   */
   async #start(): Promise<DemoState> {
     const { state, seeded } = await this.#boot();
-    if (this.#search) await (seeded ? this.#search.rebuild(this.#system()) : this.#search.ready(this.#system()));
+    const search = this.#search;
+    if (search && this.#options.searchInBackground) {
+      this.#buildInBackground(seeded);
+    } else if (search) {
+      this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'building', indexes: [], ms: 0 };
+      const started = performance.now();
+      const indexes = await (seeded ? search.rebuild(this.#system()) : search.ready(this.#system()));
+      this.#searched(indexes, started);
+    }
     return state;
+  }
+
+  /** The search side is ready, its last build `indexes` (begun at `started`, or 0: not timed). */
+  #searched(indexes: readonly IndexBuilt[], started: number): void {
+    const search = this.#search!;
+    const ms = started > 0 ? Math.round(performance.now() - started) : indexes.reduce((sum, built) => sum + built.ms, 0);
+    this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'ready', indexes, ms };
+    this.#options.onSearchBuilt?.(this.#searchStatus);
+  }
+
+  /**
+   * Builds the search side in the background (`full`: every index, else the empty ones), then indexes the writes held
+   * meanwhile; the repos read it from then on. Started again from the beginning by a restore during it.
+   */
+  #buildInBackground(full: boolean): void {
+    const search = this.#search!;
+    const repo = this.#background();
+    this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'building', indexes: [], ms: 0 };
+    const run = async (): Promise<SearchStatus> => {
+      const started = performance.now();
+      try {
+        let indexes = await (full ? search.rebuild(repo) : search.ready(repo));
+        for (;;) {
+          if (this.#restart) {
+            this.#restart = false;
+            // the restore's data replaces what was held
+            this.#held.take();
+            indexes = await search.rebuild(repo);
+          } else if (this.#held.size > 0) {
+            await search.changed(repo, this.#held.take() as SearchChanges);
+          } else {
+            break;
+          }
+        }
+        // nothing awaited since the last check: no write is left held
+        this.#searched(indexes, started);
+      } catch (caught) {
+        console.error('[pet shop] the search index was not built; the lists answer over SQL.', caught);
+        this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'failed', indexes: [], ms: Math.round(performance.now() - started) };
+        this.#options.onSearchBuilt?.(this.#searchStatus);
+      }
+      return this.#searchStatus!;
+    };
+    const building: Promise<SearchStatus> = run().finally(() => {
+      if (this.#building === building) this.#building = undefined;
+    });
+    this.#building = building;
   }
 
   /** The repo of the backend's own work (the index's builds): no user, the default language. */
   #system(): PetshopRepo {
-    return this.open({ locale: 'en-US', today: () => this.#today(), now: () => `${this.#today()}T00:00`, user: null });
+    return this.open(this.#systemContext());
+  }
+
+  /**
+   * The repo of a background build: each statement takes its turn with the requests (`SqlDatabase.serve`: on one
+   * PGlite session, outside any request's transaction), and its reads report nothing.
+   */
+  #background(): PetshopRepo {
+    const database = this.#database;
+    const executor = DataGuard.wrap({ query: (sql, params) => database.serve(() => database.executor.query(sql, params)) });
+    return this.#open(this.#systemContext(), undefined, executor);
+  }
+
+  #systemContext(): RepoContext {
+    return { locale: 'en-US', today: () => this.#today(), now: () => `${this.#today()}T00:00`, user: null };
   }
 
   /** Migrates and, if needed, loads the seed (in one transaction, under the schema lock); whether it loaded it now. */

@@ -391,15 +391,104 @@ visit done and cancelled) the analytics follow.
   up to 65 536 keys (`index.max_terms_count`): past that many sales or visits it needs another way (a rebuild
   generation, or an index swapped by alias).
 
+## Phase 5 in detail: the self-contained build, and the documentation
+
+The framework now answers aggregates on Orama (wdc-cube-typescript #104), so the browser can run the whole search
+side: Orama beside PGlite, in the service worker and in the page (the disk build).
+
+- **The browser host** (`backend/worker`) creates the API with `oramaSearch(...)`. The indexes are built in memory
+  from PGlite after the database opens (`ready`), **in the background**: until they are ready, the readers answer over
+  SQL (the same answers), so the first screen does not wait for them; the host logs the time each index took.
+- **The facts on Orama** (`sales`, `visits`) only if the browser's budget allows: measure the heap and the build time
+  in Chrome with and without them (the framework measured about 60 MB for 20 000 lean sales in Node). If the facts fit
+  (a total heap of the search side well under 150 MB and a background build of a few seconds), `PetshopRepo.analytics`
+  reads Orama in the browser too; otherwise the browser's analytics stay on SQL — decided by the numbers, recorded.
+- **Orama's slow spots** measured in the earlier phases (the product facets with no filter, ~185 ms; the pet facets,
+  ~46 ms): the facets that count one value at a time move to one `aggregate` (terms) where the engine is Orama — or
+  everywhere, if the answers stay the same — and are measured again.
+- **The writes in the browser** keep the indexes in step as on the server (after the commit, in memory); the demo's
+  restore rebuilds them.
+- **Documentation:** `docs/search.md` — the search side of the pet shop: the read model and why, the documents, the
+  sync, the engines and modes (server: Elasticsearch or none; browser: Orama), what each screen reads, the limits
+  (Orama's memory, the index versions, the rebuild), the measurements of every phase; the README's architecture and
+  run sections (the compose's `search` profile, `PETSHOP_ES_URL`, the test projects); the glossary's new terms.
+
+**Tests and proof:** the presentation tests and the backend suite unchanged and green; the self-contained builds (served
+and disk) in a real browser: the lists, facets, suggestions, dashboard and reports answer from Orama (a log or a probe
+shows which engine answered), the counts equal the SQL path's, writes followed by the lists, the memory and timing
+numbers.
+
+### Phase 5 as built: what changed from the above
+
+- **The browser host** (`browser-host.ts`) creates the API with `oramaSearch()` and `searchInBackground`. The
+  persistence backend starts without waiting for the index. Until the build ends, `#open` gives the repos the SQL
+  readers, and the after-commit flushes put their keys in `HeldChanges`. The build reads PGlite through a repo whose
+  statements each take their own turn (`SqlDatabase.serve`), so a request waits at most one statement. A statement
+  outside a turn would have joined the request's transaction, and a build awaited inside the request's after-commit
+  would have deadlocked the single session. At the end the held keys are indexed. Then, with nothing awaited between
+  the last check and the switch, the repos opened from then on read the index. A restore during the build starts it
+  again from the beginning; a restore after it builds again in the background. Without `searchInBackground` (Nest,
+  the tests) the start waits, as before. The host logs each build (`onSearchBuilt`); `demo.search()` and
+  `GET /_demo/state` (`search: { engine, facts, state, indexes, ms }`) are the probe of which engine answers.
+  `SearchBackend` gained `engine` and `facts`, and `ready`/`rebuild` answer each index built (`IndexBuilt`: name,
+  documents, ms). Tested by `test/search/index-built-in-background.test.ts` (PGlite + Orama). It holds the build
+  back, compares eight requests with the API over SQL while building, after the build and after a restore, and checks
+  a product renamed during the build.
+- **The facts on Orama: no**, by the numbers. In Chrome (the service worker's heap after a collection, by CDP), with no
+  search side 9 MB; with the three lists' indexes 107 MB, built in 1.7 s; with the facts too 316 MB, built in 5.8 s
+  (sales 2.25 s, visits 1.6 s). The facts alone take about 210 MB, past the budget, so `BROWSER_FACTS = false`, and
+  the browser's analytics stay on PGlite. In Node the same build took 195 MB and 1.5 s for the lists and 600 MB and
+  6 s with the facts. With `oramaSearch({ facts: true })`, the analytics' oracle test
+  (`analytics-over-index.test.ts`: the dashboard, twelve reports in seven scopes, eleven exports, and again after the
+  writes) passed on PGlite + Orama.
+  - **For that, the moments' ranges moved to numbers:** Orama refuses a range over a keyword (`at`, `start`). The
+    sales and the visits gained `minute`, the minutes since 1970 of the text (`text_minute.ts`). The criteria's values
+    are converted (`EsCriterionTranslator.translate`'s converter); a day alone becomes the half minute before its
+    first, so every operator answers as SQL's comparison of the texts. The index version changed: Elasticsearch builds
+    its five indexes again.
+- **The panels' per-value counts** go through `CountEachRepository.countEach(criteria, cases, group?)`, on the three
+  list readers. Each case is the value's condition alone; each count is that of the criteria and the case together.
+  SQL makes one count per case, the statements of before. The index makes one `terms` aggregate grouped by the field
+  `group` names, the criteria's conditions read once. Measured, not everything gained:
+  - **filtered counts** (`Measure.filtered`, one per case) were slower on Orama: the framework matches each condition
+    by a search that reads every document it matches (the six species: 52 ms, against 0.2 ms of counts);
+  - **ranges** (the price buckets) answered no faster grouped: Orama 37 / 37 ms, Elasticsearch 2.9 ms counted / 9.2 ms
+    grouped, under a search;
+  - **a unit's stock statuses** (the nested levels' elements) were no faster either: 29 / 31 ms on Orama, 1.9 / 1.6 ms
+    on Elasticsearch;
+  - **a document's field** (`terms`) gained: the species 21 → 5.6 ms on Orama (2.2 → 1.2 ms on Elasticsearch), the
+    units 7.7 → 2.7 ms.
+
+  So the pets' species and sizes, the customers' units and the products' statuses of every unit (the totals'
+  `status`) are grouped; the price buckets, a unit's statuses and the situations stay counts. `alert` is `low` +
+  `out_of_stock` (the criterion is `status <> 'ok'`), one count fewer. The panels on Orama in Node (median of 9,
+  before → after): `/products/facets` 10 → 11 ms, `?unit=1` 21 → 17 ms, `?q=racao` 275 → 165–190 ms; `/pets/facets`
+  1 → 3 ms, `?q=silva` 67 → 17 ms; `/customers/facets` 11 → 6 ms, `?q=silva` 37 → 18 ms. On Elasticsearch, 5 to 8
+  ms each. The earlier "185 ms without a filter" was no longer there before this change (10 ms): the framework's Orama
+  had become faster. What stays slow is the text search, read once per count that is left.
+
+- **In Chrome, the two self-contained builds** (served by `python -m http.server` on `build/`, and `build-disk/index.html`
+  opened from the disk) as ana. The product list was searched (`beef`: 314), ordered by the unit's stock and filtered
+  by a status (below the minimum: 17, as its facet said), with the facets and the suggestions. Also the customers
+  (`silva`: 79) and the pets (`labrador`: 22) with their panels, the dashboard and the reports. A product was renamed,
+  then found by the list: 211 ms for the first list after the write (Orama's stale index rebuilt), 33 ms the next.
+  Twelve requests answered while the index was building (SQL, after a restore) and after it (Orama). The answers were
+  the same, byte for byte, in both builds. The disk build: 126 MB of heap after a collection, the indexes in 2.5 s.
+- **Documentation:** `docs/search.md` (the read model, the layers, the documents, the sync and the background build,
+  the engines and modes, the panels, the limits, the measurements of every phase); the README (the search side in
+  both distributions, the compose's `search` profile, `PETSHOP_ES_URL`, the test projects); the glossary's terms.
+- **Open:** the first read after a write on Orama rebuilds that index from its documents (a framework choice: Orama
+  3.1 loses documents when removals and insertions alternate). The text search on Orama is still the panels' cost
+  (165–190 ms for the products' panel with a search). On a loaded machine, some tests over Elasticsearch went past
+  the 60 s limit: two in one full run of PostgreSQL + Elasticsearch, one in a run of Nest + PostgreSQL +
+  Elasticsearch. Each passed when run again, so their time failed, not their answers.
+
 ## Limits and open points
 
-- **Orama has no aggregates** (`aggregate` is refused by name). In the browser, phase 4 answers over SQL (PGlite):
-  the Orama side holds no facts, so `PetshopRepo.analytics` is `SqlAnalytics` there. Aggregates in the framework's
-  Orama executor (computing the groups in memory, as it already counts `distinctValues`) would be a framework change of
-  its own.
-- **Orama's memory:** about 7 MB per thousand short documents, 5 000 per index by default. Products (5 000), customers
-  (2 400) and pets (3 600) fit with lean documents; the 20 000 sales do not, so the sales stay on SQL in the browser.
-  To measure in phase 5.
+- **Orama's aggregates** (wdc-cube-typescript #104) answer the analytics as Elasticsearch does, but the browser holds no
+  facts: the memory (phase 5 as built), so `PetshopRepo.analytics` is `SqlAnalytics` there.
+- **Orama's memory:** measured in Chrome in phase 5, about 100 MB for the three lists' indexes and 210 MB more for the
+  facts.
 - **Patterns:** Orama refuses `like`/`containing` without a folded subfield; the mappings declare `fold` or `sort`
   subfields where the screens use folded patterns.
 - **Elasticsearch in the tests:** the suites that need it run only with `PETSHOP_ES_URL` (as the framework's), so the
@@ -410,4 +499,5 @@ visit done and cancelled) the analytics follow.
 1. The configuration is `search: 'none' | 'elastic' | 'orama'`; the Nest server uses `elastic` when `PETSHOP_ES_URL`
    is set, `none` otherwise; the self-contained build uses `orama`.
 2. Phases 2 and 3 change the frontend (a facet panel, autocompletes): new actions and screens, in the three languages.
-3. In the browser the analytics answer over SQL (PGlite): the facts are only on Elasticsearch (phase 4).
+3. In the browser the analytics answer over SQL (PGlite): the facts are only on Elasticsearch (phase 4), and phase 5's
+   measurement kept them out of the browser (316 MB with them, 107 MB without).

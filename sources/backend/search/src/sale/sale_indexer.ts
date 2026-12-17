@@ -22,6 +22,7 @@ import { ProjectionValues, RowCap, Words } from 'wdc-persistence-domain';
 import type { DocQuery } from 'wdc-persistence-elastic';
 import type { SaleDocument } from './sale_document';
 import { LINE_SPAN } from './sale_documents';
+import { minuteOf } from '../text_minute';
 import type { SaleItemFact } from './sale_item_fact';
 
 const PV = ProjectionValues.INSTANCE;
@@ -206,6 +207,7 @@ export class SaleIndexer {
       status: s.status ?? 'draft',
       total: s.total ?? 0,
       at,
+      minute: minuteOf(at),
       day: at.slice(0, 10),
       itemCount: s.itemCount ?? 0,
       unitSort: sortOf(s.unit?.name),

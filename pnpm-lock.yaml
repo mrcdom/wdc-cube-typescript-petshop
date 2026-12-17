@@ -226,9 +226,15 @@ importers:
       petshop-backend-business:
         specifier: workspace:*
         version: link:../business
+      petshop-backend-domain:
+        specifier: workspace:*
+        version: link:../domain
       petshop-backend-persistence:
         specifier: workspace:*
         version: link:../persistence
+      petshop-backend-search:
+        specifier: workspace:*
+        version: link:../search
       petshop-backend-seed:
         specifier: workspace:*
         version: link:../seed

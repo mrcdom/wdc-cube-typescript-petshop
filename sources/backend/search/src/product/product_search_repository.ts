@@ -22,8 +22,10 @@ import {
   type ProductDistinctField,
   type ProductListRepository,
   type ProductOrderField,
+  type CountGroup,
 } from 'petshop-backend-domain';
 import { InvalidRequestException, RowCap, TextCriterion, Words, type Counted, type DistinctValues, type DistinctValuesOptions } from 'wdc-persistence-domain';
+import { countEachOver } from '../count_each';
 import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import { PRODUCTS_MAX_RESULT_WINDOW } from './product_documents';
 import type { ProductEntry } from './product_entry';
@@ -34,6 +36,16 @@ export class ProductSearchRepository implements ProductListRepository {
 
   count(criteria: ProductCriteria): Promise<number> {
     return this.entries.fetchCount(this.#where(criteria));
+  }
+
+  /**
+   * The count of each case with the criteria (`countEachOver`): by `stockStatus`, of every unit, one aggregate over the
+   * totals' status; of a unit, one count per case (its status is an element of the nested levels: no faster grouped).
+   */
+  countEach<K extends string>(criteria: ProductCriteria, cases: { readonly [P in K]: ProductCriteria }, group?: CountGroup): Promise<Record<K, number>> {
+    const conditions = Object.fromEntries(Object.entries<ProductCriteria>(cases).map(([key, which]) => [key, this.#where(which)])) as Record<K, EsQuery | null>;
+    const totals = group === 'stockStatus' && criteria?.stockUnitId == null;
+    return countEachOver(this.entries, this.#where(criteria), conditions, totals ? 'status' : undefined);
   }
 
   async fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {

@@ -15,9 +15,18 @@
  *   (`containingFolded` on their `fold` subfields), as SQL's folded patterns.
  * - A slice past the last customer answers nothing, as SQL does, also where it would end past the index's window.
  */
-import { Customer, CustomerCriteria, customerListOrderTerms, dates, type CustomerListOrderField, type CustomerListRepository } from 'petshop-backend-domain';
+import {
+  Customer,
+  CustomerCriteria,
+  customerListOrderTerms,
+  dates,
+  type CountGroup,
+  type CustomerListOrderField,
+  type CustomerListRepository,
+} from 'petshop-backend-domain';
 import type { CustomerSituation } from 'petshop-shared-api';
 import { InvalidRequestException, RowCap, TextCriterion, Words, type Counted, type Predicate } from 'wdc-persistence-domain';
+import { countEachOver } from '../count_each';
 import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import type { CustomerDocument } from './customer_document';
 import { CUSTOMERS_MAX_RESULT_WINDOW } from './customer_documents';
@@ -44,6 +53,15 @@ export class CustomerSearchRepository implements CustomerListRepository {
 
   count(criteria: CustomerCriteria): Promise<number> {
     return this.entries.fetchCount(this.#where(criteria));
+  }
+
+  /** The count of each case with the criteria (`countEachOver`): with a group, one aggregate by the field. */
+  countEach<K extends string>(criteria: CustomerCriteria, cases: { readonly [P in K]: CustomerCriteria }, group?: CountGroup): Promise<Record<K, number>> {
+    const conditions = Object.fromEntries(Object.entries<CustomerCriteria>(cases).map(([key, which]) => [key, this.#where(which)])) as Record<
+      K,
+      EsQuery | null
+    >;
+    return countEachOver(this.entries, this.#where(criteria), conditions, group);
   }
 
   async fetch(criteria: CustomerCriteria, offset = 0, limit = 0): Promise<Customer[]> {
