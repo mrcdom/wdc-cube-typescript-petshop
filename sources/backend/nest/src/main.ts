@@ -9,6 +9,9 @@
  * - `PETSHOP_URL_SECRET` — the secret of what the server signs (file addresses, the sessions' address keys), at
  *   least 16 characters; without it, a random one per process (whatever was signed dies with a restart, and every
  *   replica would sign differently).
+ * - `PETSHOP_ES_URL` — Elasticsearch 9 (e.g. `http://127.0.0.1:9200`): the product list reads its index, kept in step
+ *   with the writes (created when missing, built when empty); unset, everything over SQL;
+ * - `PETSHOP_ES_INDEX_PREFIX` — before the indices' names (default `petshop-`).
  *
  * On startup the database is migrated and, if empty (or from another seed version), seeded. While the database does
  * not accept connections (the container still starting), it retries.
@@ -16,6 +19,7 @@
 import { Logger } from '@nestjs/common';
 import pg from 'pg';
 import { PgConnectionPool } from 'wdc-persistence-node/pg';
+import { elasticSearch } from 'petshop-backend-search/node';
 import { createPetshopApp } from './create-app';
 
 const logger = new Logger('petshop');
@@ -23,6 +27,8 @@ const DATABASE_URL = process.env['DATABASE_URL'] ?? 'postgres://postgres:petshop
 const PORT = Number(process.env['PORT'] ?? 3000);
 const HOST = process.env['HOST'] ?? '0.0.0.0';
 const URL_SECRET = process.env['PETSHOP_URL_SECRET'] || undefined;
+const ES_URL = process.env['PETSHOP_ES_URL'] || undefined;
+const ES_INDEX_PREFIX = process.env['PETSHOP_ES_INDEX_PREFIX'] || undefined;
 
 async function main(): Promise<void> {
   const pool = new pg.Pool({ connectionString: DATABASE_URL, max: Number(process.env['PG_POOL_MAX'] ?? 10) });
@@ -39,7 +45,9 @@ async function main(): Promise<void> {
   }
   const started = performance.now();
   if (!URL_SECRET) logger.warn('PETSHOP_URL_SECRET is not set: a random secret per process signs the addresses');
-  const { app } = await createPetshopApp({ pool: new PgConnectionPool(pool), ...(URL_SECRET && { secret: URL_SECRET }) });
+  const search = ES_URL ? elasticSearch({ node: ES_URL, ...(ES_INDEX_PREFIX && { indexPrefix: ES_INDEX_PREFIX }) }) : undefined;
+  logger.log(search ? `search: Elasticsearch at ${ES_URL}` : 'search: none (everything over SQL)');
+  const { app } = await createPetshopApp({ pool: new PgConnectionPool(pool), ...(URL_SECRET && { secret: URL_SECRET }), ...(search && { search }) });
   logger.log(`database ready in ${Math.round(performance.now() - started)} ms`);
   app.enableShutdownHooks();
   app.getHttpAdapter().getInstance().set('trust proxy', true);

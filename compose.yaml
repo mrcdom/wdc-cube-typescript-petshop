@@ -7,6 +7,8 @@
 # The server secret (signed file addresses, the sessions' address keys): PETSHOP_URL_SECRET, at least 16 characters,
 # e.g. `export PETSHOP_URL_SECRET=$(openssl rand -base64 32)`. Unset, the API draws a random one at each start (what it
 # signed before a restart stops opening). Never commit a real one.
+# The search side (the product list over an Elasticsearch 9 index, kept in step with the writes) is optional:
+#   PETSHOP_ES_URL=http://search:9200 docker compose --profile search up -d --build
 name: petshop
 
 services:
@@ -34,12 +36,29 @@ services:
       DATABASE_URL: postgres://postgres:petshop@db:5432/petshop
       PG_POOL_MAX: '10'
       PETSHOP_URL_SECRET: ${PETSHOP_URL_SECRET:-}
+      # with the `search` profile: http://search:9200 (unset: everything over SQL)
+      PETSHOP_ES_URL: ${PETSHOP_ES_URL:-}
       # the demo clock (today, now, the seed anchor) is the local one
       TZ: ${PETSHOP_TZ:-America/Sao_Paulo}
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
+
+  search:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+    profiles: ['search']
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'false'
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs http://localhost:9200/_cluster/health || exit 1']
+      interval: 5s
+      timeout: 3s
+      retries: 30
 
   web:
     build:
@@ -54,3 +73,4 @@ services:
 
 volumes:
   pgdata:
+  esdata:

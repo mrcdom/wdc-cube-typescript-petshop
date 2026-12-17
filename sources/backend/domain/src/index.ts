@@ -25,6 +25,7 @@ export {
   type PetshopRepo,
   type StoredBlob,
 } from './petshop-repo';
+export type { SearchBackend, SearchChanges, SearchedCollection, SearchReaders } from './search_backend';
 export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './schema';
 export { CHILD_LISTS, CHILD_TABLES, childRowsOf, listOf, type ChildList, type ChildRow } from './child_lists';
 export type { StoredFile } from './file_record/stored_file';

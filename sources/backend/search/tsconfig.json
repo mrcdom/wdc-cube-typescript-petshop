@@ -1,0 +1,19 @@
+{
+  // The search side: compiled by tsc into lib/. The main entry runs anywhere (Orama in memory); `./node` (node.ts) holds
+  // the Elasticsearch client, kept out of the browser builds.
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "exactOptionalPropertyTypes": false,
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "lib",
+    "types": []
+  },
+  "include": ["src"],
+  "references": [{ "path": "../domain" }, { "path": "../../shared/api" }]
+}

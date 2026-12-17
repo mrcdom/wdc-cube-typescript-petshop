@@ -7,6 +7,11 @@
  * requests are served (side by side, or one at a time). At startup (`ready`), it applies the migrations and, with an
  * empty database (or a seed of another version), loads the core's seed. Restoring the demo empties the tables and
  * reloads the seed with today's anchor, in one transaction.
+ *
+ * With a search side (`search`), the product list reads the index (`PetshopRepo.productList`), and the writes keep it
+ * in step: the repositories report the keys they touch (`WrittenKeys`, one per request), indexed after the commit. The
+ * index is prepared at the start (created when missing, built when empty) and built again after a seed's load and a
+ * demo restore.
  */
 import {
   DEFAULT_CONFIG,
@@ -17,6 +22,8 @@ import {
   type FileStore,
   type PetshopBackend,
   type PetshopRepo,
+  type ProductListRepository,
+  type SearchBackend,
   type StoredBlob,
 } from 'petshop-backend-domain';
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
@@ -48,6 +55,7 @@ import { PurchaseOrderRepositoryImpl } from './purchase_order/purchase_order_rep
 import type { SqlDatabase } from './database/sql_database';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
+import { WrittenKeys } from './base/written_keys';
 
 /** Options of the SQL backend. */
 export interface PersistenceBackendOptions {
@@ -57,6 +65,11 @@ export interface PersistenceBackendOptions {
   today?: () => string;
   /** Initial demo configuration (the one stored in the database wins). */
   config?: Partial<DemoConfig>;
+  /**
+   * The search side (petshop-backend-search): an index beside SQL that answers the product list, kept in step with the
+   * writes. Absent: everything over SQL.
+   */
+  search?: SearchBackend;
 }
 
 const localToday = () => {
@@ -71,11 +84,13 @@ export class PersistenceBackend implements PetshopBackend {
   readonly executor: SqlExecutor;
   readonly #database: SqlDatabase;
   readonly #options: PersistenceBackendOptions;
+  readonly #search: SearchBackend | undefined;
   #state: Promise<DemoState> | undefined;
 
   constructor(options: PersistenceBackendOptions) {
     this.#options = options;
     this.#database = options.database;
+    this.#search = options.search;
     this.transactions = options.database.transactions;
     this.executor = DataGuard.wrap(options.database.executor);
   }
@@ -91,7 +106,7 @@ export class PersistenceBackend implements PetshopBackend {
   }
 
   #ready(): Promise<DemoState> {
-    this.#state ??= this.#boot().catch((caught: unknown) => {
+    this.#state ??= this.#start().catch((caught: unknown) => {
       this.#state = undefined;
       throw caught;
     });
@@ -106,34 +121,49 @@ export class PersistenceBackend implements PetshopBackend {
   }
 
   open(context: RepoContext): PetshopRepo {
+    const search = this.#search;
+    const written = search && new WrittenKeys(this.transactions, (changes) => search.changed(repo, changes));
+    const repo = this.#open(context, written);
+    return repo;
+  }
+
+  /** The repo of a context, its writes reported to `written` (shared by the languages of one request). */
+  #open(context: RepoContext, written: WrittenKeys | undefined): PetshopRepo {
     const executor = this.executor;
-    return {
+    const products = new ProductRepositoryImpl(executor, context, written);
+    let productList: ProductListRepository = products;
+    const repo: PetshopRepo = {
       context,
       transactions: this.transactions,
       files: this.files,
-      units: new UnitRepositoryImpl(executor, context),
-      species: new SpeciesRepositoryImpl(executor, context),
-      breeds: new BreedRepositoryImpl(executor, context),
-      customers: new CustomerRepositoryImpl(executor, context),
-      pets: new PetRepositoryImpl(executor, context),
-      vaccines: new VaccineRepositoryImpl(executor, context),
-      medicalNotes: new MedicalNoteRepositoryImpl(executor, context),
-      fileRecords: new FileRecordRepositoryImpl(executor, context),
-      users: new UserRepositoryImpl(executor, context),
-      passwords: new PasswordRepositoryImpl(executor, context),
-      campaigns: new CampaignRepositoryImpl(executor, context),
-      services: new ServiceRepositoryImpl(executor, context),
-      visits: new VisitRepositoryImpl(executor, context),
-      suppliers: new SupplierRepositoryImpl(executor, context),
-      purchaseOrders: new PurchaseOrderRepositoryImpl(executor, context),
-      categories: new CategoryRepositoryImpl(executor, context),
-      products: new ProductRepositoryImpl(executor, context),
-      stock: new StockLevelRepositoryImpl(executor, context),
-      stockMovements: new StockMovementRepositoryImpl(executor, context),
-      sales: new SaleRepositoryImpl(executor, context),
-      cashRegisters: new CashRegisterRepositoryImpl(executor, context),
-      withLocale: (other) => this.open({ ...context, locale: other }),
+      units: new UnitRepositoryImpl(executor, context, written),
+      species: new SpeciesRepositoryImpl(executor, context, written),
+      breeds: new BreedRepositoryImpl(executor, context, written),
+      customers: new CustomerRepositoryImpl(executor, context, written),
+      pets: new PetRepositoryImpl(executor, context, written),
+      vaccines: new VaccineRepositoryImpl(executor, context, written),
+      medicalNotes: new MedicalNoteRepositoryImpl(executor, context, written),
+      fileRecords: new FileRecordRepositoryImpl(executor, context, written),
+      users: new UserRepositoryImpl(executor, context, written),
+      passwords: new PasswordRepositoryImpl(executor, context, written),
+      campaigns: new CampaignRepositoryImpl(executor, context, written),
+      services: new ServiceRepositoryImpl(executor, context, written),
+      visits: new VisitRepositoryImpl(executor, context, written),
+      suppliers: new SupplierRepositoryImpl(executor, context, written),
+      purchaseOrders: new PurchaseOrderRepositoryImpl(executor, context, written),
+      categories: new CategoryRepositoryImpl(executor, context, written),
+      products,
+      get productList() {
+        return productList;
+      },
+      stock: new StockLevelRepositoryImpl(executor, context, written),
+      stockMovements: new StockMovementRepositoryImpl(executor, context, written),
+      sales: new SaleRepositoryImpl(executor, context, written),
+      cashRegisters: new CashRegisterRepositoryImpl(executor, context, written),
+      withLocale: (other) => this.#open({ ...context, locale: other }, written),
     };
+    if (this.#search) productList = this.#search.open(repo).productList;
+    return repo;
   }
 
   /** File contents: `file_contents` (`bytea`). */
@@ -164,6 +194,7 @@ export class PersistenceBackend implements PetshopBackend {
       const { config } = await this.#ready();
       const state = await this.transactions.required(() => this.#seed(this.#today(), config));
       this.#state = Promise.resolve(state);
+      await this.#search?.rebuild(this.#system());
       return state;
     },
     counts: async (): Promise<Record<CollectionName, number>> => {
@@ -185,8 +216,20 @@ export class PersistenceBackend implements PetshopBackend {
 
   // :: Startup and loading
 
-  /** Migrates and, if needed, loads the seed (in one transaction, under the schema lock). */
-  #boot(): Promise<DemoState> {
+  /** Boots the database, then prepares the search side: built again when the seed was loaded now. */
+  async #start(): Promise<DemoState> {
+    const { state, seeded } = await this.#boot();
+    if (this.#search) await (seeded ? this.#search.rebuild(this.#system()) : this.#search.ready(this.#system()));
+    return state;
+  }
+
+  /** The repo of the backend's own work (the index's builds): no user, the default language. */
+  #system(): PetshopRepo {
+    return this.open({ locale: 'en-US', today: () => this.#today(), now: () => `${this.#today()}T00:00`, user: null });
+  }
+
+  /** Migrates and, if needed, loads the seed (in one transaction, under the schema lock); whether it loaded it now. */
+  #boot(): Promise<{ state: DemoState; seeded: boolean }> {
     return this.transactions.required(async () => {
       await migrate(this.executor);
       const { rows } = await this.executor.query(
@@ -196,11 +239,14 @@ export class PersistenceBackend implements PetshopBackend {
       const meta = rows[0];
       if (meta && Number(meta['seed_version']) === SEED_VERSION) {
         const config = typeof meta['config'] === 'string' ? JSON.parse(meta['config']) : meta['config'];
-        return { anchor: String(meta['anchor']), seedVersion: SEED_VERSION, seedMs: Number(meta['seed_ms']), config: config as DemoConfig };
+        return {
+          state: { anchor: String(meta['anchor']), seedVersion: SEED_VERSION, seedMs: Number(meta['seed_ms']), config: config as DemoConfig },
+          seeded: false,
+        };
       }
       // empty database, or a seed of another version: fresh load (the stored configuration applies)
       const stored = meta ? ((typeof meta['config'] === 'string' ? JSON.parse(meta['config']) : meta['config']) as DemoConfig) : undefined;
-      return this.#seed(this.#today(), { ...DEFAULT_CONFIG, ...this.#options.config, ...stored });
+      return { state: await this.#seed(this.#today(), { ...DEFAULT_CONFIG, ...this.#options.config, ...stored }), seeded: true };
     });
   }
 

@@ -5,13 +5,23 @@
  * pattern, run on each database (not again through Nest); `test/domain` (the seed, the sort key) does not depend on
  * the database and runs once, with PGlite. The `nest-*` projects run the common suite against the NestJS application
  * (`sources/backend/nest`), in process, over the same SQL databases.
+ *
+ * With a search side (`PETSHOP_SEARCH`, petshop-backend-search) the product list reads an index kept in step with the
+ * writes: the common suite runs again, unchanged, on PGlite + Orama (always) and, with `PETSHOP_ES_URL` too, on
+ * PostgreSQL + Elasticsearch (through the router and through Nest); `test/search` checks that the index follows each
+ * kind of write.
  */
 import { fileURLToPath } from 'node:url';
 import type { TestProjectInlineConfiguration } from 'vitest/config';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
-function project(backend: 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg', label: string, own: readonly string[] = []): TestProjectInlineConfiguration {
+function project(
+  backend: 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg',
+  label: string,
+  own: readonly string[] = [],
+  search: 'none' | 'orama' | 'elastic' = 'none',
+): TestProjectInlineConfiguration {
   return {
     root,
     test: {
@@ -21,7 +31,7 @@ function project(backend: 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg', label: st
       include: ['test/common/**/*.test.ts', ...own.map((folder) => `test/${folder}/**/*.test.ts`)],
       // the core and the data are read compiled (lib/)
       globalSetup: ['./global-setup.ts'],
-      env: { PETSHOP_BACKEND: backend },
+      env: { PETSHOP_BACKEND: backend, PETSHOP_SEARCH: search },
       // each file builds its own backend (seed, database, Nest application): with many files in parallel, one test's
       // time depends on the load of the others. The limit is generous on every backend; what measures speed are the routes
       testTimeout: 60_000,
@@ -34,6 +44,10 @@ export function apiProjects(): TestProjectInlineConfiguration[] {
   return [
     project('pglite', 'PGlite', ['sql', 'repositories', 'domain']),
     project('nest-pglite', 'Nest + PGlite'),
+    project('pglite', 'PGlite + Orama', ['search'], 'orama'),
     ...(process.env['PETSHOP_PG_URL'] ? [project('pg', 'PostgreSQL', ['sql', 'repositories']), project('nest-pg', 'Nest + PostgreSQL')] : []),
+    ...(process.env['PETSHOP_PG_URL'] && process.env['PETSHOP_ES_URL']
+      ? [project('pg', 'PostgreSQL + Elasticsearch', ['search'], 'elastic'), project('nest-pg', 'Nest + PostgreSQL + Elasticsearch', [], 'elastic')]
+      : []),
   ];
 }

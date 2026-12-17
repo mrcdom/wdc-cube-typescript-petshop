@@ -1,0 +1,168 @@
+/*
+ * Copyright (c) WeDoCode. MIT License (see LICENSE).
+ *
+ * The product list over the index (`PetshopRepo.productList` when the backend has a search side): the criteria,
+ * the order and the slices of `ProductRepositoryImpl`, with its answers, over the documents read in the request's
+ * language (`productEntries`).
+ *
+ * - The stock of a unit (`ProductCriteria.stockOf`) is that unit's element of the nested `levels` (every unit has one):
+ *   its status and alert by a `nested` query, its quantity ordered by a nested sort; of every unit, the stored totals.
+ * - The texts order by their sort keys (code points, as SQL's `COLLATE "C"`), an absent key last ascending and first
+ *   descending (SQL's `NULL`); every order ends with the id.
+ * - The search: each word, folded (`Words.fold`), inside the folded name, SKU, EAN or category name
+ *   (`containingFolded` on their `fold` subfields), as SQL's `strpos` over the generated search texts.
+ * - A slice past the last product answers nothing, as SQL does, also where it would end past the index's window (the
+ *   list's page past the last: the total first, then the last page).
+ */
+import { Product, ProductCriteria, productOrderTerms, type ProductListRepository, type ProductOrderField } from 'petshop-backend-domain';
+import { RowCap, TextCriterion, Words, type Counted } from 'wdc-persistence-domain';
+import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
+import { PRODUCTS_MAX_RESULT_WINDOW } from './product_documents';
+import type { ProductEntry } from './product_entry';
+import { productEntryProjection, productOfEntry } from './product_entry_beans';
+
+export class ProductSearchRepository implements ProductListRepository {
+  constructor(readonly entries: DocQuery<ProductEntry>) {}
+
+  count(criteria: ProductCriteria): Promise<number> {
+    return this.entries.fetchCount(this.#where(criteria));
+  }
+
+  async fetch(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Product[]> {
+    if (this.#pastWindow(offset, limit) && offset >= (await this.count(criteria))) return [];
+    const projection = criteria?.projection;
+    // prettier-ignore
+    const rows = await this.entries.fetch(productEntryProjection(projection, criteria?.stockUnitId), this.#where(criteria), {
+      orderBy: this.#order(criteria),
+      offset,
+      limit:   RowCap.queryLimit(offset, limit),
+    });
+    return RowCap.fetched(limit, rows).map((entry) => productOfEntry(entry, projection, criteria?.stockUnitId));
+  }
+
+  async fetchAndCount(criteria: ProductCriteria, offset = 0, limit = 0): Promise<Counted<Product>> {
+    if (this.#pastWindow(offset, limit)) {
+      const totalItems = await this.count(criteria);
+      if (offset >= totalItems) return { items: [], totalItems };
+    }
+    const projection = criteria?.projection;
+    // prettier-ignore
+    const { items, totalItems } = await this.entries.fetchAndCount(productEntryProjection(projection, criteria?.stockUnitId), this.#where(criteria), {
+      orderBy: this.#order(criteria),
+      offset,
+      limit:   RowCap.queryLimit(offset, limit),
+    });
+    return { items: RowCap.fetched(limit, [...items]).map((entry) => productOfEntry(entry, projection, criteria?.stockUnitId)), totalItems };
+  }
+
+  /** Whether the slice ends past the index's window (the engine refuses it). */
+  #pastWindow(offset: number, limit: number): boolean {
+    return offset + RowCap.queryLimit(offset, limit) > PRODUCTS_MAX_RESULT_WINDOW;
+  }
+
+  #where(criteria: ProductCriteria | null | undefined): EsQuery | null {
+    return new ApplyConditions(this.entries, criteria?.stockUnitId).apply(criteria);
+  }
+
+  /** The requested order (`PRODUCT_ORDER_FIELDS` terms), the id breaking the ties (the mapping adds it); none: by id. */
+  #order(criteria: ProductCriteria | null | undefined): DocSort[] {
+    if (!criteria?.orderBy) return [this.entries.field('id').asc()];
+    return productOrderTerms(criteria.orderBy).map(({ field, desc }) => this.#sortOf(field, desc, criteria.stockUnitId));
+  }
+
+  /** The sort of a field: its sort key for a text, the unit's level (0 without one) or the totals for the stock; `id` itself. */
+  #sortOf(field: ProductOrderField, desc: boolean, unitId: number | undefined): DocSort {
+    const f = (name: keyof ProductEntry & string) => (desc ? this.entries.field(name).desc() : this.entries.field(name).asc());
+    switch (field) {
+      case 'sku':
+        return f('skuSort');
+      case 'name':
+        return f('nameSort');
+      case 'categoryName':
+        return f('categorySort');
+      case 'supplierName':
+        return f('supplierSort');
+      case 'price':
+        return f('price');
+      case 'cost':
+        return f('cost');
+      case 'active':
+        return f('active');
+      case 'stock': {
+        if (unitId === undefined) return f('stockTotal');
+        const levels = this.entries.nested('levels');
+        const options = { where: ofUnit(this.entries, unitId), mode: 'sum', missing: 0 } as const;
+        return desc ? levels.desc('quantity', options) : levels.asc('quantity', options);
+      }
+      default:
+        return f('id');
+    }
+  }
+}
+
+/** The unit's element of the levels. */
+function ofUnit(entries: DocQuery<ProductEntry>, unitId: number): EsQuery {
+  return { term: { [entries.nested('levels').field('unitId').exact]: unitId } };
+}
+
+/** The products' criteria → a query over the documents of a language. */
+class ApplyConditions {
+  constructor(
+    readonly entries: DocQuery<ProductEntry>,
+    /** The unit of the stock criteria (the top criteria's, as SQL's query ambient: also for the `anyOf` groups). */
+    readonly unitId: number | undefined,
+  ) {}
+
+  apply(criteria: ProductCriteria | null | undefined): EsQuery | null {
+    if (criteria == null) return null;
+    const f = (name: keyof ProductEntry & string) => this.entries.field(name);
+    return T.and([
+      T.translate(f('id'), criteria.productId()),
+      T.translate(f('categoryId'), criteria.categoryId()),
+      T.translate(f('supplierId'), criteria.supplierId()),
+      T.translate(f('sku'), criteria.sku()),
+      T.translate(f('ean'), criteria.ean()),
+      // the name in the request's language (as it reads)
+      T.translate(f('name'), criteria.name()),
+      T.translate(f('active'), criteria.active()),
+      T.translate(f('price'), criteria.price()),
+      this.tags(criteria.tags()),
+      this.search(criteria.search()),
+      this.stock(criteria),
+      T.anyOf(criteria.anyOf() as ProductCriteria[], (group) => this.apply(group)),
+    ]);
+  }
+
+  /** Each requested tag in the list, all of them (`or()`: any). */
+  tags(criterion: ReturnType<ProductCriteria['tags']>): EsQuery | null {
+    if (!criterion.isSet()) return null;
+    const exact = this.entries.field('tags').exact;
+    const each = criterion.values().map((tag) => ({ term: { [exact]: tag } }));
+    return criterion.disjunctive() ? T.or(each) : T.and(each);
+  }
+
+  /** Each word inside the folded name (in the language), SKU, EAN or category name (in the language); all of them (`or()`: any). */
+  search(criterion: ReturnType<ProductCriteria['search']>): EsQuery | null {
+    if (!criterion.isSet()) return null;
+    const each = criterion.values().map((text) => {
+      const word = Words.fold(text);
+      const inside = (name: keyof ProductEntry & string) => {
+        const pattern = new TextCriterion<undefined>(undefined, 'search');
+        pattern.containingFolded(word);
+        return T.translate(this.entries.field(name), pattern);
+      };
+      return T.or([inside('nameSearch'), inside('skuSearch'), inside('eanSearch'), inside('categorySearch')]);
+    });
+    return criterion.disjunctive() ? T.or(each) : T.and(each);
+  }
+
+  /** The stock's status and alert: of the unit's level (one element of `levels`), or of the totals. */
+  stock(criteria: ProductCriteria): EsQuery | null {
+    if (this.unitId === undefined) {
+      return T.and([T.translate(this.entries.field('status'), criteria.stockStatus()), T.translate(this.entries.field('alert'), criteria.alert())]);
+    }
+    const levels = this.entries.nested('levels');
+    const own = T.and([T.translate(levels.field('status'), criteria.stockStatus()), T.translate(levels.field('alert'), criteria.alert())]);
+    return own === null ? null : levels.where(T.and([ofUnit(this.entries, this.unitId), own]));
+  }
+}

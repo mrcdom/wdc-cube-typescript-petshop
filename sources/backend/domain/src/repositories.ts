@@ -29,6 +29,7 @@ export { VisitRepository } from './visit/visit_repository';
 export { CategoryRepository } from './category/category_repository';
 export { SupplierRepository } from './supplier/supplier_repository';
 export { ProductRepository } from './product/product_repository';
+export type { ProductListRepository } from './product/product_list_repository';
 export { StockLevelRepository } from './stock_level/stock_level_repository';
 export { StockMovementRepository } from './stock_movement/stock_movement_repository';
 export { PurchaseOrderRepository } from './purchase_order/purchase_order_repository';

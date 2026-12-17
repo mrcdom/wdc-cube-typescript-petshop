@@ -12,6 +12,7 @@ import {
   JsonQueryBuilder,
   nextval,
   noCondition,
+  select,
   update,
   type Condition,
   type JsonChildQueryBuilder,
@@ -94,7 +95,10 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
     step.set(EN_UNIT.HOURS, JSON.stringify(unit.hours ?? []));
     step.set(EN_UNIT.HOLIDAYS, JSON.stringify(unit.holidays ?? []));
     if (unit.monthlyGoal != null) step.set(EN_UNIT.MONTHLY_GOAL, unit.monthlyGoal);
-    return (await this.execute(step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
+    // every product has a level per unit in the index
+    if (inserted) this.changed('units', [unit.id]);
+    return inserted;
   }
 
   async update(newBean: Unit, oldBean?: Unit | null, projection?: Unit | null): Promise<boolean> {
@@ -143,7 +147,14 @@ export class UnitRepositoryImpl extends SqlRepositoryBase<Unit, UnitCriteria, nu
 
   async delete(criteria: UnitCriteria): Promise<number> {
     if (criteria == null || !criteria.unitId().isSet()) throw new InvalidRequestException('delete of Unit without the key (unitId)');
-    return this.execute(deleteFrom(EN_UNIT).where(UnitRepositoryImpl.conditions(EN_UNIT, criteria, this.queryContext())));
+    const where = () => UnitRepositoryImpl.conditions(EN_UNIT, criteria, this.queryContext());
+    // every product has a level per unit in the index: the keys the search side follows, read before they go
+    if (this.reporting)
+      this.changed(
+        'units',
+        (await select(EN_UNIT.ID).from(EN_UNIT).where(where()).fetch(this.executor)).map((row) => Number(row['id'])),
+      );
+    return this.execute(deleteFrom(EN_UNIT).where(where()));
   }
 }
 

@@ -134,7 +134,8 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
     }
     const step = update(EN_SUPPLIER).set(EN_SUPPLIER.ID, id);
     let hasChanges = false;
-    if (changed(newBean, oldBean, projection, (s) => s.name)) {
+    const renamed = changed(newBean, oldBean, projection, (s) => s.name);
+    if (renamed) {
       step.set(EN_SUPPLIER.NAME, newBean.name ?? null);
       SqlRepositoryBase.setCollated(step, { sort: EN_SUPPLIER.NAME_SORT }, newBean.name);
       hasChanges = true;
@@ -148,6 +149,8 @@ export class SupplierRepositoryImpl extends SqlRepositoryBase<Supplier, Supplier
       hasChanges = true;
     }
     let updated = hasChanges && (await this.execute(step.where(EN_SUPPLIER.ID.eq(id)))) > 0;
+    // its products' supplier name (the search side resolves them)
+    if (updated && renamed) this.changed('suppliers', [id]);
     // the contacts: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, contactsOf)) {
       await this.replaceChildren(EN_SUPPLIER_CONTACT, (t) => t.SUPPLIER_ID, id, newBean.contacts, setContact);

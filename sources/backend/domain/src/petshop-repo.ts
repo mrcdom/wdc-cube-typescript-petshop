@@ -15,6 +15,7 @@ import type { FileRecordRepository } from './file_record/file_record_repository'
 import type { MedicalNoteRepository } from './medical_note/medical_note_repository';
 import type { PetRepository } from './pet/pet_repository';
 import type { ProductRepository } from './product/product_repository';
+import type { ProductListRepository } from './product/product_list_repository';
 import type { SpeciesRepository } from './species/species_repository';
 import type { UnitRepository } from './unit/unit_repository';
 import type { VaccineRepository } from './vaccine/vaccine_repository';
@@ -70,6 +71,11 @@ export interface PetshopRepo {
   readonly purchaseOrders: PurchaseOrderRepository;
   readonly categories: CategoryRepository;
   readonly products: ProductRepository;
+  /**
+   * The products as the list reads them (the list, the point of sale): the search index when the backend has a search
+   * side, the SQL repository (`products`) otherwise; the same criteria and answers.
+   */
+  readonly productList: ProductListRepository;
   readonly stock: StockLevelRepository;
   readonly stockMovements: StockMovementRepository;
   readonly sales: SaleRepository;

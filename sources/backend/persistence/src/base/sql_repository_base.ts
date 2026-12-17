@@ -19,11 +19,14 @@
  *   `translatedOf` reads a derived column (a sort key, a search text the database generates) in the language.
  * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
  *   `replaceChildren`, `deleteChildrenWhere`.
+ * - **The search side's keys**: `changed(collection, keys)` reports what a write touched (`WrittenKeys`), indexed after
+ *   the commit; a repository without a search side (no `written`) reports to no one.
  * - The framework defaults: `fetchAndCount` (`count`, then `fetch`: a repository that pages overrides it with
  *   `fetchAndCountWhere`), `fetchPage`, `fetchAfter` (by offset), `stream` and `insertOrUpdate`.
  */
-import type { Locale, PetshopCriteria, RepoContext } from 'petshop-backend-domain';
+import type { Locale, PetshopCriteria, RepoContext, SearchedCollection } from 'petshop-backend-domain';
 import { collatedValue } from '../table/collated';
+import type { WrittenKeys } from './written_keys';
 import {
   InvalidRequestException,
   ProjectionValues,
@@ -79,6 +82,8 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     protected readonly executor: SqlExecutor,
     /** The request's data context (language, today, user). */
     protected readonly context: RepoContext,
+    /** Where the writes report the keys they touched, for the search side; absent without one. */
+    protected readonly written?: WrittenKeys,
   ) {}
 
   /** The request's language. */
@@ -114,6 +119,18 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
 
   insertOrUpdate(newBean: E, oldBean?: E | null): Promise<boolean> {
     return Repository.insertOrUpdate(this, newBean, oldBean);
+  }
+
+  // :: The search side
+
+  /** Whether the writes report their keys (the backend has a search side): a key read only to report it is read then. */
+  protected get reporting(): boolean {
+    return this.written !== undefined;
+  }
+
+  /** Reports the keys a write touched, indexed after the commit (a stock level's write reports its products). */
+  protected changed(collection: SearchedCollection, keys: Iterable<number>): void {
+    this.written?.add(collection, keys);
   }
 
   // :: Running statements

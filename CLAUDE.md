@@ -40,6 +40,13 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   repositories run on the server (a Node pool, `wdc-persistence-node`: the `./node` entry, kept out of the browser
   builds) and in the browser (one PGlite session, `wdc-persistence-pglite`: each request one flow,
   `transactions.exclusive`). There is no in-memory backend.
+- `backend/search` is the search side, a read model of SQL: the documents and their mappings (`DocMappingBuilder` of
+  `wdc-persistence-elastic`, one folder per subject: `product/`), the indexers (SQL → documents, read through the
+  domain's repositories, never the tables) and the search repositories (the domain's read interfaces over the index,
+  `ProductSearchRepository` for `PetshopRepo.productList`), behind the domain's `SearchBackend`. Over Orama in memory
+  (the main entry) or Elasticsearch (the `./node` entry, kept out of the browser builds). The persistence takes it as
+  an option (`PersistenceBackendOptions.search`) and never depends on it; its repositories report the keys they write
+  (`SqlRepositoryBase.changed`), indexed after the commit.
 - `backend/worker` is the browser host of the self-contained distribution: the persistence backend over PGlite in
   IndexedDB, created from the ready database it builds (`build-image.mjs`), in the service worker or in the page.
 

@@ -197,7 +197,9 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     step.set(EN_PRODUCT.COST, product.cost ?? 0);
     if (product.supplier?.id != null) step.set(EN_PRODUCT.SUPPLIER_ID, product.supplier.id);
     step.set(EN_PRODUCT.ACTIVE, product.active ?? true);
-    return (await this.execute(step)) > 0;
+    const inserted = (await this.execute(step)) > 0;
+    if (inserted) this.changed('products', [product.id]);
+    return inserted;
   }
 
   async update(newBean: Product, oldBean?: Product | null, projection?: Product | null): Promise<boolean> {
@@ -249,7 +251,9 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
       step.set(EN_PRODUCT.ACTIVE, newBean.active ?? true);
       hasChanges = true;
     }
-    return hasChanges && (await this.execute(step.where(EN_PRODUCT.ID.eq(id)))) > 0;
+    const updated = hasChanges && (await this.execute(step.where(EN_PRODUCT.ID.eq(id)))) > 0;
+    if (updated) this.changed('products', [id]);
+    return updated;
   }
 
   async delete(criteria: ProductCriteria): Promise<number> {
@@ -264,6 +268,12 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
     };
     const withStock = await selectOne().from(EN_STOCK_LEVEL).where(EN_STOCK_LEVEL.PRODUCT_ID.in(keys())).limit(1).fetch(this.executor);
     if (withStock.length > 0) throw new InvalidRequestException('delete of a Product with stock levels');
+    // the keys the search side deletes, read before they go
+    if (this.reporting)
+      this.changed(
+        'products',
+        (await keys().fetch(this.executor)).map((row) => Number(row['id'])),
+      );
     return this.execute(deleteFrom(EN_PRODUCT).where(EN_PRODUCT.ID.in(keys())));
   }
 }

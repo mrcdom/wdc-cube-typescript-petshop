@@ -173,10 +173,12 @@ export class StockLevelRepositoryImpl extends SqlRepositoryBase<StockLevel, Stoc
 
   /**
    * Recomputes the stored totals of the products (`products.stock_total`, `minimum_total`) from their levels, after a
-   * write of them: one statement, the sums over the key's index (0 for a product left without levels).
+   * write of them: one statement, the sums over the key's index (0 for a product left without levels). The products are
+   * reported to the search side (their levels and totals changed).
    */
   private async keepTotals(productIds: readonly number[]): Promise<void> {
     if (productIds.length === 0) return;
+    this.changed('products', productIds);
     const p = EN_PRODUCT;
     const l = EN_STOCK_LEVEL.as('tl');
     const sumOf = (column: Field<number>) =>

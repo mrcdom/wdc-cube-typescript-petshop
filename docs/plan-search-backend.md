@@ -67,6 +67,72 @@ PostgreSQL 19 + Elasticsearch 9; and the self-contained build checked in the bro
    a measured memory budget; the documents kept to what the screens search. Documentation: an architecture note
    (`docs/search.md`), the README, the glossary.
 
+## Phase 1 in detail: the product list over the index
+
+**The product document** (one per product; `products` index), written from SQL in the three languages:
+
+| Field(s)                                                                          | From                                                                              | Used for                                                                                                                                                   |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `sku`, `ean`, `tags`, `price`, `cost`, `active`, `categoryId`, `supplierId` | the record                                                                        | filters, the row                                                                                                                                           |
+| `name`, `line` × `en`/`pt`/`it`                                                   | the record read in each language (`repo.withLocale`), fallbacks applied           | the row in the request's language                                                                                                                          |
+| `nameSort` × 3, `skuSort`, `categorySort` × 3, `supplierSort`                     | `sortKey` of the text as read (the SQL sort keys' rule)                           | the order, by code point (as SQL's `COLLATE "C"` over the keys)                                                                                            |
+| `nameSearch` × 3, `skuSearch`, `eanSearch`, `categorySearch` × 3                  | `Words.fold` of the text as read (`wdc_fold`'s rule)                              | the search: `containingFolded(Words.fold(word))` on a `fold` subfield                                                                                      |
+| `supplierName`                                                                    | the supplier                                                                      | the row                                                                                                                                                    |
+| `levels: [{ unitId, quantity, minimum, status }]` (nested)                        | the stock levels, **one per unit** (a unit without a level: 0, 0, `out_of_stock`) | the unit's stock: filter by status (`nested`), order by quantity (`nested(...).asc('quantity', { where: unit, missing: 0 })`), the row's stock and minimum |
+| `stockTotal`, `minimumTotal`, `status`                                            | the stored totals and their status                                                | the same, of every unit                                                                                                                                    |
+
+The search reads each language through its own mapping (the `name` of the bean from `name_pt` for `pt-BR`...), as
+SQL reads its translated columns; the row's stock and minimum come from the unit's element of `levels` (or the totals).
+
+**Domain:** `PetshopRepo.productList` — the products as the list reads them (`fetch`, `fetchAndCount`, `count` of
+`ProductCriteria`): the search repository when the backend has a search side, the SQL repository otherwise.
+`ProductQueryImpl` (and the POS search) read it; nothing else changes.
+
+**The search side** (`petshop-backend-search`): `SearchBackend` (the domain's interface: `open(repo)` → the readers;
+`changed(collection, keys)`; `rebuild(repo)`), built over an `EsExecutor` (`elasticExecutor` in `./node`,
+`oramaExecutor` in the browser entry). The persistence's backend takes it as an option and opens the repo with it.
+
+**Keeping it in step:** the SQL repositories report their writes (`SqlRepositoryBase.changed(collection, keys)`):
+products (insert, update, delete — the keys read before a delete by criteria), stock levels (their products), categories
+and suppliers (their products, resolved at indexing). The first report in a transaction schedules one
+`transactions.afterCommit` task, which reads the touched products from SQL and writes them in one `bulk` (a product no
+longer found is deleted from the index), with `refresh: 'wait_for'`. A unit created reindexes every product (a level
+per unit). The seed's load and the demo's restore rebuild the index. A failure is logged; the committed write stands.
+
+**Tests:** a vitest project `PGlite + Orama` runs the backend suite with `search: 'orama'`, and with
+`PETSHOP_ES_URL` a `PostgreSQL + Elasticsearch` one; the product route test's oracle (the list computed over every
+row) checks the index's answers; a test checks the index follows each kind of write (product, stock movement and
+count, sale paid and cancelled, purchase order received, category and supplier renamed, unit created, demo restored).
+
+### Phase 1 as built: what changed from the above
+
+- **`SearchBackend`** has `ready(repo)` besides `open`, `changed` and `rebuild` (create the index when missing, build
+  it when empty: the server's start), and `changed(repo, changes)` takes the request's repo (the indexer reads SQL
+  through it) and every key of the transaction at once (`SearchChanges`, by collection). A stock level's write reports
+  its products (`changed('products', ...)`); a unit deleted reindexes every product too.
+- **The flush:** each report asks for `afterCommit` (not only the first of a transaction): the first task to run
+  takes every key of the request (`WrittenKeys`, one per request's repo) and the others find none. The service does not
+  tell a rolled-back transaction, so "schedule once" would lose the keys of a request's later transaction; this way a
+  rolled-back transaction's keys are read again at the request's next commit, which is harmless. The index's writes
+  are serial in the search side, so two commits are indexed in their order.
+- **The document** also holds `alert` (the totals' and each level's), so the `alert` criterion is a term like SQL's
+  `status <> 'ok'`, and the levels carry `alert` and `status`.
+- **The full indexing** reads the products by key in steps of 1 000 (`productId().in(...)`), not by `stream`: the SQL
+  repositories' `fetchAfter`/`stream` page by offset anyway. Each step reads the record and the totals in English, the
+  texts in Portuguese and Italian, and the levels; then a `bulk` of `save`s, the last one with `refresh: true`, and the
+  documents of products no longer there deleted.
+- **The window:** `max_result_window` is 50 000 (`PRODUCTS_MAX_RESULT_WINDOW`); a page past the last product answers
+  nothing, as over SQL, also past the window (the total first).
+- **Configuration:** no `search: 'none' | 'elastic' | 'orama'` value in the backend; the backend takes the search side
+  (`PersistenceBackendOptions.search`), and who builds it chooses: Nest's `main.ts` with `PETSHOP_ES_URL` (and
+  `PETSHOP_ES_INDEX_PREFIX`, `petshop-` by default), the tests with `PETSHOP_SEARCH` (`orama`, `elastic`). `docker
+compose --profile search` adds Elasticsearch 9.5.7.
+- **Tests:** the projects are `PGlite + Orama` (always) and, with `PETSHOP_PG_URL` and `PETSHOP_ES_URL`,
+  `PostgreSQL + Elasticsearch` and `Nest + PostgreSQL + Elasticsearch`. Each store has its own search side (an Orama
+  index, or Elasticsearch indices named after the store and deleted after the test), shared by the APIs over it.
+  `test/search/index-follows-writes.test.ts` compares the list over the index with the list over SQL after each kind of
+  write (also a product renamed in Italian, a product deleted and a level edited).
+
 ## Limits and open points
 
 - **Orama has no aggregates** (`aggregate` is refused by name). In the browser, phase 4 answers over SQL (PGlite) —

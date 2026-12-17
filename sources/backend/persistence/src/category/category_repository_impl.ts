@@ -152,11 +152,14 @@ export class CategoryRepositoryImpl extends SqlRepositoryBase<Category, Category
       step.set(EN_CATEGORY.PARENT_ID, newBean.parent?.id ?? null);
       hasChanges = true;
     }
-    if (changed(newBean, oldBean, projection, (c) => c.name)) {
+    const renamed = changed(newBean, oldBean, projection, (c) => c.name);
+    if (renamed) {
       this.setTranslated(step, nameOf(EN_CATEGORY), newBean.name ?? '', false, collatedNameOf(EN_CATEGORY));
       hasChanges = true;
     }
     let updated = hasChanges && (await this.execute(step.where(EN_CATEGORY.ID.eq(id)))) > 0;
+    // its products' category name (the search side resolves them)
+    if (updated && renamed) this.changed('categories', [id]);
     // the owned lists: rewritten when projected and changed
     if (changed(newBean, oldBean, projection, attributesOf)) {
       await this.#rewriteAttributes(id, newBean.attributes ?? []);

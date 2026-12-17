@@ -14,11 +14,13 @@
     "petshop-backend-business": "workspace:*",
     "petshop-backend-seed": "workspace:*",
     "petshop-backend-persistence": "workspace:*",
+    "petshop-backend-search": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "wdc-persistence-domain": "link:../../../../wdc-cube-typescript/libs/persistence-domain",
     "wdc-persistence-node": "link:../../../../wdc-cube-typescript/libs/persistence-node"
   },
   "devDependencies": {
+    "@elastic/elasticsearch": "^9.6.1",
     "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",

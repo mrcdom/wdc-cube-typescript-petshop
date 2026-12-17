@@ -12,10 +12,15 @@
  *   in process, listening on a free port; `handle(Request)` forwards the request over real HTTP (`fetch`). Nest runs on
  *   a Node pool (on PGlite, a pool that lends the one session, `pglite-pool.ts`).
  *
+ * - The search side (`PETSHOP_SEARCH`): `orama` (an index in memory) or `elastic` (an index of its own on
+ *   `PETSHOP_ES_URL`, deleted after the test), one per store: it lives beside the database, so the APIs over a store
+ *   share it; built from the database at the first start. `none`: everything over SQL.
+ *
  * The "store" (`Store`) is the database, which survives between API instances: two APIs over the same store simulate
  * F5 (or the worker / the server restarted). Stores created in a test are closed (and, on PostgreSQL, dropped) after
  * it.
  */
+import { Client as EsClient } from '@elastic/elasticsearch';
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import pg from 'pg';
@@ -29,6 +34,9 @@ import {
   type SqlDatabase,
 } from 'petshop-backend-persistence';
 import { nodeDatabase } from 'petshop-backend-persistence/node';
+import type { SearchBackend } from 'petshop-backend-domain';
+import { oramaSearch, PRODUCTS_INDEX } from 'petshop-backend-search';
+import { elasticSearch } from 'petshop-backend-search/node';
 import { afterAll, afterEach, expect } from 'vitest';
 import type { Connection, ConnectionPool } from 'wdc-persistence-node';
 import { PgConnectionPool } from 'wdc-persistence-node/pg';
@@ -43,6 +51,9 @@ export const TODAY = '2026-12-04';
 /** This run's backend. */
 export const BACKEND = (process.env['PETSHOP_BACKEND'] ?? 'pglite') as 'pglite' | 'pg' | 'nest-pglite' | 'nest-pg';
 
+/** This run's search side. */
+export const SEARCH = (process.env['PETSHOP_SEARCH'] || 'none') as 'none' | 'orama' | 'elastic';
+
 /** Demo configuration in the tests: no latency. */
 const CONFIG = { latencyMin: 0, latencyMax: 0 };
 
@@ -53,12 +64,43 @@ const CONFIG = { latencyMin: 0, latencyMax: 0 };
 export class Store {
   readonly pool: ConnectionPool;
   readonly database: SqlDatabase;
+  /** The run's search side over this database (`SEARCH`); absent without one. */
+  readonly search: SearchBackend | undefined = newSearch();
   /** `database`: default, the Node pool's. */
   constructor(ready: Promise<ConnectionPool>, database?: SqlDatabase) {
     this.pool = { acquire: async (): Promise<Connection> => (await ready).acquire() };
     this.database = database ?? nodeDatabase(this.pool);
   }
 }
+
+// :: The search side
+
+const ES_URL = process.env['PETSHOP_ES_URL'];
+let esClient: EsClient | undefined;
+let esCount = 0;
+
+/** A new search side of the run's kind (an Elasticsearch one has indices of its own, deleted after the test). */
+function newSearch(): SearchBackend | undefined {
+  switch (SEARCH) {
+    case 'none':
+      return undefined;
+    case 'orama':
+      return oramaSearch();
+    case 'elastic': {
+      if (!ES_URL) throw new Error('PETSHOP_SEARCH=elastic requires PETSHOP_ES_URL');
+      const client = (esClient ??= new EsClient({ node: ES_URL }));
+      const prefix = `petshop-t-${tag}-${++esCount}-`;
+      cleanups.push(async () => {
+        await client.indices.delete({ index: `${prefix}${PRODUCTS_INDEX}`, ignore_unavailable: true });
+      });
+      return elasticSearch({ client, indexPrefix: prefix });
+    }
+  }
+}
+
+afterAll(async () => {
+  await esClient?.close();
+});
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -194,12 +236,14 @@ export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep' | 'secret'>;
 /** The API over a store, with a fixed clock and no latency. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra };
-  return BACKEND.startsWith('nest-') ? nestApi(store, options) : createPersistenceApi({ database: store.database, ...options });
+  return BACKEND.startsWith('nest-')
+    ? nestApi(store, options)
+    : createPersistenceApi({ database: store.database, ...(store.search && { search: store.search }), ...options });
 }
 
 /** The backend over a store (for the repository tests); `today` is the anchor of a load it would make. */
 export function backendOn(store: Store, today = TODAY): PersistenceBackend {
-  return new PersistenceBackend({ database: store.database, today: () => today, config: CONFIG });
+  return new PersistenceBackend({ database: store.database, ...(store.search && { search: store.search }), today: () => today, config: CONFIG });
 }
 
 // :: Nest
@@ -207,7 +251,7 @@ export function backendOn(store: Store, today = TODAY): PersistenceBackend {
 /** The API over the in-process Nest application: the request goes over HTTP (`fetch`) to a free port on 127.0.0.1. */
 function nestApi(store: Store, options: ServerOptions & { config: typeof CONFIG }): PetshopApi {
   const started = (async () => {
-    const nest = await createPetshopApp({ pool: store.pool, logger: ['error'], ...options });
+    const nest = await createPetshopApp({ pool: store.pool, logger: ['error'], ...(store.search && { search: store.search }), ...options });
     const http = nest.app.getHttpServer() as HttpServer;
     await new Promise<void>((resolve) => http.listen(0, '127.0.0.1', resolve));
     cleanups.unshift(async () => {

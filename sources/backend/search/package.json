@@ -1,0 +1,32 @@
+{
+  "name": "petshop-backend-search",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The pet shop's search side, a read model of SQL: the documents and their mappings (wdc-persistence-elastic), the indexers (SQL → documents, through the domain's repositories) and the search repositories (the domain's read interfaces over the index). Over Elasticsearch (the `./node` entry) or Orama in memory (wdc-persistence-orama).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./node": {
+      "types": "./lib/node.d.ts",
+      "default": "./lib/node.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "watch": "tsc -b -w --preserveWatchOutput",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@elastic/elasticsearch": "^9.6.1",
+    "petshop-backend-domain": "workspace:*",
+    "petshop-shared-api": "workspace:*",
+    "wdc-persistence-domain": "link:../../../../wdc-cube-typescript/libs/persistence-domain",
+    "wdc-persistence-elastic": "link:../../../../wdc-cube-typescript/libs/persistence-elastic",
+    "wdc-persistence-orama": "link:../../../../wdc-cube-typescript/libs/persistence-orama"
+  },
+  "license": "MIT"
+}

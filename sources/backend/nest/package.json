@@ -25,6 +25,7 @@
     "petshop-backend-domain": "workspace:*",
     "petshop-backend-business": "workspace:*",
     "petshop-backend-persistence": "workspace:*",
+    "petshop-backend-search": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
