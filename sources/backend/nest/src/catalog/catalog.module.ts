@@ -1,8 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Products, categories and tags (subject `catalog`). One controller per prefix; each method hands the request
- * (`@Input`) to the action's implementation in the core (`implement`), which returns its Outcome as the response.
+ * Products, categories and tags (subject `catalog`). One controller per prefix; each method fills the action
+ * from the request (`filled`), runs it (its listener: the implementation in the core) and returns its Outcome as the
+ * response (`replyOf`).
  */
 import { Module } from '@nestjs/common';
 import { ProductsController } from './products.controller';

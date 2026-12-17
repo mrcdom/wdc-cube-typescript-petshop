@@ -5,14 +5,15 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { CepGet } from 'petshop-shared-api';
-import { CepGetImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('cep')
 export class CepController {
   @Get(':cep')
   @Action(CepGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CepGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CepGet(), input);
+    return replyOf(action, await action.run(session));
   }
 }

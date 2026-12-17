@@ -6,17 +6,18 @@
  */
 import { failure } from './http';
 import { negotiate, Translator } from './i18n/i18n';
+import { actionRoute } from './rest/resource';
 import { compile, type Route } from './route';
 import { installServerApi, SERVER_API } from './server-api';
 import type { PetshopBackend } from 'petshop-backend-domain';
 import { Server, type ServerOptions } from './server';
 
 /**
- * All routes, in lookup order (fixed ones before parameterized ones with the same prefix): each action through its
- * implementation (`ApiImpl.route`: the action's route and profiles, a new action per request, filled from it and
- * handed to the implementation).
+ * All routes, in lookup order (fixed ones before parameterized ones with the same prefix): one per implemented action
+ * (`actionRoute`: the action's route and profiles; a new action per request, filled from it and run — its listener,
+ * the implementation).
  */
-export const ROUTES: readonly Route[] = SERVER_API.map((impl) => impl.route());
+export const ROUTES: readonly Route[] = SERVER_API.map((impl) => actionRoute(impl.action));
 
 /** Router options. */
 export interface HandleOptions {

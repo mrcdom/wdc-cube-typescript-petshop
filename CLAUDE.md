@@ -85,8 +85,11 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
   stateless: one for every request) does its work in `execute(action, session)`, reading only `action.<field>` and
   its context from the `ServerSession` (`session.repo`, `session.server`); it answers with `action.outcome(...)`.
 - The conversion and the validation of the request live in the codecs (a field that does not decode fails when it is
-  read); the JSON body is validated through `received(action.fields)`. The worker (`ApiImpl.route`) and Nest
-  (`@Input()` + `implement(new XxxVerbImpl(), session, input)`) fill a new action from the request.
+  read); the JSON body is validated through `received(action.fields)`.
+- The worker (`actionRoute`) and Nest receive a request as the client runs an action: a new action of the class,
+  filled from the request (`filled(new XxxVerb(), input)`), run with the request's `ServerSession`
+  (`action.run(session)`: its listener, the implementation) and its Outcome adapted to REST by the action's `encode`
+  (`replyOf(action, outcome)`). The controllers know the actions, not the implementations.
 - The server's own code runs other actions as the client does, in the process: `new XxxVerb({ … }).run(session)` with
   its `ServerSession` — no request, no profile check, no codecs again, in the caller's context (its transaction). A
   client session in the server's JavaScript context (the disk build's page API, the tests) still goes over the

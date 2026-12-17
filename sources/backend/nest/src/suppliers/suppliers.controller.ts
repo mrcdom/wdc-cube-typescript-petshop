@@ -14,67 +14,65 @@ import {
   SupplierQuery,
   SupplierUpdate,
 } from 'petshop-shared-api';
-import {
-  PurchaseOrderCreateImpl,
-  PurchaseOrderQueryImpl,
-  PurchaseOrderUpdateImpl,
-  SupplierCreateImpl,
-  SupplierDeleteImpl,
-  SupplierGetImpl,
-  SupplierQueryImpl,
-  SupplierUpdateImpl,
-  type ServerSession,
-} from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('suppliers')
 export class SuppliersController {
   @Get()
   @Action(SupplierQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new SupplierQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new SupplierQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id')
   @Action(SupplierGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new SupplierGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new SupplierGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post()
   @Action(SupplierCreate)
-  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new SupplierCreateImpl(), session, input);
+  async create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new SupplierCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':id')
   @Action(SupplierUpdate)
-  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new SupplierUpdateImpl(), session, input);
+  async update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new SupplierUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Delete(':id')
   @Action(SupplierDelete)
-  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new SupplierDeleteImpl(), session, input);
+  async remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new SupplierDelete(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id/purchase-orders')
   @Action(PurchaseOrderQuery)
-  orders(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PurchaseOrderQueryImpl(), session, input);
+  async orders(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PurchaseOrderQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post(':id/purchase-orders')
   @Action(PurchaseOrderCreate)
-  createOrder(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PurchaseOrderCreateImpl(), session, input);
+  async createOrder(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PurchaseOrderCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':id/purchase-orders/:orderId')
   @Action(PurchaseOrderUpdate)
-  updateOrder(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PurchaseOrderUpdateImpl(), session, input);
+  async updateOrder(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PurchaseOrderUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 }
 

@@ -5,7 +5,7 @@
  * stay as they are). The document goes out as a `RestBinary` (`text/html`, displayed inline); the Outcome carries the
  * same document as a `RestFile`, the client's shape.
  */
-import { SaleReceiptGet, type RestBinary, type RestResponse } from 'petshop-shared-api';
+import { SaleReceiptGet } from 'petshop-shared-api';
 import type { Sale } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-persistence-domain';
 import { money, type Translator } from '../../i18n/i18n';
@@ -20,9 +20,6 @@ const HTML = 'text/html';
 const PV = ProjectionValues.INSTANCE;
 
 export class SaleReceiptGetImpl extends ApiImpl<SaleReceiptGet> {
-  /** The document each action's `execute` built, which `encode` delivers (one implementation for every request). */
-  readonly #documents = new WeakMap<SaleReceiptGet, RestBinary>();
-
   constructor() {
     super(SaleReceiptGet);
   }
@@ -36,12 +33,7 @@ export class SaleReceiptGetImpl extends ApiImpl<SaleReceiptGet> {
       unit: { id: PV.i64, name: PV.str, city: PV.str, state: PV.str },
     });
     const html = await receiptHtml(caller, session.i18n, sale);
-    this.#documents.set(action, { bytes: html, contentType: HTML });
     return action.outcome({ receipt: { content: new Blob([html], { type: HTML }), contentType: HTML } });
-  }
-
-  override encode(action: SaleReceiptGet, outcome: SaleReceiptGet.Outcome): RestResponse {
-    return { status: outcome.status, body: this.#documents.get(action) };
   }
 }
 

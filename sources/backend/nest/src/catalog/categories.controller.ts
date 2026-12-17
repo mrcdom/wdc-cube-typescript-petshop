@@ -5,20 +5,22 @@
  */
 import { Controller, Get, Put } from '@nestjs/common';
 import { CategoryQuery, CategoryUpdate } from 'petshop-shared-api';
-import { CategoryQueryImpl, CategoryUpdateImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('categories')
 export class CategoriesController {
   @Get()
   @Action(CategoryQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CategoryQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CategoryQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put()
   @Action(CategoryUpdate)
-  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CategoryUpdateImpl(), session, input);
+  async update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CategoryUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 }

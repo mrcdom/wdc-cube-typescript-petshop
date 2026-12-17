@@ -8,6 +8,8 @@
  * - `fillFromRequest` — the action's fields from the request, each one through its codec (the worker and Nest);
  * - `fail(def, key)` — throws a structured action error with the message translated into the request language;
  * - `responseOf` — the `RestResponse` from `encode` as a `Response` (JSON, no body, or a `RestBinary` file);
+ * - `replyOf` — an action's Outcome as the REST response (its `encode`);
+ * - `actionRoute` — the action as a route of the neutral router (the worker): filled, run, encoded;
  * - `bodyOfRequest`, `serverSessionOf` — the body and the `ServerSession` of a neutral router request (the worker).
  */
 import {
@@ -17,6 +19,7 @@ import {
   isRestBinary,
   ParamError,
   type RestAction,
+  type RestActionClass,
   type RestErrorDef,
   type RestOutcome,
   type RestResponse,
@@ -68,7 +71,7 @@ export function readsTextBody(actionClass: object): boolean {
  * becomes the field's failure: the error is thrown when the implementation reads the field, so the order of the
  * responses stays the implementation's (the record exists → the body → the fields). Absent values keep the field's initial value.
  */
-export function fillFromRequest(resource: RestAction, input: ActionInput): void {
+export function fillFromRequest<A extends RestAction>(resource: A, input: ActionInput): A {
   const fields = resource as unknown as Record<string, unknown>;
   for (const spec of fieldsOf(resource.definition)) {
     let value: unknown;
@@ -93,16 +96,23 @@ export function fillFromRequest(resource: RestAction, input: ActionInput): void 
     }
     if (value !== undefined) fields[spec.key] = value;
   }
+  return resource;
 }
 
 // :: Output
+
+/** The REST response of an action's Outcome: its `encode` (status, headers, JSON or file) as a `Response`. */
+export function replyOf<O extends RestOutcome>(action: RestAction<O>, outcome: O): Response {
+  return responseOf(action.encode(outcome));
+}
 
 /** The HTTP response of an Outcome (the action's `encode`). */
 export function responseOf(reply: RestResponse): Response {
   const { status, headers = {}, body } = reply;
   if (body === undefined) return new Response(null, { status, headers });
   if (isRestBinary(body)) {
-    const text = typeof body.bytes === 'string';
+    // a text, or a text file: in UTF-8
+    const text = typeof body.bytes === 'string' || (body.bytes instanceof Blob && body.contentType.startsWith('text/'));
     return new Response(body.bytes as BodyInit, {
       status,
       headers: {
@@ -134,6 +144,28 @@ export async function bodyOfRequest(request: Request, textBody = false): Promise
   } catch {
     return BAD_JSON;
   }
+}
+
+/**
+ * The action as a route of the neutral router (the worker): its route and profiles; on each request, a new action
+ * filled from it, run with the request's `ServerSession` (its listener: the implementation installed at the boot)
+ * and its Outcome encoded.
+ */
+export function actionRoute(actionClass: RestActionClass & (new () => RestAction)): Route {
+  const { route, profiles, simulated } = actionClass;
+  const textBody = readsTextBody(actionClass);
+  return {
+    method: route.method,
+    path: route.path,
+    auth: profiles !== 'public',
+    simulate: simulated,
+    ...(Array.isArray(profiles) && { profiles: profiles as readonly Profile[] }),
+    async run(ctx: Ctx) {
+      const body = await bodyOfRequest(ctx.request, textBody);
+      const action = fillFromRequest(new actionClass(), { path: (name) => ctx.params[name], query: (name) => ctx.query.getAll(name), body });
+      return replyOf(action, await action.run(serverSessionOf(ctx)));
+    },
+  };
 }
 
 /** The `ServerSession` of a neutral router request. */

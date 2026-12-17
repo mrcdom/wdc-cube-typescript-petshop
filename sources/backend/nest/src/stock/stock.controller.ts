@@ -5,46 +5,44 @@
  */
 import { Controller, Get, Module, Post, Put } from '@nestjs/common';
 import { InventoryCreate, StockLevelUpdate, StockMovementCreate, StockMovementQuery, StockQuery } from 'petshop-shared-api';
-import {
-  InventoryCreateImpl,
-  StockLevelUpdateImpl,
-  StockMovementCreateImpl,
-  StockMovementQueryImpl,
-  StockQueryImpl,
-  type ServerSession,
-} from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('stock')
 export class StockController {
   @Get()
   @Action(StockQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new StockQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new StockQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get('movements')
   @Action(StockMovementQuery)
-  movements(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new StockMovementQueryImpl(), session, input);
+  async movements(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new StockMovementQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post('movements')
   @Action(StockMovementCreate)
-  move(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new StockMovementCreateImpl(), session, input);
+  async move(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new StockMovementCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post('counts')
   @Action(InventoryCreate)
-  count(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new InventoryCreateImpl(), session, input);
+  async count(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new InventoryCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':productId/:unitId')
   @Action(StockLevelUpdate)
-  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new StockLevelUpdateImpl(), session, input);
+  async update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new StockLevelUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 }
 

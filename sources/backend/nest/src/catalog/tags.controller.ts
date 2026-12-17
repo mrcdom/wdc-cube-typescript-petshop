@@ -5,14 +5,15 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { TagQuery } from 'petshop-shared-api';
-import { TagQueryImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('tags')
 export class TagsController {
   @Get()
   @Action(TagQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new TagQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new TagQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 }

@@ -406,12 +406,16 @@ implementations, as in the Java version's `ApiImpl`:
   Nest's `createPetshopApp`): `XxxVerb.listener = new XxxVerbImpl()` for every action (`SERVER_API`).
 - **`ApiImpl<A>`** (`backend/business/src/rest/api-impl.ts`) holds what the implementations share: the listener
   (`run`: a `ServerSession` executes in the process; a client session in the server's JavaScript context — the disk
-  build's page API, the tests — goes on over the network), the request (`respond`: a new action filled by the codecs,
-  executed, encoded; `encode` overridable for what the Outcome does not carry), the worker's route (`route`) and
-  `install`. The implementation is stateless (one for every request) and works in `execute(action, session)`.
+  build's page API, the backend and presentation tests — goes on over the network) and `install`. The implementation
+  is stateless (one for every request) and works in `execute(action, session)`.
+- **A request is received as the client runs an action**: a new action of the class, filled from the request by the
+  codecs (`fillFromRequest`; Nest's `filled`), run with the request's `ServerSession` (`action.run(session)`, its
+  listener: the implementation) and its Outcome adapted to REST by the action's `encode` (`replyOf`) — the worker's
+  `actionRoute` and every Nest method. The receipt's file travels in its Outcome (`RestBinary.bytes` may be a `Blob`).
 - **The context travels in the session.** The `ServerSession` carries the request's repo (language, clock, user, its
   transaction) and the server; the `(deps)` constructor went away.
 - **The server's code runs the actions in the process**: `new CampaignGet({ id }).run(session)` inside an
   implementation is a call, not a request — trusted code, so neither the profiles nor the codecs are checked again,
   and the implementation's errors (`HttpError`) arrive as thrown. `CampaignAudienceImpl` reads its campaign this way.
-- **Nest**: `implement(new XxxVerbImpl(), session, input)`, with no `@Deps`.
+- **Nest**: `const action = filled(new XxxVerb(), input); return replyOf(action, await action.run(session));`, with
+  no `@Deps`: the controllers know the actions, not the implementations.

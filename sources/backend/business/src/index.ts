@@ -17,7 +17,19 @@ export { ServerSession, type ServerClock, type SessionHeaders } from './rest/ser
 export { ApiImpl, type ImplementedAction, type OutcomeOf } from './rest/api-impl';
 export { installServerApi, SERVER_API } from './server-api';
 export { randomSecret, ServerSecret, type SecretSource } from './rest/server-secret';
-export { BAD_FORM, BAD_JSON, fail, fillFromRequest, readsTextBody, responseOf, serverSessionOf, type ActionInput, type ResourceDeps } from './rest/resource';
+export {
+  actionRoute,
+  BAD_FORM,
+  BAD_JSON,
+  fail,
+  fillFromRequest,
+  readsTextBody,
+  replyOf,
+  responseOf,
+  serverSessionOf,
+  type ActionInput,
+  type ResourceDeps,
+} from './rest/resource';
 export * from './resources/session/index';
 export * from './resources/units/index';
 export * from './resources/files/index';

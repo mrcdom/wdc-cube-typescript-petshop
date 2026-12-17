@@ -62,7 +62,7 @@ const reportsApi = {
 
 async function start(location: string) {
   const load = vi.spyOn(reportsApi, 'load');
-  vi.spyOn(ReportGet.prototype, 'run').mockImplementation(async function (this: ReportGet) {
+  vi.spyOn(ReportGet.prototype, 'remote').mockImplementation(async function (this: ReportGet) {
     const args: [ReportName, number | null, string] = [this.name, this.unit ?? null, String(this.period)];
     const product = this.product;
     const report = await (product === undefined ? reportsApi.load(...args) : reportsApi.load(...args, { product }));

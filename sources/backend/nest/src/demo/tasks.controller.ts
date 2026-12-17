@@ -5,15 +5,16 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { TaskGet } from 'petshop-shared-api';
-import { TaskGetImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('tasks')
 export class TasksController {
   @Get(':id')
   @Action(TaskGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
     // anything that is not a task is 404 `demo.task_not_found` (the id is read leniently), as in the worker
-    return implement(new TaskGetImpl(), session, input);
+    const action = filled(new TaskGet(), input);
+    return replyOf(action, await action.run(session));
   }
 }

@@ -5,32 +5,36 @@
  */
 import { Controller, Get, Post, Put } from '@nestjs/common';
 import { DemoConfigGet, DemoConfigUpdate, DemoRestore, DemoStateGet } from 'petshop-shared-api';
-import { DemoConfigGetImpl, DemoConfigUpdateImpl, DemoRestoreImpl, DemoStateGetImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('_demo')
 export class DemoController {
   @Get('config')
   @Action(DemoConfigGet)
-  config(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new DemoConfigGetImpl(), session, input);
+  async config(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new DemoConfigGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put('config')
   @Action(DemoConfigUpdate)
-  updateConfig(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new DemoConfigUpdateImpl(), session, input);
+  async updateConfig(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new DemoConfigUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post('restore')
   @Action(DemoRestore)
-  restore(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new DemoRestoreImpl(), session, input);
+  async restore(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new DemoRestore(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get('state')
   @Action(DemoStateGet)
-  state(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new DemoStateGetImpl(), session, input);
+  async state(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new DemoStateGet(), input);
+    return replyOf(action, await action.run(session));
   }
 }

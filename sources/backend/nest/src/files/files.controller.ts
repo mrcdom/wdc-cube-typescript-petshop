@@ -6,21 +6,23 @@
  */
 import { Controller, Get, Module, Post } from '@nestjs/common';
 import { FileCreate, FileGet } from 'petshop-shared-api';
-import { FileCreateImpl, FileGetImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('files')
 export class FilesController {
   @Post()
   @Action(FileCreate)
-  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new FileCreateImpl(), session, input);
+  async create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new FileCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id')
   @Action(FileGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new FileGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new FileGet(), input);
+    return replyOf(action, await action.run(session));
   }
 }
 

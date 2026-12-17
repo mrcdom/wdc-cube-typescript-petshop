@@ -5,46 +5,44 @@
  */
 import { Controller, Get, Module, Post } from '@nestjs/common';
 import { CashMovementCreate, CashRegisterClose, CashRegisterCreate, CashRegisterGet, CashRegisterQuery } from 'petshop-shared-api';
-import {
-  CashMovementCreateImpl,
-  CashRegisterCloseImpl,
-  CashRegisterCreateImpl,
-  CashRegisterGetImpl,
-  CashRegisterQueryImpl,
-  type ServerSession,
-} from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('cash-registers')
 export class CashController {
   @Get()
   @Action(CashRegisterQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CashRegisterQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CashRegisterQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id')
   @Action(CashRegisterGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CashRegisterGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CashRegisterGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post()
   @Action(CashRegisterCreate)
-  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CashRegisterCreateImpl(), session, input);
+  async create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CashRegisterCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post(':id/movements')
   @Action(CashMovementCreate)
-  move(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CashMovementCreateImpl(), session, input);
+  async move(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CashMovementCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post(':id/closing')
   @Action(CashRegisterClose)
-  close(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CashRegisterCloseImpl(), session, input);
+  async close(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CashRegisterClose(), input);
+    return replyOf(action, await action.run(session));
   }
 }
 

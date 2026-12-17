@@ -5,52 +5,50 @@
  */
 import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import { ProductCreate, ProductDelete, ProductGet, ProductImport, ProductQuery, ProductUpdate } from 'petshop-shared-api';
-import {
-  ProductCreateImpl,
-  ProductDeleteImpl,
-  ProductGetImpl,
-  ProductImportImpl,
-  ProductQueryImpl,
-  ProductUpdateImpl,
-  type ServerSession,
-} from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('products')
 export class ProductsController {
   @Get()
   @Action(ProductQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new ProductQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post('import')
   @Action(ProductImport)
-  import(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new ProductImportImpl(), session, input);
+  async import(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductImport(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id')
   @Action(ProductGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new ProductGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post()
   @Action(ProductCreate)
-  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new ProductCreateImpl(), session, input);
+  async create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':id')
   @Action(ProductUpdate)
-  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new ProductUpdateImpl(), session, input);
+  async update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Delete(':id')
   @Action(ProductDelete)
-  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new ProductDeleteImpl(), session, input);
+  async remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductDelete(), input);
+    return replyOf(action, await action.run(session));
   }
 }

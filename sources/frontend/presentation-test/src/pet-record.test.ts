@@ -176,7 +176,7 @@ describe('pet record (generic)', () => {
   });
 
   it('summary: a failure querying the vaccines does not pass for "no vaccines recorded"', async () => {
-    vi.spyOn(VaccineQuery.prototype, 'run').mockRejectedValue(new Error('rede fora'));
+    vi.spyOn(VaccineQuery.prototype, 'remote').mockRejectedValue(new Error('rede fora'));
     const h = await startWithApi('/store/pets/detail?pfa=12', server);
     const summary = recordOf(h).tabBody as PetSummaryTabScope;
     expect(summary.nextVaccineLabel).toBe('não foi possível consultar as vacinas');

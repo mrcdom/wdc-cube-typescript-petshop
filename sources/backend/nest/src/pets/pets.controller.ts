@@ -17,87 +17,85 @@ import {
   VaccineQuery,
   VaccineReplace,
 } from 'petshop-shared-api';
-import {
-  MedicalNoteCreateImpl,
-  MedicalNoteQueryImpl,
-  PedigreeGetImpl,
-  PetCreateImpl,
-  PetDeleteImpl,
-  PetGetImpl,
-  PetPhotoCreateImpl,
-  PetQueryImpl,
-  PetUpdateImpl,
-  VaccineQueryImpl,
-  VaccineReplaceImpl,
-  type ServerSession,
-} from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('pets')
 export class PetsController {
   @Get()
   @Action(PetQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PetQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id')
   @Action(PetGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PetGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post()
   @Action(PetCreate)
-  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PetCreateImpl(), session, input);
+  async create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':id')
   @Action(PetUpdate)
-  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PetUpdateImpl(), session, input);
+  async update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Delete(':id')
   @Action(PetDelete)
-  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PetDeleteImpl(), session, input);
+  async remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetDelete(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id/vaccines')
   @Action(VaccineQuery)
-  vaccines(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new VaccineQueryImpl(), session, input);
+  async vaccines(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new VaccineQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':id/vaccines')
   @Action(VaccineReplace)
-  saveVaccines(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new VaccineReplaceImpl(), session, input);
+  async saveVaccines(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new VaccineReplace(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id/medical-notes')
   @Action(MedicalNoteQuery)
-  notes(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new MedicalNoteQueryImpl(), session, input);
+  async notes(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new MedicalNoteQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post(':id/medical-notes')
   @Action(MedicalNoteCreate)
-  addNote(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new MedicalNoteCreateImpl(), session, input);
+  async addNote(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new MedicalNoteCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post(':id/photos')
   @Action(PetPhotoCreate)
-  photos(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PetPhotoCreateImpl(), session, input);
+  async photos(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetPhotoCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id/pedigree')
   @Action(PedigreeGet)
-  pedigree(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PedigreeGetImpl(), session, input);
+  async pedigree(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PedigreeGet(), input);
+    return replyOf(action, await action.run(session));
   }
 }

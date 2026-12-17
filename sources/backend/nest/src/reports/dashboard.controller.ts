@@ -5,14 +5,15 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { DashboardGet } from 'petshop-shared-api';
-import { DashboardGetImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('dashboard')
 export class DashboardController {
   @Get()
   @Action(DashboardGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new DashboardGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new DashboardGet(), input);
+    return replyOf(action, await action.run(session));
   }
 }

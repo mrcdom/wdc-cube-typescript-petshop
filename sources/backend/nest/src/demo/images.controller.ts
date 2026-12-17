@@ -5,52 +5,50 @@
  */
 import { Controller, Get } from '@nestjs/common';
 import { AvatarImageGet, BannerImageGet, CustomerImageGet, PetImageGet, ProductImageGet, UnitLogoGet } from 'petshop-shared-api';
-import {
-  AvatarImageGetImpl,
-  BannerImageGetImpl,
-  CustomerImageGetImpl,
-  PetImageGetImpl,
-  ProductImageGetImpl,
-  UnitLogoGetImpl,
-  type ServerSession,
-} from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('img')
 export class ImagesController {
   @Get('pet/:file')
   @Action(PetImageGet)
-  pet(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new PetImageGetImpl(), session, input);
+  async pet(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new PetImageGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get('product/:file')
   @Action(ProductImageGet)
-  product(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new ProductImageGetImpl(), session, input);
+  async product(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new ProductImageGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get('avatar/:file')
   @Action(AvatarImageGet)
-  avatar(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new AvatarImageGetImpl(), session, input);
+  async avatar(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new AvatarImageGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get('customer/:file')
   @Action(CustomerImageGet)
-  customer(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CustomerImageGetImpl(), session, input);
+  async customer(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CustomerImageGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get('banner/:file')
   @Action(BannerImageGet)
-  banner(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new BannerImageGetImpl(), session, input);
+  async banner(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new BannerImageGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get('unit/:file')
   @Action(UnitLogoGet)
-  unit(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new UnitLogoGetImpl(), session, input);
+  async unit(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new UnitLogoGet(), input);
+    return replyOf(action, await action.run(session));
   }
 }

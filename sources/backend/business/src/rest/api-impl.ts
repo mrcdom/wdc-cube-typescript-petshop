@@ -3,23 +3,15 @@
  *
  * The base of the actions' implementations on the server (`XxxVerbImpl extends ApiImpl<XxxVerb>`): each one is the
  * listener its action's class runs through (`RestAction.run` → `listener.run`), installed at the server's boot
- * (`installServerApi`). What every implementation shares lives here:
+ * (`installServerApi`). The implementation reads the action's fields (`action.id`) and its context from the session
+ * (`session.repo`), and answers with `action.outcome(...)`; it keeps no state (one for every request).
  *
- * - **The listener** (`run`): a `ServerSession` runs the implementation in the process (`execute`), in the caller's
- *   context (its repo, its transaction). A client session, which may share the server's JavaScript context (the
- *   page's API in the disk build, the tests), goes on through the network, as on the client.
- * - **A request** (`respond`): a new action filled from what came (each field's codec: the conversion and the
- *   validation of the request), executed, its Outcome encoded as the response — the worker's route (`route`) and
- *   Nest's controllers.
- *
- * The implementation reads the action's fields (`action.id`) and its context from the session (`session.repo`).
- * The code of the server runs the actions as the client does (`new CampaignGet({ id }).run(session)`): code of the
- * server, trusted, so neither the profiles nor the request's codecs are checked again.
+ * Whoever runs an action does it as the client does: the worker's routes and Nest's controllers fill a new action
+ * from the request (`fillFromRequest`), run it with the request's `ServerSession` and encode its Outcome
+ * (`replyOf`); the server's own code runs another action in the process (`new CampaignGet({ id }).run(session)`):
+ * code of the server, trusted, so neither the profiles nor the request's codecs are checked again.
  */
-import type { ActionListener, RestAction, RestActionClass, RestOutcome, RestResponse, Session } from 'petshop-shared-api';
-import type { Profile } from 'petshop-shared-api';
-import type { Route } from '../route';
-import { bodyOfRequest, fillFromRequest, readsTextBody, responseOf, serverSessionOf, type ActionInput } from './resource';
+import type { ActionListener, RestAction, RestActionClass, RestOutcome, Session } from 'petshop-shared-api';
 import { ServerSession } from './server-session';
 
 /** The Outcome of an action. */
@@ -31,14 +23,21 @@ export type ImplementedAction<A extends RestAction> = RestActionClass<A> & (new 
 /** The base of the implementations (see the file's comment). */
 export abstract class ApiImpl<A extends RestAction = RestAction> implements ActionListener {
   constructor(
-    /** The action's class: its route, profiles and response shape; the listener is installed in it. */
+    /** The action's class: the listener is installed in it. */
     readonly action: ImplementedAction<A>,
   ) {}
 
   /** The work: the action's fields in, its Outcome out (`action.outcome(...)`), in the session's context. */
   abstract execute(action: A, session: ServerSession): Promise<OutcomeOf<A>>;
 
-  /** The listener: in the process for a server session; over the network for a client one. */
+  /**
+   * The listener. The listener is the action class's, so it holds for the whole JavaScript context the server booted
+   * in — and three of them also run the client: the disk build (the presentation and the page's API in one page, one
+   * copy of the action classes), the backend tests (the actions called as a client, the server in the same process)
+   * and the presentation tests (the fixture's API beside the presenters). A server session executes here, in the
+   * process; a client session goes on over the network (the page's router, the tests' `fetch`), as on the client,
+   * with its token, authentication and profiles. In the service worker and in Nest only server sessions arrive.
+   */
   run(action: RestAction, session: Session): Promise<RestOutcome> {
     return session instanceof ServerSession ? this.execute(action as A, session) : action.remote(session);
   }
@@ -46,37 +45,5 @@ export abstract class ApiImpl<A extends RestAction = RestAction> implements Acti
   /** Becomes the listener of its action's class. */
   install(): void {
     this.action.listener = this;
-  }
-
-  /**
-   * The response of an Outcome: the action's `encode`. An implementation that delivers what the Outcome does not carry
-   * (a document it built) overrides it, keeping that per action (the implementation is one for every request).
-   */
-  encode(action: A, outcome: OutcomeOf<A>): RestResponse {
-    return action.encode(outcome);
-  }
-
-  /** A request: a new action filled from what came, executed, its Outcome as the response. */
-  async respond(input: ActionInput, session: ServerSession): Promise<Response> {
-    const action = new this.action();
-    fillFromRequest(action, input);
-    return responseOf(this.encode(action, await this.execute(action, session)));
-  }
-
-  /** The action as a route of the neutral router (the worker): the route and the profiles are the action's. */
-  route(): Route {
-    const { route, profiles, simulated } = this.action;
-    const textBody = readsTextBody(this.action);
-    return {
-      method: route.method,
-      path: route.path,
-      auth: profiles !== 'public',
-      simulate: simulated,
-      ...(Array.isArray(profiles) && { profiles: profiles as readonly Profile[] }),
-      run: async (ctx) => {
-        const body = await bodyOfRequest(ctx.request, textBody);
-        return this.respond({ path: (name) => ctx.params[name], query: (name) => ctx.query.getAll(name), body }, serverSessionOf(ctx));
-      },
-    };
   }
 }

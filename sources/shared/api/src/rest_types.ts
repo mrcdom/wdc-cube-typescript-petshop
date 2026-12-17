@@ -85,7 +85,8 @@ export interface RestResponse {
 
 /** File the server delivers (CSV, receipt, attachment, image): the worker and Nest write it as is. */
 export interface RestBinary {
-  readonly bytes: Uint8Array | string;
+  /** The content: bytes, a text (UTF-8) or a `Blob` (a file an Outcome already carries, as a `RestFile`). */
+  readonly bytes: Uint8Array | string | Blob;
   readonly contentType: string;
   /** Suggested name (`Content-Disposition: attachment`); absent = displayed inline. */
   readonly fileName?: string | undefined;

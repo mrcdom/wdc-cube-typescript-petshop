@@ -4,22 +4,23 @@
  * The infrastructure for action-based controllers. One controller per subject; each method:
  *
  *   @Put(':id')
- *   @Action(UnitUpdate)                                   // public route or profiles: read from the action by the guard
- *   update(@CurrentSession() session: ServerSession,      // token, validated user, language, clock, the request's repo
- *          @Input() input: NestInput): Promise<Response> {    // path, query and body as they came
- *     return implement(new UnitUpdateImpl(), session, input);
+ *   @Action(UnitUpdate)                                         // public route or profiles: read from the action by the guard
+ *   async update(@CurrentSession() session: ServerSession,      // token, validated user, language, clock, the request's repo
+ *                @Input() input: NestInput): Promise<Response> {    // path, query and body as they came
+ *     const action = filled(new UnitUpdate(), input);           // the fields from the request (each field's codec)
+ *     return replyOf(action, await action.run(session));        // run by its listener, the implementation; encoded
  *   }
  *
- * `implement` hands the request to the action's implementation (`ApiImpl.respond`): a new action filled from it (each
- * field's codec, as in the worker), executed, and the Outcome's `Response` (the action's `encode`: status, headers,
- * JSON or file). The one that writes it to Express is
+ * The action runs as the client runs it: its listener, installed at the boot, is the implementation in the core. The
+ * Outcome becomes the `Response` by the action's `encode` (status, headers, JSON or file). The one that writes it to
+ * Express is
  * the `WebResponseInterceptor`, the outermost, after the transaction commits; that is why `@Action` also tells Nest the
  * response is not its own (the same effect as a `@Res()`).
  */
 import { createParamDecorator, Res, SetMetadata, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-import type { RestActionClass } from 'petshop-shared-api';
-import { readsTextBody, ServerSession, type ActionInput, type ApiImpl } from 'petshop-backend-business';
+import type { RestAction, RestActionClass } from 'petshop-shared-api';
+import { fillFromRequest, readsTextBody, ServerSession, type ActionInput } from 'petshop-backend-business';
 import { RequestContext } from './request-context';
 import type { PetshopRequest } from './request-context.middleware';
 
@@ -68,14 +69,12 @@ export const Input = createParamDecorator((_: unknown, context: ExecutionContext
   };
 });
 
-/** What the action reads of the request: the spreadsheet without a form is the body as it came (its bytes as text). */
-function inputOf(actionClass: object, input: NestInput): ActionInput {
-  const { body } = input;
-  const text = readsTextBody(actionClass) && !(body instanceof FormData) && typeof body !== 'string';
-  return text ? { path: input.path, query: input.query, body: input.text } : input;
-}
+export { replyOf } from 'petshop-backend-business';
 
-/** Hands the request to the action's implementation (a new action, filled from it) and returns its response. */
-export function implement(impl: ApiImpl, session: ServerSession, input: NestInput): Promise<Response> {
-  return impl.respond(inputOf(impl.action, input), session);
+/** The action's fields from the request (each field's codec, as in the worker); the spreadsheet without a form is the
+ * body as it came (its bytes as text). */
+export function filled<A extends RestAction>(action: A, input: NestInput): A {
+  const { body } = input;
+  const text = readsTextBody(action.definition) && !(body instanceof FormData) && typeof body !== 'string';
+  return fillFromRequest(action, text ? { path: input.path, query: input.query, body: input.text } : input);
 }

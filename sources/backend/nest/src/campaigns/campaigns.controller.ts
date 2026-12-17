@@ -1,60 +1,58 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Campaigns (subject `campaigns`). Each method hands the request (`@Input`) to the action's implementation in the core,
- * which fills a new action from it and returns its Outcome as the response (`implement`); the context (the repo in
- * the request context, the server) travels in the session. Profiles come from the action (`@Action`); rules and
+ * Campaigns (subject `campaigns`). Each method fills the action from the request (`filled`), runs it (its
+ * listener: the implementation in the core) and returns its Outcome as the response (`replyOf`); the context (the
+ * repo in the request context, the server) travels in the session. Profiles come from the action (`@Action`); rules and
  * validation, from the implementation.
  */
 import { Controller, Delete, Get, Module, Post, Put } from '@nestjs/common';
 import { CampaignAudience, CampaignCreate, CampaignDelete, CampaignGet, CampaignQuery, CampaignUpdate } from 'petshop-shared-api';
-import {
-  CampaignAudienceImpl,
-  CampaignCreateImpl,
-  CampaignDeleteImpl,
-  CampaignGetImpl,
-  CampaignQueryImpl,
-  CampaignUpdateImpl,
-  type ServerSession,
-} from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('campaigns')
 export class CampaignsController {
   @Get()
   @Action(CampaignQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CampaignQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CampaignQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id')
   @Action(CampaignGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CampaignGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CampaignGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post()
   @Action(CampaignCreate)
-  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CampaignCreateImpl(), session, input);
+  async create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CampaignCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':id')
   @Action(CampaignUpdate)
-  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CampaignUpdateImpl(), session, input);
+  async update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CampaignUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Delete(':id')
   @Action(CampaignDelete)
-  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CampaignDeleteImpl(), session, input);
+  async remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CampaignDelete(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post(':id/audience')
   @Action(CampaignAudience)
-  audience(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new CampaignAudienceImpl(), session, input);
+  async audience(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new CampaignAudience(), input);
+    return replyOf(action, await action.run(session));
   }
 }
 

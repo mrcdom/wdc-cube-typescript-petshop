@@ -5,38 +5,43 @@
  */
 import { Controller, Delete, Get, Post, Put } from '@nestjs/common';
 import { UserCreate, UserDelete, UserGet, UserQuery, UserUpdate } from 'petshop-shared-api';
-import { UserCreateImpl, UserDeleteImpl, UserGetImpl, UserQueryImpl, UserUpdateImpl, type ServerSession } from 'petshop-backend-business';
-import { Action, CurrentSession, implement, Input, type NestInput } from '../actions';
+import { type ServerSession } from 'petshop-backend-business';
+import { Action, CurrentSession, filled, Input, type NestInput, replyOf } from '../actions';
 
 @Controller('users')
 export class UsersController {
   @Get()
   @Action(UserQuery)
-  list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new UserQueryImpl(), session, input);
+  async list(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new UserQuery(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Get(':id')
   @Action(UserGet)
-  get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new UserGetImpl(), session, input);
+  async get(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new UserGet(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Post()
   @Action(UserCreate)
-  create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new UserCreateImpl(), session, input);
+  async create(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new UserCreate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Put(':id')
   @Action(UserUpdate)
-  update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new UserUpdateImpl(), session, input);
+  async update(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new UserUpdate(), input);
+    return replyOf(action, await action.run(session));
   }
 
   @Delete(':id')
   @Action(UserDelete)
-  remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
-    return implement(new UserDeleteImpl(), session, input);
+  async remove(@CurrentSession() session: ServerSession, @Input() input: NestInput): Promise<Response> {
+    const action = filled(new UserDelete(), input);
+    return replyOf(action, await action.run(session));
   }
 }
