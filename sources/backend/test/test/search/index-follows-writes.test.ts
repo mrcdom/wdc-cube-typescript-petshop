@@ -66,15 +66,19 @@ const ROW = () => ({
 afterEach(() => vi.unstubAllGlobals());
 
 /** A seeded store, the actions' session against an API over it, and a backend over it to compare the two lists. */
+/** How long a commit waits for its drain here (the default, 500 ms, would leave a slow one to SQL's readers). */
+const WAIT_ALL_MS = 60_000;
+
 async function setUp(): Promise<{ session: Session; backend: PersistenceBackend; store: Store }> {
   const store = newStore();
-  const api = testApi(store);
+  // the file checks the index itself after each write: a commit waits for its drain, however long it takes
+  const api = testApi(store, { searchOutbox: { waitMs: WAIT_ALL_MS } });
   const realFetch = globalThis.fetch;
   vi.stubGlobal('fetch', (url: string, init: RequestInit) =>
     url.startsWith(BASE) ? api.handle(new Request(url.replace('http://search.test', 'http://localhost'), init)) : realFetch(url, init),
   );
   const { session } = await new SessionCreate({ fields: { login: 'ana', password: DEMO_PASSWORD } }).run({ locale: 'pt-BR', baseUrl: BASE });
-  const backend = backendOn(store);
+  const backend = backendOn(store, TODAY, { waitMs: WAIT_ALL_MS });
   await backend.ready();
   return { session: { token: session.token, locale: 'pt-BR', baseUrl: BASE }, backend, store };
 }

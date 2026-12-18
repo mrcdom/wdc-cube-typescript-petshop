@@ -81,7 +81,8 @@ repository reads them (`rowsByKey`): the documents hold only what the lists sear
   another category. A key a write is about to lose (a row deleted, a relation moved) is read before it.
 - **A transactional outbox** (`search_outbox`, migration 7): each report is rows of the table, written in the write's
   own transaction — a rolled-back write leaves none. After the commit the commit's rows are drained: their documents
-  are read from SQL and written in one `bulk` (`refresh: 'wait_for'`), and the rows deleted; the request waits for it,
+  are read from SQL and written in one `bulk` (`refresh: true` on its last step: the index touched refreshed at once,
+  not at its next second, as `wait_for` did), and the rows deleted; the request waits for it (up to a budget, below),
   so the next screen reads its own write. One drain at a time per process, and the index's writes in the commits'
   order. No unique key: a write never waits for another's row, and a key reported while it was being indexed stays for
   the next drain (a drain deletes only the rows it claimed).
@@ -109,17 +110,41 @@ repository reads them (`rowsByKey`): the documents hold only what the lists sear
   backoff, and at its end the outbox is drained and the repos read the index (phase 5's mechanism, below).
 - **With the index down after the start**: the readers' and the drains' requests have no retries of the client's and
   a 5 s timeout (`requestTimeoutMs`; the full builds keep the client's own), so a cluster out of reach fails them at
-  once (`OfflineException`). The first write's drain that fails so marks the side **`down`** (`/_demo/state`), and so
-  does a read (that read fails; a list read in the index's order cannot be answered by SQL in its place). While down:
+  once (`OfflineException`).
+  - **A passing error is sent again once**, after 50 ms (`retriedOnce`, `TRANSIENT_RETRY_MS`: a refused or reset
+    connection, a node restarting; not a timeout, which waited its budget already): one such error changes nothing.
+  - **Failing again**, a write's drain or a read marks the side **`down`** (`/_demo/state`).
+  - **The read that found it still answers**: it fails with the engine's error, and its action — a `GET` — runs again
+    over a repo opened anew, which now reads SQL (`ApiImpl.run`, `ServerSession.reopened`). The whole action runs again,
+    not the one read: some orders only the index applies (the pets by name, the customers by name), where the action
+    over SQL orders in memory. The answer is SQL's, the same as the index's (the oracle tests).
+
+  While down:
   - the repos read SQL, as at a start that failed — the same answers, so no reader waits on a dead index;
   - a commit does not wait for a drain: its rows stay in the outbox and the request answers at once;
-  - the sweeper (without one, the backoff's timer) probes the cluster (`SearchBackend.probe`); once it answers, the side
-    is `ready` again, every row is drained and the repos opened from then on read the index.
+  - the sweeper (without one, the backoff's timer) probes the cluster (`SearchBackend.probe`); once it answers, every
+    row is drained — again while commits leave more — and only then is the side `ready` and the repos opened from then
+    on read the index (`#settle`): a read of the index never misses a write made while it was down.
 
-  What the person sees while it is down: their writes saved and read back at once (over SQL), and the lists, the
-  panels, the suggestions and the dashboard answering as without a search side — the same answers, at SQL's speed.
-  Only the request during which the cluster drops may fail (a read), or wait up to the timeout (a cluster that hangs
-  rather than refuses). Read-your-own-write holds both ways: while up through the index, while down through SQL.
+- **A cluster that hangs** (accepts the connection, never answers): a commit waits for its own drain **500 ms** at most
+  (`searchOutbox.waitMs`). Past it the request answers and the side is **`degraded`**: the repos read SQL — the
+  writer's own repo too, from its commit on — so the person reads their write back, and the commits do not wait, their
+  rows left in the outbox. The drain goes on, its statements from then on taking turns with the requests. When it ends,
+  the rows left meanwhile are drained and the side is `ready` again (`#settle`, as above); when it fails out of reach
+  (the request's 5 s timeout, not retried), `down`.
+
+  **Why 500 ms**: measured on Elasticsearch 9.5.7 (PostgreSQL, 30 writes of a product, some after a pause), a write's
+  whole request took a median of 27 ms, 40 ms at the 90th percentile and 43 ms at most with `refresh: true`. With
+  `refresh: 'wait_for'` the drain waited for the next refresh (every second): median 23 ms, but 519 ms at the 90th
+  percentile — a budget of 500 ms would have degraded the side on healthy writes, which is why the drains refresh now.
+  500 ms is ten times a healthy write and a tenth of the timeout. The large drains go past it legitimately (a unit
+  created reindexes every product, about 0.6 s): the request answers at 500 ms and the lists read SQL until the drain
+  ends.
+
+  What the person sees: their writes saved and read back at once (over SQL), and the lists, the panels, the
+  suggestions and the dashboard answering as without a search side — the same answers, at SQL's speed. The request
+  during which the cluster drops answers too (a read, over SQL; a write, within the budget). Read-your-own-write holds
+  every way: while up through the index, while degraded or down through SQL.
 
 ### In the browser: built in the background
 
@@ -145,8 +170,10 @@ outbox (a failing index write, its retry, a rollback, a restart; on PostgreSQL, 
 side by side, each row indexed once, and a failure of one retried by the other's sweeper), `index-down-at-start.test.ts`
 the server started with its index refused (the client's defaults: the start takes no longer than one without a search
 side), `index-down-after-start.test.ts` the index dropping after the start (writes under 500 ms, the lists equal to
-SQL's, the index caught up once it answers), and `elastic-aliases.test.ts` the aliases (an older version rebuilt, the leftovers swept, a
-restore's swap, a restart that builds nothing).
+SQL's, the index caught up once it answers), `index-outage.test.ts` the outage's edges (a read meeting it answered
+over SQL in the same request; a hung drain, by a gate and by a socket that never answers: the write within the budget,
+`degraded`, then caught up or `down`; one passing error retried, two marking it down), and `elastic-aliases.test.ts`
+the aliases (an older version rebuilt, the leftovers swept, a restore's swap, a restart that builds nothing).
 
 ## Engines and modes
 
@@ -201,9 +228,12 @@ in one search (a field per group, `distinctValuesOf`); a facet whose own filter 
   (`OramaExecutor.search` of `wdc-persistence-orama`) matches the documents again with no limit for the aggregations,
   and Orama's search returning them all is the cost — the count of the same criteria takes 0.5 ms. The products'
   panel asks one (`panelOf`), the customers' one (the units), the pets' one (`panelOf`).
-- **Elasticsearch dropping**: the request during which it drops — a read fails at once, a write waits at most the
-  request's timeout (5 s) when the cluster hangs rather than refuses; from then on SQL answers until a probe finds it.
-  The requests have no retries, so a passing error of the cluster marks the side down too (back at the next sweep).
+- **Elasticsearch dropping**: the request during which it drops answers — a read over SQL (its action run again, so its
+  reads before the failure are paid twice), a write within the commit's budget (500 ms) when the cluster hangs. A read
+  against a cluster that hangs still waits the request's timeout (5 s) before SQL answers it: the budget bounds the
+  writes only. A passing error is retried once; a second one in a row marks the side down (back at the next sweep). A
+  write action that reads the index (none today) fails if it meets the outage: a write is not run again. The sale
+  export streams its rows (`saleRows`): it is not run again either.
 - **Orama refuses** `like`/`containing` without a folded subfield, ranges over keywords and Painless scripts: the
   mappings declare `fold` and sort subfields, and the moments' numbers, where the screens need them.
 
@@ -318,3 +348,17 @@ Chrome, warm, over Orama: `/products?q=racao&unit=1&sort=stock:desc` 32 ms, `/pr
 `/products/facets?q=racao&unit=1` 118 ms, `/products/suggest?q=ra` 43 ms, `/customers?q=silva` 11 ms,
 `/customers/facets?q=silva` 28 ms, `/pets?q=labrador` 20 ms, `/pets/facets?q=silva` 26 ms; the dashboard (SQL) 211 ms.
 The answers while building (SQL) equal the answers after (Orama), request for request.
+
+**The outage's edges** (the in-process API; `index-outage.test.ts`, its faults in front of the run's side):
+
+| Moment                                                       | PGlite + Orama |         PostgreSQL + Elasticsearch |
+| ------------------------------------------------------------ | -------------: | ---------------------------------: |
+| `/products?q=racao&unit=1&sort=stock:desc` meeting it (200)  |     100–112 ms |                              68 ms |
+| `/pets?q=labrador` meeting it (200)                          |          71 ms |                              64 ms |
+| `/customers?q=silva&sort=name:asc` meeting it (200)          |          85 ms |                           68–74 ms |
+| a write against a hung drain (answers, `degraded`)           |         509 ms |                         510–518 ms |
+| a write against a socket that never answers (a real client)  |         506 ms |                         509–513 ms |
+| a write on a healthy cluster, `refresh: 'wait_for'` → `true` |              — | median 23 → 27 ms, p90 519 → 40 ms |
+
+A read meeting the outage pays the read and its retry (50 ms apart), then the action again over SQL. Before, it failed
+(500); a write against a cluster that hangs waited the request's timeout (5 s).

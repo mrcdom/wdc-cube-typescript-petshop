@@ -55,7 +55,7 @@ export class VisitIndexer {
       const docs = await this.#read(repo, step);
       const found = new Set(docs.map((doc) => doc.id));
       const gone = step.filter((id) => !found.has(id));
-      await this.documents.bulk([...docs.map((doc) => ({ save: doc })), ...gone.map((id) => ({ delete: id }))], { refresh: 'wait_for' });
+      await this.documents.bulk([...docs.map((doc) => ({ save: doc })), ...gone.map((id) => ({ delete: id }))], { refresh: i + STEP >= ids.length });
     }
   }
 

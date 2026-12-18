@@ -12,6 +12,7 @@
  * code of the server, trusted, so neither the profiles nor the request's codecs are checked again.
  */
 import type { ActionListener, RestAction, RestActionClass, RestOutcome, Session } from 'petshop-shared-api';
+import { isOffline } from 'petshop-backend-domain';
 import { ServerSession } from './server-session';
 
 /** The Outcome of an action. */
@@ -39,7 +40,21 @@ export abstract class ApiImpl<A extends RestAction = RestAction> implements Acti
    * with its token, authentication and profiles. In the service worker and in Nest only server sessions arrive.
    */
   run(action: RestAction, session: Session): Promise<RestOutcome> {
-    return session instanceof ServerSession ? this.execute(action as A, session) : action.remote(session);
+    return session instanceof ServerSession ? this.#executed(action as A, session) : action.remote(session);
+  }
+
+  /**
+   * Executes the action. A read (`GET`) that failed for an index out of reach — the backend has marked its search side
+   * down, so a repo opened now reads SQL — runs once more over a repo opened anew: the request answers, with SQL's
+   * answer (the same; the SQL path is the index's oracle). A write is not run again: its transaction failed.
+   */
+  async #executed(action: A, session: ServerSession): Promise<OutcomeOf<A>> {
+    try {
+      return await this.execute(action, session);
+    } catch (caught) {
+      if (action.definition.route.method !== 'GET' || !isOffline(caught)) throw caught;
+      return this.execute(action, session.reopened());
+    }
   }
 
   /** Becomes the listener of its action's class. */

@@ -634,33 +634,73 @@ LIMIT n FOR UPDATE SKIP LOCKED) RETURNING …`, its own short transaction): anot
 
    On Elasticsearch, 4–6 ms before and after (`?q=a` 4.5 → 4.1 ms).
 
-**Tests:** `pnpm test` 918 passed, 8 skipped:
+6. **A read that meets the index down answers.** The guard's failure still marks the side `down` and rejects with the
+   engine's error; `ApiImpl.run` catches it for a `GET` (`isOffline`, now in the domain: `search_offline.ts`) and
+   executes the action once more over `ServerSession.reopened()` — the same session over a repo opened anew, which
+   reads SQL now that the side is down. The whole action runs again rather than the one read falling back to the SQL
+   repository: the pets' list by name and the customers' by name are ordered by the index only (`orders`), and over
+   SQL the action orders in memory — so the answer is the one an API without a search side gives, request for request.
+   A write is not run again (its transaction failed); none reads the index today. Measured (`index-outage.test.ts`):
+   `/products?q=racao&unit=1&sort=stock:desc` 100–112 ms on Orama and 68 ms on Elasticsearch, `/pets?q=labrador`
+   64–71 ms, `/customers?q=silva&sort=name:asc` 68–85 ms, each answering 200 with SQL's page (before: the request
+   failed).
+7. **A cluster that hangs bounds a write to 500 ms** (`searchOutbox.waitMs`). `#committed` races its drain against the
+   budget; past it, the request answers, the side becomes **`degraded`** (a fifth state, in `SearchStatus` and
+   `DemoSearchState`): the repos read SQL and the commits do not wait. The writer's own repo reads SQL from its commit
+   on (`Lagging`: a repo opened before the commit, read after it, would otherwise read the index without the write).
+   The late drain's statements switch to taking turns with the requests once the request answered (`#handOff`: on one
+   PGlite session they would otherwise join the next request's transaction). When it ends, `#settle` drains every row
+   free — again while commits leave more — and only then sets `ready`; it fails out of reach (the request's timeout),
+   `down`. The way back from `down` goes through `#settle` too: before, the side was `ready` before the rows written
+   while it was down were drained, so a read in between missed them.
+   - **The budget, measured first:** a healthy write on Elasticsearch took a median of 23 ms but 519 ms at the 90th
+     percentile — `refresh: 'wait_for'` waits for the next refresh, every second. A budget under a second would have
+     degraded the side on healthy writes, so the drains' bulks now refresh at once (`refresh: true`, on the last step of
+     a drain only): median 27 ms, 90th percentile 40 ms, 43 ms at most. 500 ms is ten times that and a tenth of the 5 s
+     timeout; a large drain (a unit created: every product) goes past it and is read over SQL until it ends.
+   - **Tests:** a drain held by a gate — the write in 509–518 ms, `degraded`, a second write under 500 ms, the lists
+     equal to SQL's with both writes, then caught up: the outbox empty, `ready`, the lists over the index; and a real
+     Elasticsearch client against a socket that accepts and never answers (a 3 s timeout there) — the write in
+     506–513 ms, `degraded`, then `down` after the timeout, the drain tried once. `index-follows-writes.test.ts` checks
+     the index itself after each kind of write, so it waits for every drain (`waitMs` 60 s; `TestOptions.searchOutbox`).
+8. **One passing error changes nothing.** A read through the guard and a drain's `changed` that fail out of reach are
+   sent again once after 50 ms (`retriedOnce`, `TRANSIENT_RETRY_MS`) — unless the failure was a timeout, which waited its
+   whole budget already (`isTransient`: offline and not `TimeoutError`). The second failure marks the side down. Test:
+   one failing read and one failing drain leave `ready` (the write indexed after its own commit); two failing drains in
+   a row mark it `down`, the write read back over SQL, and the side recovers at the next sweep.
+
+**Tests:** `pnpm test` 922 passed, 8 skipped:
 
 - the API base 37;
 - the presentation 400;
 - PGlite 253;
 - Nest + PGlite 104 (+2 skipped);
-- PGlite + Orama 124 (+6 skipped: the two-server tests need PostgreSQL).
+- PGlite + Orama 128 (+6 skipped: the two-server tests need PostgreSQL).
 
 With PostgreSQL 19 and Elasticsearch 9.5.7, one project at a time:
 
 - PostgreSQL 243;
 - Nest + PostgreSQL 104 (2 skipped);
-- PostgreSQL + Elasticsearch 129 (1 skipped);
+- PostgreSQL + Elasticsearch 133 (1 skipped);
 - Nest + PostgreSQL + Elasticsearch 104 (2 skipped).
 
-On a first pass at a load of about 23, `router-journal.test.ts` went past its 60 s once on each Elasticsearch project.
-Its restore's build then outlived the test's cleanup and left one store's five indexes; they were deleted by hand.
-Each project passed when run again. The suite's `afterAll` now also deletes every index of the file's stores. No
-test index or database was left behind.
+The machine carried another load (a process of about 7 cores, not the suite's): the load stood at 25–38. At that load,
+Nest + PostgreSQL + Elasticsearch with its default workers had the first test of each file past its 60 s (the file's
+template database and indexes and the Nest start, 15 files side by side): 2, then 14 and 15 failures, every one a
+`TestTimeoutError`; with `--maxWorkers=4` it passed whole. A first pass of PostgreSQL + Elasticsearch failed two tests
+that the budget had exposed (fixed above: the writer's repo, and `ready` only after the rows left are drained). No
+container, test index or database was left behind.
 
 **Open:**
 
 - An aggregate under a text search on Orama costs a search of every matched document (the framework's executor,
   above).
-- The request during which Elasticsearch drops: a read fails; a write waits up to the timeout when the cluster hangs
-  rather than refuses.
-- Without retries, a passing error of the cluster also marks the side down, until the next sweep.
+- A read against a cluster that hangs waits the request's timeout (5 s) before SQL answers it: the budget bounds the
+  writes only.
+- A read that meets the outage runs its action again (its reads before the failure are paid twice); the sale export
+  streams its rows and a failure mid-stream is not run again.
+- A late drain may outlive its backend's `close()` (its statements then fail on a closed pool and are logged; the rows
+  stay in the outbox for the next start).
 
 ## Limits and open points
 

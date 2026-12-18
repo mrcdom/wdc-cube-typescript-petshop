@@ -27,6 +27,7 @@ export {
 } from './petshop-repo';
 export type { PetshopAnalytics } from './analytics/petshop_analytics';
 export type { IndexBuilt, SearchBackend, SearchChanges, SearchedCollection, SearchKeys, SearchReaders, SearchStatus } from './search_backend';
+export { isOffline, isTimeout, isTransient } from './search_offline';
 export type { CountEachRepository, CountGroup } from './count_each';
 export { COLLECTION_NAMES, keyOf, stockKey, type CollectionName, type Collections, type Key, type SeedData } from './schema';
 export { CHILD_LISTS, CHILD_TABLES, childRowsOf, listOf, type ChildList, type ChildRow } from './child_lists';

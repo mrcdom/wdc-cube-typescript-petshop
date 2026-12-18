@@ -52,6 +52,15 @@ export class ServerSession implements Session {
     this.i18n = Translator.of(negotiate(headers.acceptLanguage));
   }
 
+  /**
+   * The same session over a repo opened anew in the same context: what the backend reads from now on (a search side
+   * found out of reach: SQL). The run of a read again (`ApiImpl.run`).
+   */
+  reopened(): ServerSession {
+    const headers = { authorization: this.token === undefined ? null : `Bearer ${this.token}`, acceptLanguage: this.locale };
+    return new ServerSession(headers, this.user, { repo: this.server.backend.open(this.repo.context), server: this.server });
+  }
+
   /** The demo clock. */
   get clock(): ServerClock {
     return this.server;

@@ -80,12 +80,14 @@ export interface IndexBuilt {
  * Where a backend's search side stands (`DemoControl.search`): `building` — the readers answer over SQL, the writes
  * wait to be indexed after the build; `ready` — the index answers; `failed` — the build failed, SQL answers; `down` —
  * built, but the engine stopped answering (a write or a read found it out of reach): SQL answers, the writes wait in
- * the outbox, and once a probe finds it again it is `ready`, the rows drained.
+ * the outbox, and once a probe finds it again it is `ready`, the rows drained; `degraded` — built, but a commit's
+ * drain took longer than the commit waits (a cluster that hangs): SQL answers and the commits do not wait, until that
+ * drain ends (`ready`) or finds the engine out of reach (`down`).
  */
 export interface SearchStatus {
   readonly engine: string;
   readonly facts: boolean;
-  readonly state: 'building' | 'ready' | 'failed' | 'down';
+  readonly state: 'building' | 'ready' | 'failed' | 'down' | 'degraded';
   /** The indexes the last build wrote (none when the index was already full). */
   readonly indexes: readonly IndexBuilt[];
   /** How long the last build took, the writes made meanwhile included (ms); 0 while building. */

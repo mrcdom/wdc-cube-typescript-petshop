@@ -32,6 +32,7 @@ import {
   buildPgliteImage,
   createPersistenceApi,
   PersistenceBackend,
+  type PersistenceBackendOptions,
   PGLITE_IMAGE_OPTIONS,
   pgliteDatabase,
   type SqlDatabase,
@@ -303,14 +304,23 @@ export function newStore(): Store {
   }
 }
 
-/** Test API options beyond the fixed ones (clock, sleep, secret; the demo's today and now, the fixed ones by default). */
-export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep' | 'secret' | 'today' | 'now'>;
+/**
+ * Test API options beyond the fixed ones (clock, sleep, secret; the demo's today and now, the fixed ones by default),
+ * and the outbox's drains (`searchOutbox`: the SQL backends only, not Nest's).
+ */
+export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep' | 'secret' | 'today' | 'now'> & Pick<PersistenceBackendOptions, 'searchOutbox'>;
 
 /** The API over a store, with a fixed clock and no latency. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {
-  const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra };
+  const { searchOutbox, ...server } = extra;
+  const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...server };
   if (BACKEND.startsWith('nest-')) return nestApi(store, options);
-  const api = createPersistenceApi({ database: store.database, ...(store.search && { search: store.search }), ...options });
+  const api = createPersistenceApi({
+    database: store.database,
+    ...(store.search && { search: store.search }),
+    ...(searchOutbox && { searchOutbox }),
+    ...options,
+  });
   closeAfter(api.backend);
   return api;
 }
@@ -321,8 +331,14 @@ export function closeAfter(backend: PersistenceBackend): void {
 }
 
 /** The backend over a store (for the repository tests); `today` is the anchor of a load it would make. */
-export function backendOn(store: Store, today = TODAY): PersistenceBackend {
-  const backend = new PersistenceBackend({ database: store.database, ...(store.search && { search: store.search }), today: () => today, config: CONFIG });
+export function backendOn(store: Store, today = TODAY, searchOutbox?: PersistenceBackendOptions['searchOutbox']): PersistenceBackend {
+  const backend = new PersistenceBackend({
+    database: store.database,
+    ...(store.search && { search: store.search }),
+    ...(searchOutbox && { searchOutbox }),
+    today: () => today,
+    config: CONFIG,
+  });
   closeAfter(backend);
   return backend;
 }

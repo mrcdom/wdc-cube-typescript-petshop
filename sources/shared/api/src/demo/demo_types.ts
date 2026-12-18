@@ -41,13 +41,14 @@ export interface DemoState {
 
 /**
  * The search side in `/_demo/state`: `building` (SQL answers meanwhile), `ready` (the index answers), `failed` (the build
- * failed, SQL answers) or `down` (the engine stopped answering after the build: SQL answers until it is back).
+ * failed, SQL answers), `down` (the engine stopped answering after the build: SQL answers until it is back) or
+ * `degraded` (a write's indexing outlasted the wait of its request: SQL answers until it ends).
  */
 export interface DemoSearchState {
   engine: string;
   /** Whether the index answers the dashboard and the reports too (it holds the sales and the visits). */
   facts: boolean;
-  state: 'building' | 'ready' | 'failed' | 'down';
+  state: 'building' | 'ready' | 'failed' | 'down' | 'degraded';
   /** Each index of the last build: its documents and time (ms). */
   indexes: { index: string; documents: number; ms: number }[];
   /** The last build's time (ms). */
