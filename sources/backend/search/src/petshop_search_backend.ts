@@ -50,6 +50,12 @@ export interface PetshopSearchOptions {
   readonly facts?: boolean;
   /** Where the physical indexes live (Elasticsearch: an alias over each); none: built in place (Orama). */
   readonly store?: IndexStore;
+  /**
+   * Whether the engine answers, asked first by each start and full build (`ready`, `rebuild`): it fails at once when
+   * the engine is down, so the start goes on over SQL without waiting for the client's own retries (Elasticsearch: one
+   * request with no retries and a short timeout); none: the build's first request asks it.
+   */
+  readonly probe?: () => Promise<void>;
 }
 
 /** An index: its documents, its settings and its indexer. */
@@ -81,6 +87,7 @@ export class PetshopSearchBackend implements SearchBackend {
   readonly #petEntries: Readonly<Record<Locale, DocQuery<PetEntry>>>;
   readonly #indexes: readonly SearchIndex[];
   readonly #store: IndexStore | undefined;
+  readonly #probe: (() => Promise<void>) | undefined;
   #queue: Promise<unknown> = Promise.resolve();
 
   constructor(
@@ -90,6 +97,7 @@ export class PetshopSearchBackend implements SearchBackend {
     this.engine = options.engine;
     this.facts = options.facts ?? false;
     this.#store = options.store;
+    this.#probe = options.probe;
     this.products = productDocuments(executor);
     this.customers = customerDocuments(executor);
     this.pets = petDocuments(executor);
@@ -127,6 +135,7 @@ export class PetshopSearchBackend implements SearchBackend {
 
   ready(repo: PetshopRepo): Promise<readonly IndexBuilt[]> {
     return this.#serial(async () => {
+      await this.#probe?.();
       const built: IndexBuilt[] = [];
       for (const index of this.#indexes) {
         if (await this.#current(index)) continue;
@@ -143,8 +152,14 @@ export class PetshopSearchBackend implements SearchBackend {
     });
   }
 
+  /** The engine's probe (`PetshopSearchOptions.probe`); none: it answers. */
+  async probe(): Promise<void> {
+    await this.#probe?.();
+  }
+
   rebuild(repo: PetshopRepo): Promise<readonly IndexBuilt[]> {
     return this.#serial(async () => {
+      await this.#probe?.();
       const built: IndexBuilt[] = [];
       for (const index of this.#indexes) built.push(await this.#build(index, repo));
       await this.#store?.sweep(this.#indexes.map((index) => index.name));

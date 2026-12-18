@@ -25,6 +25,8 @@ import {
   type ProductDistinctField,
   type ProductListRepository,
   type ProductOrderField,
+  type ProductPanel,
+  type ProductPanelAsk,
   type ProductRepository,
   type CountGroup,
 } from 'petshop-backend-domain';
@@ -39,12 +41,15 @@ import {
   type DistinctValuesOptions,
 } from 'wdc-persistence-domain';
 import { countEachOver } from '../count_each';
-import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
+import { EsCriterionTranslator as T, type DocDistinctField, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
 import { PRODUCTS_MAX_RESULT_WINDOW } from './product_documents';
 import type { ProductEntry } from './product_entry';
 import { asksKeyOnly, rowsByKey } from '../rows_by_key';
 
 const PV = ProjectionValues.INSTANCE;
+
+/** How many values of the totals' `status` a panel reads: its three, and room. */
+const STATUS_LIMIT = 10;
 
 export class ProductSearchRepository implements ProductListRepository {
   constructor(
@@ -120,6 +125,36 @@ export class ProductSearchRepository implements ProductListRepository {
     }
     const { values, more } = await this.entries.distinctValues(field as ProductDistinctField, this.#where(criteria), options);
     return { values: values.map(({ value, count }) => ({ value, count })), more };
+  }
+
+  /**
+   * The panel's reads under one criteria in one search (`distinctValuesOf`): each field's values and, by `stockStatus`
+   * of every unit, the totals' `status` among them — the criteria's documents matched once (on Orama, a folded
+   * `*text*` search read again by each aggregate cost as much as the aggregate: docs/search.md). The cases of a unit
+   * (its level's status) or of no group: counted (`countEach`), side by side.
+   */
+  async panelOf<F extends ProductDistinctField, K extends string>(criteria: ProductCriteria, ask: ProductPanelAsk<F, K>): Promise<ProductPanel<F, K>> {
+    for (const field of ask.fields) {
+      if (!PRODUCT_DISTINCT_FIELDS.includes(field))
+        throw new InvalidRequestException(`distinct values of products.${field}: only ${PRODUCT_DISTINCT_FIELDS.join(', ')}`);
+    }
+    const keys = Object.keys(ask.cases) as K[];
+    const totals = ask.group === 'stockStatus' && criteria?.stockUnitId == null && keys.length > 0;
+    const fields: (ProductDistinctField | DocDistinctField<ProductEntry>)[] = [...ask.fields];
+    if (totals) fields.push({ field: 'status', limit: STATUS_LIMIT, blank: false });
+    const [read, counted] = await Promise.all([
+      fields.length === 0 ? ({} as Record<string, DistinctValues>) : this.entries.distinctValuesOf(fields, this.#where(criteria), ask.options),
+      totals ? undefined : this.countEach(criteria, ask.cases, ask.group),
+    ]);
+    const answer = (name: string): DistinctValues => {
+      const { values, more } = read[name] ?? { values: [], more: false };
+      return { values: values.map(({ value, count }) => ({ value, count })), more };
+    };
+    const statuses = totals ? new Map(answer('status').values.map((v) => [String(v.value), v.count])) : undefined;
+    return {
+      values: Object.fromEntries(ask.fields.map((field) => [field, answer(field)])) as Record<F, DistinctValues>,
+      counts: counted ?? (Object.fromEntries(keys.map((key) => [key, statuses!.get(key) ?? 0])) as Record<K, number>),
+    };
   }
 
   /** Whether the slice ends past the index's window (the engine refuses it). */

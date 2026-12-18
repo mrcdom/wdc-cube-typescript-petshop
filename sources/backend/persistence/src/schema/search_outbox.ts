@@ -10,6 +10,11 @@
  * One row per report and key (a key reported twice is two rows, indexed once): no unique key, so a write never waits for
  * another transaction's row, and a row reported while its key was being indexed stays for the next drain — the drain
  * deletes only the rows it read.
+ *
+ * Migration 8 (search outbox claims): `claimed_until`, the lease of the process indexing a row — so two servers over
+ * one database never index the same row together. A drain claims the rows free (no lease, or an expired one) with
+ * `FOR UPDATE SKIP LOCKED`, indexes them and deletes them; a failure releases them (`claimed_until` back to null), and a
+ * process that stopped mid-drain leaves a lease that expires.
  */
 import { C } from './sql-helpers';
 
@@ -25,3 +30,6 @@ export const SEARCH_OUTBOX: readonly string[] = [
    )`,
   `CREATE INDEX search_outbox_due ON search_outbox (due_at, id)`,
 ];
+
+/** The statements of migration 8. */
+export const SEARCH_OUTBOX_CLAIMS: readonly string[] = [`ALTER TABLE search_outbox ADD COLUMN claimed_until timestamptz`];

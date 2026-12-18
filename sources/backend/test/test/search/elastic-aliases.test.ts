@@ -11,7 +11,7 @@ import { Client as EsClient } from '@elastic/elasticsearch';
 import { createPersistenceApi } from 'petshop-backend-persistence';
 import { elasticSearch, indexAlias, indexVersion } from 'petshop-backend-search/node';
 import { describe, expect, it } from 'vitest';
-import { BACKEND, deleteEsIndices, newStore, SEARCH, TODAY } from '../support/backends';
+import { BACKEND, closeAfter, deleteEsIndices, newStore, SEARCH, TODAY } from '../support/backends';
 import { signedIn } from '../support/helpers';
 
 const KEYS = ['products', 'customers', 'pets', 'sales', 'visits'];
@@ -31,6 +31,7 @@ describe.runIf(BACKEND === 'pg' && SEARCH === 'elastic')('the Elasticsearch inde
       const store = newStore();
       const options = { database: store.database, today: () => TODAY, now: () => `${TODAY}T11:30`, config: { latencyMin: 0, latencyMax: 0 } };
       const api = createPersistenceApi({ ...options, search: elasticSearch({ client, indexPrefix: prefix }) });
+      closeAfter(api.backend);
       await api.server.ready();
 
       /** Each alias's physical index, and every index of the prefix. */
@@ -68,6 +69,7 @@ describe.runIf(BACKEND === 'pg' && SEARCH === 'elastic')('the Elasticsearch inde
 
       // a restart over the current version builds nothing
       const again = createPersistenceApi({ ...options, search: elasticSearch({ client, indexPrefix: prefix }) });
+      closeAfter(again.backend);
       await again.server.ready();
       expect(again.backend.demo.search()).toMatchObject({ state: 'ready', indexes: [] });
       expect((await layout()).indexes).toEqual(restored.indexes);

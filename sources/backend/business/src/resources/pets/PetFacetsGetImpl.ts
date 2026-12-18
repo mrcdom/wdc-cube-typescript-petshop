@@ -10,10 +10,11 @@
  * - each size's (in the order of `SIZES`).
  *
  * The counts of each value under the other filters (`countEach`: one aggregate over the index, one count each over
- * SQL).
+ * SQL). The facets whose own filter is not set read the list's criteria itself, so they go together
+ * (`PetListRepository.panelOf`: over the index, the species and the sizes in one search).
  */
 import { PetFacetsGet, SIZES, type AnimalSize, type PetFacets } from 'petshop-shared-api';
-import { fetchAll, PetCriteria, SpeciesCriteria } from 'petshop-backend-domain';
+import { fetchAll, PetCriteria, SpeciesCriteria, type PetPanelCount } from 'petshop-backend-domain';
 import { ProjectionValues } from 'wdc-persistence-domain';
 import { compareValues } from '../../query';
 import { ApiImpl } from '../../rest/api-impl';
@@ -52,11 +53,22 @@ export class PetFacetsGetImpl extends ApiImpl<PetFacetsGet> {
     // the facets side by side: the total, then each value of a filter alone under the others
     const speciesCases = Object.fromEntries(species.map((s) => [s.id!, new PetCriteria().speciesId().eq(s.id!)]));
     const sizeCases = Object.fromEntries(SIZES.map((size) => [size, new PetCriteria().size().eq(size)]));
-    const [total, perSpecies, perSize] = await Promise.all([
+    // the facets whose own filter is not set: together, under the list's criteria; the others apart
+    const speciesCount = { cases: speciesCases, group: 'speciesId' };
+    const sizeCount = { cases: sizeCases, group: 'size' };
+    const shared: Record<string, PetPanelCount> = {
+      ...(filters.species === undefined && { species: speciesCount }),
+      ...(filters.size === undefined && { size: sizeCount }),
+    };
+    // prettier-ignore
+    const [total, panel, ownSpecies, ownSize] = await Promise.all([
       repo.petList.count(criteria(filters)),
-      repo.petList.countEach(criteria({ ...filters, species: undefined }), speciesCases, 'speciesId'),
-      repo.petList.countEach(criteria({ ...filters, size: undefined }), sizeCases, 'size'),
+      Object.keys(shared).length > 0 ? repo.petList.panelOf(criteria(filters), shared) : ({} as Record<string, Record<string, number>>),
+      filters.species === undefined ? undefined : repo.petList.countEach(criteria({ ...filters, species: undefined }), speciesCases, 'speciesId'),
+      filters.size    === undefined ? undefined : repo.petList.countEach(criteria({ ...filters, size: undefined }),    sizeCases,    'size'),
     ]);
+    const perSpecies: Record<string, number> = ownSpecies ?? panel['species']!;
+    const perSize: Record<string, number> = ownSize ?? panel['size']!;
 
     const facets: PetFacets = {
       total,

@@ -153,4 +153,6 @@ export interface PetshopBackend {
   /** The repo in a request's context. */
   open(context: RepoContext): PetshopRepo;
   readonly demo: DemoControl;
+  /** Stops the backend's own work in the background (the search side's retries and sweeps), when the host stops. */
+  close?(): void;
 }

@@ -11,6 +11,10 @@
  * - each stock filter's (`ok`, `low`, `out_of_stock` and `alert`) and each price bucket's (`PRICE_BUCKETS`): the
  *   counts of each value under the other filters (`countEach`: the totals' statuses in one aggregate over the index;
  *   the rest, and everything over SQL, one count each).
+ *
+ * The facets whose own filter is not set (no category, no tag, no stock filter) read the list's criteria itself, so
+ * they go together (`ProductListRepository.panelOf`): over the index one search for the categories, the tags and the
+ * totals' statuses, the criteria's documents matched once (docs/search.md).
  */
 import { PRICE_BUCKETS, ProductFacetsGet, STOCK_FILTERS, type ProductFacets, type StockStatus } from 'petshop-shared-api';
 import { ProductCriteria } from 'petshop-backend-domain';
@@ -56,15 +60,27 @@ export class ProductFacetsGetImpl extends ApiImpl<ProductFacetsGet> {
       PRICE_BUCKETS.map((bucket, i) => [String(i), new ProductCriteria().price().between(bucket.min, bucket.max).stockOf(action.unit)]),
     );
 
-    // the facets side by side: each one a read of its own
+    // the facets whose own filter is not set read the list's criteria itself: together, in one read (`panelOf`); the
+    // others, each a read of its own, side by side
+    const shared = { categories: action.category === undefined, tags: (action.tags ?? []).length === 0, stock: action.stock === undefined };
+    const panelCases: Record<string, ProductCriteria> = shared.stock ? stockCases : {};
     // prettier-ignore
-    const [total, categories, tags, stock, prices] = await Promise.all([
+    const [total, panel, ownCategories, ownTags, ownStock, prices] = await Promise.all([
       d.productList.count(criteria),
-      d.productList.distinctValues('categoryId', Criteria.without(criteria, 'categoryId'), every),
-      d.productList.distinctValues('tags',       Criteria.without(criteria, 'tags'),       every),
-      d.productList.countEach(productListCriteria({ ...filters, stock: undefined }, tree), stockCases, 'stockStatus'),
+      d.productList.panelOf(criteria, {
+        fields:  [...(shared.categories ? ['categoryId' as const] : []), ...(shared.tags ? ['tags' as const] : [])],
+        options: every,
+        cases:   panelCases,
+        group:   'stockStatus',
+      }),
+      shared.categories ? undefined : d.productList.distinctValues('categoryId', Criteria.without(criteria, 'categoryId'), every),
+      shared.tags       ? undefined : d.productList.distinctValues('tags',       Criteria.without(criteria, 'tags'),       every),
+      shared.stock      ? undefined : d.productList.countEach(productListCriteria({ ...filters, stock: undefined }, tree), stockCases, 'stockStatus'),
       d.productList.countEach(productListCriteria({ ...filters, price: undefined }, tree), priceCases),
     ]);
+    const categories = ownCategories ?? panel.values.categoryId!;
+    const tags = ownTags ?? panel.values.tags!;
+    const stock = (ownStock ?? panel.counts) as Record<StockStatus, number>;
 
     const facets: ProductFacets = {
       total,

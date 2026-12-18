@@ -78,12 +78,14 @@ export interface IndexBuilt {
 
 /**
  * Where a backend's search side stands (`DemoControl.search`): `building` — the readers answer over SQL, the writes
- * wait to be indexed after the build; `ready` — the index answers; `failed` — the build failed, SQL answers.
+ * wait to be indexed after the build; `ready` — the index answers; `failed` — the build failed, SQL answers; `down` —
+ * built, but the engine stopped answering (a write or a read found it out of reach): SQL answers, the writes wait in
+ * the outbox, and once a probe finds it again it is `ready`, the rows drained.
  */
 export interface SearchStatus {
   readonly engine: string;
   readonly facts: boolean;
-  readonly state: 'building' | 'ready' | 'failed';
+  readonly state: 'building' | 'ready' | 'failed' | 'down';
   /** The indexes the last build wrote (none when the index was already full). */
   readonly indexes: readonly IndexBuilt[];
   /** How long the last build took, the writes made meanwhile included (ms); 0 while building. */
@@ -111,4 +113,10 @@ export interface SearchBackend {
   changed(repo: PetshopRepo, changes: SearchChanges): Promise<void>;
   /** Writes the whole index again from SQL (after the seed's load, a demo restore); answers each index built. */
   rebuild(repo: PetshopRepo): Promise<readonly IndexBuilt[]>;
+  /**
+   * Whether the engine answers: fails at once when it is out of reach (no retries, a short timeout). Asked by the
+   * backend before draining again a side found `down`; none: an engine that is never out of reach (Orama in memory).
+   * An engine out of reach makes the other calls fail with `OfflineException` (wdc-persistence-domain).
+   */
+  probe?(): Promise<void>;
 }

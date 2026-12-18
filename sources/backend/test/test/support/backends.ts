@@ -147,6 +147,7 @@ function newSearch(): SearchBackend | undefined {
         },
         changed: (repo, changes) => side.changed(repo, changes),
         rebuild: (repo) => side.rebuild(repo),
+        probe: () => side.probe(),
       };
     }
   }
@@ -154,6 +155,8 @@ function newSearch(): SearchBackend | undefined {
 
 afterAll(async () => {
   if (esTemplateBuilt && esClient) await deleteEsIndices(esClient, ES_TEMPLATE());
+  // the stores' indexes a test left (one that timed out while a build of its own still ran past its cleanup)
+  if (esClient) await deleteEsIndices(esClient, `petshop-t-${tag}-`).catch(() => undefined);
   await esClient?.close();
 });
 
@@ -244,12 +247,14 @@ function pgModel(): Promise<string> {
       // with Elasticsearch, the indexes the stores clone, built from the template
       const search = SEARCH === 'elastic' ? elasticSearch({ client: (esClient ??= new EsClient({ node: ES_URL! })), indexPrefix: ES_TEMPLATE() }) : undefined;
       esTemplateBuilt ||= search !== undefined;
-      await new PersistenceBackend({
+      const template = new PersistenceBackend({
         database: nodeDatabase(new PgConnectionPool(pool)),
         today: () => TODAY,
         config: CONFIG,
         ...(search && { search }),
-      }).ready();
+      });
+      await template.ready();
+      template.close();
       // a clone's source takes no writes
       if (search)
         await esClient!.indices.putSettings({ index: ES_KEYS.map((key) => indexAlias(ES_TEMPLATE(), key)), settings: { 'index.blocks.write': true } });
@@ -304,14 +309,22 @@ export type TestOptions = Pick<ServerOptions, 'clock' | 'sleep' | 'secret' | 'to
 /** The API over a store, with a fixed clock and no latency. */
 export function apiOn(store: Store, extra: TestOptions = {}): PetshopApi {
   const options = { today: () => TODAY, now: () => `${TODAY}T11:30`, config: CONFIG, ...extra };
-  return BACKEND.startsWith('nest-')
-    ? nestApi(store, options)
-    : createPersistenceApi({ database: store.database, ...(store.search && { search: store.search }), ...options });
+  if (BACKEND.startsWith('nest-')) return nestApi(store, options);
+  const api = createPersistenceApi({ database: store.database, ...(store.search && { search: store.search }), ...options });
+  closeAfter(api.backend);
+  return api;
+}
+
+/** Stops a backend's work in the background (the outbox's sweeper and retries) after the test. */
+export function closeAfter(backend: PersistenceBackend): void {
+  cleanups.unshift(async () => backend.close());
 }
 
 /** The backend over a store (for the repository tests); `today` is the anchor of a load it would make. */
 export function backendOn(store: Store, today = TODAY): PersistenceBackend {
-  return new PersistenceBackend({ database: store.database, ...(store.search && { search: store.search }), today: () => today, config: CONFIG });
+  const backend = new PersistenceBackend({ database: store.database, ...(store.search && { search: store.search }), today: () => today, config: CONFIG });
+  closeAfter(backend);
+  return backend;
 }
 
 // :: Nest

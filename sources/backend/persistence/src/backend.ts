@@ -16,10 +16,20 @@
  *
  * **Keeping it in step: a transactional outbox.** The repositories report the keys they touch as rows of
  * `search_outbox`, in the write's transaction (`SearchOutbox`): a rolled-back write leaves none. After the commit the
- * rows due are indexed and deleted (`#drain`), waited for by the request, so the next screen reads its own write. A
- * failure to index leaves them: their attempts are counted, their next one put off (a backoff, `searchRetry`), and a
- * retry is scheduled; the start drains every row left (another process's, or before a restart). Drains run one at a
- * time.
+ * commit's rows are indexed and deleted (`#drain`), waited for by the request, so the next screen reads its own write.
+ * A drain claims the rows it indexes (a lease, `claimed_until`, taken with `FOR UPDATE SKIP LOCKED`): two processes
+ * over one database never index the same row together, and a request whose rows another process claimed waits for it
+ * to index them. A failure to index releases them: their attempts are counted, their next one put off (a backoff,
+ * `searchRetry`), and a retry is scheduled; a sweeper (`searchOutbox.sweepMs`, on the server) drains the rows due of
+ * any process, so a failure of one is retried by any of them; the start drains every row free (another process's, or
+ * before a restart). Drains run one at a time in a process.
+ *
+ * **The index down after the start.** The drains' writes and the readers fail at once when the engine is out of reach
+ * (`OfflineException`: the requests have no retries, `elasticSearch`). Then the side is `down`: the repos read SQL, as
+ * at a start that failed; a commit does not wait for a drain (its rows stay in the outbox) and answers at once. The
+ * sweeper (or, without one, the backoff's timer) probes the engine (`SearchBackend.probe`); once it answers, the side
+ * is `ready` again and every row is drained. While `down`, a person reads their writes (over SQL) but the lists' order,
+ * search and counts are SQL's — the same answers.
  *
  * **Built in the background.** In the browser (`searchInBackground`) the start does not wait for the index, so the
  * first screen does not either; on the server the start waits, but when the build fails (Elasticsearch down) the server
@@ -78,6 +88,7 @@ import type { SqlDatabase } from './database/sql_database';
 import { loadSeed } from './load-seed';
 import { LOAD_ORDER } from './tables';
 import { outbox, OutboxChanges, SearchOutbox } from './base/search_outbox';
+import { isOffline, offlineGuard } from './base/offline_guard';
 import { SqlAnalytics } from './analytics/sql_analytics';
 
 /** Options of the SQL backend. */
@@ -105,10 +116,30 @@ export interface PersistenceBackendOptions {
    * after `firstMs`, each next one twice as late, up to `maxMs`. Default: 1 s and 60 s.
    */
   searchRetry?: { readonly firstMs?: number; readonly maxMs?: number };
+  /**
+   * The outbox's drains: how many rows one claims and indexes at a time (`step`, 5 000), how long a claim holds them
+   * (`leaseMs`, 60 s: a process that stopped mid-drain leaves them to the others after it), and how often the sweeper
+   * drains the rows due of any process (`sweepMs`: 5 s on the server; 0, none — the default in the browser, where one
+   * page holds the database). With a sweeper, a failure's retries are the sweepers', of any process; without, a timer
+   * of this one's.
+   */
+  searchOutbox?: { readonly step?: number; readonly leaseMs?: number; readonly sweepMs?: number };
 }
 
-/** How many outbox rows one `changed` indexes. */
-const OUTBOX_STEP = 5_000;
+/** The outbox's defaults (`PersistenceBackendOptions.searchOutbox`). */
+const OUTBOX = { step: 5_000, leaseMs: 60_000, sweepMs: 5_000 } as const;
+
+/** How often a commit's drain asks whether another process indexed its rows. */
+const CLAIMED_POLL_MS = 20;
+
+/**
+ * How long a fresh row (never attempted) is due before the sweeper takes it: a commit drains its own rows right after
+ * it, so the sweeper leaves them to it (the request would otherwise wait for another process) and takes what is left.
+ */
+const SWEEP_GRACE_MS = 1_000;
+
+/** What a drain claims: every row free, the rows due (for `graceMs` at least), or a commit's own. */
+type DrainScope = { readonly all: boolean; readonly graceMs?: number } | { readonly ids: readonly number[] };
 
 /** Waits `ms` without holding a Node process up. */
 function pause(ms: number): Promise<void> {
@@ -146,6 +177,14 @@ export class PersistenceBackend implements PetshopBackend {
   #again = false;
   /** The retry of the outbox's rows, scheduled. */
   #retry: { readonly at: number; readonly timer: ReturnType<typeof setTimeout> } | undefined;
+  /** The outbox's sweeper, running. */
+  #sweeper: ReturnType<typeof setInterval> | undefined;
+  /** Stopped (`close`): no retry, sweep or background build any more. */
+  #closed = false;
+  /** The probes that found the side still down, in a row (the backoff of the next one, without a sweeper). */
+  #downProbes = 0;
+  /** A probe of a side `down` running, if any. */
+  #recovering: Promise<void> | undefined;
 
   constructor(options: PersistenceBackendOptions) {
     this.#options = options;
@@ -181,9 +220,18 @@ export class PersistenceBackend implements PetshopBackend {
   }
 
   open(context: RepoContext): PetshopRepo {
-    const outboxOf = this.#search && new SearchOutbox(this.transactions, () => this.#committed(repo));
+    const outboxOf = this.#search && new SearchOutbox(this.transactions, (ids) => this.#committed(repo, ids));
     const repo = this.#open(context, outboxOf, this.executor);
     return repo;
+  }
+
+  /** Stops the search side's retries, the outbox's sweeper and a background build (the host stops). */
+  close(): void {
+    this.#closed = true;
+    if (this.#retry) clearTimeout(this.#retry.timer);
+    this.#retry = undefined;
+    if (this.#sweeper) clearInterval(this.#sweeper);
+    this.#sweeper = undefined;
   }
 
   /** Waits for the search side's background build (right away when built, or without one). */
@@ -249,9 +297,11 @@ export class PersistenceBackend implements PetshopBackend {
     };
     // SQL answers until the index is ready (built in the background, or again after a build that failed)
     const readers = this.#search && this.#searchStatus?.state === 'ready' ? this.#search.open(repo) : undefined;
-    if (readers) ({ productList, customerList, petList } = readers);
+    // a read that finds the index out of reach marks the side down: the next repos read SQL
+    const guard = <T extends object>(reader: T): T => offlineGuard(reader, (caught) => this.#searchDown(caught));
+    if (readers) [productList, customerList, petList] = [guard(readers.productList), guard(readers.customerList), guard(readers.petList)];
     // the facts' aggregates: the index when the search side holds them (Elasticsearch), SQL otherwise
-    analytics = readers?.analytics ?? new SqlAnalytics(repo);
+    analytics = readers?.analytics ? guard(readers.analytics) : new SqlAnalytics(repo);
     return repo;
   }
 
@@ -327,7 +377,7 @@ export class PersistenceBackend implements PetshopBackend {
         const repo = this.#system();
         const indexes = await (seeded ? search.rebuild(repo) : search.ready(repo));
         // the rows left by another process, or before a restart
-        await this.#drain(repo, this.executor, true);
+        await this.#drain(repo, this.executor, { all: true });
         this.#searched(indexes, started);
       } catch (caught) {
         this.#buildFailed(caught, started);
@@ -355,6 +405,7 @@ export class PersistenceBackend implements PetshopBackend {
     this.#buildFailures = 0;
     this.#searchStatus = { engine: search.engine, facts: search.facts, state: 'ready', indexes, ms };
     this.#options.onSearchBuilt?.(this.#searchStatus);
+    this.#sweep();
   }
 
   /** A build failed (begun at `started`): SQL answers, and the next one waits longer. */
@@ -388,6 +439,7 @@ export class PersistenceBackend implements PetshopBackend {
       for (let wait = delay; ; wait = this.#backoff(this.#buildFailures)) {
         if (wait > 0) {
           await pause(wait);
+          if (this.#closed) return this.#searchStatus!;
           this.#searchStatus = building();
         }
         const started = performance.now();
@@ -402,7 +454,7 @@ export class PersistenceBackend implements PetshopBackend {
             }
             // the rows written meanwhile (a commit during the drain asks for one more)
             this.#again = false;
-            await this.#drain(repo, executor, true);
+            await this.#drain(repo, executor, { all: true });
             if (!this.#again && !this.#restart) break;
           }
           // nothing awaited since the last drain: a commit from now on drains its own rows
@@ -424,22 +476,30 @@ export class PersistenceBackend implements PetshopBackend {
 
   // :: The outbox
 
+  /** An option of the outbox's drains (`searchOutbox`). */
+  #outbox(name: keyof typeof OUTBOX): number {
+    const own = this.#options.searchOutbox?.[name];
+    if (own !== undefined) return own;
+    // the browser: one page holds the database, no other process leaves rows to sweep
+    return name === 'sweepMs' && this.#options.searchInBackground ? 0 : OUTBOX[name];
+  }
+
   /**
-   * After a commit that reported keys (`SearchOutbox`): drains the outbox, waited for by the request — but not while the
-   * index is being built (the build drains it at its end), nor, on one session (the browser), while a drain that takes
-   * turns with the requests runs (it would wait for this request): then once more after it.
+   * After a commit that reported keys (`SearchOutbox`): drains the commit's rows (`ids`), waited for by the request —
+   * but not while the index is being built (the build drains it at its end), nor, on one session (the browser), while a
+   * drain that takes turns with the requests runs (it would wait for this request): then once more after it.
    */
-  async #committed(repo: PetshopRepo): Promise<void> {
+  async #committed(repo: PetshopRepo, ids: readonly number[]): Promise<void> {
     if (this.#searchStatus?.state !== 'ready' || (this.#options.searchInBackground && this.#draining)) {
       this.#again = true;
       return;
     }
-    await this.#queueDrain(repo, this.executor, false);
+    await this.#queueDrain(repo, this.executor, { ids });
   }
 
   /** Drains the outbox after the drain running, if any (one at a time); then once more if a commit asked meanwhile. */
-  #queueDrain(repo: PetshopRepo, executor: SqlExecutor, all: boolean): Promise<void> {
-    const run = (this.#draining ?? Promise.resolve()).then(() => this.#drain(repo, executor, all));
+  #queueDrain(repo: PetshopRepo, executor: SqlExecutor, scope: DrainScope): Promise<void> {
+    const run = (this.#draining ?? Promise.resolve()).then(() => this.#drain(repo, executor, scope));
     const tracked = run
       .catch(() => undefined)
       .finally(() => {
@@ -454,40 +514,90 @@ export class PersistenceBackend implements PetshopBackend {
     return run;
   }
 
-  /** A drain of every row left, with the backend's own repo (a retry, or one more after a drain): not waited for. */
-  #drainInBackground(): void {
-    if (this.#searchStatus?.state !== 'ready') return;
+  /**
+   * A drain of the rows due, of any process, with the backend's own repo (a retry, a sweep, or one more after a drain):
+   * not waited for.
+   */
+  #drainInBackground(graceMs = 0): void {
+    if (!this.#closed && this.#searchStatus?.state === 'down') return this.#recover();
+    if (this.#closed || this.#searchStatus?.state !== 'ready') return;
     const { repo, executor } = this.#background();
-    this.#queueDrain(repo, executor, true).catch((caught: unknown) => console.warn('[pet shop] the search outbox was not drained.', caught));
+    this.#queueDrain(repo, executor, { all: false, graceMs }).catch((caught: unknown) => console.warn('[pet shop] the search outbox was not drained.', caught));
   }
 
   /**
-   * Indexes the outbox's rows due (every row with `all`) through `repo`, a step at a time, and deletes them. A failure
-   * to index leaves them: their attempts counted, their next one put off by the backoff, and a retry scheduled.
+   * Claims rows of the outbox (`scope`) through `repo`, a step at a time, indexes them and deletes them. A failure to
+   * index releases them: their attempts counted, their next one put off by the backoff, and a retry scheduled. A
+   * commit's own rows that another process claimed are waited for (up to the lease), so the request reads its write.
    */
-  async #drain(repo: PetshopRepo, executor: SqlExecutor, all: boolean): Promise<void> {
+  async #drain(repo: PetshopRepo, executor: SqlExecutor, scope: DrainScope): Promise<void> {
     const search = this.#search!;
+    const step = this.#outbox('step');
+    const lease = this.#outbox('leaseMs');
+    const own = 'ids' in scope ? scope.ids : undefined;
+    const until = Date.now() + lease;
     for (;;) {
-      const rows = await outbox.due(executor, OUTBOX_STEP, all);
-      if (rows.length === 0) return;
-      const ids = rows.map((row) => row.id);
+      // a commit's own rows are due at once (or put off by a failure: then left to its retry)
+      const rows = await outbox.claim(executor, step, lease, 'all' in scope && scope.all, own, 'all' in scope ? scope.graceMs : 0);
+      if (rows.length > 0) {
+        const ids = rows.map((row) => row.id);
+        try {
+          await search.changed(repo, new OutboxChanges(rows));
+        } catch (caught) {
+          const attempt = Math.max(...rows.map((row) => row.attempts)) + 1;
+          const delay = this.#backoff(attempt);
+          await outbox.failed(executor, ids, delay, caught instanceof Error ? caught.message : String(caught));
+          // out of reach: the side is down until a probe finds it again (the sweeper's, or the timer's)
+          if (isOffline(caught)) this.#searchDown(caught);
+          console.warn(`[pet shop] ${rows.length} key(s) of the search outbox not indexed (attempt ${attempt}); again in ${delay} ms.`, caught);
+          // the sweepers retry them when due (any process's); without one, this process does
+          if (this.#outbox('sweepMs') <= 0) this.#retryIn(delay);
+          return;
+        }
+        await outbox.done(executor, ids);
+        if (rows.length === step) continue;
+      }
+      if (own === undefined || Date.now() >= until || (await outbox.claimed(executor, own)) === 0) return;
+      await pause(CLAIMED_POLL_MS);
+    }
+  }
+
+  /** The index out of reach (a drain's write or a read): SQL answers and the commits do not wait, until a probe finds it. */
+  #searchDown(caught: unknown): void {
+    const status = this.#searchStatus;
+    if (this.#closed || status?.state !== 'ready') return;
+    this.#searchStatus = { ...status, state: 'down' };
+    this.#downProbes = 0;
+    console.error('[pet shop] the search index is out of reach; the lists answer over SQL until it answers again.', caught);
+    // the sweeper probes on its rounds; without one, a timer
+    if (this.#outbox('sweepMs') <= 0) this.#retryIn(this.#backoff(1));
+  }
+
+  /** Probes a side `down` (one probe at a time): answered, it is `ready` again and every row is drained. */
+  #recover(): void {
+    if (this.#recovering) return;
+    const search = this.#search!;
+    const run = async () => {
       try {
-        await search.changed(repo, new OutboxChanges(rows));
-      } catch (caught) {
-        const attempt = Math.max(...rows.map((row) => row.attempts)) + 1;
-        const delay = this.#backoff(attempt);
-        await outbox.failed(executor, ids, delay, caught instanceof Error ? caught.message : String(caught));
-        console.warn(`[pet shop] ${rows.length} key(s) of the search outbox not indexed (attempt ${attempt}); again in ${delay} ms.`, caught);
-        this.#retryIn(delay);
+        await search.probe?.();
+      } catch {
+        this.#downProbes++;
+        if (this.#outbox('sweepMs') <= 0) this.#retryIn(this.#backoff(this.#downProbes + 1));
         return;
       }
-      await outbox.done(executor, ids);
-      if (rows.length < OUTBOX_STEP) return;
-    }
+      const status = this.#searchStatus;
+      if (this.#closed || status?.state !== 'down') return;
+      this.#searchStatus = { ...status, state: 'ready' };
+      console.info('[pet shop] the search index answers again; the outbox is drained.');
+      const { repo, executor } = this.#background();
+      await this.#queueDrain(repo, executor, { all: true }).catch((caught: unknown) => console.warn('[pet shop] the search outbox was not drained.', caught));
+    };
+    this.#recovering = run().finally(() => (this.#recovering = undefined));
   }
 
   /** Schedules a drain of the outbox in `delay` ms (unless one comes sooner). */
   #retryIn(delay: number): void {
+    if (this.#closed) return;
     const at = Date.now() + delay;
     if (this.#retry && this.#retry.at <= at) return;
     if (this.#retry) clearTimeout(this.#retry.timer);
@@ -497,6 +607,21 @@ export class PersistenceBackend implements PetshopBackend {
     }, delay) as ReturnType<typeof setTimeout> & { unref?: () => void };
     timer.unref?.();
     this.#retry = { at, timer };
+  }
+
+  /**
+   * Starts the sweeper (once, with the index ready): every `sweepMs`, a drain of the rows due of any process — due for a
+   * second at least (`SWEEP_GRACE_MS`: a commit's own are its drain's).
+   */
+  #sweep(): void {
+    const every = this.#outbox('sweepMs');
+    if (this.#closed || this.#sweeper || every <= 0) return;
+    // a sweep while a drain runs or waits: none (the next one comes soon)
+    const timer = setInterval(() => this.#draining ?? this.#recovering ?? this.#drainInBackground(SWEEP_GRACE_MS), every) as ReturnType<typeof setInterval> & {
+      unref?: () => void;
+    };
+    timer.unref?.();
+    this.#sweeper = timer;
   }
 
   /** The repo of the backend's own work (the index's builds): no user, the default language. */

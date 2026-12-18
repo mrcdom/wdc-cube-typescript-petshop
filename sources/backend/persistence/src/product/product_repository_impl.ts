@@ -7,7 +7,15 @@
  * generates (`name_search`..., `wdc_fold`: migration 6). What the list filters or orders by on another table (the unit's level, the category's and the
  * supplier's sort keys) is joined on demand (`JsonJoin`): read once per query, not once per product.
  */
-import { Product, ProductCriteria, ProductRepository, productOrderTerms } from 'petshop-backend-domain';
+import {
+  Product,
+  ProductCriteria,
+  ProductRepository,
+  productOrderTerms,
+  type ProductDistinctField,
+  type ProductPanel,
+  type ProductPanelAsk,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository, Words, type Counted, type DistinctValues, type DistinctValuesOptions } from 'wdc-persistence-domain';
 import {
   and,
@@ -199,6 +207,15 @@ export class ProductRepositoryImpl extends SqlRepositoryBase<Product, ProductCri
   /** The domains of the list's panel and search box (`ProductListRepository`): `product_distinct_values.ts`. */
   distinctValues(field: string, criteria: ProductCriteria | null | undefined, options: DistinctValuesOptions): Promise<DistinctValues> {
     return productDistinctValues(field, criteria, options, { ...this.options(undefined, { stockUnitId: criteria?.stockUnitId }), executor: this.executor });
+  }
+
+  /** The panel's reads under one criteria (`ProductListRepository.panelOf`): each one apart, side by side. */
+  async panelOf<F extends ProductDistinctField, K extends string>(criteria: ProductCriteria, ask: ProductPanelAsk<F, K>): Promise<ProductPanel<F, K>> {
+    const [values, counts] = await Promise.all([
+      Promise.all(ask.fields.map((field) => this.distinctValues(field, criteria, ask.options))),
+      this.countEach(criteria, ask.cases),
+    ]);
+    return { values: Object.fromEntries(ask.fields.map((field, i) => [field, values[i]!])) as Record<F, DistinctValues>, counts };
   }
 
   async insert(product: Product): Promise<boolean> {

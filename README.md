@@ -127,7 +127,10 @@ another version (a few seconds), then keeps them in step with the writes through
 (`search_outbox`). `PETSHOP_ES_URL` and `PETSHOP_ES_INDEX_PREFIX` (default `petshop-`) are the API's; unset, everything
 is answered over SQL. Each index is an alias (`petshop-products`) over a physical index named after the version of the
 mappings: a release that changes one builds them all again into new indexes, moves the aliases onto them and deletes
-the old ones. With Elasticsearch down, the API starts anyway, answers over SQL and builds the indexes once it answers.
+the old ones. With Elasticsearch down, the API starts anyway (at once: a probe with no retries), answers over SQL and
+builds the indexes once it answers; if it drops later, the API reads SQL and the writes answer at once, and the
+indexes catch up when it is back. Several API processes over one database share the outbox: each row is claimed by
+one of them, and a failure of one is retried by any.
 See [docs/search.md](docs/search.md).
 
 **Framework libraries in Docker.** While `wdc-persistence-*` are not on npm, the packages request them via

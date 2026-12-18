@@ -80,13 +80,21 @@ repository reads them (`rowsByKey`): the documents hold only what the lists sear
   activity); a pet (and its customer, species or breed renamed); a sale, a visit, a seller renamed, a product moved to
   another category. A key a write is about to lose (a row deleted, a relation moved) is read before it.
 - **A transactional outbox** (`search_outbox`, migration 7): each report is rows of the table, written in the write's
-  own transaction — a rolled-back write leaves none. After the commit the rows due are drained: their documents are
-  read from SQL and written in one `bulk` (`refresh: 'wait_for'`), and the rows deleted; the request waits for it, so
-  the next screen reads its own write. A failure to index leaves the rows: the attempt is counted, the next one put
-  off (1 s, doubled each time up to 60 s: `searchRetry`) and scheduled; the start drains every row left, by a process
-  that stopped or another one over the same database. One drain at a time per process, and the index's writes in the
-  commits' order. No unique key: a write never waits for another's row, and a key reported while it was being indexed
-  stays for the next drain (a drain deletes only the rows it read).
+  own transaction — a rolled-back write leaves none. After the commit the commit's rows are drained: their documents
+  are read from SQL and written in one `bulk` (`refresh: 'wait_for'`), and the rows deleted; the request waits for it,
+  so the next screen reads its own write. One drain at a time per process, and the index's writes in the commits'
+  order. No unique key: a write never waits for another's row, and a key reported while it was being indexed stays for
+  the next drain (a drain deletes only the rows it claimed).
+- **Several processes over one database** (migration 8): a drain **claims** the rows it indexes — a lease,
+  `claimed_until` (60 s), taken in one statement (`UPDATE … WHERE id IN (SELECT … FOR UPDATE SKIP LOCKED)`, its own
+  short transaction) over the rows free (no lease, or an expired one) — then indexes and deletes them. Two servers
+  never take the same row; a request whose rows another one claimed waits for it to index them (read-your-own-write);
+  a process that stopped mid-drain leaves a lease that expires. A failure releases the rows: the attempt counted, the
+  next one put off (1 s, doubled each time up to 60 s: `searchRetry`). On the server a **sweeper** (every 5 s:
+  `searchOutbox.sweepMs`) drains the rows due of any process — the retries of a failure, of this process or another
+  (none keeps its rows to itself), and what a process left; a fresh row is left for a second to its commit's own drain.
+  The start drains every row free. In the browser (one page holds the database) there is no sweeper: a failure's retry
+  is a timer of the page's. PGlite runs the same statements on its one session.
 - **Full builds**: at the start when an index is missing, empty or (Elasticsearch) of another version, after the seed's
   load and a demo restore, by steps of 1 000 keys. On Elasticsearch a build fills a new physical index, then moves the
   alias onto it and deletes the old one in one atomic `_aliases` call (`add` + `remove_index`): the readers read the
@@ -94,9 +102,24 @@ repository reads them (`rowsByKey`): the documents hold only what the lists sear
   prefix that no alias points at (an older version, the names of before the aliases, a build that failed) are deleted.
   On Orama the build writes over the index in place, then deletes the documents of the rows no longer there — read
   from the index only when it holds more documents than the keys written (`dropAbsent`): no query names every key.
-- **With the index down at the start** (Elasticsearch not answering): the server starts anyway, the lists answer over
-  SQL and the writes' rows wait in the outbox; the build is retried in the background with the same backoff, and at its
-  end the outbox is drained and the repos read the index (phase 5's mechanism, below).
+- **With the index down at the start** (Elasticsearch not answering): the server starts anyway, at once — each start
+  and full build first probes the cluster with one request of its own (no retries of the client's, a 2 s timeout:
+  `probeTimeoutMs`), so a cluster down fails it without the client's retries (about 8 s with its defaults). The lists
+  answer over SQL and the writes' rows wait in the outbox; the build is retried in the background with the same
+  backoff, and at its end the outbox is drained and the repos read the index (phase 5's mechanism, below).
+- **With the index down after the start**: the readers' and the drains' requests have no retries of the client's and
+  a 5 s timeout (`requestTimeoutMs`; the full builds keep the client's own), so a cluster out of reach fails them at
+  once (`OfflineException`). The first write's drain that fails so marks the side **`down`** (`/_demo/state`), and so
+  does a read (that read fails; a list read in the index's order cannot be answered by SQL in its place). While down:
+  - the repos read SQL, as at a start that failed — the same answers, so no reader waits on a dead index;
+  - a commit does not wait for a drain: its rows stay in the outbox and the request answers at once;
+  - the sweeper (without one, the backoff's timer) probes the cluster (`SearchBackend.probe`); once it answers, the side
+    is `ready` again, every row is drained and the repos opened from then on read the index.
+
+  What the person sees while it is down: their writes saved and read back at once (over SQL), and the lists, the
+  panels, the suggestions and the dashboard answering as without a search side — the same answers, at SQL's speed.
+  Only the request during which the cluster drops may fail (a read), or wait up to the timeout (a cluster that hangs
+  rather than refuses). Read-your-own-write holds both ways: while up through the index, while down through SQL.
 
 ### In the browser: built in the background
 
@@ -118,8 +141,11 @@ commit during one leaves its rows for one more drain after it.
 `test/search/index-built-in-background.test.ts` holds the build back and checks each step: SQL answers the lists,
 panels, suggestions and dashboard while building, a write made meanwhile waits in the outbox and is in the index at the
 end, the answers stay the same after, and a restore goes through `building` again. `search-outbox.test.ts` checks the
-outbox (a failing index write, its retry, a rollback, a restart), `index-down-at-start.test.ts` the server started with
-its index refused, and `elastic-aliases.test.ts` the aliases (an older version rebuilt, the leftovers swept, a
+outbox (a failing index write, its retry, a rollback, a restart; on PostgreSQL, two backends over one database draining
+side by side, each row indexed once, and a failure of one retried by the other's sweeper), `index-down-at-start.test.ts`
+the server started with its index refused (the client's defaults: the start takes no longer than one without a search
+side), `index-down-after-start.test.ts` the index dropping after the start (writes under 500 ms, the lists equal to
+SQL's, the index caught up once it answers), and `elastic-aliases.test.ts` the aliases (an older version rebuilt, the leftovers swept, a
 restore's swap, a restart that builds nothing).
 
 ## Engines and modes
@@ -152,6 +178,14 @@ the customers' units and the products' statuses of every unit go that way; the p
 below, on Orama and on Elasticsearch). A filtered count per case (`Measure.filtered`) was slower on Orama: it reads
 every document its condition matches.
 
+The products' facets whose own filter is not set (no category, no tag, no stock filter) read the list's criteria
+itself, so they go together: `ProductListRepository.panelOf` reads the categories, the tags and the totals' statuses in
+one search over the index (`distinctValuesOf`), the criteria's documents matched once; SQL reads each one apart, as
+before. On Orama an aggregate under a text search cost about 21 ms whatever it computed — the executor matches the
+documents again without a limit, Orama's own search of them all (measured below) — and the panel asked three. The
+pets' panel the same way (`PetListRepository.panelOf`): with no species and no size filter, the species and the sizes
+in one search (a field per group, `distinctValuesOf`); a facet whose own filter is set is counted apart.
+
 ## Limits
 
 - **Orama's memory**: in Chrome, about 6 KB of heap per document of the lists on average (~66 MB for the 11 000; 9 KB
@@ -163,11 +197,13 @@ every document its condition matches.
   Chrome (33 ms the next one).
 - **A list page over the index reads SQL too**: the rows by key, one statement (the page's keys) after the index's
   search.
-- **The outbox's drains are per process**: two servers over one database may index the same rows twice (harmless: the
-  documents are read from SQL); a retry scheduled by one process is not seen by the other until its next commit or
-  start.
-- **Elasticsearch down at the start delays it** by the client's own retries before the first failure (about 8 s with
-  its defaults), then the server answers over SQL.
+- **An aggregate under a text search on Orama** costs about 20 ms for the 1 583 products of `racao`: the executor
+  (`OramaExecutor.search` of `wdc-persistence-orama`) matches the documents again with no limit for the aggregations,
+  and Orama's search returning them all is the cost — the count of the same criteria takes 0.5 ms. The products'
+  panel asks one (`panelOf`), the customers' one (the units), the pets' one (`panelOf`).
+- **Elasticsearch dropping**: the request during which it drops — a read fails at once, a write waits at most the
+  request's timeout (5 s) when the cluster hangs rather than refuses; from then on SQL answers until a probe finds it.
+  The requests have no retries, so a passing error of the cluster marks the side down too (back at the next sweep).
 - **Orama refuses** `like`/`containing` without a folded subfield, ranges over keywords and Painless scripts: the
   mappings declare `fold` and sort subfields, and the moments' numbers, where the screens need them.
 
@@ -231,6 +267,41 @@ Orama without a search, a filtered count per case read 52 ms for the six species
 | the same and the facts        |  316 MB | 5.8 s (… and sales 2.25 s, visits 1.6 s)             |
 
 PGlite's memory is apart (about 72 MB of array buffers in every case).
+
+**Minor points — the products' panel** (Node, the in-process API, PGlite + Orama, median of 9 after 3 warm-ups; before:
+three aggregates; after: `panelOf`):
+
+| Request                           | before |  after | PostgreSQL + Elasticsearch before / after |
+| --------------------------------- | -----: | -----: | ----------------------------------------: |
+| `/products/facets`                | 7.1 ms | 5.4 ms |                              3.2 / 2.8 ms |
+| `/products/facets?q=racao`        |  68 ms |  29 ms |                              5.7 / 6.2 ms |
+| `/products/facets?q=racao&unit=1` |  57 ms |  36 ms |                              5.4 / 5.5 ms |
+| `/products?q=racao` (the list)    | 5.1 ms | 5.3 ms |                              3.8 / 4.6 ms |
+
+The pieces of `/products/facets?q=racao` on Orama, each timed alone: the total 0.7 ms, each price bucket's count about 1
+ms, and each aggregate 21–22 ms (the categories, the tags, the statuses) — of which 20 ms the executor's search of every
+document matched (1 583 ids), against 0.5 ms for the count of the same criteria. After: one aggregate of the three, 23
+ms. With a unit (its statuses are counted, 1–3 ms each) the categories and the tags go together: 23 ms for both.
+
+**Minor points — the pets' panel** (Node, the in-process API, median of 9 after 3 warm-ups; before: two aggregates;
+after: `panelOf`):
+
+| Request                            | PGlite + Orama before |  after | PostgreSQL + Elasticsearch before / after |
+| ---------------------------------- | --------------------: | -----: | ----------------------------------------: |
+| `/pets/facets`                     |                3.0 ms | 1.5 ms |                              4.4 / 3.5 ms |
+| `/pets/facets?q=silva`             |                3.1 ms | 1.7 ms |                              6.0 / 6.0 ms |
+| `/pets/facets?q=silva&species=dog` |                2.8 ms | 2.8 ms |                              5.5 / 6.2 ms |
+| `/pets/facets?q=a` (most pets)     |                 83 ms |  42 ms |                              4.5 / 4.1 ms |
+
+With a species chosen the two facets read different criteria: two reads, as before.
+
+**Minor points — a write with Elasticsearch down after the start** (PGlite + Orama built, then the writes to
+`http://127.0.0.1:9` with the client's defaults): before, 9.3 s for the first write and 7.5 s for the next (each drain
+waiting for the client's retries); after, 28 ms and 3 ms (the first fails at once and marks the side down, the next
+does not drain).
+
+**Minor points — the start with Elasticsearch down** (Nest over PGlite, the search side over `http://127.0.0.1:9` with
+the client's defaults): before, 7.7 s against 22 ms without a search side; after, 14 ms (the probe refused at once).
 
 **Closing the open points — the documents slimmed** (Chrome, the served build, the service worker's heap after a
 collection by CDP; the same machine and seed, three runs each, the build of before kept from phase 5):

@@ -8,7 +8,10 @@
  * moves the alias onto it and deletes the old one in one atomic `_aliases` call: the readers read the old index until
  * then, and an index's mapping, which cannot change in place, changes this way. At the end of each start and full
  * build, the physical indexes of the prefix that no alias points at (older versions, a build that failed, the indexes
- * named by version alone before the aliases) are deleted.
+ * named by version alone before the aliases) are deleted. Each start and full build asks the cluster first with one
+ * request of its own (no retries, a short timeout): a cluster down fails it at once. The readers and the writes after
+ * each commit run without the client's retries and with a short timeout too, so a cluster that goes down after the
+ * start fails them at once (`OfflineException`) and the backend reads SQL until it is back.
  */
 import { createHash } from 'node:crypto';
 import { Client } from '@elastic/elasticsearch';
@@ -29,7 +32,25 @@ export interface ElasticSearchOptions {
   readonly client?: Client;
   /** Before each index's name (`petshop-` by default: `petshop-products`); the tests give each database its own. */
   readonly indexPrefix?: string;
+  /**
+   * How long the probe of each start and full build waits for the cluster (`PROBE_TIMEOUT_MS` by default): one request
+   * with no retries of the client's own, so a cluster down fails the start at once (with the client's defaults, about
+   * 8 s of retries) and the build goes on in the background, with the backoff.
+   */
+  readonly probeTimeoutMs?: number;
+  /**
+   * How long each request of the readers and of the outbox's drains waits (`REQUEST_TIMEOUT_MS` by default), with no
+   * retries of the client's own: a cluster out of reach fails a write's drain at once (with the client's defaults,
+   * about 8 s of retries per write), and the backend marks the side `down`. The full builds keep the client's own.
+   */
+  readonly requestTimeoutMs?: number;
 }
+
+/** The requests' timeout by default (the readers', the drains'). */
+export const REQUEST_TIMEOUT_MS = 5_000;
+
+/** The probe's timeout by default: a cluster up answers it in milliseconds. */
+export const PROBE_TIMEOUT_MS = 2_000;
 
 /**
  * The version of the indexes' declaration (products, customers, pets, sales, visits): the first 8 hex digits of the
@@ -135,11 +156,16 @@ class ElasticIndexStore implements IndexStore {
 export function elasticSearch(options: ElasticSearchOptions): PetshopSearchBackend {
   const client = options.client ?? new Client({ node: options.node! });
   const prefix = options.indexPrefix ?? 'petshop-';
+  // the builds over the client as given (its retries); the requests' reads and the drains' writes over a child with none
   const store = new ElasticIndexStore(client, prefix, indexVersion());
+  const requests = client.child({ maxRetries: 0, requestTimeout: options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS });
   // the facts too: Elasticsearch answers the analytics' aggregates
-  return new PetshopSearchBackend(elasticExecutor(client, { resolveIndex: (key) => indexAlias(prefix, key) }), {
+  return new PetshopSearchBackend(elasticExecutor(requests, { resolveIndex: (key) => indexAlias(prefix, key) }), {
     engine: 'elasticsearch',
     facts: true,
     store,
+    probe: async () => {
+      await client.info(undefined, { maxRetries: 0, requestTimeout: options.probeTimeoutMs ?? PROBE_TIMEOUT_MS });
+    },
   });
 }

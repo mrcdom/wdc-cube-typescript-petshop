@@ -5,7 +5,8 @@
  * guard, interceptors and filter, and the areas — one controller per subject and, last, the 404/405 (Express looks
  * up routes in registration order).
  */
-import { Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
+import { Inject, Module, RequestMethod, type DynamicModule, type MiddlewareConsumer, type NestModule, type OnApplicationShutdown } from '@nestjs/common';
+import type { PetshopBackend } from 'petshop-backend-domain';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { CatalogModule } from './catalog/catalog.module';
 import { DemoModule } from './demo/demo.module';
@@ -30,7 +31,9 @@ import { SalesModule } from './sales/sales.controller';
 import { CashModule } from './cash/cash.controller';
 
 @Module({})
-export class AppModule implements NestModule {
+export class AppModule implements NestModule, OnApplicationShutdown {
+  constructor(@Inject(BACKEND) private readonly backend: PetshopBackend) {}
+
   static forRoot({ backend, server, options = {} }: PetshopNestOptions): DynamicModule {
     return {
       module: AppModule,
@@ -66,6 +69,11 @@ export class AppModule implements NestModule {
       ],
       exports: [BACKEND, CORE_SERVER, SERVER_OPTIONS],
     };
+  }
+
+  /** The application closed: the backend's work in the background stops (the outbox's sweeper and retries). */
+  onApplicationShutdown(): void {
+    this.backend.close?.();
   }
 
   configure(consumer: MiddlewareConsumer): void {

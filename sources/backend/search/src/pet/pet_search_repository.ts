@@ -22,6 +22,7 @@ import {
   type CountGroup,
   type PetListOrderField,
   type PetListRepository,
+  type PetPanelCount,
   type PetRepository,
 } from 'petshop-backend-domain';
 import { InvalidRequestException, ProjectionValues, RowCap, TextCriterion, Words, type Counted } from 'wdc-persistence-domain';
@@ -32,6 +33,9 @@ import type { PetEntry } from './pet_entry';
 import { asksKeyOnly, rowsByKey } from '../rows_by_key';
 
 const PV = ProjectionValues.INSTANCE;
+
+/** How many values of a field a panel's count reads at least (the species, the sizes: a few). */
+const PANEL_LIMIT = 100;
 
 export class PetSearchRepository implements PetListRepository {
   constructor(
@@ -58,6 +62,27 @@ export class PetSearchRepository implements PetListRepository {
   countEach<K extends string>(criteria: PetCriteria, cases: { readonly [P in K]: PetCriteria }, group?: CountGroup): Promise<Record<K, number>> {
     const conditions = Object.fromEntries(Object.entries<PetCriteria>(cases).map(([key, which]) => [key, this.#where(which)])) as Record<K, EsQuery | null>;
     return countEachOver(this.entries, this.#where(criteria), conditions, group);
+  }
+
+  /**
+   * The panel's counts under one criteria in one search (`distinctValuesOf`, a field per group): the criteria's documents
+   * matched once, where one aggregate per group matched them again each time (on Orama, a search of every document
+   * matched: docs/search.md). Each case's count is its value's.
+   */
+  async panelOf<N extends string>(criteria: PetCriteria, counts: { readonly [P in N]: PetPanelCount }): Promise<Record<N, Record<string, number>>> {
+    const names = Object.keys(counts) as N[];
+    const fields = [...new Set(names.map((name) => counts[name].group))];
+    if (fields.length === 0) return {} as Record<N, Record<string, number>>;
+    // every value of each field: a case past the limit would be missed
+    const limit = Math.max(PANEL_LIMIT, ...names.map((name) => Object.keys(counts[name].cases).length));
+    const read = await this.entries.distinctValuesOf(fields as (keyof PetEntry & string)[], this.#where(criteria), { limit, blank: false });
+    const byField = new Map(fields.map((field) => [field, new Map((read[field]?.values ?? []).map((v) => [String(v.value), v.count]))]));
+    return Object.fromEntries(
+      names.map((name) => {
+        const values = byField.get(counts[name].group)!;
+        return [name, Object.fromEntries(Object.keys(counts[name].cases).map((key) => [key, values.get(key) ?? 0]))];
+      }),
+    ) as Record<N, Record<string, number>>;
   }
 
   async fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {

@@ -3,7 +3,17 @@
  *
  * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
  */
-import { PET_SEXES, PET_SIZES, Pet, PetCriteria, PetRepository, type PetListRepository, type PetPhoto, type PetWeight } from 'petshop-backend-domain';
+import {
+  PET_SEXES,
+  PET_SIZES,
+  Pet,
+  PetCriteria,
+  PetRepository,
+  type PetListRepository,
+  type PetPanelCount,
+  type PetPhoto,
+  type PetWeight,
+} from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   and,
@@ -122,6 +132,13 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
       undefined,
       criteria?.projection,
     ));
+  }
+
+  /** The panel's counts under one criteria (`PetListRepository.panelOf`): each one's cases counted, side by side. */
+  async panelOf<N extends string>(criteria: PetCriteria, counts: { readonly [P in N]: PetPanelCount }): Promise<Record<N, Record<string, number>>> {
+    const names = Object.keys(counts) as N[];
+    const answers = await Promise.all(names.map((name) => this.countEach(criteria, counts[name].cases)));
+    return Object.fromEntries(names.map((name, i) => [name, answers[i]!])) as Record<N, Record<string, number>>;
   }
 
   fetch(criteria: PetCriteria, offset = 0, limit = 0): Promise<Pet[]> {

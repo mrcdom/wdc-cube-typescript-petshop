@@ -558,7 +558,109 @@ Elasticsearch 104 (2 skipped).
 
 **Open:** the outbox's drains are per process (two servers may index a row twice, harmlessly, and see each other's
 retries only at their next commit or start); Elasticsearch down delays the server's start by the client's retries
-(about 8 s with its defaults).
+(about 8 s with its defaults). Both closed below.
+
+### Minor points — as built
+
+1. **The products' panel with a search on Orama.** Measured first, each read of `GET /products/facets?q=racao` timed
+   alone (PGlite + Orama, Node): the total 0.7 ms, each of the five price buckets about 1 ms, and each of the three
+   aggregates — the categories, the tags (`distinctValues`) and the totals' statuses (`countEach` grouped) — 21–22 ms.
+   Inside each aggregate, 20 ms is the executor's search of every document matched (`OramaExecutor.search` matches
+   them again with no limit for the aggregations: Orama's search returning the 1 583 ids), against 0.5 ms for the count
+   of the same criteria. That cost is the framework's (wdc-persistence-orama), not changed here; the pet shop's part
+   was asking it three times. `ProductListRepository.panelOf(criteria, { fields, options, cases, group })` reads the
+   facets that share the list's criteria together: over the index one `distinctValuesOf` with the totals' `status`
+   among the fields (one search, the documents matched once); a unit's statuses (its nested level) are counted, as
+   before; SQL reads each one apart (`distinctValues`, `countEach`). `ProductFacetsGetImpl` asks it for the facets
+   whose own filter is not set — no category, no tag, no stock filter: their criteria are the list's — and the others
+   apart, as before. Median of 9: `/products/facets?q=racao` 68 → 29 ms, `?q=racao&unit=1` 57 → 36 ms,
+   `/products/facets` 7.1 → 5.4 ms; on Elasticsearch the same within the noise (5.7 / 6.2 ms). The answers are the
+   same: the common suite's facets on every backend project.
+2. **The start with Elasticsearch down.** Each start and full build (`PetshopSearchBackend.ready`, `rebuild`) first
+   runs the side's probe (`PetshopSearchOptions.probe`); `elasticSearch` probes with `client.info` with no retries of
+   the client's and a 2 s timeout (`probeTimeoutMs`), so a cluster down fails the start at once and the background
+   build retries with the backoff as before (each retry probes too). `index-down-at-start.test.ts` now uses the
+   client's defaults and times two starts over the ready database: without a search side 21 ms, with the index down
+   14 ms (bounded: under 2 s more); with the probe left out, 7.7 s.
+3. **The outbox across processes.** Migration 8 adds `claimed_until`. A drain claims rows in one statement
+   (`UPDATE search_outbox SET claimed_until = now() + lease WHERE id IN (SELECT id … WHERE free AND due ORDER BY id
+LIMIT n FOR UPDATE SKIP LOCKED) RETURNING …`, its own short transaction): another process skips the rows locked
+   and, once committed, finds them leased. It indexes them, deletes them; a failure releases them (`attempts + 1`,
+   `due_at` by the backoff, `claimed_until` null); a process that stopped mid-drain leaves a lease that expires (60 s).
+   A commit's drain claims its own rows (`SearchOutbox` keeps the ids `INSERT … RETURNING` gave) and, if another
+   process claimed some, waits for it (polling every 20 ms, up to the lease): the request still reads its own write.
+   On the server a sweeper (`searchOutbox.sweepMs`, 5 s; skipped while a drain runs) drains the rows due of any
+   process; a fresh row (never attempted) is left a second to its commit's drain, a failed one is taken when due. With
+   a sweeper the retries of a failure are the sweepers' — of every process, this one too — so a process whose index
+   writes fail does not keep its rows to itself; without one (the browser, where one page holds the database), a timer
+   of the page's, as before. The start and the end of a build drain every row free. `PersistenceBackend.close()` (and
+   Nest's shutdown, `AppModule.onApplicationShutdown`) stops the sweeper, the retries and a background build's waits.
+   `search-outbox.test.ts`, on PostgreSQL: two backends over one database with steps of 25 and sweeps every 20 ms
+   drain 600 rows left side by side — each key indexed once, both took some — then 20 writes through both side by side,
+   each indexed once and each request reading its own write; and a failure of one (its index writes failing) indexed by
+   the other's sweeper, both ways. The PGlite tests are unchanged but for the retry, now the sweeper's.
+
+4. **Elasticsearch down after the start.** Before, each write's drain waited for the client's own retries: 9.3 s for
+   the first write, 7.5 s for each next one. Now `elasticSearch` runs the readers and the drains over a child of the
+   client with no retries and a 5 s timeout (`requestTimeoutMs`); the full builds keep the client's own (they probe
+   first). A cluster out of reach fails a request at once with `OfflineException` (the framework's translation of
+   the client's `ConnectionError`, `TimeoutError`, `NoLivingConnectionsError`). `PersistenceBackend` marks the side
+   **`down`**, a fourth `SearchStatus.state` (`DemoSearchState` too), when a drain's write fails so. A read does the
+   same through the readers' guard (`offline_guard.ts`: a proxy whose rejected answers are checked; the read itself
+   fails, since SQL cannot answer an index-ordered page in its place).
+   - **Down:** the repos read SQL (the readers open only when `ready`, as at a failed start). The commits do not
+     drain, their rows wait. The sweeper (without one, the backoff's timer) probes (`SearchBackend.probe`, optional:
+     Orama has none).
+   - **Back:** when the probe answers, the side is `ready` again and every row is drained (`all`, the due times of the
+     failures ignored).
+   - **What the person sees:** while down, their write is saved and read back at once over SQL, and the lists answer
+     as without a search side. Read-your-own-write holds: through the index while up, through SQL while down.
+
+   `index-down-after-start.test.ts` (PGlite and PostgreSQL, with Orama or Elasticsearch as the run's side) builds the
+   side, then sends its writes and probe to `http://127.0.0.1:9` (a client with its defaults). It checks:
+   - two writes under 500 ms (28 ms and 3 ms) and the state `down`;
+   - five requests equal to an API over SQL;
+   - the probes repeated, still down;
+   - after recovery: the outbox empty, `ready`, the lists over the index equal to SQL, and a next write read back after
+     its own commit.
+
+5. **The pets' panel in one search.** `PetListRepository.panelOf(criteria, counts)` takes each count with its cases
+   and group. Over the index: one `distinctValuesOf` with a field per group, each case's count its value's. Over SQL:
+   each `countEach`. `PetFacetsGetImpl` asks it for the facets whose own filter is not set; a facet whose filter is set
+   is counted apart, as before. The oracle (the common suite's facets) is green on every project. Median of 9, Orama:
+   - `/pets/facets?q=a` (most pets) 83 → 42 ms;
+   - `/pets/facets` 3.0 → 1.5 ms;
+   - `?q=silva` 3.1 → 1.7 ms.
+
+   On Elasticsearch, 4–6 ms before and after (`?q=a` 4.5 → 4.1 ms).
+
+**Tests:** `pnpm test` 918 passed, 8 skipped:
+
+- the API base 37;
+- the presentation 400;
+- PGlite 253;
+- Nest + PGlite 104 (+2 skipped);
+- PGlite + Orama 124 (+6 skipped: the two-server tests need PostgreSQL).
+
+With PostgreSQL 19 and Elasticsearch 9.5.7, one project at a time:
+
+- PostgreSQL 243;
+- Nest + PostgreSQL 104 (2 skipped);
+- PostgreSQL + Elasticsearch 129 (1 skipped);
+- Nest + PostgreSQL + Elasticsearch 104 (2 skipped).
+
+On a first pass at a load of about 23, `router-journal.test.ts` went past its 60 s once on each Elasticsearch project.
+Its restore's build then outlived the test's cleanup and left one store's five indexes; they were deleted by hand.
+Each project passed when run again. The suite's `afterAll` now also deletes every index of the file's stores. No
+test index or database was left behind.
+
+**Open:**
+
+- An aggregate under a text search on Orama costs a search of every matched document (the framework's executor,
+  above).
+- The request during which Elasticsearch drops: a read fails; a write waits up to the timeout when the cluster hangs
+  rather than refuses.
+- Without retries, a passing error of the cluster also marks the side down, until the next sweep.
 
 ## Limits and open points
 
