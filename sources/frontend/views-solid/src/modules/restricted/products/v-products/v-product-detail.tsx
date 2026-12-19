@@ -74,7 +74,8 @@ export function ProductDetailView(props: ViewProps<ProductDetailScope>): Element
       </Show>
 
       <Show when={s.tab === 'data' || s.isNew}>
-        <section class={['card', s.loading && 'is-loading']}>
+        {/* busy while the record loads: the fields still show the previous values */}
+        <section class={['card', s.loading && 'is-loading']} aria-busy={s.loading ? 'true' : 'false'}>
           <div class="form-grid">
             <TextField class="span-8" label={t('products.detail.name')} value={s.name} onInput={s.onSyncName} error={s.nameError ?? undefined} />
             <TextField

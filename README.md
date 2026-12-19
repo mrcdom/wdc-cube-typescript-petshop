@@ -160,13 +160,28 @@ pnpm typecheck  # all packages
 pnpm lint       # oxlint, type-aware (after typecheck: it reads the packages' lib/ declarations)
 pnpm test       # presentation (no DOM) and the API HTTP suite (Node) over each backend
 pnpm build
+pnpm test:e2e   # after the build: Playwright (Chromium) and axe over both self-contained builds
 ```
+
+The end-to-end tests (`sources/frontend/e2e`) open what `pnpm build` made — the served build with its service worker,
+and the disk build from `file://` — and sign in, search, filter, sort, write and read back, and run axe's WCAG 2.1 A/AA
+rules on each main screen. Chromium is installed once with
+`pnpm --filter petshop-frontend-e2e exec playwright install --only-shell chromium`. See [docs/e2e.md](docs/e2e.md).
 
 The API suite (`sources/backend/test`) runs the same battery (`test/common`) over each backend: the core router over
 SQL on PGlite as the browser runs it (one session, `wdc-persistence-pglite`; each test on a copy of the ready database
 the build ships), and the **Nest application** (in process, over HTTP) on PGlite — always; and SQL and Nest on a real
 PostgreSQL 19 when `PETSHOP_PG_URL` is set (each test works on a copy of a seeded template database, dropped at the
 end). The presentation tests also run their in-process API on a copy of the ready database.
+
+What a test copies is built **once per run**, in the projects' setup (`sources/backend/test/test/support/prepared.ts`,
+`sources/frontend/presentation-test/global-setup.ts`), not once per file: the ready PGlite database (its data folder
+written to a temporary file; each file reads it once), the Orama build (its writes recorded and replayed into each
+store's own index, skipping the SQL reads), the PostgreSQL template database and, with Elasticsearch, the template
+indexes (write-blocked, each store's indexes an `indices.clone` of them). Isolation is kept by copying: every store is
+a PGlite over its own copy of the folder, its own `CREATE DATABASE … TEMPLATE`, its own Orama executor or its own
+cloned indexes, dropped after the test; what was prepared is never opened for writing. A restore still seeds and
+indexes the store again, as the application does.
 
 With a search side the same battery runs again: **PGlite + Orama** always (and `test/search`: the index follows each
 kind of write, the build in the background), and with `PETSHOP_PG_URL` and `PETSHOP_ES_URL` **PostgreSQL +
@@ -192,7 +207,9 @@ ref) beside this repository, installs both and compiles the framework first (`.g
 
 - **check**: `pnpm format:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (the default projects) and `pnpm build`;
 - **databases**: PostgreSQL 19 and Elasticsearch 9 as service containers, one step per project — PostgreSQL, Nest +
-  PostgreSQL, PostgreSQL + Elasticsearch, Nest + PostgreSQL + Elasticsearch.
+  PostgreSQL, PostgreSQL + Elasticsearch, Nest + PostgreSQL + Elasticsearch;
+- **e2e**: `pnpm build`, Playwright's Chromium with its system libraries, `pnpm test:e2e`; on failure, the Playwright
+  report and the traces as the `playwright-report` artifact.
 
 ## Security notes
 
@@ -264,6 +281,8 @@ sources/
                          PGlite's files and the ready database (`vite-browser-files.ts`)
     app-spa/             petshop-frontend-app-spa — regular SPA: views + backend at /api (`pnpm dev:spa`, port 5182);
                          Dockerfile and nginx.conf of the `web` image
+    e2e/                 petshop-frontend-e2e — end-to-end and accessibility tests (Playwright, Chromium; axe) over
+                         the self-contained builds, served and from the disk (`pnpm test:e2e`). See docs/e2e.md
 scripts/                 docker-prepare.mjs / docker-overrides.mjs (framework libraries in the Docker build);
                          package-standalone.mjs (the self-contained folder that opens from the disk)
 compose.yaml             db (postgres:19) + api (Nest) + web (nginx); `--profile search`: Elasticsearch 9

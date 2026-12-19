@@ -1,0 +1,18 @@
+{
+  "name": "petshop-frontend-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "End-to-end and accessibility tests (Playwright, Chromium; axe) over the self-contained builds already made by `pnpm build`: the served one (build/, the API in the service worker) and the disk one (build-disk/, from file://).",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}

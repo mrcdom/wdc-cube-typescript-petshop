@@ -4,20 +4,22 @@
  * The pet shop API IN PROCESS for the customer and pet tests (batch A): the core router over the server's SQL
  * repositories on PGlite, as the self-contained build runs them in the browser (`petshop-backend-persistence`, one
  * session), serves the `HttpClient`'s `fetch`, with the generated database (real data, the same 404/409/422 rules) and
- * no latency. The database is the ready one the build ships (`buildPgliteImage`), made once per test file; each API is
- * a copy of it. Session storage has a test double on `globalThis` (O§8).
+ * no latency. The database is the ready one the build ships (`buildPgliteImage`), made once per run (`global-setup.ts`)
+ * and read once per test file; each API is a PGlite over a copy of it, so a test that writes changes its own. Session
+ * storage has a test double on `globalThis` (O§8).
  */
 import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
-import { buildPgliteImage, createPersistenceApi, PGLITE_IMAGE_OPTIONS, pgliteDatabase, type PetshopApi } from 'petshop-backend-persistence';
+import { readFile } from 'node:fs/promises';
+import { createPersistenceApi, pgliteDatabase, type PetshopApi } from 'petshop-backend-persistence';
 import { DEMO_PASSWORD, type Session } from 'petshop-frontend-presentation/domain';
 import { HttpClient } from 'petshop-frontend-presentation/infra';
-import { afterAll, vi } from 'vitest';
+import { afterAll, inject, vi } from 'vitest';
 import { settle } from 'wdc-cube-test';
+import { CONFIG, TODAY } from './anchor';
 import { startPetshop, type Harness } from './harness';
 
-/** Anchor date of the test database. */
-export const TODAY = '2026-12-04';
+export { TODAY } from './anchor';
 
 const BASE = 'http://petshop.test/api';
 
@@ -59,23 +61,15 @@ let shared: PetshopApi | undefined;
 /** Requests in flight on the in-process API. */
 let inflight = 0;
 
-const CONFIG = { latencyMin: 0, latencyMax: 0, failRate: 0 };
-
 let template: Promise<Blob> | undefined;
 const opened: Promise<PGlite>[] = [];
 afterAll(async () => {
   await Promise.all(opened.splice(0).map(async (db) => (await db).close()));
 });
 
-/** A copy of the ready database (made once per test file), as a PGlite session ready when the copy is. */
+/** A copy of the ready database (made once per run, read once per test file), as a PGlite session ready when the copy is. */
 function newDatabase() {
-  template ??= (async () => {
-    const db = await PGlite.create({ ...PGLITE_IMAGE_OPTIONS, extensions: { pg_trgm } });
-    await buildPgliteImage(db, { today: () => TODAY, config: CONFIG });
-    const dump = await db.dumpDataDir('none');
-    await db.close();
-    return dump;
-  })();
+  template ??= readFile(inject('petshopImage')).then((bytes) => new Blob([bytes]));
   const db = template.then((dump) => PGlite.create({ loadDataDir: dump, extensions: { pg_trgm } }));
   opened.push(db);
   return pgliteDatabase({ query: async <R>(sql: string, params?: unknown[]) => (await db).query<R>(sql, params) });

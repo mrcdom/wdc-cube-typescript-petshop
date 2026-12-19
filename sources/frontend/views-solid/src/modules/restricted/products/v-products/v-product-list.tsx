@@ -76,13 +76,10 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
                   disabled={tag().empty && !tag().selected}
                   style={{ 'font-size': `${0.8 + (tag().count / maxTag()) * 0.55}em` }}
                   title={tag().empty ? t('products.list.tagNone') : t('products.count', { count: tag().count, qty: I18n.INSTANCE.number(tag().count) })}
-                  aria-label={t('products.list.withCount', { label: `#${tag().label}`, qty: I18n.INSTANCE.number(tag().count) })}
+                  // no aria-label: the name is what the button shows, “#Dogs 2,812” (the label in the name, WCAG 2.5.3)
                   onClick={() => void s.onToggleTag(tag().tag)}
                 >
-                  #{tag().label}
-                  <span class="tag-count" aria-hidden="true">
-                    {I18n.INSTANCE.number(tag().count)}
-                  </span>
+                  #{tag().label} <span class="tag-count">{I18n.INSTANCE.number(tag().count)}</span>
                 </button>
               )}
             </For>
@@ -132,19 +129,13 @@ export function ProductListView(props: ViewProps<ProductListScope>): Element {
                     type="button"
                     class={['price-bucket', bucket().selected && 'price-bucket-on']}
                     aria-pressed={bucket().selected ? 'true' : 'false'}
-                    aria-label={
-                      bucket().count === undefined
-                        ? bucket().label
-                        : t('products.list.withCount', { label: bucket().label, qty: I18n.INSTANCE.number(bucket().count!) })
-                    }
                     disabled={bucket().count === 0 && !bucket().selected}
+                    // no aria-label: the name is what the button shows, the range and its count (WCAG 2.5.3)
                     onClick={() => void s.onPriceBucket(bucket().index)}
                   >
-                    <span>{bucket().label}</span>
+                    <span>{bucket().label}</span>{' '}
                     <Show when={bucket().count !== undefined}>
-                      <span class="price-bucket-count" aria-hidden="true">
-                        {I18n.INSTANCE.number(bucket().count ?? 0)}
-                      </span>
+                      <span class="price-bucket-count">{I18n.INSTANCE.number(bucket().count ?? 0)}</span>
                     </Show>
                   </button>
                 )}

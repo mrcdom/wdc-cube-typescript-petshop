@@ -10,6 +10,10 @@
  * writes: the common suite runs again, unchanged, on PGlite + Orama (always) and, with `PETSHOP_ES_URL` too, on
  * PostgreSQL + Elasticsearch (through the router and through Nest); `test/search` checks that the index follows each
  * kind of write.
+ *
+ * What the stores copy (the ready PGlite database, the Orama build, the PostgreSQL template database, the
+ * Elasticsearch template indexes) is built once per run by the projects' setup and shared by every file of every
+ * project; each store is a copy of its own (test/support/prepared.ts, store.ts, search-sides.ts).
  */
 import { fileURLToPath } from 'node:url';
 import type { TestProjectInlineConfiguration } from 'vitest/config';
@@ -32,10 +36,12 @@ function project(
       // the core and the data are read compiled (lib/)
       globalSetup: ['./global-setup.ts'],
       env: { PETSHOP_BACKEND: backend, PETSHOP_SEARCH: search },
-      // each file builds its own backend (seed, database, Nest application): with many files in parallel, one test's
-      // time depends on the load of the others. The limit is generous on every backend; what measures speed are the routes
-      testTimeout: 60_000,
-      hookTimeout: 120_000,
+      // what a store copies is built once per run (global-setup.ts, test/support/prepared.ts); each test still opens
+      // its own copies (database, index, Nest application) and runs beside many others, so its time depends on the
+      // load. The slowest tests (an index built in the background, a restore with five Elasticsearch indexes) take
+      // 15-20 s on a loaded machine: the limit leaves twice that; what measures speed are the routes
+      testTimeout: 40_000,
+      hookTimeout: 60_000,
     },
   };
 }

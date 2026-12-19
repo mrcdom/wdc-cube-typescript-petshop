@@ -42,7 +42,8 @@ export function RestrictedView(props: ViewProps<RestrictedScope>): Element {
           {t('shell.tour')}
         </Button>
         <div class="topbar-user">
-          <span class="avatar" style={{ background: `hsl(${s.userHue} 55% 42%)` }} aria-hidden="true">
+          {/* 30% lightness: the white initials keep 4.5:1 at any hue (the yellows are the lightest) */}
+          <span class="avatar" style={{ background: `hsl(${s.userHue} 55% 30%)` }} aria-hidden="true">
             {s.userInitials}
           </span>
           <span class="topbar-user-label">{s.userLabel}</span>

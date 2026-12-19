@@ -10,4 +10,6 @@ coverage/
 .claude/notes/
 .claude/settings.local.json
 .playwright-mcp/
+playwright-report/
+test-results/
 vendor/

@@ -73,7 +73,6 @@ export function ProductSearchBoxView(props: ViewProps<ProductSearchBoxScope>): E
                   id={optionId(option())}
                   role="option"
                   aria-selected={index() === active() ? 'true' : 'false'}
-                  aria-label={`${option().value} · ${option().kindLabel} · ${option().countLabel}`}
                   class={['select-item', 'product-search-option', index() === active() && 'product-search-active']}
                   // mousedown, not click: the input keeps the focus (its blur would close the list first)
                   onMouseDown={(event) => {
@@ -82,9 +81,13 @@ export function ProductSearchBoxView(props: ViewProps<ProductSearchBoxScope>): E
                   }}
                   onMouseEnter={() => setHighlight({ list: s.suggestions, index: index() })}
                 >
+                  {/* the name is what the option shows, “value, kind, count” (the label in the name: WCAG 2.5.3); the
+                      commas only for the ear */}
                   <span class="product-search-value">{option().value}</span>
+                  <span class="visually-hidden">, </span>
                   <span class="product-search-meta">
                     <span class="product-search-kind">{option().kindLabel}</span>
+                    <span class="visually-hidden">, </span>
                     <span class="product-search-count">{option().countLabel}</span>
                   </span>
                 </li>

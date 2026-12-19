@@ -26,8 +26,9 @@
 .tag-on:hover {
   background: var(--brand-800);
 }
+/* after a space (part of the button's name) */
 .tag-count {
-  margin-left: 3px;
+  margin-left: 0;
   font-size: 0.72em;
   color: var(--ink-mute);
   font-variant-numeric: tabular-nums;

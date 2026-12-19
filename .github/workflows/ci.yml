@@ -6,12 +6,14 @@
 # `master` unless a manual run names another — to try the pet shop against a
 # framework branch before it lands.
 #
-# Two jobs, side by side:
+# Three jobs, side by side:
 # - check: what needs no database server — formatting, lint, types, the default test
 #   projects (PGlite, PGlite + Orama, Nest + PGlite, the presentation, the API base)
 #   and the build.
 # - databases: the test projects that only run against a real PostgreSQL and
 #   Elasticsearch, as GitHub service containers.
+# - e2e: the self-contained builds in Chromium (Playwright), served with the service
+#   worker and opened from the disk, with axe's WCAG 2.1 A/AA checks.
 name: CI
 
 on:
@@ -122,3 +124,41 @@ jobs:
         timeout-minutes: 20
       - run: pnpm test --project 'petshop-backend-test (Nest + PostgreSQL + Elasticsearch)'
         timeout-minutes: 20
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: wdc-cube-typescript-petshop
+
+      - uses: ./wdc-cube-typescript-petshop/.github/actions/setup
+        with:
+          framework-ref: ${{ inputs.framework-ref || 'master' }}
+
+      # Its own build rather than `check`'s: jobs share no files, and an artifact of
+      # both builds (the ready database inside each) would take as long to move as to
+      # make. Side by side with `check`, so a red build shows up there too.
+      - run: pnpm build
+
+      # Chromium only, the headless shell (what the tests run), with the system
+      # libraries it needs on the runner's Ubuntu. The version is the one the lockfile
+      # pins for @playwright/test.
+      - run: pnpm --filter petshop-frontend-e2e exec playwright install --with-deps --only-shell chromium
+
+      # One worker (playwright.config.ts): each test opens its own context, with its own
+      # database and search index; on CI a failed test is retried once, and the report
+      # marks a retried pass as flaky.
+      - run: pnpm test:e2e
+
+      # The HTML report holds each failure's trace (the DOM, the network, the console,
+      # step by step) and screenshot: `npx playwright show-report` on the unzipped folder.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            wdc-cube-typescript-petshop/sources/frontend/e2e/playwright-report/
+            wdc-cube-typescript-petshop/sources/frontend/e2e/test-results/
+          retention-days: 14

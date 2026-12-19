@@ -56,11 +56,12 @@
 .btn-ghost:hover:not(:disabled) {
   background: var(--brand-50);
 }
+/* over the brand bar: light enough tints for the white text to keep 4.5:1, hovered too (WCAG 1.4.3) */
 .btn-on-brand {
-  background: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.08);
   border-color: rgb(255 255 255 / 0.28);
   color: #fff;
 }
 .btn-on-brand:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.24);
+  background: rgb(255 255 255 / 0.12);
 }

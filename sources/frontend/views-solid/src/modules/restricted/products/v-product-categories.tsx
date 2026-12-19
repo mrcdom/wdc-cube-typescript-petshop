@@ -80,7 +80,7 @@ export function ProductCategoriesView(props: ViewProps<ProductCategoriesScope>):
           {s.notice}
         </p>
       </Show>
-      <div class={['categories-layout', s.loading && 'is-loading']}>
+      <div class={['categories-layout', s.loading && 'is-loading']} aria-busy={s.loading ? 'true' : 'false'}>
         <Card class="categories-tree" title={t('products.categories.tree')}>
           <ul class="cat-list" role="tree" aria-label={t('products.categories.title')}>
             <For each={s.items} keyed={(item: (typeof s.items)[number]) => item.id}>
