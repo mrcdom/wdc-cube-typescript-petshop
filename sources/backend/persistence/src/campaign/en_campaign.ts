@@ -13,12 +13,12 @@ export class EnCampaign extends Table {
 
   readonly ID = this.column<number>('id', { primaryKey: true });
   readonly TITLE = this.column<string>('title');
-  readonly TITLE_PT = this.column<string>('title_pt');
-  readonly TITLE_IT = this.column<string>('title_it');
+  readonly TITLE_PT = this.column<string | null>('title_pt');
+  readonly TITLE_IT = this.column<string | null>('title_it');
   readonly HTML = this.column<string>('html');
-  readonly HTML_PT = this.column<string>('html_pt');
-  readonly HTML_IT = this.column<string>('html_it');
-  readonly BANNER_ID = this.column<number>('banner_id');
+  readonly HTML_PT = this.column<string | null>('html_pt');
+  readonly HTML_IT = this.column<string | null>('html_it');
+  readonly BANNER_ID = this.column<number | null>('banner_id');
   readonly AUDIENCE_FILTER = this.column<string>('audience_filter');
   readonly STATUS = this.column<string>('status');
 }

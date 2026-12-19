@@ -11,7 +11,8 @@
  */
 import { childRowsOf, type ChildRow, type SeedData } from 'petshop-backend-domain';
 import type { SqlExecutor } from 'wdc-persistence-sql';
-import { bulkInsertText, bulkRows, childColumns } from './table/child-rows';
+import { bulkInsert, childColumns } from './table/child-rows';
+import type { ColumnSpec } from './table/column-spec';
 import { FILL_STOCK_TOTALS } from './schema/stock_totals';
 import { LOAD_ORDER, TABLE_NAMES, TABLES } from './tables';
 
@@ -20,18 +21,15 @@ const BATCH = 4000;
 
 /**
  * Loads the seed into the tables (emptying them first), in the executor's current transaction: one
- * `INSERT ... SELECT` per batch, with the rows in a single JSON parameter (`jsonb_to_recordset`), the change triggers
+ * `INSERT ... SELECT` per batch, from an `unnest` of one array parameter per column (`bulkInsert`), the change triggers
  * silenced, the sequences set past the highest id, the products' stock totals filled, and the table statistics
  * updated (`ANALYZE`).
  */
 export async function loadSeed(executor: SqlExecutor, seed: SeedData): Promise<void> {
   await executor.query(`SELECT set_config('petshop.seeding', 'on', true)`, []);
   await executor.query(`TRUNCATE ${[...TABLE_NAMES, 'file_contents', 'demo_change', 'search_outbox'].join(', ')} RESTART IDENTITY CASCADE`, []);
-  const batches = async (table: string, specs: Parameters<typeof bulkRows>[0], rows: readonly Record<string, unknown>[]) => {
-    const text = bulkInsertText(table, specs);
-    for (let start = 0; start < rows.length; start += BATCH) {
-      await executor.query(text, [JSON.stringify(bulkRows(specs, rows.slice(start, start + BATCH)))]);
-    }
+  const batches = async (table: string, specs: readonly ColumnSpec[], rows: readonly Record<string, unknown>[]) => {
+    for (let start = 0; start < rows.length; start += BATCH) await bulkInsert(table, specs, rows.slice(start, start + BATCH)).execute(executor);
   };
   for (const name of LOAD_ORDER) {
     const { specs, fields, children, sequenced } = TABLES[name];

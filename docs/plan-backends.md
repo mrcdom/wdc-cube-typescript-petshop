@@ -198,8 +198,9 @@ the same behavior as the in-memory repository), `backend.ts` (`PersistenceBacken
   §6: the lists of the records are child tables now; only the values nothing filters on stay in `jsonb`.
 - **Order:** `ORDER BY` the key; for species (textual key), the `pos` column (identity = insertion order).
 - **Demo changes:** `demo_change`, through statement triggers (transition tables), silenced during loading.
-- **Loading:** one `INSERT ... SELECT FROM jsonb_to_recordset($1)` per batch of 4000 rows: ~1.2 s on PostgreSQL 19,
-  ~1.6 s on PGlite (with the ~0.3 s of generation). With the child tables (plan-repositories), ~2 s.
+- **Loading:** one `INSERT ... SELECT FROM unnest($1::bigint[], $2::text[], ...)` per batch of 4000 rows (it was a
+  `jsonb_to_recordset($1)`, 4% to 8% slower): ~2.0 s on PostgreSQL 19, ~2.8 s on PGlite, with the child tables
+  (plan-repositories).
 - **Suite:** `sources/backend/test/test/common` runs on memory, PGlite and (with `PETSHOP_PG_URL`) PostgreSQL;
   `test/memory` and `test/sql` are each one's own tests. Each test database is a copy of a seeded template.
 - **PGlite is a single session:** no core flow uses `requiresNew`; startup (migration + loading) runs in a `required`.

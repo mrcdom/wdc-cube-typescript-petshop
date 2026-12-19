@@ -69,12 +69,14 @@ import {
 import { generate, SEED_VERSION } from 'petshop-backend-seed';
 import { createApi, type PetshopApi, type ServerOptions } from 'petshop-backend-business';
 import type { TransactionService } from 'wdc-persistence-domain';
-import { DataGuard, type SqlExecutor } from 'wdc-persistence-sql';
+import { DataGuard, insertInto, select, sql, update, type SqlExecutor } from 'wdc-persistence-sql';
 import { BreedRepositoryImpl } from './breed/breed_repository_impl';
 import { CampaignRepositoryImpl } from './campaign/campaign_repository_impl';
 import { CategoryRepositoryImpl } from './category/category_repository_impl';
 import { CashRegisterRepositoryImpl } from './cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from './customer/customer_repository_impl';
+import { EN_DEMO_META } from './demo/en_demo_meta';
+import { EN_FILE_CONTENT } from './file_record/en_file_content';
 import { FileRecordRepositoryImpl } from './file_record/file_record_repository_impl';
 import { ServiceRepositoryImpl } from './service/service_repository_impl';
 import { VisitRepositoryImpl } from './visit/visit_repository_impl';
@@ -343,14 +345,19 @@ export class PersistenceBackend implements PetshopBackend {
   /** File contents: `file_contents` (`bytea`). */
   readonly files: FileStore = {
     put: async (blob: StoredBlob): Promise<void> => {
-      await this.executor.query(
-        `INSERT INTO file_contents (id, type, data) VALUES ($1, $2, $3) ON CONFLICT (id) DO UPDATE SET type = excluded.type, data = excluded.data`,
-        [blob.id, blob.type, new Uint8Array(blob.data)],
-      );
+      const c = EN_FILE_CONTENT;
+      // prettier-ignore
+      await insertInto(c)
+        .set(c.ID,   blob.id)
+        .set(c.TYPE, blob.type)
+        .set(c.DATA, new Uint8Array(blob.data))
+        .onConflict(c.ID)
+        .doUpdate((row, excluded) => row.set(c.TYPE, excluded(c.TYPE)).set(c.DATA, excluded(c.DATA)))
+        .execute(this.executor);
     },
     get: async (id: number): Promise<StoredBlob | undefined> => {
-      const { rows } = await this.executor.query(`SELECT type, data FROM file_contents WHERE id = $1`, [id]);
-      const row = rows[0];
+      const c = EN_FILE_CONTENT;
+      const row = await select(c.TYPE, c.DATA).from(c).where(c.ID.eq(id)).fetchOne(this.executor);
       if (!row) return undefined;
       const bytes = row['data'] as Uint8Array;
       return { id, type: String(row['type']), data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer };
@@ -361,7 +368,8 @@ export class PersistenceBackend implements PetshopBackend {
     state: (): Promise<DemoState> => this.#ready(),
     setConfig: async (config: DemoConfig): Promise<void> => {
       const state = await this.#ready();
-      await this.transactions.required(() => this.executor.query(`UPDATE demo_meta SET config = $1::jsonb WHERE id = 1`, [JSON.stringify(config)]));
+      const m = EN_DEMO_META;
+      await this.transactions.required(() => update(m).set(m.CONFIG, json(config)).where(m.ID.eq(1)).execute(this.executor));
       state.config = config;
     },
     restore: async (): Promise<DemoState> => {
@@ -762,11 +770,12 @@ export class PersistenceBackend implements PetshopBackend {
   #boot(): Promise<{ state: DemoState; seeded: boolean }> {
     return this.transactions.required(async () => {
       await migrate(this.executor);
-      const { rows } = await this.executor.query(
-        `SELECT to_char(anchor, 'YYYY-MM-DD') AS anchor, seed_version, seed_ms, config FROM demo_meta WHERE id = 1`,
-        [],
-      );
-      const meta = rows[0];
+      const m = EN_DEMO_META;
+      // prettier-ignore
+      const meta = await select(sql<string>`to_char(${m.ANCHOR}, 'YYYY-MM-DD')`.as('anchor'), m.SEED_VERSION, m.SEED_MS, m.CONFIG)
+        .from(m)
+        .where(m.ID.eq(1))
+        .fetchOne(this.executor);
       if (meta && Number(meta['seed_version']) === SEED_VERSION) {
         const config = typeof meta['config'] === 'string' ? JSON.parse(meta['config']) : meta['config'];
         return {
@@ -785,13 +794,28 @@ export class PersistenceBackend implements PetshopBackend {
     const started = performance.now();
     await loadSeed(this.executor, generate(anchor));
     const seedMs = Math.round(performance.now() - started);
-    await this.executor.query(
-      `INSERT INTO demo_meta (id, anchor, seed_version, seed_ms, config) VALUES (1, $1, $2, $3, $4::jsonb)
-       ON CONFLICT (id) DO UPDATE SET anchor = excluded.anchor, seed_version = excluded.seed_version, seed_ms = excluded.seed_ms, config = excluded.config`,
-      [anchor, SEED_VERSION, seedMs, JSON.stringify(config)],
-    );
+    const m = EN_DEMO_META;
+    // prettier-ignore
+    await insertInto(m)
+      .set(m.ID,           1)
+      .set(m.ANCHOR,       anchor)
+      .set(m.SEED_VERSION, SEED_VERSION)
+      .set(m.SEED_MS,      seedMs)
+      .set(m.CONFIG,       json(config))
+      .onConflict(m.ID)
+      .doUpdate((row, excluded) => row
+        .set(m.ANCHOR,       excluded(m.ANCHOR))
+        .set(m.SEED_VERSION, excluded(m.SEED_VERSION))
+        .set(m.SEED_MS,      excluded(m.SEED_MS))
+        .set(m.CONFIG,       excluded(m.CONFIG)))
+      .execute(this.executor);
     return { anchor, seedVersion: SEED_VERSION, seedMs, config };
   }
+}
+
+/** A value written to a `jsonb` column: its text, cast (bound as text, so every driver sends it alike). */
+function json(value: unknown) {
+  return sql<unknown>`${JSON.stringify(value)}::jsonb`;
 }
 
 /** The API over SQL (the core's neutral server + this backend). */

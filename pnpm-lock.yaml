@@ -204,6 +204,9 @@ importers:
       wdc-persistence-node:
         specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
         version: link:../../../../wdc-cube-typescript/libs/persistence-node
+      wdc-persistence-sql:
+        specifier: link:../../../../wdc-cube-typescript/libs/persistence-sql
+        version: link:../../../../wdc-cube-typescript/libs/persistence-sql
     devDependencies:
       '@elastic/elasticsearch':
         specifier: ^9.6.1

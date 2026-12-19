@@ -18,9 +18,9 @@ export class EnUnit extends Table {
   readonly LAT = this.column<number>('lat');
   readonly LONG = this.column<number>('long');
   /** `jsonb`: the opening hours per weekday. */
-  readonly HOURS = this.column<string>('hours');
+  readonly HOURS = this.column<unknown>('hours');
   /** `jsonb`: the holidays (ISO dates). */
-  readonly HOLIDAYS = this.column<string>('holidays');
+  readonly HOLIDAYS = this.column<unknown>('holidays');
   readonly MONTHLY_GOAL = this.column<number>('monthly_goal');
 }
 

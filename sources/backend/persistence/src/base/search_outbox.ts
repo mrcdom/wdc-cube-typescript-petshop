@@ -13,7 +13,8 @@
  */
 import type { SearchChanges, SearchedCollection, SearchKeys } from 'petshop-backend-domain';
 import type { TransactionService } from 'wdc-persistence-domain';
-import type { SqlExecutor } from 'wdc-persistence-sql';
+import { count, cte, deleteFrom, insertInto, or, select, sql, unnestTable, update, type SqlExecutor } from 'wdc-persistence-sql';
+import { EN_SEARCH_OUTBOX } from './en_search_outbox';
 
 /** The reports whose keys are texts (the others are numbers). */
 const TEXT_KEYED: ReadonlySet<SearchedCollection> = new Set<SearchedCollection>(['species']);
@@ -44,6 +45,14 @@ export class OutboxChanges implements SearchChanges {
   }
 }
 
+const O = EN_SEARCH_OUTBOX;
+
+/** The database's clock (`timestamptz`), as the leases and the due times compare with it. */
+const NOW = sql<string>`now()`;
+
+/** `now()` plus some milliseconds (bound). */
+const nowPlus = (ms: number) => sql<string>`now() + make_interval(secs => ${ms}::double precision / 1000)`;
+
 /** The statements over the outbox, through an executor. */
 export const outbox = {
   /**
@@ -53,17 +62,28 @@ export const outbox = {
    * claiming are skipped (`FOR UPDATE SKIP LOCKED`), and those it claimed are no longer free when this one reads them.
    */
   async claim(executor: SqlExecutor, limit: number, leaseMs: number, all: boolean, ids?: readonly number[], graceMs = 0): Promise<OutboxRow[]> {
-    const { rows } = await executor.query(
-      `UPDATE search_outbox SET claimed_until = now() + make_interval(secs => $3::double precision / 1000)
-        WHERE id IN (SELECT id FROM search_outbox
-                      WHERE (claimed_until IS NULL OR claimed_until <= now())
-                        AND ($2 OR due_at <= now() - make_interval(secs => CASE WHEN attempts = 0 THEN $5::double precision / 1000 ELSE 0 END))
-                        AND ($4::bigint[] IS NULL OR id = ANY($4::bigint[]))
-                      ORDER BY id LIMIT $1
-                      FOR UPDATE SKIP LOCKED)
-        RETURNING id, collection, key, attempts`,
-      [limit, all, leaseMs, ids === undefined ? null : [...ids], graceMs],
-    );
+    const o = O.as('o');
+    // a fresh row waits `graceMs` (its commit drains it first); a retried one, until it is due
+    const due = sql<string>`now() - make_interval(secs => CASE WHEN ${o.ATTEMPTS} = 0 THEN ${graceMs}::double precision / 1000 ELSE 0 END)`;
+    // prettier-ignore
+    const free = cte('free', select(o.ID)
+      .from(o)
+      .where(
+        or(o.CLAIMED_UNTIL.isNull(), o.CLAIMED_UNTIL.le(NOW)),
+        all ? null : o.DUE_AT.le(due),
+        ids === undefined ? null : o.ID.in(ids),
+      )
+      .orderBy(o.ID.asc())
+      .limit(limit)
+      .forUpdate({ skipLocked: true }));
+    // prettier-ignore
+    const rows = await update(O)
+      .with(free)
+      .set(O.CLAIMED_UNTIL, nowPlus(leaseMs))
+      .from(free)
+      .where(O.ID.eq(free.field('id')))
+      .returning(O.ID, O.COLLECTION, O.KEY, O.ATTEMPTS)
+      .fetch(executor);
     return rows
       .map((row) => {
         const collection = String(row['collection']) as SearchedCollection;
@@ -75,34 +95,36 @@ export const outbox = {
 
   /** Deletes the rows indexed. */
   async done(executor: SqlExecutor, ids: readonly number[]): Promise<void> {
-    await executor.query(`DELETE FROM search_outbox WHERE id = ANY($1::bigint[])`, [ids]);
+    await deleteFrom(O).where(O.ID.in(ids)).execute(executor);
   },
 
   /** Counts a failed attempt on the rows, puts their next one off by `delayMs` and releases them. */
   async failed(executor: SqlExecutor, ids: readonly number[], delayMs: number, error: string): Promise<void> {
-    await executor.query(
-      `UPDATE search_outbox
-          SET attempts = attempts + 1, due_at = now() + make_interval(secs => $2::double precision / 1000), error = $3, claimed_until = NULL
-        WHERE id = ANY($1::bigint[])`,
-      [ids, delayMs, error.slice(0, 2000)],
-    );
+    // prettier-ignore
+    await update(O)
+      .set(O.ATTEMPTS,      sql<number>`${O.ATTEMPTS} + 1`)
+      .set(O.DUE_AT,        nowPlus(delayMs))
+      .set(O.ERROR,         error.slice(0, 2000))
+      .set(O.CLAIMED_UNTIL, null)
+      .where(O.ID.in(ids))
+      .execute(executor);
   },
 
   /** Releases rows claimed and not indexed (the drain stopped by an error of its own). */
   async release(executor: SqlExecutor, ids: readonly number[]): Promise<void> {
-    await executor.query(`UPDATE search_outbox SET claimed_until = NULL WHERE id = ANY($1::bigint[])`, [ids]);
+    await update(O).set(O.CLAIMED_UNTIL, null).where(O.ID.in(ids)).execute(executor);
   },
 
   /** How many of the rows are still claimed (by another process, indexing them). */
   async claimed(executor: SqlExecutor, ids: readonly number[]): Promise<number> {
-    const { rows } = await executor.query(`SELECT count(*) AS n FROM search_outbox WHERE id = ANY($1::bigint[]) AND claimed_until > now()`, [ids]);
-    return Number(rows[0]?.['n'] ?? 0);
+    const row = await select(count().as('n')).from(O).where(O.ID.in(ids), O.CLAIMED_UNTIL.gt(NOW)).fetchOne(executor);
+    return Number(row?.['n'] ?? 0);
   },
 
   /** How many rows there are (the tests, the demo's state). */
   async size(executor: SqlExecutor): Promise<number> {
-    const { rows } = await executor.query(`SELECT count(*) AS n FROM search_outbox`, []);
-    return Number(rows[0]?.['n'] ?? 0);
+    const row = await select(count().as('n')).from(O).fetchOne(executor);
+    return Number(row?.['n'] ?? 0);
   },
 };
 
@@ -120,7 +142,16 @@ export class SearchOutbox {
   async add<C extends SearchedCollection>(executor: SqlExecutor, collection: C, keys: Iterable<SearchKeys[C]>): Promise<void> {
     const texts = [...new Set([...keys].map(String))];
     if (texts.length === 0) return;
-    const { rows } = await executor.query(`INSERT INTO search_outbox (collection, key) SELECT $1, unnest($2::text[]) RETURNING id`, [collection, texts]);
+    const reported = unnestTable(
+      'k',
+      { key: 'text' },
+      texts.map((key) => [key]),
+    );
+    // prettier-ignore
+    const rows = await insertInto(O, [O.COLLECTION, O.KEY])
+      .select(select(sql<string>`${collection}::text`, reported.field('key')).from(reported))
+      .returning(O.ID)
+      .fetch(executor);
     this.#written.push(...rows.map((row) => Number(row['id'])));
     this.transactions.afterCommit(() => this.#drain());
   }

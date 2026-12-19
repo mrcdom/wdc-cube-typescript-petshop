@@ -14,11 +14,11 @@ export class EnService extends Table {
   readonly ID = this.column<number>('id', { primaryKey: true });
   readonly CATEGORY = this.column<string>('category');
   readonly NAME = this.column<string>('name');
-  readonly NAME_PT = this.column<string>('name_pt');
-  readonly NAME_IT = this.column<string>('name_it');
+  readonly NAME_PT = this.column<string | null>('name_pt');
+  readonly NAME_IT = this.column<string | null>('name_it');
   readonly MINUTES = this.column<number>('minutes');
   /** `jsonb`: the price per size, in cents. */
-  readonly PRICES = this.column<string>('prices');
+  readonly PRICES = this.column<unknown>('prices');
   readonly COLOR = this.column<string>('color');
 }
 

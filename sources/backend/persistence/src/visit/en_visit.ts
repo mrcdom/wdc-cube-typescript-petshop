@@ -21,8 +21,8 @@ export class EnVisit extends Table {
   readonly END = this.column<string>('end');
   readonly STATUS = this.column<string>('status');
   readonly NOTES = this.column<string>('notes');
-  readonly NOTES_PT = this.column<string>('notes_pt');
-  readonly NOTES_IT = this.column<string>('notes_it');
+  readonly NOTES_PT = this.column<string | null>('notes_pt');
+  readonly NOTES_IT = this.column<string | null>('notes_it');
 }
 
 /** The table, without alias (writes). */

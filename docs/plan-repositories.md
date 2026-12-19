@@ -522,8 +522,11 @@ serviceCriteria)` (the line mapping's hand-made `EXISTS` and the memory criterio
 
 ### Kept, and why
 
-- **The seed loader's `jsonb_to_recordset`**: one JSON parameter per batch of 4 000 rows; a multi-row `VALUES` would
-  need batches under PostgreSQL's 65 535 bound parameters and is no simpler (`table/child-rows.ts` is 30 lines).
+- **The seed loader's `unnest`** (the framework's `insertInto(t, columns).select(unnestTable(...))`,
+  `table/child-rows.ts`): one array parameter per column, per batch of 4 000 rows. Measured against the
+  `jsonb_to_recordset` it replaced (one JSON parameter per batch) and a multi-row `valuesTable` (batches under
+  PostgreSQL's 65 535 bound parameters), the whole load, median of 3 to 5: PGlite 3.01 s (JSON) → 2.77 s (`unnest`),
+  5.45 s (`VALUES`); PostgreSQL 19 2.17 s → 1.96 s, 3.39 s. Larger batches change nothing.
 - **Hand-made `EXISTS` for criteria over child tables** (a sale's `productId` and `paymentMethod`, a user's `unitId`):
   `ProjectionValues.filtered` covers to-one relations, these are lists.
 - **The catalog report's cached product list** (memory): with the indexed `IN` of the products sold the report took
@@ -919,6 +922,6 @@ framework (branch `persistence-port`) and adopted in phase 4 (below), where each
     `diffChildren` helper updating the changed positions, inserting the new and deleting the missing (pet shop: the
     visit events).
 12. **No multi-row insert**: `insertInto(t).values(rows)` for the cascades and bulk loads (pet shop: child rows one by
-    one; the seed has its own `jsonb_to_recordset` statement).
+    one; the seed loads through an `unnestTable`).
 13. **The memory `IN` is a linear search per row** (`given.some(...)`): a `Set` for primitive values, the key's index
     for an `IN` on the key (pet shop: the catalog report reads the whole product list).

@@ -17,7 +17,8 @@
     "petshop-backend-search": "workspace:*",
     "petshop-shared-api": "workspace:*",
     "wdc-persistence-domain": "link:../../../../wdc-cube-typescript/libs/persistence-domain",
-    "wdc-persistence-node": "link:../../../../wdc-cube-typescript/libs/persistence-node"
+    "wdc-persistence-node": "link:../../../../wdc-cube-typescript/libs/persistence-node",
+    "wdc-persistence-sql": "link:../../../../wdc-cube-typescript/libs/persistence-sql"
   },
   "devDependencies": {
     "@elastic/elasticsearch": "^9.6.1",

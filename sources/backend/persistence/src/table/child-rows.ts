@@ -1,29 +1,34 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * Writing the rows of a child table in bulk: one `INSERT ... SELECT` with the rows in a single JSON parameter
- * (`jsonb_to_recordset`). Used by the seed load.
+ * Writing the rows of a table in bulk: one `INSERT ... SELECT` from an `unnest` of one array per column (the
+ * framework's `unnestTable`), each column cast to its SQL type. Used by the seed load.
  */
-import { quoteName } from 'wdc-persistence-sql';
+import { insertInto, select, unnestTable, type Insert } from 'wdc-persistence-sql';
 import { SQL_TYPE, type ChildMapping, type ColumnSpec } from './column-spec';
+import { LoadTable } from './load-table';
 
 /** The columns of a child table: the parent key, the position and the item's. */
 export function childColumns(child: ChildMapping): ColumnSpec[] {
   return [{ field: child.list.parent, column: child.parentColumn, type: 'ref' }, { field: 'pos', column: 'pos', type: 'int' }, ...child.specs];
 }
 
-/** The text of the bulk insert into a table: `INSERT INTO t (cols) SELECT cols FROM jsonb_to_recordset($1) ...`. */
-export function bulkInsertText(table: string, specs: readonly ColumnSpec[]): string {
-  const columns = specs.map((s) => quoteName(s.column)).join(', ');
-  const definition = specs.map((s) => `${quoteName(s.column)} ${SQL_TYPE[s.type]}`).join(', ');
-  return `INSERT INTO ${quoteName(table)} (${columns}) SELECT ${columns} FROM jsonb_to_recordset($1::jsonb) AS x(${definition})`;
+/** A row's value of a column: `null` for an absent field, the derived columns computed, a JSON value as its text. */
+function valueOf(spec: ColumnSpec, row: Readonly<Record<string, unknown>>): unknown {
+  const value = (spec.derive ? spec.derive(row) : row[spec.field]) ?? null;
+  return value !== null && (spec.type === 'json' || spec.type === 'child') ? JSON.stringify(value) : value;
 }
 
-/** The rows as the bulk insert reads them: the column names, `null` for the absent fields; the derived columns computed. */
-export function bulkRows(specs: readonly ColumnSpec[], rows: readonly Record<string, unknown>[]): Record<string, unknown>[] {
-  return rows.map((row) => {
-    const out: Record<string, unknown> = {};
-    for (const spec of specs) out[spec.column] = (spec.derive ? spec.derive(row) : row[spec.field]) ?? null;
-    return out;
-  });
+/**
+ * The bulk insert of rows into a table: `INSERT INTO t (cols) SELECT x.cols FROM unnest($1::bigint[], $2::text[], ...)
+ * AS x(cols)` — one parameter per column, whatever the number of rows.
+ */
+export function bulkInsert(table: string, specs: readonly ColumnSpec[], rows: readonly Readonly<Record<string, unknown>>[]): Insert {
+  const t = new LoadTable(table, specs);
+  const x = unnestTable(
+    'x',
+    Object.fromEntries(specs.map((spec) => [spec.column, SQL_TYPE[spec.type]])),
+    rows.map((row) => specs.map((spec) => valueOf(spec, row))),
+  );
+  return insertInto(t, t.columns).select(select(...specs.map((spec) => x.field(spec.column))).from(x));
 }

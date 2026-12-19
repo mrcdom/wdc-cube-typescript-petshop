@@ -17,7 +17,7 @@ export class EnCustomer extends Table {
   readonly EMAIL = this.column<string>('email');
   readonly CEP = this.column<string>('cep');
   readonly ADDRESS = this.column<string>('address');
-  readonly REFERRED_BY = this.column<number>('referred_by');
+  readonly REFERRED_BY = this.column<number | null>('referred_by');
   readonly MARKETING = this.column<boolean>('marketing');
   readonly BALANCE = this.column<number>('balance');
   /** `timestamp(0)`, written as `YYYY-MM-DDTHH:MM`. */

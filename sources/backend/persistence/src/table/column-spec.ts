@@ -34,7 +34,7 @@ export interface ChildMapping {
   readonly specs: readonly ColumnSpec[];
 }
 
-/** SQL type of each logical type (the one for the batch load, `jsonb_to_recordset`). */
+/** SQL type of each logical type (the one for the batch load: the casts of its `unnest`). */
 export const SQL_TYPE: Record<ColumnType, string> = {
   id: 'bigint',
   key: 'text',

@@ -16,10 +16,10 @@ export class EnMedicalNote extends Table {
   readonly DATE = this.column<string>('date');
   readonly VET_ID = this.column<number>('vet_id');
   readonly HTML = this.column<string>('html');
-  readonly HTML_PT = this.column<string>('html_pt');
-  readonly HTML_IT = this.column<string>('html_it');
+  readonly HTML_PT = this.column<string | null>('html_pt');
+  readonly HTML_IT = this.column<string | null>('html_it');
   /** `jsonb`: the attached files. */
-  readonly ATTACHMENT_IDS = this.column<string>('attachment_ids');
+  readonly ATTACHMENT_IDS = this.column<unknown>('attachment_ids');
 }
 
 /** The table, without alias (writes). */

@@ -11,7 +11,7 @@ import { TextCriterion } from 'wdc-persistence-domain';
 import { and, CriterionTranslator, or, type Condition, type Field } from 'wdc-persistence-sql';
 
 /** The word anywhere in the text, accents and case aside (the framework's `FLIKE`). */
-export function containsFolded(text: Field<string>, word: string): Condition {
+export function containsFolded(text: Field<string | null>, word: string): Condition {
   const criterion = new TextCriterion<undefined>(undefined, 'search');
   criterion.containingFolded(word);
   return CriterionTranslator.translate(text, criterion)!;

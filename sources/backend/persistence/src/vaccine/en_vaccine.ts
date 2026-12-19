@@ -14,11 +14,11 @@ export class EnVaccine extends Table {
   readonly ID = this.column<number>('id', { primaryKey: true });
   readonly PET_ID = this.column<number>('pet_id');
   readonly NAME = this.column<string>('name');
-  readonly NAME_PT = this.column<string>('name_pt');
-  readonly NAME_IT = this.column<string>('name_it');
+  readonly NAME_PT = this.column<string | null>('name_pt');
+  readonly NAME_IT = this.column<string | null>('name_it');
   readonly DATE = this.column<string>('date');
   readonly BATCH = this.column<string>('batch');
-  readonly NEXT = this.column<string>('next');
+  readonly NEXT = this.column<string | null>('next');
 }
 
 /** The table, without alias (writes). */

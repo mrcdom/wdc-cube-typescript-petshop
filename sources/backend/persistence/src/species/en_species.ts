@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { Table } from 'wdc-persistence-sql';
+import { Sequence, Table } from 'wdc-persistence-sql';
 
 /** The `species` table: text key; `pos` (identity) keeps the insertion order. */
 export class EnSpecies extends Table {
@@ -15,9 +15,12 @@ export class EnSpecies extends Table {
   /** Identity: the insertion order. */
   readonly POS = this.column<number>('pos');
   readonly NAME = this.column<string>('name');
-  readonly NAME_PT = this.column<string>('name_pt');
-  readonly NAME_IT = this.column<string>('name_it');
+  readonly NAME_PT = this.column<string | null>('name_pt');
+  readonly NAME_IT = this.column<string | null>('name_it');
 }
 
 /** The table, without alias (writes). */
 export const EN_SPECIES = EnSpecies.EN_SPECIES;
+
+/** The sequence of `pos`, the identity: the insertion order. */
+export const SQ_SPECIES_POS = new Sequence('species_pos_seq');

@@ -18,8 +18,8 @@ export class EnCashMovement extends Table {
   /** `timestamp(0)`, written as `YYYY-MM-DDTHH:MM`. */
   readonly AT = this.column<string>('at');
   readonly NOTE = this.column<string>('note');
-  readonly NOTE_PT = this.column<string>('note_pt');
-  readonly NOTE_IT = this.column<string>('note_it');
+  readonly NOTE_PT = this.column<string | null>('note_pt');
+  readonly NOTE_IT = this.column<string | null>('note_it');
 }
 
 /** The table, without alias (writes). */

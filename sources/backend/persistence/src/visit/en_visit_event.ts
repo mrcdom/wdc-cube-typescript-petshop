@@ -18,8 +18,8 @@ export class EnVisitEvent extends Table {
   readonly STATUS = this.column<string>('status');
   readonly USER_ID = this.column<number>('user_id');
   readonly NOTE = this.column<string>('note');
-  readonly NOTE_PT = this.column<string>('note_pt');
-  readonly NOTE_IT = this.column<string>('note_it');
+  readonly NOTE_PT = this.column<string | null>('note_pt');
+  readonly NOTE_IT = this.column<string | null>('note_it');
 }
 
 /** The table, without alias (writes). */

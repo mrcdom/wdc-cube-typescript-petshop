@@ -17,7 +17,7 @@ export class EnStockLevel extends Table {
   readonly MINIMUM = this.column<number>('minimum');
   readonly BATCH = this.column<string>('batch');
   /** `date`, written as `YYYY-MM-DD`; `NULL` when none. */
-  readonly EXPIRES = this.column<string>('expires');
+  readonly EXPIRES = this.column<string | null>('expires');
 }
 
 /** The table, without alias (writes). */

@@ -69,12 +69,12 @@ export interface ChildTable extends Table {
 /** What a write reports with numeric keys (all but the species). */
 type NumberKeyed = { [C in SearchedCollection]: SearchKeys[C] extends number ? C : never }[SearchedCollection];
 
-/** The three columns of a translatable text: the default (English) and the languages'. */
-export type TranslatedColumns = readonly [Column<string>, Column<string>, Column<string>];
+/** The three columns of a translatable text: the default (English) and the languages' (null where not translated). */
+export type TranslatedColumns = readonly [Column<string> | Column<string | null>, Column<string | null>, Column<string | null>];
 
 /** The stored derived columns a text column writes: its sort key (`table/collated.ts`). */
 export interface CollatedColumns {
-  readonly sort?: Column<string>;
+  readonly sort?: Column<string | null>;
 }
 
 /** The derived columns of each of a translatable text's columns (the default, then the languages'). */
@@ -291,7 +291,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
    * A translatable text read in the query's language: the language's column when filled, otherwise the default one.
    * Compared the same way by the criteria (`CriterionTranslator.translate(translated(...), criterion)`).
    */
-  static translated([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string> {
+  static translated([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string | null> {
     const { locale } = ctx.ambient;
     const own = locale === 'pt-BR' ? pt : locale === 'it-IT' ? it : undefined;
     return own ? sql<string>`COALESCE(NULLIF(${own}, ''), ${base})` : base;
@@ -301,7 +301,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
    * A stored value derived from a translatable text (its sort key or search text: `NULL` where the text is empty) in
    * the query's language: the language's when there is one, otherwise the default's, as `translated` reads the text.
    */
-  static translatedOf([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string> {
+  static translatedOf([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string | null> {
     const { locale } = ctx.ambient;
     const own = locale === 'pt-BR' ? pt : locale === 'it-IT' ? it : undefined;
     return own ? sql<string>`COALESCE(${own}, ${base})` : base;
@@ -318,7 +318,7 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
   }
 
   /** The column the request's language writes (the default one in English). */
-  protected languageColumn(columns: TranslatedColumns): Column<string> {
+  protected languageColumn(columns: TranslatedColumns): Column<string | null> {
     return columns[this.languageIndex()];
   }
 

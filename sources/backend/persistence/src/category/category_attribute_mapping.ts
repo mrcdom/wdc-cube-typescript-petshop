@@ -44,23 +44,23 @@ export class CategoryAttributeMapping {
   }
 
   /** The column of the query's language (none in English: the default one). */
-  static ownColumn(t: EnCategoryAttribute, ctx: QueryContext): Column<string> | undefined {
+  static ownColumn(t: EnCategoryAttribute, ctx: QueryContext): Column<string | null> | undefined {
     const { locale } = ctx.ambient;
     return locale === 'pt-BR' ? t.NAME_PT : locale === 'it-IT' ? t.NAME_IT : undefined;
   }
 
   /** Whether the row's category has a list in the query's language. */
-  static languageHas(t: EnCategoryAttribute, own: (x: EnCategoryAttribute) => Column<string>): Condition {
+  static languageHas(t: EnCategoryAttribute, own: (x: EnCategoryAttribute) => Column<string | null>): Condition {
     const x = EN_CATEGORY_ATTRIBUTE.as(`${t.qualifier}_lang`);
     return exists(selectOne().from(x).where(x.CATEGORY_ID.eq(t.CATEGORY_ID), own(x).isNotNull()));
   }
 
   /** The attribute in the query's language: the language's list when the category has one, otherwise the default. */
-  static nameOf(t: EnCategoryAttribute, ctx: QueryContext): Field<string> {
+  static nameOf(t: EnCategoryAttribute, ctx: QueryContext): Field<string | null> {
     const own = CategoryAttributeMapping.ownColumn(t, ctx);
     if (!own) return t.NAME;
     const ownOf = (x: EnCategoryAttribute) => CategoryAttributeMapping.ownColumn(x, ctx)!;
-    return sql<string>`CASE WHEN ${CategoryAttributeMapping.languageHas(t, ownOf)} THEN ${own} ELSE ${t.NAME} END`;
+    return sql<string | null>`CASE WHEN ${CategoryAttributeMapping.languageHas(t, ownOf)} THEN ${own} ELSE ${t.NAME} END`;
   }
 
   /** The rows in the language's list (the join condition of `Category.attributes`). */

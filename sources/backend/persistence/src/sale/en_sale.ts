@@ -13,9 +13,9 @@ export class EnSale extends Table {
 
   readonly ID = this.column<number>('id', { primaryKey: true });
   readonly UNIT_ID = this.column<number>('unit_id');
-  readonly CASH_ID = this.column<number>('cash_id');
+  readonly CASH_ID = this.column<number | null>('cash_id');
   readonly SELLER_ID = this.column<number>('seller_id');
-  readonly CUSTOMER_ID = this.column<number>('customer_id');
+  readonly CUSTOMER_ID = this.column<number | null>('customer_id');
   readonly STATUS = this.column<string>('status');
   readonly TOTAL = this.column<number>('total');
   /** `timestamp(0)`, written as `YYYY-MM-DDTHH:MM`. */

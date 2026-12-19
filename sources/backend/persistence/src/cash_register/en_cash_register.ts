@@ -17,9 +17,9 @@ export class EnCashRegister extends Table {
   readonly DATE = this.column<string>('date');
   readonly OPENING = this.column<number>('opening');
   /** `null` while open. */
-  readonly CLOSING = this.column<number>('closing');
+  readonly CLOSING = this.column<number | null>('closing');
   /** `null` while open. */
-  readonly DIFFERENCE = this.column<number>('difference');
+  readonly DIFFERENCE = this.column<number | null>('difference');
 }
 
 /** The table, without alias (writes). */

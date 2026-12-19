@@ -16,9 +16,9 @@ export class EnCategoryAttribute extends Table {
 
   readonly CATEGORY_ID = this.column<number>('category_id', { primaryKey: true });
   readonly POS = this.column<number>('pos', { primaryKey: true });
-  readonly NAME = this.column<string>('name');
-  readonly NAME_PT = this.column<string>('name_pt');
-  readonly NAME_IT = this.column<string>('name_it');
+  readonly NAME = this.column<string | null>('name');
+  readonly NAME_PT = this.column<string | null>('name_pt');
+  readonly NAME_IT = this.column<string | null>('name_it');
 }
 
 /** The table, without alias (writes). */

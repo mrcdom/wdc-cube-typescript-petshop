@@ -16,7 +16,7 @@ export class EnFileRecord extends Table {
   readonly TYPE = this.column<string>('type');
   readonly SIZE = this.column<number>('size');
   readonly CREATED_AT = this.column<string>('created_at');
-  readonly USER_ID = this.column<number>('user_id');
+  readonly USER_ID = this.column<number | null>('user_id');
 }
 
 /** The table, without alias (writes). */

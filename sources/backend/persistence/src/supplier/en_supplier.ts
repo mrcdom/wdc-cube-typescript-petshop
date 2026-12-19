@@ -14,7 +14,7 @@ export class EnSupplier extends Table {
   readonly ID = this.column<number>('id', { primaryKey: true });
   readonly NAME = this.column<string>('name');
   /** Stored, derived: the sort key of the name (`collated.ts`). */
-  readonly NAME_SORT = this.column<string>('name_sort');
+  readonly NAME_SORT = this.column<string | null>('name_sort');
   readonly CNPJ = this.column<string>('cnpj');
   readonly LEAD_DAYS = this.column<number>('lead_days');
 }
