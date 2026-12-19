@@ -42,7 +42,7 @@ type FieldsOf<A> = A extends RestAction<infer O> ? (O extends RestOutcome ? Outc
  * 200, time 0). To fail, `result` throws (`new ApiError(409, {...})`). Returns a `vi.fn` called with the action on
  * each execution: `expect(get).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }))`.
  */
-export function mockAction<A extends RestAction<any>>(Action: { prototype: A }, result: (action: A) => FieldsOf<A> | Promise<FieldsOf<A>>) {
+export function mockAction<A extends RestAction>(Action: { prototype: A }, result: (action: A) => FieldsOf<A> | Promise<FieldsOf<A>>) {
   const received = vi.fn<(action: A) => void>();
   vi.spyOn(Action.prototype as RestAction<RestOutcome>, 'remote').mockImplementation(async function (this: RestAction<RestOutcome>) {
     received(this as A);
@@ -177,7 +177,7 @@ export function holdCalls<T extends object>(target: T, method: keyof T & string)
  * `run`: in a test with the in-process API the server runs the same action classes, and holding `run` would hold the
  * server's execution of the request too.
  */
-export function holdAction<A extends RestAction<any>>(Action: { prototype: A }) {
+export function holdAction<A extends RestAction>(Action: { prototype: A }) {
   const proto = Action.prototype as unknown as { remote: (this: A, ...args: unknown[]) => Promise<unknown> };
   const own = Object.prototype.hasOwnProperty.call(proto, 'remote');
   const original = proto.remote;

@@ -68,7 +68,7 @@ export abstract class RestAction<O extends RestOutcome = RestOutcome, A = unknow
    */
   static readonly simulated: boolean = true;
   /** The shape of the success response (`Reply.body('page')`...); absent: the action overrides `decode` and `encode`. */
-  static readonly reply: Reply<any> | undefined = undefined;
+  static readonly reply: Reply<RestOutcome> | undefined = undefined;
   /**
    * Who runs the actions (see `ActionListener`): the network, unless a server installed its implementation in the
    * action's class (`XxxVerb.listener = …`, at its boot).

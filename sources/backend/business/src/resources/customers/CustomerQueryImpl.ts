@@ -89,10 +89,10 @@ export class CustomerQueryImpl extends ApiImpl<CustomerQuery> {
         .withProjection(customerRowProjection());
       // the page and the total in one read; a page past the last becomes the last (read again, only then)
       // prettier-ignore
-      let { items: customers, totalItems: total } = await repo.customerList.fetchAndCount(sorted, requested * size, size);
+      const { items: first, totalItems: total } = await repo.customerList.fetchAndCount(sorted, requested * size, size);
       const page = pageWithin(requested, total, size);
       // prettier-ignore
-      if (page !== requested) customers = await repo.customerList.fetch(sorted, page * size, size);
+      const customers = page === requested ? first : await repo.customerList.fetch(sorted, page * size, size);
       return action.outcome({ page: { items: customers.map(customerRowOf), total, page, size } });
     }
 

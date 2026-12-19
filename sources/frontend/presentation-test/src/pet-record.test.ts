@@ -5,7 +5,6 @@
 import { PetGet, PetQuery, VaccineQuery } from 'petshop-shared-api';
 import { CustomerDetailScope } from 'petshop-frontend-presentation/customers';
 import { apiSession } from 'petshop-frontend-presentation/infra';
-import { PetListScope } from 'petshop-frontend-presentation/pets';
 import {
   PetDataTabScope,
   PetNotesTabScope,
@@ -30,7 +29,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const listOf = (h: Harness) => screenOf(h) as PetListScope;
 const recordOf = (h: Harness) => screenOf(h) as PetRecordScope;
 describe('pet record (generic)', () => {
   it.each([

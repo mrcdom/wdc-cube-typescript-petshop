@@ -21,7 +21,7 @@ import { graphStyle } from './graph-style';
 cytoscape.use(edgehandles);
 cytoscape.use(dagre);
 
-import type { GraphEdge, GraphEditorProps, GraphNode } from './graph-editor';
+import type { GraphEditorProps } from './graph-editor';
 
 /** The editor. */
 export default function GraphEditor(props: GraphEditorProps): Element {

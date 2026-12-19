@@ -21,7 +21,8 @@
  * over one database never index the same row together, and a request whose rows another process claimed waits for it
  * to index them. A failure to index releases them: their attempts are counted, their next one put off (a backoff,
  * `searchRetry`), and a retry is scheduled; a sweeper (`searchOutbox.sweepMs`, on the server) drains the rows due of
- * any process, so a failure of one is retried by any of them; the start drains every row free (another process's, or
+ * any process, so a failure of one is retried by any of them — the process that failed sweeps again only one sweep past
+ * the backoff, so the others' sweepers take the rows first; the start drains every row free (another process's, or
  * before a restart). Drains run one at a time in a process.
  *
  * **The index down after the start.** The drains' writes and the readers fail at once when the engine is out of reach
@@ -202,6 +203,12 @@ export class PersistenceBackend implements PetshopBackend {
   #retry: { readonly at: number; readonly timer: ReturnType<typeof setTimeout> } | undefined;
   /** The outbox's sweeper, running. */
   #sweeper: ReturnType<typeof setInterval> | undefined;
+  /**
+   * When this process's sweeps resume after its drain failed to index (`Date.now()`): one sweep past the rows' backoff.
+   * Without it the process that failed takes the rows back as they fall due — the backoff a multiple of the sweep, its
+   * own sweeper ticks at that moment, every time — and the other processes' sweepers never get them.
+   */
+  #sweepsFrom = 0;
   /** Stopped (`close`): no retry, sweep or background build any more. */
   #closed = false;
   /** The probes that found the side still down, in a row (the backoff of the next one, without a sweeper). */
@@ -643,6 +650,9 @@ export class PersistenceBackend implements PetshopBackend {
           // out of reach: the side is down until a probe finds it again (the sweeper's, or the timer's)
           const offline = isOffline(caught);
           if (offline) this.#searchDown(caught);
+          // the others first: one of their sweeps comes between the rows falling due and this process's next one (out
+          // of reach, this process claims nothing until a probe answers)
+          else if (this.#outbox('sweepMs') > 0) this.#sweepsFrom = Math.max(this.#sweepsFrom, Date.now() + delay + this.#outbox('sweepMs'));
           console.warn(`[pet shop] ${rows.length} key(s) of the search outbox not indexed (attempt ${attempt}); again in ${delay} ms.`, caught);
           // the sweepers retry them when due (any process's); without one, this process does
           if (this.#outbox('sweepMs') <= 0) this.#retryIn(delay);
@@ -706,10 +716,11 @@ export class PersistenceBackend implements PetshopBackend {
   #sweep(): void {
     const every = this.#outbox('sweepMs');
     if (this.#closed || this.#sweeper || every <= 0) return;
-    // a sweep while a drain runs or waits: none (the next one comes soon)
-    const timer = setInterval(() => this.#draining ?? this.#recovering ?? this.#drainInBackground(SWEEP_GRACE_MS), every) as ReturnType<typeof setInterval> & {
-      unref?: () => void;
-    };
+    // a sweep while a drain runs or waits, or while the rows this process failed to index are left to the others: none
+    const timer = setInterval(
+      () => (Date.now() < this.#sweepsFrom ? undefined : (this.#draining ?? this.#recovering ?? this.#drainInBackground(SWEEP_GRACE_MS))),
+      every,
+    ) as ReturnType<typeof setInterval> & { unref?: () => void };
     timer.unref?.();
     this.#sweeper = timer;
   }

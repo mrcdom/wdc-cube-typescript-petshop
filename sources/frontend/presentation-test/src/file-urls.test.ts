@@ -66,3 +66,31 @@ describe('file addresses signed by the server', () => {
     h.release();
   });
 });
+
+describe('a refused upload', () => {
+  it('pet photos: resolves (the view does not handle a rejection) and shows the reason in the tab', async () => {
+    const server = useInProcessApi(true);
+    const h = await startWithApi('/store/pets/detail?pfa=12&pfb=photos', server);
+    const photos = (screenOf(h) as PetRecordScope).tabBody as PetPhotosTabScope;
+    const before = photos.photos.length;
+
+    await expect(photos.uploadPhoto(new Blob(['not a photo'], { type: 'text/plain' }), 'notes.txt')).resolves.toBeUndefined();
+    await drain(h);
+    expect(photos.error).toBeTruthy();
+    expect(photos.photos).toHaveLength(before);
+    h.release();
+  });
+
+  it('note attachments: resolves and shows the reason next to the note', async () => {
+    const server = useInProcessApi(true);
+    const h = await startWithApi('/store/pets/detail?pfa=12&pfb=medical_notes', server);
+    const notes = (screenOf(h) as PetRecordScope).tabBody as PetNotesTabScope;
+    await settleUntil(h, () => !notes.loading);
+
+    await expect(notes.uploadAttachment(new Blob(['<x/>'], { type: 'application/xml' }), 'data.xml')).resolves.toBeUndefined();
+    await drain(h);
+    expect(notes.saveError).toBeTruthy();
+    expect(notes.draftAttachments).toHaveLength(0);
+    h.release();
+  });
+});

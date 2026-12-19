@@ -148,7 +148,7 @@ export function sameSort(a: readonly SortTerm[], b: readonly SortTerm[]): boolea
 export function isValidEan(ean: string): boolean {
   if (ean === '') return true;
   if (!/^\d{13}$/.test(ean)) return false;
-  const digits = [...ean].map(Number);
+  const digits = ean.split('').map(Number);
   const sum = digits.slice(0, 12).reduce((total, digit, i) => total + digit * (i % 2 === 0 ? 1 : 3), 0);
   return (10 - (sum % 10)) % 10 === digits[12];
 }

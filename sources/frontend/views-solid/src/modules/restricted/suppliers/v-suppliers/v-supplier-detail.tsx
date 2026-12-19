@@ -7,7 +7,6 @@ import { formatCnpj, formatPhone } from 'petshop-frontend-presentation/domain';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { SupplierDetailScope, type ContactField, type ContactRow } from 'petshop-frontend-presentation/suppliers';
 import { Badge, Button, Card, DataGrid, Fieldset, PageHeader, TextField, type GridColumn } from '../../../../components/ui';
-import { columns } from './helpers';
 
 type OrderRow = SupplierDetailScope['orders'][number];
 

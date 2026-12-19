@@ -15,7 +15,8 @@ export function PetNotesTabView(props: ViewProps<PetNotesTabScope>): Element {
   const upload = (files: File[]) => {
     for (const file of files) {
       setUploading((n) => n + 1);
-      s.uploadAttachment(file, file.name).finally(() => setUploading((n) => n - 1));
+      // never rejects: a refused file shows in the scope
+      void s.uploadAttachment(file, file.name).finally(() => setUploading((n) => n - 1));
     }
   };
   return (

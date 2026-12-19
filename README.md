@@ -1,5 +1,7 @@
 # Patas & Cia — pet shop with wdc-cube
 
+[![CI](https://github.com/mrcdom/wdc-cube-typescript-petshop/actions/workflows/ci.yml/badge.svg)](https://github.com/mrcdom/wdc-cube-typescript-petshop/actions/workflows/ci.yml)
+
 Fictional internal system of a pet shop chain with 4 branches, used as the reference application of the
 [wdc-cube](https://www.npmjs.com/package/wdc-cube) architecture (places, presenters, scopes, address derived from
 state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules in `sources/backend`: `domain` and
@@ -155,6 +157,7 @@ forwards `/api` to `PETSHOP_API` (default `http://127.0.0.1:3000`).
 
 ```bash
 pnpm typecheck  # all packages
+pnpm lint       # oxlint, type-aware (after typecheck: it reads the packages' lib/ declarations)
 pnpm test       # presentation (no DOM) and the API HTTP suite (Node) over each backend
 pnpm build
 ```
@@ -179,6 +182,17 @@ export PETSHOP_PG_URL=postgres://postgres:petshop@127.0.0.1:55433/postgres PETSH
 pnpm test        # or one project at a time: npx vitest run --project 'petshop-backend-test (PostgreSQL + Elasticsearch)'
 docker stop petshop-pg petshop-es
 ```
+
+### Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `master` and every pull request. The
+persistence libraries are linked from the framework by relative path and are not on npm, so each job checks out
+[mrcdom/wdc-cube-typescript](https://github.com/mrcdom/wdc-cube-typescript) (`master`; a manual run can name another
+ref) beside this repository, installs both and compiles the framework first (`.github/actions/setup`). Then:
+
+- **check**: `pnpm format:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (the default projects) and `pnpm build`;
+- **databases**: PostgreSQL 19 and Elasticsearch 9 as service containers, one step per project — PostgreSQL, Nest +
+  PostgreSQL, PostgreSQL + Elasticsearch, Nest + PostgreSQL + Elasticsearch.
 
 ## Security notes
 

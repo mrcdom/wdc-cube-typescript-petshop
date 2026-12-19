@@ -50,7 +50,7 @@ export function generateProducts(ctx: SeedContext, categories: readonly Category
     names.add(name.pt);
     const [min, max] = leaf.price;
     const price = Math.round((min + (max - min) * rng.next() ** 1.7) / 100) * 100 - 10;
-    const tags = [...leaf.tags.filter((t) => leaf.tags.length === 1 || rng.chance(0.7))];
+    const tags = leaf.tags.filter(() => leaf.tags.length === 1 || rng.chance(0.7));
     if (!tags.length) tags.push(leaf.tags[0]!);
     for (const [tag, p] of [
       ['premium', 0.18],

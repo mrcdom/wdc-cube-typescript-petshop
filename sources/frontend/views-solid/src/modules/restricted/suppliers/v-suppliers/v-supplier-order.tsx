@@ -7,7 +7,6 @@ import { I18n, t } from 'petshop-frontend-presentation/i18n';
 import { SupplierOrderScope, type OrderItem } from 'petshop-frontend-presentation/suppliers';
 import { Slot } from '../../../../components/slot';
 import { Badge, Button, DataGrid, TextField, type GridColumn } from '../../../../components/ui';
-import { columns } from './helpers';
 
 /** Purchase order (dialog). */
 export function SupplierOrderView(props: ViewProps<SupplierOrderScope>): Element {

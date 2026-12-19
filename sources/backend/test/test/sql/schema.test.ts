@@ -52,12 +52,14 @@ describe('schema', () => {
             : name === 'categories'
               ? searched('name', 'name_pt', 'name_it')
               : [];
-      expect(columns.map((c) => [c['column_name'], c['data_type']]).sort(), name).toEqual([...mapped, ...extra].sort());
-      const generated = columns.filter((c) => c['is_generated'] === 'ALWAYS').map((c) => c['column_name']);
+      // compared as "column type" texts, sorted as strings
+      const actual = columns.map((c) => `${c['column_name'] as string} ${c['data_type'] as string}`);
+      expect(actual.sort(), name).toEqual([...mapped, ...extra].map(([column, type]) => `${column} ${type}`).sort());
+      const generated = columns.filter((c) => c['is_generated'] === 'ALWAYS').map((c) => c['column_name'] as string);
       expect(generated.sort(), name).toEqual(
         extra
           .filter(([column]) => column!.endsWith('_search'))
-          .map(([column]) => column)
+          .map(([column]) => column!)
           .sort(),
       );
       for (const c of columns.filter((c) => c['data_type'] === 'text')) expect(c['collation_name'], `${name}.${String(c['column_name'])}`).toBe('C');

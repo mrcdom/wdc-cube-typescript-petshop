@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Patas & Cia: pet shop de demonstração da arquitetura wdc-cube, com views em Solid 2 + Kobalte.",
+  "description": "Patas & Cia: a demonstration pet shop of the wdc-cube architecture, with views in Solid 2 + Kobalte.",
   "packageManager": "pnpm@11.3.0",
   "engines": {
     "node": "^22.12.0 || >=24.0.0"
@@ -16,6 +16,8 @@
     "typecheck": "pnpm --filter petshop-frontend-presentation --filter petshop-backend-worker run build && pnpm -r --if-present run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
+    "lint": "oxlint --type-aware --report-unused-disable-directives",
+    "lint:fix": "oxlint --type-aware --fix",
     "clean": "rimraf -g \"sources/*/*/lib\" \"sources/*/*/build\" \"sources/*/*/build-disk\" \"sources/*/*/dist\" \"sources/*/*/*.tsbuildinfo\"",
     "docker:prepare": "node scripts/docker-prepare.mjs",
     "docker:up": "node scripts/docker-prepare.mjs && docker compose up -d --build",
@@ -27,6 +29,8 @@
   "devDependencies": {
     "@types/node": "^24.19.4",
     "fflate": "^0.8.4",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.10.2",
     "rimraf": "^6.1.4",
     "typescript": "^7.0.2",

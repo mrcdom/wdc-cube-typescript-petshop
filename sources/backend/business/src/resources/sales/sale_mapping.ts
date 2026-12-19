@@ -66,8 +66,10 @@ export function periodStart(period: SalePeriod, today: string): string {
 
 /** A sale of one of the user's units (the bean, with the detail's projection unless another is given); otherwise, 404. */
 export async function findSale(caller: Caller, id: number, projection: Sale = saleDetailProjection()): Promise<Sale> {
+  // the unit's id is always asked for: the access check reads it
+  const unit = projection.unit ? { ...projection.unit, id: PV.i64 } : { id: PV.i64 };
   // prettier-ignore
-  const sale = await caller.repo.sales.fetchById(id, { ...projection, unit: { ...projection.unit, id: PV.i64 } });
+  const sale = await caller.repo.sales.fetchById(id, { ...projection, unit });
   if (!sale || !caller.user.unitIds.includes(sale.unit?.id ?? -1)) throw fail(SaleErrors.NotFound, 'notFound.sale');
   return sale;
 }

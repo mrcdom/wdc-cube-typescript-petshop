@@ -12,7 +12,7 @@ export class VisitConditions {
 
   apply(criteria: VisitCriteria | null | undefined): EsQuery | null {
     if (criteria == null) return null;
-    const f = (name: keyof VisitDocument & string) => this.documents.field(name);
+    const f = (name: keyof VisitDocument) => this.documents.field(name);
     return T.and([
       T.translate(f('id'), criteria.visitId()),
       T.translate(f('unitId'), criteria.unitId()),

@@ -59,7 +59,11 @@ describe('GET /products: filters, order and page in the repository', () => {
     const food = new Set([1]);
     for (let grew = true; grew;) {
       grew = false;
-      for (const c of categories) if (c.parentId !== null && food.has(c.parentId) && !food.has(c.id)) (food.add(c.id), (grew = true));
+      for (const c of categories) {
+        if (c.parentId === null || !food.has(c.parentId) || food.has(c.id)) continue;
+        food.add(c.id);
+        grew = true;
+      }
     }
     const words = (q: string) => (r: ProductRow) => {
       const text = normalize(`${r.name} ${r.sku} ${r.ean} ${r.categoryName}`);

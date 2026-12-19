@@ -35,7 +35,7 @@ import { mockAction } from './harness';
  * The query the action sent has the given parameters, as they travel (`toHaveBeenCalledWith(queried({ q: 'x', page: 1 }))`;
  * `undefined`: not sent). Compares with the request the action builds (`request()`), so the encoding is checked too.
  */
-export function queried(params: Record<string, unknown>) {
+export function queried(params: Record<string, string | number | boolean | undefined>) {
   const describe = () => `queried(${JSON.stringify(params)})`;
   return {
     asymmetricMatch(action: { request(): { path: string } }): boolean {

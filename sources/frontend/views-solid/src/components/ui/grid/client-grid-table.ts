@@ -56,6 +56,9 @@ export const features = tableFeatures({
   aggregationFns: { sum: aggregationFn_sum },
 });
 
+/** A cell's raw value (`ClientColumn.value`); absent in a row that lacks it. */
+type CellValue = string | number | null | undefined;
+
 /** Sort order: numbers by value, text by Portuguese collation. */
-export const compare = (x: unknown, y: unknown) =>
+export const compare = (x: CellValue, y: CellValue) =>
   typeof x === 'number' && typeof y === 'number' ? x - y : I18n.INSTANCE.compare(String(x ?? ''), String(y ?? ''));

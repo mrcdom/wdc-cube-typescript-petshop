@@ -76,7 +76,11 @@ export function descendantsIn(tree: ReadonlyMap<number, { name: string; parentId
   const all = [...tree];
   for (let grew = true; grew;) {
     grew = false;
-    for (const [id, c] of all) if (c.parentId !== null && ids.has(c.parentId) && !ids.has(id)) (ids.add(id), (grew = true));
+    for (const [id, c] of all) {
+      if (c.parentId === null || !ids.has(c.parentId) || ids.has(id)) continue;
+      ids.add(id);
+      grew = true;
+    }
   }
   return ids;
 }

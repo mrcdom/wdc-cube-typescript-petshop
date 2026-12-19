@@ -37,10 +37,10 @@ export class ProductQueryImpl extends ApiImpl<ProductQuery> {
       .withProjection(productRowProjection());
 
     // prettier-ignore
-    let { items: products, totalItems: total } = await d.productList.fetchAndCount(criteria, requested * size, size);
+    const { items: first, totalItems: total } = await d.productList.fetchAndCount(criteria, requested * size, size);
     const page = pageWithin(requested, total, size);
     // prettier-ignore
-    if (page !== requested) products = await d.productList.fetch(criteria, page * size, size);
+    const products = page === requested ? first : await d.productList.fetch(criteria, page * size, size);
 
     const items = products.map((product) => productRowOf(product, pathIn(tree, product.category?.id ?? 0)));
     return action.outcome({ page: { items, total, page, size } });

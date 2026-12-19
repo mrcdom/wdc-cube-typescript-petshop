@@ -174,7 +174,7 @@ export class ProductSearchRepository implements ProductListRepository {
 
   /** The sort of a field: its sort key for a text, the unit's level (0 without one) or the totals for the stock; `id` itself. */
   #sortOf(field: ProductOrderField, desc: boolean, unitId: number | undefined): DocSort {
-    const f = (name: keyof ProductEntry & string) => (desc ? this.entries.field(name).desc() : this.entries.field(name).asc());
+    const f = (name: keyof ProductEntry) => (desc ? this.entries.field(name).desc() : this.entries.field(name).asc());
     switch (field) {
       case 'sku':
         return f('skuSort');
@@ -217,7 +217,7 @@ class ApplyConditions {
 
   apply(criteria: ProductCriteria | null | undefined): EsQuery | null {
     if (criteria == null) return null;
-    const f = (name: keyof ProductEntry & string) => this.entries.field(name);
+    const f = (name: keyof ProductEntry) => this.entries.field(name);
     return T.and([
       T.translate(f('id'), criteria.productId()),
       T.translate(f('categoryId'), criteria.categoryId()),
@@ -248,7 +248,7 @@ class ApplyConditions {
     if (!criterion.isSet()) return null;
     const each = criterion.values().map((text) => {
       const word = Words.fold(text);
-      const inside = (name: keyof ProductEntry & string) => {
+      const inside = (name: keyof ProductEntry) => {
         const pattern = new TextCriterion<undefined>(undefined, 'search');
         pattern.containingFolded(word);
         return T.translate(this.entries.field(name), pattern);

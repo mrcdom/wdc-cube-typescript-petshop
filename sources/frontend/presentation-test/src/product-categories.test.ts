@@ -2,7 +2,7 @@
  * Products (batch C): the category model.
  */
 import { ProductCategoriesScope, ProductListScope } from 'petshop-frontend-presentation/products';
-import { CategoryUpdate, type Category } from 'petshop-shared-api';
+import { CategoryUpdate } from 'petshop-shared-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CATEGORIES, mockProducts } from './catalog.fixture';
 import { mockAction, screenOf, sessionOf, startPetshop } from './harness';

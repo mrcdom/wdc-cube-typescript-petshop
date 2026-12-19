@@ -37,7 +37,7 @@ describe('the customer list: the facets beside the page', () => {
       `Inativos (${facets.situations[1]!.count})`,
       `Devedores (${facets.situations[2]!.count})`,
     ]);
-    expect(list.units.map((u) => u.id).sort()).toEqual(facets.units.map((u) => u.id).sort());
+    expect(list.units.map((u) => u.id).sort((a, b) => a - b)).toEqual(facets.units.map((u) => u.id).sort((a, b) => a - b));
     expect(list.unitOptions[0]!.code).toBeUndefined();
     expect(list.unitOptions.slice(1).map((o) => [o.code, nbsp(o.label)])).toEqual(facets.units.map((u) => [u.id, `${u.name} (${u.count})`]));
     h.release();

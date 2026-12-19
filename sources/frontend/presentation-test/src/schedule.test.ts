@@ -11,8 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { holdCalls, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 import { DAY, serve, TODAY, visit } from './schedule.fixture';
 
-/** Text without the currency formatter's non-breaking spaces. */
-const plain = (text: string | undefined) => text?.replace(/\s/g, ' ');
 const scheduleOf = (h: Harness) => screenOf(h) as ScheduleScope;
 const cardsOf = (scope: ScheduleScope) => scope.columns.map((c) => `${c.title}: ${c.cards.map((card) => card.id).join(',')}`);
 

@@ -1,0 +1,124 @@
+# Checks the pet shop on every push to master and every pull request.
+#
+# The pet shop is not a standalone checkout: it links the framework's persistence
+# libraries by relative path, so each job checks out mrcdom/wdc-cube-typescript
+# beside it and compiles it first (.github/actions/setup). The framework's ref is
+# `master` unless a manual run names another — to try the pet shop against a
+# framework branch before it lands.
+#
+# Two jobs, side by side:
+# - check: what needs no database server — formatting, lint, types, the default test
+#   projects (PGlite, PGlite + Orama, Nest + PGlite, the presentation, the API base)
+#   and the build.
+# - databases: the test projects that only run against a real PostgreSQL and
+#   Elasticsearch, as GitHub service containers.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      framework-ref:
+        description: Branch, tag or commit of mrcdom/wdc-cube-typescript to test against
+        default: master
+
+permissions:
+  contents: read
+
+# A newer push to the same branch, or to the same pull request, supersedes the run
+# in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: wdc-cube-typescript-petshop
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # Under the name the relative links expect: the two folders are siblings.
+      - uses: actions/checkout@v7
+        with:
+          path: wdc-cube-typescript-petshop
+
+      - uses: ./wdc-cube-typescript-petshop/.github/actions/setup
+        with:
+          framework-ref: ${{ inputs.framework-ref || 'master' }}
+
+      - run: pnpm format:check
+
+      # Type-aware: it reads the workspace packages' declarations, which the
+      # packages export from `lib/`. `typecheck` builds them, so it comes first —
+      # on a fresh checkout there is no `lib/` yet.
+      - run: pnpm typecheck
+      - run: pnpm lint
+
+      - run: pnpm test
+      - run: pnpm build
+
+  databases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: petshop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:9.5.7
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: 'false'
+          # The suite's indexes are small; the default heap is half the runner's memory.
+          ES_JAVA_OPTS: -Xms1g -Xmx1g
+          # A runner's disk can be past the default watermarks, and then Elasticsearch
+          # makes the indexes read-only: not what these tests are about.
+          cluster.routing.allocation.disk.threshold_enabled: 'false'
+        ports:
+          - 9200:9200
+        # Healthy once the cluster is yellow (a single node never gets to green
+        # with replicas); the job's steps start only then.
+        options: >-
+          --health-cmd "curl -fsS http://localhost:9200/_cluster/health?wait_for_status=yellow"
+          --health-interval 10s
+          --health-timeout 40s
+          --health-retries 30
+    env:
+      PETSHOP_PG_URL: postgres://postgres:petshop@localhost:5432/postgres
+      PETSHOP_ES_URL: http://localhost:9200
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: wdc-cube-typescript-petshop
+
+      - uses: ./wdc-cube-typescript-petshop/.github/actions/setup
+        with:
+          framework-ref: ${{ inputs.framework-ref || 'master' }}
+
+      # One project per step, so a failure or a timeout names the backend. The
+      # projects compile what they read (their global setup, `tsc -b`), so the
+      # first one pays for it. No `--maxWorkers`: on the runner's 4 vCPUs vitest
+      # takes 3 (one fewer than the CPUs), which the Elasticsearch projects stand
+      # (measured: green in ≈135 s); with 15 against one node, their heaviest
+      # tests outran the 60 s timeout.
+      - run: pnpm test --project 'petshop-backend-test (PostgreSQL)'
+        timeout-minutes: 20
+      - run: pnpm test --project 'petshop-backend-test (Nest + PostgreSQL)'
+        timeout-minutes: 20
+      - run: pnpm test --project 'petshop-backend-test (PostgreSQL + Elasticsearch)'
+        timeout-minutes: 20
+      - run: pnpm test --project 'petshop-backend-test (Nest + PostgreSQL + Elasticsearch)'
+        timeout-minutes: 20

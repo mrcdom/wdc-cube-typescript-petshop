@@ -6,7 +6,6 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { SaleDetailScope } from 'petshop-frontend-presentation/sales';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Badge, Button, DataGrid, type GridColumn, type Tone } from '../../../../components/ui';
-import { columns } from './helpers';
 
 type SaleItemLine = SaleDetailScope['items'][number];
 

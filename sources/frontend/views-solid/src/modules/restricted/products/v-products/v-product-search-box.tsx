@@ -1,7 +1,7 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  */
-import { createSignal, createUniqueId, For, Show, type Element } from 'solid-js';
+import { createSignal, createUniqueId, For, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
 import type { ViewProps } from 'wdc-cube-solid';
 import type { ProductSearchBoxScope, SuggestionOption } from 'petshop-frontend-presentation/products';

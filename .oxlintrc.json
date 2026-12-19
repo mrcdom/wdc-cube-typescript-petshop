@@ -1,0 +1,115 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/lib/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/build-disk/**",
+    "**/coverage/**",
+    "vendor/**",
+    ".claude/**",
+    ".playwright-mcp/**"
+  ],
+  "rules": {
+    "eslint/no-case-declarations": "error",
+    "eslint/no-empty": "error",
+    "eslint/no-fallthrough": "error",
+    "eslint/no-prototype-builtins": "error",
+    "eslint/no-regex-spaces": "error",
+    "eslint/no-unexpected-multiline": "error",
+    "eslint/no-useless-assignment": "error",
+    "eslint/preserve-caught-error": "error",
+    "eslint/no-var": "error",
+    // a `let` a closure reads before its one assignment stays `let`: as a `const` there, the early read would throw
+    "eslint/prefer-const": ["error", { "ignoreReadBeforeAssign": true }],
+    "eslint/prefer-rest-params": "error",
+    // `({ productCount: _, ...rest })` leaves a property out: the rest is what is used
+    "eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_", "ignoreRestSiblings": true }],
+    "eslint/prefer-spread": "error",
+
+    "typescript/ban-ts-comment": "error",
+    // a subject's repository is named by an interface that only extends the framework's (`ProductRepository extends
+    // Repository<…> {}`), as the subjects whose repository adds methods do
+    "typescript/no-empty-object-type": ["error", { "allowInterfaces": "with-single-extends" }],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+
+    // the domain beans (`petshop-backend-domain`, beans.ts) are classes of `declare`d fields only, no methods: a
+    // projection or a fetched bean spread into a plain object loses no behaviour
+    "typescript/no-misused-spread": [
+      "error",
+      {
+        "allow": [
+          "Unit",
+          "User",
+          "UserUnit",
+          "Password",
+          "Species",
+          "Breed",
+          "Customer",
+          "CustomerPhone",
+          "Pet",
+          "PetWeight",
+          "PetPhoto",
+          "Vaccine",
+          "MedicalNote",
+          "FileRecord",
+          "Service",
+          "Visit",
+          "VisitService",
+          "VisitEvent",
+          "Category",
+          "CategoryAttribute",
+          "CategoryRelation",
+          "Supplier",
+          "SupplierContact",
+          "Product",
+          "StockLevel",
+          "StockMovement",
+          "PurchaseOrder",
+          "PurchaseOrderItem",
+          "Sale",
+          "SaleItem",
+          "SalePayment",
+          "CashRegister",
+          "CashMovement",
+          "Campaign",
+          "CampaignRecipient"
+        ]
+      }
+    ],
+
+    "typescript/unbound-method": "off",
+    "typescript/restrict-template-expressions": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "sources/shared/api/src/{campaigns,cash,catalog,customers,demo,files,pets,reports,sales,schedule,session,stock,suppliers,units}/[A-Z]*.ts",
+        "sources/shared/api/test/rest-base.test.ts"
+      ],
+      "rules": {
+        "typescript/no-namespace": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}", "**/test/**/*.ts"],
+      "rules": {
+        "typescript/no-misused-spread": "off"
+      }
+    }
+  ]
+}

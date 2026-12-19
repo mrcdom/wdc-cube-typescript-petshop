@@ -37,7 +37,7 @@ export class PetNotesTabScope extends Scope {
   /** Attachments already uploaded for the note being edited. */
   @observe() draftAttachments: AttachmentItem[] = [];
   @observe() saving = false;
-  /** Failure when saving (kept, rule 18). */
+  /** Failure when saving or attaching (kept, rule 18). */
   @observe({ kept: true }) saveError?: string;
 
   /** Mirror of the editor (no guard). */
@@ -51,10 +51,10 @@ export class PetNotesTabScope extends Scope {
   onRetry = Scope.ASYNC_ACTION;
 
   /**
-   * Uploads an attachment (a service for the file zone): returns what the server answered, or fails;
-   * the accepted attachment enters the note being edited.
+   * Uploads an attachment (a service for the file zone): resolves once the answer is applied, never rejects. The
+   * accepted attachment enters the note being edited; a refused one shows in `saveError`.
    */
-  uploadAttachment: (file: Blob, name: string) => Promise<unknown> = async () => undefined;
+  uploadAttachment: (file: Blob, name: string) => Promise<void> = async () => undefined;
 
   /** The note has text (the empty editor leaves only markup). */
   get hasDraft(): boolean {

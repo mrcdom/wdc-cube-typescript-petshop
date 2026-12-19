@@ -5,7 +5,7 @@
  * each visit and the medical notes of the consultations already done.
  */
 import type { AnimalSize, Customer, Pet, Service, Unit, User, Visit, VisitStatus } from 'petshop-shared-api';
-import { absMinutes, addDays, at, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
+import { absMinutes, addDays, dateTimeOfAbs, dayNumber } from 'petshop-backend-domain/util/dates';
 import type { Rng } from './rng';
 import { type Collections, openHours, SERVICE_CATEGORIES, type Text, tx, workUnitOf } from 'petshop-backend-domain';
 import type { SeedContext } from './context';

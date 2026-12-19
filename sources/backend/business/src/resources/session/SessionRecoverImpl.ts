@@ -13,7 +13,7 @@ export class SessionRecoverImpl extends ApiImpl<SessionRecover> {
     super(SessionRecover);
   }
 
-  async execute(action: SessionRecover, session: ServerSession): Promise<SessionRecover.Outcome> {
+  async execute(action: SessionRecover, _session: ServerSession): Promise<SessionRecover.Outcome> {
     const login = action.fields['login'];
     if (typeof login !== 'string' || !login.trim()) throw fail(SessionRecover.Errors.LoginRequired, 'session.loginRequired');
     return action.outcome({}, 204);

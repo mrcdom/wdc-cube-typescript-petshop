@@ -18,7 +18,7 @@ export class SaleConditions {
 
   apply(criteria: SaleCriteria | null | undefined): EsQuery | null {
     if (criteria == null) return null;
-    const f = (name: keyof SaleDocument & string) => this.documents.field(name);
+    const f = (name: keyof SaleDocument) => this.documents.field(name);
     return T.and([
       T.translate(f('id'), criteria.saleId()),
       T.translate(f('unitId'), criteria.unitId()),
@@ -40,7 +40,7 @@ export class SaleConditions {
     if (!criterion.isSet()) return null;
     const each = criterion.values().map((text) => {
       const word = Words.fold(text);
-      const inside = (name: keyof SaleDocument & string) => {
+      const inside = (name: keyof SaleDocument) => {
         const pattern = new TextCriterion<undefined>(undefined, 'search');
         pattern.containingFolded(word);
         return T.translate(this.documents.field(name), pattern);

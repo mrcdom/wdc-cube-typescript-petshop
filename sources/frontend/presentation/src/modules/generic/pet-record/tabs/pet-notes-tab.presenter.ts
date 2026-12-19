@@ -11,7 +11,7 @@ import type { PetRecordKeys } from '../pet-record.contract';
 import type { PetRecordPresenter } from '../pet-record.presenter';
 import { canWriteNotes } from '../pet-record-access';
 import type { PetRecordTabPresenter } from '../pet-record-tab';
-import { MedicalNoteScope, PetNotesTabScope, type AttachmentItem } from './pet-notes-tab.scope';
+import { MedicalNoteScope, PetNotesTabScope } from './pet-notes-tab.scope';
 import { apiSession, apiUrl } from '../../../../infra/index';
 import { FileCreate, MedicalNoteCreate, MedicalNoteQuery, type MedicalNoteRow, type PetRow } from 'petshop-shared-api';
 
@@ -22,7 +22,6 @@ const DRAFT_MAX = 50_000;
 export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, PetNotesTabScope> implements PetRecordTabPresenter<PetNotesTabScope> {
   private pending = 0;
   private loadedFor: number | undefined;
-  private readonly attached: (file: AttachmentItem) => Promise<void>;
 
   constructor(owner: PetRecordPresenter) {
     // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
@@ -38,19 +37,19 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
       s.draftAttachments = s.draftAttachments.filter((item) => item.id !== id);
     });
     s.onRetry = this.action(() => this.reload());
-    // the accepted attachment enters the note through an action: the network response does not write loose (rule 19)
-    this.attached = this.action(async (file: AttachmentItem) => {
-      s.draftAttachments = [...s.draftAttachments, file];
-    });
-    s.uploadAttachment = async (file, name) => {
-      const {
-        files: [uploaded],
-      } = await new FileCreate({ files: [{ content: file, name }] }).run(apiSession());
-      if (!uploaded) throw new Error('The server did not return the file.');
-      // the address the server signed (the client never builds a file's)
-      void this.attached({ id: uploaded.id, name: uploaded.name, url: apiUrl(uploaded.url) });
-      return uploaded;
-    };
+    // the answer comes in as a turn (`deliver`): the network response does not write loose (rule 19), and a refused
+    // file shows in `saveError` instead of escaping as a rejection nobody handles
+    s.uploadAttachment = (file, name) =>
+      this.deliver(
+        new FileCreate({ files: [{ content: file, name }] }).run(apiSession()),
+        ({ files: [uploaded] }) => {
+          if (!uploaded) throw new Error('The server did not return the file.');
+          s.saveError = undefined;
+          // the address the server signed (the client never builds a file's)
+          s.draftAttachments = [...s.draftAttachments, { id: uploaded.id, name: uploaded.name, url: apiUrl(uploaded.url) }];
+        },
+        (caught) => this.refused(caught),
+      );
   }
 
   async applyParameters(keys: PetRecordKeys, initialization: boolean): Promise<void> {
@@ -93,8 +92,7 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
     s.saving = true;
     s.saveError = undefined;
     try {
-      (await new MedicalNoteCreate({ id: petId, fields: { html: s.draft, attachmentIds: [...s.draftAttachments.map((item) => item.id)] } }).run(apiSession()))
-        .note;
+      await new MedicalNoteCreate({ id: petId, fields: { html: s.draft, attachmentIds: s.draftAttachments.map((item) => item.id) } }).run(apiSession());
       this.discard();
       const token = this.begin(petId);
       this.apply(token, (await new MedicalNoteQuery({ id: petId }).run(apiSession())).notes);
@@ -104,6 +102,12 @@ export class PetNotesTabPresenter extends ChildPresenter<PetRecordPresenter, Pet
     } finally {
       s.saving = false;
     }
+  }
+
+  /** A refused upload (the request's fault) shows next to the note; anything else is reported as any action's failure. */
+  private refused(caught: unknown): void {
+    if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) this.scope.saveError = caught.message;
+    else throw caught;
   }
 
   private begin(petId: number): number {

@@ -173,7 +173,7 @@ export class CustomerSearchRepository implements CustomerListRepository {
 
   /** The sort of a field: its sort key for a text, the value itself for the others. */
   #sortOf(field: CustomerListOrderField, desc: boolean): DocSort {
-    const f = (name: keyof CustomerDocument & string) => (desc ? this.entries.field(name).desc() : this.entries.field(name).asc());
+    const f = (name: keyof CustomerDocument) => (desc ? this.entries.field(name).desc() : this.entries.field(name).asc());
     switch (field) {
       case 'name':
         return f('nameSort');
@@ -219,7 +219,7 @@ class ApplyConditions {
 
   apply(criteria: CustomerCriteria | null | undefined): EsQuery | null {
     if (criteria == null) return null;
-    const f = (name: keyof CustomerDocument & string) => this.entries.field(name);
+    const f = (name: keyof CustomerDocument) => this.entries.field(name);
     return T.and([
       T.translate(f('id'), criteria.customerId()),
       T.translate(f('unitId'), criteria.unitId()),
@@ -263,7 +263,7 @@ class ApplyConditions {
     if (!criterion.isSet()) return null;
     const each = criterion.values().map((text) => {
       const word = Words.fold(text);
-      const inside = (name: keyof CustomerDocument & string) => {
+      const inside = (name: keyof CustomerDocument) => {
         const pattern = new TextCriterion<undefined>(undefined, 'search');
         pattern.containingFolded(word);
         return T.translate(this.entries.field(name), pattern);

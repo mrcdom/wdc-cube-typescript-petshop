@@ -25,16 +25,16 @@ export class PetPhotosTabScope extends Scope {
   /** Failure (kept, rule 18). */
   @observe({ kept: true }) error?: string;
 
-  /** Escolhe a foto principal. */
+  /** Chooses the main photo. */
   onMain = Scope.ASYNC_ACTION_NUMBER;
   /** Removes a photo. */
   onRemove = Scope.ASYNC_ACTION_NUMBER;
 
   /**
-   * Uploads a photo (a service for the file zone): returns what the server answered, or fails; the
-   * accepted photo enters the list (and becomes the main one, if there was none).
+   * Uploads a photo (a service for the file zone): resolves once the answer is applied, never rejects. The accepted
+   * photo enters the list (and becomes the main one, if there was none); a refused one shows in `error`.
    */
-  uploadPhoto: (file: Blob, name: string) => Promise<unknown> = async () => undefined;
+  uploadPhoto: (file: Blob, name: string) => Promise<void> = async () => undefined;
 
   /** Address of the main photo (or of the portrait). */
   get mainUrl(): string {

@@ -6,7 +6,6 @@ import type { ViewProps } from 'wdc-cube-solid';
 import { CustomerEventScope, CustomerHistoryTabScope } from 'petshop-frontend-presentation/customers';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { DataGrid, type GridColumn } from '../../../../components/ui';
-import { columns } from './helpers';
 
 const eventColumns = (): GridColumn<CustomerEventScope>[] => [
   { id: 'date', header: t('customers.history.columns.date'), width: '150px', cell: (e) => e.whenLabel },

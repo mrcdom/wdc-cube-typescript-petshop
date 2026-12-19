@@ -30,6 +30,7 @@ export class Client {
   }
 
   /** Calls and returns the JSON, checking the status. */
+  // oxlint-disable-next-line typescript/no-explicit-any -- the suite reads the API's raw JSON loosely (116 untyped calls); a caller wanting a shape passes T
   async json<T = any>(method: string, path: string, body?: unknown, status = 200): Promise<T> {
     const response = await this.call(method, path, body);
     const text = await response.text();

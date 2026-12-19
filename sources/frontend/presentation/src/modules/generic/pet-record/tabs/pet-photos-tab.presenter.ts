@@ -18,7 +18,6 @@ import { PetImageGet, PetPhotoCreate, type PetRow, PetUpdate } from 'petshop-sha
 /** "Photos" tab. */
 export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, PetPhotosTabScope> implements PetRecordTabPresenter<PetPhotosTabScope> {
   private pet: PetRow | undefined;
-  private readonly uploaded: (row: PetRow) => Promise<void>;
 
   constructor(owner: PetRecordPresenter) {
     // new object: outside the flip journal (see NEW_SCOPE_NOTE in modules/links.ts)
@@ -29,14 +28,19 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     const s = this.scope;
     s.onMain = this.action((id: number) => this.save({ mainPhotoId: id }));
     s.onRemove = this.action((id: number) => this.remove(id));
-    // the accepted photo comes in through an action: the network response does not write loose (rule 19)
-    this.uploaded = this.action((row: PetRow) => this.owner.petChanged(row));
-    s.uploadPhoto = async (file, name) => {
+    // the answer comes in as a turn (`deliver`): the network response does not write loose (rule 19), and a refused
+    // file shows in `error` instead of escaping as a rejection nobody handles
+    s.uploadPhoto = (file, name) => {
       const pet = this.pet;
-      if (!pet) throw new Error(t('pets.photos.notLoaded'));
-      const result = await new PetPhotoCreate({ id: pet.id, files: [{ content: file, name }] }).run(apiSession());
-      void this.uploaded(result.pet);
-      return result;
+      if (!pet) return this.deliver(Promise.resolve(), () => (s.error = t('pets.photos.notLoaded')));
+      return this.deliver(
+        new PetPhotoCreate({ id: pet.id, files: [{ content: file, name }] }).run(apiSession()),
+        async (result) => {
+          s.error = undefined;
+          await this.owner.petChanged(result.pet);
+        },
+        (caught) => this.refused(caught),
+      );
     };
   }
 
@@ -54,6 +58,12 @@ export class PetPhotosTabPresenter extends ChildPresenter<PetRecordPresenter, Pe
     this.scope.photos = pet.photos.map((photo) => ({ id: photo.id, url: apiUrl(photo.url) }));
     this.scope.mainPhotoId = pet.mainPhotoId ?? undefined;
     this.scope.portraitUrl = new PetImageGet({ id: pet.id }).url(apiSession());
+  }
+
+  /** A refused upload (the request's fault) shows in the tab; anything else is reported as any action's failure. */
+  private refused(caught: unknown): void {
+    if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) this.scope.error = caught.message;
+    else throw caught;
   }
 
   private async remove(id: number): Promise<void> {

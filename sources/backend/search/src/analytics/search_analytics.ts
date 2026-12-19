@@ -222,7 +222,7 @@ export class SearchAnalytics implements PetshopAnalytics {
 
   /** The sort of a field of the rows: its sort key for a name, the value itself for the others. */
   #sortOf(field: SaleRowField, desc: boolean): DocSort {
-    const f = (name: keyof SaleDocument & string) => (desc ? this.sales.field(name).desc() : this.sales.field(name).asc());
+    const f = (name: keyof SaleDocument) => (desc ? this.sales.field(name).desc() : this.sales.field(name).asc());
     switch (field) {
       case 'sellerName':
         return f('sellerSort');

@@ -69,7 +69,7 @@ export interface OrderGridRow {
   status: OrderStatus;
   statusLabel: string;
   itemCount: number;
-  /** Reais (a grade formata como moeda). */
+  /** Reais (the grid formats it as money). */
   total: number;
   totalText: string;
 }

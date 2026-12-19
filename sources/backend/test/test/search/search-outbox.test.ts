@@ -18,10 +18,11 @@ import { signedIn } from '../support/helpers';
 
 const CONFIG = { latencyMin: 0, latencyMax: 0 };
 
-/** The store's search side, whose index writes after a commit fail while `failing`. */
-function failing(store: Store): { side: SearchBackend; failing: { on: boolean }; attempts: () => number } {
+/** The store's search side, whose index writes after a commit fail while `failing`; when each attempt came (`at`). */
+function failing(store: Store): { side: SearchBackend; failing: { on: boolean }; attempts: () => number; at: number[] } {
   const inner = store.search!;
   const state = { on: true };
+  const at: number[] = [];
   let attempts = 0;
   const side: SearchBackend = {
     engine: inner.engine,
@@ -30,12 +31,13 @@ function failing(store: Store): { side: SearchBackend; failing: { on: boolean };
     ready: (repo) => inner.ready(repo),
     changed: async (repo, changes) => {
       attempts++;
+      at.push(Date.now());
       if (state.on) throw new Error('the index is not reachable (test)');
       return inner.changed(repo, changes);
     },
     rebuild: (repo) => inner.rebuild(repo),
   };
-  return { side, failing: state, attempts: () => attempts };
+  return { side, failing: state, attempts: () => attempts, at };
 }
 
 /** The outbox's rows: how many, and the most attempts of one. */
@@ -116,6 +118,19 @@ describe.runIf((BACKEND === 'pglite' || BACKEND === 'pg') && SEARCH !== 'none')(
     expect((await client.json('GET', '/products?q=zqxwv')).total).toBe(2);
   });
 
+  it('the process that failed sweeps the rows again only one sweep past their backoff: the others first', async () => {
+    const store = newStore();
+    const { side, at } = failing(store);
+    // the backoff a multiple of the sweep (as on the server: 5 s, and 10 s, 20 s... 60 s): without the pause, this
+    // process's own sweeper ticks as the rows fall due and takes them back before any other process's
+    const api = apiOver(store, side, 300, { sweepMs: 100 });
+    const client = await signedIn(api);
+    await client.json('PUT', '/products/1', { name: 'Zqxwv again' });
+    expect(at).toHaveLength(1);
+    await vi.waitFor(() => expect(at.length).toBeGreaterThanOrEqual(2), { timeout: 15_000, interval: 20 });
+    expect(at[1]! - at[0]!, 'the second attempt: past the backoff (300 ms) and one sweep (100 ms)').toBeGreaterThanOrEqual(400);
+  });
+
   it('a rolled-back transaction leaves no row', async () => {
     const store = newStore();
     const { side, failing: down, attempts } = failing(store);
@@ -190,6 +205,9 @@ describe.runIf(BACKEND === 'pg' && SEARCH !== 'none')('the search outbox, two se
         expect(found.total, `product ${id}`).toBe(1);
       }),
     );
+    // a commit whose drain outran `waitMs` (a slow index write, a loaded machine) answered first, its request reading
+    // SQL (the side `degraded`): its rows are indexed by the drain that goes on. Every row gone, every key was indexed
+    await vi.waitFor(async () => expect((await outboxOf(apiA.backend)).rows).toBe(0), { timeout: 30_000, interval: 50 });
     const written = [...a.products, ...b.products];
     expect(twice(written)).toEqual([]);
     expect(new Set(written)).toEqual(new Set(ids));

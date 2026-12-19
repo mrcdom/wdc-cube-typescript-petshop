@@ -69,10 +69,10 @@ export class PetQueryImpl extends ApiImpl<PetQuery> {
         .withProjection({ id: PV.i64 });
       // the page's keys and the total in one read; a page past the last becomes the last (read again, only then)
       // prettier-ignore
-      let { items: pets, totalItems: total } = await repo.petList.fetchAndCount(sorted, requested * pageSize, pageSize);
+      const { items: first, totalItems: total } = await repo.petList.fetchAndCount(sorted, requested * pageSize, pageSize);
       const page = pageWithin(requested, total, pageSize);
       // prettier-ignore
-      if (page !== requested) pets = await repo.petList.fetch(sorted, page * pageSize, pageSize);
+      const pets = page === requested ? first : await repo.petList.fetch(sorted, page * pageSize, pageSize);
       const ids = pets.map((p) => p.id!);
       return action.outcome({ page: { items: await petRowsOf(repo, ids, session.server.fileUrls), total, page, size: pageSize } });
     }

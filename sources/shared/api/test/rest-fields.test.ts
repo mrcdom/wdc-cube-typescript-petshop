@@ -97,14 +97,18 @@ describe('the constructor object', () => {
   });
 
   it('the type: only the parameter fields, with their types', () => {
-    // @ts-expect-error not a field of the action
-    void new UserDelete({ name: 'x' });
-    // @ts-expect-error the id is a number
-    void new UserDelete({ id: '7' });
-    // @ts-expect-error a size outside the list
-    void new ProductQuery({ size: 7 });
-    // @ts-expect-error not a parameter: a method
-    void new ProductQuery({ run: undefined as never });
+    // checked by the compiler only: never called
+    const refused = [
+      // @ts-expect-error not a field of the action
+      () => new UserDelete({ name: 'x' }),
+      // @ts-expect-error the id is a number
+      () => new UserDelete({ id: '7' }),
+      // @ts-expect-error a size outside the list
+      () => new ProductQuery({ size: 7 }),
+      // @ts-expect-error not a parameter: a method
+      () => new ProductQuery({ run: undefined as never }),
+    ];
+    expect(refused).toHaveLength(4);
     expect(new UserDelete({ id: 7 }).request().path).toBe('/users/7');
   });
 });

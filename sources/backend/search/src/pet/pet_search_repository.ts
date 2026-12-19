@@ -75,7 +75,7 @@ export class PetSearchRepository implements PetListRepository {
     if (fields.length === 0) return {} as Record<N, Record<string, number>>;
     // every value of each field: a case past the limit would be missed
     const limit = Math.max(PANEL_LIMIT, ...names.map((name) => Object.keys(counts[name].cases).length));
-    const read = await this.entries.distinctValuesOf(fields as (keyof PetEntry & string)[], this.#where(criteria), { limit, blank: false });
+    const read = await this.entries.distinctValuesOf(fields as (keyof PetEntry)[], this.#where(criteria), { limit, blank: false });
     const byField = new Map(fields.map((field) => [field, new Map((read[field]?.values ?? []).map((v) => [String(v.value), v.count]))]));
     return Object.fromEntries(
       names.map((name) => {
@@ -140,7 +140,7 @@ export class PetSearchRepository implements PetListRepository {
 
   /** The sort of a field: its sort key for a text, the position for the size, the value for the others. */
   #sortOf(field: PetListOrderField, desc: boolean): DocSort {
-    const f = (name: keyof PetEntry & string) => (desc ? this.entries.field(name).desc() : this.entries.field(name).asc());
+    const f = (name: keyof PetEntry) => (desc ? this.entries.field(name).desc() : this.entries.field(name).asc());
     switch (field) {
       case 'name':
         return f('nameSort');
@@ -167,7 +167,7 @@ class ApplyConditions {
   apply(criteria: PetCriteria | null | undefined): EsQuery | null {
     if (criteria == null) return null;
     if (criteria.fatherId().isSet() || criteria.motherId().isSet()) throw new InvalidRequestException('the pet list does not filter by the parents');
-    const f = (name: keyof PetEntry & string) => this.entries.field(name);
+    const f = (name: keyof PetEntry) => this.entries.field(name);
     return T.and([
       T.translate(f('id'), criteria.petId()),
       T.translate(f('customerId'), criteria.customerId()),
@@ -185,7 +185,7 @@ class ApplyConditions {
     if (!criterion.isSet()) return null;
     const each = criterion.values().map((text) => {
       const word = Words.fold(text);
-      const inside = (name: keyof PetEntry & string) => {
+      const inside = (name: keyof PetEntry) => {
         const pattern = new TextCriterion<undefined>(undefined, 'search');
         pattern.containingFolded(word);
         return T.translate(this.entries.field(name), pattern);

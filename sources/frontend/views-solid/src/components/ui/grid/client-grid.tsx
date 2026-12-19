@@ -39,7 +39,7 @@ export function ClientGrid<T extends RowData>(props: ClientGridProps<T>): Elemen
       enableSorting: !column.plain,
       enableColumnFilter: !column.plain,
       enableGrouping: !column.plain,
-      sortFn: (a, b, id) => compare(a.getValue(id), b.getValue(id)),
+      sortFn: (a, b, id) => compare(a.getValue(id) as string | number, b.getValue(id) as string | number),
       filterFn: (row, id, text: string) => matcher(text)(row.getValue(id) as string | number),
       ...(column.sum ? { aggregationFn: 'sum' as const } : {}),
     })),

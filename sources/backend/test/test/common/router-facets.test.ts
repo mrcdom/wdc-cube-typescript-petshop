@@ -139,7 +139,11 @@ async function descendantsOf(client: Client): Promise<(id: number) => Set<number
     const set = new Set([root]);
     for (let grew = true; grew;) {
       grew = false;
-      for (const c of categories) if (c.parentId !== null && set.has(c.parentId) && !set.has(c.id)) (set.add(c.id), (grew = true));
+      for (const c of categories) {
+        if (c.parentId === null || !set.has(c.parentId) || set.has(c.id)) continue;
+        set.add(c.id);
+        grew = true;
+      }
     }
     return set;
   };

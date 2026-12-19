@@ -20,5 +20,3 @@ declare module 'wdc-persistence-domain' {
     readonly stockUnitId?: number | undefined;
   }
 }
-
-export {};

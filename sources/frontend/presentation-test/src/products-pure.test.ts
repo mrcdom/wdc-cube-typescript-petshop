@@ -49,7 +49,7 @@ describe('category model', () => {
 
   it('descendants and cycle', () => {
     const deep = [...MODEL, { id: 5, parentId: 2, name: 'Filhotes', attributes: [], relations: [] }];
-    expect([...descendantsOf(deep, 1)].sort()).toEqual([2, 3, 5]);
+    expect([...descendantsOf(deep, 1)].sort((a, b) => a - b)).toEqual([2, 3, 5]);
     expect(descendantsOf(deep, 4).size).toBe(0);
     expect(canReparent(deep, 1, 5)).toBe(false); // the grandmother cannot go under the granddaughter
     expect(canReparent(deep, 5, 4)).toBe(true);

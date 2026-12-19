@@ -33,7 +33,7 @@ function filesOf(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true })
     .flatMap((entry) => (entry.isDirectory() ? filesOf(join(dir, entry.name)) : entry.name.endsWith('.js') ? [join(dir, entry.name)] : []))
-    .sort();
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)); // by code unit, as the default sort: the key must not depend on the locale
 }
 
 const require = createRequire(import.meta.url);

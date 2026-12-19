@@ -14,6 +14,7 @@ interface Blob {
   text(): Promise<string>;
 }
 
+// oxlint-disable-next-line eslint/no-var -- the platform's global is a property of `globalThis`, which only `var` declares (as lib.dom does)
 declare var Blob: {
   prototype: Blob;
   new (parts?: readonly (string | ArrayBuffer | ArrayBufferView | Blob)[], options?: { type?: string }): Blob;
@@ -25,6 +26,7 @@ interface FormData {
   getAll(name: string): (string | Blob)[];
 }
 
+// oxlint-disable-next-line eslint/no-var -- as `Blob` above
 declare var FormData: {
   prototype: FormData;
   new (): FormData;

@@ -62,7 +62,11 @@ function largestGroups(report: ReferralsReport, min: number, max: number): numbe
     while (stack.length) {
       const id = stack.pop()!;
       group.push(id);
-      for (const next of neighbors.get(id) ?? []) if (!seen.has(next)) (seen.add(next), stack.push(next));
+      for (const next of neighbors.get(id) ?? []) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        stack.push(next);
+      }
     }
     if (group.length >= min) groups.push(group);
   }
