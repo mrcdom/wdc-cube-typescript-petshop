@@ -542,7 +542,7 @@ After phase 5, the open points are taken in one round (the framework's in a PR o
 4. **The transactional outbox.** Migration 7 creates `search_outbox` (`id`, `collection`, `key` as text, `attempts`,
    `due_at`, `error`; no unique key). `SqlRepositoryBase.changed` became async and writes the rows through the
    repository's executor, in the write's transaction (`SearchOutbox`, one per request's repo), and asks for a drain
-   after the commit. The backend drains (`#drain`): the rows due, up to 5 000 at a time, in one `changed`, then deleted;
+   after the commit. The backend drains (`OutboxDrainer.drain`): the rows due, up to 5 000 at a time, in one `changed`, then deleted;
    a failure counts the attempt, puts `due_at` off by the backoff and schedules a retry (a timer, `unref`'d, which
    drains every row). The request waits for its drain (read-your-own-write) unless the index is not ready (the build
    drains at its end) or, on one session, a drain that takes turns runs (then one more after it). The start drains
@@ -644,7 +644,7 @@ LIMIT n FOR UPDATE SKIP LOCKED) RETURNING …`, its own short transaction): anot
    `/products?q=racao&unit=1&sort=stock:desc` 100–112 ms on Orama and 68 ms on Elasticsearch, `/pets?q=labrador`
    64–71 ms, `/customers?q=silva&sort=name:asc` 68–85 ms, each answering 200 with SQL's page (before: the request
    failed).
-7. **A cluster that hangs bounds a write to 500 ms** (`searchOutbox.waitMs`). `#committed` races its drain against the
+7. **A cluster that hangs bounds a write to 500 ms** (`searchOutbox.waitMs`). `OutboxDrainer.committed` races its drain against the
    budget; past it, the request answers, the side becomes **`degraded`** (a fifth state, in `SearchStatus` and
    `DemoSearchState`): the repos read SQL and the commits do not wait. The writer's own repo reads SQL from its commit
    on (`Lagging`: a repo opened before the commit, read after it, would otherwise read the index without the write).

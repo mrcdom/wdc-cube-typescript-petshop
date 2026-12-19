@@ -5,26 +5,39 @@
  * the order and the page belong to the concept (the address); each change goes back to the concept, updates the
  * address and requests the page, with a request ticket (rule 6). Beside the page, the panel's counts (the facets of
  * the filters: page, size and order do not change them), with a ticket of their own; their failure leaves the grid as
- * it is. The search box is a dedicated child (`ProductSearchBoxPresenter`, with the suggestions).
+ * it is (`ProductListPanel`, a collaborator that writes the panel's part of the scope). The search box is a dedicated
+ * child (`ProductSearchBoxPresenter`, with the suggestions); what each gesture changes in the filters, and the queries
+ * they ask for, are pure functions (`product-list-filters.ts`).
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
-import { PAGE_SIZES, type NumberRange, type Page, type PageSize } from '../../../../../domain/index';
+import type { NumberRange, Page } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { RestrictedPresenter } from '../../restricted.presenter';
-import { clampPrice, gridQueryOf, sameSort, sortOfGrid, type GridQuery, type StockFilter } from '../catalog-format';
+import { gridQueryOf, type GridQuery, type StockFilter } from '../catalog-format';
 import { apiSession } from '../../../../../infra/index';
-import { PRICE_BUCKETS, ProductImageGet } from 'petshop-shared-api';
-import { productFacetsQuery, productQuery } from '../products.query';
+import { ProductImageGet } from 'petshop-shared-api';
+import { productQuery } from '../products.query';
 import type { ProductsPresenter, ProductsWhere } from '../products.presenter';
-import { PRODUCT_SORT_FIELDS, productGridRow } from '../products-table';
-import type { CategoryRow, ProductRow, TagRow } from '../products.types';
+import { productGridRow } from '../products-table';
+import type { ProductRow } from '../products.types';
 import { ProductCategoriesKeys } from '../categories/product-categories.key';
 import { ProductDetailKeys } from '../detail/product-detail.key';
 import { ProductImportKeys } from './import/product-import.key';
 import { ProductListKeys } from './product-list.key';
 import { ProductListScope } from './product-list.scope';
-import { bucketRange, categoryOptionsOf, tagOptionsOf } from './product-facets';
+import {
+  bucketPick,
+  filterRemoved,
+  filtersCleared,
+  gridChange,
+  listSignature,
+  pageFiltersOf,
+  priceChange,
+  tagsToggled,
+  type WhereChange,
+} from './product-list-filters';
+import { ProductListPanel } from './product-list-panel';
 import { ProductSearchBoxPresenter } from './search-box/product-search-box.presenter';
 
 /** Product list. */
@@ -37,12 +50,15 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   private pending = 0;
   // the last page received: the clicked row travels as an attribute to the record
   private lastPage: Page<ProductRow> | undefined;
-  // the filters whose facets are in hand (or on the way); their ticket (rule 6)
-  private facetsFor: string | undefined;
-  private facetsPending = 0;
-  // the support tables as they came (the counts are drawn over them)
-  private categoryRows: CategoryRow[] = [];
-  private tagRows: TagRow[] = [];
+  // the panel: the tree and the cloud with the facets' counts (a collaborator that writes its part of the scope)
+  private readonly panel = new ProductListPanel(
+    {
+      deliver: (answer, apply, fail) => this.deliver(answer, apply, fail),
+      unexpected: (message, caught) => this.app.unexpected(message, caught),
+      selectedTags: () => this.where.tags,
+    },
+    this.scope,
+  );
   // the search box (dedicated child: created once, released with the list)
   private searchBox: ProductSearchBoxPresenter | undefined;
 
@@ -89,7 +105,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     this.show(this.where);
     keys.parentSlot(this.scope);
 
-    if (initialization) this.afterCommit(() => this.loadLookups());
+    if (initialization) this.afterCommit(() => this.panel.loadLookups(this.concept));
     // the same query already in the grid (coming back from a dialog): nothing to fetch
     if (this.loadedFor !== this.signature()) this.afterCommit(() => this.reload());
     return true;
@@ -98,8 +114,8 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   /** Whoever changed the catalog notifies (import): reloads the page and the support tables. */
   refresh(): void {
     this.concept?.forget();
-    this.facetsFor = undefined;
-    this.loadLookups();
+    this.panel.forget();
+    this.panel.loadLookups(this.concept);
     this.reload();
   }
 
@@ -117,13 +133,13 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     scope.price = where.price;
     scope.stock = where.stock;
     scope.query = gridQueryOf(where.page, where.size, where.sort);
-    this.markTags(where.tags);
+    this.panel.markTags(where.tags);
     const units = this.app.session?.units ?? [];
     scope.unitName = units.find((unit) => unit.id === this.shell?.unitId)?.name ?? '';
   }
 
   /** Changes the state (in the concept), redraws, updates the address and requests the page. */
-  private go(change: Partial<ProductsWhere>): void {
+  private go(change: WhereChange): void {
     const where = { ...this.where, ...change };
     // a new filter starts on the first page
     if (!('page' in change)) where.page = 1;
@@ -139,24 +155,18 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   }
 
   protected async onToggleTag(tag: string): Promise<void> {
-    const tags = this.where.tags.includes(tag) ? this.where.tags.filter((t) => t !== tag) : [...this.where.tags, tag].slice(0, 12);
-    this.go({ tags });
+    this.go({ tags: tagsToggled(this.where.tags, tag) });
   }
 
   protected async onPriceRange(range: NumberRange | undefined): Promise<void> {
-    const price = clampPrice(range);
-    const current = this.where.price;
-    if (price?.min === current?.min && price?.max === current?.max) return;
-    this.go({ price });
+    const change = priceChange(range, this.where.price);
+    if (change) this.go(change);
   }
 
   protected async onPriceBucket(index: number): Promise<void> {
-    const bucket = PRICE_BUCKETS[index];
-    if (!bucket) return;
-    const range = bucketRange(bucket);
-    const current = this.where.price;
     // the chosen bucket again: no price filter
-    await this.onPriceRange(current?.min === range.min && current?.max === range.max ? undefined : range);
+    const pick = bucketPick(index, this.where.price);
+    if (pick) await this.onPriceRange(pick.range);
   }
 
   protected async onStockFilter(stock: StockFilter | undefined): Promise<void> {
@@ -165,25 +175,18 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   }
 
   protected async onRemoveFilter(id: string): Promise<void> {
-    if (id === 'search') this.go({ search: undefined });
-    else if (id === 'category') this.go({ category: undefined });
-    else if (id === 'price') this.go({ price: undefined });
-    else if (id === 'stock') this.go({ stock: undefined });
-    else if (id.startsWith('tag:')) this.go({ tags: this.where.tags.filter((tag) => tag !== id.slice(4)) });
+    const change = filterRemoved(id, this.where);
+    if (change) this.go(change);
   }
 
   protected async onClearFilters(): Promise<void> {
-    this.go({ search: undefined, category: undefined, tags: [], price: undefined, stock: undefined });
+    this.go(filtersCleared());
   }
 
   /** The grid request: the order and the size change to the first page; otherwise, the requested page counts. */
   protected async onQuery(query: GridQuery): Promise<void> {
-    const where = this.where;
-    const sort = sortOfGrid(query.sorting, PRODUCT_SORT_FIELDS);
-    const size: PageSize = (PAGE_SIZES as readonly number[]).includes(query.pageSize) ? (query.pageSize as PageSize) : where.size;
-    const page = !sameSort(sort, where.sort) || size !== where.size ? 1 : Math.max(1, query.pageIndex + 1);
-    if (page === where.page && size === where.size && sameSort(sort, where.sort)) return;
-    this.go({ sort, size, page });
+    const change = gridChange(query, this.where);
+    if (change) this.go(change);
   }
 
   protected async onOpen(id: number): Promise<void> {
@@ -217,69 +220,18 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
 
   /** The query signature (filters, order, page and unit). */
   private signature(): string {
-    return JSON.stringify([this.where, this.shell?.unitId]);
-  }
-
-  /** What the facets depend on: the filters and the unit (not the page, the size or the order). */
-  private facetsSignature(): string {
-    const { search, category, tags, price, stock } = this.where;
-    return JSON.stringify([search, category, tags, price, stock, this.shell?.unitId]);
-  }
-
-  /**
-   * Requests the facets of the current filters, unless those are in hand (or on the way): beside the page, through the
-   * queue, the newest winning. A failure drops the counts (the panel shows the catalog's), never the grid.
-   */
-  private reloadFacets(): void {
-    const signature = this.facetsSignature();
-    if (signature === this.facetsFor) return;
-    this.facetsFor = signature;
-    const where = this.where;
-    const token = ++this.facetsPending;
-    // prettier-ignore
-    const answer = productFacetsQuery({
-      search:   where.search,
-      category: where.category,
-      tags:     where.tags,
-      price:    where.price,
-      stock:    where.stock,
-      unitId:   this.shell?.unitId,
-    }).run(apiSession()).then((outcome) => outcome.facets);
-    void this.deliver(
-      answer,
-      (facets) => {
-        if (token !== this.facetsPending) return;
-        this.scope.facets = facets;
-        this.showCounts();
-      },
-      () => {
-        if (token !== this.facetsPending) return;
-        this.facetsFor = undefined;
-        this.scope.facets = undefined;
-        this.showCounts();
-      },
-    );
+    return listSignature(this.where, this.shell?.unitId);
   }
 
   /** Requests the page of the current query; the response arrives through the queue (`deliver`) and the newest wins. */
   private reload(): void {
-    this.reloadFacets();
+    this.panel.reloadFacets(this.where, this.shell?.unitId);
     const where = this.where;
     const signature = this.signature();
     const token = ++this.pending;
     this.loadedFor = undefined; // until the response arrives, there is no valid list
     this.scope.loading = true;
-    const answer = productQuery({
-      search: where.search,
-      category: where.category,
-      tags: where.tags,
-      price: where.price,
-      stock: where.stock,
-      page: where.page - 1,
-      size: where.size,
-      sort: where.sort,
-      unitId: this.shell?.unitId,
-    })
+    const answer = productQuery(pageFiltersOf(where, this.shell?.unitId))
       .run(apiSession())
       .then((outcome) => outcome.page);
     void this.deliver(
@@ -308,35 +260,5 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
         this.app.unexpected(t('products.list.loadFailed'), caught);
       },
     );
-  }
-
-  /** Categories and tags (from the concept, read once). */
-  private loadLookups(): void {
-    const concept = this.concept;
-    if (!concept) return;
-    void this.deliver(
-      Promise.all([concept.categories(), concept.tags()]),
-      ([categories, tags]) => this.showLookups(categories, tags),
-      (caught) => this.app.unexpected(t('products.list.lookupsFailed'), caught),
-    );
-  }
-
-  private showLookups(categories: CategoryRow[], tags: TagRow[]): void {
-    this.categoryRows = categories;
-    this.tagRows = tags;
-    this.showCounts();
-  }
-
-  /** The tree and the cloud with the counts in hand: the facets', or the catalog's before them. */
-  private showCounts(): void {
-    this.scope.categories = categoryOptionsOf(this.categoryRows, this.scope.facets);
-    this.scope.tags = tagOptionsOf(this.tagRows, this.scope.facets, this.where.tags);
-  }
-
-  /** The chosen tags, marked in the cloud (a new list only if it changed). */
-  private markTags(selected: readonly string[]): void {
-    const tags = this.scope.tags;
-    if (tags.every((t) => t.selected === selected.includes(t.tag))) return;
-    this.scope.tags = tags.map((t) => ({ ...t, selected: selected.includes(t.tag) }));
   }
 }

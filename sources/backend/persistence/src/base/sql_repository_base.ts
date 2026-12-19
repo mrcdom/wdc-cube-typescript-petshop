@@ -11,14 +11,13 @@
  * - **Running a query**: `fetchWhere` (filtered, ordered and sliced by the library, which cuts the slice over the key
  *   before projecting), `countWhere`, `fetchAndCountWhere` (the slice and the total in one statement), `execute` (a
  *   write).
- * - **Value helpers**: `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`, and the text of the date columns
- *   (`isoDate`, `isoMinute`).
- * - **Translatable columns** (`name`, `name_pt`, `name_it`): `translated` is the read expression in the query's
- *   language (`COALESCE(NULLIF(name_pt, ''), name)`); `setTranslated` writes the language's column (a new record also
- *   the default one: the rules of `localized.ts`), with the text's stored sort key when it has one (`setCollated`);
- *   `translatedOf` reads a derived column (a sort key, a search text the database generates) in the language.
- * - **Cascade over owned child tables** (phones, weights...): `insertChildren` (one multi-row insert),
- *   `replaceChildren`, `deleteChildrenWhere`.
+ * - **Value helpers** (`sql_values.ts`), as statics: `decimal`, `requireKey`, `hasAnyCriterion`, `projectionFrom`,
+ *   `countsOfCases`, and the text of the date columns (`isoDate`, `isoMinute`).
+ * - **Translatable columns** (`translated_columns.ts`), as statics: `translated`, `translatedOf`, `setCollated`; and
+ *   `setTranslated`, which writes the language's column (a new record also the default one: the rules of
+ *   `localized.ts`), with the text's stored sort key when it has one.
+ * - **Cascade over owned child tables** (phones, weights...: `child_tables.ts`): `insertChildren` (one multi-row
+ *   insert), `replaceChildren`, `deleteChildrenWhere`.
  * - **The search side's keys**: `changed(collection, keys)` reports what a write touched: rows of the outbox
  *   (`SearchOutbox`) in the write's transaction, indexed after the commit; a repository without a search side (no
  *   `written`) reports to no one.
@@ -26,30 +25,13 @@
  *   `fetchAndCountWhere`), `fetchPage`, `fetchAfter` (by offset), `stream` and `insertOrUpdate`.
  */
 import type { Locale, PetshopCriteria, RepoContext, SearchedCollection, SearchKeys } from 'petshop-backend-domain';
-import { collatedValue } from '../table/collated';
 import type { SearchOutbox } from './search_outbox';
+import { ReadOnlyRepository, Repository, RowCap, type Counted, type Page, type QueryAmbient, type Slice, type StreamOptions } from 'wdc-persistence-domain';
 import {
-  InvalidRequestException,
-  ProjectionValues,
-  ReadOnlyRepository,
-  Repository,
-  RowCap,
-  type Counted,
-  type Criteria,
-  type Page,
-  type QueryAmbient,
-  type Slice,
-  type StreamOptions,
-} from 'wdc-persistence-domain';
-import {
-  deleteFrom,
-  insertInto,
   QueryContext,
-  sql,
   type Column,
   type ColumnSetter,
   type Condition,
-  type Field,
   type JsonQuery,
   type OrderFunction,
   type QueryOptions,
@@ -58,27 +40,13 @@ import {
   type Statement,
   type Table,
 } from 'wdc-persistence-sql';
-
-const PV = ProjectionValues.INSTANCE;
-
-/** A child table: the parent key and the position (`pos`, from 1) plus the item's columns. */
-export interface ChildTable extends Table {
-  readonly POS: Column<number>;
-}
+import { deleteChildrenWhere, insertChildren, replaceChildren, type ChildTable } from './child_tables';
+import type { SqlReading } from './sql_reading';
+import { countsOfCases, decimal, hasAnyCriterion, isoDate, isoMinute, projectionFrom, requireKey } from './sql_values';
+import { setCollated, translated, translatedOf, type TranslatedCollated, type TranslatedColumns } from './translated_columns';
 
 /** What a write reports with numeric keys (all but the species). */
 type NumberKeyed = { [C in SearchedCollection]: SearchKeys[C] extends number ? C : never }[SearchedCollection];
-
-/** The three columns of a translatable text: the default (English) and the languages' (null where not translated). */
-export type TranslatedColumns = readonly [Column<string> | Column<string | null>, Column<string | null>, Column<string | null>];
-
-/** The stored derived columns a text column writes: its sort key (`table/collated.ts`). */
-export interface CollatedColumns {
-  readonly sort?: Column<string | null>;
-}
-
-/** The derived columns of each of a translatable text's columns (the default, then the languages'). */
-export type TranslatedCollated = readonly [CollatedColumns, CollatedColumns, CollatedColumns];
 
 export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> implements Repository<E, C, K> {
   constructor(
@@ -176,6 +144,11 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return new QueryContext(undefined, this.ambient(day));
   }
 
+  /** The means of a read written apart (`SqlReading`: a subject's aggregates), in this request. */
+  protected reading(): SqlReading {
+    return { executor: this.executor, ctx: this.queryContext(), options: this.options() };
+  }
+
   /**
    * The beans of a query: the rows the condition selects, in the order, sliced (`offset`, `limit` under the `RowCap`
    * rules; the library cuts the slice over the key before projecting).
@@ -233,15 +206,8 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return query.fetchCount((t, q, ctx) => q.where(condition(t, ctx)), { projection, ...this.options(day, extra) });
   }
 
-  /**
-   * The counts of `CountEachRepository.countEach` over SQL: one count of each case (`count`, the criteria and the
-   * case together), side by side.
-   */
-  protected static async countsOfCases<C, K extends string>(cases: { readonly [P in K]: C }, count: (which: C) => Promise<number>): Promise<Record<K, number>> {
-    const keys = Object.keys(cases) as K[];
-    const counts = await Promise.all(keys.map((key) => count(cases[key])));
-    return Object.fromEntries(keys.map((key, i) => [key, counts[i]!])) as Record<K, number>;
-  }
+  /** The counts of `CountEachRepository.countEach` over SQL (`sql_values.ts`). */
+  protected static readonly countsOfCases = countsOfCases;
 
   /** Runs a write; how many rows it touched. */
   protected async execute(statement: Statement): Promise<number> {
@@ -250,67 +216,17 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
     return result.rowCount ?? result.rows.length;
   }
 
-  // :: Value helpers (the Java BaseRepositoryImpl's)
+  // :: Value helpers (`sql_values.ts`) and translatable columns (`translated_columns.ts`)
 
-  /** A number for a column: refuses NaN and the infinities (no column holds them). */
-  static decimal(value: number | null | undefined): number | null {
-    if (value == null) return null;
-    if (!Number.isFinite(value)) throw new InvalidRequestException(`a number must be finite: ${value}`);
-    return value;
-  }
-
-  /** The key of an operation that needs one: its absence is the caller's mistake. */
-  static requireKey<V>(key: V | null | undefined, what: string): V {
-    if (key == null) throw new InvalidRequestException(`${what} without the key`);
-    return key;
-  }
-
-  /** Whether the criteria filter on anything (a field set or an `anyOf` group): a `delete` refuses criteria that don't. */
-  static hasAnyCriterion(criteria: Criteria | null | undefined): boolean {
-    return criteria != null && (criteria.criterions().some((c) => c.isSet()) || criteria.anyOf().length > 0);
-  }
-
-  /** The projection of a fetch: the criteria's, with the key always in it (the caller's object is not changed). */
-  static projectionFrom<B extends { id?: unknown }>(projection: B | null | undefined, fallback: () => B, key: unknown = PV.i64): B {
-    return projection ? { ...projection, id: projection.id ?? key } : fallback();
-  }
-
-  /** A `date` column read as `YYYY-MM-DD`. */
-  static isoDate(column: Field<unknown>): Field<string> {
-    return sql<string>`to_char(${column}, 'YYYY-MM-DD')`;
-  }
-
-  /** A `timestamp(0)` column read as `YYYY-MM-DDTHH:MM`. */
-  static isoMinute(column: Field<unknown>): Field<string> {
-    return sql<string>`to_char(${column}, 'YYYY-MM-DD"T"HH24:MI')`;
-  }
-
-  // :: Translatable columns
-
-  /**
-   * A translatable text read in the query's language: the language's column when filled, otherwise the default one.
-   * Compared the same way by the criteria (`CriterionTranslator.translate(translated(...), criterion)`).
-   */
-  static translated([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string | null> {
-    const { locale } = ctx.ambient;
-    const own = locale === 'pt-BR' ? pt : locale === 'it-IT' ? it : undefined;
-    return own ? sql<string>`COALESCE(NULLIF(${own}, ''), ${base})` : base;
-  }
-
-  /**
-   * A stored value derived from a translatable text (its sort key or search text: `NULL` where the text is empty) in
-   * the query's language: the language's when there is one, otherwise the default's, as `translated` reads the text.
-   */
-  static translatedOf([base, pt, it]: TranslatedColumns, ctx: QueryContext): Field<string | null> {
-    const { locale } = ctx.ambient;
-    const own = locale === 'pt-BR' ? pt : locale === 'it-IT' ? it : undefined;
-    return own ? sql<string>`COALESCE(${own}, ${base})` : base;
-  }
-
-  /** Writes a text's stored sort key (`NULL` for an empty text), with the text. */
-  static setCollated(step: ColumnSetter, columns: CollatedColumns, value: string | null | undefined): void {
-    if (columns.sort) step.set(columns.sort, collatedValue('sort', value));
-  }
+  static readonly decimal = decimal;
+  static readonly requireKey = requireKey;
+  static readonly hasAnyCriterion = hasAnyCriterion;
+  static readonly projectionFrom = projectionFrom;
+  static readonly isoDate = isoDate;
+  static readonly isoMinute = isoMinute;
+  static readonly translated = translated;
+  static readonly translatedOf = translatedOf;
+  static readonly setCollated = setCollated;
 
   /** The index of the column the request's language writes (0, the default one, in English). */
   protected languageIndex(): 0 | 1 | 2 {
@@ -335,49 +251,39 @@ export abstract class SqlRepositoryBase<E, C extends PetshopCriteria<E>, K> impl
   ): void {
     const own = this.languageIndex();
     step.set(columns[own], value ?? null);
-    if (collated) SqlRepositoryBase.setCollated(step, collated[own], value);
+    if (collated) setCollated(step, collated[own], value);
     if (inserting && own !== 0) {
       step.set(columns[0], value ?? null);
-      if (collated) SqlRepositoryBase.setCollated(step, collated[0], value);
+      if (collated) setCollated(step, collated[0], value);
     }
   }
 
-  // :: Cascade over owned child tables
+  // :: Cascade over owned child tables (`child_tables.ts`)
 
-  /**
-   * Inserts the rows of an owned list in one statement: one per item, with the parent key and the position (from 1);
-   * `set` writes the item's columns.
-   */
-  protected async insertChildren<T extends ChildTable, I>(
+  /** Inserts the rows of an owned list in one statement (`insertChildren`). */
+  protected insertChildren<T extends ChildTable, I>(
     table: T,
     parentColumn: (t: T) => Column<unknown>,
     parentKey: unknown,
     items: readonly I[] | null | undefined,
     set: (row: ColumnSetter, t: T, item: I) => void,
   ): Promise<void> {
-    if (!items?.length) return;
-    await this.execute(
-      insertInto(table).values(items, (row, item, i) => {
-        row.set(parentColumn(table), parentKey).set(table.POS, i + 1);
-        set(row, table, item);
-      }),
-    );
+    return insertChildren((statement) => this.execute(statement), table, parentColumn, parentKey, items, set);
   }
 
-  /** Rewrites an owned list: deletes the parent's rows and inserts the items again. */
-  protected async replaceChildren<T extends ChildTable, I>(
+  /** Rewrites an owned list: deletes the parent's rows and inserts the items again (`replaceChildren`). */
+  protected replaceChildren<T extends ChildTable, I>(
     table: T,
     parentColumn: (t: T) => Column<unknown>,
     parentKey: unknown,
     items: readonly I[] | null | undefined,
     set: (row: ColumnSetter, t: T, item: I) => void,
   ): Promise<void> {
-    await this.execute(deleteFrom(table).where(parentColumn(table).eq(parentKey)));
-    await this.insertChildren(table, parentColumn, parentKey, items, set);
+    return replaceChildren((statement) => this.execute(statement), table, parentColumn, parentKey, items, set);
   }
 
-  /** Deletes the rows of an owned list whose parents match (`parentKeys`: the select of the parents' keys). */
+  /** Deletes the rows of an owned list whose parents match (`deleteChildrenWhere`). */
   protected deleteChildrenWhere<T extends ChildTable>(table: T, parentColumn: (t: T) => Column<unknown>, parentKeys: Select): Promise<number> {
-    return this.execute(deleteFrom(table).where(parentColumn(table).in(parentKeys)));
+    return deleteChildrenWhere((statement) => this.execute(statement), table, parentColumn, parentKeys);
   }
 }

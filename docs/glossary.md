@@ -668,7 +668,7 @@ New English terms of the search side ([search.md](search.md)); no Portuguese nam
 | list reader             | what a list reads: `PetshopRepo.productList`, `customerList`, `petList` (the index or SQL)                        | domain `XxxListRepository`                            |
 | facts                   | the sales and the visits as documents, for the dashboard's and the reports' aggregates (Elasticsearch)            | `PetshopSearchOptions.facts`, `PetshopRepo.analytics` |
 | search outbox           | the keys the writes touched (`SearchKeys`), rows written in their transaction, indexed after the commit, retried  | `search_outbox`, `SearchOutbox`                       |
-| drain                   | indexing the outbox's rows due and deleting them (after a commit, a retry, the start, the end of a build)         | `PersistenceBackend.#drain`                           |
+| drain                   | indexing the outbox's rows due and deleting them (after a commit, a retry, the start, the end of a build)         | `OutboxDrainer.drain`                                 |
 | claim (of outbox rows)  | the lease a drain takes on the rows it indexes (`FOR UPDATE SKIP LOCKED`): no two processes index the same row    | `search_outbox.claimed_until`, `outbox.claim`         |
 | down (search side)      | built, but the engine stopped answering: SQL answers, the commits do not drain, a probe brings it back            | `SearchStatus.state`, `SearchBackend.probe`           |
 | sweeper                 | the server's periodic drain of the rows due of any process: the retries of a failure, the rows a process left     | `PersistenceBackendOptions.searchOutbox.sweepMs`      |

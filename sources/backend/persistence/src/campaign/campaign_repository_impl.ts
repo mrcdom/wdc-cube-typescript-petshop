@@ -24,7 +24,8 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedColumns } from '../base/translated_columns';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { CampaignRecipientMapping } from './campaign_recipient_mapping';
 import { EN_CAMPAIGN, SQ_CAMPAIGN, type EnCampaign } from './en_campaign';

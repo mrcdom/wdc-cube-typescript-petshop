@@ -2,11 +2,11 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Pure calculations of the sales screen: the query, the signature of the list at hand, the accepted order, the
- * valid page and the unit's sellers. Nothing here changes the scope: the presenter receives the value and puts it there.
+ * valid page, what a grid request changes and the unit's sellers. Nothing here changes the scope: the presenter receives the value and puts it there.
  */
 import type { PaymentMethod, SortTerm } from 'petshop-shared-api';
 import { DEFAULT_SALES_SORT, SALES_PAGE_SIZE, SALES_SORTABLE } from './sales-table';
-import type { SellerOption } from './sales.scope';
+import type { SalesGridRequest, SellerOption } from './sales.scope';
 import type { SalesQuery, Seller } from './sales.types';
 
 /** Profiles that show up as seller. */
@@ -44,6 +44,21 @@ export function normalizeSalesSort(sort: readonly SortTerm[]): SortTerm[] {
 /** The requested page, an integer between 1 and `pageCount`. */
 export function clampSalesPage(page: number, pageCount: number): number {
   return Math.min(Math.max(1, Math.trunc(page) || 1), pageCount);
+}
+
+/**
+ * What the grid's request changes: another order goes to the first page, otherwise the requested page (valid);
+ * `undefined`: what the grid already shows.
+ */
+export function salesGridChange(
+  request: SalesGridRequest,
+  current: { readonly sort: readonly SortTerm[]; readonly page: number; readonly pageCount: number },
+): { sort: SortTerm[]; page: number } | undefined {
+  const sort = normalizeSalesSort(request.sort);
+  const sortChanged = JSON.stringify(sort) !== JSON.stringify(current.sort);
+  const page = sortChanged ? 1 : clampSalesPage(request.page, current.pageCount);
+  if (!sortChanged && page === current.page) return undefined;
+  return { sort, page };
 }
 
 /** The unit's sellers, in name order (`compare` is the language's). */

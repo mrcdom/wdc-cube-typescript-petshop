@@ -26,7 +26,8 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { SqlRepositoryBase, type TranslatedCollated, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedCollated, TranslatedColumns } from '../base/translated_columns';
 import { EN_PRODUCT } from '../product/en_product';
 import { ProductRepositoryImpl } from '../product/product_repository_impl';
 import { CategoryAttributeMapping } from './category_attribute_mapping';

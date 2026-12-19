@@ -6,7 +6,9 @@
  * connection pool (`nodeDatabase`, in `petshop-backend-persistence/node`).
  */
 export type { PetshopApi } from 'petshop-backend-business';
-export { createPersistenceApi, PersistenceBackend, type PersistenceBackendOptions } from './backend';
+export { createPersistenceApi } from './backend/create_persistence_api';
+export { PersistenceBackend } from './backend/persistence_backend';
+export type { PersistenceBackendOptions } from './backend/persistence_backend_options';
 export type { SqlDatabase } from './database/sql_database';
 export { pgliteDatabase } from './database/pglite_database';
 export { buildPgliteImage, PGLITE_IMAGE_OPTIONS, type PgliteImageInfo } from './database/pglite_image';
@@ -16,7 +18,9 @@ export { LOAD_ORDER, SQL_TYPE, TABLE_NAMES, TABLES, type ColumnSpec, type Column
 
 // :: The framework pattern (plan-repositories): the base and the converted subjects' repositories
 export { SqlAnalytics } from './analytics/sql_analytics';
-export { SqlRepositoryBase, type ChildTable, type TranslatedColumns } from './base/sql_repository_base';
+export { SqlRepositoryBase } from './base/sql_repository_base';
+export type { ChildTable } from './base/child_tables';
+export type { TranslatedColumns } from './base/translated_columns';
 export { UnitRepositoryImpl } from './unit/unit_repository_impl';
 export { UserRepositoryImpl } from './user/user_repository_impl';
 export { PasswordRepositoryImpl } from './user/password_repository_impl';

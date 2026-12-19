@@ -7,30 +7,22 @@
  * the positions of the concepts in the drawing are the reader's preference (local storage).
  *
  * Split: the operations on the model (`category-model`), the drawing (`category-graph`), the
- * preferences (`category-preferences`) and the API (`category-api`) are functions that RETURN values;
- * only this presenter keeps the model and writes to the scope.
+ * preferences (`category-preferences`) and the API (`category-api`) are functions that RETURN values; the working
+ * copy (`category-working-copy`) keeps the model and answers what the tree and the form show of it; only this
+ * presenter writes to the scope.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
-import { ApiError, type Category } from '../../../../../domain/index';
+import { ApiError } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { ProductsPresenter } from '../products.presenter';
 import type { CategoryRow } from '../products.types';
 import { ProductListKeys } from '../list/product-list.key';
 import { fetchCategories, saveCategories } from './category-api';
 import { buildCategoryGraph } from './category-graph';
-import {
-  canReparent,
-  categoryIdOf,
-  cleanCategoryName,
-  findCategory,
-  nextCategoryId,
-  parseAttributes,
-  removeCategory,
-  replaceCategory,
-  withoutRelation,
-} from './category-model';
+import { canReparent, categoryIdOf, withoutRelation } from './category-model';
 import { readGraphView, readPositions, writeGraphView, writePositions } from './category-preferences';
+import { CategoryWorkingCopy } from './category-working-copy';
 import { ProductCategoriesKeys } from './product-categories.key';
 import { ProductCategoriesScope, RELATION_LABELS, type GraphView, type RelationKind } from './product-categories.scope';
 
@@ -39,9 +31,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   private concept: ProductsPresenter | undefined;
   private pending = 0;
   // the working copy of the model and the server's counts
-  private model: Category[] = [];
-  private counts = new Map<number, number>();
-  private loaded = false;
+  private readonly copy = new CategoryWorkingCopy();
   // positions of the concepts in the drawing (the reader's preference)
   private readonly positions = readPositions();
 
@@ -63,10 +53,10 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     }
 
     this.scope.focus = keys.focus;
-    if (this.loaded) this.showFocus();
+    if (this.copy.loaded) this.showFocus();
     else this.scope.loading = true;
     keys.parentSlot(this.scope);
-    if (!this.loaded) this.afterCommit(() => this.load());
+    if (!this.copy.loaded) this.afterCommit(() => this.load());
     return true;
   }
 
@@ -81,11 +71,8 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     scope.onSyncName = (name) => untracked(() => this.rename(scope.focus, name));
     scope.onSyncAttributes = (text) =>
       untracked(() => {
-        const category = this.find(scope.focus);
-        if (!category) return;
-        const attributes = parseAttributes(text);
-        if (attributes.join('\n') === category.attributes.join('\n')) return;
-        this.replace({ ...category, attributes });
+        const attributes = this.copy.setAttributes(scope.focus, text);
+        if (!attributes) return;
         scope.attributesText = attributes.join('\n');
         this.changed();
       });
@@ -118,10 +105,10 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   protected async onPickParent(parentId: number | null): Promise<void> {
-    const category = this.find(this.scope.focus);
+    const category = this.copy.find(this.scope.focus);
     if (!category || category.parentId === parentId) return;
-    if (!canReparent(this.model, category.id, parentId)) return; // no cycle
-    this.replace({ ...category, parentId });
+    if (!canReparent(this.copy.model, category.id, parentId)) return; // no cycle
+    this.copy.replace({ ...category, parentId });
     this.changed();
   }
 
@@ -134,29 +121,29 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   protected async onDelete(): Promise<void> {
-    const category = this.find(this.scope.focus);
+    const category = this.copy.find(this.scope.focus);
     if (!category || !this.scope.canDelete) return;
-    this.model = removeCategory(this.model, category.id);
+    this.copy.remove(category.id);
     this.changed();
     this.focusOn(category.parentId ?? undefined);
   }
 
   protected async onRemoveRelation(kind: RelationKind, targetId: number): Promise<void> {
-    const category = this.find(this.scope.focus);
+    const category = this.copy.find(this.scope.focus);
     if (!category) return;
-    this.replace(withoutRelation(category, kind, targetId));
+    this.copy.replace(withoutRelation(category, kind, targetId));
     this.changed();
   }
 
   protected async onConnect(fromId: string, toId: string): Promise<void> {
-    const from = this.find(categoryIdOf(fromId));
-    const to = this.find(categoryIdOf(toId));
+    const from = this.copy.find(categoryIdOf(fromId));
+    const to = this.copy.find(categoryIdOf(toId));
     if (!from || !to || from.id === to.id) return;
     if (from.relations.some((r) => r.targetId === to.id)) {
       this.scope.notice = t('products.categories.alreadyRelated', { from: from.name, to: to.name });
       return;
     }
-    this.replace({ ...from, relations: [...from.relations, { kind: 'compatible_with', targetId: to.id }] });
+    this.copy.replace({ ...from, relations: [...from.relations, { kind: 'compatible_with', targetId: to.id }] });
     this.scope.notice = t('products.categories.relationCreated', { from: from.name, relation: RELATION_LABELS.compatible_with, to: to.name });
     this.changed();
   }
@@ -167,14 +154,14 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   protected async onMenu(code: string, elementId: string): Promise<void> {
     const id = categoryIdOf(elementId);
-    if (id === undefined || !this.find(id)) return;
+    if (id === undefined || !this.copy.find(id)) return;
     if (code === 'focus') this.focusOn(id);
     else if (code === 'add_child') this.addCategory(id);
     else if (code === 'products') await this.showProducts(id);
     else if (code === 'delete') {
       this.focusOn(id);
       if (this.scope.canDelete) await this.onDelete();
-      else this.scope.notice = t('products.categories.cannotDelete', { name: this.find(id)!.name, hint: this.scope.deleteHint });
+      else this.scope.notice = t('products.categories.cannotDelete', { name: this.copy.find(id)!.name, hint: this.scope.deleteHint });
     }
   }
 
@@ -186,7 +173,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   protected async onSave(): Promise<void> {
-    const invalid = this.model.find((c) => !c.name.trim());
+    const invalid = this.copy.model.find((c) => !c.name.trim());
     if (invalid) {
       this.scope.notice = t('products.categories.unnamed');
       this.focusOn(invalid.id);
@@ -194,7 +181,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
     }
     this.scope.saving = true;
     try {
-      await saveCategories(this.model);
+      await saveCategories(this.copy.model);
       this.concept?.forget();
       this.show(await fetchCategories());
       this.scope.notice = t('products.categories.saved');
@@ -243,40 +230,31 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
 
   /** The server's model becomes the working copy. */
   private show(categories: CategoryRow[]): void {
-    this.model = categories.map(({ productCount: _count, ...category }) => ({ ...category, relations: [...category.relations] }));
-    this.counts = new Map(categories.map((c) => [c.id, c.productCount]));
-    this.loaded = true;
+    this.copy.load(categories);
     this.scope.dirty = false;
     this.showItems();
     this.showFocus();
   }
 
   private showItems(): void {
-    this.scope.items = this.model.map((c) => {
-      const count = this.counts.get(c.id) ?? 0;
-      return { id: c.id, parentId: c.parentId, name: c.name, count, label: `${c.name} (${count})` };
-    });
+    this.scope.items = this.copy.items();
   }
 
   /** The form and the graph of the focused category. */
   private showFocus(): void {
     const scope = this.scope;
-    const category = this.find(scope.focus);
-    scope.name = category?.name ?? '';
-    scope.attributesText = category?.attributes.join('\n') ?? '';
-    scope.parentId = category?.parentId ?? null;
-    scope.focusCount = category ? (this.counts.get(category.id) ?? 0) : 0;
-    scope.focusHasChildren = !!category && this.model.some((c) => c.parentId === category.id);
-    scope.relations = (category?.relations ?? []).map((r) => ({
-      kind: r.kind,
-      targetId: r.targetId,
-      label: `${RELATION_LABELS[r.kind]} ${this.find(r.targetId)?.name ?? `#${r.targetId}`}`,
-    }));
+    const focus = this.copy.focusOf(scope.focus);
+    scope.name = focus.name;
+    scope.attributesText = focus.attributesText;
+    scope.parentId = focus.parentId;
+    scope.focusCount = focus.focusCount;
+    scope.focusHasChildren = focus.focusHasChildren;
+    scope.relations = focus.relations;
     this.showGraph();
   }
 
   private showGraph(): void {
-    const graph = buildCategoryGraph(this.model, this.scope.focus, this.scope.graphView, this.positions);
+    const graph = buildCategoryGraph(this.copy.model, this.scope.focus, this.scope.graphView, this.positions);
     // the same drawing is not redone (the editor would lose what the user arranged)
     if (JSON.stringify(graph) !== JSON.stringify(this.scope.graph)) this.scope.graph = graph;
   }
@@ -290,28 +268,16 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   private addCategory(parentId: number | null): void {
-    const id = nextCategoryId(this.model);
-    this.model = [...this.model, { id, parentId, name: t('products.categories.newCategory'), attributes: [], relations: [] }];
-    this.counts.set(id, 0);
+    const id = this.copy.add(parentId, t('products.categories.newCategory'));
     this.changed();
     this.focusOn(id);
   }
 
   private rename(id: number | undefined, label: string): void {
-    const category = this.find(id);
-    const name = cleanCategoryName(label);
-    if (!category || !name || name === category.name) return;
-    this.replace({ ...category, name });
+    const name = this.copy.rename(id, label);
+    if (name === undefined) return;
     if (id === this.scope.focus) this.scope.name = name;
     this.changed();
-  }
-
-  private find(id: number | null | undefined): Category | undefined {
-    return findCategory(this.model, id);
-  }
-
-  private replace(category: Category): void {
-    this.model = replaceCategory(this.model, category);
   }
 
   /** The model changed: marks, redraws the tree and the focus. */

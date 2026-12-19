@@ -2,7 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * The visits of the schedule over SQL, with their services and their timeline (child tables, in cascade);
- * translatable notes (the visit's and each event's).
+ * translatable notes (the visit's and each event's). The criteria's conditions are in `visit_conditions.ts`, the
+ * aggregates of the reports in `visit_aggregates.ts`.
  */
 import {
   VISIT_STATUS_VALUES,
@@ -18,18 +19,13 @@ import {
 } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
-  count,
-  CriterionTranslator,
   deleteFrom,
   diffChildren,
-  inline,
   insertInto,
   JsonQueryBuilder,
-  Measure,
   nextval,
   noCondition,
   select,
-  sql,
   update,
   type ColumnSetter,
   type Condition,
@@ -39,7 +35,8 @@ import {
   type Select,
   type SortField,
 } from 'wdc-persistence-sql';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedColumns } from '../base/translated_columns';
 import { EN_PET } from '../pet/en_pet';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
@@ -47,14 +44,14 @@ import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_VISIT, SQ_VISIT, type EnVisit } from './en_visit';
 import { EN_VISIT_EVENT, type EnVisitEvent } from './en_visit_event';
 import { EN_VISIT_SERVICE, type EnVisitService } from './en_visit_service';
+import { VisitAggregates } from './visit_aggregates';
+import { VisitConditions } from './visit_conditions';
 import { eventNoteOf, VisitEventMapping } from './visit_event_mapping';
 import { VisitServiceMapping } from './visit_service_mapping';
 
 const changed = Repository.changed;
-const { isoDate, isoMinute, translated } = SqlRepositoryBase;
+const { isoMinute, translated } = SqlRepositoryBase;
 
-/** `serviceLines`' first line as one number: visit key × `LINE_SPAN` + position (a visit has fewer lines). */
-const LINE_SPAN = 1_000_000;
 const notesOf = (t: EnVisit): TranslatedColumns => [t.NOTES, t.NOTES_PT, t.NOTES_IT];
 
 /** The owned lists as values (what `update` compares to decide whether to write them). */
@@ -96,7 +93,7 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
   }
 
   static conditions(t: EnVisit, criteria: VisitCriteria | null | undefined, ctx: QueryContext): Condition {
-    return new ApplyConditions(t, ctx).apply(criteria);
+    return new VisitConditions(t, ctx).apply(criteria);
   }
 
   // :: VisitRepository
@@ -125,72 +122,18 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
     );
   }
 
-  // :: Aggregates (the reports)
+  // :: Aggregates (the reports: `visit_aggregates.ts`)
 
-  /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
-  async countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
-    const t = EN_VISIT.as('v');
-    const day = isoDate(t.START);
-    const firstService = sql`(SELECT first_vs.service_id FROM visit_services first_vs WHERE first_vs.visit_id = ${t.ID} ORDER BY first_vs.pos LIMIT 1)`;
-    const rows = await select(day.as('day'), firstService.as('first_service_id'), count().as('count'))
-      .from(t)
-      .where(VisitRepositoryImpl.conditions(t, criteria, this.queryContext()))
-      .groupBy(inline('1'), inline('2'))
-      .orderBy(inline('1').asc(), inline('2').asc())
-      .fetch(this.executor);
-    return rows.map((row) => ({
-      day: String(row['day']),
-      firstServiceId: row['first_service_id'] == null ? null : Number(row['first_service_id']),
-      count: Number(row['count']),
-    }));
+  countsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
+    return new VisitAggregates(this.reading()).countsByDay(criteria);
   }
 
-  async serviceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
-    const v = EN_VISIT.as('line_visit');
-    const p = EN_PET.as('line_pet');
-    const rows = await VisitServiceMapping.QUERY.aggregate(
-      {
-        groupBy: {
-          unitId: { over: () => v.UNIT_ID, kind: 'i64' },
-          serviceId: { over: (s) => s.SERVICE_ID, kind: 'i64' },
-          size: { over: () => p.SIZE, kind: 'str' },
-        },
-        measures: {
-          lines: Measure.count(),
-          // the first line in (visit, position) order, as one comparable number
-          firstLine: Measure.min((s) => sql`${v.ID}::bigint * ${inline(String(LINE_SPAN))} + ${s.POS}`),
-        },
-        where: (s, q, ctx) =>
-          q
-            .join(v, s.VISIT_ID.eq(v.ID))
-            .join(p, p.ID.eq(v.PET_ID))
-            .where(s.SERVICE_ID.isNotNull(), VisitRepositoryImpl.conditions(v, criteria, ctx)),
-        orderBy: [{ by: 'unitId' }, { by: 'firstLine' }],
-      },
-      this.options(),
-    );
-    return rows.map((row) => ({
-      unitId: Number(row.unitId),
-      serviceId: Number(row.serviceId),
-      size: String(row.size) as VisitServiceLines['size'],
-      lines: Number(row.lines),
-      firstVisitId: Math.floor(Number(row.firstLine) / LINE_SPAN),
-      firstPosition: Number(row.firstLine) % LINE_SPAN,
-    }));
+  serviceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
+    return new VisitAggregates(this.reading()).serviceLines(criteria);
   }
 
-  /** Plain columns grouped by `Select.groupBy` (a join and a distinct count: as fast as the hand-written statement). */
-  async visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
-    const t = EN_VISIT.as('v');
-    const p = EN_PET.as('p');
-    const rows = await select(p.BREED_ID, sql`count(DISTINCT ${p.ID})`.as('pets'))
-      .from(t)
-      .join(p, p.ID.eq(t.PET_ID))
-      .where(p.BREED_ID.isNotNull(), VisitRepositoryImpl.conditions(t, criteria, this.queryContext()))
-      .groupBy(p.BREED_ID)
-      .orderBy(p.BREED_ID.asc())
-      .fetch(this.executor);
-    return rows.map((row) => ({ breedId: Number(row['breed_id']), pets: Number(row['pets']) }));
+  visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
+    return new VisitAggregates(this.reading()).visitedPetsByBreed(criteria);
   }
 
   async insert(visit: Visit): Promise<boolean> {
@@ -346,26 +289,4 @@ export class VisitRepositoryImpl extends SqlRepositoryBase<Visit, VisitCriteria,
 /** A service line's columns. */
 function setService(step: ColumnSetter, t: EnVisitService, item: VisitService): void {
   step.set(t.SERVICE_ID, item.service?.id ?? null);
-}
-
-/** The visits' criteria → conditions over a table instance. */
-class ApplyConditions {
-  constructor(
-    readonly t: EnVisit,
-    readonly ctx: QueryContext,
-  ) {}
-
-  apply(criteria: VisitCriteria | null | undefined): Condition {
-    if (criteria == null) return noCondition();
-    const t = this.t;
-    return CriterionTranslator.and([
-      CriterionTranslator.translate(t.ID, criteria.visitId()),
-      CriterionTranslator.translate(t.UNIT_ID, criteria.unitId()),
-      CriterionTranslator.translate(t.PET_ID, criteria.petId()),
-      CriterionTranslator.translate(t.PROFESSIONAL_ID, criteria.professionalId()),
-      CriterionTranslator.translate(t.STATUS, criteria.status()),
-      CriterionTranslator.translate(t.START, criteria.start()),
-      CriterionTranslator.anyOf(criteria.anyOf() as VisitCriteria[], (group) => this.apply(group)),
-    ]);
-  }
 }

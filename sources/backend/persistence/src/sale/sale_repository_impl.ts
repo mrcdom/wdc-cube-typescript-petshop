@@ -1,7 +1,9 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The sales over SQL, with their items and payments (child tables, in cascade) and the derived item count.
+ * The sales over SQL, with their items and payments (child tables, in cascade) and the derived item count (`sale_sql.ts`);
+ * the criteria's conditions in `sale_conditions.ts`, the aggregates of the reports and the dashboard in
+ * `sale_aggregates.ts`.
  */
 import {
   SALE_STATUSES,
@@ -19,65 +21,40 @@ import {
 } from 'petshop-backend-domain';
 import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
-  count,
-  condition,
-  CriterionTranslator,
   deleteFrom,
-  exists,
-  inline,
   insertInto,
   JsonQueryBuilder,
-  Measure,
   nextval,
   noCondition,
   select,
-  selectOne,
-  sql,
   update,
   type ColumnSetter,
   type Condition,
-  type Field,
   type JsonChildQueryBuilder,
   type JsonQuery,
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { containsFolded, foldedWords } from '../base/folded_words';
 import { SqlRepositoryBase } from '../base/sql_repository_base';
 import { CashRegisterRepositoryImpl } from '../cash_register/cash_register_repository_impl';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
-import { EN_CUSTOMER } from '../customer/en_customer';
-import { EN_PRODUCT } from '../product/en_product';
 import { UnitRepositoryImpl } from '../unit/unit_repository_impl';
-import { EN_USER } from '../user/en_user';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_SALE, SQ_SALE, type EnSale } from './en_sale';
 import { EN_SALE_ITEM, type EnSaleItem } from './en_sale_item';
 import { EN_SALE_PAYMENT, type EnSalePayment } from './en_sale_payment';
+import { SaleAggregates } from './sale_aggregates';
+import { SaleConditions } from './sale_conditions';
 import { SaleItemMapping } from './sale_item_mapping';
 import { SalePaymentMapping } from './sale_payment_mapping';
+import { itemCountExpr } from './sale_sql';
 
 const changed = Repository.changed;
-const { isoDate, isoMinute } = SqlRepositoryBase;
+const { isoMinute } = SqlRepositoryBase;
 
 /** The owned lists as values (what `update` compares to decide whether to rewrite them). */
 const itemsOf = (s: Sale) => s.items?.map((i) => [i.kind, i.refId, i.quantity, i.price, i.discount]);
 const paymentsOf = (s: Sale) => s.payments?.map((p) => [p.method, p.amount, p.installments]);
-
-/**
- * The top category of a product's category (`roots`), as one expression: `CASE category WHEN … THEN … END` with the
- * keys inline (tens of categories); `NULL` for a category `roots` does not have.
- */
-function rootOf(category: Field<unknown>, roots: ReadonlyMap<number, number>): Field<unknown> {
-  if (roots.size === 0) return inline('NULL::bigint');
-  const whens = [...roots].map(([id, root]) => `WHEN ${Math.trunc(id)} THEN ${Math.trunc(root)}`).join(' ');
-  return sql`(CASE ${category} ${inline(whens)} END)::bigint`;
-}
-
-/** The sum of the quantities of the sale in row `t` (primary key of `sale_items`). */
-function itemCountExpr(t: EnSale): Field<number> {
-  return sql<number>`(SELECT COALESCE(sum(item_count_i.quantity), 0)::int FROM sale_items item_count_i WHERE item_count_i.sale_id = ${t.ID})`;
-}
 
 export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, number> implements SaleRepository {
   // prettier-ignore
@@ -115,7 +92,7 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
   }
 
   static conditions(t: EnSale, criteria: SaleCriteria | null | undefined, ctx: QueryContext): Condition {
-    return new ApplyConditions(t, ctx).apply(criteria);
+    return new SaleConditions(t, ctx).apply(criteria);
   }
 
   // :: SaleRepository
@@ -144,147 +121,26 @@ export class SaleRepositoryImpl extends SqlRepositoryBase<Sale, SaleCriteria, nu
     );
   }
 
-  // :: Aggregates (the reports and the dashboard)
+  // :: Aggregates (the reports and the dashboard: `sale_aggregates.ts`)
 
-  /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
-  async totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
-    const t = EN_SALE.as('s');
-    const day = isoDate(t.AT);
-    const seller = sql`COALESCE(${t.SELLER_ID}, 0)`;
-    const rows = await select(
-      day.as('day'),
-      t.UNIT_ID,
-      seller.as('seller_id'),
-      count().as('count'),
-      sql`COALESCE(sum(${t.TOTAL}), 0)`.as('total'),
-      sql`min(${t.ID})`.as('first_sale_id'),
-    )
-      .from(t)
-      .where(SaleRepositoryImpl.conditions(t, criteria, this.queryContext()))
-      .groupBy(day, t.UNIT_ID, seller)
-      .orderBy(day.asc(), t.UNIT_ID.asc(), seller.asc())
-      .fetch(this.executor);
-    return rows.map((row) => ({
-      day: String(row['day']),
-      unitId: Number(row['unit_id']),
-      sellerId: Number(row['seller_id']),
-      count: Number(row['count']),
-      total: Number(row['total']),
-      firstSaleId: Number(row['first_sale_id']),
-    }));
+  totalsByDay(criteria: SaleCriteria): Promise<SaleDayTotals[]> {
+    return new SaleAggregates(this.reading()).totalsByDay(criteria);
   }
 
-  async paymentTotals(criteria: SaleCriteria): Promise<SalePaymentTotals[]> {
-    const s = EN_SALE.as('payment_sale');
-    const rows = await SalePaymentMapping.QUERY.aggregate(
-      {
-        groupBy: { method: 'method' },
-        measures: { amount: Measure.sum('amount') },
-        where: (p, q, ctx) => q.join(s, p.SALE_ID.eq(s.ID)).where(SaleRepositoryImpl.conditions(s, criteria, ctx)),
-      },
-      this.options(),
-    );
-    return rows.map((row) => ({ method: String(row.method) as SalePaymentTotals['method'], amount: Number(row.amount ?? 0) }));
+  paymentTotals(criteria: SaleCriteria): Promise<SalePaymentTotals[]> {
+    return new SaleAggregates(this.reading()).paymentTotals(criteria);
   }
 
-  /** Plain columns grouped by `Select.groupBy` (thousands of groups: `aggregate`'s JSON per group would cost more). */
-  async productTotals(criteria: SaleCriteria): Promise<SaleProductTotals[]> {
-    const t = EN_SALE.as('s');
-    const i = EN_SALE_ITEM.as('i');
-    const firstSale = sql`min(${t.ID})`;
-    const firstPosition = sql`(array_agg(${i.POS} ORDER BY ${t.ID}, ${i.POS}))[1]`;
-    const rows = await select(
-      t.UNIT_ID,
-      i.REF_ID,
-      count().as('lines'),
-      sql`COALESCE(sum(${i.QUANTITY}), 0)`.as('quantity'),
-      sql`COALESCE(sum(${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}), 0)`.as('revenue'),
-      firstSale.as('first_sale_id'),
-      firstPosition.as('first_position'),
-    )
-      .from(i)
-      .join(t, i.SALE_ID.eq(t.ID))
-      .where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(t, criteria, this.queryContext()))
-      .groupBy(t.UNIT_ID, i.REF_ID)
-      .orderBy(t.UNIT_ID.asc(), firstSale.asc(), firstPosition.asc())
-      .fetch(this.executor);
-    return rows.map((row) => ({
-      unitId: Number(row['unit_id']),
-      productId: Number(row['ref_id']),
-      lines: Number(row['lines']),
-      quantity: Number(row['quantity']),
-      revenue: Number(row['revenue']),
-      firstSaleId: Number(row['first_sale_id']),
-      firstPosition: Number(row['first_position']),
-    }));
+  productTotals(criteria: SaleCriteria): Promise<SaleProductTotals[]> {
+    return new SaleAggregates(this.reading()).productTotals(criteria);
   }
 
-  async categoryTotals(criteria: SaleCriteria, roots: ReadonlyMap<number, number>): Promise<SaleCategoryTotals[]> {
-    const s = EN_SALE.as('category_sale');
-    const p = EN_PRODUCT.as('category_product');
-    const root = rootOf(p.CATEGORY_ID, roots);
-    const rows = await SaleItemMapping.QUERY.aggregate(
-      {
-        groupBy: { categoryId: { over: () => root, kind: 'i64' } },
-        measures: {
-          lines: Measure.count(),
-          quantity: Measure.sum('quantity'),
-          revenue: Measure.sum((i) => sql`${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}`),
-          customers: Measure.countDistinct(() => s.CUSTOMER_ID),
-        },
-        // the items of the products still there (an inner join)
-        where: (i, q, ctx) =>
-          q
-            .join(s, i.SALE_ID.eq(s.ID))
-            .join(p, p.ID.eq(i.REF_ID))
-            .where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(s, criteria, ctx)),
-        orderBy: [{ by: 'revenue', desc: true }, { by: 'categoryId' }],
-      },
-      this.options(),
-    );
-    return rows
-      .filter((row) => row.categoryId !== null)
-      .map((row) => ({
-        categoryId: Number(row.categoryId),
-        lines: Number(row.lines),
-        quantity: Number(row.quantity ?? 0),
-        revenue: Number(row.revenue ?? 0),
-        customers: Number(row.customers),
-      }));
+  categoryTotals(criteria: SaleCriteria, roots: ReadonlyMap<number, number>): Promise<SaleCategoryTotals[]> {
+    return new SaleAggregates(this.reading()).categoryTotals(criteria, roots);
   }
 
-  /** A top-N within each top category: the aggregate's `per` (`row_number() OVER (PARTITION BY category …)`). */
-  async topProductsByCategory(criteria: SaleCriteria, roots: ReadonlyMap<number, number>, perCategory: number): Promise<SaleCategoryProductTotals[]> {
-    const s = EN_SALE.as('top_sale');
-    const p = EN_PRODUCT.as('top_product');
-    const root = rootOf(p.CATEGORY_ID, roots);
-    const rows = await SaleItemMapping.QUERY.aggregate(
-      {
-        groupBy: { categoryId: { over: () => root, kind: 'i64' }, productId: 'refId' },
-        measures: {
-          quantity: Measure.sum('quantity'),
-          revenue: Measure.sum((i) => sql`${i.PRICE} * ${i.QUANTITY} - ${i.DISCOUNT}`),
-        },
-        where: (i, q, ctx) =>
-          q
-            .join(s, i.SALE_ID.eq(s.ID))
-            .join(p, p.ID.eq(i.REF_ID))
-            .where(i.KIND.eq('product'), SaleRepositoryImpl.conditions(s, criteria, ctx)),
-        orderBy: [{ by: 'revenue', desc: true }, { by: 'productId' }],
-        limit: perCategory,
-        per: ['categoryId'],
-      },
-      this.options(),
-    );
-    return rows
-      .filter((row) => row.categoryId !== null)
-      .map((row) => ({
-        categoryId: Number(row.categoryId),
-        productId: Number(row.productId),
-        quantity: Number(row.quantity ?? 0),
-        revenue: Number(row.revenue ?? 0),
-      }))
-      .sort((a, b) => a.categoryId - b.categoryId || b.revenue - a.revenue || a.productId - b.productId);
+  topProductsByCategory(criteria: SaleCriteria, roots: ReadonlyMap<number, number>, perCategory: number): Promise<SaleCategoryProductTotals[]> {
+    return new SaleAggregates(this.reading()).topProductsByCategory(criteria, roots, perCategory);
   }
 
   async insert(sale: Sale): Promise<boolean> {
@@ -397,61 +253,4 @@ function setPayment(step: ColumnSetter, t: EnSalePayment, payment: SalePayment):
     .set(t.METHOD, payment.method ?? null)
     .set(t.AMOUNT, payment.amount ?? null)
     .set(t.INSTALLMENTS, payment.installments ?? 1);
-}
-
-/** The sales' criteria → conditions over a table instance. */
-class ApplyConditions {
-  constructor(
-    readonly t: EnSale,
-    readonly ctx: QueryContext,
-  ) {}
-
-  apply(criteria: SaleCriteria | null | undefined): Condition {
-    if (criteria == null) return noCondition();
-    const t = this.t;
-    return CriterionTranslator.and([
-      CriterionTranslator.translate(t.ID, criteria.saleId()),
-      CriterionTranslator.translate(t.UNIT_ID, criteria.unitId()),
-      CriterionTranslator.translate(t.CASH_ID, criteria.cashId()),
-      CriterionTranslator.translate(t.SELLER_ID, criteria.sellerId()),
-      CriterionTranslator.translate(t.CUSTOMER_ID, criteria.customerId()),
-      CriterionTranslator.translate(t.STATUS, criteria.status()),
-      CriterionTranslator.translate(t.AT, criteria.at()),
-      this.withItem(criteria),
-      this.withPayment(criteria),
-      this.search(criteria),
-      CriterionTranslator.anyOf(criteria.anyOf() as SaleCriteria[], (group) => this.apply(group)),
-    ]);
-  }
-
-  /**
-   * Each word in the sale's number (a substring of it), the customer's or the seller's name (folded patterns: the
-   * trigram indexes of migration 5 on those names).
-   */
-  private search(criteria: SaleCriteria): Condition | null {
-    const { t, ctx } = this;
-    return foldedWords(criteria.search(), (word) => {
-      const c = EN_CUSTOMER.as(ctx.alias('scu'));
-      const u = EN_USER.as(ctx.alias('sus'));
-      return [
-        condition`strpos(${t.ID}::text, ${word}) > 0`,
-        exists(selectOne().from(c).where(c.ID.eq(t.CUSTOMER_ID), containsFolded(c.NAME, word))),
-        exists(selectOne().from(u).where(u.ID.eq(t.SELLER_ID), containsFolded(u.NAME, word))),
-      ];
-    });
-  }
-
-  /** An item of the product (index `sale_items_ref`). */
-  private withItem(criteria: SaleCriteria): Condition | null {
-    const i = EN_SALE_ITEM.as('item_of_sale');
-    const onProduct = CriterionTranslator.translate(i.REF_ID, criteria.productId());
-    return onProduct === null ? null : exists(selectOne().from(i).where(i.SALE_ID.eq(this.t.ID), i.KIND.eq('product'), onProduct));
-  }
-
-  /** A payment of the method (primary key of `sale_payments`). */
-  private withPayment(criteria: SaleCriteria): Condition | null {
-    const p = EN_SALE_PAYMENT.as('payment_of_sale');
-    const onMethod = CriterionTranslator.translate<string>(p.METHOD, criteria.paymentMethod());
-    return onMethod === null ? null : exists(selectOne().from(p).where(p.SALE_ID.eq(this.t.ID), onMethod));
-  }
 }

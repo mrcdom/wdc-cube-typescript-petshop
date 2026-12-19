@@ -17,7 +17,7 @@
  */
 import type { DemoConfig } from 'petshop-backend-domain';
 import type { PgliteSession } from 'wdc-persistence-pglite';
-import { PersistenceBackend } from '../backend';
+import { PersistenceBackend } from '../backend/persistence_backend';
 import { pgliteDatabase } from './pglite_database';
 
 /**

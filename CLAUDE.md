@@ -113,4 +113,10 @@ wdc-cube demonstration pet shop. **Public, MIT** repository.
 - CSS lives next to the component it styles (`v-pet-photos.css` beside `v-pet-photos.tsx`); what is theme and common
   (tokens, reset) lives in a base CSS.
 - Message catalogs: one file per subject and language (`messages/pets/pt-BR.ts`).
-- A file growing beyond ~300 lines is a sign it holds more than one unit: split it by subject.
+- A file growing beyond ~300 lines is a sign it holds more than one unit: split it by subject. A repository's
+  criteria → conditions (`XxxConditions`, `sale_conditions.ts`), its aggregates (`XxxAggregates`, over the
+  repository's `SqlReading`) and its derived SQL (`product_stock_sql.ts`) go to files of their own; a presenter's
+  segment to a child presenter, a collaborator that receives the scope explicitly (`PosSearch`, `ProductListPanel`)
+  or a module of pure functions (`product-list-filters.ts`).
+- Exception: the seed's vocabulary (`backend/seed`: `catalog/tree.ts`, `names.ts`, `taxonomy.ts`) is data — tables of
+  names and categories, not units — and may pass ~300 lines.

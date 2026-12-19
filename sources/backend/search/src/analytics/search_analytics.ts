@@ -16,84 +16,46 @@
  * - The rows come back in SQL's order (the aggregate's own is by its keys, the nulls last): sorted here as each SQL
  *   statement orders them, and a null group SQL has no row for (a sale without a seller is seller 0) mapped as SQL does.
  * - The export reads the index by `stream` (a point in time, `search_after`), in the order of the sort keys (`sortKey`:
- *   the Portuguese collation as code points), the ties by key.
+ *   the Portuguese collation as code points), the ties by key (`sale_export.ts`).
+ *
+ * The visits' reads are `visit_index_aggregates.ts`'s; the keys' bounds, `aggregate_bounds.ts`.
  */
-import {
+import type {
+  PetshopAnalytics,
   Sale,
-  type PetshopAnalytics,
-  type SaleCategoryProductTotals,
-  type SaleCategoryTotals,
-  type SaleCriteria,
-  type SaleDayTotals,
-  type SalePaymentTotals,
-  type SaleProductTotals,
-  type SaleRowField,
-  type SaleRowOrder,
-  type VisitCriteria,
-  type VisitDayCounts,
-  type VisitedBreed,
-  type VisitServiceLines,
+  SaleCategoryProductTotals,
+  SaleCategoryTotals,
+  SaleCriteria,
+  SaleDayTotals,
+  SalePaymentTotals,
+  SaleProductTotals,
+  SaleRowOrder,
+  VisitCriteria,
+  VisitDayCounts,
+  VisitedBreed,
+  VisitServiceLines,
 } from 'petshop-backend-domain';
-import type { AnimalSize, PaymentMethod, SaleStatus } from 'petshop-shared-api';
-import { Group, Measure, ProjectionValues, type AggregateValue } from 'wdc-persistence-domain';
-import { EsCriterionTranslator as T, type DocQuery, type DocSort, type EsQuery } from 'wdc-persistence-elastic';
+import type { PaymentMethod } from 'petshop-shared-api';
+import { Group, Measure } from 'wdc-persistence-domain';
+import { EsCriterionTranslator as T, type DocQuery, type EsQuery } from 'wdc-persistence-elastic';
 import { SaleConditions } from '../sale/sale_conditions';
 import type { SaleDocument } from '../sale/sale_document';
 import { LINE_SPAN } from '../sale/sale_documents';
-import { VisitConditions } from '../visit/visit_conditions';
 import type { VisitDocument } from '../visit/visit_document';
-
-const PV = ProjectionValues.INSTANCE;
-
-/** The most groups of the keys with few values (a key past its bound is read again by the composite aggregation). */
-// prettier-ignore
-const BOUNDS = {
-  unitId:         64,
-  sellerId:       512,
-  method:         16,
-  firstServiceId: 256,
-  categoryId:     128,
-  breedId:        1024,
-  // past the catalog's 5 000 products: read by `terms` per unit (by partitions, when the buckets pass a response's)
-  productId:      8192,
-} as const;
-
-/** How many sales one step of the export's `stream` reads. */
-const EXPORT_BATCH = 5_000;
-
-/** What the export reads of a sale's document: the row. */
-// prettier-ignore
-const ROW: SaleDocument = {
-  id:           PV.i64,
-  unitId:       PV.i64,
-  unitName:     PV.str,
-  cashId:       PV.i64,
-  sellerId:     PV.i64,
-  sellerName:   PV.str,
-  customerId:   PV.i64,
-  customerName: PV.str,
-  status:       PV.str,
-  total:        PV.i32,
-  at:           PV.str,
-  itemCount:    PV.i32,
-  payments:     [{ method: PV.str, amount: PV.i32, installments: PV.i32 }],
-};
-
-/** A number of an aggregate's row (a count, a sum, a key); a null sum is 0. */
-function num(value: AggregateValue | undefined): number {
-  return value == null ? 0 : Number(value);
-}
+import { BOUNDS, num } from './aggregate_bounds';
+import { exportedSales } from './sale_export';
+import { VisitIndexAggregates } from './visit_index_aggregates';
 
 export class SearchAnalytics implements PetshopAnalytics {
   readonly #saleWhere: SaleConditions;
-  readonly #visitWhere: VisitConditions;
+  readonly #visits: VisitIndexAggregates;
 
   constructor(
     readonly sales: DocQuery<SaleDocument>,
     readonly visits: DocQuery<VisitDocument>,
   ) {
     this.#saleWhere = new SaleConditions(sales);
-    this.#visitWhere = new VisitConditions(visits);
+    this.#visits = new VisitIndexAggregates(visits);
   }
 
   // :: Sales
@@ -214,25 +176,7 @@ export class SearchAnalytics implements PetshopAnalytics {
 
   async *saleRows(criteria: SaleCriteria, order: readonly SaleRowOrder[], first: number): AsyncIterable<Sale> {
     if (first <= 0) return;
-    const orderBy = [...order.map(({ field, desc }) => this.#sortOf(field, desc === true)), this.sales.field('id').asc()];
-    for await (const doc of this.sales.stream(ROW, this.#saleWhere.apply(criteria), { orderBy, first, batch: Math.min(first, EXPORT_BATCH) })) {
-      yield saleOf(doc);
-    }
-  }
-
-  /** The sort of a field of the rows: its sort key for a name, the value itself for the others. */
-  #sortOf(field: SaleRowField, desc: boolean): DocSort {
-    const f = (name: keyof SaleDocument) => (desc ? this.sales.field(name).desc() : this.sales.field(name).asc());
-    switch (field) {
-      case 'sellerName':
-        return f('sellerSort');
-      case 'customerName':
-        return f('customerSort');
-      case 'unitName':
-        return f('unitSort');
-      default:
-        return f(field);
-    }
+    yield* exportedSales(this.sales, this.#saleWhere.apply(criteria), order, first);
   }
 
   /** The sales of the criteria and, inside the items' aggregation, only the items of products. */
@@ -241,81 +185,17 @@ export class SearchAnalytics implements PetshopAnalytics {
     return T.and([this.#saleWhere.apply(criteria), items.where({ term: { [items.field('kind').exact]: 'product' } })]);
   }
 
-  // :: Visits
+  // :: Visits (`visit_index_aggregates.ts`)
 
-  async visitCountsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
-    const rows = await this.visits.aggregate(
-      {
-        groupBy: { day: Group.day('day'), firstServiceId: 'firstServiceId' },
-        measures: { count: Measure.count() },
-        where: this.#visitWhere.apply(criteria),
-      },
-      { groupsPerKey: { firstServiceId: BOUNDS.firstServiceId } },
-    );
-    // by day, then service, `null` last
-    const serviceKey = (id: number | null) => (id === null ? Infinity : id);
-    return rows
-      .map((row) => ({
-        day: String(row.day).slice(0, 10),
-        firstServiceId: row.firstServiceId === null ? null : num(row.firstServiceId),
-        count: num(row.count),
-      }))
-      .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : serviceKey(a.firstServiceId) - serviceKey(b.firstServiceId)));
+  visitCountsByDay(criteria: VisitCriteria): Promise<VisitDayCounts[]> {
+    return this.#visits.countsByDay(criteria);
   }
 
-  async visitServiceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
-    const rows = await this.visits.aggregate({
-      groupBy: { unitId: 'services.unitId', serviceId: 'services.serviceId', size: 'services.petSize' },
-      measures: { lines: Measure.count(), firstLine: Measure.min('services.line') },
-      where: this.#visitWhere.apply(criteria),
-    });
-    return (
-      rows
-        // lines without a service, and visits whose pet is gone (no size), are left out, as SQL's joins leave them
-        .filter((row) => row.serviceId !== null && row.size !== null)
-        .map((row) => {
-          const firstLine = num(row.firstLine);
-          return {
-            unitId: num(row.unitId),
-            serviceId: num(row.serviceId),
-            size: String(row.size) as AnimalSize,
-            lines: num(row.lines),
-            firstVisitId: Math.floor(firstLine / LINE_SPAN),
-            firstPosition: firstLine % LINE_SPAN,
-          };
-        })
-        .sort((a, b) => a.unitId - b.unitId || a.firstVisitId - b.firstVisitId || a.firstPosition - b.firstPosition)
-    );
+  visitServiceLines(criteria: VisitCriteria): Promise<VisitServiceLines[]> {
+    return this.#visits.serviceLines(criteria);
   }
 
-  async visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
-    const rows = await this.visits.aggregate(
-      {
-        groupBy: { breedId: 'breedId' },
-        measures: { pets: Measure.countDistinct('petId') },
-        where: this.#visitWhere.apply(criteria),
-      },
-      { groupsPerKey: { breedId: BOUNDS.breedId } },
-    );
-    return rows
-      .filter((row) => row.breedId !== null)
-      .map((row) => ({ breedId: num(row.breedId), pets: num(row.pets) }))
-      .sort((a, b) => a.breedId - b.breedId);
+  visitedPetsByBreed(criteria: VisitCriteria): Promise<VisitedBreed[]> {
+    return this.#visits.visitedPetsByBreed(criteria);
   }
-}
-
-/** The sale bean of a document read with `ROW`, as the SQL repository reads the row. */
-function saleOf(doc: SaleDocument): Sale {
-  const sale = new Sale();
-  sale.id = doc.id!;
-  sale.unit = { id: doc.unitId!, ...(doc.unitName !== undefined && { name: doc.unitName }) };
-  if (doc.cashId !== undefined) sale.cashRegister = { id: doc.cashId };
-  if (doc.sellerId !== undefined) sale.seller = { id: doc.sellerId, ...(doc.sellerName !== undefined && { name: doc.sellerName }) };
-  if (doc.customerId !== undefined) sale.customer = { id: doc.customerId, ...(doc.customerName !== undefined && { name: doc.customerName }) };
-  sale.status = doc.status as SaleStatus;
-  sale.total = doc.total ?? 0;
-  sale.at = doc.at ?? '';
-  sale.itemCount = doc.itemCount ?? 0;
-  sale.payments = (doc.payments ?? []).map((p) => ({ method: p.method as PaymentMethod, amount: p.amount ?? 0, installments: p.installments ?? 1 }));
-  return sale;
 }

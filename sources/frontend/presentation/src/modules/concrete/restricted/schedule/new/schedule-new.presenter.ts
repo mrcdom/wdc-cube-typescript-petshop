@@ -16,8 +16,8 @@ import type { SchedulePresenter } from '../schedule.presenter';
 import { BOOKERS } from '../schedule-board';
 import { ScheduleNewKeys } from './schedule-new.key';
 import { ScheduleNewScope } from './schedule-new.scope';
-import { customerOptionOf, reachOf } from './schedule-new-choices';
-import { writeCustomer, writeProfessionals, writeServices, writeSlots } from './schedule-new-writer';
+import { customerOptionOf } from './schedule-new-choices';
+import { writeCustomerPick, writeFetched, writeNoSlot, writeReach, writeServices, writeSlots } from './schedule-new-writer';
 import { ScheduleNewData, type NewVisitFetched } from './schedule-new-data';
 import { NewVisitCache } from './schedule-new-cache';
 
@@ -99,7 +99,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.date = date < today ? today : date;
     // the address's services (and pet) may have changed: prices and teams again, before the step
     writeServices(this.scope, this.cache.catalog);
-    this.reach(keys.step);
+    writeReach(this.scope, keys.step);
     this.dialogSlot(this.scope);
     this.afterCommit(() => this.ensureLoaded());
     return true;
@@ -146,14 +146,8 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   protected async onPickCustomer(id: number): Promise<void> {
     if (id <= 0) return;
-    if (id !== this.scope.customer) {
-      this.scope.customer = id;
-      this.scope.customerInfo = undefined;
-      this.scope.pets = [];
-      this.scope.pet = undefined;
-      this.clearSlot();
-    }
-    this.reach(2);
+    if (id !== this.scope.customer) writeCustomerPick(this.scope, id);
+    writeReach(this.scope, 2);
     this.follow();
   }
 
@@ -161,7 +155,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     if (!this.scope.pets.some((pet) => pet.id === id)) return;
     this.scope.pet = id;
     writeServices(this.scope, this.cache.catalog);
-    this.reach(3);
+    writeReach(this.scope, 3);
     this.follow();
   }
 
@@ -170,10 +164,10 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const services = ids.filter((id) => known.has(id));
     if (services.join() === this.scope.services.join()) return;
     this.scope.services = services;
-    this.clearSlot();
+    writeNoSlot(this.scope);
     // the "a single team" rule applies right away: without this, the previous notice locks (or unlocks) the next step
     writeServices(this.scope, this.cache.catalog);
-    this.reach(this.scope.step);
+    writeReach(this.scope, this.scope.step);
     this.follow();
   }
 
@@ -184,8 +178,8 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       return;
     }
     this.scope.date = iso;
-    this.clearSlot();
-    this.reach(this.scope.step);
+    writeNoSlot(this.scope);
+    writeReach(this.scope, this.scope.step);
     this.follow();
   }
 
@@ -201,7 +195,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.scope.professional = slot.professionalId;
     this.scope.professionalName = slot.professionalName;
     this.scope.error = '';
-    this.reach(5);
+    writeReach(this.scope, 5);
     this.follow();
   }
 
@@ -218,9 +212,9 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
       this.scope.error = caught.message;
       if (caught.status === 409) {
         // the time was taken in the meantime: back to the times, reloaded
-        this.clearSlot();
+        writeNoSlot(this.scope);
         this.cache.forgetSlots();
-        this.reach(4);
+        writeReach(this.scope, 4);
         this.follow();
       }
       return;
@@ -238,19 +232,6 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   private follow(): void {
     this.updateHistory();
     this.ensureLoaded();
-  }
-
-  private clearSlot(): void {
-    this.scope.start = undefined;
-    this.scope.professional = undefined;
-    this.scope.professionalName = '';
-  }
-
-  /** Recalculates how far one can go and puts the step at the requested one, without going past it. */
-  private reach(step: number): void {
-    const { reachable, step: reached } = reachOf(this.scope, step);
-    this.scope.reachable = reachable;
-    this.scope.step = reached;
   }
 
   private unitId(): number | undefined {
@@ -309,18 +290,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const s = this.scope;
     const before = [s.step, s.customer, s.pet, s.services.join(), s.start].join('|');
     this.cache.accept(data);
-    if (data.customer) {
-      writeCustomer(s, data.customer);
-    }
-    writeServices(this.scope, this.cache.catalog);
-    if (data.slots) {
-      writeProfessionals(this.scope, this.cache.slots);
-      writeSlots(this.scope, this.cache.slots);
-      const chosen = this.cache.slotOf(s.start, s.professional);
-      if (s.start && !chosen) this.clearSlot();
-      s.professionalName = chosen?.professionalName ?? '';
-    }
-    this.reach(s.step);
+    writeFetched(s, data, this.cache);
     // what the address brought and is no longer valid leaves it
     if ([s.step, s.customer, s.pet, s.services.join(), s.start].join('|') !== before) this.updateHistory();
     // the just-validated choice may ask for the times

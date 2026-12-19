@@ -5,17 +5,19 @@
  * belong to the concept (owner of the parameters): the list changes the state, hands it back to the concept with `moveTo` and
  * calls `updateHistory` — it has no `publishParameters` of its own (concept pattern). Beside the page, the filters'
  * counts (the facets: each situation's and each unit's customers under the other filters), asked for only when the
- * filters change, the newest winning; a failure drops the counts, never the grid.
+ * filters change, the newest winning; a failure drops the counts, never the grid. A row's fields are written by
+ * `customer-row-writer.ts`.
  */
 import { t } from '../../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
 import { reuseRows, type Page, type SortTerm } from '../../../../../domain/index';
 import type { RootPresenter } from '../../../../root.presenter';
 import type { CustomersPresenter, CustomersWhere } from '../customers.presenter';
-import { CUSTOMER_PAGE_SIZE, CUSTOMER_SORT_CODES, customerRowFields, customerSortToApi, type CustomerSortCode, type CustomerStatus } from '../customers-table';
+import { CUSTOMER_PAGE_SIZE, CUSTOMER_SORT_CODES, customerSortToApi, type CustomerSortCode, type CustomerStatus } from '../customers-table';
 import { CustomerDetailKeys } from '../detail/customer-detail.key';
 import { CustomerListKeys } from './customer-list.key';
 import { CustomerListScope, CustomerRowScope, type CustomerGridQuery } from './customer-list.scope';
+import { writeCustomerRow } from './customer-row-writer';
 import { CustomerNewKeys } from './new/customer-new.key';
 import { CustomerFacetsGet, CustomerQuery, type CustomerFacets, type CustomerRow } from 'petshop-shared-api';
 import { apiSession } from '../../../../../infra/index';
@@ -275,22 +277,9 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
 
   private rowOf(row: CustomerRow, reuse: CustomerRowScope | undefined): CustomerRowScope {
     const scope = reuse ?? new CustomerRowScope();
-    const fields = customerRowFields(row);
-    scope.identity = fields.id;
     // all the fields, always (rule 16)
-    scope.name = fields.name;
-    scope.cpfLabel = fields.cpfLabel;
-    scope.phoneLabel = fields.phoneLabel;
-    scope.email = fields.email;
-    scope.unitName = fields.unitName;
-    scope.petCount = fields.petCount;
-    scope.situation = fields.situation;
-    scope.situationLabel = fields.situationLabel;
-    scope.balance = fields.balance;
-    scope.balanceLabel = fields.balanceLabel;
-    scope.sinceLabel = fields.sinceLabel;
+    const id = writeCustomerRow(scope, row);
     if (!reuse) {
-      const id = fields.id;
       scope.onOpen = this.action(async () => {
         const keys = new CustomerDetailKeys(this.app); // from the state: the list comes back filtered
         keys.customer = id;

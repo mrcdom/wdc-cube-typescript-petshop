@@ -18,7 +18,8 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedColumns } from '../base/translated_columns';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
 import { EN_SPECIES, type EnSpecies } from './en_species';
 

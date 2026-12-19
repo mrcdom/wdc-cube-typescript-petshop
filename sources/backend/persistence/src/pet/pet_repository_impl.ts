@@ -1,7 +1,8 @@
 /*
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
- * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies.
+ * The pets over SQL, with their weighings and photos (child tables, in cascade); translatable coat and allergies. The
+ * criteria's conditions are in `pet_conditions.ts`.
  */
 import {
   PET_SEXES,
@@ -17,15 +18,12 @@ import {
 import { InvalidRequestException, Repository } from 'wdc-persistence-domain';
 import {
   and,
-  CriterionTranslator,
   deleteFrom,
-  exists,
   insertInto,
   JsonQueryBuilder,
   nextval,
   noCondition,
   select,
-  selectOne,
   update,
   type ColumnSetter,
   type Condition,
@@ -34,20 +32,18 @@ import {
   type QueryContext,
   type SortField,
 } from 'wdc-persistence-sql';
-import { containsFolded, foldedWords } from '../base/folded_words';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedColumns } from '../base/translated_columns';
 import { BreedRepositoryImpl } from '../breed/breed_repository_impl';
-import { EN_BREED } from '../breed/en_breed';
 import { CustomerRepositoryImpl } from '../customer/customer_repository_impl';
-import { EN_CUSTOMER } from '../customer/en_customer';
 import { FileRecordRepositoryImpl } from '../file_record/file_record_repository_impl';
 import { MedicalNoteRepositoryImpl } from '../medical_note/medical_note_repository_impl';
-import { EN_SPECIES } from '../species/en_species';
 import { SpeciesRepositoryImpl } from '../species/species_repository_impl';
 import { VaccineRepositoryImpl } from '../vaccine/vaccine_repository_impl';
 import { EN_PET, SQ_PET, type EnPet } from './en_pet';
 import { EN_PET_PHOTO, type EnPetPhoto } from './en_pet_photo';
 import { EN_PET_WEIGHT, type EnPetWeight } from './en_pet_weight';
+import { PetConditions } from './pet_conditions';
 import { PetPhotoMapping } from './pet_photo_mapping';
 import { PetWeightMapping } from './pet_weight_mapping';
 
@@ -101,7 +97,7 @@ export class PetRepositoryImpl extends SqlRepositoryBase<Pet, PetCriteria, numbe
   }
 
   static conditions(t: EnPet, criteria: PetCriteria | null | undefined, ctx: QueryContext): Condition {
-    return new ApplyConditions(t, ctx).apply(criteria);
+    return new PetConditions(t, ctx).apply(criteria);
   }
 
   // :: PetRepository
@@ -281,50 +277,4 @@ function setWeight(step: ColumnSetter, t: EnPetWeight, weight: PetWeight): void 
 /** A photo's columns. */
 function setPhoto(step: ColumnSetter, t: EnPetPhoto, photo: PetPhoto): void {
   step.set(t.FILE_ID, photo.file?.id ?? null);
-}
-
-/** The pets' criteria → conditions over a table instance. */
-class ApplyConditions {
-  constructor(
-    readonly t: EnPet,
-    readonly ctx: QueryContext,
-  ) {}
-
-  apply(criteria: PetCriteria | null | undefined): Condition {
-    if (criteria == null) return noCondition();
-    const t = this.t;
-    return CriterionTranslator.and([
-      CriterionTranslator.translate(t.ID, criteria.petId()),
-      CriterionTranslator.translate(t.CUSTOMER_ID, criteria.customerId()),
-      CriterionTranslator.translate(t.SPECIES_ID, criteria.speciesId()),
-      CriterionTranslator.translate(t.BREED_ID, criteria.breedId()),
-      CriterionTranslator.translate(t.NAME, criteria.name()),
-      CriterionTranslator.translate(t.SIZE, criteria.size()),
-      CriterionTranslator.translate(t.FATHER_ID, criteria.fatherId()),
-      CriterionTranslator.translate(t.MOTHER_ID, criteria.motherId()),
-      this.search(criteria),
-      CriterionTranslator.anyOf(criteria.anyOf() as PetCriteria[], (group) => this.apply(group)),
-    ]);
-  }
-
-  /**
-   * Each word in the name, the customer's name, the breed's or the species' name (in the query's language), as folded
-   * patterns (the trigram indexes of migration 5 on the pets' and the customers' names).
-   */
-  private search(criteria: PetCriteria): Condition | null {
-    const { t, ctx } = this;
-    return foldedWords(criteria.search(), (word) => {
-      const c = EN_CUSTOMER.as(ctx.alias('scu'));
-      const b = EN_BREED.as(ctx.alias('sbr'));
-      const s = EN_SPECIES.as(ctx.alias('ssp'));
-      const breedName = translated([b.NAME, b.NAME_PT, b.NAME_IT], ctx);
-      const speciesName = translated([s.NAME, s.NAME_PT, s.NAME_IT], ctx);
-      return [
-        containsFolded(t.NAME, word),
-        exists(selectOne().from(c).where(c.ID.eq(t.CUSTOMER_ID), containsFolded(c.NAME, word))),
-        exists(selectOne().from(b).where(b.ID.eq(t.BREED_ID), containsFolded(breedName, word))),
-        exists(selectOne().from(s).where(s.ID.eq(t.SPECIES_ID), containsFolded(speciesName, word))),
-      ];
-    });
-  }
 }

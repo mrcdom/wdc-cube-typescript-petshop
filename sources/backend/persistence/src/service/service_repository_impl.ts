@@ -21,7 +21,8 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedColumns } from '../base/translated_columns';
 import { EN_VISIT_SERVICE } from '../visit/en_visit_service';
 import { EN_SERVICE, SQ_SERVICE, type EnService } from './en_service';
 

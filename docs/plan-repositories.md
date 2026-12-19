@@ -231,8 +231,9 @@ CustomerCriteria, number> implements CustomerRepository`, top to bottom:
      through their `XxxMapping` (no repository: `customer_phone_mapping.ts`).
   2. `static checkProjection`, `static orderingOf(t, criteria: unknown, ctx)` (unknown criteria: by key).
   3. The conditions section: `static applyConditions(cq)` (what a relation to this entity applies to the criteria it
-     carries), `static conditions(t, criteria, ctx)`, and the private `ApplyConditions` class (`CriterionTranslator.and`
-     of one `translate` per criterion field, the `anyOf` groups).
+     carries), `static conditions(t, criteria, ctx)`, and the `ApplyConditions` class (`CriterionTranslator.and`
+     of one `translate` per criterion field, the `anyOf` groups) — private, or in a file of its own when the
+     repository grows (`XxxConditions`, `sale_conditions.ts`).
   4. The repository: `newProjection`/`fetchById` delegate to the defaults; `count` → `countWhere` (with the criteria's
      projection: its filtered relations restrict the count); `fetch` → `fetchWhere` (the library filters, orders and
      cuts the slice over the key, the `RowCap` rules); `insert` (`nextval`, the non-empty fields,

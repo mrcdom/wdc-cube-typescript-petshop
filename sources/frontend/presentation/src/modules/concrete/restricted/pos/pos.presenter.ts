@@ -6,8 +6,9 @@
  * Each change sends the whole list of items (the price comes from the catalog, on the server).
  *
  * Split: the API requests live in `pos-api.ts` and the calculations (items, search, lines) in
- * `pos-cart.ts`, which only return values; the search and the shortcuts belong to the `PosSearch` collaborator, which
- * receives the scope explicitly (see there). The actions and the cart remain here.
+ * `pos-cart.ts`, which only return values; the search and the shortcuts belong to the `PosSearch` collaborator, and the
+ * load of the cart to `PosCartLoad`, both receiving the scope explicitly (see there). The actions and the cart remain
+ * here.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { SaleUpdate } from 'petshop-shared-api';
@@ -22,7 +23,8 @@ import type { SaleDetail, SaleItemInput } from '../sales/sales.types';
 import { SALE_STATUS_LABELS } from '../sales/sales.vocab';
 import { PosPaymentKeys } from './payment/pos-payment.key';
 import { PosKeys } from './pos.key';
-import { cancelSale, createDraft, fetchSale, sendChange } from './pos-api';
+import { cancelSale, createDraft, sendChange } from './pos-api';
+import { PosCartLoad } from './pos-cart-load';
 import { cartDiscount, cartQuantity, itemsEdited, itemsWithHit, itemsWithout, reuseLines } from './pos-cart';
 import type { SearchHit } from './pos-lines';
 import { PosSearch } from './pos-search';
@@ -32,12 +34,15 @@ import { PosScope } from './pos.scope';
 export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   private shell?: RestrictedPresenter;
   private customerPicker?: CustomerPickerPresenter;
-  /** Request tickets (they only count up, rule 18). */
-  private pendingSale = 0;
   /** The sale whose cart is at hand (in the journal: a failed flip gives it back). */
   private readonly loadedSale = Scope.property(this.scope, 0);
   /** The search and the shortcuts (a collaborator that writes to the search part of the scope). */
   private readonly finder = new PosSearch(this, this.scope);
+  /** The load of the cart (a collaborator that writes the load's part of the scope). */
+  private readonly cartLoad = new PosCartLoad(
+    { deliver: (answer, apply, fail) => this.deliver(answer, apply, fail), showLoaded: (detail) => this.showLoaded(detail) },
+    this.scope,
+  );
 
   constructor(app: RootPresenter) {
     // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
@@ -82,10 +87,10 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
       if (this.loadedSale() !== 0) this.showEmpty();
     }
     if (keys.sale !== undefined && keys.sale !== this.loadedSale()) {
-      this.afterCommit(() => this.startLoad());
+      this.afterCommit(() => this.cartLoad.start(this.scope.sale));
     } else if (this.scope.loading) {
       // Back in the middle of loading another cart: its response does not count for this address
-      this.afterCommit(() => this.dropLoad());
+      this.afterCommit(() => this.cartLoad.drop());
     }
     return true;
   }
@@ -99,8 +104,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
   paid(saleId: number): void {
     if (this.scope.sale !== saleId && this.scope.sale !== undefined) return;
     // F5 on the payment: the load of this sale's cart, in flight or already arrived, would warn "already paid"
-    ++this.pendingSale;
-    this.scope.loading = false;
+    this.cartLoad.drop();
     this.scope.sale = undefined;
     this.showEmpty();
   }
@@ -208,16 +212,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
 
   protected async onRetry(): Promise<void> {
     const sale = this.scope.sale;
-    if (sale === undefined) return;
-    const token = ++this.pendingSale;
-    this.scope.loading = true;
-    this.scope.error = undefined;
-    try {
-      const detail = await fetchSale(sale);
-      if (token === this.pendingSale) this.showLoaded(detail);
-    } catch (caught) {
-      if (token === this.pendingSale) this.failLoad(caught);
-    }
+    if (sale !== undefined) await this.cartLoad.retry(sale);
   }
 
   // :: Parts
@@ -265,23 +260,6 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     }
   }
 
-  private startLoad(): void {
-    const sale = this.scope.sale;
-    if (sale === undefined) return;
-    const token = ++this.pendingSale;
-    this.scope.loading = true;
-    this.scope.error = undefined;
-    void this.deliver(
-      fetchSale(sale),
-      (detail) => {
-        if (token === this.pendingSale) this.showLoaded(detail);
-      },
-      (caught) => {
-        if (token === this.pendingSale) this.failLoad(caught);
-      },
-    );
-  }
-
   private showLoaded(detail: SaleDetail): void {
     this.scope.loading = false;
     if (detail.status !== 'draft') {
@@ -302,19 +280,6 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
     const sameChoice = picker !== undefined && picker.selectedId === id && picker.selectedLabel !== '';
     this.customerPicker?.show(id, sameChoice ? undefined : detail.customerName);
     this.loadedSale(detail.id);
-  }
-
-  /** Discards the cart load in flight (it was for another address). */
-  private dropLoad(): void {
-    ++this.pendingSale;
-    this.scope.loading = false;
-  }
-
-  private failLoad(caught: unknown): void {
-    this.scope.loading = false;
-    const message = apiFailureMessage(caught);
-    if (message === undefined) throw caught;
-    this.scope.error = message;
   }
 
   /** Empty cart, no customer; the notice stays if requested. */

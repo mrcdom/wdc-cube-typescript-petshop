@@ -3,7 +3,8 @@
  *
  * Presenter of `/store/schedule` (Schedule): day or week, filters in the address, draggable cards with
  * optimistic rescheduling (reverts if the server refuses), statuses menu and reminders. The child
- * dialogs (new booking, visit) call `refresh()` after changing the data.
+ * dialogs (new booking, visit) call `refresh()` after changing the data. The load belongs to the `ScheduleLoad`
+ * collaborator, which receives the scope explicitly (see there).
  */
 import { t } from '../../../../i18n/i18n';
 import { CubePresenter, untracked, type FlipIntent } from 'wdc-cube';
@@ -16,26 +17,28 @@ import { ScheduleKeys, type ScheduleViewMode } from './schedule.key';
 import { ScheduleColumnScope, ScheduleScope, VisitCardScope } from './schedule.scope';
 import { addDays, isMovable } from './schedule-time';
 import { boardOf } from './schedule-layout';
-import { BOOKERS, loadSignatureOf, movedVisitOf, scheduleQueryOf, withVisit } from './schedule-board';
+import { BOOKERS, movedVisitOf, scheduleQueryOf, withVisit } from './schedule-board';
 import { markPending, writeBoard } from './schedule-board-writer';
 import { ScheduleData, type ScheduleLoaded } from './schedule-data';
+import { ScheduleLoad } from './schedule-load';
 import { ScheduleNewKeys } from './new/schedule-new.key';
 import { ScheduleVisitKeys } from './visit/schedule-visit.key';
 
 /** Schedule screen. */
 export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScope> {
   private shell: RestrictedPresenter | undefined;
-  /** Request ticket: only counts up and never comes back (rule 18). */
-  private pending = 0;
-  /** Signature of the last requested load and of the one at hand (rule 17: passing through is not reloading). */
-  private requested = '';
-  private loadedFor = '';
   /**
    * Access to the API (references cache). Whoever changes the scope is this presenter: the collaborators return
    * values (`ScheduleData`, `schedule-board`, `schedule-layout`) or receive from it, explicitly and on its turn,
    * the object to write (`schedule-board-writer`, `schedule-card`).
    */
   private readonly api = new ScheduleData();
+  /** The load (a collaborator that writes the load's part of the scope). */
+  private readonly load = new ScheduleLoad(
+    { deliver: (answer, apply, fail) => this.deliver(answer, apply, fail), loaded: (data) => this.loaded(data) },
+    this.scope,
+    this.api,
+  );
   /** Data at hand, changed only by deliveries and actions. */
   private data: ScheduleLoaded | undefined;
   /** Cancels the subscription to the day turnover. */
@@ -99,7 +102,7 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
 
   /** A child dialog changed the data: reloads what is on screen (without waiting). */
   refresh(): void {
-    this.startLoad(this.queryOf());
+    this.load.start(this.queryOf());
   }
 
   // :: Actions
@@ -179,38 +182,13 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
   }
 
   private ensureLoaded(): void {
-    const query = this.queryOf();
-    if (this.signatureOf(query) === this.requested) return;
-    this.startLoad(query);
+    this.load.ensure(this.queryOf());
   }
 
-  /** Starts a load; the response takes its turn through `deliver` (rule 19). Never awaited. */
-  private startLoad(query: ScheduleQuery): void {
-    if (!query.unitId) return;
-    const token = ++this.pending;
-    this.requested = this.signatureOf(query);
-    this.scope.loading = true;
-    void this.deliver(
-      this.api.load(query, this.scope.today),
-      (loaded) => {
-        if (token !== this.pending) return; // lost the race: stays quiet (rule 6)
-        this.data = loaded;
-        this.loadedFor = this.signatureOf(query);
-        this.scope.loading = false;
-        this.scope.failure = '';
-        this.show();
-      },
-      (caught) => {
-        if (token !== this.pending) return;
-        this.requested = this.loadedFor;
-        this.scope.loading = false;
-        this.scope.failure = caught instanceof ApiError ? caught.message : t('schedule.loadFailed');
-      },
-    );
-  }
-
-  private signatureOf(query: ScheduleQuery): string {
-    return loadSignatureOf(query, this.scope.today);
+  /** The data of a load: kept and drawn. */
+  private loaded(data: ScheduleLoaded): void {
+    this.data = data;
+    this.show();
   }
 
   // :: What the screen shows

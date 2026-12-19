@@ -4,23 +4,24 @@
  * Presenter of `/store/sales` (Sales): server list with filters, order and page in the address,
  * detail in a dialog and CSV export (content built here; saving belongs to the platform, rule 14).
  *
- * Split: the API requests live in `sales-api.ts` and the calculations (query, signature, order,
- * page, sellers) in `sales-query.ts`; both only return values. Whoever changes the scope is this
- * presenter.
+ * Split: the API requests live in `sales-api.ts`, the calculations (query, signature, order,
+ * page, sellers) in `sales-query.ts` and the export's file in `sales-export.ts`; they only return values. Whoever
+ * changes the scope is this presenter.
  */
 import { CubePresenter, Scope, untracked, type FlipIntent } from 'wdc-cube';
 import { PeriodPickerPresenter } from '../../../../components/period-picker/period-picker.presenter';
 import { PAYMENT_METHODS, readChoice } from '../../../../domain/index';
 import { I18n, t } from '../../../../i18n/i18n';
-import { Clock, FileSaver } from '../../../../infra/index';
+import { Clock } from '../../../../infra/index';
 import type { RootPresenter } from '../../../root.presenter';
 import type { RestrictedPresenter } from '../restricted.presenter';
 import { SaleDetailKeys } from './detail/sale-detail.key';
 import { apiFailureMessage } from './sale-tasks';
 import { SalesKeys } from './sales.key';
-import { exportSales, fetchSalesPage, fetchSellers } from './sales-api';
-import { clampSalesPage, normalizeSalesSort, salesQueryOf, salesSignature, sellerOptionsOf } from './sales-query';
-import { saleLineOf, salesCsv } from './sales-table';
+import { fetchSalesPage, fetchSellers } from './sales-api';
+import { exportSalesCsv } from './sales-export';
+import { clampSalesPage, salesGridChange, salesQueryOf, salesSignature, sellerOptionsOf } from './sales-query';
+import { saleLineOf } from './sales-table';
 import { SalesScope, type SalesGridRequest } from './sales.scope';
 import type { SalesPage, SalesQuery, Seller } from './sales.types';
 import type { SalePeriod } from './sales.vocab';
@@ -140,12 +141,10 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   }
 
   protected async onGridRequest(request: SalesGridRequest): Promise<void> {
-    const sort = normalizeSalesSort(request.sort);
-    const sortChanged = JSON.stringify(sort) !== JSON.stringify(this.scope.sort);
-    const page = sortChanged ? 1 : clampSalesPage(request.page, this.scope.pageCount);
-    if (!sortChanged && page === this.scope.page) return;
-    this.scope.sort = sort;
-    this.scope.page = page;
+    const change = salesGridChange(request, this.scope);
+    if (!change) return;
+    this.scope.sort = change.sort;
+    this.scope.page = change.page;
     await this.reload();
     this.updateHistory();
   }
@@ -169,14 +168,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.exporting = true;
     this.scope.exportNote = '';
     try {
-      const query = this.query();
-      const result = await exportSales(query);
-      const csv = salesCsv(result.items);
-      FileSaver.INSTANCE.save(t('sales.csvFile', { period: query.period }), new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      this.scope.exportNote =
-        result.total > result.items.length
-          ? t('sales.exportPartial', { count: I18n.INSTANCE.number(result.items.length), total: I18n.INSTANCE.number(result.total) })
-          : t('sales.exportDone', { count: I18n.INSTANCE.number(result.items.length) });
+      this.scope.exportNote = await exportSalesCsv(this.query());
     } catch (caught) {
       const message = apiFailureMessage(caught);
       if (message === undefined) throw caught;
@@ -207,11 +199,6 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     return salesQueryOf(this.unitId(), this.scope);
   }
 
-  /** A page of the list. */
-  private fetchPage(): Promise<SalesPage> {
-    return fetchSalesPage(this.query());
-  }
-
   /** What identifies the list at hand (unit and query). */
   private signature(): string {
     return salesSignature(this.unitId(), this.scope, this.day());
@@ -224,7 +211,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     void this.deliver(
-      this.fetchPage(),
+      fetchSalesPage(this.query()),
       (page) => this.show(page, token, signature),
       (caught) => this.fail(caught, token),
     );
@@ -237,7 +224,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     this.scope.loading = true;
     this.scope.error = undefined;
     try {
-      this.show(await this.fetchPage(), token, signature);
+      this.show(await fetchSalesPage(this.query()), token, signature);
     } catch (caught) {
       this.fail(caught, token);
     }

@@ -189,7 +189,7 @@ And `POST /usuarios`: `ctx.db.c('usuarios').all().some((u) => u.login === login)
 
 `sources/backend/persistence/` (petshop-backend-persistence): `migrations.ts` (schema in versioned migrations, `migrate(executor)`),
 `tables.ts` (wdc-persistence-sql typed tables, field ↔ column mapping and criteria), `repository.ts` (`SqlRepository`,
-the same behavior as the in-memory repository), `backend.ts` (`PersistenceBackend`: transactions from
+the same behavior as the in-memory repository), `backend/persistence_backend.ts` (`PersistenceBackend`: transactions from
 `TransactionServiceImpl`, executor from `TransactionAwareConnectionProvider` with `DataGuard`, seed loading, demo,
 `bytea` files).
 

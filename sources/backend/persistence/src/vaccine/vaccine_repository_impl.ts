@@ -19,7 +19,8 @@ import {
   type SortField,
   type QueryContext,
 } from 'wdc-persistence-sql';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedColumns } from '../base/translated_columns';
 import { PetRepositoryImpl } from '../pet/pet_repository_impl';
 import { EN_VACCINE, SQ_VACCINE, type EnVaccine } from './en_vaccine';
 

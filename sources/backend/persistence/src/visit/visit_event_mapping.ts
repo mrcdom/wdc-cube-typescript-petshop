@@ -6,7 +6,8 @@
  */
 import { VISIT_STATUS_VALUES, VisitEvent } from 'petshop-backend-domain';
 import { JsonQueryBuilder, type JsonQuery, type SortField } from 'wdc-persistence-sql';
-import { SqlRepositoryBase, type TranslatedColumns } from '../base/sql_repository_base';
+import { SqlRepositoryBase } from '../base/sql_repository_base';
+import type { TranslatedColumns } from '../base/translated_columns';
 import { UserRepositoryImpl } from '../user/user_repository_impl';
 import { EN_VISIT_EVENT, type EnVisitEvent } from './en_visit_event';
 
