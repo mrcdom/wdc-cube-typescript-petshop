@@ -1,5 +1,5 @@
 # The Docker context is the repository root (sources/backend/nest/Dockerfile and sources/frontend/app-spa/Dockerfile): what is
-# generated and installed again inside the image stays out. `vendor/` goes in (framework libraries, see scripts/docker-prepare.mjs).
+# generated and installed again inside the image stays out.
 **/node_modules
 **/lib
 **/build

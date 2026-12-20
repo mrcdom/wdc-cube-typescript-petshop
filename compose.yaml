@@ -1,6 +1,5 @@
 # Client-server distribution: PostgreSQL 19, the NestJS API and the SPA on nginx (which forwards /api to the API).
 #
-#   pnpm docker:prepare            # framework libraries in vendor/ (while they are not on npm)
 #   docker compose up -d --build   # http://localhost:8080  (ana / petshop)
 #
 # Host ports: PETSHOP_WEB_PORT (8080) and PETSHOP_DB_PORT (5433, to run Nest outside Docker).

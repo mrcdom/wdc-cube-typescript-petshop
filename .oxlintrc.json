@@ -9,17 +9,7 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": [
-    "**/node_modules/**",
-    "**/lib/**",
-    "**/dist/**",
-    "**/build/**",
-    "**/build-disk/**",
-    "**/coverage/**",
-    "vendor/**",
-    ".claude/**",
-    ".playwright-mcp/**"
-  ],
+  "ignorePatterns": ["**/node_modules/**", "**/lib/**", "**/dist/**", "**/build/**", "**/build-disk/**", "**/coverage/**", ".claude/**", ".playwright-mcp/**"],
   "rules": {
     "eslint/no-case-declarations": "error",
     "eslint/no-empty": "error",

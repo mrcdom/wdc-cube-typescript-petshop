@@ -1,62 +1,33 @@
-# The two checkouts side by side, both installed, and the framework compiled: what
-# every job of ci.yml starts from.
+# Node, pnpm and the workspace installed: what every job of ci.yml starts from.
 #
-# The pet shop links the persistence libraries by relative path
-# (`link:../../../../wdc-cube-typescript/libs/...`): they are not on npm, so the
-# framework is checked out next to it, under the name the links expect, and its
-# libraries are compiled before anything here reads their `lib/`. The links resolve
-# the libraries' own dependencies (pg, PGlite, the Elasticsearch client...) from the
-# framework's `node_modules`, so it is installed too.
+# The framework's libraries come from npm (wdc-cube*, wdc-persistence-*), pinned by
+# the lockfile like any other dependency: the pet shop builds from its own checkout.
 name: Setup
-description: Checks out the framework beside the pet shop, installs both and compiles the framework.
-
-inputs:
-  framework-ref:
-    description: The branch, tag or commit of mrcdom/wdc-cube-typescript.
-    required: true
+description: Installs Node and pnpm and the workspace's dependencies.
 
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v7
-      with:
-        repository: mrcdom/wdc-cube-typescript
-        ref: ${{ inputs.framework-ref }}
-        path: wdc-cube-typescript
-
-    # 22 is the floor both repositories state (`engines`); the runners' own Node is
+    # 22 is the floor the repository states (`engines`); the runners' own Node is
     # what the actions run on, and that is 24.
     - uses: actions/setup-node@v7
       with:
         node-version: 22
 
-    # The version is pinned in `packageManager` (the same in both repositories).
+    # The version is pinned in `packageManager`.
     - run: corepack enable pnpm
       shell: bash
 
-    # One store for both installs, keyed on both lockfiles. Not `setup-node`'s
-    # `cache: pnpm`: that needs pnpm on the PATH before setup-node runs, and here
-    # corepack brings it after.
+    # The store keyed on the lockfile. Not `setup-node`'s `cache: pnpm`: that needs
+    # pnpm on the PATH before setup-node runs, and here corepack brings it after.
     - id: store
       run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
       shell: bash
-      working-directory: wdc-cube-typescript-petshop
     - uses: actions/cache@v6
       with:
         path: ${{ steps.store.outputs.path }}
-        key: pnpm-store-${{ runner.os }}-${{ hashFiles('wdc-cube-typescript/pnpm-lock.yaml', 'wdc-cube-typescript-petshop/pnpm-lock.yaml') }}
+        key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
         restore-keys: pnpm-store-${{ runner.os }}-
 
     - run: pnpm install --frozen-lockfile
       shell: bash
-      working-directory: wdc-cube-typescript
-
-    # `compile` is the framework's own build of its libraries, and it ends by
-    # checking that what was emitted is importable.
-    - run: pnpm compile
-      shell: bash
-      working-directory: wdc-cube-typescript
-
-    - run: pnpm install --frozen-lockfile
-      shell: bash
-      working-directory: wdc-cube-typescript-petshop

@@ -6,6 +6,12 @@ allowBuilds:
   esbuild: true
 
 minimumReleaseAgeExclude:
+  - wdc-persistence-domain@1.0.0-beta.0
+  - wdc-persistence-elastic@1.0.0-beta.0
+  - wdc-persistence-node@1.0.0-beta.0
+  - wdc-persistence-orama@1.0.0-beta.0
+  - wdc-persistence-pglite@1.0.0-beta.0
+  - wdc-persistence-sql@1.0.0-beta.0
   - wdc-cube-solid@1.6.1
   - wdc-cube-test@1.6.1
   - wdc-cube@1.6.1

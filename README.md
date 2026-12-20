@@ -6,7 +6,7 @@ Fictional internal system of a pet shop chain with 4 branches, used as the refer
 [wdc-cube](https://www.npmjs.com/package/wdc-cube) architecture (places, presenters, scopes, address derived from
 state). The views are in **Solid 2** with **Kobalte**. The same REST API (rules in `sources/backend`: `domain` and
 `resources`) runs the same SQL repositories in two places, on top of the WDC persistence framework
-(`wdc-persistence-*`, via local link to `../wdc-cube-typescript/libs`): in the browser over PGlite (PostgreSQL in
+(`wdc-persistence-*`, from npm): in the browser over PGlite (PostgreSQL in
 WebAssembly) and in a server over PostgreSQL. See [docs/plan-backends.md](docs/plan-backends.md).
 
 Beside SQL, an optional **search side** — a read model of SQL kept in step with the writes — answers the lists of
@@ -93,8 +93,6 @@ The served build (`pnpm --filter petshop-frontend-app-standalone build` → `bui
 ### Client-server in Docker (Colima works)
 
 ```bash
-pnpm install
-pnpm docker:prepare            # packs the framework libraries into vendor/ (see below)
 docker compose up -d --build   # db (postgres:19) → api (Nest) → web (nginx with the SPA)
 ```
 
@@ -134,13 +132,6 @@ builds the indexes once it answers; if it drops later, the API reads SQL and the
 indexes catch up when it is back. Several API processes over one database share the outbox: each row is claimed by
 one of them, and a failure of one is retried by any.
 See [docs/search.md](docs/search.md).
-
-**Framework libraries in Docker.** While `wdc-persistence-*` are not on npm, the packages request them via
-`link:../../../../wdc-cube-typescript/libs/...`, outside the build context. `pnpm docker:prepare`
-(`scripts/docker-prepare.mjs`) runs `pnpm pack` on each one into `vendor/<name>.tgz` (ignored by git; `WDC_LIBS`
-changes the source folder), and the Dockerfiles add, only inside the image, an `overrides` that swaps each library for
-the package in `vendor/` (`scripts/docker-overrides.mjs`). Once they are published, just replace the `link:` with the
-version and drop this step.
 
 ### Developing the SPA with Nest
 
@@ -201,9 +192,8 @@ docker stop petshop-pg petshop-es
 ### Continuous integration
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `master` and every pull request. The
-persistence libraries are linked from the framework by relative path and are not on npm, so each job checks out
-[mrcdom/wdc-cube-typescript](https://github.com/mrcdom/wdc-cube-typescript) (`master`; a manual run can name another
-ref) beside this repository, installs both and compiles the framework first (`.github/actions/setup`). Then:
+framework's libraries come from npm at the versions the lockfile pins, so each job is this repository's checkout and
+one install (`.github/actions/setup`). Then:
 
 - **check**: `pnpm format:check`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (the default projects) and `pnpm build`;
 - **databases**: PostgreSQL 19 and Elasticsearch 9 as service containers, one step per project — PostgreSQL, Nest +
@@ -283,8 +273,7 @@ sources/
                          Dockerfile and nginx.conf of the `web` image
     e2e/                 petshop-frontend-e2e — end-to-end and accessibility tests (Playwright, Chromium; axe) over
                          the self-contained builds, served and from the disk (`pnpm test:e2e`). See docs/e2e.md
-scripts/                 docker-prepare.mjs / docker-overrides.mjs (framework libraries in the Docker build);
-                         package-standalone.mjs (the self-contained folder that opens from the disk)
+scripts/                 package-standalone.mjs (the self-contained folder that opens from the disk)
 compose.yaml             db (postgres:19) + api (Nest) + web (nginx); `--profile search`: Elasticsearch 9
 ```
 

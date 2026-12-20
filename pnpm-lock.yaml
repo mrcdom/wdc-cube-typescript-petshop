@@ -54,8 +54,8 @@ importers:
         specifier: workspace:*
         version: link:../../shared/api
       wdc-persistence-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
-        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0
 
   sources/backend/domain:
     dependencies:
@@ -63,8 +63,8 @@ importers:
         specifier: workspace:*
         version: link:../../shared/api
       wdc-persistence-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
-        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0
 
   sources/backend/nest:
     dependencies:
@@ -102,11 +102,11 @@ importers:
         specifier: ^7.8.2
         version: 7.8.2
       wdc-persistence-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
-        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0
       wdc-persistence-node:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
-        version: link:../../../../wdc-cube-typescript/libs/persistence-node
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(pg@8.23.1)(wdc-persistence-domain@1.0.0-beta.0)
     devDependencies:
       '@types/express':
         specifier: ^5.0.6
@@ -133,17 +133,17 @@ importers:
         specifier: workspace:*
         version: link:../seed
       wdc-persistence-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
-        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0
       wdc-persistence-node:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
-        version: link:../../../../wdc-cube-typescript/libs/persistence-node
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(pg@8.23.1)(wdc-persistence-domain@1.0.0-beta.0)
       wdc-persistence-pglite:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-pglite
-        version: link:../../../../wdc-cube-typescript/libs/persistence-pglite
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(@electric-sql/pglite@0.6.3)(wdc-persistence-domain@1.0.0-beta.0)
       wdc-persistence-sql:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-sql
-        version: link:../../../../wdc-cube-typescript/libs/persistence-sql
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(pg@8.23.1)(wdc-persistence-domain@1.0.0-beta.0)
 
   sources/backend/search:
     dependencies:
@@ -157,14 +157,14 @@ importers:
         specifier: workspace:*
         version: link:../../shared/api
       wdc-persistence-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
-        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0
       wdc-persistence-elastic:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-elastic
-        version: link:../../../../wdc-cube-typescript/libs/persistence-elastic
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(@elastic/elasticsearch@9.6.1)(wdc-persistence-domain@1.0.0-beta.0)
       wdc-persistence-orama:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-orama
-        version: link:../../../../wdc-cube-typescript/libs/persistence-orama
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(wdc-persistence-domain@1.0.0-beta.0)(wdc-persistence-elastic@1.0.0-beta.0(@elastic/elasticsearch@9.6.1)(wdc-persistence-domain@1.0.0-beta.0))
 
   sources/backend/seed:
     dependencies:
@@ -199,14 +199,14 @@ importers:
         specifier: workspace:*
         version: link:../../shared/api
       wdc-persistence-domain:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-domain
-        version: link:../../../../wdc-cube-typescript/libs/persistence-domain
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0
       wdc-persistence-node:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-node
-        version: link:../../../../wdc-cube-typescript/libs/persistence-node
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(pg@8.23.1)(wdc-persistence-domain@1.0.0-beta.0)
       wdc-persistence-sql:
-        specifier: link:../../../../wdc-cube-typescript/libs/persistence-sql
-        version: link:../../../../wdc-cube-typescript/libs/persistence-sql
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0(pg@8.23.1)(wdc-persistence-domain@1.0.0-beta.0)
     devDependencies:
       '@elastic/elasticsearch':
         specifier: ^9.6.1
@@ -796,6 +796,10 @@ packages:
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
+
+  '@orama/orama@3.1.18':
+    resolution: {integrity: sha512-a61ljmRVVyG5MC/698C8/FfFDw5a8LOIvyOLW5fztgUXqUpc1jOfQzOitSCbge657OgXXThmY3Tk8fpiDb4UcA==}
+    engines: {node: '>= 20.0.0'}
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -2507,6 +2511,55 @@ packages:
       fflate:
         optional: true
 
+  wdc-persistence-domain@1.0.0-beta.0:
+    resolution: {integrity: sha512-47vaqYYRP3jZQaSyb7dmMEUB/q5MDQL5mIZ6IDV011y6ihM2eZ6undyszAsCWsD13giW/lDtUVLDESxSByp+qg==}
+    engines: {node: '>=20.19.0'}
+
+  wdc-persistence-elastic@1.0.0-beta.0:
+    resolution: {integrity: sha512-7QjfNa1D6W0yyA3oIjTi2WN6N1kuSBWezXkJNR+9Vrg7le/bBCr31c0kMPyQz7gXcK3Wz3f7rTAr0n5/kWzDdQ==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      '@elastic/elasticsearch': '>=8.19.0'
+      wdc-persistence-domain: ^1.0.0-beta.0
+    peerDependenciesMeta:
+      '@elastic/elasticsearch':
+        optional: true
+
+  wdc-persistence-node@1.0.0-beta.0:
+    resolution: {integrity: sha512-wzhryL5VQut8AhK6x/jLnAZK6MZQLyxWlZ7RcKICgKeRcY55BIeW7BdXhmE9R29IcuCMKIGQdJIw2Mt67PTC7A==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      pg: ^8.0.0
+      wdc-persistence-domain: ^1.0.0-beta.0
+    peerDependenciesMeta:
+      pg:
+        optional: true
+
+  wdc-persistence-orama@1.0.0-beta.0:
+    resolution: {integrity: sha512-LJccSaQyoxW+MCRJZkwrRa6pR2zXOAyMnItmF/Mnai0tdSlWr0qiCht6O23+Rw0aAPasBJD04CoDv9eXKcYY6A==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      wdc-persistence-domain: ^1.0.0-beta.0
+      wdc-persistence-elastic: ^1.0.0-beta.0
+
+  wdc-persistence-pglite@1.0.0-beta.0:
+    resolution: {integrity: sha512-6mxek/W4aNaUK0ZupTcz5RIfd6F9Ke7fp6ZCpMkiIo5RPe5iYPAa3SJ3yQ9w8guShCHm+HBLFLD7X8fE1eNNeA==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      '@electric-sql/pglite': '>=0.2.0'
+      wdc-persistence-domain: ^1.0.0-beta.0
+
+  wdc-persistence-sql@1.0.0-beta.0:
+    resolution: {integrity: sha512-/9qSAaScxNOoklwFh1ZiBx5KimKr2M+U4lSzu9/2Av992tRmIF3ZY/bKEe0bG63C4IlrmyyBFGD3FZuDWYDthg==}
+    engines: {node: '>=20.19.0'}
+    hasBin: true
+    peerDependencies:
+      pg: ^8.0.0
+      wdc-persistence-domain: ^1.0.0-beta.0
+    peerDependenciesMeta:
+      pg:
+        optional: true
+
   why-is-node-running@3.2.1:
     resolution: {integrity: sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==}
     engines: {node: '>=20.11'}
@@ -2805,6 +2858,8 @@ snapshots:
   '@noble/hashes@2.5.0': {}
 
   '@opentelemetry/api@1.10.0': {}
+
+  '@orama/orama@3.1.18': {}
 
   '@oxc-project/types@0.161.0': {}
 
@@ -4336,6 +4391,37 @@ snapshots:
     optionalDependencies:
       '@noble/ciphers': 2.5.0
       fflate: 0.8.4
+
+  wdc-persistence-domain@1.0.0-beta.0: {}
+
+  wdc-persistence-elastic@1.0.0-beta.0(@elastic/elasticsearch@9.6.1)(wdc-persistence-domain@1.0.0-beta.0):
+    dependencies:
+      wdc-persistence-domain: 1.0.0-beta.0
+    optionalDependencies:
+      '@elastic/elasticsearch': 9.6.1
+
+  wdc-persistence-node@1.0.0-beta.0(pg@8.23.1)(wdc-persistence-domain@1.0.0-beta.0):
+    dependencies:
+      wdc-persistence-domain: 1.0.0-beta.0
+    optionalDependencies:
+      pg: 8.23.1
+
+  wdc-persistence-orama@1.0.0-beta.0(wdc-persistence-domain@1.0.0-beta.0)(wdc-persistence-elastic@1.0.0-beta.0(@elastic/elasticsearch@9.6.1)(wdc-persistence-domain@1.0.0-beta.0)):
+    dependencies:
+      '@orama/orama': 3.1.18
+      wdc-persistence-domain: 1.0.0-beta.0
+      wdc-persistence-elastic: 1.0.0-beta.0(@elastic/elasticsearch@9.6.1)(wdc-persistence-domain@1.0.0-beta.0)
+
+  wdc-persistence-pglite@1.0.0-beta.0(@electric-sql/pglite@0.6.3)(wdc-persistence-domain@1.0.0-beta.0):
+    dependencies:
+      '@electric-sql/pglite': 0.6.3
+      wdc-persistence-domain: 1.0.0-beta.0
+
+  wdc-persistence-sql@1.0.0-beta.0(pg@8.23.1)(wdc-persistence-domain@1.0.0-beta.0):
+    dependencies:
+      wdc-persistence-domain: 1.0.0-beta.0
+    optionalDependencies:
+      pg: 8.23.1
 
   why-is-node-running@3.2.1: {}
 
