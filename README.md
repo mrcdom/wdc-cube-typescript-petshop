@@ -1,6 +1,11 @@
 # Patas & Cia — pet shop with wdc-cube
 
 [![CI](https://github.com/mrcdom/wdc-cube-typescript-petshop/actions/workflows/ci.yml/badge.svg)](https://github.com/mrcdom/wdc-cube-typescript-petshop/actions/workflows/ci.yml)
+[![Pages](https://github.com/mrcdom/wdc-cube-typescript-petshop/actions/workflows/pages.yml/badge.svg)](https://mrcdom.github.io/wdc-cube-typescript-petshop/)
+
+**Try it in the browser: <https://mrcdom.github.io/wdc-cube-typescript-petshop/>** — the self-contained build, with the
+API and its database running in your own browser (sign in as `ana`, password `petshop`). Nothing you do leaves your
+machine; each visitor has their own data.
 
 Fictional internal system of a pet shop chain with 4 branches, used as the reference application of the
 [wdc-cube](https://www.npmjs.com/package/wdc-cube) architecture (places, presenters, scopes, address derived from
@@ -88,7 +93,9 @@ dev`, `build/`):
   key stay in `sessionStorage`; the sealed screen addresses (`#/...?_e=`) work the same.
 
 The served build (`pnpm --filter petshop-frontend-app-standalone build` → `build/`, the API in `sw.js`) stays for
-`pnpm dev` and for publishing on a static site (`PUBLIC_BASE_PATH=/path/` for a subfolder).
+`pnpm dev` and for publishing on a static site (`PUBLIC_BASE_PATH=/path/` for a subfolder). That is what
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes on GitHub Pages at each push to `master`, after
+its e2e suite passes over it, served under the same path (see [docs/e2e.md](docs/e2e.md)).
 
 ### Client-server in Docker (Colima works)
 
@@ -200,6 +207,9 @@ one install (`.github/actions/setup`). Then:
   PostgreSQL, PostgreSQL + Elasticsearch, Nest + PostgreSQL + Elasticsearch;
 - **e2e**: `pnpm build`, Playwright's Chromium with its system libraries, `pnpm test:e2e`; on failure, the Playwright
   report and the traces as the `playwright-report` artifact.
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml), on every push to `master`, builds the self-contained
+application under `/wdc-cube-typescript-petshop/`, runs the served e2e project over it and deploys it to GitHub Pages.
 
 ## Security notes
 

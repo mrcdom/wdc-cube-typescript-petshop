@@ -1,0 +1,75 @@
+# Publishes the self-contained pet shop on GitHub Pages, at
+# https://mrcdom.github.io/wdc-cube-typescript-petshop/, on every push to master.
+#
+# The served build (app-standalone's `build/`): the views, and the API in a service
+# worker over PGlite in IndexedDB, created from the ready database the build ships —
+# a static site is all it needs. Each visitor gets their own database, in their own
+# browser.
+#
+# The build is made under the project's base path (`PUBLIC_BASE_PATH`) and its e2e
+# suite runs over it, served under that same path, before anything is deployed: what
+# goes out is what was tested.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits for the running one instead of
+# cancelling it halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  PUBLIC_BASE_PATH: /${{ github.event.repository.name }}/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      # The self-contained application and what it depends on.
+      - run: pnpm --filter "petshop-frontend-app-standalone..." run build
+
+      - run: pnpm --filter petshop-frontend-e2e exec playwright install --with-deps --only-shell chromium
+
+      # The served project only: the disk build is not what Pages publishes.
+      - run: pnpm --filter petshop-frontend-e2e exec playwright test --project served
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            sources/frontend/e2e/playwright-report/
+            sources/frontend/e2e/test-results/
+          retention-days: 14
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sources/frontend/app-standalone/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

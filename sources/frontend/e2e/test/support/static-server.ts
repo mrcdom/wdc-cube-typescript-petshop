@@ -2,7 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * A static file server for the served build (`app-standalone/build/`), as a static site would host it: files only, no
- * fallback, no compression. The API runs in the page's service worker, so this is all the "server" there is.
+ * fallback, no compression. The API runs in the page's service worker, so this is all the "server" there is. Under a
+ * base path (`/<repo>/`, as GitHub Pages serves a project), what lies outside it is not found.
  */
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -27,12 +28,13 @@ export interface StaticServer {
   close(): Promise<void>;
 }
 
-/** Serves `root` on 127.0.0.1 (a secure context, where service workers register) at a free port. */
-export async function serveStatic(root: string): Promise<StaticServer> {
+/** Serves `root` on 127.0.0.1 (a secure context, where service workers register) at a free port, under `base`. */
+export async function serveStatic(root: string, base = '/'): Promise<StaticServer> {
   const server: Server = createServer((request, response) => {
     void (async () => {
-      const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-      const file = normalize(join(root, path.endsWith('/') ? `${path}index.html` : path));
+      const full = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+      const path = full.startsWith(base) ? `/${full.slice(base.length)}` : undefined;
+      const file = path === undefined ? '' : normalize(join(root, path.endsWith('/') ? `${path}index.html` : path));
       const info = file.startsWith(root + sep) ? await stat(file).catch(() => undefined) : undefined;
       if (!info?.isFile()) {
         response.writeHead(404).end();
@@ -49,7 +51,7 @@ export async function serveStatic(root: string): Promise<StaticServer> {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
   return {
-    url: `http://127.0.0.1:${port}/`,
+    url: `http://127.0.0.1:${port}${base}`,
     close: () =>
       new Promise<void>((resolve) => {
         server.closeAllConnections();

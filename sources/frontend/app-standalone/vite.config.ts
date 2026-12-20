@@ -1,5 +1,5 @@
 import solid from '@solidjs/vite-plugin';
-import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { defineConfig } from 'vite';
 import { browserFiles } from './vite-browser-files.ts';
 
 export default defineConfig(({ mode }) => ({
@@ -20,8 +20,6 @@ export default defineConfig(({ mode }) => ({
     // The development service worker is /src/sw.ts, served as a module; the header lets its
     // scope be the site root, and not /src/.
     headers: { 'Service-Worker-Allowed': '/' },
-    // the persistence framework (wdc-persistence-*) comes through a local link, from outside this repository
-    fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../../../../wdc-cube-typescript/libs'] },
   },
   build: { outDir: 'build', sourcemap: true },
 }));

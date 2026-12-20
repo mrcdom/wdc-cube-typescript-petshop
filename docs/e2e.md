@@ -18,7 +18,10 @@ pnpm test:e2e
   `-g 'renamed'`. `--headed` or `--ui` to watch it.
 - A failure keeps its trace and screenshot in `sources/frontend/e2e/test-results/`, and the HTML report in
   `playwright-report/`: `pnpm --filter petshop-frontend-e2e exec playwright show-report`.
-- The whole run takes about three minutes on a laptop (58 tests, one worker).
+- The whole run takes about nine minutes on a laptop (140 tests, 70 per build, one worker).
+- Under a base path, as GitHub Pages serves the project (`.github/workflows/pages.yml`): build with
+  `PUBLIC_BASE_PATH=/wdc-cube-typescript-petshop/` and run the served project with the same variable set; the static
+  server serves the build under that path only.
 
 ## The two builds
 
