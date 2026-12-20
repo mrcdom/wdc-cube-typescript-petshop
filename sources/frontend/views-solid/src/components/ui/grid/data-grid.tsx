@@ -11,9 +11,10 @@
 import { constructTable, rowSortingFeature, tableFeatures, type ColumnDef, type RowData, type SortingState } from '@tanstack/table-core';
 import { flexRender } from '@tanstack/table-core/flex-render';
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings';
-import { createMemo, For, Show, type Element } from 'solid-js';
+import { createMemo, For, onSettled, Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Button } from '../form/button';
+import { focusableWhileScrolling } from './scroll-focus';
 
 /** A sort term (the shape of the domain's `SortTerm`). */
 export type GridSort = { field: string; desc: boolean };
@@ -88,9 +89,11 @@ export function DataGrid<T extends RowData>(props: DataGridProps<T>): Element {
     });
   });
   const keyOf = (row: { original: RowData }) => (props.rowKey ? props.rowKey(row.original as T) : row.original);
+  let scrollEl!: HTMLDivElement;
+  onSettled(() => focusableWhileScrolling(scrollEl));
   return (
     <div class={['grid', props.loading && 'grid-loading', props.class]} style={{ '--grid-cols': template() }}>
-      <div class="grid-scroll" role="table" aria-label={props.ariaLabel} aria-busy={props.loading ? 'true' : 'false'}>
+      <div ref={(el) => (scrollEl = el)} class="grid-scroll" role="table" aria-label={props.ariaLabel} aria-busy={props.loading ? 'true' : 'false'}>
         <For each={table().getHeaderGroups()}>
           {(group) => (
             <div class="grid-row grid-head" role="row">

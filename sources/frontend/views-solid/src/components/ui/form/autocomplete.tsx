@@ -3,7 +3,7 @@
  *
  * Search field with suggestions (autocomplete).
  */
-import { createSignal, For, onCleanup, Show, type Element } from 'solid-js';
+import { createSignal, createUniqueId, For, onCleanup, Show, type Element } from 'solid-js';
 import { t } from 'petshop-frontend-presentation/i18n';
 import { Icon } from '../icon/icon';
 
@@ -69,10 +69,18 @@ export function Autocomplete(props: AutocompleteProps): Element {
     props.onPick(option.id);
   };
 
+  // the label names the field and its list; the list's options are the field's active descendant (WCAG 1.3.1, 4.1.2)
+  const id = createUniqueId();
+  const inputId = `${id}-input`;
+  const listId = `${id}-list`;
+  const optionId = (index: number) => `${id}-option-${index}`;
+
   return (
     <div class={['field', 'autocomplete', props.class]}>
       <Show when={props.label}>
-        <span class="field-label">{props.label}</span>
+        <label class="field-label" id={`${id}-label`} for={inputId}>
+          {props.label}
+        </label>
       </Show>
       <Show
         when={props.selectedId === undefined}
@@ -89,10 +97,13 @@ export function Autocomplete(props: AutocompleteProps): Element {
       >
         <div class="autocomplete-box">
           <input
+            id={inputId}
             class="input"
             role="combobox"
             aria-expanded={open() ? 'true' : 'false'}
             aria-autocomplete="list"
+            aria-controls={listId}
+            aria-activedescendant={open() && options()[active()] ? optionId(active()) : undefined}
             aria-label={props.label ? undefined : props.placeholder}
             placeholder={props.placeholder}
             value={props.text}
@@ -125,10 +136,24 @@ export function Autocomplete(props: AutocompleteProps): Element {
             <span class="autocomplete-spinner" aria-hidden="true" />
           </Show>
           <Show when={open()}>
-            <ul class="popover autocomplete-list" role="listbox">
-              <For each={options()} fallback={<li class="autocomplete-none">{t('components.ui.notFound')}</li>}>
+            <ul
+              id={listId}
+              class="popover autocomplete-list"
+              role="listbox"
+              aria-labelledby={props.label ? `${id}-label` : undefined}
+              aria-label={props.label ? undefined : props.placeholder}
+            >
+              <For
+                each={options()}
+                fallback={
+                  <li class="autocomplete-none" role="option" aria-disabled="true" aria-selected="false">
+                    {t('components.ui.notFound')}
+                  </li>
+                }
+              >
                 {(option, index) => (
                   <li
+                    id={optionId(index())}
                     role="option"
                     aria-selected={index() === active() ? 'true' : 'false'}
                     class={['select-item', index() === active() && 'autocomplete-active']}

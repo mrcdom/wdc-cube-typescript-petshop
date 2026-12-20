@@ -11,7 +11,22 @@ import type { Texts } from './texts';
 export type Build = 'served' | 'disk';
 
 /** The menu's sections (`sections.<key>` in the catalogs). */
-export type Section = 'dashboard' | 'customers' | 'pets' | 'products' | 'reports' | 'settings';
+export type Section =
+  | 'dashboard'
+  | 'schedule'
+  | 'customers'
+  | 'pets'
+  | 'pos'
+  | 'sales'
+  | 'cash'
+  | 'services'
+  | 'products'
+  | 'stock'
+  | 'suppliers'
+  | 'campaigns'
+  | 'reports'
+  | 'breeds'
+  | 'settings';
 
 /** The search side, as `GET /api/_demo/state` reports it. */
 export interface SearchState {
@@ -78,7 +93,7 @@ export class App {
   }
 
   /** Goes to a section through the menu and waits for its title. */
-  async section(section: Section, title = this.texts.t(`sections.${section}`)): Promise<void> {
+  async section(section: Section, title: string | RegExp = this.texts.t(`sections.${section}`)): Promise<void> {
     const { t } = this.texts;
     await this.page
       .getByRole('navigation', { name: t('shell.sections') })

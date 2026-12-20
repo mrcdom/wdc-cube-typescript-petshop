@@ -25,6 +25,10 @@ export type SelectProps = {
 /** Single-option select, by value (text). */
 export function Select(props: SelectProps): Element {
   const selected = () => props.options.find((option) => option.value === props.value) ?? null;
+  let trigger: HTMLButtonElement | undefined;
+  // inside a dialog, the list opens in it: a modal dialog hides from assistive technologies whatever is outside it
+  // (`aria-hidden`), a list portalled to the body included (its options would be read as nothing)
+  const mount = () => trigger?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? undefined;
   return (
     <KSelect<SelectOption>
       class={['field', props.class]}
@@ -49,13 +53,13 @@ export function Select(props: SelectProps): Element {
       <Show when={props.label}>
         <KSelect.Label class="field-label">{props.label}</KSelect.Label>
       </Show>
-      <KSelect.Trigger class="input select-trigger" aria-label={props.ariaLabel}>
+      <KSelect.Trigger ref={(el) => (trigger = el as HTMLButtonElement)} class="input select-trigger" aria-label={props.ariaLabel}>
         <KSelect.Value<SelectOption> class="select-value">{(state) => state.selectedOption()?.label}</KSelect.Value>
         <KSelect.Icon class="select-icon">
           <Icon name="chevron-down" size={16} />
         </KSelect.Icon>
       </KSelect.Trigger>
-      <KSelect.Portal>
+      <KSelect.Portal mount={mount()}>
         <KSelect.Content class="popover select-content">
           <KSelect.Listbox class="select-listbox" />
         </KSelect.Content>

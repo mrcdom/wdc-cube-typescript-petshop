@@ -6,6 +6,18 @@
  */
 import {
   BarChart3,
+  Bold,
+  Heading,
+  Image,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
+  Quote,
+  RemoveFormatting,
+  Strikethrough,
+  Table,
+  Underline,
   Calendar,
   Check,
   ChevronDown,
@@ -72,6 +84,19 @@ const ICONS: Record<string, IconNode> = {
   trash: Trash2,
   edit: Pencil,
   star: Star,
+  // the rich editor's tools
+  bold: Bold,
+  italic: Italic,
+  underline: Underline,
+  strike: Strikethrough,
+  heading: Heading,
+  list: List,
+  'ordered-list': ListOrdered,
+  quote: Quote,
+  link: Link,
+  image: Image,
+  table: Table,
+  'clear-format': RemoveFormatting,
 };
 
 export type IconProps = {

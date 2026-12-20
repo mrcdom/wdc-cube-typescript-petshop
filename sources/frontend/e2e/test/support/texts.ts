@@ -22,6 +22,15 @@ export class Texts {
   /** The key's text, as the screen writes it (bound: `const { t } = texts`). */
   readonly t = (key: MessageKey, values?: MessageValues): string => this.#i18n.t(key, values);
 
+  /**
+   * The names that start as the key's text does, its last value left empty (`Sale #{id}` → /^Sale #/): a dialog's
+   * title, a row's control, whatever the data completes.
+   */
+  readonly startingWith = (key: MessageKey, values?: MessageValues): RegExp => {
+    const literal = this.t(key, values).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('^' + literal);
+  };
+
   /** A number, as the screen writes it. */
   number(value: number): string {
     return this.#i18n.number(value);

@@ -122,7 +122,7 @@
 }
 .lodging-title {
   font-weight: 700;
-  color: var(--svc-boarding);
+  color: var(--svc-boarding-ink);
   margin-right: 4px;
 }
 .lodging-card {

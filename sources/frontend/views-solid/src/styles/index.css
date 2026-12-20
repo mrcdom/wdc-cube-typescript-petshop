@@ -46,6 +46,8 @@
   --svc-consultation: #e07b2a;
   --svc-vaccination: #d64545;
   --svc-boarding: #6f9a2f;
+  /* the service colours mark (a border, a swatch); as text, a shade of its own at 4.5:1 on its tint (WCAG 1.4.3) */
+  --svc-boarding-ink: #4a6b1c;
 
   /* shape */
   --radius-sm: 6px;
@@ -93,6 +95,7 @@
   --info-bg: #142640;
   /* the brand's fills are light in the dark theme: the text over them is dark (6:1 on --brand-700) */
   --on-fill: #0b1a18;
+  --svc-boarding-ink: #9ccc5c;
   color-scheme: dark;
 }
 

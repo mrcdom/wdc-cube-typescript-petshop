@@ -47,12 +47,10 @@ export function RangeSlider(props: RangeSliderProps): Element {
       </div>
       <KSlider.Track class="range-track">
         <KSlider.Fill class="range-fill" />
-        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.minimum')}>
-          <KSlider.Input />
-        </KSlider.Thumb>
-        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.maximum')}>
-          <KSlider.Input />
-        </KSlider.Thumb>
+        {/* no `KSlider.Input`: the range is no form field, and a native input inside the thumb (role slider) is an
+            interactive control nested in another (axe nested-interactive); the thumb itself takes the keys */}
+        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.minimum')} />
+        <KSlider.Thumb class="range-thumb" aria-label={t('components.ui.maximum')} />
       </KSlider.Track>
     </KSlider>
   );

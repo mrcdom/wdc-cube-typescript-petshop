@@ -47,9 +47,25 @@ memory) and its own Orama index, built in the background: tests never share stat
   total.
 - **`GET /api/_demo/state`** (`demo-state.spec.ts`): the search side is Orama, `ready` after the background build,
   with every product, owner and pet indexed.
-- **Accessibility** (`accessibility.spec.ts`): axe with the WCAG 2.1 A and AA rules on the sign-in, the dashboard, the
-  product list with the suggestions open, a product's record, the owners and an owner's record, the pets and a pet's
-  record, the reports (and their Best sellers tab), once nothing on the page is `aria-busy`. No rule is excluded.
+- **Accessibility** (`accessibility*.spec.ts`, `test/support/axe.ts`): axe with the WCAG 2.1 A and AA rules on every
+  screen, in both themes (the light one, the default, and the dark one, stored as the settings store it before the page
+  loads), once nothing on the page is `aria-busy` and no animation runs. Each screen is checked in the states a person
+  meets it in:
+  - `accessibility.spec.ts`: the sign-in, the dashboard, the product list with the suggestions open, a product's
+    record, the owners and an owner's record, the pets and a pet's record, the reports (and their Best sellers tab);
+  - `accessibility-store.spec.ts`: the cash register (to open, opened, a withdrawal, each closing step), the point of
+    sale (a cart, its payment, the discard's question), the sales (the list, a sale, its receipt), the stock (the
+    levels, a row's menu, a movement, a count with its category list open);
+  - `accessibility-schedule.spec.ts`: a working day (the cards, a card's status menu, the reminders), the week, an
+    appointment's record, each step of a new appointment (the owners suggested, a pet, a service, the times, the
+    review);
+  - `accessibility-catalog.spec.ts`: the suppliers (the list, a record, a purchase order with the products suggested
+    and an item), the services (the table, a new one with its category list open), the campaigns (the list, one sent,
+    each tab of a new one's editor), the breeds;
+  - `accessibility-settings.spec.ts`: each settings section (the store, the hours, the users and a user, the
+    appearance, the demo API and its restore's confirmation), the unit picker open and each page of the tour.
+
+  No rule is excluded.
 
 ## How they are written
 

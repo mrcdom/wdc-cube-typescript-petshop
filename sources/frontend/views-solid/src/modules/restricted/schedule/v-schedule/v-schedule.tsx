@@ -107,7 +107,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
 
         <div class="schedule-main">
           <Show when={s.view === 'day' && s.lodging.length}>
-            <div class="lodging" aria-label={t('schedule.lodging.aria')}>
+            <div class="lodging" role="group" aria-label={t('schedule.lodging.aria')}>
               <span class="lodging-title">{t('schedule.lodging.title')}</span>
               <For each={s.lodging}>
                 {(card) => (
@@ -133,6 +133,7 @@ export function ScheduleView(props: ViewProps<ScheduleScope>): Element {
             <div
               ref={autoScroll}
               class={['schedule', s.view === 'week' && 'agenda-week', s.loading && 'agenda-loading']}
+              aria-busy={s.loading ? 'true' : 'false'}
               style={{ '--cols': String(Math.max(1, s.columns.length)) }}
             >
               <div class="agenda-head">

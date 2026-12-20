@@ -79,7 +79,6 @@ export const it = {
     confirm: 'Conferma',
   },
   card: {
-    open: 'Apri l’appuntamento di {pet}, {time}',
     status: 'Stato di {pet}',
   },
   new: {

@@ -76,7 +76,6 @@ export const pt = {
     confirm: 'Confirmar',
   },
   card: {
-    open: 'Abrir o atendimento de {pet}, {time}',
     status: 'Situação de {pet}',
   },
   new: {

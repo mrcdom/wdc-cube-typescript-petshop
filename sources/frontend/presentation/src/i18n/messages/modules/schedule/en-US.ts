@@ -79,7 +79,6 @@ export const en = {
     confirm: 'Confirm',
   },
   card: {
-    open: 'Open {pet}’s appointment, {time}',
     status: 'Status of {pet}',
   },
   new: {

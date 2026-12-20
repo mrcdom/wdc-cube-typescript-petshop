@@ -165,7 +165,7 @@ pnpm test:e2e   # after the build: Playwright (Chromium) and axe over both self-
 
 The end-to-end tests (`sources/frontend/e2e`) open what `pnpm build` made — the served build with its service worker,
 and the disk build from `file://` — and sign in, search, filter, sort, write and read back, and run axe's WCAG 2.1 A/AA
-rules on each main screen. Chromium is installed once with
+rules on every screen, in the light and the dark theme. Chromium is installed once with
 `pnpm --filter petshop-frontend-e2e exec playwright install --only-shell chromium`. See [docs/e2e.md](docs/e2e.md).
 
 The API suite (`sources/backend/test`) runs the same battery (`test/common`) over each backend: the core router over

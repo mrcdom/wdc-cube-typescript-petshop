@@ -40,7 +40,9 @@ export function Card(props: { card: VisitCardScope; dayStart: number }): Element
       }}
       title={`${v.timeLabel} · ${v.petName} (${v.customerName})\n${v.servicesLabel} · ${v.professionalName}\n${v.statusLabel} · ${v.priceLabel}${v.notes ? `\n${v.notes}` : ''}`}
     >
-      <button type="button" class="visit-open" onClick={() => void v.onOpen()} aria-label={t('schedule.card.open', { pet: v.petName, time: v.timeLabel })}>
+      {/* named by what it shows (the time, the pet, the services, the status): a name of its own would leave the visible
+          text out of it (WCAG 2.5.3) */}
+      <button type="button" class="visit-open" onClick={() => void v.onOpen()}>
         <span class="visit-time">{v.startLabel}</span>
         <strong class="visit-pet">{v.petName}</strong>
         <span class="visit-services">{v.servicesLabel}</span>
