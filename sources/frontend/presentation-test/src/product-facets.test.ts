@@ -2,7 +2,7 @@
  * The product list's panel (search phase 2): the facets loaded beside the page (the newest winning, a failure leaving
  * the grid), each category counted with its descendants, the tags, the stock choice and the price buckets with their
  * counts; the search box's suggestions (asked a moment after the last key, the newest winning, applied with a click or
- * Enter, closed with Escape). Over test doubles, and over the in-process API: each count is what the list gives when
+ * Enter as the exact name or SKU, closed with Escape). Over test doubles, and over the in-process API: each count is what the list gives when
  * the choice is added.
  */
 import {
@@ -256,20 +256,88 @@ describe('the search box suggests', () => {
     h.release();
   });
 
-  it('a click (or Enter on the highlighted) applies the suggestion: the search, the address, the list closed', async () => {
+  it('a click (or Enter on the highlighted) applies the suggestion: the exact SKU, its chip, the address, the list closed', async () => {
     const api = mockProducts();
+    const facets = mockAction(ProductFacetsGet, () => ({ facets: FACETS }));
     mockAction(ProductSuggest, () => ({ suggestions: SUGGESTIONS }));
     const h = await start('/store/products/list?prf=3');
     await type(h, 'pc-0001');
     const box = boxOf(h);
     await box.onPick('sku:PC-00012');
     await h.settle();
-    expect(h.history.token).toBe('/store/products/list?pra=PC-00012');
+    expect(h.history.token).toBe('/store/products/list?prk=PC-00012');
     expect(box.text).toBe('PC-00012');
     expect(box.search).toBe('PC-00012');
     expect(box.suggestions).toEqual([]);
-    expect(api.list).toHaveBeenLastCalledWith(queried({ q: 'PC-00012', page: 0 }));
-    expect(listOf(h).activeFilters.map((f) => f.id)).toEqual(['search']);
+    expect(api.list).toHaveBeenLastCalledWith(queried({ sku: 'PC-00012', q: undefined, name: undefined, page: 0 }));
+    expect(facets).toHaveBeenLastCalledWith(queried({ sku: 'PC-00012', q: undefined, name: undefined }));
+    expect(listOf(h).activeFilters).toEqual([{ id: 'sku', label: 'SKU: PC-00012' }]);
+    h.release();
+  });
+
+  it('a name chosen: the exact name in place of the words search, its chip; removed, the list and the box let go', async () => {
+    const api = mockProducts();
+    const facets = mockAction(ProductFacetsGet, () => ({ facets: FACETS }));
+    mockAction(ProductSuggest, () => ({ suggestions: SUGGESTIONS }));
+    const h = await start('/store/products/list?pra=racao&prc=caes');
+    await type(h, 'ração f');
+    const box = boxOf(h);
+    await box.onPick('name:Ração Filhotes 10 kg');
+    await h.settle();
+    expect(h.history.token).toBe('/store/products/list?prj=Ra%C3%A7%C3%A3o+Filhotes+10+kg&prc=caes');
+    expect(api.list).toHaveBeenLastCalledWith(queried({ name: 'Ração Filhotes 10 kg', q: undefined, sku: undefined, tags: 'caes', page: 0 }));
+    expect(facets).toHaveBeenLastCalledWith(queried({ name: 'Ração Filhotes 10 kg', q: undefined, tags: 'caes' }));
+    const list = listOf(h);
+    expect(list.activeFilters).toEqual([
+      { id: 'name', label: 'Nome: Ração Filhotes 10 kg' },
+      { id: 'tag:caes', label: '#Cães' },
+    ]);
+    expect(box.text).toBe('Ração Filhotes 10 kg');
+    // the chip removed: the name off, the tag kept, the box empty
+    await list.onRemoveFilter('name');
+    await h.settle();
+    expect(h.history.token).toBe('/store/products/list?prc=caes');
+    expect(api.list).toHaveBeenLastCalledWith(queried({ name: undefined, q: undefined, tags: 'caes' }));
+    expect(list.activeFilters.map((f) => f.id)).toEqual(['tag:caes']);
+    expect(box.text).toBe('');
+    h.release();
+  });
+
+  it('Enter after a suggestion chosen is the words search again; clearing the filters drops the exact one', async () => {
+    const api = mockProducts();
+    mockAction(ProductSuggest, () => ({ suggestions: SUGGESTIONS }));
+    const h = await start('/store/products/list?prk=PC-00012');
+    const box = boxOf(h);
+    expect(box.text).toBe('PC-00012');
+    expect(listOf(h).activeFilters.map((f) => f.id)).toEqual(['sku']);
+    await box.onSearch();
+    await h.settle();
+    expect(h.history.token).toBe('/store/products/list?pra=PC-00012');
+    expect(api.list).toHaveBeenLastCalledWith(queried({ q: 'PC-00012', sku: undefined }));
+    await box.onPick('name:Ração Filhotes 10 kg');
+    await h.settle();
+    // nothing typed since: no suggestion in hand, nothing applied
+    expect(h.history.token).toBe('/store/products/list?pra=PC-00012');
+    await type(h, 'raç');
+    await box.onPick('name:Ração Filhotes 10 kg');
+    await h.settle();
+    expect(h.history.token).toBe('/store/products/list?prj=Ra%C3%A7%C3%A3o+Filhotes+10+kg');
+    await listOf(h).onClearFilters();
+    await h.settle();
+    expect(h.history.token).toBe('/store/products/list');
+    expect(box.text).toBe('');
+    h.release();
+  });
+
+  it('a pasted address with the exact name or SKU: the chips, the queries, the suggestions asked without them', async () => {
+    const api = mockProducts();
+    const suggest = mockAction(ProductSuggest, () => ({ suggestions: SUGGESTIONS }));
+    const h = await start('/store/products/list?prj=Ra%C3%A7%C3%A3o+Filhotes+10+kg&prb=2');
+    expect(api.list).toHaveBeenLastCalledWith(queried({ name: 'Ração Filhotes 10 kg', category: 2 }));
+    expect(listOf(h).activeFilters.map((f) => f.id)).toEqual(['name', 'category']);
+    expect(boxOf(h).text).toBe('Ração Filhotes 10 kg');
+    await type(h, 'pc-0');
+    expect(suggest).toHaveBeenLastCalledWith(queried({ q: 'pc-0', category: 2, name: undefined, sku: undefined }));
     h.release();
   });
 
@@ -352,10 +420,24 @@ describe('over the in-process API: each count is what the list gives when the ch
     expect(box.suggestions.length).toBeGreaterThan(0);
     expect(box.suggestions.length).toBeLessThanOrEqual(8);
     expect(box.suggestions.every((s) => s.value.toLowerCase().startsWith('raç'))).toBe(true);
-    const first = box.suggestions[0]!;
-    await box.onPick(first.id);
-    await drain(h);
-    expect(listOf(h).rows.some((row) => row.name === first.value)).toBe(true);
+    for (const chosen of box.suggestions.map((s) => ({ ...s }))) {
+      await box.onPick(chosen.id);
+      await drain(h);
+      const list = listOf(h);
+      // the list holds exactly the suggestion's products, and its count
+      expect(list.total, chosen.id).toBe(chosen.count);
+      expect(list.facets?.total, chosen.id).toBe(chosen.count);
+      expect(
+        list.rows.every((row) => (chosen.kind === 'name' ? row.name : row.sku) === chosen.value),
+        chosen.id,
+      ).toBe(true);
+      expect(list.activeFilters.map((f) => f.id)).toEqual([chosen.kind]);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      box.onSyncText('raç');
+      vi.advanceTimersByTime(SUGGEST_DELAY_MS);
+      vi.useRealTimers();
+      await drain(h);
+    }
     h.release();
   });
 });

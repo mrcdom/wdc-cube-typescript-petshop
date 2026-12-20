@@ -18,8 +18,12 @@ import { ProductListKeys } from './list/product-list.key';
 
 /** What the concept holds (and publishes). */
 export interface ProductsWhere {
-  /** Search. */
+  /** Search: every word in the name, SKU, EAN or category (Enter in the box). */
   search: string | undefined;
+  /** Exact name, as it reads in the language (a name suggestion chosen). */
+  name: string | undefined;
+  /** Exact SKU (a SKU suggestion chosen). */
+  sku: string | undefined;
   /** Category (and its descendants). */
   category: number | undefined;
   /** Tags (all of them). */
@@ -39,6 +43,8 @@ export interface ProductsWhere {
 /** The starting state (no filters). */
 export const NO_FILTERS: ProductsWhere = {
   search: undefined,
+  name: undefined,
+  sku: undefined,
   category: undefined,
   tags: [],
   price: undefined,
@@ -71,6 +77,8 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
     keys.concept = this;
     this.at({
       search: keys.search,
+      name: keys.name,
+      sku: keys.sku,
       category: keys.category,
       tags: keys.tags,
       price: keys.price,
@@ -91,6 +99,8 @@ export class ProductsPresenter extends CubePresenter<RootPresenter, ProductsScop
     const keys = new ProductsKeys(this.app, intent);
     const at = this.at();
     keys.search = at.search;
+    keys.name = at.name;
+    keys.sku = at.sku;
     keys.category = at.category;
     keys.tags = at.tags;
     keys.price = at.price;

@@ -21,7 +21,7 @@
 }
 .tag-on {
   background: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
 }
 .tag-on:hover {
   background: var(--brand-800);
@@ -102,7 +102,7 @@
 .price-bucket-on:hover:not(:disabled) {
   border-color: var(--brand-700);
   background: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
 }
 .price-bucket:disabled {
   opacity: 0.5;

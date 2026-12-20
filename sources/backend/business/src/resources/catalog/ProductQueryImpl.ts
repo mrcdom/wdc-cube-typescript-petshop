@@ -3,9 +3,9 @@
  *
  * `GET /products` on the server: the filters, the order and the page go to the repository (`ProductCriteria`: the
  * category and its descendants, the tags, the price range, the stock status of the unit or of every unit, active,
- * supplier, the search words; `ProductOrderBy` terms, default by name): the page's rows (with the stock sums and the
- * supplier's name) and the total in one read (`fetchAndCount`), plus the category tree for the paths. A page past the
- * last becomes the last: read again, only in that case.
+ * supplier, the search words, the exact name or SKU; `ProductOrderBy` terms, default by name): the page's rows (with
+ * the stock sums and the supplier's name) and the total in one read (`fetchAndCount`), plus the category tree for the
+ * paths. A page past the last becomes the last: read again, only in that case.
  */
 import { PAGE_SIZES, ProductQuery } from 'petshop-shared-api';
 import { productOrderBy } from 'petshop-backend-domain';

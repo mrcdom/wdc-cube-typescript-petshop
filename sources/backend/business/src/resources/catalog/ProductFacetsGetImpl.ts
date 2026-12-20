@@ -48,6 +48,8 @@ export class ProductFacetsGetImpl extends ApiImpl<ProductFacetsGet> {
       active:   action.active,
       supplier: action.supplier,
       search:   action.search,
+      name:     action.name,
+      sku:      action.sku,
     };
     const criteria = productListCriteria(filters, tree);
     const every = { limit: DistinctValuesRule.MAX_LIMIT, blank: false };

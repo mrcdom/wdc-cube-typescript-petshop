@@ -2,7 +2,7 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Scope of `/store/products/list`: filters (category tree, tags, price range, stock,
- * search) and the server's product grid, in controlled mode (the query belongs to the presenter); the panel's counts
+ * search, the exact name or SKU of a suggestion chosen) and the server's product grid, in controlled mode (the query belongs to the presenter); the panel's counts
  * (the facets: each choice's products under the other filters) and the search box's suggestions.
  */
 import { t } from '../../../../../i18n/i18n';
@@ -46,7 +46,7 @@ export interface TagOption {
 
 /** A filter in use (the "chip" removed with a click). */
 export interface ActiveFilter {
-  /** `search`, `category`, `price`, `stock` or `tag:<code>`. */
+  /** `search`, `name`, `sku`, `category`, `price`, `stock` or `tag:<code>`. */
   id: string;
   label: string;
 }
@@ -69,6 +69,10 @@ export class ProductListScope extends Scope {
   @observe() searchBox?: ProductSearchBoxScope;
   /** Applied search (from the address). */
   @observe() search?: string;
+  /** Exact name chosen among the suggestions (from the address). */
+  @observe() name?: string;
+  /** Exact SKU chosen among the suggestions (from the address). */
+  @observe() sku?: string;
   /** Chosen category (from the address). */
   @observe() category?: number;
   /** The categories, for the tree. */
@@ -131,6 +135,8 @@ export class ProductListScope extends Scope {
   get activeFilters(): ActiveFilter[] {
     const list: ActiveFilter[] = [];
     if (this.search) list.push({ id: 'search', label: `“${this.search}”` });
+    if (this.name) list.push({ id: 'name', label: t('products.list.nameFilter', { value: this.name }) });
+    if (this.sku) list.push({ id: 'sku', label: t('products.list.skuFilter', { value: this.sku }) });
     if (this.category !== undefined)
       list.push({ id: 'category', label: this.categoryLabel || t('products.list.categoryFilter', { id: String(this.category) }) });
     for (const tag of this.selectedTags) {

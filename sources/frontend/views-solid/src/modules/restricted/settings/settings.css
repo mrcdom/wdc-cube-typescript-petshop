@@ -28,7 +28,7 @@
 .settings-nav-on,
 .settings-nav-on:hover {
   background: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
   font-weight: 650;
 }
 .settings-head p {

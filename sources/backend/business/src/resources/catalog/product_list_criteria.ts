@@ -3,8 +3,9 @@
  *
  * The product list's filters as the repository's criteria, shared by the list (`ProductQuery`), its facets
  * (`ProductFacetsGet`) and the search box's suggestions (`ProductSuggest`): the category and its descendants, every
- * tag, the price range, the stock status of the unit or of every unit (`alert`: low or zero), active, supplier and the
- * search words. An absent filter adds nothing.
+ * tag, the price range, the stock status of the unit or of every unit (`alert`: low or zero), active, supplier, the
+ * search words and the exact name (as it reads in the request's language) or SKU — a suggestion chosen, compared as
+ * stored (accents and case kept), so the list holds the suggestion's count. An absent filter adds nothing.
  */
 import type { MoneyRange, StockFilter } from 'petshop-shared-api';
 import { ProductCriteria } from 'petshop-backend-domain';
@@ -23,6 +24,10 @@ export interface ProductListFilters {
   active?: boolean | undefined;
   supplier?: number | undefined;
   search?: string | undefined;
+  /** The exact name, in the request's language. */
+  name?: string | undefined;
+  /** The exact SKU. */
+  sku?: string | undefined;
 }
 
 /** The criteria of the filters (the category tree gives the descendants). */
@@ -38,5 +43,7 @@ export function productListCriteria(filters: ProductListFilters, tree: CategoryT
     .active().eq(filters.active)
     .supplierId().eq(filters.supplier)
     .search().words(filters.search)
+    .name().eq(filters.name)
+    .sku().eq(filters.sku)
     .stockOf(filters.unit);
 }

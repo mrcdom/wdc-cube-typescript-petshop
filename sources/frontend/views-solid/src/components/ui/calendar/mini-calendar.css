@@ -63,5 +63,5 @@
 .calendar-day[data-selected],
 .calendar-day[data-selected]:hover {
   background: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
 }

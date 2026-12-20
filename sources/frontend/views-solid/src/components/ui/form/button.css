@@ -29,7 +29,7 @@
 }
 .btn-primary {
   background: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--brand-800);
@@ -44,7 +44,7 @@
 }
 .btn-danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-fill);
 }
 .btn-danger:hover:not(:disabled) {
   filter: brightness(0.92);

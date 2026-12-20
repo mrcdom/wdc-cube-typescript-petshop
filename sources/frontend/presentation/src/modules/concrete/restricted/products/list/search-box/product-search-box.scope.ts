@@ -14,10 +14,12 @@ export interface SuggestionOption {
   /** Unique in the list: `name:<value>` or `sku:<value>`. */
   id: string;
   kind: ProductSuggestion['kind'];
-  /** What the search becomes when chosen. */
+  /** The exact value the list is filtered by when chosen (the name or the SKU, by `kind`). */
   value: string;
   /** "Nome", "SKU". */
   kindLabel: string;
+  /** The products it lists when chosen. */
+  count: number;
   /** "3 produtos". */
   countLabel: string;
 }
@@ -29,6 +31,7 @@ export function suggestionOptions(suggestions: readonly ProductSuggestion[]): Su
     kind: s.kind,
     value: s.value,
     kindLabel: s.kind === 'sku' ? t('products.list.suggestionSku') : t('products.list.suggestionName'),
+    count: s.count,
     countLabel: t('products.count', { count: s.count, qty: formatQuantity(s.count) }),
   }));
 }
@@ -38,7 +41,7 @@ export function suggestionOptions(suggestions: readonly ProductSuggestion[]): Su
 export class ProductSearchBoxScope extends Scope {
   /** Text typed (mirror of the typing). */
   @observe() text = '';
-  /** Applied search (from the address). */
+  /** Applied search (from the address): the words, or the exact name or SKU chosen. */
   @observe() search?: string;
   /** The suggestions for the text typed (empty: the popover closed). */
   @observe() suggestions: SuggestionOption[] = [];
@@ -47,7 +50,7 @@ export class ProductSearchBoxScope extends Scope {
   onSyncText = Scope.SYNC_ACTION_STRING;
   /** Applies the typed search (Enter, the button). */
   onSearch = Scope.ASYNC_ACTION;
-  /** Applies a suggestion (`SuggestionOption.id`): the search becomes its value. */
+  /** Applies a suggestion (`SuggestionOption.id`): the list by its exact name or SKU. */
   onPick = Scope.ASYNC_ACTION_STRING;
   /** Closes the suggestions (Escape, leaving the box) until the next key. */
   onDismiss = Scope.SYNC_ACTION;

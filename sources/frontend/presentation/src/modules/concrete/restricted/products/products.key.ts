@@ -47,6 +47,10 @@ const P = {
   size: `${PREFIX}g`,
   /** Order. */
   sort: `${PREFIX}h`,
+  /** Exact name (a suggestion chosen). */
+  name: `${PREFIX}j`,
+  /** Exact SKU (a suggestion chosen). */
+  sku: `${PREFIX}k`,
 } as const;
 
 /** Attributes: do not go to the address. */
@@ -54,6 +58,9 @@ const A = {
   /** The concept, owner of the parameters: the inner screens find it through here. */
   concept: `${PREFIX}i`,
 } as const;
+
+/** The longest exact name or SKU the address keeps (a product's name holds 120 characters). */
+export const EXACT_MAX = 120;
 
 /** Keys of `/store/products`. */
 export class ProductsKeys extends RestrictedKeys {
@@ -69,6 +76,24 @@ export class ProductsKeys extends RestrictedKeys {
 
   set search(value: string | undefined) {
     this._intent.setParameter(P.search, value);
+  }
+
+  /** Exact name (a suggestion chosen): trimmed, up to {@link EXACT_MAX} characters (a product's name holds 120). */
+  get name(): string | undefined {
+    return readText(this._intent.getParameterAsString(P.name), EXACT_MAX);
+  }
+
+  set name(value: string | undefined) {
+    this._intent.setParameter(P.name, value);
+  }
+
+  /** Exact SKU (a suggestion chosen): trimmed, up to {@link EXACT_MAX} characters. */
+  get sku(): string | undefined {
+    return readText(this._intent.getParameterAsString(P.sku), EXACT_MAX);
+  }
+
+  set sku(value: string | undefined) {
+    this._intent.setParameter(P.sku, value);
   }
 
   /** Category: positive id, or `undefined`. */

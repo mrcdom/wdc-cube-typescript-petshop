@@ -17,6 +17,8 @@ export const en = {
     lookupsFailed: 'Could not load the categories and tags.',
     categoryFilter: 'Category {id}',
     stockFilter: 'Stock: {label}',
+    nameFilter: 'Name: {value}',
+    skuFilter: 'SKU: {value}',
     all: 'All',
     categories: 'Categories',
     allCategories: 'All categories',

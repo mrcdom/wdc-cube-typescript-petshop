@@ -3,7 +3,7 @@
  *
  * `GET /products/suggest` on the server: the names (in the request's language) and the SKUs that have the text,
  * accents and case aside (the list repository's `distinctValues` by a text: the exact one, then those that start with
- * it, then those that have it elsewhere), over the active products the list's other filters select. The two lists
+ * it, then those that have it elsewhere), over the products the list's other filters select (`active` too). The two lists
  * merge by that rank — the names before the SKUs of the same rank — cut to `PRODUCT_SUGGESTIONS_MAX`.
  */
 import { PRODUCT_SUGGESTIONS_MAX, ProductSuggest, type ProductSuggestion, type ProductSuggestionKind } from 'petshop-shared-api';
@@ -33,7 +33,7 @@ export class ProductSuggestImpl extends ApiImpl<ProductSuggest> {
       tags:     action.tags,
       price:    action.price,
       stock:    action.stock,
-      active:   true,
+      active:   action.active,
       supplier: action.supplier,
     }, tree);
     const options = { limit: PRODUCT_SUGGESTIONS_MAX, text };

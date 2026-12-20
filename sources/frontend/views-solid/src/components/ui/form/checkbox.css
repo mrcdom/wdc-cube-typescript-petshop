@@ -15,7 +15,7 @@
   border: 1.5px solid var(--ink-mute);
   border-radius: 4px;
   background: var(--surface);
-  color: #fff;
+  color: var(--on-fill);
 }
 .checkbox-control[data-checked] {
   border-color: var(--brand-700);

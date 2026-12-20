@@ -2,7 +2,8 @@
  * `GET /products`: the filters, the order and the page made by the repositories give the list the service used to
  * compute over every row (the oracle here: the full list read by key, then filtered, sorted with the Portuguese
  * collation, ties by id, and paged), on every backend: each filter alone and combined, every order field both ways,
- * the search in each language, the stock of a unit or of every unit, pages past the end.
+ * the search in each language, the exact name (as each language reads it) and SKU, the stock of a unit or of every unit,
+ * pages past the end.
  */
 import { describe, expect, it } from 'vitest';
 import type { Page, ProductRow } from 'petshop-shared-api';
@@ -152,6 +153,39 @@ describe('GET /products: filters, order and page in the repository', () => {
       expect({ items: body.items.map((r) => r.id), total: body.total, page: body.page }, `${lang} ${q}`).toEqual(
         expected(all, keep, [['name', false]], 0, 100),
       );
+    }
+  });
+
+  it('the exact name as each language reads it, and the exact SKU, alone and with the other filters', async () => {
+    const client = await signedIn();
+    for (const lang of ['pt-BR', 'en-US', 'it-IT']) {
+      const all = await everyRow(client, lang);
+      const counts = new Map<string, number>();
+      for (const r of all) counts.set(r.name, (counts.get(r.name) ?? 0) + 1);
+      // a name several products share, one only one has, and a name of another language
+      const shared = [...counts].find(([, n]) => n > 1)?.[0] ?? all[0]!.name;
+      const single = [...counts].find(([, n]) => n === 1)?.[0] ?? all[1]!.name;
+      const other = (await everyRow(client, lang === 'en-US' ? 'pt-BR' : 'en-US')).find((r) => !counts.has(r.name))?.name ?? 'none';
+      const sku = all[7]!.sku;
+      const enc = encodeURIComponent;
+      const byName: [keyof ProductRow, boolean][] = [['name', false]];
+      const cases: [string, (r: ProductRow) => boolean][] = [
+        [`name=${enc(shared)}`, (r) => r.name === shared],
+        [`name=${enc(single)}`, (r) => r.name === single],
+        [`name=${enc(other)}`, (r) => r.name === other],
+        [`name=${enc(shared)}&active=1`, (r) => r.name === shared && r.active],
+        [`name=${enc(shared)}&tags=caes`, (r) => r.name === shared && r.tags.includes('caes')],
+        [`sku=${enc(sku)}`, (r) => r.sku === sku],
+        [`sku=${enc(sku)}&q=zzzz-nothing`, () => false],
+        [`sku=${enc(sku)}&name=${enc(all[7]!.name)}`, (r) => r.sku === sku],
+        [`sku=${enc(sku)}&name=${enc(all.find((r) => r.name !== all[7]!.name)!.name)}`, () => false],
+      ];
+      for (const [query, keep] of cases) {
+        const response = await client.call('GET', `/products?${query}&size=100`, undefined, { headers: { 'Accept-Language': lang } });
+        const body = (await response.json()) as Page<ProductRow>;
+        expect({ items: body.items.map((r) => r.id), total: body.total, page: body.page }, `${lang} ${query}`).toEqual(expected(all, keep, byName, 0, 100));
+      }
+      expect(counts.get(shared)).toBeGreaterThan(0);
     }
   });
 });

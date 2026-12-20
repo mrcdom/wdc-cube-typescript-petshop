@@ -35,6 +35,8 @@
   --danger-bg: #fdebec;
   --info: #1d5fbf;
   --info-bg: #e7effb;
+  /* text and marks over a filled colour (the brand's, the danger's): at least 4.5:1 on each (WCAG 1.4.3) */
+  --on-fill: #ffffff;
 
   /* service types */
   --svc-bath: #3b82c4;
@@ -80,10 +82,17 @@
   --surface: #172321;
   --surface-2: #101917;
   --surface-3: #1e2c2a;
+  /* the semantic colours as text, light enough for 4.5:1 on every dark surface and on their own tints (WCAG 1.4.3) */
+  --ok: #4cc38a;
   --ok-bg: #12301f;
+  --warn: #f0a34a;
   --warn-bg: #352512;
+  --danger: #f2777b;
   --danger-bg: #3a1618;
+  --info: #7fb0f5;
   --info-bg: #142640;
+  /* the brand's fills are light in the dark theme: the text over them is dark (6:1 on --brand-700) */
+  --on-fill: #0b1a18;
   color-scheme: dark;
 }
 

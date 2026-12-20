@@ -38,6 +38,10 @@ export class ProductFacetsGet extends RestAction<ProductFacetsGet.Outcome, Produ
   @query('supplier', id)                 supplier?: number;
   /** Search (accent- and case-insensitive) in the name, SKU, EAN and category. */
   @query('q', text)                      search?: string;
+  /** Only the products of exactly this name, as it reads in the request's language (a suggestion chosen). */
+  @query('name', text)                   name?: string;
+  /** Only the product of exactly this SKU (a suggestion chosen). */
+  @query('sku', text)                    sku?: string;
 }
 
 export namespace ProductFacetsGet {

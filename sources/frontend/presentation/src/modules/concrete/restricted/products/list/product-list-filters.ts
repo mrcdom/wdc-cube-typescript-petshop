@@ -39,9 +39,11 @@ export function bucketPick(index: number, current: NumberRange | undefined): { r
   return { range: current?.min === range.min && current?.max === range.max ? undefined : range };
 }
 
-/** The change that removes a chip of the active filters (`search`, `category`, `price`, `stock`, `tag:<tag>`). */
+/** The change that removes a chip of the active filters (`search`, `name`, `sku`, `category`, `price`, `stock`, `tag:<tag>`). */
 export function filterRemoved(id: string, where: ProductsWhere): WhereChange | undefined {
   if (id === 'search') return { search: undefined };
+  if (id === 'name') return { name: undefined };
+  if (id === 'sku') return { sku: undefined };
   if (id === 'category') return { category: undefined };
   if (id === 'price') return { price: undefined };
   if (id === 'stock') return { stock: undefined };
@@ -49,9 +51,24 @@ export function filterRemoved(id: string, where: ProductsWhere): WhereChange | u
   return undefined;
 }
 
+/**
+ * What the search box applies: the words typed (Enter), or a suggestion's exact name or SKU — one of them, the others
+ * off (the box shows one search).
+ */
+export interface BoxSearch {
+  search: string | undefined;
+  name: string | undefined;
+  sku: string | undefined;
+}
+
+/** The box's search shown in the box: the words, or the exact name or SKU chosen. */
+export function boxTextOf(where: Pick<ProductsWhere, 'search' | 'name' | 'sku'>): string | undefined {
+  return where.search ?? where.name ?? where.sku;
+}
+
 /** Every filter off. */
 export function filtersCleared(): WhereChange {
-  return { search: undefined, category: undefined, tags: [], price: undefined, stock: undefined };
+  return { search: undefined, name: undefined, sku: undefined, category: undefined, tags: [], price: undefined, stock: undefined };
 }
 
 /**
@@ -71,6 +88,8 @@ export function facetFiltersOf(where: ProductsWhere, unitId: number | undefined)
   // prettier-ignore
   return {
     search:   where.search,
+    name:     where.name,
+    sku:      where.sku,
     category: where.category,
     tags:     where.tags,
     price:    where.price,
@@ -91,8 +110,8 @@ export function listSignature(where: ProductsWhere, unitId: number | undefined):
 
 /** What the facets depend on: the filters and the unit (not the page, the size or the order). */
 export function facetsSignature(where: ProductsWhere, unitId: number | undefined): string {
-  const { search, category, tags, price, stock } = where;
-  return JSON.stringify([search, category, tags, price, stock, unitId]);
+  const { search, name, sku, category, tags, price, stock } = where;
+  return JSON.stringify([search, name, sku, category, tags, price, stock, unitId]);
 }
 
 /** The cloud with the chosen tags marked; `undefined`: already so (a new list only if it changed). */

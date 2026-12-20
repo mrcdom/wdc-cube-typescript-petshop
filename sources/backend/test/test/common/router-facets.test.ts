@@ -2,7 +2,7 @@
  * `GET /products/facets` and `GET /products/suggest`: the counts of the list's panel and the search box's suggestions,
  * read from the list's repository (SQL, or the index), against the same computed here over every row of the list (the
  * oracle): each facet without its own filter, the stock of a unit or of every unit, the search and the suggestions in
- * each language.
+ * each language; a suggestion chosen (the exact name or SKU) gives the list and the facets its count.
  */
 import { describe, expect, it } from 'vitest';
 import { PRICE_BUCKETS, STOCK_FILTERS, type Page, type ProductFacets, type ProductRow, type ProductSuggestion } from 'petshop-shared-api';
@@ -21,6 +21,10 @@ interface Filters {
   active?: boolean;
   supplier?: number;
   q?: string;
+  /** The exact name, as it reads in the language. */
+  name?: string;
+  /** The exact SKU. */
+  sku?: string;
 }
 
 type Facet = 'category' | 'tags' | 'price' | 'stock';
@@ -49,6 +53,8 @@ function queryOf(f: Filters): string {
   if (f.active !== undefined) params.set('active', f.active ? '1' : '0');
   if (f.supplier !== undefined) params.set('supplier', String(f.supplier));
   if (f.q) params.set('q', f.q);
+  if (f.name) params.set('name', f.name);
+  if (f.sku) params.set('sku', f.sku);
   return params.toString();
 }
 
@@ -65,6 +71,8 @@ function keeper(f: Filters, descendants: (id: number) => Set<number>, except?: F
     (except === 'stock' || f.stock === undefined || (f.stock === 'alert' ? r.stockStatus !== 'ok' : r.stockStatus === f.stock)) &&
     (f.active === undefined || r.active === f.active) &&
     (f.supplier === undefined || r.supplierId === f.supplier) &&
+    (f.name === undefined || r.name === f.name) &&
+    (f.sku === undefined || r.sku === f.sku) &&
     words.every((w) => normalize(`${r.name} ${r.sku} ${r.ean} ${r.categoryName}`).includes(w));
 }
 
@@ -119,7 +127,7 @@ function domainOf(rows: readonly ProductRow[], value: (r: ProductRow) => string,
 /** The suggestions computed over every row: names, then SKUs, merged by "starts with" / "has it", cut to 8. */
 function expectedSuggestions(rows: readonly ProductRow[], f: Filters, q: string, descendants: (id: number) => Set<number>): ProductSuggestion[] {
   const asked = Words.fold(q.trim());
-  const keep = keeper({ ...f, q: undefined, active: true }, descendants);
+  const keep = keeper({ ...f, q: undefined }, descendants);
   const pool = rows.filter(keep);
   const all = [
     ...domainOf(pool, (r) => r.name, asked).map((e) => ({ kind: 'name' as const, value: e.v, count: e.n })),
@@ -207,6 +215,8 @@ describe('GET /products/suggest: names and SKUs that have the text', () => {
       ['it-IT', 'CROCCHETTE', { stock: 'alert' }],
       ['it-IT', 'lattina', { unit: 1 }],
       ['it-IT', 'zzzz-nothing', {}],
+      ['pt-BR', 'racao', { active: true }],
+      ['en-US', 'food', { active: false }],
     ];
     for (const [lang, q, filters] of cases) {
       const all = await everyRow(client, lang, filters.unit);
@@ -217,5 +227,65 @@ describe('GET /products/suggest: names and SKUs that have the text', () => {
     }
     // no text: no suggestion
     expect(await get<ProductSuggestion[]>(client, '/products/suggest', 'pt-BR')).toEqual([]);
+  });
+});
+
+describe('a suggestion chosen: the list by its exact name or SKU', () => {
+  it('the list and the facets hold the suggestion count, in each language and under the filters', async () => {
+    const client = await signedIn();
+    const descendants = await descendantsOf(client);
+    const cases: [string, string, Filters][] = [
+      ['pt-BR', 'latido', {}],
+      ['pt-BR', 'raç', { unit: 2, stock: 'alert' }],
+      ['pt-BR', 'pc-00', {}],
+      ['en-US', 'adult', { tags: ['caes'] }],
+      ['en-US', 'salmon', {}],
+      ['it-IT', 'crocchette', { category: 1 }],
+      ['it-IT', 'lattina', { active: true }],
+    ];
+    let chosen = 0;
+    for (const [lang, q, filters] of cases) {
+      const all = await everyRow(client, lang, filters.unit);
+      const suggestions = await get<ProductSuggestion[]>(client, `/products/suggest?${queryOf({ ...filters, q })}`, lang);
+      for (const suggestion of suggestions) {
+        const exact: Filters = { ...filters, ...(suggestion.kind === 'name' ? { name: suggestion.value } : { sku: suggestion.value }) };
+        const what = `${lang} ${q} ${queryOf(exact)}`;
+        const page = await get<Page<ProductRow>>(client, `/products?${queryOf(exact)}&size=100`, lang);
+        expect(page.total, what).toBe(suggestion.count);
+        expect(
+          page.items.every((r) => (suggestion.kind === 'name' ? r.name : r.sku) === suggestion.value),
+          what,
+        ).toBe(true);
+        const facets = await get<ProductFacets>(client, `/products/facets?${queryOf(exact)}`, lang);
+        expect(facets, what).toEqual(expectedFacets(all, exact, descendants));
+        expect(facets.total, what).toBe(suggestion.count);
+        chosen++;
+      }
+    }
+    expect(chosen).toBeGreaterThan(20);
+  });
+
+  it('exact: another case or a part of the value matches nothing of it', async () => {
+    const client = await signedIn();
+    for (const lang of ['pt-BR', 'en-US', 'it-IT']) {
+      const all = await everyRow(client, lang);
+      const sample = all.filter((_, i) => i % 997 === 0);
+      for (const r of sample) {
+        for (const [field, value] of [
+          ['name', r.name.toUpperCase()],
+          ['name', r.name.slice(0, -1)],
+          ['sku', r.sku.toLowerCase()],
+          ['sku', r.sku.slice(1)],
+        ] as const) {
+          const what = `${lang} ${field}=${value}`;
+          const page = await get<Page<ProductRow>>(client, `/products?${field}=${encodeURIComponent(value)}&size=100`, lang);
+          const oracle = all.filter((row) => row[field] === value).map((row) => row.id);
+          expect(
+            page.items.map((row) => row.id).sort((a, b) => a - b),
+            what,
+          ).toEqual(oracle.sort((a, b) => a - b));
+        }
+      }
+    }
   });
 });

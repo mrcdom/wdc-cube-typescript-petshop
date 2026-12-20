@@ -12,6 +12,10 @@ import type { StockFilter } from './catalog-format';
 /** Filters, page and order of the product list. */
 export interface ProductFilters {
   search?: string | undefined;
+  /** The exact name, as it reads in the language (a suggestion chosen). */
+  name?: string | undefined;
+  /** The exact SKU (a suggestion chosen). */
+  sku?: string | undefined;
   category?: number | undefined;
   tags?: readonly string[];
   /** Price range in reais. */
@@ -39,6 +43,8 @@ function centsOf(price: NumberRange | undefined): { min: number; max: number } |
 export function productFacetsQuery(filters: Omit<ProductFilters, 'page' | 'size' | 'sort'>): ProductFacetsGet {
   return new ProductFacetsGet({
     search: filters.search,
+    name: filters.name,
+    sku: filters.sku,
     category: filters.category,
     tags: filters.tags ?? [],
     stock: filters.stock,
@@ -49,10 +55,14 @@ export function productFacetsQuery(filters: Omit<ProductFilters, 'page' | 'size'
   });
 }
 
-/** The `GET /products/suggest` action: the text typed, over the list's other filters. */
-export function productSuggestQuery(text: string, filters: Omit<ProductFilters, 'page' | 'size' | 'sort' | 'search' | 'active'>): ProductSuggest {
+/**
+ * The `GET /products/suggest` action: the text typed, over the list's other filters (not the box's own: the words, the
+ * exact name or SKU a suggestion replaces).
+ */
+export function productSuggestQuery(text: string, filters: Omit<ProductFilters, 'page' | 'size' | 'sort' | 'search' | 'name' | 'sku'>): ProductSuggest {
   return new ProductSuggest({
     search: text,
+    active: filters.active,
     category: filters.category,
     tags: filters.tags ?? [],
     stock: filters.stock,
@@ -67,6 +77,8 @@ export function productQuery(filters: ProductFilters): ProductQuery {
   const { price } = filters;
   return new ProductQuery({
     search: filters.search,
+    name: filters.name,
+    sku: filters.sku,
     category: filters.category,
     tags: filters.tags ?? [],
     stock: filters.stock,

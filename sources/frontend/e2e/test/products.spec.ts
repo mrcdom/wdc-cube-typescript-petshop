@@ -49,7 +49,7 @@ test('a tag applied: the list total and the category counts agree with its count
   await expect(side.getByRole('button', { name: t('products.list.allCategories') })).toContainText(texts.number(count));
 });
 
-test('a suggestion chosen with the keyboard becomes the search', async ({ app, page, texts }) => {
+test('a suggestion chosen with the keyboard filters by its exact value: the list holds its count', async ({ app, page, texts }) => {
   const { t } = texts;
   const box = page.getByRole('combobox', { name: t('products.list.search') });
   await box.pressSequentially('lati');
@@ -65,19 +65,23 @@ test('a suggestion chosen with the keyboard becomes the search', async ({ app, p
   await expect(second).toHaveAttribute('aria-selected', 'true');
   await expect(box).toHaveAttribute('aria-activedescendant', (await second.getAttribute('id'))!);
   // the option shows the value, then its kind and count
-  const shown = await second.innerText();
+  const shown = await second.locator('.product-search-value').innerText();
+  const kind = await second.locator('.product-search-kind').innerText();
+  const count = Number((await second.locator('.product-search-count').innerText()).replace(/\D/g, ''));
+  expect(count).toBeGreaterThan(0);
 
   await box.press('Enter');
   await expect(list).toBeHidden();
-  const value = await box.inputValue();
-  expect(value.length).toBeGreaterThan(3);
-  expect(shown.startsWith(value)).toBe(true);
-  // applied as a search (Enter on the text would do the same): its chip, and the product it named in the list — the
-  // search also matches the text's words in other fields, so the list can hold more than the name's count
-  await expect(app.main.getByRole('button', { name: t('products.list.removeFilter', { label: `“${value}”` }) })).toBeVisible();
+  await expect(box).toHaveValue(shown);
+  // applied as the exact name (or SKU): its chip, and the list holds exactly the suggestion's count, every row of it
+  const label = kind === t('products.list.suggestionSku') ? t('products.list.skuFilter', { value: shown }) : t('products.list.nameFilter', { value: shown });
+  await expect(app.main.getByRole('button', { name: t('products.list.removeFilter', { label }) })).toBeVisible();
+  await expect(app.subtitle).toContainText(texts.count('products.count', count));
+  await expect.poll(() => app.total()).toBe(count);
   const table = app.main.getByRole('table', { name: t('products.title') });
   await settled(table);
-  await expect(dataRows(table).getByRole('cell', { name: value, exact: true })).toHaveCount(1);
+  await expect(dataRows(table)).toHaveCount(Math.min(count, 25));
+  await expect(dataRows(table).getByRole('cell', { name: shown, exact: true })).toHaveCount(Math.min(count, 25));
 });
 
 test('the stock column is the unit’s, and the list sorts by it', async ({ app, page, texts }) => {

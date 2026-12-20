@@ -54,7 +54,7 @@
 .wizard-step-on .wizard-mark,
 .wizard-step-done .wizard-mark {
   background: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
 }
 .wizard-title {
   margin: 0;
@@ -139,7 +139,7 @@
 .slot-on {
   background: var(--brand-700);
   border-color: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
 }
 .summary-rows {
   display: grid;

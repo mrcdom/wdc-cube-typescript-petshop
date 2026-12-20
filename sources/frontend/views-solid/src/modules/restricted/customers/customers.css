@@ -30,7 +30,7 @@
   height: 56px;
   border-radius: 50%;
   background: var(--brand-700);
-  color: #fff;
+  color: var(--on-fill);
   font-size: 1.3em;
   font-weight: 700;
 }

@@ -17,6 +17,8 @@ export const it = {
     lookupsFailed: 'Impossibile caricare le categorie e i tag.',
     categoryFilter: 'Categoria {id}',
     stockFilter: 'Magazzino: {label}',
+    nameFilter: 'Nome: {value}',
+    skuFilter: 'SKU: {value}',
     all: 'Tutti',
     categories: 'Categorie',
     allCategories: 'Tutte le categorie',

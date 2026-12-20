@@ -74,6 +74,8 @@ describe('the constructor object', () => {
       'query:size>size',
       'query:page>page',
       'query:q>search',
+      'query:name>name',
+      'query:sku>sku',
     ]);
   });
 

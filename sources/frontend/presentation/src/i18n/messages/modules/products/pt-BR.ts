@@ -14,6 +14,8 @@ export const pt = {
     lookupsFailed: 'Não foi possível carregar as categorias e as tags.',
     categoryFilter: 'Categoria {id}',
     stockFilter: 'Estoque: {label}',
+    nameFilter: 'Nome: {value}',
+    skuFilter: 'SKU: {value}',
     all: 'Todos',
     categories: 'Categorias',
     allCategories: 'Todas as categorias',

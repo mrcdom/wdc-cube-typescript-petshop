@@ -27,6 +27,7 @@ import { ProductImportKeys } from './import/product-import.key';
 import { ProductListKeys } from './product-list.key';
 import { ProductListScope } from './product-list.scope';
 import {
+  boxTextOf,
   bucketPick,
   filterRemoved,
   filtersCleared,
@@ -80,7 +81,7 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
     if (initialization) {
       const scope = this.scope;
       this.searchBox = new ProductSearchBoxPresenter(this, {
-        onApply: async (search) => this.go({ search }),
+        onApply: async (applied) => this.go(applied),
         filters: () => {
           const { category, tags, price, stock } = this.where;
           return { category, tags, price, stock, unitId: this.shell?.unitId };
@@ -126,8 +127,10 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
   /** The address state in the scope (what the view shows). */
   private show(where: ProductsWhere): void {
     const scope = this.scope;
-    this.searchBox?.show(where.search);
+    this.searchBox?.show(boxTextOf(where));
     scope.search = where.search;
+    scope.name = where.name;
+    scope.sku = where.sku;
     scope.category = where.category;
     scope.selectedTags = where.tags;
     scope.price = where.price;
