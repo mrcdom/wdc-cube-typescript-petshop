@@ -93,7 +93,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
       this.scope.cancelling = false;
     }
     // whoever changed the sale notifies the list (rule 17)
-    await this.salesScreen?.refresh();
+    this.salesScreen?.refresh();
   }
 
   protected async onShowReceipt(): Promise<void> {

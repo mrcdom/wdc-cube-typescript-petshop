@@ -247,13 +247,13 @@ export class ProductListPresenter extends CubePresenter<RootPresenter, ProductLi
         this.scope.error = undefined;
         this.scope.loading = false;
         this.loadedFor = signature;
-        // the server takes a page beyond the last to the last: the address follows
+        // the server takes a page beyond the last to the last: the address is corrected in place (no entry of its own)
         if (page.page + 1 !== where.page && page.total > 0) {
           const fixed = { ...this.where, page: page.page + 1 };
           this.concept!.moveTo(fixed);
           this.scope.query = gridQueryOf(fixed.page, fixed.size, fixed.sort);
           this.loadedFor = this.signature();
-          this.updateHistory();
+          this.updateHistory({ replace: true });
         }
       },
       (caught) => {

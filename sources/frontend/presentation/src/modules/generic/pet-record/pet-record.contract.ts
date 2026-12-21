@@ -17,8 +17,8 @@ export type PetRecordTab = (typeof PET_RECORD_TABS)[number];
 
 /** Whoever hosts the record and wants to know when a pet is saved (the customer record, to reload the pets). */
 export interface PetRecordHost {
-  /** A pet was saved (registration or update), from inside an action of the record: reload directly. */
-  petSaved(pet: PetRow): Promise<void>;
+  /** A pet was saved (registration or update), from inside an action of the record: starts its own loads (rule 19). */
+  petSaved(pet: PetRow): void;
 }
 
 /** What each mount gives the generic one: its keys prove the contract with `implements`. */

@@ -1,12 +1,12 @@
 /*
  * Products (batch C): spreadsheet import (a server task).
  */
-import { importTemplateCsv, ProductImportScope, ProductListScope } from 'petshop-frontend-presentation/products';
+import { IMPORT_POLL_MS, importTemplateCsv, ProductImportScope, ProductListScope } from 'petshop-frontend-presentation/products';
 import { ProductImport, TaskGet } from 'petshop-shared-api';
 import { FileSaver } from 'petshop-frontend-presentation/infra';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockProducts } from './catalog.fixture';
-import { mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { holdAction, mockAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -57,6 +57,59 @@ describe('spreadsheet import', () => {
     await h.settle();
     expect(dialog.summary).toBe('2 incluídos, 1 alterado, 1 linha recusada');
     expect(api.list.mock.calls.length).toBe(before + 1);
+    h.release();
+  });
+
+  it('the dialog answers while the spreadsheet uploads: closing it ends the import, and the answer writes nothing', async () => {
+    const api = mockProducts();
+    mockAction(ProductImport, () => ({ taskId: 77 }));
+    const poll = mockAction(TaskGet, (action) => ({ task: { id: action.id, kind: 'product_import', progress: 0.1, done: false } }));
+    const h = await start('/store/products/list/import');
+    const dialog = h.scope.dialog as ProductImportScope;
+    const held = holdAction(ProductImport);
+    try {
+      // the action ends at once: the upload waits outside the turns
+      await dialog.onFile('produtos.csv', new Blob(['name;category;price']));
+      await h.settle();
+      expect(dialog.phase).toBe('uploading');
+      expect(held.calls).toHaveLength(1);
+      const before = api.list.mock.calls.length;
+      // and the dialog answers in the meantime (before, Close waited for the upload)
+      await dialog.onClose();
+      await h.settle();
+      expect(h.scope.dialog).toBeUndefined();
+      expect(h.history.token).toBe('/store/products/list');
+
+      held.releaseAll();
+      await h.settle();
+      // the presenter left: the load stopped at its step, so nobody follows the task
+      expect(poll).not.toHaveBeenCalled();
+      expect(dialog.phase).toBe('uploading');
+      expect(api.list.mock.calls.length).toBe(before);
+    } finally {
+      held.restore();
+    }
+    h.release();
+  });
+
+  it('stopping while the task runs: the next query of the progress is never sent', async () => {
+    mockProducts();
+    mockAction(ProductImport, () => ({ taskId: 77 }));
+    const poll = mockAction(TaskGet, (action) => ({ task: { id: action.id, kind: 'product_import', progress: 0.5, done: false } }));
+    const h = await start('/store/products/list/import');
+    const dialog = h.scope.dialog as ProductImportScope;
+    await dialog.onFile('produtos.csv', new Blob(['name;category;price']));
+    await h.settle();
+    expect(dialog.progress).toBe(50);
+    expect(poll).toHaveBeenCalledTimes(1);
+    await dialog.onStopWatching();
+    await h.settle();
+    expect(dialog.phase).toBe('failed');
+    // the wait for the next query is a step: the stop took over the load, and the clock finds nothing to run
+    await new Promise((resolve) => setTimeout(resolve, IMPORT_POLL_MS * 2));
+    await h.settle();
+    expect(poll).toHaveBeenCalledTimes(1);
+    expect(dialog.phase).toBe('failed');
     h.release();
   });
 

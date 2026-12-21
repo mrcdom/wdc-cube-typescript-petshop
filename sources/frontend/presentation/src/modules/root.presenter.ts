@@ -14,7 +14,9 @@
  * sign-in, so the way back (`next`) stays sealed. An address sealed with another key (tampered with, another
  * session's, a key that changed) opens the place in its default state; an address without an envelope (an old
  * bookmark) opens as before. Before sign-in there is no key: a deep link sealed by another session goes through the
- * guard as it is, and after sign-in it opens the place in its default state.
+ * guard as it is, and after sign-in it opens the place in its default state. Installing or removing the codec while
+ * running republishes the address on screen: only its form changes (sealed or plain), and the history writes it over
+ * the entry, so Back does not stop at the same screen twice.
  */
 import { ApplicationPresenter, Logger, type AlertSeverity, type FlipIntent, type HistoryManager, type Place, type ScopeSlot } from 'wdc-cube';
 import { createHistoryCodec } from 'wdc-cube/codec';
@@ -141,7 +143,7 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
     this.applySession(session);
   }
 
-  /** The session's key: stored next to the token and installed (republishing the address when running). */
+  /** The session's key: stored next to the token and installed (republishing the address when running: written over the entry). */
   private adoptAddressKey(key: string): void {
     HttpClient.INSTANCE.addressKey = key;
     if (this.sealAddresses(key) && this.started) this.updateHistory();
@@ -206,7 +208,8 @@ export class RootPresenter extends ApplicationPresenter<RootScope> {
       this.applySession(undefined);
     }
     await new SignInKeys(this).flip();
-    // after the flip, so the screen being left is never published plain; then the sign-in address, republished
+    // after the flip, so the screen being left is never published plain; then the sign-in address, republished plain
+    // over its own entry (the same state in another form)
     HttpClient.INSTANCE.addressKey = undefined;
     if (this.sealAddresses(undefined)) this.updateHistory();
   }

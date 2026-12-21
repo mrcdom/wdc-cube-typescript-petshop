@@ -126,7 +126,7 @@ export class RestrictedPresenter extends CubePresenter<RootPresenter, Restricted
       // the notice comes after the trip: a new scope created before would be bound by the view in the middle of it
       if (lostUnit) this.app.alert('info', t('shell.unitChangedTitle'), t('shell.unitChanged', { unit: left }));
     } else {
-      this.updateHistory();
+      this.updateHistory({ replace: true }); // the same screen, its address rewritten in place
     }
   }
 

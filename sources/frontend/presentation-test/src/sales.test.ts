@@ -141,6 +141,40 @@ describe('sales: Back in the middle of the load', () => {
     h.release();
   });
 });
+describe('sales: the page loads without holding the screen', () => {
+  it('a filter chosen while the page loads answers at once, and the last query asked for wins', async () => {
+    mockList((query) => pageOf([summary(query.method === 'credit' ? 4 : query.method === 'pix' ? 2 : 1)]));
+    const h = await start('/store/sales');
+    const sales = screenOf(h) as SalesScope;
+    const held = holdAction(SaleQuery);
+    try {
+      // credit: the action ends without waiting for its page (it would hold the next click until the answer)
+      await sales.onSelectMethod(4);
+      await h.settle();
+      expect(sales.loading).toBe(true);
+      expect(h.history.token).toBe('/store/sales?vdc=credit');
+      // pix, while the credit page is still on its way
+      await sales.onSelectMethod(2);
+      await h.settle();
+      expect(h.history.token).toBe('/store/sales?vdc=pix');
+      expect(held.calls.map((call) => call.action.method)).toEqual(['credit', 'pix']);
+
+      held.calls[1]!.release();
+      await h.settle();
+      expect(sales.loading).toBe(false);
+      expect(sales.rows.map((row) => row.id)).toEqual([2]);
+      // the older answer arrives last and writes nothing: its load stopped at its step
+      held.calls[0]!.release();
+      await h.settle();
+      expect(sales.rows.map((row) => row.id)).toEqual([2]);
+      expect(sales.method).toBe('pix');
+    } finally {
+      held.restore();
+    }
+    h.release();
+  });
+});
+
 describe('sales: CSV export', () => {
   it('the content: header, raw values in reais, fields with semicolons in quotes, BOM', () => {
     const csv = salesCsv([

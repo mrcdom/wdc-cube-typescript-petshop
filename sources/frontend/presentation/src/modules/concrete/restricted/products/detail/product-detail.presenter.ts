@@ -118,7 +118,7 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
       this.loadedId = saved.id;
       this.showDetail(detail);
       scope.notice = wasNew ? t('products.detail.created', { sku: saved.sku }) : t('products.detail.saved');
-      if (wasNew) this.updateHistory(); // the record now has an id: the address follows
+      if (wasNew) this.updateHistory({ replace: true }); // the record now has an id: written over the entry (Back skips the empty form)
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 422 || caught.status === 409 || caught.status === 400)) {
         scope.notice = caught.message;

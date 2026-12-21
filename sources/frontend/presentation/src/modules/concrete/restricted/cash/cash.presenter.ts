@@ -26,10 +26,12 @@ export async function registersOf(unitId: number, date?: string): Promise<CashSu
 /** Profiles that operate the cash register (the API refuses the others). */
 const OPERATORS = ['manager', 'cashier'];
 
+/** The key of the register's load: the last one asked for wins. */
+const REGISTER_LOAD = 'register';
+
 /** Cash register screen. */
 export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   private shell?: RestrictedPresenter;
-  private pending = 0;
   /** Unit and day of the register at hand (in the journal: a failed flip gives it back). */
   private readonly loadedFor = Scope.property(this.scope, '');
   /** The register of the day shown, as it came from the API. */
@@ -68,7 +70,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     this.scope.today = todayIso();
     this.scope.date = keys.date;
     // the same day (coming back from a dialog): nothing to fetch (rule 17)
-    if (this.loadedFor() !== this.signature()) this.afterCommit(() => this.startLoad());
+    if (this.loadedFor() !== this.signature()) this.afterCommit(() => this.load());
     else if (this.scope.loading) this.afterCommit(() => this.dropLoad()); // Back in the middle of another load
     return true;
   }
@@ -89,8 +91,8 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   }
 
   /** Whoever changed the register (withdrawal, closing) notifies: fetches again. */
-  async refresh(): Promise<void> {
-    await this.reload();
+  refresh(): void {
+    this.load();
   }
 
   // :: Actions
@@ -101,7 +103,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     const next = date === this.scope.today ? undefined : date;
     if (next === this.scope.date) return;
     this.scope.date = next;
-    await this.reload();
+    this.load();
     this.updateHistory(); // same place: state + updateHistory (rule 7)
   }
 
@@ -113,10 +115,10 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     if (this.app.lastPlace !== CashKeys.place || today === this.scope.today) return;
     this.scope.today = today;
     if (this.scope.date === today) {
-      this.scope.date = undefined; // the chosen date became today: leaves the address
-      this.updateHistory();
+      this.scope.date = undefined; // the chosen date became today: leaves the address, in place
+      this.updateHistory({ replace: true });
     }
-    if (this.loadedFor() !== this.signature()) await this.reload();
+    if (this.loadedFor() !== this.signature()) this.load();
   }
 
   protected async onToday(): Promise<void> {
@@ -142,7 +144,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     } finally {
       this.scope.openingBusy = false;
     }
-    await this.reload();
+    this.load();
   }
 
   protected async onMovement(): Promise<void> {
@@ -154,7 +156,7 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   }
 
   protected async onRetry(): Promise<void> {
-    await this.reload();
+    this.load();
   }
 
   // :: Loading
@@ -175,32 +177,28 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     return { day: ofDay[0], history };
   }
 
-  private startLoad(): void {
-    const token = ++this.pending;
-    const signature = this.signature();
-    this.scope.loading = true;
-    this.scope.error = undefined;
-    void this.deliver(
-      this.fetch(),
-      (result) => this.show(result, token, signature),
-      (caught) => this.fail(caught, token),
-    );
+  /**
+   * Fetches the day's register and the history, in a load of its own (rule 19): the date stays clickable while it waits,
+   * and the last load asked for wins (an answer for a previous day never writes over the current one). From the flip
+   * (`afterCommit`), from an action or from a dialog that changed the register (`refresh`): the same load.
+   */
+  private load(): void {
+    void this.loadInSteps(REGISTER_LOAD, async (step) => {
+      const signature = this.signature();
+      this.scope.loading = true;
+      this.scope.error = undefined;
+      let result: { day: CashSummary | undefined; history: CashSummary[] };
+      try {
+        result = await step(this.fetch());
+      } catch (caught) {
+        this.fail(caught);
+        return;
+      }
+      this.show(result, signature);
+    });
   }
 
-  private async reload(): Promise<void> {
-    const token = ++this.pending;
-    const signature = this.signature();
-    this.scope.loading = true;
-    this.scope.error = undefined;
-    try {
-      this.show(await this.fetch(), token, signature);
-    } catch (caught) {
-      this.fail(caught, token);
-    }
-  }
-
-  private show(result: { day: CashSummary | undefined; history: CashSummary[] }, token: number, signature: string): void {
-    if (token !== this.pending) return; // lost the race (rule 6)
+  private show(result: { day: CashSummary | undefined; history: CashSummary[] }, signature: string): void {
     const scope = this.scope;
     const register = result.day;
     this.shown = register;
@@ -221,14 +219,14 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     this.loadedFor(signature);
   }
 
-  /** Discards the load in flight (it was for another address). */
+  /** Discards the load in flight (it was for another address): a newer one under the key, with nothing to fetch. */
   private dropLoad(): void {
-    ++this.pending;
-    this.scope.loading = false;
+    void this.loadInSteps(REGISTER_LOAD, () => {
+      this.scope.loading = false;
+    });
   }
 
-  private fail(caught: unknown, token: number): void {
-    if (token !== this.pending) return;
+  private fail(caught: unknown): void {
     this.scope.loading = false;
     const message = apiFailureMessage(caught);
     if (message === undefined) throw caught;

@@ -239,7 +239,7 @@ export class PosPresenter extends CubePresenter<RootPresenter, PosScope> {
         sale = await createDraft(this.unitId(), this.scope.customerId);
         this.scope.sale = sale;
         this.loadedSale(sale);
-        this.updateHistory(); // the cart now has an identity: F5 goes back to it
+        this.updateHistory({ replace: true }); // the cart now has an identity: F5 goes back to it, Back skips the empty cart
       }
       return sendChange(new SaleUpdate({ id: sale, fields: { items } }));
     });

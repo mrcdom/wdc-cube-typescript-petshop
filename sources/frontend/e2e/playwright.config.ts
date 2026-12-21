@@ -30,7 +30,9 @@ export default defineConfig<BuildOptions>({
     ...devices['Desktop Chrome'],
     viewport: { width: 1440, height: 900 },
     locale: 'en-US',
-    timezoneId: 'America/Sao_Paulo',
+    // the machine's own zone: the ready database is anchored on the day the build was made, the machine's local date, and
+    // the browser's "today" has to be that day (a fixed zone puts it on the day before for some hours of every night)
+    timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

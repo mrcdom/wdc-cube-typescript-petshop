@@ -108,13 +108,13 @@ export class SupplierListPresenter extends CubePresenter<RootPresenter, Supplier
         this.scope.error = undefined;
         this.scope.loading = false;
         this.loadedFor = JSON.stringify(where);
-        // page beyond the last: the server gave the last one, and the address follows
+        // page beyond the last: the server gave the last one, and the address is corrected in place
         if (page.page + 1 !== where.page && page.total > 0) {
           const fixed = { ...where, page: page.page + 1 };
           this.concept!.moveTo(fixed);
           this.scope.query = gridQueryOf(fixed.page, SUPPLIER_PAGE_SIZE, []);
           this.loadedFor = JSON.stringify(fixed);
-          this.updateHistory();
+          this.updateHistory({ replace: true });
         }
       },
       (caught) => {

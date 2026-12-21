@@ -5,6 +5,7 @@
  * page reads the API (the service worker, or the router in the page).
  */
 import { expect, type Locator, type Page } from '@playwright/test';
+import { dataRows } from './grid';
 import type { Texts } from './texts';
 
 /** Which self-contained build a test opens. */
@@ -100,6 +101,35 @@ export class App {
       .getByRole('link', { name: t(`sections.${section}`), exact: true })
       .click();
     await expect(this.title).toHaveText(title);
+  }
+
+  /** The cash register screen's status line (`cash.status.<key>`). */
+  cashStatus(key: 'open' | 'closed' | 'notOpenToday' | 'noneThisDay'): Locator {
+    return this.main.getByText(this.texts.t(`cash.status.${key}`), { exact: true });
+  }
+
+  /**
+   * On the cash register screen, the day's register as the demo has it, once it is shown: not opened yet (a day the
+   * store does not open, or a day after the build's, where the demo's data ends) or already open (on the days the store
+   * opens, the demo's day has its register opened in the morning). The tests take either: they run on any day.
+   */
+  async todaysRegister(): Promise<'notOpenToday' | 'open'> {
+    // read once the day is loaded: until then the screen says "not opened yet" (the history comes in the same answer,
+    // and the last 30 days always have registers)
+    const history = this.main.getByRole('table', { name: this.texts.t('cash.last30') });
+    await expect(dataRows(history).first()).toBeVisible();
+    await expect(this.main.locator('[aria-busy="true"]')).toHaveCount(0);
+    await expect(this.cashStatus('open').or(this.cashStatus('notOpenToday'))).toBeVisible();
+    return (await this.cashStatus('open').isVisible()) ? 'open' : 'notOpenToday';
+  }
+
+  /** Goes to the cash register and opens the day's register, unless the demo's day already has it open. */
+  async openTodaysRegister(): Promise<void> {
+    await this.section('cash');
+    if ((await this.todaysRegister()) === 'notOpenToday') {
+      await this.main.getByRole('button', { name: this.texts.t('cash.openRegister') }).click();
+    }
+    await expect(this.cashStatus('open')).toBeVisible();
   }
 
   /** The demo API's state. */

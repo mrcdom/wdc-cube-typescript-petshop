@@ -89,7 +89,7 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
       this.scope.saving = false;
     }
     // whoever changed the register notifies the screen; then closes
-    await this.cashScreen?.refresh();
+    this.cashScreen?.refresh();
     await new CashKeys(this.app).flip();
   }
 

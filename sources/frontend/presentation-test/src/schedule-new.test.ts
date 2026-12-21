@@ -3,9 +3,10 @@
  * The server is replaced in the schedule actions (`mockAction`, see `serve`).
  */
 import { ApiError } from 'petshop-frontend-presentation/domain';
-import { ScheduleNewScope, ScheduleScope, type VisitRow } from 'petshop-frontend-presentation/schedule';
+import { addDays, ScheduleNewScope, ScheduleScope, type VisitRow } from 'petshop-frontend-presentation/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screenOf, sessionOf, startPetshop, type Harness } from './harness';
+import { FreeSlotQuery } from 'petshop-shared-api';
+import { holdAction, screenOf, sessionOf, startPetshop, type Harness } from './harness';
 import { DAY, serve, SLOTS, visit } from './schedule.fixture';
 
 /** Text without the currency formatter's non-breaking spaces. */
@@ -103,6 +104,9 @@ describe('new booking (wizard)', () => {
     wizard = h.scope.dialog as ScheduleNewScope;
     expect(wizard.step).toBe(1);
     expect(h.history.token).toBe('/store/schedule/new');
+    // the customer that does not exist left after its answer, in place: Back does not land on the link again
+    expect(h.history.tokens).toEqual(['/store/schedule/new?ana=3&anb=8&anc=21', '/store/schedule/new']);
+    expect(h.history.entries).toEqual(['/store/schedule/new']);
     h.release();
   });
 
@@ -140,6 +144,42 @@ describe('new booking (wizard)', () => {
     expect(wizard.start).toBe(`${DAY}T09:00`);
     expect(wizard.professionalName).toBe('Davi');
     expect(wizard.summaryRows.find(([name]) => name === 'Profissional')?.[1]).toBe('Davi');
+    h.release();
+  });
+
+  it('the times wait outside the turns: the wizard answers meanwhile, and the times of the last date asked for win', async () => {
+    const h = await startPetshop(`/store/schedule/new?aga=${DAY}&ana=4&anb=7&anc=21&and=1`, { session: sessionOf() });
+    const wizard = h.scope.dialog as ScheduleNewScope;
+    expect(wizard.step).toBe(4);
+    const later = addDays(DAY, 1);
+    const latest = addDays(DAY, 2);
+    server.free.mockImplementation(async (_unitId, date) => [{ professionalId: 11, professionalName: 'Davi', start: `${date}T10:00`, end: `${date}T11:00` }]);
+    const held = holdAction(FreeSlotQuery);
+    try {
+      await wizard.onPickDate(later);
+      await h.settle();
+      expect(wizard.slotsLoading).toBe(true);
+      // the next click is not held by the times on their way
+      await wizard.onPickDate(latest);
+      await h.settle();
+      expect(held.calls.map((call) => call.action.date)).toEqual([later, latest]);
+      held.calls[1]!.release();
+      await h.settle();
+      expect(wizard.slotsLoading).toBe(false);
+      // the older answer arrives last: its load stopped at its step, so the times at hand are still the latest date's
+      held.calls[0]!.release();
+      await h.settle();
+    } finally {
+      held.restore();
+    }
+    expect(wizard.date).toBe(latest);
+    expect(wizard.slotGroups.map((g) => g.slots.map((s) => s.label))).toEqual([['10:00']]);
+    await wizard.onPickSlot(11, `${later}T10:00`);
+    await h.settle();
+    expect(wizard.step).toBe(4);
+    await wizard.onPickSlot(11, `${latest}T10:00`);
+    await h.settle();
+    expect(wizard.step).toBe(5);
     h.release();
   });
 

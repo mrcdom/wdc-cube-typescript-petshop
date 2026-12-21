@@ -11,7 +11,8 @@ import { HttpClient } from 'petshop-frontend-presentation/infra';
 import { RootKeys, RootPresenter, type RootScope } from 'petshop-frontend-presentation/root';
 import { vi } from 'vitest';
 import type { Scope } from 'wdc-cube';
-import { settle, TestHistoryManager, UndoProbe } from 'wdc-cube-test';
+import { settle, UndoProbe } from 'wdc-cube-test';
+import { BrowserHistory } from './browser-history';
 
 /**
  * The address key of the test sessions: fixed, so every test runs with the history codec on, as in the browser
@@ -72,7 +73,8 @@ export type UnexpectedError = { message: string; error: unknown };
 export type Harness = {
   readonly app: RootPresenter;
   readonly scope: RootScope;
-  readonly history: TestHistoryManager;
+  /** The address and the entries Back reaches (`entries`, `back()`). */
+  readonly history: BrowserHistory;
   /** Drains the updates and fails if the presentation reported an error (an action swallows what it throws). */
   settle: () => Promise<void>;
   /** Returns the errors reported so far and forgets them. */
@@ -109,7 +111,7 @@ export async function startPetshop(location = '', options: StartOptions = {}): P
     HttpClient.INSTANCE.addressKey = undefined;
   }
 
-  const history = new TestHistoryManager(location);
+  const history = new BrowserHistory(location);
   const app = new RootPresenter(history);
 
   const errors: UnexpectedError[] = [];

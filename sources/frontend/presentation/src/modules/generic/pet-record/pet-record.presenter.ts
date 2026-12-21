@@ -40,8 +40,6 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
   /** Which pet the record belongs to (`new` on registration); `null` before the first trip. */
   private readonly shownFor = Scope.property<number | 'new' | null>(this.scope, null);
   private readonly context = Scope.property<MountContext>(this.scope, { customerId: undefined, host: undefined });
-  /** Request ticket: only counts up (rule 6). */
-  private pending = 0;
 
   constructor(app: RootPresenter) {
     // outside the journal: see NEW_SCOPE_NOTE in modules/links.ts
@@ -80,14 +78,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
       this.showHeader(row);
       this.scope.error = undefined;
       if (petId !== undefined) {
-        this.afterCommit(() => {
-          const token = this.begin();
-          return this.deliver(
-            new PetGet({ id: petId }).run(apiSession()).then((o) => o.pet),
-            (loaded) => this.apply(token, loaded),
-            (caught) => this.fail(token, caught),
-          );
-        });
+        this.afterCommit(() => this.load());
       } else {
         this.scope.customerId = this.context().customerId;
       }
@@ -122,15 +113,15 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     this.shownFor(row.id);
     this.scope.petId = row.id;
     this.showPet(row);
-    await this.context().host?.petSaved(row);
+    this.context().host?.petSaved(row);
     await this.activate('photos', this.stateKeys());
-    this.updateHistory(); // the identity changed: the pet entered the address (rule 7)
+    this.updateHistory({ replace: true }); // the pet entered the address: written over the entry (Back skips the empty form)
   }
 
   /** The pet was changed (data, weight, photos): the header and the tabs follow, and the owner is notified. */
   async petChanged(row: PetRow): Promise<void> {
     this.showPet(row);
-    await this.context().host?.petSaved(row);
+    this.context().host?.petSaved(row);
   }
 
   /** The vaccination card was saved: the summary (next dose, overdue notice) follows. */
@@ -149,7 +140,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
     this.showHeader(undefined);
     await this.activate('summary', this.stateKeys());
     this.updateHistory();
-    await this.reload();
+    this.load();
   }
 
   // :: Actions
@@ -170,7 +161,7 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
   }
 
   protected async onRetry(): Promise<void> {
-    await this.reload();
+    this.load();
   }
 
   // :: Tabs
@@ -224,31 +215,31 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
 
   // :: Loading the pet
 
-  private begin(): number {
-    this.scope.loading = true;
-    return ++this.pending;
-  }
-
-  private async reload(): Promise<void> {
+  /**
+   * Fetches the pet at hand, in a load of its own (rule 19): the record (the pedigree, the tabs) stays clickable while it
+   * waits, and the last load asked for wins — an answer for the pet opened before never writes over the current one.
+   */
+  private load(): void {
     const petId = this.scope.petId;
     if (petId === undefined) return;
-    const token = this.begin();
-    try {
-      this.apply(token, (await new PetGet({ id: petId }).run(apiSession())).pet);
-    } catch (caught) {
-      this.fail(token, caught);
-    }
+    void this.loadInSteps('pet', async (step) => {
+      this.scope.loading = true;
+      let row: PetRow;
+      try {
+        row = await step(new PetGet({ id: petId }).run(apiSession()).then((o) => o.pet));
+      } catch (caught) {
+        this.fail(caught);
+        return;
+      }
+      // the record may have become a new registration meanwhile (no load of its own to take over)
+      if (row.id !== this.scope.petId) return;
+      this.scope.loading = false;
+      this.scope.error = undefined;
+      this.showPet(row);
+    });
   }
 
-  private apply(token: number, row: PetRow): void {
-    if (token !== this.pending || row.id !== this.scope.petId) return;
-    this.scope.loading = false;
-    this.scope.error = undefined;
-    this.showPet(row);
-  }
-
-  private fail(token: number, caught: unknown): void {
-    if (token !== this.pending) return;
+  private fail(caught: unknown): void {
     this.scope.loading = false;
     this.scope.error =
       caught instanceof ApiError && caught.status === 404

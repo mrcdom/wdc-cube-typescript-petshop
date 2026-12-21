@@ -47,7 +47,8 @@ export class ForgotPasswordPresenter extends CubePresenter<RootPresenter, Forgot
     } finally {
       this.scope.busy = false;
     }
-    this.updateHistory();
+    // the login sent enters the address on screen (F5 keeps it): written over the entry, not a step of its own
+    this.updateHistory({ replace: true });
   }
 
   protected async onBack(): Promise<void> {

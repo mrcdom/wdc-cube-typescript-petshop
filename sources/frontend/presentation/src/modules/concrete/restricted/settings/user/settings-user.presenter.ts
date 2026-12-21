@@ -155,7 +155,7 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
       if (scope.isNew) {
         this.loaded(String(saved.id));
         scope.user = saved.id;
-        this.updateHistory(); // it got an id: the identity changed
+        this.updateHistory({ replace: true }); // it got an id: completes the address on screen (Back skips the empty form)
       }
       this.show(saved);
       scope.password = '';

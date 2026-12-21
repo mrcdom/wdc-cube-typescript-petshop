@@ -19,14 +19,13 @@ import { ScheduleNewScope } from './schedule-new.scope';
 import { customerOptionOf } from './schedule-new-choices';
 import { writeCustomerPick, writeFetched, writeNoSlot, writeReach, writeServices, writeSlots } from './schedule-new-writer';
 import { ScheduleNewData, type NewVisitFetched } from './schedule-new-data';
-import { NewVisitCache } from './schedule-new-cache';
+import { NewVisitCache, type NewVisitWants } from './schedule-new-cache';
 
 /** New booking dialog. */
 export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleNewScope> {
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SchedulePresenter | undefined;
-  private pending = 0;
   private searches = 0;
   /**
    * Access to the API. Whoever changes the scope is this presenter: `ScheduleNewData`, `NewVisitCache` and `schedule-new-choices`
@@ -257,33 +256,41 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   // :: Loading
 
-  /** Fetches what is missing for what is chosen; the response takes its turn (rule 19). */
-  private ensureLoaded(): void {
+  /** What decides what is missing: the choices and the schedule's unit. */
+  private wants(): NewVisitWants {
     const s = this.scope;
-    const needs = this.cache.needs({ customer: s.customer, reachable: s.reachable, date: s.date, services: s.services, unitId: this.unitId() });
-    if (!needs) return;
+    return { customer: s.customer, reachable: s.reachable, date: s.date, services: s.services, unitId: this.unitId() };
+  }
 
-    const token = ++this.pending;
-    s.loading = needs.catalog || needs.customer !== undefined;
-    if (needs.slots) {
-      s.slotsLoading = true;
-      s.slotsNote = '';
-    }
-    void this.deliver(
-      this.api.fetch(needs),
-      (data) => {
-        if (token !== this.pending) return;
-        s.loading = false;
-        s.slotsLoading = false;
+  /**
+   * Fetches what is missing for what is chosen, in steps (rule 19): each answer is written on a turn of its own, and
+   * what it validated may ask for more (a customer's pet and services now reach the times). The clicks are not held
+   * while it waits, and the last load asked for wins: one for a previous choice stops at its next step and never writes
+   * over the current one. With nothing missing, a load in flight goes on.
+   */
+  private ensureLoaded(): void {
+    if (!this.cache.needs(this.wants())) return;
+    void this.loadInSteps('visit', async (step) => {
+      const s = this.scope;
+      for (let needs = this.cache.needs(this.wants()); needs; needs = this.cache.needs(this.wants())) {
+        s.loading = needs.catalog || needs.customer !== undefined;
+        if (needs.slots) {
+          s.slotsLoading = true;
+          s.slotsNote = '';
+        }
+        let data: NewVisitFetched;
+        try {
+          data = await step(this.api.fetch(needs));
+        } catch (caught) {
+          s.slotsNote = caught instanceof ApiError ? caught.message : t('schedule.new.slotsFailed');
+          return;
+        } finally {
+          s.loading = false;
+          s.slotsLoading = false;
+        }
         this.receive(data);
-      },
-      (caught) => {
-        if (token !== this.pending) return;
-        s.loading = false;
-        s.slotsLoading = false;
-        s.slotsNote = caught instanceof ApiError ? caught.message : t('schedule.new.slotsFailed');
-      },
-    );
+      }
+    });
   }
 
   private receive(data: NewVisitFetched): void {
@@ -291,9 +298,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     const before = [s.step, s.customer, s.pet, s.services.join(), s.start].join('|');
     this.cache.accept(data);
     writeFetched(s, data, this.cache);
-    // what the address brought and is no longer valid leaves it
-    if ([s.step, s.customer, s.pet, s.services.join(), s.start].join('|') !== before) this.updateHistory();
-    // the just-validated choice may ask for the times
-    this.ensureLoaded();
+    // what the address brought and is no longer valid leaves it, in place (no entry of its own)
+    if ([s.step, s.customer, s.pet, s.services.join(), s.start].join('|') !== before) this.updateHistory({ replace: true });
   }
 }

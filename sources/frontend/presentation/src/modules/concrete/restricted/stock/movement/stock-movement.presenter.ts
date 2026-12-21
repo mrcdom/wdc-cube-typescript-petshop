@@ -169,7 +169,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
           this.scope.failure = t('stock.movement.notFound', { id: String(productId) });
           this.scope.product = undefined;
           this.picker.show(undefined);
-          this.updateHistory();
+          this.updateHistory({ replace: true }); // the unknown product leaves the address, in place
           return;
         }
         this.app.unexpected(t('stock.movement.loadFailed'), caught);

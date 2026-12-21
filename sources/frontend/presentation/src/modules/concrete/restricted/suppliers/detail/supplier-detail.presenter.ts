@@ -121,7 +121,7 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
       this.showSupplier(saved);
       scope.notice = wasNew ? t('suppliers.detail.created') : t('suppliers.detail.saved');
       if (wasNew) {
-        this.updateHistory(); // the record now has an id: the address follows
+        this.updateHistory({ replace: true }); // the record now has an id: written over the entry (Back skips the empty form)
         this.loadOrders(saved.id);
       }
     } catch (caught) {

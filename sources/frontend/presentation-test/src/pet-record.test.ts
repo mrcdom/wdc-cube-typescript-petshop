@@ -17,7 +17,7 @@ import {
 } from 'petshop-frontend-presentation/pet-record';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { drain, startWithApi, useInProcessApi, type InProcessApi } from './customers-pets.fixture';
-import { screenOf, type Harness } from './harness';
+import { holdAction, screenOf, type Harness } from './harness';
 
 let server: InProcessApi;
 
@@ -170,6 +170,40 @@ describe('pet record (generic)', () => {
     h.history.navigate(h.history.tokens.at(-2)!); // back
     await drain(h);
     expect(record.petId).toBe(child.id);
+    h.release();
+  });
+
+  it('pedigree: the record answers while the relative loads, and the last pet asked for wins', async () => {
+    const page = (await new PetQuery({ species: 'dog', page: 0, size: 100, sort: [{ field: 'name', desc: false }] }).run(apiSession())).page;
+    const child = page.items.find((pet) => pet.fatherId !== null)!;
+    const h = await startWithApi(`/store/pets/detail?pfa=${child.id}&pfb=pedigree`, server);
+    const record = recordOf(h);
+    const childName = record.name;
+    const father = (record.tabBody as PetPedigreeTabScope).tree!.parents[0]!;
+    const held = holdAction(PetGet);
+    try {
+      // the click does not wait for the father: the record is already his, loading
+      await (record.tabBody as PetPedigreeTabScope).onOpenPet(father.petId!);
+      await drain(h);
+      expect(record.petId).toBe(child.fatherId);
+      expect(record.loading).toBe(true);
+      // Back while the father is on his way: the child again, asked for last
+      h.history.back();
+      await drain(h);
+      expect(record.petId).toBe(child.id);
+      const ofPet = (id: number) => held.calls.filter((call) => call.action.id === id);
+      ofPet(child.id).forEach((call) => call.release());
+      await drain(h);
+      expect(record.loading).toBe(false);
+      expect(record.name).toBe(childName);
+      // the father's answer arrives last and writes nothing
+      ofPet(child.fatherId!).forEach((call) => call.release());
+      await drain(h);
+    } finally {
+      held.restore();
+    }
+    expect(record.petId).toBe(child.id);
+    expect(record.name).toBe(childName);
     h.release();
   });
 

@@ -2,9 +2,10 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * axe (WCAG 2.1 A and AA) on the store's daily screens, in each theme, in the states a person meets them in: the cash
- * register opened, a movement, each closing step; the point of sale with a cart, its payment and the discard's
- * question; the sales, a sale's record and its receipt; the stock with its row menu, a movement and a count (its
- * category list open).
+ * register to open (on a day it is not open yet), opened, a movement, each closing step, closed, and a day without one;
+ * the point of sale with a cart, its payment and the discard's question; the sales, a sale's record and its receipt;
+ * the stock with its row menu, a movement and a count (its category list open). Any day: the demo's day has its
+ * register open on the days the store opens, and none on the others.
  */
 import { expect, test } from './support/fixtures';
 import { expectAccessible, inEachTheme } from './support/axe';
@@ -15,15 +16,20 @@ inEachTheme(() => {
     await app.signIn();
   });
 
-  test('cash register: opening, a movement, every closing step', async ({ app, page, texts }) => {
+  test('cash register: opening, a movement, every closing step, closed, a day without a register', async ({ app, page, texts }) => {
     const { t } = texts;
     await app.section('cash');
-    const open = app.main.getByRole('button', { name: t('cash.openRegister') });
-    await expect(open).toBeEnabled();
+    // the opening screen exists only while the day has no register: on the days the store opens, the demo's day has it
+    // open already (then a day without a register, at the end, stands for it)
+    if ((await app.todaysRegister()) === 'notOpenToday') {
+      const open = app.main.getByRole('button', { name: t('cash.openRegister') });
+      await expect(open).toBeEnabled();
+      await expectAccessible(page);
+      await open.click();
+    }
+    await expect(app.cashStatus('open')).toBeVisible();
     await expectAccessible(page);
 
-    await open.click();
-    await expect(app.main.getByText(t('cash.status.open'), { exact: true })).toBeVisible();
     await app.main.getByRole('button', { name: t('cash.movementButton') }).click();
     const movement = page.getByRole('dialog', { name: t('cash.withdrawal.title') });
     await movement.getByRole('textbox', { name: t('cash.withdrawal.amount') }).fill('10');
@@ -38,14 +44,36 @@ inEachTheme(() => {
     const closing = page.getByRole('dialog', { name: t('cash.closing.title') });
     await expect(closing.getByRole('list', { name: t('cash.closing.stepsLabel') })).toBeVisible();
     await expectAccessible(page);
+    // the box drawn over the input takes the click, as a person clicks it: on its label
+    const acknowledge = closing.getByText(t('cash.closing.acknowledge'));
     for (const step of ['stepCheck', 'stepDifference', 'stepConfirm'] as const) {
-      // the box drawn over the input takes the click, as a person clicks it: on its label
-      const acknowledge = closing.getByText(t('cash.closing.acknowledge'));
       if (await acknowledge.isVisible()) await acknowledge.click();
       await closing.getByRole('button', { name: t('cash.closing.next') }).click();
       await expect(closing.locator('[aria-current="step"]')).toContainText(t(`cash.closing.${step}`));
       await expectAccessible(page);
     }
+    // closed: the demo's day may have sales still open (drafts), and the server asks to close anyway
+    const confirm = closing.getByRole('button', { name: t('cash.closeRegister') });
+    await confirm.click();
+    const force = closing.getByText(t('cash.closing.force'));
+    await expect(closing.or(force)).toBeVisible();
+    await expect(async () => {
+      if (await force.isVisible()) {
+        await force.click();
+        await confirm.click();
+      }
+      await expect(closing).toBeHidden({ timeout: 1_000 });
+    }).toPass();
+    await expect(app.cashStatus('closed')).toBeVisible();
+    await expectAccessible(page);
+
+    // a day without a register: the last Sunday (the store does not open on Sundays), before today
+    const day = app.main.getByRole('textbox', { name: t('cash.day') });
+    const today = new Date(`${await day.inputValue()}T12:00:00Z`);
+    const sunday = new Date(today.getTime() - (today.getUTCDay() || 7) * 86_400_000).toISOString().slice(0, 10);
+    await day.fill(sunday);
+    await expect(app.cashStatus('noneThisDay')).toBeVisible();
+    await expectAccessible(page);
   });
 
   test('point of sale: a cart and its payment', async ({ app, page, texts }) => {

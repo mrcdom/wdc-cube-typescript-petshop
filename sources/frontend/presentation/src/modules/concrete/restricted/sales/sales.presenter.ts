@@ -26,11 +26,12 @@ import { SalesScope, type SalesGridRequest } from './sales.scope';
 import type { SalesPage, SalesQuery, Seller } from './sales.types';
 import type { SalePeriod } from './sales.vocab';
 
+/** The key of the page's load: the last one asked for wins. */
+const PAGE_LOAD = 'page';
+
 /** Sales screen. */
 export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   private shell?: RestrictedPresenter;
-  /** Request ticket: only counts up and never comes back (rule 18). */
-  private pending = 0;
   /** The query of the list at hand (in the journal: a failed flip gives it back). */
   private readonly loadedFor = Scope.property(this.scope, '');
   /** Users (loaded once); the sellers come from them per unit. */
@@ -85,7 +86,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     // (before comparing the query, which changes with it)
     if (this.users && this.sellersUnit() !== this.unitId()) this.showSellers();
     // the same query (coming back from the detail): nothing to fetch (rule 17)
-    if (this.loadedFor() !== this.signature()) this.afterCommit(() => this.startLoad());
+    if (this.loadedFor() !== this.signature()) this.afterCommit(() => this.load());
     else if (this.scope.loading) this.afterCommit(() => this.dropLoad()); // Back in the middle of another load
     if (!this.users) this.afterCommit(() => this.startSellers());
     return true;
@@ -106,8 +107,8 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   }
 
   /** Whoever changed a sale (the detail, when cancelling) notifies: the page is fetched again. */
-  async refresh(): Promise<void> {
-    await this.reload();
+  refresh(): void {
+    this.load();
   }
 
   // :: Actions
@@ -116,28 +117,28 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     if (period === this.scope.period) return;
     this.scope.period = period;
     this.picker.show(period);
-    await this.restart();
+    this.restart();
   }
 
   /** The day turned over with the list open: the periods ("hoje", "últimos 7 dias"...) belong to another day. */
   protected async onNewDay(today: string): Promise<void> {
     if (this.app.lastPlace !== SalesKeys.place) return; // the detail on top: coming back rereads the clock
     this.day(today);
-    if (this.loadedFor() !== this.signature()) await this.reload();
+    if (this.loadedFor() !== this.signature()) this.load();
   }
 
   protected async onSelectSeller(index: number): Promise<void> {
     const seller = index > 0 ? this.scope.sellers[index - 1]?.id : undefined;
     if (seller === this.scope.seller) return;
     this.scope.seller = seller;
-    await this.restart();
+    this.restart();
   }
 
   protected async onSelectMethod(index: number): Promise<void> {
     const method = index > 0 ? readChoice(PAYMENT_METHODS[index - 1], PAYMENT_METHODS) : undefined;
     if (method === this.scope.method) return;
     this.scope.method = method;
-    await this.restart();
+    this.restart();
   }
 
   protected async onGridRequest(request: SalesGridRequest): Promise<void> {
@@ -145,7 +146,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     if (!change) return;
     this.scope.sort = change.sort;
     this.scope.page = change.page;
-    await this.reload();
+    this.load();
     this.updateHistory();
   }
 
@@ -153,7 +154,7 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     const wanted = clampSalesPage(page, this.scope.pageCount);
     if (wanted === this.scope.page) return;
     this.scope.page = wanted;
-    await this.reload();
+    this.load();
     this.updateHistory();
   }
 
@@ -179,15 +180,15 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   }
 
   protected async onRetry(): Promise<void> {
-    await this.reload();
+    this.load();
   }
 
   // :: Loading
 
   /** New filter: back to the first page, fetches and updates the address (same place, rule 7). */
-  private async restart(): Promise<void> {
+  private restart(): void {
     this.scope.page = 1;
-    await this.reload();
+    this.load();
     this.updateHistory();
   }
 
@@ -204,51 +205,44 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     return salesSignature(this.unitId(), this.scope, this.day());
   }
 
-  /** Load after the flip: the response comes in on its turn (rule 19). */
-  private startLoad(): void {
-    const token = ++this.pending;
-    const signature = this.signature();
-    this.scope.loading = true;
-    this.scope.error = undefined;
-    void this.deliver(
-      fetchSalesPage(this.query()),
-      (page) => this.show(page, token, signature),
-      (caught) => this.fail(caught, token),
-    );
+  /**
+   * Fetches the page of the query on screen, in a load of its own (rule 19): the filters, the order and the pages stay
+   * clickable while it waits, and the last load asked for wins (an answer for a previous query never writes over the
+   * current one). From the flip (`afterCommit`), from an action or from the detail (`refresh`): the same load.
+   */
+  private load(): void {
+    void this.loadInSteps(PAGE_LOAD, async (step) => {
+      const signature = this.signature();
+      this.scope.loading = true;
+      this.scope.error = undefined;
+      let page: SalesPage;
+      try {
+        page = await step(fetchSalesPage(this.query()));
+      } catch (caught) {
+        this.fail(caught);
+        return;
+      }
+      this.show(page, signature);
+    });
   }
 
-  /** Load inside an action: the action already has the turn. */
-  private async reload(): Promise<void> {
-    const token = ++this.pending;
-    const signature = this.signature();
-    this.scope.loading = true;
-    this.scope.error = undefined;
-    try {
-      this.show(await fetchSalesPage(this.query()), token, signature);
-    } catch (caught) {
-      this.fail(caught, token);
-    }
-  }
-
-  private show(page: SalesPage, token: number, signature: string): void {
-    if (token !== this.pending) return; // lost the race: stays quiet (rule 6)
+  private show(page: SalesPage, signature: string): void {
     this.scope.rows = page.items.map(saleLineOf);
     this.scope.total = page.total;
     this.scope.sum = page.sum;
     this.scope.loading = false;
-    // the requested page was past the last: the API returned the last, and the address follows
+    // the requested page was past the last: the API returned the last, and the address is corrected in place
     const shown = page.page + 1;
     if (shown !== this.scope.page) {
       this.scope.page = shown;
       this.loadedFor(this.signature());
-      this.updateHistory();
+      this.updateHistory({ replace: true });
     } else {
       this.loadedFor(signature);
     }
   }
 
-  private fail(caught: unknown, token: number): void {
-    if (token !== this.pending) return;
+  private fail(caught: unknown): void {
     this.scope.loading = false;
     const message = apiFailureMessage(caught);
     if (message === undefined) throw caught;
@@ -263,10 +257,10 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
       (users) => {
         this.users = users;
         // the seller from the address is not from the unit (old or edited link): the combo would show "Todos"
-        // with the list filtered by them; the filter leaves, and the list and the address follow
+        // with the list filtered by them; the filter leaves, and the list and the address (corrected in place) follow
         if (this.showSellers()) {
-          this.startLoad();
-          this.updateHistory();
+          this.load();
+          this.updateHistory({ replace: true });
         }
       },
       (caught) => {
@@ -289,9 +283,10 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     return true;
   }
 
-  /** Discards the load in flight (it was for another address). */
+  /** Discards the load in flight (it was for another address): a newer one under the key, with nothing to fetch. */
   private dropLoad(): void {
-    ++this.pending;
-    this.scope.loading = false;
+    void this.loadInSteps(PAGE_LOAD, () => {
+      this.scope.loading = false;
+    });
   }
 }

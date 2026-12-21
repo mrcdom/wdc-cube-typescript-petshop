@@ -160,7 +160,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
         scope.order = order.id;
         scope.createdAt = formatDate(order.createdAt);
         this.loadedFor = `${supplierId}:${order.id}`;
-        this.updateHistory(); // the order now has a number: the address follows
+        this.updateHistory({ replace: true }); // the order now has a number: written over the entry (Back skips the empty order)
       } else {
         await new PurchaseOrderUpdate({ supplier: supplierId, order: scope.order!, fields: { items: [...items] } }).run(apiSession());
       }
@@ -215,7 +215,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
         if (orderId !== undefined && !order) {
           scope.notice = t('suppliers.order.notOfSupplier', { id: orderId });
           scope.order = undefined;
-          this.updateHistory();
+          this.updateHistory({ replace: true });
         }
         scope.status = order?.status ?? 'draft';
         scope.createdAt = order ? formatDate(order.createdAt) : '';

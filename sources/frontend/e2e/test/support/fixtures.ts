@@ -31,6 +31,11 @@ export const test = base.extend<Fixtures & BuildOptions>({
     if (build === 'served' && !served) throw new Error(`${SERVED_URL_VAR} is not set: the global setup serves the build`);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
+    // E2E_NOW (`2026-12-20T11:30`, the machine's local time): the page's clock starts there, to run the suite as on that
+    // day (with a build anchored on the same day; see docs/e2e.md). The disk build only: the served one's API runs in the
+    // service worker, which keeps the real clock.
+    const now = process.env['E2E_NOW'];
+    if (now) await page.clock.install({ time: new Date(now) });
     await use(new App(page, build, texts, build === 'served' ? served! : DISK_URL));
     expect(errors, 'uncaught errors in the page').toEqual([]);
   },

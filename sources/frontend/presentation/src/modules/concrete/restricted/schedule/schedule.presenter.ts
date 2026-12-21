@@ -161,9 +161,9 @@ export class SchedulePresenter extends CubePresenter<RootPresenter, ScheduleScop
     if (this.app.lastPlace !== ScheduleKeys.place || today === this.scope.today) return;
     this.scope.today = today;
     if (this.scope.date === today) {
-      // the chosen date became today: leaves the address, as when choosing today
+      // the chosen date became today: leaves the address, in place (the same day on screen, no entry of its own)
       this.scope.date = undefined;
-      this.updateHistory();
+      this.updateHistory({ replace: true });
     }
     this.ensureLoaded();
   }

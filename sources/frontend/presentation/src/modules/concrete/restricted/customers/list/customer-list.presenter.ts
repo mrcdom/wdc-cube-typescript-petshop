@@ -251,13 +251,13 @@ export class CustomerListPresenter extends CubePresenter<RootPresenter, Customer
     this.scope.loading = false;
     this.scope.error = undefined;
     this.scope.total = page.total;
-    // the API may correct the page (above the last): the list follows what came
+    // the API may correct the page (above the last): the list follows what came, and the address is corrected in place
     const served = page.page + 1;
     if (served !== this.scope.page && page.total > 0) {
       this.scope.page = served;
       this.loadedFor = signatureOf(this.where());
       this.concept?.moveTo(this.where());
-      this.updateHistory();
+      this.updateHistory({ replace: true });
     }
     this.rawRows = new Map(page.items.map((row) => [row.id, row]));
     this.scope.rows = reuseRows(

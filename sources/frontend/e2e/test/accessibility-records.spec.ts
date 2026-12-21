@@ -67,10 +67,8 @@ inEachTheme(() => {
 
     test('point of sale: a card payment, its installments, the receipt', async ({ app, page, texts }) => {
       const { t } = texts;
-      // payments need the day's cash register open
-      await app.section('cash');
-      await app.main.getByRole('button', { name: t('cash.openRegister') }).click();
-      await expect(app.main.getByText(t('cash.status.open'), { exact: true })).toBeVisible();
+      // payments need the day's cash register open: opened here only when the demo's day does not have it open yet
+      await app.openTodaysRegister();
       await app.section('pos');
       await app.main.getByRole('button', { name: /^Standard bath/ }).click();
       await app.main.getByRole('button', { name: t('pos.checkout') }).click();

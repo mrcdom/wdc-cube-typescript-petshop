@@ -135,7 +135,7 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
     }
     writeStored('session', countKey(register.id), undefined);
     // whoever changed the register notifies the screen; then closes
-    await this.cashScreen?.refresh();
+    this.cashScreen?.refresh();
     await new CashKeys(this.app).flip();
   }
 

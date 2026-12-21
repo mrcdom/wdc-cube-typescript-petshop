@@ -25,8 +25,6 @@ export class CustomerPetsTabPresenter
   extends ChildPresenter<CustomerDetailPresenter, CustomerPetsTabScope>
   implements CustomerTabPresenter<CustomerPetsTabScope>
 {
-  /** Request ticket: only counts up (rule 6). */
-  private pending = 0;
   /** Which customer the cards at hand (or in progress) belong to. */
   private loadedFor: number | undefined;
 
@@ -37,21 +35,14 @@ export class CustomerPetsTabPresenter
       untracked(() => new CustomerPetsTabScope()),
     );
     this.scope.onNew = this.action(() => this.onNew());
-    this.scope.onRetry = this.action(() => this.refresh());
+    this.scope.onRetry = this.action(async () => this.refresh());
   }
 
   async applyParameters(keys: CustomerDetailKeys, initialization: boolean): Promise<void> {
     if (initialization) this.scope.canCreate = WRITERS.includes(this.owner.app.session?.user.profile ?? '');
     const customerId = keys.customer;
     if (customerId === undefined || customerId === this.loadedFor) return; // the same customer: nothing to fetch
-    this.afterCommit(() => {
-      const token = this.begin(customerId);
-      return this.deliver(
-        new CustomerPetQuery({ id: customerId }).run(apiSession()).then((o) => o.pets),
-        (rows) => this.apply(token, rows),
-        (caught) => this.fail(token, caught),
-      );
-    });
+    this.afterCommit(() => this.load(customerId));
   }
 
   publishParameters(_keys: CustomerDetailKeys): void {
@@ -62,32 +53,34 @@ export class CustomerPetsTabPresenter
     // the pets come from their own request
   }
 
-  /** Reloads the pets (called from inside an action: writes directly, rule 19). */
-  async refresh(): Promise<void> {
+  /** Reloads the pets (whoever saved one notifies, through the record): a load of its own, which holds no click. */
+  refresh(): void {
     const customerId = this.loadedFor ?? this.owner.customerId;
-    if (customerId === undefined) return;
-    const token = this.begin(customerId);
-    try {
-      this.apply(token, (await new CustomerPetQuery({ id: customerId }).run(apiSession())).pets);
-    } catch (caught) {
-      this.fail(token, caught);
-    }
+    if (customerId !== undefined) this.load(customerId);
   }
 
-  override release(): void {
-    this.pending++; // the response of a request in progress stays quiet
-    super.release();
-  }
-
-  private begin(customerId: number): number {
-    if (customerId !== this.loadedFor) this.scope.pets = [];
+  /**
+   * Fetches the customer's pets, in a load of its own (rule 19): the last one asked for wins, and it stops when the tab
+   * (or the record) is released — an answer for another customer never writes here.
+   */
+  private load(customerId: number): void {
+    const another = customerId !== this.loadedFor;
     this.loadedFor = customerId;
-    this.scope.loading = true;
-    return ++this.pending;
+    void this.loadInSteps('pets', async (step) => {
+      if (another) this.scope.pets = [];
+      this.scope.loading = true;
+      let rows: PetRow[];
+      try {
+        rows = await step(new CustomerPetQuery({ id: customerId }).run(apiSession()).then((o) => o.pets));
+      } catch (caught) {
+        this.fail(caught);
+        return;
+      }
+      this.apply(rows);
+    });
   }
 
-  private apply(token: number, rows: PetRow[]): void {
-    if (token !== this.pending) return;
+  private apply(rows: PetRow[]): void {
     this.scope.loading = false;
     this.scope.error = undefined;
     const sorted = [...rows].sort((a, b) => I18n.INSTANCE.compare(a.name, b.name));
@@ -99,8 +92,7 @@ export class CustomerPetsTabPresenter
     );
   }
 
-  private fail(token: number, caught: unknown): void {
-    if (token !== this.pending) return;
+  private fail(caught: unknown): void {
     this.loadedFor = undefined;
     this.scope.loading = false;
     this.scope.error = t('customers.petsTab.loadFailed', { reason: caught instanceof Error ? caught.message : '' }).trim();

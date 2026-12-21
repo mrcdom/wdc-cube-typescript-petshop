@@ -58,6 +58,8 @@ describe('register pet', () => {
     expect(record.recordTab).toBe('photos');
     expect(record.tabBody).toBeInstanceOf(PetPhotosTabScope);
     expect(record.name).toBe('Paçoca');
+    // the registration's address was written over: Back from the new record goes to the customer, not to an empty form
+    expect(h.history.entries).toEqual(['/store/customers/detail?cfa=7&cfb=pets', `/store/customers/detail/pet?cfa=7&cfb=pets&cpa=${id}&cpb=photos`]);
     // the customer record was notified: the new card, the count; the cards that stayed are the same objects
     expect(petsTab.pets).toHaveLength(count + 1);
     expect(detail.petCount).toBe(petCount + 1);

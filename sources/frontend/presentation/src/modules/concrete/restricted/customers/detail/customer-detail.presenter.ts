@@ -35,8 +35,6 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
   // changed in place: a failed flip gives the map back (rule 18). The tabs are ChildPresenter: they leave
   // with the record without a loop in release.
   private readonly tabs = Scope.property(this.scope, new Map<CustomerTab, CustomerTabPresenter>());
-  /** Request ticket: only counts up (rule 6). */
-  private pending = 0;
   /** Which customer the header at hand (or in progress) belongs to. */
   private loadedFor: number | undefined;
   /** The customer at hand (in a Scope.property: the failed flip gives it back, rule 18). */
@@ -79,14 +77,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
         this.tabs(new Map());
         this.afterCommit(() => old.forEach((tab) => tab.release()));
       }
-      this.afterCommit(() => {
-        const token = this.begin(customerId);
-        return this.deliver(
-          new CustomerGet({ id: customerId }).run(apiSession()).then((o) => o.customer),
-          (loaded) => this.apply(token, loaded),
-          (caught) => this.fail(token, caught),
-        );
-      });
+      this.afterCommit(() => this.load(customerId));
     }
 
     parentSlot(this.scope);
@@ -122,13 +113,13 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
 
   /**
    * A pet of the customer was saved (by the pet record, from inside one of its actions): reloads the pets and the
-   * header count. Going back without saving does not call it (rule 17).
+   * header count, side by side and each in a load of its own — the record's save does not wait for them. Going back
+   * without saving does not call it (rule 17).
    */
-  async petSaved(): Promise<void> {
-    const pets = this.tabs().get('pets') as CustomerPetsTabPresenter | undefined;
-    await pets?.refresh();
+  petSaved(): void {
+    (this.tabs().get('pets') as CustomerPetsTabPresenter | undefined)?.refresh();
     const id = this.scope.customer;
-    if (id !== undefined) this.showCustomer((await new CustomerGet({ id }).run(apiSession())).customer);
+    if (id !== undefined) this.load(id, true);
   }
 
   // :: Actions
@@ -156,13 +147,7 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
 
   protected async onRetry(): Promise<void> {
     const id = this.scope.customer;
-    if (id === undefined) return;
-    const token = this.begin(id);
-    try {
-      this.apply(token, (await new CustomerGet({ id }).run(apiSession())).customer);
-    } catch (caught) {
-      this.fail(token, caught);
-    }
+    if (id !== undefined) this.load(id);
   }
 
   // :: Tabs
@@ -196,21 +181,30 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
 
   // :: Loading the customer
 
-  private begin(customerId: number): number {
+  /**
+   * Fetches the customer (the header and the tabs that show it), in a load of its own (rule 19): the record stays
+   * clickable while it waits, and the last load asked for wins. `quiet`: a refresh of the record already on screen —
+   * no loading state, and a failure is reported while the record stays as it is.
+   */
+  private load(customerId: number, quiet = false): void {
     this.loadedFor = customerId;
-    this.scope.loading = true;
-    return ++this.pending;
+    void this.loadInSteps('customer', async (step) => {
+      if (!quiet) this.scope.loading = true;
+      let row: CustomerRow;
+      try {
+        row = await step(new CustomerGet({ id: customerId }).run(apiSession()).then((o) => o.customer));
+      } catch (caught) {
+        if (quiet) throw caught;
+        this.fail(caught);
+        return;
+      }
+      this.scope.loading = false;
+      this.scope.error = undefined;
+      this.showCustomer(row);
+    });
   }
 
-  private apply(token: number, row: CustomerRow): void {
-    if (token !== this.pending) return;
-    this.scope.loading = false;
-    this.scope.error = undefined;
-    this.showCustomer(row);
-  }
-
-  private fail(token: number, caught: unknown): void {
-    if (token !== this.pending) return;
+  private fail(caught: unknown): void {
     this.loadedFor = undefined;
     this.scope.loading = false;
     this.scope.error =
