@@ -263,35 +263,37 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
   }
 
   /**
-   * Fetches what is missing for what is chosen, in steps (rule 19): each answer is written on a turn of its own, and
-   * what it validated may ask for more (a customer's pet and services now reach the times). The clicks are not held
-   * while it waits, and the last load asked for wins: one for a previous choice stops at its next step and never writes
+   * Fetches what is missing for what is chosen, an action whose answer comes in a keyed deliver (rule 19): the loading
+   * state is written in its turn, and the answer in a turn of its own, whose apply asks again — what it validated may
+   * ask for more (a customer's pet and services now reach the times), in the same turn. The clicks are not held while it
+   * waits, and the last load asked for wins: one for a previous choice, or its failure, is dropped and never writes
    * over the current one. With nothing missing, a load in flight goes on.
    */
-  private ensureLoaded(): void {
-    if (!this.cache.needs(this.wants())) return;
-    void this.loadInSteps('visit', async (step) => {
-      const s = this.scope;
-      for (let needs = this.cache.needs(this.wants()); needs; needs = this.cache.needs(this.wants())) {
-        s.loading = needs.catalog || needs.customer !== undefined;
-        if (needs.slots) {
-          s.slotsLoading = true;
-          s.slotsNote = '';
-        }
-        let data: NewVisitFetched;
-        try {
-          data = await step(this.api.fetch(needs));
-        } catch (caught) {
-          s.slotsNote = caught instanceof ApiError ? caught.message : t('schedule.new.slotsFailed');
-          return;
-        } finally {
-          s.loading = false;
-          s.slotsLoading = false;
-        }
+  private readonly ensureLoaded = this.action((): void => {
+    const needs = this.cache.needs(this.wants());
+    if (!needs) return;
+    const s = this.scope;
+    s.loading = needs.catalog || needs.customer !== undefined;
+    if (needs.slots) {
+      s.slotsLoading = true;
+      s.slotsNote = '';
+    }
+    void this.deliver(
+      'visit',
+      () => this.api.fetch(needs),
+      (data) => {
+        s.loading = false;
+        s.slotsLoading = false;
         this.receive(data);
-      }
-    });
-  }
+        this.ensureLoaded();
+      },
+      (caught) => {
+        s.loading = false;
+        s.slotsLoading = false;
+        s.slotsNote = caught instanceof ApiError ? caught.message : t('schedule.new.slotsFailed');
+      },
+    );
+  }, 'ensureLoaded');
 
   private receive(data: NewVisitFetched): void {
     const s = this.scope;

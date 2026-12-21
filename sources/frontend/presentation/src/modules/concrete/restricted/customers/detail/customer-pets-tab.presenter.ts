@@ -60,25 +60,22 @@ export class CustomerPetsTabPresenter
   }
 
   /**
-   * Fetches the customer's pets, in a load of its own (rule 19): the last one asked for wins, and it stops when the tab
-   * (or the record) is released — an answer for another customer never writes here.
+   * Fetches the customer's pets, an action whose answer comes in a keyed deliver (rule 19): the cleared cards (another
+   * customer) and the loading state are written in its turn, the last load asked for wins (an older answer, or its
+   * failure, is dropped), and nothing is applied once the tab (or the record) is released — an answer for another
+   * customer never writes here.
    */
-  private load(customerId: number): void {
-    const another = customerId !== this.loadedFor;
+  private readonly load = this.action((customerId: number): void => {
+    if (customerId !== this.loadedFor) this.scope.pets = [];
     this.loadedFor = customerId;
-    void this.loadInSteps('pets', async (step) => {
-      if (another) this.scope.pets = [];
-      this.scope.loading = true;
-      let rows: PetRow[];
-      try {
-        rows = await step(new CustomerPetQuery({ id: customerId }).run(apiSession()).then((o) => o.pets));
-      } catch (caught) {
-        this.fail(caught);
-        return;
-      }
-      this.apply(rows);
-    });
-  }
+    this.scope.loading = true;
+    void this.deliver(
+      'pets',
+      () => new CustomerPetQuery({ id: customerId }).run(apiSession()).then((o) => o.pets),
+      (rows) => this.apply(rows),
+      (caught) => this.fail(caught),
+    );
+  }, 'load');
 
   private apply(rows: PetRow[]): void {
     this.scope.loading = false;

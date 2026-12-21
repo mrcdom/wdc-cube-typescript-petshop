@@ -2,8 +2,8 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Product picker in the minimal shape (pattern 9.4): the chosen one is the owner's state, which shows it with
- * `show`. The search is on demand, on the server, with a request ticket (rule 6): the response to an old
- * text stays quiet, and the one that counts arrives through `deliver` (rule 19). The owner can restrict the search (active only, from one supplier only).
+ * `show`. The search is on demand, on the server, in a keyed `deliver` (rules 6 and 19): the response to an old
+ * text, or its failure, is dropped, and the one that counts arrives on its turn. The owner can restrict the search (active only, from one supplier only).
  */
 import { ChildPresenter, untracked, type IChildOwner } from 'wdc-cube';
 import { formatMoney } from '../../domain/index';
@@ -24,6 +24,9 @@ export interface ProductPickerFilter {
   includeInactive?: boolean;
 }
 
+/** The key of the search's deliver: the newest search wins. */
+const SEARCH = 'search';
+
 /** How many options a search brings. */
 export const PICKER_PAGE_SIZE = 25;
 
@@ -34,7 +37,6 @@ export function productOptionLabel(row: ProductRow): string {
 
 /** Product picker. */
 export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductPickerScope> {
-  #pending = 0;
   readonly #rows = new Map<number, ProductRow>();
   readonly #filter: () => ProductPickerFilter;
 
@@ -77,10 +79,10 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
   /**
    * Searches the server; the newest response wins. Called by the view (the combo asks for the items), outside
    * an action and a flip: the "searching" goes through `untracked` (transient, outside the identity), and the response
-   * arrives through `deliver`, on its turn, and is discarded if the picker has already left (rule 19).
+   * arrives through `deliver` under a key, on its turn: an older one, or its failure, is dropped, and so is one the
+   * picker has already left (rule 19).
    */
   async search(text: string): Promise<void> {
-    const token = ++this.#pending;
     const filter = this.#filter();
     untracked(() => (this.scope.loading = true));
     const answer = productQuery({
@@ -95,16 +97,15 @@ export class ProductPickerPresenter extends ChildPresenter<IChildOwner, ProductP
       .run(apiSession())
       .then((outcome) => outcome.page);
     await this.deliver(
+      SEARCH,
       answer,
       (page) => {
-        if (token !== this.#pending) return; // lost the race: stays quiet
         for (const row of page.items) this.#rows.set(row.id, row);
         this.scope.options = page.items.map((row) => ({ id: row.id, label: productOptionLabel(row) }));
         this.scope.total = page.total;
         this.scope.loading = false;
       },
       (caught) => {
-        if (token !== this.#pending) return;
         this.scope.loading = false;
         throw caught; // reported by the owner (`unexpected`)
       },

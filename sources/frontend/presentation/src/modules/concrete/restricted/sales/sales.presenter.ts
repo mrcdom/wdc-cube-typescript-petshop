@@ -206,25 +206,23 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
   }
 
   /**
-   * Fetches the page of the query on screen, in a load of its own (rule 19): the filters, the order and the pages stay
-   * clickable while it waits, and the last load asked for wins (an answer for a previous query never writes over the
-   * current one). From the flip (`afterCommit`), from an action or from the detail (`refresh`): the same load.
+   * Fetches the page of the query on screen, an action whose answer comes in a keyed deliver (rule 19): the loading
+   * state is written in its turn, the filters, the order and the pages stay clickable while the request is on its way,
+   * and the last load asked for wins (an answer for a previous query, or its failure, never writes over the current
+   * one). From the flip (`afterCommit`), from an action or from the detail (`refresh`): the same load.
    */
-  private load(): void {
-    void this.loadInSteps(PAGE_LOAD, async (step) => {
-      const signature = this.signature();
-      this.scope.loading = true;
-      this.scope.error = undefined;
-      let page: SalesPage;
-      try {
-        page = await step(fetchSalesPage(this.query()));
-      } catch (caught) {
-        this.fail(caught);
-        return;
-      }
-      this.show(page, signature);
-    });
-  }
+  private readonly load = this.action((): void => {
+    const signature = this.signature();
+    const query = this.query();
+    this.scope.loading = true;
+    this.scope.error = undefined;
+    void this.deliver(
+      PAGE_LOAD,
+      () => fetchSalesPage(query),
+      (page) => this.show(page, signature),
+      (caught) => this.fail(caught),
+    );
+  }, 'load');
 
   private show(page: SalesPage, signature: string): void {
     this.scope.rows = page.items.map(saleLineOf);
@@ -283,10 +281,12 @@ export class SalesPresenter extends CubePresenter<RootPresenter, SalesScope> {
     return true;
   }
 
-  /** Discards the load in flight (it was for another address): a newer one under the key, with nothing to fetch. */
-  private dropLoad(): void {
-    void this.loadInSteps(PAGE_LOAD, () => {
-      this.scope.loading = false;
-    });
-  }
+  /**
+   * Discards the load in flight (it was for another address): a newer deliver under the key, with nothing to fetch,
+   * drops its answer and its failure. The loading state is written in this action's turn.
+   */
+  private readonly dropLoad = this.action((): void => {
+    this.scope.loading = false;
+    void this.deliver(PAGE_LOAD, Promise.resolve(), () => undefined);
+  }, 'dropLoad');
 }

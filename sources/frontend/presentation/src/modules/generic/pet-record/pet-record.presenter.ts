@@ -216,28 +216,27 @@ export abstract class PetRecordPresenter extends CubePresenter<RootPresenter, Pe
   // :: Loading the pet
 
   /**
-   * Fetches the pet at hand, in a load of its own (rule 19): the record (the pedigree, the tabs) stays clickable while it
-   * waits, and the last load asked for wins — an answer for the pet opened before never writes over the current one.
+   * Fetches the pet at hand, an action whose answer comes in a keyed deliver (rule 19): the loading state is written in
+   * its turn, the record (the pedigree, the tabs) stays clickable while the request is on its way, and the last load
+   * asked for wins — an answer for the pet opened before, or its failure, is dropped.
    */
-  private load(): void {
+  private readonly load = this.action((): void => {
     const petId = this.scope.petId;
     if (petId === undefined) return;
-    void this.loadInSteps('pet', async (step) => {
-      this.scope.loading = true;
-      let row: PetRow;
-      try {
-        row = await step(new PetGet({ id: petId }).run(apiSession()).then((o) => o.pet));
-      } catch (caught) {
-        this.fail(caught);
-        return;
-      }
-      // the record may have become a new registration meanwhile (no load of its own to take over)
-      if (row.id !== this.scope.petId) return;
-      this.scope.loading = false;
-      this.scope.error = undefined;
-      this.showPet(row);
-    });
-  }
+    this.scope.loading = true;
+    void this.deliver(
+      'pet',
+      () => new PetGet({ id: petId }).run(apiSession()).then((o) => o.pet),
+      (row) => {
+        // the record may have become a new registration meanwhile (no load of its own to take over)
+        if (row.id !== this.scope.petId) return;
+        this.scope.loading = false;
+        this.scope.error = undefined;
+        this.showPet(row);
+      },
+      (caught) => this.fail(caught),
+    );
+  }, 'load');
 
   private fail(caught: unknown): void {
     this.scope.loading = false;

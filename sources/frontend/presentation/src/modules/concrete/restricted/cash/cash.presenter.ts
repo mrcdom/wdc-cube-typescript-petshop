@@ -169,34 +169,31 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     return `${this.unitId()}:${this.scope.day}`;
   }
 
-  /** The day's register and the history (the day may be older than the history). */
-  private async fetch(): Promise<{ day: CashSummary | undefined; history: CashSummary[] }> {
-    const unitId = this.unitId();
-    const day = this.scope.day;
+  /** The day's register and the history (the day may be older than the history); reads nothing of the scope. */
+  private async fetch(unitId: number, day: string): Promise<{ day: CashSummary | undefined; history: CashSummary[] }> {
     const [history, ofDay] = await Promise.all([registersOf(unitId), registersOf(unitId, day)]);
     return { day: ofDay[0], history };
   }
 
   /**
-   * Fetches the day's register and the history, in a load of its own (rule 19): the date stays clickable while it waits,
-   * and the last load asked for wins (an answer for a previous day never writes over the current one). From the flip
+   * Fetches the day's register and the history, an action whose answer comes in a keyed deliver (rule 19): the loading
+   * state is written in its turn, the date stays clickable while the requests are on their way, and the last load asked
+   * for wins (an answer for a previous day, or its failure, never writes over the current one). From the flip
    * (`afterCommit`), from an action or from a dialog that changed the register (`refresh`): the same load.
    */
-  private load(): void {
-    void this.loadInSteps(REGISTER_LOAD, async (step) => {
-      const signature = this.signature();
-      this.scope.loading = true;
-      this.scope.error = undefined;
-      let result: { day: CashSummary | undefined; history: CashSummary[] };
-      try {
-        result = await step(this.fetch());
-      } catch (caught) {
-        this.fail(caught);
-        return;
-      }
-      this.show(result, signature);
-    });
-  }
+  private readonly load = this.action((): void => {
+    const signature = this.signature();
+    const unitId = this.unitId();
+    const day = this.scope.day;
+    this.scope.loading = true;
+    this.scope.error = undefined;
+    void this.deliver(
+      REGISTER_LOAD,
+      () => this.fetch(unitId, day),
+      (result) => this.show(result, signature),
+      (caught) => this.fail(caught),
+    );
+  }, 'load');
 
   private show(result: { day: CashSummary | undefined; history: CashSummary[] }, signature: string): void {
     const scope = this.scope;
@@ -219,12 +216,14 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
     this.loadedFor(signature);
   }
 
-  /** Discards the load in flight (it was for another address): a newer one under the key, with nothing to fetch. */
-  private dropLoad(): void {
-    void this.loadInSteps(REGISTER_LOAD, () => {
-      this.scope.loading = false;
-    });
-  }
+  /**
+   * Discards the load in flight (it was for another address): a newer deliver under the key, with nothing to fetch,
+   * drops its answer and its failure. The loading state is written in this action's turn.
+   */
+  private readonly dropLoad = this.action((): void => {
+    this.scope.loading = false;
+    void this.deliver(REGISTER_LOAD, Promise.resolve(), () => undefined);
+  }, 'dropLoad');
 
   private fail(caught: unknown): void {
     this.scope.loading = false;

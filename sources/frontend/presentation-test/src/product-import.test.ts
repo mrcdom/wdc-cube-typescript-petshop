@@ -82,7 +82,7 @@ describe('spreadsheet import', () => {
 
       held.releaseAll();
       await h.settle();
-      // the presenter left: the load stopped at its step, so nobody follows the task
+      // the presenter left: the answer of the upload is dropped, so nobody follows the task
       expect(poll).not.toHaveBeenCalled();
       expect(dialog.phase).toBe('uploading');
       expect(api.list.mock.calls.length).toBe(before);
@@ -105,7 +105,7 @@ describe('spreadsheet import', () => {
     await dialog.onStopWatching();
     await h.settle();
     expect(dialog.phase).toBe('failed');
-    // the wait for the next query is a step: the stop took over the load, and the clock finds nothing to run
+    // the wait for the next query is a deliver under the key: the stop dropped it, and the clock finds nothing to run
     await new Promise((resolve) => setTimeout(resolve, IMPORT_POLL_MS * 2));
     await h.settle();
     expect(poll).toHaveBeenCalledTimes(1);

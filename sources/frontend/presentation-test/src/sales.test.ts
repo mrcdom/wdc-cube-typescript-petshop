@@ -163,7 +163,7 @@ describe('sales: the page loads without holding the screen', () => {
       await h.settle();
       expect(sales.loading).toBe(false);
       expect(sales.rows.map((row) => row.id)).toEqual([2]);
-      // the older answer arrives last and writes nothing: its load stopped at its step
+      // the older answer arrives last and writes nothing: a newer deliver under the key dropped it
       held.calls[0]!.release();
       await h.settle();
       expect(sales.rows.map((row) => row.id)).toEqual([2]);

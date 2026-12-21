@@ -22,7 +22,6 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
   /** A field, not only in the keys: read from the keys in applyParameters, but release() needs it to remove the dialog. */
   private dialogSlot: ScopeSlot = NOOP_VOID;
   private screen: SettingsPresenter | undefined;
-  private pending = 0;
   /** The user at hand (in the journal). */
   private readonly loaded = Scope.property(this.scope, '\u0000');
 
@@ -38,7 +37,6 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
     // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts)
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
-    this.pending++;
     super.release();
   }
 
@@ -91,16 +89,13 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
     scope.onSyncUnit = (id, checked) => untracked(() => (scope.units = scope.units.map((unit) => (unit.id === id ? { ...unit, checked } : unit))));
   }
 
+  /** The user's record, in a keyed deliver: an older answer, or its failure, is dropped, and so is one after release. */
   private async load(id: number): Promise<void> {
-    const token = ++this.pending;
     await this.deliver(
+      'user',
       new UserGet({ id }).run(apiSession()).then(({ user }) => user),
-      (user) => {
-        if (token !== this.pending) return;
-        this.show(user);
-      },
+      (user) => this.show(user),
       (caught) => {
-        if (token !== this.pending) return;
         this.scope.loading = false;
         this.scope.message = message(caught);
         this.loaded('\u0000');

@@ -182,27 +182,29 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
   // :: Loading the customer
 
   /**
-   * Fetches the customer (the header and the tabs that show it), in a load of its own (rule 19): the record stays
-   * clickable while it waits, and the last load asked for wins. `quiet`: a refresh of the record already on screen —
-   * no loading state, and a failure is reported while the record stays as it is.
+   * Fetches the customer (the header and the tabs that show it), an action whose answer comes in a keyed deliver
+   * (rule 19): the loading state is written in its turn — the caller's, from inside an action; one of its own, from
+   * `afterCommit` — the record stays clickable while the request is on its way, and the last load asked for wins (an
+   * older answer, or its failure, is dropped). `quiet`: a refresh of the record already on screen — no loading state,
+   * and a failure is reported while the record stays as it is.
    */
-  private load(customerId: number, quiet = false): void {
+  private readonly load = this.action((customerId: number, quiet = false): void => {
     this.loadedFor = customerId;
-    void this.loadInSteps('customer', async (step) => {
-      if (!quiet) this.scope.loading = true;
-      let row: CustomerRow;
-      try {
-        row = await step(new CustomerGet({ id: customerId }).run(apiSession()).then((o) => o.customer));
-      } catch (caught) {
+    if (!quiet) this.scope.loading = true;
+    void this.deliver(
+      'customer',
+      () => new CustomerGet({ id: customerId }).run(apiSession()).then((o) => o.customer),
+      (row) => {
+        this.scope.loading = false;
+        this.scope.error = undefined;
+        this.showCustomer(row);
+      },
+      (caught) => {
         if (quiet) throw caught;
         this.fail(caught);
-        return;
-      }
-      this.scope.loading = false;
-      this.scope.error = undefined;
-      this.showCustomer(row);
-    });
-  }
+      },
+    );
+  }, 'load');
 
   private fail(caught: unknown): void {
     this.loadedFor = undefined;

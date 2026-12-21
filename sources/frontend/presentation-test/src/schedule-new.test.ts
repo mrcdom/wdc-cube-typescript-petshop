@@ -166,7 +166,7 @@ describe('new booking (wizard)', () => {
       held.calls[1]!.release();
       await h.settle();
       expect(wizard.slotsLoading).toBe(false);
-      // the older answer arrives last: its load stopped at its step, so the times at hand are still the latest date's
+      // the older answer arrives last: a newer deliver under the key dropped it, so the times at hand are still the latest date's
       held.calls[0]!.release();
       await h.settle();
     } finally {

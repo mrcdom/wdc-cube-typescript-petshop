@@ -12,6 +12,6 @@ minimumReleaseAgeExclude:
   - wdc-persistence-orama@1.0.0-beta.0
   - wdc-persistence-pglite@1.0.0-beta.0
   - wdc-persistence-sql@1.0.0-beta.0
-  - wdc-cube-solid@1.7.0
-  - wdc-cube-test@1.7.0
-  - wdc-cube@1.7.0
+  - wdc-cube-solid@1.8.0
+  - wdc-cube-test@1.8.0
+  - wdc-cube@1.8.0

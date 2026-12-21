@@ -2,12 +2,13 @@
  * Copyright (c) WeDoCode. MIT License (see LICENSE).
  *
  * Presenter of `/store/products/list/import`: sends the spreadsheet, follows the server task
- * (`/tasks/:id`) and shows the result; when it finishes, notifies the list (`refresh`). Sending and following are one
- * load in steps (`loadInSteps`, rule 19): the dialog answers while they wait (stop watching, close). The template spreadsheet
- * is built here (testable without a browser) and handed to the save-file service (rule 14).
+ * (`/tasks/:id`) and shows the result; when it finishes, notifies the list (`refresh`). Sending and each progress query
+ * are a deliver under one key (rule 19), the apply of each asking for the next: the dialog answers while they wait (stop
+ * watching, close). The template spreadsheet is built here (testable without a browser) and handed to the save-file
+ * service (rule 14).
  */
 import { t } from '../../../../../../i18n/i18n';
-import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type LoadStep, type ScopeSlot } from 'wdc-cube';
+import { CubePresenter, NOOP_VOID, untracked, type FlipIntent, type ScopeSlot } from 'wdc-cube';
 import { ApiError } from '../../../../../../domain/index';
 import { apiSession, FileSaver } from '../../../../../../infra/index';
 import { ProductImport, TaskGet, type TaskStatus } from 'petshop-shared-api';
@@ -21,7 +22,7 @@ import { ProductImportScope } from './product-import.scope';
 /** Interval of the progress query. */
 export const IMPORT_POLL_MS = 400;
 
-/** The key of the import's load: a newer one (or stopping) wins over the one in flight. */
+/** The key of the import's delivers: a newer one (a new file, or stopping) drops the answer in flight. */
 const IMPORT_LOAD = 'import';
 
 /** The template spreadsheet: header and two example rows (one creation and one update). */
@@ -48,7 +49,8 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
   override release(): void {
     // without this, the dialog stays drawn after leaving the path (rule 12); but only if the slot
     // is still its own: from one dialog to another, the new one already holds it when this one leaves (see modules/links.ts).
-    // The import in flight needs nothing: a load in steps stops once its presenter is released.
+    // The import in flight needs nothing: a deliver's answer is dropped once its presenter is released, and the next
+    // query is asked only by an apply.
     if (this.app.scope.dialog === this.scope) this.dialogSlot(undefined);
     super.release();
   }
@@ -77,7 +79,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     scope.progress = 0;
     scope.failure = undefined;
     scope.errors = [];
-    void this.loadInSteps(IMPORT_LOAD, (step) => this.sendAndWatch(step, name, content));
+    this.send(name, content);
   }
 
   protected async onTemplate(): Promise<void> {
@@ -86,7 +88,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
 
   protected async onStopWatching(): Promise<void> {
     if (!this.scope.busy) return;
-    void this.loadInSteps(IMPORT_LOAD, () => undefined); // a newer load under the key: the one in flight stops at its next step
+    void this.deliver(IMPORT_LOAD, Promise.resolve(), () => undefined); // a newer deliver under the key: the answer in flight is dropped
     this.scope.phase = 'failed';
     this.scope.failure = t('products.import.stopped');
     this.list?.refresh();
@@ -105,36 +107,48 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
     await new ProductListKeys(this.app).flip();
   }
 
-  /** Sends the spreadsheet and queries the progress until it finishes; each answer is written on a turn of its own. */
-  private async sendAndWatch(step: LoadStep, name: string, content: Blob): Promise<void> {
-    const scope = this.scope;
-    let taskId: number;
-    try {
-      ({ taskId } = await step(new ProductImport({ file: { content, name } }).run(apiSession())));
-    } catch (caught) {
-      scope.phase = 'failed';
-      scope.failure = caught instanceof ApiError ? caught.message : t('products.import.sendFailed');
-      if (!(caught instanceof ApiError) || caught.status >= 500 || caught.status === 0) throw caught;
-      return;
-    }
-    for (;;) {
-      let task: TaskStatus<ImportResult>;
-      try {
-        task = await step(new TaskGet<ImportResult>({ id: taskId }).run(apiSession()).then((o) => o.task));
-      } catch (caught) {
-        scope.phase = 'failed';
-        scope.failure = t('products.import.watchFailed');
+  /** Sends the spreadsheet; its answer, in a turn of its own, starts following the task. */
+  private send(name: string, content: Blob): void {
+    void this.deliver(
+      IMPORT_LOAD,
+      () => new ProductImport({ file: { content, name } }).run(apiSession()),
+      ({ taskId }) => this.watch(taskId),
+      (caught) => {
+        this.scope.phase = 'failed';
+        this.scope.failure = caught instanceof ApiError ? caught.message : t('products.import.sendFailed');
+        if (!(caught instanceof ApiError) || caught.status >= 500 || caught.status === 0) throw caught;
+      },
+    );
+  }
+
+  /**
+   * Queries the task's progress; each answer is written in a turn of its own and, while the task runs, waits the interval
+   * and asks for the next. The wait is a deliver under the key too, so stopping or closing in it drops it and the next
+   * query is never sent.
+   */
+  private watch(taskId: number): void {
+    void this.deliver(
+      IMPORT_LOAD,
+      () => new TaskGet<ImportResult>({ id: taskId }).run(apiSession()).then((o) => o.task),
+      (task) => {
+        this.scope.progress = Math.round(task.progress * 100);
+        if (task.done) {
+          this.finish(task);
+          return;
+        }
+        // the next query comes by the clock
+        void this.deliver(
+          IMPORT_LOAD,
+          () => new Promise<void>((resolve) => setTimeout(resolve, IMPORT_POLL_MS)),
+          () => this.watch(taskId),
+        );
+      },
+      (caught) => {
+        this.scope.phase = 'failed';
+        this.scope.failure = t('products.import.watchFailed');
         this.app.unexpected(t('products.import.watchFailed'), caught);
-        return;
-      }
-      scope.progress = Math.round(task.progress * 100);
-      if (task.done) {
-        this.finish(task);
-        return;
-      }
-      // the next query comes by the clock: the wait is a step too, so stopping or closing in it ends the import
-      await step(new Promise<void>((resolve) => setTimeout(resolve, IMPORT_POLL_MS)));
-    }
+      },
+    );
   }
 
   private finish(task: TaskStatus<ImportResult>): void {

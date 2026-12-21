@@ -4,8 +4,10 @@
  * The test history with the entries a browser keeps: what Back reaches. `TestHistoryManager` (wdc-cube-test) records
  * every address published, but not whether it was pushed or written over the entry on screen
  * (`updateHistory({ replace: true })`), which is what decides where Back lands. This one keeps the entries as the
- * page's history manager does: a new state is pushed; a requested replace writes over the current entry while the
- * pathname stays the same; the same state publishes nothing. In plain text, as `token` is (the codec only changes the
+ * page's history manager does: a new state is pushed; a requested replace, or the update of a turn no gesture started
+ * (`background`: the apply of a `deliver`), writes over the current entry while the pathname stays the same; the same
+ * state publishes nothing. The page folds a background update into an ordinary one published in the same 16 ms window,
+ * which keeps its entry; here every update is published at once, so there is no such window to consider. In plain text, as `token` is (the codec only changes the
  * form). `back()` moves to the previous entry and tells the application, as the browser's Back does.
  */
 import type { Application, HistoryUpdateOptions, Place } from 'wdc-cube';
@@ -36,7 +38,7 @@ export class BrowserHistory extends TestHistoryManager {
     const token = app.newFlipIntent(place).toString();
     const current = this.#entries[this.#index]!;
     if (token !== current) {
-      if (options?.replace && pathOf(token) === pathOf(current)) {
+      if ((options?.replace || options?.background) && pathOf(token) === pathOf(current)) {
         this.#entries[this.#index] = token;
       } else {
         this.#entries.splice(this.#index + 1, this.#entries.length, token);
