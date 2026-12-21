@@ -21,7 +21,7 @@ export function Checkbox(props: CheckboxProps): Element {
     <KCheckbox class={['checkbox', props.class]} checked={props.checked} onChange={(value) => props.onChange(value)} disabled={props.disabled}>
       <KCheckbox.Input class="checkbox-input" />
       <KCheckbox.Control class="checkbox-control">
-        <KCheckbox.Indicator>
+        <KCheckbox.Indicator class="checkbox-indicator">
           <Icon name="check" size={14} />
         </KCheckbox.Indicator>
       </KCheckbox.Control>
