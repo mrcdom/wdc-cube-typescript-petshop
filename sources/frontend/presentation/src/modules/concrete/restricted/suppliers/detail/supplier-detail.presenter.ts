@@ -150,11 +150,11 @@ export class SupplierDetailPresenter extends CubePresenter<RootPresenter, Suppli
       }
       throw caught;
     }
-    await new SupplierListKeys(this.app).flip();
+    await new SupplierListKeys(this.app).flip({ replace: true }); // in place of the record that is gone
   }
 
   protected async onBack(): Promise<void> {
-    await new SupplierListKeys(this.app).flip();
+    await new SupplierListKeys(this.app).flip({ replace: true }); // in place of the record, as Back would
   }
 
   protected async onOpenOrder(orderId: number): Promise<void> {

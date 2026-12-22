@@ -73,7 +73,7 @@ export class SaleDetailPresenter extends CubePresenter<RootPresenter, SaleDetail
 
   /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
-    await new SalesKeys(this.app).flip();
+    await new SalesKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   protected async onCancelSale(): Promise<void> {

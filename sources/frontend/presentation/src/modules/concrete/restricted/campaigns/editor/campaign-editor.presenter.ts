@@ -193,7 +193,8 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     const known = EDITOR_TABS.find((value) => value === tab);
     if (!known || known === this.scope.tab) return;
     this.scope.tab = known;
-    this.updateHistory(); // the tab is a parameter: same place, no flip (rule 7)
+    // the tab is a parameter: same place, no flip (rule 7); no stop of its own for Back (written over the editor's entry)
+    this.updateHistory({ replace: true });
   }
 
   protected async onCalculate(): Promise<void> {
@@ -224,7 +225,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
     if (subject.length < 3) {
       this.say(t('campaigns.editor.titleTooShort'), true);
       this.scope.tab = 'content';
-      this.updateHistory();
+      this.updateHistory({ replace: true });
       return;
     }
     this.scope.saving = true;
@@ -272,7 +273,7 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
       return;
     }
     this.listScreen?.refresh();
-    await this.onClose();
+    await new CampaignsKeys(this.app).flip({ replace: true }); // in place of the campaign that is gone
   }
 
   protected async onSendTest(): Promise<void> {
@@ -287,6 +288,6 @@ export class CampaignEditorPresenter extends CubePresenter<RootPresenter, Campai
 
   /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
-    await new CampaignsKeys(this.app).flip();
+    await new CampaignsKeys(this.app).flip({ replace: true }); // in place of the editor, as Back would
   }
 }

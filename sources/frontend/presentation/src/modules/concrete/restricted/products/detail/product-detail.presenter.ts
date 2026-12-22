@@ -96,7 +96,8 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
   protected async onSelectTab(tab: ProductTab): Promise<void> {
     if (tab === this.scope.tab) return;
     this.scope.tab = tab;
-    this.updateHistory(); // same place: the tab is a parameter, not a flip
+    // same place: the tab is a parameter, not a flip; and no stop of its own for Back (written over the record's entry)
+    this.updateHistory({ replace: true });
   }
 
   protected async onSave(): Promise<void> {
@@ -147,11 +148,11 @@ export class ProductDetailPresenter extends CubePresenter<RootPresenter, Product
       this.scope.notice = t('products.detail.deactivated');
       return;
     }
-    await new ProductListKeys(this.app).flip();
+    await new ProductListKeys(this.app).flip({ replace: true }); // in place of the record that is gone
   }
 
   protected async onBack(): Promise<void> {
-    await new ProductListKeys(this.app).flip(); // from the state: the list comes back filtered
+    await new ProductListKeys(this.app).flip({ replace: true }); // from the state: the list comes back filtered; in place of the record
   }
 
   protected async onMoveStock(): Promise<void> {

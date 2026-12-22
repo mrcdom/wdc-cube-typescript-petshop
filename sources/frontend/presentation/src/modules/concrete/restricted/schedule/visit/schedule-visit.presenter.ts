@@ -92,7 +92,7 @@ export class ScheduleVisitPresenter extends CubePresenter<RootPresenter, Schedul
 
   /** Back to the schedule as it is (from a pasted link, the schedule is the logical parent). */
   protected async onClose(): Promise<void> {
-    await new ScheduleKeys(this.app).flip();
+    await new ScheduleKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   protected async onAdvance(status: VisitStatus): Promise<void> {

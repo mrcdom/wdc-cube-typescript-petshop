@@ -134,7 +134,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
 
   /** Back to the schedule as it is; cancelling does not change data, so it notifies nobody. */
   protected async onClose(): Promise<void> {
-    await new ScheduleKeys(this.app).flip();
+    await new ScheduleKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   protected async onStep(step: number): Promise<void> {
@@ -224,7 +224,7 @@ export class ScheduleNewPresenter extends CubePresenter<RootPresenter, ScheduleN
     this.screen?.refresh();
     const keys = new ScheduleKeys(this.app);
     keys.date = start.slice(0, 10) === this.scope.today ? undefined : start.slice(0, 10);
-    await keys.flip();
+    await keys.flip({ replace: true }); // in place of the dialog: Back from the schedule does not reopen it
   }
 
   /** Same place: state + address, no flip (rule 7); what is missing comes in parallel. */

@@ -118,7 +118,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
   /** Back to the cart, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
     if (this.scope.authorizing) return;
-    await new PosKeys(this.app).flip();
+    await new PosKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   /** The sale was paid: the POS empties the cart and the receipt opens. */
@@ -126,7 +126,7 @@ export class PosPaymentPresenter extends CubePresenter<RootPresenter, PosPayment
     this.posScreen?.paid(sale);
     const keys = new PosReceiptKeys(this.app);
     keys.receiptSale = sale;
-    await keys.flip();
+    await keys.flip({ replace: true }); // in place of the payment: a paid sale is not paid again by Back
   }
 
   private startLoad(): void {

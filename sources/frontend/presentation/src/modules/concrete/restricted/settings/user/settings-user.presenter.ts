@@ -180,11 +180,11 @@ export class SettingsUserPresenter extends CubePresenter<RootPresenter, Settings
       return;
     }
     this.screen?.refreshUsers();
-    await this.onClose();
+    await new SettingsKeys(this.app).flip({ replace: true }); // in place of the user that is gone
   }
 
   /** Back to Settings, as they are (keys from the state). */
   protected async onClose(): Promise<void> {
-    await new SettingsKeys(this.app).flip();
+    await new SettingsKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 }

@@ -88,14 +88,14 @@ export class CashWithdrawalPresenter extends CubePresenter<RootPresenter, CashWi
     } finally {
       this.scope.saving = false;
     }
-    // whoever changed the register notifies the screen; then closes
+    // whoever changed the register notifies the screen; then closes, in place of the dialog
     this.cashScreen?.refresh();
-    await new CashKeys(this.app).flip();
+    await new CashKeys(this.app).flip({ replace: true });
   }
 
   /** Back to the register, as it is (keys from the state); nothing changed, nothing to notify. */
   protected async onClose(): Promise<void> {
-    await new CashKeys(this.app).flip();
+    await new CashKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   /** Today's open register (this unit's), read by the dialog itself: a pasted link arrives before the screen. */

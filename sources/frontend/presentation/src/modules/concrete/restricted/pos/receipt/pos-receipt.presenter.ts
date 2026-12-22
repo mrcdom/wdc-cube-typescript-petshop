@@ -66,7 +66,7 @@ export class PosReceiptPresenter extends CubePresenter<RootPresenter, PosReceipt
 
   /** Back to the POS, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
-    await new PosKeys(this.app).flip();
+    await new PosKeys(this.app).flip({ replace: true }); // the sale is over: Back from the POS does not reopen its receipt
   }
 
   protected async onRetry(): Promise<void> {

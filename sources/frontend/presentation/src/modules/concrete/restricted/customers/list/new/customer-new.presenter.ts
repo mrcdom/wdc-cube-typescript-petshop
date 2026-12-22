@@ -55,7 +55,7 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
 
   /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
-    await new CustomerListKeys(this.app).flip();
+    await new CustomerListKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   protected async onSave(): Promise<void> {
@@ -70,7 +70,7 @@ export class CustomerNewPresenter extends CubePresenter<RootPresenter, CustomerN
       keys.customer = created.id;
       keys.tab = 'pets';
       keys.row = created; // attribute: the record opens without waiting for the network
-      await keys.flip();
+      await keys.flip({ replace: true }); // in place of the dialog: Back from the record goes to the list
     } catch (caught) {
       // conflict (repeated CPF) and refused field stay in the form; the rest is unexpected
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422 || caught.status === 400)) {

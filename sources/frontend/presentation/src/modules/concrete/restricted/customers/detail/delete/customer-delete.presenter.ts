@@ -56,7 +56,7 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
 
   /** Back to the record, as it is (keys from the state): cancelling reloads nothing. */
   protected async onClose(): Promise<void> {
-    await new CustomerDetailKeys(this.app).flip();
+    await new CustomerDetailKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   protected async onConfirm(): Promise<void> {
@@ -66,8 +66,10 @@ export class CustomerDeletePresenter extends CubePresenter<RootPresenter, Custom
     this.scope.error = undefined;
     try {
       await new CustomerDelete({ id }).run(apiSession());
-      // the concept's list comes back with its filters and fetches again (it is another presenter)
-      await new CustomerListKeys(this.app).flip();
+      // the record is gone, and so is its place in the history: one flip to the list replaces the record with
+      // everything under it (this dialog, its tabs), so Back from the list does not pass through it. The concept's
+      // list comes back with its filters and fetches again (it is another presenter).
+      await new CustomerListKeys(this.app).flip({ replace: CustomerDetailKeys.place });
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 409 || caught.status === 403 || caught.status === 404)) {
         this.scope.error = caught.message;

@@ -130,7 +130,7 @@ export class StockCountPresenter extends CubePresenter<RootPresenter, StockCount
 
   /** Back to the stock, as it is. */
   protected async onClose(): Promise<void> {
-    await new StockKeys(this.app).flip();
+    await new StockKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   private loadCategories(): void {

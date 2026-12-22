@@ -19,7 +19,7 @@ const MOUNT: PetRecordMount = {
     // back to the customer record, on the pets tab (where a pet is opened from)
     const keys = new CustomerDetailKeys(app);
     keys.tab = 'pets';
-    await keys.flip();
+    await keys.flip({ replace: true }); // closing: in place of the pet record, as Back would
   },
   customerOf: (app, intent) => new CustomerPetKeys(app, intent).customer,
   hostOf: (app, intent) => new CustomerPetKeys(app, intent).detail,

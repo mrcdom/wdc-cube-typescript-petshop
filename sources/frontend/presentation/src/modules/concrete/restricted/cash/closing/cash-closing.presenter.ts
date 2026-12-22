@@ -134,14 +134,14 @@ export class CashClosingPresenter extends CubePresenter<RootPresenter, CashClosi
       this.scope.saving = false;
     }
     writeStored('session', countKey(register.id), undefined);
-    // whoever changed the register notifies the screen; then closes
+    // whoever changed the register notifies the screen; then closes, in place of the dialog
     this.cashScreen?.refresh();
-    await new CashKeys(this.app).flip();
+    await new CashKeys(this.app).flip({ replace: true });
   }
 
   /** Back to the register, as it is; nothing changed, nothing to notify (the count stays stored). */
   protected async onClose(): Promise<void> {
-    await new CashKeys(this.app).flip();
+    await new CashKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   // :: Counting and loading

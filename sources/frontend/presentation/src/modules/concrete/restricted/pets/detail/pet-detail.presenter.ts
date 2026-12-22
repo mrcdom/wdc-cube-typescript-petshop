@@ -17,7 +17,7 @@ const MOUNT: PetRecordMount = {
   },
   keys: (app, intent) => new PetDetailKeys(app, intent),
   back: async (app) => {
-    await new PetListKeys(app).flip();
+    await new PetListKeys(app).flip({ replace: true }); // in place of the record, as Back would
   },
   customerOf: () => undefined,
   hostOf: () => undefined,

@@ -141,7 +141,7 @@ export class SupplierOrderPresenter extends CubePresenter<RootPresenter, Supplie
 
   /** Back to the record, as it is. */
   protected async onClose(): Promise<void> {
-    await new SupplierDetailKeys(this.app).flip();
+    await new SupplierDetailKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   /** Saves the draft (creates or replaces the items); returns whether it worked. */

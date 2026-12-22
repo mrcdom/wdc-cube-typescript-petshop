@@ -76,7 +76,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
         },
       }).run(apiSession());
       this.services?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
-      await new ServicesKeys(this.app).flip();
+      await new ServicesKeys(this.app).flip({ replace: true }); // in place of the dialog: Back does not reopen it
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 400 || caught.status === 422)) scope.failure = caught.message;
       else throw caught;
@@ -87,7 +87,7 @@ export class ServiceNewPresenter extends CubePresenter<RootPresenter, ServiceNew
 
   /** Back to the services screen, as it is (cancelling notifies nobody). */
   protected async onClose(): Promise<void> {
-    await new ServicesKeys(this.app).flip();
+    await new ServicesKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   private loadCategories(): void {

@@ -217,12 +217,12 @@ export class CashPresenter extends CubePresenter<RootPresenter, CashScope> {
   }
 
   /**
-   * Discards the load in flight (it was for another address): a newer deliver under the key, with nothing to fetch,
-   * drops its answer and its failure. The loading state is written in this action's turn.
+   * Discards the load in flight (it was for another address): `dropDelivery` drops its answer and its failure, with no
+   * turn of its own. The loading state is written in this action's turn.
    */
   private readonly dropLoad = this.action((): void => {
     this.scope.loading = false;
-    void this.deliver(REGISTER_LOAD, Promise.resolve(), () => undefined);
+    this.dropDelivery(REGISTER_LOAD);
   }, 'dropLoad');
 
   private fail(caught: unknown): void {

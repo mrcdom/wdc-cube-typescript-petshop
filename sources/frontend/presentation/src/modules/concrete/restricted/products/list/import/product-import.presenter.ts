@@ -88,7 +88,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
 
   protected async onStopWatching(): Promise<void> {
     if (!this.scope.busy) return;
-    void this.deliver(IMPORT_LOAD, Promise.resolve(), () => undefined); // a newer deliver under the key: the answer in flight is dropped
+    this.dropDelivery(IMPORT_LOAD); // the answer in flight is dropped
     this.scope.phase = 'failed';
     this.scope.failure = t('products.import.stopped');
     this.list?.refresh();
@@ -104,7 +104,7 @@ export class ProductImportPresenter extends CubePresenter<RootPresenter, Product
 
   /** Back to the list, as it is (keys from the state). */
   protected async onClose(): Promise<void> {
-    await new ProductListKeys(this.app).flip();
+    await new ProductListKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   /** Sends the spreadsheet; its answer, in a turn of its own, starts following the task. */

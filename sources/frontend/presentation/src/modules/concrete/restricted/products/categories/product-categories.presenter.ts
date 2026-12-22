@@ -200,7 +200,7 @@ export class ProductCategoriesPresenter extends CubePresenter<RootPresenter, Pro
   }
 
   protected async onBack(): Promise<void> {
-    await new ProductListKeys(this.app).flip();
+    await new ProductListKeys(this.app).flip({ replace: true }); // in place of the editor, as Back would
   }
 
   protected async onShowProducts(): Promise<void> {

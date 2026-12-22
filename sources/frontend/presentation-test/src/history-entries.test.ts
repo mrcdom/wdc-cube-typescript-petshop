@@ -7,7 +7,7 @@
 import { ProductDetailScope, ProductListScope } from 'petshop-frontend-presentation/products';
 import { PosScope } from 'petshop-frontend-presentation/pos';
 import { SalesScope } from 'petshop-frontend-presentation/sales';
-import { ProductCreate } from 'petshop-shared-api';
+import { ProductCreate, ProductDelete } from 'petshop-shared-api';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockProducts, productDetail, queried } from './catalog.fixture';
 import { mockAction, screenOf, sessionOf, startPetshop } from './harness';
@@ -98,6 +98,38 @@ describe('history: a page the server corrected', () => {
     await h.settle();
     expect(h.history.token).toBe('/store/sales');
     expect(sales.page).toBe(1);
+    h.release();
+  });
+});
+
+describe("history: a record's tabs are no stops of their own", () => {
+  it('tabs changed on a product write over its entry; deleting it steps back to the list, and Back leaves the list', async () => {
+    mockProducts();
+    mockAction(ProductDelete, () => ({ deactivated: false }));
+    const h = await start('/store/products/list?prb=3');
+    await (screenOf(h) as ProductListScope).onOpen(50);
+    await h.settle();
+    const detail = screenOf(h) as ProductDetailScope;
+    expect(h.history.entries).toHaveLength(2);
+    for (const tab of detail.tabs.filter((t) => t !== 'data')) {
+      await detail.onSelectTab(tab);
+      await h.settle();
+    }
+    await detail.onSelectTab('data');
+    await h.settle();
+    // the record is one entry, whatever tab it shows
+    expect(h.history.entries).toEqual(['/store/products/list?prb=3', '/store/products/detail?prb=3&pda=50']);
+
+    await detail.onDelete();
+    await h.settle();
+    expect(screenOf(h)).toBeInstanceOf(ProductListScope);
+    expect(h.history.entries).toEqual(['/store/products/list?prb=3']);
+    expect(h.history.ahead).toEqual([]);
+    // Back leaves the list (here, the first entry: there is nowhere to go); Forward does not reopen the record
+    expect(() => h.history.back()).toThrow('There is no entry to go back to');
+    h.history.forward();
+    await h.settle();
+    expect(screenOf(h)).toBeInstanceOf(ProductListScope);
     h.release();
   });
 });

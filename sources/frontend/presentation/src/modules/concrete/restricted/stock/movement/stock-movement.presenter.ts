@@ -111,7 +111,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
         fields: { unitId, productId: scope.product, kind: scope.kind, quantity: scope.kind === 'adjustment' ? delta : Math.abs(delta) },
       }).run(apiSession());
       this.screen?.refresh(); // whoever changes the data notifies the list's owner (rule 17)
-      await new StockKeys(this.app).flip();
+      await new StockKeys(this.app).flip({ replace: true }); // saved: in place of the dialog
     } catch (caught) {
       if (caught instanceof ApiError && caught.status >= 400 && caught.status < 500) scope.failure = caught.message;
       else throw caught;
@@ -122,7 +122,7 @@ export class StockMovementPresenter extends CubePresenter<RootPresenter, StockMo
 
   /** Back to the stock, as it is (cancelling notifies nobody). */
   protected async onClose(): Promise<void> {
-    await new StockKeys(this.app).flip();
+    await new StockKeys(this.app).flip({ replace: true }); // closing: in place of the dialog, as Back would
   }
 
   /** The user picked a product in the picker. */

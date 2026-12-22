@@ -130,15 +130,16 @@ export class CustomerDetailPresenter extends CubePresenter<RootPresenter, Custom
     if (this.scope.child) {
       const keys = new CustomerDetailKeys(this.app);
       keys.tab = tab;
-      await keys.flip();
+      await keys.flip({ replace: true }); // closes the pet record: in place of it, as Back would
       return;
     }
     await this.activate(tab, new CustomerDetailKeys(this.app)); // same place: no flip
-    this.updateHistory(); // the identity changed (rule 7)
+    // a tab is no stop of its own for Back: the record is one entry, written over
+    this.updateHistory({ replace: true });
   }
 
   protected async onBack(): Promise<void> {
-    await new CustomerListKeys(this.app).flip();
+    await new CustomerListKeys(this.app).flip({ replace: true }); // back to the list: in place of the record, as Back would
   }
 
   protected async onDelete(): Promise<void> {

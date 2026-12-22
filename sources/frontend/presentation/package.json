@@ -117,7 +117,7 @@
     "@noble/ciphers": "^2.5.0",
     "fflate": "^0.8.4",
     "petshop-shared-api": "workspace:*",
-    "wdc-cube": "^1.8.0"
+    "wdc-cube": "^2.0.0"
   },
   "license": "MIT"
 }
